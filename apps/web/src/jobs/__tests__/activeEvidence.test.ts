@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  isJobEvidenceCurrent,
   isPostingActiveAtRead,
+  MAX_JOB_EVIDENCE_AGE_MS,
   parseActiveDeadline,
 } from "@/jobs/activeEvidence";
 
@@ -82,5 +84,29 @@ describe("active evidence gate", () => {
         deadline,
       ).toBe(false);
     }
+  });
+
+  it("expires source observations after the bounded evidence window", () => {
+    const checkedAt = new Date(
+      READ_AT.getTime() - MAX_JOB_EVIDENCE_AGE_MS,
+    ).toISOString();
+
+    expect(isJobEvidenceCurrent(checkedAt, READ_AT)).toBe(true);
+    expect(
+      isJobEvidenceCurrent(checkedAt, new Date(READ_AT.getTime() + 1)),
+    ).toBe(false);
+    expect(
+      isJobEvidenceCurrent(
+        new Date(READ_AT.getTime() + 1).toISOString(),
+        READ_AT,
+      ),
+    ).toBe(false);
+    expect(isJobEvidenceCurrent("not-a-date", READ_AT)).toBe(false);
+  });
+
+  it("treats a calendar-date read as the end of that UTC day", () => {
+    expect(isJobEvidenceCurrent("2026-08-10T18:00:00.000Z", "2026-08-10")).toBe(
+      true,
+    );
   });
 });

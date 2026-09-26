@@ -1,17 +1,22 @@
 import { describe, expect, it } from "vitest";
 
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+
 import { getBuffaloNowProjection } from "./buffaloNow";
 import {
   getJobCollectionProjection,
   listJobCollectionSlugs,
 } from "./jobCollections";
 
+const SNAPSHOT_READ_AT = new Date(
+  new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt).getTime() + 60 * 60 * 1_000,
+);
+const SNAPSHOT_READ_DATE = SNAPSHOT_READ_AT.toISOString().slice(0, 10);
+const SNAPSHOT_READ_ISO = SNAPSHOT_READ_AT.toISOString();
+
 describe("public Job collection projections", () => {
   it("derives a source-backed employer collection from Buffalo Now", () => {
-    const now = getBuffaloNowProjection(
-      "2026-08-24",
-      "2026-08-24T18:00:00.000Z",
-    );
+    const now = getBuffaloNowProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
     const employer = now.data.jobs
       .find((job) => job.employerPath)
       ?.employerPath.split("/")
@@ -42,10 +47,7 @@ describe("public Job collection projections", () => {
   });
 
   it("publishes canonical route slugs for every collection family", () => {
-    const now = getBuffaloNowProjection(
-      "2026-08-24",
-      "2026-08-24T18:00:00.000Z",
-    );
+    const now = getBuffaloNowProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
 
     expect(listJobCollectionSlugs("employer", now).length).toBeGreaterThan(0);
     expect(listJobCollectionSlugs("location", now)).toContain("buffalo");
@@ -53,10 +55,7 @@ describe("public Job collection projections", () => {
   });
 
   it("keeps raw street and postal details outside grouped Explore records", () => {
-    const now = getBuffaloNowProjection(
-      "2026-08-24",
-      "2026-08-24T18:00:00.000Z",
-    );
+    const now = getBuffaloNowProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
     const buffalo = getJobCollectionProjection("location", "buffalo", now);
     expect(buffalo).not.toBeNull();
     expect(

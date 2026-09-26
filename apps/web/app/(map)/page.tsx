@@ -6,6 +6,7 @@ import { serializeJsonLd } from "@/lib/jsonLd";
 import { PublicMapPage } from "@/map/PublicMapPage";
 
 const SITE_URL = "https://buffaloprojects.com";
+export const revalidate = 3600;
 const SITE_NAME = "Buffalo Projects";
 const TITLE = "Buffalo Projects | Startup Community, Jobs & Events";
 const DESCRIPTION =

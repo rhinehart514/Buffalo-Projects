@@ -20,6 +20,14 @@ vi.mock("@/projects/repository", () => ({
 }));
 vi.mock("@/composition/publicMap", () => ({
   getPublicMapObjectInspectorWithPublishedSpaces: mocks.projection,
+  getPublicMapObjectInspectorsWithPublishedSpaces: async (
+    ids: readonly string[],
+  ) =>
+    new Map(
+      await Promise.all(
+        ids.map(async (id) => [id, await mocks.projection(id)] as const),
+      ),
+    ),
 }));
 vi.mock("@/services/firebaseAdmin", () => ({
   adminDb: {
@@ -65,7 +73,11 @@ it("rejects unsigned reads and writes before touching persistence", async () => 
   expect((await PUT(req({ action: "save", id: "event:one" }))).status).toBe(
     401,
   );
+  expect(
+    (await PUT(req({ action: "import-saves", ids: ["event:one"] }))).status,
+  ).toBe(401);
   expect(mocks.collection).not.toHaveBeenCalled();
+  expect(mocks.projection).not.toHaveBeenCalled();
 });
 it("rejects links to inaccessible or encrypted projects", async () => {
   expect(
@@ -116,6 +128,71 @@ it("saves canonical public facts under the authenticated account and is idempote
   mocks.transaction.get.mockResolvedValue({ exists: true });
   await PUT(req({ action: "save", id: "event:one" }));
   expect(mocks.transaction.set).not.toHaveBeenCalled();
+});
+it("imports guest saves idempotently without overwriting account context", async () => {
+  mocks.projection.mockImplementation(async (id: string) =>
+    Promise.resolve(
+      id === "event:gone"
+        ? null
+        : {
+            data: {
+              item: {
+                id,
+                kind: "event",
+                title: `Title ${id}`,
+                organization: "Host",
+                summary: "Summary",
+                locationLabel: "Buffalo",
+                facts: [],
+              },
+            },
+          },
+    ),
+  );
+  mocks.transaction.get
+    .mockResolvedValueOnce({ exists: true, data: () => ({ note: "Keep me" }) })
+    .mockResolvedValueOnce({ exists: false })
+    .mockResolvedValueOnce({ exists: false });
+
+  const response = await PUT(
+    req({
+      action: "import-saves",
+      ids: ["event:existing", "event:new", "event:gone"],
+    }),
+  );
+
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({
+    imported: ["event:new"],
+    alreadySaved: ["event:existing"],
+    unavailable: ["event:gone"],
+  });
+  expect(mocks.transaction.set).toHaveBeenCalledTimes(1);
+  expect(mocks.transaction.set).toHaveBeenCalledWith(
+    mocks.ref,
+    expect.objectContaining({ id: "event:new", note: "", projectId: null }),
+  );
+});
+
+it("rejects duplicate or oversized save imports", async () => {
+  expect(
+    (
+      await PUT(
+        req({ action: "import-saves", ids: ["event:one", "event:one"] }),
+      )
+    ).status,
+  ).toBe(400);
+  expect(
+    (
+      await PUT(
+        req({
+          action: "import-saves",
+          ids: Array.from({ length: 101 }, (_, index) => `event:${index}`),
+        }),
+      )
+    ).status,
+  ).toBe(400);
+  expect(mocks.projection).not.toHaveBeenCalled();
 });
 it("validates private note size and does not recreate a concurrently removed item", async () => {
   expect(

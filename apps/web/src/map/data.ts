@@ -66,6 +66,7 @@ export function getPublicMapFieldProjection(
         places: items.filter((item) => item.layers?.includes("place")).length,
       },
       items,
+      jobsEvidence: buffaloNow.data.jobsEvidence,
     },
   });
 }
@@ -78,42 +79,68 @@ export function getPublicMapObjectInspectorProjection(
   spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
   additionalEvents: readonly BuffaloNowEvent[] = [],
 ): PublicMapObjectInspectorProjection | null {
+  return (
+    getPublicMapObjectInspectorProjections(
+      [itemId],
+      today,
+      generatedAt,
+      spacesByPlaceId,
+      additionalEvents,
+    ).get(itemId) ?? null
+  );
+}
+
+/** Resolve several Map identities against one compiled Buffalo Now read. */
+export function getPublicMapObjectInspectorProjections(
+  itemIds: readonly string[],
+  today = todayIso(),
+  generatedAt = new Date().toISOString(),
+  spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
+  additionalEvents: readonly BuffaloNowEvent[] = [],
+): ReadonlyMap<string, PublicMapObjectInspectorProjection | null> {
   const buffaloNow = getBuffaloNowProjection(
     today,
     generatedAt,
     additionalEvents,
   );
-  const item = renderBuffaloNowMap(buffaloNow, spacesByPlaceId).find(
-    (candidate) => candidate.id === itemId,
+  const wanted = new Set(itemIds);
+  const itemsById = new Map(
+    renderBuffaloNowMap(buffaloNow, spacesByPlaceId)
+      .filter((candidate) => wanted.has(candidate.id))
+      .map((candidate) => [candidate.id, candidate]),
   );
-  if (!item) {
-    return null;
-  }
+  const inspect = (itemId: string) => {
+    const item = itemsById.get(itemId);
+    if (!item) {
+      return null;
+    }
 
-  const sourceIds = new Set(
-    item.kind === "event"
-      ? buffaloNow.data.events
-          .filter((event) => `event:${event.id}` === item.id)
-          .map((event) => event.sourceId)
-      : buffaloNow.data.jobs
-          .filter((job) => job.organizationId === item.id)
-          .map((job) => job.sourceId),
-  );
-  const evidence = buffaloNow.evidence.filter((entry) =>
-    sourceIds.has(entry.sourceId),
-  );
-  if (evidence.length === 0) {
-    return null;
-  }
+    const sourceIds = new Set(
+      item.kind === "event"
+        ? buffaloNow.data.events
+            .filter((event) => `event:${event.id}` === item.id)
+            .map((event) => event.sourceId)
+        : buffaloNow.data.jobs
+            .filter((job) => job.organizationId === item.id)
+            .map((job) => job.sourceId),
+    );
+    const evidence = buffaloNow.evidence.filter((entry) =>
+      sourceIds.has(entry.sourceId),
+    );
+    if (evidence.length === 0) {
+      return null;
+    }
 
-  return defineQueryProjection({
-    contractVersion: "1.0.0",
-    id: "public.object-inspector",
-    kind: "object-inspector",
-    version: "1.0.0",
-    generatedAt,
-    scope: { kind: "public" },
-    evidence,
-    data: { item },
-  });
+    return defineQueryProjection({
+      contractVersion: "1.0.0",
+      id: "public.object-inspector",
+      kind: "object-inspector",
+      version: "1.0.0",
+      generatedAt,
+      scope: { kind: "public" },
+      evidence,
+      data: { item },
+    });
+  };
+  return new Map(itemIds.map((itemId) => [itemId, inspect(itemId)]));
 }

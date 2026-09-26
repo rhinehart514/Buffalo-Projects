@@ -1,17 +1,26 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { findPublishedOpening } from "./capabilities";
-import { jobSlug, PUBLIC_JOBS } from "./publicIndex";
+import { getPublicJobs, jobSlug } from "./publicIndex";
+import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
 
 describe("Jobs read capabilities", () => {
   it("resolves only openings already admitted to the public index", () => {
-    const opening = PUBLIC_JOBS[0];
+    const readAt = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
+    const opening = getPublicJobs(readAt)[0];
     expect(opening).toBeDefined();
     if (!opening) {
       throw new Error("Expected a published opening fixture");
     }
 
-    const result = findPublishedOpening({ slug: jobSlug(opening) });
+    vi.useFakeTimers();
+    let result: ReturnType<typeof findPublishedOpening>;
+    try {
+      vi.setSystemTime(readAt);
+      result = findPublishedOpening({ slug: jobSlug(opening) });
+    } finally {
+      vi.useRealTimers();
+    }
     expect(result).toEqual({ found: true, opening });
     expect(result.found && result.opening.sourceId).toBe(opening.sourceId);
   });

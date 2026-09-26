@@ -3,6 +3,7 @@ import {
   matchesFactFilters,
   type SeniorityLevel,
 } from "@/jobs/facts";
+import { getPublicJobsEvidenceStatus } from "@/jobs/publicIndex";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJob,
@@ -144,19 +145,23 @@ function matchesQuery(posting: PublishedJob, query: JobSearchQuery): boolean {
 
 function publicCoverage(
   snapshot: PublishedJobsSnapshot,
+  now: Date,
   activeCount: number,
   matchingCount: number,
   returnedCount: number,
 ) {
+  const evidence = getPublicJobsEvidenceStatus(now, snapshot);
   return {
     checkedAt: snapshot.generatedAt,
     cacheReadStatus: "not-applicable" as const,
     cacheError: null,
     cacheDocumentsRead: 0,
-    healthySourceCount: snapshot.coverage.healthySourceCount,
+    healthySourceCount: evidence.healthySourceCount,
     quarantinedSourceCount: 0,
     failedSourceCount: snapshot.coverage.failedSourceCount,
-    staleSourceCount: 0,
+    staleSourceCount: evidence.staleSourceCount,
+    evidenceStatus: evidence.status,
+    expiredPostingCount: evidence.expiredPostingCount,
     seedPostingCount: 0,
     cachedPostingCount: 0,
     activePostingCount: activeCount,
@@ -196,12 +201,8 @@ export async function searchPublishedJobs(
   const page = afterCursor.slice(0, query.limit);
   const hasMore = afterCursor.length > page.length;
   const last = page.at(-1);
-  const checkedAt = snapshot.generatedAt;
-
   return {
-    jobs: page.map((posting) =>
-      toPublicJob(posting, posting.source.verifiedAt ?? checkedAt),
-    ),
+    jobs: page.map((posting) => toPublicJob(posting, posting.checkedAt)),
     pagination: {
       limit: query.limit,
       cursor: cursor ? "provided" : null,
@@ -211,6 +212,7 @@ export async function searchPublishedJobs(
     },
     coverage: publicCoverage(
       snapshot,
+      now,
       activePostings.length,
       matchingPostings.length,
       page.length,
@@ -230,10 +232,7 @@ export function getPublishedJobById(
   if (!posting) {
     return null;
   }
-  return toPublicJob(
-    posting,
-    posting.source.verifiedAt ?? snapshot.generatedAt,
-  );
+  return toPublicJob(posting, posting.checkedAt);
 }
 
 export function listPublishedJobSources(

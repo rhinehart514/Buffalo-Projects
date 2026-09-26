@@ -7,10 +7,19 @@ const { mockGetPublicJobs, mockIsPostingActiveAtRead } = vi.hoisted(() => ({
 
 vi.mock("@/jobs/activeEvidence", () => ({
   isPostingActiveAtRead: mockIsPostingActiveAtRead,
+  isJobEvidenceCurrent: () => true,
 }));
 
 vi.mock("@/jobs/publicIndex", () => ({
   getPublicJobs: mockGetPublicJobs,
+  getPublicJobsEvidenceStatus: () => ({
+    checkedAt: "2026-08-10T12:00:00.000Z",
+    status: "current",
+    currentPostingCount: 7,
+    expiredPostingCount: 0,
+    healthySourceCount: 1,
+    staleSourceCount: 0,
+  }),
 }));
 
 vi.mock("@/jobs/publishedSnapshot", () => ({
@@ -23,6 +32,9 @@ vi.mock("@/jobs/publishedSnapshot", () => ({
       retainedPostingCount: 2,
       sourceCount: 3,
       healthySourceCount: 1,
+      staleSourceCount: 0,
+      evidenceStatus: "current",
+      expiredPostingCount: 0,
       retainedSourceCount: 2,
       failedSourceCount: 0,
     },
@@ -184,7 +196,7 @@ describe("GET /api/jobs", () => {
       sourceTier: "official-program",
       applicationUrl:
         "https://official.example/apply/electrician-1?source=careers",
-      checkedAt: "2026-08-09",
+      checkedAt: READ_AT,
       freshness: "current",
       compensation: {
         min: 32,

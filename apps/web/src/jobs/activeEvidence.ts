@@ -23,6 +23,9 @@ export interface ParsedActiveDeadline {
   day: number;
 }
 
+/** Source observations older than this are withheld from public reads. */
+export const MAX_JOB_EVIDENCE_AGE_MS = 14 * 24 * 60 * 60 * 1_000;
+
 const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const ISO_DATETIME_PATTERN =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}:?\d{2})?$/;
@@ -269,4 +272,36 @@ export function isPostingActiveAtRead(
     : parsed.localDateTime
       ? parsed.localDateTime > localDateTime(readAt)
       : parsed.timestamp > readAt.getTime();
+}
+
+function readTimestamp(now: Date | string): number {
+  if (now instanceof Date) {
+    return now.getTime();
+  }
+  const parsed = parseActiveDeadline(now);
+  return parsed?.dateOnly ? parsed.timestamp : new Date(now).getTime();
+}
+
+/**
+ * A published observation remains usable only for the same bounded window a
+ * failed refresh may retain its previous source inventory. A calendar-date
+ * read counts as the end of that UTC day.
+ */
+export function isJobEvidenceCurrent(
+  checkedAt: string | null | undefined,
+  now: Date | string = new Date(),
+): boolean {
+  if (!checkedAt) {
+    return false;
+  }
+  const checkedTimestamp = new Date(checkedAt).getTime();
+  const readAt = readTimestamp(now);
+  if (
+    Number.isNaN(checkedTimestamp) ||
+    Number.isNaN(readAt) ||
+    checkedTimestamp > readAt
+  ) {
+    return false;
+  }
+  return readAt - checkedTimestamp <= MAX_JOB_EVIDENCE_AGE_MS;
 }

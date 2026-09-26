@@ -5,6 +5,7 @@ import {
   getPublicMapFieldProjection,
   renderBuffaloNowMap,
   getPublicMapObjectInspectorProjection,
+  getPublicMapObjectInspectorProjections,
 } from "@/map/data";
 import type { PublicMapSpaceReference } from "@/map/types";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -75,6 +76,24 @@ export async function getPublicMapObjectInspectorWithPublishedSpaces(
     generatedAt,
     await loadPublicSpaceReferences(sources),
     await loadSessions(sources),
+  );
+}
+
+/** Resolve several Map identities with one read of published Spaces and sessions. */
+export async function getPublicMapObjectInspectorsWithPublishedSpaces(
+  itemIds: readonly string[],
+  sources: PublicMapSources = liveSources,
+) {
+  const [spaces, sessions] = await Promise.all([
+    loadPublicSpaceReferences(sources),
+    loadSessions(sources),
+  ]);
+  return getPublicMapObjectInspectorProjections(
+    itemIds,
+    todayIso(),
+    new Date().toISOString(),
+    spaces,
+    sessions,
   );
 }
 

@@ -24,6 +24,8 @@ import {
   employerName,
   formatCompensation,
   getPublicJobs,
+  getPublicJobsEvidenceStatus,
+  type PublicJobsEvidenceStatus,
   jobPath,
   publicCityName,
   publicLocationName,
@@ -90,9 +92,15 @@ export interface PublishedEventRead {
   readonly builderFit: number | null;
 }
 
+export interface PublishedJobsEvidenceRead {
+  readonly status: PublicJobsEvidenceStatus["status"];
+  readonly checkedAt: string | null;
+}
+
 export interface PublishedBuffaloRead {
   readonly jobs: readonly PublishedOpeningRead[];
   readonly events: readonly PublishedEventRead[];
+  readonly jobsEvidence: PublishedJobsEvidenceRead;
 }
 
 /**
@@ -165,5 +173,10 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       builderFit: event.builderFit ?? null,
     };
   });
-  return { jobs, events };
+  const evidence = getPublicJobsEvidenceStatus(today);
+  return {
+    jobs,
+    events,
+    jobsEvidence: { status: evidence.status, checkedAt: evidence.checkedAt },
+  };
 }

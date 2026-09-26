@@ -1,10 +1,15 @@
 import { jobDeadline } from "./facts";
 
-import { isPostingActiveAtRead } from "@/jobs/activeEvidence";
+import {
+  isJobEvidenceCurrent,
+  isPostingActiveAtRead,
+} from "@/jobs/activeEvidence";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJob,
+  type PublishedJobsSnapshot,
 } from "@/jobs/publishedSnapshot";
+import { normalizeSafeUrl } from "@/jobs/urlSafety";
 
 const SLUG_LIMIT = 72;
 
@@ -87,11 +92,22 @@ export function isPublicJobActive(
   job: PublishedJob,
   now: Date | string = new Date(),
 ): boolean {
+  return isKnownPublicJob(job, now) && isJobEvidenceCurrent(job.checkedAt, now);
+}
+
+/**
+ * Admission checks that stay required when a known route is read after its
+ * source evidence has aged out of the public window.
+ */
+export function isKnownPublicJob(
+  job: PublishedJob,
+  now: Date | string = new Date(),
+): boolean {
   return Boolean(
     isPostingActiveAtRead(job, now) &&
     job.title?.trim() &&
     (job.employer ?? job.source.organization)?.trim() &&
-    (job.applicationUrl ?? job.url ?? job.source.sourceUrl)?.trim() &&
+    normalizeSafeUrl(job.applicationUrl ?? job.url ?? job.source.sourceUrl) &&
     hasRegionalPublicationEvidence(job),
   );
 }
@@ -103,6 +119,66 @@ export function getPublicJobs(now: Date | string = new Date()): PublishedJob[] {
 }
 
 export const PUBLIC_JOBS = getPublicJobs();
+
+/** Safely admitted slugs, including listings whose source evidence has aged. */
+export function getKnownJobSlugs(
+  now: Date | string = new Date(),
+  snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+): string[] {
+  return snapshot.jobs.filter((job) => isKnownPublicJob(job, now)).map(jobSlug);
+}
+
+export interface PublicJobsEvidenceStatus {
+  readonly checkedAt: string | null;
+  readonly status: "current" | "partial" | "expired" | "empty";
+  readonly currentPostingCount: number;
+  readonly expiredPostingCount: number;
+  readonly healthySourceCount: number;
+  readonly staleSourceCount: number;
+}
+
+/** Read-time evidence state for surfaces that must explain an expired corpus. */
+export function getPublicJobsEvidenceStatus(
+  now: Date | string = new Date(),
+  snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+): PublicJobsEvidenceStatus {
+  const known = snapshot.jobs.filter((job) => isKnownPublicJob(job, now));
+  const currentPostingCount = known.filter((job) =>
+    isJobEvidenceCurrent(job.checkedAt, now),
+  ).length;
+  const expiredPostingCount = known.length - currentPostingCount;
+  const checkedAt =
+    known
+      .map((job) => job.checkedAt)
+      .filter((value) => !Number.isNaN(new Date(value).getTime()))
+      .sort((left, right) => right.localeCompare(left))[0] ?? null;
+  const healthySourceCount = snapshot.sourceRuns.filter(
+    (run) =>
+      run.status === "healthy" &&
+      isJobEvidenceCurrent(run.lastSuccessfulAt, now),
+  ).length;
+  const staleSourceCount = snapshot.sourceRuns.filter(
+    (run) =>
+      run.lastSuccessfulAt !== null &&
+      !isJobEvidenceCurrent(run.lastSuccessfulAt, now),
+  ).length;
+  const status =
+    currentPostingCount > 0
+      ? expiredPostingCount > 0
+        ? "partial"
+        : "current"
+      : expiredPostingCount > 0
+        ? "expired"
+        : "empty";
+  return {
+    checkedAt,
+    status,
+    currentPostingCount,
+    expiredPostingCount,
+    healthySourceCount,
+    staleSourceCount,
+  };
+}
 
 /**
  * Search pages need enough independently published facts to be useful without
@@ -131,10 +207,25 @@ export function isIndexableJob(job: PublishedJob): boolean {
 
 export const INDEXABLE_JOBS = PUBLIC_JOBS.filter(isIndexableJob);
 
-const JOBS_BY_SLUG = new Map(PUBLIC_JOBS.map((job) => [jobSlug(job), job]));
+const JOBS_BY_SLUG = new Map(
+  PUBLISHED_JOBS_SNAPSHOT.jobs.map((job) => [jobSlug(job), job]),
+);
 
-export function findPublicJob(slug: string): PublishedJob | null {
-  return JOBS_BY_SLUG.get(slug) ?? null;
+/** A safely admitted job, even when its source evidence has aged out. */
+export function findKnownJob(
+  slug: string,
+  now: Date | string = new Date(),
+): PublishedJob | null {
+  const job = JOBS_BY_SLUG.get(slug);
+  return job && isKnownPublicJob(job, now) ? job : null;
+}
+
+export function findPublicJob(
+  slug: string,
+  now: Date | string = new Date(),
+): PublishedJob | null {
+  const job = findKnownJob(slug, now);
+  return job && isJobEvidenceCurrent(job.checkedAt, now) ? job : null;
 }
 
 export function employerName(job: PublishedJob): string {
@@ -201,11 +292,12 @@ export interface JobCollection {
   jobs: PublishedJob[];
 }
 
-function buildCollections(
+export function buildJobCollections(
+  jobs: readonly PublishedJob[],
   readValue: (job: PublishedJob) => string | null,
 ): JobCollection[] {
   const grouped = new Map<string, { label: string; jobs: PublishedJob[] }>();
-  for (const job of PUBLIC_JOBS) {
+  for (const job of jobs) {
     const value = readValue(job)?.trim();
     if (!value) {
       continue;
@@ -227,7 +319,10 @@ function buildCollections(
     );
 }
 
-export const EMPLOYER_COLLECTIONS = buildCollections(employerName);
+export const EMPLOYER_COLLECTIONS = buildJobCollections(
+  PUBLIC_JOBS,
+  employerName,
+);
 export const MIN_INDEXABLE_COLLECTION_JOBS = 3;
 
 export function isIndexableCollection(collection: JobCollection): boolean {
@@ -257,8 +352,14 @@ export function publicCityName(job: PublishedJob): string | null {
   return city && PUBLIC_CITY_NAMES.has(city) ? city : null;
 }
 
-export const CITY_COLLECTIONS = buildCollections(publicCityName);
-export const SECTOR_COLLECTIONS = buildCollections((job) => job.sector);
+export const CITY_COLLECTIONS = buildJobCollections(
+  PUBLIC_JOBS,
+  publicCityName,
+);
+export const SECTOR_COLLECTIONS = buildJobCollections(
+  PUBLIC_JOBS,
+  (job) => job.sector,
+);
 export const INDEXABLE_EMPLOYER_COLLECTIONS = EMPLOYER_COLLECTIONS.filter(
   isIndexableCollection,
 );

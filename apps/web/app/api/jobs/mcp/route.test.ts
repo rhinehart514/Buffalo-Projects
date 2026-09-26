@@ -121,6 +121,8 @@ const SEARCH_RESULT = {
     quarantinedSourceCount: 0,
     failedSourceCount: 0,
     staleSourceCount: 0,
+    evidenceStatus: "current",
+    expiredPostingCount: 0,
     seedPostingCount: 0,
     cachedPostingCount: 0,
     activePostingCount: 770,

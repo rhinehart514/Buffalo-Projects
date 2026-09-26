@@ -29,6 +29,7 @@ export function useNextSteps() {
       })
       .catch(() => {
         if (active) {
+          setData(emptyNextSteps);
           setError("Could not load your next steps.");
           setLoadedUid(uid);
         }

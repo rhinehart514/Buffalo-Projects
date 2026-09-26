@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { isPostingActiveAtRead } from "./activeEvidence";
+import { isJobEvidenceCurrent, isPostingActiveAtRead } from "./activeEvidence";
 import {
   builderFit,
   factWorkMode,
@@ -141,7 +141,7 @@ export function encodeCursor(posting: PublishedJob): string {
 }
 
 export function isPublishableActive(
-  posting: NormalizedJobPosting,
+  posting: NormalizedJobPosting & { checkedAt?: string },
   now: Date,
 ): boolean {
   return Boolean(
@@ -149,7 +149,8 @@ export function isPublishableActive(
     posting.sourceId.trim() &&
     posting.applicationUrl?.trim() &&
     isPublicUrl(posting.applicationUrl) &&
-    isPostingActiveAtRead(posting, now),
+    isPostingActiveAtRead(posting, now) &&
+    isJobEvidenceCurrent(posting.checkedAt, now),
   );
 }
 

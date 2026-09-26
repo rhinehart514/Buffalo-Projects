@@ -4,7 +4,10 @@ import {
   type QueryProjection,
 } from "@buffalo/projection-contracts";
 
-import { readPublishedBuffalo } from "@/composition/publicReads";
+import {
+  readPublishedBuffalo,
+  type PublishedJobsEvidenceRead,
+} from "@/composition/publicReads";
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import type { LocalEventTiming } from "@/events/eventTiming";
 import { createDerivedPublicOrganizationLookup } from "@/organizations/publicIndex";
@@ -87,6 +90,7 @@ export interface BuffaloNowProjectionData {
   };
   readonly jobs: readonly BuffaloNowJob[];
   readonly events: readonly BuffaloNowEvent[];
+  readonly jobsEvidence: PublishedJobsEvidenceRead;
 }
 
 export type BuffaloNowProjection = QueryProjection<
@@ -285,6 +289,7 @@ export function getBuffaloNowProjection(
       },
       jobs,
       events,
+      jobsEvidence: published.jobsEvidence,
     },
   });
 }

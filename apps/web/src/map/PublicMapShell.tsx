@@ -127,6 +127,42 @@ const MAP_LENSES = [
   { value: "cohorts", label: "Cohorts" },
 ] as const;
 
+interface GuestImportOutcome {
+  imported: number;
+  alreadySaved: number;
+  unavailable: number;
+  failed: number;
+}
+
+function countLabel(count: number, singular: string): string {
+  return `${count.toLocaleString("en-US")} ${count === 1 ? singular : `${singular}s`}`;
+}
+
+function guestImportOutcomeCopy(outcome: GuestImportOutcome): string {
+  const copy: string[] = [];
+  if (outcome.imported > 0) {
+    copy.push(
+      `${countLabel(outcome.imported, "saved item")} added to your account`,
+    );
+  }
+  if (outcome.alreadySaved > 0) {
+    copy.push(
+      `${countLabel(outcome.alreadySaved, "saved item")} already in your account`,
+    );
+  }
+  if (outcome.unavailable > 0) {
+    copy.push(
+      `${countLabel(outcome.unavailable, "saved item")} kept in this browser because current details are unavailable`,
+    );
+  }
+  if (outcome.failed > 0) {
+    copy.push(
+      `${countLabel(outcome.failed, "saved item")} could not be added. Try again`,
+    );
+  }
+  return copy.length ? `${copy.join(". ")}.` : "No saved items were added.";
+}
+
 const EVENT_TIME_SCOPES: ReadonlyArray<{
   id: EventTimeScope;
   label: string;
@@ -287,6 +323,18 @@ function emptyCopy(layers: readonly PublicMapLayer[]): string {
     return "No events match this search.";
   }
   return "Nothing on the map matches this search yet.";
+}
+
+function pausedJobsCopy(checkedAt: string | null): string {
+  const lastCheck = checkedAt
+    ? new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(checkedAt))
+    : null;
+  return `We paused these listings until the sources are checked again.${lastCheck ? ` Last checked ${lastCheck}.` : ""}`;
 }
 
 function savedEmptyCopy(layers: readonly PublicMapLayer[]): string {
@@ -993,11 +1041,15 @@ export function PublicMapShell({
     saved,
     toggle: toggleSaved,
     account: accountSaves,
+    guestImport,
   } = useSavedMapItems();
   const introduction = useMapIntroduction(
     mapUrl.pathname === "/" && params.size === 0,
   );
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [guestImportMessage, setGuestImportMessage] = useState<string | null>(
+    null,
+  );
   const saveExplainedRef = useRef(false);
   async function saveItem(id: string) {
     if (accountSaves && saved.has(id)) {
@@ -1027,6 +1079,39 @@ export function PublicMapShell({
     const timer = window.setTimeout(() => setSaveNotice(null), 6500);
     return () => window.clearTimeout(timer);
   }, [saveNotice]);
+  useEffect(() => {
+    if (!guestImportMessage) {
+      return;
+    }
+    const timer = window.setTimeout(() => setGuestImportMessage(null), 6500);
+    return () => window.clearTimeout(timer);
+  }, [guestImportMessage]);
+
+  async function importGuestSaves() {
+    if (!guestImport) {
+      return;
+    }
+    setSaveNotice(null);
+    setGuestImportMessage(null);
+    const outcome = await guestImport.importAll();
+    setGuestImportMessage(guestImportOutcomeCopy(outcome));
+  }
+
+  function keepGuestSavesOnDevice() {
+    guestImport?.keepOnDevice();
+    setGuestImportMessage(null);
+  }
+
+  function forgetUnavailableGuestSaves() {
+    if (!guestImport || guestImport.unavailableCount === 0) {
+      return;
+    }
+    const count = guestImport.unavailableCount;
+    guestImport.forgetUnavailable();
+    setGuestImportMessage(
+      `${countLabel(count, "saved item")} removed from this browser.`,
+    );
+  }
   const handleMapReady = useCallback(() => setMapState("ready"), []);
   const handleMapUnavailable = useCallback(
     () => setMapState("unavailable"),
@@ -1173,6 +1258,8 @@ export function PublicMapShell({
   }, [answeredIds, deferredQuery, items, layers, saved, savedOnly]);
   const eventOnly = layers.length === 1 && layers[0] === "event";
   const jobOnly = layers.length === 1 && layers[0] === "job";
+  const jobsEvidenceExpired =
+    jobOnly && field.data.jobsEvidence.status === "expired";
   const visibleItems = useMemo(
     () =>
       eventOnly
@@ -1668,6 +1755,97 @@ export function PublicMapShell({
                 ) : null}
               </Button>
 
+              {guestImport && !saveNotice ? (
+                <div
+                  className={[
+                    styles["saveNotice"],
+                    styles["saveImportNotice"],
+                  ].join(" ")}
+                  role="region"
+                  aria-label="Browser saved items"
+                  data-import-status={guestImport.status}
+                >
+                  <strong>
+                    {guestImport.count.toLocaleString("en-US")} saved on this
+                    browser
+                  </strong>
+                  <p>
+                    Add them to your account so they are available wherever you
+                    sign in.
+                  </p>
+                  {guestImportMessage ? (
+                    <p role="status" aria-live="polite">
+                      {guestImportMessage}
+                    </p>
+                  ) : guestImport.status === "importing" ? (
+                    <p role="status" aria-live="polite">
+                      Adding saved items to your account…
+                    </p>
+                  ) : null}
+                  <div className={styles["saveImportActions"]}>
+                    {guestImport.unavailableCount < guestImport.count ||
+                    guestImport.status === "error" ? (
+                      <Button
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        status={
+                          guestImport.status === "importing"
+                            ? "pending"
+                            : undefined
+                        }
+                        disabled={guestImport.status === "importing"}
+                        onClick={() => void importGuestSaves()}
+                      >
+                        {guestImport.status === "error"
+                          ? "Try again"
+                          : "Add to my account"}
+                      </Button>
+                    ) : null}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={guestImport.status === "importing"}
+                      onClick={keepGuestSavesOnDevice}
+                    >
+                      Not now
+                    </Button>
+                  </div>
+                  {guestImport.unavailableCount > 0 ? (
+                    <div className={styles["saveImportUnavailable"]}>
+                      <p>
+                        {countLabel(guestImport.unavailableCount, "saved item")}{" "}
+                        cannot be added from the current map.{" "}
+                        {guestImport.unavailableCount === 1
+                          ? "It remains saved in this browser."
+                          : "They remain saved in this browser."}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={forgetUnavailableGuestSaves}
+                      >
+                        Remove from browser
+                      </Button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+              {!guestImport && guestImportMessage && !saveNotice ? (
+                <div
+                  className={[
+                    styles["saveNotice"],
+                    styles["saveImportResult"],
+                  ].join(" ")}
+                  role="status"
+                  aria-live="polite"
+                  aria-label="Save import result"
+                >
+                  {guestImportMessage}
+                </div>
+              ) : null}
               {saveNotice ? (
                 <div
                   className={styles["saveNotice"]}
@@ -1910,18 +2088,22 @@ export function PublicMapShell({
                   <strong>
                     {savedOnly
                       ? savedEmptyCopy(layers)
-                      : eventOnly
-                        ? eventScopeEmptyCopy(eventTimeScope).title
-                        : emptyCopy(layers)}
+                      : jobsEvidenceExpired
+                        ? "Job source checks are out of date."
+                        : eventOnly
+                          ? eventScopeEmptyCopy(eventTimeScope).title
+                          : emptyCopy(layers)}
                   </strong>
                   <p>
                     {savedOnly
                       ? "Turn off Saved to return to every published result."
-                      : eventOnly
-                        ? eventScopeEmptyCopy(eventTimeScope).detail
-                        : query
-                          ? "Try a shorter phrase or clear the search."
-                          : "Turn on another layer."}
+                      : jobsEvidenceExpired
+                        ? pausedJobsCopy(field.data.jobsEvidence.checkedAt)
+                        : eventOnly
+                          ? eventScopeEmptyCopy(eventTimeScope).detail
+                          : query
+                            ? "Try a shorter phrase or clear the search."
+                            : "Turn on another layer."}
                   </p>
                 </div>
               )}

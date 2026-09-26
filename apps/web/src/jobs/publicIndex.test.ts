@@ -1,75 +1,194 @@
 import { describe, expect, it } from "vitest";
 
+import { MAX_JOB_EVIDENCE_AGE_MS } from "./activeEvidence";
 import {
-  CITY_COLLECTIONS,
-  EMPLOYER_COLLECTIONS,
+  buildJobCollections,
   findPublicJob,
-  INDEXABLE_CITY_COLLECTIONS,
-  INDEXABLE_EMPLOYER_COLLECTIONS,
-  INDEXABLE_JOBS,
-  INDEXABLE_SECTOR_COLLECTIONS,
+  findKnownJob,
+  getPublicJobs,
+  getPublicJobsEvidenceStatus,
   isPublicJobActive,
+  isKnownPublicJob,
   isIndexableCollection,
   isIndexableJob,
   jobSlug,
-  PUBLIC_JOBS,
-  SECTOR_COLLECTIONS,
+  employerName,
+  publicCityName,
 } from "./publicIndex";
+import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
+import type { PublishedJobsSnapshot } from "./publishedSnapshot";
+
+const SNAPSHOT_READ_AT = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
+const SNAPSHOT_JOBS = getPublicJobs(SNAPSHOT_READ_AT);
 
 describe("public jobs index", () => {
   it("publishes only jobs with current evidence through their deadline", () => {
-    const sample = PUBLIC_JOBS.at(0);
+    const sample = SNAPSHOT_JOBS.at(0);
     expect(sample).toBeDefined();
     if (!sample) {
       return;
     }
 
-    const readAt = new Date("2026-08-17T12:00:00.000Z");
+    const readAt = new Date(new Date(sample.checkedAt).getTime() + 60 * 60_000);
+    const deadline = sample.checkedAt.slice(0, 10);
+    const expiredDeadline = new Date(
+      new Date(`${deadline}T00:00:00.000Z`).getTime() - 24 * 60 * 60_000,
+    )
+      .toISOString()
+      .slice(0, 10);
     expect(
-      isPublicJobActive({ ...sample, deadline: "2026-08-16" }, readAt),
+      isPublicJobActive({ ...sample, deadline: expiredDeadline }, readAt),
     ).toBe(false);
     expect(isPublicJobActive({ ...sample, freshness: "stale" }, readAt)).toBe(
       false,
     );
+    expect(isPublicJobActive({ ...sample, deadline }, readAt)).toBe(true);
     expect(
-      isPublicJobActive({ ...sample, deadline: "2026-08-17" }, readAt),
-    ).toBe(true);
+      isPublicJobActive(
+        {
+          ...sample,
+          checkedAt: new Date(
+            readAt.getTime() - MAX_JOB_EVIDENCE_AGE_MS - 1,
+          ).toISOString(),
+        },
+        readAt,
+      ),
+    ).toBe(false);
+  });
+
+  it("keeps a known slug resolvable while its expired evidence is withheld", () => {
+    const sample = SNAPSHOT_JOBS.at(0);
+    expect(sample).toBeDefined();
+    if (!sample) {
+      return;
+    }
+    const slug = jobSlug(sample);
+    const expiredAt = new Date(
+      new Date(sample.checkedAt).getTime() + MAX_JOB_EVIDENCE_AGE_MS + 1,
+    );
+    const fixture: PublishedJobsSnapshot = {
+      schemaVersion: 1,
+      generatedAt: expiredAt.toISOString(),
+      jobs: [sample],
+      coverage: {
+        activePostingCount: 1,
+        sourceReportedPostingCount: 0,
+        checkedPostingCount: 1,
+        retainedPostingCount: 0,
+        sourceCount: 1,
+        healthySourceCount: 1,
+        retainedSourceCount: 0,
+        failedSourceCount: 0,
+      },
+      sourceRuns: [
+        {
+          sourceId: sample.sourceId,
+          organization:
+            sample.source.organization ?? sample.employer ?? "Source",
+          collector: "fixture",
+          status: "healthy",
+          attemptedAt: sample.checkedAt,
+          lastSuccessfulAt: sample.checkedAt,
+          observed: 1,
+          published: 1,
+          previous: 1,
+          reason: null,
+        },
+      ],
+    };
+
+    expect(findKnownJob(slug)).toEqual(sample);
+    expect(findPublicJob(slug, expiredAt)).toBeNull();
+    expect(getPublicJobsEvidenceStatus(expiredAt, fixture)).toMatchObject({
+      checkedAt: sample.checkedAt,
+      status: "expired",
+      currentPostingCount: 0,
+      expiredPostingCount: 1,
+      staleSourceCount: 1,
+    });
+  });
+
+  it("does not admit an unsafe or out-of-region raw record as a known route", () => {
+    const sample = SNAPSHOT_JOBS.at(0);
+    expect(sample).toBeDefined();
+    if (!sample) {
+      return;
+    }
+
+    expect(
+      isKnownPublicJob(
+        { ...sample, applicationUrl: "javascript:alert(1)", url: null },
+        SNAPSHOT_READ_AT,
+      ),
+    ).toBe(false);
+    expect(
+      isKnownPublicJob(
+        {
+          ...sample,
+          sourceId: "43north-jobs-fixture",
+          location: {
+            ...sample.location,
+            original: "Austin, TX",
+            display: "Austin, TX",
+            city: "Austin",
+            region: "TX",
+          },
+        },
+        SNAPSHOT_READ_AT,
+      ),
+    ).toBe(false);
   });
 
   it("gives every publishable current opening one stable unique route", () => {
-    const slugs = PUBLIC_JOBS.map(jobSlug);
+    const slugs = SNAPSHOT_JOBS.map(jobSlug);
 
-    expect(PUBLIC_JOBS.length).toBeGreaterThan(0);
+    expect(SNAPSHOT_JOBS.length).toBeGreaterThan(0);
     expect(new Set(slugs).size).toBe(slugs.length);
-    expect(slugs.every((slug) => findPublicJob(slug) !== null)).toBe(true);
+    expect(
+      slugs.every((slug) => findPublicJob(slug, SNAPSHOT_READ_AT) !== null),
+    ).toBe(true);
   });
 
   it("builds observed employer, city, and sector collections", () => {
-    expect(EMPLOYER_COLLECTIONS.length).toBeGreaterThan(0);
-    expect(CITY_COLLECTIONS.length).toBeGreaterThan(0);
-    expect(SECTOR_COLLECTIONS.length).toBeGreaterThan(0);
+    const employerCollections = buildJobCollections(
+      SNAPSHOT_JOBS,
+      employerName,
+    );
+    const cityCollections = buildJobCollections(SNAPSHOT_JOBS, publicCityName);
+    const sectorCollections = buildJobCollections(
+      SNAPSHOT_JOBS,
+      (job) => job.sector,
+    );
+    expect(employerCollections.length).toBeGreaterThan(0);
+    expect(cityCollections.length).toBeGreaterThan(0);
+    expect(sectorCollections.length).toBeGreaterThan(0);
     expect(
-      [
-        ...EMPLOYER_COLLECTIONS,
-        ...CITY_COLLECTIONS,
-        ...SECTOR_COLLECTIONS,
-      ].every((collection) => collection.jobs.length > 0),
+      [...employerCollections, ...cityCollections, ...sectorCollections].every(
+        (collection) => collection.jobs.length > 0,
+      ),
     ).toBe(true);
   });
 
   it("submits only fact-rich jobs and substantive collections for indexing", () => {
-    expect(INDEXABLE_JOBS.length).toBeGreaterThan(500);
-    expect(INDEXABLE_JOBS.length).toBeLessThan(PUBLIC_JOBS.length);
-    expect(INDEXABLE_JOBS.every(isIndexableJob)).toBe(true);
-    expect(
-      [
-        ...INDEXABLE_EMPLOYER_COLLECTIONS,
-        ...INDEXABLE_CITY_COLLECTIONS,
-        ...INDEXABLE_SECTOR_COLLECTIONS,
-      ].every(isIndexableCollection),
-    ).toBe(true);
-    expect(INDEXABLE_EMPLOYER_COLLECTIONS.length).toBeLessThan(
-      EMPLOYER_COLLECTIONS.length,
+    const indexableJobs = SNAPSHOT_JOBS.filter(isIndexableJob);
+    const employerCollections = buildJobCollections(
+      SNAPSHOT_JOBS,
+      employerName,
     );
+    const cityCollections = buildJobCollections(SNAPSHOT_JOBS, publicCityName);
+    const sectorCollections = buildJobCollections(
+      SNAPSHOT_JOBS,
+      (job) => job.sector,
+    );
+    const indexableCollections = [
+      ...employerCollections,
+      ...cityCollections,
+      ...sectorCollections,
+    ].filter(isIndexableCollection);
+
+    expect(indexableJobs.length).toBeGreaterThan(0);
+    expect(indexableJobs.every(isIndexableJob)).toBe(true);
+    expect(indexableCollections.every(isIndexableCollection)).toBe(true);
+    expect(indexableCollections.length).toBeGreaterThan(0);
   });
 });

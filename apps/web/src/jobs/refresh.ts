@@ -1,3 +1,4 @@
+import { MAX_JOB_EVIDENCE_AGE_MS } from "./activeEvidence";
 import {
   JOBS_SNAPSHOT_SCHEMA_VERSION,
   type JobSourceRun,
@@ -10,8 +11,6 @@ import { normalizeSafeUrl } from "./urlSafety";
 import { validateSourceLedgerRuns } from "@/publicData/sourceLedger";
 
 export const FORTY_THREE_NORTH_SOURCE_ID = "43north-jobs-43north-org-jobs";
-
-export const MAX_RETAINED_SOURCE_AGE_MS = 14 * 24 * 60 * 60 * 1_000;
 
 export interface CollectedSourcePartition {
   sourceId: string;
@@ -44,8 +43,9 @@ export function canonicalListingKey(
     const url = new URL(value);
     url.hash = "";
     for (const key of [...url.searchParams.keys()]) {
-      if (/^(?:utm_|fbclid$|gclid$|msclkid$|ref$|source$)/i.test(key))
-        {url.searchParams.delete(key);}
+      if (/^(?:utm_|fbclid$|gclid$|msclkid$|ref$|source$)/i.test(key)) {
+        url.searchParams.delete(key);
+      }
     }
     url.searchParams.sort();
     url.hostname = url.hostname.toLowerCase().replace(/^www\./, "");
@@ -165,7 +165,7 @@ export function retainablePreviousJobs(
   const checkedAt = lastCheckedAt(jobs);
   if (
     checkedAt === null ||
-    now.getTime() - checkedAt > MAX_RETAINED_SOURCE_AGE_MS
+    now.getTime() - checkedAt > MAX_JOB_EVIDENCE_AGE_MS
   ) {
     return [];
   }
@@ -186,8 +186,7 @@ export function pruneExpiredUnattemptedJobs(
     }
     const checkedAt = timestamp(job.checkedAt);
     return (
-      checkedAt !== null &&
-      now.getTime() - checkedAt <= MAX_RETAINED_SOURCE_AGE_MS
+      checkedAt !== null && now.getTime() - checkedAt <= MAX_JOB_EVIDENCE_AGE_MS
     );
   });
 }
