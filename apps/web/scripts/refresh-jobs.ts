@@ -403,7 +403,7 @@ function requestedSources(options: CliOptions): string[] | null {
 function collectionLanes(
   configs: readonly RuntimeCollectorConfig[],
 ): RuntimeCollectorConfig[][] {
-  const lanes = configs
+  const lanes: RuntimeCollectorConfig[][] = configs
     .filter((config) => config.adapter !== "workday-cxs")
     .map((config) => [config]);
   const workday = configs.filter((config) => config.adapter === "workday-cxs");
