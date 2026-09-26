@@ -10,12 +10,8 @@ import { ESSAY } from "./why/essay";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { franklin } from "@/fonts/franklin";
-import { flapDate, monthDay, nightTime } from "@/incubator/night";
-import {
-  WEEKLY_COHORT_NIGHT,
-  buffaloToday,
-  upcomingTuesdays,
-} from "@/incubator/weeklyNight";
+import { flapDate, monthDay, nightTime, nextNight } from "@/incubator/night";
+import { WEEKLY_COHORT_NIGHT, buffaloToday, upcomingTuesdays } from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -102,7 +98,12 @@ function JoinAction() {
 }
 
 export default function October13Page() {
-  const tuesdays = upcomingTuesdays(buffaloToday(), NIGHTS_SHOWN);
+  const today = buffaloToday();
+  const firstTuesday = upcomingTuesdays(today, 1)[0];
+  const scheduleStart = firstTuesday?.date === today && !firstTuesday.holiday
+    ? nextNight().date
+    : today;
+  const tuesdays = upcomingTuesdays(scheduleStart, NIGHTS_SHOWN);
   const next = tuesdays.find(({ holiday }) => !holiday);
 
   return (

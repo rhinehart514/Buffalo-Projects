@@ -2,7 +2,7 @@ import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
-import { createPublicReader } from "../mcp/publicNetwork";
+import { createPublicReader } from "../mcp/publicNetworkReader";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
@@ -52,7 +52,7 @@ export interface NetworkMcpRouteDependencies {
   readonly enforceRateLimit: typeof enforceApiRateLimit;
   readonly oauthAdapter?: NetworkMcpOAuthAdapter | null;
   readonly createServer: (input: NetworkMcpServerFactoryInput) => McpServer;
-  readonly publicReader: PublicNetworkMcpReader;
+  readonly createPublicReader: () => PublicNetworkMcpReader;
 }
 
 function resourceUrl(request: Request): string {
@@ -165,7 +165,7 @@ const defaultDependencies: NetworkMcpRouteDependencies = {
   // makes both the resource route and its metadata truthful and fail closed.
   oauthAdapter: null,
   createServer: defaultServerFactory,
-  publicReader: createPublicReader(),
+  createPublicReader,
 };
 
 /**
@@ -181,7 +181,7 @@ export async function handleNetworkMcpRequest(
     return optionsResponse();
   }
 
-  const rateLimit = await dependencies.enforceRateLimit(request, "network-mcp");
+  const rateLimit = await dependencies.enforceRateLimit(request);
   if (!rateLimit.allowed && rateLimit.response) {
     return withHeaders(rateLimit.response);
   }
@@ -244,7 +244,7 @@ export async function handleNetworkMcpRequest(
   };
   const server = dependencies.createServer({
     protectedResource,
-    publicReader: dependencies.publicReader,
+    publicReader: dependencies.createPublicReader(),
     resolvePrincipal: (authInfo) => {
       const resolved = principalFromAuthInfo(authInfo, protectedResource);
       if (!resolved || resolved.subject !== principal.subject) {
@@ -312,8 +312,8 @@ export function networkMcpMetadataResponse(
   return withHeaders(
     Response.json(parsed.data, {
       status: 200,
-      headers: { "Cache-Control": "public, max-age=300" },
     }),
+    { "Cache-Control": "public, max-age=300" },
   );
 }
 

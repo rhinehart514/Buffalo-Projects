@@ -64,12 +64,12 @@ export async function generateMetadata({
     "identity",
   );
   if (result.status !== "found") {
-    return { title: "Project Not Found — Buffalo Projects" };
+    return { title: "Project Not Found" };
   }
   const { builder, project, projectPath, routeToken, cacheScope } =
     result.value;
 
-  const title = `${project.title} — ${builder.name} — Buffalo Projects`;
+  const title = `${project.title} — ${builder.name}`;
   const description =
     project.description || `${builder.name}'s project on Buffalo Projects`;
 

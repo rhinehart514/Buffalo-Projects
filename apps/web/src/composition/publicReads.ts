@@ -3,7 +3,7 @@ import {
   type LocalEventTiming,
 } from "@/events/eventTiming";
 import {
-  PUBLIC_EVENTS,
+  getPublicEvents,
   eventPath,
   eventSeriesKey,
   eventUpcomingDate,
@@ -138,7 +138,7 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       builderFit: builderFit(job),
     };
   });
-  const events = PUBLIC_EVENTS.map((event): PublishedEventRead => {
+  const events = getPublicEvents(today).map((event): PublishedEventRead => {
     const upcomingDate = eventUpcomingDate(event, today);
     return {
       id: event.id,

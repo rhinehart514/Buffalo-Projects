@@ -5,7 +5,7 @@ import { metadata } from "./layout";
 describe("vouch route metadata", () => {
   it("keeps token-bearing vouch links out of search indexes", () => {
     expect(metadata).toEqual({
-      title: "Vouch link | Buffalo Projects",
+      title: "Vouch link",
       robots: { index: false, follow: false },
     });
   });

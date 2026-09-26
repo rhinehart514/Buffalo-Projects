@@ -1,11 +1,12 @@
+import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
+
 /**
  * Strict, shared read-time gate for publishing a job as active.
  *
  * A missing deadline means the source did not expose a closing date. Known
  * rolling/ongoing wording is also accepted because it is affirmative source
  * evidence that the opening remains available. Every fixed deadline must be
- * either an exact UTC calendar date or an ISO datetime with an explicit
- * timezone.
+ * an exact calendar date, a Buffalo-local date/time, or a zoned ISO datetime.
  */
 
 export interface ActiveEvidencePosting {
@@ -16,6 +17,7 @@ export interface ActiveEvidencePosting {
 export interface ParsedActiveDeadline {
   dateOnly: boolean;
   timestamp: number;
+  localDateTime?: string;
   year: number;
   month: number;
   day: number;
@@ -23,9 +25,21 @@ export interface ParsedActiveDeadline {
 
 const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const ISO_DATETIME_PATTERN =
-  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}:?\d{2})$/;
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}:?\d{2})?$/;
+const WRITTEN_DATE_PATTERN =
+  /^(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})$/i;
 const ROLLING_DEADLINE_PATTERN =
   /\b(?:open|rolling|until\s+filled|ongoing|continuous|standing\s+pool|none)\b/i;
+
+export function hasUnparsedDeadline(value: string | null | undefined): boolean {
+  return (
+    value !== null &&
+    value !== undefined &&
+    String(value).trim() !== "" &&
+    !ROLLING_DEADLINE_PATTERN.test(String(value)) &&
+    parseActiveDeadline(value) === null
+  );
+}
 
 function isValidCalendarDate(
   year: number,
@@ -106,8 +120,22 @@ function timezoneOffsetMinutes(value: string): number | null {
   return sign * (hours * 60 + minutes);
 }
 
-function dateKey(timestamp: number): string {
-  return new Date(timestamp).toISOString().slice(0, 10);
+const buffaloWall = new Intl.DateTimeFormat("en-CA", {
+  timeZone: BUFFALO_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+function localDateTime(now: Date): string {
+  const parts = buffaloWall.formatToParts(now);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}:${part("second")}`;
 }
 
 /** Parse only supported fixed deadlines; rolling wording returns null. */
@@ -126,11 +154,28 @@ export function parseActiveDeadline(
     return null;
   }
 
+  const written = WRITTEN_DATE_PATTERN.exec(deadline);
+  const writtenMonth = written
+    ? [
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
+      ].indexOf(written[1]!.toLowerCase()) + 1
+    : 0;
   const dateOnly = DATE_ONLY_PATTERN.exec(deadline);
-  if (dateOnly) {
-    const year = Number(dateOnly[1]);
-    const month = Number(dateOnly[2]);
-    const day = Number(dateOnly[3]);
+  if (dateOnly || written) {
+    const year = Number(dateOnly?.[1] ?? written?.[3]);
+    const month = dateOnly ? Number(dateOnly[2]) : writtenMonth;
+    const day = Number(dateOnly?.[3] ?? written?.[2]);
     if (!isValidCalendarDate(year, month, day)) {
       return null;
     }
@@ -151,13 +196,13 @@ export function parseActiveDeadline(
   const hour = Number(iso[4]);
   const minute = Number(iso[5]);
   const second = Number(iso[6] ?? 0);
-  const timezone = timezoneOffsetMinutes(iso[8] ?? "");
+  const timezone = iso[8] ? timezoneOffsetMinutes(iso[8]) : null;
   if (
     !isValidCalendarDate(year, month, day) ||
     hour > 23 ||
     minute > 59 ||
     second > 59 ||
-    timezone === null
+    (iso[8] && timezone === null)
   ) {
     return null;
   }
@@ -175,7 +220,17 @@ export function parseActiveDeadline(
     return null;
   }
 
-  const timestamp = localTimestamp - timezone * 60_000;
+  const timestamp = localTimestamp - (timezone ?? 0) * 60_000;
+  if (!iso[8]) {
+    return {
+      dateOnly: false,
+      timestamp: localTimestamp,
+      localDateTime: `${iso[1]}-${iso[2]}-${iso[3]}T${iso[4]}:${iso[5]}:${iso[6] ?? "00"}`,
+      year,
+      month,
+      day,
+    };
+  }
   return Number.isFinite(timestamp)
     ? { dateOnly: false, timestamp, year, month, day }
     : null;
@@ -209,6 +264,9 @@ export function isPostingActiveAtRead(
   }
 
   return parsed.dateOnly
-    ? dateKey(parsed.timestamp) >= dateKey(readAt.getTime())
-    : parsed.timestamp > readAt.getTime();
+    ? `${parsed.year}-${String(parsed.month).padStart(2, "0")}-${String(parsed.day).padStart(2, "0")}` >=
+        todayIso(readAt)
+    : parsed.localDateTime
+      ? parsed.localDateTime > localDateTime(readAt)
+      : parsed.timestamp > readAt.getTime();
 }

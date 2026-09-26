@@ -43,7 +43,7 @@ function isPublicSchemaName(name: string): name is PublicSchemaName {
  * name. `io: "input"` leaves objects open (no `additionalProperties: false`),
  * so adding a field is not a breaking change for strict validators.
  */
-export function publicJsonSchema(name: string): Record<string, unknown> | null {
+export function publicJsonSchema(name: string) {
   if (!isPublicSchemaName(name)) {
     return null;
   }

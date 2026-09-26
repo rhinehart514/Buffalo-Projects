@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { PublicLegalPage } from "@/components/public/PublicLegalPage";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy • Buffalo Projects",
+  title: "Privacy Policy",
   description: "Privacy Policy for Buffalo Projects.",
 };
 

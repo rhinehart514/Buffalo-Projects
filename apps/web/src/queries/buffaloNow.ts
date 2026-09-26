@@ -9,6 +9,7 @@ import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import type { LocalEventTiming } from "@/events/eventTiming";
 import type { PublicMapOpeningAttributes } from "@/map/types";
 import { createDerivedPublicOrganizationLookup } from "@/organizations/publicIndex";
+import { todayIso } from "@/time/buffaloDate";
 
 export interface BuffaloNowJob {
   readonly id: string;
@@ -173,7 +174,7 @@ function fallbackOrganizationSlug(value: string): string {
 
 /** Compile public domain truth for horizontal, accountless Buffalo surfaces. */
 export function getBuffaloNowProjection(
-  today = new Date().toISOString().slice(0, 10),
+  today = todayIso(),
   generatedAt = new Date().toISOString(),
   additionalEvents: readonly BuffaloNowEvent[] = [],
 ): BuffaloNowProjection {

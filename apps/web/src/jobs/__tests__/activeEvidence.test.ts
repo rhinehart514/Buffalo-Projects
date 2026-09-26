@@ -26,7 +26,7 @@ describe("active evidence gate", () => {
     ).toBe(false);
   });
 
-  it("keeps an exact date active through its UTC deadline day", () => {
+  it("keeps an exact date active through its Buffalo deadline day", () => {
     expect(
       isPostingActiveAtRead(
         { freshness: "current", deadline: "2026-08-10" },
@@ -36,13 +36,13 @@ describe("active evidence gate", () => {
     expect(
       isPostingActiveAtRead(
         { freshness: "current", deadline: "2026-08-10" },
-        new Date("2026-08-11T00:00:00.000Z"),
+        new Date("2026-08-11T04:00:00.000Z"),
       ),
     ).toBe(false);
     expect(parseActiveDeadline("2024-02-29")?.dateOnly).toBe(true);
   });
 
-  it("requires strict valid ISO datetimes with an explicit timezone", () => {
+  it("accepts zoned and Buffalo-local ISO datetimes", () => {
     expect(
       isPostingActiveAtRead(
         { freshness: "current", deadline: "2026-08-10T13:00:00Z" },
@@ -60,10 +60,11 @@ describe("active evidence gate", () => {
         { freshness: "current", deadline: "2026-08-10T13:00:00" },
         READ_AT,
       ),
-    ).toBe(false);
+    ).toBe(true);
   });
 
-  it("rejects normalized-impossible dates, times, offsets, and human dates", () => {
+  it("accepts written calendar dates and rejects impossible dates, times, and offsets", () => {
+    expect(parseActiveDeadline("August 10, 2026")?.dateOnly).toBe(true);
     const invalid = [
       "2026-02-29",
       "2026-04-31",
@@ -72,7 +73,6 @@ describe("active evidence gate", () => {
       "2026-08-10T23:59:60Z",
       "2026-08-10T23:59:00+24:00",
       "2026-08-10 23:59 ET",
-      "August 10, 2026",
     ];
 
     for (const deadline of invalid) {

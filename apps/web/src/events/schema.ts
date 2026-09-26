@@ -142,7 +142,6 @@ export const EventsArtifactSchema = z.object({
   records: z.array(EventSourceRecordSchema),
 });
 
-export type EventsArtifact = z.infer<typeof EventsArtifactSchema>;
 
 /**
  * A source record after identity resolution: the shape Buffalo publishes.
@@ -156,7 +155,10 @@ export const PublishedEventSchema = EventSourceRecordSchema.safeExtend({
     .describe("When Buffalo Projects last read the source."),
   occurrenceDates: z
     .array(isoDate)
-    .describe("Every date named in dateOrCadence, ascending."),
+    .describe("Every occurrence start date in dateOrCadence, ascending."),
+  rangeEndDate: isoDate
+    .nullable()
+    .describe("Last date of a continuous multi-day event, if any."),
   seriesId: z.string().min(1),
   source: SourceIdentitySchema,
   organization: OrganizationIdentitySchema,
@@ -186,9 +188,6 @@ export const EventsSnapshotCoverageSchema = z.object({
   placeCount: z.number().int().min(0),
 });
 
-export type EventsSnapshotCoverage = z.infer<
-  typeof EventsSnapshotCoverageSchema
->;
 
 export const PublishedEventsSnapshotSchema = z.object({
   schemaVersion: z.literal(1),
