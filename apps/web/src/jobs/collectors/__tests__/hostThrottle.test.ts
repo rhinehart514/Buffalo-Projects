@@ -78,27 +78,30 @@ describe("HostThrottle", () => {
 
   it("spaces request starts and keeps other groups independent", async () => {
     const clock = virtualClock();
-    const limits: Record<string, HostLimit> = {
-      "wd5.myworkdayjobs.com": { concurrency: 4, minIntervalMs: 250 },
-      "boards-api.greenhouse.io": { concurrency: 4, minIntervalMs: 0 },
-    };
-    const throttle = new HostThrottle(
-      (group) => limits[group] as HostLimit,
-      clock,
-    );
-    const starts: Record<string, number[]> = { wd5: [], gh: [] };
+    const limits = new Map<string, HostLimit>([
+      ["wd5.myworkdayjobs.com", { concurrency: 4, minIntervalMs: 250 }],
+      ["boards-api.greenhouse.io", { concurrency: 4, minIntervalMs: 0 }],
+    ]);
+    const throttle = new HostThrottle((group) => {
+      const limit = limits.get(group);
+      if (!limit) {
+        throw new Error(`Missing test throttle policy for ${group}`);
+      }
+      return limit;
+    }, clock);
+    const starts = { wd5: Array<number>(), gh: Array<number>() };
     await Promise.all([
       ...WD5.map((host) =>
         throttle.run(host, async () => {
-          starts["wd5"]?.push(clock.now());
+          starts.wd5.push(clock.now());
         }),
       ),
       throttle.run("boards-api.greenhouse.io", async () => {
-        starts["gh"]?.push(clock.now());
+        starts.gh.push(clock.now());
       }),
     ]);
-    expect(starts["wd5"]).toEqual([0, 250, 500, 750]);
-    expect(starts["gh"]?.[0]).toBeLessThanOrEqual(750);
+    expect(starts.wd5).toEqual([0, 250, 500, 750]);
+    expect(starts.gh[0]).toBeLessThanOrEqual(750);
   });
 });
 

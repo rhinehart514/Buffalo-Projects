@@ -57,9 +57,7 @@ const facts = z.object({
 });
 const SavedEventAlertSchema = z.object({
   kinds: z.array(z.enum(["moved", "venue-changed", "cancelled", "withdrawn"])),
-  savedItemId: z.custom<`event:${string}`>(
-    (value) => typeof value === "string" && value.startsWith("event:"),
-  ),
+  savedItemId: z.templateLiteral(["event:", z.string()]),
   currentEventId: z.string().nullable(),
   name: z.string(),
   before: facts.nullable(),

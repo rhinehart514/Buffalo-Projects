@@ -1,211 +1,572 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+import { useState, type CSSProperties } from "react";
 
+import { compactPay } from "./compactPay";
 import styles from "./MapSearchResults.module.css";
-import type {
-  ClarificationAnswers,
-  CriterionCheck,
-  OrganizationResult,
-  PublicSearchResult,
+import {
+  criterionLabel,
+  isRemovableCriterion,
+  type ClarificationAnswers,
+  type OrganizationResult,
+  type PublicSearchCriterion,
+  type PublicSearchResponse,
+  type PublicSearchResult,
+  type RemovableCriterion,
+  type SearchImage,
 } from "./searchContract";
+import type { PublicMapLayer } from "./types";
 import type { MapSearchState } from "./useMapSearch";
 
+import { useSaveSearch } from "@/alerts/SaveSearchButton";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button } from "@/components/ui/Button";
-import { Check, Minus, X } from "@/icons";
+import { ArrowRight, BellSimple, ChevronRight, X } from "@/icons";
 
-const BASIS_COPY: Record<NonNullable<CriterionCheck["basis"]>, string> = {
-  posting: "stated in the posting",
-  classified: "classified by Jev from the posting",
-  judged: "judged by Jev for this search",
+/** Rows (or employers) a group shows before "Show all". */
+const GROUP_ROWS = 5;
+const NUMERALS = ["I", "II", "III"] as const;
+
+type GroupKind = PublicSearchResult["kind"];
+type Noun = readonly [one: string, many: string];
+type Listing = Exclude<PublicSearchResult, OrganizationResult>;
+
+const GROUP_COPY: Record<GroupKind, { label: string; noun: Noun }> = {
+  place: { label: "Places", noun: ["place", "places"] },
+  event: { label: "Events", noun: ["event", "events"] },
+  organization: { label: "Jobs", noun: ["job", "jobs"] },
 };
 
-const STATUS_COPY: Record<CriterionCheck["status"], string> = {
-  met: "Meets",
-  unmet: "Does not meet",
-  unknown: "Not stated",
-};
+const MONTH_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  timeZone: "UTC",
+});
 
-function CheckIcon({ status }: { status: CriterionCheck["status"] }) {
-  if (status === "met") {
-    return <Check aria-hidden weight="bold" />;
-  }
-  return status === "unmet" ? (
-    <X aria-hidden weight="bold" />
-  ) : (
-    <Minus aria-hidden weight="bold" />
-  );
-}
+type ClarifyHandler = <K extends keyof ClarificationAnswers>(
+  id: K,
+  value: ClarificationAnswers[K],
+) => void;
 
-/** "Why this matched": one chip per criterion, from the typed checks. */
-export function CriterionChips({
-  checks,
-}: {
-  checks: readonly CriterionCheck[];
-}) {
-  if (!checks.length) {
-    return null;
-  }
-  return (
-    <ul className={styles["chips"]} aria-label="Why this matched">
-      {checks.map((check) => {
-        const basis = check.basis ? BASIS_COPY[check.basis] : null;
-        return (
-          <li
-            key={check.criterion}
-            className={styles["chip"]}
-            data-status={check.status}
-            data-basis={check.basis ?? undefined}
-            title={basis ?? undefined}
-          >
-            <CheckIcon status={check.status} />
-            <span className={styles["srOnly"]}>
-              {STATUS_COPY[check.status]}:{" "}
-            </span>
-            {check.label}
-            {basis ? (
-              <span className={styles["srOnly"]}> ({basis})</span>
-            ) : null}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function relevanceLabel(result: { relevance: { score: number } | null }) {
-  return result.relevance
-    ? `${Math.round(result.relevance.score * 100)}% fit`
-    : null;
-}
-
-function OrganizationRow({
-  result,
-  onSelect,
-}: {
-  result: OrganizationResult;
+interface Selection {
+  selectedId: string | null;
   onSelect: (id: string) => void;
+}
+
+function count(value: number, [one, many]: Noun) {
+  return `${value.toLocaleString("en-US")} ${value === 1 ? one : many}`;
+}
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0] ?? "")
+    .join("")
+    .toUpperCase();
+}
+
+/** Month over day, the way a printed ticket reads. */
+function DateTile({
+  date,
+  selected,
+}: {
+  date: string | null;
+  selected: boolean;
 }) {
-  const more = result.matchingOpenings - result.postings.length;
+  const valid = date !== null && /^\d{4}-\d{2}-\d{2}/.test(date);
   return (
-    <li className={styles["result"]} data-kind="organization">
-      <Button
-        type="button"
-        variant="ghost"
-        size="content"
-        className={styles["resultHeading"]}
-        onClick={() => onSelect(result.id)}
-        data-map-item-id={result.id}
-      >
-        <strong>{result.title}</strong>
-        <span>
-          {result.matchingOpenings
-            ? `${result.matchingOpenings.toLocaleString("en-US")} of ${result.totalOpenings.toLocaleString("en-US")} ${result.totalOpenings === 1 ? "opening matches" : "openings match"}`
-            : `${result.totalOpenings.toLocaleString("en-US")} open ${result.totalOpenings === 1 ? "role" : "roles"}`}
-        </span>
-      </Button>
-      {result.postings.length ? (
-        <ol className={styles["postings"]}>
-          {result.postings.map((posting) => (
-            <li key={posting.id} className={styles["posting"]}>
-              <div className={styles["postingHeading"]}>
-                <Link href={posting.detailPath}>{posting.title}</Link>
-                {relevanceLabel(posting) ? (
-                  <small>{relevanceLabel(posting)}</small>
-                ) : null}
-              </div>
-              <span className={styles["postingMeta"]}>
-                {[posting.location, posting.pay].filter(Boolean).join(" · ")}
-              </span>
-              <CriterionChips checks={posting.checks} />
+    <span className={styles["dateTile"]} data-selected={selected || undefined}>
+      {valid ? (
+        <>
+          <small>
+            {MONTH_FORMATTER.format(new Date(`${date.slice(0, 10)}T12:00:00Z`))}
+          </small>
+          {Number(date.slice(8, 10))}
+        </>
+      ) : (
+        <small>Ongoing</small>
+      )}
+    </span>
+  );
+}
+
+function Mark({ image, name }: { image: SearchImage | null; name: string }) {
+  return (
+    <span className={styles["mark"]} data-logo={Boolean(image) || undefined}>
+      {image ? (
+        <Image src={image.src} alt="" width={36} height={36} sizes="36px" />
+      ) : (
+        initials(name)
+      )}
+    </span>
+  );
+}
+
+function Filters({
+  criteria,
+  total,
+  onRemove,
+}: {
+  criteria: readonly PublicSearchCriterion[];
+  total: number;
+  onRemove: (id: RemovableCriterion) => void;
+}) {
+  const removable = criteria.filter(isRemovableCriterion);
+  return (
+    <div className={styles["filters"]}>
+      {removable.length ? (
+        <ul className={styles["chips"]} aria-label="Filters">
+          {removable.map((criterion, index) => (
+            <li
+              key={criterion.id}
+              className={styles["chip"]}
+              style={{ "--index": index } as CSSProperties}
+            >
+              {criterionLabel(criterion)}
+              <Button
+                type="button"
+                variant="ghost"
+                size="content"
+                onClick={() => onRemove(criterion.id)}
+                aria-label={`Remove ${criterionLabel(criterion)}`}
+              >
+                <X aria-hidden />
+              </Button>
             </li>
           ))}
-        </ol>
+        </ul>
       ) : null}
-      {more > 0 ? (
-        <p className={styles["more"]}>
-          {`${more.toLocaleString("en-US")} more matching ${more === 1 ? "opening" : "openings"}`}
-        </p>
-      ) : null}
-    </li>
+      <span className={styles["total"]}>
+        {count(total, ["result", "results"])}
+      </span>
+    </div>
+  );
+}
+
+function GroupHeading({
+  id,
+  numeral,
+  label,
+  size,
+}: {
+  id: string;
+  numeral: string;
+  label: string;
+  size: number;
+}) {
+  return (
+    <header className={styles["groupHeading"]}>
+      <span className={styles["numeral"]} aria-hidden>
+        {numeral}
+      </span>
+      <h2 id={id}>{label}</h2>
+      <span className={styles["groupCount"]}>
+        {size.toLocaleString("en-US")}
+      </span>
+    </header>
+  );
+}
+
+function ShowAll({
+  hidden,
+  noun,
+  onShow,
+}: {
+  hidden: number;
+  noun: Noun;
+  onShow: () => void;
+}) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="content"
+      className={styles["showAll"]}
+      onClick={onShow}
+    >
+      {`Show ${hidden.toLocaleString("en-US")} more ${hidden === 1 ? noun[0] : noun[1]}`}
+      <ArrowRight aria-hidden />
+    </Button>
+  );
+}
+
+/** The best place with a photo leads its group; the photo carries it. */
+function PlaceLead({
+  result,
+  image,
+  selectedId,
+  onSelect,
+}: Selection & { result: Listing; image: SearchImage }) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="content"
+      className={styles["lead"]}
+      data-selected={result.id === selectedId || undefined}
+      onClick={() => onSelect(result.id)}
+      data-map-item-id={result.id}
+    >
+      <span className={styles["leadPhoto"]}>
+        <Image src={image.src} alt={image.alt} fill sizes="420px" />
+        <span className={styles["glassBar"]}>
+          <span className={styles["glassText"]}>
+            <strong>{result.title}</strong>
+            <span>
+              {[result.location, result.organization]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </span>
+          <span className={styles["glassAction"]} aria-hidden>
+            <ArrowRight />
+          </span>
+        </span>
+      </span>
+    </Button>
   );
 }
 
 function ListingRow({
   result,
+  selectedId,
   onSelect,
-}: {
-  result: Exclude<PublicSearchResult, OrganizationResult>;
-  onSelect: (id: string) => void;
-}) {
+  index,
+}: Selection & { result: Listing; index: number }) {
+  const selected = result.id === selectedId;
+  const meta =
+    result.kind === "event"
+      ? [result.when, result.location]
+      : [result.location, result.organization];
   return (
-    <li className={styles["result"]} data-kind={result.kind}>
-      <Button
-        type="button"
-        variant="ghost"
-        size="content"
-        className={styles["resultHeading"]}
-        onClick={() => onSelect(result.id)}
-        data-map-item-id={result.id}
-      >
-        <strong>{result.title}</strong>
-        <span>
-          {[result.organization, result.location].filter(Boolean).join(" · ")}
+    <li
+      className={styles["row"]}
+      data-selected={selected || undefined}
+      style={{ "--index": index } as CSSProperties}
+    >
+      {result.kind === "event" ? (
+        <DateTile date={result.date} selected={selected} />
+      ) : null}
+      <span className={styles["body"]}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="content"
+          className={styles["title"]}
+          onClick={() => onSelect(result.id)}
+          data-map-item-id={result.id}
+          aria-current={selected || undefined}
+        >
+          {result.title}
+        </Button>
+        <span className={styles["meta"]}>
+          {meta.filter(Boolean).join(" · ")}
         </span>
-        {relevanceLabel(result) ? (
-          <small>{relevanceLabel(result)}</small>
-        ) : null}
-      </Button>
-      <CriterionChips checks={result.checks} />
+      </span>
+      {result.image ? (
+        <span className={styles["thumb"]}>
+          <Image src={result.image.src} alt="" fill sizes="44px" />
+        </span>
+      ) : null}
     </li>
   );
 }
 
-/** The answered search: interpretation, one clarifying question, and results. */
-export function MapSearchResults({
-  state,
+function ListingGroup({
+  kind,
+  results,
+  numeral,
+  selectedId,
+  onSelect,
+}: Selection & {
+  kind: "event" | "place";
+  results: readonly Listing[];
+  numeral: string;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const leadIndex =
+    kind === "place" ? results.findIndex((result) => result.image) : -1;
+  const lead = leadIndex >= 0 ? results[leadIndex] : undefined;
+  const rest = lead
+    ? results.filter((_, index) => index !== leadIndex)
+    : results;
+  const shown = expanded ? rest : rest.slice(0, GROUP_ROWS);
+  const { label, noun } = GROUP_COPY[kind];
+  const headingId = `search-group-${kind}`;
+  return (
+    <section className={styles["group"]} aria-labelledby={headingId}>
+      <GroupHeading
+        id={headingId}
+        numeral={numeral}
+        label={label}
+        size={results.length}
+      />
+      {lead?.image ? (
+        <PlaceLead
+          result={lead}
+          image={lead.image}
+          selectedId={selectedId}
+          onSelect={onSelect}
+        />
+      ) : null}
+      {shown.length ? (
+        <ol className={styles["panel"]}>
+          {shown.map((result, index) => (
+            <ListingRow
+              key={result.id}
+              result={result}
+              index={index}
+              selectedId={selectedId}
+              onSelect={onSelect}
+            />
+          ))}
+        </ol>
+      ) : null}
+      {rest.length > shown.length ? (
+        <ShowAll
+          hidden={rest.length - shown.length}
+          noun={noun}
+          onShow={() => setExpanded(true)}
+        />
+      ) : null}
+    </section>
+  );
+}
+
+function EmployerPanel({
+  result,
+  index,
+  selectedId,
+  onSelect,
+}: Selection & { result: OrganizationResult; index: number }) {
+  const selected = result.id === selectedId;
+  const matching = result.matchingOpenings || result.postings.length;
+  return (
+    <li
+      className={styles["employer"]}
+      data-selected={selected || undefined}
+      style={{ "--index": index } as CSSProperties}
+    >
+      <Button
+        type="button"
+        variant="ghost"
+        size="content"
+        className={styles["employerHeading"]}
+        onClick={() => onSelect(result.id)}
+        data-map-item-id={result.id}
+        aria-current={selected || undefined}
+      >
+        <Mark image={result.logo} name={result.title} />
+        <span className={styles["body"]}>
+          <strong>{result.title}</strong>
+          <span className={styles["meta"]}>
+            {[
+              matching
+                ? `${matching.toLocaleString("en-US")} matching`
+                : count(result.totalOpenings, ["opening", "openings"]),
+              result.location,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </span>
+        <ChevronRight aria-hidden />
+      </Button>
+      {result.postings.length ? (
+        <ol className={styles["postings"]}>
+          {result.postings.map((posting) => (
+            <li key={posting.id} className={styles["posting"]}>
+              <span className={styles["body"]}>
+                <Link href={posting.detailPath} className={styles["title"]}>
+                  {posting.title}
+                </Link>
+                <span className={styles["meta"]}>{posting.location}</span>
+              </span>
+              <span
+                className={styles["pay"]}
+                data-unstated={!posting.pay || undefined}
+                title={posting.pay ?? undefined}
+              >
+                {posting.pay ? compactPay(posting.pay) : "Pay not listed"}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </li>
+  );
+}
+
+function JobGroup({
+  results,
+  numeral,
+  selectedId,
+  onSelect,
+}: Selection & { results: readonly OrganizationResult[]; numeral: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const shown = expanded ? results : results.slice(0, GROUP_ROWS);
+  const jobs = results.reduce(
+    (sum, result) =>
+      sum + Math.max(result.matchingOpenings, result.postings.length),
+    0,
+  );
+  const headingId = "search-group-organization";
+  return (
+    <section className={styles["group"]} aria-labelledby={headingId}>
+      <GroupHeading id={headingId} numeral={numeral} label="Jobs" size={jobs} />
+      <ol className={styles["employers"]}>
+        {shown.map((result, index) => (
+          <EmployerPanel
+            key={result.id}
+            result={result}
+            index={index}
+            selectedId={selectedId}
+            onSelect={onSelect}
+          />
+        ))}
+      </ol>
+      {results.length > shown.length ? (
+        <ShowAll
+          hidden={results.length - shown.length}
+          noun={["employer", "employers"]}
+          onShow={() => setExpanded(true)}
+        />
+      ) : null}
+    </section>
+  );
+}
+
+/** Results by kind, groups in the order their best result ranks. */
+function groupResults(results: readonly PublicSearchResult[]) {
+  const organizations: OrganizationResult[] = [];
+  const listings = new Map<"event" | "place", Listing[]>();
+  const order: GroupKind[] = [];
+  for (const result of results) {
+    if (!order.includes(result.kind)) {
+      order.push(result.kind);
+    }
+    if (result.kind === "organization") {
+      organizations.push(result);
+    } else {
+      listings.set(result.kind, [...(listings.get(result.kind) ?? []), result]);
+    }
+  }
+  return { order, organizations, listings };
+}
+
+function resultTotal(results: readonly PublicSearchResult[]) {
+  return results.reduce(
+    (sum, result) =>
+      sum +
+      (result.kind === "organization"
+        ? Math.max(result.matchingOpenings, result.postings.length, 1)
+        : 1),
+    0,
+  );
+}
+
+function SaveSearchCard({
+  query,
+  layers,
+}: {
+  query: string;
+  layers: readonly PublicMapLayer[];
+}) {
+  const { state, label, save } = useSaveSearch(query, layers);
+  return (
+    <div className={styles["saveCard"]}>
+      <span className={styles["saveIcon"]} aria-hidden>
+        <BellSimple weight={state === "saved" ? "fill" : "regular"} />
+      </span>
+      <span className={styles["body"]}>
+        <strong>Save this search</strong>
+        <span className={styles["meta"]} role="status">
+          {state === "idle" ? "Get an email when a match is posted." : label}
+        </span>
+      </span>
+      <Button
+        type="button"
+        variant="primary"
+        size="sm"
+        onClick={() => void save()}
+        disabled={state === "saving" || state === "saved"}
+      >
+        {state === "saved" ? "Saved" : "Save"}
+      </Button>
+    </div>
+  );
+}
+
+function NoResults({
+  response,
+  layers,
+  onRemove,
+}: {
+  response: PublicSearchResponse;
+  layers: readonly PublicMapLayer[];
+  onRemove: (id: RemovableCriterion) => void;
+}) {
+  const filters = response.criteria.filter(isRemovableCriterion).length;
+  return (
+    <div className={styles["noResults"]}>
+      <div className={styles["noResultsCopy"]}>
+        <h2>No results</h2>
+        <p>
+          {filters > 1
+            ? `Nothing published matches all ${filters.toLocaleString("en-US")} filters.`
+            : "Nothing published matches this search yet."}
+        </p>
+      </div>
+      {response.relaxations.length ? (
+        <ul className={styles["panel"]} aria-label="Search without a filter">
+          {response.relaxations.map((relaxation) => (
+            <li key={relaxation.id}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="content"
+                className={styles["wayOut"]}
+                onClick={() => onRemove(relaxation.id)}
+              >
+                <span>{`Without ${relaxation.label}`}</span>
+                <span className={styles["meta"]}>
+                  {count(relaxation.count, ["result", "results"])}
+                </span>
+                <ArrowRight aria-hidden />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <SaveSearchCard query={response.query} layers={layers} />
+    </div>
+  );
+}
+
+function Answer({
+  response,
+  layers,
+  selectedId,
   onSelect,
   onClarify,
-  onRetry,
-}: {
-  state: Exclude<MapSearchState, { status: "idle" }>;
-  onSelect: (id: string) => void;
-  onClarify: <K extends keyof ClarificationAnswers>(
-    id: K,
-    value: ClarificationAnswers[K],
-  ) => void;
-  onRetry: () => void;
+  onRemove,
+}: Selection & {
+  response: PublicSearchResponse;
+  layers: readonly PublicMapLayer[];
+  onClarify: ClarifyHandler;
+  onRemove: (id: RemovableCriterion) => void;
 }) {
-  if (state.status === "loading") {
-    return (
-      <div className={styles["status"]} role="status">
-        <RocketLoader compact message="Reading your search" />
-      </div>
-    );
-  }
-  if (state.status === "error") {
-    return (
-      <div className={styles["status"]} role="alert">
-        <p>Search could not finish.</p>
-        <Button
-          type="button"
-          variant="primary"
-          size="content"
-          onClick={onRetry}
-        >
-          Try again
-        </Button>
-      </div>
-    );
-  }
-  const { response } = state;
   const { clarification } = response;
+  const { order, organizations, listings } = groupResults(response.results);
   return (
-    <section className={styles["answer"]} aria-label="Search results">
-      <p className={styles["interpretation"]} aria-live="polite">
-        {response.interpretation}
-      </p>
+    <>
+      <Filters
+        criteria={response.criteria}
+        total={resultTotal(response.results)}
+        onRemove={onRemove}
+      />
       {clarification ? (
         <div
           className={styles["clarification"]}
@@ -235,25 +596,97 @@ export function MapSearchResults({
           </div>
         </div>
       ) : null}
-      {response.results.length ? (
-        <ol className={styles["results"]}>
-          {response.results.map((result) =>
-            result.kind === "organization" ? (
-              <OrganizationRow
-                key={result.id}
-                result={result}
-                onSelect={onSelect}
-              />
-            ) : (
-              <ListingRow key={result.id} result={result} onSelect={onSelect} />
-            ),
-          )}
-        </ol>
+      {order.length ? (
+        order.map((kind, index) => {
+          const numeral = NUMERALS[index] ?? String(index + 1);
+          return kind === "organization" ? (
+            <JobGroup
+              key={kind}
+              results={organizations}
+              numeral={numeral}
+              selectedId={selectedId}
+              onSelect={onSelect}
+            />
+          ) : (
+            <ListingGroup
+              key={kind}
+              kind={kind}
+              results={listings.get(kind) ?? []}
+              numeral={numeral}
+              selectedId={selectedId}
+              onSelect={onSelect}
+            />
+          );
+        })
       ) : (
-        <p className={styles["empty"]}>
-          Nothing published matches that yet. Try fewer requirements.
-        </p>
+        <NoResults response={response} layers={layers} onRemove={onRemove} />
       )}
+    </>
+  );
+}
+
+/**
+ * The answered search: the filters it applied, then results grouped by kind.
+ * While the next answer loads, the last one fades out and the rocket builds
+ * in the middle of the rail.
+ */
+export function MapSearchResults({
+  state,
+  layers,
+  selectedId,
+  onSelect,
+  onClarify,
+  onRemove,
+  onRetry,
+}: Selection & {
+  state: Exclude<MapSearchState, { status: "idle" }>;
+  layers: readonly PublicMapLayer[];
+  onClarify: ClarifyHandler;
+  onRemove: (id: RemovableCriterion) => void;
+  onRetry: () => void;
+}) {
+  if (state.status === "error") {
+    return (
+      <div className={styles["status"]} role="alert">
+        <p>Search could not finish.</p>
+        <Button
+          type="button"
+          variant="primary"
+          size="content"
+          onClick={onRetry}
+        >
+          Try again
+        </Button>
+      </div>
+    );
+  }
+  const response = state.status === "ready" ? state.response : state.previous;
+  return (
+    <section
+      // A new key replays the motion: the old answer leaves, the new one rises.
+      key={state.status}
+      className={styles["answer"]}
+      aria-label="Search results"
+      aria-busy={state.status === "loading" || undefined}
+      data-state={state.status}
+    >
+      {response ? (
+        <div className={styles["answerBody"]}>
+          <Answer
+            response={response}
+            layers={layers}
+            selectedId={selectedId}
+            onSelect={onSelect}
+            onClarify={onClarify}
+            onRemove={onRemove}
+          />
+        </div>
+      ) : null}
+      {state.status === "loading" ? (
+        <div className={styles["loading"]}>
+          <RocketLoader compact message="Searching" />
+        </div>
+      ) : null}
     </section>
   );
 }

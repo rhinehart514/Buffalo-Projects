@@ -778,13 +778,14 @@ export async function searchBuildersForDiscovery(
 ): Promise<DiscoverySearchResult> {
   const limit = Math.min(Math.max(input.limit ?? 20, 1), 100);
   const offset = Math.max(input.offset ?? 0, 0);
+  const queryFilters = input.query
+    ? await parseDiscoveryQuery(
+        input.query,
+        run === undefined ? jevRunner() : run,
+      )
+    : {};
   const parsedFilters = normalizeParsedFilters({
-    ...(input.query
-      ? await parseDiscoveryQuery(
-          input.query,
-          run === undefined ? jevRunner() : run,
-        )
-      : {}),
+    ...queryFilters,
     ...input,
   });
   const orgType = input.orgType ?? "recruiter";

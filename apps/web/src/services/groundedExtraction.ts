@@ -34,7 +34,7 @@ export function isQuoted(quote: string, source: string): boolean {
 
 export interface ExtractionCache {
   read(key: string): Promise<CachedJsonValue | undefined>;
-  write(key: string, value: unknown): Promise<void>;
+  write(key: string, value: CachedJsonValue): Promise<void>;
 }
 
 /** One JSON file per decision; CI persists the directory between runs. */
@@ -43,7 +43,9 @@ export function fileExtractionCache(directory: string): ExtractionCache {
   return {
     async read(key) {
       try {
-        return cachedJsonSchema.parse(JSON.parse(await readFile(path(key), "utf8")));
+        return cachedJsonSchema.parse(
+          JSON.parse(await readFile(path(key), "utf8")),
+        );
       } catch {
         return undefined;
       }

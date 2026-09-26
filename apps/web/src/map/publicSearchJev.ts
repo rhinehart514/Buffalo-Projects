@@ -10,6 +10,7 @@ import {
   intentFilters,
   normalizePublicSearchIntent,
   rankPublicMapItems,
+  removeCriteria,
   SEARCH_EMPLOYMENT_TYPES,
   SEARCH_GOALS,
   SEARCH_SECTORS,
@@ -30,6 +31,9 @@ import {
   type CriterionCheck,
   type PublicSearchRequest,
   type PublicSearchResponse,
+  type RemovableCriterion,
+  criterionLabel,
+  isRemovableCriterion,
 } from "./searchContract";
 import {
   checkHits,
@@ -474,10 +478,7 @@ function clip(value: string | null | undefined, length: number): string | null {
 }
 
 /** What Jev reads about one result: published fields only. */
-function listing(
-  catalog: SearchCatalog,
-  hit: PublicSearchHit,
-): Record<string, JsonValue> {
+function listing(catalog: SearchCatalog, hit: PublicSearchHit): JsonValue {
   const item = catalog.item(hit.itemId);
   const opening = catalog.opening(hit);
   if (opening && item) {
@@ -695,7 +696,10 @@ export async function rerankPublicSearchHits(
 export type PublicMapSearch = Pick<
   PublicSearchRequest,
   "query" | "history" | "layers" | "limit"
-> & { clarified?: ClarificationAnswers };
+> & {
+  clarified?: ClarificationAnswers;
+  removed?: readonly RemovableCriterion[];
+};
 
 /**
  * A question is worth asking only when its answer filters what the person
@@ -717,11 +721,37 @@ function isMaterial(
   );
 }
 
+/** Enough to count what a removed filter would bring back. */
+const RELAXATION_LIMIT = 100;
+
+/** Filters that would bring results back, with how many each one hides. */
+function relaxations(
+  items: readonly PublicMapItem[],
+  catalog: SearchCatalog,
+  intent: PublicSearchIntent,
+  layers: readonly PublicMapLayer[],
+  now: Date,
+): PublicSearchResponse["relaxations"] {
+  return intent.criteria.filter(isRemovableCriterion).flatMap((criterion) => {
+    const relaxed = removeCriteria(intent, [criterion.id]);
+    const count = groupSearchResults(
+      catalog,
+      checkHits(catalog, rankPublicMapItems(items, relaxed, layers), relaxed),
+      RELAXATION_LIMIT,
+      now,
+    ).length;
+    return count
+      ? [{ id: criterion.id, label: criterionLabel(criterion), count }]
+      : [];
+  });
+}
+
 /** Interpret, retrieve postings, (when Jev interpreted) judge, and group. */
 export async function searchPublicMap(
   search: PublicMapSearch,
   items: readonly PublicMapItem[],
   jev: PublicSearchJev,
+  now: Date = new Date(),
 ): Promise<PublicSearchResponse> {
   const clarified = search.clarified ?? {};
   const interpreted = await interpretPublicSearchQuery(
@@ -729,7 +759,10 @@ export async function searchPublicMap(
     search.history,
     jev,
   );
-  const intent = applyClarifications(interpreted.intent, clarified);
+  const intent = removeCriteria(
+    applyClarifications(interpreted.intent, clarified),
+    search.removed ?? [],
+  );
   const catalog = searchCatalog(items);
   let hits = checkHits(
     catalog,
@@ -762,6 +795,7 @@ export async function searchPublicMap(
     (id) =>
       clarified[id] === undefined && isMaterial(id, intent, search.layers),
   );
+  const results = groupSearchResults(catalog, hits, search.limit, now);
   return {
     query: intent.query,
     goal: intent.goal,
@@ -771,6 +805,9 @@ export async function searchPublicMap(
     criteria: intent.criteria,
     filters: intentFilters(intent),
     clarification: question ? clarification(question) : null,
-    results: groupSearchResults(catalog, hits, search.limit),
+    results,
+    relaxations: results.length
+      ? []
+      : relaxations(items, catalog, intent, search.layers, now),
   };
 }

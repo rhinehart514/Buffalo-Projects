@@ -116,3 +116,20 @@ export interface AlertsView {
   >;
   preferences: Pick<AlertPreferences, "frequency" | "savedEventAlerts">;
 }
+
+export const AlertsViewSchema = z.object({
+  searches: z.array(
+    SavedSearchSchema.pick({
+      id: true,
+      query: true,
+      layers: true,
+      createdAt: true,
+    }).extend({
+      interpretation: z.string(),
+    }),
+  ),
+  preferences: AlertPreferencesSchema.pick({
+    frequency: true,
+    savedEventAlerts: true,
+  }),
+}) satisfies z.ZodType<AlertsView>;

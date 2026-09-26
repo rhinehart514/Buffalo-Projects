@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
+import { PAGE_FIXTURE_DIR } from "../../tests/fixtures/events/pages/fixtures";
 
 import type { CollectorFetcher } from "@/jobs/collectors/types";
 import type { JevRunner } from "@/services/jev";
@@ -131,7 +132,7 @@ describe("event source detection", () => {
 
     const { detected, preview } = await detectAndPreview(
       feedUrl,
-      { [feedUrl]: fixture("pages/erie-county.html") },
+      { [feedUrl]: readFileSync(resolve(PAGE_FIXTURE_DIR, "erie-county.html"), "utf8") },
       jev.run,
     );
 

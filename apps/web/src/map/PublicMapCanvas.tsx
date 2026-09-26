@@ -58,6 +58,7 @@ export function PublicMapCanvas({
   onReady,
   onUnavailable,
   onViewportChange,
+  occludedLeft,
 }: {
   items: readonly PublicMapFieldItem[];
   temporalFocus: PublicMapTemporalFocus | null;
@@ -71,6 +72,8 @@ export function PublicMapCanvas({
   onReady: () => void;
   onUnavailable: () => void;
   onViewportChange: (bounds: PublicMapBounds) => void;
+  /** Width of the panel floating over the map's left edge, in pixels. */
+  occludedLeft: number;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -100,6 +103,7 @@ export function PublicMapCanvas({
   const [styleReady, setStyleReady] = useState(false);
   const itemsRef = useRef(items);
   const selectedIdRef = useRef(selectedId);
+  const occludedLeftRef = useRef(occludedLeft);
   const { placementRef: selectedPlacementRef, clearPopup } =
     useMapCanvasSelection({
       mapRef,
@@ -108,6 +112,7 @@ export function PublicMapCanvas({
       selectedId,
       detailsOpen,
       styleReady,
+      occludedLeftRef,
       onOpenDetails,
       onClearSelection,
     });
@@ -145,6 +150,29 @@ export function PublicMapCanvas({
   useEffect(() => {
     selectedIdRef.current = selectedId;
   }, [selectedId]);
+
+  // The camera centers on what stays visible beside a floating panel.
+  useEffect(() => {
+    occludedLeftRef.current = occludedLeft;
+    const map = mapRef.current;
+    if (!map) {
+      return;
+    }
+    const padding = map.getPadding();
+    if (padding.left === occludedLeft) {
+      return;
+    }
+    if (!styleReady) {
+      map.setPadding({ ...padding, left: occludedLeft });
+      return;
+    }
+    map.easeTo({
+      padding: { ...padding, left: occludedLeft },
+      duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? 0
+        : 300,
+    });
+  }, [occludedLeft, styleReady]);
 
   useEffect(() => {
     dataRef.current = featureCollections;
@@ -574,6 +602,12 @@ export function PublicMapCanvas({
       return;
     }
     mapRef.current = map;
+    map.setPadding({
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: occludedLeftRef.current,
+    });
     // The discovery list can change width without a window resize.
     const resizeObserver = !globalThis.ResizeObserver
       ? null

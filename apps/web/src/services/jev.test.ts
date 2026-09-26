@@ -113,11 +113,12 @@ describe("jev decisions", () => {
 
   it("spaces calls to stay under a per-minute limit", async () => {
     const waits: number[] = [];
+    // SAFETY: This timing-only fixture does not read answers and returns the SDK envelope.
     const run = vi.fn(async () => ({
       model: "jev-test",
       usage: { input_tokens: 0, output_tokens: 0 },
       answers: {},
-    })) as unknown as JevRunner;
+    })) as JevRunner;
     const limited = rateLimited(run, 1_200, async (ms) => {
       waits.push(ms);
     });

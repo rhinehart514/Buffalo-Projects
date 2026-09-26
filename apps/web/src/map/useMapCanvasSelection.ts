@@ -18,7 +18,11 @@ export function itemGeometries(
   return item.geometry ? [item.geometry] : [];
 }
 
-function focusMapItem(map: MapLibreMap, geometry: PublicMapGeometry): void {
+function focusMapItem(
+  map: MapLibreMap,
+  geometry: PublicMapGeometry,
+  occludedLeft: number,
+): void {
   const isNarrow = window.matchMedia("(max-width: 639px)").matches;
   map.easeTo({
     center: [...geometry.coordinates] as [number, number],
@@ -30,8 +34,8 @@ function focusMapItem(map: MapLibreMap, geometry: PublicMapGeometry): void {
       ? 0
       : 560,
     padding: isNarrow
-      ? { top: 48, right: 24, bottom: 96, left: 24 }
-      : { top: 72, right: 48, bottom: 72, left: 48 },
+      ? { top: 48, right: 24, bottom: 96, left: 24 + occludedLeft }
+      : { top: 72, right: 48, bottom: 72, left: 48 + occludedLeft },
   });
 }
 
@@ -115,6 +119,7 @@ export function useMapCanvasSelection({
   selectedId,
   detailsOpen,
   styleReady,
+  occludedLeftRef,
   onOpenDetails,
   onClearSelection,
 }: {
@@ -124,6 +129,7 @@ export function useMapCanvasSelection({
   selectedId: string | null;
   detailsOpen: boolean;
   styleReady: boolean;
+  occludedLeftRef: RefObject<number>;
   onOpenDetails: () => void;
   onClearSelection: () => void;
 }) {
@@ -152,9 +158,9 @@ export function useMapCanvasSelection({
     const geometry =
       placementRef.current?.geometry ?? itemGeometries(selected)[0];
     if (mapRef.current && styleReady && geometry) {
-      focusMapItem(mapRef.current, geometry);
+      focusMapItem(mapRef.current, geometry, occludedLeftRef.current);
     }
-  }, [itemsRef, mapRef, selectedId, styleReady]);
+  }, [itemsRef, mapRef, occludedLeftRef, selectedId, styleReady]);
 
   useEffect(() => {
     const geometry =

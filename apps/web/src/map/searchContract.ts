@@ -6,32 +6,18 @@
 
 import { z } from "zod";
 
-import { EmploymentTypeSchema, SECTORS, WORK_MODES } from "@/jobs/schema";
-
-/** Values a search may require, taken from the job contract minus `unknown`. */
-export const SEARCH_SECTORS = SECTORS.filter(
-  (
-    value,
-  ): value is Exclude<
-    (typeof SECTORS)[number],
-    "unknown" | "multi_sector_board"
-  > => value !== "unknown" && value !== "multi_sector_board",
-);
-export type SearchSector = (typeof SEARCH_SECTORS)[number];
-export const SEARCH_WORK_MODES = WORK_MODES.filter(
-  (value): value is Exclude<(typeof WORK_MODES)[number], "unknown"> =>
-    value !== "unknown",
-);
-export type SearchWorkMode = (typeof SEARCH_WORK_MODES)[number];
-export const SEARCH_EMPLOYMENT_TYPES = EmploymentTypeSchema.options.filter(
-  (
-    value,
-  ): value is Exclude<
-    (typeof EmploymentTypeSchema.options)[number],
-    "unknown"
-  > => value !== "unknown",
-);
-export type SearchEmploymentType = (typeof SEARCH_EMPLOYMENT_TYPES)[number];
+import {
+  SEARCH_SECTORS,
+  SEARCH_WORK_MODES,
+} from "@/queries/publicJobProjectionContract";
+export {
+  SEARCH_EMPLOYMENT_TYPES,
+  SEARCH_SECTORS,
+  SEARCH_WORK_MODES,
+  type SearchEmploymentType,
+  type SearchSector,
+  type SearchWorkMode,
+} from "@/queries/publicJobProjectionContract";
 export const SEARCH_GOALS = ["find", "make"] as const;
 export type SearchGoal = (typeof SEARCH_GOALS)[number];
 
@@ -41,7 +27,43 @@ export const PublicMapLayerSchema = z.enum(["job", "event", "place"]);
 export const PublicSearchModeSchema = z.enum(["jev", "local"]);
 export type PublicSearchMode = z.infer<typeof PublicSearchModeSchema>;
 
+/** Every criterion a search can read from a request. */
+export const CRITERION_IDS = [
+  "goal",
+  "type",
+  "role",
+  "location",
+  "work-mode",
+  "employment",
+  "sector",
+  "pay",
+  "entry-level",
+  "no-degree",
+  "beginner",
+  "exclude",
+] as const;
+export type CriterionId = (typeof CRITERION_IDS)[number];
+/** Criteria a person can remove; `role` is the query itself. */
+export const REMOVABLE_CRITERIA = CRITERION_IDS.filter(
+  (id): id is Exclude<CriterionId, "role"> => id !== "role",
+);
+export type RemovableCriterion = (typeof REMOVABLE_CRITERIA)[number];
+
+export function isRemovableCriterion(
+  criterion: PublicSearchCriterion,
+): criterion is PublicSearchCriterion & { id: RemovableCriterion } {
+  return (REMOVABLE_CRITERIA as readonly string[]).includes(criterion.id);
+}
+
+/** A criterion as a person reads it on its filter chip. */
+export function criterionLabel(criterion: PublicSearchCriterion): string {
+  return criterion.id === "location"
+    ? `Near ${criterion.value}`
+    : criterion.value;
+}
+
 export const PublicSearchCriterionSchema = z.object({
+  /** One of `CRITERION_IDS`; kept a string so saved searches stay readable. */
   id: z.string(),
   label: z.string(),
   value: z.string(),
@@ -74,7 +96,6 @@ export const CHECK_CRITERIA = [
   "beginner",
   "topic",
 ] as const;
-export type CheckCriterion = (typeof CHECK_CRITERIA)[number];
 
 /**
  * Where a check's answer came from. `posting`: stated in the posting or its
@@ -97,6 +118,10 @@ export type CriterionCheck = z.infer<typeof CriterionCheckSchema>;
 // ━━━ Results ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const score = z.number().int().min(1).max(100);
+
+/** A published image: an event's photo or flyer, a place's photo, a logo. */
+export const SearchImageSchema = z.object({ src: z.string(), alt: z.string() });
+export type SearchImage = z.infer<typeof SearchImageSchema>;
 
 export const SearchPostingSchema = z.object({
   id: z.string(),
@@ -121,6 +146,8 @@ export const OrganizationResultSchema = z.object({
   title: z.string(),
   path: z.string().nullable(),
   location: z.string(),
+  /** The organization's published logo mark. */
+  logo: SearchImageSchema.nullable(),
   score,
   /** The best judged relevance among its matching postings. */
   relevance: PublicSearchRelevanceSchema.nullable(),
@@ -137,6 +164,9 @@ const listingFields = {
   organization: z.string(),
   location: z.string(),
   date: z.string().nullable(),
+  /** Local start, such as "Mon, Oct 5 · 7 PM"; null for places and undated events. */
+  when: z.string().nullable(),
+  image: SearchImageSchema.nullable(),
   detailPath: z.string().nullable(),
   score,
   relevance: PublicSearchRelevanceSchema.nullable(),
@@ -200,10 +230,6 @@ export const CLARIFICATIONS = {
     options: Record<NonNullable<ClarificationAnswers[K]>, string>;
   };
 };
-
-export const CLARIFICATION_IDS = Object.keys(
-  CLARIFICATIONS,
-) as ClarificationId[];
 
 export const ClarificationSchema = z.object({
   id: z.enum(["resultType", "workMode", "entryLevel"]),
@@ -272,6 +298,12 @@ export const PublicSearchRequestSchema = z
       .default(100),
     history: z.array(PublicSearchTurnSchema).max(3).default([]),
     clarified: ClarificationAnswersSchema.default({}),
+    /** Criteria the person removed from this search. */
+    removed: z
+      .array(z.enum(REMOVABLE_CRITERIA))
+      .max(REMOVABLE_CRITERIA.length)
+      .transform((ids) => [...new Set(ids)])
+      .default([]),
   })
   .strict();
 export type PublicSearchRequest = z.infer<typeof PublicSearchRequestSchema>;
@@ -287,5 +319,13 @@ export const PublicSearchResponseSchema = z.object({
   /** One question when Jev was unsure about a decision that changes results. */
   clarification: ClarificationSchema.nullable(),
   results: z.array(PublicSearchResultSchema),
+  /** When nothing matches: how many results each removable filter hides. */
+  relaxations: z.array(
+    z.object({
+      id: z.enum(REMOVABLE_CRITERIA),
+      label: z.string(),
+      count: z.number().int().min(1),
+    }),
+  ),
 });
 export type PublicSearchResponse = z.infer<typeof PublicSearchResponseSchema>;
