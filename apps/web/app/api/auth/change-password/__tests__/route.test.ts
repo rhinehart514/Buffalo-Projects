@@ -1,13 +1,13 @@
 // oxlint-disable anti-slop/no-module-mocking -- auth route tests isolate Firebase and rate-limit boundaries.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { verifyAuth, enforceApiRateLimit, updateUser } = vi.hoisted(() => ({
-  verifyAuth: vi.fn(),
+const { verifyBuilderSubject, enforceApiRateLimit, updateUser } = vi.hoisted(() => ({
+  verifyBuilderSubject: vi.fn(),
   enforceApiRateLimit: vi.fn(),
   updateUser: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({ verifyAuth }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/middleware/rateLimit", () => ({ enforceApiRateLimit }));
 vi.mock("@/services/firebaseAdmin", () => ({ adminAuth: { updateUser } }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
@@ -28,7 +28,7 @@ describe("POST /api/auth/change-password", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     enforceApiRateLimit.mockResolvedValue({ allowed: true });
-    verifyAuth.mockResolvedValue({ uid: "builder-1", auth_time: Math.floor(Date.now() / 1000) - 30 });
+    verifyBuilderSubject.mockResolvedValue({ uid: "builder-1", authTime: Math.floor(Date.now() / 1000) - 30 });
     updateUser.mockResolvedValue(undefined);
   });
 
@@ -38,14 +38,14 @@ describe("POST /api/auth/change-password", () => {
       response: Response.json({ error: "Too many requests" }, { status: 429 }),
     });
     expect((await POST(request({ newPassword: "StrongPass1" }))).status).toBe(429);
-    expect(verifyAuth).not.toHaveBeenCalled();
+    expect(verifyBuilderSubject).not.toHaveBeenCalled();
 
-    verifyAuth.mockResolvedValueOnce(null);
+    verifyBuilderSubject.mockResolvedValueOnce(null);
     const missing = await POST(request({ newPassword: "StrongPass1" }));
     expect(missing.status).toBe(401);
     expect(await missing.json()).toEqual({ error: "Incorrect current password." });
 
-    verifyAuth.mockResolvedValueOnce({ uid: "builder-1", auth_time: Math.floor(Date.now() / 1000) - 301 });
+    verifyBuilderSubject.mockResolvedValueOnce({ uid: "builder-1", authTime: Math.floor(Date.now() / 1000) - 301 });
     const stale = await POST(request({ newPassword: "StrongPass1" }));
     expect(stale.status).toBe(401);
     expect(updateUser).not.toHaveBeenCalled();

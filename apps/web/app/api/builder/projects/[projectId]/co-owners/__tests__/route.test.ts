@@ -1,15 +1,15 @@
 // oxlint-disable anti-slop/no-module-mocking -- ownership tests isolate auth, project, and invitation boundaries.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { verifyAuth, resolveEditableProject, removeCoOwner, loggerError } =
+const { verifyBuilderSubject, resolveEditableProject, removeCoOwner, loggerError } =
   vi.hoisted(() => ({
-    verifyAuth: vi.fn(),
+    verifyBuilderSubject: vi.fn(),
     resolveEditableProject: vi.fn(),
     removeCoOwner: vi.fn(),
     loggerError: vi.fn(),
   }));
 
-vi.mock("@/lib/auth", () => ({ verifyAuth }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/services/projectService", () => ({ resolveEditableProject }));
 vi.mock("@/services/projectInviteService", () => ({ removeCoOwner }));
 vi.mock("@/utils/logger", () => ({ logger: { error: loggerError } }));
@@ -29,7 +29,7 @@ function request(uid?: string): Request {
 describe("DELETE /api/builder/projects/[projectId]/co-owners", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    verifyAuth.mockResolvedValue({
+    verifyBuilderSubject.mockResolvedValue({
       uid: "owner-1",
       email: "owner@example.com",
     });
@@ -42,7 +42,7 @@ describe("DELETE /api/builder/projects/[projectId]/co-owners", () => {
   });
 
   it("requires authentication and a target uid", async () => {
-    verifyAuth.mockResolvedValueOnce(null);
+    verifyBuilderSubject.mockResolvedValueOnce(null);
     const unauthorized = await DELETE(request("co-1"), params);
     expect(unauthorized.status).toBe(401);
     expect(unauthorized.headers.get("cache-control")).toBe("private, no-store");
@@ -72,7 +72,7 @@ describe("DELETE /api/builder/projects/[projectId]/co-owners", () => {
       isStorageOwner: false,
       project: { id: "project-1" },
     });
-    verifyAuth.mockResolvedValueOnce({ uid: "co-1" });
+    verifyBuilderSubject.mockResolvedValueOnce({ uid: "co-1" });
     const coOwnerRemovingAnother = await DELETE(request("co-2"), params);
     expect(coOwnerRemovingAnother.status).toBe(403);
     expect(removeCoOwner).not.toHaveBeenCalled();
@@ -84,7 +84,7 @@ describe("DELETE /api/builder/projects/[projectId]/co-owners", () => {
       isStorageOwner: false,
       project: { id: "project-1" },
     });
-    verifyAuth.mockResolvedValueOnce({ uid: "co-1" });
+    verifyBuilderSubject.mockResolvedValueOnce({ uid: "co-1" });
     const leaving = await DELETE(request("co-1"), params);
     expect(leaving.status).toBe(200);
     expect(await leaving.json()).toEqual({ success: true });

@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => {
   const ref = { delete: vi.fn(), set: vi.fn(), get: vi.fn() };
   const transaction = { get: vi.fn(), set: vi.fn(), update: vi.fn() };
   return {
-    verifyAuth: vi.fn(),
+    verifyBuilderSubject: vi.fn(),
     resolveProject: vi.fn(),
     projection: vi.fn(),
     ref,
@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => {
     runTransaction: vi.fn(),
   };
 });
-vi.mock("@/lib/auth", () => ({ verifyAuth: mocks.verifyAuth }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject: mocks.verifyBuilderSubject }));
 vi.mock("@/projects/repository", () => ({
   resolveReadableProject: mocks.resolveProject,
 }));
@@ -35,7 +35,7 @@ const req = (body: unknown) =>
   });
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.verifyAuth.mockResolvedValue({ uid: "viewer" });
+  mocks.verifyBuilderSubject.mockResolvedValue({ uid: "viewer" });
   mocks.collection.mockReturnValue({ doc: mocks.doc });
   mocks.doc.mockImplementation((id: string) =>
     id === "viewer" ? { collection: mocks.collection } : mocks.ref,
@@ -60,7 +60,7 @@ beforeEach(() => {
   });
 });
 it("rejects unsigned reads and writes before touching persistence", async () => {
-  mocks.verifyAuth.mockResolvedValue(null);
+  mocks.verifyBuilderSubject.mockResolvedValue(null);
   expect((await GET(new Request("http://localhost"))).status).toBe(401);
   expect((await PUT(req({ action: "save", id: "event:one" }))).status).toBe(
     401,

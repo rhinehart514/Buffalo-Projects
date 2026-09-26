@@ -14,7 +14,7 @@ import {
   COHORT_INTEREST_UNAVAILABLE_MESSAGE,
   isCohortInterestEnabled,
 } from "@/incubator/interestAvailability";
-import { ensureCohortSignupAccount } from "@/incubator/signupAccount";
+import { sendCohortInterestVerification } from "@/incubator/interestEmail";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
@@ -163,7 +163,6 @@ export async function handleCohortInterestPost(
 
   let result;
   try {
-    await ensureCohortSignupAccount(parsed.data.email);
     result = await submitCohortInterest(parsed.data, source);
     if (!result.ok) {
       return NextResponse.json(
@@ -177,6 +176,24 @@ export async function handleCohortInterestPost(
       { error: "Could not save right now" },
       { status: 500 },
     );
+  }
+
+  if (result.shouldSendVerification) {
+    try {
+      const delivery = await sendCohortInterestVerification({
+        id: result.id,
+        email: result.email,
+      });
+      if (!delivery.sent) {
+        throw new Error(delivery.error ?? "delivery_failed");
+      }
+    } catch (error) {
+      logger.error("Failed to send cohort interest verification", error);
+      return NextResponse.json(
+        { error: "Could not send confirmation email" },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
+    }
   }
 
   // Deliberately generic for first-time, duplicate, and resubmitted interest.

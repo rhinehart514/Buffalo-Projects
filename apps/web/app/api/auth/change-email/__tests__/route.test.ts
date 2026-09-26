@@ -2,26 +2,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
-  verifyAuth,
+  verifyBuilderSubject,
   enforceApiRateLimit,
-  updateUser,
-  generateEmailVerificationLink,
-  syncBuilderEmailFromAuth,
+  generateVerifyAndChangeEmailLink,
+  sendMail,
 } = vi.hoisted(() => ({
-  verifyAuth: vi.fn(),
+  verifyBuilderSubject: vi.fn(),
   enforceApiRateLimit: vi.fn(),
-  updateUser: vi.fn(),
-  generateEmailVerificationLink: vi.fn(),
-  syncBuilderEmailFromAuth: vi.fn(),
+  generateVerifyAndChangeEmailLink: vi.fn(),
+  sendMail: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({ verifyAuth }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/middleware/rateLimit", () => ({ enforceApiRateLimit }));
-vi.mock("@/services/builderIdentityService", () => ({
-  syncBuilderEmailFromAuth,
-}));
+vi.mock("@/services/emailTransport", () => ({ SMTP_FROM: "Buffalo <hello@example.com>", transporter: { sendMail } }));
 vi.mock("@/services/firebaseAdmin", () => ({
-  adminAuth: { updateUser, generateEmailVerificationLink },
+  adminAuth: { generateVerifyAndChangeEmailLink },
 }));
 vi.mock("@/utils/logger", () => ({
   logger: { warn: vi.fn(), error: vi.fn() },
@@ -43,18 +39,15 @@ describe("POST /api/auth/change-email", () => {
   const recentAuth = () => ({
     uid: "builder-1",
     email: "old@example.com",
-    auth_time: Math.floor(Date.now() / 1000) - 30,
+    authTime: Math.floor(Date.now() / 1000) - 30,
   });
 
   beforeEach(() => {
     vi.clearAllMocks();
     enforceApiRateLimit.mockResolvedValue({ allowed: true });
-    verifyAuth.mockResolvedValue(recentAuth());
-    updateUser.mockResolvedValue(undefined);
-    syncBuilderEmailFromAuth.mockResolvedValue(undefined);
-    generateEmailVerificationLink.mockResolvedValue(
-      "https://example.com/verify",
-    );
+    verifyBuilderSubject.mockResolvedValue(recentAuth());
+    generateVerifyAndChangeEmailLink.mockResolvedValue("https://example.com/verify");
+    sendMail.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -73,28 +66,28 @@ describe("POST /api/auth/change-email", () => {
 
     const response = await POST(request({ newEmail: "new@example.com" }));
     expect(response.status).toBe(429);
-    expect(verifyAuth).not.toHaveBeenCalled();
-    expect(updateUser).not.toHaveBeenCalled();
+    expect(verifyBuilderSubject).not.toHaveBeenCalled();
+    expect(generateVerifyAndChangeEmailLink).not.toHaveBeenCalled();
   });
 
   it("uses one indistinguishable response for missing, invalid, and stale credentials", async () => {
-    verifyAuth.mockResolvedValueOnce(null);
+    verifyBuilderSubject.mockResolvedValueOnce(null);
     const missing = await POST(request({ newEmail: "new@example.com" }));
     expect(missing.status).toBe(401);
     expect(await missing.json()).toEqual({
       error: "Incorrect current password.",
     });
 
-    verifyAuth.mockResolvedValueOnce({
+    verifyBuilderSubject.mockResolvedValueOnce({
       uid: "builder-1",
-      auth_time: Math.floor(Date.now() / 1000) - 301,
+      authTime: Math.floor(Date.now() / 1000) - 301,
     });
     const stale = await POST(request({ newEmail: "new@example.com" }));
     expect(stale.status).toBe(401);
     expect(await stale.json()).toEqual({
       error: "Incorrect current password.",
     });
-    expect(updateUser).not.toHaveBeenCalled();
+    expect(generateVerifyAndChangeEmailLink).not.toHaveBeenCalled();
   });
 
   it("validates malformed JSON, null bodies, and invalid email values", async () => {
@@ -111,72 +104,42 @@ describe("POST /api/auth/change-email", () => {
       400,
     );
     expect((await POST(request({ newEmail: 42 }))).status).toBe(400);
-    expect(updateUser).not.toHaveBeenCalled();
+    expect(generateVerifyAndChangeEmailLink).not.toHaveBeenCalled();
   });
 
-  it("updates the normalized email and attempts verification without returning credentials", async () => {
+  it("sends a verify-before-change link without changing the account", async () => {
     const response = await POST(request({ newEmail: "  New@Example.COM " }));
 
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
     const body = await response.json();
     expect(body).toEqual({ ok: true });
-    expect(updateUser).toHaveBeenCalledWith("builder-1", {
-      email: "new@example.com",
-      emailVerified: false,
-    });
-    expect(generateEmailVerificationLink).toHaveBeenCalledWith(
-      "new@example.com",
-    );
-    expect(syncBuilderEmailFromAuth).toHaveBeenCalledWith(
-      "builder-1",
-      "new@example.com",
-    );
+    expect(generateVerifyAndChangeEmailLink).toHaveBeenCalledWith("old@example.com", "new@example.com");
+    expect(sendMail).toHaveBeenCalledWith(expect.objectContaining({
+      to: "new@example.com",
+      text: expect.stringContaining("https://example.com/verify"),
+    }));
     expect(JSON.stringify(body)).not.toContain("token");
   });
 
-  it("rolls Auth back when the Builder-owned email cannot be synchronized", async () => {
-    syncBuilderEmailFromAuth.mockRejectedValueOnce(
-      new Error("Firestore unavailable"),
-    );
-
-    const response = await POST(request({ newEmail: "new@example.com" }));
-
-    expect(response.status).toBe(500);
-    expect(updateUser).toHaveBeenNthCalledWith(1, "builder-1", {
-      email: "new@example.com",
-      emailVerified: false,
-    });
-    expect(updateUser).toHaveBeenNthCalledWith(2, "builder-1", {
-      email: "old@example.com",
-    });
-    expect(generateEmailVerificationLink).not.toHaveBeenCalled();
-  });
-
   it("hides email collisions and maps provider validation errors safely", async () => {
-    updateUser.mockRejectedValueOnce({ code: "auth/email-already-exists" });
+    generateVerifyAndChangeEmailLink.mockRejectedValueOnce({ code: "auth/email-already-exists" });
     const collision = await POST(request({ newEmail: "taken@example.com" }));
     expect(collision.status).toBe(200);
     expect(await collision.json()).toEqual({ ok: true });
 
-    updateUser.mockRejectedValueOnce({ code: "auth/invalid-email" });
+    generateVerifyAndChangeEmailLink.mockRejectedValueOnce({ code: "auth/invalid-email" });
     const invalid = await POST(request({ newEmail: "invalid@example.com" }));
     expect(invalid.status).toBe(400);
     expect(await invalid.json()).toEqual({ error: "Invalid email" });
   });
 
-  it("continues after verification-link failure and hides unrelated provider errors", async () => {
-    generateEmailVerificationLink.mockRejectedValueOnce(
-      new Error("link token"),
-    );
-    const verified = await POST(request({ newEmail: "new@example.com" }));
-    expect(verified.status).toBe(200);
-
-    updateUser.mockRejectedValueOnce(new Error("Firebase internals"));
+  it("reports delivery failure instead of claiming that a link was sent", async () => {
+    sendMail.mockRejectedValueOnce(new Error("SMTP unavailable"));
     const failed = await POST(request({ newEmail: "other@example.com" }));
-    expect(failed.status).toBe(500);
+    expect(failed.status).toBe(503);
     const failureBody = await failed.json();
-    expect(failureBody).toEqual({ error: "Failed to update email" });
-    expect(JSON.stringify(failureBody)).not.toContain("Firebase");
+    expect(failureBody).toEqual({ error: "Could not send confirmation email" });
+    expect(JSON.stringify(failureBody)).not.toContain("SMTP");
   });
 });

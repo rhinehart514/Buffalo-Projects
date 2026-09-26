@@ -37,12 +37,14 @@ import { POST } from "../route";
 
 const payload = {
   webhookId: "linear-hook-1",
+  webhookTimestamp: Date.now(),
   type: "Issue",
   data: { id: "issue-1", title: "Ship feature" },
 };
 
 type LinearTestBody = {
   webhookId?: string;
+  webhookTimestamp?: number;
   type?: string;
   data?: { id?: string; title?: string };
 };
@@ -115,6 +117,14 @@ describe("POST /api/linear/webhook", () => {
       "linear-secret",
     );
     expect(normalize).not.toHaveBeenCalled();
+  });
+
+  it("rejects a signed delivery outside the one-minute replay window", async () => {
+    const response = await POST(jsonRequest({ ...payload, webhookTimestamp: Date.now() - 61_000 }));
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: "Expired webhook" });
+    expect(normalize).not.toHaveBeenCalled();
+    expect(createEntry).not.toHaveBeenCalled();
   });
 
   it("acknowledges verified non-completion events without creating entries", async () => {

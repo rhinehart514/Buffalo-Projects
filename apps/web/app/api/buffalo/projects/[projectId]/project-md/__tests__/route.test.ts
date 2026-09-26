@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/auth", () => ({
-  verifyAuth: vi.fn(),
+vi.mock("@/lib/networkAuth", () => ({
+  verifyBuilderSubject: vi.fn(),
 }));
 
 vi.mock("@/lib/apiKeyAuth", () => ({
@@ -23,7 +23,7 @@ vi.mock("@/utils/logger", () => ({
 
 import { GET, PUT } from "../route";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { ProjectWriteConflictError } from "@/projects/errors";
 import {
   getProject,
@@ -67,7 +67,7 @@ function request(method: string, body?: unknown) {
 describe("/api/buffalo/projects/[projectId]/project-md", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(verifyApiKey).mockResolvedValue(null);
     vi.mocked(getProject).mockResolvedValue(existingProject as any);
     vi.mocked(resolveReadableProject).mockResolvedValue({
@@ -97,7 +97,7 @@ describe("/api/buffalo/projects/[projectId]/project-md", () => {
   });
 
   it("allows API keys for CLI sync reads", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
     vi.mocked(verifyApiKey).mockResolvedValue(mockUser);
 
     const response = await GET(request("GET"), context);
@@ -265,7 +265,7 @@ describe("/api/buffalo/projects/[projectId]/project-md", () => {
   });
 
   it("routes co-owner reads and writes through the storage-home Project", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue({ uid: "co-owner" } as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: "co-owner" } as any);
     vi.mocked(resolveReadableProject).mockResolvedValueOnce({
       project: existingProject,
       storageOwnerId: "storage-owner",
@@ -299,7 +299,7 @@ describe("/api/buffalo/projects/[projectId]/project-md", () => {
   });
 
   it("allows collaborator reads but denies collaborator writes", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue({ uid: "collaborator" } as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: "collaborator" } as any);
     vi.mocked(resolveReadableProject).mockResolvedValueOnce({
       project: existingProject,
       storageOwnerId: "builder-1",

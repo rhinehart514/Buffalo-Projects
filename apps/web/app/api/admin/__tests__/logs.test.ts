@@ -140,7 +140,7 @@ describe("GET /api/admin/logs", () => {
 
     expect(res.status).toBe(503);
     expect(data).toEqual({
-      ok: false,
+
       error: "Logs temporarily unavailable",
       retryable: true,
     });

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import {
   AccountDeletionOwnershipError,
   beginAccountDeletion,
@@ -21,7 +21,7 @@ import {
 import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const decoded = await verifyAuth(request, { allowDeleting: true });
+  const decoded = await verifyBuilderSubject(request, { allowDeleting: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

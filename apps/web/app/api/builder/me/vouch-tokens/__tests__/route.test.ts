@@ -35,8 +35,8 @@ const {
 
 vi.mock("nanoid", () => ({ nanoid: vi.fn(() => "vouch-token") }));
 
-vi.mock("@/lib/auth", () => ({
-  verifyAuth: mockAuth,
+vi.mock("@/lib/networkAuth", () => ({
+  verifyBuilderSubject: mockAuth,
 }));
 
 vi.mock("@/lib/apiKeyAuth", () => ({

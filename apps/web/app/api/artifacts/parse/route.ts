@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { enforce } from "@/lib/rateLimit";
 import { parseArtifact } from "@/services/artifactParserService";
 import { logger } from "@/utils/logger";
@@ -12,7 +12,7 @@ import { logger } from "@/utils/logger";
  * Authenticated Builder utility — caller controls what they submit.
  */
 export async function POST(request: Request) {
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyBuilderSubject(request);
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

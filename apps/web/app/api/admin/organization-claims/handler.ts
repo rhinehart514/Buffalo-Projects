@@ -27,7 +27,7 @@ const reviewCommandSchema = z
 
 function jsonError(error: string, status: number): NextResponse {
   return NextResponse.json(
-    { ok: false, error },
+    {  error },
     {
       status,
       headers: { "Cache-Control": "private, no-store" },
@@ -93,7 +93,7 @@ export function createListOrganizationClaimsHandler(
   return async function list(request: Request): Promise<Response> {
     const admin = await resolved.authenticate(request);
     if (!admin) {
-      return jsonError("Unauthorized", 403);
+      return jsonError("Unauthorized", request.headers.has("Authorization") ? 403 : 401);
     }
     try {
       const claims = await resolved.store.listPending(100);
@@ -119,12 +119,24 @@ export function createReviewOrganizationClaimHandler(
   ): Promise<Response> {
     const admin = await resolved.authenticate(request);
     if (!admin) {
-      return jsonError("Unauthorized", 403);
+      return jsonError("Unauthorized", request.headers.has("Authorization") ? 403 : 401);
+    }
+    let rawCommand: unknown;
+    let identifier: string;
+    try {
+      rawCommand = await request.json();
+      identifier = decodeURIComponent(requestId);
+    } catch {
+      return jsonError("Review decision is invalid", 400);
+    }
+    const parsed = reviewCommandSchema.safeParse(rawCommand);
+    if (!parsed.success) {
+      return jsonError("Review decision is invalid", 400);
     }
     try {
-      const command = reviewCommandSchema.parse(await request.json());
+      const command = parsed.data;
       const result = await resolved.store.review({
-        requestId: decodeURIComponent(requestId),
+        requestId: identifier,
         reviewerId: admin.uid,
         decision: command.decision,
         reason: command.reason,

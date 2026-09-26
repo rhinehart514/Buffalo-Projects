@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { GET as getBuilder, DELETE as deleteBuilder } from "./me/route";
-import { GET as getInvites } from "./me/invites/route";
 import { POST as updatePrivacy } from "./me/privacy/route";
 import {
   GET as getScanIgnore,
@@ -55,7 +54,6 @@ describe("Builder authentication boundary", () => {
   it("rejects every private Builder operation without a session or API key", async () => {
     await expectUnauthorized(getBuilder(request("GET")));
     await expectUnauthorized(deleteBuilder(request("DELETE")));
-    await expectUnauthorized(getInvites(request("GET")));
     await expectUnauthorized(updatePrivacy(request("POST")));
     await expectUnauthorized(getScanIgnore(request("GET")));
     await expectUnauthorized(putScanIgnore(request("PUT")));

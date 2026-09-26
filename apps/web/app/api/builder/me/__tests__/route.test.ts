@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/auth", () => ({
-  verifyAuth: vi.fn(),
+vi.mock("@/lib/networkAuth", () => ({
+  verifyBuilderSubject: vi.fn(),
 }));
 
 vi.mock("@/services/domainService", () => ({
@@ -65,7 +65,7 @@ import {
   deleteAccountData,
   getAccountDeletionIntent,
 } from "@/services/accountDeletionService";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { getBuilder, toClientSafeBuilder } from "@/services/domainService";
 import { DELETE, GET } from "../route";
 import { AccountDeletionOwnershipError } from "@/services/accountDeletionService";
@@ -83,7 +83,7 @@ function makeRequest(confirm?: string): Request {
 describe("DELETE /api/builder/me", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyAuth).mockResolvedValue(decoded as never);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(decoded as never);
     vi.mocked(getBuilder).mockResolvedValue(builder as never);
     vi.mocked(beginAccountDeletion).mockImplementation(
       async (uid, confirmedHandle) => ({ uid, confirmedHandle }),
@@ -114,7 +114,7 @@ describe("DELETE /api/builder/me", () => {
   });
 
   it("requires authentication before reading or deleting account data", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
 
     const response = await DELETE(makeRequest("builder-one"));
 
@@ -290,7 +290,7 @@ describe("DELETE /api/builder/me", () => {
 
 describe("GET /api/builder/me", () => {
   it("returns the explicit client-safe builder projection", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(decoded as never);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(decoded as never);
     vi.mocked(getBuilder).mockResolvedValue({
       ...builder,
       shareToken: "profile-access-secret",

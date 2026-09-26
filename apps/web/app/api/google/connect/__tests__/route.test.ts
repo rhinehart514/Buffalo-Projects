@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { verifyAuth, getCalendarCredentials, clearCalendarCredentials } =
+const { verifyBuilderSubject, getCalendarCredentials, clearCalendarCredentials } =
   vi.hoisted(() => ({
-    verifyAuth: vi.fn(),
+    verifyBuilderSubject: vi.fn(),
     getCalendarCredentials: vi.fn(),
     clearCalendarCredentials: vi.fn(),
   }));
 
-vi.mock("@/lib/auth", () => ({ verifyAuth }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/services/calendarService", () => ({
   getCalendarCredentials,
   clearCalendarCredentials,
@@ -18,7 +18,7 @@ import { DELETE, GET } from "../route";
 describe("Google Calendar compatibility route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    verifyAuth.mockResolvedValue({ uid: "builder-1" });
+    verifyBuilderSubject.mockResolvedValue({ uid: "builder-1" });
     clearCalendarCredentials.mockResolvedValue(undefined);
   });
 
@@ -66,7 +66,7 @@ describe("Google Calendar compatibility route", () => {
   });
 
   it("requires authentication", async () => {
-    verifyAuth.mockResolvedValue(null);
+    verifyBuilderSubject.mockResolvedValue(null);
 
     const response = await GET(
       new Request(

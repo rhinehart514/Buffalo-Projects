@@ -20,8 +20,8 @@ export async function DELETE(
   const admin = await verifyAdmin(request);
   if (!admin) {
     return NextResponse.json(
-      { ok: false, error: "Unauthorized" },
-      { status: 403 },
+      {  error: "Unauthorized" },
+      { status: request.headers.has("Authorization") ? 403 : 401 },
     );
   }
 
@@ -37,11 +37,11 @@ export async function DELETE(
   } catch (err) {
     if (err instanceof BuilderAccountLifecycleError) {
       const status = err.code === "BUILDER_NOT_FOUND" ? 404 : 409;
-      return NextResponse.json({ ok: false, error: err.message }, { status });
+      return NextResponse.json({  error: err.message }, { status });
     }
     logger.error("Error soft-deleting builder:", err);
     return NextResponse.json(
-      { ok: false, error: "Failed to delete builder" },
+      {  error: "Failed to delete builder" },
       { status: 500 },
     );
   }

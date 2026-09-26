@@ -95,7 +95,7 @@ describe("admin event source review", () => {
     const outsider = await harness(null);
     expect(
       (await outsider.handlers.list(new Request("https://x.test"))).status,
-    ).toBe(403);
+    ).toBe(401);
     expect(
       (
         await outsider.handlers.review(
@@ -103,6 +103,6 @@ describe("admin event source review", () => {
           "source-abc123",
         )
       ).status,
-    ).toBe(403);
+    ).toBe(401);
   });
 });

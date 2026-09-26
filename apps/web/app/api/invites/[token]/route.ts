@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { privateNoStoreJson as noStoreJson } from "@/lib/noStoreJson";
 import { enforce } from "@/lib/rateLimit";
 import {
   getInviteByToken,
@@ -14,15 +14,6 @@ interface RouteContext {
   params: Promise<{ token: string }>;
 }
 
-function noStoreJson<T>(body: T, status?: number) {
-  const init: ResponseInit = {
-    headers: { "Cache-Control": "private, no-store" },
-  };
-  if (status !== undefined) {
-    init.status = status;
-  }
-  return NextResponse.json(body, init);
-}
 
 const inviteActionSchema = z.object({
   action: z.enum(["accept", "decline"]),
@@ -36,7 +27,7 @@ const inviteActionSchema = z.object({
  * - action: "accept" | "decline"
  */
 export async function POST(request: Request, context: RouteContext) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return noStoreJson({ error: "Unauthorized" }, 401);
   }
@@ -72,14 +63,6 @@ export async function POST(request: Request, context: RouteContext) {
 
     if (invite.status !== "pending") {
       return noStoreJson({ error: `Invite already ${invite.status}` }, 400);
-    }
-
-    // If invite was sent to a specific email, verify it matches
-    if (invite.inviteeEmail && decoded.email !== invite.inviteeEmail) {
-      return noStoreJson(
-        { error: "This invite was sent to a different email address" },
-        403,
-      );
     }
 
     if (action === "accept") {
