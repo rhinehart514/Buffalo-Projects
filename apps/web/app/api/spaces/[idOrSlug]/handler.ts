@@ -17,7 +17,15 @@ export function createGetSpace(
 ) {
   return async function getSpace(_request: Request, { params }: Params) {
     const { idOrSlug } = await params;
-    const identifier = decodeURIComponent(idOrSlug).trim();
+    let identifier: string;
+    try {
+      identifier = decodeURIComponent(idOrSlug).trim();
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid Space identifier" },
+        { status: 400 },
+      );
+    }
     const space = await resolveSpace(identifier);
     if (!space) {
       return NextResponse.json({ error: "Space not found" }, { status: 404 });

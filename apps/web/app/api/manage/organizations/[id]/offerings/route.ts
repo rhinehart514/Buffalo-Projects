@@ -1,11 +1,11 @@
 import {
   authenticateOrganizationSubject,
-  privateJson,
   unauthorizedResponse,
   mapOrganizationError,
   readJsonObject,
 } from "../../_shared";
 
+import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
 import { offeringCommandSchema } from "@/organizations/offeringContracts";
 import { createOrganizationOfferings } from "@/organizations/offerings";
 import { OrganizationTeamError } from "@/organizations/team";

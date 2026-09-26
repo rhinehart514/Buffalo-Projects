@@ -67,19 +67,13 @@ export async function PATCH(
     const input = cohortUpdateCommandSchema.parse({
       schemaVersion: body["schemaVersion"],
       expectedRevision: body["expectedRevision"],
-      ...(body["convenerOrganizationId"] === undefined
-        ? {}
-        : { convenerOrganizationId: body["convenerOrganizationId"] }),
-      ...(body["lifecycle"] === undefined
-        ? {}
-        : { lifecycle: body["lifecycle"] }),
-      ...(body["visibility"] === undefined
-        ? {}
-        : { visibility: body["visibility"] }),
-      ...(body["slug"] === undefined ? {} : { slug: body["slug"] }),
-      ...(body["name"] === undefined ? {} : { name: body["name"] }),
-      ...(body["purpose"] === undefined ? {} : { purpose: body["purpose"] }),
-      ...(body["cadence"] === undefined ? {} : { cadence: body["cadence"] }),
+      convenerOrganizationId: body["convenerOrganizationId"],
+      lifecycle: body["lifecycle"],
+      visibility: body["visibility"],
+      slug: body["slug"],
+      name: body["name"],
+      purpose: body["purpose"],
+      cadence: body["cadence"],
     });
     const repository = getCohortRepository();
     const data = await updateCohort(

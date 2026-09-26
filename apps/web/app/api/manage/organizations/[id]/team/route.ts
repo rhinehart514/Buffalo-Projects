@@ -1,16 +1,17 @@
 import {
   authenticateOrganizationSubject,
-  privateJson,
   unauthorizedResponse,
   mapOrganizationError,
   readJsonObject,
 } from "../../_shared";
 
+import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
 import {
   createOrganizationTeam,
   OrganizationTeamError,
   teamCommandSchema,
 } from "@/organizations/team";
+import { organizationTeamMemberView } from "@/organizations/teamPresentation";
 import { adminAuth } from "@/services/firebaseAdmin";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -26,17 +27,13 @@ export async function GET(request: Request, { params }: Context) {
     const members = await Promise.all(
       result.grants.map(async (grant) => {
         if (grant.subjectKind !== "person") {
-          return { ...grant, name: "Connected service", email: null };
+          return organizationTeamMemberView(grant, null, result.canManage);
         }
         try {
           const user = await adminAuth.getUser(grant.subjectId);
-          return {
-            ...grant,
-            name: user.displayName ?? user.email ?? "Team member",
-            email: user.email ?? null,
-          };
+          return organizationTeamMemberView(grant, user, result.canManage);
         } catch {
-          return { ...grant, name: "Team member", email: null };
+          return organizationTeamMemberView(grant, null, result.canManage);
         }
       }),
     );

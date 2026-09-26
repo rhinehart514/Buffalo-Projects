@@ -9,13 +9,13 @@ import {
   invalidateOrganizationProjection,
   mapOrganizationError,
   organizationRepository,
-  privateJson,
   readJsonObject,
   unavailableResponse,
   unauthorizedResponse,
 } from "../../_shared";
 
 import type { NetworkSubject } from "@/lib/networkAuth";
+import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
 import type { OrganizationCapabilities } from "@/organizations/capabilities";
 import {
   parseOrganizationSourceConnection,
@@ -202,7 +202,6 @@ function disconnectMutationOptions(
 function requestConflict(): Response {
   return privateJson(
     {
-      ok: false,
       error:
         "This request id was already used for a different source operation",
     },
@@ -377,10 +376,7 @@ async function disconnectSource(
       await dependencies.repository.listSourceConnections(managed.record.id)
     ).find((source) => source.sourceId === command.sourceId);
     if (!existing) {
-      return privateJson(
-        { ok: false, error: "Source connection is unavailable" },
-        404,
-      );
+      return privateJson({ error: "Source connection is unavailable" }, 404);
     }
     const options = disconnectMutationOptions(command);
     const sourceReference = disconnectionMutationReference(command);

@@ -42,7 +42,7 @@ export async function POST(
     const cohort = await repository.getCohort(cohortId);
     if (!cohort) {
       return NextResponse.json(
-        { ok: false, error: "Cohort invitation is unavailable" },
+        {  error: "Cohort invitation is unavailable" },
         { status: 404 },
       );
     }
@@ -50,7 +50,7 @@ export async function POST(
     const token = z.string().trim().min(1).max(500).parse(body["token"]);
     if (!subject.email || !subject.emailVerified) {
       return NextResponse.json(
-        { ok: false, error: "A verified email account is required" },
+        {  error: "A verified email account is required" },
         { status: 400 },
       );
     }

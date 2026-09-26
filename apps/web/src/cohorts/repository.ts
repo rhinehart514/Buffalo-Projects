@@ -1458,14 +1458,26 @@ export class FirestoreCohortRepository implements CohortRepository {
       const grantRef = cohortGrants(cohortId, this.db).doc(grantId);
       const existingParticipant = await transaction.get(participantRef);
       const existingGrant = await transaction.get(grantRef);
-      if (existingParticipant.exists || existingGrant.exists) {
+      const priorParticipant = existingParticipant.exists
+        ? parseParticipantSnapshot(existingParticipant, cohortId)
+        : null;
+      const priorGrant = existingGrant.exists
+        ? parseGrantSnapshot(existingGrant, cohortId)
+        : null;
+      if (
+        (priorParticipant &&
+          (priorParticipant.subjectId !== input.subjectId ||
+            (priorParticipant.status !== "left" && priorParticipant.status !== "removed"))) ||
+        (priorGrant &&
+          (priorGrant.subjectId !== input.subjectId || priorGrant.status !== "revoked"))
+      ) {
         throw new CohortRepositoryError(
           "already-exists",
           "Subject already participates in this Cohort",
           { cohortId },
         );
       }
-      const participant = participantRecord(
+      const freshParticipant = participantRecord(
         participantId,
         cohortId,
         {
@@ -1477,7 +1489,7 @@ export class FirestoreCohortRepository implements CohortRepository {
         },
         timestamp,
       );
-      const grant = grantRecord(
+      const freshGrant = grantRecord(
         grantId,
         cohortId,
         input.subjectId,
@@ -1485,6 +1497,12 @@ export class FirestoreCohortRepository implements CohortRepository {
         invitation.inviterSubjectId,
         timestamp,
       );
+      const participant = priorParticipant
+        ? cohortParticipantSchema.parse({ ...freshParticipant, revision: priorParticipant.revision + 1 })
+        : freshParticipant;
+      const grant = priorGrant
+        ? cohortGrantSchema.parse({ ...freshGrant, createdAt: priorGrant.createdAt, revision: priorGrant.revision + 1 })
+        : freshGrant;
       const acceptedInvitation = cohortInvitationSchema.parse({
         ...invitation,
         status: "accepted",
@@ -1500,8 +1518,10 @@ export class FirestoreCohortRepository implements CohortRepository {
           .collection("joinRequests")
           .doc(createHash("sha256").update(input.subjectId).digest("hex")),
       );
-      transaction.create(participantRef, participant);
-      transaction.create(grantRef, grant);
+      if (priorParticipant) {transaction.set(participantRef, participant);}
+      else {transaction.create(participantRef, participant);}
+      if (priorGrant) {transaction.set(grantRef, grant);}
+      else {transaction.create(grantRef, grant);}
       writeRevision(
         transaction,
         cohortId,

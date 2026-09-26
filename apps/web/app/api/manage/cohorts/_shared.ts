@@ -1,5 +1,5 @@
 import { revalidatePath, revalidateTag } from "next/cache";
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import { ZodError, z } from "zod";
 
 import { CohortCapabilityError } from "@/cohorts/capabilities";
@@ -13,6 +13,7 @@ import {
 import type { CohortSpaceRequest } from "@/cohorts/spaceRequests";
 import { createCohortSpaceRequests } from "@/composition/cohortSpaceRequests";
 import { verifyNetworkSubject, type NetworkSubject } from "@/lib/networkAuth";
+import { privateNoStoreJson } from "@/lib/noStoreJson";
 import { OrganizationCapabilityError } from "@/organizations/capabilities";
 import { SpaceCapabilityError } from "@/spaces/capabilities";
 
@@ -30,10 +31,7 @@ export async function authenticateCohortSubject(
 }
 
 export function unauthorizedResponse(): NextResponse {
-  return NextResponse.json(
-    { ok: false, error: "Authentication required" },
-    { status: 401 },
-  );
+  return privateNoStoreJson({ error: "Authentication required" }, 401);
 }
 
 /**
@@ -41,10 +39,7 @@ export function unauthorizedResponse(): NextResponse {
  * an active grant. Capability errors intentionally collapse to 404 here.
  */
 export function privateUnavailableResponse(): NextResponse {
-  return NextResponse.json(
-    { ok: false, error: "Cohort is unavailable" },
-    { status: 404 },
-  );
+  return privateNoStoreJson({ error: "Cohort is unavailable" }, 404);
 }
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted request data before field access.
@@ -93,13 +88,7 @@ export function requestIdFrom(body: Record<string, unknown>): string | null {
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.
 export function dataResponse(data: unknown, status = 200): NextResponse {
-  return NextResponse.json(
-    { ok: true, data },
-    {
-      status,
-      headers: { "cache-control": "private, no-store" },
-    },
-  );
+  return privateNoStoreJson({ ok: true, data }, status);
 }
 
 /** Revalidate exact private/public projection keys after a committed write. */
@@ -131,12 +120,12 @@ export function invalidateCohortProjection(
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Route failures are normalized into a safe response at this boundary.
 export function mapCohortError(error: unknown): NextResponse {
   if (error instanceof OrganizationCapabilityError) {
-    return NextResponse.json(
+    return privateNoStoreJson(
       {
         error:
           "You need publishing authority for that organization to attach it.",
       },
-      { status: 403 },
+      403,
     );
   }
   if (error instanceof SpaceCapabilityError) {
@@ -144,15 +133,12 @@ export function mapCohortError(error: unknown): NextResponse {
       return privateUnavailableResponse();
     }
     if (error.code === "conflict") {
-      return NextResponse.json(
-        { ok: false, error: error.message, code: "request-conflict" },
-        { status: 409 },
+      return privateNoStoreJson(
+        { error: error.message, code: "request-conflict" },
+        409,
       );
     }
-    return NextResponse.json(
-      { ok: false, error: error.message },
-      { status: 400 },
-    );
+    return privateNoStoreJson({ error: error.message }, 400);
   }
   if (error instanceof CohortCapabilityError) {
     if (
@@ -162,10 +148,7 @@ export function mapCohortError(error: unknown): NextResponse {
     ) {
       return privateUnavailableResponse();
     }
-    return NextResponse.json(
-      { ok: false, error: error.message },
-      { status: 400 },
-    );
+    return privateNoStoreJson({ error: error.message }, 400);
   }
 
   if (error instanceof CohortPolicyError) {
@@ -176,10 +159,7 @@ export function mapCohortError(error: unknown): NextResponse {
     ) {
       return privateUnavailableResponse();
     }
-    return NextResponse.json(
-      { ok: false, error: error.message },
-      { status: 400 },
-    );
+    return privateNoStoreJson({ error: error.message }, 400);
   }
 
   if (error instanceof CohortRepositoryError) {
@@ -187,49 +167,41 @@ export function mapCohortError(error: unknown): NextResponse {
       return privateUnavailableResponse();
     }
     if (error.code === "revision-conflict") {
-      return NextResponse.json(
+      return privateNoStoreJson(
         {
-          ok: false,
           error: "Cohort changed before this action was committed",
           code: error.code,
           expectedRevision: error.expectedRevision,
           actualRevision: error.actualRevision,
         },
-        { status: 409 },
+        409,
       );
     }
     if (
       error.code === "already-exists" ||
       error.code === "idempotency-conflict"
     ) {
-      return NextResponse.json(
+      return privateNoStoreJson(
         {
-          ok: false,
           error: "That Cohort action has already been applied",
           code: error.code,
         },
-        { status: 409 },
+        409,
       );
     }
     if (error.code === "invalid-record") {
-      return NextResponse.json(
-        { ok: false, error: "Cohort data is invalid" },
-        { status: 500 },
-      );
+      return privateNoStoreJson({ error: "Cohort data is invalid" }, 500);
     }
   }
 
   if (error instanceof ZodError) {
-    return NextResponse.json(
-      { ok: false, error: "Request data is invalid", issues: error.issues },
-      { status: 400 },
+    return privateNoStoreJson(
+      { error: "Request data is invalid", issues: error.issues },
+      400,
     );
   }
 
-  return NextResponse.json(
-    { ok: false, error: "Cohort operation failed" },
-    { status: 500 },
-  );
+  return privateNoStoreJson({ error: "Cohort operation failed" }, 500);
 }
 
 export function redactInvitation(invitation: {
