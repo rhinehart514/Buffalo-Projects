@@ -125,6 +125,9 @@ jobs:
 
       - name: Upload refresh report
         if: always()
+        # The report is diagnostic. A full artifact quota must not block
+        # publishing validated snapshots or the production deploy.
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: refresh-reports-${{ github.run_id }}
@@ -135,7 +138,7 @@ jobs:
             apps/web/artifacts/data-triage.md
             apps/web/artifacts/data-triage.json
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 7
 
       - name: Commit validated snapshots
         id: publish
