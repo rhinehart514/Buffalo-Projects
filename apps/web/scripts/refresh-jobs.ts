@@ -26,12 +26,12 @@ import {
   dedupeCrossSourceJobs,
   type JobDedupeReport,
 } from "../src/jobs/crossSourceDedupe";
+import { publishedDescriptions } from "../src/jobs/descriptions";
 import {
   JOB_DESCRIPTIONS_SCHEMA_VERSION,
   JobDescriptionsSchema,
-  publishedDescriptions,
   type JobDescriptions,
-} from "../src/jobs/descriptions";
+} from "../src/jobs/descriptionsSchema";
 import { publishedJob } from "../src/jobs/facts";
 import { refreshJobFacts, type JobFactsReport } from "../src/jobs/factsRefresh";
 import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";

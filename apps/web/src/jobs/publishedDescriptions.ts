@@ -5,7 +5,7 @@ import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 
-import { JobDescriptionsSchema } from "./descriptions";
+import { JobDescriptionsSchema } from "./descriptionsSchema";
 import { isIndexableJob } from "./publicIndex";
 import type { PublishedJob } from "./schema";
 
