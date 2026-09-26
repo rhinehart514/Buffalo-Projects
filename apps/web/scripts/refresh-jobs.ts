@@ -11,6 +11,7 @@ import {
 import {
   collectConsiderJobsResult,
   considerScanCompleteness,
+  linkedPostingDescription,
 } from "../src/jobs/collectors";
 import { collectConfiguredSource } from "../src/jobs/acquisition";
 import {
@@ -25,6 +26,12 @@ import {
   dedupeCrossSourceJobs,
   type JobDedupeReport,
 } from "../src/jobs/crossSourceDedupe";
+import {
+  JOB_DESCRIPTIONS_SCHEMA_VERSION,
+  JobDescriptionsSchema,
+  publishedDescriptions,
+  type JobDescriptions,
+} from "../src/jobs/descriptions";
 import { publishedJob } from "../src/jobs/facts";
 import { refreshJobFacts, type JobFactsReport } from "../src/jobs/factsRefresh";
 import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";
@@ -57,6 +64,7 @@ import { writeJobOrganizationCatalog } from "./job-organization-catalog";
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(scriptDir, "..");
 const snapshotPath = join(appRoot, "src", "data", "jobs-snapshot.json");
+const descriptionsPath = join(appRoot, "src", "data", "job-descriptions.json");
 const organizationSnapshotPath = join(
   appRoot,
   "src",
@@ -71,6 +79,7 @@ const extractionCache = fileExtractionCache(
 const JEV_REQUESTS_PER_MINUTE = 1_200;
 const MAX_CONCURRENCY = 4;
 const SOURCE_TIMEOUT_MS = 45_000;
+const LINKED_DESCRIPTION_TIMEOUT_MS = 15_000;
 
 const LOCAL_SOURCE_IDS = new Set([
   "buffalo-pumps-itt-recruiting-paylocity-com-recruiting-jobs-all-39024931-7f4c-4385-888c-69353e7de833-buffalo-pumps",
@@ -144,6 +153,15 @@ function readSnapshot(): PublishedJobsSnapshot | null {
   return PublishedJobsSnapshotSchema.parse(
     JSON.parse(readFileSync(snapshotPath, "utf8")),
   );
+}
+
+function readDescriptions(): JobDescriptions["descriptions"] {
+  if (!existsSync(descriptionsPath)) {
+    return [];
+  }
+  return JobDescriptionsSchema.parse(
+    JSON.parse(readFileSync(descriptionsPath, "utf8")),
+  ).descriptions;
 }
 
 function sourceIdFor(config: RuntimeCollectorConfig): string {
@@ -295,7 +313,21 @@ async function fortyThreeNorthPartition(
       { timeoutMs: SOURCE_TIMEOUT_MS, maxResponseBytes: 8_000_000 },
     );
     const { complete, reason } = considerScanCompleteness(result);
-    const jobs: PublishedJob[] = result.jobs.map((raw) =>
+    // The board lists roles without their text; each employer's own hiring
+    // system has it. A posting that can't be read is published without it.
+    const described = await mapConcurrent(
+      result.jobs,
+      MAX_CONCURRENCY,
+      async (raw) => ({
+        ...raw,
+        description: raw.applicationUrl
+          ? await linkedPostingDescription(raw.applicationUrl, {
+              timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS,
+            }).catch(() => null)
+          : null,
+      }),
+    );
+    const jobs: PublishedJob[] = described.map((raw) =>
       publishedJob(
         normalizeJobPosting({ ...raw, freshness: "current" }),
         attemptedAt,
@@ -361,6 +393,25 @@ function requestedSources(options: CliOptions): string[] | null {
     .split(",")
     .map((value) => value.trim().toLowerCase())
     .filter(Boolean);
+}
+
+/**
+ * Every Workday board is served by one rate-limited service, and collecting
+ * boards side by side gets them all refused (HTTP 429). Workday boards share
+ * one lane and run one after another; every other source gets its own lane.
+ */
+function collectionLanes(
+  configs: readonly RuntimeCollectorConfig[],
+): RuntimeCollectorConfig[][] {
+  const lanes = configs
+    .filter((config) => config.adapter !== "workday-cxs")
+    .map((config) => [config]);
+  const workday = configs.filter((config) => config.adapter === "workday-cxs");
+  if (workday.length > 0) {
+    // The longest lane starts first.
+    lanes.unshift(workday);
+  }
+  return lanes;
 }
 
 function sourceSelection(options: CliOptions): RuntimeCollectorConfig[] {
@@ -457,11 +508,25 @@ async function main(): Promise<void> {
     throw new Error(`Unknown supported source: ${options.sourceId}`);
   }
 
-  const configuredPartitions = await mapConcurrent(
-    configs,
-    MAX_CONCURRENCY,
-    (config) => configuredPartition(config, attemptedAt, options.acceptGrowth),
-  );
+  const configuredPartitions = (
+    await mapConcurrent(
+      collectionLanes(configs),
+      MAX_CONCURRENCY,
+      async (lane) => {
+        const partitions: CollectedSourcePartition[] = [];
+        for (const config of lane) {
+          partitions.push(
+            await configuredPartition(
+              config,
+              attemptedAt,
+              options.acceptGrowth,
+            ),
+          );
+        }
+        return partitions;
+      },
+    )
+  ).flat();
   const partitions = [
     ...(includeFortyThreeNorth
       ? [await fortyThreeNorthPartition(attemptedAt, options.acceptGrowth)]
@@ -490,7 +555,6 @@ async function main(): Promise<void> {
     run,
     cache: extractionCache,
   });
-  // Descriptions are read for facts and classifications here and never published.
   const withFacts = await refreshJobFacts(deduped.jobs, baseline.jobs, {
     run,
     cache: extractionCache,
@@ -501,6 +565,13 @@ async function main(): Promise<void> {
     baseline.jobs,
     { run, cache: extractionCache },
   );
+  // Full text goes to its own artifact that only job pages load, so the
+  // snapshot every jobs surface reads stays small.
+  const descriptions: JobDescriptions = {
+    schemaVersion: JOB_DESCRIPTIONS_SCHEMA_VERSION,
+    generatedAt: attemptedAt,
+    descriptions: publishedDescriptions(classified.jobs, readDescriptions()),
+  };
   jobs = classified.jobs.map((job) => ({ ...job, description: null }));
 
   const sourceRuns = assembleSourceRuns(
@@ -556,6 +627,7 @@ async function main(): Promise<void> {
   }
   if (!options.dryRun) {
     atomicJsonWrite(snapshotPath, candidate);
+    atomicJsonWrite(descriptionsPath, descriptions);
     writeJobOrganizationCatalog(
       organizationSnapshotPath,
       candidate.jobs,

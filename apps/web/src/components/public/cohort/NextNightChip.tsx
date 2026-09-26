@@ -30,6 +30,14 @@ const LABEL: Record<NightPhase, string> = {
   open: "Open now",
 };
 
+// A plain upcoming date needs no words; the tiles are the label. Only the
+// night itself earns one.
+const SHOWN_LABEL: Record<NightPhase, string | null> = {
+  ahead: null,
+  today: "Tonight",
+  open: "Open now",
+};
+
 const NEXT_STATUS: Record<NightPhase, string> = {
   ahead: "Up next",
   today: "Tonight",
@@ -73,16 +81,15 @@ export function NextNightChip({
         }
       >
         {phase === "open" ? <span className={styles["dot"]} /> : null}
-        <span className={styles["label"]}>{LABEL[phase]}</span>
+        {SHOWN_LABEL[phase] ? (
+          <span className={styles["label"]}>{SHOWN_LABEL[phase]}</span>
+        ) : null}
         <SplitFlap
           text={ticketDate(date)}
           blank={!night}
           accent={1}
           className={styles["tiles"]}
         />
-        {size === "bar" ? (
-          <ArrowRight size={14} aria-hidden className={styles["arrow"]} />
-        ) : null}
       </Popover.Trigger>
       <Popover.Content
         align="end"
@@ -92,7 +99,14 @@ export function NextNightChip({
       >
         <header className={styles["head"]}>
           <Popover.Title className={styles["eyebrow"]}>
-            Departures · {WEEKLY_COHORT_NIGHT.place}
+            Departures ·{" "}
+            <Link
+              href={WEEKLY_COHORT_NIGHT.spacePath}
+              className={styles["place"]}
+              onClick={() => onOpenChange(false)}
+            >
+              {WEEKLY_COHORT_NIGHT.place}
+            </Link>
           </Popover.Title>
           <p className={styles["title"]}>
             Every {WEEKLY_COHORT_NIGHT.day}, come build.

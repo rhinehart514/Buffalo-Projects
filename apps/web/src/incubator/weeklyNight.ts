@@ -8,6 +8,7 @@ export const WEEKLY_COHORT_NIGHT = {
   timeZone: "America/New_York",
   place: "469 Franklin",
   address: "469 Franklin Street, Buffalo, NY",
+  spacePath: "/spaces/469-franklin",
   cost: "Free",
   path: "/cohorts/october-13",
   calendarPath: "/cohorts/october-13/calendar.ics",

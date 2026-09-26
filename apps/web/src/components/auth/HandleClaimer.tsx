@@ -110,6 +110,9 @@ export function HandleClaimer({
       >
         Choose your handle
       </label>
+      {/* Pointer convenience: clicking the prefix focuses the input, which
+          keyboard users reach directly. */}
+      {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
       <div
         onMouseDown={(event) => {
           if (event.target !== inputRef.current) {

@@ -166,11 +166,17 @@ function workdayRawPosting(
     sourceTier: source.sourceTier,
     workMode: explicitWorkMode,
     employmentType: employmentTypeFromText(typeText),
-    postedAt:
-      stringField(detail, "postedOn", "postedDate", "datePosted") ??
-      stringField(row, "postedOn", "postedDate"),
-    deadline: stringField(detail, "closingDate", "closeDate", "validThrough"),
+    // postedOn is relative display text ("Posted 30+ Days Ago"); the detail's
+    // startDate and endDate are the posting's calendar dates.
+    postedAt: calendarDate(stringField(detail, "startDate", "postedDate")),
+    deadline: calendarDate(
+      stringField(detail, "endDate", "closingDate", "closeDate"),
+    ),
   };
+}
+
+function calendarDate(value: string | null): string | null {
+  return value && /^\d{4}-\d{2}-\d{2}/u.test(value) ? value : null;
 }
 
 async function fetchWorkdayDetail(

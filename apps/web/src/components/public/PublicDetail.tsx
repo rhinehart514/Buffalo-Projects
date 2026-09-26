@@ -21,6 +21,8 @@ interface PublicDetailProps {
     title: string;
     lead: string;
     facts: readonly (readonly [string, ReactNode])[];
+    /** Longer content that follows the facts, such as a posting's own text. */
+    details?: ReactNode;
     notices: readonly ReactNode[];
   };
   aside: ReactNode;
@@ -93,6 +95,7 @@ export function PublicDetail({
                 {notice}
               </div>
             ))}
+            {section.details}
           </section>
           {aside}
         </div>

@@ -41,6 +41,8 @@ export function CohortsIntroduction({
   }
 
   return (
+    // Escape anywhere inside the view returns to the map; Back is the explicit control.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <section
       id="map-results"
       tabIndex={-1}

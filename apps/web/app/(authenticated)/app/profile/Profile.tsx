@@ -1,8 +1,16 @@
 "use client";
+import { projectsResponseSchema } from "@buffalo/schema";
 import Image from "next/image";
 import { Link } from "next-view-transitions";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import { ProfileModal } from "../components/ProfileModal";
 
@@ -12,44 +20,64 @@ import { CohortTicket } from "@/components/public/cohort/CohortTicket";
 import { useCohortRoom } from "@/components/public/cohort/useCohortMembership";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ArrowRight, ArrowUpRight, Link2, Plus } from "@/icons";
+import type { CohortRoom } from "@/incubator/cohortRoom";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
-import type { JobMatch } from "@/jobs/projectMatches";
+import {
+  opportunitiesResponseSchema,
+  type Opportunities,
+} from "@/jobs/projectMatchContract";
 import { clientRequest } from "@/lib/clientRequest";
 import {
   BUILDER_CHANGED_EVENT,
   PROJECTS_CHANGED_EVENT,
 } from "@/lib/projectEvents";
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder, Project } from "@/types/domain";
 
-interface Opportunities {
-  matches: JobMatch[];
-  openings: number;
-}
+/** The introduction fields this page shows, decoded from `/api/builder`. */
+const introductionSchema = z.object({
+  name: z.string(),
+  handle: z.string(),
+  oneLiner: z.string().nullish(),
+  bio: z.string().nullish(),
+  avatarUrl: z.string().nullish(),
+});
+const builderResponseSchema = z.object({
+  builder: introductionSchema.nullable(),
+});
+export type Introduction = z.infer<typeof introductionSchema>;
+type Project = z.infer<typeof projectsResponseSchema>["projects"][number];
 
-interface ProfileData {
-  builder: Builder | null;
+export interface ProfileData {
+  builder: Introduction | null;
   projects: Project[];
   opportunities: Opportunities | null;
 }
 
-async function read<T>(path: string): Promise<T> {
-  return clientRequest<T>(path, {
-    signal: AbortSignal.timeout(20000),
-  });
+export type ProfileState =
+  | { status: "loading" }
+  | { status: "failed" }
+  | { status: "ready"; data: ProfileData };
+
+async function read<Schema extends z.ZodType>(
+  path: string,
+  schema: Schema,
+): Promise<z.infer<Schema>> {
+  return schema.parse(
+    await clientRequest<unknown>(path, { signal: AbortSignal.timeout(20000) }),
+  );
 }
 
 async function loadProfile(): Promise<ProfileData> {
-  const { builder } = await read<{ builder: Builder | null }>("/api/builder");
+  const { builder } = await read("/api/builder", builderResponseSchema);
   if (!builder) {
     return { builder: null, projects: [], opportunities: null };
   }
-  const [projects, opportunities] = await Promise.all([
-    read<{ projects: Project[] }>("/api/builder/projects").then(
-      (body) => body.projects,
-    ),
+  const [{ projects }, opportunities] = await Promise.all([
+    read("/api/builder/projects", projectsResponseSchema),
     // Opportunities are extra: the page stands without them.
-    read<Opportunities>("/api/builder/opportunities").catch(() => null),
+    read("/api/builder/opportunities", opportunitiesResponseSchema).catch(
+      () => null,
+    ),
   ]);
   return { builder, projects, opportunities };
 }
@@ -61,8 +89,8 @@ async function loadProfile(): Promise<ProfileData> {
  */
 export function Profile() {
   const uid = useAuthStore((s) => s.user?.uid);
-  const [data, setData] = useState<ProfileData | null>(null);
-  const [error, setError] = useState(false);
+  const room = useCohortRoom();
+  const [state, setState] = useState<ProfileState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [editing, setEditing] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
@@ -72,10 +100,15 @@ export function Profile() {
       return;
     }
     let live = true;
-    setError(false);
     void loadProfile()
-      .then((next) => live && setData(next))
-      .catch(() => live && setError(true));
+      .then((data) => live && setState({ status: "ready", data }))
+      .catch(
+        () =>
+          live &&
+          setState((current) =>
+            current.status === "ready" ? current : { status: "failed" },
+          ),
+      );
     return () => {
       live = false;
     };
@@ -91,24 +124,58 @@ export function Profile() {
     };
   }, []);
 
-  if (error && !data) {
+  return (
+    <>
+      <ProfileView
+        state={state}
+        room={room}
+        ticket={<CohortTicket onNavigate={() => undefined} />}
+        editButton={editButton}
+        onEdit={() => setEditing(true)}
+        onRetry={() => setAttempt((value) => value + 1)}
+      />
+      <ProfileModal
+        open={editing}
+        onClose={() => setEditing(false)}
+        finalFocus={editButton.current}
+      />
+    </>
+  );
+}
+
+/** The profile as drawn from already-loaded data. */
+export function ProfileView({
+  state,
+  room,
+  ticket,
+  editButton,
+  onEdit,
+  onRetry,
+}: {
+  state: ProfileState;
+  room: CohortRoom | null;
+  ticket: ReactNode;
+  editButton?: RefObject<HTMLButtonElement | null>;
+  onEdit: () => void;
+  onRetry: () => void;
+}) {
+  if (state.status === "failed") {
     return (
       <div className={styles["page"]} role="alert">
         <p>Your profile couldn’t load.</p>
-        <Button onClick={() => setAttempt((value) => value + 1)}>
-          Try again
-        </Button>
+        <Button onClick={onRetry}>Try again</Button>
       </div>
     );
   }
-  if (!data) {
+  if (state.status === "loading") {
     return (
       <div className={styles["page"]}>
         <p role="status">Loading your profile…</p>
       </div>
     );
   }
-  if (!data.builder) {
+  const { builder, projects, opportunities } = state.data;
+  if (!builder) {
     return (
       <div className={styles["page"]}>
         <h1 className={styles["name"]}>Start with an introduction.</h1>
@@ -122,20 +189,11 @@ export function Profile() {
   return (
     <div className={styles["page"]}>
       <header className={styles["hero"]}>
-        <Identity
-          builder={data.builder}
-          editButton={editButton}
-          onEdit={() => setEditing(true)}
-        />
-        <Room />
+        <Identity builder={builder} editButton={editButton} onEdit={onEdit} />
+        <Room room={room} ticket={ticket} />
       </header>
-      <Projects projects={data.projects} />
-      <AlreadyInBuffalo opportunities={data.opportunities} />
-      <ProfileModal
-        open={editing}
-        onClose={() => setEditing(false)}
-        finalFocus={editButton.current}
-      />
+      <Projects projects={projects} />
+      <AlreadyInBuffalo opportunities={opportunities} />
     </div>
   );
 }
@@ -145,12 +203,12 @@ function Identity({
   editButton,
   onEdit,
 }: {
-  builder: Builder;
-  editButton: RefObject<HTMLButtonElement | null>;
+  builder: Introduction;
+  editButton?: RefObject<HTMLButtonElement | null>;
   onEdit: () => void;
 }) {
   const [failedAvatar, setFailedAvatar] = useState<string>();
-  const intro = builder.oneLiner ?? builder.bio ?? "";
+  const intro = builder.oneLiner || builder.bio || "";
   const initials =
     builder.name
       .trim()
@@ -158,18 +216,19 @@ function Identity({
       .map((part) => part[0])
       .slice(0, 2)
       .join("") || "You";
+  const avatar = builder.avatarUrl;
   return (
     <div className={styles["who"]}>
       <p className={styles["handle"]}>
-        {builder.avatarUrl && failedAvatar !== builder.avatarUrl ? (
+        {avatar && failedAvatar !== avatar ? (
           <Image
             unoptimized
-            src={builder.avatarUrl}
+            src={avatar}
             alt=""
             width={40}
             height={40}
             className={styles["avatar"]}
-            onError={() => setFailedAvatar(builder.avatarUrl)}
+            onError={() => setFailedAvatar(avatar)}
           />
         ) : (
           <span className={styles["avatar"]} aria-hidden>
@@ -213,8 +272,13 @@ function roomLine(joined: boolean, members: number): string {
   return `${members} ${members === 1 ? "person is" : "people are"} on the list so far.`;
 }
 
-function Room() {
-  const room = useCohortRoom();
+function Room({
+  room,
+  ticket,
+}: {
+  room: CohortRoom | null;
+  ticket: ReactNode;
+}) {
   const invite = () => {
     const url = `${window.location.origin}${WEEKLY_COHORT_NIGHT.path}`;
     void navigator.clipboard
@@ -230,9 +294,9 @@ function Room() {
         <strong>
           {WEEKLY_COHORT_NIGHT.day} nights at {WEEKLY_COHORT_NIGHT.place}
         </strong>
-        <p>{room ? roomLine(room.joined, room.members) : " "}</p>
+        <p>{room ? roomLine(room.joined, room.members) : "\u00a0"}</p>
       </div>
-      <CohortTicket onNavigate={() => undefined} />
+      {ticket}
       <Button
         variant="link"
         size="content"

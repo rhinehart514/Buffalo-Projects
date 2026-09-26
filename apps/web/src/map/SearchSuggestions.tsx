@@ -97,6 +97,9 @@ export function SearchSuggestions({
                     ? RotateCcw
                     : MagnifyingGlass;
               return (
+                // Combobox pattern: focus stays in the search box, which handles
+                // arrow keys and Enter through aria-activedescendant.
+                // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
                 <div
                   key={suggestion.id}
                   id={suggestionOptionId(id, index)}
