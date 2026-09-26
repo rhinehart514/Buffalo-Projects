@@ -1,9 +1,10 @@
 import { organizationLinkSchema } from "@buffalo/schema";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import { ZodError, z } from "zod";
 
 import { verifyNetworkSubject, type NetworkSubject } from "@/lib/networkAuth";
+import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
 import {
   createOrganizationCapabilities,
   OrganizationCapabilityError,
@@ -22,8 +23,6 @@ import {
   OrganizationRepositoryError,
   type OrganizationRepository,
 } from "@/organizations/repository";
-
-export const ORGANIZATION_CACHE_CONTROL = "private, no-store";
 
 const httpUrlSchema = z
   .string()
@@ -170,20 +169,12 @@ export async function authorizedOrganization(
   };
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.
-export function privateJson(body: unknown, status = 200): NextResponse {
-  return NextResponse.json(body, {
-    status,
-    headers: { "Cache-Control": ORGANIZATION_CACHE_CONTROL },
-  });
-}
-
 export function unauthorizedResponse(): NextResponse {
-  return privateJson({ ok: false, error: "Authentication required" }, 401);
+  return privateJson({ error: "Authentication required" }, 401);
 }
 
 export function unavailableResponse(): NextResponse {
-  return privateJson({ ok: false, error: "Organization is unavailable" }, 404);
+  return privateJson({ error: "Organization is unavailable" }, 404);
 }
 
 export async function readJsonObject(
@@ -273,7 +264,6 @@ export function mapOrganizationError(error: unknown): NextResponse {
   if (error instanceof ZodError) {
     return privateJson(
       {
-        ok: false,
         error: "Organization command is invalid",
         issues: error.issues,
       },
@@ -286,21 +276,15 @@ export function mapOrganizationError(error: unknown): NextResponse {
     }
     if (error.code === "revision_conflict") {
       return privateJson(
-        { ok: false, error: "Organization changed; reload before retrying" },
+        { error: "Organization changed; reload before retrying" },
         409,
       );
     }
     if (error.code === "invalid_input") {
-      return privateJson(
-        { ok: false, error: "Organization command is invalid" },
-        400,
-      );
+      return privateJson({ error: "Organization command is invalid" }, 400);
     }
     if (error.code === "not_public") {
-      return privateJson(
-        { ok: false, error: "Organization is not publishable" },
-        422,
-      );
+      return privateJson({ error: "Organization is not publishable" }, 422);
     }
   }
   if (error instanceof OrganizationRepositoryError) {
@@ -309,15 +293,12 @@ export function mapOrganizationError(error: unknown): NextResponse {
     }
     if (error.code === "revision_conflict") {
       return privateJson(
-        { ok: false, error: "Organization changed; reload before retrying" },
+        { error: "Organization changed; reload before retrying" },
         409,
       );
     }
   }
-  return privateJson(
-    { ok: false, error: "Organization operation failed" },
-    500,
-  );
+  return privateJson({ error: "Organization operation failed" }, 500);
 }
 
 export function capabilitiesForOrganization(

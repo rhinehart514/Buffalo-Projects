@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/auth", () => ({
-  verifyAuth: vi.fn(),
+vi.mock("@/lib/networkAuth", () => ({
+  verifyBuilderSubject: vi.fn(),
 }));
 
 vi.mock("@/lib/apiKeyAuth", () => ({
@@ -10,6 +10,7 @@ vi.mock("@/lib/apiKeyAuth", () => ({
 
 vi.mock("@/services/projectService", () => ({
   createProject: vi.fn(),
+  createProjectIdempotent: vi.fn(),
 }));
 
 vi.mock("@/utils/logger", () => ({
@@ -30,9 +31,12 @@ vi.mock("@/utils/slugGenerator", () => ({
 }));
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import * as projectRepository from "@/projects/repository";
-import { createProject } from "@/services/projectService";
+import {
+  createProject,
+  createProjectIdempotent,
+} from "@/services/projectService";
 
 const getBuilderProjects = vi.spyOn(projectRepository, "getBuilderProjects");
 const { GET, POST } = await import("../route");
@@ -80,7 +84,7 @@ describe("GET /api/builder/projects", () => {
   });
 
   it("allows authenticated users to list projects", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(verifyApiKey).mockResolvedValue(null);
     vi.mocked(getBuilderProjects).mockResolvedValue([projectFixture()] as any);
 
@@ -100,7 +104,7 @@ describe("GET /api/builder/projects", () => {
   });
 
   it("includes projects the caller co-owns", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilderProjects).mockResolvedValue([
       projectFixture({ id: "owned-project", title: "Owned" }),
       projectFixture({ id: "shared-project", title: "Shared" }),
@@ -118,7 +122,7 @@ describe("GET /api/builder/projects", () => {
   });
 
   it("does not expose project share credentials in owner adapter responses", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilderProjects).mockResolvedValue([
       projectFixture({ shareToken: "server-only-share-credential" }),
     ] as any);
@@ -133,7 +137,7 @@ describe("GET /api/builder/projects", () => {
   });
 
   it("returns 401 without auth or API key", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
     vi.mocked(verifyApiKey).mockResolvedValue(null);
 
     const res = await GET(makeGetRequest());
@@ -145,7 +149,7 @@ describe("GET /api/builder/projects", () => {
 describe("POST /api/builder/projects", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(createProject).mockResolvedValue(
       projectFixture({ slug: "proof-profile-abc123" }) as any,
     );
@@ -187,6 +191,23 @@ describe("POST /api/builder/projects", () => {
         projectUrl: "https://example.com",
       }),
     );
+  });
+
+  it("uses the same reserved Project for an MCP idempotency key", async () => {
+    // SAFETY: The route only reads the project fields supplied by this focused fixture.
+    vi.mocked(createProjectIdempotent).mockResolvedValue(
+      projectFixture({ privacy: "link" }) as never,
+    );
+    const request = makePostRequest({ title: "Shared draft", privacy: "link" });
+    request.headers.set("Idempotency-Key", `mcp:${"a".repeat(64)}`);
+    const res = await POST(request);
+    expect(res.status).toBe(201);
+    expect(createProjectIdempotent).toHaveBeenCalledWith(
+      "builder-1",
+      expect.objectContaining({ title: "Shared draft", privacy: "link" }),
+      `mcp:${"a".repeat(64)}`,
+    );
+    expect(createProject).not.toHaveBeenCalled();
   });
 
   it("returns a new link credential only in the owner creation response", async () => {
@@ -271,13 +292,13 @@ describe("POST /api/builder/projects", () => {
   });
 
   it("returns 401 when unauthenticated", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
 
     const request = makePostRequest({ title: "Proof Profile" });
     const res = await POST(request);
 
     expect(res.status).toBe(401);
-    expect(verifyAuth).toHaveBeenCalledWith(request, {
+    expect(verifyBuilderSubject).toHaveBeenCalledWith(request, {
       requireBuilder: true,
     });
     expect(createProject).not.toHaveBeenCalled();

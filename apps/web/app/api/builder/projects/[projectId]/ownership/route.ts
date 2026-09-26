@@ -1,9 +1,9 @@
 import { projectSchema } from "@buffalo/schema";
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { privateNoStoreJson as noStoreJson } from "@/lib/noStoreJson";
 import { ProjectLifecycleConflictError } from "@/projects/errors";
 import {
   resolveEditableProject,
@@ -21,15 +21,6 @@ const ownershipSettingsSchema = z.object({
   hidden: z.boolean().optional(),
 });
 
-function noStoreJson<T>(body: T, status?: number) {
-  const init: ResponseInit = {
-    headers: { "Cache-Control": "private, no-store" },
-  };
-  if (status !== undefined) {
-    init.status = status;
-  }
-  return NextResponse.json(body, init);
-}
 
 /**
  * Update the CALLER's own co-ownership settings on a shared project:
@@ -42,7 +33,7 @@ function noStoreJson<T>(body: T, status?: number) {
  */
 export async function PATCH(request: Request, context: RouteContext) {
   const decoded =
-    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
     (await verifyApiKey(request));
   if (!decoded) {
     return noStoreJson({ error: "Unauthorized" }, 401);

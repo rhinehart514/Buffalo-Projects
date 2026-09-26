@@ -127,7 +127,6 @@ export const AnnualizationStateSchema = z.enum([
   "estimated",
   "not_available",
 ]);
-export type AnnualizationState = z.infer<typeof AnnualizationStateSchema>;
 
 export const ImageReferenceSchema = z.strictObject({
   url: z.string().nullable(),
@@ -283,7 +282,6 @@ export const DegreeSchema = z.strictObject({
   requirement: z.enum(DEGREE_REQUIREMENTS),
   level: z.enum(DEGREE_LEVELS).nullable(),
 });
-export type Degree = z.infer<typeof DegreeSchema>;
 
 export const ExperienceSchema = z
   .strictObject({
@@ -293,7 +291,6 @@ export const ExperienceSchema = z
   .refine(
     (years) => years.maxYears === null || years.minYears <= years.maxYears,
   );
-export type Experience = z.infer<typeof ExperienceSchema>;
 
 /** Lowercase tag as written in the posting, e.g. "python" or "forklift". */
 export const SkillTagSchema = z
@@ -332,7 +329,6 @@ export const JobEvidenceBasisSchema = z.enum([
   "checked-at-source",
   "retained-after-failure",
 ]);
-export type JobEvidenceBasis = z.infer<typeof JobEvidenceBasisSchema>;
 
 export const PublishedJobSchema = JobPostingSchema.extend({
   checkedAt: z.string(),

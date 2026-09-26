@@ -3,13 +3,13 @@ import { createHash, randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyAuth } from "@/lib/auth";
 import {
   CLI_AUTHORIZATION_CODE_LIFETIME_MS,
   isCliCodeChallenge,
   isCliLoginState,
   safeCliCallbackUrl,
 } from "@/lib/cliLogin";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -43,7 +43,7 @@ function privateJson(
  * proves possession of the matching PKCE verifier.
  */
 export async function POST(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);
   }

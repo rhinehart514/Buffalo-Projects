@@ -1,6 +1,9 @@
+import { eventDateRange, eventOccurrenceDates } from "./eventTiming";
 import type { EventFeed } from "./feeds";
 import type { FeedParseResult } from "./ics";
 import type { EventSourceRecord } from "./schema";
+
+import { todayIso } from "@/time/buffaloDate";
 
 export interface FeedAttempt {
   feed: EventFeed;
@@ -104,12 +107,19 @@ export function mergeEventRecords(input: {
       attemptedAt: attempt.attemptedAt,
     };
     let records: readonly EventSourceRecord[];
+    const today = todayIso(new Date(attempt.attemptedAt));
+    const previousUpcoming = input.previous.filter(
+      (record) => record.feedId === feed.id && isUpcoming(record, today),
+    );
     if (attempt.outcome.ok) {
       const { result } = attempt.outcome;
-      records = result.records;
+      const suspiciousDrop =
+        previousUpcoming.length > 0 &&
+        result.records.length < previousUpcoming.length * 0.7;
+      records = suspiciousDrop ? previousUpcoming : result.records;
       runs.push({
         ...base,
-        status: "healthy",
+        status: suspiciousDrop ? "retained" : "healthy",
         observed:
           result.records.length +
           result.prefilteredCount +
@@ -122,12 +132,12 @@ export function mergeEventRecords(input: {
         notRelevant: result.notRelevantCount,
         awaitingClassification: 0,
         rejected: result.rejected,
-        reason: null,
+        reason: suspiciousDrop
+          ? `feed count fell from ${previousUpcoming.length} upcoming records to ${result.records.length}; retained previous records`
+          : null,
       });
     } else {
-      // A failed feed keeps its previous records; dated events age out on
-      // their own once their occurrence date passes.
-      records = input.previous.filter((record) => record.feedId === feed.id);
+      records = previousUpcoming;
       runs.push({
         ...base,
         status:
@@ -152,7 +162,7 @@ export function mergeEventRecords(input: {
     const run = runs[runs.length - 1]!;
     for (const record of records) {
       const url = eventUrlKey(record.sourceUrl);
-      const eventKey = `${url}|${record.startDate}|${record.name.toLowerCase()}`;
+      const eventKey = `${url}|${record.startDate}|${record.name.toLowerCase()}|${record.dateOrCadence.match(/\b\d{1,2}(?::\d{2})?\s*(?:AM|PM)\b/i)?.[0]?.toLowerCase() ?? "all-day"}`;
       if (seenEvents.has(eventKey)) {
         continue;
       }
@@ -189,6 +199,12 @@ export function mergeEventRecords(input: {
   };
 }
 
+function isUpcoming(record: EventSourceRecord, today: string): boolean {
+  const dates = eventOccurrenceDates(record.dateOrCadence);
+  const end = eventDateRange(record.dateOrCadence)?.endDate;
+  return dates.some((date) => date >= today) || Boolean(end && end >= today);
+}
+
 /**
  * When the Firestore registry cannot be read, nothing it produced last run
  * should be unpublished: keep previous records that came from neither the
@@ -203,6 +219,7 @@ export function retainedRegistryRecords(input: {
   const publishedIds = new Set(input.published.map((record) => record.id));
   return input.previous.filter(
     (record) =>
+      isUpcoming(record, todayIso()) &&
       !publishedIds.has(record.id) &&
       (record.feedId === null
         ? !input.csvIds.has(record.id)

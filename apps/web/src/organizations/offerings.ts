@@ -147,7 +147,9 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
             ? "published"
             : command.action === "close"
               ? "closed"
-              : "draft",
+              : current?.state === "closed"
+                ? "closed"
+                : "draft",
         revision: (current?.revision ?? 0) + 1,
         createdAt: current?.createdAt ?? now,
         updatedAt: now,

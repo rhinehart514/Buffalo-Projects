@@ -1,6 +1,11 @@
 import { createHash } from "crypto";
 
-import { FieldValue } from "firebase-admin/firestore";
+import {
+  FieldValue,
+  Timestamp,
+  type DocumentData,
+} from "firebase-admin/firestore";
+import { z } from "zod";
 
 import { isDiscoveryOrgActive } from "@/services/discoveryOrgAccess";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -21,38 +26,39 @@ export interface DiscoveryOrgIdentity {
   org: DiscoveryOrg;
 }
 
-interface DateLike {
-  toDate(): Date;
-}
-
-function isDateLike(value: unknown): value is DateLike {
-  return (
-    Boolean(value) &&
-    typeof value === "object" &&
-    typeof (value as { toDate?: unknown }).toDate === "function"
-  );
-}
+const discoveryOrgSchema = z.object({
+  type: z
+    .enum(["recruiter", "accelerator", "investor", "grant", "mentor", "other"])
+    .catch("other"),
+  verified: z.boolean().catch(false),
+  mcpEnabled: z.boolean().catch(false),
+  queryCount: z.number().catch(0),
+  queryLimit: z.number().catch(100),
+  queryWindowStartedAt: z
+    .union([z.date(), z.instanceof(Timestamp)])
+    .nullable()
+    .catch(null),
+  queryWindowDays: z.number().catch(30),
+});
 
 export function hashDiscoveryApiKey(apiKey: string): string {
   return createHash("sha256").update(apiKey).digest("hex");
 }
 
-function toDiscoveryOrg(data: Record<string, unknown>): DiscoveryOrg {
-  const rawWindowStart = data["queryWindowStartedAt"];
+function toDiscoveryOrg(data: DocumentData): DiscoveryOrg {
+  const record = discoveryOrgSchema.parse(data);
   const queryWindowStartedAt =
-    rawWindowStart instanceof Date
-      ? rawWindowStart
-      : isDateLike(rawWindowStart)
-        ? rawWindowStart.toDate()
-        : null;
+    record.queryWindowStartedAt instanceof Timestamp
+      ? record.queryWindowStartedAt.toDate()
+      : record.queryWindowStartedAt;
   return {
-    type: (data["type"] as DiscoveryOrg["type"]) ?? "other",
-    verified: data["verified"] === true,
-    mcpEnabled: data["mcpEnabled"] === true,
-    queryCount: (data["queryCount"] as number) ?? 0,
-    queryLimit: (data["queryLimit"] as number) ?? 100,
+    type: record.type,
+    verified: record.verified,
+    mcpEnabled: record.mcpEnabled,
+    queryCount: record.queryCount,
+    queryLimit: record.queryLimit,
     queryWindowStartedAt,
-    queryWindowDays: (data["queryWindowDays"] as number) ?? 30,
+    queryWindowDays: record.queryWindowDays,
   };
 }
 
@@ -120,11 +126,14 @@ export async function reserveDiscoveryOrgQuery(
       return { ok: false, reason: "quota-exceeded" };
     }
 
-    transaction.update(orgRef, {
+    const quotaUpdate: DocumentData = {
       queryCount: queryCount + 1,
-      ...(windowExpired ? { queryWindowStartedAt: now } : {}),
       updatedAt: FieldValue.serverTimestamp(),
-    });
+    };
+    if (windowExpired) {
+      quotaUpdate["queryWindowStartedAt"] = now;
+    }
+    transaction.update(orgRef, quotaUpdate);
     return { ok: true };
   });
 }

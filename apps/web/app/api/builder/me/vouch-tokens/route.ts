@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { resolveEditableProject } from "@/services/projectService";
 import {
   issueVouchToken,
@@ -36,7 +36,7 @@ function privateJson(body: VouchTokenResponse, status = 200) {
 
 export async function GET(request: Request) {
   const decoded =
-    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
     (await verifyApiKey(request));
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);
@@ -51,7 +51,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const decoded =
-    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
     (await verifyApiKey(request));
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);

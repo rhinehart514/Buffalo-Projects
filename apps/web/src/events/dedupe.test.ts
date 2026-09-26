@@ -3,7 +3,10 @@ import { resolve } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import type { createStructuredResponse } from "@/services/openaiClient";
+import type {
+  createStructuredResponse,
+  StructuredResponseOptions,
+} from "@/services/openaiClient";
 
 import {
   dedupeEvents,
@@ -140,7 +143,7 @@ const judgments: {
 ];
 
 function fakeJudge() {
-  return vi.fn(async (options: { input: string }) => {
+  return vi.fn(async <T>(options: StructuredResponseOptions<T>) => {
     const verdicts: DuplicateVerdict[] = options.input
       .split("\n\n---\n\n")
       .map((chunk) => {
@@ -159,7 +162,7 @@ function fakeJudge() {
         };
       });
     return {
-      output: { verdicts },
+      output: options.schema.parse({ verdicts }),
       usage: {
         inputTokens: 50,
         outputTokens: 10,
@@ -167,7 +170,7 @@ function fakeJudge() {
         model: "gpt-5.6-luna" as const,
       },
     };
-  }) as unknown as typeof createStructuredResponse;
+  }) satisfies typeof createStructuredResponse;
 }
 
 describe("duplicate candidates", () => {

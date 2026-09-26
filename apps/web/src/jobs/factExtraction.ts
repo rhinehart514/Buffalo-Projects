@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 import { z } from "zod";
 
+import { descriptionMarkdown } from "./descriptions";
 import type { DescriptionFacts } from "./facts";
 import {
   DEGREE_LEVELS,
@@ -25,7 +26,6 @@ import type {
   createStructuredResponse,
   TokenUsage,
 } from "@/services/openaiClient";
-import { htmlToMarkdown } from "@/services/pageText";
 
 /**
  * What the model may claim about one posting. Every value is grounded; code
@@ -79,18 +79,10 @@ const MAX_SOURCE_CHARS = 16_000;
 
 /** The exact text the model reads and every quote is checked against. */
 export function jobFactsSource(title: string, description: string): string {
-  const html = /&lt;[a-z]/i.test(description)
-    ? description
-        .replace(/&lt;/gi, "<")
-        .replace(/&gt;/gi, ">")
-        .replace(/&quot;/gi, '"')
-        .replace(/&#39;/gi, "'")
-        .replace(/&amp;/gi, "&")
-    : description;
-  const text = /<[a-z][^>]*>/i.test(html)
-    ? htmlToMarkdown(`<main>${html}</main>`, "https://example.invalid/")
-    : html.trim();
-  return `TITLE: ${title.trim()}\n\n${text}`.slice(0, MAX_SOURCE_CHARS);
+  return `TITLE: ${title.trim()}\n\n${descriptionMarkdown(description)}`.slice(
+    0,
+    MAX_SOURCE_CHARS,
+  );
 }
 
 export function descriptionHash(source: string): string {

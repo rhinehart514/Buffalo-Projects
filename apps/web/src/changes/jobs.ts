@@ -1,20 +1,15 @@
-// The only module that couples change detection to the jobs snapshot shape.
-// When the snapshot gains a zod schema, `parseJobsSnapshot` becomes its parse.
 import { z } from "zod";
 
 import { diffRecords, type FieldChange } from "./diff";
 
-import type {
-  PublishedJob,
-  PublishedJobsSnapshot,
-} from "@/jobs/publishedSnapshot";
+import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import { PublishedJobsSnapshotSchema } from "@/jobs/schema";
 
-export function parseJobsSnapshot(json: unknown): {
+export function parseJobsSnapshot(json: z.infer<ReturnType<typeof z.json>>): {
   generatedAt: string;
   jobs: PublishedJob[];
 } {
-  // SAFETY: refresh-jobs validates the snapshot before it is ever committed.
-  const snapshot = json as PublishedJobsSnapshot;
+  const snapshot = PublishedJobsSnapshotSchema.parse(json);
   return { generatedAt: snapshot.generatedAt, jobs: snapshot.jobs };
 }
 

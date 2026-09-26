@@ -6,7 +6,6 @@ import {
   findPublicJob,
   INDEXABLE_CITY_COLLECTIONS,
   INDEXABLE_EMPLOYER_COLLECTIONS,
-  INDEXABLE_JOBS,
   INDEXABLE_SECTOR_COLLECTIONS,
   isPublicJobActive,
   isIndexableCollection,
@@ -58,9 +57,9 @@ describe("public jobs index", () => {
   });
 
   it("submits only fact-rich jobs and substantive collections for indexing", () => {
-    expect(INDEXABLE_JOBS.length).toBeGreaterThan(500);
-    expect(INDEXABLE_JOBS.length).toBeLessThan(PUBLIC_JOBS.length);
-    expect(INDEXABLE_JOBS.every(isIndexableJob)).toBe(true);
+    const factRich = PUBLIC_JOBS.filter(isIndexableJob);
+    expect(factRich.length).toBeGreaterThan(500);
+    expect(factRich.length).toBeLessThan(PUBLIC_JOBS.length);
     expect(
       [
         ...INDEXABLE_EMPLOYER_COLLECTIONS,

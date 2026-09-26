@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  createHttpProjectReadRepository,
-  createHttpProjectSyncRepository,
-} from "./hostedRepositories";
+import { createHttpProjectReadRepository } from "@buffalo/project-client";
+import { createHttpProjectSyncRepository } from "./hostedRepositories";
 
 describe("CLI hosted project repositories", () => {
   it("round-trips project markdown with auth and conflict fields intact", async () => {

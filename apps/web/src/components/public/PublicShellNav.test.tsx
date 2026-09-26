@@ -3,38 +3,50 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PublicShellNav } from "./PublicShellNav";
 
-const route = vi.hoisted(() => ({ pathname: "/about" }));
-vi.mock("next/navigation", () => ({
-  usePathname: () => route.pathname,
-  useRouter: () => ({ push: vi.fn() }),
-}));
-vi.mock("@/stores/authStore", () => ({
-  useAuthStore: (selector: (state: { user: null }) => unknown) =>
-    selector({ user: null }),
-}));
-vi.mock("./FirstSpacePopover", () => ({ FirstSpacePopover: () => null }));
+import { useAuthStore } from "@/stores/authStore";
+import { NextRouterFrame } from "@/test/NextRouterFrame";
+
+function renderAt(pathname: string) {
+  render(
+    <NextRouterFrame pathname={pathname}>
+      <PublicShellNav />
+    </NextRouterFrame>,
+  );
+}
 
 describe("PublicShellNav next night", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-10-13T09:00:00-04:00"));
+    useAuthStore.setState({ user: null });
   });
   afterEach(() => {
     vi.useRealTimers();
   });
 
   it("sits beside You on every public page", () => {
-    route.pathname = "/about";
-    render(<PublicShellNav />);
+    renderAt("/about");
     expect(
       screen.getByRole("button", { name: /^Tonight: Tuesday, October 13/u }),
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Your account" })).toBeVisible();
   });
 
+  it("keeps the bar to Explore Buffalo, the night, and You", () => {
+    vi.setSystemTime(new Date("2026-10-06T09:00:00-04:00"));
+    renderAt("/about");
+    const chip = screen.getByRole("button", {
+      name: /^Next night: Tuesday, October 13/u,
+    });
+    expect(chip).not.toHaveTextContent("Next night");
+    expect(
+      screen.queryByRole("button", { name: "Our first space" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Explore Buffalo" })).toBeVisible();
+  });
+
   it("steps aside on the cohort page, which is the board itself", () => {
-    route.pathname = "/cohorts/october-13";
-    render(<PublicShellNav />);
+    renderAt("/cohorts/october-13");
     expect(
       screen.queryByRole("button", { name: /Tuesday, October 13/u }),
     ).not.toBeInTheDocument();

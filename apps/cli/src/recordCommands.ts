@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
+import { isString } from "@buffalo/schema";
 import type { CliOptions } from "./cliOptions.js";
 import {
   notConnectedError,
@@ -40,10 +41,11 @@ interface ProjectLite {
 
 interface SessionMarker {
   lastSha?: string;
+  branch?: string;
 }
 
-function isString(value: unknown): value is string {
-  return typeof value === "string";
+function isErrnoException(value: unknown): value is NodeJS.ErrnoException {
+  return value instanceof Error && "code" in value;
 }
 
 /** Authenticated GET against the hosted API; null on any failure. */
@@ -238,13 +240,22 @@ function sessionMarkerPath(): string {
 
 async function readSessionCommits(
   sinceSha: string | undefined,
-): Promise<{ sha: string; subject: string }[]> {
+): Promise<{ sha: string; subject: string }[] | null> {
   // First run (no marker): log only HEAD. Session capture never backfills a
   // repository's history. Incremental reads the whole range so the caller can
   // select the oldest contiguous batch; `--max-count` here would select the
   // newest commits and permanently skip an older backlog when advancing.
   const args = sinceSha ? [`${sinceSha}..HEAD`] : ["-1"];
   try {
+    if (sinceSha) {
+      await execFileAsync(
+        "git",
+        ["merge-base", "--is-ancestor", sinceSha, "HEAD"],
+        {
+          cwd: process.cwd(),
+        },
+      );
+    }
     const { stdout } = await execFileAsync(
       "git",
       ["log", ...args, "--no-merges", "--format=%H%x1f%s"],
@@ -260,7 +271,20 @@ async function readSessionCommits(
       })
       .filter((commit) => commit.sha && commit.subject);
   } catch {
-    return [];
+    return null;
+  }
+}
+
+async function currentGitBranch(): Promise<string | undefined> {
+  try {
+    const { stdout } = await execFileAsync(
+      "git",
+      ["symbolic-ref", "--quiet", "--short", "HEAD"],
+      { cwd: process.cwd() },
+    );
+    return stdout.trim() || undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -277,15 +301,26 @@ export async function logSessionCommand(options: CliOptions): Promise<number> {
   }
 
   let lastSha: string | undefined;
+  const branch = await currentGitBranch();
   try {
     const raw = await readFile(sessionMarkerPath(), "utf8");
     const marker: SessionMarker = JSON.parse(raw);
-    lastSha = isString(marker.lastSha) ? marker.lastSha : undefined;
+    lastSha =
+      branch && marker.branch === branch && isString(marker.lastSha)
+        ? marker.lastSha
+        : undefined;
   } catch {
     lastSha = undefined;
   }
 
-  const commits = await readSessionCommits(lastSha);
+  let commits = await readSessionCommits(lastSha);
+  if (commits === null && lastSha) {
+    // The marker may refer to a commit removed by rebase or garbage collection.
+    // Restart at HEAD so logging resumes without backfilling another branch.
+    lastSha = undefined;
+    commits = await readSessionCommits(undefined);
+  }
+  commits ??= [];
   if (!commits.length) {
     if (options.json) {
       printJson({ ok: true, logged: 0 });
@@ -334,7 +369,7 @@ export async function logSessionCommand(options: CliOptions): Promise<number> {
       await mkdir(dirname(sessionMarkerPath()), { recursive: true });
       await writeFile(
         sessionMarkerPath(),
-        JSON.stringify({ lastSha: lastSuccessfulSha }),
+        JSON.stringify({ lastSha: lastSuccessfulSha, branch }),
         "utf8",
       );
     } catch {
@@ -414,8 +449,13 @@ async function installHooks(options: CliOptions): Promise<number> {
   try {
     // SAFETY: Claude settings are JSON; this local contract only reads/writes the hooks field.
     settings = JSON.parse(await readFile(path, "utf8")) as HookSettings;
-  } catch {
-    settings = {};
+  } catch (error) {
+    if (!isErrnoException(error) || error.code !== "ENOENT") {
+      console.error(
+        `Could not read Claude settings at ${path}; no changes were made.`,
+      );
+      return 1;
+    }
   }
 
   const hooks = (settings.hooks ??= {});

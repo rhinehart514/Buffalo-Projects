@@ -379,7 +379,7 @@ const items: PublicMapItem[] = [
     image: null,
     markerImage: {
       src: "https://example.com/venue.png",
-      alt: "",
+      alt: "Makers Buffalo logo",
       sourceUrl: "https://example.com/venue.png",
     },
     date: null,
@@ -400,7 +400,7 @@ const items: PublicMapItem[] = [
     image: null,
     markerImage: {
       src: "https://example.com/area.png",
-      alt: "",
+      alt: "Area studio logo",
       sourceUrl: "https://example.com/area.png",
     },
     date: null,
@@ -416,6 +416,7 @@ function renderCanvas(
     items,
     temporalFocus: null,
     selectedId: null,
+    detailsOpen: false,
     hoveredId: null,
     onSelect: vi.fn(),
     onOpenDetails: vi.fn(),
@@ -483,6 +484,14 @@ describe("PublicMapCanvas", () => {
     });
     expect(jobMarker).toHaveAttribute("tabindex", "0");
     expect(venueMarker).toHaveTextContent("469");
+    expect(venueMarker.querySelector("img")).toHaveAttribute(
+      "alt",
+      "Makers Buffalo logo",
+    );
+    expect(areaMarker.querySelector("img")).toHaveAttribute(
+      "alt",
+      "Area studio logo",
+    );
     expect(areaMarker).toHaveAttribute("data-close", "false");
 
     const mapLayerClick = vi.fn();
@@ -577,6 +586,26 @@ describe("PublicMapCanvas", () => {
     });
   });
 
+  it("owns only one popup when selection precedes style loading", () => {
+    const { props, rerender } = renderCanvas();
+    const map = maplibreMock.Map.instances[0]!;
+    rerender(<PublicMapCanvas {...props} selectedId="job:1" />);
+    act(() => map.emit("style.load"));
+    expect(screen.getAllByRole("button", { name: "View jobs" })).toHaveLength(
+      1,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "View jobs" }));
+    expect(props.onOpenDetails).toHaveBeenCalledOnce();
+
+    rerender(<PublicMapCanvas {...props} selectedId={null} />);
+    expect(
+      screen.queryByRole("button", { name: "View jobs" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Clear map selection" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("reconciles filtered markers by stable identity without rebuilding retained controls", () => {
     const { props, rerender } = renderCanvas();
     const map = maplibreMock.Map.instances[0];
@@ -608,6 +637,37 @@ describe("PublicMapCanvas", () => {
         name: /Allentown area:.*Approximate area/,
       }),
     ).not.toBeInTheDocument();
+  });
+
+  it("keeps the selection card out of the way while details are open and holds the camera through refilters", () => {
+    const { props, rerender } = renderCanvas({
+      selectedId: "job:1",
+      detailsOpen: true,
+    });
+    const map = maplibreMock.Map.instances[0];
+    if (!map) {
+      throw new Error("MapLibre was not initialized");
+    }
+    act(() => map.emit("style.load"));
+    expect(
+      screen.queryByRole("button", { name: "View jobs" }),
+    ).not.toBeInTheDocument();
+    const focusCount = map.easeTo.mock.calls.length;
+
+    rerender(<PublicMapCanvas {...props} items={[items[0]!, items[2]!]} />);
+    expect(map.easeTo).toHaveBeenCalledTimes(focusCount);
+
+    rerender(
+      <PublicMapCanvas
+        {...props}
+        items={[items[0]!, items[2]!]}
+        detailsOpen={false}
+      />,
+    );
+    expect(map.easeTo).toHaveBeenCalledTimes(focusCount);
+    expect(
+      screen.getByRole("button", { name: "View jobs" }),
+    ).toBeInTheDocument();
   });
 
   it("updates a retained area marker in place when its visible members change", () => {
@@ -779,5 +839,46 @@ describe("PublicMapCanvas", () => {
     for (const remove of markerRemovalsBeforeUnmount) {
       expect(remove).toHaveBeenCalled();
     }
+  });
+
+  it("releases the probe context and falls back if WebGL is lost after ready", () => {
+    const loseContext = vi.fn();
+    // SAFETY: the probe uses only getExtension to release this test context.
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      getExtension: () => ({ loseContext }),
+    } as WebGL2RenderingContext);
+    const unavailable = vi.fn();
+    const { container } = renderCanvas({ onUnavailable: unavailable });
+    const map = maplibreMock.Map.instances[0]!;
+    act(() => map.emit("style.load"));
+    expect(loseContext).toHaveBeenCalledOnce();
+    const event = new Event("webglcontextlost", {
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      container.querySelector("div")?.dispatchEvent(event);
+    });
+    expect(event.defaultPrevented).toBe(true);
+    expect(unavailable).toHaveBeenCalledOnce();
+  });
+
+  it("does not throw an unhandled rejection when a cluster disappears", async () => {
+    renderCanvas();
+    const map = maplibreMock.Map.instances[0]!;
+    act(() => map.emit("style.load"));
+    const source = map.getSource("buffalo-address-opportunities")!;
+    map.easeTo.mockClear();
+    source.getClusterExpansionZoom.mockRejectedValueOnce(
+      new Error("cluster was replaced"),
+    );
+    act(() => {
+      map.emit("click:clusters", {
+        lngLat: { lng: -78.87, lat: 42.88 },
+        features: [{ properties: { cluster_id: 11 } }],
+      });
+    });
+    await Promise.resolve();
+    expect(map.easeTo).not.toHaveBeenCalled();
   });
 });

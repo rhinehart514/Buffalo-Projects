@@ -156,7 +156,9 @@ function Footer({ onNavigate }: { onNavigate: () => void }) {
       >
         Account settings
       </Link>
-      <button
+      <Button
+        variant="link"
+        size="content"
         type="button"
         disabled={signingOut}
         onClick={() => {
@@ -168,7 +170,7 @@ function Footer({ onNavigate }: { onNavigate: () => void }) {
         }}
       >
         {signingOut ? "Signing out…" : "Sign out"}
-      </button>
+      </Button>
     </footer>
   );
 }

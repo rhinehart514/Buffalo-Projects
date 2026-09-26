@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export function GET(): Response {
   return new Response(EMBED_CLIENT_SCRIPT, {
     headers: {
-      "Cache-Control": "public, max-age=3600, immutable",
+      "Cache-Control": "public, max-age=3600",
       "Content-Type": "application/javascript; charset=utf-8",
       "X-Content-Type-Options": "nosniff",
     },

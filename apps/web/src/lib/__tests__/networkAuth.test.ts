@@ -33,6 +33,7 @@ describe("verifyNetworkSubject", () => {
       uid: "person-1",
       email: "person@example.com",
       emailVerified: true,
+      isAdmin: false,
     });
     expect(auth.verifyIdToken).toHaveBeenCalledWith("valid-token", true);
   });
@@ -65,6 +66,7 @@ describe("verifyNetworkSubject", () => {
       uid: "service-backed-person",
       email: null,
       emailVerified: false,
+      isAdmin: false,
     });
   });
 });

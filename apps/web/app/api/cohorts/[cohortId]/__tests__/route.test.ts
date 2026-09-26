@@ -32,7 +32,7 @@ describe("GET /api/cohorts/[cohortId]", () => {
 
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({
-      ok: false,
+
       error: "Cohort is unavailable",
     });
   });

@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
-import {
-  OrganizationPublicView,
-  organizationDescription,
-} from "./OrganizationPublicView";
+import { OrganizationPublicView } from "./OrganizationPublicView";
 
 import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
@@ -16,9 +13,16 @@ import {
 } from "@/organizations/capabilities";
 import { publicOrganizationOffering } from "@/organizations/offeringContracts";
 import { createOrganizationOfferings } from "@/organizations/offerings";
+import {
+  isIndexableOrganization,
+  ORGANIZATION_SITE_URL,
+  organizationEntityId,
+  organizationPageUrl,
+  organizationTitle,
+} from "@/organizations/search";
+import { organizationDescription } from "@/organizations/summary";
 import { OrganizationTeamError } from "@/organizations/team";
-
-const SITE_URL = "https://buffaloprojects.com";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -40,6 +44,17 @@ const loadOrganization = cache(async (slug: string) => {
 
 const loadOrganizationSpaces = cache(listOrganizationPublicSpaceLinks);
 
+/** The employer job collection that lists this organization's roles. */
+function employerJobsHref(
+  jobs: NonNullable<FindOrganizationResult["projection"]>["jobs"],
+): string | null {
+  const hrefs = new Set(jobs.map((job) => job.href));
+  return (
+    getBuffaloNowProjection().data.jobs.find((job) => hrefs.has(job.detailPath))
+      ?.employerPath ?? null
+  );
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const projection = await loadOrganization(slug);
@@ -49,15 +64,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots: { index: false, follow: false },
     };
   }
-  const { organization } = projection;
-  const url = `${SITE_URL}/organizations/${organization.slug}`;
+  const url = organizationPageUrl(projection.organization.slug);
   const description = organizationDescription(projection);
-  const title = `${organization.displayName} | Buffalo Projects`;
+  const title = `${organizationTitle(projection)} | Buffalo Projects`;
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    robots: { index: true, follow: true },
+    robots: { index: isIndexableOrganization(projection), follow: true },
     openGraph: {
       title,
       description,
@@ -66,7 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "website",
       locale: "en_US",
     },
-    twitter: { card: "summary", title, description },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -78,7 +92,16 @@ export default async function OrganizationPage({ params }: Props) {
   }
 
   const { organization } = projection;
-  const pageUrl = `${SITE_URL}/organizations/${organization.slug}`;
+  const pageUrl = organizationPageUrl(organization.slug);
+  // Observed labels only, one place each; "Remote" describes a role, not a
+  // place served.
+  const places = [
+    ...new Set(
+      projection.observedLocations.flatMap((label) =>
+        label.split(";").map((name) => name.trim()),
+      ),
+    ),
+  ].filter((name) => name && !/\bremote\b/iu.test(name));
   const description = organizationDescription(projection);
   const spaces = await loadOrganizationSpaces(organization.id);
   const offerings = await createOrganizationOfferings()
@@ -102,10 +125,15 @@ export default async function OrganizationPage({ params }: Props) {
       },
       {
         "@type": "Organization",
-        "@id": `${pageUrl}#organization`,
+        "@id": organizationEntityId(organization.slug),
         name: organization.displayName,
         url: organization.canonicalWebsite ?? pageUrl,
         description,
+        mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+        areaServed:
+          places.length > 0
+            ? places.map((name) => ({ "@type": "Place", name }))
+            : undefined,
         sameAs: [
           ...(organization.canonicalWebsite
             ? [organization.canonicalWebsite]
@@ -120,11 +148,17 @@ export default async function OrganizationPage({ params }: Props) {
             "@type": "ListItem",
             position: 1,
             name: "Buffalo Projects",
-            item: SITE_URL,
+            item: ORGANIZATION_SITE_URL,
           },
           {
             "@type": "ListItem",
             position: 2,
+            name: "Organizations",
+            item: `${ORGANIZATION_SITE_URL}/organizations`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
             name: organization.displayName,
             item: pageUrl,
           },
@@ -143,6 +177,7 @@ export default async function OrganizationPage({ params }: Props) {
         projection={projection}
         spaces={spaces}
         offerings={offerings.map(publicOrganizationOffering)}
+        employerJobsHref={employerJobsHref(projection.jobs)}
       />
       <div className="mx-auto max-w-5xl px-6">
         <PublicCohortList organizationId={organization.id} />

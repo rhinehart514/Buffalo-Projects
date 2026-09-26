@@ -12,7 +12,6 @@ import {
   choice,
   noul,
   score,
-  TypeSafeClient,
   type EntryType,
   type Questions,
   type SystemOneRequest,
@@ -29,22 +28,6 @@ export type JevRunner = <const Q extends Questions>(
   request: SystemOneRequest<Q>,
 ) => Promise<SystemOneResult<Q>>;
 
-let client: TypeSafeClient | null = null;
-
-export function isJevConfigured(): boolean {
-  return Boolean(process.env["TYPESAFE_API_KEY"]?.trim());
-}
-
-/** The production runner, or null without TYPESAFE_API_KEY. */
-export function jevRunner(): JevRunner | null {
-  if (!isJevConfigured()) {
-    return null;
-  }
-  client ??= new TypeSafeClient({ logLevel: "error" });
-  const live = client;
-  return (request) => live.systemOne(request);
-}
-
 /**
  * A choice question whose labels are exactly a zod enum's options, so adding
  * an option to the record schema changes the question and its answer type.
@@ -54,6 +37,7 @@ export function choiceFromEnum<const T extends readonly [string, ...string[]]>(
   labels: T,
   describe: { readonly [K in T[number]]: string },
 ) {
+  // SAFETY: Mapping the labels creates exactly one criterion for each enum member.
   const criteria = Object.fromEntries(
     labels.map((label) => [label, describe[label as T[number]]]),
   ) as { [K in T[number]]: string };
@@ -61,11 +45,6 @@ export function choiceFromEnum<const T extends readonly [string, ...string[]]>(
 }
 
 const probability = z.number().min(0).max(1);
-
-export const NoulAnswerSchema = z.object({
-  type: z.literal("noul"),
-  noul: probability,
-});
 
 export function choiceAnswerSchema<
   const T extends readonly [string, ...string[]],
@@ -77,13 +56,6 @@ export function choiceAnswerSchema<
     probabilities: z.record(z.enum(labels), probability),
   });
 }
-
-export const ScoreAnswerSchema = z.object({
-  type: z.literal("score"),
-  score: z.number(),
-  confidence: probability,
-  probabilities: z.record(z.string(), probability),
-});
 
 /**
  * Where a probability lands relative to a decision's thresholds. Everything
@@ -113,13 +85,6 @@ export interface JevStats {
 
 export function emptyJevStats(): JevStats {
   return { calls: 0, cacheHits: 0, inputTokens: 0, outputTokens: 0 };
-}
-
-export function addJevStats(total: JevStats, add: JevStats): void {
-  total.calls += add.calls;
-  total.cacheHits += add.cacheHits;
-  total.inputTokens += add.inputTokens;
-  total.outputTokens += add.outputTokens;
 }
 
 /** Same state, questions, and model always map to the same cached decision. */
@@ -184,7 +149,7 @@ export async function mapLimited<T, R>(
     while (next < items.length) {
       const index = next;
       next += 1;
-      results[index] = await worker(items[index] as T);
+      results[index] = await worker(items[index]!);
     }
   }
   await Promise.all(

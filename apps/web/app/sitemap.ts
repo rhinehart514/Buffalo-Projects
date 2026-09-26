@@ -2,16 +2,21 @@ import type { MetadataRoute } from "next";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/newThisWeek";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
-import { eventPath, INDEXABLE_EVENTS } from "@/events/publicIndex";
+import { eventPath, getIndexableEvents } from "@/events/publicIndex";
 import {
   INDEXABLE_CITY_COLLECTIONS,
   INDEXABLE_EMPLOYER_COLLECTIONS,
-  INDEXABLE_JOBS,
   INDEXABLE_SECTOR_COLLECTIONS,
+  getPublicJobs,
   jobPath,
 } from "@/jobs/publicIndex";
+import { isIndexableJobPage } from "@/jobs/publishedDescriptions";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
+import {
+  isIndexableOrganization,
+  organizationLastModified,
+} from "@/organizations/search";
 import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
@@ -88,12 +93,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
               : 0.5,
   }));
 
-  const jobs: MetadataRoute.Sitemap = INDEXABLE_JOBS.map((job) => ({
-    url: `${baseUrl}${jobPath(job)}`,
-    lastModified: job.checkedAt,
-    changeFrequency: "weekly",
-    priority: 0.65,
-  }));
+  const jobs: MetadataRoute.Sitemap = getPublicJobs()
+    .filter(isIndexableJobPage)
+    .map((job) => ({
+      url: `${baseUrl}${jobPath(job)}`,
+      lastModified: job.checkedAt,
+      changeFrequency: "weekly",
+      priority: 0.65,
+    }));
   const employerPages: MetadataRoute.Sitemap =
     INDEXABLE_EMPLOYER_COLLECTIONS.map((collection) => ({
       url: `${baseUrl}/jobs/employer/${collection.slug}`,
@@ -117,18 +124,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.65,
     }),
   );
-  const events: MetadataRoute.Sitemap = INDEXABLE_EVENTS.map((event) => ({
+  const events: MetadataRoute.Sitemap = getIndexableEvents().map((event) => ({
     url: `${baseUrl}${eventPath(event)}`,
     changeFrequency: event.isRecurring ? "weekly" : "monthly",
     priority: event.startDate ? 0.65 : 0.55,
   }));
-  const organizations: MetadataRoute.Sitemap = publicOrganizations.map(
-    ({ organization }) => ({
-      url: `${baseUrl}/organizations/${organization.slug}`,
+  const organizations: MetadataRoute.Sitemap = publicOrganizations
+    .filter(isIndexableOrganization)
+    .map((projection) => ({
+      url: `${baseUrl}/organizations/${projection.organization.slug}`,
+      lastModified: organizationLastModified(projection),
       changeFrequency: "weekly",
       priority: 0.6,
-    }),
-  );
+    }));
   const spaces: MetadataRoute.Sitemap = publicSpaces.map((space) => ({
     url: `${baseUrl}/spaces/${space.slug}`,
     lastModified: space.updatedAt,

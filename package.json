@@ -16,6 +16,7 @@
     "dev:emulator": "pnpm --filter @buffalo/web dev:emulator",
     "build": "pnpm --filter @buffalo/web build",
     "build:skip-verify": "pnpm --filter @buffalo/web build:skip-verify",
+    "build:packages": "pnpm --filter \"./packages/**\" -r --if-present build",
     "start": "pnpm --filter @buffalo/web start",
     "start:e2e:standalone": "pnpm --filter @buffalo/web start:standalone",
     "typecheck": "pnpm -r typecheck",

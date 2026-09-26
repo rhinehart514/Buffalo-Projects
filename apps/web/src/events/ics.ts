@@ -73,9 +73,22 @@ export function localDateTimeRange(start: Date, end: Date | null): string {
 
 function dateOrCadence(start: ICAL.Time, end: ICAL.Time | null): string {
   if (start.isDate) {
-    return localDate(start.toJSDate());
+    return icalWallDate(start);
+  }
+  if (start.zone?.tzid === "floating") {
+    const startLabel = `${icalWallDate(start)} ${icalWallTime(start)}`;
+    return end ? `${startLabel} to ${icalWallTime(end)}` : startLabel;
   }
   return localDateTimeRange(start.toJSDate(), end?.toJSDate() ?? null);
+}
+
+function icalWallDate(value: ICAL.Time): string {
+  return `${String(value.year).padStart(4, "0")}-${String(value.month).padStart(2, "0")}-${String(value.day).padStart(2, "0")}`;
+}
+
+function icalWallTime(value: ICAL.Time): string {
+  const hour = value.hour % 12 || 12;
+  return `${hour}:${String(value.minute).padStart(2, "0")} ${value.hour < 12 ? "AM" : "PM"}`;
 }
 
 export function slug(value: string): string {
@@ -105,7 +118,7 @@ export function hostAllowed(url: string, feed: EventFeed): boolean {
 function eventUrl(event: ICAL.Event, feed: EventFeed): string | null {
   const direct = event.component.getFirstPropertyValue("url");
   const candidates = [
-    typeof direct === "string" ? direct : null,
+    direct === null || direct === undefined ? null : String(direct),
     ...(event.description?.match(/https:\/\/[^\s\\]+/g) ?? []),
   ];
   return (
@@ -173,7 +186,10 @@ export function parseIcsFeed(
       continue;
     }
     const start = event.startDate;
-    const startDate = localDate(start.toJSDate());
+    const startDate =
+      start.isDate || start.zone?.tzid === "floating"
+        ? icalWallDate(start)
+        : localDate(start.toJSDate());
     if (startDate < today) {
       result.pastCount += 1;
       continue;

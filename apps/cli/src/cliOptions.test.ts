@@ -43,6 +43,15 @@ describe("CLI argument and config parsing", () => {
         "--json",
       ]),
     ).toEqual(["log", "shipped", "a", "thing"]);
+    expect(positional(["hooks", "--global", "uninstall"])).toEqual([
+      "hooks",
+      "uninstall",
+    ]);
+    expect(positional(["log", "--quiet", "shipped", "X"])).toEqual([
+      "log",
+      "shipped",
+      "X",
+    ]);
   });
 
   it("round-trips supported config values and ignores invalid templates/visibility", () => {

@@ -11,15 +11,6 @@ import {
 /** Facts read from the description text; hiring-system fields are layered on top. */
 export type DescriptionFacts = Omit<JobFacts, "descriptionHash">;
 
-export const NO_DESCRIPTION_FACTS: DescriptionFacts = {
-  pay: null,
-  degree: null,
-  experience: null,
-  workMode: null,
-  seniority: null,
-  skills: [],
-};
-
 function isPayPeriod(value: string): value is JobPay["period"] {
   return (PAY_PERIODS as readonly string[]).includes(value);
 }

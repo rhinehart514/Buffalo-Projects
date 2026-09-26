@@ -13,13 +13,7 @@
  *   pnpm events:refresh            write the artifact and report
  *   pnpm events:refresh --dry-run  write only the report
  */
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -56,6 +50,8 @@ import {
   isOpenAiConfigured,
 } from "../src/services/openaiClient";
 
+import { atomicJsonWrite } from "./atomic-write";
+
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const csvPath = join(appRoot, "..", "..", "gtm", "local-events-directory.csv");
 const artifactPath = join(appRoot, "src", "data", "buffalo-events.json");
@@ -63,13 +59,6 @@ const reportPath = join(appRoot, "artifacts", "events-refresh-report.json");
 const extractionCache = fileExtractionCache(
   join(appRoot, ".cache", "extractions"),
 );
-
-function atomicJsonWrite(path: string, value: unknown): void {
-  mkdirSync(dirname(path), { recursive: true });
-  const temporaryPath = `${path}.tmp`;
-  writeFileSync(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
-  renameSync(temporaryPath, path);
-}
 
 function emptyStats(): BatchStats {
   return { calls: 0, cacheHits: 0, inputTokens: 0, outputTokens: 0 };

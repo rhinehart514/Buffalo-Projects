@@ -6,12 +6,12 @@ import {
   organizationActor,
   organizationRepository,
   organizationUpdateCommandSchema,
-  privateJson,
   readJsonObject,
   unavailableResponse,
   unauthorizedResponse,
 } from "../../_shared";
 
+import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
 import { parseOrganizationRecord } from "@/organizations/contracts";
 import { canPublishOrganization } from "@/organizations/policy";
 import { buildOrganizationPublicProjection } from "@/organizations/projections";
@@ -61,21 +61,20 @@ export async function POST(
     }
     if (managed.record.revision !== command.expectedRevision) {
       return privateJson(
-        { ok: false, error: "Organization changed; reload before retrying" },
+        { error: "Organization changed; reload before retrying" },
         409,
       );
     }
     const previewingActivation = managed.record.lifecycle === "inactive";
     if (managed.record.lifecycle === "closed") {
       return privateJson(
-        { ok: false, error: "Organization is not currently publishable" },
+        { error: "Organization is not currently publishable" },
         409,
       );
     }
     if (previewingActivation && managed.role !== "owner") {
       return privateJson(
         {
-          ok: false,
           error: "Only the Organization owner can publish this record",
         },
         403,
@@ -100,10 +99,7 @@ export async function POST(
     if (
       !canPublishOrganization(organizationActor(subject), candidate, grants)
     ) {
-      return privateJson(
-        { ok: false, error: "Organization is not publishable" },
-        422,
-      );
+      return privateJson({ error: "Organization is not publishable" }, 422);
     }
     const projection = buildOrganizationPublicProjection(candidate, {
       connectedSources,

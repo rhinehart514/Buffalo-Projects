@@ -113,7 +113,6 @@ describe("Organization stewardship management routes", () => {
     const response = await GET(request(), context());
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({
-      ok: false,
       error: "Organization is unavailable",
     });
   });
@@ -435,5 +434,30 @@ describe("Organization stewardship management routes", () => {
       context(),
     );
     expect(steward.status).toBe(404);
+  });
+  it("protects exports and previews against anonymous, invalid, and stale requests", async () => {
+    for (const handler of [POST_EXPORT, POST_PREVIEW]) {
+      verifySubject.mockResolvedValue(null);
+      expect((await handler(request({}), context())).status).toBe(401);
+      verifySubject.mockResolvedValue(subject);
+      expect((await handler(request({}), context())).status).toBe(400);
+      expect(
+        (
+          await handler(
+            request(
+              handler === POST_EXPORT
+                ? { schemaVersion: 1, expectedRevision: 99 }
+                : {
+                    schemaVersion: 1,
+                    expectedRevision: 99,
+                    reason: "Review edit",
+                    displayName: "Updated",
+                  },
+            ),
+            context(),
+          )
+        ).status,
+      ).toBe(409);
+    }
   });
 });

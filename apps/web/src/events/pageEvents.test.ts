@@ -1,10 +1,18 @@
+import { z } from "zod";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import type { ExtractionCache, Grounded } from "@/services/groundedExtraction";
-import type { createStructuredResponse } from "@/services/openaiClient";
+import type {
+  ExtractionCache,
+  CachedJsonValue,
+  Grounded,
+} from "@/services/groundedExtraction";
+import type {
+  createStructuredResponse,
+  StructuredResponseOptions,
+} from "@/services/openaiClient";
 import { htmlToMarkdown } from "@/services/pageText";
 
 import { EVENT_FEEDS } from "./feeds";
@@ -141,22 +149,22 @@ describe("page event extraction", () => {
   });
 
   it("serves a repeat extraction from the cache without calling the model", async () => {
-    const store = new Map<string, unknown>();
+    const store = new Map<string, CachedJsonValue>();
     const cache: ExtractionCache = {
       read: async (key) => store.get(key),
       write: async (key, value) => {
-        store.set(key, value);
+        store.set(key, z.json().parse(value));
       },
     };
-    const create = vi.fn(async () => ({
-      output: modelAnswer,
+    const create = vi.fn(async <T>(options: StructuredResponseOptions<T>) => ({
+      output: options.schema.parse(modelAnswer),
       usage: {
         inputTokens: 1,
         outputTokens: 1,
         totalTokens: 2,
         model: "gpt-5.6-luna" as const,
       },
-    })) as unknown as typeof createStructuredResponse;
+    })) satisfies typeof createStructuredResponse;
 
     const first = await extractPageEvents({
       markdown,

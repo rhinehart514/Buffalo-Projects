@@ -32,11 +32,6 @@ afterEach(() => {
 // useTransitionRouter calls next/navigation's useRouter, which throws in
 // jsdom). Tests render the plain next/link instead — the transition layer
 // is browser behavior, not what component tests assert.
-// next/font only runs inside Next's compiler; tests get a stand-in face.
-vi.mock("@/fonts/franklin", () => ({
-  franklin: { className: "franklin", variable: "font-franklin" },
-}));
-
 vi.mock("next-view-transitions", async () => {
   const link = await vi.importActual<typeof NextLinkModule>("next/link");
   return {

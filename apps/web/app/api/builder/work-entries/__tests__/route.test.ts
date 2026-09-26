@@ -8,25 +8,27 @@ import type * as WorkEntryService from "@/services/workEntryService";
 // (source "mcp"/"cli"/"agent"). These tests pin that contract so MCP/CLI work
 // can never silently collapse into a passive-looking "added by you" entry.
 
-vi.mock("@/lib/auth", () => ({ verifyAuth: vi.fn() }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject: vi.fn() }));
 vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey: vi.fn() }));
 vi.mock("@/services/workEntryService", async (importOriginal) => ({
   ...(await importOriginal<typeof WorkEntryService>()),
   createManualWorkEntry: vi.fn(),
   getAuthorizedProjectWorkEntries: vi.fn(),
   getWorkEntries: vi.fn(),
+  getOwnWorkEntriesPage: vi.fn(),
 }));
 vi.mock("@/services/domainService", () => ({ getBuilder: vi.fn() }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 
 import { GET, POST } from "../route";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { getBuilder } from "@/services/domainService";
 import {
   createManualWorkEntry,
   getAuthorizedProjectWorkEntries,
   getWorkEntries,
+  getOwnWorkEntriesPage,
 } from "@/services/workEntryService";
 
 const builder = { uid: "builder-1", email: "builder@example.com" };
@@ -57,7 +59,7 @@ function persistedSource(): string | undefined {
 describe("GET /api/builder/work-entries — Project history", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyAuth).mockResolvedValue(builder as never);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(builder as never);
   });
 
   it("reads a bounded authorized co-owned history for a Project", async () => {
@@ -98,6 +100,28 @@ describe("GET /api/builder/work-entries — Project history", () => {
     expect(getAuthorizedProjectWorkEntries).not.toHaveBeenCalled();
   });
 
+  it("paginates and filters the builder's own integration history", async () => {
+    // SAFETY: The route serializes this entry unchanged; the fixture supplies its asserted id.
+    vi.mocked(getOwnWorkEntriesPage).mockResolvedValue({
+      entries: [{ id: "github-2" }] as never,
+      nextCursor: "github-2",
+    });
+    const res = await GET(
+      getRequest("?own=1&source=github&limit=10&cursor=github-1"),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      entries: [{ id: "github-2" }],
+      nextCursor: "github-2",
+    });
+    expect(getOwnWorkEntriesPage).toHaveBeenCalledWith("builder-1", {
+      limit: 10,
+      projectId: undefined,
+      source: "github",
+      cursor: "github-1",
+    });
+  });
+
   it.each([
     ["", 50],
     ["?limit=0", 1],
@@ -127,7 +151,7 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
   });
 
   it("honors source 'cli' from an API-key (integration) caller", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
     vi.mocked(verifyApiKey).mockResolvedValue(builder as never);
 
     const res = await POST(
@@ -139,7 +163,7 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
   });
 
   it("honors source 'mcp' from an API-key caller", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
     vi.mocked(verifyApiKey).mockResolvedValue(builder as never);
 
     const res = await POST(request({ title: "Logged via MCP", source: "mcp" }));
@@ -149,7 +173,7 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
   });
 
   it("defaults an unknown integration source to 'mcp', never 'manual'", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
     vi.mocked(verifyApiKey).mockResolvedValue(builder as never);
 
     const res = await POST(
@@ -161,7 +185,7 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
   });
 
   it("forces 'manual' for a Firebase session even if the body claims 'cli' (the web UI cannot spoof an integration source)", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(builder as never);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(builder as never);
 
     const res = await POST(
       request(
@@ -176,7 +200,7 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
   });
 
   it("requires a title", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
     vi.mocked(verifyApiKey).mockResolvedValue(builder as never);
 
     const res = await POST(request({ source: "cli" }));
@@ -186,21 +210,21 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
   });
 
   it("rejects a caller with neither a session nor a valid API key", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
     vi.mocked(verifyApiKey).mockResolvedValue(null);
 
     const orphanRequest = request({ title: "Nope", source: "cli" });
     const res = await POST(orphanRequest);
 
     expect(res.status).toBe(401);
-    expect(verifyAuth).toHaveBeenCalledWith(orphanRequest, {
+    expect(verifyBuilderSubject).toHaveBeenCalledWith(orphanRequest, {
       requireBuilder: true,
     });
     expect(createManualWorkEntry).not.toHaveBeenCalled();
   });
 
   it("rejects a malformed sourceUrl before writing", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
     vi.mocked(verifyApiKey).mockResolvedValue(builder as never);
 
     const res = await POST(
@@ -220,7 +244,7 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
     ],
     ["oversized title", { title: "x".repeat(201) }],
   ])("rejects %s before calling the write service", async (_case, fields) => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
     vi.mocked(verifyApiKey).mockResolvedValue(builder as never);
 
     const res = await POST(request({ title: "Shipped", ...fields }));
@@ -230,7 +254,7 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
   });
 
   it("stores a valid source URL as WorkEntry evidence without a shadow event", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
     vi.mocked(verifyApiKey).mockResolvedValue(builder as never);
 
     const res = await POST(

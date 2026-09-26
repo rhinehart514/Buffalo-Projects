@@ -1,20 +1,13 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { noStoreJson } from "@/lib/noStoreJson";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { adminAuth } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 const changePasswordBodySchema = z.object({ newPassword: z.string() });
 
-function noStoreJson<T>(body: T, status?: number): NextResponse {
-  const headers = { "Cache-Control": "no-store" };
-  if (status === undefined) {
-    return NextResponse.json(body, { headers });
-  }
-  return NextResponse.json(body, { status, headers });
-}
 
 /**
  * POST /api/auth/change-password
@@ -34,14 +27,14 @@ export async function POST(request: Request) {
     return rateLimit.response;
   }
 
-  const decoded = await verifyAuth(request);
+  const decoded = await verifyBuilderSubject(request);
   if (!decoded) {
     return noStoreJson({ error: "Incorrect current password." }, 401);
   }
 
   const FIVE_MIN = 5 * 60;
   const nowSec = Math.floor(Date.now() / 1000);
-  const authTime = z.number().safeParse(decoded.auth_time);
+  const authTime = z.number().safeParse(decoded.authTime);
   if (
     !authTime.success ||
     nowSec - authTime.data > FIVE_MIN

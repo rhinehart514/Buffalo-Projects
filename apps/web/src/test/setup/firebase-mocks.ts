@@ -75,6 +75,7 @@ export const mockUser = {
   displayName: "Test User",
   photoURL: null,
   emailVerified: true,
+  getIdToken: async () => "test-id-token",
 };
 
 export const mockAuth: any = {

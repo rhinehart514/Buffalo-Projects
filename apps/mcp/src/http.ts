@@ -115,11 +115,17 @@ function pruneExpiredSessions(
   }
 }
 
-function oldestSessionId(sessions: Map<string, Session>): string | undefined {
+function oldestSessionId(
+  sessions: Map<string, Session>,
+  token: string,
+): string | undefined {
   let oldestId: string | undefined;
   let oldestAccess = Number.POSITIVE_INFINITY;
   for (const [sessionId, session] of sessions) {
-    if (session.lastAccessAt < oldestAccess) {
+    if (
+      credentialsMatch(session.token, token) &&
+      session.lastAccessAt < oldestAccess
+    ) {
       oldestId = sessionId;
       oldestAccess = session.lastAccessAt;
     }
@@ -134,8 +140,12 @@ function registerSession(
   config: HttpSecurityConfig,
 ): void {
   pruneExpiredSessions(sessions, config.sessionTtlMs);
-  while (sessions.size >= config.maxSessions) {
-    const oldestId = oldestSessionId(sessions);
+  const credentialSessions = () =>
+    [...sessions.values()].filter((current) =>
+      credentialsMatch(current.token, session.token),
+    ).length;
+  while (credentialSessions() >= config.maxSessions) {
+    const oldestId = oldestSessionId(sessions, session.token);
     if (!oldestId) {
       break;
     }
@@ -216,7 +226,7 @@ async function openSession(
     }
   };
 
-  const server = createBuffaloMcpServer();
+  const server = createBuffaloMcpServer({ localTools: false });
   await server.connect(transport);
   return { transport, token, baseUrl, lastAccessAt: Date.now() };
 }
@@ -250,8 +260,8 @@ async function handleMcpRequest(
     return;
   }
 
-  if (req.method === "GET") {
-    // Server→client SSE channel. Requires an established session.
+  if (req.method === "GET" || req.method === "DELETE") {
+    // SSE streams and explicit teardown both require an established session.
     const sessionId = sessionIdFromRequest(req);
     const session = sessionId ? sessions.get(sessionId) : undefined;
     if (!session) {
@@ -426,10 +436,9 @@ export function createBuffaloHttpRequestListener({
       handleMcpRequest(sessions, req, res, config, validateCredential));
   return Object.assign(
     (req: IncomingMessage, res: ServerResponse): void => {
-      const url = new URL(
-        req.url ?? "/",
-        `http://${req.headers.host ?? "localhost"}`,
-      );
+      // The Host header is untrusted input. A fixed base parses only the
+      // request target and prevents malformed Host values from escaping here.
+      const url = new URL(req.url ?? "/", "http://localhost");
 
       if (url.pathname === HEALTH_PATH && req.method === "GET") {
         pruneExpiredSessions(sessions, config.sessionTtlMs);

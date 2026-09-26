@@ -1,10 +1,17 @@
+import { z } from "zod";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import type { ExtractionCache } from "@/services/groundedExtraction";
-import type { createStructuredResponse } from "@/services/openaiClient";
+import type {
+  ExtractionCache,
+  CachedJsonValue,
+} from "@/services/groundedExtraction";
+import type {
+  createStructuredResponse,
+  StructuredResponseOptions,
+} from "@/services/openaiClient";
 
 import { EVENT_FEEDS } from "./feeds";
 import { parseIcsFeed } from "./ics";
@@ -26,11 +33,11 @@ const parsed = parseIcsFeed(
 );
 
 function memoryCache(): ExtractionCache {
-  const store = new Map<string, unknown>();
+  const store = new Map<string, CachedJsonValue>();
   return {
     read: async (key) => store.get(key),
     write: async (key, value) => {
-      store.set(key, value);
+      store.set(key, z.json().parse(value));
     },
   };
 }
@@ -95,19 +102,19 @@ const answers: RelevanceVerdict[] = [
 ];
 
 function fakeModel() {
-  return vi.fn(async (options: { input: string }) => ({
-    output: {
+  return vi.fn(async <T>(options: StructuredResponseOptions<T>) => ({
+    output: options.schema.parse({
       verdicts: answers.filter((answer) =>
         options.input.includes(`ITEM ${answer.id}\n`),
       ),
-    },
+    }),
     usage: {
       inputTokens: 100,
       outputTokens: 10,
       totalTokens: 110,
       model: "gpt-5.6-luna" as const,
     },
-  })) as unknown as typeof createStructuredResponse;
+  })) satisfies typeof createStructuredResponse;
 }
 
 describe("relevance pre-filter", () => {

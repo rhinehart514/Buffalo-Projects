@@ -10,7 +10,10 @@ import {
   type TriageAnswer,
 } from "./triage";
 
-import type { createStructuredResponse } from "@/services/openaiClient";
+import type {
+  createStructuredResponse,
+  StructuredResponseOptions,
+} from "@/services/openaiClient";
 
 const cases = selectTriageCases(JOBS_REPORT, EVENTS_REPORT);
 const byId = (sourceId: string) => {
@@ -22,15 +25,15 @@ const byId = (sourceId: string) => {
 };
 
 function fakeModel(answer: TriageAnswer) {
-  return vi.fn(async () => ({
-    output: answer,
+  return vi.fn(async <T>(options: StructuredResponseOptions<T>) => ({
+    output: options.schema.parse(answer),
     usage: {
       inputTokens: 1,
       outputTokens: 1,
       totalTokens: 2,
       model: "gpt-5.6-luna" as const,
     },
-  })) as unknown as typeof createStructuredResponse;
+  })) satisfies typeof createStructuredResponse;
 }
 
 describe("selectTriageCases", () => {
@@ -179,9 +182,9 @@ describe("model triage", () => {
   });
 
   it("falls back when the model call fails", async () => {
-    const create = vi.fn(async () => {
+    const create = vi.fn(async <T>(_options: StructuredResponseOptions<T>) => {
       throw new Error("429 rate limited");
-    }) as unknown as typeof createStructuredResponse;
+    }) satisfies typeof createStructuredResponse;
     const entry = await triageCase(workday, { useModel: true, create });
     expect(entry.analysis.basis).toBe("rules");
     expect(entry.rejectedModelAnswer).toBe(

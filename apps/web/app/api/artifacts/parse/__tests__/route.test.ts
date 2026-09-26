@@ -14,8 +14,8 @@ vi.mock("@/lib/pinnedHttpFetch", () => ({
   fetchPinnedHttp: mockFetch,
 }));
 
-vi.mock("@/lib/auth", () => ({
-  verifyAuth: vi.fn().mockResolvedValue({ uid: "builder-1" }),
+vi.mock("@/lib/networkAuth", () => ({
+  verifyBuilderSubject: vi.fn().mockResolvedValue({ uid: "builder-1" }),
 }));
 
 vi.mock("@/lib/rateLimit", () => ({
@@ -28,7 +28,7 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 import { POST } from "../route";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 
 const originalFetch = global.fetch;
 
@@ -50,7 +50,7 @@ describe("POST /api/artifacts/parse", () => {
   });
 
   it("requires an authenticated Builder before parsing", async () => {
-    vi.mocked(verifyAuth).mockResolvedValueOnce(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValueOnce(null);
 
     const response = await POST(request("https://example.com"));
 

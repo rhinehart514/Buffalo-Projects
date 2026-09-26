@@ -323,6 +323,34 @@ export function createProjectService(
     return createProjectRecord(builderId, data);
   }
 
+  async function createProjectIdempotent(
+    builderId: string,
+    data: CreateProjectInput,
+    operationId: string,
+  ): Promise<Project> {
+    const reservedId = `mcp-${crypto.createHash("sha256").update(operationId).digest("hex").slice(0, 32)}`;
+    const existing = await readProject(builderId, reservedId);
+    if (existing) {
+      return existing;
+    }
+    try {
+      return await createProjectRecord(builderId, data, reservedId);
+    } catch (error) {
+      const parsed = z
+        .object({ code: z.union([z.number(), z.string()]) })
+        .safeParse(error);
+      const code = parsed.success ? parsed.data.code : undefined;
+      if (code !== 6 && code !== "already-exists") {
+        throw error;
+      }
+      const raced = await readProject(builderId, reservedId);
+      if (!raced) {
+        throw error;
+      }
+      return raced;
+    }
+  }
+
   /**
    * Create-or-return the reserved onboarding Project. The stable path turns a
    * failed multi-step onboarding attempt into repair work instead of a second
@@ -341,7 +369,10 @@ export function createProjectService(
     try {
       return await createProjectRecord(builderId, data, reservedId);
     } catch (error) {
-      const code = (error as { code?: number | string }).code;
+      const parsed = z
+        .object({ code: z.union([z.number(), z.string()]) })
+        .safeParse(error);
+      const code = parsed.success ? parsed.data.code : undefined;
       if (code !== 6 && code !== "already-exists") {
         throw error;
       }
@@ -567,6 +598,7 @@ export function createProjectService(
   }
   return {
     createProject,
+    createProjectIdempotent,
     ensureOnboardingDefaultProject,
     updateProject,
     deleteProject,
@@ -578,6 +610,8 @@ const defaultProjectService = createProjectService();
 export const createProject = defaultProjectService.createProject;
 export const ensureOnboardingDefaultProject =
   defaultProjectService.ensureOnboardingDefaultProject;
+export const createProjectIdempotent =
+  defaultProjectService.createProjectIdempotent;
 export const updateProject = defaultProjectService.updateProject;
 export const deleteProject = defaultProjectService.deleteProject;
 export const setOwnerProjectSettings =

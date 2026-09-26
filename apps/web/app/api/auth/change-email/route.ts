@@ -1,22 +1,15 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { noStoreJson } from "@/lib/noStoreJson";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { syncBuilderEmailFromAuth } from "@/services/builderIdentityService";
+import { SMTP_FROM, transporter } from "@/services/emailTransport";
 import { adminAuth } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const changeEmailBodySchema = z.object({ newEmail: z.string() });
 
-function noStoreJson<T>(body: T, status?: number): NextResponse {
-  const headers = { "Cache-Control": "no-store" };
-  if (status === undefined) {
-    return NextResponse.json(body, { headers });
-  }
-  return NextResponse.json(body, { status, headers });
-}
 
 /**
  * POST /api/auth/change-email
@@ -30,8 +23,8 @@ function noStoreJson<T>(body: T, status?: number): NextResponse {
  *
  * 401: missing/invalid token, or stale (no recent reauth → bad current password).
  * 400: invalid newEmail.
- * 409: email collision is intentionally hidden — we return ok regardless to
- *      avoid leaking which addresses are registered.
+ * A successful request only sends a verify-and-change link. Firebase changes
+ * the address after its owner confirms; no profile data changes beforehand.
  */
 export async function POST(request: Request) {
   const rateLimit = await enforceApiRateLimit(request);
@@ -39,7 +32,7 @@ export async function POST(request: Request) {
     return rateLimit.response;
   }
 
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return noStoreJson({ error: "Incorrect current password." }, 401);
   }
@@ -48,7 +41,7 @@ export async function POST(request: Request) {
   // is updated by reauthenticateWithCredential on the client.
   const FIVE_MIN = 5 * 60;
   const nowSec = Math.floor(Date.now() / 1000);
-  const authTime = z.number().safeParse(decoded.auth_time);
+  const authTime = z.number().safeParse(decoded.authTime);
   if (!authTime.success || nowSec - authTime.data > FIVE_MIN) {
     return noStoreJson({ error: "Incorrect current password." }, 401);
   }
@@ -69,36 +62,25 @@ export async function POST(request: Request) {
     return noStoreJson({ error: "Invalid email" }, 400);
   }
 
+  const currentEmail = decoded.email?.trim().toLowerCase();
+  if (!currentEmail) {
+    return noStoreJson({ error: "Current email is unavailable" }, 400);
+  }
+  if (currentEmail === newEmail) {
+    return noStoreJson({ ok: true });
+  }
+
   try {
-    await adminAuth.updateUser(decoded.uid, {
-      email: newEmail,
-      emailVerified: false,
+    const link = await adminAuth.generateVerifyAndChangeEmailLink(
+      currentEmail,
+      newEmail,
+    );
+    await transporter.sendMail({
+      from: SMTP_FROM,
+      to: newEmail,
+      subject: "Confirm your new Buffalo Projects email",
+      text: `Confirm your new email address by opening this link:\n\n${link}\n\nIf you did not request this change, you can ignore this message.`,
     });
-
-    try {
-      await syncBuilderEmailFromAuth(decoded.uid, newEmail);
-    } catch (syncError) {
-      const previousEmail = decoded.email?.trim().toLowerCase();
-      if (previousEmail) {
-        await adminAuth
-          .updateUser(decoded.uid, { email: previousEmail })
-          .catch((rollbackError) => {
-            logger.error("Failed to roll back Auth email after Builder sync", {
-              syncError,
-              rollbackError: rollbackError as unknown,
-            });
-          });
-      }
-      throw syncError;
-    }
-
-    // Send verification email via the Admin SDK action link.
-    try {
-      await adminAuth.generateEmailVerificationLink(newEmail);
-    } catch (verifyErr) {
-      logger.warn("Failed to generate verification link", verifyErr);
-    }
-
     return noStoreJson({ ok: true });
   } catch (err) {
     const providerError = z
@@ -113,6 +95,6 @@ export async function POST(request: Request) {
       return noStoreJson({ error: "Invalid email" }, 400);
     }
     logger.error("change-email error", err);
-    return noStoreJson({ error: "Failed to update email" }, 500);
+    return noStoreJson({ error: "Could not send confirmation email" }, 503);
   }
 }

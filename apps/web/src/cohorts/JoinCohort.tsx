@@ -2,13 +2,13 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
-import { cohortFetch } from "./CohortConnections";
 
 import { Alert } from "@/components/ui/Alert";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { clientRequest } from "@/lib/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 export function JoinCohort({
@@ -31,7 +31,7 @@ export function JoinCohort({
       return;
     }
     let active = true;
-    void cohortFetch<{ data: Array<{ cohort: { id: string } }> }>(
+    void clientRequest<{ data: Array<{ cohort: { id: string } }> }>(
       "/api/manage/cohorts",
     )
       .then((result) => {
@@ -42,7 +42,7 @@ export function JoinCohort({
       .catch(() => {
         /* Join requests remain available if the membership summary cannot load. */
       });
-    void cohortFetch<{ data: { name: string; question: string } | null }>(
+    void clientRequest<{ data: { name: string; question: string } | null }>(
       `/api/manage/cohorts/${cohortId}/requests?mine=1`,
     )
       .then((result) => {
@@ -63,7 +63,7 @@ export function JoinCohort({
     event.preventDefault();
     setPending(true);
     try {
-      await cohortFetch(`/api/manage/cohorts/${cohortId}/requests`, {
+      await clientRequest(`/api/manage/cohorts/${cohortId}/requests`, {
         method: "POST",
         body: JSON.stringify({ name, question }),
       });
@@ -145,7 +145,7 @@ export function JoinCohort({
           variant="link"
           className="mt-4"
           onClick={() => {
-            void cohortFetch(`/api/manage/cohorts/${cohortId}/requests`, {
+            void clientRequest(`/api/manage/cohorts/${cohortId}/requests`, {
               method: "DELETE",
             })
               .then(() => {

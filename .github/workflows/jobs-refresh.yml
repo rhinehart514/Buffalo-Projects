@@ -58,6 +58,8 @@ jobs:
           restore-keys: extractions-
 
       - name: Refresh candidate jobs snapshot
+        id: jobs
+        continue-on-error: true
         env:
           # Job facts extraction is skipped (previous facts kept) without it.
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -66,6 +68,8 @@ jobs:
         run: pnpm --filter @buffalo/web jobs:refresh ${{ inputs.accept_growth && '--accept-growth' || '' }}
 
       - name: Refresh candidate events artifact
+        id: events
+        if: always()
         env:
           # Page sources are skipped (and keep their previous records) without it.
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -140,6 +144,7 @@ jobs:
         run: |
           published=(
             apps/web/src/data/jobs-snapshot.json
+            apps/web/src/data/job-descriptions.json
             apps/web/src/data/buffalo-events.json
             apps/web/src/data/first-seen.json
           )
@@ -151,7 +156,7 @@ jobs:
             exit 0
           fi
 
-          unexpected="$(git diff --cached --name-only | grep -vxF -e "${published[0]}" -e "${published[1]}" -e "${published[2]}" || true)"
+          unexpected="$(git diff --cached --name-only | grep -vxF "${published[@]/#/-e}" || true)"
           if [[ -n "$unexpected" ]]; then
             echo "Refusing to commit unexpected generated paths:"
             echo "$unexpected"
@@ -168,9 +173,54 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Deploy refreshed snapshot to production
-        if: steps.publish.outputs.changed == 'true'
+        id: deploy
+        if: steps.publish.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: pnpm --filter @buffalo/web exec vercel --cwd ../.. deploy --prod --yes --token "$VERCEL_TOKEN"
+
+      - name: Verify public Jobs and MCP freshness
+        id: public
+        if: steps.deploy.outcome == 'success'
+        shell: bash
+        run: |
+          expected="$(jq -r '.generatedAt' apps/web/src/data/jobs-snapshot.json)"
+          for attempt in {1..12}; do
+            api="$(curl -fsS --max-time 15 'https://buffaloprojects.com/api/jobs?limit=1' | jq -r '.coverage.snapshotGeneratedAt // empty' || true)"
+            mcp="$(curl -fsS --max-time 15 -X POST 'https://buffaloprojects.com/api/jobs/mcp' \
+              -H 'Content-Type: application/json' \
+              -H 'Accept: application/json, text/event-stream' \
+              -H 'MCP-Protocol-Version: 2025-06-18' \
+              --data '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_job_sources","arguments":{}}}' \
+              | jq -r '.result.structuredContent.checkedAt // empty' || true)"
+            if [[ "$api" == "$expected" && "$mcp" == "$expected" ]]; then
+              echo "API and MCP serve Jobs snapshot $expected" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Expected Jobs snapshot $expected; public API $api; public MCP $mcp" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: Report release boundaries
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Data refresh release"
+            echo "- Jobs collection: ${{ steps.jobs.outcome }}"
+            echo "- Events collection: ${{ steps.events.outcome }}"
+            echo "- Snapshot commit: ${{ steps.publish.outcome }} (changed: ${{ steps.publish.outputs.changed }})"
+            echo "- Deployment: ${{ steps.deploy.outcome }}"
+            echo "- Public Jobs and MCP freshness: ${{ steps.public.outcome }}"
+            echo "- Deployment SHA: $(git rev-parse HEAD)"
+            echo "- Jobs snapshot timestamp: $(jq -r '.generatedAt' apps/web/src/data/jobs-snapshot.json)"
+            echo "- Events snapshot timestamp: $(jq -r '.generatedAt' apps/web/src/data/buffalo-events.json)"
+            echo "- Public Jobs API timestamp: $(curl -fsS --retry 3 'https://buffaloprojects.com/api/jobs?limit=1' | jq -r '.coverage.snapshotGeneratedAt // "unavailable"' || echo unavailable)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep a failed jobs collection visible
+        if: always() && steps.jobs.outcome == 'failure'
+        run: exit 1

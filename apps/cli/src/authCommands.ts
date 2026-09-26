@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import { projectTemplateTypes } from "@buffalo/projectmd";
 import type { BuffaloConfig, CliOptions } from "./cliOptions.js";
 import { serializeConfigToml } from "./cliOptions.js";
-import { createHttpProjectReadRepository } from "./hostedRepositories.js";
+import { createHttpProjectReadRepository } from "@buffalo/project-client";
 import {
   displayUrl,
   loginRequiredMessage,
@@ -97,10 +97,12 @@ async function openBrowser(url: string): Promise<boolean> {
   }
 }
 
-async function waitForBrowserLogin(options: {
+export async function waitForBrowserLogin(options: {
   baseUrl: string;
   timeoutMs?: number;
+  onLoginUrl?: (url: string) => void;
   onManualLoginUrl?: (url: string) => void;
+  openBrowser?: (url: string) => Promise<boolean>;
 }): Promise<{
   authorizationCode: string;
   codeVerifier: string;
@@ -183,7 +185,8 @@ async function waitForBrowserLogin(options: {
         state,
         codeChallenge,
       );
-      if (!(await openBrowser(loginUrl))) {
+      options.onLoginUrl?.(loginUrl);
+      if (!(await (options.openBrowser ?? openBrowser)(loginUrl))) {
         options.onManualLoginUrl?.(loginUrl);
       }
     });
@@ -389,6 +392,9 @@ export async function loginCommand(options: CliOptions): Promise<number> {
   if (!token) {
     const login = await waitForBrowserLogin({
       baseUrl,
+      onLoginUrl: options.json
+        ? (url) => printJson({ ok: true, authState: "pending", loginUrl: url })
+        : undefined,
       onManualLoginUrl: options.json
         ? undefined
         : (url) => console.log(`Open this URL to finish login:\n${url}`),

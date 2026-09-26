@@ -1,20 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { create } from "zustand";
 
+import { cohortRoomSchema, type CohortRoom } from "@/incubator/cohortRoom";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
-
-/** Whether you are on the weekly night's list, and how many people are. */
-export interface CohortRoom {
-  joined: boolean;
-  members: number;
-}
 
 const OUTSIDE: CohortRoom = { joined: false, members: 0 };
 
 // One lookup per account per visit; both navs and every panel share it.
 const lookups = new Map<string, Promise<CohortRoom>>();
+const useMembershipRevision = create(() => ({ revision: 0 }));
 
 function lookup(uid: string): Promise<CohortRoom> {
   let pending = lookups.get(uid);
@@ -31,17 +28,12 @@ function lookup(uid: string): Promise<CohortRoom> {
         if (!response?.ok) {
           throw new Error("membership_unavailable");
         }
-        const body = (await response.json()) as {
-          joined?: unknown;
-          members?: unknown;
-        };
-        return {
-          joined: body.joined === true,
-          members: typeof body.members === "number" ? body.members : 0,
-        };
+        return cohortRoomSchema.parse(await response.json());
       })
       .catch(() => {
-        lookups.delete(uid);
+        if (lookups.get(uid) === pending) {
+          lookups.delete(uid);
+        }
         return OUTSIDE;
       });
     lookups.set(uid, pending);
@@ -52,6 +44,9 @@ function lookup(uid: string): Promise<CohortRoom> {
 /** Call after a signup so the next panel shows the ticket instead of Join. */
 export function forgetCohortMembership() {
   lookups.clear();
+  useMembershipRevision.setState(({ revision }) => ({
+    revision: revision + 1,
+  }));
 }
 
 /**
@@ -60,7 +55,12 @@ export function forgetCohortMembership() {
  */
 export function useCohortRoom(): CohortRoom | null {
   const uid = useAuthStore((state) => state.user?.uid);
-  const [answer, setAnswer] = useState<{ uid: string; room: CohortRoom }>();
+  const revision = useMembershipRevision((state) => state.revision);
+  const [answer, setAnswer] = useState<{
+    uid: string;
+    revision: number;
+    room: CohortRoom;
+  }>();
 
   useEffect(() => {
     if (!uid) {
@@ -69,18 +69,20 @@ export function useCohortRoom(): CohortRoom | null {
     let live = true;
     void lookup(uid).then((room) => {
       if (live) {
-        setAnswer({ uid, room });
+        setAnswer({ uid, revision, room });
       }
     });
     return () => {
       live = false;
     };
-  }, [uid]);
+  }, [uid, revision]);
 
   if (!uid) {
     return OUTSIDE;
   }
-  return answer?.uid === uid ? answer.room : null;
+  return answer?.uid === uid && answer.revision === revision
+    ? answer.room
+    : null;
 }
 
 /** Whether the signed-in account is on the list: `null` while loading. */

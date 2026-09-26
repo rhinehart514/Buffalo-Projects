@@ -42,7 +42,7 @@ export function createAdminEventSourceHandlers(
   return {
     async list(request: Request): Promise<Response> {
       if (!(await dependencies.authenticate(request))) {
-        return json({ ok: false, error: "Unauthorized" }, 403);
+        return json({  error: "Unauthorized" }, request.headers.has("Authorization") ? 403 : 401);
       }
       try {
         return json({
@@ -50,13 +50,13 @@ export function createAdminEventSourceHandlers(
           sources: await dependencies.store.listPending(),
         });
       } catch {
-        return json({ ok: false, error: "Could not load event sources" }, 500);
+        return json({  error: "Could not load event sources" }, 500);
       }
     },
     async review(request: Request, sourceId: string): Promise<Response> {
       const admin = await dependencies.authenticate(request);
       if (!admin) {
-        return json({ ok: false, error: "Unauthorized" }, 403);
+        return json({  error: "Unauthorized" }, request.headers.has("Authorization") ? 403 : 401);
       }
       try {
         const command = EventSourceReviewCommandSchema.parse(
@@ -72,15 +72,15 @@ export function createAdminEventSourceHandlers(
         return json({ ok: true, source });
       } catch (error) {
         if (error instanceof ZodError || error instanceof SyntaxError) {
-          return json({ ok: false, error: "Review decision is invalid" }, 400);
+          return json({  error: "Review decision is invalid" }, 400);
         }
         if (error instanceof EventSourceStoreError) {
           return json(
-            { ok: false, error: error.message },
+            {  error: error.message },
             error.code === "not_found" ? 404 : 409,
           );
         }
-        return json({ ok: false, error: "Source review failed" }, 500);
+        return json({  error: "Source review failed" }, 500);
       }
     },
   };

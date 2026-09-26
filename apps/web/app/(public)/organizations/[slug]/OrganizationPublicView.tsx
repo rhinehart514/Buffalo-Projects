@@ -8,16 +8,17 @@ import {
   offeringKindLabels,
   type PublicOrganizationOffering,
 } from "@/organizations/offeringContracts";
+import {
+  eventDateLabel,
+  nextOccurrence,
+  organizationDescription,
+} from "@/organizations/summary";
 
 export interface OrganizationSpaceLink {
   readonly displayName: string;
   readonly href: string;
   readonly placeLabel: string;
   readonly summary: string | null;
-}
-
-function countLabel(count: number, singular: string, plural = `${singular}s`) {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? singular : plural}`;
 }
 
 function dateLabel(value: string): string {
@@ -30,20 +31,6 @@ function dateLabel(value: string): string {
     day: "numeric",
     year: "numeric",
     timeZone: "America/New_York",
-  }).format(new Date(timestamp));
-}
-
-/** Event dates are calendar days (YYYY-MM-DD), so format them without a zone shift. */
-function eventDateLabel(value: string | undefined): string {
-  const timestamp = value ? Date.parse(`${value}T12:00:00Z`) : Number.NaN;
-  if (!Number.isFinite(timestamp)) {
-    return "Date to be announced";
-  }
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
   }).format(new Date(timestamp));
 }
 
@@ -89,26 +76,6 @@ function sourceSites(
       label: sourceDateLabel(source.status, source.observedAt),
     }))
     .sort((left, right) => left.host.localeCompare(right.host));
-}
-
-function listingSummary(projection: OrganizationPublicProjectionV1): string {
-  const { organization, jobs, events } = projection;
-  const listed = [
-    jobs.length > 0 ? countLabel(jobs.length, "open role") : null,
-    events.length > 0 ? countLabel(events.length, "upcoming event") : null,
-  ].filter(Boolean);
-  return listed.length > 0
-    ? `${organization.displayName} has ${listed.join(" and ")} listed on Buffalo Projects.`
-    : `${organization.displayName} has nothing listed on Buffalo Projects right now.`;
-}
-
-export function organizationDescription(
-  projection: OrganizationPublicProjectionV1,
-): string {
-  return (
-    projection.organization.authoredDescription?.trim() ||
-    listingSummary(projection)
-  );
 }
 
 function stewardshipHref(
@@ -157,10 +124,13 @@ export function OrganizationPublicView({
   projection,
   spaces = [],
   offerings = [],
+  employerJobsHref = null,
 }: {
   readonly projection: OrganizationPublicProjectionV1;
   readonly spaces?: readonly OrganizationSpaceLink[];
   readonly offerings?: readonly PublicOrganizationOffering[];
+  /** The employer job collection covering these roles, when one is published. */
+  readonly employerJobsHref?: string | null;
 }) {
   const { organization, jobs, events, sources } = projection;
   const description = organizationDescription(projection);
@@ -306,6 +276,11 @@ export function OrganizationPublicView({
               <h2 id="organization-jobs" className={styles["sectionHeading"]}>
                 Open roles
               </h2>
+              {employerJobsHref ? (
+                <Link className={styles["sectionLink"]} href={employerJobsHref}>
+                  Pay and locations for jobs at {organization.displayName} →
+                </Link>
+              ) : null}
             </div>
             <ul className={styles["relationList"]}>
               {jobs.map((job) => (
@@ -345,7 +320,7 @@ export function OrganizationPublicView({
                       {event.name}
                     </Link>
                     <p className={styles["relationMeta"]}>
-                      {eventDateLabel(event.occurrenceDates[0])}
+                      {eventDateLabel(nextOccurrence(event))}
                       {venue ? ` · ${venue}` : ""}
                     </p>
                   </li>

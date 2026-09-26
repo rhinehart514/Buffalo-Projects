@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { noStoreJson } from "@/lib/noStoreJson";
 import { getBuilderProjects } from "@/projects/repository";
 import {
   findBuilderByLinearWebhookId,
@@ -12,17 +12,12 @@ import {
 import { createManualWorkEntry } from "@/services/workEntryService";
 import { logger } from "@/utils/logger";
 
-function noStoreJson<T>(body: T, status?: number): NextResponse {
-  const headers = { "Cache-Control": "no-store" };
-  if (status === undefined) {
-    return NextResponse.json(body, { headers });
-  }
-  return NextResponse.json(body, { status, headers });
-}
 
 const linearWebhookBodySchema = z
-  .object({ webhookId: z.string().optional() })
+  .object({ webhookId: z.string().optional(), webhookTimestamp: z.number().finite() })
   .passthrough();
+
+const MAX_WEBHOOK_AGE_MS = 60_000;
 
 /**
  * POST /api/linear/webhook
@@ -87,6 +82,11 @@ export async function POST(request: Request) {
       builderId: owner.builderId,
     });
     return noStoreJson({ error: "Bad signature" }, 401);
+  }
+
+  // The verified raw body contains Linear's millisecond send timestamp.
+  if (Math.abs(Date.now() - parsed.data.webhookTimestamp) > MAX_WEBHOOK_AGE_MS) {
+    return noStoreJson({ error: "Expired webhook" }, 401);
   }
 
   const normalized = normalizeLinearWebhook(payload);

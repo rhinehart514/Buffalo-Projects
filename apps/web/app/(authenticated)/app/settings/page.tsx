@@ -2,8 +2,9 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import {
   SETTINGS_SECTIONS,
@@ -20,8 +21,8 @@ import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
 
 import { Button } from "@/components/ui/Button";
 import { PageHeader, PageShell } from "@/components/ui/Surface";
+import { clientRequest } from "@/lib/clientRequest";
 import { getIdToken } from "@/lib/getIdToken";
-import { emitBuilderChanged } from "@/lib/projectEvents";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/types/domain";
 import { logger } from "@/utils/logger";
@@ -43,6 +44,8 @@ export default function SettingsPage() {
   const [connectingGithub, setConnectingGithub] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const deletingRef = useRef(false);
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (hash === "profile" || hash === "privacy") {
@@ -61,6 +64,7 @@ export default function SettingsPage() {
   }, [params, router]);
   useEffect(() => {
     let activeRequest = true;
+    const controller = new AbortController();
     if (authLoading) {
       return;
     }
@@ -72,18 +76,16 @@ export default function SettingsPage() {
     setError("");
     void (async () => {
       try {
-        const token = await getIdToken();
-        if (!token) {
-          throw new Error("Sign in to open settings.");
-        }
-        const response = await fetch("/api/builder", {
-          headers: { Authorization: `Bearer ${token}` },
-          signal: AbortSignal.timeout(20000),
-        });
-        if (!response.ok) {
-          throw new Error("Settings couldn’t load. Try again.");
-        }
-        const data = (await response.json()) as { builder: Builder | null };
+        const data = await clientRequest<{ builder: Builder | null }>(
+          "/api/builder",
+          {
+            signal: AbortSignal.any([
+              controller.signal,
+              AbortSignal.timeout(20000),
+            ]),
+          },
+          "Settings couldn’t load. Try again.",
+        );
         if (activeRequest) {
           setOriginalBuilder(data.builder);
         }
@@ -101,6 +103,7 @@ export default function SettingsPage() {
     })();
     return () => {
       activeRequest = false;
+      controller.abort();
     };
   }, [user, authLoading, attempt]);
   const handleGitHubConnect = async () => {
@@ -122,6 +125,9 @@ export default function SettingsPage() {
       if (data.url) {
         window.location.href = data.url;
       }
+    } catch (err) {
+      logger.error("GitHub connection error", err);
+      toast.error("GitHub connection is not available right now.");
     } finally {
       setConnectingGithub(false);
     }
@@ -155,71 +161,81 @@ export default function SettingsPage() {
     newEmail,
     currentPassword,
   }: EmailChangeRequest): Promise<string | null> => {
-    const token = await reauthAndGetToken(currentPassword);
-    if (!token) {
-      return "Incorrect current password.";
+    try {
+      const token = await reauthAndGetToken(currentPassword);
+      if (!token) {
+        return "Incorrect current password.";
+      }
+      const res = await fetch("/api/auth/change-email", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ newEmail }),
+      });
+      if (res.status === 401) {
+        return "Incorrect current password.";
+      }
+      if (!res.ok) {
+        return "Could not request the email change. Try again.";
+      }
+      toast.success("Check your new inbox for a verification link.");
+      return null;
+    } catch (err) {
+      logger.error("Email change error", err);
+      return "Could not request the email change. Try again.";
     }
-    const res = await fetch("/api/auth/change-email", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ newEmail }),
-    });
-    if (res.status === 401) {
-      return "Incorrect current password.";
-    }
-    if (!res.ok) {
-      return "Failed to update email.";
-    }
-    toast.success("Email updated");
-    setOriginalBuilder((builder) =>
-      builder ? { ...builder, email: newEmail } : builder,
-    );
-    emitBuilderChanged();
-    return null;
   };
 
   const handleChangePassword = async ({
     newPassword,
     currentPassword,
   }: PasswordChangeRequest): Promise<string | null> => {
-    const token = await reauthAndGetToken(currentPassword);
-    if (!token) {
-      return "Incorrect current password.";
+    try {
+      const token = await reauthAndGetToken(currentPassword);
+      if (!token) {
+        return "Incorrect current password.";
+      }
+      const res = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ newPassword }),
+      });
+      if (res.status === 401) {
+        return "Incorrect current password.";
+      }
+      if (!res.ok) {
+        return "Failed to update password.";
+      }
+      toast.success("Password updated");
+      return null;
+    } catch (err) {
+      logger.error("Password change error", err);
+      return "Could not update password. Try again.";
     }
-    const res = await fetch("/api/auth/change-password", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ newPassword }),
-    });
-    if (res.status === 401) {
-      return "Incorrect current password.";
-    }
-    if (!res.ok) {
-      return "Failed to update password.";
-    }
-    toast.success("Password updated");
-    return null;
   };
 
   const handleDelete = async () => {
+    if (deletingRef.current) {
+      return;
+    }
     if (deleteConfirmText !== originalBuilder?.handle) {
       toast.error("Handle does not match.");
       return;
     }
 
-    const token = await getIdToken();
-    if (!token) {
-      toast.error("Not authenticated.");
-      return;
-    }
-
+    deletingRef.current = true;
+    setDeleting(true);
     try {
+      const token = await getIdToken();
+      if (!token) {
+        toast.error("Not authenticated.");
+        return;
+      }
       const res = await fetch("/api/builder/me", {
         method: "DELETE",
         headers: {
@@ -229,8 +245,12 @@ export default function SettingsPage() {
       });
 
       if (!res.ok) {
-        const data = (await res.json()) as { error?: string };
-        toast.error(data.error ?? "Failed to delete account.");
+        const data = z
+          .object({ error: z.string() })
+          .safeParse(await res.json().catch(() => null));
+        toast.error(
+          data.success ? data.data.error : "Failed to delete account.",
+        );
         return;
       }
 
@@ -241,6 +261,9 @@ export default function SettingsPage() {
     } catch (err) {
       logger.error("Account deletion error", err);
       toast.error("Failed to delete account. Please contact support.");
+    } finally {
+      deletingRef.current = false;
+      setDeleting(false);
     }
   };
 
@@ -317,6 +340,7 @@ export default function SettingsPage() {
             onConfirm={() => {
               void handleDelete();
             }}
+            deleting={deleting}
           />
         </>
       )}

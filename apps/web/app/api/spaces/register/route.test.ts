@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { auth, get, create, transaction, doc } = vi.hoisted(() => ({
+const { auth, limit, get, create, transaction, doc } = vi.hoisted(() => ({
   auth: vi.fn(),
+  limit: vi.fn(),
   get: vi.fn(),
   create: vi.fn(),
   transaction: vi.fn(),
@@ -11,7 +12,8 @@ vi.mock("@/lib/networkAuth", () => ({ verifyNetworkSubject: auth }));
 vi.mock("@/services/firebaseAdmin", () => ({
   adminDb: { collection: () => ({ doc }), runTransaction: transaction },
 }));
-import { POST } from "./route";
+import { createSpaceRegistrationHandler } from "./handler";
+const POST = createSpaceRegistrationHandler(async () => ({ allowed: true }));
 const data = {
   name: "Test Space",
   address: "100 Test Street, Buffalo",
@@ -24,7 +26,7 @@ const request = (body = data) =>
   });
 beforeEach(() => {
   vi.clearAllMocks();
-  auth.mockResolvedValue({ uid: "operator-1", email: "operator@example.com" });
+  auth.mockResolvedValue({ uid: "operator-1", email: "operator@example.com", emailVerified: true });
   doc.mockReturnValue({ id: "registration" });
   get.mockResolvedValue({ exists: false });
   transaction.mockImplementation(async (operation) =>
@@ -32,6 +34,17 @@ beforeEach(() => {
   );
 });
 describe("Space beta registration", () => {
+  it("rate limits before authentication and writes", async () => {
+    limit.mockResolvedValueOnce({ allowed: false, response: Response.json({ error: "Too many requests" }, { status: 429 }) });
+    expect((await createSpaceRegistrationHandler(limit)(request())).status).toBe(429);
+    expect(auth).not.toHaveBeenCalled();
+    expect(transaction).not.toHaveBeenCalled();
+  });
+  it("requires a verified email", async () => {
+    auth.mockResolvedValue({ uid: "operator-1", email: "operator@example.com", emailVerified: false });
+    expect((await POST(request())).status).toBe(403);
+    expect(transaction).not.toHaveBeenCalled();
+  });
   it("requires authentication before writing", async () => {
     auth.mockResolvedValue(null);
     expect((await POST(request())).status).toBe(401);

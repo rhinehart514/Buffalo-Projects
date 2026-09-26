@@ -129,9 +129,7 @@ describe("OrganizationPage", () => {
     render(element);
 
     expect(
-      screen.getByText(
-        "Test Organization has 1 upcoming event listed on Buffalo Projects.",
-      ),
+      screen.getByText("Test Organization hosts Open studio on Thu, Sep 10."),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Open roles" }),
@@ -150,10 +148,52 @@ describe("OrganizationPage", () => {
     });
 
     expect(metadata.title).toEqual({
-      absolute: "Test Organization | Buffalo Projects",
+      absolute:
+        "Test Organization in Buffalo: events and open roles | Buffalo Projects",
     });
     expect(metadata.alternates).toEqual({
       canonical: "https://buffaloprojects.com/organizations/test-organization",
     });
+    expect(metadata.robots).toEqual({ index: true, follow: true });
+  });
+
+  it("keeps a page with nothing to show out of search", async () => {
+    findPublicOrganization.mockResolvedValue({
+      found: true,
+      projection: {
+        ...projection,
+        organization: { ...projection.organization, authoredDescription: null },
+        jobs: [],
+        events: [],
+      },
+    });
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ slug: "test-organization" }),
+    });
+
+    expect(metadata.title).toEqual({
+      absolute: "Test Organization in Buffalo | Buffalo Projects",
+    });
+    expect(metadata.robots).toEqual({ index: false, follow: true });
+  });
+
+  it("links the organization entity into the breadcrumb trail", async () => {
+    const element = await OrganizationPage({
+      params: Promise.resolve({ slug: "test-organization" }),
+    });
+    const { container } = render(element);
+    const script = container.querySelector(
+      'script[type="application/ld+json"]',
+    );
+    const graph = JSON.parse(script?.innerHTML ?? "{}")["@graph"];
+
+    expect(graph[1]).toMatchObject({
+      "@id":
+        "https://buffaloprojects.com/organizations/test-organization#organization",
+      areaServed: [{ "@type": "Place", name: "Buffalo, NY" }],
+    });
+    expect(
+      graph[2].itemListElement.map((item: { name: string }) => item.name),
+    ).toEqual(["Buffalo Projects", "Organizations", "Test Organization"]);
   });
 });

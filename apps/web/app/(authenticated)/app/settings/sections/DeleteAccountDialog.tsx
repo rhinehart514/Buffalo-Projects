@@ -15,6 +15,7 @@ interface DeleteAccountDialogProps {
   confirmText: string;
   setConfirmText: (next: string) => void;
   onConfirm: () => void;
+  deleting: boolean;
 }
 
 export function DeleteAccountDialog({
@@ -24,6 +25,7 @@ export function DeleteAccountDialog({
   confirmText,
   setConfirmText,
   onConfirm,
+  deleting,
 }: DeleteAccountDialogProps) {
   const reduce = useReducedMotion() ?? false;
   return (
@@ -91,12 +93,13 @@ export function DeleteAccountDialog({
               />
               <Button
                 type="button"
-                disabled={confirmText !== builderHandle}
+                disabled={deleting || confirmText !== builderHandle}
+                status={deleting ? "pending" : undefined}
                 onClick={onConfirm}
                 variant="destructive"
                 size="md"
               >
-                Delete forever
+                {deleting ? "Deleting…" : "Delete forever"}
               </Button>
             </div>
           </Card>

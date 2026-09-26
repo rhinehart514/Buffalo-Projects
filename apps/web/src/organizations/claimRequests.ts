@@ -374,7 +374,7 @@ export function createOrganizationClaimRequestStore(
               "Organization changed; reload before retrying",
             );
           }
-          if (organization.stewardship !== "unclaimed") {
+          if (organization.stewardship !== "unclaimed" && organization.stewardship !== "pending") {
             throw new OrganizationClaimRequestError(
               "unavailable",
               "Organization stewardship is not available",
@@ -409,7 +409,10 @@ export function createOrganizationClaimRequestStore(
             }),
           );
           transaction.create(ref, requestDocumentData(request));
-          if (persistedOrganization) {
+          if (organization.stewardship === "pending") {
+            // Other claimants can enter the same review queue without changing
+            // the organization's revision or disturbing earlier requests.
+          } else if (persistedOrganization) {
             transaction.update(
               organizationRef,
               organizationDocumentData(pendingOrganization),
@@ -426,19 +429,21 @@ export function createOrganizationClaimRequestStore(
               claimedAt: now,
             });
           }
-          transaction.set(
-            organizationRef
-              .collection(ORGANIZATION_REVISIONS_SUBCOLLECTION)
-              .doc(`revision-${pendingOrganization.revision}-${id}`),
-            revisionDocumentData(
-              pendingOrganization,
-              input.claimantSubjectId,
-              "Stewardship request submitted for review",
-              ["stewardship"],
-              id,
-              now,
-            ),
-          );
+          if (organization.stewardship !== "pending") {
+            transaction.set(
+              organizationRef
+                .collection(ORGANIZATION_REVISIONS_SUBCOLLECTION)
+                .doc(`revision-${pendingOrganization.revision}-${id}`),
+              revisionDocumentData(
+                pendingOrganization,
+                input.claimantSubjectId,
+                "Stewardship request submitted for review",
+                ["stewardship"],
+                id,
+                now,
+              ),
+            );
+          }
           return { request, created: true };
         });
       } catch (error) {
@@ -575,7 +580,11 @@ export function createOrganizationClaimRequestStore(
               "Claim request has already been reviewed",
             );
           }
-          if (organization.stewardship !== "pending") {
+          if (
+            input.decision === "approve"
+              ? organization.stewardship !== "pending" && organization.stewardship !== "unclaimed"
+              : organization.stewardship !== "pending" && organization.stewardship !== "unclaimed" && organization.stewardship !== "stewarded"
+          ) {
             throw new OrganizationClaimRequestError(
               "conflict",
               "Organization stewardship changed before review",
@@ -595,7 +604,11 @@ export function createOrganizationClaimRequestStore(
             parseOrganizationRecord({
               ...organization,
               stewardship:
-                input.decision === "approve" ? "stewarded" : "unclaimed",
+                input.decision === "approve"
+                  ? "stewarded"
+                  : organization.stewardship === "stewarded"
+                    ? "stewarded"
+                    : "unclaimed",
               updatedAt: now,
               revision: organization.revision + 1,
             }),

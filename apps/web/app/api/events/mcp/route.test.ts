@@ -1,7 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+import { eventsMcpRouteOptions } from "./options";
+import * as deployedRoute from "./route";
+
+import { publicJsonSchema } from "@/composition/publicSchemas";
+import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import type { EventSourceRecord } from "@/events/schema";
+import {
+  getEventMcpOutputSchema,
+  listEventSourcesMcpOutputSchema,
+  searchEventsMcpOutputSchema,
+  createEventsMcpServer,
+} from "@/services/eventsMcpService";
+import type { searchEventsMcpInputSchema } from "@/services/eventsMcpService";
+import { createPublicDataMcpRoute } from "@/services/publicDataMcpRoute";
+import { todayIso } from "@/time/buffaloDate";
 
 const { mockVerifyOrganization, mockReserveOrganizationQuery, mockRateLimit } =
   vi.hoisted(() => ({
@@ -33,62 +47,73 @@ function record(
   };
 }
 
-vi.mock("@/events/publicIndex", async () => {
-  const { buildPublishedEventsSnapshot } = await import("@/events/pipeline");
-  return {
-    EVENTS_SNAPSHOT: buildPublishedEventsSnapshot(
-      [
-        record({ id: "ai-builders-night", name: "AI Builders Night" }),
-        record({
-          id: "pitch-night",
-          name: "Founder Pitch Night",
-          eventFamily: "43North events",
-          type: "pitch competition",
-          dateOrCadence: "2026-10-05; 2026-11-17",
-          host: "43North",
-          venue: "Online",
-          audience: "founders",
-          sourceUrl: "https://luma.com/43north-pitch",
-          feedId: "luma-43north",
-        }),
-        record({
-          id: "rust-meetup",
-          name: "Buffalo Rust Meetup",
-          eventFamily: "Buffalo Rust Meetup",
-          type: "programming language meetup",
-          dateOrCadence: "2026-12-03",
-          host: "Buffalo Rust Meetup",
-          audience: "Rust developers",
-          sourceUrl: "https://www.meetup.com/buffalo-rust-meetup/events/1/",
-          feedId: "meetup-buffalo-rust-meetup",
-        }),
-        record({
-          id: "past-hackathon",
-          name: "Past Hackathon",
-          type: "hackathon",
-          dateOrCadence: "2026-09-01",
-          sourceUrl: "https://luma.com/past-hackathon",
-        }),
-      ],
-      { generatedAt: "2026-09-25T12:00:00.000Z", today: "2026-09-25" },
-    ),
-  };
+const snapshot = buildPublishedEventsSnapshot(
+  [
+    record({ id: "ai-builders-night", name: "AI Builders Night" }),
+    record({
+      id: "pitch-night",
+      name: "Founder Pitch Night",
+      eventFamily: "43North events",
+      type: "pitch competition",
+      dateOrCadence: "2026-10-05; 2026-11-17",
+      host: "43North",
+      venue: "Online",
+      audience: "founders",
+      sourceUrl: "https://luma.com/43north-pitch",
+      feedId: "luma-43north",
+    }),
+    record({
+      id: "rust-meetup",
+      name: "Buffalo Rust Meetup",
+      eventFamily: "Buffalo Rust Meetup",
+      type: "programming language meetup",
+      dateOrCadence: "2026-12-03",
+      host: "Buffalo Rust Meetup",
+      audience: "Rust developers",
+      sourceUrl: "https://www.meetup.com/buffalo-rust-meetup/events/1/",
+      feedId: "meetup-buffalo-rust-meetup",
+    }),
+    record({
+      id: "past-hackathon",
+      name: "Past Hackathon",
+      type: "hackathon",
+      dateOrCadence: "2026-09-01",
+      sourceUrl: "https://luma.com/past-hackathon",
+    }),
+  ],
+  { generatedAt: "2026-09-25T12:00:00.000Z", today: "2026-09-25" },
+);
+
+const { GET, OPTIONS, POST } = createPublicDataMcpRoute(
+  {
+    ...eventsMcpRouteOptions,
+    createServer: () =>
+      createEventsMcpServer({ snapshot, today: () => todayIso() }),
+  },
+  {
+    verifyOrganization: mockVerifyOrganization,
+    reserveOrganizationQuery: mockReserveOrganizationQuery,
+    rateLimit: mockRateLimit,
+  },
+);
+
+const rpcRequestSchema = z.object({
+  id: z.number(),
+  method: z.string(),
+  params: z.json().optional(),
 });
+const toolResultSchema = z.object({
+  isError: z.boolean().optional(),
+  content: z.array(z.object({ text: z.string() })),
+  structuredContent: z.json().optional(),
+});
+type ToolArgs = z.input<typeof searchEventsMcpInputSchema> & {
+  id?: string;
+  attendeeName?: string;
+};
 
-vi.mock("@/services/discoveryOrgService", () => ({
-  verifyDiscoveryOrgRequest: mockVerifyOrganization,
-  reserveDiscoveryOrgQuery: mockReserveOrganizationQuery,
-}));
-
-vi.mock("@/middleware/rateLimit", () => ({
-  enforceApiRateLimit: mockRateLimit,
-}));
-
-import { GET, OPTIONS, POST } from "./route";
-
-import { publicJsonSchema } from "@/composition/publicSchemas";
-
-function mcpRequest(body: Record<string, unknown>, token?: string) {
+function mcpRequest(body: z.input<typeof rpcRequestSchema>, token?: string) {
+  const payload = rpcRequestSchema.parse(body);
   const headers = new Headers({
     Accept: "application/json, text/event-stream",
     "Content-Type": "application/json",
@@ -99,11 +124,11 @@ function mcpRequest(body: Record<string, unknown>, token?: string) {
   return new Request("https://buffaloprojects.com/api/events/mcp", {
     method: "POST",
     headers,
-    body: JSON.stringify({ jsonrpc: "2.0", ...body }),
+    body: JSON.stringify({ jsonrpc: "2.0", ...payload }),
   });
 }
 
-async function callTool(name: string, args: Record<string, unknown> = {}) {
+async function callTool(name: string, args: ToolArgs = {}) {
   const response = await POST(
     mcpRequest({
       id: 1,
@@ -112,31 +137,24 @@ async function callTool(name: string, args: Record<string, unknown> = {}) {
     }),
   );
   expect(response.status).toBe(200);
-  const body = (await response.json()) as {
-    result: {
-      isError?: boolean;
-      content: { text: string }[];
-      structuredContent: Record<string, unknown> & {
-        events: {
-          id: string;
-          nextDate: string | null;
-          detailUrl: string;
-          [key: string]: unknown;
-        }[];
-        pagination: {
-          offset: number;
-          limit: number;
-          nextOffset: number | null;
-          totalMatching: number;
-        };
-      };
-    };
-  };
+  const body = z
+    .object({ result: toolResultSchema })
+    .parse(await response.json());
   return body.result;
 }
 
-async function searchIds(args: Record<string, unknown> = {}) {
+async function searchTool(args: ToolArgs = {}) {
   const result = await callTool("search_events", args);
+  return {
+    ...result,
+    structuredContent: searchEventsMcpOutputSchema.parse(
+      result.structuredContent,
+    ),
+  };
+}
+
+async function searchIds(args: ToolArgs = {}) {
+  const result = await searchTool(args);
   return result.structuredContent.events.map((event) => event.id);
 }
 
@@ -154,6 +172,45 @@ afterEach(() => {
 });
 
 describe("/api/events/mcp", () => {
+  it("binds the deployed route to the read-only Events MCP contract", async () => {
+    const server = eventsMcpRouteOptions.createServer();
+    expect(server).toHaveProperty("connect");
+
+    const response = deployedRoute.GET(
+      new Request("https://buffaloprojects.com/api/events/mcp"),
+    );
+    expect((await response.json()).tools).toEqual(eventsMcpRouteOptions.tools);
+    expect(deployedRoute.OPTIONS().status).toBe(204);
+    expect(deployedRoute.POST).toBeInstanceOf(Function);
+  });
+
+  it("rejects batched tool calls before rate limiting or dispatch", async () => {
+    const response = await POST(
+      new Request("https://buffaloprojects.com/api/events/mcp", {
+        method: "POST",
+        headers: {
+          Accept: "application/json, text/event-stream",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify([
+          {
+            jsonrpc: "2.0",
+            id: 1,
+            method: "tools/call",
+            params: { name: "search_events" },
+          },
+        ]),
+      }),
+    );
+    const payload = z
+      .object({ error: z.object({ code: z.number() }) })
+      .parse(await response.json());
+    expect(response.status).toBe(400);
+    expect(payload.error.code).toBe(-32600);
+    expect(mockRateLimit).not.toHaveBeenCalled();
+    expect(mockReserveOrganizationQuery).not.toHaveBeenCalled();
+  });
+
   it("initializes as a standard MCP server", async () => {
     const response = await POST(
       mcpRequest({
@@ -180,16 +237,27 @@ describe("/api/events/mcp", () => {
     const response = await POST(
       mcpRequest({ id: 2, method: "tools/list", params: {} }),
     );
-    const body = (await response.json()) as {
-      result: {
-        tools: {
-          name: string;
-          annotations: { readOnlyHint: boolean; destructiveHint: boolean };
-          inputSchema: { properties?: Record<string, unknown> };
-          outputSchema?: { properties: Record<string, unknown> };
-        }[];
-      };
-    };
+    const body = z
+      .object({
+        result: z.object({
+          tools: z.array(
+            z.object({
+              name: z.string(),
+              annotations: z.object({
+                readOnlyHint: z.boolean(),
+                destructiveHint: z.boolean(),
+              }),
+              inputSchema: z.object({
+                properties: z.record(z.string(), z.json()).optional(),
+              }),
+              outputSchema: z
+                .object({ properties: z.record(z.string(), z.json()) })
+                .optional(),
+            }),
+          ),
+        }),
+      })
+      .parse(await response.json());
     const tools = body.result.tools;
 
     expect(tools.map((tool) => tool.name)).toEqual([
@@ -216,7 +284,7 @@ describe("/api/events/mcp", () => {
   });
 
   it("returns upcoming events soonest first by default", async () => {
-    const result = await callTool("search_events");
+    const result = await searchTool();
     const { events, pagination } = result.structuredContent;
 
     // ai-builders-night (Oct 8) is past on Oct 10; pitch-night's Oct 5 is
@@ -259,7 +327,7 @@ describe("/api/events/mcp", () => {
       "pitch-night",
       "ai-builders-night",
     ]);
-    const result = await callTool("search_events", {
+    const result = await searchTool({
       from: "2026-11-01",
       to: "2026-11-30",
     });
@@ -280,7 +348,7 @@ describe("/api/events/mcp", () => {
   });
 
   it("pages with offset and limit", async () => {
-    const first = await callTool("search_events", {
+    const first = await searchTool({
       from: "2026-10-01",
       limit: 2,
     });
@@ -312,7 +380,7 @@ describe("/api/events/mcp", () => {
 
   it("returns events that satisfy the published event JSON Schema", async () => {
     const validator = z.fromJSONSchema(publicJsonSchema("event.json")!);
-    const result = await callTool("search_events", { from: "2026-10-01" });
+    const result = await searchTool({ from: "2026-10-01" });
 
     expect(result.structuredContent.events).toHaveLength(3);
     for (const event of result.structuredContent.events) {
@@ -322,7 +390,8 @@ describe("/api/events/mcp", () => {
 
   it("gets one event by id and reports a missing id without failing", async () => {
     const found = await callTool("get_event", { id: "rust-meetup" });
-    expect(found.structuredContent["event"]).toMatchObject({
+    const foundContent = getEventMcpOutputSchema.parse(found.structuredContent);
+    expect(foundContent.event).toMatchObject({
       id: "rust-meetup",
       nextDate: "2026-12-03",
       detailUrl: "https://buffaloprojects.com/events/rust-meetup",
@@ -330,7 +399,9 @@ describe("/api/events/mcp", () => {
 
     const missing = await callTool("get_event", { id: "past-hackathon" });
     expect(missing.isError).toBeFalsy();
-    expect(missing.structuredContent["event"]).toBeNull();
+    expect(
+      getEventMcpOutputSchema.parse(missing.structuredContent).event,
+    ).toBeNull();
     expect(missing.content[0]!.text).toBe(
       "No published event matched that ID.",
     );
@@ -338,12 +409,9 @@ describe("/api/events/mcp", () => {
 
   it("lists source runs and the feeds Buffalo Projects reads", async () => {
     const result = await callTool("list_event_sources");
-    const content = result.structuredContent as unknown as {
-      checkedAt: string;
-      coverage: { publishedEventCount: number; inactiveRecordCount: number };
-      sources: { organization: string; collector: string; status: string }[];
-      feeds: Record<string, unknown>[];
-    };
+    const content = listEventSourcesMcpOutputSchema.parse(
+      result.structuredContent,
+    );
 
     expect(content.checkedAt).toBe("2026-09-25T12:00:00.000Z");
     expect(content.coverage).toMatchObject({

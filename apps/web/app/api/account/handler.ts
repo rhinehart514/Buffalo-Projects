@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { verifyNetworkSubject } from "@/lib/networkAuth";
 import {
@@ -39,10 +40,8 @@ async function confirmationFromRequest(
     return header;
   }
   try {
-    const body = (await request.json()) as { confirmation?: unknown };
-    return typeof body.confirmation === "string"
-      ? body.confirmation.trim()
-      : null;
+    const parsed = z.object({ confirmation: z.string() }).safeParse(await request.json());
+    return parsed.success ? parsed.data.confirmation.trim() : null;
   } catch {
     return null;
   }

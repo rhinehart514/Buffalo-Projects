@@ -8,7 +8,10 @@ import {
   isQuoted,
   ungroundedFields,
 } from "./groundedExtraction";
-import type { createStructuredResponse } from "./openaiClient";
+import type {
+  createStructuredResponse,
+  StructuredResponseOptions,
+} from "./openaiClient";
 
 describe("grounded extraction", () => {
   const source =
@@ -76,17 +79,17 @@ describe("batched verdicts", () => {
   };
 
   it("keeps the first verdict per known id and leaves skipped items pending", async () => {
-    const create = vi.fn(async () => ({
-      output: {
+    const create = vi.fn(async <T>(options: StructuredResponseOptions<T>) => ({
+      output: options.schema.parse({
         verdicts: [
           { id: "a", ok: true },
           { id: "a", ok: false },
           { id: "invented", ok: true },
           { id: "c", ok: false },
         ],
-      },
+      }),
       usage,
-    })) as unknown as typeof createStructuredResponse;
+    })) satisfies typeof createStructuredResponse;
 
     const result = await batchedVerdicts({
       items,
@@ -106,17 +109,17 @@ describe("batched verdicts", () => {
   });
 
   it("answers from the cache alone when no model is available", async () => {
-    const store = new Map<string, unknown>();
+    const store = new Map<string, CachedJsonValue>();
     const cache = {
       read: async (key: string) => store.get(key),
-      write: async (key: string, value: unknown) => {
-        store.set(key, value);
+      write: async <T>(key: string, value: T) => {
+        store.set(key, z.json().parse(value));
       },
     };
-    const create = vi.fn(async () => ({
-      output: { verdicts: [{ id: "a", ok: true }] },
+    const create = vi.fn(async <T>(options: StructuredResponseOptions<T>) => ({
+      output: options.schema.parse({ verdicts: [{ id: "a", ok: true }] }),
       usage,
-    })) as unknown as typeof createStructuredResponse;
+    })) satisfies typeof createStructuredResponse;
     const request = {
       verdict,
       schemaName: "test_v1",

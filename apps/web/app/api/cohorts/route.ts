@@ -16,7 +16,7 @@ export async function GET(): Promise<Response> {
     return NextResponse.json({ ok: true, data });
   } catch {
     return NextResponse.json(
-      { ok: false, error: "Cohorts are unavailable" },
+      {  error: "Cohorts are unavailable" },
       { status: 503 },
     );
   }

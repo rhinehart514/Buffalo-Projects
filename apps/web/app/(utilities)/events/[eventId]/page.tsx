@@ -8,13 +8,20 @@ import {
   findComposedEvent,
   findComposedOrganization,
 } from "@/composition/runtime";
+import { eventDateRange } from "@/events/eventTiming";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
+import {
+  organizationEntityId,
+  organizationPageUrl,
+} from "@/organizations/search";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPublicSpaceForEvent } from "@/spaces/eventLinkage";
+import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
 
 export const dynamicParams = false;
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ eventId: string }>;
@@ -27,6 +34,10 @@ function eventDescription(
 }
 
 function readableSchedule(value: string): string {
+  const range = eventDateRange(value);
+  if (range) {
+    return `${formatBuffaloDate(range.startDate, { weekday: "short", month: "short" })} to ${formatBuffaloDate(range.endDate, { weekday: "short", month: "short" })}`;
+  }
   const match = /^(\d{4})-(\d{2})-(\d{2})(?:\s+(.+))?$/.exec(value);
   if (!match) {
     return value;
@@ -68,7 +79,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: url },
     robots: {
       index: view.occurrenceDates.some(
-        (date) => date >= new Date().toISOString().slice(0, 10),
+        (date) =>
+          date >= todayIso() ||
+          Boolean(
+            eventDateRange(view.dateOrCadence)?.endDate &&
+            eventDateRange(view.dateOrCadence)!.endDate >= todayIso(),
+          ),
       ),
       follow: true,
     },
@@ -102,10 +118,18 @@ export default async function EventDetailPage({ params }: Props) {
     record.organization.id,
   ).catch(() => null);
   const sourceContinuationUrl = view.continuationUrl ?? view.sourceUrl;
+  const host = hostOrganization?.projection.organization;
   const pageUrl = `${SITE_URL}${view.detailPath}`;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const upcomingDate =
-    view.occurrenceDates.find((date) => date >= today) ?? null;
+    view.occurrenceDates.find(
+      (date) =>
+        date >= today ||
+        Boolean(
+          eventDateRange(view.dateOrCadence)?.endDate &&
+          eventDateRange(view.dateOrCadence)!.endDate >= today,
+        ),
+    ) ?? null;
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -133,11 +157,19 @@ export default async function EventDetailPage({ params }: Props) {
                 "@type": "Place",
                 name: view.venue,
               },
-              organizer: {
-                "@type": "Organization",
-                name: view.host,
-                url: sourceContinuationUrl,
-              },
+              organizer: host
+                ? {
+                    "@type": "Organization",
+                    "@id": organizationEntityId(host.slug),
+                    name: host.displayName,
+                    url:
+                      host.canonicalWebsite ?? organizationPageUrl(host.slug),
+                  }
+                : {
+                    "@type": "Organization",
+                    name: view.host,
+                    url: sourceContinuationUrl,
+                  },
               url: sourceContinuationUrl,
               image: view.imagePath
                 ? [`${SITE_URL}${view.imagePath}`]

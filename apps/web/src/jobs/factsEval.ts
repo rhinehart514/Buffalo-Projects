@@ -111,7 +111,11 @@ function comparablePay(pay: ExpectedFacts["pay"]) {
       };
 }
 
-function same(field: (typeof SCALAR_FIELDS)[number], a: unknown, b: unknown) {
+function same(
+  field: (typeof SCALAR_FIELDS)[number],
+  a: ExpectedFacts[(typeof SCALAR_FIELDS)[number]],
+  b: ExpectedFacts[(typeof SCALAR_FIELDS)[number]],
+) {
   if (field === "pay") {
     return (
       JSON.stringify(comparablePay(a as ExpectedFacts["pay"])) ===

@@ -5,7 +5,7 @@ import {
   builderPrivacySchema,
   type BuilderPrivacy,
 } from "@/domain/builderPrivacy";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import {
   BuilderIdentityError,
   changeBuilderPrivacy,
@@ -39,7 +39,7 @@ function identityErrorResponse(error: BuilderIdentityError) {
 }
 
 export async function GET(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);
   }
@@ -55,7 +55,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);
   }
@@ -84,7 +84,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);
   }

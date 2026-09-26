@@ -16,6 +16,10 @@ import {
   saveDiscoverySearch,
 } from "@/services/discoverySavedSearchService";
 import {
+  savedSearchFiltersSchema,
+  searchBuildersInputSchema,
+} from "@/services/discoverySearchContract";
+import {
   filterVouchesToDiscoveryScope,
   getDiscoveryBuilderProfileByHandle,
   searchBuildersForDiscovery,
@@ -25,27 +29,6 @@ import { getBuilder } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/services/vouchService";
 import { getWorkEntries } from "@/services/workEntryService";
 import type { DiscoveryOrgType, Project } from "@/types/domain";
-
-const discoveryProjectStageSchema = z.enum([
-  "idea",
-  "building",
-  "launched",
-  "scaling",
-]);
-
-const searchBuildersInputSchema = z.object({
-  query: z.string().optional(),
-  skills: z.array(z.string()).optional(),
-  graduationYear: z.number().int().optional(),
-  location: z.string().optional(),
-  school: z.string().optional(),
-  projectStage: z.array(discoveryProjectStageSchema).optional(),
-  evidenceTypes: z.array(z.string()).optional(),
-  minVouches: z.number().int().positive().optional(),
-  minProjects: z.number().int().positive().optional(),
-  limit: z.number().int().min(1).max(100).optional(),
-  offset: z.number().int().min(0).optional(),
-});
 
 const getBuilderInputSchema = z.object({
   handle: z.string().min(1),
@@ -64,9 +47,6 @@ const getProjectInputSchema = z
     path: ["handle"],
   });
 
-const savedSearchFiltersSchema = searchBuildersInputSchema.omit({
-  offset: true,
-});
 const saveSearchInputSchema = z
   .object({
     name: z.string().trim().min(1).max(120),
@@ -76,6 +56,12 @@ const saveSearchInputSchema = z
 const savedSearchIdInputSchema = z
   .object({ id: z.string().min(1).max(512) })
   .strict();
+
+const savedSearchServices = {
+  save: saveDiscoverySearch,
+  list: listDiscoverySavedSearches,
+  remove: deleteDiscoverySavedSearch,
+};
 
 export const discoveryMcpTools = [
   {
@@ -254,11 +240,13 @@ export async function callDiscoveryMcpTool(
   identity: DiscoveryOrgIdentity,
   name: string,
   args: unknown,
-): Promise<unknown> {
+  savedSearchOverrides: Partial<typeof savedSearchServices> = {},
+) {
+  const savedSearch = { ...savedSearchServices, ...savedSearchOverrides };
   if (name === "save_builder_search") {
     const input = saveSearchInputSchema.parse(args ?? {});
     return {
-      savedSearch: await saveDiscoverySearch(identity.orgId, input),
+      savedSearch: await savedSearch.save(identity.orgId, input),
     };
   }
 
@@ -266,14 +254,14 @@ export async function callDiscoveryMcpTool(
     z.object({})
       .strict()
       .parse(args ?? {});
-    return { savedSearches: await listDiscoverySavedSearches(identity.orgId) };
+    return { savedSearches: await savedSearch.list(identity.orgId) };
   }
 
   if (name === "delete_saved_builder_search") {
     const input = savedSearchIdInputSchema.parse(args ?? {});
     return {
       id: input.id,
-      deleted: await deleteDiscoverySavedSearch(identity.orgId, input.id),
+      deleted: await savedSearch.remove(identity.orgId, input.id),
     };
   }
 
@@ -426,10 +414,12 @@ interface DiscoveryMcpServerOptions {
   callTool?: typeof callDiscoveryMcpTool;
 }
 
-function discoveryToolResult(result: unknown) {
+function discoveryToolResult(
+  result: Awaited<ReturnType<typeof callDiscoveryMcpTool>>,
+) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
-    structuredContent: result as Record<string, unknown>,
+    structuredContent: result,
   };
 }
 
@@ -437,18 +427,25 @@ function resourceVariable(
   variables: Record<string, string | string[]>,
   name: string,
 ) {
-  const value = variables[name];
-  if (typeof value !== "string" || !value) {
+  const value = z.string().min(1).safeParse(variables[name]);
+  if (!value.success) {
     throw new Error("Discovery resource identifier is required.");
   }
-  return decodeURIComponent(value);
+  return decodeURIComponent(value.data);
 }
+
+type DiscoveryToolInput =
+  | z.input<typeof searchBuildersInputSchema>
+  | z.input<typeof saveSearchInputSchema>
+  | z.input<typeof savedSearchIdInputSchema>
+  | z.input<typeof getBuilderInputSchema>
+  | z.input<typeof getProjectInputSchema>;
 
 async function callDiscoveryToolSafely(
   callTool: typeof callDiscoveryMcpTool,
   identity: DiscoveryOrgIdentity,
   name: string,
-  input: unknown,
+  input: DiscoveryToolInput,
 ) {
   try {
     return discoveryToolResult(await callTool(identity, name, input));

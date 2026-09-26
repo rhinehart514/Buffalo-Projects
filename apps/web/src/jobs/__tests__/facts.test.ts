@@ -12,7 +12,10 @@ import type { PublishedJob } from "../schema";
 import type { RawJobPosting } from "../types";
 
 import type { ExtractionCache } from "@/services/groundedExtraction";
-import type { createStructuredResponse } from "@/services/openaiClient";
+import type {
+  createStructuredResponse,
+  StructuredResponseOptions,
+} from "@/services/openaiClient";
 
 const DESCRIPTION = `<p>Join our Buffalo plant team.</p>
 <ul>
@@ -216,11 +219,13 @@ describe("refreshing job facts", () => {
 
   const fakeModel = (() => {
     let calls = 0;
-    const create = ((options: { input: string }) => {
+    const create: typeof createStructuredResponse = <T>(
+      options: StructuredResponseOptions<T>,
+    ) => {
       calls += 1;
       expect(options.input).toContain("CNC Machinist II");
       return Promise.resolve({
-        output: ACCURATE,
+        output: options.schema.parse(ACCURATE),
         usage: {
           inputTokens: 900,
           outputTokens: 200,
@@ -228,7 +233,7 @@ describe("refreshing job facts", () => {
           model: "gpt-5.6-luna" as const,
         },
       });
-    }) as unknown as typeof createStructuredResponse;
+    };
     return { create, calls: () => calls };
   })();
 

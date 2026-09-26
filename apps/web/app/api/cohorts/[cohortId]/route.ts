@@ -24,14 +24,14 @@ export async function GET(
     );
     if (!data) {
       return NextResponse.json(
-        { ok: false, error: "Cohort is unavailable" },
+        {  error: "Cohort is unavailable" },
         { status: 404 },
       );
     }
     return NextResponse.json({ ok: true, data });
   } catch {
     return NextResponse.json(
-      { ok: false, error: "Cohort is unavailable" },
+      {  error: "Cohort is unavailable" },
       { status: 404 },
     );
   }

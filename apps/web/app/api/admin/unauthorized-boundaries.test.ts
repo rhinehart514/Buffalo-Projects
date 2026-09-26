@@ -26,9 +26,9 @@ function request(method: string): Request {
 
 async function expectUnauthorized(
   result: Promise<Response>,
-  status = 403,
+  status = 401,
   body: { ok?: boolean; error: string } = {
-    ok: false,
+
     error: "Unauthorized",
   },
 ): Promise<void> {

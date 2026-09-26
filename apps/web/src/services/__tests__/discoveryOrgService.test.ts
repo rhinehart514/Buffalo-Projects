@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => {
       callback: (transaction: {
         get: () => Promise<{ exists: boolean; data: () => typeof state }>;
         update: (
-          _ref: unknown,
+          _ref: typeof ref,
           patch: { queryCount: number; queryWindowStartedAt?: Date },
         ) => void;
       }) => Promise<T>,

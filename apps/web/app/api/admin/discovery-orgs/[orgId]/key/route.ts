@@ -9,7 +9,7 @@ export async function POST(
   { params }: { params: Promise<{ orgId: string }> },
 ) {
   if (!(await verifyAdmin(request))) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: request.headers.has("Authorization") ? 403 : 401 });
   }
   try {
     const { orgId } = await params;

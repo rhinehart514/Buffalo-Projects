@@ -5,7 +5,6 @@ import {
   authorizedOrganization,
   mapOrganizationError,
   organizationRepository,
-  privateJson,
   readJsonObject,
   unauthorizedResponse,
   unavailableResponse,
@@ -31,6 +30,7 @@ import {
   type EventSourceStore,
 } from "@/events/sourceStore";
 import type { NetworkSubject } from "@/lib/networkAuth";
+import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
 import { enforce } from "@/lib/rateLimit";
 import type { OrganizationRecordV1 } from "@/organizations/contracts";
 import type { OrganizationRepository } from "@/organizations/repository";
@@ -68,7 +68,6 @@ function routeError(error: Error): Response {
   if (error instanceof ZodError) {
     return privateJson(
       {
-        ok: false,
         error: error.issues[0]?.message ?? "Enter a full https:// link",
       },
       400,
@@ -76,14 +75,14 @@ function routeError(error: Error): Response {
   }
   if (error instanceof UnreadableSourceError) {
     return privateJson(
-      { ok: false, error: `We could not read that link: ${error.message}` },
+      { error: `We could not read that link: ${error.message}` },
       422,
     );
   }
   if (error instanceof EventSourceStoreError) {
-    return privateJson({ ok: false, error: error.message }, 409);
+    return privateJson({ error: error.message }, 409);
   }
-  return privateJson({ ok: false, error: "Event source request failed" }, 500);
+  return privateJson({ error: "Event source request failed" }, 500);
 }
 
 type Access =

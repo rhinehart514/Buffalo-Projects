@@ -137,7 +137,7 @@ describe("Organization event sources", () => {
         .mockResolvedValueOnce(
           Response.json(
             {
-              ok: false,
+
               error: "We could not read that link: HTTP 404",
             },
             { status: 422 },

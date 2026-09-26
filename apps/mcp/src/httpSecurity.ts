@@ -222,11 +222,7 @@ export function hostAllowed(
 }
 
 export function requestCredential(req: IncomingMessage): string | undefined {
-  const authorization = req.headers["authorization"];
-  if (authorization === undefined) {
-    return process.env["BUFFALO_TOKEN"];
-  }
-  return bearerToken(authorization);
+  return bearerToken(req.headers["authorization"]);
 }
 
 export function credentialsMatch(
@@ -272,9 +268,7 @@ export function originAllowed(
     return false;
   }
   if (requested.origin === undefined) {
-    // Non-browser MCP clients commonly omit Origin. Bearer authentication is
-    // still mandatory, and browser requests always carry an origin.
-    return true;
+    return isLoopbackHost(config.host);
   }
   return (
     config.allowedOrigins.has(requested.origin) ||

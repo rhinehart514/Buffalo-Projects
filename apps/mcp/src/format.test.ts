@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { content, localDateString, resourceContents } from "./format";
+import { content, resourceContents } from "./format";
 
 describe("MCP result formatting", () => {
   it("keeps an optional human summary ahead of structured JSON", () => {
@@ -24,7 +24,4 @@ describe("MCP result formatting", () => {
     });
   });
 
-  it("formats local dates without locale-dependent output", () => {
-    expect(localDateString(new Date(2026, 7, 25))).toBe("2026-08-25");
-  });
 });

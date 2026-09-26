@@ -3,20 +3,14 @@ import Link from "next/link";
 import styles from "./JobCollectionPage.module.css";
 
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { organizationEntityId } from "@/organizations/search";
 import type { JobCollectionProjection } from "@/queries/jobCollections";
+import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
 
 function formatCheckedAt(value: string): string {
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    return value;
-  }
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
+  return formatBuffaloDate(value);
 }
 
 export function JobCollectionPage({
@@ -25,12 +19,15 @@ export function JobCollectionPage({
   description,
   projection,
   canonicalPath,
+  organization = null,
 }: {
   eyebrow: string;
   title: string;
   description: string;
   projection: JobCollectionProjection;
   canonicalPath: string;
+  /** The organization profile these openings belong to, for employer pages. */
+  organization?: { readonly slug: string; readonly displayName: string } | null;
 }) {
   const { jobs, facts, relatedGroups: groups } = projection.data;
   const orderedJobs = [...jobs].sort(
@@ -76,6 +73,9 @@ export function JobCollectionPage({
         description,
         url: pageUrl,
         numberOfItems: orderedJobs.length,
+        about: organization
+          ? { "@id": organizationEntityId(organization.slug) }
+          : undefined,
         dateModified: facts.latestCheck,
         itemListElement: orderedJobs.slice(0, 100).map((job, index) => ({
           "@type": "ListItem",
@@ -101,6 +101,14 @@ export function JobCollectionPage({
           <p className={styles["eyebrow"]}>{eyebrow}</p>
           <h1>{title}</h1>
           <p className={styles["description"]}>{description}</p>
+          {organization ? (
+            <Link
+              href={`/organizations/${encodeURIComponent(organization.slug)}`}
+              className={styles["organization"]}
+            >
+              About {organization.displayName} <span aria-hidden>→</span>
+            </Link>
+          ) : null}
         </header>
         <div className={styles["layout"]}>
           <section aria-label="Current openings">

@@ -21,6 +21,7 @@ export interface CollectedSourcePartition {
   observed: number;
   reason: string | null;
   allowLargeIncrease?: boolean;
+  unparsedDeadlineCount?: number;
 }
 
 function timestamp(value: string | null | undefined): number | null {
@@ -40,10 +41,14 @@ export function canonicalListingKey(
   try {
     const url = new URL(value);
     url.hash = "";
-    url.search = "";
+    for (const key of [...url.searchParams.keys()]) {
+      if (/^(?:utm_|fbclid$|gclid$|msclkid$|ref$|source$)/i.test(key))
+        {url.searchParams.delete(key);}
+    }
+    url.searchParams.sort();
     url.hostname = url.hostname.toLowerCase().replace(/^www\./, "");
     url.pathname = url.pathname.replace(/\/{2,}/g, "/").replace(/\/$/, "");
-    return `${url.hostname}${url.pathname}`.toLowerCase();
+    return `${url.hostname}${url.pathname}${url.search}`.toLowerCase();
   } catch {
     return null;
   }

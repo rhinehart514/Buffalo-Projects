@@ -6,7 +6,7 @@ import styles from "./LayoutLab.module.css";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
 
 export const metadata: Metadata = {
-  title: "Layout transition studies — Buffalo Projects",
+  title: "Layout transition studies",
   description:
     "Four interface propositions organized by user transition and a falsifiable design question.",
   robots: { index: false, follow: false },

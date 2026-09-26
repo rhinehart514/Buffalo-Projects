@@ -127,8 +127,6 @@ export function isIndexableJob(job: PublishedJob): boolean {
   return jobIndexQuality(job) >= MIN_INDEXABLE_JOB_FACTS;
 }
 
-export const INDEXABLE_JOBS = PUBLIC_JOBS.filter(isIndexableJob);
-
 const JOBS_BY_SLUG = new Map(PUBLIC_JOBS.map((job) => [jobSlug(job), job]));
 
 export function findPublicJob(slug: string): PublishedJob | null {

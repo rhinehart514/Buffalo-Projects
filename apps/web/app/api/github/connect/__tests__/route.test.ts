@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { verifyAuth } = vi.hoisted(() => ({
-  verifyAuth: vi.fn(),
+const { verifyBuilderSubject } = vi.hoisted(() => ({
+  verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({ verifyAuth }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 
 import { GET } from "../route";
 
@@ -14,7 +14,7 @@ describe("GET /api/github/connect", () => {
     vi.stubEnv("OAUTH_STATE_SECRET", "oauth-state-secret");
     vi.stubEnv("GITHUB_CLIENT_ID", "github-client-id");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://buffaloprojects.com");
-    verifyAuth.mockResolvedValue({ uid: "builder-1" });
+    verifyBuilderSubject.mockResolvedValue({ uid: "builder-1" });
   });
 
   afterEach(() => {

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { SpaceManagementDetail } from "./screen";
 
-export const metadata: Metadata = { title: "Manage Space | Buffalo Projects" };
+export const metadata: Metadata = { title: "Manage Space" };
 
 export default async function ManageSpacePage({
   params,

@@ -9,6 +9,7 @@ import {
   blankMarkdownFromExample,
   createProjectMarkdownTemplate,
   findProjectExample,
+  localDateString,
   projectFromMarkdown,
   projectTemplateTypes,
 } from "@buffalo/projectmd";
@@ -27,7 +28,6 @@ import {
 import {
   cwdPath,
   exists,
-  localDateString,
   loginBaseUrl,
   readAuthToken,
   readConfig,

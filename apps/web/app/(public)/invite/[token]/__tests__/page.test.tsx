@@ -7,7 +7,6 @@ const { getInviteByToken, resolvePendingInviteView } = vi.hoisted(() => ({
     projectId: "project-1",
     ownerId: "owner-firebase-uid",
     inviterId: "owner-firebase-uid",
-    inviteeEmail: "private@example.com",
     inviteToken: "opaque-url-token",
     role: "developer" as const,
     kind: "co_owner" as const,
@@ -36,7 +35,6 @@ describe("public Project invite page", () => {
       projectId: "project-1",
       ownerId: "owner-firebase-uid",
       inviterId: "owner-firebase-uid",
-      inviteeEmail: "private@example.com",
       inviteToken: "opaque-url-token",
       role: "developer",
       kind: "co_owner",
@@ -83,7 +81,6 @@ describe("public Project invite page", () => {
     });
 
     expect(props["invite"]).not.toHaveProperty("inviterId");
-    expect(props["invite"]).not.toHaveProperty("inviteeEmail");
     expect(props["invite"]).not.toHaveProperty("inviteToken");
     expect(props["inviter"]).not.toHaveProperty("uid");
   });

@@ -1,42 +1,47 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import EventDetailPage from "./page";
 
-const view = {
-  name: "AI Hackathon",
-  host: "University at Buffalo",
-  dateOrCadence: "2026-10-03 9:00 AM to 5:00 PM",
-  venue: "Natural Sciences Complex - Room 225",
-  audience: "UB students, researchers, and the Buffalo community",
-  type: "university event",
-  status: "upcoming",
-  detailPath: "/events/ai-hackathon-2026-10-03",
-  occurrenceDates: ["2026-10-03"],
-  imagePath: null,
-  imageAlt: null,
-  sourceUrl: "https://calendar.buffalo.edu/event/ai-hackathon-3/",
-  continuationUrl: null,
-};
-let relevance: { category: "technology"; quote: string } | undefined;
+import * as runtime from "@/composition/runtime";
+import { getPublicEvents } from "@/events/publicIndex";
+import * as eventLinkage from "@/spaces/eventLinkage";
 
-vi.mock("@/composition/runtime", () => ({
-  findComposedEvent: () => ({
-    record: { organization: { id: "ub" }, relevance },
-    view,
-  }),
-  findComposedOrganization: async () => null,
-}));
-vi.mock("@/spaces/eventLinkage", () => ({
-  getPublicSpaceForEvent: () => null,
-}));
+let eventId: string;
+let relevance: { category: "technology"; quote: string } | undefined;
+let restoreSpies: Array<() => void> = [];
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-09-25T12:00:00.000Z"));
+  eventId = getPublicEvents()[0]!.id;
+  const composed = runtime.findComposedEvent(eventId)!;
+  const eventSpy = vi
+    .spyOn(runtime, "findComposedEvent")
+    .mockImplementation(() => ({
+      ...composed,
+      record: { ...composed.record, relevance },
+    }));
+  const organizationSpy = vi
+    .spyOn(runtime, "findComposedOrganization")
+    .mockResolvedValue(null);
+  const spaceSpy = vi
+    .spyOn(eventLinkage, "getPublicSpaceForEvent")
+    .mockReturnValue(null);
+  restoreSpies = [
+    () => eventSpy.mockRestore(),
+    () => organizationSpy.mockRestore(),
+    () => spaceSpy.mockRestore(),
+  ];
+});
+
+afterEach(() => {
+  restoreSpies.forEach((restore) => restore());
+  vi.useRealTimers();
+});
 
 async function renderPage() {
-  render(
-    await EventDetailPage({
-      params: Promise.resolve({ eventId: "ai-hackathon-2026-10-03" }),
-    }),
-  );
+  render(await EventDetailPage({ params: Promise.resolve({ eventId }) }));
 }
 
 describe("event detail page", () => {
@@ -46,7 +51,6 @@ describe("event detail page", () => {
       quote: "AI for Good Challenge is a three-day hackathon",
     };
     await renderPage();
-
     expect(screen.getByText("Why it's listed")).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -58,7 +62,6 @@ describe("event detail page", () => {
   it("omits the reason for events from reviewed community calendars", async () => {
     relevance = undefined;
     await renderPage();
-
     expect(screen.queryByText("Why it's listed")).not.toBeInTheDocument();
   });
 });

@@ -1,34 +1,49 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Toaster } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MapNavigation } from "./MapNavigation";
 
-const auth = vi.hoisted(() => ({
-  user: null as null | {
-    uid?: string;
-    displayName?: string | null;
-    email?: string | null;
-    photoURL?: string | null;
-  },
-  signOut: vi.fn(),
-}));
-const membership = vi.hoisted(() => ({ joined: false as boolean | null }));
-const toast = vi.hoisted(() => ({ error: vi.fn() }));
-vi.mock("@/stores/authStore", () => ({
-  useAuthStore: (selector: (state: typeof auth) => unknown) => selector(auth),
-}));
-vi.mock("@/components/public/cohort/useCohortMembership", () => ({
-  useCohortMembership: () => membership.joined,
-}));
-vi.mock("sonner", () => ({ toast }));
-vi.mock("next/navigation", () => ({
-  usePathname: () => "/",
-  useRouter: () => ({ push: vi.fn() }),
-}));
-vi.mock("@/components/public/FirstSpacePopover", () => ({
-  FirstSpacePopover: () => null,
-}));
+import { forgetCohortMembership } from "@/components/public/cohort/useCohortMembership";
+import type { CohortRoom } from "@/incubator/cohortRoom";
+import type { User } from "@/services/firebaseAuth";
+import { useAuthStore } from "@/stores/authStore";
+import { NextRouterFrame } from "@/test/NextRouterFrame";
+
+type Visible = Pick<User, "uid" | "displayName" | "email" | "photoURL">;
+
+let signOuts = 0;
+let signOutFails = false;
+
+function signIn(visible: Visible) {
+  useAuthStore.setState({
+    // SAFETY: the navs read only uid, displayName, email and photoURL.
+    user: visible as User,
+    signOut: async () => {
+      signOuts += 1;
+      if (signOutFails) {
+        throw new Error("offline");
+      }
+    },
+  });
+}
+
+function onTheList(room: CohortRoom) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json(room)),
+  );
+}
+
+function renderNav() {
+  render(
+    <NextRouterFrame pathname="/">
+      <MapNavigation />
+      <Toaster />
+    </NextRouterFrame>,
+  );
+}
 
 async function openAccount() {
   const user = userEvent.setup();
@@ -38,20 +53,30 @@ async function openAccount() {
   return user;
 }
 
-describe("MapNavigation account", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-09-23T12:00:00-04:00"));
-    auth.user = null;
-    membership.joined = false;
-    vi.clearAllMocks();
-  });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
+const member: Visible = {
+  uid: "u1",
+  displayName: null,
+  email: "a@b.co",
+  photoURL: null,
+};
 
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-09-23T12:00:00-04:00"));
+  useAuthStore.setState({ user: null });
+  forgetCohortMembership();
+  onTheList({ joined: false, members: 0 });
+  signOuts = 0;
+  signOutFails = false;
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("MapNavigation account", () => {
   it("offers sign-in and the next night while signed out, and restores focus on Escape", async () => {
-    render(<MapNavigation />);
+    renderNav();
     const user = await openAccount();
     expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
     expect(
@@ -74,9 +99,8 @@ describe("MapNavigation account", () => {
   });
 
   it("shows who you are, your places, and signs out", async () => {
-    auth.user = { uid: "u1", displayName: "Ada Lovelace", email: "a@b.co" };
-    auth.signOut.mockResolvedValue(undefined);
-    render(<MapNavigation />);
+    signIn({ ...member, displayName: "Ada Lovelace" });
+    renderNav();
     const user = await openAccount();
     expect(screen.getByRole("link", { name: /Ada Lovelace/u })).toHaveAttribute(
       "href",
@@ -91,7 +115,7 @@ describe("MapNavigation account", () => {
       screen.getByRole("link", { name: /Organizations & spaces/u }),
     ).toHaveAttribute("href", "/organizations");
     await user.click(screen.getByRole("button", { name: "Sign out" }));
-    expect(auth.signOut).toHaveBeenCalledOnce();
+    expect(signOuts).toBe(1);
     await waitFor(() =>
       expect(
         screen.getByRole("button", { name: "Your account", exact: true }),
@@ -100,11 +124,11 @@ describe("MapNavigation account", () => {
   });
 
   it("turns the ticket into your calendar and directions once you have joined", async () => {
-    auth.user = { uid: "u1", email: "a@b.co" };
-    membership.joined = true;
-    render(<MapNavigation />);
+    signIn(member);
+    onTheList({ joined: true, members: 4 });
+    renderNav();
     await openAccount();
-    const ticket = screen.getByRole("region", { name: /^Your Tuesday/u });
+    const ticket = await screen.findByRole("region", { name: /^Your Tuesday/u });
     expect(ticket).toHaveTextContent("You’re on");
     expect(
       screen.getByRole("link", { name: "Add to calendar" }),
@@ -120,31 +144,31 @@ describe("MapNavigation account", () => {
 
   it("leads with directions on the night itself", async () => {
     vi.setSystemTime(new Date("2026-10-13T18:30:00-04:00"));
-    auth.user = { uid: "u1", email: "a@b.co" };
-    membership.joined = true;
-    render(<MapNavigation />);
+    signIn(member);
+    onTheList({ joined: true, members: 4 });
+    renderNav();
     await openAccount();
-    const ticket = screen.getByRole("region", { name: /^Tonight/u });
-    expect(ticket).toHaveTextContent("Doors open");
+    const ticket = await screen.findByRole("region", { name: /^Tonight/u });
+    await waitFor(() => expect(ticket).toHaveTextContent("Doors open"));
     const actions = ticket.querySelectorAll("a");
     expect(actions[0]).toHaveTextContent("Directions");
   });
 
   it("keeps the menu available when sign-out fails", async () => {
-    auth.user = { uid: "u1", email: "a@b.co" };
-    auth.signOut.mockRejectedValue(new Error("offline"));
-    render(<MapNavigation />);
+    signIn(member);
+    signOutFails = true;
+    renderNav();
     const user = await openAccount();
     await user.click(screen.getByRole("button", { name: "Sign out" }));
-    expect(toast.error).toHaveBeenCalledWith(
-      "Could not sign out. Please try again.",
-    );
+    expect(
+      await screen.findByText("Could not sign out. Please try again."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign out" })).toBeEnabled();
   });
 
   it("falls back to the profile icon if the avatar cannot load", () => {
-    auth.user = { uid: "u1", photoURL: "https://example.com/avatar.png" };
-    render(<MapNavigation />);
+    signIn({ ...member, photoURL: "https://example.com/avatar.png" });
+    renderNav();
     const trigger = screen.getByRole("button", {
       name: "Your account",
       exact: true,
@@ -156,18 +180,8 @@ describe("MapNavigation account", () => {
 });
 
 describe("MapNavigation next night", () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    auth.user = null;
-    membership.joined = false;
-  });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("names the next night and unfolds the next three", async () => {
-    vi.setSystemTime(new Date("2026-09-23T12:00:00-04:00"));
-    render(<MapNavigation />);
+    renderNav();
     const chip = screen.getByRole("button", {
       name: "Next night: Tuesday, October 13, 6–9 pm at 469 Franklin",
     });
@@ -185,7 +199,7 @@ describe("MapNavigation next night", () => {
 
   it("says open now while doors are open", () => {
     vi.setSystemTime(new Date("2026-10-13T19:00:00-04:00"));
-    render(<MapNavigation />);
+    renderNav();
     expect(
       screen.getByRole("button", { name: /^Open now: Tuesday, October 13/u }),
     ).toBeVisible();

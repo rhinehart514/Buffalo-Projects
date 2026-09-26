@@ -48,12 +48,6 @@ vi.mock("@/services/workEntryService", () => ({
   getWorkEntries: vi.fn(),
 }));
 
-vi.mock("@/services/discoverySavedSearchService", () => ({
-  deleteDiscoverySavedSearch: vi.fn(),
-  listDiscoverySavedSearches: vi.fn(),
-  saveDiscoverySearch: vi.fn(),
-}));
-
 import {
   getDiscoveryBuilderProfileByHandle,
   searchBuildersForDiscovery,
@@ -62,8 +56,10 @@ import { getBuilderProjects, getProjectById } from "@/projects/repository";
 import { getBuilder } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/services/vouchService";
 import { getWorkEntries } from "@/services/workEntryService";
-import { saveDiscoverySearch } from "@/services/discoverySavedSearchService";
+import type { saveDiscoverySearch } from "@/services/discoverySavedSearchService";
 import { callDiscoveryMcpTool } from "../discoveryMcpService";
+
+const saveSearch = vi.fn<typeof saveDiscoverySearch>();
 
 const identity = {
   orgId: "org-1",
@@ -117,7 +113,7 @@ describe("discovery MCP project responses", () => {
   });
 
   it("keeps saved searches inside the authenticated organization", async () => {
-    vi.mocked(saveDiscoverySearch).mockResolvedValue({
+    saveSearch.mockResolvedValue({
       id: "search-1",
       name: "React founders",
       filters: { skills: ["React"] },
@@ -125,12 +121,17 @@ describe("discovery MCP project responses", () => {
       updatedAt: "2026-09-11T00:00:00.000Z",
     });
 
-    const result = await callDiscoveryMcpTool(identity, "save_builder_search", {
-      name: "React founders",
-      filters: { skills: ["React"] },
-    });
+    const result = await callDiscoveryMcpTool(
+      identity,
+      "save_builder_search",
+      {
+        name: "React founders",
+        filters: { skills: ["React"] },
+      },
+      { save: saveSearch },
+    );
 
-    expect(saveDiscoverySearch).toHaveBeenCalledWith("org-1", {
+    expect(saveSearch).toHaveBeenCalledWith("org-1", {
       name: "React founders",
       filters: { skills: ["React"] },
     });

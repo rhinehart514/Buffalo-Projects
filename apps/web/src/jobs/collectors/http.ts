@@ -302,7 +302,7 @@ export interface CollectorTextResponse {
   headers: CollectorResponse["headers"];
 }
 
-function transient(error: unknown): boolean {
+function transient(error: Error): boolean {
   if (!(error instanceof CollectorError)) {
     return false;
   }
@@ -327,7 +327,12 @@ export async function fetchTextWithStatus(
     try {
       return await fetchTextOnce(url, options);
     } catch (error) {
-      if (attempt >= retries || options.signal?.aborted || !transient(error)) {
+      if (
+        attempt >= retries ||
+        options.signal?.aborted ||
+        !(error instanceof Error) ||
+        !transient(error)
+      ) {
         throw error;
       }
       await new Promise((resolve) =>

@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { GET, generateStaticParams } from "./route";
 
-import { PUBLIC_EVENTS } from "@/events/publicIndex";
+import { getPublicEvents } from "@/events/publicIndex";
 
 async function getSchema(name: string) {
   return GET(new Request(`https://buffaloprojects.com/schemas/${name}`), {
@@ -18,15 +18,20 @@ describe("/schemas/[name]", () => {
 
   it("serves the published event contract as JSON Schema", async () => {
     const response = await getSchema("event.json");
-    const schema = (await response.json()) as {
-      $schema: string;
-      $id: string;
-      title: string;
-      type: string;
-      required: string[];
-      additionalProperties?: unknown;
-      properties: Record<string, { description?: string }>;
-    };
+    const schema = z
+      .object({
+        $schema: z.string(),
+        $id: z.string(),
+        title: z.string(),
+        type: z.string(),
+        required: z.array(z.string()),
+        additionalProperties: z.boolean().optional(),
+        properties: z.record(
+          z.string(),
+          z.object({ description: z.string().optional() }),
+        ),
+      })
+      .parse(await response.json());
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe(
@@ -60,20 +65,22 @@ describe("/schemas/[name]", () => {
 
   it("accepts every live published event and rejects a broken one", async () => {
     const validator = z.fromJSONSchema(
-      (await (await getSchema("event.json")).json()) as Record<string, unknown>,
+      await (await getSchema("event.json")).json(),
     );
 
-    expect(PUBLIC_EVENTS.length).toBeGreaterThan(0);
-    for (const event of PUBLIC_EVENTS) {
+    expect(getPublicEvents().length).toBeGreaterThan(0);
+    for (const event of getPublicEvents()) {
       expect(validator.safeParse(event).success).toBe(true);
     }
     expect(
-      validator.safeParse({ ...PUBLIC_EVENTS[0], sourceUrl: "not a url" })
+      validator.safeParse({ ...getPublicEvents()[0], sourceUrl: "not a url" })
         .success,
     ).toBe(false);
     expect(
-      validator.safeParse({ ...PUBLIC_EVENTS[0], occurrenceDates: ["soon"] })
-        .success,
+      validator.safeParse({
+        ...getPublicEvents()[0],
+        occurrenceDates: ["soon"],
+      }).success,
     ).toBe(false);
   });
 

@@ -105,6 +105,10 @@ export function positional(argv: string[]): string[] {
     "--push",
     "--save",
     "--markdown",
+    "--global",
+    "--git",
+    "--quiet",
+    "--help",
   ]);
 
   for (let index = 0; index < argv.length; index += 1) {

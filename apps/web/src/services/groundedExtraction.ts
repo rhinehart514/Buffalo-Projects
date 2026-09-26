@@ -71,9 +71,12 @@ export function ungroundedFields(
 }
 
 export interface ExtractionCache {
-  read(key: string): Promise<unknown>;
-  write(key: string, value: unknown): Promise<void>;
+  read(key: string): Promise<CachedJsonValue | undefined>;
+  write<T>(key: string, value: T): Promise<void>;
 }
+
+const CachedJsonSchema = z.json();
+export type CachedJsonValue = z.infer<typeof CachedJsonSchema>;
 
 /** One JSON file per extraction; CI persists the directory between runs. */
 export function fileExtractionCache(directory: string): ExtractionCache {
@@ -81,7 +84,9 @@ export function fileExtractionCache(directory: string): ExtractionCache {
   return {
     async read(key) {
       try {
-        return JSON.parse(await readFile(path(key), "utf8")) as unknown;
+        return CachedJsonSchema.parse(
+          JSON.parse(await readFile(path(key), "utf8")),
+        );
       } catch {
         return undefined;
       }

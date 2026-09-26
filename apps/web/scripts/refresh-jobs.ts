@@ -1,12 +1,6 @@
 #!/usr/bin/env tsx
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,9 +11,19 @@ import {
 import {
   collectConsiderJobsResult,
   considerScanCompleteness,
+  linkedPostingDescription,
 } from "../src/jobs/collectors";
 import { collectConfiguredSource } from "../src/jobs/acquisition";
-import { isPostingActiveAtRead } from "../src/jobs/activeEvidence";
+import {
+  hasUnparsedDeadline,
+  isPostingActiveAtRead,
+} from "../src/jobs/activeEvidence";
+import {
+  JOB_DESCRIPTIONS_SCHEMA_VERSION,
+  JobDescriptionsSchema,
+  publishedDescriptions,
+  type JobDescriptions,
+} from "../src/jobs/descriptions";
 import { publishedJob } from "../src/jobs/facts";
 import { refreshJobFacts, type JobFactsReport } from "../src/jobs/factsRefresh";
 import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";
@@ -42,19 +46,19 @@ import {
   type PublishedJobsSnapshot,
 } from "../src/jobs/schema";
 import type { RawJobPosting, RawJobSource } from "../src/jobs/types";
-import {
-  buildJobOrganizationCatalog,
-  type JobOrganizationCatalog,
-} from "../src/organizations/jobOrganizations";
 import { fileExtractionCache } from "../src/services/groundedExtraction";
 import {
   createStructuredResponse,
   isOpenAiConfigured,
 } from "../src/services/openaiClient";
 
+import { atomicJsonWrite } from "./atomic-write";
+import { writeJobOrganizationCatalog } from "./job-organization-catalog";
+
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(scriptDir, "..");
 const snapshotPath = join(appRoot, "src", "data", "jobs-snapshot.json");
+const descriptionsPath = join(appRoot, "src", "data", "job-descriptions.json");
 const organizationSnapshotPath = join(
   appRoot,
   "src",
@@ -68,6 +72,7 @@ const extractionCache = fileExtractionCache(
 const FORTY_THREE_NORTH_SOURCE_ID = "43north-jobs-43north-org-jobs";
 const MAX_CONCURRENCY = 4;
 const SOURCE_TIMEOUT_MS = 45_000;
+const LINKED_DESCRIPTION_TIMEOUT_MS = 15_000;
 
 const LOCAL_SOURCE_IDS = new Set([
   "buffalo-pumps-itt-recruiting-paylocity-com-recruiting-jobs-all-39024931-7f4c-4385-888c-69353e7de833-buffalo-pumps",
@@ -105,6 +110,7 @@ interface RefreshReport {
   published: boolean;
   sourceRuns: JobSourceRun[];
   facts: JobFactsReport | null;
+  unparsedDeadlineCount: number;
 }
 
 function parseArgs(argv: readonly string[]): CliOptions {
@@ -135,30 +141,13 @@ function readSnapshot(): PublishedJobsSnapshot | null {
   );
 }
 
-function atomicJsonWrite(path: string, value: unknown): void {
-  mkdirSync(dirname(path), { recursive: true });
-  const temporaryPath = `${path}.tmp`;
-  writeFileSync(temporaryPath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
-  renameSync(temporaryPath, path);
-}
-
-function readOrganizationCatalog(): JobOrganizationCatalog | null {
-  if (!existsSync(organizationSnapshotPath)) {
-    return null;
+function readDescriptions(): JobDescriptions["descriptions"] {
+  if (!existsSync(descriptionsPath)) {
+    return [];
   }
-  return JSON.parse(
-    readFileSync(organizationSnapshotPath, "utf8"),
-  ) as JobOrganizationCatalog;
-}
-
-function writeOrganizationCatalog(
-  jobs: readonly PublishedJob[],
-  generatedAt: string,
-): void {
-  atomicJsonWrite(
-    organizationSnapshotPath,
-    buildJobOrganizationCatalog(readOrganizationCatalog(), jobs, generatedAt),
-  );
+  return JobDescriptionsSchema.parse(
+    JSON.parse(readFileSync(descriptionsPath, "utf8")),
+  ).descriptions;
 }
 
 function sourceIdFor(config: RuntimeCollectorConfig): string {
@@ -260,6 +249,9 @@ async function configuredPartition(
           ? "JSON-LD configuration proves a detail page, not a complete source inventory"
           : failureSummary || null,
       allowLargeIncrease: acceptGrowth,
+      unparsedDeadlineCount: result.jobs.filter((job) =>
+        hasUnparsedDeadline(job.deadline),
+      ).length,
     };
   } catch (error) {
     return {
@@ -277,6 +269,7 @@ async function configuredPartition(
 
 async function fortyThreeNorthPartition(
   attemptedAt: string,
+  acceptGrowth: boolean,
 ): Promise<CollectedSourcePartition> {
   try {
     const source = {
@@ -300,7 +293,21 @@ async function fortyThreeNorthPartition(
       { timeoutMs: SOURCE_TIMEOUT_MS, maxResponseBytes: 8_000_000 },
     );
     const { complete, reason } = considerScanCompleteness(result);
-    const jobs: PublishedJob[] = result.jobs.map((raw) =>
+    // The board lists roles without their text; each employer's own hiring
+    // system has it. A posting that can't be read is published without it.
+    const described = await mapConcurrent(
+      result.jobs,
+      MAX_CONCURRENCY,
+      async (raw) => ({
+        ...raw,
+        description: raw.applicationUrl
+          ? await linkedPostingDescription(raw.applicationUrl, {
+              timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS,
+            }).catch(() => null)
+          : null,
+      }),
+    );
+    const jobs: PublishedJob[] = described.map((raw) =>
       publishedJob(
         normalizeJobPosting({ ...raw, freshness: "current" }),
         attemptedAt,
@@ -316,6 +323,10 @@ async function fortyThreeNorthPartition(
       jobs,
       observed: result.jobs.length,
       reason,
+      allowLargeIncrease: acceptGrowth,
+      unparsedDeadlineCount: result.jobs.filter((job) =>
+        hasUnparsedDeadline(job.deadline),
+      ).length,
     };
   } catch (error) {
     return {
@@ -352,6 +363,25 @@ async function mapConcurrent<T, R>(
     Array.from({ length: Math.min(concurrency, values.length) }, worker),
   );
   return results;
+}
+
+/**
+ * Every Workday board is served by one rate-limited service, and collecting
+ * boards side by side gets them all refused (HTTP 429). Workday boards share
+ * one lane and run one after another; every other source gets its own lane.
+ */
+function collectionLanes(
+  configs: readonly RuntimeCollectorConfig[],
+): RuntimeCollectorConfig[][] {
+  const lanes = configs
+    .filter((config) => config.adapter !== "workday-cxs")
+    .map((config) => [config]);
+  const workday = configs.filter((config) => config.adapter === "workday-cxs");
+  if (workday.length > 0) {
+    // The longest lane starts first.
+    lanes.unshift(workday);
+  }
+  return lanes;
 }
 
 function sourceSelection(options: CliOptions): RuntimeCollectorConfig[] {
@@ -422,6 +452,7 @@ async function main(): Promise<void> {
       published: false,
       sourceRuns: existing.sourceRuns,
       facts: null,
+      unparsedDeadlineCount: 0,
     };
     atomicJsonWrite(reportPath, report);
     if (validationErrors.length > 0) {
@@ -443,14 +474,28 @@ async function main(): Promise<void> {
     throw new Error(`Unknown supported source: ${options.sourceId}`);
   }
 
-  const configuredPartitions = await mapConcurrent(
-    configs,
-    MAX_CONCURRENCY,
-    (config) => configuredPartition(config, attemptedAt, options.acceptGrowth),
-  );
+  const configuredPartitions = (
+    await mapConcurrent(
+      collectionLanes(configs),
+      MAX_CONCURRENCY,
+      async (lane) => {
+        const partitions: CollectedSourcePartition[] = [];
+        for (const config of lane) {
+          partitions.push(
+            await configuredPartition(
+              config,
+              attemptedAt,
+              options.acceptGrowth,
+            ),
+          );
+        }
+        return partitions;
+      },
+    )
+  ).flat();
   const partitions = [
     ...(includeFortyThreeNorth
-      ? [await fortyThreeNorthPartition(attemptedAt)]
+      ? [await fortyThreeNorthPartition(attemptedAt, options.acceptGrowth)]
       : []),
     ...configuredPartitions,
   ];
@@ -468,11 +513,17 @@ async function main(): Promise<void> {
   const activeJobs = dedupePublishedJobs(
     pruneExpiredUnattemptedJobs(jobs, new Set(attemptedRuns.keys()), now),
   ).filter((job) => isPostingActiveAtRead(job, now));
-  // Descriptions are read for facts here and never published.
   const withFacts = await refreshJobFacts(activeJobs, baseline.jobs, {
     cache: extractionCache,
     create: isOpenAiConfigured() ? createStructuredResponse : null,
   });
+  // Full text goes to its own artifact that only job pages load, so the
+  // snapshot every jobs surface reads stays small.
+  const descriptions: JobDescriptions = {
+    schemaVersion: JOB_DESCRIPTIONS_SCHEMA_VERSION,
+    generatedAt: attemptedAt,
+    descriptions: publishedDescriptions(withFacts.jobs, readDescriptions()),
+  };
   jobs = withFacts.jobs.map((job) => ({ ...job, description: null }));
 
   const sourceRuns = assembleSourceRuns(
@@ -488,9 +539,14 @@ async function main(): Promise<void> {
     sourceRuns,
   };
   const validationErrors = snapshotErrors(candidate);
+  const comparableBaseline = pruneExpiredUnattemptedJobs(
+    baseline.jobs,
+    new Set(attemptedRuns.keys()),
+    now,
+  ).filter((job) => isPostingActiveAtRead(job, now));
   if (
-    baseline.jobs.length > 0 &&
-    candidate.jobs.length < Math.floor(baseline.jobs.length * 0.7)
+    comparableBaseline.length > 0 &&
+    candidate.jobs.length < Math.floor(comparableBaseline.length * 0.7)
   ) {
     validationErrors.push("aggregate posting count fell by more than 30%");
   }
@@ -509,6 +565,10 @@ async function main(): Promise<void> {
     published: !options.dryRun && validationErrors.length === 0,
     sourceRuns,
     facts: withFacts.report,
+    unparsedDeadlineCount: partitions.reduce(
+      (sum, partition) => sum + (partition.unparsedDeadlineCount ?? 0),
+      0,
+    ),
   };
   atomicJsonWrite(reportPath, report);
   if (validationErrors.length > 0) {
@@ -516,7 +576,12 @@ async function main(): Promise<void> {
   }
   if (!options.dryRun) {
     atomicJsonWrite(snapshotPath, candidate);
-    writeOrganizationCatalog(candidate.jobs, candidate.generatedAt);
+    atomicJsonWrite(descriptionsPath, descriptions);
+    writeJobOrganizationCatalog(
+      organizationSnapshotPath,
+      candidate.jobs,
+      candidate.generatedAt,
+    );
   }
   console.log(JSON.stringify(report, null, 2));
 }

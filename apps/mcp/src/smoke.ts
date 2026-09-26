@@ -243,26 +243,31 @@ const hostedServer = createServer(async (request, response) => {
       return;
     }
 
+    const entries = [
+      {
+        id: "work-1",
+        projectId: "project-1",
+        source: "mcp",
+        title: "Shipped MCP smoke path",
+        visibility: "private",
+        dateKey: today,
+      },
+      {
+        id: "work-2",
+        projectId: "project-1",
+        source: "github_commit",
+        title: "Wire velocity view",
+        visibility: "public",
+        dateKey: today,
+      },
+    ];
+    const source = url.searchParams.get("source");
     response.end(
       JSON.stringify({
-        entries: [
-          {
-            id: "work-1",
-            projectId: "project-1",
-            source: "mcp",
-            title: "Shipped MCP smoke path",
-            visibility: "private",
-            dateKey: today,
-          },
-          {
-            id: "work-2",
-            projectId: "project-1",
-            source: "github_commit",
-            title: "Wire velocity view",
-            visibility: "public",
-            dateKey: today,
-          },
-        ],
+        entries: source
+          ? entries.filter((entry) => entry.source === source)
+          : entries,
+        nextCursor: null,
       }),
     );
     return;
@@ -341,7 +346,7 @@ const fetched = await buffaloTools["buffalo.get_project"].handler({
 const added = await buffaloTools["buffalo.add_projects"].handler({
   projects: [{ title: "Lab Inventory", description: "A scanned project." }],
 });
-const savedWork = await buffaloTools["buffalo.save_work"].handler({
+const savedWork = await buffaloTools["buffalo.log_work"].handler({
   projectId: "project-1",
   title: "Shipped MCP smoke path",
   note: "The agent captured a concrete work entry.",
@@ -623,22 +628,22 @@ assert(
 );
 assert(
   savedWork.handle === "smoke-builder",
-  "save_work returned builder handle",
+  "log_work returned builder handle",
 );
 assert(
   savedWork.url?.includes("/b/smoke-builder"),
-  "save_work returned page URL",
+  "log_work returned page URL",
 );
-assert(savedWorkPayload["source"] === "mcp", "save_work writes MCP source");
+assert(savedWorkPayload["source"] === "mcp", "log_work writes MCP source");
 const savedOperationId = savedWorkPayload["operationId"];
 assert(
   isString(savedOperationId) && savedOperationId.startsWith("mcp:"),
-  "save_work sends stable operation id",
+  "log_work sends stable operation id",
 );
 assert(
   savedWorkPayload["sourceUrl"] ===
     "https://github.com/rhinehart514/Buffalo-Projects/pull/1",
-  "save_work sends sourceUrl",
+  "log_work sends sourceUrl",
 );
 assert(listedWork.count === 1, "list_work filters by source");
 assert(

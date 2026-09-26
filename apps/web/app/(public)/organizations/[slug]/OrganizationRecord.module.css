@@ -202,6 +202,7 @@
 }
 
 .correctionLink,
+.sectionLink,
 .stewardshipLink,
 .sourceLink {
   display: inline-block;
@@ -254,6 +255,7 @@
 .action:focus-visible,
 .relationLink:focus-visible,
 .correctionLink:focus-visible,
+.sectionLink:focus-visible,
 .stewardshipLink:focus-visible,
 .sourceLink:focus-visible,
 .details summary:focus-visible {
