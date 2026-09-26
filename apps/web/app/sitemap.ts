@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/newThisWeek";
+import { listPublicCohortProjections } from "@/cohorts/capabilities";
+import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
 import { eventPath, getIndexableEvents } from "@/events/publicIndex";
 import {
@@ -25,6 +27,8 @@ const STATIC_ROUTES = [
   "/organizations",
   "/spaces",
   "/open-cohort",
+  "/cohorts/october-13",
+  "/cohorts/october-13/why",
   "/guides/learn-ai-buffalo",
   "/guides/ai-events-buffalo",
   "/guides/buffalo-jobs",
@@ -39,13 +43,14 @@ const STATIC_ROUTES = [
 type StaticRoute = (typeof STATIC_ROUTES)[number];
 
 const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
-  ["/", "2026-08-24"],
-  ["/events", "2026-08-18"],
-  ["/jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
+  ["/", "2026-09-26"],
+  ["/events", "2026-09-26"],
+  ["/jobs", ["2026-09-26", PUBLISHED_JOBS_SNAPSHOT.generatedAt].sort().at(-1)!],
   ["/new-this-week", FIRST_SEEN_LEDGER.updatedAt],
   ["/organizations", "2026-09-03"],
   ["/spaces", "2026-09-02"],
-  ["/open-cohort", "2026-09-05"],
+  ["/open-cohort", "2026-09-26"],
+  ["/cohorts/october-13", "2026-09-26"],
   ["/guides/learn-ai-buffalo", "2026-08-24"],
   ["/guides/ai-events-buffalo", "2026-08-24"],
   ["/guides/buffalo-jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
@@ -59,11 +64,14 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
-  const [publicSpaces, publicOrganizations] = await Promise.all([
+  const [publicSpaces, publicOrganizations, publicCohorts] = await Promise.all([
     listPublicSpaceProjections(),
     // A failed canonical read cannot restore a withdrawn derived listing.
     // Other public domains can remain discoverable while this store recovers.
     listPublicOrganizationProjections().catch(() => []),
+    listPublicCohortProjections(createFirestoreCohortRepository()).catch(
+      () => [],
+    ),
   ]);
 
   const staticRoutes: MetadataRoute.Sitemap = STATIC_ROUTES.map((path) => ({
@@ -136,8 +144,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.65,
   }));
 
+  const cohorts: MetadataRoute.Sitemap = publicCohorts
+    .filter(
+      (cohort) =>
+        cohort.slug &&
+        !STATIC_ROUTES.some((path) => path === `/cohorts/${cohort.slug}`),
+    )
+    .map((cohort) => ({
+      url: `${baseUrl}/cohorts/${cohort.slug}`,
+    }));
+
   return [
     ...staticRoutes,
+    ...cohorts,
     ...organizations,
     ...spaces,
     ...employerPages,

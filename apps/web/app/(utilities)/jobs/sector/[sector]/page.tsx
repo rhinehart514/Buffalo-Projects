@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const collection = projection.data.collection;
   const label = collection.label;
-  const title = `${label} jobs in Buffalo and Western New York`;
+  const title = `${label === "Technology" ? "Tech" : label} Jobs in Buffalo & WNY | Buffalo Projects`;
   const description = `Browse ${projection.data.jobs.length} current ${label.toLowerCase()} opening${projection.data.jobs.length === 1 ? "" : "s"} across Buffalo and WNY.`;
   return jobCollectionMetadata(projection, title, description);
 }

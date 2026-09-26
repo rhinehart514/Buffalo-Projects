@@ -10,13 +10,17 @@ import { ESSAY } from "./why/essay";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { flapDate, monthDay, nightTime, nextNight } from "@/incubator/night";
-import { WEEKLY_COHORT_NIGHT, buffaloToday, upcomingTuesdays } from "@/incubator/weeklyNight";
+import {
+  WEEKLY_COHORT_NIGHT,
+  buffaloToday,
+  upcomingTuesdays,
+} from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
-const TITLE = "Cohorts start October 13 | Buffalo Projects";
+const TITLE = "Buffalo Founder & Builder Cohorts: Tuesdays | Buffalo Projects";
 const DESCRIPTION =
-  "Every Tuesday, 6–9 pm at 469 Franklin. Come any week, start wherever you are. Free.";
+  "Free Tuesday cohorts in Buffalo for founders, project builders, and business leaders. Starting October 13, 2026, 6–9 pm at 469 Franklin. Bring work or an idea.";
 
 export const revalidate = 3600;
 
@@ -99,17 +103,15 @@ function JoinAction() {
 export default function October13Page() {
   const today = buffaloToday();
   const firstTuesday = upcomingTuesdays(today, 1)[0];
-  const scheduleStart = firstTuesday?.date === today && !firstTuesday.holiday
-    ? nextNight().date
-    : today;
+  const scheduleStart =
+    firstTuesday?.date === today && !firstTuesday.holiday
+      ? nextNight().date
+      : today;
   const tuesdays = upcomingTuesdays(scheduleStart, NIGHTS_SHOWN);
   const next = tuesdays.find(({ holiday }) => !holiday);
 
   return (
-    <article
-      id="october-13"
-      className={styles["page"]}
-    >
+    <article id="october-13" className={styles["page"]}>
       <October13Motion rootId="october-13" />
       <script
         type="application/ld+json"

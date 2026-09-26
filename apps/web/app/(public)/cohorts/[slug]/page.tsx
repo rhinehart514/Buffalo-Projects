@@ -8,6 +8,7 @@ import { getPublicCohortProjection } from "@/cohorts/capabilities";
 import { JoinCohort } from "@/cohorts/JoinCohort";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublishedCohortSessions } from "@/composition/publicCohortSessions";
+import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
 
@@ -40,12 +41,24 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       robots: { index: false, follow: false },
     };
   }
+  const title = `${summary.name} | Buffalo Projects`;
+  const description =
+    summary.purpose ??
+    "A public cohort for people building projects together through Buffalo Projects.";
+  const url = `${SITE_URL}/cohorts/${summary.slug ?? slug}`;
   return {
-    title: `${summary.name}`,
-    description:
-      summary.purpose ??
-      "A Cohort that has chosen to publish a summary through Buffalo Projects.",
-    alternates: { canonical: `${SITE_URL}/cohorts/${summary.slug ?? slug}` },
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    robots: { index: true, follow: true },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: "Buffalo Projects",
+      type: "website",
+    },
+    twitter: { card: "summary", title, description },
   };
 }
 
@@ -65,6 +78,21 @@ export default async function PublicCohortPage({ params }: Params) {
   );
   return (
     <article className={`${styles["page"]} bp-system`}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd({
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "@id": `${SITE_URL}/cohorts/${summary.slug ?? slug}#webpage`,
+            url: `${SITE_URL}/cohorts/${summary.slug ?? slug}`,
+            name: summary.name,
+            description: summary.purpose ?? undefined,
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            inLanguage: "en-US",
+          }),
+        }}
+      />
       <header className={`${styles["frame"]} ${styles["hero"]}`}>
         <p className={styles["eyebrow"]}>Public Cohort summary</p>
         <p className={styles["status"]}>{summary.lifecycle}</p>
