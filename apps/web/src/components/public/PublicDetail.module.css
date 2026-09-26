@@ -232,6 +232,41 @@
   font-size: 14px;
   line-height: 20px;
 }
+.description {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--bp-border-soft);
+  color: var(--bp-text);
+  font-size: 15px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+.description :is(h4, h5, h6) {
+  margin: 24px 0 8px;
+  font-size: 16px;
+  line-height: 24px;
+}
+.descriptionTitle {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 24px;
+}
+.description :is(p, ul, ol) {
+  margin: 0 0 12px;
+}
+.description :is(ul, ol) {
+  padding-left: 20px;
+}
+.description ul {
+  list-style: disc;
+}
+.description ol {
+  list-style: decimal;
+}
+.description a {
+  color: var(--bp-signal-ink);
+  text-decoration: underline;
+}
 .back:focus-visible,
 .primary:focus-visible,
 .secondary:focus-visible,

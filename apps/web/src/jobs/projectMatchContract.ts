@@ -16,6 +16,8 @@ export const jobMatchSchema = z.object({
   /** The shared words, so the card can say why it is here. */
   because: z.array(z.string()),
 });
+export type JobMatch = z.infer<typeof jobMatchSchema>;
+
 export const opportunitiesResponseSchema = z.object({
   matches: z.array(jobMatchSchema),
   openings: z.number().int().nonnegative(),

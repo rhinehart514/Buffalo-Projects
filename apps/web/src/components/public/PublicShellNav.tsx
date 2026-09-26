@@ -6,7 +6,6 @@ import { useState } from "react";
 
 import { BuffaloProjectsMark } from "./BuffaloProjectsMark";
 import { NextNightChip } from "./cohort/NextNightChip";
-import { FirstSpacePopover } from "./FirstSpacePopover";
 import {
   isPublicNavigationCurrent,
   PUBLIC_UTILITY_LINKS,
@@ -27,10 +26,8 @@ export function PublicShellNav({
 }) {
   const pathname = usePathname();
   const tabs = PUBLIC_UTILITY_LINKS;
-  // One layer open at a time: the space, the next night, or your account.
-  const [active, setActive] = useState<"space" | "night" | "account" | null>(
-    null,
-  );
+  // One layer open at a time: the next night or your account.
+  const [active, setActive] = useState<"night" | "account" | null>(null);
   return (
     <header
       data-public-utility-nav={position === "sticky" || undefined}
@@ -64,17 +61,6 @@ export function PublicShellNav({
         </Link>
         <div className={styles["links"]}>
           {tabs.map((tab) => {
-            if (tab.label === "Our first space") {
-              return (
-                <FirstSpacePopover
-                  key={tab.href}
-                  open={active === "space"}
-                  onOpenChange={(open) => setActive(open ? "space" : null)}
-                  triggerClassName={styles["link"]}
-                  showIcon={false}
-                />
-              );
-            }
             const current = isPublicNavigationCurrent(tab.href, pathname);
             return (
               <Link

@@ -42,6 +42,18 @@
   font-size: 16px;
   line-height: 24px;
 }
+.organization {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 16px;
+  color: var(--bp-signal-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 288px;

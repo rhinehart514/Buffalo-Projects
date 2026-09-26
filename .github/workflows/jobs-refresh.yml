@@ -146,6 +146,7 @@ jobs:
         run: |
           published=(
             apps/web/src/data/jobs-snapshot.json
+            apps/web/src/data/job-descriptions.json
             apps/web/src/data/buffalo-events.json
             apps/web/src/data/first-seen.json
           )
@@ -157,7 +158,7 @@ jobs:
             exit 0
           fi
 
-          unexpected="$(git diff --cached --name-only | grep -vxF -e "${published[0]}" -e "${published[1]}" -e "${published[2]}" || true)"
+          unexpected="$(git diff --cached --name-only | grep -vxF "${published[@]/#/-e}" || true)"
           if [[ -n "$unexpected" ]]; then
             echo "Refusing to commit unexpected generated paths:"
             echo "$unexpected"

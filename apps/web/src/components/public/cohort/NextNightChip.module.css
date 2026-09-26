@@ -56,14 +56,6 @@
   margin-right: -4px;
 }
 
-.arrow {
-  transition: translate var(--bp-motion-exit) var(--bp-ease-enter);
-}
-
-.chip:hover .arrow,
-.chip[data-popup-open] .arrow {
-  translate: 2px 0;
-}
 
 /* Phones keep the day and month; the tiles are the whole tap target. */
 @media (max-width: 48rem) {
@@ -72,8 +64,6 @@
     padding: 0 6px;
   }
 
-  .chip[data-phase="ahead"] .label,
-  .arrow,
   .tiles [data-word="0"] {
     display: none;
   }
@@ -117,6 +107,18 @@
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
+}
+
+.place {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--bp-border);
+  text-underline-offset: 3px;
+}
+
+.place:hover {
+  color: var(--bp-text);
+  text-decoration-color: currentColor;
 }
 
 .title {
@@ -229,8 +231,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .chip,
-  .arrow,
-  .all {
+  .all,
+  .place {
     transition: none;
   }
 }

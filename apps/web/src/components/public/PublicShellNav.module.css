@@ -12,16 +12,22 @@
   position: sticky;
 }
 
-/* Three columns so the links hold the center while the end group changes
-   width (the next-night chip fills in after hydration). */
+/* Brand and Explore Buffalo read as one start group on the left; the end
+   group (the next night and You) holds the right. */
 .nav {
   display: grid;
   width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
   height: 100%;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 2rem;
   margin-inline: auto;
+}
+
+.links {
+  justify-self: start;
+  padding-left: 2rem;
+  border-left: 1px solid var(--bp-border-soft);
 }
 
 .brand {
@@ -145,6 +151,11 @@
 
   .brand span {
     display: none;
+  }
+
+  .links {
+    padding-left: 0;
+    border-left: 0;
   }
 }
 
