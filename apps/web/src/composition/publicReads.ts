@@ -23,7 +23,8 @@ import {
   collectionSlug,
   employerName,
   formatCompensation,
-  getPublicJobs,
+  readPublicJobs,
+  type PublicJobsEvidenceStatus,
   jobPath,
   publicCityName,
   publicLocationName,
@@ -90,9 +91,15 @@ export interface PublishedEventRead {
   readonly builderFit: number | null;
 }
 
+export interface PublishedJobsEvidenceRead {
+  readonly status: PublicJobsEvidenceStatus["status"];
+  readonly checkedAt: string | null;
+}
+
 export interface PublishedBuffaloRead {
   readonly jobs: readonly PublishedOpeningRead[];
   readonly events: readonly PublishedEventRead[];
+  readonly jobsEvidence: PublishedJobsEvidenceRead;
 }
 
 /**
@@ -100,7 +107,8 @@ export interface PublishedBuffaloRead {
  * This adapter exposes domain truth to queries without compiling a surface.
  */
 export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
-  const jobs = getPublicJobs(today).map((job): PublishedOpeningRead => {
+  const publicJobs = readPublicJobs(today);
+  const jobs = publicJobs.jobs.map((job): PublishedOpeningRead => {
     const employer = employerName(job);
     const compensation = formatCompensation(job);
     const city = publicCityName(job);
@@ -165,5 +173,10 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       builderFit: event.builderFit ?? null,
     };
   });
-  return { jobs, events };
+  const evidence = publicJobs.evidence;
+  return {
+    jobs,
+    events,
+    jobsEvidence: { status: evidence.status, checkedAt: evidence.checkedAt },
+  };
 }

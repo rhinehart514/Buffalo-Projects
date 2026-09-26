@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { getPublicMapObjectInspectorWithPublishedSpaces } from "@/composition/publicMap";
+import {
+  getPublicMapObjectInspectorsWithPublishedSpaces,
+  getPublicMapObjectInspectorWithPublishedSpaces,
+} from "@/composition/publicMap";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { nextStepMutationSchema } from "@/next-steps/contracts";
 import { resolveReadableProject } from "@/projects/repository";
@@ -9,6 +12,27 @@ import { adminDb } from "@/services/firebaseAdmin";
 const headers = { "Cache-Control": "private, no-store" };
 const json = (data: unknown, status = 200) =>
   NextResponse.json(data, { status, headers });
+
+type MapProjection = NonNullable<
+  Awaited<ReturnType<typeof getPublicMapObjectInspectorWithPublishedSpaces>>
+>;
+
+function savedOpportunityRecord(projection: MapProjection, savedAt: string) {
+  const item = projection.data.item;
+  return {
+    id: item.id,
+    kind: item.kind,
+    title: item.title,
+    organization: item.organization,
+    summary: item.summary,
+    location: item.locationLabel,
+    facts: [...item.facts],
+    href: `/${item.kind === "event" ? "events" : item.kind === "job" ? "jobs" : ""}?item=${encodeURIComponent(item.id)}`,
+    savedAt,
+    projectId: null,
+    note: "",
+  };
+}
 
 export async function GET(request: Request) {
   const viewer = await verifyBuilderSubject(request, { requireBuilder: true });
@@ -60,6 +84,35 @@ export async function PUT(request: Request) {
         .collection("privateContext")
         .doc("intention")
         .set({ text: body.text, projectId: body.projectId });
+    } else if (body.action === "import-saves") {
+      const byId = await getPublicMapObjectInspectorsWithPublishedSpaces(
+        body.ids,
+      );
+      const result = await adminDb.runTransaction(async (tx) => {
+        const refs = body.ids.map((id) =>
+          home.collection("savedOpportunities").doc(id),
+        );
+        const snapshots = await Promise.all(refs.map((ref) => tx.get(ref)));
+        const imported: string[] = [];
+        const alreadySaved: string[] = [];
+        const unavailable: string[] = [];
+        const savedAt = new Date().toISOString();
+        for (const [index, id] of body.ids.entries()) {
+          if (snapshots[index]?.exists) {
+            alreadySaved.push(id);
+            continue;
+          }
+          const projection = byId.get(id);
+          if (!projection) {
+            unavailable.push(id);
+            continue;
+          }
+          tx.set(refs[index]!, savedOpportunityRecord(projection, savedAt));
+          imported.push(id);
+        }
+        return { imported, alreadySaved, unavailable };
+      });
+      return json(result);
     } else {
       const ref = home.collection("savedOpportunities").doc(body.id);
       if (body.action === "remove") {
@@ -82,25 +135,15 @@ export async function PUT(request: Request) {
         if (!projection) {
           return json({ error: "This listing is no longer available." }, 404);
         }
-        const item = projection.data.item;
         // Store public facts at save time; later source removal must not erase a private note.
         await adminDb.runTransaction(async (tx) => {
           if ((await tx.get(ref)).exists) {
             return;
           }
-          tx.set(ref, {
-            id: body.id,
-            kind: item.kind,
-            title: item.title,
-            organization: item.organization,
-            summary: item.summary,
-            location: item.locationLabel,
-            facts: [...item.facts],
-            href: `/${item.kind === "event" ? "events" : item.kind === "job" ? "jobs" : ""}?item=${encodeURIComponent(item.id)}`,
-            savedAt: new Date().toISOString(),
-            projectId: null,
-            note: "",
-          });
+          tx.set(
+            ref,
+            savedOpportunityRecord(projection, new Date().toISOString()),
+          );
         });
       }
     }

@@ -11,6 +11,7 @@ import type * as NextDynamic from "next/dynamic";
 import type { ReactElement } from "react";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { useAuthStore } from "@/stores/authStore";
+import { mockUser } from "@/test/setup/firebase-mocks";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -145,6 +146,10 @@ const inspectorFixtures = new Map<string, PublicMapItem>();
 
 function fieldProjection(
   sourceItems: readonly PublicMapItem[],
+  jobsEvidence: PublicMapFieldProjection["data"]["jobsEvidence"] = {
+    status: "current",
+    checkedAt: nowIso,
+  },
 ): PublicMapFieldProjection {
   sourceItems.forEach((item) => inspectorFixtures.set(item.id, item));
   const projected = sourceItems.map(projectPublicMapFieldItem);
@@ -160,6 +165,7 @@ function fieldProjection(
       asOf: "2026-08-18",
       counts: { jobs: 1, events: 1, places: 1 },
       items: projected,
+      jobsEvidence,
     },
   };
 }
@@ -169,6 +175,52 @@ function render(ui: ReactElement) {
 }
 
 describe("PublicMapShell", () => {
+  it("explains expired evidence instead of blaming an empty job search", () => {
+    pathname = "/jobs";
+    window.history.replaceState(null, "", "/jobs");
+    render(
+      <PublicMapShell
+        field={fieldProjection([], {
+          status: "expired",
+          checkedAt: "2026-08-26T17:17:15.756Z",
+        })}
+        nowIso={nowIso}
+      />,
+    );
+
+    expect(
+      screen.getByText("Job source checks are out of date."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Last checked August 26, 2026\./),
+    ).toHaveTextContent("paused these listings");
+    expect(
+      screen.queryByText("No openings match this search."),
+    ).not.toBeInTheDocument();
+    pathname = "/";
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("does not describe genuinely empty job evidence as expired", () => {
+    pathname = "/jobs";
+    window.history.replaceState(null, "", "/jobs");
+    render(
+      <PublicMapShell
+        field={fieldProjection([], { status: "empty", checkedAt: null })}
+        nowIso={nowIso}
+      />,
+    );
+
+    expect(
+      screen.queryByText("Job source checks are out of date."),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText("No openings match this search."),
+    ).toBeInTheDocument();
+    pathname = "/";
+    window.history.replaceState(null, "", "/");
+  });
+
   it("provides a focusable results target and announces map loading", () => {
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
 
@@ -1234,5 +1286,118 @@ describe("PublicMapShell", () => {
     expect(
       window.localStorage.getItem("buffalo-projects:public-map:saved:v1"),
     ).toContain("event:1");
+  });
+
+  describe("browser saves after sign-in", () => {
+    const SAVED_KEY = "buffalo-projects:public-map:saved:v1";
+
+    function stubAccount(
+      importResponse: () => Response,
+    ): ReturnType<typeof vi.fn> {
+      const fetchMock = vi.fn(
+        async (_input: RequestInfo | URL, init?: RequestInit) =>
+          init?.method === "PUT"
+            ? importResponse()
+            : Response.json({
+                intention: { text: "", projectId: null },
+                items: [],
+              }),
+      );
+      vi.stubGlobal("fetch", fetchMock);
+      return fetchMock;
+    }
+
+    function signInWithBrowserSaves(ids: readonly string[]) {
+      window.localStorage.setItem(
+        SAVED_KEY,
+        JSON.stringify({ version: 1, ids }),
+      );
+      useAuthStore.setState({
+        user: mockUser,
+        initialized: true,
+        loading: false,
+      });
+    }
+
+    it("offers an explicit account import and announces its result", async () => {
+      const user = userEvent.setup();
+      const fetchMock = stubAccount(() =>
+        Response.json({
+          imported: ["event:1"],
+          alreadySaved: [],
+          unavailable: [],
+        }),
+      );
+      signInWithBrowserSaves(["event:1"]);
+      render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+
+      const notice = await screen.findByRole("region", {
+        name: "Browser saved items",
+      });
+      expect(notice).toHaveTextContent("1 saved on this browser");
+      expect(
+        within(notice).getByRole("button", { name: "Not now" }),
+      ).toBeEnabled();
+      expect(
+        fetchMock.mock.calls.some(([, init]) => init?.method === "PUT"),
+      ).toBe(false);
+
+      await user.click(
+        within(notice).getByRole("button", { name: "Add to my account" }),
+      );
+
+      expect(
+        await screen.findByText("1 saved item added to your account."),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("region", { name: "Browser saved items" }),
+      ).not.toBeInTheDocument();
+      expect(window.localStorage.getItem(SAVED_KEY)).toBeNull();
+    });
+
+    it("keeps unavailable browser saves explicit and separate from retryable failures", async () => {
+      const user = userEvent.setup();
+      let failNextImport = true;
+      stubAccount(() => {
+        if (failNextImport) {
+          failNextImport = false;
+          return Response.json({ error: "Unavailable" }, { status: 503 });
+        }
+        return Response.json({
+          imported: [],
+          alreadySaved: [],
+          unavailable: ["job:gone"],
+        });
+      });
+      signInWithBrowserSaves(["job:gone"]);
+      render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+
+      const notice = await screen.findByRole("region", {
+        name: "Browser saved items",
+      });
+      await user.click(
+        within(notice).getByRole("button", { name: "Add to my account" }),
+      );
+      expect(
+        await within(notice).findByRole("button", { name: "Try again" }),
+      ).toBeEnabled();
+
+      await user.click(
+        within(notice).getByRole("button", { name: "Try again" }),
+      );
+      expect(
+        await within(notice).findByText(
+          /1 saved item cannot be added from the current map/,
+        ),
+      ).toBeInTheDocument();
+
+      await user.click(
+        within(notice).getByRole("button", { name: "Remove from browser" }),
+      );
+      expect(
+        await screen.findByText("1 saved item removed from this browser."),
+      ).toBeInTheDocument();
+      expect(window.localStorage.getItem(SAVED_KEY)).toBeNull();
+    });
   });
 });

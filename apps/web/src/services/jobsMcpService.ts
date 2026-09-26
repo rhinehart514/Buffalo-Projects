@@ -226,6 +226,8 @@ export const searchJobsMcpOutputSchema = z.object({
     quarantinedSourceCount: count,
     failedSourceCount: count,
     staleSourceCount: count,
+    evidenceStatus: z.enum(["current", "partial", "expired", "empty"]),
+    expiredPostingCount: count,
     seedPostingCount: count,
     cachedPostingCount: count,
     activePostingCount: count,

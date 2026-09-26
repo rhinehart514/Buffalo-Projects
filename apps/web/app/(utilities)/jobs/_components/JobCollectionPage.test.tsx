@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { JobCollectionPage } from "./JobCollectionPage";
 
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getJobCollectionProjection } from "@/queries/jobCollections";
 
@@ -21,7 +22,10 @@ describe("JobCollectionPage", () => {
     const projection = getJobCollectionProjection(
       "location",
       "buffalo",
-      getBuffaloNowProjection("2026-08-24", "2026-08-24T18:00:00.000Z"),
+      getBuffaloNowProjection(
+        PUBLISHED_JOBS_SNAPSHOT.generatedAt.slice(0, 10),
+        PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+      ),
     );
     expect(projection).not.toBeNull();
     if (!projection) {

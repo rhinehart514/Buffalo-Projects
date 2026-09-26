@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 
 import { matchesFactFilters, type SeniorityLevel } from "@/jobs/facts";
-import { getPublicJobs } from "@/jobs/publicIndex";
+import {
+  readPublicJobs,
+  type PublicJobsEvidenceStatus,
+} from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import {
   OPPORTUNITY_KINDS,
@@ -294,6 +297,7 @@ function matchesQuery(posting: PublishedJob, query: JobsQuery): boolean {
 }
 
 function publicCoverage(
+  evidence: PublicJobsEvidenceStatus,
   activeCount: number,
   matchingCount: number,
   returnedCount: number,
@@ -315,10 +319,12 @@ function publicCoverage(
     cacheReadStatus: "not-applicable" as const,
     cacheError: null,
     cacheDocumentsRead: 0,
-    healthySourceCount: coverage.healthySourceCount,
+    healthySourceCount: evidence.healthySourceCount,
     quarantinedSourceCount: 0,
     failedSourceCount: coverage.failedSourceCount,
-    staleSourceCount: 0,
+    staleSourceCount: evidence.staleSourceCount,
+    evidenceStatus: evidence.status,
+    expiredPostingCount: evidence.expiredPostingCount,
     seedPostingCount: 0,
     cachedPostingCount: 0,
     activePostingCount: activeCount,
@@ -352,7 +358,8 @@ export function GET(request: Request) {
   }
 
   try {
-    const activePostings = getPublicJobs(now).filter((posting) =>
+    const publicJobs = readPublicJobs(now);
+    const activePostings = publicJobs.jobs.filter((posting) =>
       isPublishableActive(posting, now),
     );
     const matchingPostings = activePostings
@@ -377,11 +384,8 @@ export function GET(request: Request) {
     const page = afterCursor.slice(0, query.limit);
     const hasMore = afterCursor.length > page.length;
     const last = page.at(-1);
-    const checkedAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt;
     const response = NextResponse.json({
-      jobs: page.map((posting) =>
-        toPublicJob(posting, posting.source.verifiedAt ?? checkedAt),
-      ),
+      jobs: page.map((posting) => toPublicJob(posting, posting.checkedAt)),
       pagination: {
         limit: query.limit,
         cursor: query.cursor ? "provided" : null,
@@ -390,6 +394,7 @@ export function GET(request: Request) {
         totalMatching: matchingPostings.length,
       },
       coverage: publicCoverage(
+        publicJobs.evidence,
         activePostings.length,
         matchingPostings.length,
         page.length,

@@ -9,6 +9,8 @@ import type {
   PublicMapLayer,
 } from "./types";
 
+import type { BuffaloNowProjectionData } from "@/queries/buffaloNow";
+
 function fieldItemLayers(item: PublicMapFieldItem): readonly PublicMapLayer[] {
   if (item.layers) {
     return item.layers;
@@ -28,6 +30,7 @@ export interface PublicMapFieldData {
     readonly places: number;
   };
   readonly items: readonly PublicMapFieldItem[];
+  readonly jobsEvidence: BuffaloNowProjectionData["jobsEvidence"];
 }
 
 export type PublicMapFieldProjection = QueryProjection<
