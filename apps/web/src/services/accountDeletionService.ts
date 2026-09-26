@@ -1,3 +1,4 @@
+
 import {
   FieldValue,
   type DocumentReference,
@@ -6,6 +7,7 @@ import {
 import { getStorage } from "firebase-admin/storage";
 import { z } from "zod";
 
+import { BUILDING_ACCOUNT_LINKS } from "@/building/privacy";
 import {
   isBuilderAccountDeleting,
   isBuilderAccountDisabled,
@@ -128,6 +130,7 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   collection: string;
   fields: readonly string[];
 }> = [
+  ...BUILDING_ACCOUNT_LINKS,
   { collection: "workspaces", fields: ["ownerId", "userId", "creatorUid"] },
   { collection: "groups", fields: ["ownerId"] },
   { collection: "edWorkspaces", fields: ["educatorId"] },

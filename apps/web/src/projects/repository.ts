@@ -19,6 +19,15 @@ export function projectCollection(
     .collection("projects");
 }
 
+/** One Project document, for aggregates that check Project authority in their own transactions. */
+export function projectDocument(
+  storageOwnerId: string,
+  projectId: string,
+  database: Firestore = adminDb,
+) {
+  return projectCollection(storageOwnerId, database).doc(projectId);
+}
+
 /**
  * Project documents are projected once at the Projects boundary. Path identity
  * wins over stored fields and encrypted descriptions use the storage owner.

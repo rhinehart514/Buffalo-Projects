@@ -1,7 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
-import { createPublicNetworkMcpServer } from "./publicNetwork";
+import { createPublicMcpServer } from "./publicServer";
+import { assertPublicMcpOrigin, boundedPublicMcpRequest, PublicMcpRequestError } from "./requestSecurity";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 
@@ -10,73 +11,78 @@ const RESPONSE_HEADERS = {
   "X-Content-Type-Options": "nosniff",
 } as const;
 
-function methodNotAllowed(): Response {
-  return Response.json(
-    {
-      jsonrpc: "2.0",
-      error: { code: -32000, message: "Method not allowed." },
-      id: null,
-    },
-    { status: 405, headers: RESPONSE_HEADERS },
-  );
+function failure(status: number, message: string): Response {
+  return Response.json({ jsonrpc: "2.0", error: { code: -32000, message }, id: null }, {
+    status, headers: RESPONSE_HEADERS,
+  });
 }
-
+function methodNotAllowed(): Response {
+  return failure(405, "Method not allowed.");
+}
 interface PublicMcpRouteDependencies {
   enforceRateLimit: typeof enforceApiRateLimit;
   createServer: () => McpServer;
 }
-
 const defaultDependencies: PublicMcpRouteDependencies = {
   enforceRateLimit: enforceApiRateLimit,
-  createServer: createPublicNetworkMcpServer,
+  createServer: createPublicMcpServer,
 };
 
 export async function handlePublicMcpRequest(
   request: Request,
   dependencies: PublicMcpRouteDependencies = defaultDependencies,
 ): Promise<Response> {
-  const rateLimit = await dependencies.enforceRateLimit(request);
-  if (!rateLimit.allowed && rateLimit.response) {
-    return rateLimit.response;
+  let admitted: Request;
+  try {
+    assertPublicMcpOrigin(request);
+    const rateLimit = await dependencies.enforceRateLimit(request);
+    if (!rateLimit.allowed) {
+      return rateLimit.response ?? failure(429, "Rate limit exceeded");
+    }
+    admitted = await boundedPublicMcpRequest(request);
+  } catch (error) {
+    return error instanceof PublicMcpRequestError
+      ? failure(error.status, error.message)
+      : failure(503, "Public MCP is temporarily unavailable");
   }
-
   const server = dependencies.createServer();
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
   });
-
   try {
     await server.connect(transport);
-    const response = await transport.handleRequest(request);
+    const response = await transport.handleRequest(admitted);
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(RESPONSE_HEADERS)) {
       headers.set(name, value);
     }
     return new Response(response.body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers,
+      status: response.status, statusText: response.statusText, headers,
     });
   } finally {
     await server.close();
   }
 }
 
-export function getPublicMcpResponse(): Response {
-  return methodNotAllowed();
+function guardedMethodResponse(request: Request | undefined, options: boolean): Response {
+  try {
+    if (request) {
+      assertPublicMcpOrigin(request);
+    }
+    return options ? new Response(null, { status: 204, headers: { ...RESPONSE_HEADERS, Allow: "POST, OPTIONS" } }) : methodNotAllowed();
+  } catch (error) {
+    return error instanceof PublicMcpRequestError
+      ? failure(error.status, error.message)
+      : failure(503, "Public MCP is temporarily unavailable");
+  }
 }
-
-export function deletePublicMcpResponse(): Response {
-  return methodNotAllowed();
+export function getPublicMcpResponse(request?: Request): Response {
+  return guardedMethodResponse(request, false);
 }
-
-export function optionsPublicMcpResponse(): Response {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      ...RESPONSE_HEADERS,
-      Allow: "POST, OPTIONS",
-    },
-  });
+export function deletePublicMcpResponse(request?: Request): Response {
+  return guardedMethodResponse(request, false);
+}
+export function optionsPublicMcpResponse(request?: Request): Response {
+  return guardedMethodResponse(request, true);
 }

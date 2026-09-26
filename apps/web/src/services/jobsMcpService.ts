@@ -439,6 +439,15 @@ export function createJobsMcpServer(
     },
   );
 
+  registerJobsMcpTools(server, options);
+  return server;
+}
+
+/** Register the same read tools on either the public or Jobs-only server. */
+export function registerJobsMcpTools(
+  server: McpServer,
+  options: JobsMcpServerOptions = {},
+): void {
   server.registerTool(
     "search_jobs",
     {
@@ -527,5 +536,4 @@ export function createJobsMcpServer(
     },
   );
 
-  return server;
 }

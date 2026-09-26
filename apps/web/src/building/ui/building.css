@@ -1,0 +1,248 @@
+.build-workspace,
+.build-public {
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding: 2rem 1.5rem 4rem;
+  color: hsl(var(--foreground));
+}
+.build-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+.build-heading h1 {
+  font-size: 2rem;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+}
+.build-heading p {
+  max-width: 64ch;
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+}
+.build-links,
+.build-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.build-links a,
+.build-actions a,
+.build-public a {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+  overflow-wrap: anywhere;
+}
+.build-project-picker {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 40rem;
+  margin-bottom: 1.5rem;
+}
+.build-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid hsl(var(--border));
+  margin-bottom: 2rem;
+}
+.build-tabs button[aria-current="page"] {
+  background: hsl(var(--muted));
+}
+.build-panel {
+  max-width: 52rem;
+  display: grid;
+  gap: 1.5rem;
+}
+.build-panel h2,
+.build-public h2 {
+  font-size: 1.5rem;
+  line-height: 1.4;
+  font-weight: 500;
+  margin: 0;
+}
+.build-panel h3,
+.build-public h3 {
+  font-size: 1.125rem;
+  font-weight: 500;
+  margin: 0;
+}
+.build-form {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 48rem;
+}
+.build-field {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.build-field label,
+.build-project-picker > span {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.build-panel small,
+.build-public small {
+  color: hsl(var(--muted-foreground));
+  line-height: 1.5;
+}
+.build-publication,
+.build-record,
+.build-cycle-summary {
+  padding: 1.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 1.5rem;
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.build-records {
+  display: grid;
+  gap: 1rem;
+}
+.build-record p,
+.build-publication p,
+.build-cycle-summary p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.build-status {
+  padding: 1rem 1.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.build-error {
+  border-color: hsl(var(--destructive));
+}
+.build-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+.build-divider {
+  padding-top: 1.5rem;
+  border-top: 1px solid hsl(var(--border));
+}
+.build-evidence {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.75rem;
+}
+.build-evidence legend {
+  padding-inline: 0.5rem;
+  font-weight: 500;
+}
+.build-preview {
+  white-space: pre-wrap;
+  padding: 1.5rem;
+  background: hsl(var(--muted));
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+}
+.build-exhibit {
+  display: grid;
+  gap: 2rem;
+  max-width: 64rem;
+}
+.build-exhibit dl {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+}
+.build-exhibit dt {
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+  margin-bottom: 0.5rem;
+}
+.build-exhibit dd {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.build-qr {
+  width: 8rem;
+  height: 8rem;
+}
+.build-ledger {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.build-ledger th,
+.build-ledger td {
+  padding: 1rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid hsl(var(--border));
+  overflow-wrap: anywhere;
+}
+.build-empty {
+  padding: 2rem 0;
+  max-width: 60ch;
+  color: hsl(var(--muted-foreground));
+}
+@media (max-width: 640px) {
+  .build-workspace,
+  .build-public {
+    padding: 1.5rem 1rem 3rem;
+  }
+  .build-heading {
+    display: grid;
+  }
+  .build-columns {
+    grid-template-columns: 1fr;
+  }
+  .build-publication,
+  .build-record,
+  .build-cycle-summary {
+    padding: 1rem;
+  }
+  .build-heading h1 {
+    font-size: 1.75rem;
+  }
+}
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  nav,
+  footer,
+  .build-no-print {
+    display: none !important;
+  }
+  .build-public {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+  .build-exhibit {
+    break-inside: avoid;
+  }
+  .build-exhibit dd {
+    font-size: 14pt;
+  }
+  .build-public a {
+    color: inherit;
+  }
+  .build-qr {
+    width: 25mm;
+    height: 25mm;
+  }
+  [data-public-layout-main] {
+    padding-top: 0 !important;
+  }
+}

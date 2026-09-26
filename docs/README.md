@@ -1,0 +1,24 @@
+# Documentation
+
+## Current working documents
+
+| Document | Question answered |
+| --- | --- |
+| [Operating model](product/operating-model.md) | What has Jacob decided, and what remains a choice? |
+| [Execution roadmap](roadmap/README.md) | Which project owns the next outcome, and what proves it works? |
+| [Buffalo intelligence](intelligence/README.md) | What is implemented in discovery, judgments, private intentions and watches? |
+| [Codebase map](architecture/codebase.md) | Where does behavior live, and what is actually connected? |
+| [Public MCP](architecture/public-mcp.md) | Which endpoint should a client use, and what can it do? |
+| [Ship or open](runbooks/ship-or-open.md) | What qualifies for the weekly obligation without exposing others' work? |
+| [Release](runbooks/release.md) | What must pass before a change is live? |
+| [September 21 verification](releases/2026-09-21/verification.md) | What was inspected or executed during this change? |
+
+Existing technical records remain useful: [Jobs MCP](jobs-mcp.md) documents the compatible Jobs-only endpoint; [cohort integration](cohort-integration.md) records earlier integration behavior and checks. Treat dated test counts as evidence for that date and commit, not the present release.
+
+## History and maintenance
+
+`research/` preserves explorations. `releases/` preserves dated evidence. `security/` preserves security records. They are not competing sources of current product promises.
+
+Issue #43 records the roadmap reset; #44–49 own execution outcomes. The roadmap links them without reproducing every issue body. A new capability changes its owning architecture document and adds dated verification. A changed product decision updates the operating model and the affected issue, preserving the old reasoning as history.
+
+No documentation here grants authority to deploy, publish another person's work, promise equipment access, contact a partner or spend money.
