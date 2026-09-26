@@ -90,10 +90,15 @@ describe("/schemas/[name]", () => {
   });
 
   it("serves the job contract, accepting every live public job", async () => {
-    const schema = (await (await getSchema("job.json")).json()) as Record<
-      string,
-      unknown
-    > & { required: string[]; additionalProperties?: unknown };
+    const schema = z
+      .object({
+        $id: z.string(),
+        title: z.string(),
+        required: z.array(z.string()),
+        additionalProperties: z.unknown().optional(),
+      })
+      .passthrough()
+      .parse(await (await getSchema("job.json")).json());
     expect(schema["$id"]).toBe("https://buffaloprojects.com/schemas/job.json");
     expect(schema["title"]).toBe("Buffalo Projects published job");
     expect(schema.required).toEqual(
