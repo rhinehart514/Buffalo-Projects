@@ -11,14 +11,16 @@ vi.mock("@/jobs/activeEvidence", () => ({
 }));
 
 vi.mock("@/jobs/publicIndex", () => ({
-  getPublicJobs: mockGetPublicJobs,
-  getPublicJobsEvidenceStatus: () => ({
-    checkedAt: "2026-08-10T12:00:00.000Z",
-    status: "current",
-    currentPostingCount: 7,
-    expiredPostingCount: 0,
-    healthySourceCount: 1,
-    staleSourceCount: 0,
+  readPublicJobs: (now: Date) => ({
+    jobs: mockGetPublicJobs(now),
+    evidence: {
+      checkedAt: "2026-08-10T12:00:00.000Z",
+      status: "current",
+      currentPostingCount: 7,
+      expiredPostingCount: 0,
+      healthySourceCount: 1,
+      staleSourceCount: 0,
+    },
   }),
 }));
 

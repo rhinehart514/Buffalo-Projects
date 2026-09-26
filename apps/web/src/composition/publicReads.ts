@@ -23,8 +23,7 @@ import {
   collectionSlug,
   employerName,
   formatCompensation,
-  getPublicJobs,
-  getPublicJobsEvidenceStatus,
+  readPublicJobs,
   type PublicJobsEvidenceStatus,
   jobPath,
   publicCityName,
@@ -108,7 +107,8 @@ export interface PublishedBuffaloRead {
  * This adapter exposes domain truth to queries without compiling a surface.
  */
 export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
-  const jobs = getPublicJobs(today).map((job): PublishedOpeningRead => {
+  const publicJobs = readPublicJobs(today);
+  const jobs = publicJobs.jobs.map((job): PublishedOpeningRead => {
     const employer = employerName(job);
     const compensation = formatCompensation(job);
     const city = publicCityName(job);
@@ -173,7 +173,7 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       builderFit: event.builderFit ?? null,
     };
   });
-  const evidence = getPublicJobsEvidenceStatus(today);
+  const evidence = publicJobs.evidence;
   return {
     jobs,
     events,

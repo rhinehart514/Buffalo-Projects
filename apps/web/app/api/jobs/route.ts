@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 
 import { matchesFactFilters, type SeniorityLevel } from "@/jobs/facts";
-import { getPublicJobs, getPublicJobsEvidenceStatus } from "@/jobs/publicIndex";
+import {
+  readPublicJobs,
+  type PublicJobsEvidenceStatus,
+} from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import {
   OPPORTUNITY_KINDS,
@@ -294,13 +297,12 @@ function matchesQuery(posting: PublishedJob, query: JobsQuery): boolean {
 }
 
 function publicCoverage(
-  now: Date,
+  evidence: PublicJobsEvidenceStatus,
   activeCount: number,
   matchingCount: number,
   returnedCount: number,
 ) {
   const coverage = PUBLISHED_JOBS_SNAPSHOT.coverage;
-  const evidence = getPublicJobsEvidenceStatus(now);
   return {
     checkedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
     dataSource: "published-snapshot" as const,
@@ -356,7 +358,8 @@ export function GET(request: Request) {
   }
 
   try {
-    const activePostings = getPublicJobs(now).filter((posting) =>
+    const publicJobs = readPublicJobs(now);
+    const activePostings = publicJobs.jobs.filter((posting) =>
       isPublishableActive(posting, now),
     );
     const matchingPostings = activePostings
@@ -391,7 +394,7 @@ export function GET(request: Request) {
         totalMatching: matchingPostings.length,
       },
       coverage: publicCoverage(
-        now,
+        publicJobs.evidence,
         activePostings.length,
         matchingPostings.length,
         page.length,

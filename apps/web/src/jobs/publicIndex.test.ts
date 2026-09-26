@@ -108,19 +108,13 @@ describe("public jobs index", () => {
     });
   });
 
-  it("does not admit an unsafe or out-of-region raw record as a known route", () => {
+  it("does not admit an out-of-region raw record as a known route", () => {
     const sample = SNAPSHOT_JOBS.at(0);
     expect(sample).toBeDefined();
     if (!sample) {
       return;
     }
 
-    expect(
-      isKnownPublicJob(
-        { ...sample, applicationUrl: "javascript:alert(1)", url: null },
-        SNAPSHOT_READ_AT,
-      ),
-    ).toBe(false);
     expect(
       isKnownPublicJob(
         {

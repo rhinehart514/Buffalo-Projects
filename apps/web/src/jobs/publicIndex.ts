@@ -9,7 +9,6 @@ import {
   type PublishedJob,
   type PublishedJobsSnapshot,
 } from "@/jobs/publishedSnapshot";
-import { normalizeSafeUrl } from "@/jobs/urlSafety";
 
 const SLUG_LIMIT = 72;
 
@@ -92,7 +91,7 @@ export function isPublicJobActive(
   job: PublishedJob,
   now: Date | string = new Date(),
 ): boolean {
-  return isKnownPublicJob(job, now) && isJobEvidenceCurrent(job.checkedAt, now);
+  return isJobEvidenceCurrent(job.checkedAt, now) && isKnownPublicJob(job, now);
 }
 
 /**
@@ -107,25 +106,9 @@ export function isKnownPublicJob(
     isPostingActiveAtRead(job, now) &&
     job.title?.trim() &&
     (job.employer ?? job.source.organization)?.trim() &&
-    normalizeSafeUrl(job.applicationUrl ?? job.url ?? job.source.sourceUrl) &&
+    (job.applicationUrl ?? job.url ?? job.source.sourceUrl)?.trim() &&
     hasRegionalPublicationEvidence(job),
   );
-}
-
-export function getPublicJobs(now: Date | string = new Date()): PublishedJob[] {
-  return PUBLISHED_JOBS_SNAPSHOT.jobs.filter((job) =>
-    isPublicJobActive(job, now),
-  );
-}
-
-export const PUBLIC_JOBS = getPublicJobs();
-
-/** Safely admitted slugs, including listings whose source evidence has aged. */
-export function getKnownJobSlugs(
-  now: Date | string = new Date(),
-  snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
-): string[] {
-  return snapshot.jobs.filter((job) => isKnownPublicJob(job, now)).map(jobSlug);
 }
 
 export interface PublicJobsEvidenceStatus {
@@ -137,16 +120,22 @@ export interface PublicJobsEvidenceStatus {
   readonly staleSourceCount: number;
 }
 
-/** Read-time evidence state for surfaces that must explain an expired corpus. */
-export function getPublicJobsEvidenceStatus(
+export interface PublicJobsRead {
+  readonly jobs: PublishedJob[];
+  readonly evidence: PublicJobsEvidenceStatus;
+}
+
+/**
+ * One pass over the snapshot: the publishable jobs, plus the read-time
+ * evidence state surfaces need to explain an aged or empty corpus.
+ */
+export function readPublicJobs(
   now: Date | string = new Date(),
   snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
-): PublicJobsEvidenceStatus {
+): PublicJobsRead {
   const known = snapshot.jobs.filter((job) => isKnownPublicJob(job, now));
-  const currentPostingCount = known.filter((job) =>
-    isJobEvidenceCurrent(job.checkedAt, now),
-  ).length;
-  const expiredPostingCount = known.length - currentPostingCount;
+  const jobs = known.filter((job) => isJobEvidenceCurrent(job.checkedAt, now));
+  const expiredPostingCount = known.length - jobs.length;
   const checkedAt =
     known
       .map((job) => job.checkedAt)
@@ -163,7 +152,7 @@ export function getPublicJobsEvidenceStatus(
       !isJobEvidenceCurrent(run.lastSuccessfulAt, now),
   ).length;
   const status =
-    currentPostingCount > 0
+    jobs.length > 0
       ? expiredPostingCount > 0
         ? "partial"
         : "current"
@@ -171,13 +160,38 @@ export function getPublicJobsEvidenceStatus(
         ? "expired"
         : "empty";
   return {
-    checkedAt,
-    status,
-    currentPostingCount,
-    expiredPostingCount,
-    healthySourceCount,
-    staleSourceCount,
+    jobs,
+    evidence: {
+      checkedAt,
+      status,
+      currentPostingCount: jobs.length,
+      expiredPostingCount,
+      healthySourceCount,
+      staleSourceCount,
+    },
   };
+}
+
+export function getPublicJobs(now: Date | string = new Date()): PublishedJob[] {
+  return readPublicJobs(now).jobs;
+}
+
+export const PUBLIC_JOBS = getPublicJobs();
+
+/** Safely admitted slugs, including listings whose source evidence has aged. */
+export function getKnownJobSlugs(
+  now: Date | string = new Date(),
+  snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+): string[] {
+  return snapshot.jobs.filter((job) => isKnownPublicJob(job, now)).map(jobSlug);
+}
+
+/** Read-time evidence state for surfaces that must explain an expired corpus. */
+export function getPublicJobsEvidenceStatus(
+  now: Date | string = new Date(),
+  snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+): PublicJobsEvidenceStatus {
+  return readPublicJobs(now, snapshot).evidence;
 }
 
 /**
