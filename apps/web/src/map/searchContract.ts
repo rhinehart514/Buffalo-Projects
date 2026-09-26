@@ -6,32 +6,18 @@
 
 import { z } from "zod";
 
-import { EmploymentTypeSchema, SECTORS, WORK_MODES } from "@/jobs/schema";
-
-/** Values a search may require, taken from the job contract minus `unknown`. */
-export const SEARCH_SECTORS = SECTORS.filter(
-  (
-    value,
-  ): value is Exclude<
-    (typeof SECTORS)[number],
-    "unknown" | "multi_sector_board"
-  > => value !== "unknown" && value !== "multi_sector_board",
-);
-export type SearchSector = (typeof SEARCH_SECTORS)[number];
-export const SEARCH_WORK_MODES = WORK_MODES.filter(
-  (value): value is Exclude<(typeof WORK_MODES)[number], "unknown"> =>
-    value !== "unknown",
-);
-export type SearchWorkMode = (typeof SEARCH_WORK_MODES)[number];
-export const SEARCH_EMPLOYMENT_TYPES = EmploymentTypeSchema.options.filter(
-  (
-    value,
-  ): value is Exclude<
-    (typeof EmploymentTypeSchema.options)[number],
-    "unknown"
-  > => value !== "unknown",
-);
-export type SearchEmploymentType = (typeof SEARCH_EMPLOYMENT_TYPES)[number];
+import {
+  SEARCH_SECTORS,
+  SEARCH_WORK_MODES,
+} from "@/queries/publicJobProjectionContract";
+export {
+  SEARCH_EMPLOYMENT_TYPES,
+  SEARCH_SECTORS,
+  SEARCH_WORK_MODES,
+  type SearchEmploymentType,
+  type SearchSector,
+  type SearchWorkMode,
+} from "@/queries/publicJobProjectionContract";
 export const SEARCH_GOALS = ["find", "make"] as const;
 export type SearchGoal = (typeof SEARCH_GOALS)[number];
 
@@ -110,7 +96,6 @@ export const CHECK_CRITERIA = [
   "beginner",
   "topic",
 ] as const;
-export type CheckCriterion = (typeof CHECK_CRITERIA)[number];
 
 /**
  * Where a check's answer came from. `posting`: stated in the posting or its
@@ -245,10 +230,6 @@ export const CLARIFICATIONS = {
     options: Record<NonNullable<ClarificationAnswers[K]>, string>;
   };
 };
-
-export const CLARIFICATION_IDS = Object.keys(
-  CLARIFICATIONS,
-) as ClarificationId[];
 
 export const ClarificationSchema = z.object({
   id: z.enum(["resultType", "workMode", "entryLevel"]),

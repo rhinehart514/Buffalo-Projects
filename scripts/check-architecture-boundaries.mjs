@@ -86,21 +86,29 @@ const ADR_0007_PRODUCTION_COMPOSITION = new Map([
   [
     "apps/web/app/(utilities)/jobs/employer/[employer]/page.tsx",
     {
-      from: "@/queries/jobCollections",
-      required: ["getJobCollectionProjection"],
+      from: "../../_lib/collections",
+      required: ["getJobCollection"],
       forbidden: ["getPublicJobs("],
     },
   ],
   [
     "apps/web/app/(utilities)/jobs/location/[location]/page.tsx",
     {
-      from: "@/queries/jobCollections",
-      required: ["getJobCollectionProjection"],
+      from: "../../_lib/collections",
+      required: ["getJobCollection"],
       forbidden: ["getPublicJobs("],
     },
   ],
   [
     "apps/web/app/(utilities)/jobs/sector/[sector]/page.tsx",
+    {
+      from: "../../_lib/collections",
+      required: ["getJobCollection"],
+      forbidden: ["getPublicJobs("],
+    },
+  ],
+  [
+    "apps/web/app/(utilities)/jobs/_lib/collections.ts",
     {
       from: "@/queries/jobCollections",
       required: ["getJobCollectionProjection"],

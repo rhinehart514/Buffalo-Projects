@@ -1,5 +1,4 @@
-import type { Questions, SystemOneRequest } from "@typesafe-ai/sdk";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { classificationRequest, refreshJobClassifications } from "../classify";
 import { JOB_DECISION_GATES } from "../decisionGates";
@@ -25,6 +24,7 @@ import type { RawJobPosting } from "../types";
 
 import type { ExtractionCache } from "@/services/groundedExtraction";
 import type { JevRunner } from "@/services/jev";
+import { fakeJev as makeFakeJev } from "@/test/fakeJev";
 
 function job(overrides: RawJobPosting = {}): PublishedJob {
   return publishedJob(
@@ -83,25 +83,31 @@ function fakeJev(answers: FakeAnswers = {}) {
       labels.map((name) => [name, name === label ? confidence : 0]),
     ),
   });
-  const all: Record<string, unknown> = {
-    degree: choice(degree, DEGREE_CLASSES),
-    workMode: choice(workMode, WORK_MODE_CLASSES),
-    seniority: choice(seniority, SENIORITY_CLASSES),
-    builderFit: {
-      type: "score",
-      score: builderFit[0],
-      confidence: builderFit[1],
-      legend: {},
-      probabilities: {},
-    },
-  };
-  return vi.fn(async (request: SystemOneRequest<Questions>) => ({
-    model: "jev-test",
-    usage: { input_tokens: 1_000, output_tokens: 150 },
-    answers: Object.fromEntries(
-      Object.keys(request.questions).map((name) => [name, all[name]]),
+  const all = new Map<string, object>(
+    Object.entries({
+      degree: choice(degree, DEGREE_CLASSES),
+      workMode: choice(workMode, WORK_MODE_CLASSES),
+      seniority: choice(seniority, SENIORITY_CLASSES),
+      builderFit: {
+        type: "score",
+        score: builderFit[0],
+        confidence: builderFit[1],
+        legend: {},
+        probabilities: {},
+      },
+    }),
+  );
+  return makeFakeJev((request) =>
+    Object.fromEntries(
+      Object.keys(request.questions).map((name) => {
+        const answer = all.get(name);
+        if (!answer) {
+          throw new Error(`No classification fixture for ${name}`);
+        }
+        return [name, answer];
+      }),
     ),
-  })) as unknown as JevRunner & ReturnType<typeof vi.fn>;
+  );
 }
 
 const NO_FILTERS: JobFactFilters = {
@@ -158,7 +164,7 @@ describe("Jev job classifications", () => {
       builderFit: [3, 0.9],
     });
     const { jobs, report } = await refreshJobClassifications([job()], [], {
-      run,
+      run: run.run,
       cache: memoryCache(),
     });
     const classified = jobs[0]!.classified;
@@ -174,8 +180,8 @@ describe("Jev job classifications", () => {
       withDescription: 1,
       classified: 1,
       calls: 1,
-      inputTokens: 1_000,
-      outputTokens: 150,
+      inputTokens: 100,
+      outputTokens: 5,
     });
     expect(report.gates.workMode.unsure).toBe(1);
     expect(report.gates.degree.accept).toBe(1);
@@ -184,7 +190,7 @@ describe("Jev job classifications", () => {
 
   it("drops a spread builder-fit answer to unknown", async () => {
     const { jobs } = await refreshJobClassifications([job()], [], {
-      run: fakeJev({ builderFit: [2.08, 0.08] }),
+      run: fakeJev({ builderFit: [2.08, 0.08] }).run,
     });
     expect(jobs[0]!.classified.builderFit).toEqual({
       value: null,
@@ -196,13 +202,16 @@ describe("Jev job classifications", () => {
   it("serves unchanged postings from the cache so daily runs never flip", async () => {
     const cache = memoryCache();
     const run = fakeJev();
-    const first = await refreshJobClassifications([job()], [], { run, cache });
+    const first = await refreshJobClassifications([job()], [], {
+      run: run.run,
+      cache,
+    });
     const second = await refreshJobClassifications([job()], first.jobs, {
-      run: fakeJev({ seniority: ["mid", 0.99] }),
+      run: fakeJev({ seniority: ["mid", 0.99] }).run,
       cache,
     });
 
-    expect(run).toHaveBeenCalledTimes(1);
+    expect(run.calls).toHaveBeenCalledTimes(1);
     expect(second.report).toMatchObject({ calls: 0, cacheHits: 1 });
     expect(second.jobs[0]!.classified).toEqual(first.jobs[0]!.classified);
   });
@@ -230,9 +239,9 @@ describe("Jev job classifications", () => {
       seniority: { value: "lead", confidence: 0.95 },
       builderFit: null,
     };
-    const run = vi.fn(async () => {
+    const run: JevRunner = async () => {
       throw new Error("HTTP 503");
-    }) as unknown as JevRunner;
+    };
     const { jobs, report } = await refreshJobClassifications(
       [job()],
       [{ ...job(), classified: previous }],
@@ -245,7 +254,7 @@ describe("Jev job classifications", () => {
 
   it("rejects an answer outside the question's enum", async () => {
     const { jobs, report } = await refreshJobClassifications([job()], [], {
-      run: fakeJev({ degree: ["phd", 0.99] }),
+      run: fakeJev({ degree: ["phd", 0.99] }).run,
     });
     expect(report.failed).toBe(1);
     expect(jobs[0]!.classified.degree).toBeNull();

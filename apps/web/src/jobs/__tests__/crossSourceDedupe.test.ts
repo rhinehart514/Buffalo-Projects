@@ -1,5 +1,5 @@
-import type { Questions, SystemOneRequest } from "@typesafe-ai/sdk";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { dedupeCrossSourceJobs, jobCandidatePairs } from "../crossSourceDedupe";
 import { publishedJob } from "../facts";
@@ -8,6 +8,7 @@ import { FORTY_THREE_NORTH_SOURCE_ID } from "../refresh";
 import type { PublishedJob } from "../schema";
 
 import type { JevRunner } from "@/services/jev";
+import { fakeJev as makeFakeJev } from "@/test/fakeJev";
 
 function job(
   id: string,
@@ -39,14 +40,11 @@ const employer = (id: string, title: string, name: string) =>
 
 /** Answers "same" with the probability keyed by the board listing's title. */
 function fakeJev(byTitle: Record<string, number>) {
-  return vi.fn(async (request: SystemOneRequest<Questions>) => {
-    const state = request.state as { B: { title: string } };
-    return {
-      model: "jev-test",
-      usage: { input_tokens: 300, output_tokens: 20 },
-      answers: { same: { type: "noul", noul: byTitle[state.B.title] ?? 0 } },
-    };
-  }) as unknown as JevRunner & ReturnType<typeof vi.fn>;
+  const stateSchema = z.object({ B: z.object({ title: z.string() }) });
+  return makeFakeJev((request) => {
+    const state = stateSchema.parse(request.state);
+    return { same: { type: "noul", noul: byTitle[state.B.title] ?? 0 } };
+  });
 }
 
 describe("cross-source job dedupe", () => {
@@ -80,7 +78,9 @@ describe("cross-source job dedupe", () => {
       "Senior Accounting Analyst": 0.05,
       "Logistics Analyst": 0.6,
     });
-    const { jobs: kept, report } = await dedupeCrossSourceJobs(jobs, { run });
+    const { jobs: kept, report } = await dedupeCrossSourceJobs(jobs, {
+      run: run.run,
+    });
 
     const keptIds = kept.map((j) => j.externalId);
     expect(keptIds).not.toContain("43n-1");
@@ -121,9 +121,9 @@ describe("cross-source job dedupe", () => {
   });
 
   it("keeps both records when the judge call fails", async () => {
-    const run = vi.fn(async () => {
+    const run: JevRunner = async () => {
       throw new Error("timeout");
-    }) as unknown as JevRunner;
+    };
     const { jobs: kept, report } = await dedupeCrossSourceJobs(
       [
         board("1", "Graphic Designer", "Rich Products"),

@@ -148,7 +148,11 @@ function formatEntryDate(date: Date): string {
   if (Number.isNaN(date.getTime())) {
     return "";
   }
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "America/New_York",
+  });
 }
 
 function formatGitHubDate(value: string): string {
@@ -156,7 +160,11 @@ function formatGitHubDate(value: string): string {
   if (Number.isNaN(d.getTime())) {
     return "";
   }
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return d.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "America/New_York",
+  });
 }
 
 /**

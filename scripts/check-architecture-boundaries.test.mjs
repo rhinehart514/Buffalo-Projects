@@ -745,3 +745,20 @@ test("keeps retired unlock and orphan GitHub sync surfaces from returning", asyn
     ),
   );
 });
+
+
+test("keeps cached job collection pages and their loader on the query boundary", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/app/(utilities)/jobs/employer/[employer]/page.tsx":
+      'import { getJobCollection } from "../../_lib/collections";\nexport const page = getJobCollection("employer", "example");\n',
+    "apps/web/app/(utilities)/jobs/_lib/collections.ts":
+      'import { getPublicJobs } from "@/jobs/publicIndex";\nexport const getJobCollection = () => getPublicJobs();\n',
+  });
+  const violations = await collectArchitectureViolations(root);
+  assert.ok(violations.some((item) =>
+    item.code === "production-composition-bypass" &&
+    item.file.endsWith("_lib/collections.ts"),
+  ));
+  assert.ok(!violations.some((item) => item.file.endsWith("[employer]/page.tsx")));
+});

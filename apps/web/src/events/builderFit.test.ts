@@ -33,12 +33,15 @@ function record(
   };
 }
 
-const FIT: Record<string, number> = { "Founder pitch night": 2.9, Yoga: 0 };
+const FIT = new Map<string, number>([
+  ["Founder pitch night", 2.9],
+  ["Yoga", 0],
+]);
 
 function fitJev() {
   return fakeJev((request) => {
     const { name } = z.object({ name: z.string() }).parse(request.state);
-    return { builderFit: scoreAnswer(FIT[name] ?? 1) };
+    return { builderFit: scoreAnswer(FIT.get(name) ?? 1) };
   });
 }
 

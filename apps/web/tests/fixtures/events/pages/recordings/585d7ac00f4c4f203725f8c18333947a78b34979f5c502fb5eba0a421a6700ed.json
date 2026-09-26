@@ -1,0 +1,26 @@
+{
+  "kind": {
+    "type": "choice",
+    "choice": "single",
+    "confidence": 0.99,
+    "probabilities": {
+      "single": 0.99,
+      "recurring": 0,
+      "course": 0,
+      "none": 0.01
+    }
+  },
+  "titles": {
+    "type": "choice",
+    "choice": "option_0",
+    "confidence": 1,
+    "probabilities": { "none": 0, "option_0": 1 }
+  },
+  "links": {
+    "type": "choice",
+    "choice": "option_0",
+    "confidence": 1,
+    "probabilities": { "none": 0, "option_0": 1 }
+  },
+  "date_0": { "type": "noul", "noul": 0.91 }
+}

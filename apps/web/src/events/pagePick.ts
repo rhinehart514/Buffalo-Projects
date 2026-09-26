@@ -6,8 +6,8 @@
 // selection rule below turns Jev's probabilities into picks.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import type { PageBlock } from "./pageBlocks";
 import type { BlockCandidates, Candidate } from "./pageCandidates";
+import type { PageBlock } from "./pageEventContracts";
 import { pickSpan, spanChoice, SPAN_PICK_RULE } from "./spanChoice";
 
 import {

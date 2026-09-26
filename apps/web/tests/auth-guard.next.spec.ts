@@ -35,16 +35,24 @@ test.describe("Auth guard — middleware redirects", () => {
     expect(page.url()).toContain("source=middleware");
   });
 
-  test("GET /edit/BUF-XXXX without auth redirects to /signin", async ({
+  test("retired /edit/BUF-XXXX route returns the not-found page", async ({
     page,
   }) => {
-    await page.goto("/edit/BUF-XXXX", { waitUntil: "domcontentloaded" });
-    expect(page.url()).toContain("/signin");
+    const response = await page.goto("/edit/BUF-XXXX", {
+      waitUntil: "domcontentloaded",
+    });
+    expect(response?.status()).toBe(404);
+    await expect(
+      page.getByRole("heading", { name: "This one’s off the map." }),
+    ).toBeVisible();
   });
 
-  test("GET /pod without auth redirects to /signin", async ({ page }) => {
-    await page.goto("/pod", { waitUntil: "domcontentloaded" });
-    expect(page.url()).toContain("/signin");
+  test("retired /pod route returns the not-found page", async ({ page }) => {
+    const response = await page.goto("/pod", { waitUntil: "domcontentloaded" });
+    expect(response?.status()).toBe(404);
+    await expect(
+      page.getByRole("heading", { name: "This one’s off the map." }),
+    ).toBeVisible();
   });
 });
 

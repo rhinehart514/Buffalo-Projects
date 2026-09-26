@@ -7,7 +7,6 @@ export const SourceLedgerRunStatusSchema = z.enum([
   "failed",
   "not-run",
 ]);
-export type SourceLedgerRunStatus = z.infer<typeof SourceLedgerRunStatusSchema>;
 
 /** One bounded attempt to turn a source-owned inventory into public records. */
 export const SourceLedgerRunSchema = z.strictObject({

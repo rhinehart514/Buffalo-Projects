@@ -26,8 +26,6 @@ export const JOB_DECISION_GATES = {
   samePosting: { accept: 0.9, reject: 0.2 },
 } as const satisfies Record<string, ConfidenceGate>;
 
-export type JobDecisionGates = typeof JOB_DECISION_GATES;
-
 /**
  * How Jev's picks among proposed spans become description facts (see
  * `selectOne` / `selectEach` in `src/services/propose.ts`). Pay and deadline

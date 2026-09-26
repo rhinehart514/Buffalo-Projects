@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { EventFeedSchema, EVENT_FEEDS } from "@/events/feeds";
-import { EVENTS_SNAPSHOT } from "@/events/publicIndex";
+import { getEventsSnapshot } from "@/events/publicIndex";
 import {
   EventsSnapshotCoverageSchema,
   PublishedEventSchema,
@@ -55,8 +55,6 @@ export const searchEventsMcpInputSchema = z
     message: "to must be on or after from",
     path: ["to"],
   });
-
-export type SearchEventsMcpInput = z.infer<typeof searchEventsMcpInputSchema>;
 
 const getEventMcpInputSchema = z
   .object({ id: z.string().min(1).max(200) })
@@ -145,7 +143,7 @@ function toAgentEvent(
   };
 }
 
-function jsonResult<T extends Record<string, unknown>>(result: T) {
+function jsonResult<T extends object>(result: T) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
     structuredContent: result,
@@ -162,7 +160,7 @@ const READ_ONLY = {
 export function createEventsMcpServer(
   options: EventsMcpServerOptions = {},
 ): McpServer {
-  const snapshot = options.snapshot ?? EVENTS_SNAPSHOT;
+  const snapshot = options.snapshot ?? getEventsSnapshot();
   const today = options.today ?? utcToday;
 
   const server = new McpServer(

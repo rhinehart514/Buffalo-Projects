@@ -1,6 +1,7 @@
 import type { Questions, SystemOneRequest } from "@typesafe-ai/sdk";
 import { vi } from "vitest";
 
+import type { CachedJsonValue } from "@/services/groundedExtraction";
 import type { JevRunner } from "@/services/jev";
 
 /**
@@ -8,14 +9,16 @@ import type { JevRunner } from "@/services/jev";
  * returned spy records every request that reached the "network".
  */
 export function fakeJev(
-  answer: (request: SystemOneRequest<Questions>) => Record<string, unknown>,
+  answer: (request: SystemOneRequest<Questions>) => CachedJsonValue,
 ) {
   const run = vi.fn(async (request: SystemOneRequest<Questions>) => ({
     model: "jev-test",
     usage: { input_tokens: 100, output_tokens: 5 },
     answers: answer(request),
   }));
-  return { run: run as unknown as JevRunner, calls: run };
+  // SAFETY: This test adapter deliberately supplies response fixtures to the
+  // production validators; the SDK’s question-dependent labels are checked there.
+  return { run: run as JevRunner, calls: run };
 }
 
 export function noulAnswer(value: number) {

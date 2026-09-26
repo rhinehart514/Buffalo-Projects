@@ -1,17 +1,17 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Compatibility coverage for the public Open Cohort interest route. Public
+ * Coverage for the public Open Cohort interest route. Public
  * application entry is gone, while explicit invite/account handoffs remain.
  */
 
 test.setTimeout(180_000);
 
 test.describe("Open Cohort entry", () => {
-  test("bare join and apply routes open the public interest page", async ({
+  test("bare join opens the public interest page", async ({
     page,
   }) => {
-    for (const path of ["/join", "/apply"]) {
+    for (const path of ["/join"]) {
       await page.goto(path, { waitUntil: "domcontentloaded" });
       expect(new URL(page.url()).pathname).toBe("/open-cohort");
       await expect(page.locator("#interest")).toBeVisible();

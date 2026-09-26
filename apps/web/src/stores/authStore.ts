@@ -11,11 +11,11 @@ import type { BuilderMode } from "@/types/domain";
 interface AuthState {
   user: User | null;
   loading: boolean;
+  submitting: boolean;
   initialized: boolean;
   error: string | null;
   builderHandle: string | null;
   builderMode: BuilderMode | null;
-  mentorMode: boolean;
   initialize: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (
@@ -35,7 +35,6 @@ interface AuthState {
   signOut: () => Promise<void>;
   setBuilderHandle: (handle: string) => void;
   setBuilderMode: (mode: BuilderMode) => void;
-  setMentorMode: (on: boolean) => void;
   clearError: () => void;
 }
 
@@ -48,92 +47,64 @@ function requireFirebase() {
 }
 
 const createAuthStore = () => {
+  let initializePromise: Promise<void> | null = null;
+  let unsubscribeAuth: (() => void) | null = null;
   const baseStore: StateCreator<AuthState> = (set) => ({
     user: null,
     loading: true,
+    submitting: false,
     initialized: false,
     error: null,
     builderHandle: null,
     builderMode: null,
-    mentorMode: false,
 
-    initialize: async () => {
-      try {
-        set({ loading: true });
+    initialize: () => {
+      if (initializePromise) {
+        return initializePromise;
+      }
+      if (useAuthStore.getState().initialized && unsubscribeAuth) {
+        return Promise.resolve();
+      }
+      initializePromise = (async () => {
+        try {
+          set({ loading: true });
 
-        if (!isFirebaseConfigured) {
-          set({
-            loading: false,
-            initialized: true,
-            error: "Authentication is not configured. Running in local mode.",
-          });
-          return;
-        }
-
-        const { user: resolvedUser, timedOut } =
-          await authService.waitForAuthInit();
-        const currentState = useAuthStore.getState();
-
-        // Only fall back to the persisted user when Firebase timed out (slow
-        // network) — keeping a valid session alive prevents redirect loops.
-        // When Firebase *resolves* to null it is authoritative: nobody is
-        // signed in. Resurrecting the persisted user there is what created
-        // zombie sessions — the UI looked logged in but had no live token, so
-        // GitHub connect and every other authed call silently dead-ended.
-        const user = timedOut
-          ? (resolvedUser ?? currentState.user ?? null)
-          : resolvedUser;
-
-        // Zombie session: Firebase authoritatively signed out, but stale state
-        // survived in localStorage. Clear it (and the server cookie + cached
-        // handle/mode) so the app falls back to a clean signed-out state and
-        // offers a real sign-in instead of half-broken authenticated surfaces.
-        const zombieSession =
-          !timedOut && !resolvedUser && Boolean(currentState.user);
-
-        if (zombieSession) {
-          if (typeof document !== "undefined") {
-            await fetch("/api/auth/session", { method: "DELETE" }).catch(
-              () => undefined,
-            );
+          if (!isFirebaseConfigured) {
+            set({
+              loading: false,
+              initialized: true,
+              error: "Authentication is not configured. Running in local mode.",
+            });
+            return;
           }
-          set({
-            user: null,
-            loading: false,
-            initialized: true,
-            builderHandle: null,
-            builderMode: null,
-            mentorMode: false,
-          });
-        } else {
-          // If user has a persisted session (IndexedDB), ensure the middleware
-          // cookie exists BEFORE setting loading=false (which triggers redirects).
-          if (user && typeof document !== "undefined") {
-            await fetch("/api/auth/session", { method: "POST" }).catch(
-              () => undefined,
-            );
-          }
-          set({ user, loading: false, initialized: true });
-        }
 
-        authService.onAuthStateChange((freshUser) => {
+          const { user: resolvedUser, timedOut } =
+            await authService.waitForAuthInit();
           const currentState = useAuthStore.getState();
 
-          // After init, clear cookie only on genuine sign-out (user → null)
-          if (
-            !freshUser &&
-            currentState.user &&
-            typeof document !== "undefined"
-          ) {
-            // Clear httpOnly cookie via API (fire-and-forget, no await in callback)
-            fetch("/api/auth/session", { method: "DELETE" }).catch(
-              () => undefined,
-            );
-          }
+          // Only fall back to the persisted user when Firebase timed out (slow
+          // network) — keeping a valid session alive prevents redirect loops.
+          // When Firebase *resolves* to null it is authoritative: nobody is
+          // signed in. Resurrecting the persisted user there is what created
+          // zombie sessions — the UI looked logged in but had no live token, so
+          // GitHub connect and every other authed call silently dead-ended.
+          const user = timedOut
+            ? (resolvedUser ?? currentState.user ?? null)
+            : resolvedUser;
 
-          // A passive sign-out (token expiry mid-session) must also drop the
-          // cached handle/mode, or the nav keeps linking to a stale public page.
-          if (!freshUser) {
+          // Zombie session: Firebase authoritatively signed out, but stale state
+          // survived in localStorage. Clear it (and the server cookie + cached
+          // handle/mode) so the app falls back to a clean signed-out state and
+          // offers a real sign-in instead of half-broken authenticated surfaces.
+          const zombieSession =
+            !timedOut && !resolvedUser && Boolean(currentState.user);
+
+          if (zombieSession) {
+            if (typeof document !== "undefined") {
+              await fetch("/api/auth/session", { method: "DELETE" }).catch(
+                () => undefined,
+              );
+            }
             set({
               user: null,
               loading: false,
@@ -142,55 +113,96 @@ const createAuthStore = () => {
               builderMode: null,
             });
           } else {
-            set({ user: freshUser, loading: false, initialized: true });
+            // If user has a persisted session (IndexedDB), ensure the middleware
+            // cookie exists BEFORE setting loading=false (which triggers redirects).
+            if (user && typeof document !== "undefined") {
+              await fetch("/api/auth/session", { method: "POST" }).catch(
+                () => undefined,
+              );
+            }
+            set({ user, loading: false, initialized: true });
           }
-        });
-      } catch (error) {
-        logger.error("Auth initialization error:", error);
-        set({
-          loading: false,
-          initialized: true,
-          error: "Failed to initialize authentication",
-        });
-      }
+
+          unsubscribeAuth?.();
+          unsubscribeAuth = authService.onAuthStateChange((freshUser) => {
+            const currentState = useAuthStore.getState();
+
+            // After init, clear cookie only on genuine sign-out (user → null)
+            if (
+              !freshUser &&
+              currentState.user &&
+              typeof document !== "undefined"
+            ) {
+              // Clear httpOnly cookie via API (fire-and-forget, no await in callback)
+              fetch("/api/auth/session", { method: "DELETE" }).catch(
+                () => undefined,
+              );
+            }
+
+            // A passive sign-out (token expiry mid-session) must also drop the
+            // cached handle/mode, or the nav keeps linking to a stale public page.
+            if (!freshUser) {
+              set({
+                user: null,
+                loading: false,
+                initialized: true,
+                builderHandle: null,
+                builderMode: null,
+              });
+            } else {
+              set({ user: freshUser, loading: false, initialized: true });
+            }
+          });
+        } catch (error) {
+          logger.error("Auth initialization error:", error);
+          set({
+            loading: false,
+            initialized: true,
+            error: "Failed to initialize authentication",
+          });
+        }
+      })().finally(() => {
+        initializePromise = null;
+      });
+      return initializePromise;
     },
 
     signIn: async (email, password) => {
       try {
-        set({ loading: true, error: null });
+        set({ submitting: true, error: null });
         requireFirebase();
         const user = await authService.signIn(email, password);
-        set({ user, loading: false });
+        set({ user, submitting: false });
       } catch (error: unknown) {
         const message =
           error instanceof Error ? error.message : "Sign in failed";
-        set({ loading: false, error: message });
+        set({ submitting: false, error: message });
         throw error;
       }
     },
 
     signUp: async (email, password, profile) => {
       try {
-        set({ loading: true, error: null });
+        set({ submitting: true, error: null });
         requireFirebase();
         const user = await authService.register(email, password, profile);
-        set({ user, loading: false });
+        set({ user, submitting: false });
       } catch (error: unknown) {
         const message =
           error instanceof Error ? error.message : "Sign up failed";
-        set({ loading: false, error: message });
+        set({ submitting: false, error: message });
         throw error;
       }
     },
 
     signOut: async () => {
       try {
-        set({ loading: true, error: null });
+        set({ submitting: true, error: null });
 
         if (!isFirebaseConfigured) {
           set({
             user: null,
-            loading: false,
+            submitting: false,
             builderHandle: null,
             builderMode: null,
           });
@@ -201,22 +213,20 @@ const createAuthStore = () => {
         // Cookie already cleared in firebaseAuth.signOut() via API route
         set({
           user: null,
-          loading: false,
+          submitting: false,
           builderHandle: null,
           builderMode: null,
-          mentorMode: false,
         });
       } catch (error: unknown) {
         const message =
           error instanceof Error ? error.message : "Sign out failed";
-        set({ loading: false, error: message });
+        set({ submitting: false, error: message });
         throw error;
       }
     },
 
     setBuilderHandle: (handle) => set({ builderHandle: handle }),
     setBuilderMode: (mode) => set({ builderMode: mode }),
-    setMentorMode: (on) => set({ mentorMode: on }),
 
     clearError: () => set({ error: null }),
   });
@@ -232,7 +242,6 @@ const createAuthStore = () => {
         user: state.user,
         builderHandle: state.builderHandle,
         builderMode: state.builderMode,
-        mentorMode: state.mentorMode,
       }),
     }),
   );

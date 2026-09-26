@@ -1,4 +1,4 @@
-import { PUBLIC_EVENTS } from "@/events/publicIndex";
+import { getPublicEvents } from "@/events/publicIndex";
 import {
   findPublicOrganization,
   type OrganizationPublicRepository,
@@ -26,7 +26,7 @@ export function resolveEvidenceBackedSpacePlace(
   if (reviewed) {
     return reviewed;
   }
-  const observed = PUBLIC_EVENTS.find(
+  const observed = getPublicEvents().find(
     (event) => event.place?.id === identifier,
   )?.place;
   return observed ? { ...observed } : null;

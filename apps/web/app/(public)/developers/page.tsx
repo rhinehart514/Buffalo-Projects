@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: "Developers",
   description: DESCRIPTION,
   openGraph: {
-    title: "Developers — Buffalo Projects",
+    title: "Developers",
     description: DESCRIPTION,
     url: `${SITE_URL}/developers`,
     siteName: SITE_NAME,
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Developers — Buffalo Projects",
+    title: "Developers",
     description: DESCRIPTION,
   },
   alternates: {

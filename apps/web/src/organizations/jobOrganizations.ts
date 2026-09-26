@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { organizationIdentity } from "@/publicData/identity";
 
@@ -19,6 +21,23 @@ export interface JobOrganizationCatalog {
   generatedAt: string;
   organizations: readonly JobOrganizationRecord[];
 }
+
+export const JobOrganizationCatalogSchema = z.object({
+  schemaVersion: z.literal(JOB_ORGANIZATION_CATALOG_VERSION),
+  generatedAt: z.string().datetime(),
+  organizations: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      aliases: z.array(z.string()),
+      firstSeenAt: z.string().datetime(),
+      lastSeenAt: z.string().datetime(),
+      activeOpeningCount: z.number().int().nonnegative(),
+      sourceIds: z.array(z.string()),
+      observedLocations: z.array(z.string()),
+    }),
+  ),
+});
 
 export function jobOrganizationId(name: string): string {
   return organizationIdentity(name).id;

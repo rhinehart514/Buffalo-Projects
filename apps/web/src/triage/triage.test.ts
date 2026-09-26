@@ -1,5 +1,7 @@
 import type { Questions, SystemOneRequest } from "@typesafe-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import type { CachedJsonValue } from "@/services/groundedExtraction";
 
 import {
   EVENTS_REPORT,
@@ -26,6 +28,8 @@ const workdayCase = byId("m-and-t-bank-mtb-wd5-myworkdayjobs-com-mtb");
 
 /** A Jev stand-in that answers every request with one cause and severity. */
 function fakeJev(choice: string, confidence: number, severity = 2) {
+  // SAFETY: This fixture supplies a complete SDK envelope to the triage validator,
+  // including deliberately invalid labels in its rejection test.
   return vi.fn(async (_request: SystemOneRequest<Questions>) => ({
     model: "jev-test",
     usage: { input_tokens: 100, output_tokens: 4 },
@@ -49,7 +53,7 @@ function fakeJev(choice: string, confidence: number, severity = 2) {
         probabilities: { 0: 0.1, 1: 0.1, 2: 0.7, 3: 0.1 },
       },
     },
-  })) as unknown as JevRunner & ReturnType<typeof vi.fn>;
+  })) as JevRunner & ReturnType<typeof vi.fn>;
 }
 
 describe("selectTriageCases", () => {
@@ -156,8 +160,9 @@ describe("Jev triage", () => {
     expect(Object.keys(request.questions.cause ?? {})).toContain("criteria");
     expect(
       Object.keys(
-        (request.questions.cause as { criteria: Record<string, unknown> })
-          .criteria,
+        z
+          .object({ criteria: z.record(z.string(), z.string()) })
+          .parse(request.questions.cause).criteria,
       ),
     ).toEqual(FAILURE_CAUSES);
   });
@@ -217,19 +222,19 @@ describe("Jev triage", () => {
   });
 
   it("falls back when the Jev call fails", async () => {
-    const run = vi.fn(async () => {
+    const run: JevRunner = vi.fn(async () => {
       throw new Error("429 rate limited");
-    }) as unknown as JevRunner;
+    });
     const entry = await triageCase(workdayCase, { run });
     expect(entry.analysis.basis).toBe("rules");
     expect(entry.jevFallback).toBe("Jev call failed: 429 rate limited");
   });
 
   it("reuses a cached decision without a key", async () => {
-    const store = new Map<string, unknown>();
+    const store = new Map<string, CachedJsonValue>();
     const cache = {
       read: async (key: string) => store.get(key),
-      write: async (key: string, value: unknown) => {
+      write: async (key: string, value: CachedJsonValue) => {
         store.set(key, value);
       },
     };

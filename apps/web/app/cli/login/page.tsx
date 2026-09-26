@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { CliLoginScreen } from "./screen";
 
 export const metadata: Metadata = {
-  title: "Connect Buffalo CLI • Buffalo Projects",
+  title: "Connect Buffalo CLI",
   description: "Authorize the Buffalo CLI from your browser.",
 };
 

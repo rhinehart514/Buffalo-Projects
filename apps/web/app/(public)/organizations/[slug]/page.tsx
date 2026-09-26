@@ -9,8 +9,7 @@ import {
 
 import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
-import { INDEXABLE_EVENTS } from "@/events/publicIndex";
-import { buffaloToday } from "@/incubator/weeklyNight";
+import { getIndexableEvents } from "@/events/publicIndex";
 import { getPublicJobs } from "@/jobs/publicIndex";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { organizationBenchmarks } from "@/organizations/benchmarks";
@@ -21,6 +20,7 @@ import {
 import { publicOrganizationOffering } from "@/organizations/offeringContracts";
 import { createOrganizationOfferings } from "@/organizations/offerings";
 import { OrganizationTeamError } from "@/organizations/team";
+import { todayIso } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
 
@@ -95,8 +95,8 @@ export default async function OrganizationPage({ params }: Props) {
     });
   const benchmarks = organizationBenchmarks(projection, {
     jobs: getPublicJobs(),
-    events: INDEXABLE_EVENTS,
-    today: buffaloToday(),
+    events: getIndexableEvents(),
+    today: todayIso(),
   });
   const structuredData = {
     "@context": "https://schema.org",

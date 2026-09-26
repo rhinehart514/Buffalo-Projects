@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const organization = await loadOrganization(slug);
   if (!organization) {
     return {
-      title: "Organization not found | Buffalo Projects",
+      title: "Organization not found",
       robots: { index: false, follow: false },
     };
   }

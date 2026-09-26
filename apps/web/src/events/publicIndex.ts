@@ -8,22 +8,30 @@ import {
   EVENTS_SOURCE_GENERATED_AT,
   EVENT_SOURCE_RECORDS,
 } from "@/data/buffalo-events";
+import { todayIso } from "@/time/buffaloDate";
 
-export const EVENTS_SNAPSHOT = buildPublishedEventsSnapshot(
-  EVENT_SOURCE_RECORDS,
-  {
+
+export function getEventsSnapshot(today = todayIso()) {
+  const snapshot = buildPublishedEventsSnapshot(EVENT_SOURCE_RECORDS, {
     generatedAt: EVENTS_SOURCE_GENERATED_AT,
-    today: new Date().toISOString().slice(0, 10),
-  },
-);
-assertValidPublishedEventsSnapshot(EVENTS_SNAPSHOT);
+    today,
+  });
+  assertValidPublishedEventsSnapshot(snapshot);
+  return snapshot;
+}
 
-export const PUBLIC_EVENTS = EVENTS_SNAPSHOT.events;
+export function getPublicEvents(today = todayIso()): PublishedEvent[] {
+  return getEventsSnapshot(today).events;
+}
 
-const EVENTS_BY_ID = new Map(PUBLIC_EVENTS.map((event) => [event.id, event]));
+export function getIndexableEvents(today = todayIso()): PublishedEvent[] {
+  return getPublicEvents(today).filter((event) =>
+    isIndexableEvent(event, today),
+  );
+}
 
 export function findPublicEvent(id: string): PublishedEvent | null {
-  return EVENTS_BY_ID.get(id) ?? null;
+  return getPublicEvents().find((event) => event.id === id) ?? null;
 }
 
 export function eventPath(event: PublishedEvent): string {
@@ -32,9 +40,15 @@ export function eventPath(event: PublishedEvent): string {
 
 export function eventUpcomingDate(
   event: PublishedEvent,
-  today = new Date().toISOString().slice(0, 10),
+  today = todayIso(),
 ): string | null {
-  return event.occurrenceDates.find((date) => date >= today) ?? null;
+  return (
+    event.occurrenceDates.find(
+      (date) =>
+        date >= today ||
+        (event.rangeEndDate !== null && event.rangeEndDate >= today),
+    ) ?? null
+  );
 }
 
 /** Stable series identity for source records that publish dated occurrences. */
@@ -42,8 +56,9 @@ export function eventSeriesKey(event: PublishedEvent): string {
   return event.seriesId;
 }
 
-export function isIndexableEvent(event: PublishedEvent): boolean {
-  return eventUpcomingDate(event) !== null;
+export function isIndexableEvent(
+  event: PublishedEvent,
+  today = todayIso(),
+): boolean {
+  return eventUpcomingDate(event, today) !== null;
 }
-
-export const INDEXABLE_EVENTS = PUBLIC_EVENTS.filter(isIndexableEvent);

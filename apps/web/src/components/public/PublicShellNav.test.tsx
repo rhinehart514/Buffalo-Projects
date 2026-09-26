@@ -1,31 +1,31 @@
 import { render, screen } from "@testing-library/react";
+import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PublicShellNav } from "./PublicShellNav";
 
-const route = vi.hoisted(() => ({ pathname: "/about" }));
-vi.mock("next/navigation", () => ({
-  usePathname: () => route.pathname,
-  useRouter: () => ({ push: vi.fn() }),
-}));
-vi.mock("@/stores/authStore", () => ({
-  useAuthStore: (selector: (state: { user: null }) => unknown) =>
-    selector({ user: null }),
-}));
-vi.mock("./FirstSpacePopover", () => ({ FirstSpacePopover: () => null }));
+import { useAuthStore } from "@/stores/authStore";
+
+function renderAt(pathname: string) {
+  return render(
+    <PathnameContext.Provider value={pathname}>
+      <PublicShellNav />
+    </PathnameContext.Provider>,
+  );
+}
 
 describe("PublicShellNav next night", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-10-13T09:00:00-04:00"));
+    useAuthStore.setState({ user: null });
   });
   afterEach(() => {
     vi.useRealTimers();
   });
 
   it("sits beside You on every public page", () => {
-    route.pathname = "/about";
-    render(<PublicShellNav />);
+    renderAt("/about");
     expect(
       screen.getByRole("button", { name: /^Tonight: Tuesday, October 13/u }),
     ).toBeVisible();
@@ -33,8 +33,7 @@ describe("PublicShellNav next night", () => {
   });
 
   it("steps aside on the cohort page, which is the board itself", () => {
-    route.pathname = "/cohorts/october-13";
-    render(<PublicShellNav />);
+    renderAt("/cohorts/october-13");
     expect(
       screen.queryByRole("button", { name: /Tuesday, October 13/u }),
     ).not.toBeInTheDocument();

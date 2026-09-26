@@ -62,12 +62,16 @@ jobs:
           restore-keys: extractions-
 
       - name: Refresh candidate jobs snapshot
+        id: jobs
+        continue-on-error: true
         env:
           # Jev makes the typed judgments (relevance, dedupe, classifications).
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
         run: pnpm --filter @buffalo/web jobs:refresh ${{ inputs.accept_growth && '--accept-growth' || '' }}
 
       - name: Refresh candidate events artifact
+        id: events
+        if: always()
         env:
           # Jev makes the typed judgments (relevance, dedupe, classifications).
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
@@ -168,6 +172,7 @@ jobs:
 
       - name: Deploy refreshed snapshot to production
         # Scheduled runs deploy only new data; a manual run always deploys main.
+        id: deploy
         if: steps.publish.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -214,3 +219,47 @@ jobs:
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT_BASE64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BASE64 }}
         run: pnpm --filter @buffalo/web data:demand
+
+      - name: Verify public Jobs and MCP freshness
+        id: public
+        if: steps.deploy.outcome == 'success'
+        shell: bash
+        run: |
+          expected="$(jq -r '.generatedAt' apps/web/src/data/jobs-snapshot.json)"
+          for attempt in {1..12}; do
+            api="$(curl -fsS --max-time 15 'https://buffaloprojects.com/api/jobs?limit=1' | jq -r '.coverage.snapshotGeneratedAt // empty' || true)"
+            mcp="$(curl -fsS --max-time 15 -X POST 'https://buffaloprojects.com/api/jobs/mcp' \
+              -H 'Content-Type: application/json' \
+              -H 'Accept: application/json, text/event-stream' \
+              -H 'MCP-Protocol-Version: 2025-06-18' \
+              --data '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_job_sources","arguments":{}}}' \
+              | jq -r '.result.structuredContent.checkedAt // empty' || true)"
+            if [[ "$api" == "$expected" && "$mcp" == "$expected" ]]; then
+              echo "API and MCP serve Jobs snapshot $expected" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Expected Jobs snapshot $expected; public API $api; public MCP $mcp" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: Report release boundaries
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Data refresh release"
+            echo "- Jobs collection: ${{ steps.jobs.outcome }}"
+            echo "- Events collection: ${{ steps.events.outcome }}"
+            echo "- Snapshot commit: ${{ steps.publish.outcome }} (changed: ${{ steps.publish.outputs.changed }})"
+            echo "- Deployment: ${{ steps.deploy.outcome }}"
+            echo "- Public Jobs and MCP freshness: ${{ steps.public.outcome }}"
+            echo "- Deployment SHA: $(git rev-parse HEAD)"
+            echo "- Jobs snapshot timestamp: $(jq -r '.generatedAt' apps/web/src/data/jobs-snapshot.json)"
+            echo "- Events snapshot timestamp: $(jq -r '.generatedAt' apps/web/src/data/buffalo-events.json)"
+            echo "- Public Jobs API timestamp: $(curl -fsS --retry 3 'https://buffaloprojects.com/api/jobs?limit=1' | jq -r '.coverage.snapshotGeneratedAt // "unavailable"' || echo unavailable)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep a failed jobs collection visible
+        if: always() && steps.jobs.outcome == 'failure'
+        run: exit 1

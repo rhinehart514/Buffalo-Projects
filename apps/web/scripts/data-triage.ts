@@ -10,7 +10,7 @@
  * evidence from the report. Without a key, or when Jev is unsure, known
  * failure patterns choose the cause instead.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,6 +25,8 @@ import {
   selectTriageCases,
 } from "../src/triage/reports";
 import { triageCases } from "../src/triage/triage";
+
+import { atomicJsonWrite, atomicWrite } from "./atomic-write";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const artifacts = join(appRoot, "artifacts");
@@ -61,8 +63,7 @@ async function main(): Promise<void> {
       .at(-1) ?? new Date().toISOString();
   const validationErrors = jobs?.validationErrors ?? [];
 
-  mkdirSync(artifacts, { recursive: true });
-  writeFileSync(
+  atomicWrite(
     join(artifacts, "data-triage.md"),
     renderTriageMarkdown({
       generatedAt,
@@ -70,13 +71,12 @@ async function main(): Promise<void> {
       validationErrors,
       jevConfigured,
     }),
-    "utf8",
   );
-  writeFileSync(
-    join(artifacts, "data-triage.json"),
-    `${JSON.stringify({ generatedAt, attentionCount: entries.length + validationErrors.length, entries }, null, 2)}\n`,
-    "utf8",
-  );
+  atomicJsonWrite(join(artifacts, "data-triage.json"), {
+    generatedAt,
+    attentionCount: entries.length + validationErrors.length,
+    entries,
+  });
   for (const entry of entries) {
     console.log(
       `${entry.case.status.padEnd(8)} ${entry.analysis.basis.padEnd(5)} ${entry.analysis.cause.padEnd(19)} ${entry.analysis.severity?.toFixed(2) ?? "-"} ${entry.case.pipeline}/${entry.case.sourceId}${entry.jevFallback ? ` (${entry.jevFallback})` : ""}`,

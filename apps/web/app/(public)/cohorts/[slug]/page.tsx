@@ -7,7 +7,7 @@ import styles from "../../spaces/Spaces.module.css";
 import { getPublicCohortProjection } from "@/cohorts/capabilities";
 import { JoinCohort } from "@/cohorts/JoinCohort";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
-import { listPublishedCohortSessions } from "@/cohorts/sessions";
+import { listPublishedCohortSessions } from "@/composition/publicCohortSessions";
 
 const SITE_URL = "https://buffaloprojects.com";
 
@@ -36,12 +36,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const summary = await getSummary(slug);
   if (!summary) {
     return {
-      title: "Cohort unavailable — Buffalo Projects",
+      title: "Cohort unavailable",
       robots: { index: false, follow: false },
     };
   }
   return {
-    title: `${summary.name} — Buffalo Projects`,
+    title: `${summary.name}`,
     description:
       summary.purpose ??
       "A Cohort that has chosen to publish a summary through Buffalo Projects.",

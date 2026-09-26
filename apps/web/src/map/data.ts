@@ -13,6 +13,7 @@ import {
   type BuffaloNowProjection,
   type BuffaloNowEvent,
 } from "@/queries/buffaloNow";
+import { todayIso } from "@/time/buffaloDate";
 
 /** Render a Buffalo Now read model as the accountless geographic surface. */
 export function renderBuffaloNowMap(
@@ -27,15 +28,13 @@ export function renderBuffaloNowMap(
 }
 
 /** Build the compact, public-safe payload consumed by the accountless map. */
-export function getPublicMapItems(
-  today = new Date().toISOString().slice(0, 10),
-): PublicMapItem[] {
+export function getPublicMapItems(today = todayIso()): PublicMapItem[] {
   return renderBuffaloNowMap(getBuffaloNowProjection(today));
 }
 
 /** Compile the compact public field sent across the initial RSC boundary. */
 export function getPublicMapFieldProjection(
-  today = new Date().toISOString().slice(0, 10),
+  today = todayIso(),
   generatedAt = new Date().toISOString(),
   spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
   additionalEvents: readonly BuffaloNowEvent[] = [],
@@ -74,7 +73,7 @@ export function getPublicMapFieldProjection(
 /** Resolve one already-public Map identity into its full Inspector read model. */
 export function getPublicMapObjectInspectorProjection(
   itemId: string,
-  today = new Date().toISOString().slice(0, 10),
+  today = todayIso(),
   generatedAt = new Date().toISOString(),
   spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
   additionalEvents: readonly BuffaloNowEvent[] = [],

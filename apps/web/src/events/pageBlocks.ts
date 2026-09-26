@@ -8,13 +8,9 @@
 import * as chrono from "chrono-node";
 
 import { isDateOrTimeLine } from "./pageCandidates";
+import type { PageBlock } from "./pageEventContracts";
 
-export interface PageBlock {
-  /** The heading line's text, or null for a list item, row, or preamble. */
-  heading: string | null;
-  /** The block's Markdown, lines as they appear on the page. */
-  text: string;
-}
+
 
 const HEADING = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
 const LIST_ITEM = /^(?:[*+-]|\d+\.)\s+/;
