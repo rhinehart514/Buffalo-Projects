@@ -2,31 +2,48 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import { ADMIN_PANEL_CLASS, ADMIN_ROW_CLASS } from "../components/AdminAtoms";
 
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { getIdToken } from "@/lib/getIdToken";
 import { logger } from "@/utils/logger";
 
-interface DiscoveryOrgRecord {
-  id: string;
-  name: string;
-  type: string;
-  domain: string | null;
-  verified: boolean;
-  mcpEnabled: boolean;
-  queryCount: number;
-  queryLimit: number;
-  queryWindowDays: number;
-  queryWindowStartedAt: string | null;
-  apiKeyPrefix: string | null;
-}
+const discoveryOrgSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: z.string(),
+  domain: z.string().nullable(),
+  verified: z.boolean(),
+  mcpEnabled: z.boolean(),
+  queryCount: z.number(),
+  queryLimit: z.number(),
+  queryWindowDays: z.number(),
+  queryWindowStartedAt: z.string().nullable(),
+  apiKeyPrefix: z.string().nullable(),
+});
+type DiscoveryOrgRecord = z.infer<typeof discoveryOrgSchema>;
+const orgResponseSchema = z.object({ org: discoveryOrgSchema });
+const createdOrgResponseSchema = orgResponseSchema.extend({
+  apiKey: z.string(),
+});
+const keyResponseSchema = z.object({
+  apiKey: z.string(),
+  apiKeyPrefix: z.string(),
+});
+const errorResponseSchema = z.object({ error: z.string() });
 
-async function adminRequest(path: string, init?: RequestInit) {
-  const idToken = await getIdToken();
+async function adminRequest<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  getToken: typeof getIdToken,
+  init?: RequestInit,
+): Promise<T> {
+  const idToken = await getToken();
   if (!idToken) {
     throw new Error("Your session expired. Sign in again.");
   }
@@ -36,18 +53,19 @@ async function adminRequest(path: string, init?: RequestInit) {
     headers.set("Content-Type", "application/json");
   }
   const response = await fetch(path, { ...init, headers });
-  const payload = (await response.json()) as Record<string, unknown>;
+  const payload: unknown = await response.json();
   if (!response.ok) {
-    throw new Error(
-      typeof payload["error"] === "string"
-        ? payload["error"]
-        : "The request failed.",
-    );
+    const error = errorResponseSchema.safeParse(payload);
+    throw new Error(error.success ? error.data.error : "The request failed.");
   }
-  return payload;
+  return schema.parse(payload);
 }
 
-export function DiscoveryOrgsTab() {
+export function DiscoveryOrgsTab({
+  getToken = getIdToken,
+}: {
+  getToken?: typeof getIdToken;
+}) {
   const [orgs, setOrgs] = useState<DiscoveryOrgRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -66,8 +84,12 @@ export function DiscoveryOrgsTab() {
     setLoading(true);
     setError(null);
     try {
-      const payload = await adminRequest("/api/admin/discovery-orgs");
-      const loadedOrgs = (payload["orgs"] as DiscoveryOrgRecord[]) ?? [];
+      const payload = await adminRequest(
+        "/api/admin/discovery-orgs",
+        z.object({ orgs: z.array(discoveryOrgSchema) }),
+        getToken,
+      );
+      const loadedOrgs = payload.orgs;
       setOrgs(loadedOrgs);
       setLimitDrafts(
         Object.fromEntries(
@@ -84,7 +106,7 @@ export function DiscoveryOrgsTab() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [getToken]);
 
   useEffect(() => {
     void loadOrgs();
@@ -95,22 +117,27 @@ export function DiscoveryOrgsTab() {
     setSaving(true);
     setIssuedKey(null);
     try {
-      const payload = await adminRequest("/api/admin/discovery-orgs", {
-        method: "POST",
-        body: JSON.stringify({
-          name,
-          domain: domain || undefined,
-          type,
-          queryLimit: Number(queryLimit),
-        }),
-      });
-      const org = payload["org"] as DiscoveryOrgRecord;
+      const payload = await adminRequest(
+        "/api/admin/discovery-orgs",
+        createdOrgResponseSchema,
+        getToken,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            name,
+            domain: domain || undefined,
+            type,
+            queryLimit: Number(queryLimit),
+          }),
+        },
+      );
+      const org = payload.org;
       setOrgs((current) =>
         [...current, org].sort((left, right) =>
           left.name.localeCompare(right.name),
         ),
       );
-      setIssuedKey(payload["apiKey"] as string);
+      setIssuedKey(payload.apiKey);
       setLimitDrafts((current) => ({
         ...current,
         [org.id]: String(org.queryLimit),
@@ -137,9 +164,11 @@ export function DiscoveryOrgsTab() {
     try {
       const payload = await adminRequest(
         `/api/admin/discovery-orgs/${encodeURIComponent(org.id)}`,
+        orgResponseSchema,
+        getToken,
         { method: "PATCH", body: JSON.stringify(patch) },
       );
-      const updated = payload["org"] as DiscoveryOrgRecord;
+      const updated = payload.org;
       setOrgs((current) =>
         current.map((candidate) =>
           candidate.id === updated.id ? updated : candidate,
@@ -160,15 +189,17 @@ export function DiscoveryOrgsTab() {
     try {
       const payload = await adminRequest(
         `/api/admin/discovery-orgs/${encodeURIComponent(org.id)}/key`,
+        keyResponseSchema,
+        getToken,
         { method: "POST" },
       );
-      setIssuedKey(payload["apiKey"] as string);
+      setIssuedKey(payload.apiKey);
       setOrgs((current) =>
         current.map((candidate) =>
           candidate.id === org.id
             ? {
                 ...candidate,
-                apiKeyPrefix: payload["apiKeyPrefix"] as string,
+                apiKeyPrefix: payload.apiKeyPrefix,
               }
             : candidate,
         ),
@@ -244,19 +275,34 @@ export function DiscoveryOrgsTab() {
           </label>
           <label className="grid gap-2 text-sm font-medium" htmlFor="org-type">
             Partner type
-            <select
-              id="org-type"
-              className="min-h-11 rounded-md border border-input bg-background px-3 text-sm"
+            <Select.Root
               value={type}
-              onChange={(event) => setType(event.target.value)}
+              onValueChange={(value) => setType(value ?? "other")}
+              items={{
+                recruiter: "Recruiter",
+                accelerator: "Accelerator",
+                investor: "Investor",
+                grant: "Grant maker",
+                mentor: "Mentor",
+                other: "Other",
+              }}
             >
-              <option value="recruiter">Recruiter</option>
-              <option value="accelerator">Accelerator</option>
-              <option value="investor">Investor</option>
-              <option value="grant">Grant maker</option>
-              <option value="mentor">Mentor</option>
-              <option value="other">Other</option>
-            </select>
+              <Select.Trigger id="org-type">
+                <Select.Value />
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Positioner>
+                  <Select.Popup>
+                    <Select.Item value="recruiter">Recruiter</Select.Item>
+                    <Select.Item value="accelerator">Accelerator</Select.Item>
+                    <Select.Item value="investor">Investor</Select.Item>
+                    <Select.Item value="grant">Grant maker</Select.Item>
+                    <Select.Item value="mentor">Mentor</Select.Item>
+                    <Select.Item value="other">Other</Select.Item>
+                  </Select.Popup>
+                </Select.Positioner>
+              </Select.Portal>
+            </Select.Root>
           </label>
           <label className="grid gap-2 text-sm font-medium" htmlFor="org-limit">
             Queries every 30 days

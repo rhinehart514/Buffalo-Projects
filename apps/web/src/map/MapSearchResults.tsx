@@ -125,13 +125,15 @@ function Filters({
               style={{ "--index": index } as CSSProperties}
             >
               {criterionLabel(criterion)}
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="content"
                 onClick={() => onRemove(criterion.id)}
                 aria-label={`Remove ${criterionLabel(criterion)}`}
               >
                 <X aria-hidden />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -177,10 +179,16 @@ function ShowAll({
   onShow: () => void;
 }) {
   return (
-    <button type="button" className={styles["showAll"]} onClick={onShow}>
+    <Button
+      type="button"
+      variant="ghost"
+      size="content"
+      className={styles["showAll"]}
+      onClick={onShow}
+    >
       {`Show ${hidden.toLocaleString("en-US")} more ${hidden === 1 ? noun[0] : noun[1]}`}
       <ArrowRight aria-hidden />
-    </button>
+    </Button>
   );
 }
 
@@ -192,8 +200,10 @@ function PlaceLead({
   onSelect,
 }: Selection & { result: Listing; image: SearchImage }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="content"
       className={styles["lead"]}
       data-selected={result.id === selectedId || undefined}
       onClick={() => onSelect(result.id)}
@@ -215,7 +225,7 @@ function PlaceLead({
           </span>
         </span>
       </span>
-    </button>
+    </Button>
   );
 }
 
@@ -240,15 +250,17 @@ function ListingRow({
         <DateTile date={result.date} selected={selected} />
       ) : null}
       <span className={styles["body"]}>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="content"
           className={styles["title"]}
           onClick={() => onSelect(result.id)}
           data-map-item-id={result.id}
           aria-current={selected || undefined}
         >
           {result.title}
-        </button>
+        </Button>
         <span className={styles["meta"]}>
           {meta.filter(Boolean).join(" · ")}
         </span>
@@ -337,8 +349,10 @@ function EmployerPanel({
       data-selected={selected || undefined}
       style={{ "--index": index } as CSSProperties}
     >
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="content"
         className={styles["employerHeading"]}
         onClick={() => onSelect(result.id)}
         data-map-item-id={result.id}
@@ -359,7 +373,7 @@ function EmployerPanel({
           </span>
         </span>
         <ChevronRight aria-hidden />
-      </button>
+      </Button>
       {result.postings.length ? (
         <ol className={styles["postings"]}>
           {result.postings.map((posting) => (
@@ -509,8 +523,10 @@ function NoResults({
         <ul className={styles["panel"]} aria-label="Search without a filter">
           {response.relaxations.map((relaxation) => (
             <li key={relaxation.id}>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="content"
                 className={styles["wayOut"]}
                 onClick={() => onRemove(relaxation.id)}
               >
@@ -519,7 +535,7 @@ function NoResults({
                   {count(relaxation.count, ["result", "results"])}
                 </span>
                 <ArrowRight aria-hidden />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

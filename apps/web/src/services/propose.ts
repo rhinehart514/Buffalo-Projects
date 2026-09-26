@@ -135,13 +135,15 @@ const MONEY = new RegExp(
   "g",
 );
 
-const SCALE: Record<string, number> = {
-  k: 1_000,
-  m: 1_000_000,
-  million: 1_000_000,
-  b: 1_000_000_000,
-  billion: 1_000_000_000,
-};
+const SCALE = new Map<string, number>(
+  Object.entries({
+    k: 1_000,
+    m: 1_000_000,
+    million: 1_000_000,
+    b: 1_000_000_000,
+    billion: 1_000_000_000,
+  }),
+);
 
 function amount(
   digits: string | undefined,
@@ -152,7 +154,7 @@ function amount(
     return null;
   }
   const base = Number(`${digits.replace(/,/g, "")}${cents ?? ""}`);
-  return base * (scale ? (SCALE[scale.toLowerCase()] ?? 1) : 1);
+  return base * (scale ? (SCALE.get(scale.toLowerCase()) ?? 1) : 1);
 }
 
 export interface MoneyCandidate extends Candidate {
@@ -445,10 +447,7 @@ export async function scoreCandidates<
   if (spec.candidates.length === 0) {
     return [];
   }
-  const answers = (await decide(proposalRequest(spec), options)) as Record<
-    string,
-    unknown
-  > | null;
+  const answers = await decide(proposalRequest(spec), options);
   if (answers === null) {
     return null;
   }

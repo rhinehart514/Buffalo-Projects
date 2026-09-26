@@ -202,8 +202,8 @@ test.describe("Searchable public inventory", () => {
     expect(sitemapResponse.ok()).toBe(true);
     const sitemap = await sitemapResponse.text();
     const locationUrl = sitemap.match(
-      /https:\/\/buffaloprojects\.com\/jobs\/location\/[a-z0-9-]+/,
-    )?.[0];
+      /<loc>(https?:\/\/[^<]+\/jobs\/location\/[a-z0-9-]+)<\/loc>/,
+    )?.[1];
     expect(locationUrl).toBeTruthy();
     const locationPath = new URL(locationUrl!).pathname;
 
@@ -216,7 +216,7 @@ test.describe("Searchable public inventory", () => {
     ).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      locationUrl!,
+      `https://buffaloprojects.com${locationPath}`,
     );
 
     const collection = page.getByRole("list", { name: /^Jobs in / });

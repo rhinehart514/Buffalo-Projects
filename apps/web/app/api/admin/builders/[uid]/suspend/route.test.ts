@@ -60,6 +60,14 @@ describe("POST /api/admin/builders/[uid]/suspend", () => {
     expect(reactivateBuilderAccountMock).not.toHaveBeenCalled();
   });
 
+  it("returns 400 for malformed JSON without changing account state", async () => {
+    const response = await POST(new Request("http://localhost/api/admin/builders/builder-1/suspend", { method: "POST", body: "{" }), {
+      params: Promise.resolve({ uid: "builder-1" }),
+    });
+    expect(response.status).toBe(400);
+    expect(suspendBuilderAccountMock).not.toHaveBeenCalled();
+  });
+
   it("delegates reactivation to the guarded account lifecycle owner", async () => {
     const response = await POST(request(false), {
       params: Promise.resolve({ uid: "builder-1" }),

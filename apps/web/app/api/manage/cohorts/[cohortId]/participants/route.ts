@@ -78,7 +78,7 @@ export async function POST(
   await params;
   return NextResponse.json(
     {
-      ok: false,
+
       error: "Cohort membership requires an accepted invitation",
     },
     { status: 405, headers: { Allow: "GET", "cache-control": "no-store" } },

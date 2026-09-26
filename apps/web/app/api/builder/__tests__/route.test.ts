@@ -16,8 +16,8 @@ const { BuilderIdentityError, changeBuilderHandle, changeBuilderPrivacy } =
   }));
 
 // Mock dependencies before importing the route
-vi.mock("@/lib/auth", () => ({
-  verifyAuth: vi.fn(),
+vi.mock("@/lib/networkAuth", () => ({
+  verifyBuilderSubject: vi.fn(),
 }));
 
 vi.mock("@/services/builderIdentityService", () => ({
@@ -60,7 +60,7 @@ vi.mock("@/services/workEntryService", () => ({
   }),
 }));
 
-// Dynamic import of firebaseAdmin in the route (for check_application + workspace creation)
+// Firebase Admin is used for workspace creation.
 const { mockWhere, mockLimit, mockGet, mockDoc, mockSet, mockAppCollection } =
   vi.hoisted(() => {
     const mockWhere = vi.fn().mockReturnThis();
@@ -90,7 +90,7 @@ vi.mock("@/services/firebaseAdmin", () => ({
 }));
 
 import { GET, POST, PUT } from "../route";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import {
   getBuilder,
   createBuilder,
@@ -103,7 +103,7 @@ import {
 } from "@/services/projectService";
 import { createManualWorkEntry } from "@/services/workEntryService";
 
-const mockUser = { uid: "user-1", email: "test@example.com" };
+const mockUser = { uid: "user-1", email: "test@example.com", emailVerified: true, isAdmin: false };
 
 function makeGetRequest(params = ""): Request {
   return new Request(`http://localhost/api/builder${params}`, {
@@ -150,7 +150,7 @@ describe("GET /api/builder", () => {
   });
 
   it("returns 401 when not authenticated", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
 
     const res = await GET(makeGetRequest());
     const data = await res.json();
@@ -161,7 +161,7 @@ describe("GET /api/builder", () => {
 
   it("returns builder when it exists", async () => {
     const builder = { uid: "user-1", name: "Jane", track: "builder" };
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(builder as any);
 
     const res = await GET(makeGetRequest());
@@ -184,7 +184,7 @@ describe("GET /api/builder", () => {
       shareToken: "profile-token",
       apiKeyHash: "hash",
     };
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(builder as any);
 
     const res = await GET(makeGetRequest());
@@ -202,7 +202,7 @@ describe("GET /api/builder", () => {
   });
 
   it("returns { builder: null } when builder does not exist", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
 
     const res = await GET(makeGetRequest());
@@ -212,46 +212,8 @@ describe("GET /api/builder", () => {
     expect(data.builder).toBeNull();
   });
 
-  it("checks accepted application when check_application=1 and no builder", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    vi.mocked(getBuilder).mockResolvedValue(null);
-
-    const appDoc = {
-      data: () => ({
-        name: "Jane",
-        track: "builder",
-        whatToBuild: "A platform",
-      }),
-    };
-    mockGet.mockResolvedValue({ empty: false, docs: [appDoc] });
-
-    const res = await GET(makeGetRequest("?check_application=1"));
-    const data = await res.json();
-
-    expect(res.status).toBe(200);
-    expect(data.builder).toBeNull();
-    expect(data.application).toEqual({
-      name: "Jane",
-      track: "builder",
-      whatToBuild: "A platform",
-    });
-  });
-
-  it("returns { builder: null } for check_application when no accepted app exists", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
-    vi.mocked(getBuilder).mockResolvedValue(null);
-    mockGet.mockResolvedValue({ empty: true, docs: [] });
-
-    const res = await GET(makeGetRequest("?check_application=1"));
-    const data = await res.json();
-
-    expect(res.status).toBe(200);
-    expect(data.builder).toBeNull();
-    expect(data.application).toBeUndefined();
-  });
-
   it("returns 500 when service throws", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockRejectedValue(new Error("DB error"));
 
     const res = await GET(makeGetRequest());
@@ -286,8 +248,21 @@ describe("POST /api/builder", () => {
     }));
   });
 
+  it("rejects malformed JSON and invalid onboarding fields before writing", async () => {
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser);
+    const malformed = await POST(new Request("http://localhost/api/builder", {
+      method: "POST",
+      body: "{",
+    }));
+    const invalid = await POST(makePostRequest({ name: ["Jane"] }));
+
+    expect(malformed.status).toBe(400);
+    expect(invalid.status).toBe(400);
+    expect(createBuilder).not.toHaveBeenCalled();
+  });
+
   it("returns 401 when not authenticated", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(null);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
 
     const res = await POST(makePostRequest({ name: "Jane" }));
     expect(res.status).toBe(401);
@@ -301,7 +276,7 @@ describe("POST /api/builder", () => {
       track: "builder",
       tags: [],
     };
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
     vi.mocked(createBuilder).mockResolvedValue(created as any);
     vi.mocked(patchBuilder).mockResolvedValue(undefined);
@@ -347,7 +322,7 @@ describe("POST /api/builder", () => {
       handle: "jane",
       defaultProjectId: "proj-existing",
     };
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(existing as any);
 
     const res = await POST(makePostRequest({ name: "Jane" }));
@@ -365,7 +340,7 @@ describe("POST /api/builder", () => {
       handle: "jane",
     };
     // SAFETY: The auth mock only needs the fields POST reads from a decoded token.
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     // SAFETY: The route accepts legacy Builder records with optional onboarding fields.
     vi.mocked(getBuilder).mockResolvedValue(existing as any);
 
@@ -390,7 +365,7 @@ describe("POST /api/builder", () => {
       track: "builder",
       tags: [],
     };
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(existing as any);
     vi.mocked(patchBuilder).mockResolvedValue(undefined);
 
@@ -445,7 +420,7 @@ describe("POST /api/builder", () => {
       track: "builder",
       tags: [],
     };
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder)
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce(createdBuilder as any);
@@ -499,7 +474,7 @@ describe("POST /api/builder", () => {
       track: "builder",
       tags: [],
     };
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder)
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce(createdBuilder as any);
@@ -539,7 +514,7 @@ describe("POST /api/builder", () => {
   });
 
   it("returns 400 when name is missing", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
 
     const res = await POST(makePostRequest({}));
@@ -550,7 +525,7 @@ describe("POST /api/builder", () => {
   });
 
   it("returns 400 when name is empty", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
 
     const res = await POST(makePostRequest({ name: "   " }));
@@ -558,7 +533,7 @@ describe("POST /api/builder", () => {
   });
 
   it("returns 400 when projectTitle exceeds 500 chars", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
 
     const res = await POST(
@@ -576,7 +551,7 @@ describe("POST /api/builder", () => {
   ])(
     "returns a truthful 400 before onboarding when artifact %s is malformed",
     async (field, value) => {
-      vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+      vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
       vi.mocked(getBuilder).mockResolvedValue(
         field === "imageUrl"
           ? ({ uid: "user-1", handle: "jane" } as any)
@@ -620,7 +595,7 @@ describe("POST /api/builder", () => {
   ])(
     "rejects an unsafe Builder avatar before onboarding: %s",
     async (avatarUrl) => {
-      vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+      vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
       vi.mocked(getBuilder).mockResolvedValue(null);
 
       const response = await POST(makePostRequest({ name: "Jane", avatarUrl }));
@@ -632,7 +607,7 @@ describe("POST /api/builder", () => {
   );
 
   it("trims a valid Builder avatar before creation", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
     vi.mocked(createBuilder).mockResolvedValue({
       uid: "user-1",
@@ -658,7 +633,7 @@ describe("POST /api/builder", () => {
   });
 
   it("returns 400 when projectDescription exceeds 2000 chars", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
 
     const res = await POST(
@@ -671,7 +646,7 @@ describe("POST /api/builder", () => {
   });
 
   it("sanitizes tags: trims, lowercases, limits to 10", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
     vi.mocked(createBuilder).mockResolvedValue({
       uid: "user-1",
@@ -694,7 +669,7 @@ describe("POST /api/builder", () => {
   });
 
   it("creates a first project from parsed artifact input", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
     vi.mocked(createBuilder).mockResolvedValue({
       uid: "user-1",
@@ -743,7 +718,7 @@ describe("POST /api/builder", () => {
   });
 
   it("defaults track to builder when invalid", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
     vi.mocked(createBuilder).mockResolvedValue({
       uid: "user-1",
@@ -760,7 +735,7 @@ describe("POST /api/builder", () => {
   });
 
   it("fails closed for retired contributed-work onboarding", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
 
     const res = await POST(
       makePostRequest({
@@ -784,7 +759,7 @@ describe("POST /api/builder", () => {
   });
 
   it("returns 500 when createBuilder throws", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
     vi.mocked(createBuilder).mockRejectedValue(new Error("DB error"));
 
@@ -810,8 +785,19 @@ describe("PUT /api/builder", () => {
     }));
   });
 
+  it("rejects a non-object patch before writing", async () => {
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser);
+    const response = await PUT(new Request("http://localhost/api/builder", {
+      method: "PUT",
+      body: "[]",
+    }));
+
+    expect(response.status).toBe(400);
+    expect(patchBuilder).not.toHaveBeenCalled();
+  });
+
   it("updates discovery preferences", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder)
       .mockResolvedValueOnce({
         uid: "user-1",
@@ -882,7 +868,7 @@ describe("PUT /api/builder", () => {
     ["githubRepoUrl", "data:text/html,unsafe"],
     ["avatarUrl", "not a url"],
   ])("rejects unsafe %s with 400 before persistence", async (field, value) => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue({
       uid: "user-1",
       handle: "jane",
@@ -901,7 +887,7 @@ describe("PUT /api/builder", () => {
     { website: 42 },
     { mastodon: "https://social.example/@jane" },
   ])("rejects malformed or unsafe social links: %j", async (socialLinks) => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue({
       uid: "user-1",
       handle: "jane",
@@ -915,7 +901,7 @@ describe("PUT /api/builder", () => {
   });
 
   it("normalizes valid web URLs and preserves explicit URL clears", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder)
       .mockResolvedValueOnce({
         uid: "user-1",
@@ -955,7 +941,7 @@ describe("PUT /api/builder", () => {
   });
 
   it("rejects invalid discovery fields", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue({
       uid: "user-1",
       handle: "jane",
@@ -981,7 +967,7 @@ describe("PUT /api/builder", () => {
   });
 
   it("rejects mixed identity and profile writes before persisting anything", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue({
       uid: "user-1",
       handle: "jane",
@@ -999,7 +985,7 @@ describe("PUT /api/builder", () => {
   });
 
   it("routes compatibility handle changes through the transactional owner", async () => {
-    vi.mocked(verifyAuth).mockResolvedValue(mockUser as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder)
       .mockResolvedValueOnce({
         uid: "user-1",

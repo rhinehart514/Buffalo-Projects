@@ -70,7 +70,7 @@ async function expectUnauthorized(result: Promise<Response>): Promise<void> {
   const response = await result;
   expect(response.status).toBe(401);
   await expect(response.json()).resolves.toEqual({
-    ok: false,
+
     error: "Authentication required",
   });
 }

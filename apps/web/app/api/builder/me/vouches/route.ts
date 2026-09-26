@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import {
   countCompletedVouchesForBuilder,
   listVouchesForBuilder,
@@ -17,7 +17,7 @@ import { logger } from "@/utils/logger";
  */
 export async function GET(request: Request) {
   const decoded =
-    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
     (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

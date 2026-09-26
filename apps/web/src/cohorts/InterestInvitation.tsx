@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 
-import { cohortFetch, type MyCohort } from "./CohortConnections";
+import type { MyCohort } from "./CohortConnections";
 import { CohortChoice } from "./CohortWorkPanel";
 
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { clientRequest } from "@/lib/clientRequest";
 import { cohortInvitationHref } from "@/lib/managedResourceRoutes";
 
 /** Placement is an invitation to one group; interest never becomes membership implicitly. */
@@ -22,7 +23,7 @@ export function InterestInvitation({ email }: { email: string }) {
     if (!open) {
       return;
     }
-    void cohortFetch<{ data: MyCohort[] }>("/api/manage/cohorts")
+    void clientRequest<{ data: MyCohort[] }>("/api/manage/cohorts")
       .then((result) =>
         setGroups(
           result.data.filter(
@@ -38,10 +39,10 @@ export function InterestInvitation({ email }: { email: string }) {
     setNotice(null);
     setHref(null);
     try {
-      const result = await cohortFetch<{
+      const result = await clientRequest<{
         data: { cohort: { revision: number } };
       }>(`/api/manage/cohorts/${selected}`);
-      const issued = await cohortFetch<{
+      const issued = await clientRequest<{
         data: { invitation: { id: string }; token: string };
       }>(`/api/manage/cohorts/${selected}/invitations`, {
         method: "POST",

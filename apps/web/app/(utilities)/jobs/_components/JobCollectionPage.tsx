@@ -4,19 +4,12 @@ import styles from "./JobCollectionPage.module.css";
 
 import { serializeJsonLd } from "@/lib/jsonLd";
 import type { JobCollectionProjection } from "@/queries/jobCollections";
+import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
 
 function formatCheckedAt(value: string): string {
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    return value;
-  }
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
+  return formatBuffaloDate(value);
 }
 
 export function JobCollectionPage({

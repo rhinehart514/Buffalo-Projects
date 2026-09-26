@@ -2,14 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+import { cohortRoomSchema, type CohortRoom } from "@/incubator/cohortRoom";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
-
-/** Whether you are on the weekly night's list, and how many people are. */
-export interface CohortRoom {
-  joined: boolean;
-  members: number;
-}
 
 const OUTSIDE: CohortRoom = { joined: false, members: 0 };
 
@@ -31,14 +26,7 @@ function lookup(uid: string): Promise<CohortRoom> {
         if (!response?.ok) {
           throw new Error("membership_unavailable");
         }
-        const body = (await response.json()) as {
-          joined?: unknown;
-          members?: unknown;
-        };
-        return {
-          joined: body.joined === true,
-          members: typeof body.members === "number" ? body.members : 0,
-        };
+        return cohortRoomSchema.parse(await response.json());
       })
       .catch(() => {
         lookups.delete(uid);

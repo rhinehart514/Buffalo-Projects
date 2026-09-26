@@ -1,18 +1,18 @@
 // oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates owner/API-key authentication and canonical Builder persistence boundaries.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { verifyApiKey, verifyAuth, getBuilder, patchBuilder } = vi.hoisted(
+const { verifyApiKey, verifyBuilderSubject, getBuilder, mergeBuilderScanIgnoreKeys } = vi.hoisted(
   () => ({
     verifyApiKey: vi.fn(),
-    verifyAuth: vi.fn(),
+    verifyBuilderSubject: vi.fn(),
     getBuilder: vi.fn(),
-    patchBuilder: vi.fn(),
+    mergeBuilderScanIgnoreKeys: vi.fn(),
   }),
 );
 
 vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
-vi.mock("@/lib/auth", () => ({ verifyAuth }));
-vi.mock("@/services/domainService", () => ({ getBuilder, patchBuilder }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/services/domainService", () => ({ getBuilder, mergeBuilderScanIgnoreKeys }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 
 import { GET, PUT } from "../route";
@@ -20,9 +20,9 @@ import { GET, PUT } from "../route";
 describe("/api/builder/me/scan-ignore", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    verifyAuth.mockResolvedValue({ uid: "builder-1" });
+    verifyBuilderSubject.mockResolvedValue({ uid: "builder-1" });
     verifyApiKey.mockResolvedValue(null);
-    patchBuilder.mockResolvedValue(undefined);
+    mergeBuilderScanIgnoreKeys.mockResolvedValue(["existing", "same", "new-key"]);
   });
 
   it("returns only the owner's stored scan-ignore keys", async () => {
@@ -54,13 +54,11 @@ describe("/api/builder/me/scan-ignore", () => {
     await expect(response.json()).resolves.toEqual({
       keys: ["existing", "same", "new-key"],
     });
-    expect(patchBuilder).toHaveBeenCalledWith("builder-1", {
-      scanIgnoreKeys: ["existing", "same", "new-key"],
-    });
+    expect(mergeBuilderScanIgnoreKeys).toHaveBeenCalledWith("builder-1", ["same", "new-key"]);
   });
 
   it("does not read or write without owner authentication", async () => {
-    verifyAuth.mockResolvedValue(null);
+    verifyBuilderSubject.mockResolvedValue(null);
     verifyApiKey.mockResolvedValue(null);
 
     const response = await PUT(
@@ -72,6 +70,6 @@ describe("/api/builder/me/scan-ignore", () => {
 
     expect(response.status).toBe(401);
     expect(getBuilder).not.toHaveBeenCalled();
-    expect(patchBuilder).not.toHaveBeenCalled();
+    expect(mergeBuilderScanIgnoreKeys).not.toHaveBeenCalled();
   });
 });

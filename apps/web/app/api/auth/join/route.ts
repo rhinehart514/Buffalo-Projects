@@ -1,5 +1,6 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import {
   claimInvite,
@@ -8,24 +9,18 @@ import {
 } from "./inviteClaim";
 import { isInviteExpired } from "./inviteExpiry";
 
+import { privateNoStoreJson as noStoreJson } from "@/lib/noStoreJson";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { BuilderIdentityError } from "@/services/builderIdentityService";
 import { createBuilder } from "@/services/domainService";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
-interface JoinBody {
-  token: string;
-  password: string;
-}
+const joinBodySchema = z.object({
+  token: z.string().min(1).max(500),
+  password: z.string().min(1).max(1024),
+}).strict();
 
-function noStoreJson<T>(body: T, status?: number): NextResponse {
-  const headers = { "Cache-Control": "private, no-store" };
-  if (status === undefined) {
-    return NextResponse.json(body, { headers });
-  }
-  return NextResponse.json(body, { status, headers });
-}
 
 function normalizeTrack(track: string): "builder" | "operator" {
   if (track === "active-founder") {
@@ -88,16 +83,19 @@ export async function POST(request: Request) {
     return rateLimit.response;
   }
 
+  let rawBody: unknown;
   try {
-    const body = (await request.json()) as Partial<JoinBody>;
-    const { token, password } = body;
+    rawBody = await request.json();
+  } catch {
+    return noStoreJson({ error: "Invalid JSON body" }, 400);
+  }
+  const parsed = joinBodySchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return noStoreJson({ error: "Token and password are required" }, 400);
+  }
+  const { token, password } = parsed.data;
 
-    if (!token || !password) {
-      return NextResponse.json(
-        { error: "Token and password are required" },
-        { status: 400 },
-      );
-    }
+  try {
 
     if (password.length < 8) {
       return NextResponse.json(
@@ -228,10 +226,14 @@ export async function POST(request: Request) {
 
     return noStoreJson({ customToken });
   } catch (err) {
+    const code = z.object({ code: z.string() }).safeParse(err);
+    if (code.success && code.data.code === "auth/email-already-exists") {
+      return noStoreJson({ error: "An account already uses this email. Sign in instead." }, 409);
+    }
     logger.error("Join error:", err);
-    return NextResponse.json(
+    return noStoreJson(
       { error: "Failed to create account" },
-      { status: 500 },
+      500,
     );
   }
 }

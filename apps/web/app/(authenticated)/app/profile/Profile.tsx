@@ -14,7 +14,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { ArrowRight, ArrowUpRight, Link2, Plus } from "@/icons";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import type { JobMatch } from "@/jobs/projectMatches";
-import { getIdToken } from "@/lib/getIdToken";
+import { clientRequest } from "@/lib/clientRequest";
 import {
   BUILDER_CHANGED_EVENT,
   PROJECTS_CHANGED_EVENT,
@@ -34,18 +34,9 @@ interface ProfileData {
 }
 
 async function read<T>(path: string): Promise<T> {
-  const token = await getIdToken();
-  if (!token) {
-    throw new Error("signed_out");
-  }
-  const response = await fetch(path, {
-    headers: { Authorization: `Bearer ${token}` },
+  return clientRequest<T>(path, {
     signal: AbortSignal.timeout(20000),
   });
-  if (!response.ok) {
-    throw new Error(`${path} ${response.status}`);
-  }
-  return (await response.json()) as T;
 }
 
 async function loadProfile(): Promise<ProfileData> {
@@ -242,10 +233,16 @@ function Room() {
         <p>{room ? roomLine(room.joined, room.members) : " "}</p>
       </div>
       <CohortTicket onNavigate={() => undefined} />
-      <button type="button" className={styles["invite"]} onClick={invite}>
+      <Button
+        variant="link"
+        size="content"
+        type="button"
+        className={styles["invite"]}
+        onClick={invite}
+      >
         <Link2 size={14} aria-hidden />
         Bring someone
-      </button>
+      </Button>
     </aside>
   );
 }

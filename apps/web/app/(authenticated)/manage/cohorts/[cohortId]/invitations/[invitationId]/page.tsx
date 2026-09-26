@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CohortInvitationAcceptance } from "./screen";
 
 export const metadata: Metadata = {
-  title: "Accept Cohort invitation | Buffalo Projects",
+  title: "Accept Cohort invitation",
   robots: { index: false, follow: false },
 };
 

@@ -128,6 +128,7 @@ const {
   resolveVisibleProjectIds,
   getPublicWorkLog,
   getWorkEntries,
+  getOwnWorkEntriesPage,
   getAuthorizedProjectWorkEntries,
   updateWorkEntry,
   deleteWorkEntry,
@@ -807,6 +808,25 @@ describe("workEntryService", () => {
       await getWorkEntries("builder-1", { limit: 10 });
 
       expect(mockLimit).toHaveBeenCalledWith(10);
+    });
+
+    it("filters own history before the limit and returns a cursor for remaining rows", async () => {
+      const docs = [
+        makeWorkEntryDoc("manual-1", { source: "manual" }),
+        makeWorkEntryDoc("github-1", { source: "github_commit" }),
+        makeWorkEntryDoc("manual-2", { source: "manual" }),
+      ];
+      const query = {
+        limit: vi.fn(() => ({ get: async () => ({ docs, size: docs.length }) })),
+      };
+      mockAdminDb.collection = vi.fn(() => ({
+        doc: vi.fn(() => ({
+          collection: vi.fn(() => ({ orderBy: vi.fn(() => query) })),
+        })),
+      }));
+      const page = await getOwnWorkEntriesPage("builder-1", { limit: 1, source: "github" });
+      expect(page.entries.map((entry) => entry.id)).toEqual(["github-1"]);
+      expect(page.nextCursor).toBe("github-1");
     });
   });
 

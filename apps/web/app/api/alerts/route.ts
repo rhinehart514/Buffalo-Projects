@@ -1,7 +1,7 @@
 import { createAlertsHandlers } from "./handler";
 
 import { firestoreAlertsStore } from "@/alerts/store";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { enforce } from "@/lib/rateLimit";
 import {
   interpretPublicSearchQuery,
@@ -21,7 +21,8 @@ export const runtime = "nodejs";
  */
 const handlers = createAlertsHandlers({
   viewer: async (request) =>
-    (await verifyAuth(request, { requireBuilder: true }))?.uid ?? null,
+    (await verifyBuilderSubject(request, { requireBuilder: true }))?.uid ??
+    null,
   limit: (uid) => enforce("api.write", uid),
   store: firestoreAlertsStore(adminDb, adminAuth),
   interpret: (query, uid) =>

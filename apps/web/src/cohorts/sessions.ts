@@ -15,32 +15,11 @@ import {
   isGrantActive,
   isPublicCohortSummary,
 } from "./policy";
-import { cohortDocument, createFirestoreCohortRepository } from "./repository";
+import { cohortDocument } from "./repository";
 
-import type { PublishedEventRead } from "@/composition/publicReads";
-import { resolvePublicSpaceProjection } from "@/composition/publicSpaces";
 import { adminDb } from "@/services/firebaseAdmin";
 import { parseSpaceUseRequest } from "@/spaces/contracts";
 import { spaceRequestCollection } from "@/spaces/repository";
-
-function localSessionTime(iso: string) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date(iso));
-  const values = Object.fromEntries(
-    parts.map((part) => [part.type, part.value]),
-  );
-  return {
-    date: `${values["year"]}-${values["month"]}-${values["day"]}`,
-    minutes: Number(values["hour"]) * 60 + Number(values["minute"]),
-  };
-}
 
 export const sessionPublicationSchema = z
   .object({
@@ -143,108 +122,4 @@ export async function publishCohortSession(
     }
     transaction.set(target, publication);
   });
-}
-
-/** Deliberate session publication. Never copy private agenda, location, or video link. */
-export async function listPublishedCohortSessions(): Promise<
-  PublishedEventRead[]
-> {
-  const repository = createFirestoreCohortRepository();
-  const cohorts = (await repository.listCohorts()).filter(
-    isPublicCohortSummary,
-  );
-  const groups = await Promise.all(
-    cohorts.map(async (cohort) => {
-      const [snapshot, meetings] = await Promise.all([
-        cohortDocument(cohort.id).collection("sessionPublications").get(),
-        repository.listMeetings(cohort.id),
-      ]);
-      return Promise.all(
-        snapshot.docs.map(async (doc): Promise<PublishedEventRead | null> => {
-          const publication = sessionPublicationSchema.parse(doc.data());
-          const meeting = meetings.find(
-            (item) =>
-              item.id === publication.meetingId &&
-              item.status === "scheduled" &&
-              Date.parse(item.endsAt) > Date.now(),
-          );
-          if (!meeting) {
-            return null;
-          }
-          const space = publication.spaceId
-            ? await resolvePublicSpaceProjection(publication.spaceId)
-            : null;
-          if (publication.spaceId && publication.spaceRequestId) {
-            const request = await spaceRequestCollection(publication.spaceId)
-              .doc(publication.spaceRequestId)
-              .get();
-            if (!space || !request.exists) {
-              return null;
-            }
-            const accepted = parseSpaceUseRequest(request.data());
-            if (
-              accepted.requesterKind !== "cohort" ||
-              accepted.requesterId !== cohort.id ||
-              accepted.status !== "accepted" ||
-              (accepted.expiresAt !== null &&
-                Date.parse(accepted.expiresAt) <= Date.now()) ||
-              Date.parse(accepted.requestedStartsAt) >
-                Date.parse(meeting.startsAt) ||
-              Date.parse(accepted.requestedEndsAt) < Date.parse(meeting.endsAt)
-            ) {
-              return null;
-            }
-          }
-          const starts = new Date(meeting.startsAt);
-          const localStart = localSessionTime(meeting.startsAt);
-          const localEnd = localSessionTime(meeting.endsAt);
-          const date = new Intl.DateTimeFormat("en-CA", {
-            timeZone: "America/New_York",
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-          }).format(starts);
-          return {
-            id: `cohort-session:${cohort.id}:${meeting.id}`,
-            seriesKey: `cohort:${cohort.id}`,
-            name: meeting.title,
-            host: cohort.name,
-            organizationId: cohort.convenerOrganizationId ?? "",
-            venue:
-              space?.displayName ?? "Location shared by host on registration",
-            placeId: space?.placeId ?? null,
-            audience: publication.description,
-            type: "Cohort session",
-            dateOrCadence:
-              starts.toLocaleString("en-US", {
-                timeZone: "America/New_York",
-                dateStyle: "medium",
-                timeStyle: "short",
-              }) + " Eastern",
-            startDate: date,
-            upcomingDate: date,
-            timing: {
-              startDate: localStart.date,
-              endDate: localEnd.date,
-              startMinutes: localStart.minutes,
-              endMinutes: localEnd.minutes,
-            },
-            isRecurring: false,
-            sourceId: `cohort:${cohort.id}`,
-            sourceUrl: publication.registrationUrl,
-            checkedAt: meeting.updatedAt,
-            detailPath: `/cohorts/${cohort.slug}#session-${meeting.id}`,
-            imagePath: null,
-            imageAlt: null,
-            imageSourceUrl: null,
-            // Jev scores source-published events; cohort sessions are not.
-            builderFit: null,
-          };
-        }),
-      );
-    }),
-  );
-  return groups
-    .flat()
-    .filter((event): event is PublishedEventRead => event !== null);
 }

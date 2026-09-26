@@ -70,6 +70,7 @@ describe("fetchPinnedHttp", () => {
     expect(await response.text()).toBe("ok");
     expect(httpRequest).toHaveBeenCalledWith(
       expect.objectContaining({
+        signal: expect.any(AbortSignal),
         hostname: "93.184.216.34",
         family: 4,
         port: "8080",

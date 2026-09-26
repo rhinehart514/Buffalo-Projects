@@ -6,13 +6,13 @@ import {
   mapOrganizationError,
   organizationActor,
   organizationRepository,
-  privateJson,
   readJsonObject,
   organizationLifecycleCommandSchema,
   unavailableResponse,
   unauthorizedResponse,
 } from "../../_shared";
 
+import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
 import type { OrganizationRepositoryMutationOptions } from "@/organizations/repository";
 
 export const dynamic = "force-dynamic";
@@ -56,13 +56,13 @@ export async function POST(
     }
     if (managed.record.lifecycle !== "active") {
       return privateJson(
-        { ok: false, error: "Organization is not currently public" },
+        { error: "Organization is not currently public" },
         409,
       );
     }
     if (managed.record.revision !== command.expectedRevision) {
       return privateJson(
-        { ok: false, error: "Organization changed; reload before retrying" },
+        { error: "Organization changed; reload before retrying" },
         409,
       );
     }

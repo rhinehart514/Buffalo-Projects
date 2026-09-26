@@ -1,13 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // ── Hoisted mock for firebase-admin auth ─────────────────────────────
-const { mockVerifyIdToken, mockBuilderGet, mockBuilderDoc, mockCollection } =
+const { mockVerifyIdToken, mockBuilderGet, mockBuilderDoc, mockCollection, mockBuilderUpdate, mockRunTransaction } =
   vi.hoisted(() => {
     return {
       mockVerifyIdToken: vi.fn(),
       mockBuilderGet: vi.fn(),
       mockBuilderDoc: vi.fn(),
       mockCollection: vi.fn(),
+      mockBuilderUpdate: vi.fn(),
+      mockRunTransaction: vi.fn(),
     };
   });
 
@@ -17,19 +19,21 @@ vi.mock("@/services/firebaseAdmin", () => ({
   },
   adminDb: {
     collection: mockCollection,
+    runTransaction: mockRunTransaction,
   },
 }));
 
-import { verifyAuth } from "../auth";
+import { verifyBuilderSubject } from "../networkAuth";
 
 beforeEach(() => {
   vi.clearAllMocks();
   mockBuilderGet.mockResolvedValue({ exists: false });
   mockBuilderDoc.mockReturnValue({ get: mockBuilderGet });
   mockCollection.mockReturnValue({ doc: mockBuilderDoc });
+  mockRunTransaction.mockImplementation((operation) => operation({ get: mockBuilderGet, update: mockBuilderUpdate }));
 });
 
-describe("verifyAuth", () => {
+describe("verifyBuilderSubject", () => {
   it("returns the decoded token for an active Builder", async () => {
     const decoded = { uid: "user-1", email: "test@example.com" };
     mockVerifyIdToken.mockResolvedValueOnce(decoded);
@@ -42,8 +46,8 @@ describe("verifyAuth", () => {
       headers: { Authorization: "Bearer valid-token-123" },
     });
 
-    const result = await verifyAuth(request);
-    expect(result).toEqual(decoded);
+    const result = await verifyBuilderSubject(request);
+    expect(result).toMatchObject({ uid: decoded.uid });
     // checkRevoked=true so suspended/soft-deleted builders are rejected on
     // their next request rather than riding an existing token for up to an hour.
     expect(mockVerifyIdToken).toHaveBeenCalledWith("valid-token-123", true);
@@ -51,24 +55,38 @@ describe("verifyAuth", () => {
     expect(mockBuilderDoc).toHaveBeenCalledWith("user-1");
   });
 
+  it("reconciles the Builder email only after Firebase verifies the change", async () => {
+    mockVerifyIdToken.mockResolvedValueOnce({ uid: "user-1", email: "new@example.com", email_verified: true });
+    mockBuilderGet.mockResolvedValueOnce({ exists: true, data: () => ({ status: "active", email: "old@example.com" }) });
+    mockBuilderGet.mockResolvedValueOnce({ exists: true, data: () => ({ status: "active", email: "old@example.com" }) });
+    await verifyBuilderSubject(new Request("http://localhost/api/test", { headers: { Authorization: "Bearer token" } }));
+    expect(mockBuilderUpdate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ email: "new@example.com" }));
+
+    mockBuilderUpdate.mockClear();
+    mockVerifyIdToken.mockResolvedValueOnce({ uid: "user-1", email: "new@example.com", email_verified: false });
+    mockBuilderGet.mockResolvedValueOnce({ exists: true, data: () => ({ status: "active", email: "old@example.com" }) });
+    await verifyBuilderSubject(new Request("http://localhost/api/test", { headers: { Authorization: "Bearer token" } }));
+    expect(mockBuilderUpdate).not.toHaveBeenCalled();
+  });
+
   it("allows a valid Auth user with no Builder to create their account", async () => {
     const decoded = { uid: "new-user" };
     mockVerifyIdToken.mockResolvedValueOnce(decoded);
 
-    const result = await verifyAuth(
+    const result = await verifyBuilderSubject(
       new Request("http://localhost/api/builder", {
         headers: { Authorization: "Bearer new-user-token" },
       }),
     );
 
-    expect(result).toEqual(decoded);
+    expect(result).toMatchObject({ uid: decoded.uid });
     expect(mockBuilderDoc).toHaveBeenCalledWith("new-user");
   });
 
   it("rejects a missing Builder when an owner aggregate requires one", async () => {
     mockVerifyIdToken.mockResolvedValueOnce({ uid: "orphan-user" });
 
-    const result = await verifyAuth(
+    const result = await verifyBuilderSubject(
       new Request("http://localhost/api/builder/projects", {
         headers: { Authorization: "Bearer orphan-token" },
       }),
@@ -86,13 +104,13 @@ describe("verifyAuth", () => {
       data: () => ({ handle: "legacy" }),
     });
 
-    const result = await verifyAuth(
+    const result = await verifyBuilderSubject(
       new Request("http://localhost/api/test", {
         headers: { Authorization: "Bearer legacy-token" },
       }),
     );
 
-    expect(result).toEqual(decoded);
+    expect(result).toMatchObject({ uid: decoded.uid });
   });
 
   it.each(["suspended", "deleted", "disabled"])(
@@ -104,7 +122,7 @@ describe("verifyAuth", () => {
         data: () => ({ status }),
       });
 
-      const result = await verifyAuth(
+      const result = await verifyBuilderSubject(
         new Request("http://localhost/api/test", {
           headers: { Authorization: "Bearer still-valid-token" },
         }),
@@ -121,7 +139,7 @@ describe("verifyAuth", () => {
       data: () => ({ status: "active", disabled: true }),
     });
 
-    const result = await verifyAuth(
+    const result = await verifyBuilderSubject(
       new Request("http://localhost/api/test", {
         headers: { Authorization: "Bearer still-valid-token" },
       }),
@@ -134,7 +152,7 @@ describe("verifyAuth", () => {
     mockVerifyIdToken.mockResolvedValueOnce({ uid: "user-1" });
     mockBuilderGet.mockRejectedValueOnce(new Error("Firestore unavailable"));
 
-    const result = await verifyAuth(
+    const result = await verifyBuilderSubject(
       new Request("http://localhost/api/test", {
         headers: { Authorization: "Bearer valid-token" },
       }),
@@ -146,7 +164,7 @@ describe("verifyAuth", () => {
   it("returns null when Authorization header is missing", async () => {
     const request = new Request("http://localhost/api/test");
 
-    const result = await verifyAuth(request);
+    const result = await verifyBuilderSubject(request);
     expect(result).toBeNull();
     expect(mockBuilderGet).not.toHaveBeenCalled();
     expect(mockVerifyIdToken).not.toHaveBeenCalled();
@@ -157,7 +175,7 @@ describe("verifyAuth", () => {
       headers: { Authorization: "Basic dXNlcjpwYXNz" },
     });
 
-    const result = await verifyAuth(request);
+    const result = await verifyBuilderSubject(request);
     expect(result).toBeNull();
     expect(mockBuilderGet).not.toHaveBeenCalled();
     expect(mockVerifyIdToken).not.toHaveBeenCalled();
@@ -168,7 +186,7 @@ describe("verifyAuth", () => {
       headers: { Authorization: "Bearer" },
     });
 
-    const result = await verifyAuth(request);
+    const result = await verifyBuilderSubject(request);
     expect(result).toBeNull();
     expect(mockVerifyIdToken).not.toHaveBeenCalled();
   });
@@ -182,7 +200,7 @@ describe("verifyAuth", () => {
       headers: { Authorization: "Bearer expired-token" },
     });
 
-    const result = await verifyAuth(request);
+    const result = await verifyBuilderSubject(request);
     expect(result).toBeNull();
   });
 
@@ -193,7 +211,7 @@ describe("verifyAuth", () => {
       headers: { Authorization: "Bearer malformed-token" },
     });
 
-    const result = await verifyAuth(request);
+    const result = await verifyBuilderSubject(request);
     expect(result).toBeNull();
   });
 
@@ -205,10 +223,10 @@ describe("verifyAuth", () => {
       headers: { Authorization: "Bearer   token-with-leading-spaces" },
     });
 
-    const result = await verifyAuth(request);
-    expect(result).toEqual(decoded);
+    const result = await verifyBuilderSubject(request);
+    expect(result).toMatchObject({ uid: decoded.uid });
     expect(mockVerifyIdToken).toHaveBeenCalledWith(
-      "  token-with-leading-spaces",
+      "token-with-leading-spaces",
       true,
     );
   });

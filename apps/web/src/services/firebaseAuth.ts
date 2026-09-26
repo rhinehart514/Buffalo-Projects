@@ -206,14 +206,20 @@ class FirebaseAuthService {
 
   async sendVerificationEmail(): Promise<void> {
     const user = requireFirebaseAuth().currentUser;
-    if (!user) {throw new Error("Sign in again to verify your email.");}
-    if (!user.emailVerified) {await sendEmailVerification(user);}
+    if (!user) {
+      throw new Error("Sign in again to verify your email.");
+    }
+    if (!user.emailVerified) {
+      await sendEmailVerification(user);
+    }
   }
 
   async refreshEmailVerification(): Promise<boolean> {
     const authInstance = requireFirebaseAuth();
     const user = authInstance.currentUser;
-    if (!user) {throw new Error("Sign in again to verify your email.");}
+    if (!user) {
+      throw new Error("Sign in again to verify your email.");
+    }
     await reload(user);
     await user.getIdToken(true);
     if (authInstance.currentUser?.uid !== user.uid) {
@@ -277,37 +283,38 @@ class FirebaseAuthService {
       return { user: null, timedOut: false };
     }
 
-    const initPromise = new Promise<{ user: User | null; timedOut: boolean }>(
-      (resolve) => {
-        const unsubscribe = onAuthStateChanged(authInstance, (firebaseUser) => {
-          unsubscribe();
-          try {
-            const user = firebaseUser
-              ? this.createUserFromFirebase(firebaseUser)
-              : null;
-            resolve({ user, timedOut: false });
-          } catch (error) {
-            logger.error("Failed to initialize auth state", error);
-            resolve({ user: null, timedOut: false });
-          }
-        });
-      },
-    );
+    return new Promise((resolve) => {
+      let settled = false;
+      let unsubscribe: () => void = () => undefined;
+      const finish = (result: { user: User | null; timedOut: boolean }) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        clearTimeout(timeout);
+        // The observer can fire synchronously in the emulator and in tests.
+        // Deferring cleanup also handles that first callback safely.
+        void Promise.resolve().then(() => unsubscribe());
+        resolve(result);
+      };
 
-    // Enforce a 15s timeout to avoid indefinite loading states in UI.
-    // 5s was too aggressive — mobile and slow networks regularly exceed it,
-    // causing false sign-outs and redirect loops.
-    const timeoutPromise = new Promise<{
-      user: User | null;
-      timedOut: boolean;
-    }>((resolve) => {
-      setTimeout(() => {
+      // Enforce a 15s timeout to avoid indefinite loading states in UI.
+      const timeout = setTimeout(() => {
         logger.warn("Auth init timeout after 15s");
-        resolve({ user: null, timedOut: true });
+        finish({ user: null, timedOut: true });
       }, 15000);
+      unsubscribe = onAuthStateChanged(authInstance, (firebaseUser) => {
+        try {
+          const user = firebaseUser
+            ? this.createUserFromFirebase(firebaseUser)
+            : null;
+          finish({ user, timedOut: false });
+        } catch (error) {
+          logger.error("Failed to initialize auth state", error);
+          finish({ user: null, timedOut: false });
+        }
+      });
     });
-
-    return await Promise.race([initPromise, timeoutPromise]);
   }
 }
 

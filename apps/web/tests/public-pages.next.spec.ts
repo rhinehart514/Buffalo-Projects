@@ -233,9 +233,8 @@ test.describe("Public Pages — Organizations", () => {
     ]);
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("ARCA");
-    await page.getByText("Source and stewardship", { exact: true }).click();
     const stewardship = page.getByRole("link", {
-      name: "Request early access",
+      name: "Request access",
     });
     await expect(stewardship).toHaveAttribute(
       "href",

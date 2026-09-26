@@ -35,6 +35,16 @@ import {
 } from "@/services/projectService";
 import type { WorkEntry } from "@/types/domain";
 
+export class WorkEntryAccessError extends Error {
+  constructor(
+    message: string,
+    readonly status: 403 | 404,
+  ) {
+    super(message);
+    this.name = "WorkEntryAccessError";
+  }
+}
+
 const boundedRequiredString = (max: number) =>
   z.string().trim().min(1).max(max);
 const boundedOptionalString = (max: number) => z.string().max(max);
@@ -232,7 +242,10 @@ export function createWorkEntryService(
   ): Promise<{ storageOwnerId: string }> {
     const resolution = await resolveEditableProject(projectId, builderId);
     if (!resolution) {
-      throw new Error("Project not found or caller lacks edit authority");
+      throw new WorkEntryAccessError(
+        "Project not found or caller lacks edit authority",
+        404,
+      );
     }
     return resolution;
   }
@@ -252,14 +265,20 @@ export function createWorkEntryService(
     const ref = projectRef(storageOwnerId, projectId);
     const snapshot = await transaction.get(ref);
     if (!snapshot.exists) {
-      throw new Error("Project not found or caller lacks edit authority");
+      throw new WorkEntryAccessError(
+        "Project not found or caller lacks edit authority",
+        404,
+      );
     }
     const project = projectFromSnapshot(snapshot, storageOwnerId);
     if (
       builderId !== storageOwnerId &&
       !(project.coOwnerIds ?? []).includes(builderId)
     ) {
-      throw new Error("Project not found or caller lacks edit authority");
+      throw new WorkEntryAccessError(
+        "Project not found or caller lacks edit authority",
+        404,
+      );
     }
     return ref;
   }
@@ -271,7 +290,10 @@ export function createWorkEntryService(
   ): Promise<void> {
     const snapshot = await transaction.get(builderRef(builderId));
     if (!snapshot.exists || isBuilderAccountDisabled(snapshot.data() ?? {})) {
-      throw new Error("Builder not found or account is disabled");
+      throw new WorkEntryAccessError(
+        "Builder not found or account is disabled",
+        403,
+      );
     }
   }
 
@@ -480,10 +502,66 @@ export function createWorkEntryService(
       const entry = safeHydrateWorkEntry(
         builderId,
         document.id,
-        document.data() as Record<string, unknown>,
+        document.data(),
       );
       return entry ? [entry] : [];
     });
+  }
+
+  /** Cursor read of this builder's own log for integrations and summaries. */
+  async function getOwnWorkEntriesPage(
+    builderId: string,
+    opts: {
+      limit: number;
+      cursor?: string;
+      projectId?: string;
+      source?: "manual" | "github" | "mcp" | "cli" | "agent";
+    },
+  ): Promise<{ entries: WorkEntry[]; nextCursor: string | null }> {
+    const limit = boundedHistoryLimit(opts.limit);
+    const collection = workEntriesRef(builderId);
+    let query = collection.orderBy("createdAt", "desc");
+    if (opts.projectId) {
+      query = query.where("projectId", "==", opts.projectId);
+    }
+    let cursor = opts.cursor ? await collection.doc(opts.cursor).get() : null;
+    if (cursor && !cursor.exists) {
+      throw new Error("Invalid work entry cursor.");
+    }
+    const entries: WorkEntry[] = [];
+    while (entries.length < limit) {
+      const page = await (cursor ? query.startAfter(cursor) : query)
+        .limit(100)
+        .get();
+      for (const document of page.docs) {
+        cursor = document;
+        const entry = safeHydrateWorkEntry(
+          builderId,
+          document.id,
+          document.data(),
+        );
+        if (!entry) {
+          continue;
+        }
+        const bucket =
+          entry.source === "github_commit" || entry.source === "github_release"
+            ? "github"
+            : entry.source;
+        if (!opts.source || bucket === opts.source) {
+          entries.push(entry);
+        }
+        if (entries.length === limit) {
+          break;
+        }
+      }
+      if (entries.length === limit) {
+        return { entries, nextCursor: cursor?.id ?? null };
+      }
+      if (page.size < 100) {
+        return { entries, nextCursor: null };
+      }
+    }
+    return { entries, nextCursor: cursor?.id ?? null };
   }
 
   /**
@@ -718,6 +796,7 @@ export function createWorkEntryService(
     createWorkEntryIdempotent,
     getPublicWorkLog,
     getWorkEntries,
+    getOwnWorkEntriesPage,
     getAuthorizedProjectWorkEntries,
     updateWorkEntry,
     deleteWorkEntry,
@@ -730,6 +809,8 @@ export const createWorkEntryIdempotent =
   defaultWorkEntryService.createWorkEntryIdempotent;
 export const getPublicWorkLog = defaultWorkEntryService.getPublicWorkLog;
 export const getWorkEntries = defaultWorkEntryService.getWorkEntries;
+export const getOwnWorkEntriesPage =
+  defaultWorkEntryService.getOwnWorkEntriesPage;
 export const getAuthorizedProjectWorkEntries =
   defaultWorkEntryService.getAuthorizedProjectWorkEntries;
 export const updateWorkEntry = defaultWorkEntryService.updateWorkEntry;

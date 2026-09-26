@@ -28,7 +28,6 @@ export const SquarespaceListingSchema = z.object({
   description: z.string(),
 });
 
-export type SquarespaceListing = z.infer<typeof SquarespaceListingSchema>;
 
 function text(node: Element | null): string {
   return (node?.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -61,9 +60,9 @@ export function readSquarespaceListings(html: string): unknown[] {
 }
 
 function exportDate(value: string): { date: Date; allDay: boolean } {
-  const [, y, m, d, time] = /^(\d{4})(\d{2})(\d{2})(?:T(\d{6})Z)?$/.exec(
-    value,
-  )!;
+  const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{6})Z)?$/.exec(value);
+  if (!match) {throw new Error(`Invalid Squarespace export date: ${value}`);}
+  const [, y, m, d, time] = match;
   if (!time) {
     return { date: new Date(`${y}-${m}-${d}T12:00:00Z`), allDay: true };
   }
@@ -86,7 +85,7 @@ export function parseSquarespaceEvents(
   for (const raw of readSquarespaceListings(html)) {
     const listing = SquarespaceListingSchema.safeParse(raw);
     if (!listing.success) {
-      const title = (raw as { title?: string }).title || "untitled event";
+      const title = z.object({ title: z.string() }).safeParse(raw).data?.title || "untitled event";
       result.rejected.push(
         `${title}: ${listing.error.issues[0]?.message ?? "invalid listing"}`,
       );

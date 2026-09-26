@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
+import { localDateString } from "@buffalo/projectmd";
 import { z } from "zod";
 
 import { hostedFetch, maybeHostedReadConfig } from "./hosted.js";
-import { localDateString } from "./format.js";
 import { saveWorkInputSchema } from "./schemas.js";
 
 export function stableWorkOperationId(

@@ -1,11 +1,11 @@
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { encryptedProjectStore } from "@/projects/encryption/store";
 import { encryptedSyncHandlers } from "@/projects/encryption/sync";
 
 export const runtime = "nodejs";
 const handle = encryptedSyncHandlers({
   identify: async (request) =>
-    (await verifyAuth(request, { requireBuilder: true }))?.uid ?? null,
+    (await verifyBuilderSubject(request, { requireBuilder: true }))?.uid ?? null,
   store: encryptedProjectStore,
 });
 

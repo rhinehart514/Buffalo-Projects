@@ -13,6 +13,7 @@ import {
   type SpaceAuthor,
   type SpaceAvailability,
   type SpaceFieldAttribution,
+  type SpaceGrantV1,
   type SpaceRecordV1,
   type SpaceUseRequestV1,
 } from "@/spaces/contracts";
@@ -207,6 +208,37 @@ export async function authorizedSpaceOperator(
   return null;
 }
 
+/** Organization-issued Space grants remain valid only while membership can publish. */
+export async function currentSpaceGrants(
+  record: SpaceRecordV1,
+  subject: NetworkSubject,
+  grants: readonly SpaceGrantV1[],
+  repository: OrganizationRepository = createOrganizationRepository(),
+): Promise<readonly SpaceGrantV1[]> {
+  const operatorIds = [...new Set(grants
+    .filter((grant) => grant.subjectKind === "person" && grant.subjectId === subject.uid && grant.issuedBy.kind === "organization")
+    .map((grant) => grant.issuedBy.id))];
+  const validOperators = new Set<string>();
+  for (const id of operatorIds) {
+    if (!record.operatorOrganizationIds.includes(id)) {
+      continue;
+    }
+    const operator = await repository.get(id);
+    if (!operator || operator.stewardship !== "stewarded") {
+      continue;
+    }
+    const organizationGrants = await repository.listGrants(id);
+    if (canPublishOrganization({ subjectId: subject.uid, kind: "person" }, operator, organizationGrants)) {
+      validOperators.add(id);
+    }
+  }
+  return grants.filter((grant) =>
+    grant.issuedBy.kind !== "organization" ||
+    grant.subjectId !== subject.uid ||
+    validOperators.has(grant.issuedBy.id),
+  );
+}
+
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.
 export function privateJson(body: unknown, status = 200): Response {
   return Response.json(body, {
@@ -307,7 +339,7 @@ export async function authorizedSpace(
   if (!record) {
     throw Object.assign(new Error("Space not found"), { code: "not-found" });
   }
-  const grants = await repository.listGrants(record.id);
+  const grants = await currentSpaceGrants(record, subject, await repository.listGrants(record.id));
   const decision = authorizeSpaceOperation({
     record,
     // Firebase sessions represent people. Organization and service grants

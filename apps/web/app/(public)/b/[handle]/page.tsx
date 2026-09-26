@@ -71,14 +71,14 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${displayName} — Buffalo Projects`,
+      title: `${displayName}`,
       description,
       url: profileUrl,
       images: [`${siteUrl}/api/og/builder/${handle}`],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${displayName} — Buffalo Projects`,
+      title: `${displayName}`,
       description,
       images: [`${siteUrl}/api/og/builder/${handle}`],
     },

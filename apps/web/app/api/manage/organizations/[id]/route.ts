@@ -8,7 +8,6 @@ import {
   organizationActor,
   organizationRepository,
   permissionsForOrganizationRole,
-  privateJson,
   readJsonObject,
   organizationUpdateCommandSchema,
   unavailableResponse,
@@ -16,6 +15,7 @@ import {
 } from "../_shared";
 
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
+import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

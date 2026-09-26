@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
@@ -23,6 +24,12 @@ export interface PublicDataMcpRouteOptions {
   privacy: string;
   tools: readonly string[];
   createServer: () => McpServer;
+}
+
+export interface PublicDataMcpRouteDependencies {
+  verifyOrganization: typeof verifyDiscoveryOrgRequest;
+  reserveOrganizationQuery: typeof reserveDiscoveryOrgQuery;
+  rateLimit: typeof enforceApiRateLimit;
 }
 
 const CORS_HEADERS = {
@@ -61,34 +68,52 @@ function jsonRpcError(
 
 async function optionalOrganizationIdentity(
   request: Request,
+  verifyOrganization: typeof verifyDiscoveryOrgRequest,
 ): Promise<DiscoveryOrgIdentity | null | "invalid"> {
   if (!request.headers.has("Authorization")) {
     return null;
   }
-  return (await verifyDiscoveryOrgRequest(request)) ?? "invalid";
+  return (await verifyOrganization(request)) ?? "invalid";
 }
 
 async function requestEnvelope(request: Request): Promise<{
   id: string | number | null;
   method: string | null;
+  batch: boolean;
 }> {
   try {
     const body: unknown = await request.clone().json();
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return { id: null, method: null };
+    if (Array.isArray(body)) {
+      return { id: null, method: null, batch: true };
     }
-    const record = body as Record<string, unknown>;
-    const rawId = record["id"];
+    const parsed = z
+      .object({
+        id: z.union([z.string(), z.number()]).optional(),
+        method: z.string().optional(),
+      })
+      .passthrough()
+      .safeParse(body);
+    if (!parsed.success) {
+      return { id: null, method: null, batch: false };
+    }
     return {
-      id: typeof rawId === "string" || typeof rawId === "number" ? rawId : null,
-      method: typeof record["method"] === "string" ? record["method"] : null,
+      id: parsed.data.id ?? null,
+      method: parsed.data.method ?? null,
+      batch: false,
     };
   } catch {
-    return { id: null, method: null };
+    return { id: null, method: null, batch: false };
   }
 }
 
-export function createPublicDataMcpRoute(options: PublicDataMcpRouteOptions) {
+export function createPublicDataMcpRoute(
+  options: PublicDataMcpRouteOptions,
+  dependencies: PublicDataMcpRouteDependencies = {
+    verifyOrganization: verifyDiscoveryOrgRequest,
+    reserveOrganizationQuery: reserveDiscoveryOrgQuery,
+    rateLimit: enforceApiRateLimit,
+  },
+) {
   function GET(request: Request) {
     return withCors(
       NextResponse.json({
@@ -113,14 +138,22 @@ export function createPublicDataMcpRoute(options: PublicDataMcpRouteOptions) {
 
   async function POST(request: Request) {
     const [identity, envelope] = await Promise.all([
-      optionalOrganizationIdentity(request),
+      optionalOrganizationIdentity(request, dependencies.verifyOrganization),
       requestEnvelope(request),
     ]);
     if (identity === "invalid") {
       return jsonRpcError(envelope.id, -32001, "Invalid organization key", 401);
     }
+    if (envelope.batch) {
+      return jsonRpcError(
+        null,
+        -32600,
+        "Batch requests are not supported",
+        400,
+      );
+    }
 
-    const rateLimit = await enforceApiRateLimit(
+    const rateLimit = await dependencies.rateLimit(
       request,
       identity ? `${options.rateLimitScope}:${identity.orgId}` : undefined,
     );
@@ -129,7 +162,9 @@ export function createPublicDataMcpRoute(options: PublicDataMcpRouteOptions) {
     }
 
     if (identity && envelope.method === "tools/call") {
-      const reservation = await reserveDiscoveryOrgQuery(identity.orgId);
+      const reservation = await dependencies.reserveOrganizationQuery(
+        identity.orgId,
+      );
       if (!reservation.ok) {
         return reservation.reason === "quota-exceeded"
           ? jsonRpcError(

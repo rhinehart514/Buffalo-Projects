@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { publicJsonSchema } from "@/composition/publicSchemas";
 import { EVENT_FEEDS } from "@/events/feeds";
-import { EVENTS_SNAPSHOT } from "@/events/publicIndex";
+import { getEventsSnapshot } from "@/events/publicIndex";
 import {
   createEventsMcpServer,
   searchEventsMcpOutputSchema,
@@ -43,7 +43,7 @@ describe("events MCP over the live snapshot", () => {
 
     expect(output.events.length).toBeGreaterThan(0);
     expect(output.pagination.totalMatching).toBeLessThanOrEqual(
-      EVENTS_SNAPSHOT.events.length,
+      getEventsSnapshot().events.length,
     );
     for (const event of output.events) {
       expect(validator.safeParse(event).success).toBe(true);
@@ -73,14 +73,15 @@ describe("events MCP over the live snapshot", () => {
     });
 
     expect(result.structuredContent).toMatchObject({
-      checkedAt: EVENTS_SNAPSHOT.generatedAt,
-      coverage: EVENTS_SNAPSHOT.coverage,
-      sources: EVENTS_SNAPSHOT.sourceRuns,
+      checkedAt: getEventsSnapshot().generatedAt,
+      coverage: getEventsSnapshot().coverage,
+      sources: getEventsSnapshot().sourceRuns,
     });
     expect(
-      (result.structuredContent as { feeds: { id: string }[] }).feeds.map(
-        (feed) => feed.id,
-      ),
+      z
+        .object({ feeds: z.array(z.object({ id: z.string() })) })
+        .parse(result.structuredContent)
+        .feeds.map((feed) => feed.id),
     ).toEqual(EVENT_FEEDS.map((feed) => feed.id));
   });
 });

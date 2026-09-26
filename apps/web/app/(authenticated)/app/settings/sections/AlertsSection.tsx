@@ -22,22 +22,28 @@ const FREQUENCIES: ReadonlyArray<{ value: DigestFrequency; label: string }> = [
 
 const LAYER_LABELS = { job: "Jobs", event: "Events" } as const;
 
-export function AlertsSection() {
+export function AlertsSection({
+  request = alertsRequest,
+}: { request?: typeof alertsRequest } = {}) {
   const [view, setView] = useState<AlertsView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    alertsRequest().then(setView, (err: unknown) =>
-      setError(err instanceof Error ? err.message : "Alerts couldn’t load."),
-    );
-  }, []);
+    request()
+      .then(setView)
+      .catch((error) => {
+        setError(
+          error instanceof Error ? error.message : "Alerts couldn’t load.",
+        );
+      });
+  }, [request]);
 
   const change = useCallback(
-    async (mutation: Parameters<typeof alertsRequest>[0]) => {
+    async (mutation: Parameters<typeof request>[0]) => {
       setSaving(true);
       try {
-        setView(await alertsRequest(mutation));
+        setView(await request(mutation));
       } catch (err) {
         toast.error(
           err instanceof Error ? err.message : "Could not save your alerts.",
@@ -46,7 +52,7 @@ export function AlertsSection() {
         setSaving(false);
       }
     },
-    [],
+    [request],
   );
 
   return (

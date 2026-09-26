@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { DEMAND_REPORT_PATH, DemandReportSchema } from "@/demand/aggregate";
+import { DEMAND_REPORT_PATH } from "@/demand/aggregate";
+import { DemandReportSchema } from "@/demand/contracts";
 import { verifyAdmin } from "@/lib/adminAuth";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
@@ -16,8 +17,8 @@ const headers = { "Cache-Control": "private, no-store" };
 export async function GET(request: Request) {
   if (!(await verifyAdmin(request))) {
     return NextResponse.json(
-      { ok: false, error: "Unauthorized" },
-      { status: 403, headers },
+      { error: "Unauthorized" },
+      { status: 401, headers },
     );
   }
   try {

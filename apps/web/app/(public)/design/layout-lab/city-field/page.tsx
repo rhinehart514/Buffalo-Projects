@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { CityField, type StudyMode } from "./CityField";
 
 export const metadata: Metadata = {
-  title: "City Field interface study — Buffalo Projects",
+  title: "City Field interface study",
   description:
     "An internal layout study for coordinate, Job, Event, and active Project views in Buffalo Projects.",
   robots: { index: false, follow: false },

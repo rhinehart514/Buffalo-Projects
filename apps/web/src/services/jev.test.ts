@@ -1,3 +1,5 @@
+import type { CachedJsonValue } from "./groundedExtraction";
+import { z } from "zod";
 import type { Questions, SystemOneRequest } from "@typesafe-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
 
@@ -62,13 +64,14 @@ describe("jev decisions", () => {
   });
 
   it("asks once per distinct request and reuses the cached answer", async () => {
-    const store = new Map<string, unknown>();
+    const store = new Map<string, CachedJsonValue>();
     const cache = {
       read: async (key: string) => store.get(key),
-      write: async (key: string, value: unknown) => {
-        store.set(key, value);
+      write: async <T>(key: string, value: T) => {
+        store.set(key, z.json().parse(value));
       },
     };
+    // SAFETY: This test sends only noul questions and returns one noul answer per key.
     const run = vi.fn(async (request: SystemOneRequest<Questions>) => ({
       model: "jev-test",
       usage: { input_tokens: 10, output_tokens: 2 },
@@ -78,7 +81,7 @@ describe("jev decisions", () => {
           { type: "noul", noul: 0.9 },
         ]),
       ),
-    })) as unknown as JevRunner;
+    })) as JevRunner;
     const request = {
       state: "Founder pitch night",
       questions: { relevant: noul("Useful to founders") },
@@ -110,11 +113,12 @@ describe("jev decisions", () => {
 
   it("spaces calls to stay under a per-minute limit", async () => {
     const waits: number[] = [];
+    // SAFETY: This timing-only fixture does not read answers and returns the SDK envelope.
     const run = vi.fn(async () => ({
       model: "jev-test",
       usage: { input_tokens: 0, output_tokens: 0 },
       answers: {},
-    })) as unknown as JevRunner;
+    })) as JevRunner;
     const limited = rateLimited(run, 1_200, async (ms) => {
       waits.push(ms);
     });

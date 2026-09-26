@@ -9,8 +9,8 @@ export async function GET(request: Request) {
   const admin = await verifyAdmin(request);
   if (!admin) {
     return NextResponse.json(
-      { ok: false, error: "Unauthorized" },
-      { status: 403 },
+      {  error: "Unauthorized" },
+      { status: request.headers.has("Authorization") ? 403 : 401 },
     );
   }
 
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   } catch (error) {
     logger.error("List cohort interests failed", error);
     return NextResponse.json(
-      { ok: false, error: "Failed to load cohort interest" },
+      {  error: "Failed to load cohort interest" },
       { status: 500 },
     );
   }

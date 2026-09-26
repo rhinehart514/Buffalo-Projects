@@ -8,28 +8,19 @@ import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import { findComposedJob } from "@/composition/runtime";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
 
 export const dynamicParams = false;
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ jobId: string }>;
 }
 
 function formatDate(value: string | null): string {
-  if (!value) {
-    return "Not listed";
-  }
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    return value;
-  }
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(parsed);
+  return value ? formatBuffaloDate(value) : "Not listed";
 }
 
 function descriptionFor(

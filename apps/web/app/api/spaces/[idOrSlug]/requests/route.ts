@@ -35,11 +35,14 @@ export async function POST(request: Request, { params }: Params) {
   }
 
   const { idOrSlug } = await params;
+  let identifier: string;
+  try {
+    identifier = decodeURIComponent(idOrSlug).trim();
+  } catch {
+    return privateJson({ error: "Invalid Space identifier" }, 400);
+  }
   const repository = createSpaceRepository();
-  const record = await resolveSpaceRecord(
-    decodeURIComponent(idOrSlug),
-    repository,
-  );
+  const record = await resolveSpaceRecord(identifier, repository);
   if (!record) {
     return privateJson({ error: "Space not found" }, 404);
   }

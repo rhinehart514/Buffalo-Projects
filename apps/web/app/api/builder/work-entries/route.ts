@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { getBuilder } from "@/services/domainService";
 import {
   getWorkEntries,
+  getOwnWorkEntriesPage,
   getAuthorizedProjectWorkEntries,
+  WorkEntryAccessError,
   createManualWorkEntry,
   manualWorkEntryRequestSchema,
 } from "@/services/workEntryService";
@@ -30,7 +32,7 @@ function parseLimit(value: string | null): number {
  */
 export async function GET(request: Request) {
   const decoded =
-    (await verifyAuth(request, { requireBuilder: true })) ??
+    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
     (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -39,6 +41,42 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const limit = parseLimit(url.searchParams.get("limit"));
   const projectId = url.searchParams.get("projectId") ?? undefined;
+  const own = url.searchParams.get("own");
+  if (own === "1") {
+    const sourceParam = url.searchParams.get("source");
+    const source = sourceParam
+      ? z
+          .enum(["manual", "github", "mcp", "cli", "agent"])
+          .safeParse(sourceParam)
+      : null;
+    const cursor = url.searchParams.get("cursor") ?? undefined;
+    if (
+      (source && !source.success) ||
+      (cursor && !/^[A-Za-z0-9_-]{1,256}$/.test(cursor))
+    ) {
+      return NextResponse.json(
+        { error: "Invalid work entry query" },
+        { status: 400 },
+      );
+    }
+    try {
+      const page = await getOwnWorkEntriesPage(decoded.uid, {
+        limit,
+        projectId,
+        cursor,
+        source: source?.success ? source.data : undefined,
+      });
+      return NextResponse.json(page);
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message === "Invalid work entry cursor."
+      ) {
+        return NextResponse.json({ error: error.message }, { status: 400 });
+      }
+      throw error;
+    }
+  }
 
   try {
     const entries = projectId
@@ -65,7 +103,7 @@ export async function POST(request: Request) {
   // A Firebase session is the builder typing it themselves; an API key is an
   // integration (the MCP server / CLI) logging on the builder's behalf. The
   // auth path that succeeds decides the actor shown on the work log.
-  const session = await verifyAuth(request, { requireBuilder: true });
+  const session = await verifyBuilderSubject(request, { requireBuilder: true });
   const decoded = session ?? (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -145,6 +183,9 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (err) {
+    if (err instanceof WorkEntryAccessError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
     if (err instanceof ZodError) {
       return NextResponse.json(
         { error: "Work entry fields are invalid" },

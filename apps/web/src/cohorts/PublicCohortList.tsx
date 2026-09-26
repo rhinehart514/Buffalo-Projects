@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { z } from "zod";
 
-import type { CohortPublicSummaryV1 } from "./projections";
+import { publicSummarySchema, type CohortPublicSummaryV1 } from "./projections";
 
 export function PublicCohortList({
   organizationId,
@@ -21,9 +22,9 @@ export function PublicCohortList({
         if (!response.ok) {
           throw new Error("Unavailable");
         }
-        const result = (await response.json()) as {
-          data: CohortPublicSummaryV1[];
-        };
+        const result = z
+          .object({ data: z.array(publicSummarySchema) })
+          .parse(await response.json());
         setItems(
           result.data.filter(
             (item) =>

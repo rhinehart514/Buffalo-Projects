@@ -32,23 +32,24 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const eventsProjection = getBuffaloNowProjection();
-
-const ITEM_LIST_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  name: TITLE,
-  description: DESCRIPTION,
-  numberOfItems: eventsProjection.data.events.length,
-  itemListElement: eventsProjection.data.events
-    .slice(0, 50)
-    .map((event, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: event.name,
-      url: `${SITE_URL}${event.detailPath}`,
-    })),
-};
+function itemListJsonLd() {
+  const eventsProjection = getBuffaloNowProjection();
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: TITLE,
+    description: DESCRIPTION,
+    numberOfItems: eventsProjection.data.events.length,
+    itemListElement: eventsProjection.data.events
+      .slice(0, 50)
+      .map((event, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: event.name,
+        url: `${SITE_URL}${event.detailPath}`,
+      })),
+  };
+}
 
 export default async function EventsMapPage() {
   return (
@@ -56,7 +57,7 @@ export default async function EventsMapPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(ITEM_LIST_JSON_LD),
+          __html: serializeJsonLd(itemListJsonLd()),
         }}
       />
       <PublicMapPage

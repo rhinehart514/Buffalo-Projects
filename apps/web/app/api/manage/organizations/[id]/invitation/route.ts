@@ -2,12 +2,12 @@ import { z } from "zod";
 
 import {
   authenticateOrganizationSubject,
-  privateJson,
   unauthorizedResponse,
   mapOrganizationError,
   readJsonObject,
 } from "../../_shared";
 
+import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
 import {
   createOrganizationTeam,
   OrganizationTeamError,

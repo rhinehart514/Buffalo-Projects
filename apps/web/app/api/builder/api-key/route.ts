@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 
 import { API_KEY_LIFETIME_MS } from "@/lib/apiKeyAuth";
-import { verifyAuth } from "@/lib/auth";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -15,7 +15,7 @@ import { logger } from "@/utils/logger";
  * Auth: Firebase token only (must be logged in via web).
  */
 export async function POST(request: Request) {
-  const decoded = await verifyAuth(request, { requireBuilder: true });
+  const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

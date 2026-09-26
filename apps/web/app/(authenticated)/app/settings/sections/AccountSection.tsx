@@ -69,6 +69,8 @@ export function AccountSection({
       setNewEmail("");
       setConfirmEmail("");
       setEmailCurrentPwd("");
+    } catch {
+      setEmailError("Could not request the email change. Try again.");
     } finally {
       setSavingEmail(false);
     }
@@ -110,6 +112,8 @@ export function AccountSection({
       setCurrentPwd("");
       setNewPwd("");
       setConfirmPwd("");
+    } catch {
+      setPwdError("Could not update password. Try again.");
     } finally {
       setSavingPwd(false);
     }

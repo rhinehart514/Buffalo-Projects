@@ -74,15 +74,15 @@ function context() {
   return { params: Promise.resolve({ id: "organization:one" }) };
 }
 
-function request(
-  method: "POST" | "DELETE",
-  body: SourceRequestBody,
-): Request {
-  return new Request("https://buffaloprojects.com/api/manage/organizations/organization:one/sources", {
-    method,
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
+function request(method: "POST" | "DELETE", body: SourceRequestBody): Request {
+  return new Request(
+    "https://buffaloprojects.com/api/manage/organizations/organization:one/sources",
+    {
+      method,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    },
+  );
 }
 
 interface SourceTestHarness {
@@ -165,9 +165,9 @@ describe("Organization source management handlers", () => {
       context(),
     );
     expect(conflictingReplay.status).toBe(409);
-    expect(
-      await conflictingReplay.json(),
-    ).toMatchObject({ ok: false, error: expect.stringContaining("request id") });
+    expect(await conflictingReplay.json()).toMatchObject({
+      error: expect.stringContaining("request id"),
+    });
 
     const withdrawn = await testHarness.handlers.DELETE(
       request("DELETE", {

@@ -7,7 +7,7 @@ const {
   getBuilderPrivacyState,
   loggerError,
   rotateBuilderShareToken,
-  verifyAuth,
+  verifyBuilderSubject,
 } = vi.hoisted(() => ({
   BuilderIdentityError: class BuilderIdentityError extends Error {
     constructor(
@@ -21,10 +21,10 @@ const {
   getBuilderPrivacyState: vi.fn(),
   loggerError: vi.fn(),
   rotateBuilderShareToken: vi.fn(),
-  verifyAuth: vi.fn(),
+  verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/lib/auth", () => ({ verifyAuth }));
+vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/services/builderIdentityService", () => ({
   BuilderIdentityError,
   changeBuilderPrivacy,
@@ -59,7 +59,7 @@ function malformedRequest(body: string): Request {
 describe("POST /api/builder/me/privacy", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    verifyAuth.mockResolvedValue(decoded);
+    verifyBuilderSubject.mockResolvedValue(decoded);
     changeBuilderPrivacy.mockImplementation(
       async (_uid: string, privacy: string) => ({ privacy }),
     );
@@ -71,7 +71,7 @@ describe("POST /api/builder/me/privacy", () => {
   });
 
   it("requires authentication before reading the builder", async () => {
-    verifyAuth.mockResolvedValue(null);
+    verifyBuilderSubject.mockResolvedValue(null);
 
     const response = await POST(request({ privacy: "public" }));
 

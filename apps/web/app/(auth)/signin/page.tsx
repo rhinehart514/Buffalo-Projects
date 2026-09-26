@@ -7,7 +7,7 @@ import { FocusShell } from "@/components/auth/FocusShell";
 import { Loader2 } from "@/icons";
 
 export const metadata: Metadata = {
-  title: "Sign in • Buffalo Projects",
+  title: "Sign in",
   description: "Sign in to your Buffalo Projects account.",
   robots: { index: false, follow: true },
 };

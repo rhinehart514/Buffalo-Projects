@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { CollectorFetcher, CollectorResponse } from "../types";
 import { fetchTextWithStatus } from "../http";
 import type { CollectorError } from "../http";
@@ -440,7 +441,9 @@ describe("public jobs collectors", () => {
       locationsText: "Buffalo, NY",
     });
     const fetcher: CollectorFetcher = async (_url, init) => {
-      const { offset } = JSON.parse(String(init?.body)) as { offset: number };
+      const { offset } = z
+        .object({ offset: z.number() })
+        .parse(JSON.parse(String(init?.body)));
       return jsonResponse({
         total: offset === 0 ? 3 : 0,
         jobPostings: [row(offset), row(offset + 1)].filter(

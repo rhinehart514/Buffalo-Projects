@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative } from "node:path";
 import { promisify } from "node:util";
@@ -12,12 +12,18 @@ import {
   appendEvidenceMarkdown,
   appendMilestoneMarkdown,
   examplesForTemplate,
+  localDateString,
   projectFromMarkdown,
   projectTemplateTypes,
 } from "@buffalo/projectmd";
-import { projectSchema, type ProjectTemplateType } from "@buffalo/schema";
+import {
+  projectResponseSchema,
+  projectSchema,
+  type ProjectTemplateType,
+} from "@buffalo/schema";
 import type { CliOptions } from "./cliOptions.js";
 import { createHttpProjectSyncRepository } from "./hostedRepositories.js";
+import { boundedFetch } from "./http.js";
 import { lintProject } from "./localCommands.js";
 import {
   displayUrl,
@@ -30,7 +36,6 @@ import {
   exists,
   hash,
   hostedBaseUrl,
-  localDateString,
   readAuthToken,
   readConfig,
   readOptional,
@@ -501,6 +506,54 @@ export async function diffProject(options: CliOptions): Promise<number> {
   return diff.length ? 1 : 0;
 }
 
+async function createHostedProjectForPush(
+  markdown: string,
+  baseUrl: string,
+  token: string | undefined,
+): Promise<string> {
+  const project = projectSchema.parse(projectFromMarkdown(markdown));
+  const operationId = createHash("sha256")
+    .update(
+      ["buffalo-cli-project", cwdPath(), project.title, project.githubRepoUrl ?? ""].join("\n"),
+    )
+    .digest("hex");
+  const headers = new Headers({
+    "content-type": "application/json",
+    "Idempotency-Key": `mcp:${operationId}`,
+  });
+  if (token) headers.set("authorization", `Bearer ${token}`);
+  const response = await boundedFetch(
+    `${baseUrl.replace(/\/+$/g, "")}/api/builder/projects`,
+    {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        title: project.title,
+        description: project.description || undefined,
+        privacy: project.privacy,
+        stage: project.stage,
+        category: project.category,
+        primarySkills: (project.primarySkills ?? []).slice(0, 8),
+        proofStatements: (project.proofStatements ?? []).slice(0, 4),
+        currentAsk: project.currentAsk,
+        projectUrl: project.projectUrl,
+        githubRepoUrl: project.githubRepoUrl,
+        coverImageUrl: project.coverImageUrl,
+        evidenceBindings: {
+          customUrls: project.evidenceBindings?.customUrls ?? [],
+        },
+      }),
+    },
+  );
+  if (!response.ok) {
+    throw new Error(
+      `Could not create a hosted project (HTTP ${response.status}).`,
+    );
+  }
+  const created = projectResponseSchema.parse(await response.json());
+  return created.project.id;
+}
+
 export async function pushProject(options: CliOptions): Promise<number> {
   const { inputPath, markdown } = await readProjectMarkdown();
   const state = await readState();
@@ -508,10 +561,20 @@ export async function pushProject(options: CliOptions): Promise<number> {
   const token = await readAuthToken(config);
   const baseUrl = hostedBaseUrl(options, config);
   const remotePath = baseUrl ?? resolveRemotePath(options, state);
+  let hostedProjectId = state?.projectId;
+  let createdHostedProject = false;
+  if (baseUrl && !hostedProjectId) {
+    hostedProjectId = await createHostedProjectForPush(
+      markdown,
+      baseUrl,
+      token,
+    );
+    createdHostedProject = true;
+  }
   const repository = baseUrl
     ? createHttpProjectSyncRepository({
         baseUrl,
-        projectId: stateProjectId(state),
+        projectId: hostedProjectId ?? stateProjectId(state),
         token,
       })
     : null;
@@ -521,10 +584,25 @@ export async function pushProject(options: CliOptions): Promise<number> {
     : await readOptional(remotePath);
   const remoteHash =
     remoteSnapshot?.hash ?? (remoteMarkdown ? hash(remoteMarkdown) : null);
+  const lastPulledHash =
+    state?.lastPulledHash ??
+    (createdHostedProject && remoteSnapshot ? remoteHash : null);
+
+  if (createdHostedProject && hostedProjectId) {
+    await writeState({
+      projectId: hostedProjectId,
+      syncState: "local-only",
+      lastPushedHash: null,
+      lastPulledHash,
+      localHash: hash(markdown),
+      remotePath,
+      remoteHash,
+    });
+  }
 
   const decision = decideProjectPush({
     remoteHash,
-    lastPulledHash: state?.lastPulledHash,
+    lastPulledHash,
     force: options.force,
   });
 
@@ -542,9 +620,9 @@ export async function pushProject(options: CliOptions): Promise<number> {
 
   const localHash = hash(markdown);
   const pushed = repository
-    ? await repository.write(markdown, {
+      ? await repository.write(markdown, {
         force: options.force,
-        lastPulledHash: state?.lastPulledHash,
+        lastPulledHash,
       })
     : null;
 
@@ -555,7 +633,7 @@ export async function pushProject(options: CliOptions): Promise<number> {
 
   const syncedHash = pushed?.hash ?? localHash;
   await writeState({
-    projectId: state?.projectId ?? randomUUID(),
+    projectId: hostedProjectId ?? state?.projectId ?? randomUUID(),
     syncState: "synced",
     lastPushedHash: syncedHash,
     lastPulledHash: syncedHash,

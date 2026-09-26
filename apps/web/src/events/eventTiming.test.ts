@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseLocalEventTiming } from "./eventTiming";
+import { eventOccurrenceDates, parseLocalEventTiming } from "./eventTiming";
 
 describe("parseLocalEventTiming", () => {
   it("extracts a same-day Buffalo-local time range", () => {
@@ -50,5 +50,16 @@ describe("parseLocalEventTiming", () => {
       startMinutes: null,
       endMinutes: null,
     });
+  });
+
+  it("distinguishes a continuous range from a list of sessions", () => {
+    expect(eventOccurrenceDates("2026-10-05 to 2026-10-09")).toEqual([
+      "2026-10-05",
+    ]);
+    expect(eventOccurrenceDates("2026-05-13; 2026-09-16; 2026-11-04")).toEqual([
+      "2026-05-13",
+      "2026-09-16",
+      "2026-11-04",
+    ]);
   });
 });

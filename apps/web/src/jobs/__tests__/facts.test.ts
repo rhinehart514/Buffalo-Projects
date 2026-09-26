@@ -1,4 +1,3 @@
-import type { Question, Questions } from "@typesafe-ai/sdk";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -14,7 +13,7 @@ import type { PublishedJob } from "../schema";
 import type { RawJobPosting } from "../types";
 
 import type { ExtractionCache } from "@/services/groundedExtraction";
-import type { JevRunner } from "@/services/jev";
+import { fakeJev as makeFakeJev } from "@/test/fakeJev";
 
 const DESCRIPTION = `<p>Rich's has annual sales of $5.9 billion and over 75 years of history.</p>
 <h2>Requirements</h2>
@@ -32,67 +31,63 @@ const DESCRIPTION = `<p>Rich's has annual sales of $5.9 billion and over 75 year
 <p>Pay: $24.50 - $29.00 per hour. Sign-on bonus of $1,000.</p>`;
 
 /** What a careful reader would answer, keyed by the span Jev is shown. */
-const YES: Record<string, number> = {
-  "$24.50 - $29.00": 0.85,
-  "$1,000": 0.04,
-  "$5.9 billion": 0.02,
-  "2+ years": 0.9,
-  "4 years": 0.8,
-  "18 years": 0.03,
-  "75 years": 0.01,
-  Excel: 0.95,
-  CNC: 0.9,
-  "Blueprint reading": 0.9,
-  blueprints: 0.7,
-  "October 15, 2026": 0.93,
-};
+const YES = new Map<string, number>(
+  Object.entries({
+    "$24.50 - $29.00": 0.85,
+    "$1,000": 0.04,
+    "$5.9 billion": 0.02,
+    "2+ years": 0.9,
+    "4 years": 0.8,
+    "18 years": 0.03,
+    "75 years": 0.01,
+    Excel: 0.95,
+    CNC: 0.9,
+    "Blueprint reading": 0.9,
+    blueprints: 0.7,
+    "October 15, 2026": 0.93,
+  }),
+);
 
-const REQUIREMENT: Record<string, string> = {
-  Excel: "required",
-  "Blueprint reading": "preferred",
-  blueprints: "mentioned",
-  CNC: "mentioned",
-};
+const REQUIREMENT = new Map<string, string>(
+  Object.entries({
+    Excel: "required",
+    "Blueprint reading": "preferred",
+    blueprints: "mentioned",
+    CNC: "mentioned",
+  }),
+);
 
 /** A Jev stand-in that answers from the tables above and counts calls. */
 function fakeJev() {
-  let calls = 0;
-  const run = ((request: { questions: Questions }) => {
-    calls += 1;
+  const jev = makeFakeJev((request) => {
     const answers = Object.fromEntries(
-      Object.entries(request.questions).map(
-        ([name, question]: [string, Question]) => {
-          const span =
-            /\("([^"]*)"\)/.exec(String(question.instructions))?.[1] ?? "";
-          if (question.type !== "choice") {
-            const yes = name.endsWith("_prefer") ? 0.5 : (YES[span] ?? 0.01);
-            return [name, { type: "noul", noul: yes }];
-          }
-          const labels = Object.keys(question.criteria);
-          const label = labels.includes("hour")
-            ? "hour"
-            : (REQUIREMENT[span] ?? "mentioned");
-          return [
-            name,
-            {
-              type: "choice",
-              choice: label,
-              confidence: 0.9,
-              probabilities: Object.fromEntries(
-                labels.map((each) => [each, each === label ? 0.9 : 0.02]),
-              ),
-            },
-          ];
-        },
-      ),
+      Object.entries(request.questions).map(([name, question]) => {
+        const span =
+          /\("([^"]*)"\)/.exec(String(question.instructions))?.[1] ?? "";
+        if (question.type !== "choice") {
+          const yes = name.endsWith("_prefer") ? 0.5 : (YES.get(span) ?? 0.01);
+          return [name, { type: "noul", noul: yes }];
+        }
+        const labels = Object.keys(question.criteria);
+        const label = labels.includes("hour")
+          ? "hour"
+          : (REQUIREMENT.get(span) ?? "mentioned");
+        return [
+          name,
+          {
+            type: "choice",
+            choice: label,
+            confidence: 0.9,
+            probabilities: Object.fromEntries(
+              labels.map((each) => [each, each === label ? 0.9 : 0.02]),
+            ),
+          },
+        ];
+      }),
     );
-    return Promise.resolve({
-      model: "jev-test",
-      answers,
-      usage: { input_tokens: 500, output_tokens: 50 },
-    });
-  }) as unknown as JevRunner;
-  return { run, calls: () => calls };
+    return answers;
+  });
+  return { run: jev.run, calls: () => jev.calls.mock.calls.length };
 }
 
 function memoryCache(): ExtractionCache {
@@ -187,10 +182,8 @@ describe("description facts", () => {
     const scores = await scoreJobFacts(
       { ...INPUT, description: "<p>Annual salary: $56,000 - $76,000</p>" },
       {
-        run: (async (request: { questions: Questions }) => ({
-          model: "jev-test",
-          usage: { input_tokens: 1, output_tokens: 1 },
-          answers: Object.fromEntries(
+        run: makeFakeJev((request) =>
+          Object.fromEntries(
             Object.entries(request.questions).map(([name, question]) =>
               question.type === "choice"
                 ? [
@@ -211,7 +204,7 @@ describe("description facts", () => {
                 : [name, { type: "noul", noul: 0.9 }],
             ),
           ),
-        })) as unknown as JevRunner,
+        ).run,
       },
     );
     expect(selectJobFacts(scores!).pay?.value.period).toBe("year");
@@ -260,7 +253,7 @@ describe("refreshing job facts", () => {
       read: 1,
       calls: 4,
       cacheHits: 0,
-      inputTokens: 2_000,
+      inputTokens: 400,
       gained: { pay: 1, experience: 1, deadline: 1, skills: 1 },
       coverage: { pay: 1, experience: 1, deadline: 1, skills: 1 },
     });
@@ -295,7 +288,9 @@ describe("refreshing job facts", () => {
     expect(offline.jobs[0]!.facts).toEqual(previous[0]!.facts);
 
     const failing = await refreshJobFacts([changed], previous, {
-      run: (() => Promise.reject(new Error("503"))) as unknown as JevRunner,
+      run: async () => {
+        throw new Error("503");
+      },
       now,
     });
     expect(failing.report.failed).toBe(1);

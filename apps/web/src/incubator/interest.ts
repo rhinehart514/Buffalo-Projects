@@ -20,6 +20,8 @@ import {
   type QueryDocumentSnapshot,
 } from "firebase-admin/firestore";
 
+import { ensureCohortSignupAccount } from "./signupAccount";
+
 import { adminDb } from "@/services/firebaseAdmin";
 
 const COLLECTION = "cohortInterest";
@@ -104,8 +106,16 @@ export async function submitCohortInterest(
     const existing = await transaction.get(ref);
     const existingStatus = existing.data()?.["status"] as string | undefined;
     const isNew = !existing.exists;
-    const resubscribed = existing.exists && existingStatus === "unsubscribed";
+    const resubscribed = false;
     if (existingStatus === "active") {
+      return {
+        isNew: false,
+        resubscribed: false,
+        verificationRequired: false,
+        shouldSendVerification: false,
+      };
+    }
+    if (existingStatus === "unsubscribed") {
       return {
         isNew: false,
         resubscribed: false,
@@ -127,11 +137,11 @@ export async function submitCohortInterest(
         ...(availability ? { availability } : {}),
         ...(groups ? { groups } : {}),
         source,
-        status: "active",
-        communicationConsentRequested: FieldValue.delete(),
-        communicationConsentRequestedAt: FieldValue.delete(),
-        communicationConsent,
-        communicationConsentAt: now,
+        status: "pending",
+        communicationConsentRequested: communicationConsent,
+        communicationConsentRequestedAt: now,
+        communicationConsent: FieldValue.delete(),
+        communicationConsentAt: FieldValue.delete(),
         planningTokenHash,
         updatedAt: now,
         unsubscribedAt: null,
@@ -143,8 +153,8 @@ export async function submitCohortInterest(
     return {
       isNew,
       resubscribed,
-      verificationRequired: false,
-      shouldSendVerification: false,
+      verificationRequired: true,
+      shouldSendVerification: true,
       planningToken,
     };
   });
@@ -222,29 +232,34 @@ export async function saveCohortInterestPlanning(
 /** Activate communication only after the mailbox owner confirms the link. */
 export async function confirmCohortInterest(id: string): Promise<boolean> {
   const ref = adminDb.collection(COLLECTION).doc(id);
-  return adminDb.runTransaction(async (transaction) => {
+  const result = await adminDb.runTransaction(async (transaction) => {
     const existing = await transaction.get(ref);
     if (!existing.exists) {
-      return false;
+      return { confirmed: false, email: null };
     }
-    const status = existing.data()?.["status"] as string | undefined;
+    const data = existing.data();
+    const status = data?.["status"] as string | undefined;
     if (status === "active") {
-      return true;
+      return { confirmed: true, email: data?.["email"] as string | undefined };
     }
     if (status !== "pending") {
-      return false;
+      return { confirmed: false, email: null };
     }
     const now = FieldValue.serverTimestamp();
     transaction.update(ref, {
       status: "active",
-      communicationConsent: true,
+      communicationConsent: data?.["communicationConsentRequested"] === true,
       communicationConsentAt: now,
       communicationConsentRequested: FieldValue.delete(),
       communicationConsentRequestedAt: FieldValue.delete(),
       updatedAt: now,
     });
-    return true;
+    return { confirmed: true, email: data?.["email"] as string | undefined };
   });
+  if (result.confirmed && result.email) {
+    await ensureCohortSignupAccount(result.email);
+  }
+  return result.confirmed;
 }
 
 /** Whether `email` has a live signup (pending or confirmed) for the weekly night. */
@@ -299,13 +314,6 @@ export async function unsubscribeCohortInterest(id: string): Promise<boolean> {
     });
     return true;
   });
-}
-
-export async function resubscribeCohortInterest(
-  input: CohortInterestSubmission,
-  source: CohortInterestSource = "open_cohorts_landing",
-): Promise<SubmitCohortInterestResult> {
-  return submitCohortInterest(input, source);
 }
 
 function asDate(value: unknown): Date {

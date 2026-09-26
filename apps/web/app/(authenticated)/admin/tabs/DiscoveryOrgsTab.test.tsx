@@ -2,10 +2,6 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/getIdToken", () => ({
-  getIdToken: vi.fn().mockResolvedValue("admin-token"),
-}));
-
 import { DiscoveryOrgsTab } from "./DiscoveryOrgsTab";
 
 const org = {
@@ -46,7 +42,7 @@ describe("DiscoveryOrgsTab", () => {
 
   it("creates an organization and presents the one-time key", async () => {
     const user = userEvent.setup();
-    render(<DiscoveryOrgsTab />);
+    render(<DiscoveryOrgsTab getToken={async () => "admin-token"} />);
 
     expect(await screen.findByText("Acme")).toBeVisible();
     await user.type(

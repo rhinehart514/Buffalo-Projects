@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 
-import { cohortFetch } from "./CohortConnections";
 import { CohortChoice } from "./CohortWorkPanel";
 
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
+import { clientRequest } from "@/lib/clientRequest";
 
 export function ParticipantActions({
   cohortId,
@@ -32,14 +32,14 @@ export function ParticipantActions({
     setPending(true);
     setError(null);
     try {
-      await cohortFetch(
+      await clientRequest(
         `/api/manage/cohorts/${cohortId}/participants/${participantId}`,
         {
           method: action === "remove" ? "DELETE" : "PATCH",
           body: JSON.stringify({
             schemaVersion: 1,
             expectedRevision: revision,
-            ...(action === "role" ? { role: selected } : {}),
+            role: action === "role" ? selected : undefined,
           }),
         },
       );

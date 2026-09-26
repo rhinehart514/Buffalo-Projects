@@ -7,7 +7,7 @@
 
 import * as chrono from "chrono-node";
 
-import type { PageBlock } from "./pageBlocks";
+import type { PageBlock } from "./pageEventContracts";
 
 import {
   canonicalIdentityKey,

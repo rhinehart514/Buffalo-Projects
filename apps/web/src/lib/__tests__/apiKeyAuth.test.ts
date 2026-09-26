@@ -37,7 +37,7 @@ describe("verifyApiKey", () => {
   });
 
   it("returns the matching active builder identity", async () => {
-    matchingBuilder({ email: "builder@example.com", status: "active" });
+    matchingBuilder({ email: "builder@example.com", status: "active", apiKeyExpiresAt: new Date(Date.now() + 60_000).toISOString() });
 
     await expect(verifyApiKey(request())).resolves.toEqual({
       uid: "builder-1",
@@ -59,6 +59,8 @@ describe("verifyApiKey", () => {
 
   it("rejects an expired or malformed key expiry", async () => {
     for (const apiKeyExpiresAt of [
+      undefined,
+      null,
       new Date(Date.now() - 1_000).toISOString(),
       "not-a-timestamp",
     ]) {

@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
-  accountSpy,
   enforceSpy,
   loggerErrorSpy,
   loggerWarnSpy,
@@ -9,7 +8,6 @@ const {
   submitSpy,
   verificationSpy,
 } = vi.hoisted(() => ({
-  accountSpy: vi.fn().mockResolvedValue(undefined),
   enforceSpy: vi.fn().mockResolvedValue(null),
   loggerErrorSpy: vi.fn(),
   loggerWarnSpy: vi.fn(),
@@ -26,10 +24,6 @@ vi.mock("@/lib/rateLimit", () => ({
 vi.mock("@/incubator/interest", () => ({
   saveCohortInterestPlanning: savePlanningSpy,
   submitCohortInterest: submitSpy,
-}));
-
-vi.mock("@/incubator/signupAccount", () => ({
-  ensureCohortSignupAccount: accountSpy,
 }));
 
 vi.mock("@/incubator/interestEmail", () => ({
@@ -83,15 +77,14 @@ describe("POST /api/cohort-interest", () => {
     vi.clearAllMocks();
     vi.stubEnv("COHORT_INTEREST_ENABLED", undefined);
     enforceSpy.mockResolvedValue(null);
-    accountSpy.mockResolvedValue(undefined);
     submitSpy.mockResolvedValue({
       ok: true,
       id: "ci_opaque",
       email: "builder@example.com",
       isNew: true,
       resubscribed: false,
-      verificationRequired: false,
-      shouldSendVerification: false,
+      verificationRequired: true,
+      shouldSendVerification: true,
       planningToken: "planning-receipt",
     });
   });
@@ -119,7 +112,6 @@ describe("POST /api/cohort-interest", () => {
           "Cohort signup is temporarily unavailable. Please check back later.",
       });
       expect(submitSpy).not.toHaveBeenCalled();
-      expect(accountSpy).not.toHaveBeenCalled();
       expect(savePlanningSpy).not.toHaveBeenCalled();
       expect(verificationSpy).not.toHaveBeenCalled();
       expect(enforceSpy).not.toHaveBeenCalled();
@@ -151,17 +143,16 @@ describe("POST /api/cohort-interest", () => {
     expect(submitSpy).not.toHaveBeenCalled();
   });
 
-  it("allows a retry when account provisioning fails without activating interest", async () => {
-    accountSpy.mockRejectedValueOnce(new Error("Auth unavailable"));
+  it("reports email delivery failure so the submitter can retry", async () => {
+    verificationSpy.mockResolvedValueOnce({ sent: false, error: "smtp_unavailable" });
     const input = { email: "builder@example.com", communicationConsent: true };
     const failed = await POST(request(input));
-    expect(failed.status).toBe(500);
-    expect(submitSpy).not.toHaveBeenCalled();
-    expect(verificationSpy).not.toHaveBeenCalled();
+    expect(failed.status).toBe(503);
+    expect(submitSpy).toHaveBeenCalledOnce();
 
     const retried = await POST(request(input));
     expect(retried.status).toBe(200);
-    expect(submitSpy).toHaveBeenCalledOnce();
+    expect(submitSpy).toHaveBeenCalledTimes(2);
     const body = await retried.json();
     expect(body).not.toHaveProperty("customToken");
     expect(body).not.toHaveProperty("uid");
@@ -188,8 +179,7 @@ describe("POST /api/cohort-interest", () => {
       },
       "open_cohorts_landing",
     );
-    expect(accountSpy).toHaveBeenCalledWith("builder@example.com");
-    expect(verificationSpy).not.toHaveBeenCalled();
+    expect(verificationSpy).toHaveBeenCalledWith({ id: "ci_opaque", email: "builder@example.com" });
     expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 
@@ -426,19 +416,15 @@ describe("POST /api/cohort-interest", () => {
     expect(verificationSpy).not.toHaveBeenCalled();
   });
 
-  it("does not depend on verification email delivery", async () => {
+  it("does not report success when verification mail throws", async () => {
     verificationSpy.mockRejectedValue(new Error("SMTP unavailable"));
 
     const response = await POST(
       request({ email: "builder@example.com", communicationConsent: true }),
     );
 
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({
-      success: true,
-      planningToken: "planning-receipt",
-    });
-    expect(verificationSpy).not.toHaveBeenCalled();
-    expect(loggerWarnSpy).not.toHaveBeenCalled();
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({ error: "Could not send confirmation email" });
+    expect(verificationSpy).toHaveBeenCalled();
   });
 });

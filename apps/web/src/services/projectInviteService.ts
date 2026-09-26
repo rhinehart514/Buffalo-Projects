@@ -32,7 +32,6 @@ const persistedInviteSchema = z.object({
   projectId: z.string().min(1),
   ownerId: z.string().min(1),
   inviterId: z.string().min(1),
-  inviteeEmail: z.string().optional(),
   inviteToken: z.string().min(1).optional(),
   role: projectRoleSchema,
   kind: z.enum(["collaborator", "co_owner"]).default("collaborator"),
@@ -77,7 +76,6 @@ function toInvite(doc: DocumentSnapshot): ProjectInvite | null {
     projectId: data["projectId"],
     ownerId: data["ownerId"],
     inviterId: data["inviterId"],
-    inviteeEmail: data["inviteeEmail"],
     inviteToken: data["inviteToken"],
     role: data["role"],
     kind: data["kind"],
@@ -484,40 +482,4 @@ export async function declineInvite(
   }
 
   return { success: true };
-}
-
-/**
- * List pending invites sent to an email address.
- */
-export async function listPendingInvitesForUser(
-  email: string,
-): Promise<ProjectInvite[]> {
-  const snap = await invitesRef()
-    .where("inviteeEmail", "==", email.toLowerCase().trim())
-    .where("status", "==", "pending")
-    .orderBy("createdAt", "desc")
-    .get();
-
-  const invites = snap.docs.flatMap((doc) => {
-    const invite = toInvite(doc);
-    return invite ? [invite] : [];
-  });
-
-  // Filter out expired invites (and update them)
-  const valid: ProjectInvite[] = [];
-  for (const invite of invites) {
-    if (isExpired(invite)) {
-      const currentInvite = await refreshInviteExpiry(
-        invite.id,
-        invite.ownerId,
-      );
-      if (currentInvite?.status === "pending") {
-        valid.push(currentInvite);
-      }
-    } else {
-      valid.push(invite);
-    }
-  }
-
-  return valid;
 }
