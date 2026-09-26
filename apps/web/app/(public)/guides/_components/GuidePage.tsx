@@ -93,14 +93,14 @@ export function GuidePage({
           <h1 className={reading["title"]}>{title}</h1>
           <p className={reading["introduction"]}>{answer}</p>
         </div>
-        <aside className="border-t border-[var(--bp-border-strong)] pt-4 lg:border-t-0 lg:pt-0">
+        <div className="border-t border-[var(--bp-border-strong)] pt-4 lg:border-t-0 lg:pt-0">
           <p className="eyebrow">Last reviewed</p>
           <p className="mt-3 text-[13px] text-[var(--bp-text)]">{reviewed}</p>
           <p className="mt-4 text-[12px] leading-5 text-[var(--bp-text-muted)]">
             Published by Buffalo Projects. Source-linked guidance for Buffalo
             and Western New York.
           </p>
-        </aside>
+        </div>
       </header>
 
       <div className="mt-16 max-w-[68ch] space-y-12 text-[16px] leading-8 text-[var(--bp-text-muted)]">

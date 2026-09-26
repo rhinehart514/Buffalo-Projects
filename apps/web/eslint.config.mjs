@@ -77,6 +77,31 @@ export default [
       ...(tsRecommended.rules ?? {}),
       ...(tsTypeChecked.rules ?? {}),
       ...(react.configs.recommended?.rules ?? {}),
+      ...jsxA11y.flatConfigs.strict.rules,
+      "jsx-a11y/label-has-associated-control": [
+        "error",
+        {
+          controlComponents: [
+            "Input",
+            "Textarea",
+            "Select",
+            "Checkbox",
+            "Switch",
+          ],
+          depth: 3,
+        },
+      ],
+      // Only flag autoFocus on raw DOM elements. Component props are passed
+      // for dialogs and single-field steps, where focus placement is intended.
+      "jsx-a11y/no-autofocus": ["error", { ignoreNonDOM: true }],
+      // Base UI render props (`render={<a href />}`) receive their content from
+      // the wrapping component. The axe sweep checks link names at runtime.
+      "jsx-a11y/anchor-has-content": "off",
+      // Scrollable code blocks must be keyboard focusable to be scrolled.
+      "jsx-a11y/no-noninteractive-tabindex": [
+        "error",
+        { tags: ["pre"], roles: ["tabpanel"] },
+      ],
       "react/react-in-jsx-scope": "off",
       "react/prop-types": "off",
       "react/no-unescaped-entities": "warn",
@@ -117,7 +142,6 @@ export default [
       "no-var": "error",
       eqeqeq: ["error", "always", { null: "ignore" }],
       curly: ["error", "all"],
-      "jsx-a11y/anchor-is-valid": "warn",
     },
   }, // Test overrides
   {

@@ -47,14 +47,14 @@ export default function AboutPage() {
             reasonably attempt before.
           </p>
         </div>
-        <aside className={styles["principles"]}>
+        <div className={styles["principles"]}>
           <p className="eyebrow">Built here. For people here.</p>
           <p className="mt-3 text-[13px] leading-6 text-[var(--bp-text-muted)]">
             Everything Buffalo Projects provides to an individual is free. Your
             work stays yours. Organizations and Space operators keep control of
             what they offer.
           </p>
-        </aside>
+        </div>
       </header>
 
       <div className={styles["story"]}>
