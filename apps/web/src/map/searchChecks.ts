@@ -18,11 +18,9 @@ import type { PublicMapItem, PublicMapOpening } from "./types";
 
 const NOT_PUBLISHED = "Location not published";
 
-const VALUE_LABELS: Readonly<Record<string, string>> = { onsite: "On site" };
-
 function listLabel(values: readonly string[]): string {
   return values
-    .map((value) => VALUE_LABELS[value] ?? formatSearchValue(value))
+    .map((value) => (value === "onsite" ? "On site" : formatSearchValue(value)))
     .join(" or ");
 }
 

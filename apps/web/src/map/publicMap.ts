@@ -1,7 +1,6 @@
 import type {
   PublicMapGeometry,
   PublicMapItem,
-  PublicMapOpeningAttributes,
   PublicMapPlacement,
   PublicMapSpaceReference,
 } from "./types";
@@ -12,8 +11,9 @@ import type {
   BuffaloNowEvent as PublicMapEventInput,
   BuffaloNowJob as PublicMapJobInput,
 } from "@/queries/buffaloNow";
+import type { PublicOpeningAttributes } from "@/queries/publicJobProjectionContract";
 
-const NO_ATTRIBUTES: PublicMapOpeningAttributes = {
+const NO_ATTRIBUTES: PublicOpeningAttributes = {
   workMode: null,
   degree: null,
   seniority: null,
