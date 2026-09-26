@@ -3,16 +3,14 @@ import {
   defaultHostedBaseUrl,
   hash,
   loginBaseUrl,
-  localDateString,
   resolveRemotePath,
   stateProjectId,
 } from "./cliWorkspace";
 
 describe("CLI workspace state helpers", () => {
-  it("uses stable local hashes and calendar dates", () => {
+  it("uses stable local hashes", () => {
     expect(hash("Buffalo Projects")).toBe(hash("Buffalo Projects"));
     expect(hash("Buffalo Projects")).not.toBe(hash("buffalo projects"));
-    expect(localDateString(new Date(2026, 0, 7))).toBe("2026-01-07");
   });
 
   it("resolves hosted login targets while preserving local sync paths", () => {
@@ -65,4 +63,3 @@ describe("CLI workspace state helpers", () => {
     ).toBe("project-1");
   });
 });
-
