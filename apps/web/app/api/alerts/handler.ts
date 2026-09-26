@@ -12,7 +12,7 @@ import { describeIntent } from "@/map/publicSearch";
 import type { InterpretedPublicSearch } from "@/map/publicSearchJev";
 
 const headers = { "Cache-Control": "private, no-store" };
-const json = (data: unknown, status = 200) =>
+const json = (data: AlertsView | { error: string }, status = 200) =>
   NextResponse.json(data, { status, headers });
 
 interface AlertsDependencies {

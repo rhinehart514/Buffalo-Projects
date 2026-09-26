@@ -39,6 +39,8 @@ import {
 import styles from "./PublicMapShell.module.css";
 import { RotatingSearchHint } from "./RotatingSearchHint";
 import type { PublicSearchResponse } from "./searchContract";
+import { SearchSuggestions, suggestionOptionId } from "./SearchSuggestions";
+import { searchSuggestions, type SearchSuggestion } from "./suggestSearches";
 import type {
   PublicMapBounds,
   PublicMapFieldItem,
@@ -47,6 +49,7 @@ import type {
 } from "./types";
 import { useMapIntroduction } from "./useMapIntroduction";
 import { useMapSearch } from "./useMapSearch";
+import { useRecentSearches } from "./useRecentSearches";
 import { useSavedMapItems } from "./useSavedMapItems";
 import { publicMapItemLayers, readPublicMapView } from "./view";
 
@@ -319,6 +322,52 @@ function eventScopeEmptyCopy(scope: EventTimeScope) {
       };
   }
 }
+
+/**
+ * How far the results panel floats over the map's left edge. On wide screens
+ * the map runs full width under a glass rail; elsewhere nothing overlaps.
+ */
+function useMapOcclusion(panelRef: RefObject<HTMLElement | null>): number {
+  const [occluded, setOccluded] = useState(0);
+  useEffect(() => {
+    const panel = panelRef.current;
+    const stage = panel?.parentElement?.querySelector<HTMLElement>(
+      "[data-bp-map-stage]",
+    );
+    if (!panel || !stage) {
+      return;
+    }
+    const measure = () => {
+      const panelBox = panel.getBoundingClientRect();
+      const stageBox = stage.getBoundingClientRect();
+      const floats =
+        !panel.hidden &&
+        window.getComputedStyle(panel).visibility !== "hidden" &&
+        panelBox.left < stageBox.left + stageBox.width / 2 &&
+        panelBox.right > stageBox.left &&
+        panelBox.right < stageBox.right;
+      setOccluded(floats ? Math.round(panelBox.right - stageBox.left) : 0);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    observer.observe(stage);
+    const mutations = new MutationObserver(measure);
+    mutations.observe(panel.parentElement ?? panel, {
+      attributes: true,
+      attributeFilter: ["data-display", "hidden", "data-introduction"],
+      subtree: false,
+    });
+    mutations.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+    };
+  }, [panelRef]);
+  return occluded;
+}
+
+const SUGGESTIONS_ID = "map-search-suggestions";
 
 /** Counts what an answered search matched, not everything its markers hold. */
 function answeredCountLabel(results: PublicSearchResponse["results"]): string {
@@ -678,7 +727,18 @@ function Inspector({
           data-bp-inspector-media
           data-kind={item.kind}
         >
-          <Image src={item.image.src} alt={item.image.alt} fill sizes="360px" />
+          {item.kind === "event" ? (
+            // Flyers carry their own type: show them whole on a blur of themselves.
+            <Image
+              className={styles["inspectorBackdrop"]}
+              src={item.image.src}
+              alt=""
+              aria-hidden
+              fill
+              sizes="120px"
+            />
+          ) : null}
+          <Image src={item.image.src} alt={item.image.alt} fill sizes="420px" />
         </div>
       ) : null}
 
@@ -867,6 +927,10 @@ export function PublicMapShell({
   const [layers, setLayers] = useState<PublicMapLayer[]>(initialView.layers);
   const [query, setQuery] = useState(initialView.query);
   const [composerFocused, setComposerFocused] = useState(false);
+  const recentSearches = useRecentSearches();
+  // -1: nothing chosen yet, so Enter asks exactly what was typed.
+  const [suggestionIndex, setSuggestionIndex] = useState(-1);
+  const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
   const deferredQuery = useDeferredValue(query);
   const search = useMapSearch();
   const savedRequested = searchParams.has("saved") && !cohortsRequested;
@@ -897,6 +961,8 @@ export function PublicMapShell({
   function setCohortsOpen(open: boolean) {
     setMapPanel(open ? "cohorts" : null);
   }
+  const workspaceRef = useRef<HTMLElement>(null);
+  const occludedLeft = useMapOcclusion(workspaceRef);
   const [displayMode, setDisplayMode] = useState<"split" | "list" | "map">(
     "split",
   );
@@ -1080,6 +1146,26 @@ export function PublicMapShell({
     search.state.status === "idle" || savedOnly || !query.trim()
       ? null
       : search.state;
+  // Each new answer starts at its filters, not wherever the last one was read.
+  const answerListRef = useRef<HTMLDivElement>(null);
+  const answerStatus = answer?.status;
+  useEffect(() => {
+    if (answerStatus === "loading" && answerListRef.current) {
+      answerListRef.current.scrollTop = 0;
+    }
+  }, [answerStatus]);
+  const suggestions = useMemo(
+    () => searchSuggestions(query, items, recentSearches.recent),
+    [items, query, recentSearches.recent],
+  );
+  const askedThis =
+    search.state.status !== "idle" && search.state.query === query.trim();
+  const suggestionsOpen =
+    composerFocused &&
+    !suggestionsDismissed &&
+    !askedThis &&
+    suggestions.length > 0;
+  const activeSuggestion = Math.min(suggestionIndex, suggestions.length - 1);
   const answeredIds = useMemo(
     () =>
       answer?.status === "ready"
@@ -1209,23 +1295,25 @@ export function PublicMapShell({
   const resultCountLabel =
     answer?.status === "ready"
       ? answeredCountLabel(answer.response.results)
-      : layers.length === 1 && layers[0] === "job"
-        ? `${openingCount.toLocaleString("en-US")} openings · ${resultItems.length.toLocaleString("en-US")} ${resultItems.length === 1 ? "organization" : "organizations"}`
-        : layers.length === 1 && layers[0] === "event"
-          ? `${eventCount.toLocaleString("en-US")} events`
-          : layers.length === 1 && layers[0] === "place"
-            ? `${placeCount.toLocaleString("en-US")} verified ${placeCount === 1 ? "place" : "places"}`
-            : [
-                openingCount
-                  ? `${openingCount.toLocaleString("en-US")} jobs`
-                  : null,
-                eventCount
-                  ? `${eventCount.toLocaleString("en-US")} events`
-                  : null,
-                "2 cohorts",
-              ]
-                .filter((value): value is string => Boolean(value))
-                .join(" · ");
+      : answer
+        ? ""
+        : layers.length === 1 && layers[0] === "job"
+          ? `${openingCount.toLocaleString("en-US")} openings · ${resultItems.length.toLocaleString("en-US")} ${resultItems.length === 1 ? "organization" : "organizations"}`
+          : layers.length === 1 && layers[0] === "event"
+            ? `${eventCount.toLocaleString("en-US")} events`
+            : layers.length === 1 && layers[0] === "place"
+              ? `${placeCount.toLocaleString("en-US")} verified ${placeCount === 1 ? "place" : "places"}`
+              : [
+                  openingCount
+                    ? `${openingCount.toLocaleString("en-US")} jobs`
+                    : null,
+                  eventCount
+                    ? `${eventCount.toLocaleString("en-US")} events`
+                    : null,
+                  "2 cohorts",
+                ]
+                  .filter((value): value is string => Boolean(value))
+                  .join(" · ");
 
   const syncUrl = useCallback(
     (next: {
@@ -1272,6 +1360,8 @@ export function PublicMapShell({
 
   function updateQuery(value: string) {
     introduction.dismiss();
+    setSuggestionsDismissed(false);
+    setSuggestionIndex(value.trim() ? 0 : -1);
     const nextQuery = value.slice(0, 240);
     setQuery(nextQuery);
     syncUrl({ query: nextQuery });
@@ -1282,15 +1372,31 @@ export function PublicMapShell({
     search.clear();
   }
 
-  function askMap() {
-    if (!query.trim()) {
+  function askFor(text: string) {
+    if (!text.trim()) {
       return;
     }
     introduction.dismiss();
     if (savedOnly) {
       setMapPanel(null);
     }
-    search.ask(query, layers);
+    setSuggestionsDismissed(true);
+    recentSearches.remember(text);
+    search.ask(text, layers);
+  }
+
+  function askMap() {
+    askFor(query);
+  }
+
+  function pickSuggestion(suggestion: SearchSuggestion) {
+    setSuggestionsDismissed(true);
+    if (suggestion.kind === "item") {
+      selectItem(suggestion.itemId);
+      return;
+    }
+    updateQuery(suggestion.query);
+    askFor(suggestion.query);
   }
 
   useEffect(() => {
@@ -1477,8 +1583,45 @@ export function PublicMapShell({
               type="search"
               value={query}
               onChange={(event) => updateQuery(event.target.value)}
-              onFocus={() => setComposerFocused(true)}
+              onFocus={() => {
+                setComposerFocused(true);
+                setSuggestionsDismissed(false);
+              }}
               onBlur={() => setComposerFocused(false)}
+              onKeyDown={(event) => {
+                if (!suggestionsOpen) {
+                  return;
+                }
+                const last = suggestions.length - 1;
+                if (event.key === "ArrowDown") {
+                  event.preventDefault();
+                  setSuggestionIndex(
+                    activeSuggestion >= last ? 0 : activeSuggestion + 1,
+                  );
+                } else if (event.key === "ArrowUp") {
+                  event.preventDefault();
+                  setSuggestionIndex(
+                    activeSuggestion <= 0 ? last : activeSuggestion - 1,
+                  );
+                } else if (
+                  event.key === "Enter" &&
+                  suggestions[activeSuggestion]
+                ) {
+                  event.preventDefault();
+                  pickSuggestion(suggestions[activeSuggestion]);
+                } else if (event.key === "Escape") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setSuggestionsDismissed(true);
+                }
+              }}
+              aria-autocomplete="list"
+              aria-controls={suggestionsOpen ? SUGGESTIONS_ID : undefined}
+              aria-activedescendant={
+                suggestionsOpen && activeSuggestion >= 0
+                  ? suggestionOptionId(SUGGESTIONS_ID, activeSuggestion)
+                  : undefined
+              }
               placeholder="Search Buffalo"
               aria-label="Search the Buffalo map"
               autoComplete="off"
@@ -1513,6 +1656,16 @@ export function PublicMapShell({
           ) : (
             <kbd aria-hidden>⌘ K</kbd>
           )}
+          {suggestionsOpen ? (
+            <SearchSuggestions
+              id={SUGGESTIONS_ID}
+              query={query}
+              suggestions={suggestions}
+              activeIndex={activeSuggestion}
+              onPick={pickSuggestion}
+              onHover={setSuggestionIndex}
+            />
+          ) : null}
         </form>
 
         <MapNavigation
@@ -1584,6 +1737,7 @@ export function PublicMapShell({
         />
       ) : null}
       <aside
+        ref={workspaceRef}
         hidden={introduction.open}
         className={styles["workspacePanel"]}
         aria-label="Buffalo map controls and results"
@@ -1604,6 +1758,7 @@ export function PublicMapShell({
             id="map-results"
             aria-label="Local results"
             data-result-state={visibleResults.length ? "ready" : "empty"}
+            data-answered={answer ? "true" : undefined}
             data-saved-only={savedOnly ? "true" : undefined}
             tabIndex={-1}
           >
@@ -1693,7 +1848,8 @@ export function PublicMapShell({
                 </div>
               ) : null}
               <div className={styles["resultToolbar"]}>
-                <span>{resultCountLabel || "No results"}</span>
+                {/* An answered search counts its own results beside its filters. */}
+                <span>{answer ? null : resultCountLabel || "No results"}</span>
                 <div
                   className={styles["viewControls"]}
                   role="group"
@@ -1722,11 +1878,14 @@ export function PublicMapShell({
                 </div>
               </div>
               {answer ? (
-                <div className={styles["resultsList"]}>
+                <div className={styles["resultsList"]} ref={answerListRef}>
                   <MapSearchResults
                     state={answer}
+                    layers={layers}
+                    selectedId={selectedId}
                     onSelect={selectItem}
                     onClarify={search.clarify}
+                    onRemove={search.remove}
                     onRetry={askMap}
                   />
                 </div>
@@ -1835,6 +1994,7 @@ export function PublicMapShell({
             onReady={handleMapReady}
             onUnavailable={handleMapUnavailable}
             onViewportChange={setViewportBounds}
+            occludedLeft={occludedLeft}
           />
         </div>
         <div className={styles["mapAtmosphere"]} aria-hidden />
