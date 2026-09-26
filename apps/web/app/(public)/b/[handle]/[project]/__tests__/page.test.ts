@@ -74,7 +74,7 @@ describe("project page metadata", () => {
 
     const metadata = await generateMetadata(baseProps);
 
-    expect(metadata.title).toBe("Project Not Found — Buffalo Projects");
+    expect(metadata.title).toBe("Project Not Found");
   });
 
   it("allows token-matched link-only project metadata", async () => {
@@ -93,7 +93,7 @@ describe("project page metadata", () => {
     });
 
     expect(metadata.title).toBe(
-      "Shared Project — Jordan Builder — Buffalo Projects",
+      "Shared Project — Jordan Builder",
     );
     expect(metadata.description).toBe(
       "Inspect this project with a link token.",
@@ -129,7 +129,7 @@ describe("project page metadata", () => {
 
     const metadata = await generateMetadata(props);
 
-    expect(metadata.title).toBe("Project Not Found — Buffalo Projects");
+    expect(metadata.title).toBe("Project Not Found");
     await expect(ProjectDetailPage(props)).rejects.toThrow();
   });
 
@@ -149,7 +149,7 @@ describe("project page metadata", () => {
 
     const metadata = await generateMetadata(baseProps);
 
-    expect(metadata.title).toBe("Project Not Found — Buffalo Projects");
+    expect(metadata.title).toBe("Project Not Found");
   });
 
   it("allows an exact project token even when the profile is private", async () => {
@@ -174,7 +174,7 @@ describe("project page metadata", () => {
     });
 
     expect(metadata.title).toBe(
-      "Shared Private Profile Project — Jordan Builder — Buffalo Projects",
+      "Shared Private Profile Project — Jordan Builder",
     );
     expect(metadata.openGraph?.url).toBe(
       "https://buffalo.test/b/jordan/project-1?token=project-token",
@@ -197,14 +197,14 @@ describe("project page metadata", () => {
     } as any);
 
     const blocked = await generateMetadata(baseProps);
-    expect(blocked.title).toBe("Project Not Found — Buffalo Projects");
+    expect(blocked.title).toBe("Project Not Found");
 
     const allowed = await generateMetadata({
       params: Promise.resolve({ handle: "jordan", project: "project-1" }),
       searchParams: Promise.resolve({ token: "profile-token" }),
     });
     expect(allowed.title).toBe(
-      "Profile Token Project — Jordan Builder — Buffalo Projects",
+      "Profile Token Project — Jordan Builder",
     );
     expect(allowed.openGraph?.url).toBe(
       "https://buffalo.test/b/jordan/project-1?token=profile-token",
@@ -229,7 +229,7 @@ describe("project page metadata", () => {
 
     const metadata = await generateMetadata(props);
 
-    expect(metadata.title).toBe("Project Not Found — Buffalo Projects");
+    expect(metadata.title).toBe("Project Not Found");
     await expect(ProjectDetailPage(props)).rejects.toThrow();
   });
 });

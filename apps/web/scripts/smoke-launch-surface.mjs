@@ -66,11 +66,10 @@ const checks = [
     includes: ["BEGIN:VCALENDAR", "RRULE:FREQ=WEEKLY;BYDAY=TU"],
   },
   {
-    name: "retired targets redirect",
+    name: "retired targets route is gone",
     path: "/targets",
     init: { redirect: "manual" },
-    status: 308,
-    redirectTo: "/jobs",
+    status: 404,
     includes: [],
   },
   {
@@ -82,7 +81,7 @@ const checks = [
     includes: [],
   },
   {
-    name: "legacy account handoff remains available",
+    name: "explicit account handoff remains available",
     path: "/join?start=account",
     init: { redirect: "manual" },
     status: 200,

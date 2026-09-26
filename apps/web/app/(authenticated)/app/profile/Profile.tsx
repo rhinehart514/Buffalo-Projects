@@ -242,10 +242,16 @@ function Room() {
         <p>{room ? roomLine(room.joined, room.members) : " "}</p>
       </div>
       <CohortTicket onNavigate={() => undefined} />
-      <button type="button" className={styles["invite"]} onClick={invite}>
+      <Button
+        variant="link"
+        size="content"
+        type="button"
+        className={styles["invite"]}
+        onClick={invite}
+      >
         <Link2 size={14} aria-hidden />
         Bring someone
-      </button>
+      </Button>
     </aside>
   );
 }

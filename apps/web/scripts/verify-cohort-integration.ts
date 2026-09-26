@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { z } from "zod";
 
 import { initializeApp, deleteApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
@@ -39,7 +40,7 @@ async function token(email: string, password: string) {
       body: JSON.stringify({ email, password, returnSecureToken: true }),
     },
   );
-  const result = (await response.json()) as { idToken: string };
+  const result = z.object({ idToken: z.string() }).parse(await response.json());
   assert(response.ok && result.idToken, "Emulator sign-in failed");
   return result.idToken;
 }
@@ -49,16 +50,15 @@ async function call(
   path: string,
   authToken: string | null,
   method = "GET",
-  body?: object,
+  body?: Record<string, string | number | boolean | null>,
   expected = 200,
 ) {
+  const headers = new Headers({ "Content-Type": "application/json" });
+  if (authToken) headers.set("Authorization", `Bearer ${authToken}`);
   const response = await fetch(origin + path, {
     method,
-    headers: {
-      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
-      "Content-Type": "application/json",
-    },
-    ...(body ? { body: JSON.stringify(body) } : {}),
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
   });
   const result = await response.json();
   assert.equal(

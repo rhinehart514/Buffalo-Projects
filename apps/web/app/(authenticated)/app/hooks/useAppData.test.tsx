@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -42,23 +42,25 @@ describe("useAppData Project reads", () => {
   });
 
   it("loads the authorized Project-specific history for the single editor", async () => {
-    const fetchMock = vi.fn(async (input: string | URL | Request) => {
-      const url = String(input);
-      if (url === "/api/builder") {
-        return response({
-          builder: {
-            uid: "viewer-1",
-            name: "Viewer",
-            email: "viewer@example.com",
-            privacy: "private",
-          },
-        });
-      }
-      if (url === "/api/builder/projects") {
-        return response({ projects: [] });
-      }
-      return response({ entries: [] });
-    });
+    const fetchMock = vi.fn(
+      async (input: string | URL | Request, _init?: RequestInit) => {
+        const url = String(input);
+        if (url === "/api/builder") {
+          return response({
+            builder: {
+              uid: "viewer-1",
+              name: "Viewer",
+              email: "viewer@example.com",
+              privacy: "private",
+            },
+          });
+        }
+        if (url === "/api/builder/projects") {
+          return response({ projects: [] });
+        }
+        return response({ entries: [] });
+      },
+    );
     vi.stubGlobal("fetch", fetchMock);
 
     const { result, unmount } = renderHook(() =>
@@ -66,12 +68,18 @@ describe("useAppData Project reads", () => {
     );
 
     await waitFor(() => expect(result.current.viewState).toBe("ready"));
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/api/builder/work-entries?projectId=shared%2Fproject%201&limit=100",
-      expect.objectContaining({
-        headers: { Authorization: "Bearer session-token" },
-      }),
+    const entryRequest = fetchMock.mock.calls.find(([url]) =>
+      String(url).startsWith("/api/builder/work-entries"),
     );
+    expect(entryRequest?.[0]).toBe(
+      "/api/builder/work-entries?projectId=shared%2Fproject%201&limit=100",
+    );
+    expect((entryRequest?.[1] as RequestInit).headers).toBeInstanceOf(Headers);
+    expect(
+      ((entryRequest?.[1] as RequestInit).headers as Headers).get(
+        "Authorization",
+      ),
+    ).toBe("Bearer session-token");
     expect(fetchMock).not.toHaveBeenCalledWith(
       "/api/builder/work-entries?limit=50",
       expect.anything(),
@@ -94,6 +102,33 @@ describe("useAppData Project reads", () => {
     const { result, unmount } = renderHook(() => useAppData());
     await waitFor(() => expect(result.current.viewState).toBe("ready"));
     expect(result.current.projectsError).toBe(true);
+    unmount();
+  });
+
+  it("keeps the workspace visible when a background refresh fails", async () => {
+    let fail = false;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url) => {
+        if (fail && url === "/api/builder") {
+          return { ok: false, status: 503, json: async () => ({}) };
+        }
+        return response(
+          url === "/api/builder"
+            ? { builder: { uid: "viewer-1", name: "Viewer" } }
+            : url === "/api/builder/projects"
+              ? { projects: [] }
+              : { entries: [] },
+        );
+      }),
+    );
+    const { result, unmount } = renderHook(() => useAppData());
+    await waitFor(() => expect(result.current.viewState).toBe("ready"));
+    fail = true;
+    await act(async () => {
+      await result.current.fetchData(true);
+    });
+    expect(result.current.viewState).toBe("ready");
     unmount();
   });
 });

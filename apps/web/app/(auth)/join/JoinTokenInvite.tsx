@@ -36,7 +36,7 @@ export function JoinTokenInvite({ token }: { token: string }) {
   useEffect(() => {
     const validate = async () => {
       try {
-        const res = await fetch(`/api/auth/join?token=${token}`);
+        const res = await fetch(`/api/auth/join?token=${encodeURIComponent(token)}`);
         if (!res.ok) {
           const data = (await res.json()) as { error: string };
           setError(data.error || "Invalid or expired invite link.");

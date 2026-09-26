@@ -1,37 +1,36 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { JoinCohort } from "./JoinCohort";
 import { CohortOutcome, ShareCohortWork } from "./CohortWorkPanel";
 
-const state = vi.hoisted(() => ({
-  user: null as null | { uid: string },
-  fetch: vi.fn(),
-}));
-vi.mock("./CohortConnections", () => ({ cohortFetch: state.fetch }));
-vi.mock("@/stores/authStore", () => ({
-  useAuthStore: (select: (value: { user: typeof state.user }) => unknown) =>
-    select({ user: state.user }),
-}));
+import { useAuthStore } from "@/stores/authStore";
+import { mockUser } from "@/test/setup/firebase-mocks";
+
+const state = { fetch: vi.fn() };
 beforeEach(() => {
-  state.user = { uid: "member" };
+  useAuthStore.setState({ user: mockUser });
   state.fetch.mockReset().mockResolvedValue({ data: null });
+  vi.stubGlobal("fetch", async (path: string, init?: RequestInit) =>
+    Response.json(await state.fetch(path, init)),
+  );
 });
+afterEach(() => vi.unstubAllGlobals());
 
 const change = (name: string, value: string) =>
   fireEvent.change(screen.getByLabelText(name), { target: { value } });
 
 describe("participant-controlled cohort work", () => {
   it("requires sign-in and takes current members directly to their group", async () => {
-    state.user = null;
+    useAuthStore.setState({ user: null });
     const view = render(<JoinCohort cohortId="group" slug="builders" />);
     expect(
       screen.getByRole("link", { name: "Sign in to request a place" }),
     ).toHaveAttribute("href", "/signin?redirect=%2Fcohorts%2Fbuilders");
     expect(state.fetch).not.toHaveBeenCalled();
     view.unmount();
-    state.user = { uid: "member" };
+    useAuthStore.setState({ user: mockUser });
     state.fetch.mockImplementation(async (path: string) => ({
       data:
         path === "/api/manage/cohorts" ? [{ cohort: { id: "group" } }] : null,
@@ -53,6 +52,12 @@ describe("participant-controlled cohort work", () => {
         : [],
     }));
     render(<JoinCohort cohortId="group" slug="builders" />);
+    await waitFor(() =>
+      expect(state.fetch).toHaveBeenCalledWith(
+        expect.stringContaining("mine=1"),
+        expect.anything(),
+      ),
+    );
     expect(await screen.findByDisplayValue("My prototype")).toBeInTheDocument();
     change("What would you bring to this group?", "A specific question");
     await user.click(screen.getByRole("button", { name: "Update my request" }));
@@ -74,7 +79,7 @@ describe("participant-controlled cohort work", () => {
     expect(await screen.findByText("Request withdrawn.")).toBeVisible();
     expect(state.fetch).toHaveBeenCalledWith(
       "/api/manage/cohorts/group/requests",
-      { method: "DELETE" },
+      expect.objectContaining({ method: "DELETE" }),
     );
     expect(
       screen.getByRole("button", { name: "Request a place" }),

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
-import { cohortFetch } from "./CohortConnections";
 import { CohortChoice } from "./CohortWorkPanel";
 import type { CohortPrivateMeetingProjectionV1 } from "./projections";
 import type { SessionPublication } from "./sessions";
@@ -12,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { clientRequest } from "@/lib/clientRequest";
 
 export function CohortSessions({
   cohortId,
@@ -40,7 +40,7 @@ export function CohortSessions({
   const [pending, setPending] = useState(false);
   const loadPublications = useCallback(async () => {
     try {
-      const result = await cohortFetch<{ data: SessionPublication[] }>(
+      const result = await clientRequest<{ data: SessionPublication[] }>(
         `/api/manage/cohorts/${cohortId}/sessions`,
       );
       setPublications(result.data);
@@ -53,11 +53,15 @@ export function CohortSessions({
   useEffect(() => {
     void loadPublications();
   }, [loadPublications, revision]);
-  async function action(path: string, method: string, body: object) {
+  async function action(
+    path: string,
+    method: string,
+    body: Record<string, string | number | boolean | null>,
+  ) {
     setPending(true);
     setNotice(null);
     try {
-      await cohortFetch(path, { method, body: JSON.stringify(body) });
+      await clientRequest(path, { method, body: JSON.stringify(body) });
       await onChanged();
       await loadPublications();
       setNotice("Session updated.");
@@ -299,7 +303,7 @@ function SessionEditor({
     setPending(true);
     setError(null);
     try {
-      await cohortFetch(
+      await clientRequest(
         `/api/manage/cohorts/${cohortId}/meetings/${meeting.id}`,
         {
           method: "PATCH",

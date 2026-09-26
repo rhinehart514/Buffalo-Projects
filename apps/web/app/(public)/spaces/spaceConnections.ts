@@ -5,15 +5,16 @@ import type {
   SpaceRecordConnections,
 } from "./SpacePublicView";
 
-import { listPublishedCohortSessions } from "@/cohorts/sessions";
+import { listPublishedCohortSessions } from "@/composition/publicCohortSessions";
 import { readPublishedBuffalo } from "@/composition/publicReads";
 import { findComposedOrganization } from "@/composition/runtime";
 import type { PublicSpaceProjection } from "@/spaces/projections";
+import { todayIso } from "@/time/buffaloDate";
 
 export async function loadSpaceRecordConnections(
   space: PublicSpaceProjection,
 ): Promise<SpaceRecordConnections> {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const events = [
     ...readPublishedBuffalo(today).events,
     ...(await listPublishedCohortSessions()),

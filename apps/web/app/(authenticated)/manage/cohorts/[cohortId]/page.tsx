@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CohortManagementDetail } from "./screen";
 
 export const metadata: Metadata = {
-  title: "Cohort — Buffalo Projects",
+  title: "Cohort",
 };
 
 export default async function ManageCohortPage({

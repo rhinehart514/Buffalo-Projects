@@ -88,14 +88,20 @@ async function ensureDevAuthUser() {
     returnSecureToken: true,
   };
   const signUp = await authEmulatorCall("accounts:signUp", body);
+  let uid;
   if (signUp.ok) {
-    return signUp.data.localId;
+    uid = signUp.data.localId;
   }
   if (signUp.data?.error?.message?.includes("EMAIL_EXISTS")) {
     const signIn = await authEmulatorCall("accounts:signInWithPassword", body);
     if (signIn.ok) {
-      return signIn.data.localId;
+      uid = signIn.data.localId;
     }
+  }
+  if (uid) {
+    const auth = getAuth(initializeAdminApp({ projectId }, "seed-dev"));
+    await auth.updateUser(uid, { emailVerified: true });
+    return uid;
   }
   throw new Error(
     `Could not create dev auth user: ${JSON.stringify(signUp.data)}`,
