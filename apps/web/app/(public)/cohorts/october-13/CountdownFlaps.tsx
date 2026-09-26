@@ -53,23 +53,26 @@ export function CountdownFlaps({
   startsAt: number;
   endsAt: number;
 }) {
+  const boardText = date.padEnd(10);
   const [tiles, setTiles] = useState<Tiles>(() => ({
-    chars: [...date],
-    flips: [...date].map(() => 0),
+    chars: [...boardText],
+    flips: [...boardText].map(() => 0),
   }));
-  const target = useRef([...date]);
-  const startAt = useRef([...date].map(() => 0));
+  const target = useRef([...boardText]);
+  const startAt = useRef([...boardText].map(() => 0));
   const row = useRef<HTMLSpanElement>(null);
 
   const flipTo = useCallback(
     (text: string) => {
       const now = performance.now();
-      target.current = [...text.padEnd(date.length).slice(0, date.length)];
+      target.current = [
+        ...text.padEnd(boardText.length).slice(0, boardText.length),
+      ];
       startAt.current = target.current.map(
         (_, index) => now + index * STAGGER_MS,
       );
     },
-    [date],
+    [boardText],
   );
 
   const step = useCallback(() => {
@@ -134,8 +137,11 @@ export function CountdownFlaps({
       clearInterval(ticker);
       ticker = undefined;
       // Leave the board on the date, so returning restarts the dwell cleanly.
-      target.current = [...date];
-      setTiles((previous) => ({ chars: [...date], flips: previous.flips }));
+      target.current = [...boardText];
+      setTiles((previous) => ({
+        chars: [...boardText],
+        flips: previous.flips,
+      }));
     };
 
     let inView = false;
@@ -157,7 +163,7 @@ export function CountdownFlaps({
       clearInterval(clock);
       clearInterval(ticker);
     };
-  }, [date, startsAt, endsAt, flipTo, step]);
+  }, [date, boardText, startsAt, endsAt, flipTo, step]);
 
   return (
     <span ref={row} className={styles["flaps"]} aria-hidden="true">

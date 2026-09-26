@@ -17,11 +17,6 @@ vi.mock("./OrganizationWorkspace", () => ({
   OrganizationWorkspace: ({ children }: { children: ReactNode }) => children,
 }));
 
-// Event sources load their own list; OrganizationEventSources.test covers it.
-vi.mock("./OrganizationEventSources", () => ({
-  OrganizationEventSources: () => null,
-}));
-
 const originalFetch = globalThis.fetch;
 
 const organization: OrganizationRecordV1 = {
@@ -146,7 +141,12 @@ function stubFetch(
     init?: RequestInit,
   ) => Promise<Response>,
 ) {
-  const fetchMock = vi.fn(implementation);
+  const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input).endsWith("/event-sources")) {
+      return Promise.resolve(Response.json({ sources: [] }));
+    }
+    return implementation(input, init);
+  });
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
@@ -214,7 +214,7 @@ describe("Organization management screen", () => {
       screen.queryByText("Embed configuration unavailable"),
     ).not.toBeInTheDocument();
     expect(screen.queryByText("Public preview")).not.toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it("requires an exact preview before publishing authored fields", async () => {
@@ -354,7 +354,7 @@ describe("Organization management screen", () => {
     expect(
       screen.queryByRole("button", { name: "Review public projection" }),
     ).not.toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it("reports session expiry and stale-save conflicts without losing the form", async () => {
@@ -394,7 +394,7 @@ describe("Organization management screen", () => {
     expect(
       await screen.findByText(/This Organization changed elsewhere/),
     ).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   it("redirects an unauthenticated viewer without exposing management controls", async () => {
@@ -461,7 +461,7 @@ describe("Organization management screen", () => {
         name: "Couldn’t load your organization",
       }),
     ).not.toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(
       screen.getByText(/does not mean your organization was withdrawn/),
     ).toBeVisible();
@@ -556,7 +556,7 @@ describe("Organization management screen", () => {
       screen.getByText(/private record remains manageable/i),
     ).toBeVisible();
     expect(screen.queryByText("Published page")).not.toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it("previews an inactive owner draft before activating it", async () => {

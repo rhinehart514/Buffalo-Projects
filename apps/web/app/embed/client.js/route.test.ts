@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { GET } from "./route";
 
 describe("GET /embed/client.js", () => {
-  it("serves the credential-free embed loader as immutable JavaScript", async () => {
+  it("serves the credential-free embed loader as revalidatable JavaScript", async () => {
     const response = GET();
     const body = await response.text();
 
@@ -12,7 +12,7 @@ describe("GET /embed/client.js", () => {
       "application/javascript; charset=utf-8",
     );
     expect(response.headers.get("cache-control")).toBe(
-      "public, max-age=3600, immutable",
+      "public, max-age=3600",
     );
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
     expect(body).toContain("customElements");

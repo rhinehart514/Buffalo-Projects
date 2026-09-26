@@ -134,6 +134,13 @@ function eventUrl(node: EventNode, feed: EventFeed): string {
   return feed.url;
 }
 
+function wallTime(value: string): string {
+  const [, hourText = "0", minute = "00"] =
+    /T(\d{2}):(\d{2})/.exec(value) ?? [];
+  const hour = Number(hourText);
+  return `${hour % 12 || 12}:${minute} ${hour < 12 ? "AM" : "PM"}`;
+}
+
 /**
  * Reads schema.org Event markup. The page's own structured data states every
  * field, so nothing here needs a model or a quote check.
@@ -163,14 +170,24 @@ export function parseJsonLdEvents(
       continue;
     }
     const startText = node.startDate;
-    const start = startText ? new Date(startText) : null;
-    if (!startText || !start || Number.isNaN(start.getTime())) {
+    const dateOnly = Boolean(
+      startText && /^\d{4}-\d{2}-\d{2}$/.test(startText),
+    );
+    const floating = Boolean(
+      startText && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(startText),
+    );
+    const start =
+      startText && !dateOnly && !floating ? new Date(startText) : null;
+    if (
+      !startText ||
+      (!dateOnly && !floating && (!start || Number.isNaN(start.getTime())))
+    ) {
       result.rejected.push(`${label}: no readable startDate`);
       continue;
     }
     // A bare date carries no time or zone; keep it as the calendar day.
-    const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(startText);
-    const startDate = dateOnly ? startText : localDate(start);
+    const startDate =
+      dateOnly || floating ? startText.slice(0, 10) : localDate(start!);
     if (startDate < today) {
       result.pastCount += 1;
       continue;
@@ -186,7 +203,10 @@ export function parseJsonLdEvents(
       continue;
     }
     const endText = node.endDate;
-    const end = endText && !dateOnly ? new Date(endText) : null;
+    const endFloating = Boolean(
+      endText && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(endText),
+    );
+    const end = endText && !dateOnly && !endFloating ? new Date(endText) : null;
 
     const baseId = `${slug(name) || feed.id}-${startDate}`;
     let id = baseId;
@@ -203,10 +223,12 @@ export function parseJsonLdEvents(
       status: "upcoming",
       dateOrCadence: dateOnly
         ? startDate
-        : localDateTimeRange(
-            start,
-            end && !Number.isNaN(end.getTime()) ? end : null,
-          ),
+        : floating
+          ? `${startDate} ${wallTime(startText)}${endFloating && endText ? ` to ${wallTime(endText)}` : ""}`
+          : localDateTimeRange(
+              start!,
+              end && !Number.isNaN(end.getTime()) ? end : null,
+            ),
       host: feed.organization,
       venue: place,
       audience: feed.defaults.audience,

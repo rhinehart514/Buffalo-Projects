@@ -1,14 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { GET } from "./route";
-
-vi.mock("@/cohorts/sessions", () => ({
-  listPublishedCohortSessions: vi.fn(async () => []),
-}));
+import { createCalendarFeedRoute } from "../_components/calendar-route";
 
 describe("GET /events/calendar.ics", () => {
   it("serves the public event calendar with cache and download metadata", async () => {
-    const response = await GET();
+    const response = await createCalendarFeedRoute(async () => [])();
     const body = await response.text();
 
     expect(response.status).toBe(200);

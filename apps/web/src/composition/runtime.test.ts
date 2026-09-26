@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PUBLIC_EVENTS } from "@/events/publicIndex";
+import { getPublicEvents } from "@/events/publicIndex";
 import { jobSlug, PUBLIC_JOBS } from "@/jobs/publicIndex";
 import { buildOrganizationPublicProjection } from "@/organizations/projections";
 import { getPublicOrganizations } from "@/organizations/publicIndex";
@@ -83,14 +83,14 @@ describe("Buffalo module composition root", () => {
   });
 
   it("resolves and compiles the canonical Event Object through one path", () => {
-    const expected = PUBLIC_EVENTS[0];
+    const expected = getPublicEvents()[0];
     expect(expected).toBeDefined();
     if (!expected) {
       throw new Error("Expected a published event fixture");
     }
 
     const composed = findComposedEvent(expected.id);
-    expect(composed?.record).toBe(expected);
+    expect(composed?.record).toEqual(expected);
     expect(composed).toMatchObject({
       surface: {
         surface: "object",

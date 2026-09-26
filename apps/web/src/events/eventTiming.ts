@@ -5,6 +5,26 @@ export interface LocalEventTiming {
   endMinutes: number | null;
 }
 
+export function eventDateRange(
+  value: string,
+): { startDate: string; endDate: string } | null {
+  const match =
+    /\b(\d{4}-\d{2}-\d{2})(?:\s+\d{1,2}(?::\d{2})?\s*(?:AM|PM))?\s+to\s+(\d{4}-\d{2}-\d{2})\b/i.exec(
+      value,
+    );
+  return match ? { startDate: match[1]!, endDate: match[2]! } : null;
+}
+
+export function eventOccurrenceDates(value: string): string[] {
+  const range = eventDateRange(value);
+  if (range) {return [range.startDate];}
+  return [
+    ...new Set(
+      [...value.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)].map(([date]) => date),
+    ),
+  ].sort();
+}
+
 function timeParts(
   hourText: string,
   minuteText: string | undefined,
@@ -29,9 +49,8 @@ export function parseLocalEventTiming(
   dateOrCadence: string,
   upcomingDate: string | null,
 ): LocalEventTiming | null {
-  const publishedDates = [
-    ...dateOrCadence.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g),
-  ].map(([date]) => date);
+  const publishedDates = eventOccurrenceDates(dateOrCadence);
+  const range = eventDateRange(dateOrCadence);
   const startDate = upcomingDate ?? publishedDates[0] ?? null;
   if (!startDate) {
     return null;
@@ -66,10 +85,7 @@ export function parseLocalEventTiming(
   if (!timeRange) {
     return {
       startDate,
-      endDate:
-        publishedDates.length === 2 && publishedDates[0] === startDate
-          ? publishedDates[1]!
-          : startDate,
+      endDate: range?.startDate === startDate ? range.endDate : startDate,
       startMinutes: null,
       endMinutes: null,
     };
@@ -88,10 +104,7 @@ export function parseLocalEventTiming(
   const endMinutes = endHour
     ? timeParts(endHour, endMinute, endMeridiem ?? startMeridiem)
     : startMinutes + 60;
-  let endDate =
-    publishedDates.length === 2 && publishedDates[0] === startDate
-      ? publishedDates[1]!
-      : startDate;
+  let endDate = range?.startDate === startDate ? range.endDate : startDate;
   if (endDate === startDate && endMinutes <= startMinutes) {
     endDate = addDays(endDate, 1);
   }

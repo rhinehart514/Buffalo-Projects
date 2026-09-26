@@ -32,7 +32,6 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   const user = useAuthStore((state) => state.user);
   const loading = useAuthStore((state) => state.loading);
   const initialized = useAuthStore((state) => state.initialized);
-  const setMentorMode = useAuthStore((state) => state.setMentorMode);
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
@@ -43,19 +42,6 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
     const t = setTimeout(() => setTimedOut(true), 10000);
     return () => clearTimeout(t);
   }, [loading]);
-
-  // Activate mentor mode from URL param
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("mode") === "mentor" && user) {
-      const timer = setTimeout(() => {
-        setMentorMode(true);
-        window.history.replaceState({}, "", pathname);
-      }, 600);
-      return () => clearTimeout(timer);
-    }
-    return undefined;
-  }, [pathname, user, setMentorMode]);
 
   // Auth guard — redirect unauthenticated users to sign in
   // Only redirect after auth has fully initialized (not during hydration)

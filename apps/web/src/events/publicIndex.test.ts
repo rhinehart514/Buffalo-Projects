@@ -1,12 +1,13 @@
+import { todayIso } from "@/time/buffaloDate";
 import { describe, expect, it } from "vitest";
 
 import { buildPublishedEventsSnapshot } from "./pipeline";
 import {
-  EVENTS_SNAPSHOT,
+  getEventsSnapshot,
   eventSeriesKey,
   eventUpcomingDate,
   findPublicEvent,
-  PUBLIC_EVENTS,
+  getPublicEvents,
 } from "./publicIndex";
 import { PublishedEventsSnapshotSchema } from "./schema";
 
@@ -17,29 +18,31 @@ import {
 
 describe("public events index", () => {
   it("satisfies the published events contract", () => {
-    expect(PublishedEventsSnapshotSchema.parse(EVENTS_SNAPSHOT)).toEqual(
-      EVENTS_SNAPSHOT,
+    expect(PublishedEventsSnapshotSchema.parse(getEventsSnapshot())).toEqual(
+      getEventsSnapshot(),
     );
   });
 
   it("publishes only events with a verified upcoming occurrence", () => {
-    const today = new Date().toISOString().slice(0, 10);
-    const ids = PUBLIC_EVENTS.map((event) => event.id);
+    const today = todayIso();
+    const ids = getPublicEvents().map((event) => event.id);
 
-    expect(PUBLIC_EVENTS.length).toBeGreaterThan(0);
+    expect(getPublicEvents().length).toBeGreaterThan(0);
     expect(new Set(ids).size).toBe(ids.length);
     expect(
-      PUBLIC_EVENTS.every((event) => eventUpcomingDate(event, today) !== null),
+      getPublicEvents().every(
+        (event) => eventUpcomingDate(event, today) !== null,
+      ),
     ).toBe(true);
     expect(ids.every((id) => findPublicEvent(id) !== null)).toBe(true);
-    expect(PUBLIC_EVENTS.every((event) => !/archive/i.test(event.status))).toBe(
-      true,
-    );
+    expect(
+      getPublicEvents().every((event) => !/archive/i.test(event.status)),
+    ).toBe(true);
   });
 
   it("does not keep recurring records alive without a future date", () => {
     expect(
-      PUBLIC_EVENTS.some(
+      getPublicEvents().some(
         (event) => event.isRecurring && eventUpcomingDate(event) === null,
       ),
     ).toBe(false);

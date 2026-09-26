@@ -1,3 +1,4 @@
+import { eventDateRange, eventOccurrenceDates } from "./eventTiming";
 import type {
   EventSourceRecord,
   PublishedEvent,
@@ -25,14 +26,6 @@ function required(value: string, label: string): string {
     throw new Error(`Event source record requires ${label}`);
   }
   return normalized;
-}
-
-function occurrenceDates(value: string): string[] {
-  return [
-    ...new Set(
-      [...value.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)].map(([date]) => date),
-    ),
-  ].sort();
 }
 
 function eventSeriesId(record: EventSourceRecord): string {
@@ -83,7 +76,8 @@ export function normalizeEventRecord(
   const id = required(record.id, "a stable id");
   const host = required(record.host, "a source owner");
   const sourceUrl = required(record.sourceUrl, "an official source URL");
-  const dates = occurrenceDates(record.dateOrCadence);
+  const dates = eventOccurrenceDates(record.dateOrCadence);
+  const range = eventDateRange(record.dateOrCadence);
   const source = sourceIdentity(host, sourceUrl, registry);
   return {
     ...record,
@@ -93,6 +87,7 @@ export function normalizeEventRecord(
     sourceUrl,
     checkedAt,
     occurrenceDates: dates,
+    rangeEndDate: range?.endDate ?? null,
     seriesId: eventSeriesId(record),
     source,
     organization: organizationIdentity(host, registry),
@@ -104,7 +99,11 @@ function inactive(event: PublishedEvent, today: string): boolean {
   if (/\b(?:archive|past|stale|inactive|closed)\b/i.test(event.status)) {
     return true;
   }
-  return !event.occurrenceDates.some((date) => date >= today);
+  return !event.occurrenceDates.some(
+    (date) =>
+      date >= today ||
+      (event.rangeEndDate !== null && event.rangeEndDate >= today),
+  );
 }
 
 function reasonFor(quarantined: number, inactiveCount: number): string | null {
@@ -184,10 +183,14 @@ export function buildPublishedEventsSnapshot(
     .filter((event) => !inactive(event, options.today))
     .sort((left, right) => {
       const leftDate = left.occurrenceDates.find(
-        (date) => date >= options.today,
+        (date) =>
+          date >= options.today ||
+          (left.rangeEndDate !== null && left.rangeEndDate >= options.today),
       );
       const rightDate = right.occurrenceDates.find(
-        (date) => date >= options.today,
+        (date) =>
+          date >= options.today ||
+          (right.rangeEndDate !== null && right.rangeEndDate >= options.today),
       );
       return (
         (leftDate ?? "9999-12-31").localeCompare(rightDate ?? "9999-12-31") ||

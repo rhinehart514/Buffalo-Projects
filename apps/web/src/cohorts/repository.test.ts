@@ -633,6 +633,30 @@ describe("FirestoreCohortRepository", () => {
     expect(fixture.updated.length).toBeGreaterThan(0);
   });
 
+  it("reactivates a former participant and revoked grant on a fresh invitation", async () => {
+    const fixture = createFirestoreFixture();
+    const repository = createFirestoreCohortRepository(fixture.db);
+    await repository.createCohort(createInput(), context());
+    const first = await repository.createInvitation(COHORT_ID, {
+      tokenHash: "a".repeat(64), invitedAddress: "returning@example.com",
+      intendedRole: "participant", expiresAt: "2026-10-01T12:00:00.000Z",
+    }, context({ expectedRevision: 1 }));
+    const joined = await repository.acceptInvitation(COHORT_ID, first.id, {
+      tokenHash: "a".repeat(64), address: "returning@example.com", subjectId: "person:returning",
+    }, context({ expectedRevision: 2, now: LATER }));
+    await repository.leaveParticipant(COHORT_ID, joined.participant.id,
+      context({ actorSubjectId: "person:returning", expectedRevision: 3, now: LATER }));
+    const second = await repository.createInvitation(COHORT_ID, {
+      tokenHash: "b".repeat(64), invitedAddress: "returning@example.com",
+      intendedRole: "participant", expiresAt: "2026-10-01T12:00:00.000Z",
+    }, context({ expectedRevision: 4, now: LATER }));
+    const rejoined = await repository.acceptInvitation(COHORT_ID, second.id, {
+      tokenHash: "b".repeat(64), address: "returning@example.com", subjectId: "person:returning",
+    }, context({ expectedRevision: 5, now: LATER }));
+    expect(rejoined.participant).toMatchObject({ status: "active", revision: 3, leftAt: null });
+    expect(rejoined.grant).toMatchObject({ status: "active", revision: 3, revokedAt: null });
+  });
+
   it("accepts and revokes invitations atomically with participant and grant creation", async () => {
     const fixture = createFirestoreFixture();
     const repository = createFirestoreCohortRepository(fixture.db);

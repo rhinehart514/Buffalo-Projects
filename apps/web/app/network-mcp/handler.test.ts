@@ -65,7 +65,7 @@ function dependencies(
     enforceRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
     oauthAdapter: adapter,
     createServer,
-    publicReader,
+    createPublicReader: () => publicReader,
   };
 }
 
@@ -80,6 +80,30 @@ describe("/network-mcp auth boundary", () => {
     expect(response.status).toBe(503);
     expect(body.error).toBe("oauth_unavailable");
     expect(response.headers.get("www-authenticate")).toContain(metadata);
+  });
+
+  it("uses the request identity for the pre-authentication quota", async () => {
+    const deps = dependencies(null);
+    const incoming = request();
+    await handleNetworkMcpRequest(incoming, deps);
+    expect(deps.enforceRateLimit).toHaveBeenCalledWith(incoming);
+  });
+
+  it("creates a fresh public reader for each authenticated request", async () => {
+    const deps = dependencies({
+      authorizationServer: "https://issuer.example",
+      verifyAccessToken: vi.fn().mockResolvedValue(authInfo()),
+    });
+    const createPublicReader = vi.fn(() => publicReader);
+    await handleNetworkMcpRequest(request("POST", "token"), {
+      ...deps,
+      createPublicReader,
+    });
+    await handleNetworkMcpRequest(request("POST", "token"), {
+      ...deps,
+      createPublicReader,
+    });
+    expect(createPublicReader).toHaveBeenCalledTimes(2);
   });
 
   it("requires a Bearer token when an OAuth provider is configured", async () => {
@@ -160,6 +184,7 @@ describe("/network-mcp auth boundary", () => {
       verifyAccessToken: vi.fn(),
     });
     expect(available.status).toBe(200);
+    expect(available.headers.get("cache-control")).toBe("public, max-age=300");
     await expect(available.json()).resolves.toMatchObject({
       resource,
       authorization_servers: ["https://issuer.example"],

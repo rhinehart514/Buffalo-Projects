@@ -42,9 +42,9 @@ const grant = {
   role: "manager",
   status: "active",
   issuedBy: {
-    kind: "organization",
-    id: "organization:operator",
-    label: "Operator",
+    kind: "person",
+    id: "person-1",
+    label: "Manager",
   },
   createdAt: "2026-09-01T00:00:00.000Z",
   updatedAt: "2026-09-01T00:00:00.000Z",

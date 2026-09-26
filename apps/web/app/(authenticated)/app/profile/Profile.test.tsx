@@ -1,7 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { Profile } from "./Profile";
+
+import { forgetCohortMembership } from "@/components/public/cohort/useCohortMembership";
+import { useAuthStore } from "@/stores/authStore";
+import { mockAuthSignedIn, mockUser } from "@/test/setup/firebase-mocks";
 
 const builder = {
   uid: "owner",
@@ -36,34 +40,35 @@ const opportunities = {
   openings: 562,
 };
 let room = { joined: true, members: 4 };
-
-vi.mock("@/stores/authStore", () => ({
-  useAuthStore: (select: (s: { user: { uid: string } }) => unknown) =>
-    select({ user: { uid: "owner" } }),
-}));
-vi.mock("@/lib/getIdToken", () => ({ getIdToken: async () => "token" }));
-vi.mock("@/components/public/cohort/CohortTicket", () => ({
-  CohortTicket: () => <div>Ticket</div>,
-}));
-vi.mock("@/components/public/cohort/useCohortMembership", () => ({
-  useCohortRoom: () => room,
-}));
-vi.mock("../components/ProfileModal", () => ({ ProfileModal: () => null }));
+let shownProjects = projects;
+let shownOpportunities = opportunities;
 
 beforeEach(() => {
   room = { joined: true, members: 4 };
+  shownProjects = projects;
+  shownOpportunities = opportunities;
+  forgetCohortMembership();
+  mockAuthSignedIn();
+  useAuthStore.setState({ user: mockUser });
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (path: string) =>
-      Response.json(
+    vi.fn(async (input: RequestInfo | URL) => {
+      const path = String(input);
+      return Response.json(
         path === "/api/builder"
           ? { builder }
           : path === "/api/builder/projects"
-            ? { projects }
-            : opportunities,
-      ),
-    ),
+            ? { projects: shownProjects }
+            : path === "/api/cohort-interest/me"
+              ? room
+              : shownOpportunities,
+      );
+    }),
   );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 it("shows who you are, your projects, and what Buffalo has for them", async () => {
@@ -72,7 +77,7 @@ it("shows who you are, your projects, and what Buffalo has for them", async () =
     await screen.findByRole("heading", { level: 1, name: "Mara Ellis" }),
   ).toBeVisible();
   expect(
-    screen.getByText("You and 3 others so far.", { exact: false }),
+    await screen.findByText("You and 3 others so far.", { exact: false }),
   ).toBeInTheDocument();
   expect(
     screen.getByRole("link", { name: /^Private\s*Shop floor/u }),
@@ -95,18 +100,14 @@ it("stands on its own when you are the first one in the room", async () => {
 });
 
 it("says so plainly when nothing fits yet", async () => {
-  vi.mocked(fetch).mockImplementation(async (path) =>
-    Response.json(
-      path === "/api/builder"
-        ? { builder }
-        : path === "/api/builder/projects"
-          ? { projects: [] }
-          : { matches: [], openings: 562 },
-    ),
-  );
+  shownProjects = [];
+  shownOpportunities = { matches: [], openings: 562 };
   render(<Profile />);
   expect(
     await screen.findByText("Nothing fits closely yet.", { exact: false }),
   ).toBeInTheDocument();
   expect(screen.getByText("Your first project")).toBeInTheDocument();
+  expect(
+    await screen.findByText("You and 3 others so far.", { exact: false }),
+  ).toBeInTheDocument();
 });

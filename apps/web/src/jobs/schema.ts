@@ -127,8 +127,6 @@ export const AnnualizationStateSchema = z.enum([
   "estimated",
   "not_available",
 ]);
-export type AnnualizationState = z.infer<typeof AnnualizationStateSchema>;
-
 export const ImageReferenceSchema = z.strictObject({
   url: z.string().nullable(),
   sourceUrl: z.string().nullable(),
@@ -366,8 +364,6 @@ export const JobEvidenceBasisSchema = z.enum([
   "checked-at-source",
   "retained-after-failure",
 ]);
-export type JobEvidenceBasis = z.infer<typeof JobEvidenceBasisSchema>;
-
 export const PublishedJobSchema = JobPostingSchema.extend({
   checkedAt: z.string(),
   evidenceBasis: JobEvidenceBasisSchema,

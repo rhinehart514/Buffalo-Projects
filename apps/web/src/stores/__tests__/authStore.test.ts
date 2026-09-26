@@ -38,7 +38,13 @@ beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
   // Reset store state between tests
-  useAuthStore.setState({ user: null, loading: false, error: null });
+  useAuthStore.setState({
+    user: null,
+    loading: false,
+    submitting: false,
+    initialized: false,
+    error: null,
+  });
 });
 
 describe("authStore", () => {
@@ -108,6 +114,18 @@ describe("authStore", () => {
     expect(useAuthStore.getState().user?.uid).toBe("user-abc");
     expect(useAuthStore.getState().initialized).toBe(true);
     expect(useAuthStore.getState().loading).toBe(false);
+  });
+
+  it("shares one auth initialization across route provider mounts", async () => {
+    mocks.waitForAuthInit.mockResolvedValue({ user: null, timedOut: false });
+    mocks.onAuthStateChange.mockReturnValue(() => undefined);
+    await Promise.all([
+      useAuthStore.getState().initialize(),
+      useAuthStore.getState().initialize(),
+    ]);
+    await useAuthStore.getState().initialize();
+    expect(mocks.waitForAuthInit).toHaveBeenCalledTimes(1);
+    expect(mocks.onAuthStateChange).toHaveBeenCalledTimes(1);
   });
 
   // ─── Zombie session handling ────────────────────────────────────
@@ -196,6 +214,22 @@ describe("authStore", () => {
     expect(useAuthStore.getState().error).toBe(
       "Email address is already registered",
     );
+  });
+
+  it("keeps auth resolution complete while sign up is pending", async () => {
+    let rejectRegistration: ((error: Error) => void) | undefined;
+    mocks.register.mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectRegistration = reject;
+        }),
+    );
+    const signup = useAuthStore.getState().signUp("email", "pw", {});
+    expect(useAuthStore.getState().loading).toBe(false);
+    expect(useAuthStore.getState().submitting).toBe(true);
+    rejectRegistration!(new Error("Already registered"));
+    await expect(signup).rejects.toThrow("Already registered");
+    expect(useAuthStore.getState().submitting).toBe(false);
   });
 
   // ─── Sign Out ───────────────────────────────────────────────────

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { CohortManagementList } from "./screen";
 
 export const metadata: Metadata = {
-  title: "Cohorts — Buffalo Projects",
+  title: "Cohorts",
   description: "Manage the Cohorts you have been invited to continue with.",
 };
 

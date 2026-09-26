@@ -32,7 +32,7 @@ vi.mock("@/cohorts/capabilities", () => ({
   getPrivateCohort: getPrivateCohortSpy,
 }));
 
-import { GET } from "../route";
+import { GET, PATCH, DELETE } from "../route";
 
 function request(): Request {
   return new Request("http://localhost/api/manage/cohorts/cohort-1", {
@@ -76,7 +76,7 @@ describe("GET /api/manage/cohorts/[cohortId]", () => {
     const payload = await response.json();
 
     expect(response.status).toBe(404);
-    expect(payload).toEqual({ ok: false, error: "Cohort is unavailable" });
+    expect(payload).toEqual({ error: "Cohort is unavailable" });
   });
 
   it("returns the private projection only after subject verification", async () => {
@@ -91,5 +91,32 @@ describe("GET /api/manage/cohorts/[cohortId]", () => {
       { repository, subjectId: "subject-1" },
       "cohort-1",
     );
+  });
+});
+
+describe("Cohort mutation boundaries", () => {
+  it("rejects anonymous mutations and invalid revision commands", async () => {
+    verifySubjectSpy.mockResolvedValue(null);
+    for (const handler of [PATCH, DELETE]) {
+      expect(
+        (
+          await handler(request(), {
+            params: Promise.resolve({ cohortId: "cohort-1" }),
+          })
+        ).status,
+      ).toBe(401);
+    }
+    verifySubjectSpy.mockResolvedValue({
+      uid: "subject-1",
+      email: null,
+      emailVerified: false,
+    });
+    for (const handler of [PATCH, DELETE]) {
+      const response = await handler(
+        new Request("https://example.org", { method: "POST", body: "{}" }),
+        { params: Promise.resolve({ cohortId: "cohort-1" }) },
+      );
+      expect(response.status).toBe(400);
+    }
   });
 });

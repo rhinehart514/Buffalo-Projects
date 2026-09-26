@@ -24,49 +24,6 @@ const forbiddenRouteRoots = [
   "app/api/university",
 ];
 
-const requiredRedirects = [
-  {
-    source: "/employer",
-    destination: "/",
-  },
-  {
-    source: "/university",
-    destination: "/",
-  },
-  {
-    source: "/dashboard",
-    destination: "/app",
-  },
-  {
-    source: "/discover/dashboard",
-    destination: "/app",
-  },
-  {
-    source: "/discover/dashboard/settings",
-    destination: "/app/settings",
-  },
-  {
-    source: "/dashboard/log",
-    destination: "/app",
-  },
-  {
-    source: "/dashboard/profile",
-    destination: "/app/settings",
-  },
-  {
-    source: "/dashboard/integrations",
-    destination: "/app/settings",
-  },
-  {
-    source: "/dashboard/opportunities",
-    destination: "/app",
-  },
-  {
-    source: "/dashboard/analytics",
-    destination: "/app",
-  },
-];
-
 const failures = [];
 
 const launchCopyFiles = ["app", "src"];
@@ -209,22 +166,16 @@ const workspaceProviders = readFileSync(
   "utf8",
 );
 
-for (const { source, destination } of requiredRedirects) {
-  const entry = `${JSON.stringify(source)}: ${JSON.stringify(destination)}`;
-  if (!middleware.includes(entry)) {
-    failures.push(`Missing legacy redirect: ${source} -> ${destination}`);
-  }
+if (middleware.includes("LEGACY_EXACT_REDIRECTS") || middleware.includes("LEGACY_AUTH_COOKIES")) {
+  failures.push("Retired redirects and auth cookies must not be restored.");
 }
 
 if (nextConfig.includes("async redirects()")) {
-  failures.push("Legacy redirects must stay consolidated in middleware.ts.");
+  failures.push("Do not restore framework compatibility redirects.");
 }
 
-if (
-  !middleware.includes('pathname.startsWith("/programs/")') ||
-  !middleware.includes('new URL("/open-cohort", request.url)')
-) {
-  failures.push("Missing paused Programs detail compatibility redirect.");
+if (middleware.includes('pathname.startsWith("/programs/")')) {
+  failures.push("Retired Programs routes must not redirect into the current product.");
 }
 
 for (const deferredSitemapRoute of [

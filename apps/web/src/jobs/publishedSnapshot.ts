@@ -3,7 +3,6 @@ import { PublishedJobsSnapshotSchema } from "./schema";
 import snapshotJson from "@/data/jobs-snapshot.json";
 
 export type {
-  JobEvidenceBasis,
   JobSourceRun,
   JobsSnapshotCoverage,
   PublishedJob,

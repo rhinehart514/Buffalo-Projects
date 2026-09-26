@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
-import { cohortFetch, type MyCohort } from "./CohortConnections";
+import type { MyCohort } from "./CohortConnections";
 import type { CohortWorkInput, CohortWorkView } from "./work";
 
 import { Alert } from "@/components/ui/Alert";
@@ -12,6 +12,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
+import { clientRequest } from "@/lib/clientRequest";
 
 export function CohortChoice({
   value,
@@ -80,7 +81,7 @@ export function ShareCohortWork({
     setPending(true);
     setNotice(null);
     try {
-      await cohortFetch(`/api/manage/cohorts/${cohortId}/work`, {
+      await clientRequest(`/api/manage/cohorts/${cohortId}/work`, {
         method: "POST",
         body: JSON.stringify({
           id,
@@ -186,9 +187,9 @@ export function CohortWorkPanel({
   const [open, setOpen] = useState(false);
   const load = useCallback(async () => {
     try {
-      const result = (await cohortFetch(
+      const result = await clientRequest<{ data: CohortWorkView[] }>(
         `/api/manage/cohorts/${cohortId}/work`,
-      )) as { data: CohortWorkView[] };
+      );
       setItems(result.data);
       setError(null);
     } catch (cause) {
@@ -254,7 +255,7 @@ export function CohortWorkPanel({
                 variant="link"
                 className="mt-3"
                 onClick={() => {
-                  void cohortFetch(
+                  void clientRequest(
                     `/api/manage/cohorts/${cohortId}/work?id=${item.id}`,
                     { method: "DELETE" },
                   )
@@ -292,7 +293,7 @@ export function ProjectCohortShare({
     if (!open) {
       return;
     }
-    void cohortFetch<{ data: MyCohort[] }>("/api/manage/cohorts")
+    void clientRequest<{ data: MyCohort[] }>("/api/manage/cohorts")
       .then((result: { data: MyCohort[] }) => {
         setCohorts(
           result.data.filter((item) => item.cohort.lifecycle !== "closed"),
@@ -379,7 +380,7 @@ export function CohortOutcome({ cohortId }: { cohortId: string }) {
   );
   useEffect(() => {
     if (open) {
-      void cohortFetch<{ projects: Array<{ id: string; title: string }> }>(
+      void clientRequest<{ projects: Array<{ id: string; title: string }> }>(
         "/api/builder/projects",
       )
         .then((result: { projects: Array<{ id: string; title: string }> }) =>
@@ -396,12 +397,12 @@ export function CohortOutcome({ cohortId }: { cohortId: string }) {
     event.preventDefault();
     setPending(true);
     try {
-      await cohortFetch("/api/builder/work-entries", {
+      await clientRequest("/api/builder/work-entries", {
         method: "POST",
         body: JSON.stringify({
           title,
           annotation: next,
-          ...(projectId ? { projectId } : {}),
+          projectId: projectId || undefined,
           visibility: "private",
           operationId: `cohort:${cohortId}:${operationId}`,
         }),

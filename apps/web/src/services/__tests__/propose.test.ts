@@ -1,7 +1,7 @@
 import type { Question, Questions } from "@typesafe-ai/sdk";
 import { describe, expect, it } from "vitest";
 
-import type { ExtractionCache } from "../groundedExtraction";
+import type { CachedJsonValue, ExtractionCache } from "../groundedExtraction";
 import { emptyJevStats, type JevRunner } from "../jev";
 import {
   contextOf,
@@ -21,7 +21,7 @@ import {
 } from "../propose";
 
 function memoryCache(): ExtractionCache & { size: () => number } {
-  const store = new Map<string, unknown>();
+  const store = new Map<string, CachedJsonValue>();
   return {
     read: (key) => Promise.resolve(store.get(key)),
     write: (key, value) => {
@@ -41,6 +41,8 @@ function fakeJev(
   options: { prefer?: Record<string, number>; label?: string } = {},
 ) {
   const requests: { state: unknown; questions: Questions }[] = [];
+  // SAFETY: This fixture constructs one typed answer per requested question;
+  // production answer validators still check the selected labels.
   const run = ((request: { state: unknown; questions: Questions }) => {
     requests.push(request);
     const answers = Object.fromEntries(
@@ -76,7 +78,7 @@ function fakeJev(
       answers,
       usage: { input_tokens: 100, output_tokens: 10 },
     });
-  }) as unknown as JevRunner;
+  }) as JevRunner;
   return { run, requests };
 }
 

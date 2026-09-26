@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { isPostingActiveAtRead } from "./activeEvidence";
 import {
   builderFit,
@@ -28,6 +30,15 @@ export interface CursorKey {
 }
 
 export class InvalidCursorError extends Error {}
+
+const CursorKeySchema = z.strictObject({
+  fit: z.number().finite().nullable(),
+  postedAt: z
+    .string()
+    .refine((value) => !Number.isNaN(new Date(value).getTime()))
+    .nullable(),
+  tie: z.string().min(1).max(512),
+});
 
 function isPublicUrl(value: string | null | undefined): value is string {
   return Boolean(value && /^https?:\/\//i.test(value));
@@ -114,28 +125,9 @@ export function decodeCursor(raw: string | null): CursorKey | null {
     throw new InvalidCursorError("cursor is invalid");
   }
   try {
-    const value: unknown = JSON.parse(
-      Buffer.from(raw, "base64url").toString("utf8"),
+    return CursorKeySchema.parse(
+      JSON.parse(Buffer.from(raw, "base64url").toString("utf8")),
     );
-    if (!value || typeof value !== "object" || Array.isArray(value)) {
-      throw new Error("cursor payload is not an object");
-    }
-    const record = value as Record<string, unknown>;
-    const fit = record["fit"];
-    const postedAt = record["postedAt"];
-    const tie = record["tie"];
-    if (
-      (fit !== null && (typeof fit !== "number" || !Number.isFinite(fit))) ||
-      (postedAt !== null && typeof postedAt !== "string") ||
-      typeof tie !== "string" ||
-      tie.length === 0 ||
-      tie.length > 512 ||
-      (typeof postedAt === "string" &&
-        Number.isNaN(new Date(postedAt).getTime()))
-    ) {
-      throw new Error("cursor payload has invalid fields");
-    }
-    return { fit, postedAt, tie };
   } catch {
     throw new InvalidCursorError("cursor is invalid");
   }

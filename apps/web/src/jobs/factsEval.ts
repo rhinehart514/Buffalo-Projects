@@ -164,13 +164,13 @@ function comparablePay(pay: ExpectedFacts["pay"]) {
 /** Whether two values of a scalar fact are the same fact. */
 export function sameFact(
   field: Exclude<FactField, "skills">,
-  a: unknown,
-  b: unknown,
+  a: ExpectedFacts["pay" | "experience" | "deadline"],
+  b: ExpectedFacts["pay" | "experience" | "deadline"],
 ): boolean {
   if (field === "pay") {
     return (
-      JSON.stringify(comparablePay(a as ExpectedFacts["pay"])) ===
-      JSON.stringify(comparablePay(b as ExpectedFacts["pay"]))
+      JSON.stringify(comparablePay(JobPaySchema.nullable().parse(a))) ===
+      JSON.stringify(comparablePay(JobPaySchema.nullable().parse(b)))
     );
   }
   return JSON.stringify(a) === JSON.stringify(b);

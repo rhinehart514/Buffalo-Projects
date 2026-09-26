@@ -11,6 +11,7 @@
     "next-env.d.ts",
     "src/types/env.d.ts",
     "scripts/refresh-jobs.ts",
+    "scripts/sync-job-organizations.ts",
     "scripts/jobs-eval.ts",
     "scripts/data-changes.ts",
     "scripts/alerts-digest.ts",

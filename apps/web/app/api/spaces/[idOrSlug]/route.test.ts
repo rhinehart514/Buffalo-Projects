@@ -16,6 +16,14 @@ describe("GET /api/spaces/[idOrSlug]", () => {
     expect(await response.json()).toEqual({ error: "Space not found" });
   });
 
+  it("returns 400 for malformed URI encoding", async () => {
+    const response = await createGetSpace(async () => null)(
+      new Request("https://buffaloprojects.com/api/spaces/invalid"),
+      { params: Promise.resolve({ idOrSlug: "%E0%A4%A" }) },
+    );
+    expect(response.status).toBe(400);
+  });
+
   it("returns only the published projection supplied by the Space index", async () => {
     const getSpace = createGetSpace(async () => ({
       schemaVersion: 1,

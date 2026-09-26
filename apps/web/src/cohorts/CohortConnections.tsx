@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Alert } from "@/components/ui/Alert";
-import { getIdToken } from "@/lib/getIdToken";
+import { clientRequest } from "@/lib/clientRequest";
 
 export interface MyCohort {
   cohort: {
@@ -15,34 +15,12 @@ export interface MyCohort {
   };
   role: string;
 }
-export async function cohortFetch<T = Record<string, unknown>>(
-  path: string,
-  init?: RequestInit,
-) {
-  const token = await getIdToken();
-  if (!token) {
-    throw new Error("Sign in to continue.");
-  }
-  const response = await fetch(path, {
-    ...init,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-      ...init?.headers,
-    },
-  });
-  const payload = (await response.json()) as T & { error?: string };
-  if (!response.ok) {
-    throw new Error(payload.error ?? "Unable to save. Please try again.");
-  }
-  return payload;
-}
 export function YourCohorts() {
   const [items, setItems] = useState<MyCohort[]>([]);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
-    void cohortFetch<{ data: MyCohort[] }>("/api/manage/cohorts")
+    void clientRequest<{ data: MyCohort[] }>("/api/manage/cohorts")
       .then((result: { data: MyCohort[] }) => {
         if (active) {
           setItems(result.data);

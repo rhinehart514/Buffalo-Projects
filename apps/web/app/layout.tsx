@@ -10,6 +10,7 @@ import "@/styles/tokens.generated.css";
 import "@/styles/globals.css";
 import "@/styles/buffalo-foundation.css";
 import "@/styles/component-foundation.css";
+import { franklin } from "@/fonts/franklin";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { BUFFALO_BRAND } from "@/tokens";
 
@@ -86,7 +87,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className="dark bg-background"
+      className={`dark bg-background ${franklin.variable}`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

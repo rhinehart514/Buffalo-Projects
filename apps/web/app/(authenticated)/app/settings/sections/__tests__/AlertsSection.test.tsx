@@ -6,8 +6,7 @@ import { AlertsSection } from "../AlertsSection";
 
 import type { AlertsView } from "@/alerts/contracts";
 
-const state = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock("@/alerts/client", () => ({ alertsRequest: state.request }));
+const request = vi.fn();
 
 const view: AlertsView = {
   searches: [
@@ -24,14 +23,14 @@ const view: AlertsView = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  state.request.mockResolvedValue(view);
+  request.mockResolvedValue(view);
 });
 
 it("lists saved searches and changes preferences and saves in settings", async () => {
-  render(<AlertsSection />);
+  render(<AlertsSection request={request} />);
   expect(await screen.findByText("“healthcare jobs”")).toBeVisible();
   await userEvent.click(screen.getByRole("radio", { name: "Weekly" }));
-  expect(state.request).toHaveBeenLastCalledWith({
+  expect(request).toHaveBeenLastCalledWith({
     action: "preferences",
     frequency: "weekly",
     savedEventAlerts: false,
@@ -41,13 +40,13 @@ it("lists saved searches and changes preferences and saves in settings", async (
       name: "Email me about changes to events I saved",
     }),
   );
-  expect(state.request).toHaveBeenLastCalledWith({
+  expect(request).toHaveBeenLastCalledWith({
     action: "preferences",
     frequency: "daily",
     savedEventAlerts: true,
   });
   await userEvent.click(screen.getByRole("button", { name: "Remove" }));
-  expect(state.request).toHaveBeenLastCalledWith({
+  expect(request).toHaveBeenLastCalledWith({
     action: "remove-search",
     id: "s1",
   });

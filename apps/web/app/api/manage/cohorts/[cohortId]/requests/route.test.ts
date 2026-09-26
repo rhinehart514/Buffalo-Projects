@@ -1,43 +1,38 @@
-import type { Firestore } from "firebase-admin/firestore";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { GET, POST, DELETE } from "./route";
+import { beforeEach, describe, expect, it } from "vitest";
+import { createCohortRequestHandlers } from "./handler";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
-import type { CohortRepository } from "@/cohorts/repository";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
-const state = vi.hoisted(() => ({
-  db: {} as Firestore,
-  repository: {} as CohortRepository,
+const initialFixture = createFirestoreFixture();
+const state = {
+  db: initialFixture.db,
+  repository: createFirestoreCohortRepository(initialFixture.db),
   subject: {
     uid: "visitor",
     email: "visitor@example.com",
     emailVerified: true,
   },
-}));
-vi.mock("@/services/firebaseAdmin", () => ({
-  get adminDb() {
-    return state.db;
-  },
-}));
-vi.mock("../../_shared", () => ({
-  authenticateCohortSubject: async () => state.subject,
-  getCohortRepository: () => state.repository,
-  dataResponse: (data: unknown) => Response.json({ data }),
-  unauthorizedResponse: () => new Response(null, { status: 401 }),
-  mapCohortError: () => new Response(null, { status: 404 }),
-}));
+};
+let handlers = createCohortRequestHandlers({
+  db: state.db,
+  repository: state.repository,
+  authenticate: async () => state.subject,
+});
+const GET: typeof handlers.GET = (...args) => handlers.GET(...args);
+const POST: typeof handlers.POST = (...args) => handlers.POST(...args);
+const DELETE: typeof handlers.DELETE = (...args) => handlers.DELETE(...args);
 const params = { params: Promise.resolve({ cohortId: "request-test" }) };
-const request = (method = "GET", body?: object, query = "") =>
+const request = (
+  method = "GET",
+  body?: { name: string; question: string; email?: string },
+  query = "",
+) =>
   new Request(
     `https://example.com/api/manage/cohorts/request-test/requests${query}`,
     {
       method,
-      ...(body
-        ? {
-            body: JSON.stringify(body),
-            headers: { "Content-Type": "application/json" },
-          }
-        : {}),
+      body: body ? JSON.stringify(body) : undefined,
+      headers: { "Content-Type": "application/json" },
     },
   );
 beforeEach(async () => {
@@ -49,6 +44,11 @@ beforeEach(async () => {
     email: "visitor@example.com",
     emailVerified: true,
   };
+  handlers = createCohortRequestHandlers({
+    db: state.db,
+    repository: state.repository,
+    authenticate: async () => state.subject,
+  });
   const now = new Date().toISOString();
   const cohort = await state.repository.createCohort(
     {
@@ -91,7 +91,7 @@ describe("join request permissions", () => {
           params,
         )
       ).status,
-    ).toBe(404);
+    ).toBe(400);
     expect(
       (await GET(request("GET", undefined, "?mine=1"), params)).status,
     ).toBe(200);
