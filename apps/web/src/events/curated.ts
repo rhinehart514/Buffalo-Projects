@@ -3,11 +3,7 @@ import { z } from "zod";
 
 import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
 
-/**
- * Columns read from gtm/local-events-directory.csv. Internal-only columns
- * (evidence_count, directory_value, directory_role, next_harvest) are not read
- * and never reach the page.
- */
+/** Columns of gtm/local-events-directory.csv. */
 const CuratedRowSchema = z.object({
   id: z.string(),
   event_name: z.string(),

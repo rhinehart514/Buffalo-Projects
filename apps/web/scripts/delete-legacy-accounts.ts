@@ -2,9 +2,8 @@
  * Dry-run first, hard-delete only with an explicit confirmation phrase.
  *
  * Usage:
- *   pnpm --filter @buffalo/web firebase:legacy:delete
  *   pnpm --filter @buffalo/web firebase:legacy:delete -- --uid abc --uid def
- *   pnpm --filter @buffalo/web firebase:legacy:delete -- --execute --confirm DELETE_LEGACY_ACCOUNTS
+ *   pnpm --filter @buffalo/web firebase:legacy:delete -- --uid abc --execute --confirm DELETE_LEGACY_ACCOUNTS
  */
 import {
   cert,
@@ -24,16 +23,6 @@ import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 
 const CONFIRM_PHRASE = "DELETE_LEGACY_ACCOUNTS";
-
-const DEFAULT_LEGACY_UIDS = [
-  "JQBvIUKk9GRp0uWMyeKJuqmbMAR2",
-  "SmP4tCQVZUa5xtrGDPP17Hxyr4u2",
-  "YjanVFVzJJd41bFpof6CdDgV3rf2",
-  "dHDMY0e4I7ZJZaryQBGhCqm2YEi1",
-  "eH9vnnXUcPf3aLW0aoPD17mzhS53",
-  "hzLVJqh47gNNjP82qk8Ky2sh6zj1",
-  "rNb2G9esNLf8UsXAAZQXxKCwm4k2",
-];
 
 const TOP_LEVEL_DOC_COLLECTIONS = [
   "users",
@@ -170,11 +159,7 @@ function parseArgs(argv: string[]): Args {
   return {
     execute,
     confirm,
-    uids: [
-      ...new Set(
-        (uids.length > 0 ? uids : DEFAULT_LEGACY_UIDS).filter(Boolean),
-      ),
-    ],
+    uids: [...new Set(uids.filter(Boolean))],
   };
 }
 

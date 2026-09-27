@@ -11,6 +11,7 @@ Buffalo Projects × 469 Franklin's operating commitment is one shipped project e
 - [Execution roadmap and parallel work](docs/roadmap/README.md)
 - [Public MCP endpoints and tools](docs/architecture/public-mcp.md)
 - [Contributing and verification](CONTRIBUTING.md)
+- [Reporting a vulnerability](SECURITY.md)
 - [Documentation index](docs/README.md)
 
 ## Workspaces
@@ -23,7 +24,7 @@ Buffalo Projects × 469 Franklin's operating commitment is one shipped project e
 | `packages/schema` | Shared Project, WorkEntry and organization contracts |
 | `packages/core`, `projectmd`, `project-client`, `scanner`, `density` | Builder tooling and portable project support |
 | `packages/module-contracts`, `capability-runtime`, `projection-contracts`, `surface-runtime` | Domain capability and rendering boundaries |
-| `campaigns`, `design`, `artifacts`, `output` | Separate campaign work and retained design/release evidence; not interchangeable with production source |
+| `gtm` | Curated job-source registry and local events directory read by the refresh scripts |
 
 The public [Buffalo Projects Tools repository](https://github.com/rhinehart514/buffalo-projects-tools) is a separate local job-application MCP. This private monorepo is not made public by its MIT license file or by the weekly open-source commitment.
 

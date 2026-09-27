@@ -159,7 +159,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                   Retry
                 </button>
                 <a
-                  href="mailto:rhinehart514@gmail.com?subject=Error+Report"
+                  href="mailto:hi@buffaloprojects.com?subject=Error+Report"
                   className="global-error-link"
                 >
                   Report this

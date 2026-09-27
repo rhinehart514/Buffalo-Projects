@@ -1,19 +1,16 @@
 {
   "name": "Buffalo Projects",
-  "image": "mcr.microsoft.com/devcontainers/typescript-node:20",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:24",
   "features": {
     "ghcr.io/devcontainers/features/java:1": {
       "version": "21"
     }
   },
   "postCreateCommand": "corepack enable && pnpm install",
-  "forwardPorts": [3000, 4000, 8080, 9099, 9199],
+  "forwardPorts": [3000, 8180, 9099, 9199],
   "portsAttributes": {
     "3000": {
       "label": "Next.js"
-    },
-    "4000": {
-      "label": "Firebase Emulator UI"
     }
   },
   "customizations": {

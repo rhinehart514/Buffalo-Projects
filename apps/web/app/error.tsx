@@ -72,7 +72,7 @@ export default function RootError({ error, reset }: RootErrorProps) {
               Retry
             </Button>
             <ButtonLink
-              href="mailto:rhinehart514@gmail.com?subject=Error+Report"
+              href="mailto:hi@buffaloprojects.com?subject=Error+Report"
               variant="ghost"
               size="lg"
               className="w-full"
