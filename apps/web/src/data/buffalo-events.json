@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26T19:54:40.097Z",
+  "generatedAt": "2026-09-27T15:49:02.131Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -2814,6 +2814,25 @@
       "builderFit": 2.67
     },
     {
+      "id": "bpl-3d-printer-20260926",
+      "name": "3D Printer Certification Class",
+      "eventFamily": "Launch Pad 3D Printer Certification",
+      "type": "maker certification workshop",
+      "status": "upcoming",
+      "dateOrCadence": "2026-09-26 12:00 PM to 1:00 PM",
+      "host": "Buffalo and Erie County Public Library",
+      "venue": "Central Library West Room, 1 Lafayette Square Buffalo",
+      "audience": "makers students creative entrepreneurs and library patrons",
+      "sourceUrl": "https://buffalolib.libcal.com/event/16753337",
+      "imagePath": "/events/bpl-3d-printer-certification-2026.jpg",
+      "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
+      "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
+      "startDate": "2026-09-26",
+      "isRecurring": false,
+      "feedId": null,
+      "builderFit": 2.67
+    },
+    {
       "id": "wnylc-small-business-clinic-20260819",
       "name": "Small Business Legal Clinic",
       "eventFamily": "Small Business Legal Clinic",
@@ -5208,54 +5227,6 @@
         "quote": null
       },
       "builderFit": 3
-    },
-    {
-      "id": "bpl-3d-printer-20260926",
-      "name": "3D Printer Certification Class",
-      "eventFamily": "Launch Pad 3D Printer Certification",
-      "type": "maker certification workshop",
-      "status": "upcoming",
-      "dateOrCadence": "2026-09-26 12:00 PM to 1:00 PM",
-      "host": "Buffalo and Erie County Public Library",
-      "venue": "West Room, Central Library",
-      "audience": "makers students creative entrepreneurs and library patrons",
-      "sourceUrl": "https://buffalolib.libcal.com/event/16753337",
-      "imagePath": "/events/bpl-3d-printer-certification-2026.jpg",
-      "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
-      "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
-      "startDate": "2026-09-26",
-      "isRecurring": false,
-      "feedId": "libcal-buffalo-erie-library",
-      "relevance": {
-        "category": "making",
-        "probability": 0.9,
-        "quote": null
-      },
-      "builderFit": 2.91
-    },
-    {
-      "id": "business-of-music-workshop-2026-09-26",
-      "name": "Business of Music Workshop",
-      "eventFamily": "Buffalo & Erie County Public Library programs",
-      "type": "library program",
-      "status": "upcoming",
-      "dateOrCadence": "2026-09-26 1:00 PM to 2:00 PM",
-      "host": "Buffalo & Erie County Public Library",
-      "venue": "Auditorium, Isaías González-Soto Branch Library",
-      "audience": "Erie County residents",
-      "sourceUrl": "https://buffalolib.libcal.com/event/17435256",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-09-26",
-      "isRecurring": false,
-      "feedId": "libcal-buffalo-erie-library",
-      "relevance": {
-        "category": "small-business",
-        "probability": 0.97,
-        "quote": "Education,  Performances & Concerts,  Small Business,  Workshop"
-      },
-      "builderFit": 0.74
     },
     {
       "id": "bpl-3d-printer-20261003",
