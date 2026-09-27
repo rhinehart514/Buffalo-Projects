@@ -14,8 +14,8 @@ import {
 } from "../src/spaces/testFixtures";
 
 export const DESIGN_PROJECT = "demo-buffalo";
-export const DESIGN_EMAIL = "rhinehart514@gmail.com";
-export const DESIGN_UID = "design-sandbox-jacob";
+export const DESIGN_EMAIL = "designer@example.com";
+export const DESIGN_UID = "design-sandbox-designer";
 // Public fixture credential, valid only in the loopback Auth emulator.
 export const DESIGN_PASSWORD = "BuffaloDesign1";
 

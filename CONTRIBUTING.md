@@ -4,7 +4,7 @@
 
 Use the pinned Node and pnpm versions from `package.json`, install with the lockfile, and use Firebase emulators for local data. Java 21 is required by the repository's emulator CI setup. Environment files, account data, customer files and credentials do not belong in commits, test fixtures, issue bodies or screenshots.
 
-The repository includes independent campaign and design work. A file outside the primary app is not automatically dead code. Deletions and moves need evidence of ownership and references, including build scripts and deployments.
+Deletions and moves need evidence of ownership and references, including build scripts and deployments.
 
 ## Where changes belong
 

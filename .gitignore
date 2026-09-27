@@ -149,5 +149,13 @@ value-ladder.html
 # Local Next.js preview build output
 /apps/web/tmp/
 
-# Standalone campaign source images
-!campaigns/*/public/**/*.png
+# Local-only campaign, design and research work; not part of the source tree
+/artifacts/
+/output/
+/campaigns/
+/citation-monitor/
+/design/
+/.autoresearch/
+.21st/
+skills-lock.json
+status.html

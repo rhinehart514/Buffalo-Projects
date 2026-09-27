@@ -10,7 +10,7 @@ Participation is open and rolling, with a 12-week arc rather than synchronized b
 
 Jobs and Events remain free to discover. Public agent access should also be free of Buffalo account/payment requirements. Free discovery does not promise free admission to someone else's event, free third-party AI subscriptions, unlimited compute or unrestricted redistribution of licensed data.
 
-BootSector has expressed partnership interest. WNY Slack is not assumed to be an active community. A parallel board, conversation layer or open-source chat fork remains an option, not a settled requirement.
+WNY Slack is not assumed to be an active community. A parallel board, conversation layer or open-source chat fork remains an option, not a settled requirement.
 
 ## Boundaries that remain
 

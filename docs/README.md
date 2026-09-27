@@ -17,7 +17,7 @@ Existing technical records remain useful: [Jobs MCP](jobs-mcp.md) documents the 
 
 ## History and maintenance
 
-`research/` preserves explorations. `releases/` preserves dated evidence. `security/` preserves security records. They are not competing sources of current product promises.
+`releases/` preserves dated evidence. `security/` preserves security records. They are not competing sources of current product promises.
 
 Issue #43 records the roadmap reset; #44–49 own execution outcomes. The roadmap links them without reproducing every issue body. A new capability changes its owning architecture document and adds dated verification. A changed product decision updates the operating model and the affected issue, preserving the old reasoning as history.
 

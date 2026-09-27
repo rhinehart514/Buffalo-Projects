@@ -108,7 +108,7 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     expect(new URL(page.url()).searchParams.get("redirect")).toBe(
       managementPath,
     );
-    await page.getByLabel("Email").fill("rhinehart514@gmail.com");
+    await page.getByLabel("Email").fill("designer@example.com");
     await page.getByLabel("Password").fill("BuffaloDesign1");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await page
@@ -141,7 +141,7 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
     await page.goto(`/signin?redirect=${encodeURIComponent(managementPath)}`, {
       waitUntil: "domcontentloaded",
     });
-    await page.getByLabel("Email").fill("rhinehart514@gmail.com");
+    await page.getByLabel("Email").fill("designer@example.com");
     await page.getByLabel("Password").fill("BuffaloDesign1");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await page
@@ -198,7 +198,7 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
       "/signin?redirect=%2Fmanage%2Forganizations%2Forganization%253Aintegration-review",
       { waitUntil: "domcontentloaded" },
     );
-    await page.getByLabel("Email").fill("rhinehart514@gmail.com");
+    await page.getByLabel("Email").fill("designer@example.com");
     await page.getByLabel("Password").fill("BuffaloDesign1");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await page
@@ -249,7 +249,7 @@ test.describe("Connected discovery", { tag: "@emulator" }, () => {
       "/signin?redirect=%2Fmanage%2Forganizations%2Forganization%253Aintegration-review",
       { waitUntil: "domcontentloaded" },
     );
-    await page.getByLabel("Email").fill("rhinehart514@gmail.com");
+    await page.getByLabel("Email").fill("designer@example.com");
     await page.getByLabel("Password").fill("BuffaloDesign1");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await page

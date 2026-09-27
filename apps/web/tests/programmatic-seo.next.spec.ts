@@ -73,12 +73,12 @@ test.describe("Buffalo jobs programmatic search pages", () => {
   test("a thin employer collection remains useful but is not indexed", async ({
     page,
   }) => {
-    await page.goto("/jobs/employer/bechamo", {
+    await page.goto("/jobs/employer/sealing-devices", {
       waitUntil: "domcontentloaded",
     });
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Jobs at Bechamo",
+      "Jobs at Sealing Devices",
     );
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",
