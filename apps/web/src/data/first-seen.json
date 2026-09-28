@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-09-27T15:49:02.131Z",
+  "updatedAt": "2026-09-28T18:48:34.935Z",
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -2685,6 +2685,10 @@
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
       "removedAt": null
     },
+    "independent-health-www-independenthealth-com-about-careers:r0012585": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
+      "removedAt": null
+    },
     "independent-health-www-independenthealth-com-about-careers:r0012587": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
       "removedAt": null
@@ -2999,7 +3003,7 @@
     },
     "keybank-www-key-com-about-careers-html:r-41348": {
       "firstSeenAt": "2026-08-24T15:19:43.879Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "keybank-www-key-com-about-careers-html:r-41394": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
@@ -3047,7 +3051,7 @@
     },
     "keybank-www-key-com-about-careers-html:r-41717": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "keybank-www-key-com-about-careers-html:r-41776": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -3203,6 +3207,10 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r85636": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
+      "removedAt": null
+    },
+    "m-and-t-bank-www-mtb-com-careers:r85748": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
       "removedAt": null
     },
     "m-and-t-bank-www-mtb-com-careers:r85846": {
@@ -3367,7 +3375,7 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r87725": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "m-and-t-bank-www-mtb-com-careers:r87726": {
       "firstSeenAt": "2026-09-22T15:32:39.817Z",
@@ -3587,7 +3595,7 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r88768": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "m-and-t-bank-www-mtb-com-careers:r88800": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
@@ -3883,7 +3891,7 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r89682": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "m-and-t-bank-www-mtb-com-careers:r89683": {
       "firstSeenAt": "2026-09-17T15:34:26.759Z",
@@ -4003,7 +4011,7 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r89864": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "m-and-t-bank-www-mtb-com-careers:r89869": {
       "firstSeenAt": "2026-09-15T15:35:33.589Z",
@@ -4027,7 +4035,7 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r89928": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "m-and-t-bank-www-mtb-com-careers:r89934": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -4071,6 +4079,10 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r90017": {
       "firstSeenAt": "2026-09-22T15:32:39.817Z",
+      "removedAt": null
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90024": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
       "removedAt": null
     },
     "m-and-t-bank-www-mtb-com-careers:r90029": {
@@ -4169,6 +4181,10 @@
       "firstSeenAt": "2026-09-19T14:28:02.083Z",
       "removedAt": null
     },
+    "m-and-t-bank-www-mtb-com-careers:r90249": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
+      "removedAt": null
+    },
     "m-and-t-bank-www-mtb-com-careers:r90254": {
       "firstSeenAt": "2026-09-23T15:28:16.115Z",
       "removedAt": null
@@ -4203,10 +4219,18 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r90319": {
       "firstSeenAt": "2026-09-17T15:34:26.759Z",
+      "removedAt": "2026-09-28T18:37:45.032Z"
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90326": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
       "removedAt": null
     },
     "m-and-t-bank-www-mtb-com-careers:r90335": {
       "firstSeenAt": "2026-09-17T15:34:26.759Z",
+      "removedAt": null
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90337": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
       "removedAt": null
     },
     "m-and-t-bank-www-mtb-com-careers:r90339": {
@@ -4215,6 +4239,14 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r90346": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
+      "removedAt": null
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90355": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
+      "removedAt": null
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90367": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
       "removedAt": null
     },
     "m-and-t-bank-www-mtb-com-careers:r90373": {
@@ -4236,6 +4268,10 @@
     "m-and-t-bank-www-mtb-com-careers:r90391": {
       "firstSeenAt": "2026-09-21T17:05:59.629Z",
       "removedAt": "2026-09-22T15:32:39.817Z"
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90408": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
+      "removedAt": null
     },
     "m-and-t-bank-www-mtb-com-careers:r90414": {
       "firstSeenAt": "2026-09-21T17:05:59.629Z",
@@ -4285,6 +4321,14 @@
       "firstSeenAt": "2026-09-25T19:53:03.995Z",
       "removedAt": null
     },
+    "m-and-t-bank-www-mtb-com-careers:r90551": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
+      "removedAt": null
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90566": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
+      "removedAt": null
+    },
     "m-and-t-bank-www-mtb-com-careers:r90575": {
       "firstSeenAt": "2026-09-25T19:53:03.995Z",
       "removedAt": null
@@ -4299,6 +4343,10 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r90679": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
+      "removedAt": null
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90746": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
       "removedAt": null
     },
     "mattel-fisher-price-jobs-mattel-com-en-search-jobs-east-20aurora:ats-requisition-97755658224": {
@@ -4347,7 +4395,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-15863": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-16072": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -4511,7 +4559,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17789": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17802": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -5487,7 +5535,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20030": {
       "firstSeenAt": "2026-09-19T14:28:02.083Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20032": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -5503,7 +5551,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20040": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20070": {
       "firstSeenAt": "2026-09-21T17:05:59.629Z",
@@ -5641,6 +5689,10 @@
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
       "removedAt": null
     },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20334": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
+      "removedAt": null
+    },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20338": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
       "removedAt": null
@@ -5667,7 +5719,7 @@
     },
     "new-york-power-authority-nypa-www-nypa-gov-careers:1416095200": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "new-york-power-authority-nypa-www-nypa-gov-careers:1416520100": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -5687,7 +5739,7 @@
     },
     "new-york-power-authority-nypa-www-nypa-gov-careers:1430091000": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "new-york-power-authority-nypa-www-nypa-gov-careers:1431964600": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -6415,7 +6467,7 @@
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21177": {
       "firstSeenAt": "2026-08-11T12:00:29.786Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21178": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -6455,7 +6507,7 @@
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21203": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21205": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -6735,7 +6787,7 @@
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21401": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21402": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -7749,6 +7801,10 @@
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
       "removedAt": null
     },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1434384200": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
+      "removedAt": null
+    },
     "tops-friendly-markets-www-topsmarkets-com-hiring:url-sha256-14ebffb3e5ffb6ae0c3fe87c5372676647d01b9c64ce4f71bbb329ea93c6db59": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-24T15:19:43.879Z"
@@ -8403,7 +8459,7 @@
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:63706": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:63707": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -8655,7 +8711,7 @@
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64259": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:37:45.032Z"
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64260": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -8927,6 +8983,14 @@
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64525": {
       "firstSeenAt": "2026-09-25T20:19:30.931Z",
+      "removedAt": null
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64529": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
+      "removedAt": null
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64533": {
+      "firstSeenAt": "2026-09-28T18:37:45.032Z",
       "removedAt": null
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:ats-path-63377": {
@@ -9665,7 +9729,7 @@
     },
     "how-to-build-a-strong-pipeline-of-entrepreneurs-for-your-inn-2026-09-28": {
       "firstSeenAt": "2026-09-25T13:55:17.842Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:48:34.935Z"
     },
     "hubspot-user-group-buffalo": {
       "firstSeenAt": "2026-09-02T19:30:10.747Z",
@@ -9721,7 +9785,7 @@
     },
     "job-fair-2026-11-13": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
-      "removedAt": null
+      "removedAt": "2026-09-28T18:48:34.935Z"
     },
     "job-fair-2027-01-22": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
@@ -9797,6 +9861,10 @@
     },
     "niagara-food-industry-summit-20260929": {
       "firstSeenAt": "2026-09-02T19:30:10.747Z",
+      "removedAt": null
+    },
+    "nsbe-sbwp-how-to-prepare-for-the-s-t-e-a-m-fair-2026-09-29": {
+      "firstSeenAt": "2026-09-28T18:48:34.935Z",
       "removedAt": null
     },
     "ny-smart-i-corridor-info-session-20260819": {
@@ -10017,6 +10085,10 @@
     },
     "the-exchange-beverly-gray": {
       "firstSeenAt": "2026-09-02T19:30:10.747Z",
+      "removedAt": null
+    },
+    "u-s-visas-immigration-101-for-startup-founders-2026-10-12": {
+      "firstSeenAt": "2026-09-28T18:48:34.935Z",
       "removedAt": null
     },
     "ub-acm": {

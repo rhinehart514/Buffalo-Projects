@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27T15:49:02.131Z",
+  "generatedAt": "2026-09-28T18:48:34.935Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -3726,25 +3726,6 @@
       "builderFit": 2.13
     },
     {
-      "id": "how-to-build-a-strong-pipeline-of-entrepreneurs-for-your-inn-2026-09-28",
-      "name": "How to Build a Strong Pipeline of Entrepreneurs for your Innovation Hub",
-      "eventFamily": "Founder Institute / Meetup",
-      "type": "founder education meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-09-28 12:00 PM to 2:00 PM",
-      "host": "Founder Institute / Startup Founder 101",
-      "venue": "",
-      "audience": "aspiring and early-stage founders",
-      "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316115425/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-09-28",
-      "isRecurring": false,
-      "feedId": "meetup-buffalo-startup-founder-101",
-      "builderFit": 3
-    },
-    {
       "id": "venture-trailblazers-featuring-charles-hudson-2026-10-01",
       "name": "Venture Trailblazers featuring Charles Hudson",
       "eventFamily": "Founder Institute / Meetup",
@@ -3781,6 +3762,25 @@
       "isRecurring": false,
       "feedId": "meetup-buffalo-startup-founder-101",
       "builderFit": 3
+    },
+    {
+      "id": "u-s-visas-immigration-101-for-startup-founders-2026-10-12",
+      "name": "U.S. Visas & Immigration 101 for Startup Founders",
+      "eventFamily": "Founder Institute / Meetup",
+      "type": "founder education meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-12 12:00 PM to 2:00 PM",
+      "host": "Founder Institute / Startup Founder 101",
+      "venue": "",
+      "audience": "aspiring and early-stage founders",
+      "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316753088/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-12",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-startup-founder-101",
+      "builderFit": 2.98
     },
     {
       "id": "from-dreamer-to-doer-build-the-founder-mindset-2026-10-13",
@@ -4387,6 +4387,30 @@
         "quote": "OpXpo | Meet-up: AI, Software, Digital Systems"
       },
       "builderFit": 2.78
+    },
+    {
+      "id": "nsbe-sbwp-how-to-prepare-for-the-s-t-e-a-m-fair-2026-09-29",
+      "name": "NSBE, SBWP — How To Prepare For The S.T.E.A.M Fair",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-09-29 6:30 PM to 7:30 PM",
+      "host": "University at Buffalo",
+      "venue": "Davis Hall - Agrusa Aud,Room 101",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/nsbe-sbwp--how-to-prepare-for-the-steam-fair/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-09-29",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "careers",
+        "probability": 0.92,
+        "quote": null
+      },
+      "builderFit": 1.89
     },
     {
       "id": "opxpo-ask-me-anything-biotech-2026-09-30",
@@ -5347,30 +5371,6 @@
         "quote": null
       },
       "builderFit": 2.91
-    },
-    {
-      "id": "job-fair-2026-11-13",
-      "name": "Job Fair",
-      "eventFamily": "Buffalo & Erie County Public Library programs",
-      "type": "library program",
-      "status": "upcoming",
-      "dateOrCadence": "2026-11-13 11:00 AM to 1:00 PM",
-      "host": "Buffalo & Erie County Public Library",
-      "venue": "Kenmore Branch",
-      "audience": "Erie County residents",
-      "sourceUrl": "https://buffalolib.libcal.com/event/17699979",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-11-13",
-      "isRecurring": false,
-      "feedId": "libcal-buffalo-erie-library",
-      "relevance": {
-        "category": "careers",
-        "probability": 0.76,
-        "quote": null
-      },
-      "builderFit": 1.75
     },
     {
       "id": "bpl-3d-printer-20261121",
