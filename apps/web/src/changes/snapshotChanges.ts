@@ -14,11 +14,16 @@ import {
   type FirstSeenLedger,
   type LedgerStep,
 } from "./firstSeen";
-import { diffJobs, jobKey, type JobChangeSet, type JobIdentity } from "./jobs";
+import {
+  diffJobs,
+  jobKey,
+  type JobChangeSet,
+  type JobIdentity,
+  type JobRemovalReason,
+} from "./jobs";
 
 import type { EventSourceRecord } from "@/events/schema";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
-import type { JobRemovalReason } from "@/jobs/refresh";
 
 export interface Snapshot<T> {
   generatedAt: string;

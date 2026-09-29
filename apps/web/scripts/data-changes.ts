@@ -28,7 +28,9 @@ import {
 } from "../src/changes/firstSeen";
 import {
   JobIdentitySnapshotSchema,
+  JobRemovalSchema,
   parseJobsSnapshot,
+  type JobRemovalReason,
 } from "../src/changes/jobs";
 import {
   advanceEvents,
@@ -37,7 +39,6 @@ import {
   type Snapshot,
 } from "../src/changes/snapshotChanges";
 import { EventsArtifactSchema } from "../src/events/schema";
-import { JobRemovalSchema, type JobRemovalReason } from "../src/jobs/refresh";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const JOBS_PATH = "src/data/jobs-snapshot.json";
