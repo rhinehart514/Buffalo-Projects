@@ -43,6 +43,24 @@ describe("public jobs index", () => {
       false,
     );
     expect(isPublicJobActive({ ...sample, deadline }, readAt)).toBe(true);
+    // The deadline fact is what structured data publishes as validThrough.
+    expect(
+      isPublicJobActive(
+        {
+          ...sample,
+          deadline: null,
+          facts: {
+            ...sample.facts,
+            deadline: {
+              value: expiredDeadline,
+              quote: "Applications close the day before.",
+              origin: "description",
+            },
+          },
+        },
+        readAt,
+      ),
+    ).toBe(false);
     expect(
       isPublicJobActive(
         {

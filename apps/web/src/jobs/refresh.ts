@@ -1,4 +1,9 @@
-import { MAX_JOB_EVIDENCE_AGE_MS } from "./activeEvidence";
+import { z } from "zod";
+
+import {
+  isPostingActiveAtRead,
+  MAX_JOB_EVIDENCE_AGE_MS,
+} from "./activeEvidence";
 import {
   JOBS_SNAPSHOT_SCHEMA_VERSION,
   type JobSourceRun,
@@ -8,6 +13,7 @@ import {
 } from "./schema";
 import { normalizeSafeUrl } from "./urlSafety";
 
+import { jobKey } from "@/changes/jobs";
 import { validateSourceLedgerRuns } from "@/publicData/sourceLedger";
 
 export const FORTY_THREE_NORTH_SOURCE_ID = "43north-jobs-43north-org-jobs";
@@ -21,8 +27,71 @@ export interface CollectedSourcePartition {
   jobs: PublishedJob[];
   observed: number;
   reason: string | null;
+  /**
+   * The source is the employer's own complete inventory, so a job missing
+   * from a complete scan has closed. False for republishers and single pages.
+   */
+  authoritative: boolean;
+  /** Ids of listed jobs whose detail page answered 404 or 410. */
+  goneJobIds?: readonly string[];
   allowLargeIncrease?: boolean;
   unparsedDeadlineCount?: number;
+}
+
+/**
+ * Why a job left the published snapshot. The first four are evidence the
+ * posting closed; a republisher dropping it ("absent-from-listing"), a merge
+ * into the employer's copy, and "unexplained" are not.
+ */
+export const JobRemovalReasonSchema = z.enum([
+  "absent-from-authoritative-source",
+  "detail-gone",
+  "deadline-passed",
+  "evidence-too-old",
+  "absent-from-listing",
+  "merged-duplicate",
+  "unexplained",
+]);
+export type JobRemovalReason = z.infer<typeof JobRemovalReasonSchema>;
+
+const DEAD_REMOVAL_REASONS: ReadonlySet<JobRemovalReason> = new Set([
+  "absent-from-authoritative-source",
+  "detail-gone",
+  "deadline-passed",
+  "evidence-too-old",
+]);
+
+export const JobRemovalSchema = z.object({
+  id: z.string(),
+  sourceId: z.string(),
+  title: z.string().nullable(),
+  reason: JobRemovalReasonSchema,
+  /** The last time a source confirmed the job; removal time minus this is the lag. */
+  lastCheckedAt: z.string().nullable(),
+  deadline: z.string().nullable(),
+});
+export type JobRemoval = z.infer<typeof JobRemovalSchema>;
+
+export interface JobRemovalReport {
+  byReason: Partial<Record<JobRemovalReason, number>>;
+  jobs: JobRemoval[];
+}
+
+/** Why each removed job left, keyed by `jobKey`. */
+export type JobRemovalReasons = Map<string, JobRemovalReason>;
+
+/** Records the first reason found for each job; later stages never overwrite it. */
+export function noteRemovals(
+  reasons: JobRemovalReasons,
+  jobs: readonly PublishedJob[],
+  reason: JobRemovalReason,
+): void {
+  for (const job of jobs) {
+    const key = jobKey(job);
+    if (!reasons.has(key)) {
+      reasons.set(key, reason);
+    }
+  }
 }
 
 function timestamp(value: string | null | undefined): number | null {
@@ -247,22 +316,58 @@ function suspiciousIncrease(previous: number, next: number): boolean {
   return previous > 0 && next > previous * 4 && next - previous > 100;
 }
 
+/** Notes `jobs` as removed, as "deadline-passed" when that is also true. */
+function noteClosed(
+  reasons: JobRemovalReasons,
+  jobs: readonly PublishedJob[],
+  reason: JobRemovalReason,
+  now: Date,
+): void {
+  noteRemovals(
+    reasons,
+    jobs.filter((job) => !isPostingActiveAtRead(job, now)),
+    "deadline-passed",
+  );
+  noteRemovals(reasons, jobs, reason);
+}
+
+/**
+ * Replaces a source's jobs after a healthy scan and otherwise retains its
+ * recent inventory. A complete, empty scan of an authoritative source is
+ * healthy: the employer has no openings. A job whose detail page is gone
+ * leaves either way.
+ */
 export function applyCollectedPartition(
   previousJobs: readonly PublishedJob[],
   partition: CollectedSourcePartition,
   now: Date,
-): { jobs: PublishedJob[]; run: JobSourceRun } {
+): { jobs: PublishedJob[]; run: JobSourceRun; removals: JobRemovalReasons } {
   const previous = sourceJobs(previousJobs, partition.sourceId);
+  const gone = new Set(partition.goneJobIds);
   const safeJobs = dedupePublishedJobs(partition.jobs.filter(publishableJob));
   const complete = partition.status === "complete";
+  const noOpenings = partition.authoritative && partition.observed === 0;
   const healthy =
     complete &&
-    safeJobs.length > 0 &&
+    (safeJobs.length > 0 || noOpenings) &&
     (partition.allowLargeIncrease ||
       !suspiciousIncrease(previous.length, safeJobs.length));
+  const removals: JobRemovalReasons = new Map();
+  const isGone = (job: PublishedJob) => job.id !== null && gone.has(job.id);
+  noteClosed(removals, previous.filter(isGone), "detail-gone", now);
 
   if (healthy) {
+    const collected = new Set(safeJobs.map(jobIdentity));
+    noteClosed(
+      removals,
+      previous.filter((job) => !collected.has(jobIdentity(job))),
+      partition.authoritative
+        ? "absent-from-authoritative-source"
+        : "absent-from-listing",
+      now,
+    );
     return {
+      removals,
       jobs: safeJobs,
       run: {
         sourceId: partition.sourceId,
@@ -279,7 +384,11 @@ export function applyCollectedPartition(
     };
   }
 
-  const retained = retainablePreviousJobs(previous, now);
+  const listed = previous.filter((job) => !isGone(job));
+  const retained = retainablePreviousJobs(listed, now);
+  if (retained.length === 0) {
+    noteClosed(removals, listed, "evidence-too-old", now);
+  }
   const reason =
     partition.reason ??
     (partition.status !== "complete"
@@ -288,6 +397,7 @@ export function applyCollectedPartition(
         ? "complete scan produced no publishable jobs"
         : "source count increased beyond the publication gate");
   return {
+    removals,
     jobs: retained,
     run: {
       sourceId: partition.sourceId,
@@ -305,6 +415,60 @@ export function applyCollectedPartition(
       reason,
     },
   };
+}
+
+/**
+ * Every job in `previous` that `published` no longer has, with the reason a
+ * refresh stage recorded for it, or "unexplained".
+ */
+export function summarizeRemovals(
+  previous: readonly PublishedJob[],
+  published: readonly PublishedJob[],
+  reasons: ReadonlyMap<string, JobRemovalReason>,
+): JobRemovalReport {
+  const kept = new Set(published.map(jobKey));
+  const jobs = previous
+    .filter((job) => !kept.has(jobKey(job)))
+    .map(
+      (job): JobRemoval => ({
+        id: jobKey(job),
+        sourceId: job.sourceId,
+        title: job.title,
+        reason: reasons.get(jobKey(job)) ?? "unexplained",
+        lastCheckedAt: job.checkedAt,
+        deadline: job.facts.deadline?.value ?? job.deadline,
+      }),
+    );
+  const byReason: JobRemovalReport["byReason"] = {};
+  for (const job of jobs) {
+    byReason[job.reason] = (byReason[job.reason] ?? 0) + 1;
+  }
+  return { byReason, jobs };
+}
+
+/**
+ * Blocks publication when the snapshot shrank by more than 30% for reasons
+ * nobody can name. Jobs removed on evidence that they closed leave the
+ * baseline before the comparison, so a real cleanup still publishes.
+ */
+export function aggregateDropError(
+  comparableBaseline: readonly PublishedJob[],
+  published: readonly PublishedJob[],
+  reasons: ReadonlyMap<string, JobRemovalReason>,
+): string | null {
+  const kept = new Set(published.map(jobKey));
+  const closed = comparableBaseline.filter((job) => {
+    const reason = reasons.get(jobKey(job));
+    return (
+      !kept.has(jobKey(job)) &&
+      reason !== undefined &&
+      DEAD_REMOVAL_REASONS.has(reason)
+    );
+  }).length;
+  const expected = comparableBaseline.length - closed;
+  return expected > 0 && published.length < Math.floor(expected * 0.7)
+    ? "aggregate posting count fell by more than 30% without evidence the removed jobs closed"
+    : null;
 }
 
 export function buildCoverage(

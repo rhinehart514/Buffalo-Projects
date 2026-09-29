@@ -4,6 +4,7 @@ import { diffRecords, type FieldChange } from "./diff";
 
 import { jobDeadline } from "@/jobs/facts";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import type { JobRemovalReason } from "@/jobs/refresh";
 import { PublishedJobsSnapshotSchema } from "@/jobs/schema";
 
 export function parseJobsSnapshot(json: z.infer<ReturnType<typeof z.json>>): {
@@ -69,8 +70,18 @@ export interface JobChangeSet {
   added: JobSummary[];
   /** Back after the ledger saw it leave: a listing closed, then reposted. */
   reopened: JobSummary[];
-  /** A job leaves the snapshot when its source closes or stops listing it. */
-  removed: JobSummary[];
+  /**
+   * A job leaves the snapshot when its source closes or stops listing it.
+   * `reason` comes from the refresh that produced the newer snapshot, and is
+   * null when no report for that refresh is available. The newer snapshot's
+   * time minus `lastCheckedAt` is how long removal took after the last
+   * confirmation.
+   */
+  removed: Array<{
+    job: JobSummary;
+    reason: JobRemovalReason | null;
+    lastCheckedAt: string | null;
+  }>;
   changed: Array<{
     job: JobSummary;
     kinds: JobChangeKind[];
@@ -109,13 +120,18 @@ export function diffJobs(
   before: readonly PublishedJob[],
   after: readonly PublishedJob[],
   previouslyRemoved: ReadonlySet<string> = new Set(),
+  removalReasons: ReadonlyMap<string, JobRemovalReason> = new Map(),
 ): JobChangeSet {
   const diff = diffRecords({ before, after, key: jobKey, fields: JOB_FIELDS });
   const added = diff.added.map(summarizeJob);
   return {
     added: added.filter((job) => !previouslyRemoved.has(job.id)),
     reopened: added.filter((job) => previouslyRemoved.has(job.id)),
-    removed: diff.removed.map(summarizeJob),
+    removed: diff.removed.map((job) => ({
+      job: summarizeJob(job),
+      reason: removalReasons.get(jobKey(job)) ?? null,
+      lastCheckedAt: job.checkedAt,
+    })),
     changed: diff.changed.map((change) => ({
       job: summarizeJob(change.after),
       kinds: kindsFor(change.fields),

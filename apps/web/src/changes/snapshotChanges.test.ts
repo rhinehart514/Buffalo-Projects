@@ -175,6 +175,27 @@ describe("job changes", () => {
     expect(changes.added.map((added) => added.id)).toEqual(["new"]);
     expect(changes.reopened.map((reopened) => reopened.id)).toEqual(["back"]);
   });
+
+  it("carries the refresh's removal reason and the last confirmation", () => {
+    const changes = diffJobs(
+      [job({ id: "closed" }), job({ id: "unreported" })],
+      [],
+      new Set(),
+      new Map([["closed", "absent-from-authoritative-source"]]),
+    );
+    expect(changes.removed).toEqual([
+      {
+        job: expect.objectContaining({ id: "closed" }),
+        reason: "absent-from-authoritative-source",
+        lastCheckedAt: "2026-09-23T00:00:00.000Z",
+      },
+      {
+        job: expect.objectContaining({ id: "unreported" }),
+        reason: null,
+        lastCheckedAt: "2026-09-23T00:00:00.000Z",
+      },
+    ]);
+  });
 });
 
 describe("computeDataChanges", () => {

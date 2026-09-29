@@ -390,6 +390,40 @@ describe("public jobs collectors", () => {
     });
   });
 
+  it.each([404, 410])(
+    "drops a job whose detail answers %i and keeps the scan complete",
+    async (status) => {
+      const fetcher: CollectorFetcher = async (_url, init) =>
+        init?.method === "POST"
+          ? jsonResponse(workdaySearchPage)
+          : {
+              ok: false,
+              status,
+              headers: { get: () => null },
+              text: async () => "not found",
+            };
+
+      const result = await collectWorkdayJobsResult(
+        {
+          host: "https://careers.example.test",
+          tenant: "example",
+          board: "External_Career_Site",
+          pageSize: 1,
+          maxPages: 1,
+          includeDetails: true,
+        },
+        { fetcher, retryDelayMs: 0 },
+      );
+
+      expect(result.jobs).toEqual([]);
+      expect(result).toMatchObject({ status: "complete", partial: false });
+      expect(result.detailFailures).toEqual([]);
+      expect(result.goneDetails).toEqual([
+        expect.objectContaining({ httpStatus: status, externalId: "R-39258" }),
+      ]);
+    },
+  );
+
   it("uses the first real place when Workday's primary location is a work arrangement", async () => {
     const fetcher: CollectorFetcher = async (_url, init) =>
       init?.method === "POST"
@@ -607,6 +641,7 @@ describe("public jobs collectors", () => {
       httpStatus: 200,
       pagesFetched: 8,
       detailFailures: [],
+      goneDetails: [],
       failures: [
         {
           kind: "listing",

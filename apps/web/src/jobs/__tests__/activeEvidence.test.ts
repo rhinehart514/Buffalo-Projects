@@ -86,6 +86,28 @@ describe("active evidence gate", () => {
     }
   });
 
+  it("closes a job whose deadline fact has passed, even with no source deadline", () => {
+    const withFact = (value: string) => ({
+      freshness: "current",
+      deadline: null,
+      facts: { deadline: { value } },
+    });
+    expect(isPostingActiveAtRead(withFact("2026-08-09"), READ_AT)).toBe(false);
+    expect(isPostingActiveAtRead(withFact("2026-08-10"), READ_AT)).toBe(true);
+    expect(
+      isPostingActiveAtRead(
+        { ...withFact("2026-09-01"), deadline: "2026-08-01" },
+        READ_AT,
+      ),
+    ).toBe(false);
+    expect(
+      isPostingActiveAtRead(
+        { freshness: "current", deadline: null, facts: { deadline: null } },
+        READ_AT,
+      ),
+    ).toBe(true);
+  });
+
   it("expires source observations after the bounded evidence window", () => {
     const checkedAt = new Date(
       READ_AT.getTime() - MAX_JOB_EVIDENCE_AGE_MS,
