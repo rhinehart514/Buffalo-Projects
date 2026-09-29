@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { DataTest } from "./screen";
 
-import { authorized } from "@/community-commons/session";
+import { commonsAccess } from "@/community-commons/http";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const metadata: Metadata = {
@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 };
 export default async function Page() {
   // An unauthenticated render contains no dataset, including React server payloads.
-  return <DataTest unlocked={await authorized()} />;
+  return <DataTest unlocked={await commonsAccess.authorized()} />;
 }
