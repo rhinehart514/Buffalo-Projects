@@ -283,6 +283,7 @@ describe("buildDigests", () => {
     updatedAt: LEDGER_AT,
     jobs: {},
     events: {},
+    liveness: {},
   };
   const alert: SavedEventAlert = {
     kinds: ["cancelled"],

@@ -42,6 +42,7 @@ const DEAD_REMOVAL_REASONS: ReadonlySet<JobRemovalReason> = new Set([
   "detail-gone",
   "deadline-passed",
   "evidence-too-old",
+  "failed-liveness-check",
 ]);
 
 export interface JobRemovalReport {

@@ -150,6 +150,7 @@ function rebuildLedger(base: string): FirstSeenLedger {
     updatedAt: timestamps.at(-1) ?? new Date(0).toISOString(),
     jobs: jobs.entries,
     events: events.entries,
+    liveness: {},
   };
 }
 

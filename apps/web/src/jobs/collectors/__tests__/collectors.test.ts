@@ -618,6 +618,46 @@ describe("public jobs collectors", () => {
     });
   });
 
+  it("marks a listing whose application window closed as expired", async () => {
+    const row = (jobId: string, status: string) => ({
+      applicationWindow: { status },
+      applyUrl: `https://jobs.ashbyhq.com/example/${jobId}`,
+      companyName: "Example Portfolio Company",
+      jobId,
+      locations: ["Buffalo, New York, United States"],
+      title: "Software Engineer",
+      url: `https://jobs.ashbyhq.com/example/${jobId}`,
+    });
+    const fetcher: CollectorFetcher = async (url) => {
+      if (url === "https://jobs.43north.org/jobs") {
+        const response = htmlResponse(
+          '<script>window.serverInitialData = {"csrfToken":"csrf"};</script>',
+        );
+        return {
+          ...response,
+          headers: {
+            get: (name: string) =>
+              name.toLowerCase() === "set-cookie"
+                ? "session=value; Path=/"
+                : response.headers.get(name),
+          },
+        };
+      }
+      return jsonResponse({
+        total: 2,
+        jobs: [row("open", "accepting"), row("shut", "closed")],
+        meta: { size: 2 },
+      });
+    };
+
+    const result = await collectConsiderJobsResult({}, { fetcher });
+
+    expect(result.jobs.map((job) => [job.externalId, job.freshness])).toEqual([
+      ["open", "unknown"],
+      ["shut", "expired"],
+    ]);
+  });
+
   it("keeps a board complete when host policy excludes one listing", async () => {
     const row = (jobId: string, applyUrl: string) => ({
       applicationWindow: { status: "accepting" },

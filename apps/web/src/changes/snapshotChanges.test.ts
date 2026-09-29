@@ -234,7 +234,7 @@ describe("computeDataChanges", () => {
           ],
         },
       },
-      ledger: { updatedAt: MON, jobs: {}, events: {} },
+      ledger: { updatedAt: MON, jobs: {}, events: {}, liveness: {} },
     });
     expect(changes.savedEventAlerts).toEqual([
       {
@@ -294,6 +294,9 @@ describe("computeDataChanges", () => {
           back: { firstSeenAt: "2026-09-01T00:00:00.000Z", removedAt: MON },
         },
         events: {},
+        liveness: {
+          stay: { strikes: 1, lastStrikeAt: MON, evidence: "http-404" },
+        },
       },
     });
     expect(changes.jobs.added.map((added) => added.id)).toEqual(["new"]);
@@ -305,6 +308,10 @@ describe("computeDataChanges", () => {
       back: { firstSeenAt: "2026-09-01T00:00:00.000Z", removedAt: null },
       new: { firstSeenAt: TUE, removedAt: null },
       stay: { firstSeenAt: MON, removedAt: null },
+    });
+    // The jobs refresh owns liveness strikes; the ledger carries them as is.
+    expect(ledger.liveness).toEqual({
+      stay: { strikes: 1, lastStrikeAt: MON, evidence: "http-404" },
     });
   });
 });
