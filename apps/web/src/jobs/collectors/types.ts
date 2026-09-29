@@ -216,6 +216,20 @@ export interface WordPressRestCollectorConfig extends CollectorSourceOptions {
   opportunityKind?: OpportunityKind;
 }
 
+export interface UkgRecruitingCollectorConfig extends CollectorSourceOptions {
+  /**
+   * Public job board root, e.g.
+   * `https://recruiting.ultipro.com/PEO1000PEOP/JobBoard/7d743a67-…`.
+   */
+  boardUrl: string;
+  /** Requested as the search `Top`; UKG boards serve at most 50 per page. */
+  pageSize?: number;
+  maxJobs?: number;
+  /** Fetch each opportunity page for its full description. */
+  includeDetails?: boolean;
+  opportunityKind?: OpportunityKind;
+}
+
 export interface JsonLdCollectorConfig extends CollectorSourceOptions {
   url: string;
   opportunityKind?: OpportunityKind;

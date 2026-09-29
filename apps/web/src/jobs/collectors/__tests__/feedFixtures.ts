@@ -122,3 +122,83 @@ export const wordPressPositions = [
     },
   },
 ];
+
+/** UKG `JobBoardView/LoadSearchResults` rows (ECMC and People Inc., trimmed). */
+export const ukgOpportunities = [
+  {
+    Id: "0b6f4c1e-2f53-4c8e-9a3e-6f1d2c9b7a10",
+    Featured: false,
+    Title: "Senior Technical Asst Info Systems (NY Helps) - FT - Day Shift",
+    RequisitionNumber: "SENIO005611",
+    FullTime: true,
+    JobCategoryName: "Information Technology",
+    Locations: [
+      {
+        Id: "561354d8-bd83-49ce-8c93-bab3820dc2c6",
+        LocalizedName: "Information Systems",
+        Address: {
+          Line1: "462 Grider St",
+          Line2: null,
+          City: "Buffalo",
+          PostalCode: "14215",
+          State: { Code: "NY", Name: "New York" },
+          Country: { Code: "USA", Name: "United States" },
+        },
+      },
+    ],
+    PostedDate: "2026-09-24T14:02:11.12Z",
+    BriefDescription: "HOURS: 8 hour day shift",
+    JobLocationType: 1,
+    OpportunityType: 0,
+  },
+  {
+    Id: "c8275765-8d0b-4874-be7b-7d522bab8a25",
+    Featured: false,
+    Title: "Direct Support Professional - PT",
+    RequisitionNumber: "DIREC004410",
+    FullTime: false,
+    JobCategoryName: "Direct Support",
+    Locations: [
+      {
+        Id: "139906e0-d7d7-4afc-8107-415df4dc99d8",
+        LocalizedName: "Williamsville Day Program",
+        Address: {
+          City: "Williamsville",
+          PostalCode: "14221",
+          State: { Code: "NY", Name: "New York" },
+          Country: { Code: "USA", Name: "United States" },
+        },
+      },
+      {
+        Id: "239906e0-d7d7-4afc-8107-415df4dc99d8",
+        LocalizedName: "Rochester Residence",
+        Address: {
+          City: "Rochester",
+          PostalCode: "14623",
+          State: { Code: "NY", Name: "New York" },
+          Country: { Code: "USA", Name: "United States" },
+        },
+      },
+    ],
+    PostedDate: "2026-09-28T19:28:12.839Z",
+    BriefDescription: "Support individuals in day programs.",
+    JobLocationType: 1,
+    OpportunityType: 0,
+  },
+];
+
+/** A UKG `OpportunityDetail` page; the posting is an inline script literal. */
+export function ukgDetailPage(description: string): string {
+  const detail = {
+    Id: "0b6f4c1e-2f53-4c8e-9a3e-6f1d2c9b7a10",
+    Title: "Senior Technical Asst Info Systems (NY Helps) - FT - Day Shift",
+    Description: description,
+    PayRangeVisible: false,
+  };
+  return `<!DOCTYPE html><html><body><script>
+    $(function () {
+        var opportunity = new US.Opportunity.CandidateOpportunityDetail(${JSON.stringify(detail)});
+        var applicantSourceId = null;
+    });
+  </script></body></html>`;
+}

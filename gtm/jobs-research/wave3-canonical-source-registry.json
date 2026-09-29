@@ -4,7 +4,7 @@
     "scope": "Canonical registry consolidated from all five wave1 datasets: education/nonprofit, healthcare, private services, public sector, and trades/manufacturing.",
     "verifiedAt": "2026-08-10",
     "rawSourceCount": 135,
-    "canonicalSourceCount": 118,
+    "canonicalSourceCount": 121,
     "duplicatesMerged": 18,
     "deduplicationMethod": "Grouped exact source URLs, then canonicalized four known non-material URL variants: Buffalo Public Schools sort query, Erie 1 BOCES RecruitFront root, Roswell Park careers landing page to its linked Workday feed, and UB careers landing page to UBJobs search. Distinct opportunity feeds remain separate and carry feedRelation/relatedFeedIds.",
     "sourceTierDefinitions": {
@@ -662,8 +662,8 @@
       "geography": [
         "Buffalo, NY, New York remote and Highmark markets"
       ],
-      "platform": "Workday (highmarkhealth) with career-site HTML",
-      "activeListingCount": 97,
+      "platform": "Workday (highmarkhealth.wd1.myworkdayjobs.com, highmark board)",
+      "activeListingCount": 8,
       "representativeOpenings": [
         {
           "title": "Associate Underwriter",
@@ -684,9 +684,9 @@
         "url": "https://d25zu39ynyitwy.cloudfront.net/oms/915/image/2024/12/Q86YM_hm-logo-color/hm-logo-color.jpg",
         "sourceUrl": "https://careers.highmarkhealth.org/brands/highmark-inc"
       },
-      "verifiedAt": "2026-08-10",
-      "automationApproach": "HTML extraction of the official list (showing 1-10 of 97) and resolution of Workday apply URLs.",
-      "robotsTermsUncertainty": "The displayed 97 includes market and remote roles, not only Buffalo. Robots/terms were not independently adjudicated; listing visibility, pay, and deadlines may change.",
+      "verifiedAt": "2026-09-29",
+      "automationApproach": "Workday CXS JSON API POST to /wday/cxs/highmarkhealth/highmark/jobs filtered by the 'Buffalo NY, 1 Seneca St Ste 3400' location facet (8 of 1,856 postings on 2026-09-29), then per-posting detail GET.",
+      "robotsTermsUncertainty": "The board spans every Highmark Health market; keyword 'Buffalo' also matches Erie, PA's 4950 Buffalo Rd, so only the Buffalo office location facet is read. New York remote roles (93, 'NY, Working at Home - New York') are not WNY-specific and are excluded. Robots/terms were not independently adjudicated.",
       "sourceTier": "canonical-employer",
       "feedRelation": "Standalone canonical feed."
     },
@@ -2881,8 +2881,8 @@
         "Buffalo, Erie County, New York",
         "Buffalo, NY / Erie County"
       ],
-      "platform": "UKG Pro Recruiting | External ECMC employment search widget; ATS not exposed in accessible HTML",
-      "activeListingCount": null,
+      "platform": "UKG Pro Recruiting (ecmc462.rec.pro.ukg.net, ERI1003ECMC)",
+      "activeListingCount": 141,
       "representativeOpenings": [
         {
           "title": "Nursing Opportunities",
@@ -2903,9 +2903,9 @@
         "url": "https://www.ecmc.edu/wp-content/uploads/2023/03/ECMC_Logo.svg",
         "sourceUrl": "https://www.ecmc.edu/careers/"
       },
-      "verifiedAt": "2026-08-10",
-      "automationApproach": "HTML discovery of the official UKG board and nursing page; use UKG board HTML/embedded data when available. | Parse the official careers page and follow the external search widget; no public count or job rows were rendered in the captured page.",
-      "robotsTermsUncertainty": "The career page states that openings are searchable, while the board is client-rendered. Robots/terms were not independently adjudicated; counts and listing fields may change. | ECMC says openings are posted daily, but the accessible page exposed only search controls rather than title/pay/deadline rows. No active opening is asserted without the widget response.",
+      "verifiedAt": "2026-09-29",
+      "automationApproach": "POST the public UKG job board search JSON (JobBoardView/LoadSearchResults, Top/Skip paging, totalCount proves completeness), then read each OpportunityDetail page's embedded CandidateOpportunityDetail JSON for the full description.",
+      "robotsTermsUncertainty": "Board search is an unauthenticated JSON POST used by the public board; every row carries a Buffalo, NY 14215 address. Pay appears only inside description text. Robots/terms were not independently adjudicated.",
       "sourceTier": "official-public",
       "feedRelation": "Merged 2 duplicate wave1 records for the exact source URL."
     },
@@ -3818,8 +3818,8 @@
         "Buffalo and Western New York",
         "Buffalo/Williamsville and Western New York"
       ],
-      "platform": "UKG/UltiPro recruiting board | UKG/UltiPro Recruiting",
-      "activeListingCount": null,
+      "platform": "UKG Pro Recruiting (recruiting.ultipro.com, PEO1000PEOP)",
+      "activeListingCount": 88,
       "representativeOpenings": [
         {
           "title": "Direct Support Positions",
@@ -3840,9 +3840,9 @@
         "url": "https://www.people-inc.org/careers/og-image.png",
         "sourceUrl": "https://www.people-inc.org/careers/"
       },
-      "verifiedAt": "2026-08-10",
-      "automationApproach": "Poll the official careers page and institution-linked UKG board; normalize requisitions from the public board when loaded, retaining department/location and requisition ID. | HTML discovery of official careers categories and the UltiPro board; board jobs load client-side.",
-      "robotsTermsUncertainty": "The official page confirms a 4,000-plus-person workforce and links to UKG, but no stable total was exposed in the page snapshot. Check UKG/People Inc. robots.txt and terms before polling. | The official page says these position families are frequently accepting applications, but the fetched client-side board did not expose a stable count or individual listing fields. Robots/terms were not independently adjudicated.",
+      "verifiedAt": "2026-09-29",
+      "automationApproach": "POST the public UKG job board search JSON (JobBoardView/LoadSearchResults, Top/Skip paging, totalCount proves completeness), then read each OpportunityDetail page's embedded CandidateOpportunityDetail JSON; publish WNY addresses only (the board also carries Rochester sites).",
+      "robotsTermsUncertainty": "88 open opportunities on 2026-09-29, mostly Erie/Niagara County sites plus some Rochester sites. Robots/terms were not independently adjudicated.",
       "sourceTier": "canonical-employer",
       "feedRelation": "Merged 2 duplicate wave1 records for the exact source URL."
     },
@@ -4486,6 +4486,103 @@
       "verifiedAt": "2026-09-25",
       "automationApproach": "Page the public WordPress REST collection /wp-json/wp/v2/position with _embed=wp:term; X-WP-Total/X-WP-TotalPages prove completeness; locations come from the embedded location taxonomy.",
       "robotsTermsUncertainty": "Position bodies are empty in REST (rendered by the theme), so pay, schedule, and deadlines are not exposed; do not infer them.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
+      "organization": "Northwest Bank",
+      "sourceUrl": "https://northwest.wd1.myworkdayjobs.com/Northwest_Careers",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "major-local-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Buffalo, NY",
+        "Western New York branches",
+        "Pennsylvania/Ohio/Indiana footprint"
+      ],
+      "platform": "Workday (northwest.wd1.myworkdayjobs.com)",
+      "activeListingCount": 153,
+      "representativeOpenings": [
+        {
+          "title": "Contact Center Specialist I - Buffalo, NY",
+          "url": "https://northwest.wd1.myworkdayjobs.com/Northwest_Careers",
+          "pay": null,
+          "location": "Buffalo, NY",
+          "deadline": null
+        }
+      ],
+      "imageCandidate": null,
+      "verifiedAt": "2026-09-29",
+      "automationApproach": "Workday CXS JSON API POST to /wday/cxs/northwest/Northwest_Careers/jobs over the whole board (153 postings on 2026-09-29); non-WNY listing rows are skipped before detail fetches.",
+      "robotsTermsUncertainty": "Board covers the full Northwest footprint; 14 postings named Buffalo, NY plus Depew, Hamburg, Lackawanna, Lewiston, and Lockport branches on 2026-09-29. Robots/terms were not independently adjudicated.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+      "organization": "NBT Bank (formerly Evans Bank)",
+      "sourceUrl": "https://nbtbancorp.wd12.myworkdayjobs.com/NBT-B",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "major-local-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Buffalo, NY",
+        "Williamsville, NY",
+        "Upstate New York and New England footprint"
+      ],
+      "platform": "Workday (nbtbancorp.wd12.myworkdayjobs.com)",
+      "activeListingCount": 64,
+      "representativeOpenings": [
+        {
+          "title": "Relationship Banking Associate",
+          "url": "https://nbtbancorp.wd12.myworkdayjobs.com/NBT-B",
+          "pay": null,
+          "location": "Buffalo, New York",
+          "deadline": null
+        }
+      ],
+      "imageCandidate": null,
+      "verifiedAt": "2026-09-29",
+      "automationApproach": "Workday CXS JSON API POST to /wday/cxs/nbtbancorp/NBT-B/jobs over the whole board (64 postings on 2026-09-29); non-WNY listing rows are skipped before detail fetches.",
+      "robotsTermsUncertainty": "NBT completed its acquisition of Evans Bank in 2025; former Evans WNY branches (Buffalo, Hamburg, Williamsville) now post on NBT's board. Robots/terms were not independently adjudicated.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "organization": "Ingram Micro",
+      "sourceUrl": "https://ingrammicro.wd5.myworkdayjobs.com/IngramMicro",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "major-local-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Buffalo, NY (Williamsville office)"
+      ],
+      "platform": "Workday (ingrammicro.wd5.myworkdayjobs.com)",
+      "activeListingCount": 25,
+      "representativeOpenings": [
+        {
+          "title": "Sr. Customer Experience Representative",
+          "url": "https://ingrammicro.wd5.myworkdayjobs.com/IngramMicro",
+          "pay": null,
+          "location": "Buffalo, NY, United States of America",
+          "deadline": null
+        }
+      ],
+      "imageCandidate": null,
+      "verifiedAt": "2026-09-29",
+      "automationApproach": "Workday CXS JSON API POST to /wday/cxs/ingrammicro/IngramMicro/jobs filtered by the 'Buffalo, NY, United States of America' and 'NY - Buffalo, HQ' location facets (25 of 505 postings on 2026-09-29), then per-posting detail GET.",
+      "robotsTermsUncertainty": "Global board; only the Buffalo-area location facets are read. Robots/terms were not independently adjudicated.",
       "sourceTier": "canonical-employer",
       "feedRelation": "Standalone canonical feed."
     }

@@ -7,5 +7,6 @@ export * from "./lever";
 export * from "./peopleadmin";
 export * from "./successfactors";
 export * from "./types";
+export * from "./ukg";
 export * from "./wordpress";
 export * from "./workday";

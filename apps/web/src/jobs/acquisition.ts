@@ -5,6 +5,7 @@ import {
   collectLeverJobsResult,
   collectPeopleAdminAtomJobsResult,
   collectSuccessFactorsRssJobsResult,
+  collectUkgRecruitingJobsResult,
   collectWordPressRestJobsResult,
   collectWorkdayJobsResult,
   type CollectorFetchOptions,
@@ -51,6 +52,8 @@ async function collectWithAdapter(
       return await collectPeopleAdminAtomJobsResult(config, options);
     case "wordpress-rest":
       return await collectWordPressRestJobsResult(config, options);
+    case "ukg-pro-recruiting":
+      return await collectUkgRecruitingJobsResult(config, options);
     case "jsonld":
       return await collectJsonLdJobsResult(config, options);
   }

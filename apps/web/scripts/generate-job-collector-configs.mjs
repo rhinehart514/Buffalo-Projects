@@ -51,6 +51,7 @@ const SUPPORTED_P0_ADAPTERS = new Set([
   "successfactors-rss",
   "peopleadmin-atom",
   "wordpress-rest",
+  "ukg-pro-recruiting",
   "talentbrew-jsonld",
   "icims-jsonld",
   "paylocity-detail-jsonld",
@@ -508,6 +509,15 @@ const wordPressParts = (record, url, label) => {
   return parts;
 };
 
+const ukgParts = (url, label) => {
+  const parsed = new URL(url);
+  const match = parsed.pathname.match(
+    /^(\/[^/]+\/JobBoard\/[0-9a-f-]{36})\/JobBoardView\/LoadSearchResults$/i,
+  );
+  if (!match) fail(`${label} is not a UKG job board search endpoint: ${url}`);
+  return { boardUrl: `${parsed.origin}${match[1]}` };
+};
+
 const numberFromBody = (record, key, fallback) => {
   const body = record.listingEndpoint.body;
   const value = isRecord(body) ? body[key] : null;
@@ -665,6 +675,18 @@ const supportedConfig = (record, canonicalSource, mapping) => {
       pageSize: 100,
       maxPages: MAX_PAGES,
       maxJobs: MAX_JOBS,
+      pagination,
+    };
+  }
+
+  if (adapter === "ukg-pro-recruiting") {
+    return {
+      adapter,
+      ...base,
+      ...ukgParts(listing.url, `P0 ${record.sourceId} listingEndpoint`),
+      pageSize: 50,
+      maxJobs: MAX_JOBS,
+      includeDetails: true,
       pagination,
     };
   }
@@ -844,6 +866,7 @@ import type {
   LeverCollectorConfig,
   PeopleAdminAtomCollectorConfig,
   SuccessFactorsRssCollectorConfig,
+  UkgRecruitingCollectorConfig,
   WordPressRestCollectorConfig,
   WorkdayCollectorConfig,
 } from "./collectors/types";
@@ -876,6 +899,11 @@ export type RuntimeCollectorConfig =
     })
   | (WordPressRestCollectorConfig & {
       adapter: "wordpress-rest";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (UkgRecruitingCollectorConfig & {
+      adapter: "ukg-pro-recruiting";
       canonicalSourceId: string;
       pagination: { type: string; parameters: readonly string[] };
     })

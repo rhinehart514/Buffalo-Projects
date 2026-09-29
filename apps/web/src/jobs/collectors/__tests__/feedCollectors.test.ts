@@ -1,6 +1,7 @@
 import type { CollectorFetcher } from "../types";
 import { collectPeopleAdminAtomJobsResult } from "../peopleadmin";
 import { collectSuccessFactorsRssJobsResult } from "../successfactors";
+import { collectUkgRecruitingJobsResult } from "../ukg";
 import { collectWordPressRestJobsResult } from "../wordpress";
 import { sourceTotalFromHtml } from "../xml";
 import {
@@ -9,6 +10,8 @@ import {
   successFactorsRss,
   successFactorsSearchPage,
   successFactorsTileSearchPage,
+  ukgDetailPage,
+  ukgOpportunities,
   wordPressPositions,
 } from "./feedFixtures";
 
@@ -298,5 +301,131 @@ describe("WordPress REST collector", () => {
 
     expect(result.status).toBe("partial");
     expect(result.failures[0]?.message).toContain("X-WP-Total");
+  });
+});
+
+describe("UKG Pro Recruiting collector", () => {
+  const boardUrl =
+    "https://ecmc462.rec.pro.ukg.net/ERI1003ECMC/JobBoard/4d1858fb-5b2a-499b-a320-4f1f4e5bcb06";
+  const config = {
+    boardUrl,
+    sourceId: "ecmc",
+    organization: "Erie County Medical Center (ECMC)",
+  };
+  const searchUrl = `${boardUrl}/JobBoardView/LoadSearchResults`;
+  const description =
+    "<p>Provides first-line computer support. Requires A+ certification.</p>";
+
+  function ukgFetcher(
+    pages: readonly (readonly unknown[])[],
+    totalCount: number,
+    detail: string = ukgDetailPage(description),
+  ): { fetcher: CollectorFetcher; bodies: unknown[]; urls: string[] } {
+    const bodies: unknown[] = [];
+    const urls: string[] = [];
+    const fetcher: CollectorFetcher = async (url, init) => {
+      urls.push(url);
+      if (url === searchUrl) {
+        const body = JSON.parse(String(init?.body));
+        bodies.push(body);
+        const page = pages[bodies.length - 1] ?? [];
+        return textResponse(
+          JSON.stringify({ opportunities: page, totalCount }),
+        );
+      }
+      return textResponse(detail);
+    };
+    return { fetcher, bodies, urls };
+  }
+
+  it("maps board rows and reads descriptions from the detail page", async () => {
+    const { fetcher, bodies, urls } = ukgFetcher([ukgOpportunities], 2);
+
+    const result = await collectUkgRecruitingJobsResult(config, { fetcher });
+
+    expect(bodies).toEqual([
+      {
+        opportunitySearch: expect.objectContaining({
+          Top: 50,
+          Skip: 0,
+          QueryString: "",
+          Filters: [],
+        }),
+      },
+    ]);
+    expect(urls).toContain(
+      `${boardUrl}/OpportunityDetail?opportunityId=0b6f4c1e-2f53-4c8e-9a3e-6f1d2c9b7a10`,
+    );
+    expect(result.status).toBe("complete");
+    expect(result.evidence).toEqual({ sourceTotal: 2 });
+    expect(result.jobs[0]).toMatchObject({
+      externalId: "0b6f4c1e-2f53-4c8e-9a3e-6f1d2c9b7a10",
+      title: "Senior Technical Asst Info Systems (NY Helps) - FT - Day Shift",
+      employer: "Erie County Medical Center (ECMC)",
+      url: `${boardUrl}/OpportunityDetail?opportunityId=0b6f4c1e-2f53-4c8e-9a3e-6f1d2c9b7a10`,
+      description,
+      location: {
+        city: "Buffalo",
+        region: "NY",
+        postalCode: "14215",
+        country: "USA",
+      },
+      employmentType: "full_time",
+      opportunityKind: "job",
+      postedAt: "2026-09-24T14:02:11.12Z",
+    });
+    expect(result.jobs[0]?.applicationUrl).toBe(result.jobs[0]?.url);
+    expect(result.jobs[0]?.pay).toBeUndefined();
+    // Several work sites stay visible to the WNY scope check.
+    expect(result.jobs[1]).toMatchObject({
+      location: "Williamsville, NY; Rochester, NY",
+      employmentType: "part_time",
+    });
+  });
+
+  it("pages with Skip until totalCount", async () => {
+    const { fetcher, bodies } = ukgFetcher(
+      [[ukgOpportunities[0]], [ukgOpportunities[1]]],
+      2,
+    );
+
+    const result = await collectUkgRecruitingJobsResult(
+      { ...config, pageSize: 1 },
+      { fetcher },
+    );
+
+    expect(
+      bodies.map(
+        (body) =>
+          (body as { opportunitySearch: { Skip: number } }).opportunitySearch
+            .Skip,
+      ),
+    ).toEqual([0, 1]);
+    expect(result.status).toBe("complete");
+    expect(result.jobs).toHaveLength(2);
+  });
+
+  it("stays partial when the board holds more than it returned", async () => {
+    const { fetcher } = ukgFetcher([ukgOpportunities], 3);
+
+    const result = await collectUkgRecruitingJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("partial");
+    expect(result.truncated).toBe(true);
+    expect(result.failures[0]?.message).toContain("2 of 3");
+  });
+
+  it("records a detail failure when the page has no embedded posting", async () => {
+    const { fetcher } = ukgFetcher(
+      [[ukgOpportunities[0]]],
+      1,
+      "<html><body>Not Found</body></html>",
+    );
+
+    const result = await collectUkgRecruitingJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("partial");
+    expect(result.detailFailures[0]?.code).toBe("invalid_response");
+    expect(result.jobs[0]?.description).toBe("HOURS: 8 hour day shift");
   });
 });
