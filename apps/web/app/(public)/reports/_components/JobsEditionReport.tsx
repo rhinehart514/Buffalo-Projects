@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import reading from "@/components/public/PublicReading.module.css";
-import type { Sector } from "@/jobs/schema";
+import type { Sector, SourceTier } from "@/jobs/schema";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   serializeJsonLd,
@@ -32,15 +32,17 @@ const SECTOR_LABELS: Record<Sector, string> = {
   unknown: "Not stated",
 };
 
-const SOURCE_TIER_LABELS: Record<string, string> = {
-  "canonical-employer": "Employer career sites",
-  "official-public": "Public-sector job boards",
-  "local-board": "Local job boards",
-  "official-program": "Program listings",
-  "staffing-agency": "Staffing agencies",
-  secondary: "Secondary listings",
-  unknown: "Other sources",
-};
+const SOURCE_TIER_LABELS = new Map(
+  Object.entries({
+    "canonical-employer": "Employer career sites",
+    "official-public": "Public-sector job boards",
+    "local-board": "Local job boards",
+    "official-program": "Program listings",
+    "staffing-agency": "Staffing agencies",
+    secondary: "Secondary listings",
+    unknown: "Other sources",
+  } satisfies Record<SourceTier, string>),
+);
 
 function reportTitle(edition: JobsEdition): string {
   return `Buffalo and WNY jobs snapshot — ${edition.monthLabel}`;
@@ -342,7 +344,7 @@ export function JobsEditionReport({ edition }: { edition: JobsEdition }) {
             label="Openings by source type"
             total={edition.openings}
             rows={edition.sourceTiers.map((row) => ({
-              label: SOURCE_TIER_LABELS[row.key] ?? row.key,
+              label: SOURCE_TIER_LABELS.get(row.key) ?? row.key,
               count: row.count,
             }))}
           />

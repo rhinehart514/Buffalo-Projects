@@ -6,7 +6,7 @@ import {
   type IntelligenceRecord,
   type PublicCorpusReader,
 } from "./contracts";
-import { recordIdentity, sealRecord } from "./identity";
+import { sealRecord } from "./identity";
 
 import { calendarDay } from "@/building/calendar";
 import { calendarDaySchema, publicUrlSchema } from "@/building/contracts";
@@ -53,101 +53,104 @@ const common = {
   coordinates: null,
   requiresRevalidation: false,
 };
+type PublishedJob = PublishedBuffaloRead["jobs"][number];
+type PublishedEvent = PublishedBuffaloRead["events"][number];
+
+function fromPublishedJob(job: PublishedJob): IntelligenceRecord | null {
+  const sourceUrl = url(job.sourceUrl);
+  const details = url(job.detailPath);
+  if (!sourceUrl || !details) {
+    return null;
+  }
+  return sealRecord({
+    ...common,
+    kind: "job",
+    domainId: job.id,
+    title: job.title.slice(0, 300),
+    summary: (job.description ?? "").slice(0, 5000),
+    organization: job.employer.slice(0, 240),
+    location: job.location?.slice(0, 300) ?? null,
+    startsOn: null,
+    expiresOn: day(job.deadline),
+    url: details,
+    actionUrl: url(job.applicationUrl),
+    evidence: [
+      {
+        sourceId: job.sourceId,
+        name: job.sourceName.slice(0, 240),
+        url: sourceUrl,
+        observedAt: timestamp(job.checkedAt),
+        state: "observed",
+      },
+    ],
+    relations: [
+      {
+        predicate: "published_by",
+        targetId: job.organizationId,
+        evidenceUrl: sourceUrl,
+      },
+    ],
+  });
+}
+
+function fromPublishedEvent(event: PublishedEvent): IntelligenceRecord | null {
+  const sourceUrl = url(event.sourceUrl);
+  const details = url(event.detailPath);
+  if (!sourceUrl || !details || !day(event.upcomingDate)) {
+    return null;
+  }
+  return sealRecord({
+    ...common,
+    kind: "event",
+    domainId: event.id,
+    title: event.name.slice(0, 300),
+    summary: `${event.audience}. ${event.type}. ${event.dateOrCadence}`.slice(
+      0,
+      5000,
+    ),
+    organization: event.host.slice(0, 240),
+    location: event.venue.slice(0, 300),
+    startsOn: day(event.upcomingDate),
+    expiresOn: day(event.upcomingDate),
+    url: details,
+    actionUrl: sourceUrl,
+    evidence: [
+      {
+        sourceId: event.sourceId,
+        name: event.host.slice(0, 240),
+        url: sourceUrl,
+        observedAt: timestamp(event.checkedAt),
+        state: "observed",
+      },
+    ],
+    relations: [
+      {
+        predicate: "hosted_by",
+        targetId: event.organizationId,
+        evidenceUrl: sourceUrl,
+      },
+      ...(event.placeId
+        ? [
+            {
+              predicate: "located_at" as const,
+              targetId: event.placeId,
+              evidenceUrl: sourceUrl,
+            },
+          ]
+        : []),
+    ],
+  });
+}
+
 export function fromPublishedBuffalo(
   published: PublishedBuffaloRead,
 ): IntelligenceRecord[] {
-  const records: IntelligenceRecord[] = [];
-  for (const job of published.jobs) {
-    const sourceUrl = url(job.sourceUrl);
-    const details = url(job.detailPath);
-    if (!sourceUrl || !details) {
-      continue;
-    }
-    records.push(
-      sealRecord({
-        ...common,
-        kind: "job",
-        domainId: job.id,
-        title: job.title.slice(0, 300),
-        summary: (job.description ?? "").slice(0, 5000),
-        organization: job.employer.slice(0, 240),
-        location: job.location?.slice(0, 300) ?? null,
-        startsOn: null,
-        expiresOn: day(job.deadline),
-        url: details,
-        actionUrl: url(job.applicationUrl),
-        evidence: [
-          {
-            sourceId: job.sourceId,
-            name: job.sourceName.slice(0, 240),
-            url: sourceUrl,
-            observedAt: timestamp(job.checkedAt),
-            state: "observed",
-          },
-        ],
-        relations: [
-          {
-            predicate: "published_by",
-            targetId: job.organizationId,
-            evidenceUrl: sourceUrl,
-          },
-        ],
-      }),
-    );
-  }
-  for (const event of published.events) {
-    const sourceUrl = url(event.sourceUrl);
-    const details = url(event.detailPath);
-    if (!sourceUrl || !details || !day(event.upcomingDate)) {
-      continue;
-    }
-    records.push(
-      sealRecord({
-        ...common,
-        kind: "event",
-        domainId: event.id,
-        title: event.name.slice(0, 300),
-        summary:
-          `${event.audience}. ${event.type}. ${event.dateOrCadence}`.slice(
-            0,
-            5000,
-          ),
-        organization: event.host.slice(0, 240),
-        location: event.venue.slice(0, 300),
-        startsOn: day(event.upcomingDate),
-        expiresOn: day(event.upcomingDate),
-        url: details,
-        actionUrl: sourceUrl,
-        evidence: [
-          {
-            sourceId: event.sourceId,
-            name: event.host.slice(0, 240),
-            url: sourceUrl,
-            observedAt: timestamp(event.checkedAt),
-            state: "observed",
-          },
-        ],
-        relations: [
-          {
-            predicate: "hosted_by",
-            targetId: event.organizationId,
-            evidenceUrl: sourceUrl,
-          },
-          ...(event.placeId
-            ? [
-                {
-                  predicate: "located_at" as const,
-                  targetId: event.placeId,
-                  evidenceUrl: sourceUrl,
-                },
-              ]
-            : []),
-        ],
-      }),
-    );
-  }
-  return records;
+  return [
+    ...published.jobs.map(fromPublishedJob),
+    ...published.events.map(fromPublishedEvent),
+  ].filter((record) => record !== null);
 }
+
 function fromAsk(
   ask: NonNullable<Awaited<ReturnType<typeof getPublicAsk>>>,
 ): IntelligenceRecord | null {
@@ -457,14 +460,20 @@ export function createPublicCorpusReader(
           });
           return value ? fromSpace(value) : null;
         }
-        case "job":
-        case "event":
-          return (
-            fromPublishedBuffalo(sources.published(calendarDay(now))).find(
-              (value) =>
-                value.id === recordIdentity(record.kind, record.domainId),
-            ) ?? null
-          );
+        // Seal only the record asked about; sealing the whole snapshot for
+        // each of a shortlist's rechecks took most of a minute.
+        case "job": {
+          const job = sources
+            .published(calendarDay(now))
+            .jobs.find((value) => value.id === record.domainId);
+          return job ? fromPublishedJob(job) : null;
+        }
+        case "event": {
+          const event = sources
+            .published(calendarDay(now))
+            .events.find((value) => value.id === record.domainId);
+          return event ? fromPublishedEvent(event) : null;
+        }
         default:
           return null;
       }
