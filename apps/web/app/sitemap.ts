@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { FIRST_SEEN_LEDGER } from "@/changes/newThisWeek";
+import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { listPublicCohortProjections } from "@/cohorts/capabilities";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";

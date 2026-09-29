@@ -25,6 +25,8 @@ export type JobSort = (typeof JOB_SORTS)[number];
 export interface CursorKey {
   /** Accepted builder fit (0-1), or null when unknown. */
   fit: number | null;
+  /** When Buffalo Projects first published the posting. */
+  firstSeenAt: string;
   postedAt: string | null;
   tie: string;
 }
@@ -33,6 +35,7 @@ export class InvalidCursorError extends Error {}
 
 const CursorKeySchema = z.strictObject({
   fit: z.number().finite().nullable(),
+  firstSeenAt: z.iso.datetime(),
   postedAt: z
     .string()
     .refine((value) => !Number.isNaN(new Date(value).getTime()))
@@ -59,10 +62,14 @@ function postingTie(posting: NormalizedJobPosting): string {
   );
 }
 
-export function postingCursorKey(posting: PublishedJob): CursorKey {
+export function postingCursorKey(
+  posting: PublishedJob,
+  firstSeenAt: string,
+): CursorKey {
   const parsed = posting.postedAt ? new Date(posting.postedAt) : null;
   return {
     fit: builderFit(posting),
+    firstSeenAt,
     postedAt:
       parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : null,
     tie: postingTie(posting),
@@ -92,8 +99,9 @@ function compareDescending(left: number | null, right: number | null): number {
 }
 
 /**
- * Negative means the left posting appears first. "newest" orders by posting
- * date; "builder-fit" orders by accepted builder fit, then posting date.
+ * Negative means the left posting appears first. "newest" orders by when
+ * Buffalo Projects first published the posting, then posting date;
+ * "builder-fit" orders by accepted builder fit first.
  */
 export function compareCursorKeys(
   left: CursorKey,
@@ -105,6 +113,13 @@ export function compareCursorKeys(
     if (byFit !== 0) {
       return byFit;
     }
+  }
+  const byFirstSeen = compareDescending(
+    cursorDate(left.firstSeenAt),
+    cursorDate(right.firstSeenAt),
+  );
+  if (byFirstSeen !== 0) {
+    return byFirstSeen;
   }
   const byDate = compareDescending(
     cursorDate(left.postedAt),
@@ -133,11 +148,8 @@ export function decodeCursor(raw: string | null): CursorKey | null {
   }
 }
 
-export function encodeCursor(posting: PublishedJob): string {
-  return Buffer.from(
-    JSON.stringify(postingCursorKey(posting)),
-    "utf8",
-  ).toString("base64url");
+export function encodeCursor(key: CursorKey): string {
+  return Buffer.from(JSON.stringify(key), "utf8").toString("base64url");
 }
 
 export function isPublishableActive(
@@ -231,7 +243,7 @@ function publicFacts(facts: JobFacts) {
 
 export function toPublicJob(
   posting: PublishedJob,
-  checkedAt: string,
+  firstSeenAt: string,
 ): PublicJob {
   const source = posting.source;
   const location = publicLocation(posting);
@@ -247,7 +259,8 @@ export function toPublicJob(
     employmentType: posting.employmentType,
     sourceTier: posting.sourceTier,
     freshness: posting.freshness,
-    checkedAt,
+    checkedAt: posting.checkedAt,
+    firstSeenAt,
     postedAt: posting.postedAt,
     deadline: jobDeadline(posting),
     url: isPublicUrl(posting.url) ? posting.url : null,

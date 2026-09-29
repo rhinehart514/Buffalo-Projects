@@ -7,8 +7,12 @@ import {
   searchJobsMcpInputSchema,
   searchJobsMcpOutputSchema,
 } from "../jobsMcpService";
-import { listPublishedJobSources } from "../jobSearchService";
+import {
+  getPublishedJobById,
+  listPublishedJobSources,
+} from "../jobSearchService";
 
+import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { buildLocalSearchIntent } from "@/map/publicSearch";
 import type { PublicSearchJev } from "@/map/publicSearchJev";
 import { fakeJevAnswers } from "@/test/fakeJevAnswers";
@@ -28,6 +32,31 @@ describe("jobs MCP output contract", () => {
       listJobSourcesMcpOutputSchema.safeParse(listPublishedJobSources())
         .success,
     ).toBe(true);
+  });
+
+  it("dates each job by when Buffalo Projects first published it", async () => {
+    const result = await searchJobsForMcp(
+      searchJobsMcpInputSchema.parse({ limit: 50 }),
+      noKey,
+    );
+    const [newest] = result.jobs;
+    expect(newest?.id).toBeTruthy();
+    expect(newest?.firstSeenAt).toBe(
+      FIRST_SEEN_LEDGER.jobs[newest?.id ?? ""]?.firstSeenAt,
+    );
+    const firstSeen = result.jobs.map((job) => job.firstSeenAt);
+    expect(firstSeen).toEqual([...firstSeen].sort().reverse());
+    expect(getPublishedJobById(newest?.id ?? "")?.firstSeenAt).toBe(
+      newest?.firstSeenAt,
+    );
+
+    // A scout that passes the snapshot its last search read sees nothing
+    // until a refresh adds openings.
+    const again = await searchJobsForMcp(
+      searchJobsMcpInputSchema.parse({ newSince: result.coverage.checkedAt }),
+      noKey,
+    );
+    expect(again.pagination.totalMatching).toBe(0);
   });
 });
 
