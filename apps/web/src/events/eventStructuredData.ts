@@ -1,0 +1,146 @@
+import { parseLocalEventTiming, statesEndTime } from "./eventTiming";
+
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+
+const ONLINE_VENUE = /\b(?:online|zoom|virtual|webinar|livestream)\b/iu;
+/** A street line such as "1 Seneca Street"; matches job location parsing. */
+const STREET_LINE = /^\d+[A-Za-z]?\s+\S/u;
+const REGION_LINE = /^NY(?:\s+(\d{5}))?$/iu;
+/** A city name after the street; rejects "Suite 5" and "2nd Floor". */
+const CITY_LINE = /^(?!(?:suite|room|floor|unit)\b)[A-Za-z][A-Za-z .'-]*$/iu;
+
+export interface EventStructuredDataInput {
+  readonly pageUrl: string;
+  readonly name: string;
+  readonly description: string;
+  readonly venue: string;
+  readonly dateOrCadence: string;
+  /** The occurrence the page is about; null when none is upcoming. */
+  readonly upcomingDate: string | null;
+  /** Where people register: the organizer's own page. */
+  readonly registrationUrl: string;
+  readonly imageUrl: string | null;
+  readonly organizer: { readonly name: string; readonly url: string } & Record<
+    string,
+    unknown
+  >;
+}
+
+/** "-04:00" for a Buffalo wall-clock date, so Google reads local time. */
+function buffaloOffset(date: string): string {
+  const name = new Intl.DateTimeFormat("en-US", {
+    timeZone: BUFFALO_TIME_ZONE,
+    timeZoneName: "longOffset",
+  })
+    .formatToParts(new Date(`${date}T12:00:00Z`))
+    .find((part) => part.type === "timeZoneName")?.value;
+  return name?.replace("GMT", "") || "-05:00";
+}
+
+function dateTime(date: string, minutes: number | null): string {
+  if (minutes === null) {
+    return date;
+  }
+  const hours = String(Math.floor(minutes / 60)).padStart(2, "0");
+  const mins = String(minutes % 60).padStart(2, "0");
+  return `${date}T${hours}:${mins}:00${buffaloOffset(date)}`;
+}
+
+/**
+ * Reads the published venue text into a PostalAddress. Only Western New York
+ * events are published, so the region and country are always known; the
+ * street, city, and ZIP appear only when the host wrote them.
+ */
+export function venueAddress(venue: string) {
+  let streetAddress: string | undefined;
+  let addressLocality: string | undefined;
+  let postalCode: string | undefined;
+  const parts = venue.split(",").map((value) => value.trim());
+  for (const [index, part] of parts.entries()) {
+    const region = REGION_LINE.exec(part);
+    if (region) {
+      postalCode = region[1];
+      // "…, Buffalo, NY 14203": the city sits just before the state.
+      const before = parts[index - 1];
+      if (!addressLocality && before && CITY_LINE.test(before)) {
+        addressLocality = before;
+      }
+    } else if (!streetAddress && STREET_LINE.test(part)) {
+      const inBuffalo = /\s+Buffalo$/iu.exec(part);
+      streetAddress = inBuffalo ? part.slice(0, inBuffalo.index) : part;
+      addressLocality = inBuffalo ? "Buffalo" : undefined;
+    } else if (streetAddress && !addressLocality && CITY_LINE.test(part)) {
+      addressLocality = part;
+    }
+  }
+  return {
+    "@type": "PostalAddress",
+    streetAddress,
+    addressLocality,
+    addressRegion: "NY",
+    postalCode,
+    addressCountry: "US",
+  };
+}
+
+/** Splits "Online and Tri-Main, 2495 Main Street" into its online and in-person parts. */
+function eventLocation(venue: string, registrationUrl: string) {
+  const parts = venue.split(/\s+and\s+/iu).map((part) => part.trim());
+  const inPerson = parts.filter((part) => part && !ONLINE_VENUE.test(part));
+  const online = parts.some((part) => ONLINE_VENUE.test(part));
+  const virtual = { "@type": "VirtualLocation", url: registrationUrl };
+  const placeName = inPerson.join(" and ");
+  const place = {
+    "@type": "Place",
+    name: placeName,
+    address: venueAddress(placeName),
+  };
+  if (online && inPerson.length > 0) {
+    return {
+      eventAttendanceMode: "https://schema.org/MixedEventAttendanceMode",
+      location: [virtual, place],
+    };
+  }
+  if (online) {
+    return {
+      eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+      location: virtual,
+    };
+  }
+  return {
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: place,
+  };
+}
+
+/**
+ * Google's Event rich result reads this. It needs a dated occurrence and a
+ * location, so an undated or venue-less listing gets no Event node.
+ */
+export function eventStructuredData(input: EventStructuredDataInput) {
+  const timing = parseLocalEventTiming(input.dateOrCadence, input.upcomingDate);
+  if (!input.upcomingDate || !timing || !input.venue.trim()) {
+    return null;
+  }
+  const endStated = statesEndTime(input.dateOrCadence);
+  // A date range without times; a timed start with no stated end has none.
+  const multiDay =
+    timing.startMinutes === null && timing.endDate !== timing.startDate;
+  return {
+    "@type": "Event",
+    "@id": `${input.pageUrl}#event`,
+    name: input.name,
+    description: input.description,
+    startDate: dateTime(timing.startDate, timing.startMinutes),
+    endDate: endStated
+      ? dateTime(timing.endDate, timing.endMinutes)
+      : multiDay
+        ? timing.endDate
+        : undefined,
+    eventStatus: "https://schema.org/EventScheduled",
+    ...eventLocation(input.venue, input.registrationUrl),
+    organizer: { "@type": "Organization", ...input.organizer },
+    url: input.registrationUrl,
+    image: input.imageUrl ? [input.imageUrl] : undefined,
+  };
+}

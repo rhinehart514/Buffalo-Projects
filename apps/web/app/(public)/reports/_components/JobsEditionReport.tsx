@@ -3,11 +3,14 @@ import Link from "next/link";
 
 import reading from "@/components/public/PublicReading.module.css";
 import type { Sector } from "@/jobs/schema";
-import { serializeJsonLd } from "@/lib/jsonLd";
+import {
+  BUFFALO_PROJECTS_ORGANIZATION,
+  serializeJsonLd,
+  WESTERN_NEW_YORK,
+} from "@/lib/jsonLd";
 import type { JobsEdition } from "@/reports/jobsEdition";
 
 const SITE_URL = "https://buffaloprojects.com";
-const ORGANIZATION = { "@id": `${SITE_URL}/#organization` };
 
 const SECTOR_LABELS: Record<Sector, string> = {
   education: "Education",
@@ -183,7 +186,7 @@ export function JobsEditionReport({ edition }: { edition: JobsEdition }) {
         datePublished: edition.publishedOn,
         dateModified: edition.rebuiltOn,
         url,
-        author: ORGANIZATION,
+        author: BUFFALO_PROJECTS_ORGANIZATION,
       },
       {
         "@type": "Dataset",
@@ -198,9 +201,9 @@ export function JobsEditionReport({ edition }: { edition: JobsEdition }) {
         ],
         isAccessibleForFree: true,
         temporalCoverage: `${edition.checkedFrom}/${edition.checkedThrough}`,
-        spatialCoverage: { "@type": "Place", name: "Western New York" },
+        spatialCoverage: WESTERN_NEW_YORK,
         dateModified: edition.rebuiltOn,
-        creator: ORGANIZATION,
+        creator: BUFFALO_PROJECTS_ORGANIZATION,
         measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
         distribution: {
           "@type": "DataDownload",

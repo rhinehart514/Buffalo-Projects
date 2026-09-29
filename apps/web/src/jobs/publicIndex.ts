@@ -1,4 +1,5 @@
 import { jobDeadline } from "./facts";
+import { isOutsideNewYork, isWnyLocationText } from "./geography";
 
 import {
   isJobEvidenceCurrent,
@@ -60,23 +61,20 @@ export function collectionSlug(value: string): string {
   return slugify(value) || stableHash(value);
 }
 
-const WNY_LOCATION_PATTERN =
-  /\b(buffalo|western new york|wny|niagara|erie county|amherst|cheektowaga|tonawanda|east aurora|orchard park|west seneca|williamsville|getzville|lewiston|lockport|fredonia|sanborn|alden|blasdell|grand island)\b/i;
-
+/**
+ * Several WNY town names recur in other states, so a posting placed only in
+ * another state is out of scope. The 43North board also lists portfolio
+ * openings worldwide, so its postings must name a WNY place.
+ */
 function hasRegionalPublicationEvidence(job: PublishedJob): boolean {
-  if (!job.sourceId.startsWith("43north-jobs-")) {
-    return true;
+  const { original, display, city, region } = job.location;
+  const text = [original, display, [city, region].filter(Boolean).join(", ")]
+    .filter(Boolean)
+    .join("; ");
+  if (job.sourceId.startsWith("43north-jobs-")) {
+    return isWnyLocationText(text);
   }
-  return WNY_LOCATION_PATTERN.test(
-    [
-      job.location.original,
-      job.location.display,
-      job.location.city,
-      job.location.region,
-    ]
-      .filter(Boolean)
-      .join(" "),
-  );
+  return !text || !isOutsideNewYork(text);
 }
 
 /**
