@@ -118,6 +118,8 @@ const NO_FILTERS: JobFactFilters = {
   noDegreeRequired: false,
   seniority: null,
   skill: null,
+  occupation: null,
+  techOnly: false,
 };
 
 describe("Jev job classifications", () => {
@@ -222,6 +224,7 @@ describe("Jev job classifications", () => {
       workMode: { value: "remote", confidence: 0.99 },
       seniority: { value: "mid", confidence: 0.93 },
       builderFit: { value: 0.67, confidence: 0.8 },
+      occupation: null,
     };
     const { jobs, report } = await refreshJobClassifications(
       [job()],
@@ -238,6 +241,7 @@ describe("Jev job classifications", () => {
       workMode: null,
       seniority: { value: "lead", confidence: 0.95 },
       builderFit: null,
+      occupation: null,
     };
     const run: JevRunner = async () => {
       throw new Error("HTTP 503");
@@ -270,6 +274,7 @@ describe("reading facts and classifications", () => {
         workMode: { value: "hybrid", confidence: 0.99 },
         seniority: { value: "unstated", confidence: 0.6 },
         builderFit: { value: 0.33, confidence: 0.7 },
+        occupation: null,
       },
     };
     expect(jobWorkMode(stated)).toEqual({
@@ -293,6 +298,7 @@ describe("reading facts and classifications", () => {
         workMode: { value: "hybrid", confidence: 0.99 },
         seniority: { value: "entry", confidence: 0.93 },
         builderFit: null,
+        occupation: null,
       },
     };
     const silent = job();
@@ -318,6 +324,7 @@ describe("reading facts and classifications", () => {
         workMode: { value: "unstated", confidence: 0.9 },
         seniority: { value: "unstated", confidence: 0.5 },
         builderFit: { value: null, confidence: 0.2 },
+        occupation: null,
       },
     };
     expect(noDegreeRequired(gatedOut)).toBe(false);

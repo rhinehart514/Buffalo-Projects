@@ -52,6 +52,8 @@ interface JobsQuery {
   noDegreeRequired: boolean;
   seniority: SeniorityLevel | null;
   skill: string | null;
+  occupation: string | null;
+  techOnly: boolean;
   newSince: Date | null;
   sort: JobSort;
   cursor: CursorKey | null;
@@ -153,6 +155,21 @@ function parseSkill(raw: string | null): string | null {
   return value || null;
 }
 
+const OCCUPATION_PREFIX = /^\d{2}(?:-\d{1,4}(?:\.\d{2})?)?$/;
+
+function parseOccupation(raw: string | null): string | null {
+  if (raw === null) {
+    return null;
+  }
+  const value = raw.trim();
+  if (!OCCUPATION_PREFIX.test(value)) {
+    throw new InvalidJobsQueryError(
+      'occupation must be an O*NET-SOC or SOC code or prefix, such as "15-1252" or "29"',
+    );
+  }
+  return value;
+}
+
 function parseNewSince(raw: string | null): Date | null {
   if (raw === null) {
     return null;
@@ -233,6 +250,13 @@ function parseJobsQuery(searchParams: URLSearchParams): JobsQuery {
       SENIORITY_LEVELS,
     ),
     skill: parseSkill(readAlias(searchParams, ["skill"], "skill")),
+    occupation: parseOccupation(
+      readAlias(searchParams, ["occupation", "soc"], "occupation"),
+    ),
+    techOnly: parseFlag(
+      readAlias(searchParams, ["techOnly", "tech-only"], "techOnly"),
+      "techOnly",
+    ),
     newSince: parseNewSince(
       readAlias(searchParams, ["newSince", "new-since", "since"], "newSince"),
     ),
@@ -280,6 +304,8 @@ function matchesQuery(posting: PublishedJob, query: JobsQuery): boolean {
       noDegreeRequired: query.noDegreeRequired,
       seniority: query.seniority,
       skill: query.skill,
+      occupation: query.occupation,
+      techOnly: query.techOnly,
     })
   ) {
     return false;

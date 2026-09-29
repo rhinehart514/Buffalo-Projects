@@ -1,0 +1,8 @@
+{
+  "occupation": {
+    "type": "choice",
+    "choice": "27-4021.00",
+    "confidence": 0.52,
+    "probabilities": { "none": 0.24, "27-4021.00": 0.76 }
+  }
+}

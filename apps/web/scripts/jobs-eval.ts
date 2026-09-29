@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
- * Scores Jev's description facts (propose-and-pick) and job classifications
- * against the golden and labeled fixtures.
+ * Scores Jev's description facts (propose-and-pick), job classifications,
+ * and O*NET occupation codes against the golden and labeled fixtures.
  *
  *   pnpm jobs:eval          replay the committed recordings (no key needed)
  *   pnpm jobs:eval --live   re-record every answer with TYPESAFE_API_KEY
@@ -20,6 +20,7 @@ import {
   type EvalScore,
   type FieldScore,
 } from "../src/jobs/factsEval";
+import { runOccupationEval } from "../src/jobs/occupationEval";
 import { jevRunner, rateLimited } from "../src/services/jev";
 
 const live = process.argv.includes("--live");
@@ -147,5 +148,44 @@ for (const result of classes.results) {
         `  ${result.id} ${field}: ${decision.expected} -> ${decision.choice} @ ${decision.confidence.toFixed(2)}, published ${decision.published}`,
       );
     }
+  }
+}
+
+const occupations = await runOccupationEval(run ? { run } : {});
+console.log(
+  `\nO*NET occupations (${run ? "live" : "replay"}): ${occupations.total} labeled postings`,
+);
+if (run) {
+  console.log(
+    `  ${occupations.stats.calls} calls, ${occupations.stats.inputTokens} input and ${occupations.stats.outputTokens} output tokens`,
+  );
+}
+console.log(
+  `  proposal recall ${percent(occupations.proposalRecall)}   raw acc ${percent(occupations.rawAccuracy)}   accepted ${occupations.accepted}/${occupations.total}   accepted precision ${percent(occupations.acceptedPrecision)}`,
+);
+console.log(
+  `  tech jobs on accepted codes: tp ${occupations.tech.truePositives}, fp ${occupations.tech.falsePositives}, fn ${occupations.tech.falseNegatives}`,
+);
+console.log("  confidence   n     accuracy");
+for (const bucket of occupations.calibration) {
+  console.log(
+    `  ${bucket.label}   ${String(bucket.count).padStart(3)}   ${bucket.accuracy === null ? "      -" : percent(bucket.accuracy)}`,
+  );
+}
+console.log("\nmisses (labels -> choice @ confidence, published)");
+for (const result of occupations.results) {
+  const right =
+    result.choice === null || result.choice === "none"
+      ? result.expected.length === 0
+      : result.expected.includes(result.choice);
+  if (!right) {
+    const proposed = result.proposed.some((code) =>
+      result.expected.includes(code),
+    )
+      ? ""
+      : " (no label proposed)";
+    console.log(
+      `  ${result.id}: ${result.expected.join("|") || "none"} -> ${result.choice ?? "not asked"} @ ${result.confidence?.toFixed(2) ?? "-"}, published ${result.published ?? "none"}${proposed}`,
+    );
   }
 }

@@ -64,6 +64,10 @@ export interface JobSearchQuery {
   seniority: SeniorityLevel | null;
   /** A skill tag read from the posting, such as "python" or "cdl". */
   skill: string | null;
+  /** An O*NET-SOC or SOC code or prefix the posting's classified occupation starts with. */
+  occupation: string | null;
+  /** Only computer and tech-enabled occupations (see isTechJob). */
+  techOnly: boolean;
   newSince: Date | null;
   sort: JobSort;
   cursor: string | null;
@@ -121,6 +125,8 @@ function matchesQuery(posting: PublishedJob, query: JobSearchQuery): boolean {
       noDegreeRequired: query.noDegreeRequired,
       seniority: query.seniority,
       skill: query.skill,
+      occupation: query.occupation,
+      techOnly: query.techOnly,
     })
   ) {
     return false;
