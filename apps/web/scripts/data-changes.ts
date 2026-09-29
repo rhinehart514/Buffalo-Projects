@@ -3,12 +3,14 @@
  * Compares the working-tree jobs snapshot and events artifact with a
  * committed version and writes a typed change set.
  *
- *   pnpm data:changes               compare with HEAD, advance the first-seen ledger
- *   pnpm data:changes --base=<ref>  compare with any commit; the ledger is left alone
+ *   pnpm data:changes               compare with HEAD, advance the first-seen ledger and job history
+ *   pnpm data:changes --base=<ref>  compare with any commit; the ledger and history are left alone
  *
  * The first-seen ledger (src/data/first-seen.json) records when each record
- * first appeared in a committed snapshot. Without one, it is rebuilt by
- * replaying every committed version of both files up to the base.
+ * first appeared in a committed snapshot. The job history
+ * (src/data/job-history.json) keeps every posting ever listed and when. Either
+ * one, when missing, is rebuilt by replaying every committed version up to
+ * the base.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -23,6 +25,13 @@ import {
   type FirstSeenEntries,
   type FirstSeenLedger,
 } from "../src/changes/firstSeen";
+import {
+  advanceJobHistory,
+  EMPTY_JOB_HISTORY,
+  JobHistorySchema,
+  JobHistorySnapshotSchema,
+  type JobHistory,
+} from "../src/changes/jobHistory";
 import {
   JobIdentitySnapshotSchema,
   parseJobsSnapshot,
@@ -39,6 +48,7 @@ const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const JOBS_PATH = "src/data/jobs-snapshot.json";
 const EVENTS_PATH = "src/data/buffalo-events.json";
 const LEDGER_PATH = join(appRoot, "src", "data", "first-seen.json");
+const HISTORY_PATH = join(appRoot, "src", "data", "job-history.json");
 const OUTPUT_PATH = join(appRoot, "artifacts", "data-changes.json");
 
 function git(...args: string[]): string {
@@ -62,6 +72,13 @@ function workingJson(path: string): JsonValue {
   );
 }
 
+/** Commits that changed one file up to the base, oldest first. */
+function committedVersions(base: string, path: string): string[] {
+  return git("log", "--reverse", "--format=%H", base, "--", path)
+    .split("\n")
+    .filter(Boolean);
+}
+
 /** Folds every committed version of one file, oldest first, into entries. */
 function replay<T>(
   base: string,
@@ -73,9 +90,7 @@ function replay<T>(
     after: Snapshot<T>,
   ) => FirstSeenEntries,
 ): { entries: FirstSeenEntries; versions: number } {
-  const commits = git("log", "--reverse", "--format=%H", base, "--", path)
-    .split("\n")
-    .filter(Boolean);
+  const commits = committedVersions(base, path);
   let entries: FirstSeenEntries = {};
   let previous: Snapshot<T> | null = null;
   for (const commit of commits) {
@@ -122,6 +137,22 @@ function rebuildLedger(base: string): FirstSeenLedger {
   };
 }
 
+function rebuildHistory(base: string): JobHistory {
+  const commits = committedVersions(base, JOBS_PATH);
+  const history = commits.reduce(
+    (folded, commit) =>
+      advanceJobHistory(
+        folded,
+        JobHistorySnapshotSchema.parse(committedJson(commit, JOBS_PATH)),
+      ),
+    EMPTY_JOB_HISTORY,
+  );
+  console.log(
+    `Rebuilt job history from ${commits.length} jobs versions (${history.snapshots.length} snapshots)`,
+  );
+  return history;
+}
+
 function main(): void {
   const baseArgument = process.argv.find((argument) =>
     argument.startsWith("--base="),
@@ -151,6 +182,16 @@ function main(): void {
   atomicJsonWrite(OUTPUT_PATH, { base, ...result.changes });
   if (base === "HEAD") {
     atomicJsonWrite(LEDGER_PATH, result.ledger);
+    const history = existsSync(HISTORY_PATH)
+      ? JobHistorySchema.parse(JSON.parse(readFileSync(HISTORY_PATH, "utf8")))
+      : rebuildHistory(base);
+    atomicJsonWrite(
+      HISTORY_PATH,
+      advanceJobHistory(
+        history,
+        JobHistorySnapshotSchema.parse(workingJson(JOBS_PATH)),
+      ),
+    );
   }
 
   const { jobs, events, savedEventAlerts } = result.changes;

@@ -1,0 +1,187 @@
+import { z } from "zod";
+
+import { jobKey } from "./jobs";
+
+import { sourceFieldPay } from "@/jobs/facts";
+import { CompensationSchema, JobPaySchema, UNSTATED } from "@/jobs/schema";
+
+/**
+ * Every posting any committed jobs snapshot has listed, with when it was
+ * listed. Unlike the first-seen ledger it never forgets, so monthly trends can
+ * be computed over the whole record. Timestamps are snapshot `generatedAt`
+ * values, never wall-clock time, so replaying the same snapshots always
+ * produces the same history.
+ */
+const IntervalSchema = z.object({
+  listedAt: z.iso.datetime(),
+  /** Null while the posting is listed. */
+  removedAt: z.iso.datetime().nullable(),
+});
+
+const JobHistoryRecordSchema = z.object({
+  sourceId: z.string(),
+  employer: z.string().nullable(),
+  /** The normalized employer name postings are grouped by. */
+  canonicalEmployer: z.string().nullable(),
+  title: z.string().nullable(),
+  sector: z.string(),
+  workMode: z.string(),
+  /** Jev's accepted classifications; null when unstated or never asked. */
+  seniority: z.string().nullable(),
+  degree: z.string().nullable(),
+  /** Disclosed pay only; null when the posting states none. */
+  pay: JobPaySchema.nullable(),
+  /** Listed spans, oldest first; a reposting opens another span. */
+  intervals: z.array(IntervalSchema).min(1),
+});
+
+export const JobHistorySchema = z.object({
+  /** The newest snapshot `generatedAt` folded into the history. */
+  updatedAt: z.iso.datetime(),
+  /** Every folded snapshot `generatedAt`, oldest first; gaps are missed runs. */
+  snapshots: z.array(z.iso.datetime()),
+  jobs: z.record(z.string(), JobHistoryRecordSchema),
+});
+
+export type JobHistoryRecord = z.infer<typeof JobHistoryRecordSchema>;
+export type JobHistory = z.infer<typeof JobHistorySchema>;
+
+const decision = z.object({ value: z.string() }).nullable();
+
+/**
+ * The fields the history reads, loose enough to parse every committed
+ * snapshot version: facts arrived in version 2 and classifications in 3.
+ */
+export const JobHistorySnapshotSchema = z.object({
+  generatedAt: z.iso.datetime(),
+  jobs: z.array(
+    z.object({
+      id: z.string().nullable(),
+      sourceId: z.string(),
+      title: z.string().nullable(),
+      employer: z.string().nullable(),
+      canonicalEmployer: z.string().nullable(),
+      sector: z.string(),
+      workMode: z.string(),
+      compensation: z
+        .object(
+          CompensationSchema.pick({
+            original: true,
+            currency: true,
+            min: true,
+            max: true,
+            period: true,
+            provenance: true,
+          }).shape,
+        )
+        .nullable(),
+      facts: z
+        .object({ pay: z.object({ value: JobPaySchema }).nullable() })
+        .optional(),
+      classified: z
+        .object({ degree: decision, workMode: decision, seniority: decision })
+        .optional(),
+    }),
+  ),
+});
+
+export type JobHistorySnapshot = z.infer<typeof JobHistorySnapshotSchema>;
+type ObservedJob = JobHistorySnapshot["jobs"][number];
+
+function accepted(
+  classification: { value: string } | null | undefined,
+): string | null {
+  return classification && classification.value !== UNSTATED
+    ? classification.value
+    : null;
+}
+
+/** What the history keeps about a posting, from its latest observation. */
+function observe(job: ObservedJob): Omit<JobHistoryRecord, "intervals"> {
+  return {
+    sourceId: job.sourceId,
+    employer: job.employer,
+    canonicalEmployer: job.canonicalEmployer,
+    title: job.title,
+    sector: job.sector,
+    workMode:
+      job.workMode === "unknown"
+        ? (accepted(job.classified?.workMode) ?? job.workMode)
+        : job.workMode,
+    seniority: accepted(job.classified?.seniority),
+    degree: accepted(job.classified?.degree),
+    // Before facts existed, disclosed pay came only from the hiring system.
+    pay: job.facts
+      ? (job.facts.pay?.value ?? null)
+      : (sourceFieldPay(job.compensation)?.value ?? null),
+  };
+}
+
+export const EMPTY_JOB_HISTORY: JobHistory = {
+  updatedAt: new Date(0).toISOString(),
+  snapshots: [],
+  jobs: {},
+};
+
+/**
+ * Folds one snapshot into the history. A listed posting opens a span unless
+ * one is open; an open span whose posting is gone closes at this snapshot.
+ * Attributes follow the latest observation. A snapshot older than the history
+ * is ignored and one at the same time only refreshes the attributes of
+ * postings already recorded, so replaying a step twice changes nothing.
+ */
+export function advanceJobHistory(
+  history: JobHistory,
+  snapshot: JobHistorySnapshot,
+): JobHistory {
+  const at = snapshot.generatedAt;
+  const delta = Date.parse(at) - Date.parse(history.updatedAt);
+  if (history.snapshots.length > 0 && delta < 0) {
+    return history;
+  }
+  const moves = history.snapshots.length === 0 || delta > 0;
+  const next = new Map(Object.entries(history.jobs));
+  const listed = new Set<string>();
+  for (const job of snapshot.jobs) {
+    const key = jobKey(job);
+    if (listed.has(key)) {
+      throw new Error(`duplicate key "${key}" in jobs snapshot ${at}`);
+    }
+    listed.add(key);
+    const intervals = next.get(key)?.intervals ?? [];
+    if (moves) {
+      const open = intervals.at(-1)?.removedAt === null;
+      next.set(key, {
+        ...observe(job),
+        intervals: open
+          ? intervals
+          : [...intervals, { listedAt: at, removedAt: null }],
+      });
+    } else if (intervals.length > 0) {
+      next.set(key, { ...observe(job), intervals });
+    }
+  }
+  if (moves) {
+    for (const [key, record] of next) {
+      const last = record.intervals.at(-1);
+      if (!listed.has(key) && last?.removedAt === null) {
+        next.set(key, {
+          ...record,
+          intervals: [
+            ...record.intervals.slice(0, -1),
+            { listedAt: last.listedAt, removedAt: at },
+          ],
+        });
+      }
+    }
+  }
+  return {
+    updatedAt: moves ? at : history.updatedAt,
+    snapshots: moves ? [...history.snapshots, at] : history.snapshots,
+    jobs: Object.fromEntries(
+      [...next].sort(([left], [right]) =>
+        left < right ? -1 : left > right ? 1 : 0,
+      ),
+    ),
+  };
+}

@@ -32,7 +32,13 @@ function isPayPeriod(value: string): value is JobPay["period"] {
   return (PAY_PERIODS as readonly string[]).includes(value);
 }
 
-function sourceFieldPay(compensation: Compensation | null): JobFacts["pay"] {
+/** Disclosed structured pay; an estimate or a period without a scale is not pay. */
+export function sourceFieldPay(
+  compensation: Pick<
+    Compensation,
+    "original" | "currency" | "min" | "max" | "period" | "provenance"
+  > | null,
+): JobFacts["pay"] {
   if (
     compensation === null ||
     compensation.provenance === "estimated" ||
@@ -194,7 +200,7 @@ export function factWorkMode(job: PublishedJob): WorkMode {
   return jobWorkMode(job)?.value ?? job.workMode;
 }
 
-const ANNUAL_FACTOR: Record<JobPay["period"], number> = {
+export const ANNUAL_FACTOR: Record<JobPay["period"], number> = {
   hour: 2080,
   day: 260,
   week: 52,
