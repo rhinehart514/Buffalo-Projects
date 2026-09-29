@@ -9,6 +9,7 @@ import {
   INDEXABLE_CITY_COLLECTIONS,
   INDEXABLE_EMPLOYER_COLLECTIONS,
   INDEXABLE_SECTOR_COLLECTIONS,
+  MIN_INDEXABLE_COLLECTION_JOBS,
   getPublicJobs,
   jobPath,
 } from "@/jobs/publicIndex";
@@ -19,6 +20,7 @@ import {
   isIndexableOrganization,
   organizationLastModified,
 } from "@/organizations/search";
+import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 import {
   AUGUST_2026_JOBS_EDITION,
   TECH_PULSE_EDITIONS,
@@ -136,6 +138,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.65,
     }),
   );
+  // Listed only while enough openings qualify, like the collection pages.
+  const entryLevelIt: MetadataRoute.Sitemap =
+    getEntryLevelItJobs(getPublicJobs(), FIRST_SEEN_LEDGER.jobs).total >=
+    MIN_INDEXABLE_COLLECTION_JOBS
+      ? [
+          {
+            url: `${baseUrl}/jobs/entry-level-it`,
+            lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+            changeFrequency: "daily",
+            priority: 0.65,
+          },
+        ]
+      : [];
   const events: MetadataRoute.Sitemap = getIndexableEvents().map((event) => ({
     url: `${baseUrl}${eventPath(event)}`,
     changeFrequency: event.isRecurring ? "weekly" : "monthly",
@@ -184,6 +199,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...employerPages,
     ...locationPages,
     ...sectorPages,
+    ...entryLevelIt,
     ...jobs,
     ...events,
   ];
