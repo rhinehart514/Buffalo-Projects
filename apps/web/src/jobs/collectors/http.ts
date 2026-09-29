@@ -699,7 +699,8 @@ export function workModeFromText(value: unknown): WorkMode | null {
 }
 
 export function employmentTypeFromText(value: unknown): EmploymentType | null {
-  const text = stringValue(value)?.toLowerCase() ?? "";
+  // schema.org enums (FULL_TIME, PART_TIME) read like the prose forms.
+  const text = stringValue(value)?.toLowerCase().replace(/_/g, " ") ?? "";
   if (text.includes("full-time") || text.includes("full time")) {
     return "full_time";
   }

@@ -1,10 +1,19 @@
 import type { CollectorFetcher } from "../types";
+import { collectFindlyJobsResult } from "../findly";
+import {
+  collectIcimsCareerSiteJobsResult,
+  collectIcimsPortalJobsResult,
+} from "../icims";
 import { collectPeopleAdminAtomJobsResult } from "../peopleadmin";
 import { collectSuccessFactorsRssJobsResult } from "../successfactors";
 import { collectUkgRecruitingJobsResult } from "../ukg";
 import { collectWordPressRestJobsResult } from "../wordpress";
 import { sourceTotalFromHtml } from "../xml";
 import {
+  findlySearchResults,
+  icimsCareerSiteJobs,
+  icimsJobPage,
+  icimsSitemap,
   peopleAdminAtom,
   peopleAdminSearchPage,
   successFactorsRss,
@@ -427,5 +436,262 @@ describe("UKG Pro Recruiting collector", () => {
     expect(result.status).toBe("partial");
     expect(result.detailFailures[0]?.code).toBe("invalid_response");
     expect(result.jobs[0]?.description).toBe("HOURS: 8 hour day shift");
+  });
+});
+
+describe("iCIMS portal collector", () => {
+  const portalUrl = "https://canisiusuniversity-puzzlehr.icims.com";
+  const config = {
+    portalUrl,
+    sourceId: "canisius",
+    organization: "Canisius University",
+  };
+  const pages = {
+    [`${portalUrl}/jobs/12350/facilities-operations-coordinator/job?in_iframe=1`]:
+      icimsJobPage(
+        "Facilities Operations Coordinator",
+        "12350",
+        "facilities-operations-coordinator",
+      ),
+    [`${portalUrl}/jobs/12165/human-resources-coordinator/job?in_iframe=1`]:
+      icimsJobPage(
+        "Human Resources Coordinator",
+        "12165",
+        "human-resources-coordinator",
+      ),
+  };
+
+  function portalFetcher(sitemap: string, jobPages = pages) {
+    const urls: string[] = [];
+    const fetcher: CollectorFetcher = async (url) => {
+      urls.push(url);
+      return textResponse(
+        url === `${portalUrl}/sitemap.xml` ? sitemap : (jobPages[url] ?? ""),
+      );
+    };
+    return { fetcher, urls };
+  }
+
+  it("reads the sitemap inventory and each job page's JSON-LD", async () => {
+    const { fetcher, urls } = portalFetcher(icimsSitemap);
+
+    const result = await collectIcimsPortalJobsResult(config, { fetcher });
+
+    // The disallowed /jobs/search page is never requested.
+    expect(urls).toEqual([`${portalUrl}/sitemap.xml`, ...Object.keys(pages)]);
+    expect(result.status).toBe("complete");
+    expect(result.evidence).toEqual({ sourceTotal: 2 });
+    expect(result.jobs[0]).toMatchObject({
+      externalId: "12350",
+      title: "Facilities Operations Coordinator",
+      employer: "Canisius University",
+      url: `${portalUrl}/jobs/12350/facilities-operations-coordinator/job`,
+      location: { city: "Buffalo", region: "NY", country: "US" },
+      employmentType: "full_time",
+      postedAt: "2026-09-24T04:00:00.000Z",
+      deadline: null,
+      pay: { min: 25.65, max: 25.65, currency: "USD" },
+    });
+    expect(result.jobs[0]?.applicationUrl).toBe(result.jobs[0]?.url);
+    expect(result.jobs[1]?.externalId).toBe("12165");
+  });
+
+  it("stays partial when a job page carries no JSON-LD", async () => {
+    const { fetcher } = portalFetcher(icimsSitemap, {
+      ...pages,
+      [`${portalUrl}/jobs/12165/human-resources-coordinator/job?in_iframe=1`]:
+        "<html><body>This job is no longer available.</body></html>",
+    });
+
+    const result = await collectIcimsPortalJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("partial");
+    expect(result.jobs).toHaveLength(1);
+    expect(result.detailFailures[0]).toMatchObject({
+      code: "invalid_response",
+      externalId: "12165",
+    });
+  });
+
+  it("fails when the sitemap is an index rather than the job list", async () => {
+    const { fetcher } = portalFetcher(
+      `<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>${portalUrl}/sitemap1.xml</loc></sitemap></sitemapindex>`,
+    );
+
+    const result = await collectIcimsPortalJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("failed");
+    expect(result.failures[0]?.code).toBe("invalid_response");
+  });
+});
+
+describe("iCIMS career-site collector", () => {
+  const config = {
+    siteUrl: "https://careers.ctg.com",
+    query: { state: "New York" },
+    sourceId: "ctg",
+    organization: "Computer Task Group (CTG)",
+  };
+
+  function careerSiteFetcher(
+    pages: readonly (readonly unknown[])[],
+    totalCount: number,
+  ) {
+    const urls: string[] = [];
+    const fetcher: CollectorFetcher = async (url) => {
+      urls.push(url);
+      return textResponse(
+        JSON.stringify({ jobs: pages[urls.length - 1] ?? [], totalCount }),
+      );
+    };
+    return { fetcher, urls };
+  }
+
+  it("filters the search at the source and maps the rows", async () => {
+    const { fetcher, urls } = careerSiteFetcher([icimsCareerSiteJobs], 2);
+
+    const result = await collectIcimsCareerSiteJobsResult(config, {
+      fetcher,
+    });
+
+    expect(urls).toEqual([
+      "https://careers.ctg.com/api/jobs?state=New+York&page=1&limit=100",
+    ]);
+    expect(result.status).toBe("complete");
+    expect(result.evidence).toEqual({ sourceTotal: 2 });
+    expect(result.jobs[0]).toMatchObject({
+      externalId: "17676",
+      title: "Infrastructure Analyst II",
+      employer: "Computer Task Group (CTG)",
+      url: "https://careers.ctg.com/jobs/17676",
+      location: {
+        city: "Buffalo",
+        region: "New York",
+        postalCode: "14201",
+        country: "US",
+      },
+      employmentType: "contract",
+      opportunityKind: "contract",
+      postedAt: "2026-09-24T18:24:00.000Z",
+    });
+    expect(result.jobs[0]?.applicationUrl).toBe(result.jobs[0]?.url);
+    expect(result.jobs[0]?.deadline).toBeUndefined();
+    expect(result.jobs[1]).toMatchObject({
+      employmentType: null,
+      opportunityKind: "job",
+    });
+  });
+
+  it("pages until totalCount", async () => {
+    const { fetcher, urls } = careerSiteFetcher(
+      [[icimsCareerSiteJobs[0]], [icimsCareerSiteJobs[1]]],
+      2,
+    );
+
+    const result = await collectIcimsCareerSiteJobsResult(
+      { ...config, pageSize: 1 },
+      { fetcher },
+    );
+
+    expect(urls.map((url) => new URL(url).searchParams.get("page"))).toEqual([
+      "1",
+      "2",
+    ]);
+    expect(result.status).toBe("complete");
+    expect(result.jobs).toHaveLength(2);
+  });
+
+  it("stays partial when the site holds more than it returned", async () => {
+    const { fetcher } = careerSiteFetcher([icimsCareerSiteJobs], 3);
+
+    const result = await collectIcimsCareerSiteJobsResult(config, {
+      fetcher,
+    });
+
+    expect(result.status).toBe("partial");
+    expect(result.truncated).toBe(true);
+    expect(result.failures[0]?.message).toContain("2 of 3");
+  });
+});
+
+describe("Findly search collector", () => {
+  const config = {
+    apiUrl: "https://jobsapi-google.m-cloud.io/api/job/search",
+    companyName: "companies/e4ff9e54-3b15-487d-b2e6-ff44ed5f54d1",
+    query: "Buffalo",
+    atsPortalIds: ["iCIMS-External", "iCIMS-Hourly"],
+    regions: ["NY"],
+    sourceId: "delaware-north",
+    organization: "Delaware North / Patina Group",
+  };
+
+  function findlyFetcher(
+    pages: readonly (readonly unknown[])[],
+    totalHits: number,
+  ) {
+    const urls: string[] = [];
+    const fetcher: CollectorFetcher = async (url) => {
+      urls.push(url);
+      const page = urls.length - 1;
+      return textResponse(
+        JSON.stringify({
+          searchResults: pages[page] ?? [],
+          totalHits,
+          nextPageToken: page + 1 < pages.length ? `token-${page + 1}` : null,
+        }),
+      );
+    };
+    return { fetcher, urls };
+  }
+
+  it("keeps public-portal rows in the configured regions", async () => {
+    const { fetcher, urls } = findlyFetcher([findlySearchResults], 3);
+
+    const result = await collectFindlyJobsResult(config, { fetcher });
+
+    expect(new URL(urls[0] ?? "").searchParams.get("query")).toBe("Buffalo");
+    expect(result.status).toBe("complete");
+    // The internal copy and the Florida venue are counted, not kept.
+    expect(result.evidence).toEqual({ sourceTotal: 3, outOfScopeCount: 2 });
+    expect(result.jobs).toHaveLength(1);
+    expect(result.jobs[0]).toMatchObject({
+      externalId: "54986",
+      title: "IT Administrative Assistant",
+      employer: "Delaware North / Patina Group",
+      url: "https://careers.delawarenorth.com/job/23912687/it-administrative-assistant-buffalo-ny/",
+      location: {
+        address: "250 Delaware Ave",
+        city: "Buffalo",
+        region: "NY",
+        postalCode: "14202",
+        country: "US",
+      },
+      employmentType: "full_time",
+      postedAt: "2026-09-24T09:08:36",
+    });
+    expect(result.jobs[0]?.deadline).toBeUndefined();
+  });
+
+  it("follows nextPageToken until it runs out", async () => {
+    const { fetcher, urls } = findlyFetcher(
+      [[findlySearchResults[0]], findlySearchResults.slice(1)],
+      3,
+    );
+
+    const result = await collectFindlyJobsResult(config, { fetcher });
+
+    expect(
+      urls.map((url) => new URL(url).searchParams.get("pageToken")),
+    ).toEqual([null, "token-1"]);
+    expect(result.status).toBe("complete");
+  });
+
+  it("stays partial when fewer rows arrive than totalHits", async () => {
+    const { fetcher } = findlyFetcher([findlySearchResults], 4);
+
+    const result = await collectFindlyJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("partial");
+    expect(result.failures[0]?.message).toContain("3 of 4");
   });
 });

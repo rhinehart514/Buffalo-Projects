@@ -5,7 +5,7 @@
     "verifiedAt": "2026-08-10",
     "taxonomyVersion": "2026-08-10-v2",
     "registrySource": "gtm/jobs-research/wave3-canonical-source-registry.json",
-    "canonicalSourceCount": 121,
+    "canonicalSourceCount": 122,
     "notes": [
       "A source may map to more than one sector only when its employer or pathway materially spans fields; counts are source-to-sector mappings, not unique sources.",
       "defaultOpportunityKinds describe what a source can expose by default, not the status or eligibility of an individual opening.",
@@ -2361,11 +2361,29 @@
       ],
       "automationReadiness": "automatic",
       "priority": "P1"
+    },
+    {
+      "sourceId": "computer-task-group-ctg-careers-ctg-com",
+      "organization": "Computer Task Group (CTG)",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "technology"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
     }
   ],
   "coverage": {
-    "canonicalSourceCount": 121,
-    "mappedSourceCount": 121,
+    "canonicalSourceCount": 122,
+    "mappedSourceCount": 122,
     "mappingCoveragePercent": 100,
     "unmappedSourceIds": [],
     "uncertainItemCount": 57,
@@ -2793,7 +2811,7 @@
     ],
     "bySourceTier": {
       "official-public": 32,
-      "canonical-employer": 73,
+      "canonical-employer": 74,
       "official-program": 11,
       "local-board": 2,
       "staffing-agency": 3
@@ -2813,11 +2831,11 @@
       "construction-trades": 11,
       "training-apprenticeship": 11,
       "multi-sector-board": 4,
-      "technology": 5,
+      "technology": 6,
       "public-service": 10
     },
     "byDefaultOpportunityKind": {
-      "job": 105,
+      "job": 106,
       "temporary": 4,
       "internship": 3,
       "apprenticeship": 10,
@@ -2827,9 +2845,9 @@
       "civil-service-exam": 3
     },
     "byGeographyScope": {
-      "Buffalo": 94,
-      "New York State / multi-region": 86,
-      "Erie County": 57,
+      "Buffalo": 95,
+      "New York State / multi-region": 87,
+      "Erie County": 58,
       "Remote / New York eligible": 7,
       "Niagara County": 15,
       "Chautauqua County": 2,
@@ -2838,11 +2856,11 @@
     },
     "byAutomationReadiness": {
       "assisted": 33,
-      "automatic": 72,
+      "automatic": 73,
       "manual": 16
     },
     "byPriority": {
-      "P0": 55,
+      "P0": 56,
       "P1": 59,
       "P2": 7
     },

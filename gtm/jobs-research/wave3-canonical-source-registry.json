@@ -4,7 +4,7 @@
     "scope": "Canonical registry consolidated from all five wave1 datasets: education/nonprofit, healthcare, private services, public sector, and trades/manufacturing.",
     "verifiedAt": "2026-08-10",
     "rawSourceCount": 135,
-    "canonicalSourceCount": 121,
+    "canonicalSourceCount": 122,
     "duplicatesMerged": 18,
     "deduplicationMethod": "Grouped exact source URLs, then canonicalized four known non-material URL variants: Buffalo Public Schools sort query, Erie 1 BOCES RecruitFront root, Roswell Park careers landing page to its linked Workday feed, and UB careers landing page to UBJobs search. Distinct opportunity feeds remain separate and carry feedRelation/relatedFeedIds.",
     "sourceTierDefinitions": {
@@ -437,7 +437,7 @@
       "geography": [
         "Buffalo, Erie County / Western New York"
       ],
-      "platform": "iCIMS",
+      "platform": "iCIMS (canisiusuniversity-puzzlehr.icims.com)",
       "activeListingCount": 6,
       "representativeOpenings": [
         {
@@ -459,9 +459,9 @@
         "url": "https://www.canisius.edu/themes/custom/de_theme/dist/img/favicons/apple-touch-icon.png",
         "sourceUrl": "https://www.canisius.edu/about/employment-canisius"
       },
-      "verifiedAt": "2026-08-10",
-      "automationApproach": "Poll the public iCIMS requisition index and JSON-LD/detail pages; normalize requisition ID, title, salary, location, and valid-through date.",
-      "robotsTermsUncertainty": "Six public requisition links were visible in the institution-linked board. Recheck iCIMS robots.txt/terms and avoid iframe/application endpoints; valid-through dates may be administrative rather than hard closing dates.",
+      "verifiedAt": "2026-09-29",
+      "automationApproach": "Read the portal's /sitemap.xml (every open /jobs/{id}/{slug}/job page; 6 on 2026-09-29), then each job page's JobPosting JSON-LD via ?in_iframe=1.",
+      "robotsTermsUncertainty": "robots.txt disallows /jobs/search and candidate/login paths but publishes the sitemap; only the sitemap and job pages are read. validThrough is administrative (a year out) and is not treated as a deadline.",
       "sourceTier": "canonical-employer",
       "feedRelation": "Standalone canonical feed."
     },
@@ -546,7 +546,7 @@
       "geography": [
         "Buffalo, NY and Delaware North's global hospitality venues"
       ],
-      "platform": "Findly career site",
+      "platform": "Findly (Symphony Talent) career site over iCIMS",
       "activeListingCount": null,
       "representativeOpenings": [
         {
@@ -561,9 +561,9 @@
         "url": "https://cdn-static.findly.com/wp-content/uploads/sites/3400/2024/08/30110413/shareDN.png",
         "sourceUrl": "https://careers.delawarenorth.com/buffalo-jobs/"
       },
-      "verifiedAt": "2026-08-10",
-      "automationApproach": "Poll the public Findly Buffalo jobs page and canonical job details; parse pay, job type, venue, and city while ignoring application form actions.",
-      "robotsTermsUncertainty": "The role page is on an en-gb path despite Buffalo location and can be removed as the venue hires. Check careers.delawarenorth.com robots/terms; tipped-role pay notes need to remain attached.",
+      "verifiedAt": "2026-09-29",
+      "automationApproach": "GET the career site's public Findly search (jobsapi-google.m-cloud.io/api/job/search, query 'Buffalo', nextPageToken paging, totalHits proves completeness); keep rows from the public iCIMS portals and New York, then the WNY place check.",
+      "robotsTermsUncertainty": "The underlying iCIMS portals (us-careers-, ushourly-careers-, usexpress-careers-, internal-delawarenorth.icims.com) serve robots.txt 'Disallow: /', so they are never read. About 40% of 'Buffalo' hits are internal-only (iCIMS-Internal) and are excluded. Pay appears only in description text.",
       "sourceTier": "canonical-employer",
       "feedRelation": "Standalone canonical feed."
     },
@@ -4583,6 +4583,46 @@
       "verifiedAt": "2026-09-29",
       "automationApproach": "Workday CXS JSON API POST to /wday/cxs/ingrammicro/IngramMicro/jobs filtered by the 'Buffalo, NY, United States of America' and 'NY - Buffalo, HQ' location facets (25 of 505 postings on 2026-09-29), then per-posting detail GET.",
       "robotsTermsUncertainty": "Global board; only the Buffalo-area location facets are read. Robots/terms were not independently adjudicated.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "computer-task-group-ctg-careers-ctg-com",
+      "organization": "Computer Task Group (CTG)",
+      "sourceUrl": "https://careers.ctg.com/",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "major-local-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Buffalo, NY (headquarters)",
+        "Amherst, NY",
+        "Client sites across the US"
+      ],
+      "platform": "iCIMS career site (careers.ctg.com, portal usjobs-ctg)",
+      "activeListingCount": 38,
+      "representativeOpenings": [
+        {
+          "title": "Infrastructure Analyst II",
+          "url": "https://careers.ctg.com/jobs/17676",
+          "pay": null,
+          "location": "Buffalo, New York",
+          "deadline": null
+        },
+        {
+          "title": "CSIRT Analyst",
+          "url": "https://careers.ctg.com/jobs/16566",
+          "pay": null,
+          "location": "Buffalo, New York",
+          "deadline": null
+        }
+      ],
+      "imageCandidate": null,
+      "verifiedAt": "2026-09-29",
+      "automationApproach": "GET the career site's public /api/jobs JSON filtered to state=New York (38 of 168 postings on 2026-09-29); totalCount proves completeness and each row carries the full description.",
+      "robotsTermsUncertainty": "careers.ctg.com robots.txt allows all with crawl-delay 5; a run makes one request. The iCIMS portal usjobs-ctg.icims.com disallows all crawling and is never read. Most roles are W2 contract placements at CTG clients.",
       "sourceTier": "canonical-employer",
       "feedRelation": "Standalone canonical feed."
     }

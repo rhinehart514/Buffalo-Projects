@@ -3,7 +3,10 @@
 // Regenerate with: node apps/web/scripts/generate-job-collector-configs.mjs
 
 import type {
+  FindlyCollectorConfig,
   GreenhouseCollectorConfig,
+  IcimsCareerSiteCollectorConfig,
+  IcimsPortalCollectorConfig,
   JsonLdCollectorConfig,
   LeverCollectorConfig,
   PeopleAdminAtomCollectorConfig,
@@ -46,6 +49,21 @@ export type RuntimeCollectorConfig =
     })
   | (UkgRecruitingCollectorConfig & {
       adapter: "ukg-pro-recruiting";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (IcimsPortalCollectorConfig & {
+      adapter: "icims-portal";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (IcimsCareerSiteCollectorConfig & {
+      adapter: "icims-career-site";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (FindlyCollectorConfig & {
+      adapter: "findly-search-api";
       canonicalSourceId: string;
       pagination: { type: string; parameters: readonly string[] };
     })
@@ -116,6 +134,110 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "embedded-array",
       parameters: [],
+    },
+  },
+  {
+    adapter: "icims-portal",
+    canonicalSourceId:
+      "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+    sourceId: "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+    source: {
+      sourceId: "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+      organization: "Canisius University",
+      sourceUrl: "https://canisiusuniversity-puzzlehr.icims.com/",
+      sourceTier: "canonical-employer",
+      sector: "education",
+      geography: "Buffalo, Erie County, New York State / multi-region",
+      platform: "iCIMS (canisiusuniversity-puzzlehr.icims.com)",
+      verifiedAt: "2026-09-29",
+    },
+    organization: "Canisius University",
+    sourceUrl: "https://canisiusuniversity-puzzlehr.icims.com/",
+    sourceTier: "canonical-employer",
+    sector: "education",
+    geography: "Buffalo, Erie County, New York State / multi-region",
+    platform: "iCIMS (canisiusuniversity-puzzlehr.icims.com)",
+    opportunityKind: "job",
+    portalUrl: "https://canisiusuniversity-puzzlehr.icims.com",
+    maxJobs: 1000,
+    pagination: {
+      type: "sitemap",
+      parameters: [],
+    },
+  },
+  {
+    adapter: "icims-career-site",
+    canonicalSourceId: "computer-task-group-ctg-careers-ctg-com",
+    sourceId: "computer-task-group-ctg-careers-ctg-com",
+    source: {
+      sourceId: "computer-task-group-ctg-careers-ctg-com",
+      organization: "Computer Task Group (CTG)",
+      sourceUrl: "https://careers.ctg.com/",
+      sourceTier: "canonical-employer",
+      sector: "technology",
+      geography: "Buffalo, Erie County, New York State / multi-region",
+      platform: "iCIMS career site (careers.ctg.com, portal usjobs-ctg)",
+      verifiedAt: "2026-09-29",
+    },
+    organization: "Computer Task Group (CTG)",
+    sourceUrl: "https://careers.ctg.com/",
+    sourceTier: "canonical-employer",
+    sector: "technology",
+    geography: "Buffalo, Erie County, New York State / multi-region",
+    platform: "iCIMS career site (careers.ctg.com, portal usjobs-ctg)",
+    opportunityKind: "job",
+    siteUrl: "https://careers.ctg.com",
+    query: {
+      state: "New York",
+    },
+    pageSize: 100,
+    maxJobs: 1000,
+    pagination: {
+      type: "page-limit",
+      parameters: ["page", "limit"],
+    },
+  },
+  {
+    adapter: "findly-search-api",
+    canonicalSourceId:
+      "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+    sourceId:
+      "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+    source: {
+      sourceId:
+        "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      organization: "Delaware North / Patina Group",
+      sourceUrl: "https://careers.delawarenorth.com/buffalo-jobs/",
+      sourceTier: "canonical-employer",
+      sector: "retail_hospitality_food",
+      geography: "Buffalo, New York State / multi-region",
+      platform: "Findly (Symphony Talent) career site over iCIMS",
+      verifiedAt: "2026-09-29",
+    },
+    organization: "Delaware North / Patina Group",
+    sourceUrl: "https://careers.delawarenorth.com/buffalo-jobs/",
+    sourceTier: "canonical-employer",
+    sector: "retail_hospitality_food",
+    geography: "Buffalo, New York State / multi-region",
+    platform: "Findly (Symphony Talent) career site over iCIMS",
+    opportunityKind: "job",
+    apiUrl: "https://jobsapi-google.m-cloud.io/api/job/search",
+    companyName: "companies/e4ff9e54-3b15-487d-b2e6-ff44ed5f54d1",
+    query: "Buffalo",
+    atsPortalIds: [
+      "iCIMS-UK-Careers",
+      "iCIMS-Express",
+      "iCIMS-Bruins",
+      "iCIMS-External",
+      "iCIMS-Hourly",
+      "iCIMS-ANZ",
+    ],
+    regions: ["NY"],
+    pageSize: 100,
+    maxPages: 50,
+    pagination: {
+      type: "nextPageToken",
+      parameters: ["pageSize", "pageToken"],
     },
   },
   {
