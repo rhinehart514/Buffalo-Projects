@@ -1,0 +1,330 @@
+import { z } from "zod";
+
+import { isWnyLocationText } from "@/jobs/geography";
+import {
+  EmploymentTypeSchema,
+  SectorSchema,
+  SourceTierSchema,
+  WorkModeSchema,
+} from "@/jobs/schema";
+
+/**
+ * A monthly jobs report is frozen from one committed jobs snapshot. Snapshot
+ * schemas change over time, so the input reads only the fields every version
+ * has carried, and the output is a self-contained edition that never reads the
+ * live corpus again.
+ */
+
+const EditionJobSchema = z.object({
+  sourceId: z.string(),
+  title: z.string().nullable(),
+  employer: z.string().nullable(),
+  url: z.string().nullable(),
+  applicationUrl: z.string().nullable(),
+  source: z.object({
+    organization: z.string().nullable(),
+    sourceUrl: z.string().nullable(),
+  }),
+  location: z.object({
+    original: z.string().nullable(),
+    display: z.string().nullable(),
+    city: z.string().nullable(),
+    region: z.string().nullable(),
+  }),
+  compensation: z
+    .object({
+      original: z.string().nullable(),
+      currency: z.string().nullable(),
+      min: z.number().nullable(),
+      max: z.number().nullable(),
+      period: z.string(),
+    })
+    .nullable(),
+  sector: SectorSchema,
+  sourceTier: SourceTierSchema,
+  workMode: WorkModeSchema,
+  employmentType: EmploymentTypeSchema,
+  freshness: z.string(),
+  postedAt: z.string().nullable(),
+  deadline: z.string().nullable().optional(),
+  checkedAt: z.string(),
+  evidenceBasis: z.string(),
+});
+type EditionJob = z.infer<typeof EditionJobSchema>;
+
+export const EditionSnapshotSchema = z.object({
+  generatedAt: z.string(),
+  jobs: z.array(EditionJobSchema),
+});
+export type EditionSnapshot = z.infer<typeof EditionSnapshotSchema>;
+
+const CountSchema = z.object({ key: z.string(), count: z.number().int() });
+const PayRangeSchema = z.object({
+  count: z.number().int(),
+  medianLow: z.number().nullable(),
+  medianHigh: z.number().nullable(),
+});
+
+export const JobsEditionSchema = z.object({
+  edition: z.string().regex(/^\d{4}-\d{2}$/),
+  slug: z.string(),
+  monthLabel: z.string(),
+  publishedOn: z.string(),
+  rebuiltOn: z.string(),
+  sourceCommit: z.string(),
+  snapshotGeneratedAt: z.string(),
+  checkedFrom: z.string(),
+  checkedThrough: z.string(),
+  openings: z.number().int(),
+  employerCount: z.number().int(),
+  sourceCount: z.number().int(),
+  carriedForward: z.number().int(),
+  employers: z.array(CountSchema),
+  sectors: z.array(CountSchema),
+  sourceTiers: z.array(CountSchema),
+  workModes: z.array(CountSchema),
+  employmentTypes: z.array(CountSchema),
+  listingAge: z.object({
+    withinWeek: z.number().int(),
+    withinMonth: z.number().int(),
+    overMonth: z.number().int(),
+    unknown: z.number().int(),
+  }),
+  pay: z.object({
+    listed: z.number().int(),
+    salaried: PayRangeSchema,
+    hourly: PayRangeSchema,
+  }),
+});
+export type JobsEdition = z.infer<typeof JobsEditionSchema>;
+
+export interface JobsEditionIdentity {
+  edition: string;
+  slug: string;
+  monthLabel: string;
+  publishedOn: string;
+  rebuiltOn: string;
+  sourceCommit: string;
+}
+
+function employerName(job: EditionJob): string {
+  return (job.employer ?? job.source.organization ?? "").trim();
+}
+
+function applicationUrl(job: EditionJob): string | null {
+  return job.applicationUrl ?? job.url ?? job.source.sourceUrl;
+}
+
+/**
+ * The publication rule: a current, attributable listing with a way to apply.
+ * The 43North board also lists portfolio roles elsewhere, so its openings must
+ * name a Western New York place.
+ */
+export function isEditionOpening(job: EditionJob): boolean {
+  if (job.freshness !== "current") {
+    return false;
+  }
+  if (!job.title?.trim() || !employerName(job) || !applicationUrl(job)) {
+    return false;
+  }
+  if (!job.sourceId.startsWith("43north-jobs-")) {
+    return true;
+  }
+  return isWnyLocationText(
+    [
+      job.location.original,
+      job.location.display,
+      job.location.city,
+      job.location.region,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+}
+
+export function editionOpenings(snapshot: EditionSnapshot): EditionJob[] {
+  return snapshot.jobs.filter(isEditionOpening);
+}
+
+function countBy(
+  jobs: readonly EditionJob[],
+  read: (job: EditionJob) => string,
+): { key: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const job of jobs) {
+    const key = read(job);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([key, count]) => ({ key, count }))
+    .sort(
+      (left, right) =>
+        right.count - left.count || left.key.localeCompare(right.key),
+    );
+}
+
+function median(values: readonly number[]): number | null {
+  if (values.length === 0) {
+    return null;
+  }
+  const sorted = [...values].sort((left, right) => left - right);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0
+    ? (sorted[middle - 1]! + sorted[middle]!) / 2
+    : sorted[middle]!;
+}
+
+function payRange(jobs: readonly EditionJob[], period: string) {
+  const ranges = jobs
+    .map((job) => job.compensation)
+    .filter(
+      (pay): pay is NonNullable<EditionJob["compensation"]> =>
+        pay?.period === period && (pay.min !== null || pay.max !== null),
+    );
+  return {
+    count: ranges.length,
+    medianLow: median(ranges.map((pay) => pay.min ?? pay.max!)),
+    medianHigh: median(ranges.map((pay) => pay.max ?? pay.min!)),
+  };
+}
+
+const DAY_MS = 86_400_000;
+const RELATIVE_POSTED =
+  /^posted\s+(today|yesterday|(\d+)(\+)?\s+days?\s+ago)$/i;
+
+/**
+ * Days a listing had been posted when it was checked. Workday reports relative
+ * text ("Posted 30+ Days Ago"); a "+" bound is kept as its lower limit.
+ */
+export function listingAgeDays(job: EditionJob): number | null {
+  const posted = job.postedAt?.trim();
+  if (!posted) {
+    return null;
+  }
+  const relative = RELATIVE_POSTED.exec(posted);
+  if (relative) {
+    const [, phrase, days, openEnded] = relative;
+    if (/^today$/i.test(phrase!)) {
+      return 0;
+    }
+    if (/^yesterday$/i.test(phrase!)) {
+      return 1;
+    }
+    return Number(days) + (openEnded ? 1 : 0);
+  }
+  const postedAt = Date.parse(posted);
+  const checkedAt = Date.parse(job.checkedAt);
+  if (Number.isNaN(postedAt) || Number.isNaN(checkedAt)) {
+    return null;
+  }
+  return Math.max(0, Math.floor((checkedAt - postedAt) / DAY_MS));
+}
+
+function listingAge(jobs: readonly EditionJob[]) {
+  const age = { withinWeek: 0, withinMonth: 0, overMonth: 0, unknown: 0 };
+  for (const job of jobs) {
+    const days = listingAgeDays(job);
+    if (days === null) {
+      age.unknown += 1;
+    } else if (days <= 7) {
+      age.withinWeek += 1;
+    } else if (days <= 30) {
+      age.withinMonth += 1;
+    } else {
+      age.overMonth += 1;
+    }
+  }
+  return age;
+}
+
+export function buildJobsEdition(
+  snapshot: EditionSnapshot,
+  identity: JobsEditionIdentity,
+): JobsEdition {
+  const jobs = editionOpenings(snapshot);
+  const checkedDays = jobs.map((job) => job.checkedAt.slice(0, 10)).sort();
+  return JobsEditionSchema.parse({
+    ...identity,
+    snapshotGeneratedAt: snapshot.generatedAt,
+    checkedFrom: checkedDays[0] ?? snapshot.generatedAt.slice(0, 10),
+    checkedThrough: checkedDays.at(-1) ?? snapshot.generatedAt.slice(0, 10),
+    openings: jobs.length,
+    employerCount: new Set(jobs.map(employerName)).size,
+    sourceCount: new Set(jobs.map((job) => job.sourceId)).size,
+    carriedForward: jobs.filter(
+      (job) => job.evidenceBasis === "retained-after-failure",
+    ).length,
+    employers: countBy(jobs, employerName).slice(0, 10),
+    sectors: countBy(jobs, (job) => job.sector),
+    sourceTiers: countBy(jobs, (job) => job.sourceTier),
+    workModes: countBy(jobs, (job) => job.workMode),
+    employmentTypes: countBy(jobs, (job) => job.employmentType),
+    listingAge: listingAge(jobs),
+    pay: {
+      listed: jobs.filter((job) => job.compensation).length,
+      salaried: payRange(jobs, "year"),
+      hourly: payRange(jobs, "hour"),
+    },
+  });
+}
+
+function cell(value: string | null | undefined): string {
+  return `"${(value ?? "").replaceAll('"', '""')}"`;
+}
+
+function compensationText(job: EditionJob): string {
+  const pay = job.compensation;
+  if (!pay) {
+    return "";
+  }
+  if (pay.original) {
+    return pay.original;
+  }
+  const amounts = [pay.min, pay.max]
+    .filter((value): value is number => value !== null)
+    .map((value) => value.toLocaleString("en-US"));
+  return amounts.length > 0
+    ? `${amounts.join("–")} ${pay.currency ?? "USD"} per ${pay.period}`
+    : "";
+}
+
+export const JOBS_EDITION_CSV_HEADINGS = [
+  "title",
+  "employer",
+  "location",
+  "sector",
+  "work_mode",
+  "employment_type",
+  "compensation",
+  "posted",
+  "deadline",
+  "checked_at",
+  "evidence_basis",
+  "source_organization",
+  "source_url",
+  "application_url",
+] as const;
+
+export function jobsEditionCsv(snapshot: EditionSnapshot): string {
+  const rows = editionOpenings(snapshot).map((job) =>
+    [
+      job.title,
+      employerName(job),
+      job.location.display ?? job.location.original,
+      job.sector,
+      job.workMode,
+      job.employmentType,
+      compensationText(job),
+      job.postedAt,
+      job.deadline,
+      job.checkedAt,
+      job.evidenceBasis,
+      job.source.organization,
+      job.source.sourceUrl,
+      applicationUrl(job),
+    ]
+      .map(cell)
+      .join(","),
+  );
+  return `${[JOBS_EDITION_CSV_HEADINGS.map(cell).join(","), ...rows].join("\n")}\n`;
+}
