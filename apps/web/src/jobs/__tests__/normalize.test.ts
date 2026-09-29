@@ -218,4 +218,43 @@ describe("job normalization", () => {
     expect(posting.image.reviewState).toBe("unknown");
     expect(posting.location.latitude).toBeNull();
   });
+
+  it("reads the place out of the location formats sources publish", () => {
+    const cases: [string, Record<string, string | null>][] = [
+      ["Buffalo, New York", { city: "Buffalo", region: "NY" }],
+      [
+        "Buffalo, NY, USA; Carmel, IN, USA",
+        { city: "Buffalo", region: "NY", country: "US" },
+      ],
+      [
+        "Hybrid - Austin, Texas; Hybrid - Buffalo, New York",
+        { city: "Buffalo", region: "NY" },
+      ],
+      [
+        "United States-New York-Buffalo",
+        { city: "Buffalo", region: "NY", country: "US" },
+      ],
+      [
+        "Williamsville, NY (Independent Health)",
+        { city: "Williamsville", region: "NY" },
+      ],
+      ["10000 Wehrle Clarence, NY", { city: "Clarence", postalCode: null }],
+      ["Alden Plant Alden, NY", { city: "Alden", region: "NY" }],
+      ["North Campus - Williamsville", { city: "Williamsville", region: null }],
+      ["Pakistan - Remote", { city: null, country: "PK" }],
+      ["Cell & Virus Bldg. (C&V)", { city: null, region: null }],
+    ];
+    for (const [text, expected] of cases) {
+      expect(normalizeLocation(text), text).toMatchObject(expected);
+    }
+  });
+
+  it("drops a board's promotional title prefix", () => {
+    expect(
+      normalizeJobPosting({
+        sourceId: "test-source",
+        title: "Apply Now! Store Associate",
+      }).title,
+    ).toBe("Store Associate");
+  });
 });

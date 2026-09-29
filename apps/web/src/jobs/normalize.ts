@@ -1,3 +1,4 @@
+import { isWnyLocationText, trailingWnyPlace, usStateCode } from "./geography";
 import {
   normalizeImageProvenance,
   normalizeImageReviewState,
@@ -172,13 +173,27 @@ function detectWorkMode(value: string | null): WorkMode {
   return "unknown";
 }
 
-const COUNTRY_CODES: Readonly<Record<string, string>> = {
+const COUNTRIES = {
   us: "US",
   usa: "US",
   "united states": "US",
   "united states of america": "US",
   canada: "CA",
-};
+  india: "IN",
+  mexico: "MX",
+  pakistan: "PK",
+} as const;
+
+const COUNTRY_CODES = new Map<string, string>(Object.entries(COUNTRIES));
+
+function countryCode(value: string): string | null {
+  return COUNTRY_CODES.get(value.trim().toLowerCase()) ?? null;
+}
+
+/** A named city, or the WNY town a site such as "Alden Plant Alden" ends with. */
+function cityName(value: string | null): string | null {
+  return value ? (trailingWnyPlace(value) ?? value) : null;
+}
 
 function lastLocationSegmentAsCity(value: string): string | null {
   const segments = value
@@ -191,8 +206,54 @@ function lastLocationSegmentAsCity(value: string): string | null {
   }
 
   const hyphenSegments = candidate.split(/\s[-–—]\s/);
-  return trimOrNull(hyphenSegments.at(-1));
+  return cityName(trimOrNull(hyphenSegments.at(-1)));
 }
+
+/** One place without commas: "Buffalo NY", "Pakistan", "United States-New York-Buffalo", or a site name. */
+function parseSinglePlace(
+  value: string,
+): Pick<NormalizedLocation, "city" | "region" | "country"> {
+  const stateShorthand = /^(.+?)\s+([A-Z]{2})$/u.exec(value);
+  if (stateShorthand?.[1] && usStateCode(stateShorthand[2] ?? "")) {
+    return {
+      city: cityName(trimOrNull(stateShorthand[1])),
+      region: stateShorthand[2] ?? null,
+      country: null,
+    };
+  }
+  const region = usStateCode(value);
+  if (region) {
+    return { city: null, region, country: null };
+  }
+  const country = countryCode(value);
+  if (country) {
+    return { city: null, region: null, country };
+  }
+  const [countryPart, regionPart, ...cityParts] = value.split("-");
+  const hierarchy =
+    countryPart && regionPart && cityParts.length > 0
+      ? {
+          country: countryCode(countryPart),
+          region: usStateCode(regionPart),
+          city: trimOrNull(cityParts.join("-")),
+        }
+      : null;
+  if (hierarchy?.country && hierarchy.region) {
+    return hierarchy;
+  }
+  // A lone name that is not a known town is a building or campus, not a city.
+  return { city: trailingWnyPlace(value), region: null, country: null };
+}
+
+function withoutWorkMode(value: string): string | null {
+  return trimOrNull(
+    value
+      .replace(/\b(?:remote|hybrid|on[- ]?site)\b/gi, " ")
+      .replace(/^[\s\-–—|()]+|[\s\-–—|(),]+$/g, ""),
+  );
+}
+
+const POSTAL_CODE = /(?<=[\s,(])\d{5}(?:-\d{4})?\b/gu;
 
 function parseLocationString(
   value: string,
@@ -220,15 +281,16 @@ function parseLocationString(
   }
 
   const workMode = detectWorkMode(display);
-  const postalCode = display.match(/\b\d{5}(?:-\d{4})?\b/)?.[0] ?? null;
-  const withoutPostalCode = trimOrNull(
-    display.replace(/\b\d{5}(?:-\d{4})?\b/g, " "),
-  );
-  const withoutMode = trimOrNull(
-    withoutPostalCode
-      ?.replace(/\b(?:remote|hybrid|on[- ]?site)\b/gi, " ")
-      .replace(/^[\s\-–—|()]+|[\s\-–—|()]+$/g, "") ?? null,
-  );
+  // A posting listing several places is described by its WNY place.
+  const places = display.split(";");
+  const place = places.find(isWnyLocationText) ?? places[0] ?? display;
+  const postalCode = place.match(POSTAL_CODE)?.[0] ?? null;
+  const withoutPostalCode = place.replace(POSTAL_CODE, " ");
+  // "Williamsville, NY (Independent Health)" names the place outside the
+  // parentheses; "Remote (New York, NY)" names it inside.
+  const withoutMode =
+    withoutWorkMode(withoutPostalCode.replace(/\([^)]*\)/gu, " ")) ??
+    withoutWorkMode(/\(([^)]*)\)/u.exec(withoutPostalCode)?.[1] ?? "");
 
   if (!withoutMode) {
     return {
@@ -248,40 +310,32 @@ function parseLocationString(
     .filter((segment): segment is string => segment !== null);
   // "Buffalo, NY, USA" ends in a country, not a region.
   const country =
-    commaSegments.length >= 3
-      ? (COUNTRY_CODES[commaSegments.at(-1)?.toLowerCase() ?? ""] ?? null)
-      : null;
+    commaSegments.length >= 2 ? countryCode(commaSegments.at(-1) ?? "") : null;
   if (country) {
     commaSegments.pop();
   }
 
-  let city: string | null = null;
-  let region: string | null = null;
-  let address: string | null = null;
-
-  if (commaSegments.length >= 2) {
-    region = commaSegments.at(-1) ?? null;
-    city = lastLocationSegmentAsCity(commaSegments.slice(0, -1).join(","));
-    if (commaSegments.length >= 3) {
-      address = commaSegments.slice(0, -2).join(", ") || null;
-    }
-  } else {
-    const stateShorthand = withoutMode.match(/^(.+?)\s+([A-Z]{2})$/);
-    if (stateShorthand) {
-      city = trimOrNull(stateShorthand[1]);
-      region = trimOrNull(stateShorthand[2]);
-    } else if (/^[A-Z]{2}$/.test(withoutMode)) {
-      region = withoutMode;
-    } else {
-      city = trimOrNull(withoutMode);
-    }
+  if (commaSegments.length < 2) {
+    const single = parseSinglePlace(commaSegments[0] ?? withoutMode);
+    return {
+      display,
+      address: null,
+      ...single,
+      country: single.country ?? country,
+      postalCode,
+      workMode,
+    };
   }
 
+  const regionText = commaSegments.at(-1) ?? "";
   return {
     display,
-    address,
-    city,
-    region,
+    address:
+      commaSegments.length >= 3
+        ? commaSegments.slice(0, -2).join(", ") || null
+        : null,
+    city: lastLocationSegmentAsCity(commaSegments.slice(0, -1).join(",")),
+    region: usStateCode(regionText) ?? regionText,
     postalCode,
     country,
     workMode,
@@ -770,7 +824,8 @@ export function duplicateClusteringKey(
 export function normalizeJobPosting(raw: RawJobPosting): JobPosting {
   const source = normalizeJobSource(raw.source, raw.sourceId);
   const externalId = trimOrNull(raw.externalId) ?? trimOrNull(raw.id);
-  const title = trimOrNull(raw.title);
+  // Some boards prefix every title with "Apply Now!", which is not the role.
+  const title = trimOrNull(raw.title?.replace(/^\s*apply now!*\s*/iu, ""));
   const employer =
     trimOrNull(raw.employer) ??
     trimOrNull(raw.organization) ??
