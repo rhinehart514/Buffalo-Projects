@@ -20,10 +20,11 @@ export interface EventStructuredDataInput {
   /** Where people register: the organizer's own page. */
   readonly registrationUrl: string;
   readonly imageUrl: string | null;
-  readonly organizer: { readonly name: string; readonly url: string } & Record<
-    string,
-    unknown
-  >;
+  readonly organizer: {
+    readonly "@id"?: string;
+    readonly name: string;
+    readonly url: string;
+  };
 }
 
 /** "-04:00" for a Buffalo wall-clock date, so Google reads local time. */
