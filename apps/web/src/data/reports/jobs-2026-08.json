@@ -1,0 +1,200 @@
+{
+  "edition": "2026-08",
+  "slug": "buffalo-jobs-august-2026",
+  "monthLabel": "August 2026",
+  "publishedOn": "2026-08-14",
+  "rebuiltOn": "2026-09-29",
+  "sourceCommit": "8d5d7a1cbd87ab9ec96c70d88cba0066d6d4e23d",
+  "snapshotGeneratedAt": "2026-08-12T12:01:58.186Z",
+  "checkedFrom": "2026-08-10",
+  "checkedThrough": "2026-08-12",
+  "openings": 648,
+  "employerCount": 96,
+  "sourceCount": 65,
+  "carriedForward": 157,
+  "employers": [
+    {
+      "key": "Moog",
+      "count": 193
+    },
+    {
+      "key": "Roswell Park Comprehensive Cancer Center",
+      "count": 127
+    },
+    {
+      "key": "ACV Auctions",
+      "count": 35
+    },
+    {
+      "key": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "count": 32
+    },
+    {
+      "key": "Northrop Grumman (Amherst)",
+      "count": 18
+    },
+    {
+      "key": "Rich Products Corporation",
+      "count": 18
+    },
+    {
+      "key": "M&T Bank",
+      "count": 14
+    },
+    {
+      "key": "Centivo",
+      "count": 12
+    },
+    {
+      "key": "ARCA",
+      "count": 10
+    },
+    {
+      "key": "The Bonadio Group",
+      "count": 9
+    }
+  ],
+  "sectors": [
+    {
+      "key": "manufacturing",
+      "count": 228
+    },
+    {
+      "key": "technology",
+      "count": 146
+    },
+    {
+      "key": "healthcare",
+      "count": 139
+    },
+    {
+      "key": "retail_hospitality_food",
+      "count": 34
+    },
+    {
+      "key": "education",
+      "count": 29
+    },
+    {
+      "key": "finance_insurance",
+      "count": 29
+    },
+    {
+      "key": "professional_services",
+      "count": 10
+    },
+    {
+      "key": "public_service",
+      "count": 8
+    },
+    {
+      "key": "energy_utilities",
+      "count": 7
+    },
+    {
+      "key": "arts_culture",
+      "count": 5
+    },
+    {
+      "key": "construction_trades",
+      "count": 5
+    },
+    {
+      "key": "logistics_transportation",
+      "count": 4
+    },
+    {
+      "key": "multi_sector_board",
+      "count": 2
+    },
+    {
+      "key": "media",
+      "count": 1
+    },
+    {
+      "key": "training_apprenticeship",
+      "count": 1
+    }
+  ],
+  "sourceTiers": [
+    {
+      "key": "canonical-employer",
+      "count": 335
+    },
+    {
+      "key": "official-public",
+      "count": 166
+    },
+    {
+      "key": "local-board",
+      "count": 142
+    },
+    {
+      "key": "official-program",
+      "count": 3
+    },
+    {
+      "key": "staffing-agency",
+      "count": 2
+    }
+  ],
+  "workModes": [
+    {
+      "key": "unknown",
+      "count": 381
+    },
+    {
+      "key": "onsite",
+      "count": 159
+    },
+    {
+      "key": "hybrid",
+      "count": 55
+    },
+    {
+      "key": "remote",
+      "count": 53
+    }
+  ],
+  "employmentTypes": [
+    {
+      "key": "full_time",
+      "count": 389
+    },
+    {
+      "key": "unknown",
+      "count": 225
+    },
+    {
+      "key": "part_time",
+      "count": 28
+    },
+    {
+      "key": "internship",
+      "count": 5
+    },
+    {
+      "key": "contract",
+      "count": 1
+    }
+  ],
+  "listingAge": {
+    "withinWeek": 117,
+    "withinMonth": 172,
+    "overMonth": 270,
+    "unknown": 89
+  },
+  "pay": {
+    "listed": 180,
+    "salaried": {
+      "count": 117,
+      "medianLow": 80000,
+      "medianHigh": 130000
+    },
+    "hourly": {
+      "count": 56,
+      "medianLow": 20.875,
+      "medianHigh": 24.585
+    }
+  }
+}
