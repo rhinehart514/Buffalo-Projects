@@ -102,12 +102,16 @@ export const searchJobsMcpInputSchema = z
       .describe(
         'A skill, tool, or license tag read from the posting, such as "python", "cdl", or "forklift".',
       ),
-    newSince: validDate.optional(),
+    newSince: validDate
+      .optional()
+      .describe(
+        "Only openings Buffalo Projects first published after this time (each job's firstSeenAt), whatever their postedAt. To check for new openings, pass coverage.checkedAt from your previous search.",
+      ),
     sort: z
       .enum(JOB_SEARCH_SORTS)
       .default("newest")
       .describe(
-        '"newest" lists the most recently posted first. "builder-fit" lists openings most relevant to people building projects, companies, or technology first (a classification, attributes.builderFit from 0 to 1; unknown fit last).',
+        '"newest" lists openings most recently added to Buffalo Projects first (firstSeenAt, then postedAt). "builder-fit" lists openings most relevant to people building projects, companies, or technology first (a classification, attributes.builderFit from 0 to 1; unknown fit last).',
       ),
     cursor: z.string().min(1).max(512).optional(),
     limit: z
@@ -182,6 +186,7 @@ export const AgentJobSchema = PublicJobSchema.pick({
   employmentType: true,
   facts: true,
   attributes: true,
+  firstSeenAt: true,
   postedAt: true,
   deadline: true,
   checkedAt: true,
@@ -372,6 +377,7 @@ function toAgentJob(job: PublicJob): AgentJob {
     compensation: toAgentCompensation(job.compensation),
     facts: job.facts,
     attributes: job.attributes,
+    firstSeenAt: job.firstSeenAt,
     postedAt: job.postedAt,
     deadline: job.deadline,
     checkedAt: job.checkedAt,
