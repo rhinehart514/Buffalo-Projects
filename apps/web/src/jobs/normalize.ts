@@ -172,6 +172,14 @@ function detectWorkMode(value: string | null): WorkMode {
   return "unknown";
 }
 
+const COUNTRY_CODES: Readonly<Record<string, string>> = {
+  us: "US",
+  usa: "US",
+  "united states": "US",
+  "united states of america": "US",
+  canada: "CA",
+};
+
 function lastLocationSegmentAsCity(value: string): string | null {
   const segments = value
     .split(",")
@@ -238,6 +246,14 @@ function parseLocationString(
     .split(",")
     .map((segment) => trimOrNull(segment))
     .filter((segment): segment is string => segment !== null);
+  // "Buffalo, NY, USA" ends in a country, not a region.
+  const country =
+    commaSegments.length >= 3
+      ? (COUNTRY_CODES[commaSegments.at(-1)?.toLowerCase() ?? ""] ?? null)
+      : null;
+  if (country) {
+    commaSegments.pop();
+  }
 
   let city: string | null = null;
   let region: string | null = null;
@@ -267,7 +283,7 @@ function parseLocationString(
     city,
     region,
     postalCode,
-    country: null,
+    country,
     workMode,
   };
 }

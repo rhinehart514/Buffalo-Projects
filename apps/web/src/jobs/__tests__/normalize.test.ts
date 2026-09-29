@@ -29,6 +29,20 @@ describe("job normalization", () => {
       longitude: null,
     });
 
+    expect(normalizeLocation("Buffalo, NY, USA")).toMatchObject({
+      address: null,
+      city: "Buffalo",
+      region: "NY",
+      country: "US",
+    });
+
+    expect(normalizeLocation("Lancaster, NY, US, 14086")).toMatchObject({
+      city: "Lancaster",
+      region: "NY",
+      postalCode: "14086",
+      country: "US",
+    });
+
     expect(normalizeLocation("Remote")).toMatchObject({
       city: null,
       region: null,

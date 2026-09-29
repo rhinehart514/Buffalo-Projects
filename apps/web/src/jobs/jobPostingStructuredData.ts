@@ -1,3 +1,4 @@
+import { jobDeadline } from "./facts";
 import { publicCityName } from "./publicIndex";
 import type { EmploymentType, PublishedJob } from "./schema";
 
@@ -28,6 +29,9 @@ export interface JobPostingOrganization {
   readonly url: string;
 }
 
+/** A street line such as "10 Main St"; parsed locations also put city lists here. */
+const STREET_ADDRESS = /^\d+[A-Za-z]?\s+\S/u;
+
 /** Google reads ISO 8601 dates only. */
 function isoDate(value: string | null): string | undefined {
   return value && /^\d{4}-\d{2}-\d{2}/u.test(value) ? value : undefined;
@@ -38,10 +42,15 @@ function place(job: PublishedJob) {
     "@type": "Place",
     address: {
       "@type": "PostalAddress",
+      streetAddress:
+        job.location.address && STREET_ADDRESS.test(job.location.address)
+          ? job.location.address
+          : undefined,
       addressLocality: publicCityName(job) ?? undefined,
       // Only Western New York postings are published, so a posting without
       // a region is still in New York.
       addressRegion: job.location.region ?? "NY",
+      postalCode: job.location.postalCode ?? undefined,
       addressCountry: job.location.country ?? "US",
     },
   };
@@ -89,7 +98,7 @@ export function jobPostingStructuredData(
     title: job.title,
     description: descriptionHtml,
     datePosted,
-    validThrough: isoDate(job.deadline),
+    validThrough: isoDate(jobDeadline(job)),
     employmentType: EMPLOYMENT_TYPES[job.employmentType],
     hiringOrganization: organization
       ? { "@type": "Organization", ...organization }
