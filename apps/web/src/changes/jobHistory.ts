@@ -3,6 +3,7 @@ import { z } from "zod";
 import { jobKey } from "./jobs";
 
 import { sourceFieldPay } from "@/jobs/facts";
+import { hasRegionalEvidence } from "@/jobs/geography";
 import {
   CompensationSchema,
   JobPaySchema,
@@ -29,6 +30,8 @@ const JobHistoryRecordSchema = z.object({
   /** The normalized employer name postings are grouped by. */
   canonicalEmployer: z.string().nullable(),
   title: z.string().nullable(),
+  /** Placed in Western New York by the public index's rule (`hasRegionalEvidence`). */
+  regional: z.boolean(),
   sector: z.string(),
   workMode: z.string(),
   /** Jev's accepted classifications; null when unstated or never asked. */
@@ -69,6 +72,12 @@ export const JobHistorySnapshotSchema = z.object({
       title: z.string().nullable(),
       employer: z.string().nullable(),
       canonicalEmployer: z.string().nullable(),
+      location: z.object({
+        original: z.string().nullable(),
+        display: z.string().nullable(),
+        city: z.string().nullable(),
+        region: z.string().nullable(),
+      }),
       sector: z.string(),
       workMode: z.string(),
       compensation: z
@@ -119,6 +128,7 @@ function observe(job: ObservedJob): Omit<JobHistoryRecord, "intervals"> {
     employer: job.employer,
     canonicalEmployer: job.canonicalEmployer,
     title: job.title,
+    regional: hasRegionalEvidence(job.sourceId, job.location),
     sector: job.sector,
     workMode:
       job.workMode === "unknown"

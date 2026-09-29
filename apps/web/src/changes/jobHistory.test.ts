@@ -26,6 +26,12 @@ function job(id: string, overrides: Partial<ObservedJob> = {}): ObservedJob {
     title: "Analyst",
     employer: "M&T Bank",
     canonicalEmployer: "m t bank",
+    location: {
+      original: "Buffalo, NY",
+      display: "Buffalo, NY",
+      city: "Buffalo",
+      region: "NY",
+    },
     sector: "finance_insurance",
     workMode: "onsite",
     compensation: null,
@@ -131,6 +137,25 @@ describe("job history", () => {
       degree: null,
       pay: { min: 70_000, max: 90_000, period: "year", currency: "USD" },
     });
+  });
+
+  it("marks postings outside Western New York by the public index's rule", () => {
+    const history = fold([
+      MON,
+      [
+        job("a"),
+        job("b", {
+          location: {
+            original: "Austin, TX",
+            display: "Austin, TX",
+            city: "Austin",
+            region: "TX",
+          },
+        }),
+      ],
+    ]);
+    expect(history.jobs.a?.regional).toBe(true);
+    expect(history.jobs.b?.regional).toBe(false);
   });
 
   it("records the occupation code, null before postings were coded", () => {

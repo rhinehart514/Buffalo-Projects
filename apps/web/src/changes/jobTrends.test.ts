@@ -17,6 +17,7 @@ function record(
     employer: "Acme Corp",
     canonicalEmployer: "acme",
     title: "Analyst",
+    regional: true,
     sector: "technology",
     workMode: "onsite",
     seniority: null,
