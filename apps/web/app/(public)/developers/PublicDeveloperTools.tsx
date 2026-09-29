@@ -37,11 +37,8 @@ export function PublicDeveloperTools() {
           >
             Read the API implementation
           </a>
-          <a
-            className="underline underline-offset-4"
-            href={`${repositoryUrl}/blob/main/docs/jobs-mcp.md`}
-          >
-            Connect through Jobs MCP
+          <a className="underline underline-offset-4" href="#connect">
+            Connect an AI assistant
           </a>
         </div>
         <h2 className="mt-12 text-[28px] font-semibold leading-[1.12] sm:text-[36px]">

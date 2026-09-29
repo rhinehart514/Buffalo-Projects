@@ -205,7 +205,7 @@ export function SourcesSection({
           <ConnectionHeader
             icon={<Bot size={16} strokeWidth={1.7} />}
             name="MCP"
-            detail="Claude, Cursor, any agent host"
+            detail="Claude Code, Cursor, local agent hosts"
             status={
               keyActive
                 ? { label: "Key active", connected: true }
@@ -217,6 +217,14 @@ export function SourcesSection({
             can log shipped work, read recent velocity, request vouches, and
             read your projects. The key is your{" "}
             <span className="font-sans text-foreground">BUFFALO_TOKEN</span>.
+            This server runs on your computer; claude.ai and ChatGPT use the{" "}
+            <a
+              href="/developers#connect"
+              className="font-medium text-foreground underline underline-offset-2"
+            >
+              hosted read-only server
+            </a>{" "}
+            instead.
           </p>
 
           <div>

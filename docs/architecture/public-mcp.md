@@ -1,6 +1,6 @@
 # Public MCP
 
-Implementation reference for the `codex/buffalo-build-foundation` change. New tools require merge, passing checks and verified deployment before they can be described as live.
+`https://buffaloprojects.com/mcp` is the one URL to give an AI client. It is accountless, read-only and stateless Streamable HTTP. New tools require merge, passing checks and verified deployment before they can be described as live.
 
 ## Endpoint map
 
@@ -13,9 +13,37 @@ Implementation reference for the `codex/buffalo-build-foundation` change. New to
 | `apps/mcp`, `apps/cli` | Builder project/work continuity | Local/owner-authorized access, not accountless publication |
 | `buffalo-projects-tools` | Separate public job-application MCP | Local candidate state and host-mediated action; not this transport |
 
-Use the remote Streamable HTTP URL `https://buffaloprojects.com/mcp` in a compatible client. JSON configuration fields vary by client. Do not present local stdio configuration as working in a browser-hosted assistant. Host subscriptions and capabilities are separate from Buffalo access.
+Advertise only `/mcp`. The Jobs-only and Events-only endpoints stay for existing integrations. Do not present local stdio configuration as working in a browser-hosted assistant. Host subscriptions and capabilities are separate from Buffalo access.
 
 `POST` carries protocol requests. `GET` and `DELETE` return 405 on the existing stateless public endpoint; a browser GET is not a health check. `OPTIONS` returns 204. Private network writes are not enabled by this change.
+
+## Connect a client
+
+The [developers page](https://buffaloprojects.com/developers#connect) renders these steps from `getSiteUrl()`. No client needs a key.
+
+| Client | Setup |
+| --- | --- |
+| Claude (claude.ai, Claude Desktop) | Customize → Connectors → Add custom connector, paste the URL. Connectors added on claude.ai also appear in Claude Desktop; requests come from Anthropic's servers, not the user's machine. |
+| Claude Code | `claude mcp add --transport http buffalo https://buffaloprojects.com/mcp` |
+| ChatGPT | Settings → Security and login → Developer mode, then create a developer-mode app with the URL and "No authentication". Paid plans on the web. |
+| Cursor | "Add to Cursor" deeplink `cursor://anysphere.cursor-deeplink/mcp/install?name=buffalo&config=<base64 of {"url":"…/mcp"}>`, or `{"mcpServers":{"buffalo":{"url":"https://buffaloprojects.com/mcp"}}}` in `~/.cursor/mcp.json`. |
+| VS Code | `{"servers":{"buffalo":{"type":"http","url":"https://buffaloprojects.com/mcp"}}}` in `.vscode/mcp.json`, or MCP: Add Server → HTTP. |
+
+Client behavior this endpoint relies on (checked 2026-09-29 against production and in `remoteClients.test.ts`):
+
+- Hosted connectors (Claude, ChatGPT) call from their servers without an `Origin` header, which is admitted. A browser page with an unlisted `Origin` gets 403, as the transport spec requires; add trusted origins with `BUFFALO_MCP_ALLOWED_ORIGINS`.
+- Clients send `initialize` and `notifications/initialized` (202), then `tools/list` and `tools/call` as independent POSTs. No session ID is issued. The SDK client's optional `GET` stream receives 405 and continues without it.
+- A client speaking protocol `2026-07-28` receives a 400 with a legacy (`-32000`) JSON-RPC error and falls back to `initialize`, per that revision's backward-compatibility rules. Supported versions are those of `@modelcontextprotocol/sdk` 1.29.0 (through `2025-11-25`).
+- The URL must be the apex host. `www.buffaloprojects.com/mcp` and `/mcp/` answer 308, and Claude warns against registering a redirecting URL.
+- Tool names fit Claude's `^[a-zA-Z0-9_-]{1,64}$` and Cursor's 60-character server-plus-tool limit, and every tool is annotated `readOnlyHint`, so ChatGPT does not ask for write confirmation.
+- ChatGPT developer mode does not need `search`/`fetch` tools. ChatGPT deep research and company knowledge still require tools with exactly those names and schemas, which this server does not provide.
+- Rate limiting is per client IP. Hosted connectors share their provider's egress addresses, so a low `RATE_LIMIT_MAX_REQUESTS` throttles every user of that provider together.
+
+Account-specific tools, such as saved job searches, require an OAuth authorization server so that hosted clients can act as a person. That is deferred; `/network-mcp` shows the fail-closed shape.
+
+## MCP Registry
+
+`server.json` at the repository root describes this remote for the [official MCP Registry](https://registry.modelcontextprotocol.io) (schema `2025-12-11`, namespace `com.buffaloprojects`). It is not published. Publishing needs `mcp-publisher login dns --domain buffaloprojects.com` (an apex TXT record) or `login http` (a `/.well-known/mcp-registry-auth` file), then `mcp-publisher publish`. Bump `version` for each metadata change.
 
 ## Public tools
 
@@ -45,7 +73,7 @@ Events come from the published Events snapshot built by `scripts/refresh-events.
 
 Only enumerated public fields cross the new Event boundary. Tools do not register attendees, contact organizers, submit applications or expose cohort rosters. Public queries should contain non-identifying criteria. Individual tool annotations and descriptions carry the same read-only boundary as their domain behavior.
 
-Transport and rate-limit behavior are retained. Public HTTP Origin validation, payload bounds, abusive-input handling, source failures and host compatibility still require explicit release verification; this composition change is not a blanket security certification. Do not enable protected commands to simplify client setup.
+Transport and rate-limit behavior are retained. Payload bounds, abusive-input handling and source failures still require explicit release verification; the client checks above are not a blanket security certification. Do not enable protected commands to simplify client setup.
 
 No new dependency, database, paid model call or public route family is needed for the deterministic Event reads. Existing natural-language discovery may use its configured interpreter and has separate operating costs.
 

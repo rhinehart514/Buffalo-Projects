@@ -8,7 +8,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Public Jobs data, open-source software, and CLI and MCP references for Buffalo Projects.";
+  "Connect Claude, ChatGPT, Cursor, or VS Code to Buffalo Projects, use public Jobs data, and find open-source, CLI, and MCP references.";
 
 export const metadata: Metadata = {
   title: "Developers",

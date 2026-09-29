@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.buffaloprojects/buffalo",
+  "title": "Buffalo Projects",
+  "description": "Read-only Buffalo and Western New York jobs, events, and organizations. No account needed.",
+  "version": "0.1.0",
+  "websiteUrl": "https://buffaloprojects.com/developers#connect",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://buffaloprojects.com/mcp"
+    }
+  ]
+}

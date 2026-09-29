@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 
 import cliPackage from "../../../../../cli/package.json";
 import mcpPackage from "../../../../../mcp/package.json";
+import { cursorInstallLink } from "../ConnectAssistants";
 import { DevelopersScreen } from "../screen";
+
+import { getSiteUrl } from "@/utils/env";
 
 describe("DevelopersScreen", () => {
   it("offers public data without removing existing-account adapters", () => {
@@ -36,7 +39,7 @@ describe("DevelopersScreen", () => {
     ).toBeInTheDocument();
 
     const examples = document.querySelectorAll("pre[tabindex='0']");
-    expect(examples).toHaveLength(4);
+    expect(examples).toHaveLength(8);
     for (const example of examples) {
       expect(example).toHaveAttribute("tabindex", "0");
     }
@@ -66,6 +69,43 @@ describe("DevelopersScreen", () => {
     );
   });
 
+  it("advertises the hosted /mcp URL with per-client setup", () => {
+    render(<DevelopersScreen />);
+    const mcpUrl = `${getSiteUrl()}/mcp`;
+
+    expect(screen.getByLabelText("Buffalo MCP server URL")).toHaveTextContent(
+      mcpUrl,
+    );
+    expect(screen.getByLabelText("Claude Code command")).toHaveTextContent(
+      `claude mcp add --transport http buffalo ${mcpUrl}`,
+    );
+    expect(
+      JSON.parse(
+        screen.getByLabelText("Cursor configuration").textContent ?? "",
+      ),
+    ).toEqual({ mcpServers: { buffalo: { url: mcpUrl } } });
+    expect(
+      JSON.parse(
+        screen.getByLabelText("VS Code configuration").textContent ?? "",
+      ),
+    ).toEqual({ servers: { buffalo: { type: "http", url: mcpUrl } } });
+    for (const client of ["Claude", "ChatGPT", "Cursor", "VS Code"]) {
+      expect(screen.getByRole("heading", { name: client })).toBeInTheDocument();
+    }
+
+    const cursorLink = screen.getByRole("link", { name: "Add to Cursor" });
+    expect(cursorLink).toHaveAttribute("href", cursorInstallLink(mcpUrl));
+    const config = new URL(cursorInstallLink(mcpUrl)).searchParams.get(
+      "config",
+    );
+    expect(JSON.parse(Buffer.from(config ?? "", "base64").toString())).toEqual({
+      url: mcpUrl,
+    });
+    expect(
+      screen.getByRole("link", { name: "Connect an AI assistant" }),
+    ).toHaveAttribute("href", "#connect");
+  });
+
   it("does not copy a stale tool catalog or point at the Buffalo Apply repo", () => {
     render(<DevelopersScreen />);
 
@@ -80,6 +120,7 @@ describe("DevelopersScreen", () => {
       "auth",
       "boundary",
       "cli",
+      "connect",
       "install",
       "json",
       "mcp-prompts",

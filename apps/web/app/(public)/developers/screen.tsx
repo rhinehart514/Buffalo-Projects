@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import cliPackage from "../../../../cli/package.json";
 import mcpPackage from "../../../../mcp/package.json";
 
+import { ConnectAssistants } from "./ConnectAssistants";
 import { PublicDeveloperTools } from "./PublicDeveloperTools";
 
 import { ButtonLink } from "@/components/ui/Button";
@@ -86,8 +87,9 @@ export function DevelopersScreen() {
             Build with Buffalo Projects.
           </h1>
           <p className="mt-7 max-w-[64ch] text-[16px] leading-[1.65] text-foreground-secondary md:text-[18px]">
-            Use public Jobs data in your own work, inspect the source, or
-            connect an existing account through the CLI and MCP adapters.
+            Connect an AI assistant to public Buffalo data, use Jobs data in
+            your own work, inspect the source, or manage an existing account
+            through the CLI and local MCP adapter.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <ButtonLink render={<Link href="/" />} size="lg">
@@ -103,6 +105,8 @@ export function DevelopersScreen() {
           </div>
         </div>
       </section>
+
+      <ConnectAssistants />
 
       <PublicDeveloperTools />
 
@@ -146,12 +150,13 @@ export function DevelopersScreen() {
                 aria-hidden="true"
                 className="block scroll-mt-24"
               />
-              <p className="eyebrow mb-3">MCP</p>
+              <p className="eyebrow mb-3">Local MCP</p>
               <CodeBlock>{mcpConfig}</CodeBlock>
               <p className="mt-4 text-[14px] leading-[1.6] text-foreground-secondary">
-                A connected MCP client receives the current tools, resources,
-                prompts, and their write annotations directly from the running
-                server. The protocol discovery result is the reference.
+                This separate stdio server runs on your computer with your API
+                token and works on your own Projects and work entries. For
+                public jobs, events, and Organizations, use the hosted server
+                URL above instead.
               </p>
               <div className="mt-4">
                 <PackageLink name={mcpPackageName} />

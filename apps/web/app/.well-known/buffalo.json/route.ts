@@ -23,7 +23,7 @@ const PUBLIC_FACTS = {
     accounts_and_management:
       "People authenticate individually when they need account recovery, repeated private access, or authority to manage a resource. /manage shows only resources covered by a current grant. Organizations, Spaces, and Cohorts are not account types or shared logins. A management identity does not create a Builder, handle, profile, or Project.",
     public_mcp:
-      "The accountless /mcp endpoint provides rate-limited, read-only access to source-backed Organizations, operator-approved Spaces, and public Cohort summaries. It does not expose private or management data.",
+      "The accountless /mcp endpoint provides rate-limited, read-only access to Jobs, Events, source-backed Organizations, operator-approved Spaces, public Cohort summaries, and public build records. Claude, ChatGPT, Cursor, VS Code, and other Streamable HTTP clients connect to it by URL; setup steps are at /developers#connect. It does not expose private or management data.",
     authenticated_network_mcp:
       "The separate /network-mcp management endpoint has strict resource and audience contracts. No OAuth provider is configured, so it fails closed and is not currently available.",
     embeds:

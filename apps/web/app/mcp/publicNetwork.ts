@@ -96,7 +96,7 @@ export function createPublicNetworkMcpServer(
     { name: "buffalo-projects-public", version: "0.1.0" },
     {
       instructions:
-        "Use find_what_matters for current Buffalo discovery and the network_* read tools for source-attributed Organizations, operator-approved Spaces, and intentionally public Cohort summaries. Public MCP is accountless and read-only; it never exposes grants, invitations, participant identity, private Cohort context, meeting links, Firebase UIDs, or unpublished fields.",
+        "Use find_what_matters for current Buffalo discovery, search_jobs/get_job for source-attributed Buffalo and Western New York job openings, search_events/get_event for local events, and the network_* read tools for source-attributed Organizations, operator-approved Spaces, and intentionally public Cohort summaries. Public MCP is accountless and read-only; it never exposes grants, invitations, participant identity, private Cohort context, meeting links, Firebase UIDs, or unpublished fields.",
     },
   );
 

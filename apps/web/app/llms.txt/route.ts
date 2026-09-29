@@ -37,7 +37,7 @@ Cohorts are private-first groups whose participants choose to continue together.
 
 People authenticate individually when they need account recovery, repeated private access, or authority to manage a resource. Organizations, Spaces, and Cohorts are not account types and do not share logins. /manage shows only resources covered by a current grant. Creating a management identity does not create a Builder, handle, profile, or Project.
 
-The accountless /mcp endpoint provides rate-limited, read-only access to source-backed Organizations, operator-approved Spaces, and public Cohort summaries. It never returns grants, invitations, participant identities, private Cohort context, meeting links, Firebase UIDs, or unpublished fields. /network-mcp is a separate management endpoint. No OAuth provider is configured, so it fails closed and is not currently available.
+The accountless /mcp endpoint provides rate-limited, read-only access to Jobs, Events, source-backed Organizations, operator-approved Spaces, public Cohort summaries, and public build records. Claude, ChatGPT, Cursor, VS Code, and other Streamable HTTP clients connect to it by URL; setup steps are at /developers#connect. It never returns grants, invitations, participant identities, private Cohort context, meeting links, Firebase UIDs, or unpublished fields. /network-mcp is a separate management endpoint. No OAuth provider is configured, so it fails closed and is not currently available.
 
 Read-only embeds exist at /embed/organizations/{id}, /embed/spaces/{id}, and /embed/cohorts/{id}. The client loader is available at /embed/client.js. Each embed requires a server-owned configuration with exact HTTPS origins. No public embed is provisioned by default; unconfigured and revoked embeds remain unavailable.
 
@@ -49,7 +49,7 @@ Read-only embeds exist at /embed/organizations/{id}, /embed/spaces/{id}, and /em
 - Spaces overview: https://buffaloprojects.com/spaces
 - 469 Franklin flagship Space and planning: https://buffaloprojects.com/spaces/469-franklin
 - Working room details and interest form: https://buffaloprojects.com/open-cohort
-- Public network MCP: https://buffaloprojects.com/mcp
+- Public MCP (Jobs, Events, Organizations; connect this one): https://buffaloprojects.com/mcp
 - Jobs MCP (search_jobs, get_job, list_job_sources): https://buffaloprojects.com/api/jobs/mcp
 - Events MCP (search_events, get_event, list_event_sources): https://buffaloprojects.com/api/events/mcp
 - Embed client loader: https://buffaloprojects.com/embed/client.js
