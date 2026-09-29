@@ -3,7 +3,12 @@ import { z } from "zod";
 import { jobKey } from "./jobs";
 
 import { sourceFieldPay } from "@/jobs/facts";
-import { CompensationSchema, JobPaySchema, UNSTATED } from "@/jobs/schema";
+import {
+  CompensationSchema,
+  JobPaySchema,
+  OccupationSchema,
+  UNSTATED,
+} from "@/jobs/schema";
 
 /**
  * Every posting any committed jobs snapshot has listed, with when it was
@@ -29,6 +34,8 @@ const JobHistoryRecordSchema = z.object({
   /** Jev's accepted classifications; null when unstated or never asked. */
   seniority: z.string().nullable(),
   degree: z.string().nullable(),
+  /** Jev's O*NET-SOC pick; null when it chose none or never coded the posting. */
+  occupation: OccupationSchema.nullable(),
   /** Disclosed pay only; null when the posting states none. */
   pay: JobPaySchema.nullable(),
   /** Listed spans, oldest first; a reposting opens another span. */
@@ -50,7 +57,8 @@ const decision = z.object({ value: z.string() }).nullable();
 
 /**
  * The fields the history reads, loose enough to parse every committed
- * snapshot version: facts arrived in version 2 and classifications in 3.
+ * snapshot version: facts arrived in version 2, classifications in 3, and
+ * occupation codes after that.
  */
 export const JobHistorySnapshotSchema = z.object({
   generatedAt: z.iso.datetime(),
@@ -79,7 +87,15 @@ export const JobHistorySnapshotSchema = z.object({
         .object({ pay: z.object({ value: JobPaySchema }).nullable() })
         .optional(),
       classified: z
-        .object({ degree: decision, workMode: decision, seniority: decision })
+        .object({
+          degree: decision,
+          workMode: decision,
+          seniority: decision,
+          occupation: z
+            .object({ value: OccupationSchema.nullable() })
+            .nullable()
+            .optional(),
+        })
         .optional(),
     }),
   ),
@@ -110,6 +126,7 @@ function observe(job: ObservedJob): Omit<JobHistoryRecord, "intervals"> {
         : job.workMode,
     seniority: accepted(job.classified?.seniority),
     degree: accepted(job.classified?.degree),
+    occupation: job.classified?.occupation?.value ?? null,
     // Before facts existed, disclosed pay came only from the hiring system.
     pay: job.facts
       ? (job.facts.pay?.value ?? null)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { JobHistory, JobHistoryRecord } from "./jobHistory";
-import { jobTrends } from "./jobTrends";
+import { isTechRecord, jobTrends } from "./jobTrends";
 
 const SUN = "2026-09-20T15:00:00.000Z";
 const MON = "2026-09-21T15:00:00.000Z";
@@ -21,6 +21,7 @@ function record(
     workMode: "onsite",
     seniority: null,
     degree: null,
+    occupation: null,
     pay: null,
     intervals: spans.map(([listedAt, removedAt]) => ({ listedAt, removedAt })),
     ...overrides,
@@ -144,6 +145,49 @@ describe("job trends", () => {
       [null, 3],
       ["entry", 1],
     ]);
+  });
+
+  it("groups by occupation and by tech, leaving uncoded postings null", () => {
+    const coded: JobHistory = {
+      ...HISTORY,
+      jobs: {
+        ...HISTORY.jobs,
+        "acme:1": record([[SUN, TUE]], {
+          occupation: { code: "15-1252.00", title: "Software Developers" },
+        }),
+        "acme:2": record([[MON, THU]], {
+          occupation: { code: "13-2011.00", title: "Accountants and Auditors" },
+        }),
+      },
+    };
+    const all = jobTrends(coded, { from: "2026-09-21", to: "2026-09-24" });
+    expect(
+      all.by.occupation.map((group) => [group.value, group.label]),
+    ).toEqual([
+      [null, null],
+      ["13-2011.00", "Accountants and Auditors"],
+      ["15-1252.00", "Software Developers"],
+    ]);
+    expect(all.by.tech.map((group) => [group.value, group.active])).toEqual([
+      [null, 2],
+      ["other", 1],
+      ["tech", 1],
+    ]);
+
+    const tech = jobTrends(
+      coded,
+      { from: "2026-09-21", to: "2026-09-24" },
+      isTechRecord,
+    );
+    expect(tech.active).toBe(1);
+    expect(tech.totals).toEqual({
+      opened: 0,
+      reopened: 0,
+      onboarded: 0,
+      closed: 1,
+    });
+    // Listed when Acme was first collected, so its true listing date is unknown.
+    expect(tech.medianDaysOpen).toEqual({ days: null, postings: 0 });
   });
 
   it("returns empty trends for a range before any snapshot", () => {

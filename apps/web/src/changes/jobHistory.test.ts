@@ -133,6 +133,37 @@ describe("job history", () => {
     });
   });
 
+  it("records the occupation code, null before postings were coded", () => {
+    const occupation = { code: "15-1252.00", title: "Software Developers" };
+    const history = fold(
+      [MON, [job("a")]],
+      [
+        TUE,
+        [
+          job("a", {
+            classified: {
+              degree: null,
+              workMode: null,
+              seniority: null,
+              occupation: { value: occupation },
+            },
+          }),
+          job("b", {
+            classified: {
+              degree: null,
+              workMode: null,
+              seniority: null,
+              occupation: { value: null },
+            },
+          }),
+        ],
+      ],
+    );
+    expect(fold([MON, [job("a")]]).jobs.a?.occupation).toBeNull();
+    expect(history.jobs.a?.occupation).toEqual(occupation);
+    expect(history.jobs.b?.occupation).toBeNull();
+  });
+
   it("reads disclosed pay from snapshots written before facts existed", () => {
     const compensation = {
       original: "$20/hour",

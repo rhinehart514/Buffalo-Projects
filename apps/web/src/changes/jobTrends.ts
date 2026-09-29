@@ -1,6 +1,7 @@
 import type { JobHistory, JobHistoryRecord } from "./jobHistory";
 
 import { ANNUAL_FACTOR } from "@/jobs/facts";
+import { isTechOccupation } from "@/jobs/occupations";
 import { todayIso } from "@/time/buffaloDate";
 
 /** Buffalo calendar dates, both inclusive: `2026-09-01` to `2026-09-30`. */
@@ -38,7 +39,10 @@ export interface PayStats {
 export interface JobGroup extends PayStats {
   /** The grouped value; null when unstated. */
   value: string | null;
-  /** How the value reads: the employer's own name, otherwise the value. */
+  /**
+   * How the value reads: the employer's own name, the O*NET title, otherwise
+   * the value.
+   */
   label: string | null;
   /** Postings listed in any snapshot in the range. */
   active: number;
@@ -53,7 +57,21 @@ export const JOB_DIMENSIONS = {
   seniority: (record: JobHistoryRecord) => record.seniority,
   degree: (record: JobHistoryRecord) => record.degree,
   workMode: (record: JobHistoryRecord) => record.workMode,
+  /** The O*NET-SOC code; null until Jev codes the posting. */
+  occupation: (record: JobHistoryRecord) => record.occupation?.code ?? null,
+  /** "tech" or "other" by `isTechOccupation`; null while uncoded. */
+  tech: (record: JobHistoryRecord) =>
+    record.occupation === null
+      ? null
+      : isTechOccupation(record.occupation.code)
+        ? "tech"
+        : "other",
 };
+
+/** A posting coded to a tech occupation; uncoded postings are not tech. */
+export function isTechRecord(record: JobHistoryRecord): boolean {
+  return JOB_DIMENSIONS.tech(record) === "tech";
+}
 
 export type JobDimension = keyof typeof JOB_DIMENSIONS;
 
@@ -145,9 +163,15 @@ interface PostingInRange {
 /**
  * Trends over a range of Buffalo calendar days: daily listed, opened, and
  * closed counts, how long removed postings stayed up, and the same counts by
- * employer, sector, seniority, degree, and work mode.
+ * employer, sector, seniority, degree, work mode, and occupation. `where`
+ * narrows the postings counted (for example to `isTechRecord`); when a source
+ * was first collected is still read from every posting.
  */
-export function jobTrends(history: JobHistory, range: DateRange): JobTrends {
+export function jobTrends(
+  history: JobHistory,
+  range: DateRange,
+  where: (record: JobHistoryRecord) => boolean = () => true,
+): JobTrends {
   const days = daysBetween(range);
   const inRange = new Set(days);
   const dayClose = new Map<string, number>();
@@ -170,8 +194,9 @@ export function jobTrends(history: JobHistory, range: DateRange): JobTrends {
     }
   }
 
-  const postings: PostingInRange[] = Object.values(history.jobs).map(
-    (record) => {
+  const postings: PostingInRange[] = Object.values(history.jobs)
+    .filter(where)
+    .map((record) => {
       const posting: PostingInRange = {
         record,
         openings: [],
@@ -199,8 +224,7 @@ export function jobTrends(history: JobHistory, range: DateRange): JobTrends {
         }
       });
       return posting;
-    },
-  );
+    });
 
   const daily = days.map((date): DailyJobActivity => {
     const close = dayClose.get(date);
@@ -257,6 +281,8 @@ export function jobTrends(history: JobHistory, range: DateRange): JobTrends {
       seniority: groupBy(postings, "seniority"),
       degree: groupBy(postings, "degree"),
       workMode: groupBy(postings, "workMode"),
+      occupation: groupBy(postings, "occupation"),
+      tech: groupBy(postings, "tech"),
     },
   };
 }
@@ -279,12 +305,15 @@ function groupBy(
   return [...groups]
     .map(([value, members]): JobGroup => {
       const active = members.filter((posting) => posting.active);
+      const latest = members.at(-1)?.record;
       return {
         value,
         label:
           dimension === "employer"
-            ? (members.at(-1)?.record.employer ?? value)
-            : value,
+            ? (latest?.employer ?? value)
+            : dimension === "occupation"
+              ? (latest?.occupation?.title ?? value)
+              : value,
         active: active.length,
         opened: members.reduce(
           (total, posting) =>
