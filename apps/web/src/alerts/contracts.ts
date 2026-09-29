@@ -12,6 +12,9 @@ import type { PublicSearchIntent } from "@/map/publicSearch";
 
 export const MAX_SAVED_SEARCHES = 10;
 
+/** Where people review and remove their saved searches. */
+export const MANAGE_ALERTS_PATH = "/app/settings#alerts";
+
 /** Saved searches alert on what the refresh adds: jobs and events. */
 export const ALERT_LAYERS = ["job", "event"] as const;
 export type AlertLayer = (typeof ALERT_LAYERS)[number];

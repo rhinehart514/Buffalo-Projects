@@ -9,10 +9,12 @@ import {
   SettingsRow,
 } from "../components/SettingsAtoms";
 
+import { AlertEmailVerification } from "@/alerts/AlertEmailVerification";
 import { alertsRequest } from "@/alerts/client";
 import type { AlertsView, DigestFrequency } from "@/alerts/contracts";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Switch } from "@/components/ui/Switch";
+import { useAuthStore } from "@/stores/authStore";
 
 const FREQUENCIES: ReadonlyArray<{ value: DigestFrequency; label: string }> = [
   { value: "daily", label: "Daily" },
@@ -24,7 +26,12 @@ const LAYER_LABELS = { job: "Jobs", event: "Events" } as const;
 
 export function AlertsSection({
   request = alertsRequest,
-}: { request?: typeof alertsRequest } = {}) {
+  sendVerification,
+}: {
+  request?: typeof alertsRequest;
+  sendVerification?: () => Promise<void>;
+} = {}) {
+  const user = useAuthStore((state) => state.user);
   const [view, setView] = useState<AlertsView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -67,6 +74,14 @@ export function AlertsSection({
         </p>
       ) : (
         <>
+          {user && !user.emailVerified ? (
+            <SettingsRow>
+              <AlertEmailVerification
+                email={user.email}
+                send={sendVerification}
+              />
+            </SettingsRow>
+          ) : null}
           <SettingsRow>
             <p className="text-sm font-medium text-foreground">
               New matches for saved searches
@@ -145,7 +160,7 @@ export function AlertsSection({
               </ul>
             ) : (
               <p className="text-sm text-foreground-secondary">
-                Search the map, then choose “Get alerts” to save a search.
+                Search the map, then choose “Save this search” to get alerts.
               </p>
             )}
           </SettingsRow>
