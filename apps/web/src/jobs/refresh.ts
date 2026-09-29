@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 import {
   isPostingActiveAtRead,
   MAX_JOB_EVIDENCE_AGE_MS,
@@ -13,7 +11,7 @@ import {
 } from "./schema";
 import { normalizeSafeUrl } from "./urlSafety";
 
-import { jobKey } from "@/changes/jobs";
+import { jobKey, type JobRemoval, type JobRemovalReason } from "@/changes/jobs";
 import { validateSourceLedgerRuns } from "@/publicData/sourceLedger";
 
 export const FORTY_THREE_NORTH_SOURCE_ID = "43north-jobs-43north-org-jobs";
@@ -38,39 +36,13 @@ export interface CollectedSourcePartition {
   unparsedDeadlineCount?: number;
 }
 
-/**
- * Why a job left the published snapshot. The first four are evidence the
- * posting closed; a republisher dropping it ("absent-from-listing"), a merge
- * into the employer's copy, and "unexplained" are not.
- */
-export const JobRemovalReasonSchema = z.enum([
-  "absent-from-authoritative-source",
-  "detail-gone",
-  "deadline-passed",
-  "evidence-too-old",
-  "absent-from-listing",
-  "merged-duplicate",
-  "unexplained",
-]);
-export type JobRemovalReason = z.infer<typeof JobRemovalReasonSchema>;
-
+/** Removals that are evidence the posting closed. */
 const DEAD_REMOVAL_REASONS: ReadonlySet<JobRemovalReason> = new Set([
   "absent-from-authoritative-source",
   "detail-gone",
   "deadline-passed",
   "evidence-too-old",
 ]);
-
-export const JobRemovalSchema = z.object({
-  id: z.string(),
-  sourceId: z.string(),
-  title: z.string().nullable(),
-  reason: JobRemovalReasonSchema,
-  /** The last time a source confirmed the job; removal time minus this is the lag. */
-  lastCheckedAt: z.string().nullable(),
-  deadline: z.string().nullable(),
-});
-export type JobRemoval = z.infer<typeof JobRemovalSchema>;
 
 export interface JobRemovalReport {
   byReason: Partial<Record<JobRemovalReason, number>>;

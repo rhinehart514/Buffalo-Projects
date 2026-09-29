@@ -4,7 +4,6 @@ import { diffRecords, type FieldChange } from "./diff";
 
 import { jobDeadline } from "@/jobs/facts";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
-import type { JobRemovalReason } from "@/jobs/refresh";
 import { PublishedJobsSnapshotSchema } from "@/jobs/schema";
 
 export function parseJobsSnapshot(json: z.infer<ReturnType<typeof z.json>>): {
@@ -32,6 +31,33 @@ export const JobIdentitySnapshotSchema = z.object({
 /** Matches the public read identity, so page links and ledger keys agree. */
 export const jobKey = (job: JobIdentity) =>
   job.id ?? `${job.sourceId}:${job.title}`;
+
+/**
+ * Why a job left the published snapshot. The first four are evidence the
+ * posting closed; a republisher dropping it ("absent-from-listing"), a merge
+ * into the employer's copy, and "unexplained" are not.
+ */
+export const JobRemovalReasonSchema = z.enum([
+  "absent-from-authoritative-source",
+  "detail-gone",
+  "deadline-passed",
+  "evidence-too-old",
+  "absent-from-listing",
+  "merged-duplicate",
+  "unexplained",
+]);
+export type JobRemovalReason = z.infer<typeof JobRemovalReasonSchema>;
+
+export const JobRemovalSchema = z.object({
+  id: z.string(),
+  sourceId: z.string(),
+  title: z.string().nullable(),
+  reason: JobRemovalReasonSchema,
+  /** The last time a source confirmed the job; removal time minus this is the lag. */
+  lastCheckedAt: z.string().nullable(),
+  deadline: z.string().nullable(),
+});
+export type JobRemoval = z.infer<typeof JobRemovalSchema>;
 
 export const JOB_FIELDS = {
   pay: (job: PublishedJob) =>
