@@ -7,6 +7,7 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
+  isGoneDetail,
   employmentTypeFromText,
   fetchJson,
   fetchJsonWithStatus,
@@ -315,6 +316,9 @@ export async function collectWorkdayJobsResult(
             rowId,
           );
           detailFailures.push({ ...failure, kind: "detail" });
+          if (isGoneDetail(failure)) {
+            continue;
+          }
           detail = null;
         }
       }

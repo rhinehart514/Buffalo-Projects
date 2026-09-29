@@ -12,6 +12,7 @@ import {
   DEFAULT_MAX_RESPONSE_BYTES,
   DEFAULT_TIMEOUT_MS,
   DEFAULT_USER_AGENT,
+  type CollectorDetailFailure,
   type CollectorFailure,
   type CollectorFailureCode,
   type CollectorResult,
@@ -71,6 +72,15 @@ export function collectorFailure(
   };
 }
 
+/** A detail fetch that proves the posting itself is gone. */
+export function isGoneDetail(failure: CollectorFailure): boolean {
+  return (
+    failure.kind === "detail" &&
+    failure.code === "http" &&
+    (failure.httpStatus === 404 || failure.httpStatus === 410)
+  );
+}
+
 export function collectorResult(
   jobs: RawJobPosting[],
   pagesFetched: number,
@@ -79,7 +89,14 @@ export function collectorResult(
   failures: CollectorFailure[],
   truncated = false,
 ): CollectorResult {
-  const partial = truncated || detailFailures.length > 0 || failures.length > 0;
+  const unexplained = detailFailures.filter(
+    (failure) => !isGoneDetail(failure),
+  );
+  const partial = truncated || unexplained.length > 0 || failures.length > 0;
+  const details = (list: CollectorFailure[]) =>
+    list.filter(
+      (failure): failure is CollectorDetailFailure => failure.kind === "detail",
+    );
   return {
     jobs,
     status: partial ? (jobs.length > 0 ? "partial" : "failed") : "complete",
@@ -87,10 +104,8 @@ export function collectorResult(
     truncated,
     httpStatus,
     pagesFetched,
-    detailFailures: detailFailures.filter(
-      (failure): failure is CollectorFailure & { kind: "detail" } =>
-        failure.kind === "detail",
-    ),
+    detailFailures: details(unexplained),
+    goneDetails: details(detailFailures).filter(isGoneDetail),
     failures,
   };
 }

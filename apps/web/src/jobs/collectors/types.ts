@@ -132,6 +132,11 @@ export interface CollectorResult {
   httpStatus: number | null;
   pagesFetched: number;
   detailFailures: CollectorDetailFailure[];
+  /**
+   * Listed jobs whose own detail page answered 404 or 410: the posting was
+   * taken down, so the job is left out without doubting the rest of the scan.
+   */
+  goneDetails: CollectorDetailFailure[];
   failures: CollectorFailure[];
   evidence?: CollectorEvidence;
 }

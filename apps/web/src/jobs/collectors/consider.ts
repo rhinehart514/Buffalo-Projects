@@ -12,6 +12,7 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
+  isGoneDetail,
   employmentTypeFromText,
   fetchJsonWithStatus,
   fetchTextWithStatus,
@@ -753,6 +754,9 @@ export async function collectConsiderJobsResult(
             externalId,
           );
           detailFailures.push({ ...failure, kind: "detail" });
+          if (isGoneDetail(failure)) {
+            continue;
+          }
         }
       }
       jobs.push(posting);

@@ -35,16 +35,21 @@ import {
 import { publishedJob } from "../src/jobs/facts";
 import { refreshJobFacts, type JobFactsReport } from "../src/jobs/factsRefresh";
 import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";
-import { normalizeJobPosting } from "../src/jobs/normalize";
+import { normalizeJobPosting, stableJobId } from "../src/jobs/normalize";
 import {
+  aggregateDropError,
   applyCollectedPartition,
   assembleSourceRuns,
   buildCoverage,
   dedupePublishedJobs,
   FORTY_THREE_NORTH_SOURCE_ID,
+  noteRemovals,
   pruneExpiredUnattemptedJobs,
+  summarizeRemovals,
   validatePublishedSnapshot,
   type CollectedSourcePartition,
+  type JobRemovalReasons,
+  type JobRemovalReport,
 } from "../src/jobs/refresh";
 import {
   JOBS_SNAPSHOT_SCHEMA_VERSION,
@@ -114,6 +119,8 @@ interface RefreshReport {
   publishedPostingCount: number;
   added: number;
   removed: number;
+  /** Each job that left the snapshot and why. */
+  removals: JobRemovalReport;
   validationErrors: string[];
   published: boolean;
   sourceRuns: JobSourceRun[];
@@ -250,20 +257,22 @@ async function configuredPartition(
       .slice(0, 3)
       .map((failure) => failure.message)
       .join("; ");
-    const authoritativeStatus =
-      config.adapter === "jsonld" ? "partial" : result.status;
+    const authoritative = config.adapter !== "jsonld";
     return {
       sourceId,
       organization,
       collector: config.adapter,
       attemptedAt,
-      status: authoritativeStatus,
+      status: authoritative ? result.status : "partial",
       jobs,
       observed: result.jobs.length,
-      reason:
-        config.adapter === "jsonld"
-          ? "JSON-LD configuration proves a detail page, not a complete source inventory"
-          : failureSummary || null,
+      reason: authoritative
+        ? failureSummary || null
+        : "JSON-LD configuration proves a detail page, not a complete source inventory",
+      authoritative,
+      goneJobIds: result.goneDetails
+        .map((failure) => stableJobId(sourceId, failure.externalId))
+        .filter((id): id is string => id !== null),
       allowLargeIncrease: acceptGrowth,
       unparsedDeadlineCount: result.jobs.filter((job) =>
         hasUnparsedDeadline(job.deadline),
@@ -279,6 +288,7 @@ async function configuredPartition(
       jobs: [],
       observed: 0,
       reason: error instanceof Error ? error.message : String(error),
+      authoritative: config.adapter !== "jsonld",
     };
   }
 }
@@ -339,6 +349,8 @@ async function fortyThreeNorthPartition(
       jobs,
       observed: result.jobs.length,
       reason,
+      // The board republishes employers' postings on its own schedule.
+      authoritative: false,
       allowLargeIncrease: acceptGrowth,
       unparsedDeadlineCount: result.jobs.filter((job) =>
         hasUnparsedDeadline(job.deadline),
@@ -354,6 +366,7 @@ async function fortyThreeNorthPartition(
       jobs: [],
       observed: 0,
       reason: error instanceof Error ? error.message : String(error),
+      authoritative: false,
     };
   }
 }
@@ -437,6 +450,15 @@ function difference(left: Set<string>, right: Set<string>): number {
   return [...left].filter((value) => !right.has(value)).length;
 }
 
+/** Jobs in `before` that a pipeline stage left out of `after`. */
+function droppedBy(
+  before: readonly PublishedJob[],
+  after: readonly PublishedJob[],
+): PublishedJob[] {
+  const kept = new Set(after);
+  return before.filter((job) => !kept.has(job));
+}
+
 function emptySnapshot(now: Date): PublishedJobsSnapshot {
   return {
     schemaVersion: JOBS_SNAPSHOT_SCHEMA_VERSION,
@@ -475,6 +497,7 @@ async function main(): Promise<void> {
       publishedPostingCount: existing.jobs.length,
       added: 0,
       removed: 0,
+      removals: { byReason: {}, jobs: [] },
       validationErrors,
       published: false,
       sourceRuns: existing.sourceRuns,
@@ -532,6 +555,7 @@ async function main(): Promise<void> {
 
   let jobs = [...baseline.jobs];
   const attemptedRuns = new Map<string, JobSourceRun>();
+  const removals: JobRemovalReasons = new Map();
   for (const partition of partitions) {
     const applied = applyCollectedPartition(jobs, partition, now);
     jobs = [
@@ -539,10 +563,19 @@ async function main(): Promise<void> {
       ...applied.jobs,
     ];
     attemptedRuns.set(partition.sourceId, applied.run);
+    for (const [key, reason] of applied.removals) {
+      removals.set(key, reason);
+    }
   }
-  const activeJobs = dedupePublishedJobs(
-    pruneExpiredUnattemptedJobs(jobs, new Set(attemptedRuns.keys()), now),
-  ).filter((job) => isPostingActiveAtRead(job, now));
+  const unexpired = pruneExpiredUnattemptedJobs(
+    jobs,
+    new Set(attemptedRuns.keys()),
+    now,
+  );
+  noteRemovals(removals, droppedBy(jobs, unexpired), "evidence-too-old");
+  const unique = dedupePublishedJobs(unexpired);
+  const activeJobs = unique.filter((job) => isPostingActiveAtRead(job, now));
+  noteRemovals(removals, droppedBy(unique, activeJobs), "deadline-passed");
   // Without TYPESAFE_API_KEY only cached decisions apply; everything else
   // keeps what the previous snapshot had.
   const jev = jevRunner();
@@ -551,16 +584,30 @@ async function main(): Promise<void> {
     run,
     cache: extractionCache,
   });
+  noteRemovals(
+    removals,
+    droppedBy(activeJobs, deduped.jobs),
+    "merged-duplicate",
+  );
   const withFacts = await refreshJobFacts(deduped.jobs, baseline.jobs, {
     run,
     cache: extractionCache,
     now,
   });
-  const classified = await refreshJobClassifications(
-    withFacts.jobs,
-    baseline.jobs,
-    { run, cache: extractionCache },
+  // A deadline read from the description can close a job the hiring
+  // system's fields left open.
+  const openJobs = withFacts.jobs.filter((job) =>
+    isPostingActiveAtRead(job, now),
   );
+  noteRemovals(
+    removals,
+    droppedBy(withFacts.jobs, openJobs),
+    "deadline-passed",
+  );
+  const classified = await refreshJobClassifications(openJobs, baseline.jobs, {
+    run,
+    cache: extractionCache,
+  });
   // Full text goes to its own artifact that only job pages load, so the
   // snapshot every jobs surface reads stays small.
   const descriptions: JobDescriptions = {
@@ -588,11 +635,13 @@ async function main(): Promise<void> {
     new Set(attemptedRuns.keys()),
     now,
   ).filter((job) => isPostingActiveAtRead(job, now));
-  if (
-    comparableBaseline.length > 0 &&
-    candidate.jobs.length < Math.floor(comparableBaseline.length * 0.7)
-  ) {
-    validationErrors.push("aggregate posting count fell by more than 30%");
+  const dropError = aggregateDropError(
+    comparableBaseline,
+    candidate.jobs,
+    removals,
+  );
+  if (dropError) {
+    validationErrors.push(dropError);
   }
 
   const previousIds = identities(baseline.jobs);
@@ -605,6 +654,7 @@ async function main(): Promise<void> {
     publishedPostingCount: candidate.jobs.length,
     added: difference(candidateIds, previousIds),
     removed: difference(previousIds, candidateIds),
+    removals: summarizeRemovals(baseline.jobs, candidate.jobs, removals),
     validationErrors,
     published: !options.dryRun && validationErrors.length === 0,
     sourceRuns,

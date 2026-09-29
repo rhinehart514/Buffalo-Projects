@@ -18,6 +18,7 @@ import { diffJobs, jobKey, type JobChangeSet, type JobIdentity } from "./jobs";
 
 import type { EventSourceRecord } from "@/events/schema";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import type { JobRemovalReason } from "@/jobs/refresh";
 
 export interface Snapshot<T> {
   generatedAt: string;
@@ -92,6 +93,8 @@ export function computeDataChanges(input: {
     after: Snapshot<EventSourceRecord>;
   };
   ledger: FirstSeenLedger;
+  /** Why each job left, from the refresh report for the newer snapshot. */
+  jobRemovalReasons?: ReadonlyMap<string, JobRemovalReason>;
 }): { changes: DataChanges; ledger: FirstSeenLedger } {
   const { jobs, events, ledger } = input;
   const eventChanges = diffEvents(
@@ -107,6 +110,7 @@ export function computeDataChanges(input: {
         jobs.before.records,
         jobs.after.records,
         removedKeys(ledger.jobs),
+        input.jobRemovalReasons,
       ),
     },
     events: {
