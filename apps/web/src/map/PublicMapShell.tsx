@@ -9,7 +9,7 @@ import {
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   useCallback,
   useDeferredValue,
@@ -514,6 +514,7 @@ function ResultRow({
   saved,
   accountSaves = false,
   hovered,
+  hydrated,
   onSelect,
   onSave,
   onHover,
@@ -524,11 +525,14 @@ function ResultRow({
   saved: boolean;
   accountSaves?: boolean;
   hovered: boolean;
+  hydrated: boolean;
   onSelect: () => void;
   onSave: () => void;
   onHover: (hovered: boolean) => void;
 }) {
   const reduce = useReducedMotion();
+  // Server-rendered rows paint at once; only rows that arrive later animate.
+  const [arrives] = useState(hydrated);
   const geometries = itemMapGeometries(item);
   const hasAddress = geometries.some(
     (geometry) => geometry.precision === "address",
@@ -540,6 +544,7 @@ function ResultRow({
   return (
     <li
       className={styles["resultItem"]}
+      data-arrives={arrives || undefined}
       data-active={active || undefined}
       data-hovered={hovered || undefined}
     >
@@ -575,7 +580,14 @@ function ResultRow({
         <span className={styles["resultCopy"]}>
           <span className={styles["resultKind"]}>{itemKindLabel(item)}</span>
           <m.strong
-            layoutId={reduce ? undefined : `map-result-title-${item.id}`}
+            // Only the row a person is pointing at or has open can morph into
+            // the inspector. Tagging every row makes Motion measure the whole
+            // list on each render, which forces layout on hover and hydration.
+            layoutId={
+              reduce || !(active || hovered)
+                ? undefined
+                : `map-result-title-${item.id}`
+            }
             transition={{
               type: "spring",
               stiffness: 360,
@@ -967,11 +979,7 @@ export function PublicMapShell({
 }) {
   const items = field.data.items;
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const mapUrl = usePublicMapUrl(
-    pathname,
-    new URLSearchParams(searchParams.toString()),
-  );
+  const mapUrl = usePublicMapUrl(pathname);
   const { view, params, write: writeMapUrl } = mapUrl;
   const [hydrated, setHydrated] = useState(false);
   const cohortsOpen = params.has("cohorts");
@@ -1594,6 +1602,7 @@ export function PublicMapShell({
       saved={saved.has(item.id)}
       accountSaves={accountSaves}
       hovered={hoveredId === item.id}
+      hydrated={hydrated}
       onSelect={() => selectItem(item.id)}
       onSave={() => {
         void saveItem(item.id);

@@ -329,16 +329,34 @@ describe("public discovery metadata", () => {
     expect(llmsText).toContain("https://buffaloprojects.com/api/jobs/mcp");
   });
 
+  it("follows the llmstxt.org structure", () => {
+    const [title, blank, summary] = llmsText.split("\n");
+    expect(title).toBe("# Buffalo Projects");
+    expect(blank).toBe("");
+    expect(summary).toMatch(/^> \S/);
+    expect(llmsText).not.toMatch(/^#{3,} /m);
+
+    const sections = llmsText.split(/^## /m).slice(1);
+    expect(sections.length).toBeGreaterThan(0);
+    for (const section of sections) {
+      const [, ...lines] = section.trimEnd().split("\n");
+      for (const line of lines.filter(Boolean)) {
+        expect(line).toMatch(/^- \[[^\]]+\]\(https:\/\/[^)\s{}]+\)(?:: .+)?$/);
+      }
+    }
+    expect(sections.at(-1)).toMatch(/^Optional\n/);
+  });
+
   it("points agents at every published record schema", () => {
     expect(machineManifest.machine_context.record_schemas).toEqual({
       event: "https://buffaloprojects.com/schemas/event.json",
       job: "https://buffaloprojects.com/schemas/job.json",
     });
     expect(llmsText).toContain(
-      "- event: https://buffaloprojects.com/schemas/event.json",
+      "- [event record JSON Schema](https://buffaloprojects.com/schemas/event.json):",
     );
     expect(llmsText).toContain(
-      "- job: https://buffaloprojects.com/schemas/job.json",
+      "- [job record JSON Schema](https://buffaloprojects.com/schemas/job.json):",
     );
   });
 });

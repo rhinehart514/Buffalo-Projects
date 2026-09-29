@@ -19,13 +19,13 @@ function currentUrl() {
   return `${window.location.pathname}${window.location.search}`;
 }
 
-/** The browser URL owns map filters and selection, including Back navigation. */
-export function usePublicMapUrl(
-  serverPathname: string,
-  serverSearchParams: URLSearchParams,
-) {
-  const serverUrl = `${serverPathname}${serverSearchParams.size ? `?${serverSearchParams}` : ""}`;
-  const url = useSyncExternalStore(subscribe, currentUrl, () => serverUrl);
+/**
+ * The browser URL owns map filters and selection, including Back navigation.
+ * The server renders the unfiltered view so map routes stay statically
+ * rendered; hydration then adopts any query in the browser URL.
+ */
+export function usePublicMapUrl(serverPathname: string) {
+  const url = useSyncExternalStore(subscribe, currentUrl, () => serverPathname);
   const state = useMemo(() => {
     const parsed = new URL(url, "https://buffalo.local");
     const params = parsed.searchParams;

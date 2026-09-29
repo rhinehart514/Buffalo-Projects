@@ -14,3 +14,9 @@ export function getStoredAnalyticsConsent(): AnalyticsConsentState {
     return "unset";
   }
 }
+
+/**
+ * Runs during HTML parsing, before first paint, so the server-rendered consent
+ * banner stays hidden for people who already chose.
+ */
+export const ANALYTICS_CONSENT_STORED_SCRIPT = `try{var c=localStorage.getItem(${JSON.stringify(ANALYTICS_CONSENT_KEY)});if(c==="granted"||c==="denied")document.documentElement.dataset.analyticsConsent=c}catch(e){}`;
