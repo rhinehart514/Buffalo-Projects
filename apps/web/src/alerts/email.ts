@@ -1,3 +1,4 @@
+import { MANAGE_ALERTS_PATH } from "./contracts";
 import type { Digest, DigestEntry } from "./digest";
 
 import type { SavedEventAlert, SavedEventAlertKind } from "@/changes/alerts";
@@ -17,8 +18,6 @@ export interface DigestLinks {
   /** Absolute one-click unsubscribe URL for this recipient. */
   unsubscribe: string;
 }
-
-export const MANAGE_PATH = "/app/settings#alerts";
 
 function escapeHtml(value: string): string {
   return value
@@ -84,7 +83,7 @@ export function renderDigestEmail(
 ): RenderedEmail {
   const searches = digest.searches.filter((search) => search.entries.length);
   const alerts = digest.eventAlerts;
-  const manage = `${links.site}${MANAGE_PATH}`;
+  const manage = `${links.site}${MANAGE_ALERTS_PATH}`;
 
   const text = [
     "Buffalo Projects",

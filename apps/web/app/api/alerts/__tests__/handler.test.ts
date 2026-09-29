@@ -146,6 +146,26 @@ describe("/api/alerts", () => {
     });
   });
 
+  it("keeps one alert when the same words are saved again", async () => {
+    await handlers.PUT(
+      request({
+        action: "save-search",
+        query: "maker events",
+        layers: ["event"],
+      }),
+    );
+    const again = await handlers.PUT(
+      request({
+        action: "save-search",
+        query: " Maker  Events",
+        layers: ["event"],
+      }),
+    );
+    expect(again.status).toBe(200);
+    expect(AlertsViewSchema.parse(await again.json()).searches).toHaveLength(1);
+    expect(interpret).toHaveBeenCalledTimes(1);
+  });
+
   it("caps saved searches and removes them by id", async () => {
     for (let index = 0; index < MAX_SAVED_SEARCHES; index += 1) {
       await handlers.PUT(
