@@ -1,80 +1,83 @@
 import { scryptSync } from "node:crypto";
+
+import type { Firestore } from "firebase-admin/firestore";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({
-  cookie: undefined as string | undefined,
-  find: vi.fn(),
-  person: vi.fn(),
-  config: vi.fn(),
-  transaction: vi.fn(),
-}));
-vi.mock("next/headers", () => ({
-  cookies: () =>
-    Promise.resolve({
-      get: () => (mocks.cookie ? { value: mocks.cookie } : undefined),
+
+import { createCommonsHttp } from "../http";
+import { createCommonsAccess } from "../session";
+import type { CommonsStore } from "../store";
+
+const config = {
+  salt: "test-only-salt",
+  passwordHash: scryptSync("test-only-password", "test-only-salt", 64).toString(
+    "hex",
+  ),
+  sessionSecret: "c".repeat(96),
+};
+
+function setup() {
+  let cookie: string | undefined;
+  const transaction = vi.fn<Firestore["runTransaction"]>();
+  const implementation = {
+    collection: () => ({
+      doc: () => ({ get: async () => ({ data: () => config }) }),
     }),
-}));
-vi.mock("@/services/firebaseAdmin", () => ({
-  adminDb: {
-    collection: () => ({ doc: () => ({ get: mocks.config }) }),
-    runTransaction: mocks.transaction,
-  },
-}));
-vi.mock("@/community-commons/store", () => ({
-  findPeople: mocks.find,
-  readPerson: mocks.person,
-  findRelevantPeople: mocks.find,
-}));
-import { authorized, issueSession, verifyPassword } from "../session";
-import { GET as search } from "../../../app/datatest/api/people/route";
-import { GET as detail } from "../../../app/datatest/api/people/[id]/route";
-import { POST as login } from "../../../app/datatest/api/session/route";
-import { POST as relevance } from "../../../app/datatest/api/search/route";
+    runTransaction: transaction,
+  };
+  // SAFETY: The access gate reads only collection().doc().get() and runs the
+  // limiter through runTransaction, both provided above.
+  const database = implementation as Firestore;
+  const access = createCommonsAccess(database, async () => cookie);
+  const store = {
+    findPeople: vi.fn<CommonsStore["findPeople"]>(),
+    readPerson: vi.fn<CommonsStore["readPerson"]>(),
+    findRelevantPeople: vi.fn<CommonsStore["findRelevantPeople"]>(),
+  };
+  return {
+    access,
+    store,
+    transaction,
+    http: createCommonsHttp(access, store),
+    setCookie: (value: string | undefined) => {
+      cookie = value;
+    },
+  };
+}
+
 describe("Commons access boundary", () => {
+  let context: ReturnType<typeof setup>;
   beforeEach(() => {
     vi.useRealTimers();
-    vi.clearAllMocks();
-    mocks.cookie = undefined;
-    mocks.config.mockResolvedValue({
-      data: () => ({
-        salt: "test-only-salt",
-        passwordHash: scryptSync(
-          "test-only-password",
-          "test-only-salt",
-          64,
-        ).toString("hex"),
-        sessionSecret: "c".repeat(96),
-      }),
-    });
+    context = setup();
   });
   it("denies listing and detail without loading data", async () => {
-    expect(
-      (await search(new NextRequest("http://localhost/datatest/api/people")))
-        .status,
-    ).toBe(401);
+    const { http, store } = context;
     expect(
       (
-        await detail(new Request("http://localhost"), {
-          params: Promise.resolve({ id: "person_abc" }),
-        })
+        await http.listPeople(
+          new NextRequest("http://localhost/datatest/api/people"),
+        )
       ).status,
     ).toBe(401);
-    expect(mocks.find).not.toHaveBeenCalled();
-    expect(mocks.person).not.toHaveBeenCalled();
+    expect((await http.readPerson("person_abc")).status).toBe(401);
+    expect(store.findPeople).not.toHaveBeenCalled();
+    expect(store.readPerson).not.toHaveBeenCalled();
   });
   it("protects paid relevance search before model or data access", async () => {
+    const { http, store, access, setCookie } = context;
     const request = () =>
       new NextRequest("http://localhost/datatest/api/search", {
         method: "POST",
         headers: { origin: "http://localhost" },
         body: JSON.stringify({ query: "robotics", collector: "", page: 1 }),
       });
-    expect((await relevance(request())).status).toBe(401);
-    expect(mocks.find).not.toHaveBeenCalled();
-    mocks.cookie = await issueSession();
+    expect((await http.searchRelevant(request())).status).toBe(401);
+    expect(store.findRelevantPeople).not.toHaveBeenCalled();
+    setCookie(await access.issueSession());
     expect(
       (
-        await relevance(
+        await http.searchRelevant(
           new NextRequest("http://localhost/datatest/api/search", {
             method: "POST",
             headers: { origin: "https://elsewhere.example" },
@@ -82,27 +85,30 @@ describe("Commons access boundary", () => {
         )
       ).status,
     ).toBe(403);
-    expect(mocks.find).not.toHaveBeenCalled();
+    expect(store.findRelevantPeople).not.toHaveBeenCalled();
   });
   it("rejects a forged, altered or expired session", async () => {
-    mocks.cookie = "1." + "a".repeat(32) + "." + "0".repeat(64);
-    expect(await authorized()).toBe(false);
-    const valid = await issueSession();
-    mocks.cookie = valid;
-    expect(await authorized()).toBe(true);
-    mocks.cookie = valid.slice(0, -1) + (valid.endsWith("0") ? "1" : "0");
-    expect(await authorized()).toBe(false);
-    mocks.cookie = valid;
+    const { access, setCookie } = context;
+    setCookie("1." + "a".repeat(32) + "." + "0".repeat(64));
+    expect(await access.authorized()).toBe(false);
+    const valid = await access.issueSession();
+    setCookie(valid);
+    expect(await access.authorized()).toBe(true);
+    setCookie(valid.slice(0, -1) + (valid.endsWith("0") ? "1" : "0"));
+    expect(await access.authorized()).toBe(false);
+    setCookie(valid);
     vi.useFakeTimers();
     vi.setSystemTime(Date.now() + 9 * 60 * 60 * 1000);
-    expect(await authorized()).toBe(false);
+    expect(await access.authorized()).toBe(false);
   });
   it("checks the password hash", async () => {
-    expect(await verifyPassword("wrong")).toBe(false);
-    expect(await verifyPassword("test-only-password")).toBe(true);
+    const { access } = context;
+    expect(await access.verifyPassword("wrong")).toBe(false);
+    expect(await access.verifyPassword("test-only-password")).toBe(true);
   });
   it("rejects cross-origin login before touching the limiter", async () => {
-    const response = await login(
+    const { http, transaction } = context;
+    const response = await http.signIn(
       new NextRequest("http://localhost/datatest/api/session", {
         method: "POST",
         headers: { origin: "https://example.org" },
@@ -110,11 +116,12 @@ describe("Commons access boundary", () => {
       }),
     );
     expect(response.status).toBe(403);
-    expect(mocks.transaction).not.toHaveBeenCalled();
+    expect(transaction).not.toHaveBeenCalled();
   });
   it("fails closed when the shared limiter is unavailable", async () => {
-    mocks.transaction.mockRejectedValue(new Error("offline"));
-    const response = await login(
+    const { http, transaction } = context;
+    transaction.mockRejectedValue(new Error("offline"));
+    const response = await http.signIn(
       new NextRequest("http://localhost/datatest/api/session", {
         method: "POST",
         headers: { origin: "http://localhost" },
@@ -125,14 +132,15 @@ describe("Commons access boundary", () => {
     expect(response.headers.get("set-cookie")).toBeNull();
   });
   it("rejects malformed search pagination after authorization", async () => {
-    mocks.cookie = await issueSession();
+    const { http, store, access, setCookie } = context;
+    setCookie(await access.issueSession());
     expect(
       (
-        await search(
+        await http.listPeople(
           new NextRequest("http://localhost/datatest/api/people?page=NaN"),
         )
       ).status,
     ).toBe(400);
-    expect(mocks.find).not.toHaveBeenCalled();
+    expect(store.findPeople).not.toHaveBeenCalled();
   });
 });
