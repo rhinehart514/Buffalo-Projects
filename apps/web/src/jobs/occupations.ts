@@ -51,11 +51,29 @@ export const TECH_ENABLED_SOC_CODES = {
   "49-2011": "Computer, Automated Teller, and Office Machine Repairers",
 } as const;
 
-const COMPUTER_OCCUPATIONS_PREFIX = "15-12";
+/** The 2018 SOC computer occupations (minor group 15-1200), by title. */
+export const COMPUTER_OCCUPATION_SOC_CODES = {
+  "15-1211": "Computer Systems Analysts",
+  "15-1212": "Information Security Analysts",
+  "15-1221": "Computer and Information Research Scientists",
+  "15-1231": "Computer Network Support Specialists",
+  "15-1232": "Computer User Support Specialists",
+  "15-1241": "Computer Network Architects",
+  "15-1242": "Database Administrators",
+  "15-1243": "Database Architects",
+  "15-1244": "Network and Computer Systems Administrators",
+  "15-1251": "Computer Programmers",
+  "15-1252": "Software Developers",
+  "15-1253": "Software Quality Assurance Analysts and Testers",
+  "15-1254": "Web Developers",
+  "15-1255": "Web and Digital Interface Designers",
+  "15-1299": "Computer Occupations, All Other",
+} as const;
 
 export function isTechOccupation(onetSocCode: string): boolean {
+  const soc = socCode(onetSocCode);
   return (
-    onetSocCode.startsWith(COMPUTER_OCCUPATIONS_PREFIX) ||
-    Object.hasOwn(TECH_ENABLED_SOC_CODES, socCode(onetSocCode))
+    Object.hasOwn(COMPUTER_OCCUPATION_SOC_CODES, soc) ||
+    Object.hasOwn(TECH_ENABLED_SOC_CODES, soc)
   );
 }

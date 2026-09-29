@@ -53,6 +53,7 @@ export interface JobGroup extends PayStats {
 export const JOB_DIMENSIONS = {
   employer: (record: JobHistoryRecord) =>
     record.canonicalEmployer ?? record.employer,
+  source: (record: JobHistoryRecord) => record.sourceId,
   sector: (record: JobHistoryRecord) => record.sector,
   seniority: (record: JobHistoryRecord) => record.seniority,
   degree: (record: JobHistoryRecord) => record.degree,
@@ -163,7 +164,7 @@ interface PostingInRange {
 /**
  * Trends over a range of Buffalo calendar days: daily listed, opened, and
  * closed counts, how long removed postings stayed up, and the same counts by
- * employer, sector, seniority, degree, work mode, and occupation. `where`
+ * employer, source, sector, seniority, degree, work mode, and occupation. `where`
  * narrows the postings counted (for example to `isTechRecord`); when a source
  * was first collected is still read from every posting.
  */
@@ -277,6 +278,7 @@ export function jobTrends(
     pay: payStats(active.map((posting) => posting.record)),
     by: {
       employer: groupBy(postings, "employer"),
+      source: groupBy(postings, "source"),
       sector: groupBy(postings, "sector"),
       seniority: groupBy(postings, "seniority"),
       degree: groupBy(postings, "degree"),
