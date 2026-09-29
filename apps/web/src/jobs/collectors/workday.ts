@@ -127,7 +127,11 @@ function workdayRawPosting(
     (candidate): candidate is string =>
       candidate !== null && PLACE_PATTERN.test(candidate),
   );
+  const siteLocation = primaryLocation
+    ? (config.siteLocations?.[primaryLocation] ?? null)
+    : null;
   const detailLocation =
+    siteLocation ??
     workdayLocation(placeLocation) ??
     workdayLocation(detail?.["location"]) ??
     workdayLocation(detail?.["locations"]) ??

@@ -17,12 +17,30 @@ export function eventDateRange(
 
 export function eventOccurrenceDates(value: string): string[] {
   const range = eventDateRange(value);
-  if (range) {return [range.startDate];}
+  if (range) {
+    return [range.startDate];
+  }
   return [
     ...new Set(
       [...value.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)].map(([date]) => date),
     ),
   ].sort();
+}
+
+const DATED_TIME_RANGE =
+  /\b(\d{4}-\d{2}-\d{2})\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\s+to\s+(\d{4}-\d{2}-\d{2})\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b/i;
+const TIME_RANGE =
+  /\b(\d{1,2})(?::(\d{2}))?\s*(AM|PM)(?:\s+to\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM))?/i;
+
+/**
+ * Whether the host published an end time. Without one, parseLocalEventTiming
+ * assumes an hour, which is fine for a calendar but not a stated fact.
+ */
+export function statesEndTime(dateOrCadence: string): boolean {
+  return (
+    DATED_TIME_RANGE.test(dateOrCadence) ||
+    Boolean(TIME_RANGE.exec(dateOrCadence)?.[4])
+  );
 }
 
 function timeParts(
@@ -56,9 +74,7 @@ export function parseLocalEventTiming(
     return null;
   }
 
-  const datedRange = dateOrCadence.match(
-    /\b(\d{4}-\d{2}-\d{2})\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\s+to\s+(\d{4}-\d{2}-\d{2})\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\b/i,
-  );
+  const datedRange = dateOrCadence.match(DATED_TIME_RANGE);
   if (datedRange) {
     const [
       ,
@@ -79,9 +95,7 @@ export function parseLocalEventTiming(
     };
   }
 
-  const timeRange = dateOrCadence.match(
-    /\b(\d{1,2})(?::(\d{2}))?\s*(AM|PM)(?:\s+to\s+(\d{1,2})(?::(\d{2}))?\s*(AM|PM))?/i,
-  );
+  const timeRange = dateOrCadence.match(TIME_RANGE);
   if (!timeRange) {
     return {
       startDate,

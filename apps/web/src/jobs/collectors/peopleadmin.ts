@@ -6,6 +6,7 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
+  employmentTypeFromText,
   fetchTextWithStatus,
   hostPolicyForUrl,
 } from "./http";
@@ -32,6 +33,54 @@ function linkHref(entry: Element, rel: string): string | null {
     (element) => (element.getAttribute("rel") ?? "alternate") === rel,
   );
   return link?.getAttribute("href")?.trim() || null;
+}
+
+/** Posting-page fields that state the employment type, most specific first. */
+const EMPLOYMENT_TYPE_FIELDS = ["Job Type", "FTE", "Appointment Type"];
+
+/** A posting page's labeled fields: `<th>Job Type</th><td>Full-Time</td>`. */
+export function postingFields(html: string): Map<string, string> {
+  const fields = new Map<string, string>();
+  const text = (value: string) =>
+    value
+      .replace(/<[^>]+>/gu, " ")
+      .replace(/&amp;/gu, "&")
+      .replace(/&nbsp;/gu, " ")
+      .replace(/\s+/gu, " ")
+      .trim();
+  for (const match of html.matchAll(
+    /<th[^>]*>([\s\S]*?)<\/th>\s*<td[^>]*>([\s\S]*?)<\/td>/gu,
+  )) {
+    const label = text(match[1] ?? "");
+    const value = text(match[2] ?? "");
+    if (label && value && !fields.has(label)) {
+      fields.set(label, value);
+    }
+  }
+  return fields;
+}
+
+/** "10/31/2026" as "2026-10-31". */
+function usDate(value: string | undefined): string | null {
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/u.exec(value ?? "");
+  return match
+    ? `${match[3]}-${match[1]?.padStart(2, "0")}-${match[2]?.padStart(2, "0")}`
+    : null;
+}
+
+/** What a posting page states that its Atom entry does not. */
+export function postingPageFacts(
+  html: string,
+): Pick<RawJobPosting, "employmentType" | "deadline"> {
+  const fields = postingFields(html);
+  const employmentType =
+    EMPLOYMENT_TYPE_FIELDS.map((label) =>
+      employmentTypeFromText(fields.get(label)),
+    ).find((type) => type !== null) ?? null;
+  return {
+    employmentType,
+    deadline: usDate(fields.get("Application Deadline Date")),
+  };
 }
 
 /** Canonical posting URL on the portal host plus its numeric posting ID. */
@@ -70,8 +119,10 @@ export async function collectPeopleAdminAtomJobsResult(
   );
   const maxPages = boundedInteger(config.maxPages, 5, 20);
   const maxJobs = boundedInteger(config.maxJobs, 1000, 2000);
+  const includeDetails = config.includeDetails ?? true;
   const jobs: RawJobPosting[] = [];
   const seenIds = new Set<string>();
+  const detailFailures: CollectorFailure[] = [];
   const failures: CollectorFailure[] = [];
   let pagesFetched = 0;
   let httpStatus: number | null = null;
@@ -107,6 +158,27 @@ export async function collectPeopleAdminAtomJobsResult(
         continue;
       }
       seenIds.add(identity.externalId);
+      let pageFacts: Pick<RawJobPosting, "employmentType" | "deadline"> = {};
+      if (includeDetails) {
+        try {
+          const page = await fetchTextWithStatus(identity.url, {
+            ...options,
+            ...hostPolicyForUrl(identity.url),
+            headers: { Accept: "text/html", ...options.headers },
+          });
+          pageFacts = postingPageFacts(page.text);
+        } catch (error) {
+          detailFailures.push({
+            ...collectorFailure(
+              error,
+              "detail",
+              identity.url,
+              identity.externalId,
+            ),
+            kind: "detail",
+          });
+        }
+      }
       jobs.push({
         source,
         externalId: identity.externalId,
@@ -119,6 +191,8 @@ export async function collectPeopleAdminAtomJobsResult(
         sector: source.sector,
         sourceTier: source.sourceTier,
         postedAt: feedTimestamp(xmlChildText(entry, "published")),
+        location: config.location ?? null,
+        ...pageFacts,
       });
     }
 
@@ -171,7 +245,7 @@ export async function collectPeopleAdminAtomJobsResult(
     jobs,
     pagesFetched,
     httpStatus,
-    [],
+    detailFailures,
     failures,
     truncated,
   );

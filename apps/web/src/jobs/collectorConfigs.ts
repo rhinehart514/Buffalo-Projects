@@ -604,6 +604,24 @@ export const JOB_COLLECTOR_CONFIGS = [
     host: "https://roswellpark.wd5.myworkdayjobs.com",
     tenant: "roswellpark",
     board: "ExternalCareers",
+    // Roswell names its main-campus buildings; the Amherst satellite and
+    // "Off Campus" postings keep the name Workday gives them.
+    siteLocations: Object.fromEntries(
+      [
+        "Admin Services Bldg. (ASB)",
+        "Basic Science Bldg. (GBSB)",
+        "Bieler Clinical Sciences Center (BCSC)",
+        "Cancer Cell Center (CCC)",
+        "Carlton House",
+        "Cell & Virus Bldg. (C&V)",
+        "Grace Cancer Drug Cntr (GCDC)",
+        "Hospital",
+        "Medical Research Complex (MRC)",
+        "North Bldg.",
+        "Research Studies Center (RSC)",
+        "Roswell",
+      ].map((site) => [site, "Elm & Carlton Streets, Buffalo, NY 14263"]),
+    ),
     searchText: "",
     appliedFacets: {},
     pageSize: 20,
@@ -680,6 +698,8 @@ export const JOB_COLLECTOR_CONFIGS = [
       "Buffalo State applicant portal (custom public ATS) | Buffalo State applicant portal; implementation not exposed",
     opportunityKind: "job",
     siteUrl: "https://jobs.buffalostate.edu",
+    // Buffalo State has one campus, at 1300 Elmwood Ave.
+    location: "Buffalo, NY 14222",
     maxJobs: 1000,
     pagination: {
       type: "atom-next-link",
@@ -815,6 +835,8 @@ export const JOB_COLLECTOR_CONFIGS = [
       "UB Jobs applicant portal (custom public ATS) | UB Jobs portal (official HTML job board) | UBJobs portal; ATS implementation not exposed",
     opportunityKind: "job",
     siteUrl: "https://www.ubjobs.buffalo.edu",
+    // UB's North, South, and Downtown campuses all have Buffalo, NY addresses.
+    location: "Buffalo, NY",
     maxJobs: 1000,
     pagination: {
       type: "atom-next-link",

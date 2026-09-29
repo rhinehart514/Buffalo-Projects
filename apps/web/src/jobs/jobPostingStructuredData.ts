@@ -1,4 +1,5 @@
-import { publicCityName } from "./publicIndex";
+import { jobDeadline } from "./facts";
+import { trailingWnyPlace, usStateCode } from "./geography";
 import type { EmploymentType, PublishedJob } from "./schema";
 
 /** Google's JobPosting employmentType values; unlisted types are omitted. */
@@ -28,21 +29,43 @@ export interface JobPostingOrganization {
   readonly url: string;
 }
 
+/** A street line such as "10 Main St"; parsed locations also put city lists here. */
+const STREET_ADDRESS = /^\d+[A-Za-z]?\s+\S/u;
+
 /** Google reads ISO 8601 dates only. */
 function isoDate(value: string | null): string | undefined {
   return value && /^\d{4}-\d{2}-\d{2}/u.test(value) ? value : undefined;
 }
 
+/** The city, when the posting names one rather than a building or campus. */
+function locality(job: PublishedJob): string | null {
+  const { city, region } = job.location;
+  if (!city) {
+    return null;
+  }
+  return usStateCode(region ?? "") || trailingWnyPlace(city) === city
+    ? city
+    : null;
+}
+
 function place(job: PublishedJob) {
+  const country = job.location.country ?? "US";
   return {
     "@type": "Place",
     address: {
       "@type": "PostalAddress",
-      addressLocality: publicCityName(job) ?? undefined,
-      // Only Western New York postings are published, so a posting without
-      // a region is still in New York.
-      addressRegion: job.location.region ?? "NY",
-      addressCountry: job.location.country ?? "US",
+      streetAddress:
+        job.location.address && STREET_ADDRESS.test(job.location.address)
+          ? job.location.address
+          : undefined,
+      addressLocality: locality(job) ?? undefined,
+      // Only Western New York postings are published, so a US posting
+      // without a region is still in New York.
+      addressRegion:
+        usStateCode(job.location.region ?? "") ??
+        (country === "US" ? "NY" : undefined),
+      postalCode: job.location.postalCode ?? undefined,
+      addressCountry: country,
     },
   };
 }
@@ -89,7 +112,7 @@ export function jobPostingStructuredData(
     title: job.title,
     description: descriptionHtml,
     datePosted,
-    validThrough: isoDate(job.deadline),
+    validThrough: isoDate(jobDeadline(job)),
     employmentType: EMPLOYMENT_TYPES[job.employmentType],
     hiringOrganization: organization
       ? { "@type": "Organization", ...organization }
@@ -103,7 +126,7 @@ export function jobPostingStructuredData(
       : undefined,
     // A remote posting with no named city is anywhere; one with a city is
     // tied to that place as well.
-    jobLocation: remote && !publicCityName(job) ? undefined : place(job),
+    jobLocation: remote && !locality(job) ? undefined : place(job),
     jobLocationType: remote ? "TELECOMMUTE" : undefined,
     applicantLocationRequirements: remote
       ? { "@type": "Country", name: job.location.country ?? "US" }

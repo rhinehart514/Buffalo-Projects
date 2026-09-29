@@ -1,11 +1,25 @@
 import { describe, expect, it } from "vitest";
 
-import { isWnyLocationText, mayBeWnyListing } from "../geography";
+import {
+  isOutsideNewYork,
+  isWnyLocationText,
+  mayBeWnyListing,
+} from "../geography";
 
 describe("WNY geography", () => {
   it("recognizes WNY places in free text", () => {
     expect(isWnyLocationText("Getzville, NY")).toBe(true);
     expect(isWnyLocationText("Pikesville, MD")).toBe(false);
+  });
+
+  it("does not count a WNY town name placed in another state", () => {
+    expect(isWnyLocationText("Akron, OH")).toBe(false);
+    expect(isWnyLocationText("Kenmore, WA")).toBe(false);
+    expect(isWnyLocationText("Akron, NY")).toBe(true);
+    expect(isWnyLocationText("Carmel, IN, USA; Buffalo, NY, USA")).toBe(true);
+    expect(isOutsideNewYork("Lancaster, PA; Lancaster, PA")).toBe(true);
+    expect(isOutsideNewYork("Lancaster, PA; Buffalo, NY")).toBe(false);
+    expect(isOutsideNewYork("Hospital")).toBe(false);
   });
 
   it("keeps unresolved listings in scope for the detail page to decide", () => {

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import reading from "@/components/public/PublicReading.module.css";
-import { serializeJsonLd } from "@/lib/jsonLd";
+import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 
 interface GuideFaq {
   question: string;
@@ -61,23 +61,10 @@ export function GuidePage({
           acceptedAnswer: { "@type": "Answer", text: faq.answer },
         })),
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Buffalo Projects",
-            item: "https://buffaloprojects.com/",
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: title,
-            item: pageUrl,
-          },
-        ],
-      },
+      breadcrumbList([
+        { name: "Buffalo Projects", url: "https://buffaloprojects.com/" },
+        { name: title, url: pageUrl },
+      ]),
     ],
   };
 
