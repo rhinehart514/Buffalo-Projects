@@ -10,6 +10,7 @@ import {
 } from "./mapGeometry";
 import {
   buildMapAreaGroups,
+  createMarkerImage,
   keepMarkerInsideMapFrame,
   mapGeometryLocationKey,
   randomMemberId,
@@ -278,11 +279,7 @@ export function PublicMapCanvas({
       timeLabel.hidden = true;
       signal.setAttribute("aria-hidden", "true");
       if (imageSource) {
-        const image = document.createElement("img");
-        image.src = imageSource;
-        image.alt = "";
-        image.decoding = "async";
-        artwork.append(image);
+        artwork.append(createMarkerImage(imageSource));
       } else {
         const initials = document.createElement("span");
         initials.className = styles["markerInitials"] ?? "";
@@ -688,7 +685,12 @@ export function PublicMapCanvas({
       "bottom-left",
     );
 
-    const publishViewport = () => {
+    // Only moves a person makes re-rank the list. The initial camera settling
+    // would otherwise reorder server-rendered results right after load.
+    const publishViewport = (event: { originalEvent?: unknown }) => {
+      if (!event.originalEvent) {
+        return;
+      }
       const bounds = map.getBounds();
       viewportRef.current({
         west: bounds.getWest(),
@@ -857,7 +859,6 @@ export function PublicMapCanvas({
         ready = true;
         window.clearTimeout(readinessTimeout);
         onReady();
-        publishViewport();
       }
     });
     map.on("error", (event) => {

@@ -4,7 +4,16 @@ import { GET } from "./route";
 
 const featureCollection = {
   type: "FeatureCollection",
-  features: [{ type: "Feature", properties: { name: "Allentown" } }],
+  features: [
+    {
+      type: "Feature",
+      properties: { nbhdname: "Allentown", sqmiles: "0.4", objectid_1: "7" },
+      geometry: {
+        type: "MultiPolygon",
+        coordinates: [[[[-78.89537545449, 42.948193673017]]]],
+      },
+    },
+  ],
 };
 
 afterEach(() => {
@@ -12,7 +21,7 @@ afterEach(() => {
 });
 
 describe("GET /api/map/neighborhoods", () => {
-  it("returns the validated public collection with cache provenance", async () => {
+  it("returns the labeled, rounded collection with cache provenance", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue(
@@ -23,9 +32,21 @@ describe("GET /api/map/neighborhoods", () => {
     const response = await GET();
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual(featureCollection);
+    await expect(response.json()).resolves.toEqual({
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: { nbhdname: "Allentown" },
+          geometry: {
+            type: "MultiPolygon",
+            coordinates: [[[[-78.89538, 42.94819]]]],
+          },
+        },
+      ],
+    });
     expect(response.headers.get("cache-control")).toBe(
-      "public, s-maxage=86400, stale-while-revalidate=604800",
+      "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
     );
     expect(response.headers.get("x-data-source")).toBe("Open Data Buffalo");
     expect(fetchMock).toHaveBeenCalledWith(

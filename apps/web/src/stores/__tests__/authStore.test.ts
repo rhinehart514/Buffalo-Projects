@@ -92,6 +92,7 @@ describe("authStore", () => {
     const promise = useAuthStore.getState().initialize();
     expect(useAuthStore.getState().loading).toBe(true);
 
+    await vi.waitFor(() => expect(resolveInit).toBeDefined());
     resolveInit!({ user: null, timedOut: false });
     await promise;
     expect(useAuthStore.getState().loading).toBe(false);
@@ -227,6 +228,7 @@ describe("authStore", () => {
     const signup = useAuthStore.getState().signUp("email", "pw", {});
     expect(useAuthStore.getState().loading).toBe(false);
     expect(useAuthStore.getState().submitting).toBe(true);
+    await vi.waitFor(() => expect(rejectRegistration).toBeDefined());
     rejectRegistration!(new Error("Already registered"));
     await expect(signup).rejects.toThrow("Already registered");
     expect(useAuthStore.getState().submitting).toBe(false);

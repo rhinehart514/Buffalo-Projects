@@ -1,7 +1,24 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
+import { getImageProps } from "next/image";
 
 import styles from "./PublicMapCanvas.module.css";
 import type { PublicMapFieldItem, PublicMapGeometry } from "./types";
+
+/**
+ * Creates a map artwork image through the Next image optimizer. Markers are
+ * DOM elements outside React, and event flyers are often hundreds of KB.
+ */
+export function createMarkerImage(src: string): HTMLImageElement {
+  const { props } = getImageProps({ src, alt: "", width: 64, height: 64 });
+  const image = document.createElement("img");
+  image.src = props.src;
+  if (props.srcSet) {
+    image.srcset = props.srcSet;
+  }
+  image.alt = "";
+  image.decoding = "async";
+  return image;
+}
 
 export function keepMarkerInsideMapFrame(
   map: MapLibreMap,
@@ -167,11 +184,7 @@ export function updateAreaMarkerContent(
   for (const { item } of visualMembers) {
     const identity = document.createElement("span");
     if (item.markerImage) {
-      const image = document.createElement("img");
-      image.src = item.markerImage.src;
-      image.alt = "";
-      image.decoding = "async";
-      identity.append(image);
+      identity.append(createMarkerImage(item.markerImage.src));
     } else {
       identity.textContent = markerInitials(item);
     }
