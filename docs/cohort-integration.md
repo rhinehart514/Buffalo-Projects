@@ -39,6 +39,7 @@ Multiple cohort instances can serve the same audience. “Startup people” and 
 | Cohort operating experience | `apps/web/app/(authenticated)/manage/cohorts/[cohortId]/screen.tsx`; `src/cohorts/{CohortSessions,CohortWorkPanel,ParticipantActions}.tsx` |
 | Home and project continuity | `src/cohorts/CohortConnections.tsx`; `app/(authenticated)/app/{HomeScreen,components/ProjectWorkspace}.tsx` |
 | Interest placement | `src/cohorts/InterestInvitation.tsx`; `app/(authenticated)/admin/tabs/InterestsSection.tsx` |
+| Sign-ups from 469franklin.com | `app/api/cohort-interest/469-franklin/route.ts`: 469 Franklin's members service posts name, email and the consent box server to server with `COHORT_INTEREST_469_FRANKLIN_SECRET`; stored with source `469_franklin` and confirmed by the same email as the site's own form |
 | Discovery composition | `src/composition/publicMap.ts`; `src/queries/buffaloNow.ts`; `src/map/data.ts`; `app/api/map/search` |
 | Public group/organization/Space surfaces and calendar | `src/cohorts/{PublicCohortList,JoinCohort}.tsx`; public cohort and organization pages; `spaces/spaceConnections.ts`; `app/(utilities)/events` |
 

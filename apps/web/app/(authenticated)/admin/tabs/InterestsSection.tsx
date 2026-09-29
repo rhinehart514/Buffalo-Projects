@@ -29,6 +29,7 @@ const SOURCE_LABEL: Record<CohortInterestWire["source"], string> = {
   events_calendar: "Calendar",
   legacy_waitlist_endpoint: "Legacy endpoint",
   legacy_waitlist_migration: "Legacy migration",
+  "469_franklin": "469 Franklin site",
 };
 
 export function InterestsSection({
