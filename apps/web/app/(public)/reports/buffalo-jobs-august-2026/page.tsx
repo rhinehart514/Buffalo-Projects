@@ -6,7 +6,11 @@ import {
   formatPublicJobValue,
   readPublicJobPublication,
 } from "@/composition/publicJobReads";
-import { serializeJsonLd } from "@/lib/jsonLd";
+import {
+  BUFFALO_PROJECTS_ORGANIZATION,
+  serializeJsonLd,
+  WESTERN_NEW_YORK,
+} from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
 const REPORT_URL = `${SITE_URL}/reports/buffalo-jobs-august-2026`;
@@ -43,14 +47,25 @@ export default function BuffaloJobsReport() {
         datePublished: "2026-08-14",
         dateModified: publication.generatedAt,
         url: REPORT_URL,
-        author: { "@id": `${SITE_URL}/#organization` },
+        author: BUFFALO_PROJECTS_ORGANIZATION,
       },
       {
         "@type": "Dataset",
         name: "Buffalo and Western New York current job openings, August 2026",
-        description: `${publication.openingCount} source-attributed current openings from ${publication.sourceCount} source inventories.`,
+        description: `${publication.openingCount} current job openings from ${publication.employerCount} Buffalo and Western New York employers, collected from ${publication.sourceCount} credited source inventories. Each row names its employer, location, published pay, and source.`,
+        url: REPORT_URL,
+        keywords: [
+          "Buffalo jobs",
+          "Western New York jobs",
+          "job openings",
+          "labor market",
+        ],
+        isAccessibleForFree: true,
+        temporalCoverage: "2026-08",
+        spatialCoverage: WESTERN_NEW_YORK,
         dateModified: publication.generatedAt,
-        creator: { "@id": `${SITE_URL}/#organization` },
+        creator: BUFFALO_PROJECTS_ORGANIZATION,
+        measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
         distribution: {
           "@type": "DataDownload",
           encodingFormat: "text/csv",

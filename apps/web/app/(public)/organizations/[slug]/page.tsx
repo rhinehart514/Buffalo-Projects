@@ -8,7 +8,7 @@ import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
 import { getIndexableEvents } from "@/events/publicIndex";
 import { getPublicJobs } from "@/jobs/publicIndex";
-import { serializeJsonLd } from "@/lib/jsonLd";
+import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 import { organizationBenchmarks } from "@/organizations/benchmarks";
 import {
   findPublicOrganization,
@@ -150,29 +150,14 @@ export default async function OrganizationPage({ params }: Props) {
           ...organization.authoredLinks.map((link) => link.url),
         ],
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Buffalo Projects",
-            item: ORGANIZATION_SITE_URL,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Organizations",
-            item: `${ORGANIZATION_SITE_URL}/organizations`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: organization.displayName,
-            item: pageUrl,
-          },
-        ],
-      },
+      breadcrumbList([
+        { name: "Buffalo Projects", url: ORGANIZATION_SITE_URL },
+        {
+          name: "Organizations",
+          url: `${ORGANIZATION_SITE_URL}/organizations`,
+        },
+        { name: organization.displayName, url: pageUrl },
+      ]),
     ],
   };
 
