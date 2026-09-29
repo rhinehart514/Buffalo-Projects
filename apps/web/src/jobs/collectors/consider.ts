@@ -488,8 +488,13 @@ function considerRawPosting(
     sourceTier: source.sourceTier,
     workMode,
     employmentType: employmentTypeFromText(typeText),
-    // applicationWindow.status=accepting is not freshness evidence by itself.
-    freshness: "unknown",
+    // applicationWindow.status=accepting is not freshness evidence by itself,
+    // but any other window status is evidence the posting closed.
+    freshness:
+      (stringField(recordValue(row["applicationWindow"]), "status") ??
+        "accepting") === "accepting"
+        ? "unknown"
+        : "expired",
     postedAt: stringField(row, "timeStamp"),
     deadline: null,
   };

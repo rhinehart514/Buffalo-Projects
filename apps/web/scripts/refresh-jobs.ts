@@ -9,8 +9,15 @@ import {
   type RuntimeCollectorConfig,
 } from "../src/jobs/collectorConfigs";
 import {
+  FirstSeenLedgerSchema,
+  type FirstSeenLedger,
+} from "../src/changes/firstSeen";
+import { jobKey } from "../src/changes/jobs";
+import {
+  CollectorError,
   collectConsiderJobsResult,
   considerScanCompleteness,
+  isGoneHttpError,
   linkedPostingDescription,
 } from "../src/jobs/collectors";
 import { collectConfiguredSource } from "../src/jobs/acquisition";
@@ -35,6 +42,11 @@ import {
 import { publishedJob } from "../src/jobs/facts";
 import { refreshJobFacts, type JobFactsReport } from "../src/jobs/factsRefresh";
 import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";
+import {
+  advanceLivenessStrikes,
+  checkJobLiveness,
+  type LivenessReport,
+} from "../src/jobs/liveness";
 import { normalizeJobPosting, stableJobId } from "../src/jobs/normalize";
 import {
   aggregateDropError,
@@ -76,6 +88,7 @@ const organizationSnapshotPath = join(
   "data",
   "job-organizations-snapshot.json",
 );
+const ledgerPath = join(appRoot, "src", "data", "first-seen.json");
 const reportPath = join(appRoot, "artifacts", "jobs-refresh-report.json");
 const extractionCache = fileExtractionCache(
   join(appRoot, ".cache", "extractions"),
@@ -128,6 +141,7 @@ interface RefreshReport {
   rateLimitWaits: Record<string, { waits: number; waitMs: number }>;
   facts: JobFactsReport | null;
   dedupe: JobDedupeReport | null;
+  liveness: LivenessReport | null;
   classifications: JobClassificationReport | null;
   unparsedDeadlineCount: number;
 }
@@ -159,6 +173,15 @@ function readSnapshot(): PublishedJobsSnapshot | null {
   }
   return PublishedJobsSnapshotSchema.parse(
     JSON.parse(readFileSync(snapshotPath, "utf8")),
+  );
+}
+
+function readLedger(): FirstSeenLedger | null {
+  if (!existsSync(ledgerPath)) {
+    return null;
+  }
+  return FirstSeenLedgerSchema.parse(
+    JSON.parse(readFileSync(ledgerPath, "utf8")),
   );
 }
 
@@ -297,10 +320,18 @@ async function configuredPartition(
   }
 }
 
+/**
+ * The 43North board scan, plus the ids of listings whose linked posting
+ * answered 404/410: a liveness strike each, without fetching them again.
+ */
 async function fortyThreeNorthPartition(
   attemptedAt: string,
   acceptGrowth: boolean,
-): Promise<CollectedSourcePartition> {
+): Promise<{
+  partition: CollectedSourcePartition;
+  descriptionGone: Set<string>;
+}> {
+  const descriptionGone = new Set<string>();
   try {
     const source = {
       sourceId: FORTY_THREE_NORTH_SOURCE_ID,
@@ -333,18 +364,36 @@ async function fortyThreeNorthPartition(
         description: raw.applicationUrl
           ? await linkedPostingDescription(raw.applicationUrl, {
               timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS,
-            }).catch(() => null)
+            }).catch((error) => {
+              const id = stableJobId(
+                FORTY_THREE_NORTH_SOURCE_ID,
+                raw.externalId,
+              );
+              if (
+                id &&
+                error instanceof CollectorError &&
+                isGoneHttpError(error)
+              ) {
+                descriptionGone.add(id);
+              }
+              return null;
+            })
           : null,
       }),
     );
+    // A listing the board shows as accepting is current until its posting
+    // says otherwise; one with a closed window stays expired.
     const jobs: PublishedJob[] = described.map((raw) =>
       publishedJob(
-        normalizeJobPosting({ ...raw, freshness: "current" }),
+        normalizeJobPosting({
+          ...raw,
+          freshness: raw.freshness === "unknown" ? "current" : raw.freshness,
+        }),
         attemptedAt,
         "source-reported",
       ),
     );
-    return {
+    const partition: CollectedSourcePartition = {
       sourceId: FORTY_THREE_NORTH_SOURCE_ID,
       organization: "43North",
       collector: "consider",
@@ -360,17 +409,21 @@ async function fortyThreeNorthPartition(
         hasUnparsedDeadline(job.deadline),
       ).length,
     };
+    return { partition, descriptionGone };
   } catch (error) {
     return {
-      sourceId: FORTY_THREE_NORTH_SOURCE_ID,
-      organization: "43North",
-      collector: "consider",
-      attemptedAt,
-      status: "failed",
-      jobs: [],
-      observed: 0,
-      reason: error instanceof Error ? error.message : String(error),
-      authoritative: false,
+      partition: {
+        sourceId: FORTY_THREE_NORTH_SOURCE_ID,
+        organization: "43North",
+        collector: "consider",
+        attemptedAt,
+        status: "failed",
+        jobs: [],
+        observed: 0,
+        reason: error instanceof Error ? error.message : String(error),
+        authoritative: false,
+      },
+      descriptionGone,
     };
   }
 }
@@ -508,6 +561,7 @@ async function main(): Promise<void> {
       rateLimitWaits: {},
       facts: null,
       dedupe: null,
+      liveness: null,
       classifications: null,
       unparsedDeadlineCount: 0,
     };
@@ -550,10 +604,11 @@ async function main(): Promise<void> {
       },
     )
   ).flat();
+  const fortyThreeNorth = includeFortyThreeNorth
+    ? await fortyThreeNorthPartition(attemptedAt, options.acceptGrowth)
+    : null;
   const partitions = [
-    ...(includeFortyThreeNorth
-      ? [await fortyThreeNorthPartition(attemptedAt, options.acceptGrowth)]
-      : []),
+    ...(fortyThreeNorth ? [fortyThreeNorth.partition] : []),
     ...configuredPartitions,
   ];
 
@@ -593,7 +648,37 @@ async function main(): Promise<void> {
     droppedBy(activeJobs, deduped.jobs),
     "merged-duplicate",
   );
-  const withFacts = await refreshJobFacts(deduped.jobs, baseline.jobs, {
+  // Absence from these sources proves nothing, so their postings are checked
+  // one by one.
+  const unverifiedSources = new Set(
+    partitions
+      .filter((partition) => !partition.authoritative)
+      .map((partition) => partition.sourceId),
+  );
+  const ledger = readLedger();
+  const liveness = await checkJobLiveness(
+    deduped.jobs.filter((job) => unverifiedSources.has(job.sourceId)),
+    {
+      run,
+      cache: extractionCache,
+      fetch: { timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS },
+      descriptionGone: fortyThreeNorth?.descriptionGone,
+    },
+  );
+  const strikes = advanceLivenessStrikes(
+    ledger?.liveness ?? {},
+    liveness.checks,
+    new Set(deduped.jobs.map(jobKey)),
+    attemptedAt,
+    liveness.stats,
+  );
+  const liveJobs = deduped.jobs.filter((job) => !strikes.dead.has(jobKey(job)));
+  noteRemovals(
+    removals,
+    droppedBy(deduped.jobs, liveJobs),
+    "failed-liveness-check",
+  );
+  const withFacts = await refreshJobFacts(liveJobs, baseline.jobs, {
     run,
     cache: extractionCache,
     now,
@@ -665,6 +750,7 @@ async function main(): Promise<void> {
     rateLimitWaits,
     facts: withFacts.report,
     dedupe: deduped.report,
+    liveness: strikes.report,
     classifications: classified.report,
     unparsedDeadlineCount: partitions.reduce(
       (sum, partition) => sum + (partition.unparsedDeadlineCount ?? 0),
@@ -683,6 +769,11 @@ async function main(): Promise<void> {
       candidate.jobs,
       candidate.generatedAt,
     );
+    // data:changes rebuilds a missing ledger from history; strikes wait
+    // until it exists.
+    if (ledger) {
+      atomicJsonWrite(ledgerPath, { ...ledger, liveness: strikes.strikes });
+    }
   }
   console.log(JSON.stringify(report, null, 2));
 }

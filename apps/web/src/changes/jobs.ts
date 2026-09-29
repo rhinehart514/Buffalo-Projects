@@ -33,7 +33,7 @@ export const jobKey = (job: JobIdentity) =>
   job.id ?? `${job.sourceId}:${job.title}`;
 
 /**
- * Why a job left the published snapshot. The first four are evidence the
+ * Why a job left the published snapshot. The first five are evidence the
  * posting closed; a republisher dropping it ("absent-from-listing"), a merge
  * into the employer's copy, and "unexplained" are not.
  */
@@ -42,6 +42,7 @@ export const JobRemovalReasonSchema = z.enum([
   "detail-gone",
   "deadline-passed",
   "evidence-too-old",
+  "failed-liveness-check",
   "absent-from-listing",
   "merged-duplicate",
   "unexplained",
