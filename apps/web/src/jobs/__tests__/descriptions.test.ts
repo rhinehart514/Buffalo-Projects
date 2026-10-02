@@ -123,6 +123,28 @@ describe("JobPosting structured data", () => {
     expect(structured?.jobLocationType).toBeUndefined();
   });
 
+  it("carries the street, postal code, and deadline the posting states", () => {
+    const structured = jobPostingStructuredData(
+      job({
+        location: "10 Main St, Buffalo, NY 14202",
+        deadline: "2026-10-31",
+      }),
+      PAGE_URL,
+      "<p>Run the line.</p>",
+      null,
+    );
+    expect(structured).toMatchObject({
+      validThrough: "2026-10-31",
+      jobLocation: {
+        address: {
+          streetAddress: "10 Main St",
+          addressLocality: "Buffalo",
+          postalCode: "14202",
+        },
+      },
+    });
+  });
+
   it("marks a remote role as telecommute open to US applicants", () => {
     const structured = jobPostingStructuredData(
       job({ location: "Remote", employmentType: "internship" }),
@@ -136,5 +158,27 @@ describe("JobPosting structured data", () => {
       applicantLocationRequirements: { "@type": "Country" },
     });
     expect(structured?.jobLocation).toBeUndefined();
+  });
+
+  it("gives a state code and a real city, never a campus building", () => {
+    const named = jobPostingStructuredData(
+      job({ location: "Hamburg, New York" }),
+      PAGE_URL,
+      "<p>Run the line.</p>",
+      null,
+    );
+    expect(named?.jobLocation?.address).toMatchObject({
+      addressLocality: "Hamburg",
+      addressRegion: "NY",
+      addressCountry: "US",
+    });
+    const building = jobPostingStructuredData(
+      job({ location: "Carlton House" }),
+      PAGE_URL,
+      "<p>Run the line.</p>",
+      null,
+    );
+    expect(building?.jobLocation?.address.addressLocality).toBeUndefined();
+    expect(building?.jobLocation?.address.addressRegion).toBe("NY");
   });
 });

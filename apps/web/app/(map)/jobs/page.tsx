@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 
 import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
-import { serializeJsonLd } from "@/lib/jsonLd";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import {
+  BUFFALO_PROJECTS_ORGANIZATION,
+  serializeJsonLd,
+  WESTERN_NEW_YORK,
+} from "@/lib/jsonLd";
 import { PublicMapPage } from "@/map/PublicMapPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
@@ -30,8 +35,7 @@ export const metadata: Metadata = {
 
 const jobsProjection = getBuffaloNowProjection();
 
-const ITEM_LIST_JSON_LD = {
-  "@context": "https://schema.org",
+const ITEM_LIST = {
   "@type": "ItemList",
   "@id": `${SITE_URL}/jobs#list`,
   url: `${SITE_URL}/jobs`,
@@ -46,13 +50,39 @@ const ITEM_LIST_JSON_LD = {
   })),
 };
 
+/** The live index behind this page, for Google Dataset Search. */
+const DATASET = {
+  "@type": "Dataset",
+  "@id": `${SITE_URL}/jobs#dataset`,
+  name: "Buffalo and Western New York job openings",
+  description:
+    "Current job openings in Buffalo and Western New York, collected from employer career pages, public agencies, and local boards and checked against each source. Every record names its employer, location, pay when published, dates, and the credited source to apply at.",
+  url: `${SITE_URL}/jobs`,
+  keywords: ["Buffalo jobs", "Western New York jobs", "job openings"],
+  isAccessibleForFree: true,
+  spatialCoverage: WESTERN_NEW_YORK,
+  dateModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+  creator: BUFFALO_PROJECTS_ORGANIZATION,
+  measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
+  distribution: {
+    "@type": "DataDownload",
+    encodingFormat: "application/json",
+    contentUrl: `${SITE_URL}/api/jobs`,
+  },
+};
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [ITEM_LIST, DATASET],
+};
+
 export default async function JobsMapPage() {
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(ITEM_LIST_JSON_LD),
+          __html: serializeJsonLd(JSON_LD),
         }}
       />
       <PublicMapPage
