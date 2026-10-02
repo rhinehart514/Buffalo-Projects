@@ -7,28 +7,55 @@ import {
   type ReactNode,
   type FormEvent,
 } from "react";
+import { z } from "zod";
 
 import styles from "./styles.module.css";
 
-import type { PersonDetail, SearchResult } from "@/community-commons/types";
+import {
+  PersonDetailSchema,
+  SearchResultSchema,
+  type PersonDetail,
+  type SearchResult,
+  type SourceValue,
+} from "@/community-commons/types";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-const labels: Record<string, string> = {
-  researchers: "Research publications",
-  developers: "GitHub",
-  university: "Universities",
-  regional_institutions: "Regional institutions",
-  ecosystem: "Ecosystem",
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Select } from "@/components/ui/Select";
+const labels = new Map(
+  Object.entries({
+    researchers: "Research publications",
+    developers: "GitHub",
+    university: "Universities",
+    regional_institutions: "Regional institutions",
+    ecosystem: "Ecosystem",
+  }),
+);
+const ALL_SOURCES = "all";
+const sourceItems = {
+  [ALL_SOURCES]: "All sources",
+  ...Object.fromEntries(labels),
 };
-const label = (text: string) => labels[text] ?? text.replaceAll("_", " ");
-function text(value: unknown): string {
-  return typeof value === "string"
-    ? value
-    : value == null
-      ? ""
-      : JSON.stringify(value);
+const searchMethods = [
+  { value: "jev", label: "JEV relevance" },
+  { value: "keyword", label: "Keyword" },
+] as const;
+const label = (text: string) => labels.get(text) ?? text.replaceAll("_", " ");
+const stringSchema = z.string();
+function text(value: SourceValue | undefined): string {
+  const string = stringSchema.safeParse(value);
+  if (string.success) {
+    return string.data;
+  }
+  return value == null ? "" : JSON.stringify(value);
 }
-function Source({ url, children }: { url: unknown; children?: ReactNode }) {
+function Source({
+  url,
+  children,
+}: {
+  url: SourceValue | undefined;
+  children?: ReactNode;
+}) {
   const value = text(url);
   if (!/^https?:\/\//i.test(value)) {
     return null;
@@ -44,19 +71,17 @@ function Source({ url, children }: { url: unknown; children?: ReactNode }) {
     </a>
   );
 }
-async function read<T>(response: Response): Promise<T> {
-  const result: unknown = await response.json();
+const errorSchema = z.object({ error: z.string() });
+const okSchema = z.object({ ok: z.literal(true) });
+async function read<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
+  const result = z.json().parse(await response.json());
   if (!response.ok) {
     throw new Error(
-      typeof result === "object" &&
-        result !== null &&
-        "error" in result &&
-        typeof result.error === "string"
-        ? result.error
-        : "Something went wrong. Please try again.",
+      errorSchema.safeParse(result).data?.error ??
+        "Something went wrong. Please try again.",
     );
   }
-  return result as T;
+  return schema.parse(result);
 }
 export function DataTest({ unlocked }: { unlocked: boolean }) {
   const [access, setAccess] = useState(unlocked);
@@ -87,21 +112,15 @@ export function DataTest({ unlocked }: { unlocked: boolean }) {
       collector,
       page: String(page),
     });
-    fetch(
-      mode === "jev" && query
-        ? "/datatest/api/search"
-        : `/datatest/api/people?${params}`,
-      {
-        signal: controller.signal,
-        cache: "no-store",
-        ...(mode === "jev" && query
-          ? {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ query, collector, page }),
-            }
-          : {}),
-      },
+    const init = { signal: controller.signal, cache: "no-store" } as const;
+    (mode === "jev" && query
+      ? fetch("/datatest/api/search", {
+          ...init,
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, collector, page }),
+        })
+      : fetch(`/datatest/api/people?${params}`, init)
     )
       .then((response) => {
         if (response.status === 401) {
@@ -109,12 +128,14 @@ export function DataTest({ unlocked }: { unlocked: boolean }) {
           setResult(undefined);
           setDetail(undefined);
         }
-        return read<SearchResult>(response);
+        return read(response, SearchResultSchema);
       })
       .then(setResult)
-      .catch((e: unknown) => {
+      .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
-          setError(e instanceof Error ? e.message : "Could not load data.");
+          setError(
+            cause instanceof Error ? cause.message : "Could not load data.",
+          );
         }
       })
       .finally(() => {
@@ -140,13 +161,13 @@ export function DataTest({ unlocked }: { unlocked: boolean }) {
           setAccess(false);
           setResult(undefined);
         }
-        return read<PersonDetail>(response);
+        return read(response, PersonDetailSchema);
       })
       .then(setDetail)
-      .catch((e: unknown) => {
+      .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
           setDetailError(
-            e instanceof Error ? e.message : "Could not load record.",
+            cause instanceof Error ? cause.message : "Could not load record.",
           );
         }
       });
@@ -168,6 +189,7 @@ export function DataTest({ unlocked }: { unlocked: boolean }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ password }),
         }),
+        okSchema,
       );
       setPassword("");
       setAccess(true);
@@ -183,7 +205,10 @@ export function DataTest({ unlocked }: { unlocked: boolean }) {
     setPending(true);
     setError("");
     try {
-      await read(await fetch("/datatest/api/session", { method: "DELETE" }));
+      await read(
+        await fetch("/datatest/api/session", { method: "DELETE" }),
+        okSchema,
+      );
       setAccess(false);
       setResult(undefined);
       setDetail(undefined);
@@ -290,22 +315,30 @@ export function DataTest({ unlocked }: { unlocked: boolean }) {
             </div>
             <div>
               <label htmlFor="commons-source">Collection source</label>
-              <select
-                id="commons-source"
-                value={collector}
-                onChange={(event) => {
-                  setCollector(event.target.value);
+              <Select.Root
+                value={collector || ALL_SOURCES}
+                items={sourceItems}
+                onValueChange={(value) => {
+                  setCollector(!value || value === ALL_SOURCES ? "" : value);
                   setPage(1);
                   setSelected("");
                 }}
               >
-                <option value="">All sources</option>
-                {Object.entries(labels).map(([value, name]) => (
-                  <option key={value} value={value}>
-                    {name}
-                  </option>
-                ))}
-              </select>
+                <Select.Trigger id="commons-source">
+                  <Select.Value />
+                </Select.Trigger>
+                <Select.Portal>
+                  <Select.Positioner>
+                    <Select.Popup>
+                      {Object.entries(sourceItems).map(([value, name]) => (
+                        <Select.Item key={value} value={value}>
+                          {name}
+                        </Select.Item>
+                      ))}
+                    </Select.Popup>
+                  </Select.Positioner>
+                </Select.Portal>
+              </Select.Root>
             </div>
             <Button type="submit" status={pending ? "pending" : "idle"}>
               Search people
@@ -313,27 +346,16 @@ export function DataTest({ unlocked }: { unlocked: boolean }) {
           </form>
           <fieldset className={styles["methods"]}>
             <legend>Search method</legend>
-            {(
-              [
-                ["jev", "JEV relevance"],
-                ["keyword", "Keyword"],
-              ] as const
-            ).map(([value, name]) => (
-              <label key={value}>
-                <input
-                  type="radio"
-                  name="search-method"
-                  value={value}
-                  checked={mode === value}
-                  onChange={() => {
-                    setMode(value);
-                    setPage(1);
-                    setSelected("");
-                  }}
-                />
-                {name}
-              </label>
-            ))}
+            <SegmentedControl
+              label="Search method"
+              options={searchMethods}
+              value={mode}
+              onValueChange={(value) => {
+                setMode(value);
+                setPage(1);
+                setSelected("");
+              }}
+            />
             <p>
               {mode === "jev"
                 ? "Typesafe JEV checks source evidence against your request. It reviews up to 40 retrieved candidates."
@@ -343,9 +365,13 @@ export function DataTest({ unlocked }: { unlocked: boolean }) {
           {error && (
             <div role="alert" className={styles["error"]}>
               {error}{" "}
-              <button onClick={() => setRevision((value) => value + 1)}>
+              <Button
+                variant="link"
+                size="sm"
+                onClick={() => setRevision((value) => value + 1)}
+              >
                 Retry
-              </button>
+              </Button>
             </div>
           )}
           <div className={styles["context"]}>
@@ -413,8 +439,10 @@ export function DataTest({ unlocked }: { unlocked: boolean }) {
                 </div>
               )}
               {result?.people.map((person) => (
-                <button
+                <Button
                   key={person.id}
+                  variant="ghost"
+                  size="content"
                   className={`${styles["person"]} ${selected === person.id ? styles["selected"] : ""}`}
                   onClick={() => setSelected(person.id)}
                   aria-pressed={selected === person.id}
@@ -463,7 +491,7 @@ export function DataTest({ unlocked }: { unlocked: boolean }) {
                       Matched: {person.matchedFields.map(label).join(", ")}
                     </span>
                   )}
-                </button>
+                </Button>
               ))}
               {result && result.total > 0 && (
                 <nav aria-label="Result pages" className={styles["pagination"]}>
@@ -492,7 +520,9 @@ export function DataTest({ unlocked }: { unlocked: boolean }) {
             <section className={styles["detail"]} aria-label="Record evidence">
               {selected ? (
                 <>
-                  <button
+                  <Button
+                    variant="link"
+                    size="sm"
                     className={styles["back"]}
                     onClick={() => {
                       setSelected("");
@@ -500,16 +530,20 @@ export function DataTest({ unlocked }: { unlocked: boolean }) {
                     }}
                   >
                     Back to results
-                  </button>
+                  </Button>
                   <h2 tabIndex={-1} ref={heading}>
                     {detail ? text(detail.record["name"]) : "Loading record…"}
                   </h2>
                   {detailError && (
                     <p role="alert" className={styles["error"]}>
                       {detailError}{" "}
-                      <button onClick={() => setRevision((v) => v + 1)}>
+                      <Button
+                        variant="link"
+                        size="sm"
+                        onClick={() => setRevision((v) => v + 1)}
+                      >
                         Retry
-                      </button>
+                      </Button>
                     </p>
                   )}
                   {detail && (

@@ -1,0 +1,161 @@
+import { describe, expect, it } from "vitest";
+
+import { eventStructuredData, venueAddress } from "./eventStructuredData";
+
+const base = {
+  pageUrl: "https://buffaloprojects.com/events/pitch-night",
+  name: "Pitch Night",
+  description: "Founder meetup for founders, hosted by Launch NY.",
+  registrationUrl: "https://example.com/pitch-night",
+  imageUrl: null,
+  organizer: { name: "Launch NY", url: "https://example.com" },
+};
+
+describe("eventStructuredData", () => {
+  it("publishes a local start and stated end with Buffalo's offset", () => {
+    const event = eventStructuredData({
+      ...base,
+      venue: "Seneca One lobby, 1 Seneca Street Buffalo",
+      dateOrCadence: "2026-10-14 6:00 PM to 8:00 PM",
+      upcomingDate: "2026-10-14",
+    });
+    expect(event).toMatchObject({
+      startDate: "2026-10-14T18:00:00-04:00",
+      endDate: "2026-10-14T20:00:00-04:00",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      location: {
+        "@type": "Place",
+        name: "Seneca One lobby, 1 Seneca Street Buffalo",
+        address: {
+          streetAddress: "1 Seneca Street",
+          addressLocality: "Buffalo",
+          addressRegion: "NY",
+          addressCountry: "US",
+        },
+      },
+    });
+  });
+
+  it("uses standard time after the November change", () => {
+    const event = eventStructuredData({
+      ...base,
+      venue: "Central Library",
+      dateOrCadence: "2026-11-12 6:00 PM",
+      upcomingDate: "2026-11-12",
+    });
+    expect(event?.startDate).toBe("2026-11-12T18:00:00-05:00");
+  });
+
+  it("never invents an end the host did not publish", () => {
+    const event = eventStructuredData({
+      ...base,
+      venue: "Central Library",
+      dateOrCadence: "2026-10-14 6:00 PM",
+      upcomingDate: "2026-10-14",
+    });
+    expect(event?.endDate).toBeUndefined();
+  });
+
+  it("keeps a multi-day range as dates", () => {
+    const event = eventStructuredData({
+      ...base,
+      venue: "University at Buffalo",
+      dateOrCadence: "2026-10-05 to 2026-10-09",
+      upcomingDate: "2026-10-05",
+    });
+    expect(event).toMatchObject({
+      startDate: "2026-10-05",
+      endDate: "2026-10-09",
+    });
+  });
+
+  it("points online events at the registration page", () => {
+    const event = eventStructuredData({
+      ...base,
+      venue: "Online",
+      dateOrCadence: "2026-10-14",
+      upcomingDate: "2026-10-14",
+    });
+    expect(event).toMatchObject({
+      eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+      location: { "@type": "VirtualLocation", url: base.registrationUrl },
+    });
+  });
+
+  it("marks hybrid events as mixed with both locations", () => {
+    const event = eventStructuredData({
+      ...base,
+      venue:
+        "Online and Bit Haven at Tri-Main, 2495 Main Street Suite 351 Buffalo",
+      dateOrCadence: "2026-10-14",
+      upcomingDate: "2026-10-14",
+    });
+    expect(event).toMatchObject({
+      eventAttendanceMode: "https://schema.org/MixedEventAttendanceMode",
+      location: [
+        { "@type": "VirtualLocation" },
+        {
+          "@type": "Place",
+          name: "Bit Haven at Tri-Main, 2495 Main Street Suite 351 Buffalo",
+        },
+      ],
+    });
+  });
+
+  it("omits the Event when there is no upcoming date or venue", () => {
+    expect(
+      eventStructuredData({
+        ...base,
+        venue: "Central Library",
+        dateOrCadence: "first Tuesday monthly",
+        upcomingDate: null,
+      }),
+    ).toBeNull();
+    expect(
+      eventStructuredData({
+        ...base,
+        venue: " ",
+        dateOrCadence: "2026-10-14",
+        upcomingDate: "2026-10-14",
+      }),
+    ).toBeNull();
+  });
+});
+
+describe("venueAddress", () => {
+  it("reads a full address with city and ZIP", () => {
+    expect(
+      venueAddress("West Side Bazaar, 1432 Niagara Street, Buffalo, NY 14213"),
+    ).toMatchObject({
+      streetAddress: "1432 Niagara Street",
+      addressLocality: "Buffalo",
+      postalCode: "14213",
+    });
+  });
+
+  it("reads the city before the state when the street is irregular", () => {
+    expect(
+      venueAddress(
+        "43North, Seneca One 1, W Seneca St, Buffalo, NY 14203, USA",
+      ),
+    ).toMatchObject({
+      streetAddress: undefined,
+      addressLocality: "Buffalo",
+      postalCode: "14203",
+    });
+  });
+
+  it("does not take a suite for the city", () => {
+    expect(
+      venueAddress("10 Main Street, Suite 5, Buffalo").addressLocality,
+    ).toBe("Buffalo");
+  });
+
+  it("keeps a venue name without a street as region only", () => {
+    expect(venueAddress("Bonner Hall - Room 118")).toMatchObject({
+      streetAddress: undefined,
+      addressLocality: undefined,
+      addressRegion: "NY",
+    });
+  });
+});

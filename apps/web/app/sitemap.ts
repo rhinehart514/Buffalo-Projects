@@ -19,6 +19,7 @@ import {
   isIndexableOrganization,
   organizationLastModified,
 } from "@/organizations/search";
+import { AUGUST_2026_JOBS_EDITION } from "@/reports/editions";
 import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
@@ -62,7 +63,7 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/guides/wny-ai-resources", "2026-08-24"],
   ["/about", "2026-08-24"],
   ["/methodology/jobs-and-events", "2026-08-14"],
-  ["/reports/buffalo-jobs-august-2026", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
+  ["/reports/buffalo-jobs-august-2026", AUGUST_2026_JOBS_EDITION.rebuiltOn],
   ["/legal/terms", "2026-04-01"],
   ["/legal/privacy", "2026-08-19"],
 ]);
