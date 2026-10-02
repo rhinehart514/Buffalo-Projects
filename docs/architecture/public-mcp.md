@@ -25,7 +25,7 @@ The [developers page](https://buffaloprojects.com/developers#connect) renders th
 | --- | --- |
 | Claude (claude.ai, Claude Desktop) | Customize → Connectors → Add custom connector, paste the URL. Connectors added on claude.ai also appear in Claude Desktop; requests come from Anthropic's servers, not the user's machine. |
 | Claude Code | `claude mcp add --transport http buffalo https://buffaloprojects.com/mcp` |
-| ChatGPT | Settings → Security and login → Developer mode, then create a developer-mode app with the URL and "No authentication". Paid plans on the web. |
+| ChatGPT | Settings → Security and login → Developer mode, then create a developer-mode app with the URL and "No authentication". Availability depends on account and workspace policy; see the [official setup guide](https://developers.openai.com/plugins/deploy/connect-chatgpt). |
 | Cursor | "Add to Cursor" deeplink `cursor://anysphere.cursor-deeplink/mcp/install?name=buffalo&config=<base64 of {"url":"…/mcp"}>`, or `{"mcpServers":{"buffalo":{"url":"https://buffaloprojects.com/mcp"}}}` in `~/.cursor/mcp.json`. |
 | VS Code | `{"servers":{"buffalo":{"type":"http","url":"https://buffaloprojects.com/mcp"}}}` in `.vscode/mcp.json`, or MCP: Add Server → HTTP. |
 

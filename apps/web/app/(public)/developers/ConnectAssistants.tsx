@@ -77,8 +77,15 @@ export function ConnectAssistants() {
             <p>
               In Settings, open Security and login and turn on Developer mode.
               Then create a developer-mode app with the URL and choose No
-              authentication. Developer mode is available on paid ChatGPT plans
-              on the web.
+              authentication. Availability depends on your account and workspace
+              policy. See the{" "}
+              <a
+                className="underline underline-offset-4"
+                href="https://developers.openai.com/plugins/deploy/connect-chatgpt"
+              >
+                OpenAI setup guide
+              </a>
+              .
             </p>
           </Client>
           <Client title="Cursor">
