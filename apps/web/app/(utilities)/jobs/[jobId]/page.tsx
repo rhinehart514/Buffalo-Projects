@@ -13,14 +13,17 @@ import {
 import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
 import {
+  collectionSlug,
   employerName,
   findKnownJob,
   getKnownJobSlugs,
+  INDEXABLE_EMPLOYER_COLLECTIONS,
 } from "@/jobs/publicIndex";
 import {
   isIndexableJobPage,
   jobDescriptionHtml,
 } from "@/jobs/publishedDescriptions";
+import { breadcrumbList } from "@/lib/jsonLd";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
 import {
   organizationEntityId,
@@ -153,23 +156,24 @@ export default async function JobDetailPage({ params }: Props) {
   )?.projection.organization;
   const applyAt = compiledJob.continuationUrl;
   const pageUrl = `${SITE_URL}${compiledJob.detailPath}`;
+  const employerCollection = INDEXABLE_EMPLOYER_COLLECTIONS.find(
+    (collection) =>
+      collection.slug === collectionSlug(employerName(composed.record)),
+  );
   const breadcrumbSchema = {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Buffalo and WNY jobs",
-        item: `${SITE_URL}/jobs`,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: compiledJob.title,
-        item: pageUrl,
-      },
-    ],
+    ...breadcrumbList([
+      { name: "Buffalo and WNY jobs", url: `${SITE_URL}/jobs` },
+      ...(employerCollection
+        ? [
+            {
+              name: `${employerCollection.label} jobs`,
+              url: `${SITE_URL}/jobs/employer/${employerCollection.slug}`,
+            },
+          ]
+        : []),
+      { name: compiledJob.title, url: pageUrl },
+    ]),
   };
   const descriptionHtml = jobDescriptionHtml(composed.record.id);
   const jobPostingSchema = jobPostingStructuredData(

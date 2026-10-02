@@ -8,8 +8,10 @@ import {
   findComposedEvent,
   findComposedOrganization,
 } from "@/composition/runtime";
+import { eventStructuredData } from "@/events/eventStructuredData";
 import { eventDateRange } from "@/events/eventTiming";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
+import { breadcrumbList } from "@/lib/jsonLd";
 import {
   organizationEntityId,
   organizationPageUrl,
@@ -130,6 +132,23 @@ export default async function EventDetailPage({ params }: Props) {
           eventDateRange(view.dateOrCadence)!.endDate >= today,
         ),
     ) ?? null;
+  const eventSchema = eventStructuredData({
+    pageUrl,
+    name: view.name,
+    description: `${view.type} for ${view.audience}, hosted by ${view.host}.`,
+    venue: view.venue,
+    dateOrCadence: view.dateOrCadence,
+    upcomingDate,
+    registrationUrl: sourceContinuationUrl,
+    imageUrl: view.imagePath ? `${SITE_URL}${view.imagePath}` : null,
+    organizer: host
+      ? {
+          "@id": organizationEntityId(host.slug),
+          name: host.displayName,
+          url: host.canonicalWebsite ?? organizationPageUrl(host.slug),
+        }
+      : { name: view.host, url: sourceContinuationUrl },
+  });
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -141,59 +160,11 @@ export default async function EventDetailPage({ params }: Props) {
         description: eventDescription(view),
         inLanguage: "en-US",
       },
-      ...(upcomingDate
-        ? [
-            {
-              "@type": "Event",
-              "@id": `${pageUrl}#event`,
-              name: view.name,
-              description: `${view.type} for ${view.audience}, hosted by ${view.host}.`,
-              startDate: upcomingDate,
-              eventStatus: "https://schema.org/EventScheduled",
-              eventAttendanceMode: view.venue.toLowerCase().includes("online")
-                ? "https://schema.org/OnlineEventAttendanceMode"
-                : "https://schema.org/OfflineEventAttendanceMode",
-              location: {
-                "@type": "Place",
-                name: view.venue,
-              },
-              organizer: host
-                ? {
-                    "@type": "Organization",
-                    "@id": organizationEntityId(host.slug),
-                    name: host.displayName,
-                    url:
-                      host.canonicalWebsite ?? organizationPageUrl(host.slug),
-                  }
-                : {
-                    "@type": "Organization",
-                    name: view.host,
-                    url: sourceContinuationUrl,
-                  },
-              url: sourceContinuationUrl,
-              image: view.imagePath
-                ? [`${SITE_URL}${view.imagePath}`]
-                : undefined,
-            },
-          ]
-        : []),
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Buffalo events",
-            item: `${SITE_URL}/events`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: view.name,
-            item: pageUrl,
-          },
-        ],
-      },
+      ...(eventSchema ? [eventSchema] : []),
+      breadcrumbList([
+        { name: "Buffalo events", url: `${SITE_URL}/events` },
+        { name: view.name, url: pageUrl },
+      ]),
     ],
   };
 

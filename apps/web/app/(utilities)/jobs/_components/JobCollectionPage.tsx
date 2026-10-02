@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import styles from "./JobCollectionPage.module.css";
 
-import { serializeJsonLd } from "@/lib/jsonLd";
+import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 import { organizationEntityId } from "@/organizations/search";
 import type { JobCollectionProjection } from "@/queries/jobCollections";
 import { formatBuffaloDate } from "@/time/buffaloDate";
@@ -55,18 +55,10 @@ export function JobCollectionPage({
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Buffalo and WNY jobs",
-            item: `${SITE_URL}/jobs`,
-          },
-          { "@type": "ListItem", position: 2, name: title, item: pageUrl },
-        ],
-      },
+      breadcrumbList([
+        { name: "Buffalo and WNY jobs", url: `${SITE_URL}/jobs` },
+        { name: title, url: pageUrl },
+      ]),
       {
         "@type": "ItemList",
         name: title,

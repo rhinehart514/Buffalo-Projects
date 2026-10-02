@@ -149,6 +149,11 @@ export interface WorkdayCollectorConfig extends CollectorSourceOptions {
   includeDetails?: boolean;
   /** Listing rows whose `locationsText` fails this check are skipped. */
   listingInScope?: (locationsText: string | null) => boolean;
+  /**
+   * Tenants that name locations after their own buildings ("Hospital",
+   * "Carlton House"): the address each such name stands for.
+   */
+  siteLocations?: Readonly<Record<string, string>>;
   opportunityKind?: OpportunityKind;
 }
 
@@ -187,6 +192,10 @@ export interface SuccessFactorsRssCollectorConfig extends CollectorSourceOptions
 export interface PeopleAdminAtomCollectorConfig extends CollectorSourceOptions {
   /** Applicant-portal origin, e.g. `https://www.ubjobs.buffalo.edu`. */
   siteUrl: string;
+  /** Where every posting on this portal is; entries and pages carry no location. */
+  location?: string;
+  /** Read each posting page for its employment type and deadline. */
+  includeDetails?: boolean;
   /** Bounds Atom `rel="next"` pages; current portals return one page. */
   maxPages?: number;
   maxJobs?: number;
