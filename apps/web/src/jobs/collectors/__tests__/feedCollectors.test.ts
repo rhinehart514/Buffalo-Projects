@@ -114,21 +114,36 @@ describe("PeopleAdmin Atom collector", () => {
     organization: "University at Buffalo",
   };
 
-  it("maps entries without inventing location or pay", async () => {
+  const postingPage = `<table>
+  <tr><th>Posting Category</th><td>Staff</td></tr>
+  <tr><th>Salary Range</th><td>$48,000 - $50,000</td></tr>
+  <tr><th>Job Type</th><td>Full-Time</td></tr>
+  <tr><th>Campus</th><td>South Campus</td></tr>
+  <tr><th>Application Deadline Date</th><td>10/31/2026</td></tr>
+</table>`;
+
+  it("maps entries with the portal's place and each page's stated facts", async () => {
     const calls: string[] = [];
     const fetcher: CollectorFetcher = async (url) => {
       calls.push(url);
       return url.endsWith(".atom")
         ? textResponse(peopleAdminAtom)
-        : textResponse(peopleAdminSearchPage(2));
+        : url.endsWith("/postings/64503")
+          ? textResponse(postingPage)
+          : url.endsWith("/postings/64504")
+            ? textResponse("<p>No fields.</p>")
+            : textResponse(peopleAdminSearchPage(2));
     };
 
-    const result = await collectPeopleAdminAtomJobsResult(config, {
-      fetcher,
-    });
+    const result = await collectPeopleAdminAtomJobsResult(
+      { ...config, location: "Buffalo, NY" },
+      { fetcher },
+    );
 
     expect(calls).toEqual([
       "https://www.ubjobs.buffalo.edu/postings/search.atom",
+      "https://www.ubjobs.buffalo.edu/postings/64503",
+      "https://www.ubjobs.buffalo.edu/postings/64504",
       "https://www.ubjobs.buffalo.edu/postings/search",
     ]);
     expect(result.status).toBe("complete");
@@ -141,12 +156,36 @@ describe("PeopleAdmin Atom collector", () => {
       description:
         "<div>UBMD Pediatrics is recruiting a Research Operations Coordinator.</div>",
       postedAt: "2026-09-24T20:10:09.000Z",
+      location: "Buffalo, NY",
+      employmentType: "full_time",
+      deadline: "2026-10-31",
     });
-    expect(result.jobs[0]?.location).toBeUndefined();
-    expect(result.jobs[0]?.employmentType).toBeUndefined();
-    expect(result.jobs[1]?.title).toBe(
-      "Postdoctoral Associate, Structural Biology Department",
-    );
+    expect(result.jobs[1]).toMatchObject({
+      title: "Postdoctoral Associate, Structural Biology Department",
+      employmentType: null,
+      deadline: null,
+    });
+  });
+
+  it("keeps a posting whose page fails, as a partial run", async () => {
+    const fetcher: CollectorFetcher = async (url) => {
+      if (url.endsWith("/postings/64504")) {
+        throw new Error("socket hang up");
+      }
+      return url.endsWith(".atom")
+        ? textResponse(peopleAdminAtom)
+        : textResponse(peopleAdminSearchPage(2));
+    };
+
+    const result = await collectPeopleAdminAtomJobsResult(config, {
+      fetcher,
+    });
+
+    expect(result.status).toBe("partial");
+    expect(result.jobs).toHaveLength(2);
+    expect(result.detailFailures).toMatchObject([
+      { kind: "detail", externalId: "64504" },
+    ]);
   });
 
   it("follows rel=next pages on the portal host", async () => {

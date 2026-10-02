@@ -10,6 +10,7 @@ import { fixtureTime } from "./tests/fixtures";
 import type { PublishedBuffaloRead } from "@/composition/publicReads";
 
 const published: PublishedBuffaloRead = {
+  jobsEvidence: { status: "current", checkedAt: "2026-09-01" },
   jobs: [
     {
       id: "fixture-job",
@@ -94,6 +95,7 @@ describe("source domain adapters", () => {
   });
   it("omits missing source URLs and unscheduled recurring events", () => {
     const records = fromPublishedBuffalo({
+      ...published,
       jobs: published.jobs.map((job) => ({ ...job, sourceUrl: null })),
       events: published.events.map((event) => ({
         ...event,
