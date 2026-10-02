@@ -12,22 +12,144 @@ import { listPublishedJobSources } from "../jobSearchService";
 import { buildLocalSearchIntent } from "@/map/publicSearch";
 import type { PublicSearchJev } from "@/map/publicSearchJev";
 import { fakeJevAnswers } from "@/test/fakeJevAnswers";
+import { publishedJob } from "@/jobs/facts";
+import { normalizeJobPosting } from "@/jobs/normalize";
+import type {
+  PublishedJob,
+  PublishedJobsSnapshot,
+} from "@/jobs/publishedSnapshot";
 
 const noKey: PublicSearchJev = { run: null, spendBudget: async () => true };
+const NOW = new Date("2026-08-26T18:00:00.000Z");
+
+function fixtureJob(
+  id: string,
+  title: string,
+  city: string,
+  sector: PublishedJob["sector"],
+  workMode: PublishedJob["workMode"],
+  degree: PublishedJob["classified"]["degree"] = null,
+): PublishedJob {
+  const job = publishedJob(
+    normalizeJobPosting({
+      id,
+      title,
+      employer: "Fixture employer",
+      location: { city, region: "NY", country: "US" },
+      sector,
+      workMode,
+      opportunityKind: "job",
+      employmentType: "full_time",
+      freshness: "current",
+      applicationUrl: `https://example.invalid/jobs/${id}`,
+      sourceTier: "canonical-employer",
+      source: {
+        sourceId: "fixture-source",
+        organization: "Fixture employer",
+        sourceUrl: "https://example.invalid/jobs",
+        sourceTier: "canonical-employer",
+        sector,
+        verifiedAt: NOW.toISOString(),
+      },
+    }),
+    NOW.toISOString(),
+    "checked-at-source",
+  );
+  return { ...job, classified: { ...job.classified, degree } };
+}
+
+const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
+  schemaVersion: 3,
+  generatedAt: NOW.toISOString(),
+  jobs: [
+    fixtureJob(
+      "hospital-no-degree",
+      "Hospital orderly",
+      "Buffalo",
+      "healthcare",
+      "onsite",
+      { value: "not_required", confidence: 0.97 },
+    ),
+    fixtureJob(
+      "hospital-degree",
+      "Hospital physician",
+      "Buffalo",
+      "healthcare",
+      "onsite",
+      { value: "required", confidence: 0.97 },
+    ),
+    fixtureJob(
+      "hospital-unknown-degree",
+      "Hospital helper",
+      "Buffalo",
+      "healthcare",
+      "onsite",
+    ),
+    fixtureJob(
+      "amherst-onsite",
+      "Warehouse assistant",
+      "Amherst",
+      "technology",
+      "onsite",
+    ),
+    fixtureJob(
+      "amherst-remote",
+      "Software developer",
+      "Amherst",
+      "technology",
+      "remote",
+    ),
+  ],
+  coverage: {
+    activePostingCount: 5,
+    sourceReportedPostingCount: 5,
+    checkedPostingCount: 5,
+    retainedPostingCount: 0,
+    sourceCount: 1,
+    healthySourceCount: 1,
+    retainedSourceCount: 0,
+    failedSourceCount: 0,
+  },
+  sourceRuns: [
+    {
+      sourceId: "fixture-source",
+      organization: "Fixture employer",
+      collector: "fixture",
+      status: "healthy",
+      attemptedAt: NOW.toISOString(),
+      lastSuccessfulAt: NOW.toISOString(),
+      observed: 5,
+      published: 5,
+      previous: 0,
+      reason: null,
+    },
+  ],
+};
+const searchOptions = { now: NOW, snapshot: FIXTURE_SNAPSHOT };
 
 describe("jobs MCP output contract", () => {
-  it("matches every live search result and source list", async () => {
+  it("matches every fixture search result and source list", async () => {
     const result = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ limit: 50 }),
       noKey,
+      searchOptions,
     );
-    expect(result.jobs.length).toBeGreaterThan(0);
+    expect(result.jobs).toHaveLength(5);
     expect(result.interpreted).toBeNull();
     expect(searchJobsMcpOutputSchema.safeParse(result).success).toBe(true);
-    expect(
-      listJobSourcesMcpOutputSchema.safeParse(listPublishedJobSources())
-        .success,
-    ).toBe(true);
+    const sources = listPublishedJobSources(searchOptions);
+    expect(sources.sources).toHaveLength(1);
+    expect(listJobSourcesMcpOutputSchema.safeParse(sources).success).toBe(true);
+  });
+
+  it("returns a valid empty result when a snapshot has no matching jobs", async () => {
+    const result = await searchJobsForMcp(
+      searchJobsMcpInputSchema.parse({ sector: "finance_insurance" }),
+      noKey,
+      searchOptions,
+    );
+    expect(result.jobs).toEqual([]);
+    expect(searchJobsMcpOutputSchema.safeParse(result).success).toBe(true);
   });
 });
 
@@ -46,6 +168,7 @@ describe("plain-language search_jobs", () => {
         limit: 50,
       }),
       { run, spendBudget },
+      searchOptions,
     );
 
     expect(result.interpreted).toMatchObject({
@@ -57,7 +180,9 @@ describe("plain-language search_jobs", () => {
       },
     });
     expect(spendBudget).toHaveBeenCalledTimes(1);
-    expect(result.jobs.length).toBeGreaterThan(0);
+    expect(result.jobs.map((job) => job.id)).toEqual([
+      "fixture-source:hospital-no-degree",
+    ]);
     expect(searchJobsMcpOutputSchema.safeParse(result).success).toBe(true);
     for (const job of result.jobs) {
       expect(job.sector).toBe("healthcare");
@@ -74,6 +199,7 @@ describe("plain-language search_jobs", () => {
         limit: 50,
       }),
       noKey,
+      searchOptions,
     );
 
     expect(result.interpreted).toMatchObject({
@@ -83,7 +209,9 @@ describe("plain-language search_jobs", () => {
         location: "amherst",
       },
     });
-    expect(result.jobs.length).toBeGreaterThan(0);
+    expect(result.jobs.map((job) => job.id)).toEqual([
+      "fixture-source:amherst-onsite",
+    ]);
     for (const job of result.jobs) {
       expect(job.workMode).toBe("onsite");
       expect(job.location.display?.toLowerCase()).toContain("amherst");

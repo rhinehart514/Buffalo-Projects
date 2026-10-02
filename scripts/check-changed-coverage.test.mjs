@@ -7,7 +7,10 @@ import {
 } from "./check-changed-coverage.mjs";
 
 test("limits the changed-file gate to executable server and domain TypeScript", () => {
-  assert.equal(isCoverageCandidate("apps/web/src/services/projectService.ts"), true);
+  assert.equal(
+    isCoverageCandidate("apps/web/src/services/projectService.ts"),
+    true,
+  );
   assert.equal(isCoverageCandidate("apps/web/app/api/builder/route.ts"), true);
   assert.equal(isCoverageCandidate("apps/web/src/components/Card.tsx"), false);
   assert.equal(isCoverageCandidate("apps/web/src/data/buffalo-jobs.ts"), false);
@@ -45,6 +48,85 @@ test("rejects an uninstrumented changed executable file", () => {
     [
       "apps/web/app/api/example/route.ts: no coverage record; exercise this public seam or add a documented generated/type-only exception",
     ],
+  );
+});
+
+test("rejects missing coverage metrics in an existing record", () => {
+  const path = "apps/web/src/jobs/example.ts";
+  assert.deepEqual(
+    assessChangedCoverage([{ status: "A", path }], new Map([[path, {}]])),
+    [
+      `${path}: lines: expected a finite numeric percentage from 0 to 100; statements: expected a finite numeric percentage from 0 to 100; branches: expected a finite numeric percentage from 0 to 100; functions: expected a finite numeric percentage from 0 to 100`,
+    ],
+  );
+  for (const branches of [undefined, null, {}]) {
+    const coverage = {
+      lines: { pct: 100 },
+      statements: { pct: 100 },
+      branches,
+      functions: { pct: 100 },
+    };
+    assert.deepEqual(
+      assessChangedCoverage(
+        [{ status: "A", path }],
+        new Map([[path, coverage]]),
+      ),
+      [`${path}: branches: expected a finite numeric percentage from 0 to 100`],
+    );
+  }
+});
+
+test("rejects malformed and out-of-range percentages for every metric", () => {
+  const path = "apps/web/src/jobs/example.ts";
+  const metrics = ["lines", "statements", "branches", "functions"];
+  const invalidPercentages = [
+    undefined,
+    null,
+    "Unknown",
+    "100",
+    true,
+    NaN,
+    Infinity,
+    -Infinity,
+    -1,
+    100.1,
+  ];
+  for (const metric of metrics) {
+    for (const percentage of invalidPercentages) {
+      const coverage = Object.fromEntries(
+        metrics.map((name) => [name, { pct: 100 }]),
+      );
+      coverage[metric] = { pct: percentage };
+      assert.deepEqual(
+        assessChangedCoverage(
+          [{ status: "A", path }],
+          new Map([[path, coverage]]),
+        ),
+        [
+          `${path}: ${metric}: expected a finite numeric percentage from 0 to 100`,
+        ],
+        `${metric} with percentage ${String(percentage)}`,
+      );
+    }
+  }
+});
+
+test("accepts percentage bounds and still enforces the coverage floor", () => {
+  const path = "apps/web/src/jobs/example.ts";
+  const coverage = {
+    lines: { pct: 100 },
+    statements: { pct: 100 },
+    branches: { pct: 100 },
+    functions: { pct: 100 },
+  };
+  assert.deepEqual(
+    assessChangedCoverage([{ status: "A", path }], new Map([[path, coverage]])),
+    [],
+  );
+  coverage.branches.pct = 0;
+  assert.deepEqual(
+    assessChangedCoverage([{ status: "A", path }], new Map([[path, coverage]])),
+    [`${path}: branches 0% < 60%`],
   );
 });
 

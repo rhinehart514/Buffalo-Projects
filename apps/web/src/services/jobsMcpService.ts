@@ -400,6 +400,7 @@ function jobsGuidance(): z.infer<typeof jobsGuidanceSchema> {
 export async function searchJobsForMcp(
   input: SearchJobsMcpInput,
   jev: PublicSearchJev = publicSearchJev("jobs-mcp-search"),
+  searchOptions?: Parameters<typeof searchPublishedJobs>[1],
 ) {
   const query = input.query?.trim();
   const interpreted = query
@@ -411,9 +412,10 @@ export async function searchJobsForMcp(
         }),
       )
     : null;
-  const result = await searchPublishedJobs(
-    toSearchQuery(input, interpreted?.filters ?? {}),
-  );
+  const searchQuery = toSearchQuery(input, interpreted?.filters ?? {});
+  const result = searchOptions
+    ? await searchPublishedJobs(searchQuery, searchOptions)
+    : await searchPublishedJobs(searchQuery);
   return {
     interpreted,
     jobs: result.jobs.map(toAgentJob),
@@ -537,5 +539,4 @@ export function registerJobsMcpTools(
       };
     },
   );
-
 }

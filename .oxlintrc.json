@@ -57,6 +57,12 @@
       "rules": {
         "anti-slop/no-unknown-returns": "off"
       }
+    },
+    {
+      "files": ["scripts/check-pr-privacy.mjs"],
+      "rules": {
+        "anti-slop/no-runtime-typeof": "off"
+      }
     }
   ]
 }

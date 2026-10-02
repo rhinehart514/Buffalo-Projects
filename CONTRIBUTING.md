@@ -28,6 +28,8 @@ Public protocol changes require a real protocol journey, not only direct functio
 
 ## PR evidence
 
+Keep PR titles and descriptions free of maintainer names, personal email addresses and local home paths, including copied terminal output. Run `pnpm test:pr-privacy` to verify the checker. The PR privacy workflow checks incoming text using code and owner-associated author names from the trusted base revision; it activates after the workflow is merged. It reports locations without printing matched values, and cannot anonymize account handles, historical commits, attachments or deployment metadata.
+
 A PR identifies its issue, observable outcome, changed modules, preserved compatibility, tests run, checks not run, known failures, and rollback. Test counts from an earlier PR or another commit are not evidence for the current diff. A work log records activity; a release needs an inspectable result.
 
 Keep the [documentation index](docs/README.md) current. Product decisions, architecture, runbooks and dated verification records have different jobs. Historical research stays available but does not silently override a newer accepted decision.
