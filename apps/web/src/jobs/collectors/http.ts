@@ -81,6 +81,13 @@ export function isGoneDetail(failure: CollectorFailure): boolean {
   );
 }
 
+/** An HTTP answer that says the page itself is gone. */
+export function isGoneHttpError(error: CollectorError): boolean {
+  return (
+    error.code === "http" && (error.status === 404 || error.status === 410)
+  );
+}
+
 export function collectorResult(
   jobs: RawJobPosting[],
   pagesFetched: number,
@@ -320,6 +327,8 @@ export interface CollectorTextResponse {
   text: string;
   status: number;
   headers: CollectorResponse["headers"];
+  /** The URL that answered, after any redirects. */
+  url: string;
 }
 
 function transient<E>(error: E): boolean {
@@ -530,6 +539,7 @@ async function fetchTextOnce(
       text: await readResponseText(response, maxResponseBytes),
       status: response.status,
       headers: response.headers,
+      url: finalUrl || safeRequestUrl,
     };
   } catch (error) {
     if (error instanceof CollectorError) {

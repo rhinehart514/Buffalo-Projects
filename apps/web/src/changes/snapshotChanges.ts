@@ -135,6 +135,7 @@ export function computeDataChanges(input: {
       ),
       jobs: advanceJobs(ledger.jobs, jobs.before, jobs.after),
       events: advanceEvents(ledger.events, events.before, events.after),
+      liveness: ledger.liveness,
     },
   };
 }

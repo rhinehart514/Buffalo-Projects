@@ -24,6 +24,9 @@ export const JOB_DECISION_GATES = {
   // Not in the labeled eval; a spread rubric answer ranks as unknown.
   builderFit: { accept: 0.5, reject: 0.25 },
   samePosting: { accept: 0.9, reject: 0.2 },
+  // Not in the labeled eval. Only a reject counts as a dead signal, and a
+  // job leaves after two in a row, so the reject bar is set low.
+  acceptingApplications: { accept: 0.8, reject: 0.1 },
 } as const satisfies Record<string, ConfidenceGate>;
 
 /**

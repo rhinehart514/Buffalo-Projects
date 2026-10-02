@@ -12,15 +12,31 @@ const FirstSeenEntrySchema = z.object({
 
 const FirstSeenEntriesSchema = z.record(z.string(), FirstSeenEntrySchema);
 
+/**
+ * Published jobs whose last liveness checks said the posting is dead, keyed
+ * like `jobs`. A job leaves the snapshot on its second consecutive strike.
+ */
+const LivenessStrikesSchema = z.record(
+  z.string(),
+  z.object({
+    strikes: z.number().int().positive(),
+    lastStrikeAt: z.iso.datetime(),
+    evidence: z.string(),
+  }),
+);
+
 export const FirstSeenLedgerSchema = z.object({
   /** The newest snapshot `generatedAt` folded into the ledger. */
   updatedAt: z.iso.datetime(),
   jobs: FirstSeenEntriesSchema,
   events: FirstSeenEntriesSchema,
+  // A ledger replayed from snapshot history has no strikes to replay.
+  liveness: LivenessStrikesSchema.default({}),
 });
 
 export type FirstSeenEntries = z.infer<typeof FirstSeenEntriesSchema>;
 export type FirstSeenLedger = z.infer<typeof FirstSeenLedgerSchema>;
+export type LivenessStrikes = z.infer<typeof LivenessStrikesSchema>;
 
 export interface LedgerStep {
   added: readonly string[];
