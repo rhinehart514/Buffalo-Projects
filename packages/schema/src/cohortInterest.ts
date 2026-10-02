@@ -6,6 +6,7 @@ export const cohortInterestSourceSchema = z.enum([
   "events_calendar",
   "legacy_waitlist_endpoint",
   "legacy_waitlist_migration",
+  "469_franklin",
 ]);
 
 export const cohortInterestStatusSchema = z.enum([

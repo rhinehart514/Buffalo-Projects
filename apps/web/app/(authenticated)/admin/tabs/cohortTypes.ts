@@ -7,7 +7,8 @@ interface CohortInterestBaseWire {
     | "map_search"
     | "events_calendar"
     | "legacy_waitlist_endpoint"
-    | "legacy_waitlist_migration";
+    | "legacy_waitlist_migration"
+    | "469_franklin";
   createdAt: string;
   updatedAt: string;
   migratedAt?: string;

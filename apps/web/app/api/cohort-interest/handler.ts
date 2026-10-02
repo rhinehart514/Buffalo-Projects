@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import {
   cohortInterestSubmissionSchema,
   type CohortInterestSource,
+  type CohortInterestSubmission,
 } from "@buffalo/schema";
 import { NextResponse } from "next/server";
 
@@ -161,9 +162,20 @@ export async function handleCohortInterestPost(
     }
   }
 
+  return registerCohortInterest(parsed.data, source);
+}
+
+/**
+ * Stores consented interest and sends the confirmation email. Shared by this
+ * site's own form and by trusted partner sites, which authenticate differently.
+ */
+export async function registerCohortInterest(
+  submission: CohortInterestSubmission,
+  source: CohortInterestSource,
+) {
   let result;
   try {
-    result = await submitCohortInterest(parsed.data, source);
+    result = await submitCohortInterest(submission, source);
     if (!result.ok) {
       return NextResponse.json(
         { error: "Invalid submission" },
