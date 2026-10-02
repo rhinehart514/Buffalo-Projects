@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 
 import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
-import { serializeJsonLd } from "@/lib/jsonLd";
+import { EVENTS_SOURCE_GENERATED_AT } from "@/data/buffalo-events";
+import {
+  BUFFALO_PROJECTS_ORGANIZATION,
+  serializeJsonLd,
+  WESTERN_NEW_YORK,
+} from "@/lib/jsonLd";
 import { PublicMapPage } from "@/map/PublicMapPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
@@ -34,8 +39,7 @@ export const metadata: Metadata = {
 
 function itemListJsonLd() {
   const eventsProjection = getBuffaloNowProjection();
-  return {
-    "@context": "https://schema.org",
+  const itemList = {
     "@type": "ItemList",
     "@id": `${SITE_URL}/events#list`,
     url: `${SITE_URL}/events`,
@@ -51,6 +55,27 @@ function itemListJsonLd() {
         url: `${SITE_URL}${event.detailPath}`,
       })),
   };
+  /** The live index behind this page, for Google Dataset Search. */
+  const dataset = {
+    "@type": "Dataset",
+    "@id": `${SITE_URL}/events#dataset`,
+    name: "Buffalo and Western New York startup and builder events",
+    description:
+      "Independently hosted events for founders, makers, and builders in Buffalo and Western New York, collected from organizer calendars and pages. Every record names its host, date, venue, and the organizer page to register at.",
+    url: `${SITE_URL}/events`,
+    keywords: ["Buffalo events", "startup events", "Western New York events"],
+    isAccessibleForFree: true,
+    spatialCoverage: WESTERN_NEW_YORK,
+    dateModified: EVENTS_SOURCE_GENERATED_AT,
+    creator: BUFFALO_PROJECTS_ORGANIZATION,
+    measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
+    distribution: {
+      "@type": "DataDownload",
+      encodingFormat: "text/calendar",
+      contentUrl: `${SITE_URL}/events/calendar.ics`,
+    },
+  };
+  return { "@context": "https://schema.org", "@graph": [itemList, dataset] };
 }
 
 export default async function EventsMapPage() {

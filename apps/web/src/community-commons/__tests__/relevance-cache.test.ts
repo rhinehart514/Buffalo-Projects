@@ -1,44 +1,38 @@
-import type * as SDK from "@typesafe-ai/sdk";
-import type * as Ranking from "../jev-ranking";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({
-  documents: new Map<string, Record<string, unknown>>(),
-  rank: vi.fn(),
-}));
-vi.mock("@typesafe-ai/sdk", async (original) => ({
-  ...(await original<typeof SDK>()),
-  TypeSafeClient: class {
-    systemOne = vi.fn();
-  },
-}));
-vi.mock("@/services/firebaseAdmin", () => {
-  type Ref = { path: string };
-  const doc = (ref: Ref) => ({
-    get: (key: string) => mocks.documents.get(ref.path)?.[key],
-    data: () => mocks.documents.get(ref.path),
-  });
-  const tx = {
-    getAll: (...refs: Ref[]) => Promise.resolve(refs.map(doc)),
-    get: (ref: Ref) => Promise.resolve(doc(ref)),
-    set: (ref: Ref, value: Record<string, unknown>) =>
-      mocks.documents.set(ref.path, value),
-    delete: (ref: Ref) => mocks.documents.delete(ref.path),
-  };
-  return {
-    adminDb: {
-      collection: (name: string) => ({
-        doc: (id: string) => ({ path: `${name}/${id}` }),
-      }),
-      runTransaction: <T>(fn: (transaction: typeof tx) => Promise<T>) => fn(tx),
-    },
-  };
-});
-vi.mock("../jev-ranking", async (original) => ({
-  ...(await original<typeof Ranking>()),
-  rankCandidates: mocks.rank,
-}));
-import { relevantPeople } from "../relevance";
+import type { DocumentData, Firestore } from "firebase-admin/firestore";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { createRelevanceSearch, type RankPeople } from "../relevance";
 import type { IndexedPerson, Manifest } from "../types";
+
+interface Ref {
+  path: string;
+}
+
+function fakeFirestore() {
+  const documents = new Map<string, DocumentData>();
+  const snapshot = (ref: Ref) => ({
+    get: (key: string) => documents.get(ref.path)?.[key],
+    data: () => documents.get(ref.path),
+  });
+  const transaction = {
+    getAll: async (...refs: Ref[]) => refs.map(snapshot),
+    get: async (ref: Ref) => snapshot(ref),
+    set: (ref: Ref, value: DocumentData) => documents.set(ref.path, value),
+    delete: (ref: Ref) => documents.delete(ref.path),
+  };
+  const implementation = {
+    collection: (name: string) => ({
+      doc: (id: string) => ({ path: `${name}/${id}` }),
+    }),
+    runTransaction: async <T>(
+      run: (tx: typeof transaction) => Promise<T>,
+    ): Promise<T> => run(transaction),
+  };
+  // SAFETY: The relevance cache uses only collection().doc() references and
+  // runTransaction with getAll/get/set/delete, all implemented above.
+  return { database: implementation as Firestore, documents };
+}
+
 const index: IndexedPerson[] = [
   {
     id: "a",
@@ -54,21 +48,28 @@ const index: IndexedPerson[] = [
     searchFields: { expertise: "robotics" },
   },
 ];
-const manifest = {
+const manifest: Manifest = {
+  schemaVersion: 1,
   version: "test",
   createdAt: "2026-01-01",
   counts: { profiles: 1 },
   collectors: { researchers: 1 },
-} as Manifest;
+  files: {},
+};
+
 describe("shared JEV cache and spending limits", () => {
-  afterEach(() => vi.unstubAllEnvs());
+  let documents: ReturnType<typeof fakeFirestore>["documents"];
+  let rank: ReturnType<typeof vi.fn<RankPeople>>;
+  let relevantPeople: ReturnType<typeof createRelevanceSearch>;
   beforeEach(() => {
-    mocks.documents.clear();
-    mocks.rank.mockReset();
-    vi.stubEnv("TYPESAFE_API_KEY", "test-only-key");
-    mocks.rank.mockResolvedValue([
-      { id: "a", relevance: "strong", confidence: 0.9, field: "expertise" },
-    ]);
+    const firestore = fakeFirestore();
+    documents = firestore.documents;
+    rank = vi
+      .fn<RankPeople>()
+      .mockResolvedValue([
+        { id: "a", relevance: "strong", confidence: 0.9, field: "expertise" },
+      ]);
+    relevantPeople = createRelevanceSearch(firestore.database, rank);
   });
   it("reuses the same snapshot assessment without another model call", async () => {
     expect(
@@ -79,7 +80,7 @@ describe("shared JEV cache and spending limits", () => {
       (await relevantPeople(index, manifest, "robotics", "", 1, "session"))
         .ranking?.cached,
     ).toBe(true);
-    expect(mocks.rank).toHaveBeenCalledTimes(1);
+    expect(rank).toHaveBeenCalledTimes(1);
   });
   it("does not reuse results from an older snapshot", async () => {
     await relevantPeople(index, manifest, "robotics", "", 1, "session");
@@ -91,25 +92,25 @@ describe("shared JEV cache and spending limits", () => {
       1,
       "session",
     );
-    expect(mocks.rank).toHaveBeenCalledTimes(2);
+    expect(rank).toHaveBeenCalledTimes(2);
   });
   it("denies an uncached model call at the shared budget boundary", async () => {
-    mocks.documents.set("communityCommonsSearchLimits/global", {
+    documents.set("communityCommonsSearchLimits/global", {
       window: Math.floor(Date.now() / 3_600_000),
       count: 100,
     });
     await expect(
       relevantPeople(index, manifest, "robotics", "", 1, "session"),
     ).rejects.toMatchObject({ status: 429 });
-    expect(mocks.rank).not.toHaveBeenCalled();
+    expect(rank).not.toHaveBeenCalled();
   });
   it("clears a failed lease and never reports keyword results as JEV output", async () => {
-    mocks.rank.mockRejectedValue(new Error("provider unavailable"));
+    rank.mockRejectedValue(new Error("provider unavailable"));
     await expect(
       relevantPeople(index, manifest, "robotics", "", 1, "session"),
     ).rejects.toMatchObject({ status: 503 });
     expect(
-      [...mocks.documents.keys()].some((key) =>
+      [...documents.keys()].some((key) =>
         key.startsWith("communityCommonsSearches/"),
       ),
     ).toBe(false);

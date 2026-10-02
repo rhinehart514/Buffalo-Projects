@@ -218,15 +218,11 @@ function isWnyPosting(
   if (LOCAL_SOURCE_IDS.has(sourceIdFor(config))) {
     return true;
   }
+  const { original, display, city, region } = posting.location;
   return isWnyLocationText(
-    [
-      posting.location.original,
-      posting.location.display,
-      posting.location.city,
-      posting.location.region,
-    ]
+    [original, display, [city, region].filter(Boolean).join(", ")]
       .filter(Boolean)
-      .join(" "),
+      .join("; "),
   );
 }
 

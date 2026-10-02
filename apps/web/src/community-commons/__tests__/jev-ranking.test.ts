@@ -1,9 +1,8 @@
-import type { Questions, SystemOneRequest } from "@typesafe-ai/sdk";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { retrieveCandidates } from "../candidates";
 import { assessmentOrder, evidenceFor, rankCandidates } from "../jev-ranking";
 import type { IndexedPerson } from "../types";
-import type { JevRunner } from "@/services/jev";
+import { fakeJev } from "@/test/fakeJev";
 function person(id: string, expertise = ""): IndexedPerson {
   return {
     id,
@@ -70,49 +69,38 @@ describe("JEV retrieval and typed ranking", () => {
       "robotics",
       "",
     ).candidates;
-    const fake = vi.fn((request: SystemOneRequest<Questions>) =>
-      Promise.resolve({
-        model: "test",
-        usage: { input_tokens: 1, output_tokens: 1 },
-        answers: Object.fromEntries(
-          Object.entries(request.questions).map(([key, q]) => [
-            key,
-            choiceAnswer(
-              Object.keys(q.criteria ?? {}),
-              key.startsWith("field") ? "expertise" : "strong",
-            ),
-          ]),
-        ),
-      }),
+    const { run, calls } = fakeJev((request) =>
+      Object.fromEntries(
+        Object.entries(request.questions).map(([key, q]) => [
+          key,
+          choiceAnswer(
+            Object.keys(q.criteria ?? {}),
+            key.startsWith("field") ? "expertise" : "strong",
+          ),
+        ]),
+      ),
     );
-    const result = await rankCandidates(
-      "robotics",
-      candidates,
-      fake as unknown as JevRunner,
-    );
+    const result = await rankCandidates("robotics", candidates, run);
     expect(result).toEqual([
       { id: "a", relevance: "strong", confidence: 0.9, field: "expertise" },
     ]);
-    expect(JSON.stringify(fake.mock.calls[0])).toContain(
+    expect(JSON.stringify(calls.mock.calls[0])).toContain(
       "does not establish current residence",
     );
   });
   it("rejects invented labels rather than passing them through to the interface", async () => {
-    const fake = (() =>
-      Promise.resolve({
-        answers: {
-          relevance_0: choiceAnswer(
-            ["strong", "partial", "insufficient"],
-            "invented",
-          ),
-        },
-      })) as unknown as JevRunner;
+    const { run } = fakeJev(() => ({
+      relevance_0: choiceAnswer(
+        ["strong", "partial", "insufficient"],
+        "invented",
+      ),
+    }));
     await expect(
       rankCandidates(
         "robotics",
         retrieveCandidates([person("a", "robotics")], "robotics", "")
           .candidates,
-        fake,
+        run,
       ),
     ).rejects.toThrow();
   });

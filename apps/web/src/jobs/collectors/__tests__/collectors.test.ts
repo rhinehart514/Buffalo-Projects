@@ -467,6 +467,43 @@ describe("public jobs collectors", () => {
     });
   });
 
+  it("reads a tenant's building name as the address it stands for", async () => {
+    const fetcher: CollectorFetcher = async (_url, init) =>
+      init?.method === "POST"
+        ? jsonResponse({
+            total: 2,
+            jobPostings: [
+              { title: "Nurse", externalPath: "/job/Hospital/Nurse_R-1" },
+              {
+                title: "Pharmacist",
+                externalPath: "/job/Satellite/Pharmacist_R-2",
+              },
+            ],
+          })
+        : jsonResponse({
+            jobPostingInfo: _url.includes("Nurse")
+              ? { title: "Nurse", location: "Hospital" }
+              : { title: "Pharmacist", location: "Satellite: Amherst Center" },
+          });
+
+    const result = await collectWorkdayJobsResult(
+      {
+        host: "https://careers.example.test",
+        tenant: "example",
+        board: "External",
+        sourceId: "example-workday",
+        organization: "Example Employer",
+        siteLocations: { Hospital: "Elm & Carlton Streets, Buffalo, NY 14263" },
+      },
+      { fetcher },
+    );
+
+    expect(result.jobs.map((job) => job.location)).toEqual([
+      "Elm & Carlton Streets, Buffalo, NY 14263",
+      "Satellite: Amherst Center",
+    ]);
+  });
+
   it("keeps the first Workday total when later pages report zero", async () => {
     const row = (id: number) => ({
       title: `Analyst ${id}`,
