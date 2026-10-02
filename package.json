@@ -30,8 +30,8 @@
     "test": "pnpm --filter @buffalo/web test",
     "test:e2e": "pnpm --filter @buffalo/web test:e2e",
     "test:e2e:chromium": "pnpm --filter @buffalo/web test:e2e:chromium",
-    "check": "pnpm lint:anti-slop && pnpm lint:workspace && pnpm verify:runtime-packages && pnpm --filter @buffalo/web check && pnpm -r typecheck",
-    "check:deep": "pnpm lint:anti-slop && pnpm lint:workspace && pnpm test:tools && pnpm verify:runtime-packages && pnpm verify:adapter-packages && pnpm --filter @buffalo/web check:deep && pnpm -r typecheck",
+    "check": "pnpm test:pr-privacy && pnpm lint:anti-slop && pnpm lint:workspace && pnpm verify:runtime-packages && pnpm --filter @buffalo/web check && pnpm -r typecheck",
+    "check:deep": "pnpm test:pr-privacy && pnpm lint:anti-slop && pnpm lint:workspace && pnpm test:tools && pnpm verify:runtime-packages && pnpm verify:adapter-packages && pnpm --filter @buffalo/web check:deep && pnpm -r typecheck",
     "emulators": "pnpm --filter @buffalo/web emulators",
     "seed:emulator": "pnpm --filter @buffalo/web seed:emulator",
     "jobs:pull": "pnpm --filter @buffalo/web jobs:pull",
@@ -39,7 +39,8 @@
     "jobs:refresh:43north": "pnpm --filter @buffalo/web jobs:refresh:43north",
     "jobs:validate": "pnpm --filter @buffalo/web jobs:validate",
     "format": "pnpm --filter @buffalo/web format",
-    "prepare": "lefthook install || true"
+    "prepare": "lefthook install || true",
+    "test:pr-privacy": "node --test scripts/check-pr-privacy.test.mjs"
   },
   "devDependencies": {
     "@oxlint/plugins": "1.78.0",
@@ -50,7 +51,6 @@
   },
   "pnpm": {
     "overrides": {
-      "ip-address@<10.5.1": "10.7.2",
       "ajv@>=8.0.0 <8.18.0": "8.18.0",
       "basic-ftp@<=5.3.1": "5.3.1",
       "brace-expansion@<1.1.18": "1.1.18",
@@ -62,7 +62,6 @@
       "lodash@<=4.17.23": "4.18.1",
       "minimatch@>=10.0.0 <10.2.1": "10.2.4",
       "morgan@<=1.10.1": "1.11.0",
-      "node-forge@<1.4.0": "1.4.0",
       "path-to-regexp@<0.1.13": "0.1.13",
       "path-to-regexp@>=6.0.0 <6.3.0": "6.3.0",
       "path-to-regexp@>=8.0.0 <8.4.0": "8.4.0",
@@ -89,7 +88,10 @@
       "uuid@9.0.1": "11.1.1",
       "ws@>=8.0.0 <8.21.0": "8.21.0",
       "sharp@<0.35.4": "0.35.4",
-      "hono@<4.13.5": "4.13.5"
+      "ip-address@<10.7.3": "10.7.3",
+      "hono@<4.13.12": "4.13.12",
+      "@grpc/grpc-js@<1.14.5": "1.14.5",
+      "dompurify@<3.4.16": "3.4.16"
     }
   }
 }

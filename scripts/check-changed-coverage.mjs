@@ -56,13 +56,19 @@ export function assessChangedCoverage(changes, coverageByPath) {
     }
 
     const floor = change.status === "A" ? NEW_FILE_FLOOR : MODIFIED_FILE_FLOOR;
-    const misses = Object.entries(floor)
-      .filter(([metric, minimum]) => coverage[metric]?.pct < minimum)
-      .map(
-        ([metric, minimum]) =>
-          `${metric} ${coverage[metric]?.pct ?? 0}% < ${minimum}%`,
-      );
-    if (misses.length > 0) failures.push(`${change.path}: ${misses.join("; ")}`);
+    const misses = Object.entries(floor).flatMap(([metric, minimum]) => {
+      const percentage = coverage[metric]?.pct;
+      if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100) {
+        return [
+          `${metric}: expected a finite numeric percentage from 0 to 100`,
+        ];
+      }
+      return percentage < minimum
+        ? [`${metric} ${percentage}% < ${minimum}%`]
+        : [];
+    });
+    if (misses.length > 0)
+      failures.push(`${change.path}: ${misses.join("; ")}`);
   }
   return failures;
 }
