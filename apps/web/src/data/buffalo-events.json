@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-02T16:50:28.076Z",
+  "generatedAt": "2026-10-03T15:17:28.348Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -3484,7 +3484,7 @@
       "eventFamily": "43North events",
       "type": "startup ecosystem event",
       "status": "upcoming",
-      "dateOrCadence": "2026-10-07 9:00 AM to 4:00 PM",
+      "dateOrCadence": "2026-10-07 9:00 AM to 2:30 PM",
       "host": "43North",
       "venue": "Golisano Institute for Business & Entrepreneurship, 125 Washington St, Buffalo, NY 14203, USA",
       "audience": "founders, startup operators, and builders",
@@ -4125,30 +4125,6 @@
       "builderFit": 2.96
     },
     {
-      "id": "opxpo-meet-up-infrastructure-energy-sustainability-2026-10-02",
-      "name": "OpXpo | Meet-up: Infrastructure, Energy + Sustainability",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-02 3:00 PM to 4:30 PM",
-      "host": "University at Buffalo",
-      "venue": "Davis Hall - Bansal Atrium",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/opxpo--meet-up-infrastructure-energy--sustainability/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-02",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "careers",
-        "probability": 0.82,
-        "quote": "Personal and Professional Development"
-      },
-      "builderFit": 2.28
-    },
-    {
       "id": "ai-hackathon-2026-10-03",
       "name": "AI Hackathon",
       "eventFamily": "University at Buffalo events",
@@ -4747,6 +4723,30 @@
         "quote": null
       },
       "builderFit": 3
+    },
+    {
+      "id": "innovate-caffeinate-2026-12-01",
+      "name": "Innovate &  Caffeinate",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-12-01 4:30 PM to 5:30 PM",
+      "host": "University at Buffalo",
+      "venue": "Student Union - Room 340",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/innovate---caffeinate-3/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-12-01",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "startups",
+        "probability": 0.94,
+        "quote": "Entrepreneurship and Commercialization"
+      },
+      "builderFit": 2.97
     },
     {
       "id": "bpl-3d-printer-20261003",
