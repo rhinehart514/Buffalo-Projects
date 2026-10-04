@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-03T15:17:28.348Z",
+  "generatedAt": "2026-10-04T15:57:15.865Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -2833,6 +2833,25 @@
       "builderFit": 2.67
     },
     {
+      "id": "bpl-3d-printer-20261003",
+      "name": "3D Printer Certification Class",
+      "eventFamily": "Launch Pad 3D Printer Certification",
+      "type": "maker certification workshop",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-03 12:00 PM to 1:00 PM",
+      "host": "Buffalo and Erie County Public Library",
+      "venue": "Central Library West Room, 1 Lafayette Square Buffalo",
+      "audience": "makers students creative entrepreneurs and library patrons",
+      "sourceUrl": "https://buffalolib.libcal.com/event/16753338",
+      "imagePath": "/events/bpl-3d-printer-certification-2026.jpg",
+      "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
+      "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
+      "startDate": "2026-10-03",
+      "isRecurring": false,
+      "feedId": null,
+      "builderFit": 2.67
+    },
+    {
       "id": "wnylc-small-business-clinic-20260819",
       "name": "Small Business Legal Clinic",
       "eventFamily": "Small Business Legal Clinic",
@@ -4125,30 +4144,6 @@
       "builderFit": 2.96
     },
     {
-      "id": "ai-hackathon-2026-10-03",
-      "name": "AI Hackathon",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-03 9:00 AM to 5:00 PM",
-      "host": "University at Buffalo",
-      "venue": "Natural Sciences Complex - Room 225",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/ai-hackathon-3/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-03",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "technology",
-        "probability": 0.94,
-        "quote": "AI Hackathon"
-      },
-      "builderFit": 3
-    },
-    {
       "id": "innovate-caffeinate-2026-10-06",
       "name": "Innovate &  Caffeinate",
       "eventFamily": "University at Buffalo events",
@@ -4749,28 +4744,28 @@
       "builderFit": 2.97
     },
     {
-      "id": "bpl-3d-printer-20261003",
-      "name": "3D Printer Certification Class",
-      "eventFamily": "Launch Pad 3D Printer Certification",
-      "type": "maker certification workshop",
+      "id": "ai-unleashed-build-a-custom-ai-interview-simulator-2026-12-02",
+      "name": "AI Unleashed: Build a Custom AI Interview Simulator",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
       "status": "upcoming",
-      "dateOrCadence": "2026-10-03 12:00 PM to 1:00 PM",
-      "host": "Buffalo and Erie County Public Library",
-      "venue": "West Room, Central Library",
-      "audience": "makers students creative entrepreneurs and library patrons",
-      "sourceUrl": "https://buffalolib.libcal.com/event/16753338",
-      "imagePath": "/events/bpl-3d-printer-certification-2026.jpg",
-      "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
-      "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
-      "startDate": "2026-10-03",
+      "dateOrCadence": "2026-12-02 3:00 PM to 4:00 PM",
+      "host": "University at Buffalo",
+      "venue": "Capen - 310 Silverman Library",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/ai-unleashed-build-a-custom-ai-interview-simulator/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-12-02",
       "isRecurring": false,
-      "feedId": "libcal-buffalo-erie-library",
+      "feedId": "ub-calendar",
       "relevance": {
-        "category": "making",
-        "probability": 0.9,
-        "quote": null
+        "category": "technology",
+        "probability": 0.91,
+        "quote": "AI Unleashed: Build a Custom AI Interview Simulator"
       },
-      "builderFit": 2.91
+      "builderFit": 1.92
     },
     {
       "id": "introduction-to-cricut-2026-10-10",

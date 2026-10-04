@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-03T15:17:28.348Z",
+  "updatedAt": "2026-10-04T15:57:15.865Z",
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -1787,7 +1787,7 @@
     },
     "43north-jobs-43north-org-jobs:8750395002": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": null
+      "removedAt": "2026-10-04T15:49:39.637Z"
     },
     "43north-jobs-43north-org-jobs:8750397002": {
       "firstSeenAt": "2026-09-13T14:56:23.481Z",
@@ -8443,7 +8443,7 @@
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:59447": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-10-04T15:49:39.637Z"
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:59466": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -9925,6 +9925,10 @@
     },
     "ai-hackathon-2026-10-03": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
+      "removedAt": "2026-10-04T15:57:15.865Z"
+    },
+    "ai-unleashed-build-a-custom-ai-interview-simulator-2026-12-02": {
+      "firstSeenAt": "2026-10-04T15:57:15.865Z",
       "removedAt": null
     },
     "ai-unleashed-create-an-interactive-tutor-with-gemini-noteboo-2026-10-14": {
