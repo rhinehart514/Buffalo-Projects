@@ -328,6 +328,28 @@ export function startDiscoveryApp(): App {
     anchor.target = "_blank";
     anchor.rel = "noopener noreferrer";
     anchor.title = `Open ${new URL(url).hostname}`;
+    if (className === "action-link") {
+      const arrow = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg",
+      );
+      arrow.setAttribute("viewBox", "0 0 24 24");
+      arrow.setAttribute("width", "16");
+      arrow.setAttribute("height", "16");
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.setAttribute("fill", "none");
+      arrow.setAttribute("stroke", "currentColor");
+      arrow.setAttribute("stroke-width", "1.5");
+      arrow.setAttribute("stroke-linecap", "round");
+      arrow.setAttribute("stroke-linejoin", "round");
+      const path = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "path",
+      );
+      path.setAttribute("d", "M5 12h14m-6-6 6 6-6 6");
+      arrow.append(path);
+      anchor.append(arrow);
+    }
     anchor.addEventListener("click", (event) => {
       if (!connected) return;
       event.preventDefault();
@@ -360,6 +382,44 @@ export function startDiscoveryApp(): App {
     detail.append(list);
     return detail;
   }
+  function organization(name: string, place: string): HTMLElement {
+    const group = node("div", "organization");
+    const words = name.split(/\s+/u).filter(Boolean);
+    const initials =
+      words.length === 1
+        ? Array.from(words[0]!).slice(0, 2).join("")
+        : words
+            .slice(0, 2)
+            .map((word) => Array.from(word)[0])
+            .join("");
+    if (initials) {
+      const mark = node("span", "organization-mark", initials);
+      mark.setAttribute("aria-hidden", "true");
+      group.append(mark);
+    }
+    const info = node("div");
+    info.append(node("p", "identity", name), node("p", "location", place));
+    group.append(info);
+    return group;
+  }
+  function eventSchedule(raw: string): string {
+    const parts = /^(\d{4}-\d{2}-\d{2})(?:\s+(.+))?$/u.exec(raw);
+    if (!parts) return raw;
+    const date = new Date(`${parts[1]}T12:00:00Z`);
+    if (
+      !Number.isFinite(date.getTime()) ||
+      date.toISOString().slice(0, 10) !== parts[1]
+    )
+      return raw;
+    const label = new Intl.DateTimeFormat("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(date);
+    return parts[2] ? `${label} · ${parts[2]}` : label;
+  }
   function renderJob(job: DiscoveryJob): HTMLElement {
     const row = node("li", "result");
     row.dataset["kind"] = "job";
@@ -373,8 +433,7 @@ export function startDiscoveryApp(): App {
     );
     body.append(heading);
     body.append(
-      node("p", "identity", text(job["employer"])),
-      node("p", "location", text(location?.["display"])),
+      organization(text(job["employer"]), text(location?.["display"])),
     );
     body.append(node("p", "detail", payText(job)));
     const mode = job.attributes?.workMode;
@@ -387,8 +446,8 @@ export function startDiscoveryApp(): App {
       ["Posted", text(job["postedAt"]) || "Unknown"],
       ["Deadline", text(job["deadline"]) || "Unknown"],
     ]);
-    if (detail) body.append(detail);
-    body.append(
+    const provenance = detail ?? body;
+    provenance.append(
       node(
         "p",
         "meta",
@@ -396,7 +455,10 @@ export function startDiscoveryApp(): App {
       ),
     );
     if (text(job["freshness"]))
-      body.append(node("p", "meta", `Freshness: ${text(job["freshness"])}`));
+      provenance.append(
+        node("p", "meta", `Freshness: ${text(job["freshness"])}`),
+      );
+    if (detail) body.append(detail);
     const links = node("div", "links");
     const posting = link("Open posting", job["applicationUrl"], "action-link");
     const sourceLink = link(
@@ -419,29 +481,32 @@ export function startDiscoveryApp(): App {
       node("p", "category", "Event"),
     );
     body.append(heading);
+    body.append(organization(text(event["host"]), text(event["venue"])));
     body.append(
-      node("p", "identity", text(event["host"])),
-      node("p", "location", text(event["venue"])),
-    );
-    body.append(
-      node("p", "detail", text(event["dateOrCadence"]) || "Date not stated"),
+      node(
+        "p",
+        "detail",
+        eventSchedule(text(event["dateOrCadence"])) || "Date not stated",
+      ),
     );
     const detail = details([
+      ["Date as listed", text(event["dateOrCadence"])],
       ["Next date", text(event["nextDate"]) || "Unknown"],
       ["Audience", text(event["audience"])],
       ["Type", text(event["type"])],
     ]);
-    if (detail) body.append(detail);
     // The legacy Events service stamps artifact generation as checkedAt.
     // Neither shortlist nor subsequent searches prove a source observation.
     const source = event.source;
-    body.append(
+    const provenance = detail ?? body;
+    provenance.append(
       node(
         "p",
         "meta",
         `Source: ${text(source?.["organization"]) || text(event["host"]) || "Unknown"} · Checked: Unknown`,
       ),
     );
+    if (detail) body.append(detail);
     const links = node("div", "links");
     const organizer = link(
       "Confirm with organizer",

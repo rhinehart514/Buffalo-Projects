@@ -141,6 +141,26 @@ async function host(
 }
 
 describe("generated discovery App through the standard host bridge", () => {
+  it("formats calendar dates without changing listed clock times and retains the original schedule", async () => {
+    const raw = "2026-10-07 9:00 AM to 2:30 PM";
+    const { dom } = await host(
+      toolResult({ events: [{ ...fixtureEvent, dateOrCadence: raw }] }),
+    );
+    expect(dom.window.document.querySelector(".detail")!.textContent).toBe(
+      "Wed, Oct 7, 2026 · 9:00 AM to 2:30 PM",
+    );
+    expect(
+      dom.window.document.querySelector("details dl")!.textContent,
+    ).toContain(raw);
+    const malformed = await host(
+      toolResult({
+        events: [{ ...fixtureEvent, dateOrCadence: "2026-02-30 9:00 AM" }],
+      }),
+    );
+    expect(
+      malformed.dom.window.document.querySelector(".detail")!.textContent,
+    ).toBe("2026-02-30 9:00 AM");
+  });
   it("renders mixed real results, preserves unknown observations, and opens only clicked canonical links", async () => {
     const { dom, sent } = await host();
     const document = dom.window.document;
