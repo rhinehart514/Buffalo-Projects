@@ -2510,6 +2510,24 @@
       "builderFit": 2.99
     },
     {
+      "id": "buffalo-projects-opening-20261013",
+      "name": "Buffalo Projects Opening Night",
+      "eventFamily": "Buffalo Projects Opening Night",
+      "type": "opening celebration",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-13 6:00 PM to 9:00 PM",
+      "host": "Buffalo Projects",
+      "venue": "469 Franklin Street, Buffalo, NY",
+      "audience": "anyone curious about what Buffalo is building; no project needed",
+      "sourceUrl": "https://buffaloprojects.com/cohorts/october-13",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-13",
+      "isRecurring": false,
+      "feedId": null
+    },
+    {
       "id": "bocc-20261020",
       "name": "Buffalo Open Coffee Club",
       "eventFamily": "Buffalo Open Coffee Club",
