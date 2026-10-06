@@ -240,6 +240,8 @@ export function startDiscoveryApp(): App {
   const coverage = document.getElementById("coverage")!;
   const filters = document.getElementById("filters")!;
   const form = document.querySelector<HTMLFormElement>("#search-form")!;
+  const refinement =
+    document.querySelector<HTMLDetailsElement>("#refine-search")!;
   const kindInput = document.querySelector<HTMLSelectElement>("#kind")!;
   const queryInput = document.querySelector<HTMLInputElement>("#query")!;
   const search = document.querySelector<HTMLButtonElement>("#search")!;
@@ -265,6 +267,7 @@ export function startDiscoveryApp(): App {
   function message(value: string, error = false): void {
     status.textContent = value;
     status.setAttribute("data-error", String(error));
+    if (error) refinement.open = true;
   }
   function labeledInput(
     label: string,
@@ -359,21 +362,19 @@ export function startDiscoveryApp(): App {
   }
   function renderJob(job: DiscoveryJob): HTMLElement {
     const row = node("li", "result");
-    const body = node("div");
+    row.dataset["kind"] = "job";
+    const body = node("div", "result-body");
     const source = job.source;
     const location = job.location;
-    body.append(
-      node("p", "category", "Job"),
+    const heading = node("div", "result-heading");
+    heading.append(
       node("h2", "", text(job["title"]) || "Untitled opening"),
+      node("p", "category", "Job"),
     );
+    body.append(heading);
     body.append(
-      node(
-        "p",
-        "meta",
-        [text(job["employer"]), text(location?.["display"])]
-          .filter(Boolean)
-          .join(" · "),
-      ),
+      node("p", "identity", text(job["employer"])),
+      node("p", "location", text(location?.["display"])),
     );
     body.append(node("p", "detail", payText(job)));
     const mode = job.attributes?.workMode;
@@ -397,7 +398,7 @@ export function startDiscoveryApp(): App {
     if (text(job["freshness"]))
       body.append(node("p", "meta", `Freshness: ${text(job["freshness"])}`));
     const links = node("div", "links");
-    const posting = link("Open posting", job["applicationUrl"]);
+    const posting = link("Open posting", job["applicationUrl"], "action-link");
     const sourceLink = link(
       "Credited source",
       source?.["sourceUrl"],
@@ -410,17 +411,17 @@ export function startDiscoveryApp(): App {
   }
   function renderEvent(event: DiscoveryEvent): HTMLElement {
     const row = node("li", "result");
-    const body = node("div");
-    body.append(
-      node("p", "category", "Event"),
+    row.dataset["kind"] = "event";
+    const body = node("div", "result-body");
+    const heading = node("div", "result-heading");
+    heading.append(
       node("h2", "", text(event["name"]) || "Untitled event"),
+      node("p", "category", "Event"),
     );
+    body.append(heading);
     body.append(
-      node(
-        "p",
-        "meta",
-        [text(event["host"]), text(event["venue"])].filter(Boolean).join(" · "),
-      ),
+      node("p", "identity", text(event["host"])),
+      node("p", "location", text(event["venue"])),
     );
     body.append(
       node("p", "detail", text(event["dateOrCadence"]) || "Date not stated"),
@@ -442,7 +443,11 @@ export function startDiscoveryApp(): App {
       ),
     );
     const links = node("div", "links");
-    const organizer = link("Confirm with organizer", event["sourceUrl"]);
+    const organizer = link(
+      "Confirm with organizer",
+      event["sourceUrl"],
+      "action-link",
+    );
     const detailLink = link("Event details", event["detailUrl"], "source-link");
     if (organizer) links.append(organizer);
     if (detailLink) links.append(detailLink);
@@ -455,6 +460,7 @@ export function startDiscoveryApp(): App {
       ...data.events.map(renderEvent),
     );
     const returned = data.jobs.length + data.events.length;
+    if (!returned) refinement.open = true;
     const total = count(data.pagination?.["totalMatching"]);
     message(
       returned

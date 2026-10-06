@@ -15,7 +15,9 @@ import { AgentJobSchema, toAgentJob } from "@/services/jobsMcpService";
 import { todayIso } from "@/time/buffaloDate";
 
 export const discoveryAppResourceUri =
-  "ui://buffalo-projects/discovery/v1.html";
+  "ui://buffalo-projects/discovery/v2.html";
+// Hosts cache UI by URI. Bump this version when publishing changed visual bytes.
+const legacyDiscoveryAppResourceUri = "ui://buffalo-projects/discovery/v1.html";
 const ids = z.array(z.string().min(1).max(512)).max(10).optional();
 
 /** Only references cross the model → renderer boundary, never invented records. */
@@ -61,35 +63,39 @@ export interface DiscoveryAppOptions {
 }
 
 export function registerDiscoveryAppResource(server: McpServer): void {
-  server.registerResource(
-    "buffalo-discovery",
-    discoveryAppResourceUri,
-    {
-      title: "Buffalo Projects opportunities",
-      description:
-        "Source-backed Jobs and Events shortlist. No external network requests.",
-      mimeType: "text/html;profile=mcp-app",
-    },
-    () => ({
-      contents: [
-        {
-          uri: discoveryAppResourceUri,
-          mimeType: "text/html;profile=mcp-app",
-          text: discoveryCardHtml,
-          _meta: {
-            ui: {
-              prefersBorder: true,
-              csp: {
-                connectDomains: [],
-                resourceDomains: [],
-                frameDomains: [],
+  for (const uri of [discoveryAppResourceUri, legacyDiscoveryAppResourceUri]) {
+    server.registerResource(
+      uri === discoveryAppResourceUri
+        ? "buffalo-discovery"
+        : "buffalo-discovery-v1",
+      uri,
+      {
+        title: "Buffalo Projects opportunities",
+        description:
+          "Source-backed Jobs and Events shortlist. No external network requests.",
+        mimeType: "text/html;profile=mcp-app",
+      },
+      () => ({
+        contents: [
+          {
+            uri,
+            mimeType: "text/html;profile=mcp-app",
+            text: discoveryCardHtml,
+            _meta: {
+              ui: {
+                prefersBorder: true,
+                csp: {
+                  connectDomains: [],
+                  resourceDomains: [],
+                  frameDomains: [],
+                },
               },
             },
           },
-        },
-      ],
-    }),
-  );
+        ],
+      }),
+    );
+  }
 }
 
 export function registerDiscoveryAppTools(

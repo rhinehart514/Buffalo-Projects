@@ -145,6 +145,9 @@ describe("generated discovery App through the standard host bridge", () => {
     const { dom, sent } = await host();
     const document = dom.window.document;
     expect(document.querySelectorAll(".result")).toHaveLength(2);
+    expect(
+      document.querySelector<HTMLDetailsElement>("#refine-search")!.open,
+    ).toBe(false);
     expect(document.body.textContent).toContain("Checked: Unknown");
     expect(document.body.textContent).toContain("Tuesday, 6–9 pm Eastern");
     expect(
@@ -399,6 +402,10 @@ describe("generated discovery App through the standard host bridge", () => {
       "No current opportunities matched",
     );
     expect(document.body.textContent).toContain("no longer available");
+    const refinement =
+      document.querySelector<HTMLDetailsElement>("#refine-search")!;
+    expect(refinement.open).toBe(true);
+    refinement.open = false;
     notify(
       "ui/notifications/tool-result",
       toolResult({ jobs: ["invalid-record"] }),
@@ -409,6 +416,7 @@ describe("generated discovery App through the standard host bridge", () => {
       ),
     );
     respond(() => new Error("fixture failure"));
+    refinement.open = false;
     document
       .querySelector<HTMLFormElement>("form")!
       .dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
@@ -420,6 +428,7 @@ describe("generated discovery App through the standard host bridge", () => {
     expect(document.querySelector<HTMLButtonElement>("#search")!.disabled).toBe(
       false,
     );
+    expect(refinement.open).toBe(true);
   });
   it("uses content JSON as fallback and pages Events with dates and organizer", async () => {
     const { dom, sent, respond } = await host({

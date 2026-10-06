@@ -7,7 +7,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
-export const discoveryResourceUri = "ui://buffalo-projects/discovery/v1.html";
+export const discoveryResourceUri = "ui://buffalo-projects/discovery/v2.html";
 export const publicToolNames = [
   "find_what_matters",
   "network_find_organization",

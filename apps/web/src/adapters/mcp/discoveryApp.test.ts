@@ -121,6 +121,30 @@ describe("decoupled discovery MCP App", () => {
         .success,
     ).toBe(false);
   });
+  it("advertises corrected visual bytes on v2 while retaining v1 resource reads", async () => {
+    const client = await connected();
+    expect(discoveryAppResourceUri).toBe(
+      "ui://buffalo-projects/discovery/v2.html",
+    );
+    const current = await client.readResource({ uri: discoveryAppResourceUri });
+    const legacy = await client.readResource({
+      uri: "ui://buffalo-projects/discovery/v1.html",
+    });
+    const currentContent = current.contents[0];
+    const legacyContent = legacy.contents[0];
+    if (
+      !currentContent ||
+      !legacyContent ||
+      !("text" in currentContent) ||
+      !("text" in legacyContent)
+    ) {
+      throw new Error("Expected text resources");
+    }
+    expect(currentContent.text).toContain("Pay unknown");
+    expect(currentContent.text).not.toContain("Pay not disclosed");
+    expect(legacyContent.text).toBe(currentContent.text);
+    expect(legacyContent.uri).toBe("ui://buffalo-projects/discovery/v1.html");
+  });
   it("links only the renderer, preserving the six existing search/detail/source tools", async () => {
     const client = await connected();
     const { tools } = await client.listTools();
