@@ -44,7 +44,6 @@ export const projectPartSchema = z
 export type ProjectPart = z.infer<typeof projectPartSchema>;
 
 export const moveStatusSchema = z.enum(["open", "tasked", "done", "dropped"]);
-export type MoveStatus = z.infer<typeof moveStatusSchema>;
 
 /** A proposed action on a Project, tied to the Project goals it serves. */
 export const nextMoveSchema = z
