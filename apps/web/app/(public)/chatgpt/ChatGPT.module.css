@@ -90,3 +90,21 @@
   line-height: 22px;
   color: var(--bp-text-muted);
 }
+.primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 12px;
+  background: #51abf6;
+  color: #0b1b2b;
+  font-size: 16px;
+  font-weight: 600;
+}
+.primary:hover {
+  background: #3d9cec;
+}
+.note strong {
+  color: var(--bp-text);
+  font-weight: 600;
+}
