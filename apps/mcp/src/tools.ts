@@ -19,6 +19,9 @@ import {
 import { realScanRoot, redactedRootLabel } from "./security.js";
 import {
   addProjectsInputSchema,
+  agentTaskDecideInputSchema,
+  agentTaskListInputSchema,
+  agentTaskRequestInputSchema,
   authStatusInputSchema,
   buildEvidenceGraphInputSchema,
   buildResumeBriefInputSchema,
@@ -29,6 +32,11 @@ import {
   listWorkInputSchema,
   previewProjectWritesInputSchema,
   previewWorkEntryInputSchema,
+  projectBriefInputSchema,
+  projectFocusInputSchema,
+  projectModelChangeInputSchema,
+  projectModelReadInputSchema,
+  projectReferenceSchema,
   refreshProjectsInputSchema,
   requestVouchInputSchema,
   saveWorkInputSchema,
@@ -116,6 +124,96 @@ interface ProjectUpdateBody {
 interface UpdatedProjectResponse {
   project: unknown;
 }
+
+// Project model responses. Only the fields the MCP tools act on are pinned;
+// everything else passes through to the agent unchanged.
+const projectContextSchema = z.looseObject({
+  reference: projectReferenceSchema,
+});
+
+const projectBriefResponseSchema = z.looseObject({
+  text: z.string(),
+  context: projectContextSchema,
+});
+
+const projectModelResponseSchema = z.looseObject({
+  context: projectContextSchema,
+  model: z.looseObject({ revision: z.number().int().min(0) }),
+});
+
+const projectFocusResponseSchema = z.looseObject({
+  sessions: z.array(z.looseObject({ sessionId: z.string() })),
+  overlaps: z.array(
+    z.looseObject({ sessionIds: z.array(z.string()), path: z.string() }),
+  ),
+});
+
+const agentTaskSchema = z.looseObject({
+  id: z.string(),
+  status: z.string(),
+  revision: z.number().int().min(0),
+});
+
+const agentTasksResponseSchema = z.object({ tasks: z.array(agentTaskSchema) });
+const agentTaskResponseSchema = z.object({ task: agentTaskSchema });
+
+const projectConnectionsResponseSchema = z.object({
+  connections: z.array(
+    z.looseObject({
+      id: z.string(),
+      builderId: z.string(),
+      runner: z.string(),
+      label: z.string(),
+      repos: z.array(z.string()),
+    }),
+  ),
+});
+
+/**
+ * One hosted JSON call. Bodies go through JSON.stringify, which drops
+ * undefined fields, so optional inputs are omitted rather than sent as null.
+ * Errors carry the server's detail so the agent can say
+ * exactly why a write was refused (wrong revision, read-only access, rule).
+ */
+async function hostedJson<Result extends z.ZodType>(
+  path: string,
+  action: string,
+  schema: Result,
+  postBody?: string,
+): Promise<z.output<Result>> {
+  const response = await hostedFetch(
+    path,
+    postBody === undefined
+      ? {}
+      : {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: postBody,
+        },
+  );
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw hostedRequestError(response, action, detail || undefined);
+  }
+  return schema.parse(await response.json());
+}
+
+function projectQuery(projectId: string, sessionId?: string) {
+  const params = new URLSearchParams({ projectId });
+  if (sessionId) params.set("sessionId", sessionId);
+  return params.toString();
+}
+
+function readProjectModel(projectId: string) {
+  return hostedJson(
+    `/api/project-model?${projectQuery(projectId)}`,
+    "read the Project model",
+    projectModelResponseSchema,
+  );
+}
+
+const OWNER_RULE =
+  "Sending, publishing, and money actions require the Project owner: this tool never sends messages, publishes, or spends on the owner's behalf.";
 
 export const buffaloTools = {
   "buffalo.auth_status": {
@@ -440,7 +538,7 @@ export const buffaloTools = {
       const response = await hostedFetch(
         `/api/builder/projects/${encodeURIComponent(input.projectId)}`,
         {
-          method: "PATCH",
+          method: "PUT",
           headers: {
             "content-type": "application/json",
           },
@@ -457,6 +555,168 @@ export const buffaloTools = {
       }
       const result: UpdatedProjectResponse = await response.json();
       return result;
+    },
+  },
+  "buffalo.project_brief": {
+    description: `Read the start-of-session brief for one Project by projectId: the owners' ambition, goals with current vs target numbers, parts and their gaps, open next moves, who else is working on it right now, and open agent tasks. Returns the rendered text plus the structured model. Read-only. Call this before working on a Project. ${OWNER_RULE}`,
+    handler: (input: z.infer<typeof projectBriefInputSchema>) =>
+      hostedJson(
+        `/api/project-model/brief?${projectQuery(input.projectId, input.sessionId)}`,
+        "read the Project brief",
+        projectBriefResponseSchema,
+      ),
+  },
+  "buffalo.project_model_read": {
+    description: `Read one Project's model by projectId: ambition, goals, parts, next moves, its revision number, and whether you have edit or read access. Read-only. ${OWNER_RULE}`,
+    handler: (input: z.infer<typeof projectModelReadInputSchema>) =>
+      readProjectModel(input.projectId),
+  },
+  "buffalo.project_model_change": {
+    description: `Change one Project's model by projectId with a list of changes: setGoal, observeGoal, removeGoal, setPart, removePart, proposeMove, closeMove, setAmbition. Reads the current revision itself and retries once if someone else changed the model first. Owners can make any change; a collaborator with read access can only proposeMove. Changes the shared model the owners see, so make changes the Builder asked for or agreed to. ${OWNER_RULE}`,
+    handler: async (input: z.infer<typeof projectModelChangeInputSchema>) => {
+      for (let attempt = 1; ; attempt += 1) {
+        const current = await readProjectModel(input.projectId);
+        const response = await hostedFetch("/api/project-model", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            project: current.context.reference,
+            expectedRevision: current.model.revision,
+            changes: input.changes,
+          }),
+        });
+        if (response.status === 409 && attempt < 2) {
+          continue;
+        }
+        if (!response.ok) {
+          const detail = await response.text().catch(() => "");
+          throw hostedRequestError(
+            response,
+            "change the Project model",
+            detail || undefined,
+          );
+        }
+        return {
+          ...projectModelResponseSchema.parse(await response.json()),
+          attempts: attempt,
+        };
+      }
+    },
+  },
+  "buffalo.project_focus": {
+    description: `Report what this agent session is working on in one Project (summary, file paths, part, goals) so the owners and other agents can see it. Returns every active session on the Project and any file paths two sessions are both touching. Call at session start and when focus changes. ${OWNER_RULE}`,
+    handler: async (input: z.infer<typeof projectFocusInputSchema>) => {
+      const { context } = await readProjectModel(input.projectId);
+      return hostedJson(
+        "/api/project-model/focus",
+        "report this session's focus",
+        projectFocusResponseSchema,
+        JSON.stringify({
+          project: context.reference,
+          focus: {
+            sessionId: input.sessionId,
+            agent: input.agent,
+            summary: input.summary,
+            paths: input.paths ?? [],
+            partId: input.partId,
+            goalIds: input.goalIds ?? [],
+          },
+        }),
+      );
+    },
+  },
+  "buffalo.agent_task_list": {
+    description: `List the agent tasks on one Project by projectId, with each task's status (proposed, started, returned, accepted, rejected, failed, cancelled) and revision. Read-only. ${OWNER_RULE}`,
+    handler: (input: z.infer<typeof agentTaskListInputSchema>) =>
+      hostedJson(
+        `/api/agent-tasks?${projectQuery(input.projectId)}`,
+        "list the Project's agent tasks",
+        agentTasksResponseSchema,
+      ),
+  },
+  "buffalo.agent_task_request": {
+    description: `Propose sending one open next move on a Project to an owner's connected cloud agent (by connectionId and owner/name repo). This only creates a proposed task: nothing runs until the owner who connected that agent starts it. ${OWNER_RULE}`,
+    handler: async (input: z.infer<typeof agentTaskRequestInputSchema>) => {
+      const { context } = await readProjectModel(input.projectId);
+      const { connections } = await hostedJson(
+        `/api/agent-connections/project?${projectQuery(input.projectId)}`,
+        "list the Project's agent connections",
+        projectConnectionsResponseSchema,
+      );
+      const connection = connections.find(
+        (candidate) => candidate.id === input.connectionId,
+      );
+      if (!connection) {
+        throw new Error(
+          `No agent connection ${input.connectionId} on this Project. Available: ${
+            connections.map((candidate) => `${candidate.id} (${candidate.label})`).join(", ") ||
+            "none — an owner connects one in Buffalo settings"
+          }.`,
+        );
+      }
+      return hostedJson(
+        "/api/agent-tasks",
+        "request the agent task",
+        agentTaskResponseSchema,
+        JSON.stringify({
+          project: context.reference,
+          moveId: input.moveId,
+          connectionOwnerId: connection.builderId,
+          connectionId: connection.id,
+          repo: input.repo,
+          note: input.note,
+        }),
+      );
+    },
+  },
+  "buffalo.agent_task_decide": {
+    description: `Move one agent task on a Project forward: start, cancel, accept, reject, or returned (with the artifactUrl of the agent's result, such as a pull request). Starting runs a cloud agent on the connecting owner's account, and accepting marks the result as taken, so only do either when that owner asked for it. Reads the task's revision itself when expectedRevision is omitted. ${OWNER_RULE}`,
+    handler: async (input: z.infer<typeof agentTaskDecideInputSchema>) => {
+      const { context } = await readProjectModel(input.projectId);
+      let expectedRevision = input.expectedRevision;
+      if (expectedRevision === undefined) {
+        const { tasks } = await hostedJson(
+          `/api/agent-tasks?${projectQuery(input.projectId)}`,
+          "read the agent task",
+          agentTasksResponseSchema,
+        );
+        const task = tasks.find((candidate) => candidate.id === input.taskId);
+        if (!task) {
+          throw new Error(`No agent task ${input.taskId} on this Project.`);
+        }
+        expectedRevision = task.revision;
+      }
+      const base = {
+        project: context.reference,
+        taskId: input.taskId,
+        expectedRevision,
+      };
+      let body: string;
+      if (input.decision === "returned") {
+        if (!input.artifactUrl) {
+          throw new Error(
+            "A returned decision needs artifactUrl: the public link to the agent's result.",
+          );
+        }
+        body = JSON.stringify({
+          ...base,
+          decision: "returned",
+          artifactUrl: input.artifactUrl,
+          summary: input.summary,
+        });
+      } else {
+        body = JSON.stringify({
+          ...base,
+          decision: input.decision,
+          note: input.note,
+        });
+      }
+      return hostedJson(
+        "/api/agent-tasks/decide",
+        `${input.decision} the agent task`,
+        agentTaskResponseSchema,
+        body,
+      );
     },
   },
 } as const;
