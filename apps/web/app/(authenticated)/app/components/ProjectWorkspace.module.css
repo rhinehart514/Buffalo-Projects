@@ -114,6 +114,13 @@
   border-top: 1px solid hsl(var(--border));
   padding-top: 32px;
 }
+.viewTabs {
+  margin-bottom: 32px;
+}
+.viewPanel {
+  border-top: 1px solid hsl(var(--border));
+  padding-top: 32px;
+}
 .main,
 .context {
   min-width: 0;

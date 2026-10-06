@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withHostedRequestContext } from "./context";
+import { projectModelChangeInputSchema } from "./schemas";
 import { buffaloTools } from "./tools";
 
 afterEach(() => {
@@ -152,5 +153,333 @@ describe("MCP capability surface", () => {
       handle: "builder",
       url: "https://buffalo.test/b/builder",
     });
+  });
+});
+
+const hosted = { baseUrl: "https://buffalo.test", token: "builder-token" };
+
+interface RecordedCall {
+  method: string;
+  path: string;
+  search: URLSearchParams;
+  body: string;
+}
+
+/** Routes fetch by "METHOD /path" and records every call in order. */
+function stubHosted(
+  routes: Record<string, (call: RecordedCall) => Response>,
+): RecordedCall[] {
+  const calls: RecordedCall[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      const url = new URL(String(input));
+      const call = {
+        method: init?.method ?? "GET",
+        path: url.pathname,
+        search: url.searchParams,
+        body: String(init?.body ?? ""),
+      };
+      calls.push(call);
+      const route = routes[`${call.method} ${call.path}`];
+      return route
+        ? route(call)
+        : Response.json({ error: "unexpected" }, { status: 500 });
+    }),
+  );
+  return calls;
+}
+
+const reference = { ownerId: "owner-1", projectId: "project-1" };
+
+function modelResponse(revision: number) {
+  return Response.json({
+    context: { reference, title: "Buffalo", access: "edit", ownerIds: ["owner-1"] },
+    model: { ...reference, revision, ambition: null, goals: [], parts: [], moves: [] },
+  });
+}
+
+describe("buffalo.update_project", () => {
+  it("sends PUT with the fields the project route accepts", async () => {
+    const calls = stubHosted({
+      "PUT /api/builder/projects/project-1": () =>
+        Response.json({ project: { id: "project-1" } }),
+    });
+    const result = await withHostedRequestContext(hosted, () =>
+      buffaloTools["buffalo.update_project"].handler({
+        projectId: "project-1",
+        currentAsk: "Intro to a Buffalo design partner",
+        evidenceUrls: ["https://example.com/demo"],
+      }),
+    );
+    expect(result).toEqual({ project: { id: "project-1" } });
+    expect(calls).toHaveLength(1);
+    expect(JSON.parse(calls[0]?.body ?? "")).toEqual({
+      currentAsk: "Intro to a Buffalo design partner",
+      evidenceBindings: { customUrls: ["https://example.com/demo"] },
+    });
+  });
+});
+
+describe("Project model tools", () => {
+  it("reads the brief by projectId and passes the session through", async () => {
+    const calls = stubHosted({
+      "GET /api/project-model/brief": () =>
+        Response.json({
+          text: "Buffalo — goal: 10 paying orgs",
+          context: { reference, title: "Buffalo", access: "edit", ownerIds: ["owner-1"] },
+          model: { revision: 3 },
+          presence: { sessions: [], overlaps: [] },
+          tasks: [],
+          names: {},
+        }),
+    });
+    const brief = await withHostedRequestContext(hosted, () =>
+      buffaloTools["buffalo.project_brief"].handler({
+        projectId: "project-1",
+        sessionId: "session-1",
+      }),
+    );
+    expect(brief.text).toBe("Buffalo — goal: 10 paying orgs");
+    expect(brief.context.reference).toEqual(reference);
+    expect(calls[0]?.search.get("projectId")).toBe("project-1");
+    expect(calls[0]?.search.get("sessionId")).toBe("session-1");
+  });
+
+  it("changes the model at the current revision under the resolved owner", async () => {
+    const calls = stubHosted({
+      "GET /api/project-model": () => modelResponse(4),
+      "POST /api/project-model": () => modelResponse(5),
+    });
+    const move = { id: "move-1", text: "Ship the jobs report", goalIds: ["goal-1"] };
+    const result = await withHostedRequestContext(hosted, () =>
+      buffaloTools["buffalo.project_model_change"].handler({
+        projectId: "project-1",
+        changes: [{ kind: "proposeMove", move }],
+      }),
+    );
+    expect(result.model.revision).toBe(5);
+    expect(result.attempts).toBe(1);
+    expect(JSON.parse(calls[1]?.body ?? "")).toEqual({
+      project: reference,
+      expectedRevision: 4,
+      changes: [{ kind: "proposeMove", move }],
+    });
+  });
+
+  it("re-reads the revision and retries once after a 409", async () => {
+    let reads = 0;
+    let writes = 0;
+    const calls = stubHosted({
+      "GET /api/project-model": () => {
+        reads += 1;
+        return modelResponse(reads === 1 ? 4 : 6);
+      },
+      "POST /api/project-model": () => {
+        writes += 1;
+        return writes === 1
+          ? Response.json({ error: "This Project model changed." }, { status: 409 })
+          : modelResponse(7);
+      },
+    });
+    const result = await withHostedRequestContext(hosted, () =>
+      buffaloTools["buffalo.project_model_change"].handler({
+        projectId: "project-1",
+        changes: [{ kind: "setAmbition", text: "Default way Buffalo gets things done" }],
+      }),
+    );
+    expect(result.attempts).toBe(2);
+    const posts = calls.filter((call) => call.method === "POST");
+    expect(posts.map((call) => JSON.parse(call.body).expectedRevision)).toEqual([4, 6]);
+  });
+
+  it("stops after the second 409 and surfaces the server message", async () => {
+    stubHosted({
+      "GET /api/project-model": () => modelResponse(4),
+      "POST /api/project-model": () =>
+        Response.json({ error: "This Project model changed." }, { status: 409 }),
+    });
+    await expect(
+      withHostedRequestContext(hosted, () =>
+        buffaloTools["buffalo.project_model_change"].handler({
+          projectId: "project-1",
+          changes: [{ kind: "removeGoal", goalId: "goal-1" }],
+        }),
+      ),
+    ).rejects.toThrow("This Project model changed.");
+  });
+
+  it("rejects malformed ids and moves without a goal before any request", () => {
+    expect(
+      projectModelChangeInputSchema.safeParse({
+        projectId: "project 1",
+        changes: [{ kind: "removePart", partId: "part-1" }],
+      }).success,
+    ).toBe(false);
+    expect(
+      projectModelChangeInputSchema.safeParse({
+        projectId: "project-1",
+        changes: [{ kind: "proposeMove", move: { id: "m", text: "Do it", goalIds: [] } }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("reports focus under the owner reference from the model", async () => {
+    const calls = stubHosted({
+      "GET /api/project-model": () => modelResponse(1),
+      "POST /api/project-model/focus": () =>
+        Response.json({
+          sessions: [{ sessionId: "session-1" }, { sessionId: "session-2" }],
+          overlaps: [{ sessionIds: ["session-1", "session-2"], path: "apps/mcp" }],
+        }),
+    });
+    const presence = await withHostedRequestContext(hosted, () =>
+      buffaloTools["buffalo.project_focus"].handler({
+        projectId: "project-1",
+        sessionId: "session-1",
+        agent: "claude-code",
+        summary: "Adding Project model tools",
+        paths: ["apps/mcp"],
+      }),
+    );
+    expect(presence.overlaps).toHaveLength(1);
+    expect(JSON.parse(calls[1]?.body ?? "")).toEqual({
+      project: reference,
+      focus: {
+        sessionId: "session-1",
+        agent: "claude-code",
+        summary: "Adding Project model tools",
+        paths: ["apps/mcp"],
+        goalIds: [],
+      },
+    });
+  });
+});
+
+describe("Agent task tools", () => {
+  const connections = () =>
+    Response.json({
+      connections: [
+        {
+          id: "conn-1",
+          builderId: "owner-2",
+          runner: "claude-routine",
+          label: "Jacob's routine",
+          repos: ["rhinehart514/Buffalo-Projects"],
+        },
+      ],
+    });
+  const task = (status: string, revision: number) =>
+    Response.json({ task: { id: "task-1", status, revision } });
+
+  it("resolves the connection owner when proposing a task", async () => {
+    const calls = stubHosted({
+      "GET /api/project-model": () => modelResponse(2),
+      "GET /api/agent-connections/project": connections,
+      "POST /api/agent-tasks": () => task("proposed", 1),
+    });
+    const result = await withHostedRequestContext(hosted, () =>
+      buffaloTools["buffalo.agent_task_request"].handler({
+        projectId: "project-1",
+        moveId: "move-1",
+        connectionId: "conn-1",
+        repo: "rhinehart514/Buffalo-Projects",
+      }),
+    );
+    expect(result.task.status).toBe("proposed");
+    expect(JSON.parse(calls[2]?.body ?? "")).toEqual({
+      project: reference,
+      moveId: "move-1",
+      connectionOwnerId: "owner-2",
+      connectionId: "conn-1",
+      repo: "rhinehart514/Buffalo-Projects",
+    });
+  });
+
+  it("names the available connections when the requested one is missing", async () => {
+    stubHosted({
+      "GET /api/project-model": () => modelResponse(2),
+      "GET /api/agent-connections/project": connections,
+    });
+    await expect(
+      withHostedRequestContext(hosted, () =>
+        buffaloTools["buffalo.agent_task_request"].handler({
+          projectId: "project-1",
+          moveId: "move-1",
+          connectionId: "conn-9",
+          repo: "rhinehart514/Buffalo-Projects",
+        }),
+      ),
+    ).rejects.toThrow("conn-1 (Jacob's routine)");
+  });
+
+  it("lists tasks by projectId", async () => {
+    const calls = stubHosted({
+      "GET /api/agent-tasks": () =>
+        Response.json({ tasks: [{ id: "task-1", status: "proposed", revision: 1 }] }),
+    });
+    const result = await withHostedRequestContext(hosted, () =>
+      buffaloTools["buffalo.agent_task_list"].handler({ projectId: "project-1" }),
+    );
+    expect(result.tasks).toHaveLength(1);
+    expect(calls[0]?.search.get("projectId")).toBe("project-1");
+  });
+
+  it("reads the task revision when none is given and sends the decision", async () => {
+    const calls = stubHosted({
+      "GET /api/project-model": () => modelResponse(2),
+      "GET /api/agent-tasks": () =>
+        Response.json({ tasks: [{ id: "task-1", status: "proposed", revision: 3 }] }),
+      "POST /api/agent-tasks/decide": () => task("started", 4),
+    });
+    const result = await withHostedRequestContext(hosted, () =>
+      buffaloTools["buffalo.agent_task_decide"].handler({
+        projectId: "project-1",
+        taskId: "task-1",
+        decision: "start",
+      }),
+    );
+    expect(result.task.status).toBe("started");
+    expect(JSON.parse(calls[2]?.body ?? "")).toEqual({
+      project: reference,
+      taskId: "task-1",
+      expectedRevision: 3,
+      decision: "start",
+    });
+  });
+
+  it("sends a returned result with its artifact and refuses one without", async () => {
+    const calls = stubHosted({
+      "GET /api/project-model": () => modelResponse(2),
+      "POST /api/agent-tasks/decide": () => task("returned", 5),
+    });
+    await withHostedRequestContext(hosted, () =>
+      buffaloTools["buffalo.agent_task_decide"].handler({
+        projectId: "project-1",
+        taskId: "task-1",
+        decision: "returned",
+        expectedRevision: 4,
+        artifactUrl: "https://github.com/rhinehart514/Buffalo-Projects/pull/1",
+        summary: "Opened the PR",
+      }),
+    );
+    expect(JSON.parse(calls[1]?.body ?? "")).toEqual({
+      project: reference,
+      taskId: "task-1",
+      expectedRevision: 4,
+      decision: "returned",
+      artifactUrl: "https://github.com/rhinehart514/Buffalo-Projects/pull/1",
+      summary: "Opened the PR",
+    });
+    await expect(
+      withHostedRequestContext(hosted, () =>
+        buffaloTools["buffalo.agent_task_decide"].handler({
+          projectId: "project-1",
+          taskId: "task-1",
+          decision: "returned",
+          expectedRevision: 4,
+        }),
+      ),
+    ).rejects.toThrow("needs artifactUrl");
   });
 });

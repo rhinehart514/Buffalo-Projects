@@ -22,6 +22,9 @@ import { profileCardResourceUri } from "./constants.js";
 import { buffaloPrompts } from "./resources.js";
 import {
   addProjectsInputSchema,
+  agentTaskDecideInputSchema,
+  agentTaskListInputSchema,
+  agentTaskRequestInputSchema,
   authStatusInputSchema,
   buildEvidenceGraphInputSchema,
   buildResumeBriefInputSchema,
@@ -33,6 +36,10 @@ import {
   listWorkInputSchema,
   previewProjectWritesInputSchema,
   previewWorkEntryInputSchema,
+  projectBriefInputSchema,
+  projectFocusInputSchema,
+  projectModelChangeInputSchema,
+  projectModelReadInputSchema,
   refreshProjectsInputSchema,
   requestVouchInputSchema,
   saveWorkInputSchema,
@@ -64,6 +71,7 @@ function toolRegistration<Schema extends z.ZodObject<z.ZodRawShape>, Result>({
   title,
   schema,
   readOnly,
+  destructive,
   localOnly = false,
   run,
   summary,
@@ -72,6 +80,7 @@ function toolRegistration<Schema extends z.ZodObject<z.ZodRawShape>, Result>({
   title: string;
   schema: Schema;
   readOnly?: boolean;
+  destructive?: boolean;
   localOnly?: boolean;
   run: (input: z.output<Schema>) => Result | Promise<Result>;
   summary?: (result: Awaited<Result>, input: z.output<Schema>) => string;
@@ -85,7 +94,12 @@ function toolRegistration<Schema extends z.ZodObject<z.ZodRawShape>, Result>({
           title,
           description: buffaloTools[name].description,
           inputSchema: schema.shape,
-          annotations: readOnly === undefined ? undefined : { readOnlyHint: readOnly },
+          annotations:
+            readOnly === undefined
+              ? undefined
+              : destructive === undefined
+                ? { readOnlyHint: readOnly }
+                : { readOnlyHint: readOnly, destructiveHint: destructive },
         },
         async (rawInput): Promise<ToolResult> => {
           const input = schema.parse(rawInput);
@@ -218,6 +232,47 @@ const toolRegistrations = [
     schema: updateProjectInputSchema, readOnly: false,
     run: (input) => buffaloTools["buffalo.update_project"].handler(input),
     summary: (_, input) => `✓ updated Project ${input.projectId}.`,
+  }),
+  toolRegistration({
+    name: "buffalo.project_brief", title: "Read Buffalo Project brief",
+    schema: projectBriefInputSchema, readOnly: true,
+    run: (input) => buffaloTools["buffalo.project_brief"].handler(input),
+    summary: (result) => result.text,
+  }),
+  toolRegistration({
+    name: "buffalo.project_model_read", title: "Read Buffalo Project model",
+    schema: projectModelReadInputSchema, readOnly: true,
+    run: (input) => buffaloTools["buffalo.project_model_read"].handler(input),
+  }),
+  toolRegistration({
+    name: "buffalo.project_model_change", title: "Change Buffalo Project model",
+    schema: projectModelChangeInputSchema, readOnly: false, destructive: false,
+    run: (input) => buffaloTools["buffalo.project_model_change"].handler(input),
+    summary: (result, input) => `✓ applied ${input.changes.length} change(s); Project model is now at revision ${result.model.revision}.`,
+  }),
+  toolRegistration({
+    name: "buffalo.project_focus", title: "Report Buffalo Project focus",
+    schema: projectFocusInputSchema, readOnly: false, destructive: false,
+    run: (input) => buffaloTools["buffalo.project_focus"].handler(input),
+    summary: (result) => `${result.sessions.length} active session(s) on this Project; ${result.overlaps.length} overlapping path(s).`,
+  }),
+  toolRegistration({
+    name: "buffalo.agent_task_list", title: "List Buffalo agent tasks",
+    schema: agentTaskListInputSchema, readOnly: true,
+    run: (input) => buffaloTools["buffalo.agent_task_list"].handler(input),
+    summary: (result) => `${result.tasks.length} agent task(s) on this Project.`,
+  }),
+  toolRegistration({
+    name: "buffalo.agent_task_request", title: "Propose Buffalo agent task",
+    schema: agentTaskRequestInputSchema, readOnly: false, destructive: false,
+    run: (input) => buffaloTools["buffalo.agent_task_request"].handler(input),
+    summary: (result) => `✓ proposed agent task ${result.task.id} (${result.task.status}). Nothing runs until the connecting owner starts it.`,
+  }),
+  toolRegistration({
+    name: "buffalo.agent_task_decide", title: "Decide Buffalo agent task",
+    schema: agentTaskDecideInputSchema, readOnly: false, destructive: true,
+    run: (input) => buffaloTools["buffalo.agent_task_decide"].handler(input),
+    summary: (result) => `✓ agent task ${result.task.id} is now ${result.task.status}.`,
   }),
 ];
 

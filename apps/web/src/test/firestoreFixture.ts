@@ -123,6 +123,24 @@ export function createFirestoreFixture() {
     runTransaction: async <T>(
       operation: (tx: typeof transaction) => Promise<T>,
     ) => operation(transaction),
+    getAll: async (...targets: Array<{ path: string }>) =>
+      targets.map((target) => snapshot(target.path)),
+    batch: () => {
+      const pending: Array<() => void> = [];
+      return {
+        delete: (target: { path: string }) => {
+          pending.push(() => transaction.delete(target));
+        },
+        set: (target: { path: string }, data: DocumentData) => {
+          pending.push(() => transaction.set(target, data));
+        },
+        commit: async () => {
+          for (const apply of pending) {
+            apply();
+          }
+        },
+      };
+    },
   } as Firestore;
 
   return {

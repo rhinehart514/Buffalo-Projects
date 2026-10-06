@@ -16,6 +16,7 @@ import {
   loginBaseUrl,
   readAuthToken,
   readConfig,
+  readState,
 } from "./cliWorkspace.js";
 import { boundedFetch } from "./http.js";
 
@@ -42,6 +43,7 @@ interface ProjectLite {
 interface SessionMarker {
   lastSha?: string;
   branch?: string;
+  sessionId?: string;
 }
 
 function isErrnoException(value: unknown): value is NodeJS.ErrnoException {
@@ -367,9 +369,16 @@ export async function logSessionCommand(options: CliOptions): Promise<number> {
   if (lastSuccessfulSha) {
     try {
       await mkdir(dirname(sessionMarkerPath()), { recursive: true });
+      // session.json also holds the agent session id from `buffalo brief`.
+      let existing: SessionMarker = {};
+      try {
+        existing = JSON.parse(await readFile(sessionMarkerPath(), "utf8"));
+      } catch {
+        existing = {};
+      }
       await writeFile(
         sessionMarkerPath(),
-        JSON.stringify({ lastSha: lastSuccessfulSha, branch }),
+        JSON.stringify({ ...existing, lastSha: lastSuccessfulSha, branch }),
         "utf8",
       );
     } catch {
@@ -393,6 +402,16 @@ export async function logSessionCommand(options: CliOptions): Promise<number> {
 // without clobbering other hooks. `--git` also installs a post-commit hook.
 const HOOK_SESSION_START = "buffalo context";
 const HOOK_STOP = "buffalo log-session --quiet";
+// Project-model coordination: installed when this folder has a Project.
+const HOOK_BRIEF = "buffalo brief";
+const HOOK_FOCUS = "buffalo focus";
+const BUFFALO_HOOK_COMMANDS = new Set([
+  HOOK_SESSION_START,
+  HOOK_STOP,
+  HOOK_BRIEF,
+  HOOK_FOCUS,
+]);
+const BUFFALO_HOOK_EVENTS = ["SessionStart", "Stop", "UserPromptSubmit"];
 
 function claudeSettingsPath(global: boolean): string {
   return global
@@ -403,6 +422,7 @@ function claudeSettingsPath(global: boolean): string {
 interface HookEntry {
   type?: string;
   command?: string;
+  timeout?: number;
 }
 interface HookGroup {
   matcher?: string;
@@ -459,17 +479,25 @@ async function installHooks(options: CliOptions): Promise<number> {
   }
 
   const hooks = (settings.hooks ??= {});
-  const ensure = (event: string, command: string) => {
+  const ensure = (event: string, command: string, timeout?: number) => {
     const groups = (hooks[event] ??= []);
     const already = groups.some((group) =>
       group.hooks?.some((hook) => hook.command === command),
     );
     if (!already) {
-      groups.push({ hooks: [{ type: "command", command }] });
+      groups.push({
+        hooks: [{ type: "command", command, timeout }],
+      });
     }
   };
   ensure("SessionStart", HOOK_SESSION_START);
   ensure("Stop", HOOK_STOP);
+  const state = await readState();
+  const projectLinked = Boolean(options.project ?? state?.projectId);
+  if (projectLinked) {
+    ensure("SessionStart", HOOK_BRIEF, 10);
+    ensure("UserPromptSubmit", HOOK_FOCUS, 5);
+  }
 
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, `${JSON.stringify(settings, null, 2)}\n`, "utf8");
@@ -477,12 +505,25 @@ async function installHooks(options: CliOptions): Promise<number> {
   const gitInstalled = options.git ? await installGitHook() : false;
 
   if (options.json) {
-    printJson({ ok: true, settings: path, gitHook: gitInstalled });
+    printJson({
+      ok: true,
+      settings: path,
+      gitHook: gitInstalled,
+      projectModel: projectLinked,
+    });
     return 0;
   }
   ok("Buffalo self-loop hooks installed", [
     `Claude Code settings: ${path}`,
     "SessionStart → your record is injected as memory",
+    ...(projectLinked
+      ? [
+          "SessionStart → the Project brief (goals, moves, who else is working)",
+          "UserPromptSubmit → this session reports its focus; overlaps and returned tasks surface",
+        ]
+      : [
+          "Project brief + focus hooks skipped — no Project in .buffalo/state.json (run `buffalo push`, then reinstall)",
+        ]),
     "Stop → this session's commits log themselves",
     ...(gitInstalled ? ["git post-commit → commits log on every commit"] : []),
     "Restart your Claude Code session to activate.",
@@ -497,15 +538,15 @@ async function uninstallHooks(options: CliOptions): Promise<number> {
     const settings = JSON.parse(await readFile(path, "utf8")) as HookSettings;
     const hooks = settings.hooks;
     if (hooks) {
-      for (const event of ["SessionStart", "Stop"]) {
+      for (const event of BUFFALO_HOOK_EVENTS) {
         const groups = hooks[event];
         if (Array.isArray(groups)) {
           hooks[event] = groups.filter(
             (group) =>
               !group.hooks?.some(
                 (hook) =>
-                  hook.command === HOOK_SESSION_START ||
-                  hook.command === HOOK_STOP,
+                  hook.command !== undefined &&
+                  BUFFALO_HOOK_COMMANDS.has(hook.command),
               ),
           );
           if (hooks[event]!.length === 0) {

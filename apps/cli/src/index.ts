@@ -16,6 +16,16 @@ import {
   logSessionCommand,
   recallCommand,
 } from "./recordCommands.js";
+import {
+  agentCommand,
+  briefCommand,
+  focusCommand,
+  goalCommand,
+  modelCommand,
+  moveCommand,
+  partCommand,
+  taskCommand,
+} from "./projectModelCommands.js";
 import { exportCommand, recordCommand, scanCommand } from "./scanCommands.js";
 import {
   captureProject,
@@ -138,6 +148,38 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
 
     if (command === "context") {
       return await contextCommand(options);
+    }
+
+    if (command === "brief") {
+      return await briefCommand(argv, options);
+    }
+
+    if (command === "focus") {
+      return await focusCommand([subcommand, ...rest].join(" "), options);
+    }
+
+    if (command === "goal") {
+      return await goalCommand(subcommand, rest, argv, options);
+    }
+
+    if (command === "part") {
+      return await partCommand(subcommand, rest, argv, options);
+    }
+
+    if (command === "model") {
+      return await modelCommand(subcommand, rest, options);
+    }
+
+    if (command === "move") {
+      return await moveCommand(subcommand, rest, argv, options);
+    }
+
+    if (command === "agent") {
+      return await agentCommand(subcommand, rest, argv, options);
+    }
+
+    if (command === "task") {
+      return await taskCommand(subcommand, rest, argv, options);
     }
 
     if (command === "recall") {

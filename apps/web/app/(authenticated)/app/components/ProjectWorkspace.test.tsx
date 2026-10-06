@@ -29,6 +29,14 @@ const mockedUseAppData = vi.mocked(useAppData);
 const originalAuthUser = mockAuth.currentUser;
 const fetchSpy = vi.spyOn(globalThis, "fetch");
 
+// The workspace also reads the Project brief for the Goals view; these tests
+// count only the record and Project-detail requests they exercise.
+function workspaceCalls() {
+  return fetchSpy.mock.calls.filter(
+    ([input]) => !String(input).startsWith("/api/project-model/brief"),
+  );
+}
+
 const project = {
   id: "project-1",
   builderId: "owner-1",
@@ -188,7 +196,7 @@ describe("ProjectWorkspace authored Work surface", () => {
     );
     await user.click(screen.getByRole("button", { name: "Save Project" }));
 
-    await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+    await waitFor(() => expect(workspaceCalls()).toHaveLength(1));
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/builder/projects/project-1",
       expect.objectContaining({
@@ -216,7 +224,7 @@ describe("ProjectWorkspace authored Work surface", () => {
     await user.click(screen.getByRole("button", { name: "Edit project" }));
     await user.click(screen.getByRole("button", { name: "Save Project" }));
 
-    await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+    await waitFor(() => expect(workspaceCalls()).toHaveLength(1));
     expect(
       screen.getByRole("region", { name: "Edit Project details" }),
     ).toBeVisible();
@@ -233,7 +241,7 @@ describe("ProjectWorkspace authored Work surface", () => {
       .setup()
       .click(screen.getByRole("button", { name: "Publish" }));
 
-    await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+    await waitFor(() => expect(workspaceCalls()).toHaveLength(1));
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/builder/projects/project-1",
       expect.objectContaining({
@@ -255,7 +263,7 @@ describe("ProjectWorkspace authored Work surface", () => {
     await user.type(composer, "Published the onboarding flow");
     await user.click(screen.getByRole("button", { name: "Add to record" }));
 
-    await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+    await waitFor(() => expect(workspaceCalls()).toHaveLength(1));
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/builder/work-entries",
       expect.objectContaining({
@@ -282,12 +290,86 @@ describe("ProjectWorkspace authored Work surface", () => {
       "A place to test the prototype",
     );
     await user.click(screen.getByRole("button", { name: "Save Project" }));
-    await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
-    expect(JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body))).toEqual({
+    await waitFor(() => expect(workspaceCalls()).toHaveLength(1));
+    expect(JSON.parse(String(workspaceCalls()[0]?.[1]?.body))).toEqual({
       title: project.title,
       description: project.description,
       currentAsk: "A place to test the prototype",
     });
+  });
+
+  it("opens on the Goals view when the Project brief loads", async () => {
+    mockedUseAppData.mockReturnValue(appData("owner-1"));
+    fetchSpy.mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            text: "brief",
+            context: {
+              reference: { ownerId: "owner-1", projectId: "project-1" },
+              title: "Neighborhood tool",
+              access: "edit",
+              ownerIds: ["owner-1"],
+            },
+            model: {
+              ownerId: "owner-1",
+              projectId: "project-1",
+              revision: 0,
+              ambition: null,
+              goals: [],
+              parts: [],
+              moves: [],
+              updatedAt: null,
+              updatedBy: null,
+            },
+            presence: { sessions: [], overlaps: [] },
+            tasks: [],
+            names: { "owner-1": "Jordan" },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+    );
+    const user = userEvent.setup();
+
+    render(<ProjectWorkspace projectId="project-1" />);
+
+    expect(await screen.findByRole("tab", { name: "Goals" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(
+      screen.getByText("No goals yet — add 1 to 3 with a real number"),
+    ).toBeVisible();
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "/api/project-model/brief?projectId=project-1",
+      expect.anything(),
+    );
+
+    await user.click(screen.getByRole("tab", { name: "Work record" }));
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Work record" }),
+    ).toBeVisible();
+  });
+
+  it("keeps the workspace unchanged when the Project model is not enabled", async () => {
+    mockedUseAppData.mockReturnValue(appData("owner-1"));
+    fetchSpy.mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            error: "Project model is not enabled for this account",
+          }),
+          { status: 403 },
+        ),
+    );
+
+    render(<ProjectWorkspace projectId="project-1" />);
+
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Work record" }),
+    ).toBeVisible();
   });
 
   it("shows a missing Project after an authorized read completes", () => {

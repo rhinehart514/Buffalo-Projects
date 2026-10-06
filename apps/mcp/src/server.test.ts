@@ -42,6 +42,13 @@ describe("MCP tools/list contract", () => {
       "buffalo.ignore_projects",
       "buffalo.add_projects",
       "buffalo.update_project",
+      "buffalo.project_brief",
+      "buffalo.project_model_read",
+      "buffalo.project_model_change",
+      "buffalo.project_focus",
+      "buffalo.agent_task_list",
+      "buffalo.agent_task_request",
+      "buffalo.agent_task_decide",
       "buffalo.get_work_summary",
     ]);
     for (const tool of tools) {
@@ -53,6 +60,22 @@ describe("MCP tools/list contract", () => {
     });
     expect(tools.find((tool) => tool.name === "buffalo.log_work")?.annotations).toMatchObject({ readOnlyHint: false });
     expect(tools.find((tool) => tool.name === "buffalo.list_work")?.annotations).toMatchObject({ readOnlyHint: true });
+    expect(tools.find((tool) => tool.name === "buffalo.project_brief")?.annotations).toMatchObject({ readOnlyHint: true });
+    expect(tools.find((tool) => tool.name === "buffalo.project_model_change")?.annotations).toMatchObject({
+      readOnlyHint: false,
+      destructiveHint: false,
+    });
+    for (const name of [
+      "buffalo.project_brief",
+      "buffalo.project_model_read",
+      "buffalo.project_model_change",
+      "buffalo.project_focus",
+      "buffalo.agent_task_list",
+      "buffalo.agent_task_request",
+      "buffalo.agent_task_decide",
+    ]) {
+      expect(tools.find((tool) => tool.name === name)?.description).toContain("require the Project owner");
+    }
     expect(tools.find((tool) => tool.name === "buffalo.get_work_summary")?._meta).toMatchObject({
       ui: { resourceUri: profileCardResourceUri },
     });
@@ -68,5 +91,6 @@ describe("MCP tools/list contract", () => {
     expect(names).not.toContain("buffalo.build_evidence_graph");
     expect(names).toContain("buffalo.get_work_summary");
     expect(names).toContain("buffalo.log_work");
+    expect(names).toContain("buffalo.project_model_change");
   });
 });

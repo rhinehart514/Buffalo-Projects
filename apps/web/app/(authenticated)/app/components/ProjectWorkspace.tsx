@@ -15,6 +15,7 @@ import { ProjectCohortShare } from "@/cohorts/CohortWorkPanel";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/Textarea";
 import { compilePrivateProjectWork } from "@/composition/privateWork";
 import {
@@ -33,6 +34,8 @@ import {
 import { getIdToken } from "@/lib/getIdToken";
 import { emitProjectsChanged } from "@/lib/projectEvents";
 import { NextStepsSummary } from "@/next-steps/NextSteps";
+import { ProjectGoals } from "@/projectModel/ui/ProjectGoals";
+import { useProjectBrief } from "@/projectModel/ui/useProjectBrief";
 import type { ProjectWorkEntry, ProjectWorkProject } from "@/queries/yourWork";
 
 // This authored Work surface renders one compiled, Project-scoped read. The
@@ -168,6 +171,10 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const [savingDetails, setSavingDetails] = useState(false);
   const [draftAsk, setDraftAsk] = useState("");
   const [visibleEntries, setVisibleEntries] = useState(8);
+  // The Goals view exists only for viewers the Project model is enabled for;
+  // a failed or forbidden brief read leaves the workspace exactly as before.
+  const goals = useProjectBrief(projectId);
+  const [view, setView] = useState<"goals" | "record">("goals");
 
   // useAppData loads the three workspace reads behind a 20s abort. On a cold dev
   // server (or a transient hiccup) that can trip into "error" once; retry a few
@@ -175,7 +182,9 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   // the page on a misleading "not found".
   const retryRef = useRef(0);
   useEffect(() => {
-    if (viewState === "ready") {retryRef.current = 0;}
+    if (viewState === "ready") {
+      retryRef.current = 0;
+    }
   }, [viewState]);
   useEffect(() => {
     if (viewState !== "error" || retryRef.current >= 4) {
@@ -408,6 +417,254 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       ? `/b/${builder.handle}/${projectView.slug ?? projectView.id}`
       : null;
 
+  const workRecord = (
+    <div className={styles["columns"]}>
+      <div className={styles["main"]}>
+        <section aria-labelledby="record-heading">
+          <div className={styles["sectionHeading"]}>
+            <h2 id="record-heading">Work record</h2>
+            <span>
+              {entries.length} {entries.length === 1 ? "update" : "updates"}
+            </span>
+          </div>
+          {projectView.canEdit ? (
+            <div className={styles["composer"]}>
+              <label htmlFor="project-update">What changed?</label>
+              <Textarea
+                id="project-update"
+                aria-label="Add to record"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (
+                    (event.metaKey || event.ctrlKey) &&
+                    event.key === "Enter"
+                  ) {
+                    event.preventDefault();
+                    void handleAdd();
+                  }
+                }}
+                rows={3}
+                placeholder="A decision, something you tried, or what you need to do next…"
+              />
+              <div className={styles["composerFooter"]}>
+                <span>⌘ / Ctrl + Enter to add</span>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={!draft.trim() || adding}
+                  status={adding ? "pending" : undefined}
+                  onClick={() => void handleAdd()}
+                >
+                  {adding ? "Adding…" : "Add to record"}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <p className={styles["readOnly"]}>
+              You can read this Project. A Project Owner or co-owner controls
+              changes and publication.
+            </p>
+          )}
+          {entries.length === 0 ? (
+            <div className={styles["emptyRecord"]}>
+              <PenLine size={24} strokeWidth={1.5} aria-hidden />
+              <p>No updates yet.</p>
+              <span>
+                Keep decisions and progress here so you can pick up where you
+                left off.
+              </span>
+            </div>
+          ) : (
+            <ul className={styles["timeline"]}>
+              {entries.slice(0, visibleEntries).map((entry) => {
+                const actor = describeActor(entry.source);
+                return (
+                  <li key={entry.id}>
+                    <span className={styles["actorIcon"]} aria-hidden>
+                      {actorIcon(actor.kind, 18)}
+                    </span>
+                    <div className={styles["entry"]}>
+                      <div className={styles["entryMeta"]}>
+                        <span>{actor.label}</span>
+                        <span>{timeAgo(entry.occurredAt)}</span>
+                        <span>
+                          {entry.visibility === "public" ? "Public" : "Private"}
+                        </span>
+                      </div>
+                      <p>{entry.title || entry.githubMessage || "Update"}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {entries.length > visibleEntries ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setVisibleEntries((count) => count + 8)}
+            >
+              Show earlier updates
+            </Button>
+          ) : null}
+        </section>
+        {evidence.length > 0 ? (
+          <section
+            className={styles["materials"]}
+            aria-labelledby="materials-heading"
+          >
+            <div className={styles["sectionHeading"]}>
+              <h2 id="materials-heading">Links & materials</h2>
+              <span>{evidence.length}</span>
+            </div>
+            <div className={styles["materialList"]}>
+              {evidence.map((item) => {
+                const content = (
+                  <>
+                    <span className={styles["materialTag"]}>{item.tag}</span>
+                    <span className={styles["materialContent"]}>
+                      <span>{item.label}</span>
+                      <span>{item.meta}</span>
+                    </span>
+                    {item.href ? <ArrowUpRight size={18} aria-hidden /> : null}
+                  </>
+                );
+                return item.href ? (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {content}
+                  </a>
+                ) : (
+                  <div key={item.id}>{content}</div>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
+      </div>
+
+      <aside className={styles["context"]}>
+        <NextStepsSummary projectId={projectId} />
+        <section className={styles["ask"]} aria-labelledby="ask-heading">
+          <h2 id="ask-heading">Current ask</h2>
+          <p>
+            {projectView.currentAsk ||
+              "What would help this project move forward?"}
+          </p>
+          {projectView.canEdit ? (
+            <ProjectCohortShare
+              title={project.title}
+              body={projectView.currentAsk ?? ""}
+            />
+          ) : null}
+          {!projectView.currentAsk && projectView.canEdit ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setEditingDetails(true)}
+            >
+              Add an ask
+              <ArrowRight size={16} aria-hidden />
+            </Button>
+          ) : null}
+        </section>
+        {projectView.proofStatements.length > 0 ? (
+          <section className={styles["contextSection"]}>
+            <h2>What we shipped</h2>
+            <ul className={styles["proof"]}>
+              {projectView.proofStatements.map((statement, index) => (
+                <li key={index}>{statement}</li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        {projectView.metricLabel && projectView.metricValue ? (
+          <section className={styles["metric"]}>
+            <strong>{projectView.metricValue}</strong>
+            <span>{projectView.metricLabel}</span>
+          </section>
+        ) : null}
+        <section
+          className={styles["contextSection"]}
+          aria-labelledby="local-help-heading"
+        >
+          <h2 id="local-help-heading">
+            <MapPin size={18} aria-hidden />
+            Find local help
+          </h2>
+          <p>
+            Find a place to work, an organization to talk to, or an event to
+            attend.
+          </p>
+          <nav aria-label="Local resources">
+            <Link href="/spaces">
+              <span>Spaces</span>
+              <ArrowUpRight size={16} aria-hidden />
+            </Link>
+            <Link href="/organizations">
+              <span>Organizations</span>
+              <ArrowUpRight size={16} aria-hidden />
+            </Link>
+            <Link href="/events">
+              <span>Events</span>
+              <ArrowUpRight size={16} aria-hidden />
+            </Link>
+          </nav>
+        </section>
+        <section
+          className={styles["contextSection"]}
+          aria-labelledby="sharing-heading"
+        >
+          <h2 id="sharing-heading">Project visibility</h2>
+          <p>
+            {isPublic
+              ? "Your project page is public. Private work entries stay private."
+              : "Your project page is not public. You choose when to publish it."}
+          </p>
+          <div className={styles["sharingActions"]}>
+            {previewHref ? (
+              <ButtonLink
+                render={
+                  <a
+                    href={previewHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+                variant="secondary"
+                size="sm"
+              >
+                View page
+                <ArrowUpRight size={16} aria-hidden />
+              </ButtonLink>
+            ) : null}
+            {projectView.canEdit ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                disabled={publishing}
+                status={publishing ? "pending" : undefined}
+                onClick={() => void handlePublish()}
+              >
+                {publishing
+                  ? "Updating…"
+                  : isPublic
+                    ? "Make private"
+                    : "Publish"}
+              </Button>
+            ) : null}
+          </div>
+        </section>
+      </aside>
+    </div>
+  );
+
   return (
     <div className={styles["workspace"]}>
       <div className={styles["breadcrumb"]}>
@@ -553,259 +810,25 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
           </section>
         ) : null}
 
-        <div className={styles["columns"]}>
-          <div className={styles["main"]}>
-            <section aria-labelledby="record-heading">
-              <div className={styles["sectionHeading"]}>
-                <h2 id="record-heading">Work record</h2>
-                <span>
-                  {entries.length} {entries.length === 1 ? "update" : "updates"}
-                </span>
-              </div>
-              {projectView.canEdit ? (
-                <div className={styles["composer"]}>
-                  <label htmlFor="project-update">What changed?</label>
-                  <Textarea
-                    id="project-update"
-                    aria-label="Add to record"
-                    value={draft}
-                    onChange={(event) => setDraft(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (
-                        (event.metaKey || event.ctrlKey) &&
-                        event.key === "Enter"
-                      ) {
-                        event.preventDefault();
-                        void handleAdd();
-                      }
-                    }}
-                    rows={3}
-                    placeholder="A decision, something you tried, or what you need to do next…"
-                  />
-                  <div className={styles["composerFooter"]}>
-                    <span>⌘ / Ctrl + Enter to add</span>
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={!draft.trim() || adding}
-                      status={adding ? "pending" : undefined}
-                      onClick={() => void handleAdd()}
-                    >
-                      {adding ? "Adding…" : "Add to record"}
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <p className={styles["readOnly"]}>
-                  You can read this Project. A Project Owner or co-owner
-                  controls changes and publication.
-                </p>
-              )}
-              {entries.length === 0 ? (
-                <div className={styles["emptyRecord"]}>
-                  <PenLine size={24} strokeWidth={1.5} aria-hidden />
-                  <p>No updates yet.</p>
-                  <span>
-                    Keep decisions and progress here so you can pick up where
-                    you left off.
-                  </span>
-                </div>
-              ) : (
-                <ul className={styles["timeline"]}>
-                  {entries.slice(0, visibleEntries).map((entry) => {
-                    const actor = describeActor(entry.source);
-                    return (
-                      <li key={entry.id}>
-                        <span className={styles["actorIcon"]} aria-hidden>
-                          {actorIcon(actor.kind, 18)}
-                        </span>
-                        <div className={styles["entry"]}>
-                          <div className={styles["entryMeta"]}>
-                            <span>{actor.label}</span>
-                            <span>{timeAgo(entry.occurredAt)}</span>
-                            <span>
-                              {entry.visibility === "public"
-                                ? "Public"
-                                : "Private"}
-                            </span>
-                          </div>
-                          <p>
-                            {entry.title || entry.githubMessage || "Update"}
-                          </p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              {entries.length > visibleEntries ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setVisibleEntries((count) => count + 8)}
-                >
-                  Show earlier updates
-                </Button>
-              ) : null}
-            </section>
-            {evidence.length > 0 ? (
-              <section
-                className={styles["materials"]}
-                aria-labelledby="materials-heading"
-              >
-                <div className={styles["sectionHeading"]}>
-                  <h2 id="materials-heading">Links & materials</h2>
-                  <span>{evidence.length}</span>
-                </div>
-                <div className={styles["materialList"]}>
-                  {evidence.map((item) => {
-                    const content = (
-                      <>
-                        <span className={styles["materialTag"]}>
-                          {item.tag}
-                        </span>
-                        <span className={styles["materialContent"]}>
-                          <span>{item.label}</span>
-                          <span>{item.meta}</span>
-                        </span>
-                        {item.href ? (
-                          <ArrowUpRight size={18} aria-hidden />
-                        ) : null}
-                      </>
-                    );
-                    return item.href ? (
-                      <a
-                        key={item.id}
-                        href={item.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {content}
-                      </a>
-                    ) : (
-                      <div key={item.id}>{content}</div>
-                    );
-                  })}
-                </div>
-              </section>
-            ) : null}
-          </div>
-
-          <aside className={styles["context"]}>
-            <NextStepsSummary projectId={projectId} />
-            <section className={styles["ask"]} aria-labelledby="ask-heading">
-              <h2 id="ask-heading">Current ask</h2>
-              <p>
-                {projectView.currentAsk ||
-                  "What would help this project move forward?"}
-              </p>
-              {projectView.canEdit ? (
-                <ProjectCohortShare
-                  title={project.title}
-                  body={projectView.currentAsk ?? ""}
-                />
-              ) : null}
-              {!projectView.currentAsk && projectView.canEdit ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setEditingDetails(true)}
-                >
-                  Add an ask
-                  <ArrowRight size={16} aria-hidden />
-                </Button>
-              ) : null}
-            </section>
-            {projectView.proofStatements.length > 0 ? (
-              <section className={styles["contextSection"]}>
-                <h2>What we shipped</h2>
-                <ul className={styles["proof"]}>
-                  {projectView.proofStatements.map((statement, index) => (
-                    <li key={index}>{statement}</li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-            {projectView.metricLabel && projectView.metricValue ? (
-              <section className={styles["metric"]}>
-                <strong>{projectView.metricValue}</strong>
-                <span>{projectView.metricLabel}</span>
-              </section>
-            ) : null}
-            <section
-              className={styles["contextSection"]}
-              aria-labelledby="local-help-heading"
-            >
-              <h2 id="local-help-heading">
-                <MapPin size={18} aria-hidden />
-                Find local help
-              </h2>
-              <p>
-                Find a place to work, an organization to talk to, or an event to
-                attend.
-              </p>
-              <nav aria-label="Local resources">
-                <Link href="/spaces">
-                  <span>Spaces</span>
-                  <ArrowUpRight size={16} aria-hidden />
-                </Link>
-                <Link href="/organizations">
-                  <span>Organizations</span>
-                  <ArrowUpRight size={16} aria-hidden />
-                </Link>
-                <Link href="/events">
-                  <span>Events</span>
-                  <ArrowUpRight size={16} aria-hidden />
-                </Link>
-              </nav>
-            </section>
-            <section
-              className={styles["contextSection"]}
-              aria-labelledby="sharing-heading"
-            >
-              <h2 id="sharing-heading">Project visibility</h2>
-              <p>
-                {isPublic
-                  ? "Your project page is public. Private work entries stay private."
-                  : "Your project page is not public. You choose when to publish it."}
-              </p>
-              <div className={styles["sharingActions"]}>
-                {previewHref ? (
-                  <ButtonLink
-                    render={
-                      <a
-                        href={previewHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      />
-                    }
-                    variant="secondary"
-                    size="sm"
-                  >
-                    View page
-                    <ArrowUpRight size={16} aria-hidden />
-                  </ButtonLink>
-                ) : null}
-                {projectView.canEdit ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    disabled={publishing}
-                    status={publishing ? "pending" : undefined}
-                    onClick={() => void handlePublish()}
-                  >
-                    {publishing
-                      ? "Updating…"
-                      : isPublic
-                        ? "Make private"
-                        : "Publish"}
-                  </Button>
-                ) : null}
-              </div>
-            </section>
-          </aside>
-        </div>
+        {goals.available && builder ? (
+          <Tabs
+            value={view}
+            onValueChange={(next) =>
+              setView(next === "record" ? "record" : "goals")
+            }
+          >
+            <TabsList aria-label="Project views" className={styles["viewTabs"]}>
+              <TabsTrigger value="goals">Goals</TabsTrigger>
+              <TabsTrigger value="record">Work record</TabsTrigger>
+            </TabsList>
+            <TabsContent value="goals" className={styles["viewPanel"]}>
+              <ProjectGoals controller={goals} viewerId={builder.uid} />
+            </TabsContent>
+            <TabsContent value="record">{workRecord}</TabsContent>
+          </Tabs>
+        ) : (
+          workRecord
+        )}
       </div>
     </div>
   );

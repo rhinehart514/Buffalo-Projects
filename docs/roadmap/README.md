@@ -49,4 +49,6 @@ Conversation could mean object threads, temporary rooms, a public board, a Slack
 
 A personal agent, procurement expansion, manufacturing matching and licensed labor-market enrichment remain distinct possible extensions. They require explicit scopes, source access, operating economics and evidence. They are not smuggled into the six implementation epics as already-approved features.
 
+The Project model and agent delegation ([spec](../design/project-model-and-agent-tasks.md), map [#159](https://github.com/rhinehart514/Buffalo-Projects/issues/159)) are scoped as an internal extension for Jacob, Marshall and Noah's own Projects. They serve [#46 Weekly production](https://github.com/rhinehart514/Buffalo-Projects/issues/46) as the team's factory: accepted agent work becomes the WorkEntries a weekly output references, and never counts as a shipment by itself. They stay behind `PROJECT_MODEL_BUILDER_IDS`. Opening them to Tuesday-night participants is a separate decision.
+
 Earlier issues #33–40 preserve useful hosting, consent and open-source questions. This roadmap supersedes the assumption that the whole effort must converge to one small venue feature. It does not discard those boundaries or close unfinished work as completed.
