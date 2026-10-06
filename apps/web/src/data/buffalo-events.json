@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-04T15:57:15.865Z",
+  "generatedAt": "2026-10-06T17:27:24.889Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -3555,12 +3555,12 @@
       "builderFit": 3
     },
     {
-      "id": "launch-ny-investor-connect-2026-10-27",
-      "name": "Launch NY Investor Connect",
+      "id": "investor-connect-2026-10-27",
+      "name": "Investor Connect",
       "eventFamily": "Launch NY",
       "type": "startup support workshop",
       "status": "upcoming",
-      "dateOrCadence": "2026-10-27 12:00 AM to 12:00 AM",
+      "dateOrCadence": "2026-10-27 8:00 AM to 8:00 PM",
       "host": "Launch NY",
       "venue": "Online",
       "audience": "Upstate New York founders and startups",
@@ -3764,25 +3764,6 @@
       "builderFit": 1.99
     },
     {
-      "id": "code-coffee-davis-hall-ub-north-2026-10-04",
-      "name": "Code & Coffee @ Davis Hall - UB North",
-      "eventFamily": "Buffalo Code and Coffee",
-      "type": "developer meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-04 12:00 PM to 3:00 PM",
-      "host": "Buffalo Code and Coffee",
-      "venue": "",
-      "audience": "software developers of all levels",
-      "sourceUrl": "https://www.meetup.com/buffalo-code-coffee/events/316186788/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-04",
-      "isRecurring": false,
-      "feedId": "meetup-buffalo-code-coffee",
-      "builderFit": 2.13
-    },
-    {
       "id": "fi-alumni-panel-meet-founders-of-high-growth-startups-q-a-ne-2026-10-06",
       "name": "FI Alumni Panel: Meet Founders of High-Growth Startups (Q&A + Networking)",
       "eventFamily": "Founder Institute / Meetup",
@@ -3840,6 +3821,25 @@
       "builderFit": 3
     },
     {
+      "id": "wp-buffalo-morning-coffee-meetup-at-spot-amherst-2026-10-14",
+      "name": "WP Buffalo Morning Coffee Meetup at SPoT Amherst",
+      "eventFamily": "Buffalo WordPress Meetup",
+      "type": "web developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-14 9:00 AM to 10:00 AM",
+      "host": "Buffalo WordPress Meetup",
+      "venue": "",
+      "audience": "WordPress developers and site builders",
+      "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/316870006/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-14",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-wordpress",
+      "builderFit": 2.08
+    },
+    {
       "id": "monthly-in-person-meetup-dash-s-on-hertel-2026-11-05",
       "name": "Monthly in person meetup - Dash's on Hertel",
       "eventFamily": "Buffalo WordPress Meetup",
@@ -3849,7 +3849,7 @@
       "host": "Buffalo WordPress Meetup",
       "venue": "",
       "audience": "WordPress developers and site builders",
-      "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/fhnqztyjcpbhb/",
+      "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/316870223/",
       "imagePath": null,
       "imageAlt": null,
       "imageSourceUrl": null,
@@ -4168,6 +4168,30 @@
       "builderFit": 2.97
     },
     {
+      "id": "cse-workshop-ai-tools-in-industry-modern-development-workflo-2026-10-06",
+      "name": "CSE Workshop — AI Tools in Industry: Modern Development Workflows",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-06 6:00 PM to 7:30 PM",
+      "host": "University at Buffalo",
+      "venue": "Davis Hall",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/cse-workshop--ai-tools-in-industry-modern-development-workflows/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-06",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "technology",
+        "probability": 0.96,
+        "quote": "CSE Workshop — AI Tools in Industry: Modern Development Workflows"
+      },
+      "builderFit": 2.07
+    },
+    {
       "id": "wise-and-cstep-stages-in-research-career-paths-for-women-in-2026-10-07",
       "name": "WiSE and CSTEP — Stages in Research Career Paths for Women in STEM",
       "eventFamily": "University at Buffalo events",
@@ -4190,6 +4214,30 @@
         "quote": "Learn about different stages in research career paths from a master's student, PhD student, post-doc, and faculty from both CAS and SEAS."
       },
       "builderFit": 1.32
+    },
+    {
+      "id": "seas-dream-lab-stack-together-synchronizing-desktop-robotic-2026-10-08",
+      "name": "SEAS DREAM Lab — Stack Together — Synchronizing Desktop Robotic Arms",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-08 12:30 PM to 1:30 PM",
+      "host": "University at Buffalo",
+      "venue": "Bonner Hall - Room 118",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/seas-dream-lab--stack-together--synchronizing-desktop-robotic-arms-1/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-08",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "making",
+        "probability": 0.82,
+        "quote": "In this hands-on challenge, participants team up in pairs, each controlling their own Hiwonder xArm desktop robotic arm, to build a block structure together."
+      },
+      "builderFit": 2.05
     },
     {
       "id": "collide-connect-celebrate-2026-10-08",
