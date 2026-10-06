@@ -168,7 +168,7 @@ export function registerDiscoveryAppTools(
         ],
         guidance: {
           sourceAuthority:
-            "Confirm availability, pay, time, place, cost, and registration with the credited employer or organizer. Buffalo Projects does not apply, register, or confirm eligibility.",
+            "Confirm availability, pay, time, place, cost, and registration with the credited employer or organizer. Buffalo Projects does not apply, register, or confirm eligibility. Event source check times are unknown. Event search timestamps reflect index generation, which does not establish an organizer source recheck.",
           privacy:
             "Use non-identifying search criteria only. Do not send names, contact details, resumes, case notes, disability information, or immigration status.",
         },
