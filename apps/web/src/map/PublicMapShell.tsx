@@ -30,6 +30,7 @@ import {
 } from "./eventPresentation";
 import { MapNavigation } from "./MapNavigation";
 import { MapSearchResults } from "./MapSearchResults";
+import { OpeningNightCard } from "./OpeningNightCard";
 import {
   filterPublicMapFieldItems,
   isPublicMapObjectInspectorProjection,
@@ -79,6 +80,8 @@ import {
   MapTrifold,
   X,
 } from "@/icons";
+import { boardDate } from "@/incubator/night";
+import { OPENING_NIGHT, openingNightPhase } from "@/incubator/openingNight";
 
 const PublicMapCanvas = dynamic(
   () => import("./PublicMapCanvas").then((module) => module.PublicMapCanvas),
@@ -288,6 +291,9 @@ function kindLabel(kind: PublicMapFieldItem["kind"]): string {
 function itemKindLabel(item: PublicMapFieldItem | PublicMapItem): string {
   if (item.objectType === "organization") {
     return "Hiring organization";
+  }
+  if (item.id === OPENING_NIGHT.mapItemId) {
+    return "Buffalo Projects event";
   }
   return kindLabel(item.kind);
 }
@@ -1271,6 +1277,9 @@ export function PublicMapShell({
   );
   // A URL selection remains inspectable when a time or text filter hides it.
   const selected = items.find((item) => item.id === selectedId) ?? null;
+  const openingNight = items.some((item) => item.id === OPENING_NIGHT.mapItemId)
+    ? openingNightPhase(now.getTime())
+    : null;
   const selectedGroup = useMemo(() => {
     if (!selected) {
       return [];
@@ -1998,6 +2007,13 @@ export function PublicMapShell({
                   />
                 </div>
               ) : null}
+              {openingNight && !answer && !savedOnly && !jobOnly ? (
+                <OpeningNightCard
+                  phase={openingNight}
+                  now={now.getTime()}
+                  onLocate={() => selectItem(OPENING_NIGHT.mapItemId)}
+                />
+              ) : null}
               <div className={styles["resultToolbar"]}>
                 {/* An answered search counts its own results beside its filters. */}
                 <span>{answer ? null : resultCountLabel || "No results"}</span>
@@ -2139,6 +2155,15 @@ export function PublicMapShell({
                     state: temporalFocus.presentation.state,
                     label: temporalFocus.presentation.markerLabel,
                     progress: temporalFocus.presentation.countdownProgress,
+                  }
+                : null
+            }
+            featured={
+              openingNight
+                ? {
+                    id: OPENING_NIGHT.mapItemId,
+                    date: boardDate(OPENING_NIGHT.date),
+                    label: "Opening night",
                   }
                 : null
             }
