@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Buffalo Projects opportunities</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --canvas: var(--color-background-primary, Canvas);
+        --surface: var(--color-background-secondary, ButtonFace);
+        --ink: var(--color-text-primary, CanvasText);
+        --muted: var(--color-text-secondary, GrayText);
+        --line: var(--color-border-primary, ButtonBorder);
+        --accent: var(--color-text-info, LinkText);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --canvas: var(--color-background-primary, Canvas);
+          --surface: var(--color-background-secondary, ButtonFace);
+          --ink: var(--color-text-primary, CanvasText);
+          --muted: var(--color-text-secondary, GrayText);
+          --line: var(--color-border-primary, ButtonBorder);
+          --accent: var(--color-text-info, LinkText);
+        }
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --canvas: var(--color-background-primary, Canvas);
+        --surface: var(--color-background-secondary, ButtonFace);
+        --ink: var(--color-text-primary, CanvasText);
+        --muted: var(--color-text-secondary, GrayText);
+        --line: var(--color-border-primary, ButtonBorder);
+        --accent: var(--color-text-info, LinkText);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--canvas);
+        font: 14px/1.5
+          var(
+            --font-sans,
+            ui-sans-serif,
+            system-ui,
+            -apple-system,
+            "Segoe UI",
+            sans-serif
+          );
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection {
+        color: var(--canvas);
+        background: var(--ink);
+      }
+      input {
+        caret-color: var(--accent);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      main {
+        padding: 20px;
+        max-width: 860px;
+        margin: auto;
+      }
+      h1 {
+        font-size: 22px;
+        line-height: 1.25;
+        letter-spacing: -0.025em;
+        margin: 0 0 5px;
+        font-weight: 650;
+      }
+      h2 {
+        font-size: 17px;
+        line-height: 1.35;
+        margin: 0 0 5px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+      }
+      p {
+        margin: 0;
+      }
+      .intro,
+      .privacy,
+      .meta,
+      .status,
+      .note,
+      .coverage {
+        color: var(--muted);
+      }
+      .intro {
+        margin-bottom: 18px;
+      }
+      .search-grid {
+        display: grid;
+        grid-template-columns: minmax(100px, 0.7fr) minmax(180px, 2fr) auto;
+        gap: 10px;
+        align-items: end;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 550;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        min-height: 40px;
+        border-radius: 8px;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        color: var(--ink);
+        background: var(--canvas);
+        min-width: 0;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button:hover:not(:disabled) {
+        background: var(--surface);
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.6;
+      }
+      .primary {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--canvas);
+      }
+      .primary:hover:not(:disabled) {
+        background: var(--ink);
+        opacity: 0.85;
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .filters label {
+        flex: 1;
+        min-width: 110px;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        min-height: 40px;
+        gap: 7px;
+      }
+      .check input {
+        min-height: 16px;
+        width: 16px;
+        accent-color: var(--accent);
+      }
+      .privacy {
+        font-size: 12px;
+        margin-top: 10px;
+      }
+      .status {
+        margin: 16px 0 0;
+        min-height: 21px;
+      }
+      .status[data-error="true"] {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .results {
+        margin: 8px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .result {
+        border-top: 1px solid var(--line);
+        padding: 18px 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 14px;
+      }
+      .category {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      .detail {
+        margin-top: 7px;
+        font-weight: 550;
+        overflow-wrap: anywhere;
+      }
+      .meta {
+        font-size: 12px;
+        margin-top: 7px;
+        overflow-wrap: anywhere;
+      }
+      .links {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        overflow-wrap: anywhere;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      .source-link {
+        font-size: 12px;
+      }
+      details {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--ink);
+      }
+      dl {
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 5px 10px;
+        margin: 10px 0 0;
+      }
+      dt {
+        font-weight: 600;
+      }
+      dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      .note {
+        padding: 16px 0;
+      }
+      .footer {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+      }
+      .coverage {
+        font-size: 12px;
+        margin-top: 14px;
+      }
+      .wordmark {
+        font-size: 12px;
+        font-weight: 600;
+      }
+      @media (max-width: 480px) {
+        main {
+          padding: 16px;
+        }
+        .search-grid {
+          grid-template-columns: 110px 1fr;
+        }
+        .search-grid > button {
+          grid-column: 1 / -1;
+        }
+        .result {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .links {
+          flex-direction: row;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="root" aria-label="Buffalo Projects opportunities">
+      <h1>Find your next move in Buffalo</h1>
+      <p class="intro">
+        Jobs and Events from public sources. Confirm details with the employer
+        or organizer.
+      </p>
+      <form id="search-form">
+        <div class="search-grid">
+          <label
+            >Search for<select id="kind">
+              <option value="jobs">Jobs</option>
+              <option value="events">Events</option>
+            </select></label
+          >
+          <label
+            >Words or interests<input
+              id="query"
+              type="search"
+              maxlength="120"
+              placeholder="Role, skill, or event"
+          /></label>
+          <button id="search" class="primary" type="submit" disabled>
+            Search
+          </button>
+        </div>
+        <div id="filters" class="filters"></div>
+        <p class="privacy">
+          Search criteria only. Keep names, contact details, and resumes out of
+          this search.
+        </p>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite">
+        Waiting for your shortlist…
+      </p>
+      <ul id="results" class="results" aria-label="Opportunities"></ul>
+      <div id="coverage" class="coverage"></div>
+      <div class="footer">
+        <span class="wordmark">Buffalo Projects · Free discovery</span
+        ><button id="next" type="button" hidden disabled>Next results</button>
+      </div>
+      <noscript
+        >Read the Jobs and Events text results in the conversation. JavaScript
+        is needed for this view.</noscript
+      >
+    </main>
+    <!--__APP_SCRIPT__-->
+  </body>
+</html>
