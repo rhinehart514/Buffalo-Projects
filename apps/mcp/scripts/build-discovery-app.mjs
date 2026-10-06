@@ -123,6 +123,47 @@ export async function buildDiscoveryApp({
       throw new Error(`Missing unique ${placeholder}`);
     template = template.replace(placeholder, () => replacement);
   }
+  // Reuse Next's pinned, already-installed image encoder; no new dependency.
+  const assetRequire = createRequire(
+    new URL("../../web/package.json", import.meta.url),
+  );
+  const nextRequire = createRequire(assetRequire.resolve("next/package.json"));
+  const sharp = nextRequire("sharp");
+  const publicDirectory = resolve(appDirectory, "../web/public");
+  const eventData = JSON.parse(
+    await readFile(
+      resolve(appDirectory, "../web/src/data/buffalo-events.json"),
+      "utf8",
+    ),
+  );
+  const paths = [
+    ...new Set(
+      eventData.records.map((record) => record.imagePath).filter(Boolean),
+    ),
+  ].sort();
+  paths.push("/landing/buffalo-dusk.png");
+  const media = {};
+  for (const path of paths) {
+    if (!/^\/(?:events|landing)\/[a-z0-9-]+\.(?:png|jpe?g|webp)$/u.test(path))
+      throw new Error(`Unsupported published image path: ${path}`);
+    const bytes = await sharp(await readFile(join(publicDirectory, path)))
+      .resize({
+        width: 640,
+        height: 400,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 72, effort: 6 })
+      .toBuffer();
+    if (bytes.length > 180_000)
+      throw new Error(`Discovery image exceeds budget: ${path}`);
+    media[path] = `data:image/webp;base64,${bytes.toString("base64")}`;
+  }
+  const mediaJson = JSON.stringify(media).replaceAll("<", "\\u003c");
+  template = template.replace(
+    "<!--__MEDIA__-->",
+    () => `<template id="discovery-media">${mediaJson}</template>`,
+  );
   const marker = "<!--__APP_SCRIPT__-->";
   if (template.split(marker).length !== 2)
     throw new Error("Discovery template must have exactly one script marker.");

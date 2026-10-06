@@ -141,6 +141,40 @@ async function host(
 }
 
 describe("generated discovery App through the standard host bridge", () => {
+  it("uses only embedded published images, preserves attribution, and labels missing artwork honestly", async () => {
+    const { dom } = await host(
+      toolResult({
+        events: [
+          {
+            ...fixtureEvent,
+            imagePath: "/events/bpl-3d-printer-certification-2026.jpg",
+            imageAlt: "Published printer class artwork",
+            imageSourceUrl: "https://example.com/image-source",
+          },
+          {
+            ...fixtureEvent,
+            id: "unknown-image",
+            imagePath: "https://tracker.example/image.png",
+            imageAlt: "Untrusted photo",
+          },
+        ],
+      }),
+    );
+    const images = [...dom.window.document.querySelectorAll("img")];
+    expect(images).toHaveLength(2);
+    expect(
+      images.every((image) => image.src.startsWith("data:image/webp;base64,")),
+    ).toBe(true);
+    expect(images[0]!.alt).toBe("Published printer class artwork");
+    expect(images[1]!.alt).toBe("Buffalo Projects city illustration");
+    expect(dom.window.document.body.textContent).toContain("City illustration");
+    expect(
+      dom.window.document.querySelector(
+        'a[href="https://example.com/image-source"]',
+      ),
+    ).not.toBeNull();
+  });
+
   it("formats calendar dates without changing listed clock times and retains the original schedule", async () => {
     const raw = "2026-10-07 9:00 AM to 2:30 PM";
     const { dom } = await host(
@@ -205,9 +239,9 @@ describe("generated discovery App through the standard host bridge", () => {
         unavailable: [],
       }),
     );
-    expect(dom.window.document.querySelector("h2")!.textContent).toContain(
-      "<img",
-    );
+    expect(
+      dom.window.document.querySelector(".result h2")!.textContent,
+    ).toContain("<img");
     expect(dom.window.document.querySelector("img")).toBeNull();
     expect(dom.window.document.querySelector("a")).toBeNull();
     expect(dom.window.localStorage.length).toBe(0);
@@ -355,7 +389,7 @@ describe("generated discovery App through the standard host bridge", () => {
     expect(
       dom.window.document.querySelector(".result .detail")!.textContent,
     ).toBe("Pay stated; currency unknown");
-    expect(dom.window.document.querySelector("h2")!.textContent).toBe(
+    expect(dom.window.document.querySelector(".result h2")!.textContent).toBe(
       "Fixture engineer",
     );
   });

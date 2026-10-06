@@ -440,6 +440,154 @@
           min-height: 44px;
         }
       }
+      .results {
+        display: block;
+      }
+      .event-list,
+      .job-carousel {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .event-list {
+        display: grid;
+        gap: 16px;
+      }
+      .result[data-kind="event"] {
+        display: grid;
+        grid-template-columns: minmax(200px, 0.9fr) minmax(0, 1.1fr);
+        padding: 0;
+        overflow: hidden;
+      }
+      .event-content {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .event-media {
+        margin: 0;
+        position: relative;
+        min-height: 260px;
+        background: var(--surface);
+      }
+      .event-media img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .event-media[data-artwork="true"] img {
+        object-fit: contain;
+      }
+      .event-media figcaption {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        background: Canvas;
+        color: CanvasText;
+        border-radius: 6px;
+        padding: 3px 7px;
+        font-size: 10px;
+      }
+      .event-media a {
+        color: inherit;
+        display: inline-flex;
+        min-height: 24px;
+        align-items: center;
+      }
+      .event-content .organization {
+        margin-top: 12px;
+      }
+      .event-content .organization-mark {
+        display: none;
+      }
+      .event-content .detail {
+        margin-top: 12px;
+        font-size: 14px;
+      }
+      .job-section {
+        margin-top: 26px;
+      }
+      .collection-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .collection-heading h2 {
+        font-size: 16px;
+      }
+      .carousel-controls {
+        display: flex;
+        gap: 6px;
+      }
+      .carousel-controls[hidden] {
+        display: none;
+      }
+      .carousel-button {
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        width: 44px;
+        padding: 0;
+      }
+      .job-carousel {
+        display: flex;
+        gap: 14px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line) var(--canvas);
+        padding: 4px 0 12px;
+      }
+      .job-carousel .result {
+        flex: 0 0 calc((100% - 14px) / 2);
+        scroll-snap-align: start;
+      }
+      .job-carousel .result-heading {
+        order: 1;
+        margin-top: 16px;
+      }
+      .job-carousel .organization {
+        margin-top: 0;
+      }
+      .job-carousel .organization-mark {
+        width: 44px;
+        height: 44px;
+        font-size: 16px;
+        background: color-mix(in srgb, var(--brand) 8%, var(--canvas));
+        color: var(--accent);
+      }
+      .job-carousel .result-body {
+        display: flex;
+        flex-direction: column;
+      }
+      .job-carousel .detail,
+      .job-carousel details {
+        order: 2;
+      }
+      .job-carousel .category {
+        display: none;
+      }
+      .job-carousel .action-link {
+        width: 100%;
+      }
+      @media (max-width: 620px) {
+        .result[data-kind="event"] {
+          grid-template-columns: 1fr;
+        }
+        .event-media {
+          height: 170px;
+          min-height: 0;
+        }
+        .event-content {
+          padding: 18px;
+        }
+        .job-carousel .result {
+          flex-basis: 86%;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         button,
         .action-link {
@@ -482,7 +630,7 @@
       <p id="status" class="status" role="status" aria-live="polite">
         Waiting for your shortlist…
       </p>
-      <ul id="results" class="results" aria-label="Opportunities"></ul>
+      <div id="results" class="results" aria-label="Opportunities"></div>
       <div id="coverage" class="coverage"></div>
       <div class="footer">
         <span class="wordmark">Free discovery</span
@@ -493,6 +641,7 @@
         is needed for this view.</noscript
       >
     </main>
+    <!--__MEDIA__-->
     <!--__APP_SCRIPT__-->
   </body>
 </html>

@@ -27,6 +27,29 @@ test("discovery bundle is reproducible, self-contained, and retains dependency l
       /<script[^>]+src=|<link[^>]+href=|<img\b|<iframe\b/iu,
     );
     assert.doesNotMatch(html, /<!--__APP_SCRIPT__-->/u);
+    const mediaTemplate =
+      /<template id="discovery-media">([^<]+)<\/template>/u.exec(html);
+    assert.ok(
+      mediaTemplate,
+      "All visual bytes must be embedded, never fetched.",
+    );
+    const media = JSON.parse(mediaTemplate[1]);
+    assert.ok(media["/landing/buffalo-dusk.png"]);
+    for (const [path, uri] of Object.entries(media)) {
+      assert.match(
+        path,
+        /^\/(?:events|landing)\/[a-z0-9-]+\.(?:png|jpe?g|webp)$/u,
+      );
+      assert.match(uri, /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/u);
+      const bytes = Buffer.from(uri.split(",")[1], "base64");
+      assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
+      assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+      assert.ok(bytes.length <= 180_000);
+    }
+    assert.ok(
+      html.length < 2_000_000,
+      "Entire self-contained app has a bounded byte budget.",
+    );
     assert.ok(html.includes('id="search-form"'));
     assert.ok(html.includes("ui/initialize"));
     assert.ok(html.includes("ui/notifications/tool-result"));

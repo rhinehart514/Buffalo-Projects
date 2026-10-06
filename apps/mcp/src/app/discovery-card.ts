@@ -60,6 +60,9 @@ const DiscoveryJobSchema = z.object({
 const DiscoveryEventSchema = z.object({
   id: z.string(),
   name: z.string(),
+  imagePath: optionalText,
+  imageAlt: optionalText,
+  imageSourceUrl: optionalText,
   host: optionalText,
   venue: optionalText,
   dateOrCadence: optionalText,
@@ -252,6 +255,7 @@ export function startDiscoveryApp(): App {
   let kind: Kind = "jobs";
   let lastCriteria: Criteria = {};
   let nextPage: string | number | null = null;
+  let carouselObserver: ResizeObserver | null = null;
 
   function controls(): void {
     search.disabled = !connected || pending;
@@ -420,6 +424,44 @@ export function startDiscoveryApp(): App {
     }).format(date);
     return parts[2] ? `${label} · ${parts[2]}` : label;
   }
+  const media = z
+    .record(
+      z.string(),
+      z.string().regex(/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/u),
+    )
+    .parse(
+      JSON.parse(
+        document.querySelector<HTMLTemplateElement>("#discovery-media")!.content
+          .textContent ?? "{}",
+      ),
+    );
+  function eventMedia(event: DiscoveryEvent): HTMLElement {
+    const figure = node("figure", "event-media");
+    const supplied = text(event.imagePath);
+    const image = node("img");
+    const recognized =
+      Object.hasOwn(media, supplied) && Boolean(text(event.imageAlt));
+    figure.dataset["artwork"] = String(recognized);
+    image.src = media[recognized ? supplied : "/landing/buffalo-dusk.png"]!;
+    image.alt = recognized
+      ? text(event.imageAlt)
+      : "Buffalo Projects city illustration";
+    image.width = 640;
+    image.height = 400;
+    image.decoding = "async";
+    figure.append(image);
+    const caption = node("figcaption");
+    const credit = recognized
+      ? link("Image source", event.imageSourceUrl)
+      : null;
+    if (credit) caption.append(credit);
+    else
+      caption.textContent = recognized
+        ? "Published event artwork"
+        : "City illustration";
+    figure.append(caption);
+    return figure;
+  }
   function renderJob(job: DiscoveryJob): HTMLElement {
     const row = node("li", "result");
     row.dataset["kind"] = "job";
@@ -467,7 +509,7 @@ export function startDiscoveryApp(): App {
       "source-link",
     );
     if (posting) links.append(posting);
-    if (sourceLink) links.append(sourceLink);
+    if (sourceLink) (detail ?? body).append(sourceLink);
     row.append(body, links);
     return row;
   }
@@ -516,14 +558,85 @@ export function startDiscoveryApp(): App {
     const detailLink = link("Event details", event["detailUrl"], "source-link");
     if (organizer) links.append(organizer);
     if (detailLink) links.append(detailLink);
-    row.append(body, links);
+    const content = node("div", "event-content");
+    content.append(body, links);
+    row.append(eventMedia(event), content);
     return row;
   }
   function render(data: DiscoveryData): void {
-    results.replaceChildren(
-      ...data.jobs.map(renderJob),
-      ...data.events.map(renderEvent),
-    );
+    carouselObserver?.disconnect();
+    carouselObserver = null;
+    results.replaceChildren();
+    if (data.events.length) {
+      const section = node("section", "event-section");
+      section.setAttribute("aria-label", "Events");
+      const list = node("ul", "event-list");
+      list.append(...data.events.map(renderEvent));
+      section.append(list);
+      results.append(section);
+    }
+    if (data.jobs.length) {
+      const section = node("section", "job-section");
+      const header = node("div", "collection-heading");
+      header.append(node("h2", "", "Open roles"));
+      const navigation = node("div", "carousel-controls");
+      const list = node("ul", "job-carousel");
+      list.setAttribute("aria-label", "Job opportunities");
+      list.tabIndex = 0;
+      list.append(...data.jobs.map(renderJob));
+      for (const [direction, label] of [
+        [-1, "Previous jobs"],
+        [1, "Next jobs"],
+      ] as const) {
+        const button = node("button", "carousel-button");
+        button.type = "button";
+        button.setAttribute("aria-label", label);
+        const icon = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "svg",
+        );
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.setAttribute("width", "18");
+        icon.setAttribute("height", "18");
+        icon.setAttribute("aria-hidden", "true");
+        icon.setAttribute("fill", "none");
+        icon.setAttribute("stroke", "currentColor");
+        icon.setAttribute("stroke-width", "1.5");
+        const path = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "path",
+        );
+        path.setAttribute(
+          "d",
+          direction === 1 ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6",
+        );
+        icon.append(path);
+        button.append(icon);
+        button.addEventListener("click", () =>
+          list.scrollBy({
+            left: direction * (list.clientWidth * 0.9),
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "auto"
+              : "smooth",
+          }),
+        );
+        navigation.append(button);
+      }
+      const updateNavigation = () => {
+        const buttons = navigation.querySelectorAll("button");
+        buttons[0]!.disabled = list.scrollLeft <= 1;
+        buttons[1]!.disabled =
+          list.scrollLeft + list.clientWidth >= list.scrollWidth - 1;
+        navigation.hidden = list.scrollWidth <= list.clientWidth;
+      };
+      list.addEventListener("scroll", updateNavigation, { passive: true });
+      carouselObserver = new ResizeObserver(updateNavigation);
+      carouselObserver.observe(list);
+      header.append(navigation);
+      section.append(header, list);
+      results.append(section);
+      requestAnimationFrame(updateNavigation);
+    }
     const returned = data.jobs.length + data.events.length;
     if (!returned) refinement.open = true;
     const total = count(data.pagination?.["totalMatching"]);
@@ -536,7 +649,7 @@ export function startDiscoveryApp(): App {
     );
     if (data.unavailable.length) {
       const note = node(
-        "li",
+        "p",
         "note",
         `${data.unavailable.length} selected ${data.unavailable.length === 1 ? "listing is" : "listings are"} no longer available in the current public index.`,
       );
