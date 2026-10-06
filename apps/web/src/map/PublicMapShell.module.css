@@ -1002,8 +1002,8 @@
   .discoveryEyebrow {
     margin-bottom: 8px;
   }
-  .resultsList {
-    padding-bottom: 96px;
+  .resultsRail {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
   .resultToolbar {
     min-height: 48px;

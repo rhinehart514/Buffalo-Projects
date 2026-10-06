@@ -2007,13 +2007,6 @@ export function PublicMapShell({
                   />
                 </div>
               ) : null}
-              {openingNight && !answer && !savedOnly && !jobOnly ? (
-                <OpeningNightCard
-                  phase={openingNight}
-                  now={now.getTime()}
-                  onLocate={() => selectItem(OPENING_NIGHT.mapItemId)}
-                />
-              ) : null}
               <div className={styles["resultToolbar"]}>
                 {/* An answered search counts its own results beside its filters. */}
                 <span>{answer ? null : resultCountLabel || "No results"}</span>
@@ -2044,8 +2037,18 @@ export function PublicMapShell({
                   </Button>
                 </div>
               </div>
-              {answer ? (
-                <div className={styles["resultsList"]} ref={answerListRef}>
+              <div
+                className={styles["resultsList"]}
+                ref={answer ? answerListRef : undefined}
+              >
+                {openingNight && !answer && !savedOnly && !jobOnly ? (
+                  <OpeningNightCard
+                    phase={openingNight}
+                    now={now.getTime()}
+                    onLocate={() => selectItem(OPENING_NIGHT.mapItemId)}
+                  />
+                ) : null}
+                {answer ? (
                   <MapSearchResults
                     state={answer}
                     layers={layers}
@@ -2055,74 +2058,74 @@ export function PublicMapShell({
                     onRemove={search.remove}
                     onRetry={askMap}
                   />
-                </div>
-              ) : visibleResults.length ? (
-                <div className={styles["resultsList"]}>
-                  {eventOnly ? (
-                    eventResultGroups.map((group) => (
-                      <section
-                        key={group.id}
-                        className={styles["eventTimeGroup"]}
-                        aria-labelledby={`event-time-${group.id}`}
-                      >
-                        <header className={styles["eventTimeGroupHeading"]}>
-                          <h2 id={`event-time-${group.id}`}>{group.label}</h2>
-                          {group.detail ? <span>{group.detail}</span> : null}
-                        </header>
-                        <ol>{group.items.map(renderResultRow)}</ol>
-                      </section>
-                    ))
-                  ) : layers.length === LAYERS.length ? (
-                    mixedResultGroups.map((group) => (
-                      <section
-                        key={group.id}
-                        className={styles["mixedResultGroup"]}
-                        aria-labelledby={`mixed-results-${group.id}`}
-                      >
-                        <header className={styles["mixedResultGroupHeading"]}>
-                          <h2 id={`mixed-results-${group.id}`}>
-                            {group.label}
-                          </h2>
-                          <span>
-                            {group.items.length.toLocaleString("en-US")}
-                          </span>
-                        </header>
-                        <ol>{group.items.map(renderResultRow)}</ol>
-                      </section>
-                    ))
-                  ) : (
-                    <ol>{visibleResults.map(renderResultRow)}</ol>
-                  )}
-                </div>
-              ) : (
-                <div
-                  className={styles["emptyState"]}
-                  role="status"
-                  aria-live="polite"
-                >
-                  <Compass aria-hidden weight="light" />
-                  <strong>
-                    {savedOnly
-                      ? savedEmptyCopy(layers)
-                      : jobsEvidenceExpired
-                        ? "Job source checks are out of date."
-                        : eventOnly
-                          ? eventScopeEmptyCopy(eventTimeScope).title
-                          : emptyCopy(layers)}
-                  </strong>
-                  <p>
-                    {savedOnly
-                      ? "Turn off Saved to return to every published result."
-                      : jobsEvidenceExpired
-                        ? pausedJobsCopy(field.data.jobsEvidence.checkedAt)
-                        : eventOnly
-                          ? eventScopeEmptyCopy(eventTimeScope).detail
-                          : query
-                            ? "Try a shorter phrase or clear the search."
-                            : "Turn on another layer."}
-                  </p>
-                </div>
-              )}
+                ) : visibleResults.length ? (
+                  <>
+                    {eventOnly ? (
+                      eventResultGroups.map((group) => (
+                        <section
+                          key={group.id}
+                          className={styles["eventTimeGroup"]}
+                          aria-labelledby={`event-time-${group.id}`}
+                        >
+                          <header className={styles["eventTimeGroupHeading"]}>
+                            <h2 id={`event-time-${group.id}`}>{group.label}</h2>
+                            {group.detail ? <span>{group.detail}</span> : null}
+                          </header>
+                          <ol>{group.items.map(renderResultRow)}</ol>
+                        </section>
+                      ))
+                    ) : layers.length === LAYERS.length ? (
+                      mixedResultGroups.map((group) => (
+                        <section
+                          key={group.id}
+                          className={styles["mixedResultGroup"]}
+                          aria-labelledby={`mixed-results-${group.id}`}
+                        >
+                          <header className={styles["mixedResultGroupHeading"]}>
+                            <h2 id={`mixed-results-${group.id}`}>
+                              {group.label}
+                            </h2>
+                            <span>
+                              {group.items.length.toLocaleString("en-US")}
+                            </span>
+                          </header>
+                          <ol>{group.items.map(renderResultRow)}</ol>
+                        </section>
+                      ))
+                    ) : (
+                      <ol>{visibleResults.map(renderResultRow)}</ol>
+                    )}
+                  </>
+                ) : (
+                  <div
+                    className={styles["emptyState"]}
+                    role="status"
+                    aria-live="polite"
+                  >
+                    <Compass aria-hidden weight="light" />
+                    <strong>
+                      {savedOnly
+                        ? savedEmptyCopy(layers)
+                        : jobsEvidenceExpired
+                          ? "Job source checks are out of date."
+                          : eventOnly
+                            ? eventScopeEmptyCopy(eventTimeScope).title
+                            : emptyCopy(layers)}
+                    </strong>
+                    <p>
+                      {savedOnly
+                        ? "Turn off Saved to return to every published result."
+                        : jobsEvidenceExpired
+                          ? pausedJobsCopy(field.data.jobsEvidence.checkedAt)
+                          : eventOnly
+                            ? eventScopeEmptyCopy(eventTimeScope).detail
+                            : query
+                              ? "Try a shorter phrase or clear the search."
+                              : "Turn on another layer."}
+                    </p>
+                  </div>
+                )}
+              </div>
             </>
           </section>
         )}
