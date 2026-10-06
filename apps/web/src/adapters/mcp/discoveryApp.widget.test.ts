@@ -189,6 +189,153 @@ describe("generated discovery App through the standard host bridge", () => {
     expect(dom.window.document.querySelector("a")).toBeNull();
     expect(dom.window.localStorage.length).toBe(0);
   });
+  it("shows quoted posting pay when the legacy compensation projection is unknown, including subsequent searches", async () => {
+    const job = {
+      ...fixtureJob,
+      compensation: { provenance: "unknown", display: null },
+      facts: {
+        pay: {
+          value: {
+            min: 120996,
+            max: 181494,
+            period: "year",
+            currency: "USD",
+          },
+          quote: "Annual Range/Hourly Rate: $120,996.00 - $181,494.00",
+          origin: "description",
+        },
+      },
+    };
+    const { dom, respond } = await host(toolResult({ jobs: [job] }));
+    const document = dom.window.document;
+    expect(document.querySelector(".result .detail")!.textContent).toBe(
+      "$120,996–$181,494 per year",
+    );
+    expect(document.body.textContent).not.toContain("Pay not disclosed");
+    respond(() =>
+      toolResult({
+        jobs: [
+          {
+            ...job,
+            facts: {
+              pay: {
+                ...job.facts.pay,
+                value: { ...job.facts.pay.value, min: 70000, max: 90000 },
+                quote: "Buffalo, NY $70,000.00–$90,000.00 Annually",
+              },
+            },
+          },
+        ],
+      }),
+    );
+    document
+      .querySelector<HTMLFormElement>("form")!
+      .dispatchEvent(new dom.window.Event("submit", { cancelable: true }));
+    await vi.waitFor(() =>
+      expect(document.querySelector(".result .detail")!.textContent).toBe(
+        "$70,000–$90,000 per year",
+      ),
+    );
+  });
+  it.each([
+    {
+      min: 25.5,
+      max: 30,
+      period: "hour",
+      currency: "CAD",
+      expected: "CA$25.5–CA$30 per hour",
+    },
+    {
+      min: 4000,
+      max: null,
+      period: "month",
+      currency: "USD",
+      expected: "From $4,000 per month",
+    },
+    {
+      min: null,
+      max: 1000,
+      period: "week",
+      currency: "USD",
+      expected: "Up to $1,000 per week",
+    },
+    {
+      min: 200,
+      max: 200,
+      period: "day",
+      currency: "USD",
+      expected: "$200 per day",
+    },
+  ])(
+    "keeps source pay bounds and units: $expected",
+    async ({ expected, ...value }) => {
+      const { dom } = await host(
+        toolResult({
+          jobs: [
+            {
+              ...fixtureJob,
+              facts: { pay: { value, quote: null, origin: "source-field" } },
+            },
+          ],
+        }),
+      );
+      expect(
+        dom.window.document.querySelector(".result .detail")!.textContent,
+      ).toBe(expected);
+    },
+  );
+  it("retains disclosed legacy pay and reports unknown rather than claiming the source omits pay", async () => {
+    const { dom } = await host(
+      toolResult({
+        jobs: [
+          fixtureJob,
+          {
+            ...fixtureJob,
+            id: "unknown-pay",
+            facts: { pay: null },
+            compensation: { provenance: "unknown", display: null },
+          },
+          {
+            ...fixtureJob,
+            id: "estimated-pay",
+            compensation: {
+              provenance: "estimated",
+              display: "$80,000 estimate",
+            },
+          },
+        ],
+      }),
+    );
+    expect(
+      [...dom.window.document.querySelectorAll(".result .detail")].map(
+        (element) => element.textContent,
+      ),
+    ).toEqual(["$60,000–$80,000 per year", "Pay unknown", "Pay unknown"]);
+  });
+  it("keeps a valid source-field fact usable when its currency code cannot be formatted", async () => {
+    const { dom } = await host(
+      toolResult({
+        jobs: [
+          {
+            ...fixtureJob,
+            facts: {
+              pay: {
+                value: { min: 25, max: 30, period: "hour", currency: "123" },
+                quote: null,
+                origin: "source-field",
+              },
+            },
+          },
+        ],
+      }),
+    );
+    expect(
+      dom.window.document.querySelector(".result .detail")!.textContent,
+    ).toBe("Pay stated; currency unknown");
+    expect(dom.window.document.querySelector("h2")!.textContent).toBe(
+      "Fixture engineer",
+    );
+  });
   it("searches explicit criteria and pages through the host with those filters intact", async () => {
     const { dom, sent, respond } = await host();
     const document = dom.window.document;

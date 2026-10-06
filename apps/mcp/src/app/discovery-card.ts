@@ -11,6 +11,24 @@ import { z } from "zod";
 
 type Kind = "jobs" | "events";
 const optionalText = z.string().nullish();
+const DiscoveryPayFactSchema = z
+  .strictObject({
+    value: z
+      .strictObject({
+        min: z.number().nonnegative().nullable(),
+        max: z.number().nonnegative().nullable(),
+        period: z.enum(["hour", "day", "week", "month", "year"]),
+        currency: z.string().length(3),
+      })
+      .refine(
+        (pay) =>
+          (pay.min !== null || pay.max !== null) &&
+          (pay.min === null || pay.max === null || pay.min <= pay.max),
+      ),
+    quote: z.string().min(1).nullable(),
+    origin: z.enum(["source-field", "description"]),
+  })
+  .refine((fact) => fact.origin === "source-field" || fact.quote !== null);
 /** Presentation projections of the owning public contracts; untrusted bridge data is parsed once. */
 const DiscoveryJobSchema = z.object({
   id: z.string(),
@@ -30,6 +48,7 @@ const DiscoveryJobSchema = z.object({
   compensation: z
     .object({ provenance: optionalText, display: optionalText })
     .nullish(),
+  facts: z.object({ pay: DiscoveryPayFactSchema.nullish() }).nullish(),
   attributes: z
     .object({
       workMode: z
@@ -123,6 +142,39 @@ function text(value: string | null | undefined): string {
 }
 function count(value: number | null | undefined): number | null {
   return value ?? null;
+}
+
+/** Facts power the public pay filters; legacy compensation may omit description pay. */
+function payText(job: DiscoveryJob): string {
+  const pay = job.facts?.pay?.value;
+  if (pay) {
+    let format: Intl.NumberFormat;
+    try {
+      format = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: pay.currency,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 20,
+      });
+    } catch {
+      // The owning contract permits any three-character code; never invent one.
+      return text(job.facts?.pay?.quote) || "Pay stated; currency unknown";
+    }
+    const amount =
+      pay.min !== null && pay.max !== null
+        ? pay.min === pay.max
+          ? format.format(pay.min)
+          : `${format.format(pay.min)}–${format.format(pay.max)}`
+        : pay.min !== null
+          ? `From ${format.format(pay.min)}`
+          : pay.max !== null
+            ? `Up to ${format.format(pay.max)}`
+            : null;
+    if (amount) return `${amount} per ${pay.period}`;
+  }
+  return job.compensation?.provenance === "disclosed"
+    ? text(job.compensation.display) || "Pay disclosed in posting"
+    : "Pay unknown";
 }
 
 /** Source URLs are data, never executable code or credential-bearing navigation. */
@@ -309,7 +361,6 @@ export function startDiscoveryApp(): App {
     const row = node("li", "result");
     const body = node("div");
     const source = job.source;
-    const compensation = job.compensation;
     const location = job.location;
     body.append(
       node("p", "category", "Job"),
@@ -324,15 +375,7 @@ export function startDiscoveryApp(): App {
           .join(" · "),
       ),
     );
-    body.append(
-      node(
-        "p",
-        "detail",
-        compensation?.["provenance"] === "disclosed"
-          ? text(compensation["display"]) || "Pay disclosed in posting"
-          : "Pay not disclosed",
-      ),
-    );
+    body.append(node("p", "detail", payText(job)));
     const mode = job.attributes?.workMode;
     const modeText = mode
       ? `${text(mode["value"])}${mode["basis"] === "classified" ? " (classified)" : ""}`
