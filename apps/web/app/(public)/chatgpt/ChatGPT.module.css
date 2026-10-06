@@ -1,0 +1,92 @@
+.page {
+  max-width: 760px;
+  margin: auto;
+  padding: 80px 24px 96px;
+}
+.header {
+  padding-bottom: 48px;
+}
+.header img {
+  margin-bottom: 32px;
+}
+.title {
+  margin: 16px 0 24px;
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.introduction {
+  max-width: 52ch;
+  font-size: 19px;
+  line-height: 30px;
+  color: var(--bp-text-muted);
+}
+.section {
+  padding: 40px 0;
+  border-top: 1px solid var(--bp-border-strong);
+}
+.section h2 {
+  margin-bottom: 24px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--bp-text);
+}
+.steps {
+  display: grid;
+  gap: 20px;
+  padding-left: 1.4em;
+  list-style: decimal;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--bp-text-muted);
+}
+.steps strong {
+  color: var(--bp-text);
+  font-weight: 600;
+}
+.steps a {
+  color: var(--bp-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--bp-border-strong);
+  border-radius: 10px;
+}
+.copy code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  color: var(--bp-text);
+}
+.copy button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--bp-text);
+  color: var(--bp-surface, #fff);
+  font-size: 14px;
+  font-weight: 600;
+}
+.prompts {
+  display: grid;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--bp-text);
+}
+.note {
+  margin-top: 24px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--bp-text-muted);
+}

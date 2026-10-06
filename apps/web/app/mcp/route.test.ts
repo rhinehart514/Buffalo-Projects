@@ -137,4 +137,23 @@ describe("/mcp", () => {
     expect(DELETE().status).toBe(405);
     expect(OPTIONS().status).toBe(204);
   });
+
+  it("sends browser visitors to the ChatGPT setup page", () => {
+    const browser = GET(
+      new Request("https://buffaloprojects.com/mcp", {
+        headers: { Accept: "text/html,application/xhtml+xml,*/*;q=0.8" },
+      }),
+    );
+    expect(browser.status).toBe(303);
+    expect(browser.headers.get("Location")).toBe(
+      "https://buffaloprojects.com/chatgpt",
+    );
+
+    const client = GET(
+      new Request("https://buffaloprojects.com/mcp", {
+        headers: { Accept: "text/event-stream" },
+      }),
+    );
+    expect(client.status).toBe(405);
+  });
 });
