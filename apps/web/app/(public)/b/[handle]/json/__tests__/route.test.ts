@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
+import { projectSchema } from "@buffalo/schema";
+import { z } from "zod";
 import type * as EnvModule from "@/utils/env";
 
 vi.mock("@/utils/env", async (importActual) => {
@@ -113,10 +115,15 @@ describe("GET /b/[handle]/json organization credits", () => {
 
     // The link-only Project is visible through its token but carries no credit.
     expect(vi.mocked(listProfileCredits)).toHaveBeenCalledWith([
-      { ownerId: "builder-1", projectId: "room-booking" },
+      {
+        ownerId: "builder-1",
+        projectId: "room-booking",
+        projectPath: "/b/jordan/room-booking",
+      },
     ]);
     expect(data.organizationCredits).toEqual([
       {
+        id: builtFor.id,
         role: "requester",
         label: "Built for",
         trust: "accepted_by_organization",
@@ -158,6 +165,82 @@ describe("GET /b/[handle]/json organization credits", () => {
     expect(data.organizationCredits[0]?.project.pageUrl).toBe(
       "https://buffalo.test/b/jordan/room-booking?token=profile-token",
     );
+  });
+
+  it("identifies a co-owned Project's credit while rechecking page consent and ownership", async () => {
+    const coowner: BuilderReadModel = {
+      uid: "coowner",
+      handle: "coowner",
+      name: "Fictional Coowner",
+      email: "coowner@example.test",
+      track: "builder",
+      role: "builder",
+      mode: "solo",
+      tags: [],
+      privacy: "public",
+    };
+    let shared = projectSchema.parse({
+      id: "room-booking",
+      builderId: "builder-1",
+      title: "Room booking",
+      description: "Shared work",
+      privacy: "public",
+      coOwnerIds: [coowner.uid],
+      ownerPageVisible: [coowner.uid],
+      createdAt: new Date("2026-10-07T12:00:00Z"),
+      lastActiveAt: new Date("2026-10-07T12:00:00Z"),
+    });
+    getBuilderByHandle.mockResolvedValue(coowner);
+    getBuilderProjects.mockImplementation(async () => [shared]);
+    listProfileCredits.mockImplementation(async (references) => {
+      const admitted = references.find(
+        (reference) =>
+          reference.ownerId === "builder-1" &&
+          reference.projectId === shared.id,
+      );
+      return admitted
+        ? [
+            {
+              ...builtFor,
+              projectPath: admitted.projectPath ?? builtFor.projectPath,
+            },
+          ]
+        : [];
+    });
+    const packetSchema = z.object({
+      organizationCredits: z.array(
+        z.object({
+          id: z.string(),
+          project: z.object({ pageUrl: z.string() }),
+        }),
+      ),
+    });
+    const readPacket = async () => {
+      const response = await GET(
+        new Request("https://buffalo.test/b/coowner/json"),
+        { params: Promise.resolve({ handle: coowner.handle }) },
+      );
+      expect(response.status).toBe(200);
+      return packetSchema.parse(await response.json());
+    };
+    const packet = await readPacket();
+    expect(packet.organizationCredits.map((credit) => credit.id)).toEqual([
+      builtFor.id,
+    ]);
+    expect(packet.organizationCredits[0]?.project.pageUrl).toBe(
+      "https://buffalo.test/b/coowner/room-booking",
+    );
+    expect(listProfileCredits).toHaveBeenLastCalledWith([
+      {
+        ownerId: "builder-1",
+        projectId: shared.id,
+        projectPath: "/b/coowner/room-booking",
+      },
+    ]);
+    shared = { ...shared, ownerPageVisible: [] };
+    expect((await readPacket()).organizationCredits).toEqual([]);
+    shared = { ...shared, ownerPageVisible: [coowner.uid], coOwnerIds: [] };
+    expect((await readPacket()).organizationCredits).toEqual([]);
   });
 
   it("renders the record without credits when they cannot be read", async () => {

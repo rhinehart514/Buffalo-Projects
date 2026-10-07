@@ -1,6 +1,6 @@
 # Profile and organization integration
 
-Status: in progress, local preparation only. No push, merge, deployment, production writes or real email authorized.
+Status: integrated locally; combined acceptance in progress. No push, merge, deployment, production writes or real email authorized.
 
 Objective: complete the full profile and organization map from October 7, including the expanded editor and every existing flow. Implementation, test coverage, rendered behavior and delivery are separate evidence.
 
@@ -8,25 +8,27 @@ Objective: complete the full profile and organization map from October 7, includ
 
 | Requirement | Required evidence | Current evidence |
 | --- | --- | --- |
-| First approved claimant becomes owner; later claimants remain stewards | Transaction/concurrency and idempotency tests; owner controls visible | Pending org-fixes task |
-| Add organization → approve → activate → publish | Local persisted journey and public read | Pending |
-| Existing profile can finish join | Route and rendered join regression | Pending profile task |
-| Optional vouch field can remain empty | Rendered submit and route acceptance | Pending profile task |
-| Request/list/revoke vouch links; received vouches | Project/skill entry controls and local witness journey | Pending |
-| Unverified members read workspace; every write requires verified email | Authenticated route matrix and rendered read-only state | Pending org-fixes task |
-| Second claimant can submit while a claim is pending | Claim screen and route regression | Pending org-fixes task |
-| Invitations email, resend and copy fallback | Injected mail delivery/failure tests, token rotation/expiry and acceptance; no real email | Pending invite task |
-| Skills suggestions, confirm/reject/undo, three audiences, public/JSON/preview | Source-revalidation/privacy tests and rendered flows | Pending skills task |
-| Skills failures preserve job matches | Route failure regression and rendered degraded state | Pending skills task |
-| All profile fields editable | Save/read tests and rendered editor: bio, links, theme, open to, availability, roles, school/year, AI tools, metric, discovery, directory | Pending profile task |
-| Directory opt-out and private profiles excluded | Public directory tests | Pending profile task |
-| Share token works in preview image; no-store/noindex | OG route/token tests | Pending profile task |
+| First approved claimant becomes owner; later claimants remain stewards | Transaction/concurrency and idempotency tests; owner controls visible | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| Add organization → approve → activate → publish | Local persisted journey and public read | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| Existing profile can finish join | Route and rendered join regression | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| Optional vouch field can remain empty | Rendered submit and route acceptance | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| Request/list/revoke vouch links; received vouches | Project/skill entry controls and local witness journey | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| Unverified members read workspace; every write requires verified email | Authenticated route matrix and rendered read-only state | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| Second claimant can submit while a claim is pending | Claim screen and route regression | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| Invitations email, resend and copy fallback | Injected mail delivery/failure tests, token rotation/expiry and acceptance; no real email | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| Skills suggestions, confirm/reject/undo, three audiences, public/JSON/preview | Source-revalidation/privacy tests and rendered flows | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| Skills failures preserve job matches | Route failure regression and rendered degraded state | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| All profile fields editable | Save/read tests and rendered editor: bio, links, theme, open to, availability, roles, school/year, AI tools, metric, discovery, directory | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| Directory opt-out and private profiles excluded | Public directory tests | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| Share token works in preview image; no-store/noindex | OG route/token tests | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
 | Project briefs and organization relationship lifecycle | Propose/confirm/update/deliver/accept/request-changes/withdraw; authority tests and local journey | Engagement branch prepared, verification pending |
-| Public Built for credits on profile, project and organization | Both-side opt-in and withdrawal/private-source tests; rendered projection | Pending engagement task |
+| Public Built for credits on profile, project and organization | Both-side opt-in and withdrawal/private-source tests; rendered projection | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
 | Jobs and matching briefs in For you | Public/open brief filtering, own-work matching, failure isolation, correct take-on link; rendered list | In progress |
-| Profile order: Identity, Proof, Projects, For you, Room | Rendered desktop/mobile and reading order | Pending integration |
-| P1–P13 existing flows | Join, home, editor, visibility/token replacement, preview, public page/owner tools, project page, JSON, witness vouch, request/revoke, admin moderation, account deletion constraints | Pending combined regression audit |
-| O1–O7 and management existing flows | Directory, public page, offering redirect/deadline, corrections, JSON/embed, claim/add; overview, information preview/publish, offering lifecycle, calendar source/admin approval, connections/embed, team roles/remove/accept, activation/withdraw/export | Pending combined regression audit |
+| Profile order: Identity, Proof, Projects, For you, Room | Rendered desktop/mobile and reading order | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| P1–P13 existing flows | Join, home, editor, visibility/token replacement, preview, public page/owner tools, project page, JSON, witness vouch, request/revoke, admin moderation, account deletion constraints | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+| O1–O7 and management existing flows | Directory, public page, offering redirect/deadline, corrections, JSON/embed, claim/add; overview, information preview/publish, offering lifecycle, calendar source/admin approval, connections/embed, team roles/remove/accept, activation/withdraw/export | Integrated; focused regressions passed at the scopes below. Final full gate and extended HTTP/browser acceptance pending. |
+
+Additional accepted structure recovered from original thread position31: Home “this week” includes both builder and organization decisions, pending owner vouch requests and briefs; personal navigation Home/Projects/Profile/Settings; public profile/preview Identity → Proof → Projects excluding private recommendations; project Log/Asks/Goals/Organizations/Vouches; organization Briefs & offerings; consistent sharing labels. These are required scope, not optional follow-ups. Current source implements them; final combined acceptance follows below.
 
 ## Working artifacts
 
@@ -120,3 +122,13 @@ Root dev3037 remains running for new delegated `/root/integrated_http_journeys`,
 - Public organization JSON now explicitly contains organizationCredits, reread through the same public consent/source reader;9 route tests pass, private organizations avoid credit reads, failure returns503, no-store prevents cached withdrawn credits. This increases read latency instead of hiding consent changes behind the old cache.
 - Co-owner project URLs now resolve actual storage owner through canonical Projects reference resolver, shared by ordinary project lookup and transaction-backed organization proposals. Existing page-presence opt-in and current co-ownership remain required.16 engagement service tests pass, including positive co-owner credits/proposal and retraction after page-consent removal/ownership removal. Initial newtest failed because the shared in-memory fixture silently treated array-contains as equality; fixture now implements actual operator semantics and rejects unsupported operators. Unchanged architecture/anti-slop checks pass.
 - Synthetic HTTP passes progressed65→99→111 assertions at successive in-progress artifacts. Last failed orgJSON credit assertion prompted the real composition fix; scripts now also cover linktoken rotation, co-owner URLs and claim-after-invite. Reproduce final runner from `/tmp/bp-pp-integrated-http-journeys.mjs` after stable commit. Exact result files are `/tmp/pp-integration-*-results.json`; task cleans only its unique records/users and leaves existing dev account untouched. Full stable-artifact run pending.
+
+## Stable repair and structure acceptance
+
+- Repair commit `a3f0fdd54` is the clean start/end revision of `/tmp/pp-integration-46f12e29-results.json`:170 successful HTTP assertions and13 cleanup checks; one co-owner JSON assertion failed because the old wire packet omitted credit ID. This mismatch alone does **not** prove the credit was absent. New wire ID plus admitted co-owner paths now have36 focused projection/JSON/service tests; additional17 service tests cover private storage owner and page/source/consent withdrawal. Extended final HTTP run remains pending.
+- Full `pnpm check:deep` passed package coverage/smoke, runtime/adapter and web check, then failed new unused exports/types. Removed unused declarations instead of changing gates. Runtime scan then found task-only fixture in live source; moved it under existing `__tests__` exclusion without changing config. Full final rerun pending.
+- Public profile/preview now places Proof before Projects, retaining identity, links, public skills/vouches/credits/GitHub and curation; private For you/Room remain omitted.38 tests/fourfiles pass;1280/390 public rendered order and no overflow observed. Initial added test used an exact quote ignoring displayed quotation marks; corrected matcher then passed.
+- Organization “Briefs & offerings” navigation and Home Projects deep link are implemented;8 workspace tests pass. Initial deep-link fixture returned a team packet for engagement reads, causing a test crash; corrected fixture now returns the real contract. Removed its inherited assertion rather than adding a suppression; anti-slop passes1589 inherited findings.
+- Home source adds independently recoverable decisions/vouch requests/briefs, room and Log links; primary navigation plus project collection route reuse existing reads. Project workspace source exposes explicit sections/deep links, preserves drafts and Goals authority, supports existing three sharing modes/token-copy fallback. Final owner handoffs and browser confirmation are pending below.
+- Loopback SMTP check `/tmp/bp-pp-smtp-transport-acceptance.mjs` sent one synthetic message through actual shared Nodemailer transport with unchanged local configuration; recipient/subject/invite link survived serialization. Domain invitation intentionally returns not_configured with empty SMTP credentials; real provider authentication/inbox delivery remains outside authorization and unproved.
+- Canonical product ledger revision22 records this partial acceptance and completed capability-overhang/both-vault reevaluation; no promotion/new offer or customer-result claim.

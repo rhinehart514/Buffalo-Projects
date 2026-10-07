@@ -11,8 +11,10 @@ vi.mock("@/components/workspace/useWorkspaceScroll", () => ({
   useWorkspaceScroll: vi.fn(),
 }));
 const push = vi.fn();
+let sectionQuery = "";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, prefetch: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(sectionQuery),
   usePathname: () =>
     `/manage/organizations/${encodeURIComponent(organization.id)}`,
 }));
@@ -52,13 +54,27 @@ function workspace(role = "owner") {
   );
 }
 beforeEach(() => {
+  sectionQuery = "";
   vi.clearAllMocks();
-  vi.mocked(organizationRequest).mockImplementation(
-    async (_id, path) =>
-      (path === "offerings" ? { offerings: [] } : { members: [] }) as never,
+  vi.mocked(organizationRequest).mockImplementation(async (_id, path) =>
+    path === "offerings"
+      ? { offerings: [] }
+      : path === "engagements"
+        ? { engagements: [] }
+        : { members: [] },
   );
 });
 describe("organization workspace", () => {
+  it("opens the organization section from a Home decision link", async () => {
+    sectionQuery = "section=Projects";
+    workspace();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Projects", exact: true }),
+      ).toHaveAttribute("aria-current", "page"),
+    );
+    expect(await screen.findByText(/No projects yet/)).toBeVisible();
+  });
   it("starts with the work and switches organizations explicitly", async () => {
     workspace();
     await waitFor(() =>
@@ -86,7 +102,7 @@ describe("organization workspace", () => {
     workspace();
     await waitFor(() => expect(organizationRequest).toHaveBeenCalledTimes(2));
     await userEvent.click(
-      screen.getByRole("button", { name: "Offerings", exact: true }),
+      screen.getByRole("button", { name: "Briefs & offerings", exact: true }),
     );
     await userEvent.click(
       await screen.findByRole("button", { name: "Add an offering" }),
@@ -100,7 +116,7 @@ describe("organization workspace", () => {
     );
     expect(screen.getByText("Existing information editor")).toBeVisible();
     await userEvent.click(
-      screen.getByRole("button", { name: "Offerings", exact: true }),
+      screen.getByRole("button", { name: "Briefs & offerings", exact: true }),
     );
     expect(
       screen.getByRole("textbox", { name: "What are you offering?" }),
@@ -110,7 +126,7 @@ describe("organization workspace", () => {
     workspace("viewer");
     await waitFor(() => expect(organizationRequest).toHaveBeenCalledTimes(2));
     await userEvent.click(
-      screen.getByRole("button", { name: "Offerings", exact: true }),
+      screen.getByRole("button", { name: "Briefs & offerings", exact: true }),
     );
     expect(
       screen.queryByRole("button", { name: "Add an offering" }),

@@ -78,6 +78,29 @@ function renderRecord(
 }
 
 describe("RecordBento", () => {
+  it("puts public proof before projects and keeps private recommendations out", () => {
+    renderRecord({
+      featuredProject: makeProject(),
+      projectCount: 1,
+      vouches: [makeVouch()],
+    });
+    const proof = screen.getByRole("region", { name: "Proof" });
+    const projects = screen.getByRole("region", { name: "Projects" });
+    expect(
+      proof.compareDocumentPosition(projects) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      within(proof).getByText(/Jordan shipped the neighborhood tool\./),
+    ).toBeInTheDocument();
+    expect(
+      within(projects).getByRole("link", { name: /Neighborhood Tool/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "For you" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("renders public proof as one focal project with quiet supporting evidence", () => {
     renderRecord({
       builder: makeBuilder({

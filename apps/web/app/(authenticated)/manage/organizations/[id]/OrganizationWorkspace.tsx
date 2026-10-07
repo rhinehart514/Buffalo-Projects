@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { OrganizationOfferings } from "./OrganizationOfferings";
@@ -44,8 +44,19 @@ export function OrganizationWorkspace({
   children: ReactNode;
 }) {
   const router = useRouter();
+  const requestedSection = useSearchParams().get("section");
+  const linkedSection = sections.find(
+    (candidate) => candidate.toLowerCase() === requestedSection?.toLowerCase(),
+  );
   const { resources } = useManagedResources();
-  const [section, setSection] = useState<(typeof sections)[number]>("Overview");
+  const [section, setSection] = useState<(typeof sections)[number]>(
+    linkedSection ?? "Overview",
+  );
+  useEffect(() => {
+    if (linkedSection) {
+      setSection(linkedSection);
+    }
+  }, [linkedSection]);
   const navigationContext = useOrganizationNavigation();
   const setNavigation = navigationContext?.setNavigation;
   useEffect(() => {
@@ -197,7 +208,7 @@ export function OrganizationWorkspace({
                 </p>
               </div>
               {canEdit && (
-                <Button onClick={() => setSection("Offerings")}>
+                <Button onClick={() => setSection("Briefs & offerings")}>
                   Manage offerings
                 </Button>
               )}
@@ -295,7 +306,7 @@ export function OrganizationWorkspace({
                   </div>
                   <Button
                     variant="secondary"
-                    onClick={() => setSection("Offerings")}
+                    onClick={() => setSection("Briefs & offerings")}
                   >
                     Review offering
                   </Button>
@@ -311,7 +322,7 @@ export function OrganizationWorkspace({
                 </p>
                 <Button
                   variant="secondary"
-                  onClick={() => setSection("Offerings")}
+                  onClick={() => setSection("Briefs & offerings")}
                 >
                   {canEdit ? "Add your first offering" : "View offerings"}
                 </Button>
@@ -373,7 +384,7 @@ export function OrganizationWorkspace({
         </>
       )}
       {status === "ready" && (
-        <div hidden={section !== "Offerings"}>
+        <div hidden={section !== "Briefs & offerings"}>
           <OrganizationOfferings
             id={organization.id}
             offerings={offerings}

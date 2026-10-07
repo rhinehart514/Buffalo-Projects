@@ -1,0 +1,73 @@
+.homePending {
+  display: grid;
+  gap: 40px;
+  padding-bottom: 40px;
+}
+.homePending section {
+  min-width: 0;
+}
+.homePending h2 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.homePending h3 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+.homePending p,
+.homePending span {
+  font-size: 14px;
+  line-height: 20px;
+  color: hsl(var(--foreground-secondary));
+  max-width: 65ch;
+  overflow-wrap: anywhere;
+}
+.homePending ul {
+  padding: 0;
+  margin-block: 16px;
+  list-style: none;
+}
+.homePending li {
+  padding-block: 16px;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.homePending li:first-child {
+  padding-top: 0;
+}
+.homePending li a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.homePending li p {
+  margin-top: 8px;
+}
+.homePending a:hover {
+  color: hsl(var(--primary));
+}
+.homePending a:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 4px;
+}
+.homePending [role="alert"] button {
+  margin-top: 8px;
+}
+.more {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+}
+@media (min-width: 1024px) {
+  .homePending {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+  }
+}

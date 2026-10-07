@@ -34,11 +34,6 @@ export const skillTagSchema = z
   .trim()
   .toLowerCase()
   .refine((tag) => TAG_SET.has(tag), "Not a Skill in the shared vocabulary");
-export type SkillTag = z.infer<typeof skillTagSchema>;
-
-export function isSkillTag(tag: string): boolean {
-  return TAG_SET.has(tag);
-}
 
 /** The vocabulary's own pattern for a tag (whole-word, alias-aware). */
 export function skillPattern(tag: string): RegExp | null {

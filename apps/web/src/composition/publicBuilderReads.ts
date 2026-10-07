@@ -291,6 +291,7 @@ async function fullBuilderRecordProjection(
           .map((project) => ({
             ownerId: project.builderId || builder.uid,
             projectId: project.id,
+            projectPath: `/b/${encodeURIComponent(builder.handle)}/${encodeURIComponent(project.slug || project.id)}`,
           })),
       );
     } catch (error) {

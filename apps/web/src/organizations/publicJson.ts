@@ -22,6 +22,3 @@ export const organizationPublicJsonSchema =
   organizationPublicProjectionSchema.extend({
     organizationCredits: z.array(organizationCreditJsonSchema),
   });
-export type OrganizationPublicJson = z.infer<
-  typeof organizationPublicJsonSchema
->;

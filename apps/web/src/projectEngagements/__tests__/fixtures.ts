@@ -1,4 +1,4 @@
-import type { ProjectEngagement } from "./contracts";
+import type { ProjectEngagement } from "../contracts";
 
 export const ENGAGEMENT_NOW = "2026-10-07T15:00:00.000Z";
 

@@ -19,13 +19,8 @@ export const skillAudienceSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("community") }).strict(),
 ]);
 export type SkillAudience = z.infer<typeof skillAudienceSchema>;
-export type SkillAudienceKind = SkillAudience["kind"];
 export const settableSkillAudienceSchema = skillAudienceSchema;
 export type SettableSkillAudience = SkillAudience;
-
-export function audienceKey(audience: SkillAudience): string {
-  return audience.kind;
-}
 
 export function normalizeAudiences(
   audiences: readonly SkillAudience[],
@@ -89,7 +84,6 @@ export type EvidenceField = z.infer<typeof evidenceFieldSchema>;
  * but still the Builder's own line.
  */
 export const evidenceSupportSchema = z.enum(["work-line", "project-listed"]);
-export type EvidenceSupport = z.infer<typeof evidenceSupportSchema>;
 
 /** One exact line of a Builder's own WorkEntry that names a Skill. */
 export const skillEvidenceLineSchema = z
@@ -158,7 +152,6 @@ export function emptyDecision(skill: string, now: string): SkillDecision {
 // ── Views ───────────────────────────────────────────────────────────────
 
 export const skillStrengthSchema = z.enum(["shown", "vouched"]);
-export type SkillStrength = z.infer<typeof skillStrengthSchema>;
 
 /** Found in your work, not yet confirmed or dismissed. Only its Builder sees it. */
 export const suggestedSkillSchema = z

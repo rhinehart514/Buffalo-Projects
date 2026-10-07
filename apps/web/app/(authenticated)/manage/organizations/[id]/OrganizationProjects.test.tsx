@@ -4,7 +4,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { OrganizationProjects } from "./OrganizationProjects";
 
-import { engagementFixture } from "@/projectEngagements/testFixtures";
+import { engagementFixture } from "@/projectEngagements/__tests__/fixtures";
 
 const request =
   vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>();

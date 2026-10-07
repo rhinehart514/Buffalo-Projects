@@ -211,8 +211,9 @@ export function OrganizationProjects({
         <p className={styles["muted"]}>Loading projects…</p>
       ) : status === "ready" && engagements.length === 0 ? (
         <p className={styles["muted"]}>
-          No projects yet. Publish a Project offering in <em>Offerings</em> to
-          invite builders, or connect a project you already know.
+          No projects yet. Publish a Project offering in{" "}
+          <em>Briefs & offerings</em> to invite builders, or connect a project
+          you already know.
         </p>
       ) : (
         groups.map((group) => {

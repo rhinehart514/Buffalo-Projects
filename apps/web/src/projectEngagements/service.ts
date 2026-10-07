@@ -725,23 +725,30 @@ export async function listProjectCreditsForHandle(
   const visible = resolved
     ? publicProjectSchema.safeParse(resolved.snapshot.data())
     : null;
-  return resolved &&
-    visible?.success &&
-    isProjectVisibleOnBuilderPage(
+  if (
+    !resolved ||
+    !visible?.success ||
+    !isProjectVisibleOnBuilderPage(
       { ...visible.data, builderId: resolved.storageOwnerId },
       owner.id,
     )
-    ? listProjectCredits(
-        { ownerId: resolved.storageOwnerId, projectId: resolved.snapshot.id },
-        database,
-      )
-    : [];
+  ) {
+    return [];
+  }
+  const credits = await listProjectCredits(
+    { ownerId: resolved.storageOwnerId, projectId: resolved.snapshot.id },
+    database,
+  );
+  const projectPath = `/b/${encodeURIComponent(handle)}/${encodeURIComponent(visible.data.slug || resolved.snapshot.id)}`;
+  return credits.map((credit) => ({ ...credit, projectPath }));
 }
 
 /** A Project a profile reader can already see, keyed by its storage owner. */
 export interface ProfileCreditProject {
   readonly ownerId: string;
   readonly projectId: string;
+  /** Canonical path on the profile that already admitted this Project. */
+  readonly projectPath?: string;
 }
 
 /**
@@ -757,10 +764,14 @@ export async function listProfileCredits(
   database: Firestore = adminDb,
 ): Promise<PublicEngagementCredit[]> {
   const wanted = new Map<string, Set<string>>();
-  for (const { ownerId, projectId } of projects) {
+  const admittedPaths = new Map<string, string>();
+  for (const { ownerId, projectId, projectPath } of projects) {
     const ids = wanted.get(ownerId) ?? new Set<string>();
     ids.add(projectId);
     wanted.set(ownerId, ids);
+    if (projectPath) {
+      admittedPaths.set(`${ownerId}/${projectId}`, projectPath);
+    }
   }
   const records = (
     await Promise.all(
@@ -795,7 +806,9 @@ export async function listProfileCredits(
         paths.get(projectKey),
         organizations.get(record.organizationId),
       ]);
-      return path && organization ? credit(record, organization, path) : null;
+      return path && organization
+        ? credit(record, organization, admittedPaths.get(projectKey) ?? path)
+        : null;
     }),
   );
   return credits

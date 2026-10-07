@@ -6,7 +6,16 @@ import type {
 } from "firebase-admin/firestore";
 
 import { managedResourceHref } from "@/lib/managedResourceRoutes";
-import { parseOrganizationRecord } from "@/organizations/contracts";
+import {
+  parseOrganizationGrant,
+  parseOrganizationRecord,
+  type OrganizationGrantV1,
+} from "@/organizations/contracts";
+import {
+  authorizeOrganizationOperation,
+  isOrganizationGrantActive,
+  type OrganizationOperation,
+} from "@/organizations/policy";
 import { adminDb } from "@/services/firebaseAdmin";
 import {
   isPersonManagedGrant,
@@ -36,6 +45,7 @@ interface GrantCandidate {
   readonly status: string;
   readonly effectiveAt: string | null;
   readonly expiresAt: string | null;
+  readonly organizationGrant?: OrganizationGrantV1;
 }
 
 const RESOURCE_COLLECTIONS: Readonly<Record<string, ManagedResourceType>> = {
@@ -43,6 +53,16 @@ const RESOURCE_COLLECTIONS: Readonly<Record<string, ManagedResourceType>> = {
   spacesV2: "space",
   cohortsV2: "cohort",
 };
+
+const ORGANIZATION_DISCOVERY_OPERATIONS: readonly OrganizationOperation[] = [
+  "read",
+  "edit-authored-fields",
+  "connect-source",
+  "publish",
+  "manage-grants",
+  "withdraw",
+  "export",
+];
 
 const ROLE_PERMISSIONS: Readonly<
   Record<ManagedResourceType, Readonly<Record<string, readonly string[]>>>
@@ -130,6 +150,12 @@ function dateValue(value: unknown): string | null {
 }
 
 function isActiveGrant(candidate: GrantCandidate, now = Date.now()): boolean {
+  if (candidate.organizationGrant) {
+    return isOrganizationGrantActive(
+      candidate.organizationGrant,
+      new Date(now),
+    );
+  }
   if (candidate.status !== "active") {
     return false;
   }
@@ -172,6 +198,14 @@ function grantFromSnapshot(
   if (storedId !== id || !role || !status) {
     return null;
   }
+  let organizationGrant: OrganizationGrantV1 | undefined;
+  if (type === "organization") {
+    try {
+      organizationGrant = parseOrganizationGrant({ ...data, id: snapshot.id });
+    } catch {
+      return null;
+    }
+  }
   return {
     type,
     id,
@@ -180,6 +214,7 @@ function grantFromSnapshot(
     status,
     effectiveAt: dateValue(data["effectiveAt"]),
     expiresAt: dateValue(data["expiresAt"]),
+    organizationGrant,
   };
 }
 
@@ -200,10 +235,19 @@ async function grantCandidates(
     }
     const key = `${candidate.type}:${candidate.id}`;
     const previous = byResource.get(key);
-    // Multiple active grants for one resource are invalid but possible while
-    // migrating. Keep the first deterministic document and never broaden
-    // access by merging roles.
-    if (!previous || candidate.grantId < previous.grantId) {
+    if (previous?.organizationGrant && candidate.organizationGrant) {
+      // Historic claim/invitation duplicates use the same authority as commands.
+      const decision = authorizeOrganizationOperation({
+        actor: { subjectId, kind: "person" },
+        organizationId: candidate.id,
+        grants: [previous.organizationGrant, candidate.organizationGrant],
+        operation: "read",
+        now: new Date(now),
+      });
+      if (decision.allowed && decision.grant?.id === candidate.grantId) {
+        byResource.set(key, candidate);
+      }
+    } else if (!previous || candidate.grantId < previous.grantId) {
       byResource.set(key, candidate);
     }
   }
@@ -225,7 +269,19 @@ function summaryFromRecord(
     return null;
   }
   const slug = stringValue(record["slug"]);
-  const permissions = ROLE_PERMISSIONS[candidate.type][candidate.role] ?? [];
+  const grant = candidate.organizationGrant;
+  const organizationAllows = (operation: OrganizationOperation) =>
+    grant
+      ? authorizeOrganizationOperation({
+          actor: { subjectId: grant.subjectId, kind: "person" },
+          organizationId: candidate.id,
+          grants: [grant],
+          operation,
+        }).allowed
+      : false;
+  const permissions = grant
+    ? ORGANIZATION_DISCOVERY_OPERATIONS.filter(organizationAllows)
+    : (ROLE_PERMISSIONS[candidate.type][candidate.role] ?? []);
   return {
     type: candidate.type,
     id: candidate.id,
@@ -235,7 +291,9 @@ function summaryFromRecord(
     lifecycle,
     href: managedResourceHref(candidate.type, candidate.id),
     permissions,
-    canManage: canManage(candidate.type, candidate.role),
+    canManage: grant
+      ? organizationAllows("edit-authored-fields")
+      : canManage(candidate.type, candidate.role),
   };
 }
 

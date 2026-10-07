@@ -7,19 +7,26 @@ import { toast } from "sonner";
 
 import { NewProjectModal } from "./components/NewProjectModal";
 import { ProfileModal } from "./components/ProfileModal";
+import { HomePending } from "./HomePending";
 import { useAppData } from "./hooks/useAppData";
 import { describeActor } from "./lib/workLog";
 import styles from "./WorkIndex.module.css";
 
 import { YourCohorts } from "@/cohorts/CohortConnections";
+import { CohortTicket } from "@/components/public/cohort/CohortTicket";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
 import { PageShell } from "@/components/ui/Surface";
+import { useManagedResources } from "@/components/workspace/ManagedResources";
 import { composePrivateWorkIndex } from "@/composition/privateWork";
 import { ArrowRight, FolderOpen, Plus, Search, LockKeyhole } from "@/icons";
+import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { NextStepsSummary } from "@/next-steps/NextSteps";
 import type { ProjectWorkProject } from "@/queries/yourWork";
+import { useAuthStore } from "@/stores/authStore";
+
+const EMPTY_PROJECTS: readonly ProjectWorkProject[] = [];
 
 function timestamp(value: Date | string | undefined | null): number {
   if (!value) {
@@ -67,8 +74,15 @@ function privacyLabel(project: ProjectWorkProject): string {
   }
 }
 
-export function HomeScreen() {
+export function HomeScreen({
+  projectsOnly = false,
+}: {
+  projectsOnly?: boolean;
+}) {
   const searchParams = useSearchParams();
+  const managed = useManagedResources();
+  const user = useAuthStore((state) => state.user);
+  const emailVerified = user?.emailVerified === true;
   const router = useRouter();
   const {
     viewState,
@@ -93,8 +107,12 @@ export function HomeScreen() {
     }
     setNewProjectDraft(searchParams.get("draft")?.slice(0, 4096) ?? "");
     setNewProjectOpen(true);
-    window.history.replaceState({}, "", "/app");
-  }, [builder, searchParams, viewState]);
+    window.history.replaceState(
+      {},
+      "",
+      projectsOnly ? "/app/projects" : "/app",
+    );
+  }, [builder, searchParams, viewState, projectsOnly]);
 
   useEffect(() => {
     const github = searchParams.get("github");
@@ -149,11 +167,21 @@ export function HomeScreen() {
     [projectViews],
   );
 
+  const pendingProjects = useMemo(
+    () => projectViews.map(({ project }) => project),
+    [projectViews],
+  );
+  const latestEditable = projectViews.find(
+    ({ project }) => project.canEdit,
+  )?.project;
+
   if (viewState === "loading") {
     return (
       <PageShell contentClassName={styles["page"]} aria-busy="true">
         <div className={styles["loading"]} role="status">
-          <h1 className={styles["title"]}>Home</h1>
+          <h1 className={styles["title"]}>
+            {projectsOnly ? "Projects" : "Home"}
+          </h1>
           <p>Loading your projects…</p>
         </div>
       </PageShell>
@@ -197,7 +225,21 @@ export function HomeScreen() {
   if (viewState === "not-builder" || !builder) {
     return (
       <PageShell contentClassName="max-w-reading md:pl-0 font-sans">
-        <h1 className="text-4xl font-semibold">Home</h1>
+        <h1 className="text-4xl font-semibold">
+          {projectsOnly ? "Projects" : "Home"}
+        </h1>
+        {!projectsOnly && <HomeRoom />}
+        {!projectsOnly && (
+          <HomePending
+            key={user?.uid}
+            builderAvailable={false}
+            projects={EMPTY_PROJECTS}
+            organizations={managed.resources}
+            organizationsStatus={managed.status}
+            onRetryOrganizations={managed.refresh}
+            emailVerified={emailVerified}
+          />
+        )}
         <YourCohorts />
         <EmptyState
           title="Keep your own projects"
@@ -218,13 +260,18 @@ export function HomeScreen() {
   );
 
   return (
-    <PageShell contentClassName={styles["page"]}>
+    <PageShell
+      contentClassName={`${styles["page"]} ${projectsOnly ? styles["projectsPage"] : ""}`}
+    >
       <header className={styles["header"]}>
         <div>
-          <p className={styles["eyebrow"]}>{builder.name}</p>
-          <h1 className={styles["title"]}>Home</h1>
+          <h1 className={styles["title"]}>
+            {projectsOnly ? "Projects" : "Home"}
+          </h1>
           <p className={styles["intro"]}>
-            Your projects and saved finds around Buffalo.
+            {projectsOnly
+              ? "Your projects, with their work and next steps."
+              : "Log what you did, come to the room, and pick up what’s waiting."}
           </p>
         </div>
         <div className={styles["headerActions"]}>
@@ -246,7 +293,40 @@ export function HomeScreen() {
           )}
         </div>
       </header>
-      <YourCohorts />
+      {!projectsOnly && (
+        <>
+          <section
+            aria-labelledby="this-week-heading"
+            className={styles["thisWeek"]}
+          >
+            <h2 id="this-week-heading">This week</h2>
+            {latestEditable ? (
+              <Link
+                href={`/app/${encodeURIComponent(latestEditable.id)}?section=record`}
+              >
+                Log what you did in {latestEditable.title}{" "}
+                <ArrowRight size={16} aria-hidden />
+              </Link>
+            ) : (
+              <Button variant="secondary" onClick={openNewProject}>
+                Add a project to log your work
+              </Button>
+            )}
+          </section>
+          <HomeRoom />
+          <YourCohorts />
+          <HomePending
+            key={`${builder.uid}:${projectViews.map(({ project }) => `${project.ownerId}/${project.id}/${project.canEdit}`).join(",")}`}
+            organizations={managed.resources}
+            organizationsStatus={managed.status}
+            onRetryOrganizations={managed.refresh}
+            emailVerified={emailVerified}
+            projects={pendingProjects}
+            projectsUnavailable={Boolean(projectsError)}
+            onRetryProjects={() => void fetchData()}
+          />
+        </>
+      )}
 
       <div className={styles["layout"]}>
         <section
@@ -367,49 +447,51 @@ export function HomeScreen() {
           )}
         </section>
 
-        <aside className={styles["aside"]}>
-          <NextStepsSummary collection />
-          {recentEntries.length > 0 && (
-            <section aria-labelledby="recent-heading">
-              <div className={styles["sectionHeading"]}>
-                <h2 id="recent-heading">Recent work</h2>
-              </div>
-              {recentEntries.length > 0 ? (
-                <ul className={styles["activity"]}>
-                  {recentEntries.map(({ entry, project }) => (
-                    <li key={entry.id}>
-                      <Link
-                        href={`/app/${project.id}`}
-                        className={styles["activityLink"]}
-                      >
-                        <span className={styles["activityDot"]} aria-hidden />
-                        <span className={styles["activityContent"]}>
-                          <span className={styles["activityTitle"]}>
-                            {entry.title || entry.githubMessage || "Update"}
+        {!projectsOnly && (
+          <aside className={styles["aside"]}>
+            <NextStepsSummary collection />
+            {recentEntries.length > 0 && (
+              <section aria-labelledby="recent-heading">
+                <div className={styles["sectionHeading"]}>
+                  <h2 id="recent-heading">Recent work</h2>
+                </div>
+                {recentEntries.length > 0 ? (
+                  <ul className={styles["activity"]}>
+                    {recentEntries.map(({ entry, project }) => (
+                      <li key={entry.id}>
+                        <Link
+                          href={`/app/${project.id}`}
+                          className={styles["activityLink"]}
+                        >
+                          <span className={styles["activityDot"]} aria-hidden />
+                          <span className={styles["activityContent"]}>
+                            <span className={styles["activityTitle"]}>
+                              {entry.title || entry.githubMessage || "Update"}
+                            </span>
+                            <span className={styles["activityProject"]}>
+                              {project.title}
+                            </span>
+                            <span className={styles["activityMeta"]}>
+                              {describeActor(entry.source).label} ·{" "}
+                              {timeAgo(entry.occurredAt)} ·{" "}
+                              {entry.visibility === "public"
+                                ? "Public"
+                                : "Private"}
+                            </span>
                           </span>
-                          <span className={styles["activityProject"]}>
-                            {project.title}
-                          </span>
-                          <span className={styles["activityMeta"]}>
-                            {describeActor(entry.source).label} ·{" "}
-                            {timeAgo(entry.occurredAt)} ·{" "}
-                            {entry.visibility === "public"
-                              ? "Public"
-                              : "Private"}
-                          </span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className={styles["quiet"]}>
-                  Updates you add to your projects appear here.
-                </p>
-              )}
-            </section>
-          )}
-        </aside>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className={styles["quiet"]}>
+                    Updates you add to your projects appear here.
+                  </p>
+                )}
+              </section>
+            )}
+          </aside>
+        )}
       </div>
 
       <section className={styles["encrypted"]} aria-label="Encrypted projects">
@@ -445,5 +527,15 @@ export function HomeScreen() {
         finalFocus={newProjectReturnFocusRef.current}
       />
     </PageShell>
+  );
+}
+
+function HomeRoom() {
+  return (
+    <section aria-labelledby="home-room-heading" className={styles["homeRoom"]}>
+      <h2 id="home-room-heading">Room</h2>
+      <CohortTicket onNavigate={() => undefined} />
+      <Link href={WEEKLY_COHORT_NIGHT.path}>About the Tuesday room</Link>
+    </section>
   );
 }

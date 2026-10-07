@@ -107,14 +107,6 @@ export function RecordBento({
     : ANIMATIONS.variants.staggerContainer;
   const itemVariants = reduce ? undefined : staggerSettle;
 
-  const hasContext = Boolean(
-    organizationCredits.length ||
-    aboutLine ||
-    ledgerVouches.length ||
-    links.length ||
-    (!githubFocal && hasGithubSignal),
-  );
-
   return (
     <m.section
       className="relative space-y-10 md:space-y-12"
@@ -135,45 +127,90 @@ export function RecordBento({
           nowMs={nowMs}
         />
       </m.div>
-      <div
-        className={cn(
-          "grid items-start gap-10 md:gap-12",
-          hasContext && !isSparse && "lg:grid-cols-[minmax(0,1fr)_280px]",
-        )}
-      >
-        <div
-          className={cn(
-            "min-w-0 space-y-8",
-            isSparse && !githubFocal && "hidden",
-          )}
+      {aboutLine || links.length > 0 ? (
+        <m.div
+          variants={itemVariants}
+          className="grid min-w-0 gap-8 sm:grid-cols-2"
         >
-          {featuredProject ? (
-            <m.div variants={itemVariants} className="min-w-0">
-              <div className="mb-4 flex items-center justify-between gap-4">
-                <h2 className="text-sm font-medium text-foreground">
-                  Selected work
-                </h2>
-                <span className="text-xs tabular-nums text-foreground-secondary">
-                  {projectCount} {projectCount === 1 ? "project" : "projects"}
-                </span>
-              </div>
-              <FeaturedRecord
-                project={featuredProject}
-                handle={handle}
-                token={token}
-                nowMs={nowMs}
-              />
-            </m.div>
-          ) : githubFocal && cadence ? (
-            <m.div variants={itemVariants}>
+          {aboutLine ? (
+            <section aria-labelledby="public-about-heading">
+              <h2
+                id="public-about-heading"
+                className="text-sm font-medium text-foreground"
+              >
+                About
+              </h2>
+              <p className="mt-3 max-w-[70ch] break-words text-sm leading-7 text-foreground-secondary">
+                {aboutLine}
+              </p>
+            </section>
+          ) : null}
+          {links.length > 0 ? <LinksTile links={links} /> : null}
+        </m.div>
+      ) : null}
+      <m.section
+        variants={itemVariants}
+        aria-labelledby="public-proof-heading"
+        className="space-y-8 border-t border-border pt-8"
+      >
+        <h2
+          id="public-proof-heading"
+          className="text-xl font-semibold text-foreground"
+        >
+          Proof
+        </h2>
+        <ShownSkillsTile
+          skills={shownSkills}
+          handle={handle}
+          token={token}
+          preview={preview}
+          headingLevel={3}
+        />
+        <div className="grid min-w-0 gap-8 sm:grid-cols-2">
+          <OrganizationCreditsTile
+            credits={organizationCredits}
+            token={token}
+            headingLevel={3}
+          />
+          {ledgerVouches.length > 0 ? (
+            <VouchLedger vouches={ledgerVouches} />
+          ) : null}
+          {cadence && cadence.total > 0 ? (
+            githubFocal ? (
               <GithubShipFocal cadence={cadence} builder={builder} />
-            </m.div>
+            ) : (
+              <CadenceTile cadence={cadence} />
+            )
+          ) : null}
+        </div>
+      </m.section>
+      {!isSparse ? (
+        <m.section
+          variants={itemVariants}
+          aria-labelledby="public-projects-heading"
+          className="min-w-0 space-y-8 border-t border-border pt-8"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <h2
+              id="public-projects-heading"
+              className="text-xl font-semibold text-foreground"
+            >
+              Projects
+            </h2>
+            <span className="text-xs tabular-nums text-foreground-secondary">
+              {projectCount} {projectCount === 1 ? "project" : "projects"}
+            </span>
+          </div>
+          {featuredProject ? (
+            <FeaturedRecord
+              project={featuredProject}
+              handle={handle}
+              token={token}
+              nowMs={nowMs}
+            />
           ) : null}
           {otherProjects.length > 0 ? (
-            <m.div
-              variants={itemVariants}
-              className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 [&>*]:min-w-0 [&>*]:col-span-1"
-            >
+            <div className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 [&>*]:min-w-0 [&>*]:col-span-1">
               {otherProjects.map((project) => (
                 <ProjectRecord
                   key={project.id}
@@ -183,46 +220,10 @@ export function RecordBento({
                   nowMs={nowMs}
                 />
               ))}
-            </m.div>
+            </div>
           ) : null}
-        </div>
-        {hasContext ? (
-          <m.aside
-            variants={itemVariants}
-            aria-label="About and connections"
-            className={cn(
-              "grid min-w-0 gap-8 [&>*]:min-w-0 [&>*]:col-span-1",
-              isSparse ? "sm:grid-cols-2" : "lg:sticky lg:top-24",
-            )}
-          >
-            {aboutLine ? (
-              <section>
-                <h2 className="text-sm font-medium text-foreground">About</h2>
-                <p className="mt-3 break-words text-sm leading-7 text-foreground-secondary">
-                  {aboutLine}
-                </p>
-              </section>
-            ) : null}
-            <OrganizationCreditsTile
-              credits={organizationCredits}
-              token={token}
-            />
-            {links.length > 0 ? <LinksTile links={links} /> : null}
-            {ledgerVouches.length > 0 ? (
-              <VouchLedger vouches={ledgerVouches} />
-            ) : null}
-            {!githubFocal && cadence && cadence.total > 0 ? (
-              <CadenceTile cadence={cadence} />
-            ) : null}
-          </m.aside>
-        ) : null}
-      </div>
-      <ShownSkillsTile
-        skills={shownSkills}
-        handle={handle}
-        token={token}
-        preview={preview}
-      />
+        </m.section>
+      ) : null}
       {isSparse ? (
         <m.div variants={itemVariants}>
           <OwnerPublishPrompt handle={handle} hasAnyProof={sparseHasAnyProof} />

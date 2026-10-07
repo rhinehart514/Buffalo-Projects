@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Link } from "next-view-transitions";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import { useAppData } from "../hooks/useAppData";
 import { describeActor, type LogActorKind } from "../lib/workLog";
@@ -14,6 +15,7 @@ import styles from "./ProjectWorkspace.module.css";
 import { ProjectCohortShare } from "@/cohorts/CohortWorkPanel";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { NativeSelect } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/Textarea";
@@ -76,13 +78,13 @@ function cleanUrl(href: string): string {
 function visibilityLabel(privacy: ProjectWorkProject["privacy"]): string {
   switch (privacy) {
     case "public":
-      return "Public";
+      return "Anyone";
     case "link":
-      return "Link-only";
+      return "People with the link";
     case "encrypted":
-      return "Encrypted";
+      return "Only me · encrypted";
     default:
-      return "Private";
+      return "Only me";
   }
 }
 
@@ -157,10 +159,27 @@ function deriveEvidence(
   return items.slice(0, 4);
 }
 
+const projectLinkResponseSchema = z.object({ shareToken: z.string().min(1) });
+
+type ProjectSection = "record" | "asks" | "goals" | "organizations" | "vouches";
+
+function projectSection(value: string | null): ProjectSection {
+  switch (value) {
+    case "asks":
+    case "goals":
+    case "organizations":
+    case "vouches":
+      return value;
+    default:
+      return "record";
+  }
+}
+
 // ─── main ─────────────────────────────────────────────────────────────
 
 export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const router = useRouter();
+  const requestedSection = useSearchParams().get("section");
   const { viewState, builder, projects, workEntries, fetchData } =
     useAppData(projectId);
 
@@ -172,11 +191,22 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const [draftDescription, setDraftDescription] = useState("");
   const [savingDetails, setSavingDetails] = useState(false);
   const [draftAsk, setDraftAsk] = useState("");
+  const [draftPrivacy, setDraftPrivacy] =
+    useState<ProjectWorkProject["privacy"]>("private");
+  const [projectSharePath, setProjectSharePath] = useState<string>();
+  useEffect(() => {
+    setProjectSharePath(undefined);
+  }, [projectId]);
   const [visibleEntries, setVisibleEntries] = useState(8);
-  // The Goals view exists only for viewers the Project model is enabled for;
-  // a failed or forbidden brief read leaves the workspace exactly as before.
+  // Goals remain available only to accounts enabled for the Project model;
+  // every account keeps the Project Log, asks, and relationship sections.
   const goals = useProjectBrief(projectId);
-  const [view, setView] = useState<"goals" | "record">("goals");
+  const [view, setView] = useState<ProjectSection>(() =>
+    projectSection(requestedSection),
+  );
+  useEffect(() => {
+    setView(projectSection(requestedSection));
+  }, [requestedSection]);
 
   // useAppData loads the three workspace reads behind a 20s abort. On a cold dev
   // server (or a transient hiccup) that can trip into "error" once; retry a few
@@ -203,12 +233,19 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   );
 
   useEffect(() => {
+    if (project?.privacy !== "link") {
+      setProjectSharePath(undefined);
+    }
+  }, [project?.privacy]);
+
+  useEffect(() => {
     if (!project || editingDetails) {
       return;
     }
     setDraftTitle(project.title);
     setDraftDescription(project.description ?? "");
     setDraftAsk(project.currentAsk ?? "");
+    setDraftPrivacy(project.privacy ?? "private");
   }, [editingDetails, project]);
 
   const projectEntries = useMemo(
@@ -261,11 +298,36 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             draftAsk.trim() !== (project.currentAsk ?? "")
               ? draftAsk.trim()
               : undefined,
+          privacy:
+            draftPrivacy === "link" || draftPrivacy !== project.privacy
+              ? draftPrivacy
+              : undefined,
         }),
       });
       if (!res.ok) {
         toast.error("Could not save Project");
         return;
+      }
+      if (draftPrivacy === "link") {
+        const parsed = projectLinkResponseSchema.safeParse(
+          await res.json().catch(() => undefined),
+        );
+        if (!parsed.success) {
+          toast.error(
+            "Project saved, but could not confirm the share link. Save again to retrieve it.",
+          );
+          emitProjectsChanged();
+          void fetchData();
+          return;
+        }
+        const result = parsed.data;
+        setProjectSharePath(
+          builder?.handle
+            ? `/b/${encodeURIComponent(builder.handle)}/${encodeURIComponent(project.slug ?? project.id)}?token=${encodeURIComponent(result.shareToken)}`
+            : undefined,
+        );
+      } else {
+        setProjectSharePath(undefined);
       }
       toast.success("Project saved");
       setEditingDetails(false);
@@ -277,7 +339,9 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       setSavingDetails(false);
     }
   }, [
+    builder?.handle,
     draftAsk,
+    draftPrivacy,
     draftDescription,
     draftTitle,
     fetchData,
@@ -342,6 +406,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
         toast.error("Could not update visibility");
         return;
       }
+      setProjectSharePath(undefined);
       toast.success(next === "public" ? "Project published" : "Made private");
       emitProjectsChanged();
       void fetchData();
@@ -351,6 +416,20 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       setPublishing(false);
     }
   }, [project, publishing, fetchData]);
+
+  const copyProjectLink = useCallback(async () => {
+    if (!projectSharePath) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}${projectSharePath}`,
+      );
+      toast.success("Project link copied");
+    } catch {
+      toast.error("Could not copy. Select the link and copy it.");
+    }
+  }, [projectSharePath]);
 
   // ── loading / missing (fills the content slot; the shell supplies chrome) ──
   const retrying = viewState === "error" && retryRef.current < 4;
@@ -424,7 +503,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       <div className={styles["main"]}>
         <section aria-labelledby="record-heading">
           <div className={styles["sectionHeading"]}>
-            <h2 id="record-heading">Work record</h2>
+            <h2 id="record-heading">Project Log</h2>
             <span>
               {entries.length} {entries.length === 1 ? "update" : "updates"}
             </span>
@@ -552,36 +631,6 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
 
       <aside className={styles["context"]}>
         <NextStepsSummary projectId={projectId} />
-        <section className={styles["ask"]} aria-labelledby="ask-heading">
-          <h2 id="ask-heading">Current ask</h2>
-          <p>
-            {projectView.currentAsk ||
-              "What would help this project move forward?"}
-          </p>
-          {projectView.canEdit ? (
-            <ProjectCohortShare
-              title={project.title}
-              body={projectView.currentAsk ?? ""}
-            />
-          ) : null}
-          {!projectView.currentAsk && projectView.canEdit ? (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setEditingDetails(true)}
-            >
-              Add an ask
-              <ArrowRight size={16} aria-hidden />
-            </Button>
-          ) : null}
-        </section>
-        <div className={styles["contextSection"]}>
-          <ProjectOrganizations
-            ownerId={projectView.ownerId}
-            projectId={projectView.id}
-            canEdit={projectView.canEdit}
-          />
-        </div>
         {projectView.proofStatements.length > 0 ? (
           <section className={styles["contextSection"]}>
             <h2>What we shipped</h2>
@@ -597,13 +646,6 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             <strong>{projectView.metricValue}</strong>
             <span>{projectView.metricLabel}</span>
           </section>
-        ) : null}
-        {projectView.canEdit ? (
-          <AskForVouch
-            projectId={projectView.id}
-            projectTitle={projectView.title}
-            isPublic={isPublic}
-          />
         ) : null}
         <section
           className={styles["contextSection"]}
@@ -638,10 +680,26 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
         >
           <h2 id="sharing-heading">Project visibility</h2>
           <p>
-            {isPublic
-              ? "Your project page is public. Private work entries stay private."
-              : "Your project page is not public. You choose when to publish it."}
+            {visibilityLabel(projectView.privacy)}. Private work entries stay
+            private. Your profile sharing choice also applies.
           </p>
+          {projectSharePath && projectView.privacy === "link" ? (
+            <div className={styles["shareLink"]}>
+              <label htmlFor="project-share-link">Project share link</label>
+              <Input
+                id="project-share-link"
+                readOnly
+                value={`${window.location.origin}${projectSharePath}`}
+              />
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void copyProjectLink()}
+              >
+                Copy project link
+              </Button>
+            </div>
+          ) : null}
           <div className={styles["sharingActions"]}>
             {previewHref ? (
               <ButtonLink
@@ -658,6 +716,16 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                 View page
                 <ArrowUpRight size={16} aria-hidden />
               </ButtonLink>
+            ) : null}
+            {projectView.canEdit ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => setEditingDetails(true)}
+              >
+                Change sharing
+              </Button>
             ) : null}
             {projectView.canEdit ? (
               <Button
@@ -721,7 +789,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
           <div className={styles["headerMeta"]}>
             <span>
               <Lock size={14} aria-hidden />
-              {visibilityLabel(projectView.privacy)} project
+              {visibilityLabel(projectView.privacy)}
             </span>
             {lastUpdated ? <span>Updated {timeAgo(lastUpdated)}</span> : null}
           </div>
@@ -789,6 +857,38 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                 />
               </div>
               <div>
+                <label htmlFor="project-audience">
+                  Who can see this project?
+                </label>
+                <NativeSelect
+                  id="project-audience"
+                  value={draftPrivacy}
+                  disabled={savingDetails}
+                  onChange={(event) => {
+                    const next = event.target.value;
+                    if (
+                      next === "private" ||
+                      next === "link" ||
+                      next === "public" ||
+                      next === "encrypted"
+                    ) {
+                      setDraftPrivacy(next);
+                    }
+                  }}
+                >
+                  <option value="private">Only me</option>
+                  <option value="link">People with the link</option>
+                  <option value="public">Anyone</option>
+                  {project.privacy === "encrypted" ? (
+                    <option value="encrypted">Only me · encrypted</option>
+                  ) : null}
+                </NativeSelect>
+                <p className={styles["fieldHint"]}>
+                  Private work entries stay private. Your profile sharing choice
+                  also applies.
+                </p>
+              </div>
+              <div>
                 <label htmlFor="project-ask">Current ask</label>
                 <Textarea
                   id="project-ask"
@@ -826,25 +926,102 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
           </section>
         ) : null}
 
-        {goals.available && builder ? (
-          <Tabs
-            value={view}
-            onValueChange={(next) =>
-              setView(next === "record" ? "record" : "goals")
+        <Tabs
+          value={view === "goals" && !goals.available ? "record" : view}
+          onValueChange={(next: string | number | null) => {
+            if (
+              next === "record" ||
+              next === "asks" ||
+              next === "goals" ||
+              next === "organizations" ||
+              next === "vouches"
+            ) {
+              setView(next);
             }
+          }}
+        >
+          <TabsList
+            aria-label="Project sections"
+            className={styles["viewTabs"]}
           >
-            <TabsList aria-label="Project views" className={styles["viewTabs"]}>
+            <TabsTrigger value="record">Project Log</TabsTrigger>
+            <TabsTrigger value="asks">Asks</TabsTrigger>
+            {goals.available && builder ? (
               <TabsTrigger value="goals">Goals</TabsTrigger>
-              <TabsTrigger value="record">Work record</TabsTrigger>
-            </TabsList>
-            <TabsContent value="goals" className={styles["viewPanel"]}>
+            ) : null}
+            <TabsTrigger value="organizations">Organizations</TabsTrigger>
+            <TabsTrigger value="vouches">Vouches</TabsTrigger>
+          </TabsList>
+          <TabsContent value="record" keepMounted>
+            {workRecord}
+          </TabsContent>
+          <TabsContent value="asks" className={styles["viewPanel"]} keepMounted>
+            <section className={styles["ask"]} aria-labelledby="ask-heading">
+              <h2 id="ask-heading">Asks</h2>
+              <p>
+                {projectView.currentAsk ||
+                  "What would help this project move forward?"}
+              </p>
+              {projectView.canEdit ? (
+                <>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setEditingDetails(true)}
+                  >
+                    {projectView.currentAsk ? "Edit ask" : "Add an ask"}
+                    <ArrowRight size={16} aria-hidden />
+                  </Button>
+                  <ProjectCohortShare
+                    title={project.title}
+                    body={projectView.currentAsk ?? ""}
+                  />
+                </>
+              ) : null}
+            </section>
+          </TabsContent>
+          {goals.available && builder ? (
+            <TabsContent
+              value="goals"
+              className={styles["viewPanel"]}
+              keepMounted
+            >
               <ProjectGoals controller={goals} viewerId={builder.uid} />
             </TabsContent>
-            <TabsContent value="record">{workRecord}</TabsContent>
-          </Tabs>
-        ) : (
-          workRecord
-        )}
+          ) : null}
+          <TabsContent
+            value="organizations"
+            className={styles["viewPanel"]}
+            keepMounted
+          >
+            <ProjectOrganizations
+              ownerId={projectView.ownerId}
+              projectId={projectView.id}
+              canEdit={projectView.canEdit}
+            />
+          </TabsContent>
+          <TabsContent
+            value="vouches"
+            className={styles["viewPanel"]}
+            keepMounted
+          >
+            {projectView.canEdit ? (
+              <AskForVouch
+                projectId={projectView.id}
+                projectTitle={projectView.title}
+                isPublic={isPublic}
+              />
+            ) : (
+              <section aria-labelledby="vouches-heading">
+                <h2 id="vouches-heading">Vouches</h2>
+                <p className={styles["readOnly"]}>
+                  A Project Owner or co-owner can request a vouch from someone
+                  who saw this work. They control which vouches appear publicly.
+                </p>
+              </section>
+            )}
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

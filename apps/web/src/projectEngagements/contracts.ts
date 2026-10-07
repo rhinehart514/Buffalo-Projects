@@ -69,7 +69,6 @@ export const engagementNoteSchema = z
     url: z.string().max(2000).nullable(),
   })
   .strict();
-export type EngagementNote = z.infer<typeof engagementNoteSchema>;
 
 export const engagementBriefSchema = z
   .object({
@@ -97,7 +96,6 @@ export const engagementDecisionSchema = z
     at: z.string().datetime(),
   })
   .strict();
-export type EngagementDecision = z.infer<typeof engagementDecisionSchema>;
 
 export const MAX_ENGAGEMENT_UPDATES = 50;
 

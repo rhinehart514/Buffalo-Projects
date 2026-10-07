@@ -286,6 +286,7 @@ function organizationCreditPackets(
     ? `?token=${encodeURIComponent(profileToken)}`
     : "";
   return credits.map((credit) => ({
+    id: credit.id,
     role: credit.role,
     label: credit.label,
     trust:

@@ -22,12 +22,15 @@ export function ShownSkillsTile({
   handle,
   token,
   preview = false,
+  headingLevel = 2,
 }: {
   skills: readonly ShownSkill[];
   handle: string;
   token?: string;
   preview?: boolean;
+  headingLevel?: 2 | 3;
 }) {
+  const Heading = headingLevel === 3 ? "h3" : "h2";
   const uid = useAuthStore((state) => state.user?.uid);
   const [readerSkills, setReaderSkills] = useState<{
     uid: string;
@@ -72,12 +75,12 @@ export function ShownSkillsTile({
       aria-labelledby="shown-skills-heading"
       className="border-t border-border pt-8"
     >
-      <h2
+      <Heading
         id="shown-skills-heading"
         className="text-sm font-medium text-foreground"
       >
         Shown in the work
-      </h2>
+      </Heading>
       <div className="mt-4 grid gap-6 sm:grid-cols-2">
         {visible.map((skill) => (
           <article

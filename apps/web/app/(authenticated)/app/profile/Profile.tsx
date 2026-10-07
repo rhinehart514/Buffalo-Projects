@@ -594,7 +594,7 @@ function OrganizationCredits({
     >
       <div className={styles["sectionHead"]}>
         <div>
-          <h2 id="organizations-heading">Organizations</h2>
+          <h3 id="organizations-heading">Organizations</h3>
           <p>
             Work an organization accepted or confirmed. Each line appears on
             your public profile while you and the organization both choose to
@@ -610,7 +610,7 @@ function OrganizationCredits({
               className={styles["opening"]}
             >
               <small>{engagementRoleLabels[engagement.role]}</small>
-              <h3>{engagement.organizationName}</h3>
+              <h4>{engagement.organizationName}</h4>
               <span>{engagement.projectTitle}</span>
               <p className={styles["because"]}>
                 {creditStatus(

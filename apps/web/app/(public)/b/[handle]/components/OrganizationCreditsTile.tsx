@@ -29,18 +29,23 @@ function projectHref(path: string, token?: string): string {
 export function OrganizationCreditsTile({
   credits,
   token,
+  headingLevel = 2,
 }: {
   credits: readonly PublicEngagementCredit[];
   token?: string;
+  headingLevel?: 2 | 3;
 }) {
   if (credits.length === 0) {
     return null;
   }
+  const Heading = headingLevel === 3 ? "h3" : "h2";
   const shown = credits.slice(0, MAX_SHOWN);
   const more = credits.length - shown.length;
   return (
     <BentoTile span={2} className="self-start">
-      <h2 className="eyebrow">Organizations</h2>
+      <Heading className="text-sm font-medium text-foreground">
+        Organizations
+      </Heading>
       <ul className="mt-3 flex flex-col gap-3">
         {shown.map((credit) => (
           <li key={credit.id} className="text-[13px] leading-6">

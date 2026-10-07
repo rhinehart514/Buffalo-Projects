@@ -61,9 +61,9 @@ export function ShownInYourWork({
   if (!skills) {
     return (
       <section className={styles["column"]} aria-labelledby="shown-heading">
-        <h2 id="shown-heading" className={styles["heading"]}>
+        <h3 id="shown-heading" className={styles["heading"]}>
           Shown in your work
-        </h2>
+        </h3>
         <p className={styles["muted"]} role="status">
           Your skills couldn’t load right now. Your work is safe; reload to try
           again.
@@ -83,9 +83,9 @@ export function ShownInYourWork({
   return (
     <section className={styles["column"]} aria-labelledby="shown-heading">
       <div className={styles["columnHead"]}>
-        <h2 id="shown-heading" className={styles["heading"]}>
+        <h3 id="shown-heading" className={styles["heading"]}>
           Shown in your work
-        </h2>
+        </h3>
         <small className={styles["muted"]}>
           From {skills.entriesRead}{" "}
           {skills.entriesRead === 1 ? "entry" : "entries"}
@@ -167,9 +167,9 @@ function FirstUse() {
   return (
     <section className={styles["column"]} aria-labelledby="shown-heading">
       <small className={styles["eyebrow"]}>Shown in your work</small>
-      <h2 id="shown-heading" className={styles["heading"]}>
+      <h3 id="shown-heading" className={styles["heading"]}>
         Your profile builds itself from your work.
-      </h2>
+      </h3>
       <p className={styles["lede"]}>
         Bring one thing you’re working on. We’ll read it for the skills Buffalo
         jobs ask for, and show you each one before anyone else sees it.
@@ -239,7 +239,7 @@ function SuggestionCard({
       aria-label={`${skill.label}, found in your work`}
     >
       <div className={styles["cardHead"]}>
-        <h3>{skill.label}</h3>
+        <h4>{skill.label}</h4>
         <span className={styles["found"]}>
           <Sparkle size={12} aria-hidden /> Found in your work
         </span>
@@ -332,7 +332,7 @@ function ShownCard({
       aria-label={`${skill.label}, shown in your work`}
     >
       <div className={styles["cardHead"]}>
-        <h3>{skill.label}</h3>
+        <h4>{skill.label}</h4>
         {skill.strength === "vouched" ? (
           <span className={styles["vouched"]}>
             <CheckCircle size={12} aria-hidden /> Vouched

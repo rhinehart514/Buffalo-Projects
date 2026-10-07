@@ -12,7 +12,7 @@ import {
   type ProfileState,
 } from "./Profile";
 
-import { engagementFixture } from "@/projectEngagements/testFixtures";
+import { engagementFixture } from "@/projectEngagements/__tests__/fixtures";
 
 const project = projectSchema.parse({
   id: "p1",

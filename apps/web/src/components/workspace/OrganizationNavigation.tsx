@@ -10,7 +10,7 @@ import {
 
 export const ORGANIZATION_SECTIONS = [
   "Overview",
-  "Offerings",
+  "Briefs & offerings",
   "Projects",
   "Information",
   "Team",

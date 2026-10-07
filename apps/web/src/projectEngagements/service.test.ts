@@ -522,7 +522,7 @@ describe("project engagements", () => {
 });
 
 describe("profile credits", () => {
-  it("uses the storage owner for an opted-in co-owner's public URL and retracts it on removal", async () => {
+  it("keeps an admitted co-owner URL usable with a private storage owner and retracts it on removal", async () => {
     const fixture = setup();
     fixture.seed("builders/partner", {
       handle: "partner",
@@ -533,10 +533,17 @@ describe("profile credits", () => {
       ...fixture.values.get("builders/maker/projects/p1"),
       ownerPageVisible: ["partner"],
     });
-    await confirmedUse(fixture.db);
+    const confirmed = await confirmedUse(fixture.db);
+    fixture.seed("builders/maker", {
+      handle: "maker",
+      name: "Maker",
+      privacy: "private",
+    });
     expect(
       await listProjectCreditsForHandle("partner", "room-booking", fixture.db),
-    ).toHaveLength(1);
+    ).toEqual([
+      expect.objectContaining({ projectPath: "/b/partner/room-booking" }),
+    ]);
     const proposed = await executeOrganizationEngagement(
       ORG,
       steward,
@@ -580,6 +587,25 @@ describe("profile credits", () => {
       coOwnerIds: [],
       ownerPageVisible: ["partner"],
     });
+    expect(
+      await listProjectCreditsForHandle("partner", "room-booking", fixture.db),
+    ).toEqual([]);
+    fixture.seed("builders/maker/projects/p1", {
+      ...fixture.values.get("builders/maker/projects/p1"),
+      coOwnerIds: ["partner"],
+      ownerPageVisible: ["partner"],
+    });
+    await executeBuilderEngagement(
+      "maker",
+      {
+        action: "credit",
+        id: confirmed.id,
+        expectedRevision: confirmed.revision,
+        show: false,
+      },
+      fixture.db,
+      NOW,
+    );
     expect(
       await listProjectCreditsForHandle("partner", "room-booking", fixture.db),
     ).toEqual([]);
@@ -632,6 +658,41 @@ describe("profile credits", () => {
     expect(
       await listProfileCredits([{ ownerId: "maker", projectId: "p2" }], db),
     ).toEqual([]);
+  });
+
+  it("uses an admitted co-owner page path when the storage owner's profile is private", async () => {
+    const fixture = setup();
+    const record = await confirmedUse(fixture.db);
+    fixture.seed("builders/maker", {
+      handle: "maker",
+      name: "Maker",
+      privacy: "private",
+    });
+    const admitted = [{ ...project, projectPath: "/b/partner/room-booking" }];
+    expect(await listProfileCredits(admitted, fixture.db)).toEqual([
+      expect.objectContaining({ projectPath: "/b/partner/room-booking" }),
+    ]);
+    fixture.seed("builders/maker/projects/p1", {
+      ...fixture.values.get("builders/maker/projects/p1"),
+      privacy: "private",
+    });
+    expect(await listProfileCredits(admitted, fixture.db)).toEqual([]);
+    fixture.seed("builders/maker/projects/p1", {
+      ...fixture.values.get("builders/maker/projects/p1"),
+      privacy: "public",
+    });
+    await executeBuilderEngagement(
+      "maker",
+      {
+        action: "credit",
+        id: record.id,
+        expectedRevision: record.revision,
+        show: false,
+      },
+      fixture.db,
+      NOW,
+    );
+    expect(await listProfileCredits(admitted, fixture.db)).toEqual([]);
   });
 
   it("shows nothing for a private or link-only Project", async () => {
