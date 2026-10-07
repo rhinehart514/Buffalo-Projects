@@ -1,11 +1,12 @@
 import "server-only";
+import type { CohortInterestStatus } from "@buffalo/schema";
 
 import type {
   CohortParticipantStatus,
   CohortRecordV1,
 } from "@/cohorts/contracts";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
-import { isCohortMember } from "@/incubator/interest";
+import { readWeeklyRoomMembershipStatus } from "@/incubator/interest";
 import { getBuilder } from "@/services/domainService";
 
 interface SkillsRoomDependencies {
@@ -16,7 +17,9 @@ interface SkillsRoomDependencies {
     cohortId: string,
     uid: string,
   ) => Promise<CohortParticipantStatus | null>;
-  readWeeklyMembership: (uid: string) => Promise<boolean>;
+  readWeeklyMembershipStatus: (
+    uid: string,
+  ) => Promise<CohortInterestStatus | null>;
 }
 
 /** Room membership is separate from permission to read a WorkEntry. */
@@ -35,12 +38,12 @@ export function createSkillsRoomReader(dependencies: SkillsRoomDependencies) {
         return true;
       }
     }
-    // The weekly room currently also admits members through cohort-interest.
+    // A pending interest signup cannot grant community evidence access.
     const members = await Promise.all([
-      dependencies.readWeeklyMembership(builderId),
-      dependencies.readWeeklyMembership(readerId),
+      dependencies.readWeeklyMembershipStatus(builderId),
+      dependencies.readWeeklyMembershipStatus(readerId),
     ]);
-    return members.every(Boolean);
+    return members.every((status) => status === "active");
   };
 }
 
@@ -55,8 +58,10 @@ export const shareSkillsRoom = createSkillsRoomReader({
         uid,
       )
     )?.status ?? null,
-  readWeeklyMembership: async (uid) => {
+  readWeeklyMembershipStatus: async (uid) => {
     const builder = await getBuilder(uid);
-    return builder?.email ? isCohortMember(builder.email) : false;
+    return builder?.email
+      ? readWeeklyRoomMembershipStatus(builder.email)
+      : null;
   },
 });

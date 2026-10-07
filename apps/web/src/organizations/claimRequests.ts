@@ -556,10 +556,14 @@ export function createOrganizationClaimRequestStore(
           const grantRef = organizationRef
             .collection(ORGANIZATION_GRANTS_SUBCOLLECTION)
             .doc(grantId);
-          const [organizationSnapshot, grantSnapshot] = await Promise.all([
-            transaction.get(organizationRef),
-            transaction.get(grantRef),
-          ]);
+          const [organizationSnapshot, grantSnapshot, grantSnapshots] =
+            await Promise.all([
+              transaction.get(organizationRef),
+              transaction.get(grantRef),
+              transaction.get(
+                organizationRef.collection(ORGANIZATION_GRANTS_SUBCOLLECTION),
+              ),
+            ]);
           const organization = organizationFromSnapshot(organizationSnapshot);
           if (!organization) {
             throw new OrganizationClaimRequestError(
@@ -568,13 +572,25 @@ export function createOrganizationClaimRequestStore(
             );
           }
           const currentGrant = grantFromSnapshot(grantSnapshot);
+          const grants = grantSnapshots.docs
+            .map(grantFromSnapshot)
+            .filter((grant) => grant !== null);
+          // An invitation may have granted access while this claim awaited review.
+          // Reuse that person's grant so approval cannot create competing authority.
+          const existingPersonGrant = grants.find(
+            (grant) =>
+              grant.organizationId === organization.id &&
+              grant.subjectKind === "person" &&
+              grant.subjectId === currentRequest.claimantSubjectId &&
+              isOrganizationGrantActive(grant, now),
+          );
           const nextStatus =
             input.decision === "approve" ? "approved" : "rejected";
           if (currentRequest.status === nextStatus) {
             return {
               request: currentRequest,
               organization,
-              grant: currentGrant,
+              grant: currentGrant ?? existingPersonGrant ?? null,
               changed: false,
             };
           }
@@ -597,18 +613,12 @@ export function createOrganizationClaimRequestStore(
 
           // Read ownership and competing claims before any transaction writes.
           // Approval uses current authority, including grant expiry and revocation.
-          const [grantSnapshots, claimSnapshots] = await Promise.all([
-            transaction.get(
-              organizationRef.collection(ORGANIZATION_GRANTS_SUBCOLLECTION),
-            ),
-            transaction.get(
-              db
-                .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
-                .where("organizationId", "==", organization.id),
-            ),
-          ]);
-          const hasOwner = grantSnapshots.docs.some((snapshot) => {
-            const grant = grantFromSnapshot(snapshot);
+          const claimSnapshots = await transaction.get(
+            db
+              .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
+              .where("organizationId", "==", organization.id),
+          );
+          const hasOwner = grants.some((grant) => {
             return (
               grant?.organizationId === organization.id &&
               grant.role === "owner" &&
@@ -645,33 +655,59 @@ export function createOrganizationClaimRequestStore(
               revision: organization.revision + 1,
             }),
           );
-          const grant =
-            input.decision === "approve"
-              ? parseOrganizationGrant({
-                  schemaVersion: 1,
-                  id: grantId,
-                  organizationId: organization.id,
-                  subjectId: currentRequest.claimantSubjectId,
-                  subjectKind: "person",
-                  role: hasOwner ? "steward" : "owner",
+          let grant: OrganizationGrantV1 | null = null;
+          if (input.decision === "approve") {
+            const role =
+              existingPersonGrant?.role === "owner" || !hasOwner
+                ? "owner"
+                : "steward";
+            if (existingPersonGrant) {
+              grant = existingPersonGrant;
+              if (existingPersonGrant.role !== role) {
+                grant = parseOrganizationGrant({
+                  ...existingPersonGrant,
+                  role,
                   issuerId: input.reviewerId,
-                  status: "active",
-                  effectiveAt: now,
-                  expiresAt: null,
-                  revokedAt: null,
-                  createdAt: now,
                   updatedAt: now,
-                  revision: 1,
-                })
-              : null;
+                  revision: existingPersonGrant.revision + 1,
+                });
+              }
+            } else {
+              grant = parseOrganizationGrant({
+                schemaVersion: 1,
+                id: grantId,
+                organizationId: organization.id,
+                subjectId: currentRequest.claimantSubjectId,
+                subjectKind: "person",
+                role,
+                issuerId: input.reviewerId,
+                status: "active",
+                effectiveAt: now,
+                expiresAt: null,
+                revokedAt: null,
+                createdAt: now,
+                updatedAt: now,
+                revision: 1,
+              });
+            }
+          }
 
           transaction.set(requestRef, requestDocumentData(nextRequest));
           transaction.update(
             organizationRef,
             organizationDocumentData(nextOrganization),
           );
-          if (grant) {
-            transaction.set(grantRef, grantDocumentData(grant));
+          if (
+            grant &&
+            (!existingPersonGrant ||
+              grant.revision !== existingPersonGrant.revision)
+          ) {
+            transaction.set(
+              organizationRef
+                .collection(ORGANIZATION_GRANTS_SUBCOLLECTION)
+                .doc(grant.id),
+              grantDocumentData(grant),
+            );
           }
           transaction.set(
             organizationRef

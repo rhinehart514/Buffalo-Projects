@@ -17,7 +17,10 @@ import {
   type ProfileDetailsDraft,
 } from "./profileDetails";
 
+import { Checkbox as CheckboxControl } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
+import { NativeSelect } from "@/components/ui/Select";
+import { Textarea } from "@/components/ui/Textarea";
 
 function toggle<Value extends string>(
   list: readonly Value[],
@@ -39,14 +42,12 @@ function Checkbox({
   children: ReactNode;
 }) {
   return (
-    <label className={styles["choice"]}>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      <span>{children}</span>
-    </label>
+    <CheckboxControl
+      className={styles["choice"]}
+      checked={checked}
+      onCheckedChange={onChange}
+      label={children}
+    />
   );
 }
 
@@ -72,7 +73,7 @@ export function ProfileDetailsFields({
       <details open>
         <summary>About you</summary>
         <label htmlFor={`${id}-bio`}>About</label>
-        <textarea
+        <Textarea
           id={`${id}-bio`}
           value={draft.bio}
           onChange={(event) => set("bio", event.target.value)}
@@ -145,7 +146,7 @@ export function ProfileDetailsFields({
           </div>
         </fieldset>
         <label htmlFor={`${id}-availability`}>Looking for</label>
-        <select
+        <NativeSelect
           id={`${id}-availability`}
           value={draft.availability}
           onChange={(event) => {
@@ -161,7 +162,7 @@ export function ProfileDetailsFields({
               {label}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         <label htmlFor={`${id}-roles`}>Roles you’re aiming for</label>
         <Input
           id={`${id}-roles`}
@@ -221,7 +222,7 @@ export function ProfileDetailsFields({
       <details>
         <summary>Appearance and discovery</summary>
         <label htmlFor={`${id}-theme`}>Profile theme</label>
-        <select
+        <NativeSelect
           id={`${id}-theme`}
           value={draft.theme}
           onChange={(event) => {
@@ -238,7 +239,7 @@ export function ProfileDetailsFields({
               {label}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         <Checkbox
           checked={draft.showInDirectory}
           onChange={(on) => set("showInDirectory", on)}

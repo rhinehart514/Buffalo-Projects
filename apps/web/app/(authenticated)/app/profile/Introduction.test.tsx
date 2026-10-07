@@ -121,7 +121,9 @@ it("saves About, links, and directory listing with the introduction, never with 
   await user.type(screen.getByLabelText("Website"), "mara.dev");
   await user.click(screen.getByText("Appearance and discovery"));
   await user.click(
-    screen.getByLabelText("List my public profile in the builder directory"),
+    screen.getByRole("checkbox", {
+      name: "List my public profile in the builder directory",
+    }),
   );
   vi.mocked(fetch).mockResolvedValueOnce(
     Response.json({

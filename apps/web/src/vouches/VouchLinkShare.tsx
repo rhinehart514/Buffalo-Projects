@@ -6,6 +6,7 @@ import { formatVouchDate } from "./ownerVouchApi";
 import styles from "./Vouches.module.css";
 
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { Copy, Share2 } from "@/icons";
 import { copyText, useQrCodeDataUrl } from "@/lib/shareLink";
 
@@ -71,7 +72,7 @@ export function VouchLinkShare({
       <label className={styles["label"]} htmlFor="vouch-link-url">
         Vouch link
       </label>
-      <input
+      <Input
         id="vouch-link-url"
         className={styles["field"]}
         readOnly

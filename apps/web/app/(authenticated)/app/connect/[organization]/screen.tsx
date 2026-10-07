@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
+import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { clientRequest } from "@/lib/clientRequest";
 import {
@@ -192,7 +194,7 @@ export function ConnectProjectForm({
       >
         <label>
           Project
-          <select
+          <NativeSelect
             className={styles["select"]}
             value={selected}
             onChange={(event) => setSelected(event.target.value)}
@@ -204,7 +206,7 @@ export function ConnectProjectForm({
                 {project.title}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
         {selected === NEW_PROJECT ? (
           <label>
@@ -220,7 +222,7 @@ export function ConnectProjectForm({
         {brief ? null : (
           <label>
             How is {organization.displayName} involved?
-            <select
+            <NativeSelect
               className={styles["select"]}
               value={role}
               onChange={(event) =>
@@ -233,7 +235,7 @@ export function ConnectProjectForm({
                   {supportRoleHelp[value]}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
         )}
         <label>
@@ -250,16 +252,18 @@ export function ConnectProjectForm({
             }
           />
         </label>
-        <label className={styles["muted"]}>
-          <input
-            type="checkbox"
-            checked={showCredit}
-            onChange={(event) => setShowCredit(event.target.checked)}
-          />{" "}
-          Show this on my project page and theirs once they agree
-          {brief ? " and accept the work" : ""}. Your project must also be
-          public.
-        </label>
+        <Checkbox
+          className={styles["muted"]}
+          checked={showCredit}
+          onCheckedChange={setShowCredit}
+          label={
+            <>
+              Show this on my project page and theirs once they agree
+              {brief ? " and accept the work" : ""}. Your project must also be
+              public.
+            </>
+          }
+        />
         {error ? (
           <p role="alert" className={`${styles["notice"]} ${styles["error"]}`}>
             {error}

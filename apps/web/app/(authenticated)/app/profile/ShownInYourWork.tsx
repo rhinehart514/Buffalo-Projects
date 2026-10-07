@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import styles from "./Skills.module.css";
 
 import { Button } from "@/components/ui/Button";
+import { RadioChoiceCard, RadioChoiceGroup } from "@/components/ui/ChoiceCard";
 import { ArrowRight, Check, CheckCircle, Lock, Sparkle } from "@/icons";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import type {
@@ -417,33 +418,31 @@ function ShareSheet({
   const count = chosen.size;
   return (
     <fieldset className={styles["share"]} aria-describedby={`${id}-note`}>
-      <legend>Who sees “{skill.label}”</legend>
-      <label className={styles["choice"]}>
-        <input
-          type="radio"
-          name={id}
-          checked={count === 0}
-          onChange={() => setChosen(new Set())}
+      <legend id={`${id}-heading`}>Who sees “{skill.label}”</legend>
+      <RadioChoiceGroup
+        name={id}
+        aria-labelledby={`${id}-heading`}
+        value={count === 0 ? "only-me" : [...chosen][0]}
+        onValueChange={(value) =>
+          value === "only-me" ? setChosen(new Set()) : toggle(value)
+        }
+      >
+        <RadioChoiceCard
+          value="only-me"
+          className={styles["choice"]}
+          title="Only me"
+          description="The default for everything we find"
         />
-        <span>
-          <strong>Only me</strong>
-          <small>The default for everything we find</small>
-        </span>
-      </label>
-      {AUDIENCE_CHOICES.map((choice) => (
-        <label key={choice.key} className={styles["choice"]}>
-          <input
-            type="radio"
-            name={id}
-            checked={chosen.has(choice.key)}
-            onChange={() => toggle(choice.key)}
+        {AUDIENCE_CHOICES.map((choice) => (
+          <RadioChoiceCard
+            key={choice.key}
+            value={choice.key}
+            className={styles["choice"]}
+            title={choice.label}
+            description={choice.detail}
           />
-          <span>
-            <strong>{choice.label}</strong>
-            <small>{choice.detail}</small>
-          </span>
-        </label>
-      ))}
+        ))}
+      </RadioChoiceGroup>
       <p id={`${id}-note`} className={styles["muted"]}>
         {anyPublic
           ? "Others see only the lines from entries they can already see."

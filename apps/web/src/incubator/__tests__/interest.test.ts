@@ -18,7 +18,7 @@ const {
   };
   let existingData: ExistingInterestData | undefined;
   type FakeRef = { id: string };
-  const ref: FakeRef = { id: "interest-ref" };
+  const ref = { id: "interest-ref", get: () => getSpy() };
   const docSpy = vi.fn(() => ref);
   const getSpy = vi.fn(async () => ({
     exists: existing,
@@ -111,7 +111,9 @@ vi.mock("firebase-admin/firestore", () => ({
   },
 }));
 
-const { getUserByEmailSpy } = vi.hoisted(() => ({ getUserByEmailSpy: vi.fn() }));
+const { getUserByEmailSpy } = vi.hoisted(() => ({
+  getUserByEmailSpy: vi.fn(),
+}));
 vi.mock("@/services/firebaseAdmin", () => ({
   adminDb: {
     collection: collectionSpy,
@@ -124,6 +126,7 @@ import {
   cohortInterestId,
   confirmCohortInterest,
   listCohortInterests,
+  readWeeklyRoomMembershipStatus,
   saveCohortInterestPlanning,
   submitCohortInterest,
   unsubscribeCohortInterest,
@@ -158,6 +161,25 @@ describe("incubator interest", () => {
       expect.anything(),
       expect.objectContaining({ groups: "DELETE_FIELD" }),
     );
+  });
+
+  it.each(["pending", "active", "unsubscribed"] as const)(
+    "reads the current weekly membership status without broadening %s",
+    async (status) => {
+      setExisting(true, status);
+      expect(await readWeeklyRoomMembershipStatus("builder@example.com")).toBe(
+        status,
+      );
+    },
+  );
+  it("denies absent or malformed weekly membership", async () => {
+    expect(
+      await readWeeklyRoomMembershipStatus("builder@example.com"),
+    ).toBeNull();
+    setExisting(true, "unexpected");
+    expect(
+      await readWeeklyRoomMembershipStatus("builder@example.com"),
+    ).toBeNull();
   });
 
   it("uses a stable opaque ID for normalized email", () => {
@@ -263,7 +285,10 @@ describe("incubator interest", () => {
   });
 
   it("activates a pending record only after mailbox confirmation", async () => {
-    setExisting(true, "pending", { email: "builder@example.com", communicationConsentRequested: true });
+    setExisting(true, "pending", {
+      email: "builder@example.com",
+      communicationConsentRequested: true,
+    });
 
     await expect(confirmCohortInterest("ci_opaque")).resolves.toBe(true);
     expect(updateSpy).toHaveBeenCalledWith(expect.anything(), {

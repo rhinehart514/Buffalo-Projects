@@ -16,6 +16,7 @@ import styles from "./Vouches.module.css";
 import { VouchLinkShare } from "./VouchLinkShare";
 
 import { Button } from "@/components/ui/Button";
+import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 
 type Step =
@@ -116,7 +117,7 @@ export function AskForVouch({
           <label className={styles["label"]} htmlFor={expiryId}>
             Link works for
           </label>
-          <select
+          <NativeSelect
             id={expiryId}
             className={styles["field"]}
             value={expiresInDays}
@@ -128,7 +129,7 @@ export function AskForVouch({
                 {days} days
               </option>
             ))}
-          </select>
+          </NativeSelect>
           <div className={styles["actions"]}>
             <Button
               type="submit"

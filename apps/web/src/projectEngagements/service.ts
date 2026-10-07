@@ -56,7 +56,11 @@ import {
   parseGrantSnapshot,
 } from "@/organizations/repository";
 import { OrganizationTeamError } from "@/organizations/team";
-import { projectSlugQuery, projectDocument } from "@/projects/repository";
+import {
+  resolveProjectReference,
+  isProjectVisibleOnBuilderPage,
+  projectDocument,
+} from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const ENGAGEMENTS_COLLECTION = "projectEngagements";
@@ -372,6 +376,9 @@ const publicProjectSchema = z.object({
   title: z.string(),
   privacy: z.enum(["public", "private", "link", "encrypted"]),
   slug: z.string().nullish(),
+  coOwnerIds: z.array(z.string()).optional(),
+  ownerPageVisible: z.array(z.string()).optional(),
+  ownerPageHidden: z.array(z.string()).optional(),
 });
 
 /** Accepts a full or relative public Project link: /b/{handle}/{project}. */
@@ -424,24 +431,31 @@ async function resolvePublicProject(
   if (!builder?.exists || isBuilderAccountDisabled(builder.data() ?? {})) {
     throw unavailable();
   }
-  const direct = await transaction.get(
-    projectDocument(builder.id, path.projectRef, database),
+  const resolved = await resolveProjectReference(
+    builder.id,
+    path.projectRef,
+    database,
+    transaction,
   );
-  const snapshot = direct.exists
-    ? direct
-    : (
-        await transaction.get(
-          projectSlugQuery(builder.id, path.projectRef, database),
-        )
-      ).docs[0];
+  const snapshot = resolved?.snapshot;
   const project = snapshot?.exists
     ? publicProjectSchema.safeParse(snapshot.data())
     : null;
-  if (!snapshot || !project?.success || project.data.privacy !== "public") {
+  if (
+    !resolved ||
+    !snapshot ||
+    !project?.success ||
+    project.data.privacy !== "public" ||
+    !ownerProfileIsPublic(builder.data() ?? {}) ||
+    !isProjectVisibleOnBuilderPage(
+      { ...project.data, builderId: resolved.storageOwnerId },
+      builder.id,
+    )
+  ) {
     throw unavailable();
   }
   return {
-    reference: { ownerId: builder.id, projectId: snapshot.id },
+    reference: { ownerId: resolved.storageOwnerId, projectId: snapshot.id },
     title: project.data.title,
   };
 }
@@ -704,8 +718,23 @@ export async function listProjectCreditsForHandle(
     .limit(1)
     .get();
   const owner = builders.docs[0];
-  return owner
-    ? listProjectCredits({ ownerId: owner.id, projectId }, database)
+  if (!owner || isBuilderAccountDisabled(owner.data() ?? {})) {
+    return [];
+  }
+  const resolved = await resolveProjectReference(owner.id, projectId, database);
+  const visible = resolved
+    ? publicProjectSchema.safeParse(resolved.snapshot.data())
+    : null;
+  return resolved &&
+    visible?.success &&
+    isProjectVisibleOnBuilderPage(
+      { ...visible.data, builderId: resolved.storageOwnerId },
+      owner.id,
+    )
+    ? listProjectCredits(
+        { ownerId: resolved.storageOwnerId, projectId: resolved.snapshot.id },
+        database,
+      )
     : [];
 }
 

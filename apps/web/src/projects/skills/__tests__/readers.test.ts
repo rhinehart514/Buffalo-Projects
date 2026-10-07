@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { CohortInterestStatus } from "@buffalo/schema";
 import { createSkillsRoomReader } from "../readers";
 
 describe("skills room membership", () => {
@@ -11,7 +12,7 @@ describe("skills room membership", () => {
       readCohorts: async () => [{ id: "room", lifecycle: "active" }],
       readParticipantStatus: async (_cohortId, uid) =>
         statuses.get(uid) ?? null,
-      readWeeklyMembership: async () => false,
+      readWeeklyMembershipStatus: async () => null,
     });
     expect(await read("owner", "reader")).toBe(true);
     statuses.set("reader", "left");
@@ -25,22 +26,30 @@ describe("skills room membership", () => {
     const read = createSkillsRoomReader({
       readCohorts: async () => [{ id: "room", lifecycle: "closed" }],
       readParticipantStatus: statuses,
-      readWeeklyMembership: async () => false,
+      readWeeklyMembershipStatus: async () => null,
     });
     expect(await read("owner", "reader")).toBe(false);
     expect(statuses).not.toHaveBeenCalled();
   });
-  it("requires both people to have a live weekly-room signup", async () => {
-    const members = new Set(["reader"]);
+  it("requires confirmed weekly membership and rechecks withdrawal", async () => {
+    const members = new Map<string, CohortInterestStatus>([
+      ["reader", "active"],
+    ]);
     const read = createSkillsRoomReader({
       readCohorts: async () => [],
       readParticipantStatus: async () => null,
-      readWeeklyMembership: async (uid) => members.has(uid),
+      readWeeklyMembershipStatus: async (uid) => members.get(uid) ?? null,
     });
     expect(await read("owner", "reader")).toBe(false);
-    members.add("owner");
+    members.set("owner", "pending");
+    expect(await read("owner", "reader")).toBe(false);
+    members.set("owner", "active");
     expect(await read("owner", "reader")).toBe(true);
-    members.delete("reader");
+    members.set("reader", "pending");
+    expect(await read("owner", "reader")).toBe(false);
+    members.set("reader", "active");
+    expect(await read("owner", "reader")).toBe(true);
+    members.set("reader", "unsubscribed");
     expect(await read("owner", "reader")).toBe(false);
   });
 });

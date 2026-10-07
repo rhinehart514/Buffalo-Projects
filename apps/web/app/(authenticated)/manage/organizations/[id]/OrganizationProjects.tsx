@@ -5,7 +5,9 @@ import { organizationRequest } from "./organizationRequest";
 import styles from "./OrganizationWorkspace.module.css";
 
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
+import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import {
   engagementRoleOrganizationLabels,
@@ -161,7 +163,7 @@ export function OrganizationProjects({
           </label>
           <label>
             How is your organization involved?
-            <select
+            <NativeSelect
               className={styles["select"]}
               value={role}
               onChange={(event) =>
@@ -173,7 +175,7 @@ export function OrganizationProjects({
                   {engagementRoleOrganizationLabels[value]}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </label>
           <label>
             Note to the builders (optional)
@@ -184,14 +186,12 @@ export function OrganizationProjects({
               rows={3}
             />
           </label>
-          <label className={engagementStyles["muted"]}>
-            <input
-              type="checkbox"
-              checked={showCredit}
-              onChange={(event) => setShowCredit(event.target.checked)}
-            />{" "}
-            Show this on both public pages once the builders agree
-          </label>
+          <Checkbox
+            className={engagementStyles["muted"]}
+            checked={showCredit}
+            onCheckedChange={setShowCredit}
+            label="Show this on both public pages once the builders agree"
+          />
           <div className={engagementStyles["actions"]}>
             <Button type="submit" disabled={busy}>
               Send to the builders

@@ -8,6 +8,7 @@ import {
   listOrganizationCredits,
   listOrganizationEngagements,
   listProjectCredits,
+  listProjectCreditsForHandle,
   listProfileCredits,
   listProjectEngagements,
   parseProjectPath,
@@ -521,6 +522,68 @@ describe("project engagements", () => {
 });
 
 describe("profile credits", () => {
+  it("uses the storage owner for an opted-in co-owner's public URL and retracts it on removal", async () => {
+    const fixture = setup();
+    fixture.seed("builders/partner", {
+      handle: "partner",
+      name: "Partner",
+      privacy: "public",
+    });
+    fixture.seed("builders/maker/projects/p1", {
+      ...fixture.values.get("builders/maker/projects/p1"),
+      ownerPageVisible: ["partner"],
+    });
+    await confirmedUse(fixture.db);
+    expect(
+      await listProjectCreditsForHandle("partner", "room-booking", fixture.db),
+    ).toHaveLength(1);
+    const proposed = await executeOrganizationEngagement(
+      ORG,
+      steward,
+      {
+        action: "propose",
+        expectedRevision: 0,
+        projectUrl: "/b/partner/room-booking",
+        role: "attester",
+        message: "",
+        showCredit: true,
+      },
+      fixture.db,
+      NOW,
+    );
+    expect(proposed).toMatchObject({ ownerId: "maker", projectId: "p1" });
+    fixture.seed("builders/maker/projects/p1", {
+      ...fixture.values.get("builders/maker/projects/p1"),
+      ownerPageVisible: [],
+    });
+    expect(
+      await listProjectCreditsForHandle("partner", "room-booking", fixture.db),
+    ).toEqual([]);
+    await expect(
+      executeOrganizationEngagement(
+        ORG,
+        steward,
+        {
+          action: "propose",
+          expectedRevision: 0,
+          projectUrl: "/b/partner/room-booking",
+          role: "host",
+          message: "",
+          showCredit: false,
+        },
+        fixture.db,
+        NOW,
+      ),
+    ).rejects.toThrow("public Buffalo Projects project page");
+    fixture.seed("builders/maker/projects/p1", {
+      ...fixture.values.get("builders/maker/projects/p1"),
+      coOwnerIds: [],
+      ownerPageVisible: ["partner"],
+    });
+    expect(
+      await listProjectCreditsForHandle("partner", "room-booking", fixture.db),
+    ).toEqual([]);
+  });
   const visible = [{ ownerId: "maker", projectId: "p1" }];
 
   async function confirmedUse(db: ReturnType<typeof setup>["db"]) {

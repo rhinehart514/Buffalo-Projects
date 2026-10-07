@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { OrganizationCapabilityError } from "@/organizations/capabilities";
 
+import { organizationPublicJsonSchema } from "@/organizations/publicJson";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
+
 import { createPublicOrganizationHandler } from "./handler";
 
 const projection = {
@@ -37,15 +40,19 @@ describe("GET /api/organizations/[idOrSlug]", () => {
       found: true,
       projection,
     });
-    const GET = createPublicOrganizationHandler({ findOrganization });
+    const GET = createPublicOrganizationHandler({
+      findOrganization,
+      readCredits: vi.fn(async () => []),
+    });
 
     const response = await GET("test-organization");
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual(projection);
-    expect(response.headers.get("Cache-Control")).toBe(
-      "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
-    );
+    expect(await response.json()).toEqual({
+      ...projection,
+      organizationCredits: [],
+    });
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(findOrganization).toHaveBeenCalledWith({
       idOrSlug: "test-organization",
@@ -57,7 +64,10 @@ describe("GET /api/organizations/[idOrSlug]", () => {
       found: true,
       projection,
     });
-    const GET = createPublicOrganizationHandler({ findOrganization });
+    const GET = createPublicOrganizationHandler({
+      findOrganization,
+      readCredits: vi.fn(async () => []),
+    });
 
     const response = await GET("organization%3Atest");
 
@@ -72,7 +82,10 @@ describe("GET /api/organizations/[idOrSlug]", () => {
       found: false,
       projection: null,
     });
-    const GET = createPublicOrganizationHandler({ findOrganization });
+    const GET = createPublicOrganizationHandler({
+      findOrganization,
+      readCredits: vi.fn(async () => []),
+    });
 
     const response = await GET("missing");
 
@@ -90,7 +103,10 @@ describe("GET /api/organizations/[idOrSlug]", () => {
           "Organization public record could not be read",
         ),
       );
-    const GET = createPublicOrganizationHandler({ findOrganization });
+    const GET = createPublicOrganizationHandler({
+      findOrganization,
+      readCredits: vi.fn(async () => []),
+    });
 
     const response = await GET("test-organization");
 
@@ -103,11 +119,90 @@ describe("GET /api/organizations/[idOrSlug]", () => {
 
   it("rejects path traversal and overlong identities before lookup", async () => {
     const findOrganization = vi.fn();
-    const GET = createPublicOrganizationHandler({ findOrganization });
+    const GET = createPublicOrganizationHandler({
+      findOrganization,
+      readCredits: vi.fn(async () => []),
+    });
 
     expect((await GET("../private")).status).toBe(400);
     expect((await GET("%E0%A4%A")).status).toBe(400);
     expect((await GET("x".repeat(201))).status).toBe(400);
     expect(findOrganization).not.toHaveBeenCalled();
   });
+});
+
+const credit: PublicEngagementCredit = {
+  id: "engagement-1",
+  role: "requester",
+  label: "Built for",
+  organizationId: "organization:test",
+  organizationName: "Test Organization",
+  organizationSlug: "test-organization",
+  projectTitle: "Booking page",
+  projectPath: "/b/maker/booking-page",
+  creditedAt: "2026-10-07T15:00:00.000Z",
+};
+
+it("includes only explicit public credit fields from the canonical public credit reader", async () => {
+  const readCredits = vi.fn(async () => [
+    {
+      ...credit,
+      ownerId: "private-owner",
+      message: "private proposal",
+      delivery: { note: "private source" },
+    },
+  ]);
+  const GET = createPublicOrganizationHandler({
+    findOrganization: vi.fn(async () => ({ found: true, projection })),
+    readCredits,
+  });
+  const response = await GET("test-organization");
+  const body = organizationPublicJsonSchema.parse(await response.json());
+  expect(body.organizationCredits).toEqual([credit]);
+  expect(readCredits).toHaveBeenCalledWith("organization:test");
+  expect(response.headers.get("Cache-Control")).toBe("no-store");
+});
+
+it("rereads credits after withdrawal instead of serving a cached consent decision", async () => {
+  const readCredits = vi
+    .fn()
+    .mockResolvedValueOnce([credit])
+    .mockResolvedValueOnce([]);
+  const GET = createPublicOrganizationHandler({
+    findOrganization: vi.fn(async () => ({ found: true, projection })),
+    readCredits,
+  });
+  const first = await GET("test-organization");
+  expect(
+    organizationPublicJsonSchema.parse(await first.json()).organizationCredits,
+  ).toEqual([credit]);
+  const second = await GET("test-organization");
+  expect(
+    organizationPublicJsonSchema.parse(await second.json()).organizationCredits,
+  ).toEqual([]);
+  expect(readCredits).toHaveBeenCalledTimes(2);
+  expect(second.headers.get("Cache-Control")).toBe("no-store");
+});
+
+it("reports a credit read outage without presenting accepted work as empty", async () => {
+  const GET = createPublicOrganizationHandler({
+    findOrganization: vi.fn(async () => ({ found: true, projection })),
+    readCredits: vi.fn().mockRejectedValue(new Error("offline")),
+  });
+  const response = await GET("test-organization");
+  expect(response.status).toBe(503);
+  expect(await response.json()).toEqual({
+    error: "Organization could not be read",
+  });
+  expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+});
+
+it("never reads credits when the organization is private or absent", async () => {
+  const readCredits = vi.fn(async () => [credit]);
+  const GET = createPublicOrganizationHandler({
+    findOrganization: vi.fn(async () => ({ found: false, projection: null })),
+    readCredits,
+  });
+  expect((await GET("private")).status).toBe(404);
+  expect(readCredits).not.toHaveBeenCalled();
 });

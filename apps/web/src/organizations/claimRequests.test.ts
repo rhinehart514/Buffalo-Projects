@@ -10,6 +10,7 @@ import {
   organizationGrantFixture,
   organizationRecordFixture,
 } from "./testFixtures";
+import { authorizeOrganizationOperation } from "./policy";
 
 interface StoredDocument {
   readonly id: string;
@@ -391,6 +392,49 @@ describe("claim review ownership and competing requests", () => {
     expect(repeated.changed).toBe(false);
     expect(repeated.grant).toEqual(approved.grant);
   });
+  it.each(["owner", "steward", "viewer"] as const)(
+    "reuses an invited claimant's %s grant, preserving ownership and approving stewardship",
+    async (role) => {
+      const { store, first, second, documents } = await pendingClaims();
+      await store.review(review(first.id));
+      const invited = organizationGrantFixture({
+        id: "person-invited",
+        organizationId: "organization:test",
+        subjectId: second.claimantSubjectId,
+        role,
+      });
+      const invitedPath =
+        "organizationsV2/organization:test/grants/person-invited";
+      documents.set(invitedPath, { id: invited.id, data: invited });
+      const approved = await store.review(review(second.id));
+      const approvedRole = role === "owner" ? "owner" : "steward";
+      expect(approved.grant).toMatchObject({
+        id: invited.id,
+        role: approvedRole,
+      });
+      expect(documents.get(invitedPath)?.data).toEqual(approved.grant);
+      expect(approved.grant?.revision).toBe(
+        invited.revision + (role === "viewer" ? 1 : 0),
+      );
+      expect(
+        documents.has(
+          `organizationsV2/organization:test/grants/grant:${second.id}`,
+        ),
+      ).toBe(false);
+      const repeated = await store.review(review(second.id));
+      expect(repeated.changed).toBe(false);
+      expect(repeated.grant).toEqual(approved.grant);
+      expect(
+        authorizeOrganizationOperation({
+          actor: { subjectId: second.claimantSubjectId, kind: "person" },
+          organizationId: "organization:test",
+          grants: approved.grant ? [approved.grant] : [],
+          operation: "manage-grants",
+          now: review(second.id).now,
+        }).allowed,
+      ).toBe(role === "owner");
+    },
+  );
   it.each([
     { status: "revoked" as const },
     { revokedAt: "2026-09-02T12:00:00.000Z" },
