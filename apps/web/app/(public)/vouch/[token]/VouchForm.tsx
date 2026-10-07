@@ -222,7 +222,17 @@ export default function VouchPage() {
     return (
       <MessageState
         title="We couldn’t load this vouch."
-        action={<Button variant="secondary" onClick={() => { setStatus("loading"); setRetry((value) => value + 1); }}>Try again</Button>}
+        action={
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setStatus("loading");
+              setRetry((value) => value + 1);
+            }}
+          >
+            Try again
+          </Button>
+        }
       >
         Something went wrong while checking the link. Please try again.
       </MessageState>

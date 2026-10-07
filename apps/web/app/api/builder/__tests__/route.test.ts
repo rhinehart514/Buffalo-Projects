@@ -103,7 +103,12 @@ import {
 } from "@/services/projectService";
 import { createManualWorkEntry } from "@/services/workEntryService";
 
-const mockUser = { uid: "user-1", email: "test@example.com", emailVerified: true, isAdmin: false };
+const mockUser = {
+  uid: "user-1",
+  email: "test@example.com",
+  emailVerified: true,
+  isAdmin: false,
+};
 
 function makeGetRequest(params = ""): Request {
   return new Request(`http://localhost/api/builder${params}`, {
@@ -250,10 +255,12 @@ describe("POST /api/builder", () => {
 
   it("rejects malformed JSON and invalid onboarding fields before writing", async () => {
     vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser);
-    const malformed = await POST(new Request("http://localhost/api/builder", {
-      method: "POST",
-      body: "{",
-    }));
+    const malformed = await POST(
+      new Request("http://localhost/api/builder", {
+        method: "POST",
+        body: "{",
+      }),
+    );
     const invalid = await POST(makePostRequest({ name: ["Jane"] }));
 
     expect(malformed.status).toBe(400);
@@ -787,10 +794,12 @@ describe("PUT /api/builder", () => {
 
   it("rejects a non-object patch before writing", async () => {
     vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser);
-    const response = await PUT(new Request("http://localhost/api/builder", {
-      method: "PUT",
-      body: "[]",
-    }));
+    const response = await PUT(
+      new Request("http://localhost/api/builder", {
+        method: "PUT",
+        body: "[]",
+      }),
+    );
 
     expect(response.status).toBe(400);
     expect(patchBuilder).not.toHaveBeenCalled();
@@ -1002,6 +1011,44 @@ describe("PUT /api/builder", () => {
 
     expect(res.status).toBe(200);
     expect(changeBuilderHandle).toHaveBeenCalledWith("user-1", "new-jane");
+    expect(vi.mocked(patchBuilder)).not.toHaveBeenCalled();
+  });
+
+  it("treats an unchanged handle as no identity transition", async () => {
+    // SAFETY: The auth mock only needs the fields PUT reads from a decoded token.
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
+    // SAFETY: PUT reads only the stored handle from this partial Builder.
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "user-1",
+      handle: "jane",
+      name: "Jane",
+    } as any);
+
+    const res = await PUT(makePutRequest({ handle: "Jane", name: "Jane Doe" }));
+
+    expect(res.status).toBe(200);
+    expect(changeBuilderHandle).not.toHaveBeenCalled();
+    expect(vi.mocked(patchBuilder)).toHaveBeenCalledWith("user-1", {
+      name: "Jane Doe",
+    });
+  });
+
+  it("lists every accepted theme when the theme is invalid", async () => {
+    // SAFETY: The auth mock only needs the fields PUT reads from a decoded token.
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
+    // SAFETY: PUT reads only the stored handle from this partial Builder.
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "user-1",
+      handle: "jane",
+    } as any);
+
+    const res = await PUT(makePutRequest({ theme: "neon" }));
+    const data = await res.json();
+
+    expect(res.status).toBe(400);
+    expect(data.error).toBe(
+      "theme must be one of: midnight, graphite, lake, indigo",
+    );
     expect(vi.mocked(patchBuilder)).not.toHaveBeenCalled();
   });
 });
