@@ -6,7 +6,10 @@ import {
   createOrganizationClaimRequestStore,
   organizationClaimRequestId,
 } from "./claimRequests";
-import { organizationRecordFixture } from "./testFixtures";
+import {
+  organizationGrantFixture,
+  organizationRecordFixture,
+} from "./testFixtures";
 
 interface StoredDocument {
   readonly id: string;
@@ -28,19 +31,24 @@ function fakeFirestore() {
     },
     collection: (name: string) => collectionReference(`${path}/${name}`),
   });
-  const collectionReference = (path: string) => ({
+  const collectionReference = (
+    path: string,
+    filters: readonly { field: string; value: string }[] = [],
+  ) => ({
     doc: (id: string) => documentReference(`${path}/${id}`, id),
-    where: () => collectionReference(path),
-    orderBy: () => collectionReference(path),
-    limit: () => collectionReference(path),
+    where: (field: string, _operator: string, value: string) =>
+      collectionReference(path, [...filters, { field, value }]),
+    orderBy: () => collectionReference(path, filters),
+    limit: () => collectionReference(path, filters),
     get: async () => ({
-      docs: [...documents.values()]
+      docs: [...documents.entries()]
         .filter(
-          (document) =>
-            document.data["status"] === "pending" &&
-            document.id.startsWith("claim-"),
+          ([key, document]) =>
+            key.startsWith(`${path}/`) &&
+            !key.slice(path.length + 1).includes("/") &&
+            filters.every(({ field, value }) => document.data[field] === value),
         )
-        .map((document) => ({
+        .map(([, document]) => ({
           id: document.id,
           exists: true,
           data: () => document.data,
@@ -51,14 +59,7 @@ function fakeFirestore() {
     collection: (collection: string) => collectionReference(collection),
     runTransaction: async (callback: (transaction: unknown) => unknown) => {
       const transaction = {
-        get: async (ref: { path: string; id: string }) => {
-          const document = documents.get(ref.path);
-          return {
-            id: ref.id,
-            exists: Boolean(document),
-            data: () => document?.data,
-          };
-        },
+        get: async <T>(ref: { get: () => Promise<T> }) => ref.get(),
         create: (ref: { path: string; id: string }, data: DocumentData) => {
           documents.set(ref.path, { id: ref.id, data });
         },
@@ -122,24 +123,36 @@ describe("Organization claim request store", () => {
     const { db, documents } = fakeFirestore();
     const store = createOrganizationClaimRequestStore(db);
     const organization = organizationRecordFixture({
-      id: "organization:test", slug: "test-organization", stewardship: "unclaimed", revision: 0,
+      id: "organization:test",
+      slug: "test-organization",
+      stewardship: "unclaimed",
+      revision: 0,
     });
     const base = {
-      organizationId: "organization:test", organizationSlug: "test-organization",
-      organizationRevision: 0, organization, claimantSubjectId: "person-1",
-      claimantEmail: "first@example.org", reason: "I maintain the official site",
-      evidenceUrls: [], now: "2026-09-02T12:30:00.000Z",
+      organizationId: "organization:test",
+      organizationSlug: "test-organization",
+      organizationRevision: 0,
+      organization,
+      claimantSubjectId: "person-1",
+      claimantEmail: "first@example.org",
+      reason: "I maintain the official site",
+      evidenceUrls: [],
+      now: "2026-09-02T12:30:00.000Z",
     };
     await store.createPending(base);
     const pending = documents.get("organizationsV2/organization:test")!.data;
     const second = await store.createPending({
-      ...base, organizationRevision: 1,
+      ...base,
+      organizationRevision: 1,
       organization: pending as typeof organization,
-      claimantSubjectId: "person-2", claimantEmail: "second@example.org",
+      claimantSubjectId: "person-2",
+      claimantEmail: "second@example.org",
     });
     expect(second.created).toBe(true);
     expect(second.request.claimantSubjectId).toBe("person-2");
-    expect(documents.get("organizationsV2/organization:test")?.data["revision"]).toBe(1);
+    expect(
+      documents.get("organizationsV2/organization:test")?.data["revision"],
+    ).toBe(1);
   });
 
   it("does not allow a reviewed request to be silently replaced", async () => {
@@ -222,7 +235,7 @@ describe("Organization claim request store", () => {
     ).toBe("organization:other");
   });
 
-  it("atomically approves a pending request with an attributable steward grant", async () => {
+  it("atomically approves a pending request with an attributable owner grant", async () => {
     const { db, documents } = fakeFirestore();
     const store = createOrganizationClaimRequestStore(db);
     const input = {
@@ -267,11 +280,18 @@ describe("Organization claim request store", () => {
     expect(approved.organization.stewardship).toBe("stewarded");
     expect(approved.grant).toMatchObject({
       subjectId: "person-1",
-      role: "steward",
+      role: "owner",
       issuerId: "admin-1",
       status: "active",
     });
     expect(repeated.changed).toBe(false);
+    expect(repeated.grant).toEqual(approved.grant);
+    expect(approved.organization.revision).toBe(2);
+    expect(
+      documents.get(
+        `organizationsV2/organization:test/revisions/revision-2-${pending.request.id}`,
+      )?.data["reason"],
+    ).toContain("owner");
     expect(
       documents.get(
         `organizationsV2/organization:test/grants/grant:${pending.request.id}`,
@@ -314,5 +334,120 @@ describe("Organization claim request store", () => {
     expect(
       [...documents.keys()].some((path) => path.includes("/grants/")),
     ).toBe(false);
+  });
+});
+
+describe("claim review ownership and competing requests", () => {
+  async function pendingClaims() {
+    const fixture = fakeFirestore();
+    const store = createOrganizationClaimRequestStore(fixture.db);
+    const organization = organizationRecordFixture({
+      id: "organization:test",
+      slug: "test-organization",
+      stewardship: "unclaimed",
+    });
+    const input = {
+      organizationId: organization.id,
+      organizationSlug: organization.slug,
+      organizationRevision: 0,
+      organization,
+      claimantSubjectId: "person-1",
+      claimantEmail: "first@example.org",
+      reason: "I maintain this organization.",
+      evidenceUrls: [],
+      now: "2026-09-02T12:30:00.000Z",
+    };
+    const first = await store.createPending(input);
+    const second = await store.createPending({
+      ...input,
+      organizationRevision: 1,
+      organization: { ...organization, revision: 1, stewardship: "pending" },
+      claimantSubjectId: "person-2",
+      claimantEmail: "second@example.org",
+    });
+    return { ...fixture, store, first: first.request, second: second.request };
+  }
+  const review = (
+    requestId: string,
+    decision: "approve" | "reject" = "approve",
+  ) => ({
+    requestId,
+    decision,
+    reviewerId: "admin-1",
+    reason: "Verified authority.",
+    now: "2026-09-02T13:00:00.000Z",
+  });
+  it("approves queued claimants as owner then steward and preserves both on retry", async () => {
+    const { store, first, second, documents } = await pendingClaims();
+    expect((await store.review(review(first.id))).grant?.role).toBe("owner");
+    const approved = await store.review(review(second.id));
+    expect(approved.grant?.role).toBe("steward");
+    expect(
+      documents.get(
+        `organizationsV2/organization:test/revisions/revision-3-${second.id}`,
+      )?.data["reason"],
+    ).toContain("steward");
+    const repeated = await store.review(review(second.id));
+    expect(repeated.changed).toBe(false);
+    expect(repeated.grant).toEqual(approved.grant);
+  });
+  it.each([
+    { status: "revoked" as const },
+    { revokedAt: "2026-09-02T12:00:00.000Z" },
+    { expiresAt: "2026-09-02T13:00:00.000Z" },
+    { effectiveAt: "2026-09-03T00:00:00.000Z" },
+    { role: "steward" as const },
+    { organizationId: "organization:other" },
+  ])(
+    "ignores an owner grant that is not active for this resource: %j",
+    async (overrides) => {
+      const { store, first, documents } = await pendingClaims();
+      documents.set("organizationsV2/organization:test/grants/old-owner", {
+        id: "old-owner",
+        data: organizationGrantFixture({
+          id: "old-owner",
+          organizationId: "organization:test",
+          ...overrides,
+        }),
+      });
+      expect((await store.review(review(first.id))).grant?.role).toBe("owner");
+    },
+  );
+  it("checks for an owner added after submission at approval time", async () => {
+    const { store, first, documents } = await pendingClaims();
+    documents.set("organizationsV2/organization:test/grants/existing-owner", {
+      id: "existing-owner",
+      data: organizationGrantFixture({
+        id: "existing-owner",
+        organizationId: "organization:test",
+      }),
+    });
+    expect((await store.review(review(first.id))).grant?.role).toBe("steward");
+  });
+  it("keeps stewardship pending until the last pending claim is rejected", async () => {
+    const { store, first, second, documents } = await pendingClaims();
+    // Another organization's pending request must not keep this organization pending.
+    documents.set("organizationClaimRequestsV1/claim-unrelated", {
+      id: "claim-unrelated",
+      data: { ...first, id: "claim-unrelated", organizationId: "other" },
+    });
+    expect(
+      (await store.review(review(first.id, "reject"))).organization.stewardship,
+    ).toBe("pending");
+    expect(
+      (await store.review(review(second.id, "reject"))).organization
+        .stewardship,
+    ).toBe("unclaimed");
+    expect((await store.review(review(second.id, "reject"))).changed).toBe(
+      false,
+    );
+  });
+  it("keeps an approved organization stewarded when a competing request is rejected", async () => {
+    const { store, first, second } = await pendingClaims();
+    await store.review(review(first.id));
+    expect(
+      (await store.review(review(second.id, "reject"))).organization
+        .stewardship,
+    ).toBe("stewarded");
   });
 });

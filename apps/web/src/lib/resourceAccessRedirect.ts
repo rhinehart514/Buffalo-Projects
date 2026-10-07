@@ -13,3 +13,15 @@ export function isResourceAccessRedirect(
     ORGANIZATION_CLAIM_PATH.test(destination)
   );
 }
+
+/** Organization workspaces permit grant-authorized reads before email verification. */
+export function requiresVerifiedResourceAccess(
+  destination: string | null | undefined,
+): boolean {
+  if (!isResourceAccessRedirect(destination)) {
+    return false;
+  }
+  return !/^\/manage\/organizations\/[^/?#]+\/?(?:[?#].*)?$/u.test(
+    destination ?? "",
+  );
+}

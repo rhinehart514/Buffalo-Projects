@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ClientRequestError } from "@/lib/clientRequest";
 import { organizationRecordFixture } from "@/organizations/testFixtures";
 import { OrganizationWorkspace } from "./OrganizationWorkspace";
 import { organizationRequest } from "./organizationRequest";
@@ -127,5 +128,70 @@ describe("organization workspace", () => {
     expect(
       screen.getByRole("button", { name: "Retry workspace" }),
     ).toBeVisible();
+  });
+});
+
+// SAFETY: The request mock serves only the offerings response in these cases; it does not implement arbitrary endpoint types.
+const emptyOfferingsResponse = { offerings: [] } as never;
+
+describe("independent team loading", () => {
+  it("loads offerings and information when the team requires email verification", async () => {
+    vi.mocked(organizationRequest).mockImplementation(async (_id, path) => {
+      if (path === "team") {
+        throw new ClientRequestError(
+          "Verify your email before managing organization access.",
+          403,
+        );
+      }
+      return emptyOfferingsResponse;
+    });
+    workspace("viewer");
+    await waitFor(() =>
+      expect(screen.getAllByText("0", { selector: "dd" })).toHaveLength(3),
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Information", exact: true }),
+    );
+    expect(screen.getByText("Existing information editor")).toBeVisible();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Team", exact: true }),
+    );
+    expect(
+      screen.getByText("Verify your email to see the team."),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("textbox", { name: /email/i }),
+    ).not.toBeInTheDocument();
+  });
+  it("shows offerings while the independent team request is still loading", async () => {
+    vi.mocked(organizationRequest).mockImplementation((_id, path) =>
+      path === "team"
+        ? new Promise(() => {})
+        : Promise.resolve(emptyOfferingsResponse),
+    );
+    workspace();
+    await waitFor(() =>
+      expect(screen.getAllByText("0", { selector: "dd" })).toHaveLength(3),
+    );
+  });
+  it("keeps other sections usable after a team service error", async () => {
+    vi.mocked(organizationRequest).mockImplementation(async (_id, path) => {
+      if (path === "team") {
+        throw new Error("Team service unavailable");
+      }
+      return emptyOfferingsResponse;
+    });
+    workspace();
+    await waitFor(() =>
+      expect(screen.getAllByText("0", { selector: "dd" })).toHaveLength(3),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Team", exact: true }),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Team service unavailable",
+    );
+    expect(screen.getByRole("button", { name: "Retry team" })).toBeVisible();
   });
 });

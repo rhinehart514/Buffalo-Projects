@@ -123,6 +123,21 @@ describe("SignInScreen", () => {
     expect(navigationMocks.push).not.toHaveBeenCalled();
   });
 
+  it("returns an unverified member to the grant-authorized organization workspace", async () => {
+    const destination = "/manage/organizations/organization%3Aexample";
+    navigationMocks.query = new URLSearchParams({
+      redirect: destination,
+    }).toString();
+    authMocks.user = { email: "avery@example.org", emailVerified: false };
+    render(<SignInScreen />);
+    await waitFor(() =>
+      expect(navigationMocks.push).toHaveBeenCalledWith(destination),
+    );
+    expect(
+      screen.queryByRole("heading", { name: "Verify your email to continue" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("returns a verified management account to its exact destination", async () => {
     navigationMocks.query = "redirect=%2Fmanage%3Fview%3Dorganizations";
     authMocks.user = { email: "avery@example.org", emailVerified: true };

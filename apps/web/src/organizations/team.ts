@@ -116,7 +116,7 @@ function matchesToken(token: string, hash: string) {
   const b = Buffer.from(hash);
   return a.length === b.length && timingSafeEqual(a, b);
 }
-function requireVerified(subject: NetworkSubject) {
+export function requireVerified(subject: NetworkSubject) {
   if (!subject.emailVerified || !subject.email) {
     throw new OrganizationTeamError(
       "Verify your email before managing organization access.",

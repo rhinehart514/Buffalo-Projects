@@ -19,6 +19,7 @@ import {
   ORGANIZATION_SECTIONS as sections,
   useOrganizationNavigation,
 } from "@/components/workspace/OrganizationNavigation";
+import { ClientRequestError } from "@/lib/clientRequest";
 import type {
   OrganizationRecordV1,
   OrganizationPublicProjectionV1,
@@ -60,19 +61,36 @@ export function OrganizationWorkspace({
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
-  const load = useCallback(async () => {
+  const [teamStatus, setTeamStatus] = useState("loading");
+  const [teamError, setTeamError] = useState("");
+  const loadTeam = useCallback(async () => {
+    setTeamError("");
+    setTeamStatus("loading");
+    try {
+      const team = await organizationRequest<{ members: TeamMember[] }>(
+        organization.id,
+        "team",
+      );
+      setMembers(team.members);
+      setTeamStatus("ready");
+    } catch (e) {
+      setMembers([]);
+      setTeamError(e instanceof Error ? e.message : "Couldn’t load your team.");
+      setTeamStatus(
+        e instanceof ClientRequestError && e.status === 403
+          ? "verification"
+          : "error",
+      );
+    }
+  }, [organization.id]);
+  const loadOfferings = useCallback(async () => {
     setError("");
     setStatus((current) => (current === "ready" ? current : "loading"));
     try {
-      const [offers, team] = await Promise.all([
-        organizationRequest<{ offerings: OrganizationOffering[] }>(
-          organization.id,
-          "offerings",
-        ),
-        organizationRequest<{ members: TeamMember[] }>(organization.id, "team"),
-      ]);
+      const offers = await organizationRequest<{
+        offerings: OrganizationOffering[];
+      }>(organization.id, "offerings");
       setOfferings(offers.offerings);
-      setMembers(team.members);
       setStatus("ready");
     } catch (e) {
       setError(
@@ -81,6 +99,9 @@ export function OrganizationWorkspace({
       setStatus("error");
     }
   }, [organization.id]);
+  const load = useCallback(async () => {
+    await Promise.all([loadOfferings(), loadTeam()]);
+  }, [loadOfferings, loadTeam]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -369,7 +390,27 @@ export function OrganizationWorkspace({
         />
       )}
       <div hidden={section !== "Information"}>{children}</div>
-      {section === "Team" && (
+      {section === "Team" && teamStatus === "loading" && (
+        <p role="status">Loading team…</p>
+      )}
+      {section === "Team" && teamStatus === "verification" && (
+        <section className={styles["section"]}>
+          <h2>Your team</h2>
+          <p>Verify your email to see the team.</p>
+          <Button variant="secondary" onClick={() => void loadTeam()}>
+            Retry team
+          </Button>
+        </section>
+      )}
+      {section === "Team" && teamStatus === "error" && (
+        <div role="alert" className={styles["notice"]}>
+          <p>{teamError}</p>
+          <Button variant="secondary" onClick={() => void loadTeam()}>
+            Retry team
+          </Button>
+        </div>
+      )}
+      {section === "Team" && teamStatus === "ready" && (
         <OrganizationTeam
           id={organization.id}
           onChanged={(record) => {

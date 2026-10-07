@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   findPublicOrganization,
+  findOrganization,
   listPublicOrganizationProjections,
   type OrganizationPublicRepository,
 } from "./capabilities";
@@ -215,5 +216,41 @@ describe("Organization public capability", () => {
         5,
       ),
     ).rejects.toMatchObject({ code: "repository_error" });
+  });
+});
+
+describe("slug-shaped organization IDs", () => {
+  it.each([findPublicOrganization, findOrganization])(
+    "resolves a requested organization by its canonical ID after a slug miss",
+    async (find) => {
+      const organization = organizationRecordFixture({
+        id: "requested-0123456789abcdef01234567",
+      });
+      const repository: OrganizationPublicRepository = {
+        get: vi.fn().mockResolvedValue(organization),
+        getBySlug: vi.fn().mockResolvedValue(null),
+      };
+      const result = await find({ idOrSlug: organization.id }, repository);
+      expect(result).toMatchObject({
+        found: true,
+        projection: { organization: { id: organization.id } },
+      });
+      expect(repository.get).toHaveBeenCalledWith(organization.id);
+    },
+  );
+  it("keeps an inactive canonical requested record private", async () => {
+    const organization = organizationRecordFixture({
+      id: "requested-0123456789abcdef01234567",
+      lifecycle: "inactive",
+    });
+    expect(
+      await findPublicOrganization(
+        { idOrSlug: organization.id },
+        {
+          get: async () => organization,
+          getBySlug: async () => null,
+        },
+      ),
+    ).toEqual({ found: false, projection: null });
   });
 });

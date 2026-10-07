@@ -19,7 +19,10 @@ import {
 import { LinkedInButton } from "@/components/auth/LinkedInButton";
 import { authContext } from "@/lib/authContext";
 import { authReturnPath } from "@/lib/authReturnPath";
-import { isResourceAccessRedirect } from "@/lib/resourceAccessRedirect";
+import {
+  isResourceAccessRedirect,
+  requiresVerifiedResourceAccess,
+} from "@/lib/resourceAccessRedirect";
 import { authService } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -71,7 +74,7 @@ export function SignInScreen() {
   useEffect(() => {
     if (user && !authLoading) {
       const destination = authReturnPath(searchParams.get("redirect")) ?? "/";
-      if (isResourceAccessRedirect(destination) && !user.emailVerified) {
+      if (requiresVerifiedResourceAccess(destination) && !user.emailVerified) {
         return;
       }
       router.push(destination);
@@ -177,7 +180,7 @@ export function SignInScreen() {
     user &&
     !user.emailVerified &&
     !authLoading &&
-    isManagementAccess &&
+    requiresVerifiedResourceAccess(redirect) &&
     redirect
   ) {
     return (
