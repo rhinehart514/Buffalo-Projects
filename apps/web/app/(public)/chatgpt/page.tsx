@@ -6,8 +6,6 @@ import { CopyUrl } from "./CopyUrl";
 
 const SITE_URL = "https://buffaloprojects.com";
 const SERVER_URL = `${SITE_URL}/mcp`;
-const PLUGIN_URL =
-  "https://chatgpt.com/plugins/plugin_asdk_app_6ac5696bc1a08191b49fc876e509f947";
 const DESCRIPTION =
   "Add Buffalo Projects to ChatGPT and ask for current Buffalo and Western New York jobs and events, with links to the original postings.";
 
@@ -43,20 +41,8 @@ export default function ChatGPTPage() {
         </p>
       </header>
 
-      <section aria-labelledby="open-plugin" className={styles["section"]}>
-        <h2 id="open-plugin">Open it in ChatGPT</h2>
-        <a
-          className={styles["primary"]}
-          href={PLUGIN_URL}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Add Buffalo Projects to ChatGPT
-        </a>
-      </section>
-
       <section aria-labelledby="add-steps" className={styles["section"]}>
-        <h2 id="add-steps">If the link doesn’t open it</h2>
+        <h2 id="add-steps">Add it in about a minute</h2>
         <ol className={styles["steps"]}>
           <li>
             Open{" "}
