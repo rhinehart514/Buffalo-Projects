@@ -169,6 +169,7 @@ export function ProfilePreviewScreen() {
           workEntryCount={visibleWorkEntries.length}
           githubStats={profile.builder.githubStats}
           nowMs={state.renderedAt}
+          organizationCredits={profile.organizationCredits}
         />
       </div>
     </div>

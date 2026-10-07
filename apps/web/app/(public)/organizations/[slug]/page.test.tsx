@@ -9,14 +9,12 @@ const { findPublicOrganization, listOrganizationCredits } = vi.hoisted(() => ({
 vi.mock("@/organizations/capabilities", () => ({
   findPublicOrganization,
 }));
-vi.mock("@/projectEngagements/service", () => ({
-  listOrganizationCredits,
-}));
 vi.mock("@/organizations/offerings", () => ({
   createOrganizationOfferings: () => ({ list: vi.fn().mockResolvedValue([]) }),
 }));
 import { OrganizationPublicView } from "./OrganizationPublicView";
-import OrganizationPage, { generateMetadata } from "./page";
+import { createOrganizationPage, generateMetadata } from "./view";
+const OrganizationPage = createOrganizationPage(listOrganizationCredits);
 
 const projection = {
   schemaVersion: 1,

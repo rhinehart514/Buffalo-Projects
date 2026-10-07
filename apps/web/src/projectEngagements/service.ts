@@ -3,6 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 import type {
+  DocumentData,
   DocumentSnapshot,
   Firestore,
   Transaction,
@@ -36,6 +37,10 @@ import {
   BuildInvalid,
   requireProjectAccess,
 } from "@/building/store";
+import {
+  builderPrivacySchema,
+  resolveBuilderPrivacy,
+} from "@/domain/builderPrivacy";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import type { NetworkSubject } from "@/lib/networkAuth";
 import type { OrganizationRecordV1 } from "@/organizations/contracts";
@@ -538,10 +543,33 @@ export async function listOrganizationEngagements(
 
 /* ----------------------------------------------------------------- public */
 
+const ownerPrivacyFieldsSchema = z.object({
+  privacy: builderPrivacySchema.optional().catch(undefined),
+  profilePublic: z.boolean().optional().catch(undefined),
+});
+
+function ownerProfileIsPublic(ownerData: DocumentData): boolean {
+  const fields = ownerPrivacyFieldsSchema.safeParse(ownerData);
+  return (
+    fields.success &&
+    resolveBuilderPrivacy(
+      fields.data.privacy,
+      fields.data.profilePublic === true,
+    ) === "public"
+  );
+}
+
+/**
+ * The public path of a Project whose credit may be shown. Readers that have
+ * not already passed the profile's own visibility check (an Organization page)
+ * also require the owner's profile to be public, so a link-only or private
+ * profile's work never surfaces there.
+ */
 async function publicProjectPath(
   database: Firestore,
   ownerId: string,
   projectId: string,
+  options: { requirePublicOwner: boolean },
 ): Promise<string | null> {
   const [owner, project] = await Promise.all([
     database.collection("builders").doc(ownerId).get(),
@@ -556,6 +584,7 @@ async function publicProjectPath(
     !owner.exists ||
     !handle.success ||
     isBuilderAccountDisabled(ownerData) ||
+    (options.requirePublicOwner && !ownerProfileIsPublic(ownerData)) ||
     !parsed?.success ||
     parsed.data.privacy !== "public"
   ) {
@@ -625,6 +654,7 @@ export async function listOrganizationCredits(
         database,
         record.ownerId,
         record.projectId,
+        { requirePublicOwner: true },
       );
       return path ? credit(record, organization, path) : null;
     }),
@@ -636,10 +666,12 @@ export async function listProjectCredits(
   project: ProjectReference,
   database: Firestore = adminDb,
 ): Promise<PublicEngagementCredit[]> {
+  // The Project page already admitted this reader, including link tokens.
   const path = await publicProjectPath(
     database,
     project.ownerId,
     project.projectId,
+    { requirePublicOwner: false },
   );
   if (!path) {
     return [];
@@ -677,4 +709,69 @@ export async function listProjectCreditsForHandle(
   return owner
     ? listProjectCredits({ ownerId: owner.id, projectId }, database)
     : [];
+}
+
+/** A Project a profile reader can already see, keyed by its storage owner. */
+export interface ProfileCreditProject {
+  readonly ownerId: string;
+  readonly projectId: string;
+}
+
+/**
+ * Organization credits for a person's profile: the top rung of the proof
+ * ladder. Callers pass only Projects this reader can already see on the
+ * profile (the profile resolver applies link tokens and page presence). Each
+ * credit is then rechecked exactly as on the Project page: both sides opted
+ * in, the credited state reached, the Organization public, and the Project
+ * public with an active owner. Link-only Projects carry no credit.
+ */
+export async function listProfileCredits(
+  projects: readonly ProfileCreditProject[],
+  database: Firestore = adminDb,
+): Promise<PublicEngagementCredit[]> {
+  const wanted = new Map<string, Set<string>>();
+  for (const { ownerId, projectId } of projects) {
+    const ids = wanted.get(ownerId) ?? new Set<string>();
+    ids.add(projectId);
+    wanted.set(ownerId, ids);
+  }
+  const records = (
+    await Promise.all(
+      [...wanted].map(async ([ownerId, projectIds]) =>
+        (await queryEngagements(database, [["ownerId", ownerId]])).filter(
+          (record) =>
+            projectIds.has(record.projectId) && isPubliclyCredited(record),
+        ),
+      ),
+    )
+  ).flat();
+  const paths = new Map<string, Promise<string | null>>();
+  const organizations = new Map<string, Promise<OrganizationRecordV1 | null>>();
+  const credits = await Promise.all(
+    records.map(async (record) => {
+      const projectKey = `${record.ownerId}/${record.projectId}`;
+      if (!paths.has(projectKey)) {
+        paths.set(
+          projectKey,
+          publicProjectPath(database, record.ownerId, record.projectId, {
+            requirePublicOwner: false,
+          }),
+        );
+      }
+      if (!organizations.has(record.organizationId)) {
+        organizations.set(
+          record.organizationId,
+          publicOrganization(database, record.organizationId),
+        );
+      }
+      const [path, organization] = await Promise.all([
+        paths.get(projectKey),
+        organizations.get(record.organizationId),
+      ]);
+      return path && organization ? credit(record, organization, path) : null;
+    }),
+  );
+  return credits
+    .filter((value) => value !== null)
+    .sort((a, b) => b.creditedAt.localeCompare(a.creditedAt));
 }

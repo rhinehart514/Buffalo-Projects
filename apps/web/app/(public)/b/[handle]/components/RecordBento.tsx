@@ -7,6 +7,7 @@ import { Link } from "next-view-transitions";
 import { useEffect, useState } from "react";
 
 import { formatDisplayName } from "./builderPageHelpers";
+import { OrganizationCreditsTile } from "./OrganizationCreditsTile";
 import { ProofLedgerCard, type ProofLedgerGroup } from "./ProofLedgerCard";
 import type {
   PublicBuilderClient,
@@ -39,6 +40,7 @@ import {
 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import type { ShownSkill } from "@/projects/skills";
 interface RecordBentoProps {
   builder: PublicBuilderClient;
@@ -58,6 +60,8 @@ interface RecordBentoProps {
   githubStats?: PublicGitHubStats;
   /** Request-time clock, threaded so relative labels don't freeze at SSR. */
   nowMs: number;
+  /** Organization credits both sides agreed to show. */
+  organizationCredits?: readonly PublicEngagementCredit[];
 }
 
 export function RecordBento({
@@ -74,6 +78,7 @@ export function RecordBento({
   workEntryCount,
   githubStats,
   nowMs,
+  organizationCredits = [],
 }: RecordBentoProps) {
   const reduce = useReducedMotion() ?? false;
   const aboutLine = strongLine(builder.bio, 24);
@@ -103,6 +108,7 @@ export function RecordBento({
   const itemVariants = reduce ? undefined : staggerSettle;
 
   const hasContext = Boolean(
+    organizationCredits.length ||
     aboutLine ||
     ledgerVouches.length ||
     links.length ||
@@ -197,6 +203,10 @@ export function RecordBento({
                 </p>
               </section>
             ) : null}
+            <OrganizationCreditsTile
+              credits={organizationCredits}
+              token={token}
+            />
             {links.length > 0 ? <LinksTile links={links} /> : null}
             {ledgerVouches.length > 0 ? (
               <VouchLedger vouches={ledgerVouches} />

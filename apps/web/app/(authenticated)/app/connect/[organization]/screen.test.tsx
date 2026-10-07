@@ -1,17 +1,14 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ConnectProjectScreen } from "./screen";
-
-import { clientRequest } from "@/lib/clientRequest";
+import { ConnectProjectForm } from "./screen";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push, prefetch: vi.fn() }),
-}));
-vi.mock("@/lib/clientRequest", () => ({ clientRequest: vi.fn() }));
-const request = vi.mocked(clientRequest);
+const request =
+  vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>();
+const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(request);
+afterAll(() => fetchSpy.mockRestore());
 const organization = {
   id: "organization:hub",
   slug: "the-hub",
@@ -29,20 +26,28 @@ beforeEach(() => {
   push.mockReset();
 });
 
-describe("ConnectProjectScreen", () => {
+describe("ConnectProjectForm", () => {
   it("starts a new project from a brief and proposes it as requested work", async () => {
     request
-      .mockResolvedValueOnce({ projects: [] })
-      .mockResolvedValueOnce({
-        project: {
-          id: "new-1",
-          builderId: "maker",
-          title: "Booking page",
-          privacy: "private",
-        },
-      })
-      .mockResolvedValueOnce({ engagement: {} });
-    render(<ConnectProjectScreen organization={organization} brief={brief} />);
+      .mockResolvedValueOnce(Response.json({ projects: [] }))
+      .mockResolvedValueOnce(
+        Response.json({
+          project: {
+            id: "new-1",
+            builderId: "maker",
+            title: "Booking page",
+            privacy: "private",
+          },
+        }),
+      )
+      .mockResolvedValueOnce(Response.json({ engagement: {} }));
+    render(
+      <ConnectProjectForm
+        navigate={push}
+        organization={organization}
+        brief={brief}
+      />,
+    );
     expect(
       screen.getByRole("heading", { name: "Take on this brief" }),
     ).toBeInTheDocument();
@@ -65,7 +70,6 @@ describe("ConnectProjectScreen", () => {
       2,
       "/api/builder/projects",
       expect.objectContaining({ method: "POST" }),
-      expect.any(String),
     );
     const proposal = JSON.parse(String(request.mock.calls[2]?.[1]?.body));
     expect(proposal).toEqual({
@@ -81,18 +85,31 @@ describe("ConnectProjectScreen", () => {
 
   it("asks an organization to confirm a supporting role on an existing project", async () => {
     request
-      .mockResolvedValueOnce({
-        projects: [
-          {
-            id: "p1",
-            builderId: "maker",
-            title: "Room booking",
-            privacy: "public",
-          },
-        ],
-      })
-      .mockRejectedValueOnce(new Error("Nobody manages this organization"));
-    render(<ConnectProjectScreen organization={organization} brief={null} />);
+      .mockResolvedValueOnce(
+        Response.json({
+          projects: [
+            {
+              id: "p1",
+              builderId: "maker",
+              title: "Room booking",
+              privacy: "public",
+            },
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json(
+          { error: "Nobody manages this organization" },
+          { status: 403 },
+        ),
+      );
+    render(
+      <ConnectProjectForm
+        navigate={push}
+        organization={organization}
+        brief={null}
+      />,
+    );
     expect(
       screen.getByRole("heading", { name: "Connect a project" }),
     ).toBeInTheDocument();
@@ -121,8 +138,16 @@ describe("ConnectProjectScreen", () => {
   });
 
   it("reports when projects can't load", async () => {
-    request.mockRejectedValueOnce(new Error("Sign in again to continue."));
-    render(<ConnectProjectScreen organization={organization} brief={null} />);
+    request.mockResolvedValueOnce(
+      Response.json({ error: "Sign in again to continue." }, { status: 403 }),
+    );
+    render(
+      <ConnectProjectForm
+        navigate={push}
+        organization={organization}
+        brief={null}
+      />,
+    );
     expect(await screen.findByRole("alert")).toHaveTextContent("Sign in again");
   });
 });

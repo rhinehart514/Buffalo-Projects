@@ -1,15 +1,15 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { engagementFixture } from "../testFixtures";
 
 import { ProjectOrganizations } from "./ProjectOrganizations";
 
-import { clientRequest } from "@/lib/clientRequest";
-
-vi.mock("@/lib/clientRequest", () => ({ clientRequest: vi.fn() }));
-const request = vi.mocked(clientRequest);
+const request =
+  vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>();
+const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(request);
+afterAll(() => fetchSpy.mockRestore());
 
 beforeEach(() => {
   request.mockReset();
@@ -17,35 +17,39 @@ beforeEach(() => {
 
 describe("ProjectOrganizations", () => {
   it("invites the builder to answer a brief when there are no engagements", async () => {
-    request.mockResolvedValueOnce({ engagements: [] });
+    request.mockResolvedValueOnce(Response.json({ engagements: [] }));
     render(<ProjectOrganizations ownerId="maker" projectId="p1" canEdit />);
     expect(
       await screen.findByText(/Build for a Buffalo organization/),
     ).toBeInTheDocument();
     expect(request).toHaveBeenCalledWith(
       "/api/building/engagements?ownerId=maker&projectId=p1",
-      { cache: "no-store" },
-      expect.any(String),
+      expect.objectContaining({ cache: "no-store" }),
     );
+    expect(
+      new Headers(request.mock.calls[0]?.[1]?.headers).get("Authorization"),
+    ).toBe("Bearer test-token");
   });
 
   it("sends commands and reloads, hiding closed engagements", async () => {
     request
-      .mockResolvedValueOnce({
-        engagements: [
-          engagementFixture({
-            state: "active",
-            credit: { builder: true, organization: true },
-          }),
-          engagementFixture({
-            id: "old",
-            state: "declined",
-            organizationName: "Old Org",
-          }),
-        ],
-      })
-      .mockResolvedValueOnce({ engagement: {} })
-      .mockResolvedValueOnce({ engagements: [] });
+      .mockResolvedValueOnce(
+        Response.json({
+          engagements: [
+            engagementFixture({
+              state: "active",
+              credit: { builder: true, organization: true },
+            }),
+            engagementFixture({
+              id: "old",
+              state: "declined",
+              organizationName: "Old Org",
+            }),
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(Response.json({ engagement: {} }))
+      .mockResolvedValueOnce(Response.json({ engagements: [] }));
     render(<ProjectOrganizations ownerId="maker" projectId="p1" canEdit />);
     expect(await screen.findByText("The Hub")).toBeInTheDocument();
     expect(screen.queryByText("Old Org")).toBeNull();
@@ -54,7 +58,6 @@ describe("ProjectOrganizations", () => {
       expect(request).toHaveBeenCalledWith(
         "/api/building/engagements",
         expect.objectContaining({ method: "POST" }),
-        expect.any(String),
       ),
     );
     expect(
@@ -63,7 +66,9 @@ describe("ProjectOrganizations", () => {
   });
 
   it("shows collaborators a read-only summary and reports load failures", async () => {
-    request.mockResolvedValueOnce({ engagements: [engagementFixture()] });
+    request.mockResolvedValueOnce(
+      Response.json({ engagements: [engagementFixture()] }),
+    );
     const { unmount } = render(
       <ProjectOrganizations ownerId="maker" projectId="p1" canEdit={false} />,
     );
@@ -71,7 +76,9 @@ describe("ProjectOrganizations", () => {
     expect(screen.queryByRole("button")).toBeNull();
     unmount();
 
-    request.mockRejectedValueOnce(new Error("Project access is required"));
+    request.mockResolvedValueOnce(
+      Response.json({ error: "Project access is required" }, { status: 403 }),
+    );
     render(<ProjectOrganizations ownerId="maker" projectId="p1" canEdit />);
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Project access is required",

@@ -38,6 +38,12 @@ import {
   type BriefMatch,
 } from "@/organizations/briefMatchContract";
 import {
+  engagementRoleLabels,
+  engagementSchema,
+  type ProjectEngagement,
+} from "@/projectEngagements/contracts";
+import { isCreditedState, isPubliclyCredited } from "@/projectEngagements/core";
+import {
   ownSkillsViewSchema,
   skillLabel,
   type OwnSkillsView,
@@ -59,6 +65,10 @@ const builderResponseSchema = z.object({
 export type Introduction = z.infer<typeof introductionSchema>;
 type Project = z.infer<typeof projectsResponseSchema>["projects"][number];
 
+const engagementsResponseSchema = z.object({
+  engagements: z.array(engagementSchema),
+});
+
 export interface ProfileData {
   builder: Introduction | null;
   projects: Project[];
@@ -66,6 +76,46 @@ export interface ProfileData {
   briefs?: BriefMatch[] | null;
   /** The caller's own Skills; null when they couldn't load. */
   skills: OwnSkillsView | null;
+  /** Organization engagements on Projects you own or co-own. */
+  engagements?: ProjectEngagement[];
+}
+
+/**
+ * Where your credited work lives: one read covers Projects stored under you;
+ * each co-owned Project is read on its own, so the server checks your access.
+ */
+export function engagementReads(
+  uid: string,
+  projects: ReadonlyArray<Pick<Project, "id" | "builderId">>,
+): string[] {
+  return [
+    "/api/building/engagements",
+    ...projects
+      .filter((project) => project.builderId !== uid)
+      .map(
+        (project) =>
+          `/api/building/engagements?${new URLSearchParams({
+            ownerId: project.builderId,
+            projectId: project.id,
+          }).toString()}`,
+      ),
+  ];
+}
+
+async function loadEngagements(
+  uid: string,
+  projects: Project[],
+): Promise<ProjectEngagement[]> {
+  const lists = await Promise.all(
+    engagementReads(uid, projects).map((path) =>
+      read(path, engagementsResponseSchema)
+        .then((result) => result.engagements)
+        // One unreadable Project hides only its own credits.
+        .catch(() => []),
+    ),
+  );
+  const byId = new Map(lists.flat().map((record) => [record.id, record]));
+  return [...byId.values()];
 }
 
 export type ProfileState =
@@ -82,7 +132,7 @@ async function read<Schema extends z.ZodType>(
   );
 }
 
-async function loadProfile(): Promise<ProfileData> {
+async function loadProfile(uid: string): Promise<ProfileData> {
   const { builder } = await read("/api/builder", builderResponseSchema);
   if (!builder) {
     return { builder: null, projects: [], opportunities: null, skills: null };
@@ -95,7 +145,9 @@ async function loadProfile(): Promise<ProfileData> {
       .then((body) => body.matches)
       .catch(() => null),
   ]);
+  const engagements = await loadEngagements(uid, projects);
   return {
+    engagements,
     builder,
     projects,
     opportunities,
@@ -139,7 +191,7 @@ export function Profile() {
       return;
     }
     let live = true;
-    void loadProfile()
+    void loadProfile(uid)
       .then((data) => live && setState({ status: "ready", data }))
       .catch(
         () =>
@@ -276,7 +328,14 @@ export function ProfileView({
       </div>
     );
   }
-  const { builder, projects, opportunities, skills, briefs } = state.data;
+  const {
+    builder,
+    projects,
+    opportunities,
+    skills,
+    briefs,
+    engagements = [],
+  } = state.data;
   if (!builder) {
     return (
       <div className={styles["page"]}>
@@ -297,6 +356,7 @@ export function ProfileView({
         <div className={styles["sectionHead"]}>
           <h2 id="proof-heading">Proof</h2>
         </div>
+        <OrganizationCredits engagements={engagements} projects={projects} />
         <ShownInYourWork skills={skills} onCommand={onSkillCommand} />
       </section>
       <Projects projects={projects} />
@@ -481,6 +541,85 @@ function Projects({ projects }: { projects: Project[] }) {
             </span>
           </Link>
         </li>
+      </ul>
+    </section>
+  );
+}
+
+function creditStatus(
+  engagement: ProjectEngagement,
+  project: Project | undefined,
+): string {
+  if (!engagement.credit.builder) {
+    return "Hidden: you turned off public credit.";
+  }
+  if (!engagement.credit.organization) {
+    return `Not shown: ${engagement.organizationName} hasn’t agreed to show it.`;
+  }
+  if (project?.privacy !== "public") {
+    return "Shown once this project is public.";
+  }
+  return isPubliclyCredited(engagement)
+    ? "Both sides agreed. Shown while the organization and source profile stay public."
+    : "Not shown yet.";
+}
+
+/** The top rung of your proof: Organizations that accepted or confirmed your work. */
+function OrganizationCredits({
+  engagements,
+  projects,
+}: {
+  engagements: ProjectEngagement[];
+  projects: Project[];
+}) {
+  const credited = engagements.filter(isCreditedState);
+  if (credited.length === 0) {
+    return null;
+  }
+  const projectKey = (ownerId: string, projectId: string) =>
+    `${ownerId}/${projectId}`;
+  const byKey = new Map(
+    projects.map((project) => [
+      projectKey(project.builderId, project.id),
+      project,
+    ]),
+  );
+  return (
+    <section
+      className={styles["section"]}
+      aria-labelledby="organizations-heading"
+    >
+      <div className={styles["sectionHead"]}>
+        <div>
+          <h2 id="organizations-heading">Organizations</h2>
+          <p>
+            Work an organization accepted or confirmed. Each line appears on
+            your public profile while you and the organization both choose to
+            show it.
+          </p>
+        </div>
+      </div>
+      <ul className={styles["grid"]}>
+        {credited.map((engagement) => (
+          <li key={engagement.id}>
+            <Link
+              href={`/app/${engagement.projectId}`}
+              className={styles["opening"]}
+            >
+              <small>{engagementRoleLabels[engagement.role]}</small>
+              <h3>{engagement.organizationName}</h3>
+              <span>{engagement.projectTitle}</span>
+              <p className={styles["because"]}>
+                {creditStatus(
+                  engagement,
+                  byKey.get(
+                    projectKey(engagement.ownerId, engagement.projectId),
+                  ),
+                )}
+              </p>
+            </Link>
+          </li>
+        ))}
       </ul>
     </section>
   );

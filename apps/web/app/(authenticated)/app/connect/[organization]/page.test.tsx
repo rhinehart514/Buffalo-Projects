@@ -1,37 +1,28 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as capabilities from "@/organizations/capabilities";
-import * as offerings from "@/organizations/offerings";
+import type { findPublicOrganization } from "@/organizations/capabilities";
+import type { createOrganizationOfferings } from "@/organizations/offerings";
+import { readConnectProject } from "./read";
 import { OrganizationTeamError } from "@/organizations/team";
+import { organizationRecordFixture } from "@/organizations/testFixtures";
+import { buildOrganizationPublicProjection } from "@/organizations/projections";
 
-vi.mock("next/navigation", () => ({
-  notFound: () => {
-    throw new Error("NEXT_NOT_FOUND");
-  },
-}));
-
-const find = vi.spyOn(capabilities, "findPublicOrganization");
-const list = vi.fn();
-vi.spyOn(offerings, "createOrganizationOfferings").mockReturnValue({
-  list,
-  mutate: vi.fn(),
-  follow: vi.fn(),
-});
+const find = vi.fn<typeof findPublicOrganization>();
+const list = vi.fn<ReturnType<typeof createOrganizationOfferings>["list"]>();
 const { default: ConnectProjectPage } = await import("./page");
 
 function found() {
-  // SAFETY: the page reads only the organization identity from the projection.
   find.mockResolvedValue({
     found: true,
-    projection: {
-      organization: {
+    projection: buildOrganizationPublicProjection(
+      organizationRecordFixture({
         id: "organization:hub",
         slug: "the-hub",
         displayName: "The Hub",
-      },
-    },
-  } as never);
+      }),
+    ),
+  });
 }
 
 const offering = {
@@ -42,11 +33,8 @@ const offering = {
   deadline: null,
 };
 
-function page(offeringId?: string) {
-  return ConnectProjectPage({
-    params: Promise.resolve({ organization: "the-hub" }),
-    searchParams: Promise.resolve(offeringId ? { offering: offeringId } : {}),
-  });
+function page(offeringId?: string, routeIdentifier = "the-hub") {
+  return readConnectProject(routeIdentifier, offeringId, { find, list });
 }
 
 beforeEach(() => {
@@ -61,13 +49,13 @@ describe("connect project page", () => {
       { ...offering, id: "event", kind: "event" },
     ]);
     const element = await page("brief");
-    expect(element.props).toMatchObject({
+    expect(element).toMatchObject({
       organization: {
         id: "organization:hub",
         slug: "the-hub",
         displayName: "The Hub",
       },
-      brief: { offeringId: "brief", title: "Booking page", deadline: null },
+      offering: { id: "brief", title: "Booking page", deadline: null },
     });
   });
 
@@ -76,14 +64,29 @@ describe("connect project page", () => {
     list.mockRejectedValueOnce(
       new OrganizationTeamError("Organization unavailable.", 404),
     );
-    expect((await page()).props).toMatchObject({ brief: null });
+    expect(await page()).toMatchObject({ offering: undefined });
     list.mockResolvedValue([{ ...offering, kind: "event" }]);
-    await expect(page("brief")).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(await page("brief")).toBeNull();
   });
 
   it("returns not found for an unknown organization", async () => {
-    // SAFETY: a not-found result carries no projection.
-    find.mockResolvedValue({ found: false } as never);
-    await expect(page()).rejects.toThrow("NEXT_NOT_FOUND");
+    find.mockResolvedValue({ found: false, projection: null });
+    expect(await page()).toBeNull();
   });
+});
+
+it("decodes canonical organization IDs from a route and rejects malformed encoding", async () => {
+  found();
+  list.mockResolvedValue([]);
+  expect(await page(undefined, "organization%3Ahub")).not.toBeNull();
+  expect(find).toHaveBeenCalledWith({ idOrSlug: "organization:hub" });
+  find.mockClear();
+  expect(await page(undefined, "%E0%A4%A")).toBeNull();
+  expect(find).not.toHaveBeenCalled();
+  await expect(
+    ConnectProjectPage({
+      params: Promise.resolve({ organization: "%E0%A4%A" }),
+      searchParams: Promise.resolve({}),
+    }),
+  ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
 });

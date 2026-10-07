@@ -24,14 +24,17 @@ vi.mock("next/navigation", () => ({
 
 // oxlint-disable-next-line anti-slop/no-module-mocking -- This focused surface test supplies an already-authorized application read without exercising HTTP.
 vi.mock("../hooks/useAppData", () => ({ useAppData: vi.fn() }));
-// The Organizations panel owns its own request and tests; fetch counts here cover Project writes.
-vi.mock("@/projectEngagements/ui/ProjectOrganizations", () => ({
-  ProjectOrganizations: () => null,
-}));
 
 const mockedUseAppData = vi.mocked(useAppData);
 const originalAuthUser = mockAuth.currentUser;
-const fetchSpy = vi.spyOn(globalThis, "fetch");
+const fetchSpy = vi.fn<typeof fetch>();
+const httpSpy = vi
+  .spyOn(globalThis, "fetch")
+  .mockImplementation((input, init) =>
+    String(input).startsWith("/api/building/engagements")
+      ? Promise.resolve(Response.json({ engagements: [] }))
+      : fetchSpy(input, init),
+  );
 
 // The workspace also reads the Project brief for the Goals view; these tests
 // count only the record and Project-detail requests they exercise.
@@ -113,7 +116,7 @@ describe("ProjectWorkspace authored Work surface", () => {
   });
 
   afterAll(() => {
-    fetchSpy.mockRestore();
+    httpSpy.mockRestore();
   });
 
   it("renders the Project-scoped Work projection without dead attachment or vouch controls", () => {

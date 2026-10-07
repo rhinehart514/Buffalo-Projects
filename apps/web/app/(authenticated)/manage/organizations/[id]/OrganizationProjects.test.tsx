@@ -1,14 +1,15 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { OrganizationProjects } from "./OrganizationProjects";
-import { organizationRequest } from "./organizationRequest";
 
 import { engagementFixture } from "@/projectEngagements/testFixtures";
 
-vi.mock("./organizationRequest", () => ({ organizationRequest: vi.fn() }));
-const request = vi.mocked(organizationRequest);
+const request =
+  vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>();
+const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(request);
+afterAll(() => fetchSpy.mockRestore());
 
 beforeEach(() => {
   request.mockReset();
@@ -16,22 +17,28 @@ beforeEach(() => {
 
 describe("OrganizationProjects", () => {
   it("groups engagements by what the organization needs to do", async () => {
-    request.mockResolvedValueOnce({
-      engagements: [
-        engagementFixture({ id: "a", projectTitle: "Waiting on us" }),
-        engagementFixture({
-          id: "b",
-          projectTitle: "Underway",
-          state: "active",
-        }),
-        engagementFixture({ id: "c", projectTitle: "Done", state: "accepted" }),
-        engagementFixture({
-          id: "d",
-          projectTitle: "Gone",
-          state: "withdrawn",
-        }),
-      ],
-    });
+    request.mockResolvedValueOnce(
+      Response.json({
+        engagements: [
+          engagementFixture({ id: "a", projectTitle: "Waiting on us" }),
+          engagementFixture({
+            id: "b",
+            projectTitle: "Underway",
+            state: "active",
+          }),
+          engagementFixture({
+            id: "c",
+            projectTitle: "Done",
+            state: "accepted",
+          }),
+          engagementFixture({
+            id: "d",
+            projectTitle: "Gone",
+            state: "withdrawn",
+          }),
+        ],
+      }),
+    );
     render(<OrganizationProjects id="organization:hub" canAct />);
     for (const group of [
       "Needs your decision",
@@ -48,9 +55,9 @@ describe("OrganizationProjects", () => {
 
   it("connects a public project by link", async () => {
     request
-      .mockResolvedValueOnce({ engagements: [] })
-      .mockResolvedValueOnce({ engagement: {} })
-      .mockResolvedValueOnce({ engagements: [] });
+      .mockResolvedValueOnce(Response.json({ engagements: [] }))
+      .mockResolvedValueOnce(Response.json({ engagement: {} }))
+      .mockResolvedValueOnce(Response.json({ engagements: [] }));
     render(<OrganizationProjects id="organization:hub" canAct />);
     expect(await screen.findByText(/No projects yet/)).toBeInTheDocument();
     await userEvent.click(
@@ -72,20 +79,28 @@ describe("OrganizationProjects", () => {
       screen.getByRole("button", { name: "Send to the builders" }),
     );
     await waitFor(() =>
-      expect(request).toHaveBeenCalledWith("organization:hub", "engagements", {
-        action: "propose",
-        projectUrl: "https://buffaloprojects.com/b/maker/room-booking",
-        role: "attester",
-        message: "Great work",
-        showCredit: true,
-      }),
+      expect(request).toHaveBeenCalledWith(
+        "/api/manage/organizations/organization%3Ahub/engagements",
+        expect.objectContaining({
+          method: "POST",
+          body: JSON.stringify({
+            action: "propose",
+            projectUrl: "https://buffaloprojects.com/b/maker/room-booking",
+            role: "attester",
+            message: "Great work",
+            showCredit: true,
+          }),
+        }),
+      ),
     );
     expect(await screen.findByRole("status")).toHaveTextContent("Sent.");
   });
 
   it("shows proposal failures and read-only access", async () => {
     request
-      .mockResolvedValueOnce({ engagements: [engagementFixture()] })
+      .mockResolvedValueOnce(
+        Response.json({ engagements: [engagementFixture()] }),
+      )
       .mockRejectedValueOnce(
         new Error("Paste the link to a public Buffalo Projects project page."),
       );
@@ -108,7 +123,9 @@ describe("OrganizationProjects", () => {
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     unmount();
 
-    request.mockResolvedValueOnce({ engagements: [engagementFixture()] });
+    request.mockResolvedValueOnce(
+      Response.json({ engagements: [engagementFixture()] }),
+    );
     render(<OrganizationProjects id="organization:hub" canAct={false} />);
     expect(
       await screen.findByText("Room booking · proposed"),
@@ -119,7 +136,9 @@ describe("OrganizationProjects", () => {
   });
 
   it("reports load failures", async () => {
-    request.mockRejectedValueOnce(new Error("Organization unavailable."));
+    request.mockResolvedValueOnce(
+      Response.json({ error: "Organization unavailable." }, { status: 403 }),
+    );
     render(<OrganizationProjects id="organization:hub" canAct />);
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Organization unavailable.",

@@ -8,6 +8,7 @@ import {
   listOrganizationCredits,
   listOrganizationEngagements,
   listProjectCredits,
+  listProfileCredits,
   listProjectEngagements,
   parseProjectPath,
 } from "./service";
@@ -80,7 +81,11 @@ function setup(options: { privacy?: string; orgLifecycle?: string } = {}) {
     },
     clicks: 0,
   });
-  fixture.seed("builders/maker", { handle: "maker", name: "Maker" });
+  fixture.seed("builders/maker", {
+    handle: "maker",
+    name: "Maker",
+    privacy: "public",
+  });
   fixture.seed("builders/helper", { handle: "helper", name: "Helper" });
   fixture.seed("builders/partner", { handle: "partner", name: "Partner" });
   fixture.seed("builders/maker/projects/p1", {
@@ -512,6 +517,153 @@ describe("project engagements", () => {
     await expect(
       executeBuilderEngagement("maker", answerBrief, db, NOW),
     ).rejects.toThrow("isn't available");
+  });
+});
+
+describe("profile credits", () => {
+  const visible = [{ ownerId: "maker", projectId: "p1" }];
+
+  async function confirmedUse(db: ReturnType<typeof setup>["db"]) {
+    const proposed = await executeOrganizationEngagement(
+      ORG,
+      steward,
+      {
+        action: "propose",
+        expectedRevision: 0,
+        projectUrl: "/b/maker/room-booking",
+        role: "user",
+        message: "",
+        showCredit: true,
+      },
+      db,
+      NOW,
+    );
+    return executeBuilderEngagement(
+      "maker",
+      {
+        action: "confirm",
+        id: proposed.id,
+        expectedRevision: 1,
+        note: "",
+        showCredit: true,
+      },
+      db,
+      NOW,
+    );
+  }
+
+  it("credits a visible public Project once both sides agree", async () => {
+    const { db } = setup();
+    await confirmedUse(db);
+    expect(await listProfileCredits(visible, db)).toEqual([
+      expect.objectContaining({
+        label: "Used by",
+        organizationName: "The Hub",
+        organizationSlug: "the-hub",
+        projectTitle: "Room booking",
+        projectPath: "/b/maker/room-booking",
+      }),
+    ]);
+    // Only Projects the profile reader can already see are considered.
+    expect(await listProfileCredits([], db)).toEqual([]);
+    expect(
+      await listProfileCredits([{ ownerId: "maker", projectId: "p2" }], db),
+    ).toEqual([]);
+  });
+
+  it("shows nothing for a private or link-only Project", async () => {
+    for (const privacy of ["private", "link"]) {
+      const fixture = setup();
+      await confirmedUse(fixture.db);
+      fixture.seed("builders/maker/projects/p1", {
+        ...fixture.values.get("builders/maker/projects/p1"),
+        privacy,
+        shareToken: "project-token",
+      });
+      expect(await listProfileCredits(visible, fixture.db)).toEqual([]);
+    }
+  });
+
+  it("shows nothing for declined, unconfirmed or hidden credit", async () => {
+    const declined = setup();
+    const proposed = await executeOrganizationEngagement(
+      ORG,
+      steward,
+      {
+        action: "propose",
+        expectedRevision: 0,
+        projectUrl: "/b/maker/room-booking",
+        role: "attester",
+        message: "",
+        showCredit: true,
+      },
+      declined.db,
+      NOW,
+    );
+    expect(await listProfileCredits(visible, declined.db)).toEqual([]);
+    await executeBuilderEngagement(
+      "maker",
+      {
+        action: "decline",
+        id: proposed.id,
+        expectedRevision: 1,
+        note: "",
+      },
+      declined.db,
+      NOW,
+    );
+    expect(await listProfileCredits(visible, declined.db)).toEqual([]);
+
+    const hidden = setup();
+    const record = await confirmedUse(hidden.db);
+    await executeOrganizationEngagement(
+      ORG,
+      steward,
+      { action: "credit", id: record.id, expectedRevision: 2, show: false },
+      hidden.db,
+      NOW,
+    );
+    expect(await listProfileCredits(visible, hidden.db)).toEqual([]);
+  });
+
+  it("keeps a link-only profile's credits off the Organization page", async () => {
+    const fixture = setup();
+    await confirmedUse(fixture.db);
+    fixture.seed("builders/maker", {
+      ...fixture.values.get("builders/maker"),
+      privacy: "link",
+    });
+    // The profile reader already holds the profile's link token.
+    expect(await listProfileCredits(visible, fixture.db)).toHaveLength(1);
+    // An anonymous Organization page reader does not.
+    expect(await listOrganizationCredits(ORG, fixture.db)).toEqual([]);
+  });
+
+  it("lets an Organization viewer read engagements but not act", async () => {
+    const fixture = setup();
+    const record = await confirmedUse(fixture.db);
+    const viewer: NetworkSubject = { ...steward, uid: "viewer" };
+    fixture.seed(
+      `organizationsV2/${ORG}/grants/viewer`,
+      organizationGrantFixture({
+        id: "viewer",
+        organizationId: ORG,
+        subjectId: viewer.uid,
+        role: "viewer",
+      }),
+    );
+    expect(
+      await listOrganizationEngagements(ORG, viewer, fixture.db),
+    ).toHaveLength(1);
+    await expect(
+      executeOrganizationEngagement(
+        ORG,
+        viewer,
+        { action: "end", id: record.id, expectedRevision: 2, note: "" },
+        fixture.db,
+        NOW,
+      ),
+    ).rejects.toThrow("Organization unavailable");
   });
 });
 

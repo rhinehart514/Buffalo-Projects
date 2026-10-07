@@ -2,104 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
 import type * as EnvModule from "@/utils/env";
 
-vi.mock("@/services/domainService", () => ({
-  getBuilderByHandle: vi.fn(),
-  getProjectOwnerCredits: vi.fn(async () => []),
-}));
-
-// oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical persistence boundary.
-vi.mock("@/projects/repository", () => ({
-  getBuilderProjects: vi.fn(),
-  getProjectById: vi.fn(),
-  isProjectVisibleOnBuilderPage: (
-    project: {
-      builderId: string;
-      coOwnerIds?: string[];
-      ownerPageHidden?: string[];
-      ownerPageVisible?: string[];
-    },
-    builderId: string,
-  ) =>
-    !(project.ownerPageHidden ?? []).includes(builderId) &&
-    (project.builderId === builderId ||
-      !(project.coOwnerIds ?? []).includes(builderId) ||
-      (project.ownerPageVisible ?? []).includes(builderId)),
-}));
-
-// The JSON route reads its timeline through the single public-visibility
-// chokepoint (workEntryService.getPublicWorkLog), which reads work entries.
-// Stubbing getWorkEntries exercises the real getPublicWorkLog composition.
-// getPublicWorkLog and getWorkEntries live in the same module, so an intra-
-// module call can't see the exported mock. Re-implement the pure chokepoint
-// composition here against the mocked storage read — same rule the service
-// applies (public entries, scoped to visible projects, newest-first), so the
-// route's wiring is exercised end to end without touching Firestore.
-const { mockGetWorkEntries } = vi.hoisted(() => ({
-  mockGetWorkEntries: vi.fn(),
-}));
-vi.mock("@/projects/visibility", () => ({
-  resolveVisibleProjectIds: (
-    builderId: string,
-    projects: Array<{
-      id: string;
-      privacy?: string;
-      shareToken?: string | null;
-      ownerPageHidden?: string[];
-      ownerPageVisible?: string[];
-    }>,
-    token?: string,
-  ) =>
-    new Set(
-      projects
-        .filter(
-          (p) =>
-            (p.privacy === "public" ||
-              Boolean(
-                token && p.privacy === "link" && p.shareToken === token,
-              )) &&
-            !(p.ownerPageHidden ?? []).includes(builderId) &&
-            (p.builderId === builderId ||
-              !(p.coOwnerIds ?? []).includes(builderId) ||
-              (p.ownerPageVisible ?? []).includes(builderId)),
-        )
-        .map((p) => p.id),
-    ),
-  hasActiveProjectShareToken: (
-    project: { privacy?: string; shareToken?: string | null },
-    token?: string,
-  ) =>
-    Boolean(
-      token && project.privacy === "link" && project.shareToken === token,
-    ),
-}));
-
-// oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical Vouch boundary.
-vi.mock("@/services/vouchService", () => ({
-  getVouchesForBuilder: vi.fn(),
-}));
-
-vi.mock("@/services/workEntryService", () => ({
-  getWorkEntries: mockGetWorkEntries,
-  getPublicWorkLog: async (
-    builderId: string,
-    opts: { visibleProjectIds: Set<string>; limit?: number },
-  ) => {
-    const entries = await mockGetWorkEntries(builderId, {
-      publicOnly: true,
-      ...(opts.limit ? { limit: opts.limit } : {}),
-    });
-    return entries
-      .filter(
-        (e: { projectId?: string }) =>
-          !e.projectId || opts.visibleProjectIds.has(e.projectId),
-      )
-      .sort(
-        (a: { occurredAt: Date }, b: { occurredAt: Date }) =>
-          b.occurredAt.getTime() - a.occurredAt.getTime(),
-      );
-  },
-}));
-
 vi.mock("@/utils/env", async (importActual) => {
   const actual = await importActual<typeof EnvModule>();
   return {
@@ -108,17 +10,187 @@ vi.mock("@/utils/env", async (importActual) => {
   };
 });
 
-import { GET } from "../route";
-import { getBuilderProjects } from "@/projects/repository";
-import { getBuilderByHandle } from "@/services/domainService";
-import { getVouchesForBuilder } from "@/services/vouchService";
-import { getWorkEntries } from "@/services/workEntryService";
+import { createBuilderJsonHandler } from "../handler";
+import {
+  resolvePublicBuilderRecord,
+  type PublicBuilderReadDependencies,
+} from "@/composition/publicBuilderReads";
+import type { BuilderReadModel, Project } from "@/types/domain";
+
+const getBuilderByHandle = vi.fn<PublicBuilderReadDependencies["getBuilder"]>();
+const getBuilderProjects =
+  vi.fn<PublicBuilderReadDependencies["getProjects"]>();
+const getVouchesForBuilder =
+  vi.fn<PublicBuilderReadDependencies["getVouches"]>();
+const getWorkEntries = vi.fn<PublicBuilderReadDependencies["getProjectWork"]>();
+const listProfileCredits =
+  vi.fn<PublicBuilderReadDependencies["getOrganizationCredits"]>();
+const dependencies: PublicBuilderReadDependencies = {
+  getBuilder: getBuilderByHandle,
+  getProjects: getBuilderProjects,
+  getProject: vi.fn(),
+  getVouches: getVouchesForBuilder,
+  getProjectWork: getWorkEntries,
+  getOwnerCredits: vi.fn(async () => []),
+  getOrganizationCredits: listProfileCredits,
+  getShownSkills: vi.fn(async () => []),
+  getPublicWork: async (builderId, options) => {
+    const entries = await getWorkEntries(builderId, {
+      publicOnly: true,
+      limit: options.limit,
+    });
+    return entries
+      .filter(
+        (entry) =>
+          !entry.projectId || options.visibleProjectIds.has(entry.projectId),
+      )
+      .sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime())
+      .reverse();
+  },
+};
+const GET = createBuilderJsonHandler((input) =>
+  resolvePublicBuilderRecord(input, dependencies),
+);
 
 const params = { params: Promise.resolve({ handle: "jordan" }) };
+
+const builtFor = {
+  id: "engagement-1",
+  role: "requester" as const,
+  label: "Built for",
+  organizationId: "organization:hub",
+  organizationName: "The Hub",
+  organizationSlug: "the-hub",
+  projectTitle: "Room booking",
+  projectPath: "/b/jordan/room-booking",
+  creditedAt: "2026-10-07T15:00:00.000Z",
+};
+
+describe("GET /b/[handle]/json organization credits", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    listProfileCredits.mockResolvedValue([]);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
+    vi.mocked(getWorkEntries).mockResolvedValue([]);
+    vi.mocked(getBuilderProjects).mockResolvedValue([
+      {
+        id: "room-booking",
+        builderId: "builder-1",
+        title: "Room booking",
+        privacy: "public",
+      },
+      {
+        id: "link-project",
+        builderId: "builder-1",
+        title: "Link Project",
+        privacy: "link",
+        shareToken: "project-token",
+      },
+      { id: "private-project", title: "Private", privacy: "private" },
+    ] as Project[]);
+    vi.mocked(listProfileCredits).mockResolvedValue([builtFor]);
+  });
+
+  it("lists accepted work and asks only about visible public Projects", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue({
+      uid: "builder-1",
+      name: "Jordan Builder",
+      handle: "jordan",
+      track: "builder",
+      tags: [],
+      privacy: "public",
+    } as BuilderReadModel);
+
+    const res = await GET(
+      new Request("https://buffalo.test/b/jordan/json?token=project-token"),
+      params,
+    );
+    // SAFETY: the route returns this JSON shape; the assertions below check every field read.
+    const data = (await res.json()) as {
+      organizationCredits: unknown[];
+      trustGraph: { creditedByOrganization: number };
+    };
+
+    // The link-only Project is visible through its token but carries no credit.
+    expect(vi.mocked(listProfileCredits)).toHaveBeenCalledWith([
+      { ownerId: "builder-1", projectId: "room-booking" },
+    ]);
+    expect(data.organizationCredits).toEqual([
+      {
+        role: "requester",
+        label: "Built for",
+        trust: "accepted_by_organization",
+        organization: {
+          name: "The Hub",
+          url: "https://buffalo.test/organizations/the-hub",
+        },
+        project: {
+          title: "Room booking",
+          pageUrl: "https://buffalo.test/b/jordan/room-booking",
+        },
+        creditedAt: "2026-10-07T15:00:00.000Z",
+      },
+    ]);
+    expect(data.trustGraph.creditedByOrganization).toBe(1);
+  });
+
+  it("keeps a link-only profile's token on credited Project links", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue({
+      uid: "builder-1",
+      name: "Jordan Builder",
+      handle: "jordan",
+      track: "builder",
+      tags: [],
+      privacy: "link",
+      shareToken: "profile-token",
+    } as BuilderReadModel);
+
+    const res = await GET(
+      new Request("https://buffalo.test/b/jordan/json?token=profile-token"),
+      params,
+    );
+    // SAFETY: the route returns this JSON shape; the assertions below check every field read.
+    const data = (await res.json()) as {
+      organizationCredits: Array<{ project: { pageUrl: string } }>;
+    };
+
+    expect(res.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(data.organizationCredits[0]?.project.pageUrl).toBe(
+      "https://buffalo.test/b/jordan/room-booking?token=profile-token",
+    );
+  });
+
+  it("renders the record without credits when they cannot be read", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue({
+      uid: "builder-1",
+      name: "Jordan Builder",
+      handle: "jordan",
+      track: "builder",
+      tags: [],
+      privacy: "public",
+    } as BuilderReadModel);
+    vi.mocked(listProfileCredits).mockRejectedValueOnce(new Error("offline"));
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+
+    const res = await GET(
+      new Request("https://buffalo.test/b/jordan/json"),
+      params,
+    );
+    // SAFETY: the route returns this JSON shape; the assertions below check every field read.
+    const data = (await res.json()) as { organizationCredits: unknown[] };
+
+    expect(res.status).toBe(200);
+    expect(data.organizationCredits).toEqual([]);
+    consoleError.mockRestore();
+  });
+});
 
 describe("GET /b/[handle]/json", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    listProfileCredits.mockResolvedValue([]);
     vi.mocked(getBuilderByHandle).mockResolvedValue({
       uid: "builder-1",
       name: "Jordan Builder",
@@ -230,6 +302,7 @@ describe("GET /b/[handle]/json", () => {
     vi.mocked(getVouchesForBuilder).mockResolvedValue([
       {
         id: "timestamp-vouch",
+        builderId: "builder-1",
         authorName: "Mentor",
         authorRole: "TA",
         text: "Observed the work.",
@@ -237,6 +310,7 @@ describe("GET /b/[handle]/json", () => {
       },
       {
         id: "malformed-vouch",
+        builderId: "builder-1",
         authorName: "Reviewer",
         authorRole: null,
         text: "Malformed persistence must not leak.",
@@ -268,11 +342,13 @@ describe("GET /b/[handle]/json", () => {
     vi.mocked(getBuilderProjects).mockResolvedValue([
       {
         id: "public-project",
+        builderId: "builder-1",
         title: "Public Project",
         privacy: "public",
       },
       {
         id: "private-project",
+        builderId: "builder-1",
         title: "Private Project",
         privacy: "private",
         shareToken: "real-token",
@@ -295,12 +371,14 @@ describe("GET /b/[handle]/json", () => {
     vi.mocked(getBuilderProjects).mockResolvedValue([
       {
         id: "link-project",
+        builderId: "builder-1",
         title: "Link Project",
         privacy: "link",
         shareToken: "real-token",
       },
       {
         id: "other-link-project",
+        builderId: "builder-1",
         title: "Other Link Project",
         privacy: "link",
         shareToken: "other-token",
@@ -324,6 +402,7 @@ describe("GET /b/[handle]/json", () => {
     vi.mocked(getBuilderProjects).mockResolvedValue([
       {
         id: "private-project",
+        builderId: "builder-1",
         title: "Private Project",
         privacy: "private",
         shareToken: "stale-token",
@@ -346,11 +425,13 @@ describe("GET /b/[handle]/json", () => {
     vi.mocked(getBuilderProjects).mockResolvedValue([
       {
         id: "public-project",
+        builderId: "builder-1",
         title: "Public Project",
         privacy: "public",
       },
       {
         id: "link-project",
+        builderId: "builder-1",
         title: "Link Project",
         privacy: "link",
         shareToken: "link-token",
@@ -397,6 +478,7 @@ describe("GET /b/[handle]/json", () => {
     vi.mocked(getBuilderProjects).mockResolvedValue([
       {
         id: "project-1",
+        builderId: "builder-1",
         slug: "ride-match",
         title: "RideMatch",
         description: "Real-time ride matching.",
@@ -557,12 +639,14 @@ describe("GET /b/[handle]/json", () => {
     vi.mocked(getBuilderProjects).mockResolvedValue([
       {
         id: "public-project",
+        builderId: "builder-1",
         title: "Public Project",
         privacy: "public",
         githubRepoUrl: "https://github.com/jordan/public-repo",
       },
       {
         id: "private-project",
+        builderId: "builder-1",
         title: "Private Project",
         privacy: "private",
         shareToken: "private-token",

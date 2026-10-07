@@ -83,3 +83,19 @@ Applied finished skills commit `dd9bccc66` as `a5c3b5686`, resolving shared Prof
 - Skills cherry-pick hook initially failed two import-order warnings; corrected imports and full web ESLint/format/commit-message hooks passed.
 
 Existing organization/profile agents remain live. Engagement now has finished local commits `4672a5769` and `190808cfa`, not yet integrated. Next: finish own matching commit, integrate engagement preserving skills/brief composition, recover org/profile final results and integrate them, then run full current gates and synthetic persistence/rendered journeys. No production or real mail delivery claim.
+
+## Engagement integration in progress
+
+Checkpoint `4672a5769` applied as `69387e265`. Cherry-pick `190808cfa` is in progress; four shared conflicts are resolved in the files, not yet staged/continued. Credits compose under Proof beside skills; co-owner reads remain separately authorized. Corrected a missing test import and public-display copy that claimed more than the owner-side data proves.
+
+- Initial combined run: 42 tests passed, one co-owner helper test failed on its missing import. Corrected import; 34 tests passed across Profile, public credit tile and engagement service.
+- Intermediate typecheck passed after conflict resolution.
+- Restored unchanged anti-slop baseline: gate rejects nine new module-mock suppressions from engagement tests. Active delegated agent `/root/engagement_test_seams` owns narrow test seams/real request coverage; no gates will be weakened.
+- Real persisted profile rendered at 1280px and 390px: credit, shown-skills empty state, projects, unified For you, then Room; no horizontal overflow. This is in-progress artifact evidence, not final acceptance.
+- Following the exact recommended brief returned a rendered404 at `/app/connect/organization%3Abuffalo-test?offering=local-project-brief`. Public organization API returns200 for the same canonical synthetic record. Connect passes encoded route params while the API explicitly decodes them; regression assigned to the delegated read seam with malformed-encoding coverage.
+
+Dev server3037 is running, session81052; no seed clearing/writes or production. Continue active test-seam repair before staging/continuing credit cherry-pick. Then integrate pending profile/org final results and run combined release/persistence/browser checks.
+
+Encoded-ID fix follow-up: the delegated `readConnectProject` reader now decodes once and rejects malformed encoding. Revisited the same recommended URL at390px: it renders the exact published fictional brief, project selector, new-project title, optional note, public-credit opt-in and submit action, with no horizontal overflow. No proposal was submitted in this read-only follow-up. Regression tests and unchanged-gate proof remain the active delegated task.
+
+Test-seam completion: 55 tests passed across eight engagement/public route files, unchanged anti-slop gate passed (1,590 inherited findings), focused ESLint and diff check passed. Public route implementations moved to `view.tsx` and JSON to `json/handler.ts`, retaining wrappers/metadata/cache exports. Initial JSON fixtures lacked `builderId`; corrected fixtures now exercise real visibility projection. Existing workspace React act warnings remain. No production, email or emulator writes.

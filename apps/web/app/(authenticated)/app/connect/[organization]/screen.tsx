@@ -32,14 +32,24 @@ const supportRoleHelp: Record<EngagementRole, string> = {
   attester: "They can confirm the work happened.",
 };
 
-export function ConnectProjectScreen({
-  organization,
-  brief,
-}: {
+interface ConnectProjectProps {
   organization: { id: string; slug: string; displayName: string };
   brief: EngagementBrief | null;
-}) {
+}
+
+export function ConnectProjectScreen(props: ConnectProjectProps) {
   const router = useRouter();
+  return (
+    <ConnectProjectForm {...props} navigate={(path) => router.push(path)} />
+  );
+}
+
+/** The same HTTP-backed form, with navigation supplied by its owning route. */
+export function ConnectProjectForm({
+  organization,
+  brief,
+  navigate,
+}: ConnectProjectProps & { navigate: (path: string) => void }) {
   const [projects, setProjects] = useState<OwnedProject[] | null>(null);
   const [selected, setSelected] = useState(NEW_PROJECT);
   const [newTitle, setNewTitle] = useState(brief?.title ?? "");
@@ -124,7 +134,7 @@ export function ConnectProjectScreen({
         },
         "Couldn’t send this to the organization.",
       );
-      router.push(`/app/${encodeURIComponent(project.id)}`);
+      navigate(`/app/${encodeURIComponent(project.id)}`);
     } catch (failure) {
       setError(
         failure instanceof Error

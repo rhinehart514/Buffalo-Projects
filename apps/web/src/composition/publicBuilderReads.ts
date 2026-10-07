@@ -19,6 +19,8 @@ import {
   type BuilderPrivacy,
 } from "@/domain/builderPrivacy";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
+import { listProfileCredits } from "@/projectEngagements/service";
 import {
   getBuilderProjects,
   getProjectById,
@@ -81,6 +83,8 @@ export interface PublicBuilderRecordProjection extends PublicBuilderIdentityProj
   >;
   readonly hiddenProjectCount: number;
   readonly shownSkills?: readonly ShownSkill[];
+  /** Organization credits on visible public Projects, rechecked at read time. */
+  readonly organizationCredits: readonly PublicEngagementCredit[];
 }
 
 export interface PublicProjectRecordProjection {
@@ -105,6 +109,7 @@ export interface PublicBuilderReadDependencies {
   getOwnerCredits: typeof getProjectOwnerCredits;
   getShownSkills?: (uid: string, reader: SkillReader) => Promise<ShownSkill[]>;
   shareRoom?: (builderId: string, readerId: string) => Promise<boolean>;
+  getOrganizationCredits: typeof listProfileCredits;
 }
 
 const DEFAULT_DEPENDENCIES: PublicBuilderReadDependencies = {
@@ -117,6 +122,7 @@ const DEFAULT_DEPENDENCIES: PublicBuilderReadDependencies = {
   getOwnerCredits: getProjectOwnerCredits,
   getShownSkills: skillsService.readShownSkills,
   shareRoom: shareSkillsRoom,
+  getOrganizationCredits: listProfileCredits,
 };
 
 function publicProfileToken(
@@ -276,6 +282,20 @@ async function fullBuilderRecordProjection(
             ] as const,
         ),
     );
+    // Credits are additive: an outage drops them, never the profile.
+    let organizationCredits: readonly PublicEngagementCredit[] = [];
+    try {
+      organizationCredits = await dependencies.getOrganizationCredits(
+        visibleProjects
+          .filter((project) => project.privacy === "public")
+          .map((project) => ({
+            ownerId: project.builderId || builder.uid,
+            projectId: project.id,
+          })),
+      );
+    } catch (error) {
+      console.error("[profile] organization credits unavailable", error);
+    }
     const identity = identityProjection(
       builder,
       input,
@@ -294,6 +314,7 @@ async function fullBuilderRecordProjection(
           credits.filter(([, owners]) => owners.length > 0),
         ),
         hiddenProjectCount: projects.length - visibleProjects.length,
+        organizationCredits,
       },
     };
   } catch {

@@ -5,7 +5,14 @@ import { expect, it, vi } from "vitest";
 
 import type { OwnSkillsView, SkillEvidenceLine } from "@/projects/skills";
 
-import { ProfileView, type ProfileData, type ProfileState } from "./Profile";
+import {
+  engagementReads,
+  ProfileView,
+  type ProfileData,
+  type ProfileState,
+} from "./Profile";
+
+import { engagementFixture } from "@/projectEngagements/testFixtures";
 
 const project = projectSchema.parse({
   id: "p1",
@@ -339,4 +346,112 @@ it("starts from your work when there is none yet", () => {
   expect(
     screen.getByRole("link", { name: /Write what you did today/u }),
   ).toHaveAttribute("href", "/app");
+});
+
+it("shows Organization credits and whether each is on your public profile", () => {
+  const accepted = engagementFixture({
+    id: "accepted",
+    ownerId: "owner",
+    projectId: "p1",
+    organizationName: "The Hub",
+    projectTitle: "Shop floor",
+    state: "accepted",
+    credit: { builder: true, organization: true },
+  });
+  show({
+    status: "ready",
+    data: {
+      ...data,
+      projects: [{ ...project, privacy: "public" }],
+      engagements: [
+        accepted,
+        engagementFixture({
+          id: "hidden",
+          role: "user",
+          organizationName: "Westside Works",
+          state: "active",
+          brief: null,
+          credit: { builder: false, organization: true },
+        }),
+        engagementFixture({
+          id: "waiting",
+          organizationName: "Not yet",
+          state: "delivered",
+          credit: { builder: true, organization: true },
+        }),
+      ],
+    },
+  });
+  const section = screen.getByRole("region", { name: "Organizations" });
+  expect(section).toHaveTextContent("Built for");
+  expect(
+    screen.getByRole("link", { name: /The Hub.*Both sides agreed/u }),
+  ).toHaveAttribute("href", "/app/p1");
+  expect(
+    screen.getByRole("link", { name: /Westside Works.*turned off/u }),
+  ).toBeInTheDocument();
+  // Delivered work is not credited until the Organization accepts it.
+  expect(screen.queryByText("Not yet")).toBeNull();
+});
+
+it("says a private Project's credit waits until the Project is public", () => {
+  show({
+    status: "ready",
+    data: {
+      ...data,
+      engagements: [
+        engagementFixture({
+          ownerId: "owner",
+          projectId: "p1",
+          state: "accepted",
+          credit: { builder: true, organization: true },
+        }),
+      ],
+    },
+  });
+  expect(
+    screen.getByText("Shown once this project is public."),
+  ).toBeInTheDocument();
+});
+
+it("leaves the Organizations section out until something is credited", () => {
+  show({ status: "ready", data });
+  expect(screen.queryByRole("region", { name: "Organizations" })).toBeNull();
+});
+
+it("reads credits on Projects you co-own, not only Projects stored under you", () => {
+  expect(
+    engagementReads("owner", [
+      { id: "p1", builderId: "owner" },
+      { id: "shared", builderId: "partner" },
+    ]),
+  ).toEqual([
+    "/api/building/engagements",
+    "/api/building/engagements?ownerId=partner&projectId=shared",
+  ]);
+});
+
+it("shows a co-owned Project's credit with that Project's visibility", () => {
+  show({
+    status: "ready",
+    data: {
+      ...data,
+      projects: [
+        project,
+        { ...project, id: "shared", builderId: "partner", privacy: "public" },
+      ],
+      engagements: [
+        engagementFixture({
+          ownerId: "partner",
+          projectId: "shared",
+          organizationName: "The Hub",
+          state: "accepted",
+          credit: { builder: true, organization: true },
+        }),
+      ],
+    },
+  });
+  expect(
+    screen.getByRole("link", { name: /The Hub.*Both sides agreed/u }),
+  ).toHaveAttribute("href", "/app/shared");
 });
