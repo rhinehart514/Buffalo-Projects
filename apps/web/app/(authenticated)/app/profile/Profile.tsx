@@ -15,6 +15,7 @@ import { z } from "zod";
 import { ProfileModal } from "../components/ProfileModal";
 
 import styles from "./Profile.module.css";
+import { ProjectBriefs } from "./ProjectBriefs";
 
 import { CohortTicket } from "@/components/public/cohort/CohortTicket";
 import { useCohortRoom } from "@/components/public/cohort/useCohortMembership";
@@ -31,6 +32,10 @@ import {
   BUILDER_CHANGED_EVENT,
   PROJECTS_CHANGED_EVENT,
 } from "@/lib/projectEvents";
+import {
+  briefMatchesResponseSchema,
+  type BriefMatch,
+} from "@/organizations/briefMatchContract";
 import { useAuthStore } from "@/stores/authStore";
 
 /** The introduction fields this page shows, decoded from `/api/builder`. */
@@ -51,6 +56,7 @@ export interface ProfileData {
   builder: Introduction | null;
   projects: Project[];
   opportunities: Opportunities | null;
+  briefs?: BriefMatch[] | null;
 }
 
 export type ProfileState =
@@ -72,14 +78,17 @@ async function loadProfile(): Promise<ProfileData> {
   if (!builder) {
     return { builder: null, projects: [], opportunities: null };
   }
-  const [{ projects }, opportunities] = await Promise.all([
+  const [{ projects }, opportunities, briefs] = await Promise.all([
     read("/api/builder/projects", projectsResponseSchema),
     // Opportunities are extra: the page stands without them.
     read("/api/builder/opportunities", opportunitiesResponseSchema).catch(
       () => null,
     ),
+    read("/api/builder/briefs", briefMatchesResponseSchema)
+      .then((body) => body.matches)
+      .catch(() => null),
   ]);
-  return { builder, projects, opportunities };
+  return { builder, projects, opportunities, briefs };
 }
 
 /**
@@ -174,7 +183,7 @@ export function ProfileView({
       </div>
     );
   }
-  const { builder, projects, opportunities } = state.data;
+  const { builder, projects, opportunities, briefs } = state.data;
   if (!builder) {
     return (
       <div className={styles["page"]}>
@@ -190,10 +199,18 @@ export function ProfileView({
     <div className={styles["page"]}>
       <header className={styles["hero"]}>
         <Identity builder={builder} editButton={editButton} onEdit={onEdit} />
-        <Room room={room} ticket={ticket} />
       </header>
       <Projects projects={projects} />
       <AlreadyInBuffalo opportunities={opportunities} />
+      <ProjectBriefs matches={briefs ?? null} onRetry={onRetry} />
+      <section className={styles["section"]} aria-labelledby="room-heading">
+        <div className={styles["sectionHead"]}>
+          <h2 id="room-heading">Room</h2>
+        </div>
+        <div className={styles["roomSection"]}>
+          <Room room={room} ticket={ticket} />
+        </div>
+      </section>
     </div>
   );
 }

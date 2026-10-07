@@ -44,6 +44,30 @@ Pinned Node 24.18.0 and pnpm 10.33.4; frozen-lockfile installation completed wit
 
 The collaborative browser opened successfully. No application journey has run yet. Public brief reading uses the existing public offerings projection, but persisted lifecycle/withdrawal and rendered recommendation evidence remain pending. Initial matching uses shared words in the caller's projects/introduction; confirmed-skill composition remains to be integrated. These focused checks do not establish the combined release gate.
 
+Local integration commit: `8ee68e7ca` (brief recommendations and this inventory). The first commit hook rejected two missing braces in the new handler; corrected them, then reran under pinned Node 24. The full web ESLint pre-commit check and commit-message check passed. No hook was bypassed. This result applies to the initial integration slice, not the other in-progress branches.
+
+Existing T3 task IDs retained for continuation:
+- Org fixes: `node:delegated-task:command%3Amcp%3A87120704-cc9f-4aa2-a52b-6adce6c1a39d%3Adelegate-task%3App-orgfix-r1`
+- Skills: `node:delegated-task:command%3Amcp%3A87120704-cc9f-4aa2-a52b-6adce6c1a39d%3Adelegate-task%3App-skills-r1`
+- Invite email: `node:delegated-task:command%3Amcp%3A87120704-cc9f-4aa2-a52b-6adce6c1a39d%3Adelegate-task%3App-invite-r1`
+- Prior Claude native profile task: `a48855d0d07daf22b`; engagement task: `ac84d9182c1b722e4`. Recover their terminal results from the original thread before editing their worktrees; both were still actively changing files during this turn.
+
 ## Continuation
 
 Recover completed task results, integrate only finished local commits, finish opportunity composition and page ordering, then run current-script checks and synthetic emulator/browser journeys for every row. Preserve failures and unavailable checks. The durable conversation goal remains active until all requirements are proved.
+
+## Integration continuation, October 7
+
+Applied invitation commit `10ab210d2` as `9d84d70f7`. Its terminal result reports 121 focused tests, typecheck, anti-slop and web lint passed, plus stubbed 1280px/390px browser review. Real SMTP/inbox delivery and emulator acceptance remain unproved. The first cherry-pick failed with local `ENOSPC`; removed only this integration's generated dependencies/build output and reused the completed invitation worktree's installed dependency directory. One cherry-pick reported `Can't find lefthook in PATH` during the cleanup transition; combined explicit gates remain mandatory.
+
+Applied completed profile commits: `3438c2b24` (join), `860fe1024` (vouch route), `dc132b804` (owner publish listener), `c3119f705` (directory/OG token). Integration tests exposed a missing named `VouchForm` export and a still-required optional outcome. Corrected both locally and replaced relocated unchecked response assertions with schemas rather than changing the ratchet. Optional-outcome submit now passes. Retain both initial failures as evidence that individual commit intent did not prove the complete flow.
+
+Current focused evidence:
+- 39 tests passed across profile/brief UI, matching/API, invitation team and team route after invitation integration.
+- 8 tests passed across published-brief and join regressions; the accompanying vouch test initially failed, then passed after the two local repairs.
+- 87 tests passed across directory, OG token, domain service and corrected optional-vouch submission.
+- Public brief tests prove last-published fields stay visible during a private draft, private edits stay hidden, and inactive/disputed/unclaimed organizations plus closed/expired offerings are excluded.
+- Intermediate web typecheck passed; initial anti-slop gate failed on three relocated unchecked response casts. Replaced casts with parsing; ratchet now passes with 1,611 inherited findings. Full combined gate has not run.
+- Real local browser sign-in as the existing fictional dev fixture succeeded. `/app/profile` loaded persisted projects and the fictional organization's matching brief, with Room after projects/recommendations. No console error observed. Full combined desktop/mobile, skill/credit views and take-on path remain pending.
+
+The dev server was isolated on port 3037 and used existing local `demo-buffalo` emulators; no seed clearing or production access. SMTP credentials are empty and host is loopback. Disk space remains tight; stop and remove only task-created build caches between verification stages. Finish own UI changes before applying overlapping skills/profile commits. Existing profile/engagement native agents and org/skills T3 tasks remain in progress.

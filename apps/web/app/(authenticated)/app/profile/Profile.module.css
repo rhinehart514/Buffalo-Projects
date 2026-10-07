@@ -8,7 +8,7 @@
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 384px);
+  grid-template-columns: minmax(0, 1fr);
   gap: 48px;
   align-items: end;
   padding-bottom: 48px;
@@ -87,6 +87,10 @@
   border: 1px solid var(--bp-border);
   border-radius: 20px;
   background: var(--bp-field);
+}
+
+.roomSection {
+  max-width: 384px;
 }
 
 .roomHead {

@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  briefMatchesResponseSchema,
-  matchBriefs,
-  type PublishedBrief,
-} from "./briefMatches";
+import { briefMatchesResponseSchema } from "./briefMatchContract";
+import { matchBriefs, type PublishedBrief } from "./briefMatches";
 
 const source = {
   projectId: "p",

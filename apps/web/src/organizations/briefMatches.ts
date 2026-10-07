@@ -1,25 +1,8 @@
-import { z } from "zod";
-
+import type { BriefMatch } from "./briefMatchContract";
 import type { PublicOrganizationOffering } from "./offeringContracts";
 
 import { contentWords, type MatchSource } from "@/jobs/projectMatches";
 
-export const briefMatchSchema = z.object({
-  organizationId: z.string(),
-  organizationName: z.string(),
-  offeringId: z.string(),
-  title: z.string(),
-  description: z.string(),
-  deadline: z.string().nullable(),
-  path: z.string().startsWith("/app/connect/"),
-  projectId: z.string().nullable(),
-  projectTitle: z.string(),
-  because: z.array(z.string()),
-});
-export const briefMatchesResponseSchema = z.object({
-  matches: z.array(briefMatchSchema),
-});
-export type BriefMatch = z.infer<typeof briefMatchSchema>;
 export interface PublishedBrief {
   organizationId: string;
   organizationName: string;
@@ -81,5 +64,6 @@ export function matchBriefs(
       (a, b) =>
         b.because.length - a.because.length || a.title.localeCompare(b.title),
     )
-    .slice(0, limit);
+    .slice(0, limit)
+    .map((match) => ({ ...match, because: match.because.slice(0, 3) }));
 }

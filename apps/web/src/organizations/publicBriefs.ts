@@ -7,13 +7,15 @@ import { isPublicOrganization } from "./policy";
 import { createOrganizationRepository } from "./repository";
 
 /** Reuses the public offering projection, including last-published drafts and withdrawal. */
-export async function readPublishedBriefs(): Promise<PublishedBrief[]> {
-  const organizations = (await createOrganizationRepository().list()).filter(
+export async function readPublishedBriefs(
+  repository = createOrganizationRepository(),
+  offerings = createOrganizationOfferings(),
+): Promise<PublishedBrief[]> {
+  const organizations = (await repository.list()).filter(
     (organization) =>
       isPublicOrganization(organization) &&
       organization.stewardship === "stewarded",
   );
-  const offerings = createOrganizationOfferings();
   const briefs: PublishedBrief[] = [];
   // Bound concurrent transactions without truncating the organizations we inspect.
   for (let offset = 0; offset < organizations.length; offset += 8) {

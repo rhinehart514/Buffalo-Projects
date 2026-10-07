@@ -1,7 +1,7 @@
 "use client";
 
-import { useParams } from "next/navigation";
 import { useEffect, useId, useMemo, useState } from "react";
+import { z } from "zod";
 
 import { VouchDoneState } from "./states/VouchDoneState";
 import { VouchLoadingState } from "./states/VouchLoadingState";
@@ -43,8 +43,21 @@ const RELATIONSHIP_ITEMS = RELATIONSHIPS.map((relationship) => ({
 const CONTRIBUTION_MAX = 200;
 const OUTCOME_MAX = 300;
 
-export default function VouchPage() {
-  const { token } = useParams<{ token: string }>();
+const vouchInfoSchema = z.object({
+  builderName: z.string().optional(),
+  builderAvatarUrl: z.string().nullable().optional(),
+  projectName: z.string().nullable().optional(),
+  witnessNote: z.string().nullable().optional(),
+  publicPageUrl: z.string().nullable().optional(),
+  reason: z.enum(["expired", "already_submitted"]).optional(),
+});
+const vouchSubmitSchema = z.object({
+  error: z.string().optional(),
+  reason: z.enum(["expired", "already_submitted"]).optional(),
+  publicPageUrl: z.string().nullable().optional(),
+});
+
+export function VouchForm({ token }: { token: string }) {
   const headingId = useId();
   const relId = useId();
   const contribCounterId = useId();
@@ -82,14 +95,7 @@ export default function VouchPage() {
         const res = await fetch(`/api/vouch/${token}`, {
           signal: controller.signal,
         });
-        const data = (await res.json().catch(() => ({}))) as {
-          builderName?: string;
-          builderAvatarUrl?: string | null;
-          projectName?: string | null;
-          witnessNote?: string | null;
-          publicPageUrl?: string | null;
-          reason?: "expired" | "already_submitted";
-        };
+        const data = vouchInfoSchema.parse(await res.json());
 
         if (!res.ok) {
           if (data.reason === "already_submitted") {
@@ -108,7 +114,7 @@ export default function VouchPage() {
         setPublicPageUrl(data.publicPageUrl ?? null);
         setStatus("ready");
       } catch (err) {
-        if ((err as Error).name !== "AbortError" || timedOut) {
+        if (!(err instanceof Error) || err.name !== "AbortError" || timedOut) {
           setStatus("unavailable");
         }
       } finally {
@@ -158,10 +164,7 @@ export default function VouchPage() {
       });
 
       if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as {
-          error?: string;
-          reason?: "expired" | "already_submitted";
-        };
+        const data = vouchSubmitSchema.parse(await res.json());
         if (data.reason === "expired") {
           setStatus("expired");
           return;
@@ -175,9 +178,7 @@ export default function VouchPage() {
         return;
       }
 
-      const data = (await res.json().catch(() => ({}))) as {
-        publicPageUrl?: string | null;
-      };
+      const data = vouchSubmitSchema.parse(await res.json());
       setPublicPageUrl(data.publicPageUrl ?? publicPageUrl);
       setStatus("done");
     } catch (err) {
@@ -417,7 +418,6 @@ export default function VouchPage() {
                   : "What changed because of their work?"
               }
               rows={5}
-              required
               aria-describedby={outcomeCounterId}
               className="min-h-[80px] resize-y text-[14px] leading-relaxed"
               style={{ maxHeight: 240 }}
