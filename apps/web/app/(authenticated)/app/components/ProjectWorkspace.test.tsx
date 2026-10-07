@@ -133,6 +133,10 @@ describe("ProjectWorkspace authored Work surface", () => {
     expect(screen.queryByRole("button", { name: "Screenshot" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Request vouch" })).toBeNull();
     expect(screen.queryByText("What can wait")).toBeNull();
+    // The live vouch request replaces the old dead link for owners.
+    expect(
+      screen.getByRole("button", { name: "Ask for a vouch" }),
+    ).toBeVisible();
   });
 
   it("renders collaborator reads without owner mutation controls", () => {
@@ -148,6 +152,9 @@ describe("ProjectWorkspace authored Work surface", () => {
     expect(screen.queryByRole("button", { name: "Edit project" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Publish" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Add to record" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Ask for a vouch" }),
+    ).toBeNull();
   });
 
   it("shows a loading status while the Project read is pending", () => {

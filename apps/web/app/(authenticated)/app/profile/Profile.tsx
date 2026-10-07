@@ -432,6 +432,9 @@ function Identity({
         <Link className={styles["textLink"]} href="/app/profile-preview">
           See it as others do <ArrowUpRight size={16} aria-hidden />
         </Link>
+        <Link className={styles["textLink"]} href="/app/profile/vouches">
+          Your vouches <ArrowRight size={16} aria-hidden />
+        </Link>
       </div>
     </div>
   );

@@ -38,6 +38,7 @@ import { ProjectOrganizations } from "@/projectEngagements/ui/ProjectOrganizatio
 import { ProjectGoals } from "@/projectModel/ui/ProjectGoals";
 import { useProjectBrief } from "@/projectModel/ui/useProjectBrief";
 import type { ProjectWorkEntry, ProjectWorkProject } from "@/queries/yourWork";
+import { AskForVouch } from "@/vouches/AskForVouch";
 
 // This authored Work surface renders one compiled, Project-scoped read. The
 // app layout owns persistent navigation; this component owns Project content.
@@ -596,6 +597,13 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             <strong>{projectView.metricValue}</strong>
             <span>{projectView.metricLabel}</span>
           </section>
+        ) : null}
+        {projectView.canEdit ? (
+          <AskForVouch
+            projectId={projectView.id}
+            projectTitle={projectView.title}
+            isPublic={isPublic}
+          />
         ) : null}
         <section
           className={styles["contextSection"]}
