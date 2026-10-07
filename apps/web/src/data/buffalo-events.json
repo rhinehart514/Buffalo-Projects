@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-06T17:27:24.889Z",
+  "generatedAt": "2026-10-07T18:01:26.972Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -2510,24 +2510,6 @@
       "builderFit": 2.99
     },
     {
-      "id": "buffalo-projects-opening-20261013",
-      "name": "Buffalo Projects Opening Night",
-      "eventFamily": "Buffalo Projects Opening Night",
-      "type": "opening celebration",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-13 6:00 PM to 9:00 PM",
-      "host": "Buffalo Projects",
-      "venue": "469 Franklin Street, Buffalo, NY",
-      "audience": "anyone curious about what Buffalo is building; no project needed",
-      "sourceUrl": "https://buffaloprojects.com/cohorts/october-13",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-13",
-      "isRecurring": false,
-      "feedId": null
-    },
-    {
       "id": "bocc-20261020",
       "name": "Buffalo Open Coffee Club",
       "eventFamily": "Buffalo Open Coffee Club",
@@ -2922,6 +2904,25 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-09-01",
+      "isRecurring": false,
+      "feedId": null,
+      "builderFit": 2.94
+    },
+    {
+      "id": "wnylc-wedi-clinic-20261006",
+      "name": "Small Business Legal Clinic at West Side Bazaar",
+      "eventFamily": "Small Business Legal Clinic",
+      "type": "small business legal clinic",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-06 12:00 PM to 2:00 PM",
+      "host": "Western New York Law Center and WEDI",
+      "venue": "West Side Bazaar, 1432 Niagara Street Buffalo",
+      "audience": "small business owners entrepreneurs and market vendors",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-06",
       "isRecurring": false,
       "feedId": null,
       "builderFit": 2.94
@@ -3478,6 +3479,25 @@
       "builderFit": 1.75
     },
     {
+      "id": "buffalo-projects-opening-20261013",
+      "name": "Buffalo Projects Opening Night",
+      "eventFamily": "Buffalo Projects Opening Night",
+      "type": "opening celebration",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-13 6:00 PM to 9:00 PM",
+      "host": "Buffalo Projects",
+      "venue": "469 Franklin Street, Buffalo, NY",
+      "audience": "anyone curious about what Buffalo is building; no project needed",
+      "sourceUrl": "https://buffaloprojects.com/cohorts/october-13",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-13",
+      "isRecurring": false,
+      "feedId": null,
+      "builderFit": 2.51
+    },
+    {
       "id": "buffalo-build-day-2026-11-10",
       "name": "Buffalo Build Day",
       "eventFamily": "TechBuffalo",
@@ -3782,25 +3802,6 @@
       "builderFit": 1.99
     },
     {
-      "id": "fi-alumni-panel-meet-founders-of-high-growth-startups-q-a-ne-2026-10-06",
-      "name": "FI Alumni Panel: Meet Founders of High-Growth Startups (Q&A + Networking)",
-      "eventFamily": "Founder Institute / Meetup",
-      "type": "founder education meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-06 12:00 PM to 2:00 PM",
-      "host": "Founder Institute / Startup Founder 101",
-      "venue": "",
-      "audience": "aspiring and early-stage founders",
-      "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316682955/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-06",
-      "isRecurring": false,
-      "feedId": "meetup-buffalo-startup-founder-101",
-      "builderFit": 3
-    },
-    {
       "id": "u-s-visas-immigration-101-for-startup-founders-2026-10-12",
       "name": "U.S. Visas & Immigration 101 for Startup Founders",
       "eventFamily": "Founder Institute / Meetup",
@@ -3834,6 +3835,25 @@
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-10-13",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-startup-founder-101",
+      "builderFit": 3
+    },
+    {
+      "id": "how-to-use-ai-to-position-your-startup-to-buyers-2026-10-20",
+      "name": "How to Use AI to Position Your Startup to Buyers",
+      "eventFamily": "Founder Institute / Meetup",
+      "type": "founder education meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-20 12:00 PM to 2:00 PM",
+      "host": "Founder Institute / Startup Founder 101",
+      "venue": "",
+      "audience": "aspiring and early-stage founders",
+      "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316871857/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-20",
       "isRecurring": false,
       "feedId": "meetup-buffalo-startup-founder-101",
       "builderFit": 3
@@ -4048,25 +4068,6 @@
       "builderFit": 2.93
     },
     {
-      "id": "wnylc-wedi-clinic-20261006",
-      "name": "Business Law Advice at WEDI",
-      "eventFamily": "Small Business Legal Clinic",
-      "type": "small business legal clinic",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-06 12:00 PM to 2:00 PM",
-      "host": "Western New York Law Center and WEDI",
-      "venue": "West Side Bazaar, 1432 Niagara Street, Buffalo, NY 14213",
-      "audience": "small business owners entrepreneurs and market vendors",
-      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-06",
-      "isRecurring": true,
-      "feedId": "page-erie-county-business-events",
-      "builderFit": 2.93
-    },
-    {
       "id": "wnylc-wedi-clinic-20261103",
       "name": "Business Law Advice at WEDI",
       "eventFamily": "Small Business Legal Clinic",
@@ -4103,6 +4104,25 @@
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
       "builderFit": 2.93
+    },
+    {
+      "id": "business-law-advice-at-wedi-2027-01-05",
+      "name": "Business Law Advice at WEDI",
+      "eventFamily": "Erie County community business events",
+      "type": "small business support session",
+      "status": "upcoming",
+      "dateOrCadence": "2027-01-05 12:00 PM to 2:00 PM",
+      "host": "Erie County Business Hub",
+      "venue": "West Side Bazaar, 1432 Niagara Street, Buffalo, NY 14213",
+      "audience": "small business owners and entrepreneurs",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2027-01-05",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.95
     },
     {
       "id": "virtual-business-law-advice-2026-10-07",
@@ -4162,54 +4182,6 @@
       "builderFit": 2.96
     },
     {
-      "id": "innovate-caffeinate-2026-10-06",
-      "name": "Innovate &  Caffeinate",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-06 4:30 PM to 5:30 PM",
-      "host": "University at Buffalo",
-      "venue": "Student Union - Room 340",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/innovate---caffeinate-1/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-06",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "startups",
-        "probability": 0.94,
-        "quote": "Entrepreneurship and Commercialization"
-      },
-      "builderFit": 2.97
-    },
-    {
-      "id": "cse-workshop-ai-tools-in-industry-modern-development-workflo-2026-10-06",
-      "name": "CSE Workshop — AI Tools in Industry: Modern Development Workflows",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-06 6:00 PM to 7:30 PM",
-      "host": "University at Buffalo",
-      "venue": "Davis Hall",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/cse-workshop--ai-tools-in-industry-modern-development-workflows/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-06",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "technology",
-        "probability": 0.96,
-        "quote": "CSE Workshop — AI Tools in Industry: Modern Development Workflows"
-      },
-      "builderFit": 2.07
-    },
-    {
       "id": "wise-and-cstep-stages-in-research-career-paths-for-women-in-2026-10-07",
       "name": "WiSE and CSTEP — Stages in Research Career Paths for Women in STEM",
       "eventFamily": "University at Buffalo events",
@@ -4265,7 +4237,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-10-08 4:00 PM to 8:00 PM",
       "host": "University at Buffalo",
-      "venue": "Student Union - Room 340",
+      "venue": "Electric City",
       "audience": "UB students, researchers, and the Buffalo community",
       "sourceUrl": "https://calendar.buffalo.edu/event/collide-connect-celebrate/",
       "imagePath": null,
@@ -5120,30 +5092,6 @@
         "quote": "Job Fair"
       },
       "builderFit": 1.9
-    },
-    {
-      "id": "small-business-legal-clinic-2026-10-06",
-      "name": "Small Business Legal Clinic",
-      "eventFamily": "Western New York Law Center clinics",
-      "type": "legal clinic",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-06 12:00 PM to 2:00 PM",
-      "host": "Western New York Law Center",
-      "venue": "WEDI",
-      "audience": "Buffalo residents and small business owners",
-      "sourceUrl": "https://www.wnylc.com/news-events/d00jsn9knbffg72cgs120pgvs7cjlg-zmlxh-flmkj-habp4-hg6nb-fp466-t6saw-nnsm4",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-06",
-      "isRecurring": false,
-      "feedId": "squarespace-wnylc",
-      "relevance": {
-        "category": "small-business",
-        "probability": 0.93,
-        "quote": "Small Business Legal Clinic"
-      },
-      "builderFit": 2.94
     },
     {
       "id": "wnylc-small-business-clinic-20261021",
