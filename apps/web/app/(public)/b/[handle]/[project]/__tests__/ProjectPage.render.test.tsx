@@ -144,4 +144,50 @@ describe("ProjectPage reviewer project (calm expanded detail)", () => {
     expect(screen.queryByText("ftp://files.example.com/private")).toBeNull();
     expect(screen.queryByText("javascript:alert('nope')")).toBeNull();
   });
+
+  it("lists the organizations both sides agreed to credit", () => {
+    render(
+      <ProjectPage
+        builder={builder}
+        project={project}
+        vouches={vouches}
+        workEntries={workEntries}
+        handle="jordan"
+        builderHref="/b/jordan"
+        gitHubActivity={null}
+        credits={[
+          {
+            id: "engagement-1",
+            role: "requester",
+            label: "Built for",
+            organizationId: "organization:hub",
+            organizationName: "The Hub",
+            organizationSlug: "the-hub",
+            projectTitle: "Campus Food Prototype",
+            projectPath: "/b/jordan/campus-food",
+            creditedAt: "2026-10-07T15:00:00.000Z",
+          },
+          {
+            id: "engagement-2",
+            role: "user",
+            label: "Used by",
+            organizationId: "organization:cafe",
+            organizationName: "Corner Cafe",
+            organizationSlug: null,
+            projectTitle: "Campus Food Prototype",
+            projectPath: "/b/jordan/campus-food",
+            creditedAt: "2026-10-07T15:00:00.000Z",
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Organizations")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "The Hub" })).toHaveAttribute(
+      "href",
+      "/organizations/the-hub",
+    );
+    expect(screen.getByText(/Used by/)).toHaveTextContent(
+      "Used by Corner Cafe",
+    );
+  });
 });

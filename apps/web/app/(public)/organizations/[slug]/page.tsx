@@ -25,6 +25,8 @@ import {
 } from "@/organizations/search";
 import { organizationDescription } from "@/organizations/summary";
 import { OrganizationTeamError } from "@/organizations/team";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
+import { listOrganizationCredits } from "@/projectEngagements/service";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -116,6 +118,13 @@ export default async function OrganizationPage({ params }: Props) {
       }
       throw error;
     });
+  let credits: PublicEngagementCredit[] = [];
+  try {
+    credits = await listOrganizationCredits(organization.id);
+  } catch (error) {
+    // Credits are additive; the Organization page renders without them.
+    console.error("[organizations] project credits unavailable", error);
+  }
   const benchmarks = organizationBenchmarks(projection, {
     jobs: getPublicJobs(),
     events: getIndexableEvents(),
@@ -173,6 +182,12 @@ export default async function OrganizationPage({ params }: Props) {
         offerings={offerings.map(publicOrganizationOffering)}
         benchmarks={benchmarks}
         employerJobsHref={employerJobsHref(projection.jobs)}
+        credits={credits}
+        connectHref={
+          organization.stewardship === "stewarded"
+            ? `/app/connect/${encodeURIComponent(organization.slug)}`
+            : null
+        }
       />
       <div className="mx-auto max-w-5xl px-6">
         <PublicCohortList organizationId={organization.id} />

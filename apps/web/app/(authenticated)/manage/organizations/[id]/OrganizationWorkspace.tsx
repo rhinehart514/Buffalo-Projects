@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { OrganizationOfferings } from "./OrganizationOfferings";
+import { OrganizationProjects } from "./OrganizationProjects";
 import { organizationRequest } from "./organizationRequest";
 import {
   OrganizationTeam,
@@ -360,6 +361,12 @@ export function OrganizationWorkspace({
             onChanged={load}
           />
         </div>
+      )}
+      {section === "Projects" && (
+        <OrganizationProjects
+          id={organization.id}
+          canAct={permissions.includes("publish")}
+        />
       )}
       <div hidden={section !== "Information"}>{children}</div>
       {section === "Team" && (

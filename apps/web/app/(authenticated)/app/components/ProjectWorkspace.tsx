@@ -34,6 +34,7 @@ import {
 import { getIdToken } from "@/lib/getIdToken";
 import { emitProjectsChanged } from "@/lib/projectEvents";
 import { NextStepsSummary } from "@/next-steps/NextSteps";
+import { ProjectOrganizations } from "@/projectEngagements/ui/ProjectOrganizations";
 import { ProjectGoals } from "@/projectModel/ui/ProjectGoals";
 import { useProjectBrief } from "@/projectModel/ui/useProjectBrief";
 import type { ProjectWorkEntry, ProjectWorkProject } from "@/queries/yourWork";
@@ -573,6 +574,13 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             </Button>
           ) : null}
         </section>
+        <div className={styles["contextSection"]}>
+          <ProjectOrganizations
+            ownerId={projectView.ownerId}
+            projectId={projectView.id}
+            canEdit={projectView.canEdit}
+          />
+        </div>
         {projectView.proofStatements.length > 0 ? (
           <section className={styles["contextSection"]}>
             <h2>What we shipped</h2>

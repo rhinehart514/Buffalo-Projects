@@ -24,6 +24,10 @@ vi.mock("next/navigation", () => ({
 
 // oxlint-disable-next-line anti-slop/no-module-mocking -- This focused surface test supplies an already-authorized application read without exercising HTTP.
 vi.mock("../hooks/useAppData", () => ({ useAppData: vi.fn() }));
+// The Organizations panel owns its own request and tests; fetch counts here cover Project writes.
+vi.mock("@/projectEngagements/ui/ProjectOrganizations", () => ({
+  ProjectOrganizations: () => null,
+}));
 
 const mockedUseAppData = vi.mocked(useAppData);
 const originalAuthUser = mockAuth.currentUser;

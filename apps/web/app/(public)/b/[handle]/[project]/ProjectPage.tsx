@@ -15,6 +15,7 @@ import { toEntryDate } from "./components/workEntryHelpers";
 type PublicProofVisibility = "public" | "link-only" | "private";
 import { Bot, Github, PenLine, Terminal } from "@/icons";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 
 function publicProofVisibility(
   project: PublicProjectClient,
@@ -30,6 +31,7 @@ function publicProofVisibility(
 
 interface Props {
   builder: PublicBuilderClient;
+  credits?: readonly PublicEngagementCredit[];
   project: PublicProjectClient;
   vouches: readonly PublicVouchClient[];
   workEntries: readonly PublicWorkEntryClient[];
@@ -185,6 +187,7 @@ function formatGitHubDate(value: string): string {
  */
 export function ProjectPage({
   builder,
+  credits = [],
   project,
   vouches,
   workEntries,
@@ -340,6 +343,31 @@ export function ProjectPage({
                   <EvidenceLink key={`${item.href}-${i}`} {...item} />
                 ))}
               </div>
+            </PanelSection>
+          </div>
+        ) : null}
+
+        {/* ── Organizations — credit both sides agreed to show ───── */}
+        {credits.length > 0 ? (
+          <div>
+            <PanelSection label="Organizations">
+              <ul className="flex flex-col gap-2 text-sm">
+                {credits.map((credit) => (
+                  <li key={credit.id}>
+                    {credit.label}{" "}
+                    {credit.organizationSlug ? (
+                      <Link
+                        href={`/organizations/${credit.organizationSlug}`}
+                        className="underline underline-offset-2"
+                      >
+                        {credit.organizationName}
+                      </Link>
+                    ) : (
+                      credit.organizationName
+                    )}
+                  </li>
+                ))}
+              </ul>
             </PanelSection>
           </div>
         ) : null}

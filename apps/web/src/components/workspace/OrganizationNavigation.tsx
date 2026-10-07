@@ -11,6 +11,7 @@ import {
 export const ORGANIZATION_SECTIONS = [
   "Overview",
   "Offerings",
+  "Projects",
   "Information",
   "Team",
 ] as const;
