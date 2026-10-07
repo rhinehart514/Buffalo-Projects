@@ -56,9 +56,19 @@ function collectText(node: unknown): string {
   return "";
 }
 
+interface CapturedImage {
+  body: unknown;
+  init: { headers?: Record<string, string> };
+}
+
+async function og(url: string): Promise<CapturedImage> {
+  const response: unknown = await GET(new Request(url), params);
+  // SAFETY: next/og is replaced above by a class that records body and init.
+  return response as CapturedImage;
+}
+
 async function ogText(url: string) {
-  const response = await GET(new Request(url), params);
-  return collectText((response as unknown as { body: unknown }).body);
+  return collectText((await og(url)).body);
 }
 
 describe("GET /api/og/builder/[handle]", () => {
@@ -140,5 +150,55 @@ describe("GET /api/og/builder/[handle]", () => {
     expect(text).not.toContain("Hidden project page.");
     expect(text).not.toContain("2 Projects");
     expect(text).not.toContain("2 Vouches");
+  });
+
+  it("keeps public cards publicly cacheable without a token", async () => {
+    const response = await og("https://buffalo.test/api/og/builder/jordan");
+
+    expect(getBuilderByHandle).toHaveBeenCalledWith("jordan", undefined);
+    expect(response.init.headers?.["Cache-Control"]).toMatch(/^public/);
+    expect(response.init.headers).not.toHaveProperty("X-Robots-Tag");
+  });
+
+  it("renders a link-only profile card with its share token, privately", async () => {
+    // SAFETY: The card reads only these Builder fields.
+    const linkBuilder = {
+      uid: "builder-1",
+      name: "Link Builder",
+      handle: "jordan",
+      track: "builder",
+      tags: [],
+      privacy: "link",
+      shareToken: "profile-token",
+    } as any;
+    vi.mocked(getBuilderByHandle).mockImplementation(
+      async (_handle, options) =>
+        options?.shareToken === "profile-token" ? linkBuilder : null,
+    );
+
+    const response = await og(
+      "https://buffalo.test/api/og/builder/jordan?token=profile-token",
+    );
+
+    expect(getBuilderByHandle).toHaveBeenCalledWith("jordan", {
+      shareToken: "profile-token",
+    });
+    expect(collectText(response.body)).toContain("Link Builder");
+    expect(collectText(response.body)).not.toContain("Link-only project page.");
+    expect(response.init.headers).toEqual({
+      "Cache-Control": "private, no-store",
+      "X-Robots-Tag": "noindex, nofollow",
+    });
+  });
+
+  it("falls back privately when a token does not admit the profile", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue(null);
+
+    const response = await og(
+      "https://buffalo.test/api/og/builder/jordan?token=wrong-token",
+    );
+
+    expect(collectText(response.body)).not.toContain("Jordan Builder");
+    expect(response.init.headers?.["Cache-Control"]).toBe("private, no-store");
   });
 });

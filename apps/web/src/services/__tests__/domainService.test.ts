@@ -975,9 +975,19 @@ describe("patchBuilder", () => {
   });
 
   it("merges scan-ignore keys from the current transaction snapshot", async () => {
-    mockDocRef.get = vi.fn(async () => ({ exists: true, id: "uid-1", data: () => ({ status: "active", scanIgnoreKeys: ["existing", "same"] }) }));
-    await expect(mergeBuilderScanIgnoreKeys("uid-1", ["same", "new-key"])).resolves.toEqual(["existing", "same", "new-key"]);
-    expect(mockDocRef.update).toHaveBeenCalledWith(expect.objectContaining({ scanIgnoreKeys: ["existing", "same", "new-key"] }));
+    mockDocRef.get = vi.fn(async () => ({
+      exists: true,
+      id: "uid-1",
+      data: () => ({ status: "active", scanIgnoreKeys: ["existing", "same"] }),
+    }));
+    await expect(
+      mergeBuilderScanIgnoreKeys("uid-1", ["same", "new-key"]),
+    ).resolves.toEqual(["existing", "same", "new-key"]);
+    expect(mockDocRef.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        scanIgnoreKeys: ["existing", "same", "new-key"],
+      }),
+    );
   });
 
   it.each([
@@ -1108,7 +1118,13 @@ describe("listBuilders", () => {
 describe("listPublicBuilders", () => {
   it("queries for public profiles and deduplicates results", async () => {
     setSnap({
-      docs: [makeDocSnap("p1", { name: "Public", lastActiveAt: new Date() })],
+      docs: [
+        makeDocSnap("p1", {
+          privacy: "public",
+          name: "Public",
+          lastActiveAt: new Date(),
+        }),
+      ],
     });
     const result = await listPublicBuilders();
     // Now queries both privacy:"public" and profilePublic:true
@@ -1123,8 +1139,13 @@ describe("listPublicBuilders", () => {
   it("filters suspended Builders from public query results", async () => {
     setSnap({
       docs: [
-        makeDocSnap("active", { name: "Active", status: "active" }),
+        makeDocSnap("active", {
+          privacy: "public",
+          name: "Active",
+          status: "active",
+        }),
         makeDocSnap("suspended", {
+          privacy: "public",
           name: "Suspended",
           status: "suspended",
         }),
@@ -1165,10 +1186,12 @@ describe("listPublicBuilders", () => {
       {
         docs: [
           makeDocSnap("date", {
+            privacy: "public",
             name: "Date",
             lastActiveAt: new Date("2026-05-01"),
           }),
           makeDocSnap("timestamp", {
+            privacy: "public",
             name: "Timestamp",
             lastActiveAt: { toDate: () => new Date("2026-05-03") },
           }),
@@ -1177,10 +1200,15 @@ describe("listPublicBuilders", () => {
       {
         docs: [
           makeDocSnap("string", {
+            privacy: "public",
             name: "String",
             lastActiveAt: "2026-05-02T00:00:00.000Z",
           }),
-          makeDocSnap("number", { name: "Number", lastActiveAt: 0 }),
+          makeDocSnap("number", {
+            privacy: "public",
+            name: "Number",
+            lastActiveAt: 0,
+          }),
         ],
       },
     ]);
@@ -1190,6 +1218,33 @@ describe("listPublicBuilders", () => {
       { uid: "string" },
       { uid: "date" },
       { uid: "number" },
+    ]);
+  });
+
+  it("keeps private and directory-opted-out Builders out of the listing", async () => {
+    setSnap({
+      docs: [
+        makeDocSnap("listed", { name: "Listed", privacy: "public" }),
+        makeDocSnap("unlisted", {
+          name: "Unlisted",
+          privacy: "public",
+          showInDirectory: false,
+        }),
+        makeDocSnap("stale-legacy", {
+          name: "Stale legacy flag",
+          privacy: "private",
+          profilePublic: true,
+        }),
+        makeDocSnap("private-listed", {
+          name: "Private but listed",
+          privacy: "private",
+          showInDirectory: true,
+        }),
+      ],
+    });
+
+    await expect(listPublicBuilders()).resolves.toMatchObject([
+      { uid: "listed" },
     ]);
   });
 });

@@ -92,6 +92,9 @@ describe("builder project page metadata", () => {
       "https://buffalo.test/b/jordan/json?token=profile-token",
     );
     expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.openGraph?.images).toEqual([
+      "https://buffalo.test/api/og/builder/jordan?token=profile-token",
+    ]);
   });
 
   it("propagates a public work-log outage instead of rendering valid emptiness", async () => {

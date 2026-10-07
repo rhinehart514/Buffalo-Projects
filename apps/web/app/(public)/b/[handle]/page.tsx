@@ -57,6 +57,12 @@ export async function generateMetadata({
 
   const siteUrl = getSiteUrl();
   const profileUrl = projection.profileUrl;
+  // A link-only profile's card needs the same share token the page accepted.
+  const ogImage = `${siteUrl}/api/og/builder/${handle}${
+    projection.profileToken
+      ? `?token=${encodeURIComponent(projection.profileToken)}`
+      : ""
+  }`;
 
   return {
     // The root layout applies a "%s | Buffalo Projects" title template, so the
@@ -74,13 +80,13 @@ export async function generateMetadata({
       title: `${displayName}`,
       description,
       url: profileUrl,
-      images: [`${siteUrl}/api/og/builder/${handle}`],
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image",
       title: `${displayName}`,
       description,
-      images: [`${siteUrl}/api/og/builder/${handle}`],
+      images: [ogImage],
     },
     ...(projection.cacheScope === "private"
       ? { robots: { index: false, follow: false } }
