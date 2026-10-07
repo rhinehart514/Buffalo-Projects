@@ -99,3 +99,16 @@ Dev server3037 is running, session81052; no seed clearing/writes or production. 
 Encoded-ID fix follow-up: the delegated `readConnectProject` reader now decodes once and rejects malformed encoding. Revisited the same recommended URL at390px: it renders the exact published fictional brief, project selector, new-project title, optional note, public-credit opt-in and submit action, with no horizontal overflow. No proposal was submitted in this read-only follow-up. Regression tests and unchanged-gate proof remain the active delegated task.
 
 Test-seam completion: 55 tests passed across eight engagement/public route files, unchanged anti-slop gate passed (1,590 inherited findings), focused ESLint and diff check passed. Public route implementations moved to `view.tsx` and JSON to `json/handler.ts`, retaining wrappers/metadata/cache exports. Initial JSON fixtures lacked `builderId`; corrected fixtures now exercise real visibility projection. Existing workspace React act warnings remain. No production, email or emulator writes.
+
+## Full integration and gate findings
+
+Credits finalized as `89e582ffd`; stewardship `a0037fb77` applied as `9b57b54a8`, vouch controls `0558246bb` as `bd6c6a49a`, editor `565965684` as `96d2f9744`. All planned implementation branches are integrated; acceptance remains unproved until combined checks finish.
+
+- Combined organization/team/invite focused run:136 tests passed across17 files.
+- Full editor/vouch/Profile/ProjectWorkspace run:44 tests passed across5 files. Existing React act warnings persist in workspace tests.
+- `pnpm check:deep` failed at architecture boundaries: two public wrappers lacked explicit canonical resolver injection; engagement slug resolution directly invoked the project collection. Fixed wrappers by injecting the canonical resolver; moved slug query construction to owning Projects repository. Unchanged architecture scan then passed. No gate or allowlist changed.
+- Independent audit found Team read still required verification. Removed that read gate while retaining active membership checks and all verified mutations. Unverified members can read names/roles; returned canManage=false hides invitation/member-email management.66 tests passed across service/team/access routes after this fix.
+- Independent audit found pending weekly signup could grant community skills, and claim approval after an owner invite could create competing grants. Active delegated audit owns narrow fixes and lifecycle tests. Full gate rerun must wait for those edits.
+- Real390px editor: opened About, Looking for, How you work, Appearance/discovery; bio/links/school/year, open-to/availability/roles, AI tools/metric, theme/directory/discovery controls rendered with no dialog horizontal overflow. This was read-only; actual save persistence belongs to ongoing syntheticHTTP acceptance.
+
+Root dev3037 remains running for new delegated `/root/integrated_http_journeys`, which may create/clean only its unique fictional records; existing fixture records remain untouched. `/root/flow_acceptance_audit` owns room membership/claim fixes plus read-only audit. Next: gather results, commit targeted repairs, rerun full current gates, finish rendered checks and requirement-by-requirement acceptance.

@@ -28,6 +28,17 @@ export function projectDocument(
   return projectCollection(storageOwnerId, database).doc(projectId);
 }
 
+/** A slug query for aggregates that resolve a public Project inside a transaction. */
+export function projectSlugQuery(
+  storageOwnerId: string,
+  slug: string,
+  database: Firestore = adminDb,
+) {
+  return projectCollection(storageOwnerId, database)
+    .where("slug", "==", slug)
+    .limit(1);
+}
+
 /**
  * Project documents are projected once at the Projects boundary. Path identity
  * wins over stored fields and encrypted descriptions use the storage owner.

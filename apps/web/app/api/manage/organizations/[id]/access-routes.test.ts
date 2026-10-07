@@ -156,7 +156,7 @@ describe("Organization member API boundaries", () => {
       email: "viewer@example.org",
       email_verified: false,
     });
-    expect((await TEAM(request(), context())).status).toBe(403);
+    expect((await TEAM(request(), context())).status).toBe(200);
     expect(
       (
         await CHANGE_TEAM(
@@ -238,7 +238,12 @@ describe("verified email across organization mutations", () => {
     ]) {
       expect((await handler(request(), context())).status).toBe(200);
     }
-    expect((await TEAM(request(), context())).status).toBe(403);
+    const team = await TEAM(request(), context());
+    expect(team.status).toBe(200);
+    expect(await team.json()).toMatchObject({
+      canManage: false,
+      invitations: [],
+    });
   });
   it("uses the same email gate for offering mutations", async () => {
     verify.mockResolvedValue({

@@ -56,7 +56,7 @@ import {
   parseGrantSnapshot,
 } from "@/organizations/repository";
 import { OrganizationTeamError } from "@/organizations/team";
-import { projectCollection, projectDocument } from "@/projects/repository";
+import { projectSlugQuery, projectDocument } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const ENGAGEMENTS_COLLECTION = "projectEngagements";
@@ -431,9 +431,7 @@ async function resolvePublicProject(
     ? direct
     : (
         await transaction.get(
-          projectCollection(builder.id, database)
-            .where("slug", "==", path.projectRef)
-            .limit(1),
+          projectSlugQuery(builder.id, path.projectRef, database),
         )
       ).docs[0];
   const project = snapshot?.exists

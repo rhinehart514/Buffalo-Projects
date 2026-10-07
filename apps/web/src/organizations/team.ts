@@ -134,7 +134,6 @@ export function createOrganizationTeam(db: Firestore = adminDb) {
     return db.collection(ORGANIZATIONS_COLLECTION).doc(id);
   }
   async function read(organizationId: string, subject: NetworkSubject) {
-    requireVerified(subject);
     const ref = orgRef(organizationId);
     return db.runTransaction(async (tx) => {
       const snapshot = await tx.get(ref);
@@ -152,12 +151,14 @@ export function createOrganizationTeam(db: Firestore = adminDb) {
       if (!organization || !decision.allowed) {
         throw new OrganizationTeamError("Organization unavailable.", 404);
       }
-      const canManage = authorizeOrganizationOperation({
+      const managesGrants = authorizeOrganizationOperation({
         actor: { subjectId: subject.uid, kind: "person" },
         organizationId,
         grants,
         operation: "manage-grants",
       }).allowed;
+      const canManage =
+        managesGrants && subject.emailVerified && Boolean(subject.email);
       const invitations = canManage
         ? (await tx.get(ref.collection("invitations"))).docs.map((s) =>
             redactOrganizationInvitation(
