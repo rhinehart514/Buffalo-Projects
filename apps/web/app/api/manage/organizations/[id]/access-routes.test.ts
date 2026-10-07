@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { transporter } from "@/services/emailTransport";
 import {
   organizationGrantFixture,
   organizationRecordFixture,
@@ -40,6 +41,7 @@ const request = (
   });
 
 beforeEach(() => {
+  vi.spyOn(transporter, "sendMail").mockResolvedValue({ rejected: [] });
   const fixture = createFirestoreFixture();
   fixture.seed("organizationsV2/organization:one", organizationRecordFixture());
   fixture.seed(
@@ -52,12 +54,10 @@ beforeEach(() => {
   });
   Object.defineProperty(adminAuth, "getUser", {
     configurable: true,
-    value: vi
-      .fn()
-      .mockResolvedValue({
-        displayName: "A member",
-        email: "private@example.org",
-      }),
+    value: vi.fn().mockResolvedValue({
+      displayName: "A member",
+      email: "private@example.org",
+    }),
   });
   Object.defineProperty(adminDb, "collection", {
     configurable: true,
@@ -74,14 +74,18 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const [target, key, descriptor] of [
     [adminAuth, "verifyIdToken", authDescriptor],
     [adminAuth, "getUser", userDescriptor],
     [adminDb, "collection", collectionDescriptor],
     [adminDb, "runTransaction", transactionDescriptor],
   ] as const) {
-    if (descriptor) {Object.defineProperty(target, key, descriptor);}
-    else {Reflect.deleteProperty(target, key);}
+    if (descriptor) {
+      Object.defineProperty(target, key, descriptor);
+    } else {
+      Reflect.deleteProperty(target, key);
+    }
   }
 });
 

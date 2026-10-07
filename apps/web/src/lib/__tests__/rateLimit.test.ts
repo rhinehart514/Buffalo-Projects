@@ -148,6 +148,28 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
   });
 });
 
+describe("organization invitation rate limit", () => {
+  it("allows ten attempts per owner and organization, then blocks without Upstash", async () => {
+    for (let request = 0; request < 10; request += 1) {
+      await expect(
+        checkRateLimit("api.organization-invite", "owner:one:org:one"),
+      ).resolves.toMatchObject({ allowed: true, limit: 10 });
+    }
+    await expect(
+      checkRateLimit("api.organization-invite", "owner:one:org:one"),
+    ).resolves.toMatchObject({ allowed: false, remaining: 0 });
+    await expect(
+      checkRateLimit("api.organization-invite", "owner:one:org:two"),
+    ).resolves.toMatchObject({ allowed: true });
+  });
+  it("fails closed when the production invitation limiter is unavailable", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    await expect(
+      checkRateLimit("api.organization-invite", "owner:production:org:one"),
+    ).resolves.toMatchObject({ allowed: false, unavailable: true });
+  });
+});
+
 describe("enforce", () => {
   it("returns null when the request is allowed", async () => {
     const res = await enforce("api.write", "uid-1");
