@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { engagementFixture, ENGAGEMENT_NOW } from "../testFixtures";
+import { engagementFixture, ENGAGEMENT_NOW } from "../__tests__/fixtures";
 
 import { EngagementCard } from "./EngagementCard";
 
