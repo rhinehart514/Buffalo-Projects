@@ -4,6 +4,38 @@ import { describe, expect, it, vi } from "vitest";
 import { ProjectBriefs } from "./ProjectBriefs";
 
 describe("project briefs on your profile", () => {
+  it("shows the brief's wording beside the exact confirmed work line", () => {
+    render(
+      <ProjectBriefs
+        onRetry={() => undefined}
+        matches={[
+          {
+            organizationId: "org",
+            organizationName: "Demo organization",
+            offeringId: "brief",
+            title: "CNC enclosure",
+            description: "Make a protective case",
+            deadline: null,
+            path: "/app/connect/org?offering=brief",
+            projectId: "p",
+            projectTitle: "Your work",
+            because: ["CNC"],
+            shownSkill: {
+              label: "CNC",
+              briefQuote: "CNC enclosure",
+              workLine: "CNC-routed the enclosure",
+            },
+          },
+        ]}
+      />,
+    );
+    expect(
+      screen.getByText(/The brief names CNC: “CNC enclosure”/),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/Your work says: “CNC-routed the enclosure”/),
+    ).toBeVisible();
+  });
   it("links to the precise organization brief and explains the match", () => {
     render(
       <ProjectBriefs

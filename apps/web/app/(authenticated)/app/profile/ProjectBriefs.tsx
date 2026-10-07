@@ -20,10 +20,23 @@ export function ProjectBriefCards({
         <h3>{match.title}</h3>
         <span>{match.organizationName} · Project brief</span>
         <p>{match.description}</p>
-        <p className={styles["because"]}>
-          Shares “{match.because.join(", ")}” with {match.projectTitle}. Read
-          the brief with the organization before agreeing to the work.
-        </p>
+        {match.shownSkill ? (
+          <div className={styles["because"]}>
+            <p>
+              The brief names {match.shownSkill.label}: “
+              {match.shownSkill.briefQuote}”
+            </p>
+            <p>Your work says: “{match.shownSkill.workLine}”</p>
+            <p>
+              Read the brief with the organization before agreeing to the work.
+            </p>
+          </div>
+        ) : (
+          <p className={styles["because"]}>
+            Shares “{match.because.join(", ")}” with {match.projectTitle}. Read
+            the brief with the organization before agreeing to the work.
+          </p>
+        )}
         <Link href={match.path} className={styles["textLink"]}>
           Read brief <ArrowRight size={16} aria-hidden />
         </Link>

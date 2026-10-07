@@ -197,6 +197,21 @@ export function Profile() {
           ),
         )
         .catch(() => undefined);
+      void read("/api/builder/briefs", briefMatchesResponseSchema)
+        .then(({ matches: briefs }) =>
+          setState((current) =>
+            current.status === "ready"
+              ? { status: "ready", data: { ...current.data, briefs } }
+              : current,
+          ),
+        )
+        .catch(() =>
+          setState((current) =>
+            current.status === "ready"
+              ? { status: "ready", data: { ...current.data, briefs: null } }
+              : current,
+          ),
+        );
       return true;
     } catch (cause) {
       toast.error(

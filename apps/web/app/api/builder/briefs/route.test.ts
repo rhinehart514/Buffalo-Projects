@@ -10,6 +10,7 @@ function dependencies(
     authenticate: async () => ({ uid: "builder-1" }),
     readSources: vi.fn(async () => []),
     readBriefs: vi.fn(async () => []),
+    readSkills: vi.fn(async () => []),
     reportError: vi.fn(),
     ...overrides,
   };
@@ -17,17 +18,29 @@ function dependencies(
 const request = () => new Request("http://localhost/api/builder/briefs");
 
 describe("private project brief recommendations", () => {
+  it("preserves ordinary brief recommendations when skills cannot be read", async () => {
+    const deps = dependencies({
+      readSkills: async () => {
+        throw new Error("skills unavailable");
+      },
+    });
+    expect((await handleBriefs(request(), deps)).status).toBe(200);
+    expect(deps.reportError).toHaveBeenCalledOnce();
+    expect(deps.readBriefs).toHaveBeenCalledOnce();
+  });
   it("authenticates before reading work or briefs", async () => {
     const deps = dependencies({ authenticate: async () => null });
     const response = await handleBriefs(request(), deps);
     expect(response.status).toBe(401);
     expect(deps.readSources).not.toHaveBeenCalled();
     expect(deps.readBriefs).not.toHaveBeenCalled();
+    expect(deps.readSkills).not.toHaveBeenCalled();
   });
   it("reads only the caller and never caches their recommendations", async () => {
     const deps = dependencies();
     const response = await handleBriefs(request(), deps);
     expect(deps.readSources).toHaveBeenCalledWith("builder-1");
+    expect(deps.readSkills).toHaveBeenCalledWith("builder-1");
     expect(await response.json()).toEqual({ matches: [] });
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });

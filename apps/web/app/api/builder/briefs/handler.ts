@@ -6,6 +6,8 @@ import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { matchBriefs, type PublishedBrief } from "@/organizations/briefMatches";
 import { readPublishedBriefs } from "@/organizations/publicBriefs";
 import { getBuilderProjects } from "@/projects/repository";
+import type { ShownSkill } from "@/projects/skills";
+import { skillsService } from "@/projects/skills/server";
 import { getBuilder } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
@@ -15,6 +17,7 @@ export interface BriefsDependencies {
   authenticate: (request: Request) => Promise<{ uid: string } | null>;
   readSources: (uid: string) => Promise<MatchSource[]>;
   readBriefs: () => Promise<PublishedBrief[]>;
+  readSkills: (uid: string) => Promise<readonly ShownSkill[]>;
   reportError: (cause: unknown) => void;
 }
 const liveDependencies: BriefsDependencies = {
@@ -49,6 +52,7 @@ const liveDependencies: BriefsDependencies = {
     ];
   },
   readBriefs: readPublishedBriefs,
+  readSkills: async (uid) => (await skillsService.readOwnSkills(uid)).shown,
   reportError: (cause) => logger.error("Could not read project briefs", cause),
 };
 
@@ -68,12 +72,16 @@ export async function handleBriefs(
     );
   }
   try {
-    const [sources, briefs] = await Promise.all([
+    const [sources, briefs, shown] = await Promise.all([
       dependencies.readSources(caller.uid),
       dependencies.readBriefs(),
+      dependencies.readSkills(caller.uid).catch((cause) => {
+        dependencies.reportError(cause);
+        return [];
+      }),
     ]);
     return NextResponse.json(
-      { matches: matchBriefs(sources, briefs) },
+      { matches: matchBriefs(sources, briefs, Date.now(), 4, shown) },
       { headers: NO_STORE },
     );
   } catch (cause) {

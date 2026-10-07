@@ -71,3 +71,15 @@ Current focused evidence:
 - Real local browser sign-in as the existing fictional dev fixture succeeded. `/app/profile` loaded persisted projects and the fictional organization's matching brief, with Room after projects/recommendations. No console error observed. Full combined desktop/mobile, skill/credit views and take-on path remain pending.
 
 The dev server was isolated on port 3037 and used existing local `demo-buffalo` emulators; no seed clearing or production access. SMTP credentials are empty and host is loopback. Disk space remains tight; stop and remove only task-created build caches between verification stages. Finish own UI changes before applying overlapping skills/profile commits. Existing profile/engagement native agents and org/skills T3 tasks remain in progress.
+
+## Skills and opportunity composition continuation
+
+Applied finished skills commit `dd9bccc66` as `a5c3b5686`, resolving shared Profile composition while preserving the brief reader and Room placement. Profile now orders Identity, Proof (shown skills), Projects, For you (jobs and briefs in one list), Room. This ordering is implemented; current combined rendered acceptance remains pending.
+
+- 52 tests passed across nine profile/brief/skill extraction, resolution, model, service, reader and job-matching files.
+- Three combined For you tests passed: exact job/brief links in one list, job failure preserves briefs, brief failure preserves jobs, retries and no false empty result.
+- Skill-to-brief matching and refresh added: only current confirmed skills are read from the caller, vocabulary matches retain the organization wording and original work line, and skills read failures preserve ordinary brief recommendations. A 24-test five-file run passed; an additional three-test brief UI run passed after adding quote rendering coverage. These runs overlap; do not sum them.
+- Web typecheck passed after composition. Anti-slop initially rejected a conditional empty-object spread; replaced it without changing the baseline, then the ratchet passed with 1,609 inherited findings.
+- Skills cherry-pick hook initially failed two import-order warnings; corrected imports and full web ESLint/format/commit-message hooks passed.
+
+Existing organization/profile agents remain live. Engagement now has finished local commits `4672a5769` and `190808cfa`, not yet integrated. Next: finish own matching commit, integrate engagement preserving skills/brief composition, recover org/profile final results and integrate them, then run full current gates and synthetic persistence/rendered journeys. No production or real mail delivery claim.

@@ -12,6 +12,9 @@ export const briefMatchSchema = z.object({
   projectId: z.string().nullable(),
   projectTitle: z.string(),
   because: z.array(z.string()),
+  shownSkill: z
+    .object({ label: z.string(), workLine: z.string(), briefQuote: z.string() })
+    .optional(),
 });
 export const briefMatchesResponseSchema = z.object({
   matches: z.array(briefMatchSchema),
