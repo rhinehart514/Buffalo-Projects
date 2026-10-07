@@ -113,3 +113,60 @@ it("reports unsaved modal edits, including a sharing choice, without saving them
       ),
   ).toHaveLength(0);
 });
+
+it("saves About, links, and directory listing with the introduction, never with a handle", async () => {
+  const user = userEvent.setup();
+  render(<Introduction />);
+  await user.type(await screen.findByLabelText("About"), "I build kiosks.");
+  await user.type(screen.getByLabelText("Website"), "mara.dev");
+  await user.click(screen.getByText("Appearance and discovery"));
+  await user.click(
+    screen.getByLabelText("List my public profile in the builder directory"),
+  );
+  vi.mocked(fetch).mockResolvedValueOnce(
+    Response.json({
+      builder: {
+        ...builder,
+        bio: "I build kiosks.",
+        socialLinks: { website: "https://mara.dev" },
+        showInDirectory: false,
+      },
+    }),
+  );
+  await user.click(screen.getByRole("button", { name: "Save introduction" }));
+  await waitFor(() =>
+    expect(screen.getByText("Introduction saved.")).toBeVisible(),
+  );
+  const writes = vi
+    .mocked(fetch)
+    .mock.calls.filter(([, init]) => init?.method === "PUT")
+    .map(([, init]) => JSON.parse(String(init?.body)));
+  expect(writes).toHaveLength(1);
+  expect(writes[0]).toMatchObject({
+    bio: "I build kiosks.",
+    socialLinks: {
+      website: "https://mara.dev",
+      github: "",
+      linkedin: "",
+      twitter: "",
+    },
+    showInDirectory: false,
+  });
+  expect(writes[0]).not.toHaveProperty("handle");
+});
+
+it("blocks a save with an unsafe link before writing anything", async () => {
+  const user = userEvent.setup();
+  render(<Introduction />);
+  await user.type(
+    await screen.findByLabelText("GitHub"),
+    "javascript:alert(1)",
+  );
+  await user.click(screen.getByRole("button", { name: "Save introduction" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "GitHub needs to be a web address",
+  );
+  expect(
+    vi.mocked(fetch).mock.calls.filter(([, init]) => init?.method === "PUT"),
+  ).toHaveLength(0);
+});
