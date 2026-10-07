@@ -14,8 +14,9 @@ import { z } from "zod";
 
 import { ProfileModal } from "../components/ProfileModal";
 
+import { BuffaloHasThis } from "./BuffaloHasThis";
 import styles from "./Profile.module.css";
-import { ProjectBriefs } from "./ProjectBriefs";
+import { ShownInYourWork, type RunSkillCommand } from "./ShownInYourWork";
 
 import { CohortTicket } from "@/components/public/cohort/CohortTicket";
 import { useCohortRoom } from "@/components/public/cohort/useCohortMembership";
@@ -27,7 +28,7 @@ import {
   opportunitiesResponseSchema,
   type Opportunities,
 } from "@/jobs/projectMatchContract";
-import { clientRequest } from "@/lib/clientRequest";
+import { clientRequest, ClientRequestError } from "@/lib/clientRequest";
 import {
   BUILDER_CHANGED_EVENT,
   PROJECTS_CHANGED_EVENT,
@@ -36,6 +37,12 @@ import {
   briefMatchesResponseSchema,
   type BriefMatch,
 } from "@/organizations/briefMatchContract";
+import {
+  ownSkillsViewSchema,
+  skillLabel,
+  type OwnSkillsView,
+  type SkillCommand,
+} from "@/projects/skills";
 import { useAuthStore } from "@/stores/authStore";
 
 /** The introduction fields this page shows, decoded from `/api/builder`. */
@@ -57,6 +64,8 @@ export interface ProfileData {
   projects: Project[];
   opportunities: Opportunities | null;
   briefs?: BriefMatch[] | null;
+  /** The caller's own Skills; null when they couldn't load. */
+  skills: OwnSkillsView | null;
 }
 
 export type ProfileState =
@@ -76,19 +85,40 @@ async function read<Schema extends z.ZodType>(
 async function loadProfile(): Promise<ProfileData> {
   const { builder } = await read("/api/builder", builderResponseSchema);
   if (!builder) {
-    return { builder: null, projects: [], opportunities: null };
+    return { builder: null, projects: [], opportunities: null, skills: null };
   }
   const [{ projects }, opportunities, briefs] = await Promise.all([
     read("/api/builder/projects", projectsResponseSchema),
-    // Opportunities are extra: the page stands without them.
-    read("/api/builder/opportunities", opportunitiesResponseSchema).catch(
-      () => null,
-    ),
+    // Opportunities and skills are extra: the page stands without them.
+    readOpportunities(true).catch(() => null),
     read("/api/builder/briefs", briefMatchesResponseSchema)
       .then((body) => body.matches)
       .catch(() => null),
   ]);
-  return { builder, projects, opportunities, briefs };
+  return {
+    builder,
+    projects,
+    opportunities,
+    briefs,
+    skills: opportunities?.skills ?? null,
+  };
+}
+
+function readOpportunities(includeSkills = false): Promise<Opportunities> {
+  return read(
+    `/api/builder/opportunities${includeSkills ? "?includeSkills=1" : ""}`,
+    opportunitiesResponseSchema,
+  );
+}
+
+async function sendSkillCommand(command: SkillCommand): Promise<OwnSkillsView> {
+  return ownSkillsViewSchema.parse(
+    await clientRequest<unknown>("/api/builder/skills", {
+      method: "POST",
+      body: JSON.stringify(command),
+      signal: AbortSignal.timeout(20000),
+    }),
+  );
 }
 
 /**
@@ -133,10 +163,56 @@ export function Profile() {
     };
   }, []);
 
+  const runSkillCommand: RunSkillCommand = async (command) => {
+    try {
+      const skills = await sendSkillCommand(command);
+      setState((current) =>
+        current.status === "ready"
+          ? { status: "ready", data: { ...current.data, skills } }
+          : current,
+      );
+      if (command.action === "dismiss") {
+        toast(
+          `Removed. We won’t suggest ${skillLabel(command.skill)} from this entry again.`,
+          {
+            action: {
+              label: "Undo",
+              onClick: () =>
+                void runSkillCommand({
+                  action: "undismiss",
+                  skill: command.skill,
+                  entryId: command.entryId,
+                }),
+            },
+          },
+        );
+      }
+      // A confirmed or removed skill changes what matches; refresh quietly.
+      void readOpportunities()
+        .then((opportunities) =>
+          setState((current) =>
+            current.status === "ready"
+              ? { status: "ready", data: { ...current.data, opportunities } }
+              : current,
+          ),
+        )
+        .catch(() => undefined);
+      return true;
+    } catch (cause) {
+      toast.error(
+        cause instanceof ClientRequestError
+          ? cause.message
+          : "Couldn’t save that. Try again.",
+      );
+      return false;
+    }
+  };
+
   return (
     <>
       <ProfileView
         state={state}
+        onSkillCommand={runSkillCommand}
         room={room}
         ticket={<CohortTicket onNavigate={() => undefined} />}
         editButton={editButton}
@@ -160,8 +236,10 @@ export function ProfileView({
   editButton,
   onEdit,
   onRetry,
+  onSkillCommand = () => Promise.resolve(false),
 }: {
   state: ProfileState;
+  onSkillCommand?: RunSkillCommand;
   room: CohortRoom | null;
   ticket: ReactNode;
   editButton?: RefObject<HTMLButtonElement | null>;
@@ -183,7 +261,7 @@ export function ProfileView({
       </div>
     );
   }
-  const { builder, projects, opportunities, briefs } = state.data;
+  const { builder, projects, opportunities, skills, briefs } = state.data;
   if (!builder) {
     return (
       <div className={styles["page"]}>
@@ -200,9 +278,18 @@ export function ProfileView({
       <header className={styles["hero"]}>
         <Identity builder={builder} editButton={editButton} onEdit={onEdit} />
       </header>
+      <section className={styles["section"]} aria-labelledby="proof-heading">
+        <div className={styles["sectionHead"]}>
+          <h2 id="proof-heading">Proof</h2>
+        </div>
+        <ShownInYourWork skills={skills} onCommand={onSkillCommand} />
+      </section>
       <Projects projects={projects} />
-      <AlreadyInBuffalo opportunities={opportunities} />
-      <ProjectBriefs matches={briefs ?? null} onRetry={onRetry} />
+      <BuffaloHasThis
+        opportunities={opportunities}
+        briefs={briefs ?? null}
+        onRetry={onRetry}
+      />
       <section className={styles["section"]} aria-labelledby="room-heading">
         <div className={styles["sectionHead"]}>
           <h2 id="room-heading">Room</h2>
@@ -376,64 +463,6 @@ function Projects({ projects }: { projects: Project[] }) {
             <p>Import a GitHub repo or paste a PROJECT.md once it’s open.</p>
             <span className={styles["textLink"]}>
               Start a project <ArrowRight size={16} aria-hidden />
-            </span>
-          </Link>
-        </li>
-      </ul>
-    </section>
-  );
-}
-
-function AlreadyInBuffalo({
-  opportunities,
-}: {
-  opportunities: Opportunities | null;
-}) {
-  if (!opportunities) {
-    return null;
-  }
-  const { matches, openings } = opportunities;
-  return (
-    <section className={styles["section"]} aria-labelledby="buffalo-heading">
-      <div className={styles["sectionHead"]}>
-        <div>
-          <h2 id="buffalo-heading">Already in Buffalo</h2>
-          <p>
-            Openings that fit your work, read from the jobs Buffalo Projects
-            already publishes. Only you see these, and each one links to its
-            source.
-          </p>
-        </div>
-      </div>
-      <ul className={styles["grid"]}>
-        {matches.map((match) => (
-          <li key={match.path}>
-            <Link href={match.path} className={styles["opening"]}>
-              <small>{match.kind}</small>
-              <h3>{match.jobTitle}</h3>
-              <span>
-                {match.employer} · {match.location}
-              </span>
-              <p className={styles["because"]}>
-                For {match.projectTitle} — shares “{match.because.join(", ")}”
-              </p>
-            </Link>
-          </li>
-        ))}
-        {matches.length === 0 ? (
-          <li className={styles["nothing"]}>
-            <p>
-              Nothing fits closely yet. Say what a project is looking for, or
-              add skills to your profile, and this fills in.
-            </p>
-          </li>
-        ) : null}
-        <li>
-          <Link href="/jobs" className={styles["openings"]}>
-            <strong>{openings}</strong>
-            <span>openings listed in Buffalo right now</span>
-            <span className={styles["textLink"]}>
-              Browse jobs <ArrowRight size={16} aria-hidden />
             </span>
           </Link>
         </li>

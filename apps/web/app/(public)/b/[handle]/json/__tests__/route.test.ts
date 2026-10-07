@@ -188,9 +188,7 @@ describe("GET /b/[handle]/json", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(response.headers.get("Cache-Control")).toBe(
-      "public, s-maxage=300, stale-while-revalidate=600",
-    );
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
 
   it("never shares a link-profile response authorized by its bearer token", async () => {
@@ -391,6 +389,7 @@ describe("GET /b/[handle]/json", () => {
       handle: "jordan",
       track: "builder",
       tags: ["nextjs"],
+      privacy: "public",
       oneLiner: "Builds useful tools fast.",
       lastActiveAt: new Date("2026-05-10T12:00:00.000Z"),
       createdAt: new Date("2026-05-01T12:00:00.000Z"),
@@ -510,6 +509,7 @@ describe("GET /b/[handle]/json", () => {
       handle: "jordan",
       track: "builder",
       tags: [],
+      privacy: "public",
       githubStats: {
         commitActivity: Array.from({ length: 52 }, () => 2),
         languages: { TypeScript: 100, Python: 100 },

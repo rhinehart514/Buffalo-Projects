@@ -32,6 +32,7 @@ vi.mock("@/utils/env", () => ({
     projectId: "test-project",
     storageBucket: "test.appspot.com",
   })),
+  getEnvVar: vi.fn(() => undefined),
   getSiteUrl: vi.fn(() => "https://buffalo.test"),
   isDevelopment: vi.fn(() => false),
   isFirebaseEmulatorEnabled: vi.fn(() => false),

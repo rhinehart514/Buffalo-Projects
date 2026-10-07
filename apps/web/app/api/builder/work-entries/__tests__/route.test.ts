@@ -23,6 +23,12 @@ vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 import { GET, POST } from "../route";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { scheduleSkillRefresh } from "@/projects/skills/server";
+import * as SkillsServer from "@/projects/skills/server";
+
+vi.spyOn(SkillsServer, "scheduleSkillRefresh").mockImplementation(
+  () => undefined,
+);
 import { getBuilder } from "@/services/domainService";
 import {
   createManualWorkEntry,
@@ -160,6 +166,16 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
 
     expect(res.status).toBe(201);
     expect(persistedSource()).toBe("cli");
+  });
+
+  it("re-reads the author's skills once the new entry is saved", async () => {
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(null);
+    // SAFETY: this fixture predates the authenticated read model; the route only needs its uid.
+    vi.mocked(verifyApiKey).mockResolvedValue(builder as never);
+
+    await POST(request({ title: "Wired the sensor with Python" }));
+
+    expect(scheduleSkillRefresh).toHaveBeenCalledWith("builder-1");
   });
 
   it("honors source 'mcp' from an API-key caller", async () => {

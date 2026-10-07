@@ -186,6 +186,7 @@ export default async function BuilderProofPage({
                 data; a sparse record renders a smaller, honest wall. */}
           <RecordBento
             builder={builder}
+            shownSkills={projection.shownSkills}
             handle={handle}
             token={profileToken}
             featuredProject={featuredProject}

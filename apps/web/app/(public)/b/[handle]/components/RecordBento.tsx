@@ -19,6 +19,7 @@ import {
   type RecordCardStatus,
   type RecordEvidenceEntry,
 } from "./RecordCard";
+import { ShownSkillsTile } from "./ShownSkillsTile";
 import { StatCard } from "./StatCard";
 
 import { BentoTile } from "@/components/composition/Bento";
@@ -38,8 +39,12 @@ import {
 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
+import type { ShownSkill } from "@/projects/skills";
 interface RecordBentoProps {
   builder: PublicBuilderClient;
+  shownSkills?: readonly ShownSkill[];
+  /** Preview uses the saved public projection without a viewer-specific request. */
+  preview?: boolean;
   handle: string;
   token?: string;
   featuredProject: PublicProjectClient | null;
@@ -57,6 +62,8 @@ interface RecordBentoProps {
 
 export function RecordBento({
   builder,
+  shownSkills = [],
+  preview = false,
   handle,
   token,
   featuredProject,
@@ -200,6 +207,12 @@ export function RecordBento({
           </m.aside>
         ) : null}
       </div>
+      <ShownSkillsTile
+        skills={shownSkills}
+        handle={handle}
+        token={token}
+        preview={preview}
+      />
       {isSparse ? (
         <m.div variants={itemVariants}>
           <OwnerPublishPrompt handle={handle} hasAnyProof={sparseHasAnyProof} />

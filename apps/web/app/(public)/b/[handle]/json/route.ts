@@ -12,12 +12,14 @@ import type {
   PublicVouchClient,
   PublicWorkEntryClient,
 } from "@/composition/publicBuilderTypes";
+import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { toIsoDate as toIso } from "@/lib/toIsoDate";
 import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
 const SCHEMA_VERSION = "2026-06-01";
-const PUBLIC_CACHE_CONTROL = "public, s-maxage=300, stale-while-revalidate=600";
+// A withdrawn skill or newly private entry must be rechecked on the next read.
+const PUBLIC_CACHE_CONTROL = "no-store";
 const PRIVATE_CACHE_CONTROL = "private, no-store";
 
 function unavailableResponse(error: string) {
@@ -374,12 +376,18 @@ export async function GET(request: Request, { params }: RouteParams) {
   const url = new URL(request.url);
   const token = url.searchParams.get("token") ?? undefined;
   const siteUrl = getSiteUrl();
-  const result = await resolvePublicBuilderRecord({
+  const viewer = request.headers.has("Authorization")
+    ? await verifyBuilderSubject(request, { requireBuilder: true })
+    : null;
+  const viewerFields = viewer ? { readerUid: viewer.uid } : undefined;
+  const readInput = {
     handle,
     ...(token ? { token } : {}),
     siteUrl,
-    mode: "full",
-  });
+    mode: "full" as const,
+    ...viewerFields,
+  };
+  const result = await resolvePublicBuilderRecord(readInput);
   if (result.status === "not-found") {
     return NextResponse.json(
       { error: "Builder not found" },
@@ -441,6 +449,7 @@ export async function GET(request: Request, { params }: RouteParams) {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     schemaVersion: SCHEMA_VERSION,
+    shownSkills: projection.shownSkills ?? [],
     url: profileUrl,
     mainEntity: {
       "@type": "Person",
@@ -618,7 +627,8 @@ export async function GET(request: Request, { params }: RouteParams) {
   return NextResponse.json(credential, {
     headers: {
       "Cache-Control":
-        projection.cacheScope === "public"
+        projection.cacheScope === "public" &&
+        !request.headers.has("Authorization")
           ? PUBLIC_CACHE_CONTROL
           : PRIVATE_CACHE_CONTROL,
     },
