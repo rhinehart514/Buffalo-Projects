@@ -1,7 +1,13 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
-import { RecordBento } from "../RecordBento";
+import { OwnerPublishPrompt, RecordBento } from "../RecordBento";
 import type {
   PublicBuilderClient,
   PublicGitHubStats,
@@ -356,5 +362,51 @@ describe("RecordBento", () => {
     expect(screen.queryByText("Live work")).not.toBeInTheDocument();
     expect(screen.queryByText("Repository")).not.toBeInTheDocument();
     expect(screen.queryByText(/Shipped .*ago/)).not.toBeInTheDocument();
+  });
+
+  it("detaches the owner auth listener when the prompt unmounts", async () => {
+    const unsubscribe = vi.fn();
+    const subscribeToAuth = vi.fn(async (onUser: (user: null) => void) => {
+      onUser(null);
+      return unsubscribe;
+    });
+
+    const { unmount } = render(
+      <OwnerPublishPrompt
+        handle="jordan"
+        hasAnyProof={false}
+        subscribeToAuth={subscribeToAuth}
+      />,
+    );
+    await waitFor(() => expect(subscribeToAuth).toHaveBeenCalledTimes(1));
+    await Promise.resolve();
+    expect(unsubscribe).not.toHaveBeenCalled();
+
+    unmount();
+
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+
+  it("detaches a listener that attaches after the prompt already unmounted", async () => {
+    const unsubscribe = vi.fn();
+    let attach: (detach: () => void) => void = () => undefined;
+    const subscribeToAuth = vi.fn(
+      () =>
+        new Promise<() => void>((resolve) => {
+          attach = resolve;
+        }),
+    );
+
+    const { unmount } = render(
+      <OwnerPublishPrompt
+        handle="jordan"
+        hasAnyProof={false}
+        subscribeToAuth={subscribeToAuth}
+      />,
+    );
+    unmount();
+    attach(unsubscribe);
+
+    await waitFor(() => expect(unsubscribe).toHaveBeenCalledTimes(1));
   });
 });

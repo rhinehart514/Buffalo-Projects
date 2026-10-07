@@ -502,60 +502,83 @@ function VouchLedger({ vouches }: { vouches: readonly PublicVouchClient[] }) {
 // OWNER PUBLISH PROMPT — wired into the live body, client-gated on handle
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-function OwnerPublishPrompt({
+/** A signed-in viewer who can mint an ID token, or null when signed out. */
+interface OwnerAuthUser {
+  getIdToken: () => Promise<string>;
+}
+
+/** Attach an auth listener; resolves to its detach function. */
+export type SubscribeToOwnerAuth = (
+  onUser: (user: OwnerAuthUser | null) => void,
+) => Promise<() => void>;
+
+const subscribeToFirebaseAuth: SubscribeToOwnerAuth = async (onUser) => {
+  const { getAuth, onAuthStateChanged } = await import("firebase/auth");
+  return onAuthStateChanged(getAuth(), onUser);
+};
+
+export function OwnerPublishPrompt({
   handle,
   hasAnyProof,
+  subscribeToAuth = subscribeToFirebaseAuth,
 }: {
   handle: string;
   hasAnyProof: boolean;
+  subscribeToAuth?: SubscribeToOwnerAuth;
 }) {
   const [isOwner, setIsOwner] = useState(false);
 
   useEffect(() => {
     let active = true;
-    void import("firebase/auth")
-      .then(({ getAuth, onAuthStateChanged }) => {
-        const auth = getAuth();
-        const unsub = onAuthStateChanged(auth, (user) => {
-          if (!user) {
-            if (active) {
-              setIsOwner(false);
-            }
+    let unsubscribe: (() => void) | undefined;
+    void subscribeToAuth((user) => {
+      if (!user) {
+        if (active) {
+          setIsOwner(false);
+        }
+        return;
+      }
+      void user
+        .getIdToken()
+        .then((token) =>
+          fetch("/api/builder", {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+        )
+        .then(async (response) => {
+          if (!response.ok || !active) {
             return;
           }
-          void user
-            .getIdToken()
-            .then((token) =>
-              fetch("/api/builder", {
-                headers: { Authorization: `Bearer ${token}` },
-              }),
-            )
-            .then(async (response) => {
-              if (!response.ok || !active) {
-                return;
-              }
-              const data = (await response.json()) as {
-                builder?: { handle?: string } | null;
-              };
-              if (active) {
-                setIsOwner(data.builder?.handle === handle);
-              }
-            })
-            .catch(() => {
-              if (active) {
-                setIsOwner(false);
-              }
-            });
+          const data = (await response.json()) as {
+            builder?: { handle?: string } | null;
+          };
+          if (active) {
+            setIsOwner(data.builder?.handle === handle);
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setIsOwner(false);
+          }
         });
-        return unsub;
+    })
+      .then((detach) => {
+        // The listener attaches after an async import. If the prompt unmounted
+        // first, detach now; otherwise keep it for the effect cleanup.
+        if (active) {
+          unsubscribe = detach;
+        } else {
+          detach();
+        }
       })
       .catch(() => {
         // Firebase not initialized — stay hidden.
       });
     return () => {
       active = false;
+      unsubscribe?.();
     };
-  }, [handle]);
+  }, [handle, subscribeToAuth]);
 
   if (!isOwner) {
     return null;
