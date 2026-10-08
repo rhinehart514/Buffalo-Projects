@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-07T18:01:26.972Z",
+  "generatedAt": "2026-10-08T18:06:08.017Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -3536,25 +3536,6 @@
       "builderFit": 2.18
     },
     {
-      "id": "43north-semi-finals-2026-10-07",
-      "name": "43North Semi-Finals",
-      "eventFamily": "43North events",
-      "type": "startup ecosystem event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-07 9:00 AM to 2:30 PM",
-      "host": "43North",
-      "venue": "Golisano Institute for Business & Entrepreneurship, 125 Washington St, Buffalo, NY 14203, USA",
-      "audience": "founders, startup operators, and builders",
-      "sourceUrl": "https://luma.com/43north-tinl",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-07",
-      "isRecurring": false,
-      "feedId": "luma-43north",
-      "builderFit": 3
-    },
-    {
       "id": "43n-finals-pre-party-2026-10-08",
       "name": "43N Finals Pre-Party",
       "eventFamily": "43North events",
@@ -4125,25 +4106,6 @@
       "builderFit": 2.95
     },
     {
-      "id": "virtual-business-law-advice-2026-10-07",
-      "name": "Virtual Business Law Advice",
-      "eventFamily": "Erie County community business events",
-      "type": "small business support session",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-07 10:00 AM to 3:00 PM",
-      "host": "Erie County Business Hub",
-      "venue": "Virtual Clinic",
-      "audience": "small business owners and entrepreneurs",
-      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-07",
-      "isRecurring": true,
-      "feedId": "page-erie-county-business-events",
-      "builderFit": 2.96
-    },
-    {
       "id": "virtual-business-law-advice-2026-11-04",
       "name": "Virtual Business Law Advice",
       "eventFamily": "Erie County community business events",
@@ -4182,28 +4144,23 @@
       "builderFit": 2.96
     },
     {
-      "id": "wise-and-cstep-stages-in-research-career-paths-for-women-in-2026-10-07",
-      "name": "WiSE and CSTEP — Stages in Research Career Paths for Women in STEM",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
+      "id": "virtual-business-law-advice-2027-01-06",
+      "name": "Virtual Business Law Advice",
+      "eventFamily": "Erie County community business events",
+      "type": "small business support session",
       "status": "upcoming",
-      "dateOrCadence": "2026-10-07 2:00 PM to 3:30 PM",
-      "host": "University at Buffalo",
-      "venue": "Davis Hall - Room 338A",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/wise-and-cstep--stages-in-research-career-paths-for-women-in-stem/",
+      "dateOrCadence": "2027-01-06 10:00 AM to 3:00 PM",
+      "host": "Erie County Business Hub",
+      "venue": "Virtual Clinic",
+      "audience": "small business owners and entrepreneurs",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
       "imagePath": null,
       "imageAlt": null,
       "imageSourceUrl": null,
-      "startDate": "2026-10-07",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "careers",
-        "probability": 0.86,
-        "quote": "Learn about different stages in research career paths from a master's student, PhD student, post-doc, and faculty from both CAS and SEAS."
-      },
-      "builderFit": 1.32
+      "startDate": "2027-01-06",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.96
     },
     {
       "id": "seas-dream-lab-stack-together-synchronizing-desktop-robotic-2026-10-08",
@@ -4492,6 +4449,30 @@
         "quote": "Engineering and Applied Sciences,  Science and Technology,  Academic"
       },
       "builderFit": 1.52
+    },
+    {
+      "id": "bme-speaker-series-quantitative-mri-and-physics-informed-pan-2026-10-23",
+      "name": "BME Speaker Series — Quantitative MRI and Physics-Informed Pan-Contrast AI",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-23 9:30 AM to 10:30 AM",
+      "host": "University at Buffalo",
+      "venue": "Bonner Hall - Room 414",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/bme-speaker-series--quantitative-mri-and-physics-informed-pan-contrast-ai/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-23",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "technology",
+        "probability": 0.77,
+        "quote": "Engineering and Applied Sciences,  Science and Technology,  Academic"
+      },
+      "builderFit": 1.79
     },
     {
       "id": "ctsi-creative-scientist-workshop-reimagining-clinical-resear-2026-10-27",
