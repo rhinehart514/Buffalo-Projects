@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-08T18:06:08.017Z",
+  "generatedAt": "2026-10-09T17:39:07.050Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -2016,6 +2016,25 @@
       "builderFit": 2.32
     },
     {
+      "id": "bgs-virtual-hangout-20261008",
+      "name": "Virtual game developer hangout",
+      "eventFamily": "Buffalo Game Space",
+      "type": "game developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-08 7:00 PM to 9:00 PM",
+      "host": "Buffalo Game Space",
+      "venue": "Online",
+      "audience": "game developers artists musicians designers and coders",
+      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417169/",
+      "imagePath": "/events/bgs-virtual-hangout-20260813.jpg",
+      "imageAlt": "Buffalo Game Space logo artwork",
+      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/503021366/676x676.jpg",
+      "startDate": "2026-10-08",
+      "isRecurring": false,
+      "feedId": null,
+      "builderFit": 2.16
+    },
+    {
       "id": "techbuffalo-businessready-design-challenge-20260818",
       "name": "BusinessReady Tech Design Challenge: Accelerated Discovery Day 2",
       "eventFamily": "BusinessReady Tech Design Challenge",
@@ -3536,25 +3555,6 @@
       "builderFit": 2.18
     },
     {
-      "id": "43n-finals-pre-party-2026-10-08",
-      "name": "43N Finals Pre-Party",
-      "eventFamily": "43North events",
-      "type": "startup ecosystem event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-08 3:30 PM to 5:30 PM",
-      "host": "43North",
-      "venue": "Prova, 40 Fountain Plz #180, Buffalo, NY 14202, USA",
-      "audience": "founders, startup operators, and builders",
-      "sourceUrl": "https://luma.com/43north-mvl1",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-08",
-      "isRecurring": false,
-      "feedId": "luma-43north",
-      "builderFit": 3
-    },
-    {
       "id": "webinar-making-your-financials-work-for-you-2026-10-21",
       "name": "WEBINAR: Making Your Financials Work for You",
       "eventFamily": "Launch NY",
@@ -3610,25 +3610,6 @@
       "isRecurring": false,
       "feedId": "luma-launch-ny",
       "builderFit": 2.98
-    },
-    {
-      "id": "bgs-virtual-hangout-20261008",
-      "name": "Virtual game developer hangout",
-      "eventFamily": "Buffalo Game Space",
-      "type": "game developer meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-08 7:00 PM to 9:00 PM",
-      "host": "Buffalo Game Space",
-      "venue": "Online",
-      "audience": "game developers artists musicians designers and coders",
-      "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417169/",
-      "imagePath": "/events/bgs-virtual-hangout-20260813.jpg",
-      "imageAlt": "Buffalo Game Space logo artwork",
-      "imageSourceUrl": "https://secure-content.meetupstatic.com/images/classic-events/503021366/676x676.jpg",
-      "startDate": "2026-10-08",
-      "isRecurring": false,
-      "feedId": "meetup-buffalogamespace",
-      "builderFit": 2.16
     },
     {
       "id": "bgs-in-person-meeting-20261022",
@@ -4163,78 +4144,6 @@
       "builderFit": 2.96
     },
     {
-      "id": "seas-dream-lab-stack-together-synchronizing-desktop-robotic-2026-10-08",
-      "name": "SEAS DREAM Lab — Stack Together — Synchronizing Desktop Robotic Arms",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-08 12:30 PM to 1:30 PM",
-      "host": "University at Buffalo",
-      "venue": "Bonner Hall - Room 118",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/seas-dream-lab--stack-together--synchronizing-desktop-robotic-arms-1/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-08",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "making",
-        "probability": 0.82,
-        "quote": "In this hands-on challenge, participants team up in pairs, each controlling their own Hiwonder xArm desktop robotic arm, to build a block structure together."
-      },
-      "builderFit": 2.05
-    },
-    {
-      "id": "collide-connect-celebrate-2026-10-08",
-      "name": "Collide, Connect, Celebrate",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-08 4:00 PM to 8:00 PM",
-      "host": "University at Buffalo",
-      "venue": "Electric City",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/collide-connect-celebrate/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-08",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "startups",
-        "probability": 0.93,
-        "quote": "Connect with Buffalo’s startup community, experience innovation in action, and join us for a special night at the final-ever 43North Finals!"
-      },
-      "builderFit": 2.99
-    },
-    {
-      "id": "wise-and-dream-lab-soldering-workshop-2026-10-08",
-      "name": "WiSE and DREAM Lab — Soldering Workshop",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-08 4:00 PM to 6:00 PM",
-      "host": "University at Buffalo",
-      "venue": "Bonner Hall - Room 118",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/wise-and-dream-lab--soldering-workshop/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-08",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "making",
-        "probability": 0.91,
-        "quote": null
-      },
-      "builderFit": 2.12
-    },
-    {
       "id": "ai-unleashed-create-an-interactive-tutor-with-gemini-noteboo-2026-10-14",
       "name": "AI Unleashed: Create an Interactive Tutor with Gemini Notebook",
       "eventFamily": "University at Buffalo events",
@@ -4283,6 +4192,30 @@
       "builderFit": 1.97
     },
     {
+      "id": "mae-seminar-series-electrical-monitoring-of-additive-manufac-2026-10-15",
+      "name": "MAE Seminar Series — Electrical Monitoring of Additive Manufacturing",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-15 3:30 PM to 4:30 PM",
+      "host": "University at Buffalo",
+      "venue": "Furnas Hall - Room 206",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/mae-seminar-series--electrical-monitoring-of-additive-manufacturing/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-15",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "technology",
+        "probability": 0.87,
+        "quote": null
+      },
+      "builderFit": 1.95
+    },
+    {
       "id": "wise-and-iis-how-to-get-an-internship-panel-2026-10-15",
       "name": "WiSE and IIS — How to Get an Internship Panel",
       "eventFamily": "University at Buffalo events",
@@ -4305,6 +4238,30 @@
         "quote": "WiSE and IIS — How to Get an Internship Panel"
       },
       "builderFit": 1.66
+    },
+    {
+      "id": "mdi-seminar-series-high-temperature-chemistry-of-aerospace-m-2026-10-16",
+      "name": "MDI Seminar Series — High-Temperature Chemistry of Aerospace Materials",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-16 1:00 PM to 2:00 PM",
+      "host": "University at Buffalo",
+      "venue": "Capen Hall",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/mdi-seminar-series--high-temperature-chemistry-of-aerospace-materials/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-16",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "technology",
+        "probability": 0.8,
+        "quote": "Engineering and Applied Sciences,  Science and Technology,  Academic"
+      },
+      "builderFit": 0.79
     },
     {
       "id": "linkedin-hacks-skillshop-virtual-2026-10-16",
@@ -4338,7 +4295,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-10-16 5:00 PM to 7:00 PM",
       "host": "University at Buffalo",
-      "venue": "Student Union - Landmark Room 210",
+      "venue": "Center for the Arts Room B83,Student Union - Landmark Room 210",
       "audience": "UB students, researchers, and the Buffalo community",
       "sourceUrl": "https://calendar.buffalo.edu/event/behind-the-scenes-buffalo-film--tv/",
       "imagePath": null,
