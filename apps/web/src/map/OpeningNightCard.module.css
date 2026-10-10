@@ -1,9 +1,9 @@
-/* The opening, pinned above results: one raised card with a signal edge. */
+/* The opening scrolls with results, keeping the fixed controls reachable. */
 .card {
   display: grid;
   flex: none;
   gap: 12px;
-  margin: 0 24px 16px;
+  margin: 0 0 16px;
   padding: 18px;
   border: 1.5px solid var(--bp-signal-active);
   border-radius: 16px;
@@ -103,11 +103,5 @@
   .locate {
     width: 36px;
     height: 36px;
-  }
-}
-
-@media (min-width: 841px) {
-  :global([data-display="split"]) .card {
-    margin-inline: 16px;
   }
 }

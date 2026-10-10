@@ -40,7 +40,10 @@
     "jobs:validate": "pnpm --filter @buffalo/web jobs:validate",
     "format": "pnpm --filter @buffalo/web format",
     "prepare": "lefthook install || true",
-    "test:pr-privacy": "node --test scripts/check-pr-privacy.test.mjs"
+    "test:pr-privacy": "node --test scripts/check-pr-privacy.test.mjs",
+    "mcp:build:discovery": "node apps/mcp/scripts/build-discovery-app.mjs",
+    "plugin:check": "node scripts/package-buffalo-plugin.mjs --check",
+    "plugin:package": "node scripts/package-buffalo-plugin.mjs"
   },
   "devDependencies": {
     "@oxlint/plugins": "1.78.0",

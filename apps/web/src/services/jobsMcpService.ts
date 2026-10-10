@@ -359,7 +359,7 @@ function toAgentCompensation(
 }
 
 /** Keep MCP context focused on decision facts rather than web-only imagery. */
-function toAgentJob(job: PublicJob): AgentJob {
+export function toAgentJob(job: PublicJob): AgentJob {
   return {
     id: job.id,
     title: job.title,
