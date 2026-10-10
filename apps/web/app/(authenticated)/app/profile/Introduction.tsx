@@ -5,6 +5,12 @@ import { useEffect, useState } from "react";
 
 import { AvatarUpload } from "./AvatarUpload";
 import styles from "./Introduction.module.css";
+import {
+  detailsPatch,
+  draftFromBuilder,
+  hasDetailsChanges,
+} from "./profileDetails";
+import { ProfileDetailsFields } from "./ProfileDetailsFields";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -120,13 +126,14 @@ function IntroductionEditor({
   onBusyChange?: (busy: boolean) => void;
 }) {
   const [name, setName] = useState(builder.name);
-  const [intro, setIntro] = useState(builder.oneLiner ?? builder.bio ?? "");
+  const [intro, setIntro] = useState(builder.oneLiner ?? "");
   const [avatar, setAvatar] = useState(builder.avatarUrl ?? "");
   const [failedAvatar, setFailedAvatar] = useState<string>();
   const [sharingDirty, setSharingDirty] = useState(false);
   const [sharingBusy, setSharingBusy] = useState(false);
   const [handle, setHandle] = useState(builder.handle);
   const [tags, setTags] = useState((builder.tags ?? []).join(", "));
+  const [details, setDetails] = useState(() => draftFromBuilder(builder));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -140,10 +147,11 @@ function IntroductionEditor({
   ];
   const dirty =
     name.trim() !== builder.name ||
-    intro.trim() !== (builder.oneLiner ?? builder.bio ?? "") ||
+    intro.trim() !== (builder.oneLiner ?? "") ||
     avatar !== (builder.avatarUrl ?? "") ||
     handle.trim() !== builder.handle ||
-    JSON.stringify(skillValues) !== JSON.stringify(builder.tags ?? []);
+    JSON.stringify(skillValues) !== JSON.stringify(builder.tags ?? []) ||
+    hasDetailsChanges(details, builder);
   useEffect(() => {
     onDirtyChange?.(dirty || sharingDirty);
   }, [dirty, sharingDirty, onDirtyChange]);
@@ -152,10 +160,11 @@ function IntroductionEditor({
   }, [busy, sharingBusy, onBusyChange]);
   const reset = () => {
     setName(builder.name);
-    setIntro(builder.oneLiner ?? builder.bio ?? "");
+    setIntro(builder.oneLiner ?? "");
     setAvatar(builder.avatarUrl ?? "");
     setHandle(builder.handle);
     setTags((builder.tags ?? []).join(", "));
+    setDetails(draftFromBuilder(builder));
     setError("");
     setSaved(false);
   };
@@ -210,6 +219,14 @@ function IntroductionEditor({
           className={styles["editor"]}
           onSubmit={(e) => {
             e.preventDefault();
+            // Validate the optional fields before any write so a bad link
+            // never leaves a half-saved profile behind.
+            const extra = detailsPatch(details, builder);
+            if (!extra.ok) {
+              setError(extra.error);
+              setSaved(false);
+              return;
+            }
             void (async () => {
               setBusy(true);
               setError("");
@@ -229,12 +246,14 @@ function IntroductionEditor({
                   oneLiner: intro.trim(),
                   avatarUrl: avatar,
                   tags: skillValues,
+                  ...extra.patch,
                 });
                 if (!result.builder) {
                   throw new Error("Could not confirm the save. Try again.");
                 }
                 onSaved(result.builder);
                 setTags((result.builder.tags ?? []).join(", "));
+                setDetails(draftFromBuilder(result.builder));
                 emitBuilderChanged();
                 setSaved(true);
               } catch (err) {
@@ -304,6 +323,13 @@ function IntroductionEditor({
                 buffaloprojects.com/b/{handle}
               </p>
             </details>
+            <ProfileDetailsFields
+              draft={details}
+              onChange={(next) => {
+                setDetails(next);
+                setSaved(false);
+              }}
+            />
           </fieldset>
           <div className={styles["actions"]}>
             <Button

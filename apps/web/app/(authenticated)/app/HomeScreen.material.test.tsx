@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HomeScreen } from "./HomeScreen";
 import { useAppData } from "./hooks/useAppData";
@@ -36,9 +36,20 @@ vi.mock("./components/NewProjectModal", () => ({
 
 const mockedUseAppData = vi.mocked(useAppData);
 let fetchData: ReturnType<typeof vi.fn>;
+const request = vi.spyOn(globalThis, "fetch");
+afterAll(() => request.mockRestore());
 
 describe("App HomeScreen Project index", () => {
   beforeEach(() => {
+    request.mockImplementation(async (input) =>
+      Response.json(
+        String(input).includes("vouch-tokens")
+          ? { tokens: [] }
+          : String(input).includes("/briefs")
+            ? { matches: [] }
+            : { engagements: [], data: [] },
+      ),
+    );
     fetchData = vi.fn();
     navigationMocks.searchParams = new URLSearchParams();
     navigationMocks.newProjectModal.mockClear();
@@ -145,10 +156,10 @@ describe("App HomeScreen Project index", () => {
     const campusLinks = screen.getAllByRole("link", {
       name: /Campus Launch Kit/,
     });
-    expect(campusLinks).toHaveLength(2);
+    expect(campusLinks).toHaveLength(3);
     expect(
-      campusLinks.every(
-        (link) => link.getAttribute("href") === "/app/project-1",
+      campusLinks.every((link) =>
+        link.getAttribute("href")?.startsWith("/app/project-1"),
       ),
     ).toBe(true);
     expect(
@@ -161,6 +172,65 @@ describe("App HomeScreen Project index", () => {
     expect(
       screen.queryByRole("button", { name: /Preview/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it("keeps organization waiting work and the room available before builder setup", () => {
+    mockedUseAppData.mockReturnValue({
+      ...mockedUseAppData(),
+      viewState: "not-builder",
+      builder: null,
+    });
+    render(<HomeScreen />);
+    expect(
+      screen.getByRole("heading", { name: "Waiting on you" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("heading", { name: "Room", exact: true }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Add your builder profile" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("heading", { name: "Project briefs for you" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("provides a separate Projects index without Home waiting items", () => {
+    render(<HomeScreen projectsOnly />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Projects" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("heading", { name: "Waiting on you" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "This week" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Side Experiment/ }),
+    ).toHaveAttribute("href", "/app/project-2");
+  });
+
+  it("makes the weekly room and its real signup path findable", () => {
+    render(<HomeScreen />);
+    expect(
+      screen.getByRole("heading", { name: "Room", exact: true }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "About the Tuesday room" }),
+    ).toHaveAttribute("href", "/cohorts/october-13");
+    expect(
+      screen.getByRole("link", { name: "Join the cohort" }),
+    ).toHaveAttribute("href", "/cohorts/interest");
+  });
+
+  it("links this week’s work to the editable Project Log", () => {
+    render(<HomeScreen />);
+    expect(
+      screen.getByRole("link", {
+        name: /Log what you did in Campus Launch Kit/,
+      }),
+    ).toHaveAttribute("href", "/app/project-1?section=record");
   });
 
   it("continues directly into the created Project", async () => {

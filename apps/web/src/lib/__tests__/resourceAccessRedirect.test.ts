@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { isResourceAccessRedirect } from "../resourceAccessRedirect";
+import {
+  isResourceAccessRedirect,
+  requiresVerifiedResourceAccess,
+} from "../resourceAccessRedirect";
 
 describe("isResourceAccessRedirect", () => {
   it.each([
@@ -25,5 +28,25 @@ describe("isResourceAccessRedirect", () => {
     "https://example.com/manage",
   ])("does not classify %s as resource access", (destination) => {
     expect(isResourceAccessRedirect(destination)).toBe(false);
+  });
+});
+
+describe("resource email verification", () => {
+  it.each([
+    "/manage/organizations/organization%3Aexample",
+    "/manage/organizations/example?tab=team#details",
+    "/manage/organizations/example/",
+  ])("allows grant-based workspace reads at %s", (path) => {
+    expect(requiresVerifiedResourceAccess(path)).toBe(false);
+    expect(isResourceAccessRedirect(path)).toBe(true);
+  });
+  it.each([
+    "/manage",
+    "/manage/organizations",
+    "/manage/spaces/example",
+    "/manage/organizations/example/invitation?invitation=one",
+    "/organizations/example/claim",
+  ])("keeps verification for %s", (path) => {
+    expect(requiresVerifiedResourceAccess(path)).toBe(true);
   });
 });

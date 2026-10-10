@@ -6,15 +6,26 @@ import { getBuilderByHandle } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/services/vouchService";
 import { getSiteUrl } from "@/utils/env";
 
-export const revalidate = 3600;
-
 const baseUrl = getSiteUrl();
+const PUBLIC_CACHE_CONTROL =
+  "public, s-maxage=3600, stale-while-revalidate=43200";
+// A token-bearing card describes a link-only profile: never share-cache it or
+// let a crawler index it.
+const PRIVATE_HEADERS = {
+  "Cache-Control": "private, no-store",
+  "X-Robots-Tag": "noindex, nofollow",
+};
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ handle: string }> },
 ): Promise<ImageResponse> {
   const { handle } = await params;
+  const token =
+    new URL(request.url).searchParams.get("token")?.trim() || undefined;
+  const headers: Record<string, string> = token
+    ? PRIVATE_HEADERS
+    : { "Cache-Control": PUBLIC_CACHE_CONTROL };
 
   const fallback = () =>
     new ImageResponse(
@@ -42,7 +53,7 @@ export async function GET(
           Builder Journey
         </span>
       </div>,
-      { width: 1200, height: 630 },
+      { width: 1200, height: 630, headers },
     );
 
   if (!handle) {
@@ -50,7 +61,12 @@ export async function GET(
   }
 
   try {
-    const builder = await getBuilderByHandle(handle);
+    // The profile-level share token admits a link-only profile exactly as the
+    // page does; projects still follow the public-only rule below.
+    const builder = await getBuilderByHandle(
+      handle,
+      token ? { shareToken: token } : undefined,
+    );
     if (!builder) {
       return fallback();
     }
@@ -356,10 +372,12 @@ export async function GET(
       {
         width: 1200,
         height: 630,
-        headers: {
-          "Cache-Control":
-            "public, s-maxage=86400, stale-while-revalidate=43200",
-        },
+        headers: token
+          ? PRIVATE_HEADERS
+          : {
+              "Cache-Control":
+                "public, s-maxage=86400, stale-while-revalidate=43200",
+            },
       },
     );
   } catch (_err) {

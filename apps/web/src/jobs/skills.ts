@@ -228,6 +228,18 @@ const LANGUAGES = [
   term("american sign language", "asl"),
 ] as const;
 
+/** The kinds of work a skill tag belongs to, in vocabulary order. */
+export const JOB_SKILL_GROUPS = {
+  software: SOFTWARE,
+  office: OFFICE,
+  "design-media": DESIGN_MEDIA,
+  business: BUSINESS,
+  health: HEALTH,
+  trades: TRADES,
+  languages: LANGUAGES,
+} as const;
+export type JobSkillGroup = keyof typeof JOB_SKILL_GROUPS;
+
 export const JOB_SKILL_VOCABULARY: readonly VocabularyTerm[] = [
   ...SOFTWARE,
   ...OFFICE,

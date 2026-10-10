@@ -1,0 +1,225 @@
+import assert from 'node:assert/strict';
+import { randomUUID, createHmac } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+const appsWeb='/Users/jacobrhinehart/Desktop/bp-pp-integration/apps/web';
+const require=createRequire(`${appsWeb}/package.json`);
+const {initializeApp}=require('firebase-admin/app');
+const {getAuth}=require('firebase-admin/auth');
+const {getFirestore}=require('firebase-admin/firestore');
+const {getStorage:getAdminStorage}=require('firebase-admin/storage');
+const {initializeApp:initializeClientApp,deleteApp:deleteClientApp}=require('firebase/app');
+const {getAuth:getClientAuth,connectAuthEmulator,signInWithEmailAndPassword}=require('firebase/auth');
+const {getStorage:getClientStorage,connectStorageEmulator,ref:storageRef,uploadBytes,getDownloadURL,getBytes,deleteObject}=require('firebase/storage');
+const config=readFileSync(`${appsWeb}/.env.local`,'utf8');
+assert.match(config,/NEXT_PUBLIC_FIREBASE_EMULATOR=1/);
+assert.match(config,/NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-buffalo/);
+assert.match(config,/FIRESTORE_EMULATOR_HOST=(?:127\.0\.0\.1|localhost):8180/);
+assert.match(config,/FIREBASE_AUTH_EMULATOR_HOST=(?:127\.0\.0\.1|localhost):9099/);
+assert.match(config,/^SMTP_HOST=(?:127\.0\.0\.1|localhost)$/m);
+assert.match(config,/^SMTP_USER=$/m);assert.match(config,/^SMTP_PASS=$/m);
+process.env.FIRESTORE_EMULATOR_HOST='127.0.0.1:8180';
+process.env.FIREBASE_AUTH_EMULATOR_HOST='127.0.0.1:9099';
+process.env.FIREBASE_STORAGE_EMULATOR_HOST='127.0.0.1:9199';
+const bucket=config.match(/^NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=(.+)$/m)?.[1];assert.ok(bucket?.startsWith('demo-buffalo.'));assert.match(config,/^FIREBASE_STORAGE_EMULATOR_HOST=(?:127\.0\.0\.1|localhost):9199$/m);
+for(const port of [9099,8180,9199])await fetch(`http://127.0.0.1:${port}`,{signal:AbortSignal.timeout(2000)});
+const app=initializeApp({projectId:'demo-buffalo',storageBucket:bucket});
+const auth=getAuth(app),db=getFirestore(app),base='http://localhost:3037';
+const prefix=`pp-integration-${randomUUID().slice(0,8)}`;
+const checkout='/Users/jacobrhinehart/Desktop/bp-pp-integration';
+const revision=()=>execFileSync('git',['rev-parse','HEAD'],{cwd:checkout,encoding:'utf8'}).trim();
+const changes=()=>execFileSync('git',['diff','--name-only'],{cwd:checkout,encoding:'utf8'}).trim().split('\n').filter(Boolean);
+const result={prefix,startedAt:new Date().toISOString(),revision:process.env.PP_REVISION??revision(),workingTreeChangesAtStart:changes(),node:process.version,checks:[],failures:[],cleanup:[]};
+const users=[],roots=[],storagePaths=[],clientApps=[];const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jBuoAAAAASUVORK5CYII=','base64');
+async function userStorage(u){const client=initializeClientApp({apiKey:'fake-key',projectId:'demo-buffalo',storageBucket:bucket},`${prefix}-${u.uid}-client`);clientApps.push(client);const ca=getClientAuth(client);connectAuthEmulator(ca,'http://127.0.0.1:9099',{disableWarnings:true});await signInWithEmailAndPassword(ca,u.email,'IntegrationFixture1!');const store=getClientStorage(client);connectStorageEmulator(store,'127.0.0.1',9199);store.maxUploadRetryTime=10000;store.maxOperationRetryTime=10000;return store;}
+async function uploadAvatar(u){const store=await userStorage(u),path=`profile_images/${u.uid}/avatar`;storagePaths.push(path);const target=storageRef(store,path);await uploadBytes(target,png,{contentType:'image/png'});return {store,target,path,url:await getDownloadURL(target)}} let orgId,slug,project,token,ownerToken,memberToken,adminToken,engagement,workEntry;
+const persist=()=>writeFileSync(`/tmp/${prefix}-results.json`,JSON.stringify(result,null,2));persist();console.log(`START ${prefix} at ${result.revision}`);
+const check=(name,actual,expected)=>{assert.deepEqual(actual,expected,name);result.checks.push(name);console.log(`PASS ${name}`)};
+async function req(path,{body,method=body?'POST':'GET',actor=token,headers={},redirect='follow'}={}){
+ for(let attempt=0;attempt<3;attempt++){
+  const res=await fetch(`${base}${path}`,{method,headers:{'Content-Type':'application/json',...headers,...(actor?{Authorization:`Bearer ${actor}`}:{})},...(body?{body:JSON.stringify(body)}:{}),redirect,signal:AbortSignal.timeout(90000)});
+  const text=await res.text();let data;try{data=JSON.parse(text)}catch{data=text}
+  const retryAfter=Number(res.headers.get('retry-after'));
+  if(res.status===429&&attempt<2&&Number.isFinite(retryAfter)&&retryAfter>=0&&retryAfter<=60){
+   result.rateLimitBackoffs??=[];result.rateLimitBackoffs.push({path:path.split('?')[0],method,status:429,retryAfterSeconds:retryAfter,observedAt:new Date().toISOString()});persist();console.log(`BACKOFF ${method} ${path.split('?')[0]} HTTP429 Retry-After ${retryAfter}s`);await new Promise(resolve=>setTimeout(resolve,retryAfter*1000+150));continue;
+  }
+  return {status:res.status,data,cache:res.headers.get('cache-control'),location:res.headers.get('location'),csp:res.headers.get('content-security-policy')};
+ }
+ throw new Error('Unexpected bounded retry exhaustion');
+}
+async function expect(name,path,options={},status=200){const r=await req(path,options);check(`${name} HTTP ${status}`,r.status,status);return r.data;}
+async function signIn(email,password='IntegrationFixture1!'){
+ const r=await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=fake-key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});const b=await r.json();assert.ok(b.idToken,JSON.stringify(b));return b.idToken;
+}
+async function user(label,verified=true){const uid=`${prefix}-${label}`,email=`${uid}@example.test`;await auth.createUser({uid,email,password:'IntegrationFixture1!',emailVerified:verified});users.push(uid);const actor=await signIn(email);await expect(`create ${label} profile`,'/api/builder',{actor,body:{name:`Fictional ${label}`,handle:uid,track:'builder',mode:'solo',skipDefaultProject:true}},201);const profile=(await expect(`read created ${label} profile`,'/api/builder/me',{actor})).builder;return {uid,email,actor,handle:profile.handle};}
+async function section(name,fn){try{await fn()}catch(e){result.failures.push({section:name,error:e.stack});console.log(`FAIL ${name}: ${e.message}`)}finally{persist()}}
+let owner,builder,member;
+try{
+ owner=await user('owner');ownerToken=owner.actor;builder=await user('builder');token=builder.actor;member=await user('member');memberToken=member.actor;
+ await section('profile fields',async()=>{
+  const fields={bio:'Built a fictional sensor board for local HTTP checks.',socialLinks:{website:'https://example.test/fictional'},theme:'lake',openTo:['hiring','collab'],availability:'freelance',targetRoles:['Hardware builder'],school:'Fictional Buffalo School',gradYear:2027,aiTools:['claude','cursor'],metricLabel:'Boards tested',metricValue:'3',showInDirectory:true,logVisible:true,discovery:{enabled:true,allowedOrgTypes:['recruiter'],searchableFields:{skills:true,school:true,location:true,graduationYear:true,metrics:true}}};
+  await expect('edit full profile','/api/builder',{method:'PUT',body:fields});
+  const read=await expect('read own profile','/api/builder/me');for(const [key,value]of Object.entries(fields))check(`persist ${key}`,read.builder[key==='school'?'schoolName':key],value);
+  await expect('reject invalid theme','/api/builder',{method:'PUT',body:{theme:'bogus'}},400);
+  await expect('public profile publication','/api/builder',{method:'PUT',body:{privacy:'public'}});
+ });
+ await section('avatar scoped storage upload read remove',async()=>{
+  const avatar=await uploadAvatar(builder);check('owner reads uploaded avatar bytes',Buffer.from(await getBytes(avatar.target)),png);
+  const downloaded=await fetch(avatar.url);check('projected avatar download URL',downloaded.status,200);check('avatar download content',Buffer.from(await downloaded.arrayBuffer()),png);
+  await expect('save uploaded avatar URL','/api/builder',{method:'PUT',body:{avatarUrl:avatar.url}});check('avatar URL persisted',(await expect('read avatar profile','/api/builder/me')).builder.avatarUrl,avatar.url);
+  const wrongOwnerStore=await userStorage(member);let denied=false;try{await uploadBytes(storageRef(wrongOwnerStore,avatar.path),png,{contentType:'image/png'})}catch(e){denied=e.code==='storage/unauthorized'}check('other user avatar overwrite denied',denied,true);
+  await expect('remove avatar from profile','/api/builder',{method:'PUT',body:{avatarUrl:''}});check('avatar field removed',(await expect('read removed avatar','/api/builder/me')).builder.avatarUrl??'','');
+  await deleteObject(avatar.target);check('owner deletes scoped avatar object',(await getAdminStorage(app).bucket(bucket).file(avatar.path).exists())[0],false);
+ });
+ await section('project input',async()=>{project=(await expect('create project','/api/builder/projects',{body:{title:'Fictional soldered sensor',description:'Soldering a sensor board for prototype delivery.',privacy:'public',stage:'building'}},201)).project;check('created project persisted',(await expect('list projects','/api/builder/projects')).projects.some(p=>p.id===project.id),true)});
+ await section('shown skills privacy',async()=>{
+  assert.ok(project);const ref=db.collection('builders').doc(builder.uid);const now=new Date();
+  workEntry=(await expect('log own work entry','/api/builder/work-entries',{body:{title:'Soldered the sensor onto the board',projectId:project.id,visibility:'public'}},201)).entry;check('work log persisted',(await expect('read own work log','/api/builder/work-entries?own=1')).entries.some(e=>e.id===workEntry.id),true);
+  const own=await expect('read skill suggestions','/api/builder/skills');check('soldering suggested',JSON.stringify(own).includes('soldering'),true);
+  await expect('confirm soldering','/api/builder/skills',{body:{action:'confirm',skill:'soldering'}});
+  const packet=()=>req(`/b/${builder.handle}/json`,{actor:null});
+  const initialPacket=await packet();check('public packet HTTP 200',initialPacket.status,200);check('only me hides skill',initialPacket.data.shownSkills.length,0);
+  await expect('publish skill audience','/api/builder/skills',{body:{action:'set-audiences',skill:'soldering',audiences:[{kind:'profile'}]}});
+  check('public skill evidence',(await packet()).data.shownSkills[0].evidence[0].line,'Soldered the sensor onto the board');await expect('set only-me audience explicitly','/api/builder/skills',{body:{action:'set-audiences',skill:'soldering',audiences:[]}});check('only-me audience retracts public skill',(await packet()).data.shownSkills.length,0);await expect('restore published skill audience','/api/builder/skills',{body:{action:'set-audiences',skill:'soldering',audiences:[{kind:'profile'}]}});await expect('anonymous skill write denied','/api/builder/skills',{actor:null,body:{action:'confirm',skill:'soldering'}},401);
+  const ledger=ref.collection('skillLedger').doc('current');const before=(await ledger.get()).updateTime.toMillis();await expect('read skills twice 1','/api/builder/skills');await expect('read skills twice 2','/api/builder/skills');check('reads do not mutate ledger',(await ledger.get()).updateTime.toMillis(),before);
+  await expect('privatize evidence source',`/api/builder/work-entries/${workEntry.id}`,{method:'PATCH',body:{visibility:'private'}});check('privatization retracts public evidence',(await packet()).data.shownSkills.length,0);
+  await expect('restore evidence source',`/api/builder/work-entries/${workEntry.id}`,{method:'PATCH',body:{visibility:'public'}});
+  await ref.collection('projects').doc(project.id).update({privacy:'private',collaboratorIds:[member.uid]});
+  await expect('community audience','/api/builder/skills',{body:{action:'set-audiences',skill:'soldering',audiences:[{kind:'community'}]}});
+  check('anonymous community denied',(await packet()).data.shownSkills.length,0);
+  const admitted=await req(`/b/${builder.handle}/json`,{actor:memberToken});check('project collaborator sees community skill',admitted.data.shownSkills.length,1);check('member response no-store',admitted.cache,'private, no-store');
+  await ref.collection('projects').doc(project.id).update({collaboratorIds:[]});check('collaborator removal retracts skill',(await req(`/b/${builder.handle}/json`,{actor:memberToken})).data.shownSkills.length,0);
+  await ref.collection('projects').doc(project.id).update({privacy:'public'});await expect('community audience for room','/api/builder/skills',{body:{action:'set-audiences',skill:'soldering',audiences:[{kind:'community'}]}});
+  const secretMatch=config.match(/^COHORT_INTEREST_ID_SECRET=(.*)$/m);const roomSecret=secretMatch?.[1]||'buffalo-open-cohorts-test-emulator-key-only';
+  const interests=[builder,member].map(u=>db.collection('cohortInterest').doc(`ci_${createHmac('sha256',roomSecret).update(u.email.toLowerCase()).digest('hex')}`));
+  roots.push(...interests);for(let i=0;i<interests.length;i++)await interests[i].set({email:[builder,member][i].email,status:'pending'});
+  check('pending weekly room does not admit skill',(await req(`/b/${builder.handle}/json`,{actor:memberToken})).data.shownSkills.length,0);
+  await interests[0].update({status:'active'});check('one pending weekly room member denied',(await req(`/b/${builder.handle}/json`,{actor:memberToken})).data.shownSkills.length,0);
+  await interests[1].update({status:'active'});check('confirmed weekly room admits community skill',(await req(`/b/${builder.handle}/json`,{actor:memberToken})).data.shownSkills.length,1);
+  await interests[1].update({status:'unsubscribed'});check('weekly room departure retracts skill',(await req(`/b/${builder.handle}/json`,{actor:memberToken})).data.shownSkills.length,0);
+  await expect('restore profile audience','/api/builder/skills',{body:{action:'set-audiences',skill:'soldering',audiences:[{kind:'profile'}]}});
+ });
+ await section('profile link private rotation',async()=>{
+  const linked=await expect('set profile link privacy','/api/builder/me/privacy',{body:{privacy:'link'}});assert.ok(linked.shareToken);result.checks.push('link token returned only to owner');
+  check('link profile anonymous denied',(await req(`/b/${builder.handle}/json`,{actor:null})).status,404);
+  let admitted=await req(`/b/${builder.handle}/json?token=${linked.shareToken}`,{actor:null});check('link profile correct token admitted',admitted.status,200);check('link profile shows public skill source',admitted.data.shownSkills.length,1);check('link profile no shared cache',admitted.cache,'private, no-store');
+  const replaced=await expect('rotate profile token','/api/builder/me/privacy',{method:'PATCH'});check('token rotation replaces credential',replaced.shareToken!==linked.shareToken,true);check('old profile token denied',(await req(`/b/${builder.handle}/json?token=${linked.shareToken}`,{actor:null})).status,404);
+  await expect('make profile private','/api/builder/me/privacy',{body:{privacy:'private'}});check('private profile token denied',(await req(`/b/${builder.handle}/json?token=${replaced.shareToken}`,{actor:null})).status,404);await expect('owner preview private profile','/api/builder/me/profile-preview');await expect('restore public profile','/api/builder/me/privacy',{body:{privacy:'public'}});
+ });
+ await section('organization add approval activation',async()=>{
+  const name=`${prefix} Fictional Workshop`;const added=await expect('organization add','/api/organizations/requests',{actor:ownerToken,body:{name,website:'https://example.test/workshop',reason:'I operate this fictional workshop for local acceptance checks.'}},201);
+  const pending=await db.collection('organizationClaimRequestsV1').doc(added.requestId).get();orgId=pending.data().organizationId;slug=pending.data().organizationSlug;
+  roots.push(db.collection('organizationsV2').doc(orgId),db.collection('organizationClaimRequestsV1').doc(added.requestId),db.collection('organizationSlugClaims').doc(slug));
+  check('pending organization hidden',(await req(`/api/organizations/${orgId}`,{actor:null})).status,404);
+  adminToken=await signIn('dev@buffaloprojects.test','BuffaloDev1');await expect('admin approves org','/api/admin/organization-claims/'+added.requestId,{actor:adminToken,body:{decision:'approve',reason:'Synthetic local acceptance only.'}});
+  let managed=await expect('owner workspace grant',`/api/manage/organizations/${orgId}`,{actor:ownerToken});check('approved role owner',managed.role,'owner');
+  const activate=await expect('owner activates org',`/api/manage/organizations/${orgId}/activate`,{actor:ownerToken,body:{schemaVersion:1,expectedRevision:managed.organization.revision,reason:'Local fixture activation',authoredDescription:'A fictional sensor workshop.'}});check('activated lifecycle',activate.organization.lifecycle,'active');
+  check('activated org public',(await req(`/api/organizations/${orgId}`,{actor:null})).status,200);
+  await auth.updateUser(owner.uid,{emailVerified:false});const unverified=await signIn(owner.email);
+  await expect('unverified workspace read',`/api/manage/organizations/${orgId}`,{actor:unverified});const unverifiedTeam=await expect('unverified team read',`/api/manage/organizations/${orgId}/team`,{actor:unverified});check('unverified team cannot manage',unverifiedTeam.canManage,false);check('unverified team invitation secrets hidden',unverifiedTeam.invitations,[]);check('unverified team still shows roles',unverifiedTeam.members.some(m=>m.role==='owner'),true);
+  await expect('unverified write denied',`/api/manage/organizations/${orgId}`,{actor:unverified,method:'PATCH',body:{schemaVersion:1,expectedRevision:activate.revision,reason:'Denied fixture write',authoredDescription:'Should not write'}},403);
+  await auth.updateUser(owner.uid,{emailVerified:true});ownerToken=await signIn(owner.email);
+ });
+ await section('invite resend acceptance',async()=>{
+  assert.ok(orgId);let managed=await expect('workspace before invitation',`/api/manage/organizations/${orgId}`,{actor:ownerToken});
+  const first=await expect('invite fictional member',`/api/manage/organizations/${orgId}/team`,{actor:ownerToken,body:{action:'invite',email:member.email,role:'steward',expectedRevision:managed.organization.revision}});check('email reports unconfigured',first.emailDelivery,'not_configured');
+  const second=await expect('resend invitation',`/api/manage/organizations/${orgId}/team`,{actor:ownerToken,body:{action:'resend-invitation',invitationId:first.invitation.id,expectedRevision:first.revision}});check('resend rotates token',second.token!==first.token,true);
+  const old=await req(`/api/manage/organizations/${orgId}/invitation`,{actor:memberToken,body:{invitationId:first.invitation.id,token:first.token,accept:true}});check('old invite denied',old.status>=400,true);
+  await expect('accept copied invitation',`/api/manage/organizations/${orgId}/invitation`,{actor:memberToken,body:{invitationId:second.invitation.id,token:second.token,accept:true}});
+  check('accepted steward workspace',(await expect('member workspace',`/api/manage/organizations/${orgId}`,{actor:memberToken})).role,'steward');
+ });
+ await section('brief snapshot and match',async()=>{
+  assert.ok(orgId);const path=`/api/manage/organizations/${orgId}/offerings`;const fields={title:'Soldered sensor prototype',kind:'project',description:'Soldering a sensor board prototype for the workshop.',audience:'Fictional hardware builders',action:'Inquire',url:'https://example.test/brief',deadline:null,maintainerId:null};
+  let offering=(await expect('save draft brief',path,{actor:ownerToken,body:{action:'save',expectedRevision:0,fields}})).offering;
+  offering=(await expect('publish brief',path,{actor:ownerToken,body:{action:'publish',id:offering.id,expectedRevision:offering.revision}})).offering;
+  globalThis.offeringId=offering.id;
+  const edited={...fields,title:'PRIVATE DRAFT REPLACEMENT',description:'Private draft words'};await expect('edit published offering draft',path,{actor:ownerToken,body:{action:'save',id:offering.id,expectedRevision:offering.revision,fields:edited}});
+  const briefs=await expect('read matched brief','/api/builder/briefs');const match=briefs.matches.find(m=>m.organizationId===orgId);assert.ok(match,JSON.stringify(briefs));result.checks.push('published brief matches builder');check('match uses public snapshot title',match.title,fields.title);check('brief quotes confirmed skill evidence',match.shownSkill?.workLine,'Soldered the sensor onto the board');check('brief quotes published brief words',[fields.title,fields.description,fields.audience].includes(match.shownSkill?.briefQuote),true);check('match links to proposal',match.path,`/app/connect/${encodeURIComponent(orgId)}?offering=${encodeURIComponent(offering.id)}`);
+ });
+ await section('engagement complete outcome',async()=>{
+  assert.ok(orgId&&project&&globalThis.offeringId);const builderPath='/api/building/engagements',orgPath=`/api/manage/organizations/${orgId}/engagements`;
+  const b=async(action,extra={})=>(await expect(`builder ${action}`,builderPath,{body:{action,id:engagement.id,expectedRevision:engagement.revision,...extra}})).engagement;
+  const o=async(action,extra={})=>(await expect(`org ${action}`,orgPath,{actor:ownerToken,body:{action,id:engagement.id,expectedRevision:engagement.revision,...extra}})).engagement;
+  engagement=(await expect('propose published brief',builderPath,{body:{action:'propose',organizationId:orgId,project:{ownerId:builder.uid,projectId:project.id},role:'requester',offeringId:globalThis.offeringId,message:'Build the sensor prototype',showCredit:false}})).engagement;
+  check('proposal keeps published brief snapshot',engagement.brief.title,'Soldered sensor prototype');
+  engagement=await o('confirm',{showCredit:false});check('confirmed engagement',engagement.state,'active');
+  engagement=await b('update',{text:'Wired the fictional prototype'});engagement=await b('deliver',{text:'Prototype assembled',url:'https://example.test/delivery'});check('delivered engagement',engagement.state,'delivered');
+  engagement=await o('request_changes',{note:'Tighten the fictional wire'});check('changes requested returns active',engagement.state,'active');
+  engagement=await b('deliver',{text:'Requested change completed',url:'https://example.test/delivery-v2'});engagement=await o('accept',{showCredit:false});check('accepted engagement',engagement.state,'accepted');
+  const packet=()=>req(`/b/${builder.handle}/json`,{actor:null});check('no credit before consent',(await packet()).data.organizationCredits.length,0);
+  engagement=await b('credit',{show:true});check('one-sided credit stays hidden',(await packet()).data.organizationCredits.length,0);
+  engagement=await o('credit',{show:true});check('both-sided public profile credit',(await packet()).data.organizationCredits.length,1);
+  const org=await req(`/api/organizations/${orgId}`,{actor:null});check('public org JSON credit projection',org.data.organizationCredits.some(c=>c.id===engagement.id),true);check('org JSON credit cache no-store',org.cache,'no-store');const orgPage=await req(`/organizations/${slug}`,{actor:null});check('public org page credit',JSON.stringify(orgPage.data).includes(project.title),true);
+  const projectPage=await req(`/b/${builder.handle}/${project.slug??project.id}`,{actor:null});check('project public page credit',JSON.stringify(projectPage.data).includes('Built for'),true);
+  await expect('privatize credited project',`/api/builder/projects/${project.id}`,{method:'PATCH',body:{privacy:'private'}});check('source withdrawal hides profile credit',(await packet()).data.organizationCredits.length,0);check('source withdrawal hides org JSON credit',(await req(`/api/organizations/${orgId}`,{actor:null})).data.organizationCredits.length,0);
+  await expect('restore credited project',`/api/builder/projects/${project.id}`,{method:'PATCH',body:{privacy:'public'}});engagement=await b('credit',{show:false});check('credit withdrawal removes public credit',(await packet()).data.organizationCredits.length,0);check('credit withdrawal removes org JSON credit',(await req(`/api/organizations/${orgId}`,{actor:null})).data.organizationCredits.length,0);
+ });
+ await section('co-owner public URL organization connection',async()=>{
+  try{assert.ok(project&&orgId&&engagement);await expect('publish coowner profile','/api/builder/me/privacy',{actor:memberToken,body:{privacy:'public'}});
+  await db.collection('builders').doc(builder.uid).collection('projects').doc(project.id).update({coOwnerIds:[member.uid]});
+  await expect('coowner opts project onto page',`/api/builder/projects/${project.id}/ownership`,{actor:memberToken,method:'PATCH',body:{hidden:false,contribution:'Fictional board assembly'}});
+  engagement=(await expect('restore accepted credit for coowner read','/api/building/engagements',{body:{action:'credit',id:engagement.id,expectedRevision:engagement.revision,show:true}})).engagement;
+  const coownerUrl=`${base}/b/${member.handle}/${project.slug??project.id}`;
+  const page=await req(`/b/${member.handle}/${project.slug??project.id}`,{actor:null});check('coowner project public URL admitted',page.status,200);check('coowner project page keeps accepted credit',page.data.includes('Built for'),true);
+  const coPacket=await req(`/b/${member.handle}/json`,{actor:null});check('coowner JSON keeps project credit',coPacket.data.organizationCredits.some(c=>c.id===engagement.id),true);await expect('privatize storage owner profile for coowner URL case','/api/builder/me/privacy',{body:{privacy:'private'}});const privateHomePacket=await req(`/b/${member.handle}/json`,{actor:null});const publicCredit=privateHomePacket.data.organizationCredits.find(c=>c.id===engagement.id);assert.ok(publicCredit);result.checks.push('coowner credit survives storage profile privacy');const publicProjectPath=new URL(publicCredit.project.pageUrl).pathname;check('coowner credit uses admitted public profile path',publicProjectPath,`/b/${member.handle}/${project.slug??project.id}`);check('coowner credit link still opens with storage owner private',(await req(publicProjectPath,{actor:null})).status,200);
+  let support=(await expect('organization proposes via coowner URL',`/api/manage/organizations/${orgId}/engagements`,{actor:ownerToken,body:{action:'propose',projectUrl:coownerUrl,role:'host',message:'Fictional prototype support',showCredit:true}})).engagement;
+  check('pasted coowner URL resolves storage owner',support.ownerId,builder.uid);check('pasted coowner URL resolves canonical project',support.projectId,project.id);
+  support=(await expect('coowner confirms organization proposal','/api/building/engagements',{actor:memberToken,body:{action:'confirm',id:support.id,expectedRevision:support.revision,showCredit:true}})).engagement;
+  await expect('storage owner removes coowner',`/api/builder/projects/${project.id}/co-owners?uid=${member.uid}`,{method:'DELETE'});
+  const deniedFormer=await req(`/b/${member.handle}/${project.slug??project.id}`,{actor:null});writeFileSync(`/tmp/${prefix}-former-coowner-response.html`,deniedFormer.data);check('former coowner public project URL denied with canonical Next notFound',[200,404].includes(deniedFormer.status)&&deniedFormer.data.includes('Project Not Found')&&deniedFormer.data.includes('NEXT_HTTP_ERROR_FALLBACK;404'),true);check('former coowner page hides source title',deniedFormer.data.includes(project.title),false);check('former coowner page hides work line',deniedFormer.data.includes('Soldered the sensor onto the board'),false);check('former coowner page hides credit',deniedFormer.data.includes('Built for'),false);check('former coowner page hides project structured data',deniedFormer.data.includes('application/ld+json'),false);
+  await expect('organization rejects former coowner URL',`/api/manage/organizations/${orgId}/engagements`,{actor:ownerToken,body:{action:'propose',projectUrl:coownerUrl,role:'user',message:'Former URL should be denied',showCredit:false}},422);
+  await expect('former coowner command denied','/api/building/engagements',{actor:memberToken,body:{action:'credit',id:support.id,expectedRevision:support.revision,show:false}},403);
+ }finally{await expect('restore storage owner public profile','/api/builder/me/privacy',{body:{privacy:'public'}})}
+ });
+ await section('organization offering redirects deadlines corrections embeds',async()=>{
+  assert.ok(orgId&&globalThis.offeringId);const path=`/api/manage/organizations/${orgId}/offerings`,ref=db.collection('organizationsV2').doc(orgId);
+  let followed=await req(`/api/organizations/${orgId}/offerings/${globalThis.offeringId}/go`,{actor:null,redirect:'manual'});check('offering redirect status',followed.status,303);check('offering redirects published URL',followed.location,'https://example.test/brief');check('offering click persisted',(await ref.collection('offerings').doc(globalThis.offeringId).get()).data().clicks,1);
+  let expired=(await expect('save expired offering',path,{actor:ownerToken,body:{action:'save',expectedRevision:0,fields:{title:'Expired fictional event',kind:'event',description:'Fictional deadline fixture',audience:'Local fixtures',action:'Register',url:'https://example.test/expired',deadline:'2020-01-01T00:00:00.000Z',maintainerId:null}}})).offering;
+  await expect('expired offering publication denied',path,{actor:ownerToken,body:{action:'publish',id:expired.id,expectedRevision:expired.revision}},422);expired=(await expect('save future offering',path,{actor:ownerToken,body:{action:'save',id:expired.id,expectedRevision:expired.revision,fields:{title:'Expiring fictional event',kind:'event',description:'Fictional deadline fixture',audience:'Local fixtures',action:'Register',url:'https://example.test/expired',deadline:'2099-01-01T00:00:00.000Z',maintainerId:null}}})).offering;expired=(await expect('publish future offering',path,{actor:ownerToken,body:{action:'publish',id:expired.id,expectedRevision:expired.revision}})).offering;await ref.collection('offerings').doc(expired.id).update({deadline:'2020-01-01T00:00:00.000Z','publishedFields.deadline':'2020-01-01T00:00:00.000Z'});check('expired offering cannot redirect',(await req(`/api/organizations/${orgId}/offerings/${expired.id}/go`,{actor:null,redirect:'manual'})).status,410);
+  const latestBrief=(await ref.collection('offerings').doc(globalThis.offeringId).get()).data();await expect('close published brief',path,{actor:ownerToken,body:{action:'close',id:globalThis.offeringId,expectedRevision:latestBrief.revision}});check('closed brief cannot redirect',(await req(`/api/organizations/${orgId}/offerings/${globalThis.offeringId}/go`,{actor:null,redirect:'manual'})).status,410);check('closed brief removed from matches',(await expect('read briefs after closure','/api/builder/briefs')).matches.some(m=>m.offeringId===globalThis.offeringId),false);
+  const correction=await req(`/organizations/${slug}/corrections`,{actor:null});check('correction route admitted',correction.status,200);check('correction routes owner to manage',correction.data.includes(`/manage/organizations/${orgId}`),true);check('correction routes source issue to mailto',correction.data.includes('mailto:hi@buffaloprojects.com'),true);
+  const embedPath=`/api/manage/organizations/${orgId}/embed`;let managed=await expect('read organization embed settings',embedPath,{actor:ownerToken});let configuration=(await expect('enable organization embed',embedPath,{actor:ownerToken,method:'PUT',body:{expectedOrganizationRevision:managed.revision,expectedUpdatedAt:managed.configuration?.updatedAt??null,enabled:true,allowedOrigins:['https://example.test'],theme:'light'}})).configuration;
+  roots.push(db.collection('embedConfigurationsV1').doc(`organization:${orgId}`));
+  const publicEmbed=await req(`/embed/organizations/${orgId}`,{actor:null,headers:{Origin:'https://example.test'}});check('allowed origin public embed',publicEmbed.status,200);check('public embed carries organization identity',publicEmbed.data.includes(`${prefix} Fictional Workshop`),true);check('embed cache no-store',publicEmbed.cache,'no-store');check('embed frame ancestor scoped',publicEmbed.csp.includes('https://example.test'),true);
+  check('wrong origin embed denied',(await req(`/embed/organizations/${orgId}`,{actor:null,headers:{Origin:'https://wrong.example.test'}})).status,403);
+  await expect('revoke organization embed',embedPath,{actor:ownerToken,method:'PUT',body:{expectedOrganizationRevision:managed.revision,expectedUpdatedAt:configuration.updatedAt,enabled:false,allowedOrigins:['https://example.test'],theme:'light'}});check('revoked embed denied',(await req(`/embed/organizations/${orgId}`,{actor:null,headers:{Origin:'https://example.test'}})).status,410);
+ });
+ await section('claim approved after invitation',async()=>{
+  const id=`${prefix}-claim`,claimSlug=`${prefix}-claim`,now=new Date().toISOString(),ref=db.collection('organizationsV2').doc(id);roots.push(ref,db.collection('organizationSlugClaims').doc(claimSlug));
+  await ref.set({schemaVersion:1,id,slug:claimSlug,displayName:`${prefix} Fictional Claim`,aliases:[],identityState:'reviewed',lifecycle:'active',stewardship:'unclaimed',canonicalWebsite:'https://example.test/claim',authoredDescription:'Fictional claim fixture',authoredLinks:[],createdAt:now,updatedAt:now,revision:0});
+  await db.collection('organizationSlugClaims').doc(claimSlug).set({organizationId:id,slug:claimSlug});
+  await ref.collection('grants').doc('fixture-owner').set({schemaVersion:1,id:'fixture-owner',organizationId:id,subjectId:owner.uid,subjectKind:'person',role:'owner',issuerId:owner.uid,status:'active',effectiveAt:now,expiresAt:null,revokedAt:null,createdAt:now,updatedAt:now,revision:0});
+  const claim=await expect('member claim pending',`/api/organizations/${id}/claim`,{actor:memberToken,body:{schemaVersion:1,expectedRevision:0,reason:'I operate this fictional claim fixture',evidenceUrls:['https://example.test/claim']}},201);
+  const managed=await expect('claim fixture workspace',`/api/manage/organizations/${id}`,{actor:ownerToken});
+  const invitation=await expect('invite claimant before review',`/api/manage/organizations/${id}/team`,{actor:ownerToken,body:{action:'invite',email:member.email,role:'viewer',expectedRevision:managed.organization.revision}});
+  await expect('claimant accepts before review',`/api/manage/organizations/${id}/invitation`,{actor:memberToken,body:{invitationId:invitation.invitation.id,token:invitation.token,accept:true}});
+  await expect('admin approves invited claimant',`/api/admin/organization-claims/${claim.requestId}`,{actor:adminToken,body:{decision:'approve',reason:'Local invited-claim acceptance fixture'}});
+  const grants=(await ref.collection('grants').where('subjectId','==',member.uid).get()).docs.filter(d=>d.data().status==='active');check('one active grant after invited claim approval',grants.length,1);check('claim approval upgrades viewer grant to steward',grants[0].data().role,'steward');
+  check('invited claimant workspace role',(await expect('claimant final workspace',`/api/manage/organizations/${id}`,{actor:memberToken})).role,'steward');
+ });
+ await section('account delete ownership barriers and resumable cleanup',async()=>{
+  const blocked=await req('/api/builder/me',{actor:ownerToken,method:'DELETE',headers:{'X-Confirm-Delete':owner.handle}});check('sole organization owner deletion blocked',blocked.status,409);check('organization owner transfer barrier code',blocked.data.code,'NETWORK_IDENTITY_TRANSFER_REQUIRED');check('blocked owner profile preserved',(await db.collection('builders').doc(owner.uid).get()).exists,true);
+  const deleting=await user('delete'),actor=deleting.actor;let p=(await expect('create deletion fixture project','/api/builder/projects',{actor,body:{title:'Fictional deletion project',privacy:'private'}},201)).project;const pr=db.collection('builders').doc(deleting.uid).collection('projects').doc(p.id);await pr.update({coOwnerIds:[member.uid]});
+  await expect('deletion wrong handle denied','/api/builder/me',{actor,method:'DELETE',headers:{'X-Confirm-Delete':'wrong-fictional-handle'}},400);const deletionBarrier=await req('/api/builder/me',{actor,method:'DELETE',headers:{'X-Confirm-Delete':deleting.handle}});check('shared project deletion blocked',deletionBarrier.status,409);check('shared project barrier code',deletionBarrier.data.code,'ACCOUNT_DELETION_SHARED_PROJECTS');check('blocked shared project persisted',(await pr.get()).exists,true);
+  await expect('remove deletion blocker coowner',`/api/builder/projects/${p.id}/co-owners?uid=${member.uid}`,{actor,method:'DELETE'});
+  const avatar=await uploadAvatar(deleting);await expect('deletion fixture stores avatar','/api/builder',{actor,method:'PUT',body:{avatarUrl:avatar.url}});
+  const operation=db.collection('accountDeletionOperations').doc(deleting.uid),networkOperation=db.collection('networkAccountDeletionOperations').doc(deleting.uid);roots.push(operation,networkOperation);await operation.set({uid:deleting.uid,confirmedHandle:deleting.handle,requestedAt:new Date()});await db.collection('builders').doc(deleting.uid).update({status:'deleting',deletionStartedAt:new Date()});
+  await expect('resume begun account deletion','/api/builder/me',{actor,method:'DELETE',headers:{'X-Confirm-Delete':deleting.handle}});check('deleted builder absent',(await db.collection('builders').doc(deleting.uid).get()).exists,false);check('deleted project absent',(await pr.get()).exists,false);check('deleted account avatar absent',(await getAdminStorage(app).bucket(bucket).file(avatar.path).exists())[0],false);check('deletion intent cleared',(await operation.get()).exists,false);let authMissing=false;try{await auth.getUser(deleting.uid)}catch(e){authMissing=e.code==='auth/user-not-found'}check('deleted Auth user absent',authMissing,true);check('deleted handle reservation absent',(await db.collection('handleIndex').where('uid','==',deleting.uid).get()).size,0);
+ });
+ await section('vouch optional outcome and revocation',async()=>{
+  let issued=await expect('issue vouch request','/api/builder/me/vouch-tokens',{body:{projectId:project.id,note:'You saw the fictional sensor.'}},201);await expect('witness reads request',`/api/vouch/${issued.token}`,{actor:null});
+  await expect('witness submits without outcome',`/api/vouch/${issued.token}`,{actor:null,body:{authorName:'Fictional Witness',relationship:'Prototype collaborator',contribution:'Soldered the sensor onto the board'}});
+  const received=await expect('owner reads received vouch','/api/builder/me/vouches');check('received contribution persisted',JSON.stringify(received).includes('Soldered the sensor onto the board'),true);const completed=received.vouches.find(v=>v.status==='completed');check('blank optional outcome stored null',completed.outcome,null);await expect('admin hides fictional vouch',`/api/admin/vouches/${completed.id}`,{actor:adminToken,method:'PATCH',body:{visible:false}});check('moderation hides public vouch',(await req(`/b/${builder.handle}/json`,{actor:null})).data.vouches.length,0);await expect('admin restores fictional vouch',`/api/admin/vouches/${completed.id}`,{actor:adminToken,method:'PATCH',body:{visible:true}});check('moderation visibility persisted',(await db.collection('vouches').doc(completed.id).get()).data().visible,true);check('completed project vouch public',(await req(`/b/${builder.handle}/json`,{actor:null})).data.vouches.length,1);await expect('privatize vouched project',`/api/builder/projects/${project.id}`,{method:'PATCH',body:{privacy:'private'}});check('private project retracts public vouch',(await req(`/b/${builder.handle}/json`,{actor:null})).data.vouches.length,0);await expect('restore vouched project',`/api/builder/projects/${project.id}`,{method:'PATCH',body:{privacy:'public'}});
+  issued=await expect('second vouch request','/api/builder/me/vouch-tokens',{body:{note:'Revocation fixture'}},201);
+  await expect('revoke vouch request',`/api/builder/me/vouch-tokens/${issued.token}`,{method:'DELETE'},204);check('revoked witness denied',[404,410].includes((await req(`/api/vouch/${issued.token}`,{actor:null})).status),true);check('revocation persisted',Boolean((await db.collection('vouchTokens').doc(issued.token).get()).data().revokedAt),true);
+ });
+}catch(error){result.failures.push({section:'setup-or-runtime',error:error.stack});persist()}finally{
+ result.cleanupPlannedUsers=users;result.cleanupPlannedRoots=roots.map(r=>r.path);result.cleanupPlannedStorage=storagePaths;persist();
+ try{for(const uid of users){for(const collection of ['projectEngagements','vouches','vouchTokens','organizationClaimRequestsV1']){for(const field of collection==='projectEngagements'?['ownerId']:collection==='organizationClaimRequestsV1'?['claimantSubjectId']:['builderId']){const records=await db.collection(collection).where(field,'==',uid).get();for(const doc of records.docs){await db.recursiveDelete(doc.ref);result.cleanup.push(doc.ref.path)}}}await db.recursiveDelete(db.collection('builders').doc(uid));const handles=await db.collection('handleIndex').where('uid','==',uid).get();for(const doc of handles.docs)await doc.ref.delete();try{await auth.deleteUser(uid)}catch(e){if(e.code!=='auth/user-not-found')throw e}result.cleanup.push(`builders/${uid}, handleIndex/${uid}, Auth:${uid}`)}
+ for(const path of storagePaths){const file=getAdminStorage(app).bucket(bucket).file(path);if((await file.exists())[0])await file.delete();check(`cleanup Storage ${path}`,(await file.exists())[0],false)}
+ for(const root of roots){await db.recursiveDelete(root);result.cleanup.push(root.path)}
+ for(const uid of users){for(const collection of ['projectEngagements','vouches','vouchTokens','organizationClaimRequestsV1','handleIndex']){const field=collection==='projectEngagements'?'ownerId':collection==='organizationClaimRequestsV1'?'claimantSubjectId':collection==='handleIndex'?'uid':'builderId';check(`cleanup query ${collection} ${uid}`,(await db.collection(collection).where(field,'==',uid).get()).size,0)}check(`cleanup builder ${uid}`,(await db.collection('builders').doc(uid).get()).exists,false);try{await auth.getUser(uid);throw new Error('Auth fixture remains')}catch(e){if(e.code!=='auth/user-not-found')throw e;result.checks.push(`cleanup Auth ${uid}`)}}for(const root of roots)check(`cleanup ${root.path}`,(await root.get()).exists,false);result.cleanupComplete=true;}catch(error){result.failures.push({section:'cleanup',error:error.stack});result.cleanupComplete=false;}finally{for(const client of clientApps)await deleteClientApp(client);await db.terminate();}
+ result.finishedAt=new Date().toISOString();result.revisionAtEnd=revision();result.workingTreeChangesAtEnd=changes();persist();console.log(JSON.stringify({prefix,passed:result.checks.length,failedSections:result.failures.map(f=>f.section),cleanup:result.cleanup.length,resultPath:`/tmp/${prefix}-results.json`},null,2));
+}
+process.exitCode=result.failures.length?1:0;

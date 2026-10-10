@@ -1,4 +1,8 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
+import { transporter } from "@/services/emailTransport";
+import * as rateLimit from "@/lib/rateLimit";
+
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import {
   organizationGrantFixture,
@@ -7,6 +11,18 @@ import {
 import { createOrganizationTeam, teamCommandSchema } from "./team";
 import { createOrganizationOfferings } from "./offerings";
 import { authorizeOrganizationOperation } from "./policy";
+
+beforeEach(() => {
+  vi.spyOn(transporter, "sendMail").mockResolvedValue({ rejected: [] });
+  vi.spyOn(rateLimit, "checkRateLimit").mockResolvedValue({
+    allowed: true,
+    limit: 10,
+    remaining: 9,
+    resetEpochMs: Date.now() + 3600000,
+    retryAfterSeconds: 0,
+  });
+});
+afterEach(() => vi.restoreAllMocks());
 
 const owner = { uid: "owner", email: "owner@example.org", emailVerified: true };
 const colleague = {
@@ -312,12 +328,16 @@ describe("organization offerings", () => {
       status: 410,
     });
     const corrected = await offerings.mutate(id, owner, {
-      action: "save", id: draft.id, expectedRevision: 5,
+      action: "save",
+      id: draft.id,
+      expectedRevision: 5,
       fields: { ...fields, title: "Corrected after close" },
     });
     expect(corrected.state).toBe("closed");
     expect(await offerings.list(id)).toEqual([]);
-    await expect(offerings.follow(id, draft.id)).rejects.toMatchObject({ status: 410 });
+    await expect(offerings.follow(id, draft.id)).rejects.toMatchObject({
+      status: 410,
+    });
   });
   it("rejects unrelated users, viewers, expired publication and stale edits", async () => {
     const { offerings, fixture } = setup();

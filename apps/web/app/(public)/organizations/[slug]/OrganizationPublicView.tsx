@@ -15,6 +15,7 @@ import {
   nextOccurrence,
   organizationDescription,
 } from "@/organizations/summary";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 
 export interface OrganizationSpaceLink {
   readonly displayName: string;
@@ -190,6 +191,8 @@ export function OrganizationPublicView({
   offerings = [],
   benchmarks = null,
   employerJobsHref = null,
+  credits = [],
+  connectHref = null,
 }: {
   readonly projection: OrganizationPublicProjectionV1;
   readonly spaces?: readonly OrganizationSpaceLink[];
@@ -197,6 +200,10 @@ export function OrganizationPublicView({
   readonly benchmarks?: OrganizationBenchmarks | null;
   /** The employer job collection covering these roles, when one is published. */
   readonly employerJobsHref?: string | null;
+  /** Projects both sides agreed to credit publicly. */
+  readonly credits?: readonly PublicEngagementCredit[];
+  /** Where a builder connects a project; absent in draft previews. */
+  readonly connectHref?: string | null;
 }) {
   const { organization, jobs, events, sources } = projection;
   const description = organizationDescription(projection);
@@ -334,11 +341,66 @@ export function OrganizationPublicView({
                   >
                     {offering.action} at {new URL(offering.url).hostname} →
                   </a>
+                  {offering.kind === "project" && connectHref ? (
+                    <a
+                      className={styles["relationLink"]}
+                      href={`${connectHref}?offering=${encodeURIComponent(offering.id)}`}
+                    >
+                      Take this on with a Buffalo Projects project →
+                    </a>
+                  ) : null}
                 </li>
               ))}
             </ul>
           </section>
         )}
+
+        {credits.length > 0 || connectHref ? (
+          <section
+            className={styles["section"]}
+            aria-labelledby="organization-projects"
+          >
+            <div className={styles["sectionHeader"]}>
+              <h2
+                id="organization-projects"
+                className={styles["sectionHeading"]}
+              >
+                Projects
+              </h2>
+            </div>
+            {credits.length > 0 ? (
+              <ul className={styles["relationList"]}>
+                {credits.map((credit) => (
+                  <li key={credit.id} className={styles["offeringRow"]}>
+                    <p className={styles["relationMeta"]}>
+                      {credit.label} {organization.displayName} ·{" "}
+                      {dateLabel(credit.creditedAt)}
+                    </p>
+                    <h3>
+                      {credit.projectPath ? (
+                        <Link href={credit.projectPath}>
+                          {credit.projectTitle}
+                        </Link>
+                      ) : (
+                        credit.projectTitle
+                      )}
+                    </h3>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles["relationMeta"]}>
+                No projects are credited to {organization.displayName} yet.
+              </p>
+            )}
+            {connectHref ? (
+              <a className={styles["relationLink"]} href={connectHref}>
+                Built something with {organization.displayName}? Connect your
+                project →
+              </a>
+            ) : null}
+          </section>
+        ) : null}
 
         {jobs.length > 0 ? (
           <section

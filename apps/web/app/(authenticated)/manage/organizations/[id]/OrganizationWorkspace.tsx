@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { OrganizationOfferings } from "./OrganizationOfferings";
+import { OrganizationProjects } from "./OrganizationProjects";
 import { organizationRequest } from "./organizationRequest";
 import {
   OrganizationTeam,
@@ -18,6 +19,7 @@ import {
   ORGANIZATION_SECTIONS as sections,
   useOrganizationNavigation,
 } from "@/components/workspace/OrganizationNavigation";
+import { ClientRequestError } from "@/lib/clientRequest";
 import type {
   OrganizationRecordV1,
   OrganizationPublicProjectionV1,
@@ -42,8 +44,19 @@ export function OrganizationWorkspace({
   children: ReactNode;
 }) {
   const router = useRouter();
+  const requestedSection = useSearchParams().get("section");
+  const linkedSection = sections.find(
+    (candidate) => candidate.toLowerCase() === requestedSection?.toLowerCase(),
+  );
   const { resources } = useManagedResources();
-  const [section, setSection] = useState<(typeof sections)[number]>("Overview");
+  const [section, setSection] = useState<(typeof sections)[number]>(
+    linkedSection ?? "Overview",
+  );
+  useEffect(() => {
+    if (linkedSection) {
+      setSection(linkedSection);
+    }
+  }, [linkedSection]);
   const navigationContext = useOrganizationNavigation();
   const setNavigation = navigationContext?.setNavigation;
   useEffect(() => {
@@ -59,19 +72,36 @@ export function OrganizationWorkspace({
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
-  const load = useCallback(async () => {
+  const [teamStatus, setTeamStatus] = useState("loading");
+  const [teamError, setTeamError] = useState("");
+  const loadTeam = useCallback(async () => {
+    setTeamError("");
+    setTeamStatus("loading");
+    try {
+      const team = await organizationRequest<{ members: TeamMember[] }>(
+        organization.id,
+        "team",
+      );
+      setMembers(team.members);
+      setTeamStatus("ready");
+    } catch (e) {
+      setMembers([]);
+      setTeamError(e instanceof Error ? e.message : "Couldn’t load your team.");
+      setTeamStatus(
+        e instanceof ClientRequestError && e.status === 403
+          ? "verification"
+          : "error",
+      );
+    }
+  }, [organization.id]);
+  const loadOfferings = useCallback(async () => {
     setError("");
     setStatus((current) => (current === "ready" ? current : "loading"));
     try {
-      const [offers, team] = await Promise.all([
-        organizationRequest<{ offerings: OrganizationOffering[] }>(
-          organization.id,
-          "offerings",
-        ),
-        organizationRequest<{ members: TeamMember[] }>(organization.id, "team"),
-      ]);
+      const offers = await organizationRequest<{
+        offerings: OrganizationOffering[];
+      }>(organization.id, "offerings");
       setOfferings(offers.offerings);
-      setMembers(team.members);
       setStatus("ready");
     } catch (e) {
       setError(
@@ -80,6 +110,9 @@ export function OrganizationWorkspace({
       setStatus("error");
     }
   }, [organization.id]);
+  const load = useCallback(async () => {
+    await Promise.all([loadOfferings(), loadTeam()]);
+  }, [loadOfferings, loadTeam]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -175,7 +208,7 @@ export function OrganizationWorkspace({
                 </p>
               </div>
               {canEdit && (
-                <Button onClick={() => setSection("Offerings")}>
+                <Button onClick={() => setSection("Briefs & offerings")}>
                   Manage offerings
                 </Button>
               )}
@@ -273,7 +306,7 @@ export function OrganizationWorkspace({
                   </div>
                   <Button
                     variant="secondary"
-                    onClick={() => setSection("Offerings")}
+                    onClick={() => setSection("Briefs & offerings")}
                   >
                     Review offering
                   </Button>
@@ -289,7 +322,7 @@ export function OrganizationWorkspace({
                 </p>
                 <Button
                   variant="secondary"
-                  onClick={() => setSection("Offerings")}
+                  onClick={() => setSection("Briefs & offerings")}
                 >
                   {canEdit ? "Add your first offering" : "View offerings"}
                 </Button>
@@ -351,7 +384,7 @@ export function OrganizationWorkspace({
         </>
       )}
       {status === "ready" && (
-        <div hidden={section !== "Offerings"}>
+        <div hidden={section !== "Briefs & offerings"}>
           <OrganizationOfferings
             id={organization.id}
             offerings={offerings}
@@ -361,8 +394,34 @@ export function OrganizationWorkspace({
           />
         </div>
       )}
+      {section === "Projects" && (
+        <OrganizationProjects
+          id={organization.id}
+          canAct={permissions.includes("publish")}
+        />
+      )}
       <div hidden={section !== "Information"}>{children}</div>
-      {section === "Team" && (
+      {section === "Team" && teamStatus === "loading" && (
+        <p role="status">Loading team…</p>
+      )}
+      {section === "Team" && teamStatus === "verification" && (
+        <section className={styles["section"]}>
+          <h2>Your team</h2>
+          <p>Verify your email to see the team.</p>
+          <Button variant="secondary" onClick={() => void loadTeam()}>
+            Retry team
+          </Button>
+        </section>
+      )}
+      {section === "Team" && teamStatus === "error" && (
+        <div role="alert" className={styles["notice"]}>
+          <p>{teamError}</p>
+          <Button variant="secondary" onClick={() => void loadTeam()}>
+            Retry team
+          </Button>
+        </div>
+      )}
+      {section === "Team" && teamStatus === "ready" && (
         <OrganizationTeam
           id={organization.id}
           onChanged={(record) => {

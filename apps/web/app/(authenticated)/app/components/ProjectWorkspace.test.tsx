@@ -15,11 +15,15 @@ import { useAppData } from "../hooks/useAppData";
 
 import { mockAuth } from "@/test/setup/firebase-mocks";
 
-const navigation = vi.hoisted(() => ({ push: vi.fn() }));
+const navigation = vi.hoisted(() => ({
+  push: vi.fn(),
+  searchParams: new URLSearchParams(),
+}));
 
 // oxlint-disable-next-line anti-slop/no-module-mocking -- The authored surface receives route navigation through Next's client hook.
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: navigation.push }),
+  useSearchParams: () => navigation.searchParams,
 }));
 
 // oxlint-disable-next-line anti-slop/no-module-mocking -- This focused surface test supplies an already-authorized application read without exercising HTTP.
@@ -27,7 +31,14 @@ vi.mock("../hooks/useAppData", () => ({ useAppData: vi.fn() }));
 
 const mockedUseAppData = vi.mocked(useAppData);
 const originalAuthUser = mockAuth.currentUser;
-const fetchSpy = vi.spyOn(globalThis, "fetch");
+const fetchSpy = vi.fn<typeof fetch>();
+const httpSpy = vi
+  .spyOn(globalThis, "fetch")
+  .mockImplementation((input, init) =>
+    String(input).startsWith("/api/building/engagements")
+      ? Promise.resolve(Response.json({ engagements: [] }))
+      : fetchSpy(input, init),
+  );
 
 // The workspace also reads the Project brief for the Goals view; these tests
 // count only the record and Project-detail requests they exercise.
@@ -76,6 +87,7 @@ function appData(
     builder: {
       uid: viewerId,
       name: "Jordan Builder",
+      handle: "jordan",
       email: "jordan@example.com",
       privacy: "private" as const,
     },
@@ -95,6 +107,7 @@ function appData(
 describe("ProjectWorkspace authored Work surface", () => {
   beforeEach(() => {
     navigation.push.mockClear();
+    navigation.searchParams = new URLSearchParams();
     mockedUseAppData.mockReset();
     fetchSpy.mockReset();
     mockAuth.currentUser = {
@@ -109,10 +122,10 @@ describe("ProjectWorkspace authored Work surface", () => {
   });
 
   afterAll(() => {
-    fetchSpy.mockRestore();
+    httpSpy.mockRestore();
   });
 
-  it("renders the Project-scoped Work projection without dead attachment or vouch controls", () => {
+  it("makes the Project sections findable and keeps the vouch request in its section", async () => {
     mockedUseAppData.mockReturnValue(appData("owner-1"));
 
     render(<ProjectWorkspace projectId="project-1" />);
@@ -121,11 +134,30 @@ describe("ProjectWorkspace authored Work surface", () => {
       screen.getByRole("heading", { level: 1, name: "Neighborhood tool" }),
     ).toBeVisible();
     expect(screen.getAllByText("Tested the first flow")).toHaveLength(2);
-    expect(screen.getByText("Current ask")).toBeVisible();
+    expect(
+      screen.getByRole("tablist", { name: "Project sections" }),
+    ).toBeVisible();
+    expect(screen.getByRole("tab", { name: "Project Log" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("tab", { name: "Asks" }));
+    expect(screen.getByText(project.currentAsk)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Edit ask" })).toBeVisible();
+    await user.click(screen.getByRole("tab", { name: "Organizations" }));
+    expect(
+      screen.getByRole("heading", { name: "Organizations" }),
+    ).toBeVisible();
+    await user.click(screen.getByRole("tab", { name: "Vouches" }));
     expect(screen.queryByRole("button", { name: "File" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Screenshot" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Request vouch" })).toBeNull();
     expect(screen.queryByText("What can wait")).toBeNull();
+    // The live vouch request replaces the old dead link for owners.
+    expect(
+      screen.getByRole("button", { name: "Ask for a vouch" }),
+    ).toBeVisible();
   });
 
   it("renders collaborator reads without owner mutation controls", () => {
@@ -141,6 +173,91 @@ describe("ProjectWorkspace authored Work surface", () => {
     expect(screen.queryByRole("button", { name: "Edit project" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Publish" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Add to record" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Ask for a vouch" }),
+    ).toBeNull();
+  });
+
+  it("keeps a draft log entry while visiting relationship sections", async () => {
+    mockedUseAppData.mockReturnValue(appData("owner-1"));
+    const user = userEvent.setup();
+    render(<ProjectWorkspace projectId="project-1" />);
+    await user.type(
+      screen.getByRole("textbox", { name: "Add to record" }),
+      "An unfinished update",
+    );
+    await user.click(screen.getByRole("tab", { name: "Vouches" }));
+    await user.click(screen.getByRole("button", { name: "Ask for a vouch" }));
+    await user.type(
+      screen.getByLabelText("Note for your witness (optional)"),
+      "About the demo",
+    );
+    await user.click(screen.getByRole("tab", { name: "Project Log" }));
+    expect(screen.getByRole("textbox", { name: "Add to record" })).toHaveValue(
+      "An unfinished update",
+    );
+    await user.click(screen.getByRole("tab", { name: "Vouches" }));
+    expect(
+      screen.getByLabelText("Note for your witness (optional)"),
+    ).toHaveValue("About the demo");
+  });
+
+  it("shows collaborator relationship sections without mutation controls", async () => {
+    mockedUseAppData.mockReturnValue(appData("collaborator-1", true));
+    const user = userEvent.setup();
+    render(<ProjectWorkspace projectId="project-1" />);
+    await user.click(screen.getByRole("tab", { name: "Asks" }));
+    expect(screen.getByText(project.currentAsk)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Edit ask" })).toBeNull();
+    await user.click(screen.getByRole("tab", { name: "Vouches" }));
+    expect(
+      screen.getByText(/A Project Owner or co-owner can request a vouch/),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Ask for a vouch" }),
+    ).toBeNull();
+  });
+
+  it("opens a linked section and responds when its URL selection changes", () => {
+    mockedUseAppData.mockReturnValue(appData("owner-1"));
+    navigation.searchParams = new URLSearchParams("section=organizations");
+    const { rerender } = render(<ProjectWorkspace projectId="project-1" />);
+    expect(screen.getByRole("tab", { name: "Organizations" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    navigation.searchParams = new URLSearchParams("section=vouches");
+    rerender(<ProjectWorkspace projectId="project-1" />);
+    expect(
+      screen.getByRole("button", { name: "Ask for a vouch" }),
+    ).toBeVisible();
+    navigation.searchParams = new URLSearchParams("section=log");
+    rerender(<ProjectWorkspace projectId="project-1" />);
+    expect(screen.getByRole("tab", { name: "Project Log" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    navigation.searchParams = new URLSearchParams("section=unknown");
+    rerender(<ProjectWorkspace projectId="project-1" />);
+    expect(screen.getByRole("tab", { name: "Project Log" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  it("falls back to Project Log when a linked Goals section is unavailable", async () => {
+    mockedUseAppData.mockReturnValue(appData("owner-1"));
+    navigation.searchParams = new URLSearchParams("section=goals");
+    fetchSpy.mockResolvedValue(
+      Response.json({ error: "Not enabled" }, { status: 403 }),
+    );
+    render(<ProjectWorkspace projectId="project-1" />);
+    await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
+    expect(screen.queryByRole("tab", { name: "Goals" })).toBeNull();
+    expect(screen.getByRole("tab", { name: "Project Log" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 
   it("shows a loading status while the Project read is pending", () => {
@@ -252,6 +369,85 @@ describe("ProjectWorkspace authored Work surface", () => {
     expect(data.fetchData).toHaveBeenCalledOnce();
   });
 
+  it("saves link sharing through the Project API and exposes the returned credential", async () => {
+    const data = appData("owner-1");
+    mockedUseAppData.mockReturnValue(data);
+    fetchSpy.mockImplementation(async () =>
+      Response.json({ shareToken: "fixture-project-token" }),
+    );
+    const user = userEvent.setup();
+    const { rerender } = render(<ProjectWorkspace projectId="project-1" />);
+    await user.click(screen.getByRole("button", { name: "Change sharing" }));
+    await user.selectOptions(
+      screen.getByLabelText("Who can see this project?"),
+      "link",
+    );
+    await user.click(screen.getByRole("button", { name: "Save Project" }));
+    await waitFor(() => expect(workspaceCalls()).toHaveLength(1));
+    expect(JSON.parse(String(workspaceCalls()[0]?.[1]?.body))).toEqual({
+      title: project.title,
+      description: project.description,
+      privacy: "link",
+    });
+    await waitFor(() => expect(data.fetchData).toHaveBeenCalledOnce());
+    mockedUseAppData.mockReturnValue({
+      ...data,
+      projects: [{ ...project, privacy: "link" }],
+    });
+    rerender(<ProjectWorkspace projectId="project-1" />);
+    const shareLink = screen.getByRole("textbox", {
+      name: "Project share link",
+    });
+    expect(shareLink).toHaveValue(
+      `${window.location.origin}/b/jordan/neighborhood-tool?token=fixture-project-token`,
+    );
+    expect(shareLink).toHaveAttribute("readonly");
+    const copy = vi.spyOn(navigator.clipboard, "writeText");
+    await user.click(screen.getByRole("button", { name: "Copy project link" }));
+    expect(copy).toHaveBeenCalledWith(
+      `${window.location.origin}/b/jordan/neighborhood-tool?token=fixture-project-token`,
+    );
+  });
+
+  it("leaves sharing editable when the saved link credential cannot be confirmed", async () => {
+    const data = appData("owner-1");
+    mockedUseAppData.mockReturnValue(data);
+    fetchSpy.mockResolvedValue(Response.json({}));
+    const user = userEvent.setup();
+    render(<ProjectWorkspace projectId="project-1" />);
+    await user.click(screen.getByRole("button", { name: "Change sharing" }));
+    await user.selectOptions(
+      screen.getByLabelText("Who can see this project?"),
+      "link",
+    );
+    await user.click(screen.getByRole("button", { name: "Save Project" }));
+    await waitFor(() => expect(data.fetchData).toHaveBeenCalledOnce());
+    expect(
+      screen.getByRole("region", { name: "Edit Project details" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("textbox", { name: "Project share link" }),
+    ).toBeNull();
+    expect(screen.getByRole("button", { name: "Save Project" })).toBeEnabled();
+  });
+
+  it("preserves an existing encrypted Project sharing choice", async () => {
+    const data = appData("owner-1");
+    mockedUseAppData.mockReturnValue({
+      ...data,
+      projects: [{ ...project, privacy: "encrypted" }],
+    });
+    const user = userEvent.setup();
+    render(<ProjectWorkspace projectId="project-1" />);
+    await user.click(screen.getByRole("button", { name: "Change sharing" }));
+    expect(screen.getByLabelText("Who can see this project?")).toHaveValue(
+      "encrypted",
+    );
+    expect(
+      screen.getByRole("option", { name: "Only me · encrypted" }),
+    ).toBeInTheDocument();
+  });
+
   it("adds a manual record entry and clears the composer", async () => {
     const data = appData("owner-1");
     mockedUseAppData.mockReturnValue(data);
@@ -283,7 +479,8 @@ describe("ProjectWorkspace authored Work surface", () => {
     fetchSpy.mockResolvedValue(new Response(null, { status: 200 }));
     const user = userEvent.setup();
     render(<ProjectWorkspace projectId="project-1" />);
-    await user.click(screen.getByRole("button", { name: "Edit project" }));
+    await user.click(screen.getByRole("tab", { name: "Asks" }));
+    await user.click(screen.getByRole("button", { name: "Edit ask" }));
     await user.clear(screen.getByRole("textbox", { name: "Current ask" }));
     await user.type(
       screen.getByRole("textbox", { name: "Current ask" }),
@@ -298,7 +495,7 @@ describe("ProjectWorkspace authored Work surface", () => {
     });
   });
 
-  it("opens on the Goals view when the Project brief loads", async () => {
+  it("keeps Goals available when enabled without displacing the Project Log", async () => {
     mockedUseAppData.mockReturnValue(appData("owner-1"));
     fetchSpy.mockImplementation(
       async () =>
@@ -335,8 +532,13 @@ describe("ProjectWorkspace authored Work surface", () => {
 
     expect(await screen.findByRole("tab", { name: "Goals" })).toHaveAttribute(
       "aria-selected",
+      "false",
+    );
+    expect(screen.getByRole("tab", { name: "Project Log" })).toHaveAttribute(
+      "aria-selected",
       "true",
     );
+    await user.click(screen.getByRole("tab", { name: "Goals" }));
     expect(
       screen.getByText("No goals yet — add 1 to 3 with a real number"),
     ).toBeVisible();
@@ -345,13 +547,13 @@ describe("ProjectWorkspace authored Work surface", () => {
       expect.anything(),
     );
 
-    await user.click(screen.getByRole("tab", { name: "Work record" }));
+    await user.click(screen.getByRole("tab", { name: "Project Log" }));
     expect(
-      screen.getByRole("heading", { level: 2, name: "Work record" }),
+      screen.getByRole("heading", { level: 2, name: "Project Log" }),
     ).toBeVisible();
   });
 
-  it("keeps the workspace unchanged when the Project model is not enabled", async () => {
+  it("retains every ordinary section when Goals is not enabled", async () => {
     mockedUseAppData.mockReturnValue(appData("owner-1"));
     fetchSpy.mockImplementation(
       async () =>
@@ -366,9 +568,15 @@ describe("ProjectWorkspace authored Work surface", () => {
     render(<ProjectWorkspace projectId="project-1" />);
 
     await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
-    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Goals" })).toBeNull();
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Project Log",
+      "Asks",
+      "Organizations",
+      "Vouches",
+    ]);
     expect(
-      screen.getByRole("heading", { level: 2, name: "Work record" }),
+      screen.getByRole("heading", { level: 2, name: "Project Log" }),
     ).toBeVisible();
   });
 

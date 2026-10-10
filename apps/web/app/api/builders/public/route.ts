@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   getBuilderProjects,
@@ -41,7 +42,13 @@ export async function GET(request: Request) {
   }
 
   try {
-    const builders = await listPublicBuilders();
+    // The listing owns this rule too; repeating it here keeps an anonymous
+    // directory read from ever widening if the storage query changes.
+    const builders = (await listPublicBuilders()).filter(
+      (builder) =>
+        resolveBuilderPrivacy(builder.privacy) === "public" &&
+        builder.showInDirectory !== false,
+    );
     const summaries = await Promise.all(
       builders.slice(0, 24).map(async (builder) => {
         const [projects, workEntries, vouches] = await Promise.all([

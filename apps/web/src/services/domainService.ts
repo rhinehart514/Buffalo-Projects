@@ -494,7 +494,15 @@ export async function listPublicBuilders(): Promise<BuilderReadModel[]> {
           }
           throw error;
         }
-        if (isBuilderAccountDisabled(builder)) {
+        // The legacy `profilePublic` query can return a Builder whose
+        // canonical privacy has since moved off public; hydrated privacy wins.
+        // `showInDirectory: false` keeps a public profile reachable by link
+        // while leaving it out of directory listings.
+        if (
+          isBuilderAccountDisabled(builder) ||
+          builder.privacy !== "public" ||
+          builder.showInDirectory === false
+        ) {
           continue;
         }
         seen.add(d.id);

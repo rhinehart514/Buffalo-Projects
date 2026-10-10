@@ -294,3 +294,36 @@ describe("POST /api/organizations/[idOrSlug]/claim", () => {
     });
   });
 });
+
+describe("competing claimant status", () => {
+  it("lets another claimant submit while stewardship is pending", async () => {
+    const store = storeMock();
+    const deps = {
+      authenticate: vi.fn().mockResolvedValue(subject),
+      findOrganization: vi.fn().mockResolvedValue({
+        found: true,
+        projection: {
+          ...projection,
+          organization: { ...projection.organization, stewardship: "pending" },
+        },
+      }),
+      rateLimit: async () => ({ allowed: true }),
+      store,
+    };
+    const status = await createOrganizationClaimStatusHandler(deps)(
+      request({}),
+      "test-organization",
+    );
+    expect(await status.json()).toEqual({ ok: true, status: "available" });
+    const submitted = await createOrganizationClaimHandler(deps)(
+      request({
+        schemaVersion: 1,
+        expectedRevision: 0,
+        reason: "I also maintain this organization.",
+      }),
+      "test-organization",
+    );
+    expect(submitted.status).toBe(201);
+    expect(store.createPending).toHaveBeenCalledOnce();
+  });
+});

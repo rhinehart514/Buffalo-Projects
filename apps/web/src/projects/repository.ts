@@ -1,6 +1,7 @@
 import {
   type DocumentSnapshot,
   type Firestore,
+  type Transaction,
 } from "firebase-admin/firestore";
 
 import { decryptField } from "@/lib/tokenEncryption";
@@ -177,35 +178,50 @@ export async function getProjectById(
   builderId: string,
   projectId: string,
 ): Promise<Project | null> {
-  const projects = projectCollection(builderId);
+  const resolved = await resolveProjectReference(builderId, projectId);
+  return resolved
+    ? safeProjectFromSnapshot(resolved.snapshot, resolved.storageOwnerId)
+    : null;
+}
 
-  let snapshot = await projects.doc(projectId).get();
+/** Resolve a handle owner's id/slug to its actual storage owner, including current co-ownership. */
+export async function resolveProjectReference(
+  builderId: string,
+  projectId: string,
+  database: Firestore = adminDb,
+  transaction?: Transaction,
+): Promise<{ snapshot: DocumentSnapshot; storageOwnerId: string } | null> {
+  const projects = projectCollection(builderId, database);
+  const direct = projects.doc(projectId);
+  let snapshot = transaction
+    ? await transaction.get(direct)
+    : await direct.get();
   if (!snapshot.exists) {
-    const slugSnapshot = await projects
-      .where("slug", "==", projectId)
-      .limit(1)
-      .get();
+    const query = projects.where("slug", "==", projectId).limit(1);
+    const slugSnapshot = transaction
+      ? await transaction.get(query)
+      : await query.get();
     snapshot = slugSnapshot.docs[0] ?? snapshot;
   }
 
   if (snapshot.exists) {
-    return safeProjectFromSnapshot(snapshot, builderId);
+    return { snapshot, storageOwnerId: builderId };
   }
 
-  const coOwned = await adminDb
+  const query = database
     .collectionGroup("projects")
-    .where("coOwnerIds", "array-contains", builderId)
-    .get();
+    .where("coOwnerIds", "array-contains", builderId);
+  const coOwned = transaction
+    ? await transaction.get(query)
+    : await query.get();
   const match = coOwned.docs.find(
     (doc) => doc.id === projectId || doc.data()?.["slug"] === projectId,
   );
   if (!match) {
     return null;
   }
-  return safeProjectFromSnapshot(
-    match,
-    match.ref.parent.parent?.id ?? builderId,
-  );
+  const storageOwnerId = match.ref.parent.parent?.id;
+  return storageOwnerId ? { snapshot: match, storageOwnerId } : null;
 }
 
 /**

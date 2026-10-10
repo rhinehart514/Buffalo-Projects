@@ -117,6 +117,7 @@ describe("GET /api/builders/public", () => {
     vi.mocked(listPublicBuilders).mockResolvedValue([
       {
         uid: "u1",
+        privacy: "public",
         handle: "alice",
         name: "Alice",
         email: "alice@test.com",
@@ -129,6 +130,7 @@ describe("GET /api/builders/public", () => {
       },
       {
         uid: "u2",
+        privacy: "public",
         handle: "bob",
         name: "Bob",
         email: "bob@test.com",
@@ -199,6 +201,7 @@ describe("GET /api/builders/public", () => {
     vi.mocked(listPublicBuilders).mockResolvedValue([
       {
         uid: "u1",
+        privacy: "public",
         handle: "alice",
         name: "Alice",
         track: "builder",
@@ -247,6 +250,7 @@ describe("GET /api/builders/public", () => {
       vi.mocked(listPublicBuilders).mockResolvedValue([
         {
           uid: "u1",
+          privacy: "public",
           handle: "alice",
           name: "Alice",
           track: "builder",
@@ -281,5 +285,54 @@ describe("GET /api/builders/public", () => {
     await expect(response.json()).resolves.toEqual({
       error: "Public builder directory is temporarily unavailable",
     });
+  });
+
+  it("leaves out private and directory-opted-out Builders", async () => {
+    // SAFETY: The route reads only these Project fields for visibility.
+    vi.mocked(getBuilderProjects).mockResolvedValue([
+      {
+        id: "project-1",
+        builderId: "listed",
+        title: "Launch Kit",
+        privacy: "public",
+        order: 1,
+      },
+    ] as any);
+    const base = { track: "builder", tags: [], mode: "solo" };
+    // SAFETY: The directory projection reads only these Builder fields.
+    vi.mocked(listPublicBuilders).mockResolvedValue([
+      {
+        ...base,
+        uid: "listed",
+        handle: "listed",
+        name: "Listed",
+        privacy: "public",
+      },
+      {
+        ...base,
+        uid: "unlisted",
+        handle: "unlisted",
+        name: "Unlisted",
+        privacy: "public",
+        showInDirectory: false,
+      },
+      {
+        ...base,
+        uid: "private",
+        handle: "private",
+        name: "Private",
+        privacy: "private",
+        showInDirectory: true,
+      },
+    ] as any);
+
+    const res = await GET(makeGetRequest());
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.builders.map((b: { handle: string }) => b.handle)).toEqual([
+      "listed",
+    ]);
+    expect(getBuilderProjects).toHaveBeenCalledTimes(1);
   });
 });
