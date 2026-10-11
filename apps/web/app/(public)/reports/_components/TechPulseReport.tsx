@@ -29,20 +29,20 @@ export const TECH_PULSE_PATH = "/reports/tech-hiring-pulse";
 /** Medians over fewer disclosed postings than this are left unpublished. */
 const MIN_PAY_SAMPLE = 5;
 
-const SENIORITY_LABELS: Record<string, string> = {
+const SENIORITY_LABELS = {
   intern: "Internship",
   entry: "Entry level",
   mid: "Mid level",
   senior: "Senior",
   lead: "Lead or manager",
   executive: "Executive",
-};
+} as const;
 
-const WORK_MODE_LABELS: Record<string, string> = {
+const WORK_MODE_LABELS = {
   onsite: "On-site",
   hybrid: "Hybrid",
   remote: "Remote",
-};
+} as const;
 
 export function techPulsePath(edition: TechPulseEdition): string {
   return `${TECH_PULSE_PATH}/${edition.edition}`;

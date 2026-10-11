@@ -403,13 +403,10 @@ describe("UKG Pro Recruiting collector", () => {
       { fetcher },
     );
 
-    expect(
-      bodies.map(
-        (body) =>
-          (body as { opportunitySearch: { Skip: number } }).opportunitySearch
-            .Skip,
-      ),
-    ).toEqual([0, 1]);
+    expect(bodies).toEqual([
+      { opportunitySearch: expect.objectContaining({ Skip: 0 }) },
+      { opportunitySearch: expect.objectContaining({ Skip: 1 }) },
+    ]);
     expect(result.status).toBe("complete");
     expect(result.jobs).toHaveLength(2);
   });
