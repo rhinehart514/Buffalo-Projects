@@ -349,7 +349,6 @@ export const OccupationSchema = z.strictObject({
   code: z.string().regex(ONET_SOC_CODE),
   title: z.string().min(1),
 });
-export type Occupation = z.infer<typeof OccupationSchema>;
 
 /**
  * Classifications Jev made from the posting. They are decisions, not facts:
