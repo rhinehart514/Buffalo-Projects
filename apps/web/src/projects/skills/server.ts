@@ -34,8 +34,8 @@ export {
 /** The production skills service. */
 export const skillsService = createSkillsService({
   database: adminDb,
-  readEntries: (uid) => getWorkEntries(uid),
-  readProjects: (uid) => getBuilderProjects(uid),
+  readEntries: getWorkEntries,
+  readProjects: getBuilderProjects,
   // Hidden Vouches still support the Builder's own view; readers see only visible ones.
   readVouches: (uid) => getVouchesForBuilder(uid, { includeHidden: true }),
 });
@@ -61,10 +61,14 @@ export async function refreshBuilderSkillsAfterWorkChange(
  * re-reading the Builder's history. Outside a request scope (scripts), runs
  * immediately in the background.
  */
-export function scheduleSkillRefresh(uid: string): void {
+export function scheduleSkillRefresh(
+  uid: string,
+  service: Pick<typeof skillsService, "refreshBuilderSkills"> = skillsService,
+): void {
+  const refresh = () => refreshBuilderSkillsAfterWorkChange(uid, service);
   try {
-    after(() => refreshBuilderSkillsAfterWorkChange(uid));
+    after(refresh);
   } catch {
-    void refreshBuilderSkillsAfterWorkChange(uid);
+    void refresh();
   }
 }

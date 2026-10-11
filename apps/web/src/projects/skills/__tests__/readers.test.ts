@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import type { CohortInterestStatus } from "@buffalo/schema";
-import { createSkillsRoomReader } from "../readers";
+import {
+  createSkillsRoomDependencies,
+  createSkillsRoomReader,
+  type SkillsRoomSources,
+} from "../readers";
 
 describe("skills room membership", () => {
   it("requires both people to remain active in a shared cohort", async () => {
@@ -51,5 +55,54 @@ describe("skills room membership", () => {
     expect(await read("owner", "reader")).toBe(true);
     members.set("reader", "unsubscribed");
     expect(await read("owner", "reader")).toBe(false);
+  });
+});
+
+describe("live skills room sources", () => {
+  function sources(overrides: Partial<SkillsRoomSources> = {}) {
+    const weekly = vi.fn(async (_email: string) => "active" as const);
+    return {
+      weekly,
+      sources: {
+        cohorts: () => ({
+          listCohortsForSubject: async () => [
+            { id: "room", lifecycle: "active" as const },
+          ],
+          getParticipantForSubject: async (_cohortId: string, uid: string) =>
+            uid === "owner" ? { status: "active" as const } : null,
+        }),
+        getBuilder: async (uid: string) =>
+          uid === "owner" ? { email: "owner@example.com" } : null,
+        readWeeklyMembershipStatus: weekly,
+        ...overrides,
+      },
+    };
+  }
+
+  it("reads cohorts and participant status for the subject", async () => {
+    const live = createSkillsRoomDependencies(sources().sources);
+    expect(await live.readCohorts("owner")).toEqual([
+      { id: "room", lifecycle: "active" },
+    ]);
+    expect(await live.readParticipantStatus("room", "owner")).toBe("active");
+    expect(await live.readParticipantStatus("room", "stranger")).toBeNull();
+  });
+
+  it("treats a repository without subject listing as no cohorts", async () => {
+    const live = createSkillsRoomDependencies(
+      sources({
+        cohorts: () => ({ getParticipantForSubject: async () => null }),
+      }).sources,
+    );
+    expect(await live.readCohorts("owner")).toEqual([]);
+  });
+
+  it("checks weekly membership by the Builder's email only when one exists", async () => {
+    const { sources: io, weekly } = sources();
+    const live = createSkillsRoomDependencies(io);
+    expect(await live.readWeeklyMembershipStatus("owner")).toBe("active");
+    expect(weekly).toHaveBeenCalledWith("owner@example.com");
+    expect(await live.readWeeklyMembershipStatus("no-record")).toBeNull();
+    expect(weekly).toHaveBeenCalledOnce();
   });
 });

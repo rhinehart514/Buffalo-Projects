@@ -149,4 +149,40 @@ describe("/api/builder/skills", () => {
     expect(response.status).toBe(500);
     expect(deps.errors).toBe(1);
   });
+
+  it("stops at the rate limit before authenticating", async () => {
+    const limited = new Response(null, { status: 429 });
+    let authenticated = 0;
+    const deps = dependencies({
+      enforceRateLimit: async () => ({ allowed: false, response: limited }),
+      authenticate: async () => {
+        authenticated += 1;
+        return { uid: "builder-1" };
+      },
+    });
+    expect(
+      await handleReadSkills(
+        new Request("http://localhost/api/builder/skills"),
+        deps,
+      ),
+    ).toBe(limited);
+    expect(authenticated).toBe(0);
+  });
+
+  it("reports an unexpected command failure without leaking it", async () => {
+    const deps = dependencies({
+      applySkillCommand: async () => {
+        throw new Error("storage detail");
+      },
+    });
+    const response = await handleSkillCommand(
+      post({ action: "confirm", skill: "sql" }),
+      deps,
+    );
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({
+      error: "Could not update your skills",
+    });
+    expect(deps.errors).toBe(1);
+  });
 });

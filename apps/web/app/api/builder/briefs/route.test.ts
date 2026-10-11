@@ -1,6 +1,21 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
-import { handleBriefs, type BriefsDependencies } from "./handler";
+vi.hoisted(() => {
+  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+});
+
+afterAll(() => vi.unstubAllEnvs());
+
+import {
+  createBriefsDependencies,
+  handleBriefs,
+  type BriefsDependencies,
+  type BriefsSources,
+} from "./handler";
+import { GET } from "./route";
+
+import type { ShownSkill } from "@/projects/skills";
 
 function dependencies(
   overrides: Partial<BriefsDependencies> = {},
@@ -60,5 +75,84 @@ describe("private project brief recommendations", () => {
     });
     expect(await handleBriefs(request(), deps)).toBe(response);
     expect(deps.readSources).not.toHaveBeenCalled();
+  });
+});
+
+function sources(overrides: Partial<BriefsSources> = {}): BriefsSources {
+  return {
+    verifyBuilder: vi.fn(async () => ({ uid: "builder-1" })),
+    getBuilder: async () => ({ oneLiner: "Builds data tools", tags: ["sql"] }),
+    getBuilderProjects: async () => [
+      {
+        id: "project-1",
+        title: "Transit map",
+        description: "Bus arrivals",
+        currentAsk: "Need a designer",
+        primarySkills: ["maps"],
+      },
+    ],
+    readBriefs: async () => [],
+    readOwnSkills: async () => ({ shown: [] }),
+    logError: vi.fn(),
+    ...overrides,
+  };
+}
+
+describe("live brief dependencies", () => {
+  it("rejects the deployed route before reading anything when unauthenticated", async () => {
+    const response = await GET(request());
+    expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("requires an existing Builder account", async () => {
+    const io = sources();
+    const deps = createBriefsDependencies(io);
+    const incoming = request();
+    expect(await deps.authenticate(incoming)).toEqual({ uid: "builder-1" });
+    expect(io.verifyBuilder).toHaveBeenCalledWith(incoming, {
+      requireBuilder: true,
+    });
+  });
+
+  it("matches on the caller's own Projects and introduction", async () => {
+    const deps = createBriefsDependencies(sources());
+    expect(await deps.readSources("builder-1")).toEqual([
+      {
+        projectId: "project-1",
+        title: "Transit map",
+        text: ["Transit map", "Bus arrivals", "Need a designer", "maps"],
+      },
+      {
+        projectId: null,
+        title: "Your introduction",
+        text: ["Builds data tools", "sql"],
+      },
+    ]);
+  });
+
+  it("omits the introduction when the Builder record is missing", async () => {
+    const deps = createBriefsDependencies(
+      sources({
+        getBuilder: async () => null,
+        getBuilderProjects: async () => [{ id: "p", title: "Solo" }],
+      }),
+    );
+    expect(await deps.readSources("builder-1")).toEqual([
+      { projectId: "p", title: "Solo", text: ["Solo", undefined, undefined] },
+    ]);
+  });
+
+  it("reads only Shown skills and logs failures with context", async () => {
+    const shown: ShownSkill[] = [];
+    const io = sources({ readOwnSkills: async () => ({ shown }) });
+    const deps = createBriefsDependencies(io);
+    expect(await deps.readSkills("builder-1")).toBe(shown);
+    const cause = new Error("down");
+    deps.reportError(cause);
+    expect(io.logError).toHaveBeenCalledWith(
+      "Could not read project briefs",
+      cause,
+    );
   });
 });

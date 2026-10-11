@@ -9,6 +9,7 @@ import { getBuilderProjects } from "@/projects/repository";
 import type { ShownSkill } from "@/projects/skills";
 import { skillsService } from "@/projects/skills/server";
 import { getBuilder } from "@/services/domainService";
+import type { BuilderReadModel, Project } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -20,41 +21,75 @@ export interface BriefsDependencies {
   readSkills: (uid: string) => Promise<readonly ShownSkill[]>;
   reportError: (cause: unknown) => void;
 }
-const liveDependencies: BriefsDependencies = {
-  enforceRateLimit: enforceApiRateLimit,
-  authenticate: (request) =>
-    verifyBuilderSubject(request, { requireBuilder: true }),
-  readSources: async (uid) => {
-    const [builder, projects] = await Promise.all([
-      getBuilder(uid),
-      getBuilderProjects(uid),
-    ]);
-    return [
-      ...projects.map((project) => ({
-        projectId: project.id,
-        title: project.title,
-        text: [
-          project.title,
-          project.description,
-          project.currentAsk,
-          ...(project.primarySkills ?? []),
-        ],
-      })),
-      ...(builder
-        ? [
-            {
-              projectId: null,
-              title: "Your introduction",
-              text: [builder.oneLiner, ...builder.tags],
-            },
-          ]
-        : []),
-    ];
-  },
+/** The I/O primitives the live route composes; tests pass faithful fakes. */
+export interface BriefsSources {
+  verifyBuilder: typeof verifyBuilderSubject;
+  getBuilder: (
+    uid: string,
+  ) => Promise<Pick<BuilderReadModel, "oneLiner" | "tags"> | null>;
+  getBuilderProjects: (
+    uid: string,
+  ) => Promise<
+    readonly Pick<
+      Project,
+      "id" | "title" | "description" | "currentAsk" | "primarySkills"
+    >[]
+  >;
+  readBriefs: () => Promise<PublishedBrief[]>;
+  readOwnSkills: (uid: string) => Promise<{ shown: readonly ShownSkill[] }>;
+  logError: (message: string, cause: unknown) => void;
+}
+
+/** Match text comes from the caller's own Projects and their introduction. */
+export function createBriefsDependencies(
+  sources: BriefsSources,
+): BriefsDependencies {
+  return {
+    enforceRateLimit: enforceApiRateLimit,
+    authenticate: (request) =>
+      sources.verifyBuilder(request, { requireBuilder: true }),
+    readSources: async (uid) => {
+      const [builder, projects] = await Promise.all([
+        sources.getBuilder(uid),
+        sources.getBuilderProjects(uid),
+      ]);
+      return [
+        ...projects.map((project) => ({
+          projectId: project.id,
+          title: project.title,
+          text: [
+            project.title,
+            project.description,
+            project.currentAsk,
+            ...(project.primarySkills ?? []),
+          ],
+        })),
+        ...(builder
+          ? [
+              {
+                projectId: null,
+                title: "Your introduction",
+                text: [builder.oneLiner, ...builder.tags],
+              },
+            ]
+          : []),
+      ];
+    },
+    readBriefs: sources.readBriefs,
+    readSkills: async (uid) => (await sources.readOwnSkills(uid)).shown,
+    reportError: (cause) =>
+      sources.logError("Could not read project briefs", cause),
+  };
+}
+
+const liveDependencies = createBriefsDependencies({
+  verifyBuilder: verifyBuilderSubject,
+  getBuilder,
+  getBuilderProjects,
   readBriefs: readPublishedBriefs,
-  readSkills: async (uid) => (await skillsService.readOwnSkills(uid)).shown,
-  reportError: (cause) => logger.error("Could not read project briefs", cause),
-};
+  readOwnSkills: skillsService.readOwnSkills,
+  logError: logger.error,
+});
 
 export async function handleBriefs(
   request: Request,

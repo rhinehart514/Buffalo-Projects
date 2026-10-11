@@ -31,9 +31,8 @@ const liveDependencies: SkillsRouteDependencies = {
   // A browser session only: an API key cannot confirm or share skills.
   authenticate: (request) =>
     verifyBuilderSubject(request, { requireBuilder: true }),
-  readOwnSkills: (uid) => skillsService.readOwnSkills(uid),
-  applySkillCommand: (uid, command) =>
-    skillsService.applySkillCommand(uid, command),
+  readOwnSkills: skillsService.readOwnSkills,
+  applySkillCommand: skillsService.applySkillCommand,
   reportError: (cause) => logger.error("Error in builder skills:", cause),
 };
 

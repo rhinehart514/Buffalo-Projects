@@ -47,21 +47,45 @@ export function createSkillsRoomReader(dependencies: SkillsRoomDependencies) {
   };
 }
 
-export const shareSkillsRoom = createSkillsRoomReader({
-  readCohorts: async (uid) =>
-    (await createFirestoreCohortRepository().listCohortsForSubject?.(uid)) ??
-    [],
-  readParticipantStatus: async (cohortId, uid) =>
-    (
-      await createFirestoreCohortRepository().getParticipantForSubject(
-        cohortId,
-        uid,
-      )
-    )?.status ?? null,
-  readWeeklyMembershipStatus: async (uid) => {
-    const builder = await getBuilder(uid);
-    return builder?.email
-      ? readWeeklyRoomMembershipStatus(builder.email)
-      : null;
-  },
-});
+/** The stores the live room reader consults; tests pass faithful fakes. */
+export interface SkillsRoomSources {
+  cohorts: () => {
+    listCohortsForSubject?(
+      uid: string,
+    ): Promise<readonly Pick<CohortRecordV1, "id" | "lifecycle">[]>;
+    getParticipantForSubject(
+      cohortId: string,
+      uid: string,
+    ): Promise<{ status: CohortParticipantStatus } | null>;
+  };
+  getBuilder: (uid: string) => Promise<{ email?: string | null } | null>;
+  readWeeklyMembershipStatus: (
+    email: string,
+  ) => Promise<CohortInterestStatus | null>;
+}
+
+export function createSkillsRoomDependencies(
+  sources: SkillsRoomSources,
+): SkillsRoomDependencies {
+  return {
+    readCohorts: async (uid) =>
+      (await sources.cohorts().listCohortsForSubject?.(uid)) ?? [],
+    readParticipantStatus: async (cohortId, uid) =>
+      (await sources.cohorts().getParticipantForSubject(cohortId, uid))
+        ?.status ?? null,
+    readWeeklyMembershipStatus: async (uid) => {
+      const builder = await sources.getBuilder(uid);
+      return builder?.email
+        ? sources.readWeeklyMembershipStatus(builder.email)
+        : null;
+    },
+  };
+}
+
+export const shareSkillsRoom = createSkillsRoomReader(
+  createSkillsRoomDependencies({
+    cohorts: createFirestoreCohortRepository,
+    getBuilder,
+    readWeeklyMembershipStatus: readWeeklyRoomMembershipStatus,
+  }),
+);
