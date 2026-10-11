@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-10T16:23:07.859Z",
+  "updatedAt": "2026-10-11T16:48:00.844Z",
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -723,7 +723,7 @@
     },
     "43north-jobs-43north-org-jobs:39361": {
       "firstSeenAt": "2026-09-12T14:11:33.170Z",
-      "removedAt": null
+      "removedAt": "2026-10-11T16:40:24.960Z"
     },
     "43north-jobs-43north-org-jobs:39408": {
       "firstSeenAt": "2026-09-12T14:11:33.170Z",
@@ -835,6 +835,10 @@
     },
     "43north-jobs-43north-org-jobs:40199": {
       "firstSeenAt": "2026-10-10T16:15:45.626Z",
+      "removedAt": null
+    },
+    "43north-jobs-43north-org-jobs:40208": {
+      "firstSeenAt": "2026-10-11T16:40:24.960Z",
       "removedAt": null
     },
     "43north-jobs-43north-org-jobs:4077307": {
@@ -1439,7 +1443,7 @@
     },
     "43north-jobs-43north-org-jobs:8070503002": {
       "firstSeenAt": "2026-10-10T16:15:45.626Z",
-      "removedAt": null
+      "removedAt": "2026-10-11T16:40:24.960Z"
     },
     "43north-jobs-43north-org-jobs:8086257002": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -1459,7 +1463,7 @@
     },
     "43north-jobs-43north-org-jobs:8235635002": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
-      "removedAt": null
+      "removedAt": "2026-10-11T16:40:24.960Z"
     },
     "43north-jobs-43north-org-jobs:8240269002": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -6507,7 +6511,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20268": {
       "firstSeenAt": "2026-09-25T19:53:03.995Z",
-      "removedAt": null
+      "removedAt": "2026-10-11T16:40:24.960Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20272": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -6607,7 +6611,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20392": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
-      "removedAt": null
+      "removedAt": "2026-10-11T16:40:24.960Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20406": {
       "firstSeenAt": "2026-10-08T17:54:22.623Z",
@@ -8595,7 +8599,7 @@
     },
     "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0002982": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": null
+      "removedAt": "2026-10-11T16:40:24.960Z"
     },
     "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0002994": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -8619,7 +8623,7 @@
     },
     "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0003019": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
-      "removedAt": null
+      "removedAt": "2026-10-11T16:40:24.960Z"
     },
     "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0003023": {
       "firstSeenAt": "2026-10-03T15:10:13.986Z",
@@ -10275,7 +10279,7 @@
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64676": {
       "firstSeenAt": "2026-10-07T17:51:30.196Z",
-      "removedAt": null
+      "removedAt": "2026-10-11T16:40:24.960Z"
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64678": {
       "firstSeenAt": "2026-10-07T17:51:30.196Z",
@@ -11423,6 +11427,10 @@
       "firstSeenAt": "2026-10-08T18:06:08.017Z",
       "removedAt": null
     },
+    "bme-speaker-series-wearable-ultrasound-technology-2026-12-04": {
+      "firstSeenAt": "2026-10-11T16:48:00.844Z",
+      "removedAt": null
+    },
     "bnmc-campus-coffee-20260806": {
       "firstSeenAt": "2026-09-02T19:30:10.747Z",
       "removedAt": null
@@ -11893,7 +11901,7 @@
     },
     "introduction-to-cricut-2026-10-10": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
-      "removedAt": null
+      "removedAt": "2026-10-11T16:48:00.844Z"
     },
     "investor-connect-2026-10-27": {
       "firstSeenAt": "2026-09-25T13:55:17.842Z",
