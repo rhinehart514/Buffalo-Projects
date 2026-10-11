@@ -83,10 +83,9 @@ jobs:
           }
           trap cleanup EXIT
 
-          pnpm --filter @buffalo/web exec vercel env pull .env \
-            --environment=production \
-            --yes \
-            --token "$VERCEL_TOKEN"
+          # The release token is project-scoped: `vercel env pull` fails while
+          # resolving the team, but the project API answers.
+          (cd apps/web && node scripts/pull-vercel-env.mjs .env)
           VERCEL=0 pnpm --filter @buffalo/web verify:production-env --allow-redacted
           node -e '
             const fs = require("node:fs");
@@ -151,50 +150,54 @@ jobs:
             exit 1
           fi
 
-          inspect_file="$(mktemp)"
-          cleanup_inspect() {
-            rm -f "$inspect_file"
-          }
-          trap cleanup_inspect EXIT
-          pnpm --filter @buffalo/web exec vercel inspect "$deployment_url" \
-            --wait \
-            --timeout 5m \
-            --json \
-            --token "$VERCEL_TOKEN" > "$inspect_file"
-          INSPECT_FILE="$inspect_file" node -e '
-            const fs = require("node:fs");
-            const value = JSON.parse(fs.readFileSync(process.env.INSPECT_FILE, "utf8"));
+          # `vercel inspect` and `vercel promote` resolve the token's user, which
+          # a project-scoped token cannot read; the deployment API can.
+          deployment_id="$(DEPLOYMENT_URL="$deployment_url" node -e '
             void (async () => {
-              if (typeof value.id !== "string" || !/^dpl_[A-Za-z0-9]+$/.test(value.id)) {
-                throw new Error("Vercel inspect did not return a valid deployment ID.");
+              const api = async (path, init = {}) => {
+                const url = new URL(path, "https://api.vercel.com");
+                url.searchParams.set("teamId", process.env.VERCEL_ORG_ID);
+                const response = await fetch(url, {
+                  ...init,
+                  headers: { Authorization: `Bearer ${process.env.VERCEL_TOKEN}` },
+                  signal: AbortSignal.timeout(30_000),
+                });
+                if (!response.ok) {
+                  throw new Error(`Vercel ${url.pathname} returned HTTP ${response.status}.`);
+                }
+                return response;
+              };
+              const host = new URL(process.env.DEPLOYMENT_URL).host;
+              const deadline = Date.now() + 5 * 60_000;
+              let deployment;
+              for (;;) {
+                deployment = await (await api(`/v13/deployments/${host}`)).json();
+                if (["READY", "ERROR", "CANCELED"].includes(deployment.readyState)) break;
+                if (Date.now() > deadline) throw new Error("Staged Vercel deployment did not finish within 5 minutes.");
+                await new Promise((resolve) => setTimeout(resolve, 10_000));
               }
-              const url = new URL(`/v13/deployments/${value.id}`, "https://api.vercel.com");
-              url.search = new URLSearchParams({ teamId: process.env.VERCEL_ORG_ID }).toString();
-              const response = await fetch(url, {
-                headers: { Authorization: `Bearer ${process.env.VERCEL_TOKEN}` },
-                signal: AbortSignal.timeout(30_000),
-              });
-              if (!response.ok) {
-                throw new Error(`Vercel deployment verification failed with HTTP ${response.status}.`);
+              if (typeof deployment.id !== "string" || !/^dpl_[A-Za-z0-9]+$/.test(deployment.id)) {
+                throw new Error("Vercel did not return a valid deployment ID.");
               }
-              const deployment = await response.json();
-              if (deployment.id !== value.id || deployment.meta?.releaseCommitSha !== process.env.RELEASE_SHA) {
+              if (deployment.meta?.releaseCommitSha !== process.env.RELEASE_SHA) {
                 throw new Error("Staged Vercel deployment does not match RELEASE_SHA.");
               }
               if (deployment.readyState !== "READY") {
-                throw new Error("Staged Vercel deployment is not ready for production smoke.");
+                throw new Error(`Staged Vercel deployment is ${deployment.readyState}, not ready for production smoke.`);
               }
+              console.log(deployment.id);
             })().catch((error) => {
               console.error(error.message);
               process.exitCode = 1;
             });
-          '
+          ')"
 
           BASE_URL="$deployment_url" SMOKE_DELAY_MS=250 \
             pnpm --filter @buffalo/web smoke:launch
-          pnpm --filter @buffalo/web exec vercel promote "$deployment_url" \
-            --yes \
-            --token "$VERCEL_TOKEN"
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $VERCEL_TOKEN" \
+            "https://api.vercel.com/v10/projects/$VERCEL_PROJECT_ID/promote/$deployment_id?teamId=$VERCEL_ORG_ID" \
+            > /dev/null
 
           echo "deployment_url=$deployment_url" >> "$GITHUB_OUTPUT"
           echo "Promoted verified production result: $deployment_url"
