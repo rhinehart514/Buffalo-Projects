@@ -2,9 +2,9 @@
   "edition": "2026-09",
   "kind": "baseline",
   "monthLabel": "September 2026",
-  "publishedOn": "2026-09-29",
-  "rebuiltOn": "2026-09-29",
-  "sourceCommit": "6b0da9874223b417ce03452ae11885700bf81d47",
+  "publishedOn": "2026-10-11",
+  "rebuiltOn": "2026-10-11",
+  "sourceCommit": "939915e24fae0cf63855a9f6b9085e587d19fd2d",
   "period": {
     "from": "2026-09-28",
     "to": "2026-09-28"
@@ -22,7 +22,7 @@
     "activeAtEnd": 1357,
     "movement": null,
     "pay": {
-      "disclosedShare": 0.6831245394252027,
+      "disclosedShare": 0.6809137803979366,
       "medianAnnual": 82900
     },
     "employers": [
@@ -41,7 +41,7 @@
         "active": 250,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.996,
+        "disclosedShare": 0.992,
         "medianAnnual": 114400
       },
       {
@@ -59,8 +59,8 @@
         "active": 135,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.8962962962962963,
-        "medianAnnual": 66060.8
+        "disclosedShare": 0.8814814814814815,
+        "medianAnnual": 63616.8
       },
       {
         "value": "tops friendly markets",
@@ -125,8 +125,8 @@
         "active": 792,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.5606060606060606,
-        "medianAnnual": 70235.20000000001
+        "disclosedShare": 0.5568181818181818,
+        "medianAnnual": 70000
       },
       {
         "value": "mid",
@@ -140,10 +140,10 @@
       {
         "value": "senior",
         "label": "senior",
-        "active": 140,
+        "active": 141,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.8928571428571429,
+        "disclosedShare": 0.8936170212765957,
         "medianAnnual": 129450
       },
       {
@@ -158,10 +158,10 @@
       {
         "value": "entry",
         "label": "entry",
-        "active": 74,
+        "active": 73,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.7702702702702703,
+        "disclosedShare": 0.7671232876712328,
         "medianAnnual": 51812.8
       },
       {
@@ -187,10 +187,10 @@
       {
         "value": "unknown",
         "label": "unknown",
-        "active": 764,
+        "active": 765,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.46335078534031415,
+        "disclosedShare": 0.46143790849673205,
         "medianAnnual": 58656
       },
       {
@@ -205,10 +205,10 @@
       {
         "value": "onsite",
         "label": "onsite",
-        "active": 269,
+        "active": 268,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.9553903345724907,
+        "disclosedShare": 0.9514925373134329,
         "medianAnnual": 81120
       },
       {
