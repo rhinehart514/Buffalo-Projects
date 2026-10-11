@@ -137,18 +137,24 @@ export function createSkillRepository(database: Firestore) {
     });
   }
 
-  /** Write the ledger only when its content changed. Returns whether it wrote. */
+  /** Recheck account lifecycle with the write so a delayed refresh cannot outlive deletion. */
   async function writeLedger(uid: string, next: SkillLedger): Promise<boolean> {
-    const ref = ledger(uid);
-    const current = await ref.get();
-    const parsed = current.exists
-      ? skillLedgerSchema.safeParse(current.data())
-      : null;
-    if (parsed?.success && parsed.data.fingerprint === next.fingerprint) {
-      return false;
-    }
-    await ref.set(next);
-    return true;
+    return database.runTransaction(async (transaction) => {
+      const account = await transaction.get(builder(uid));
+      if (!account.exists || isBuilderAccountDisabled(account.data() ?? {})) {
+        return false;
+      }
+      const ref = ledger(uid);
+      const current = await transaction.get(ref);
+      const parsed = current.exists
+        ? skillLedgerSchema.safeParse(current.data())
+        : null;
+      if (parsed?.success && parsed.data.fingerprint === next.fingerprint) {
+        return false;
+      }
+      transaction.set(ref, next);
+      return true;
+    });
   }
 
   async function readLedger(uid: string): Promise<SkillLedger | null> {

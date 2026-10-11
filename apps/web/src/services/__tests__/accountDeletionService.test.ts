@@ -44,6 +44,8 @@ const {
   setLinkedDocuments,
   setBuilderChildren,
   setProjectDocuments,
+  setEngagementDocuments,
+  remainingEngagementPaths,
   setBatchFailure,
   listStorageFiles,
 } = vi.hoisted(() => {
@@ -56,6 +58,11 @@ const {
   const rootRefs = new Map<string, FakeRef>();
   const builderChildren: FakeCollection[] = [];
   const projectDocuments = new Map<string, FakeDocumentData>();
+  type EngagementData = {
+    ownerId: string;
+    proposal: { actorId: string; message: string };
+  };
+  const engagementDocuments = new Map<string, EngagementData>();
   let batchCommitCount = 0;
   let batchFailureAt: number | null = null;
   let batchFailureConsumed = false;
@@ -99,18 +106,26 @@ const {
       where: (field, _operator, value) => ({
         get: async () => ({
           docs:
-            name === "projects"
-              ? projectDocs().filter(({ data }) => {
-                  const coOwnerIds = data().coOwnerIds;
-                  return (
-                    Array.isArray(coOwnerIds) && coOwnerIds.includes(value)
-                  );
-                })
-              : (linkedDocuments.get(`${name}.${field}`) ?? []).map((ref) => ({
-                  ref,
-                  data: () => ({}),
-                  get: () => undefined,
-                })),
+            name === "projectEngagements"
+              ? [...engagementDocuments.entries()]
+                  .filter(
+                    ([, data]) => field === "ownerId" && data.ownerId === value,
+                  )
+                  .map(([path]) => ({ ref: makeRef(path) }))
+              : name === "projects"
+                ? projectDocs().filter(({ data }) => {
+                    const coOwnerIds = data().coOwnerIds;
+                    return (
+                      Array.isArray(coOwnerIds) && coOwnerIds.includes(value)
+                    );
+                  })
+                : (linkedDocuments.get(`${name}.${field}`) ?? []).map(
+                    (ref) => ({
+                      ref,
+                      data: () => ({}),
+                      get: () => undefined,
+                    }),
+                  ),
         }),
       }),
       get: async () => ({ docs: projectDocs(name) }),
@@ -153,6 +168,9 @@ const {
             throw new Error(`batch ${batchCommitCount} failed`);
           }
           deletedPaths.push(...pendingDeletes);
+          for (const path of pendingDeletes) {
+            engagementDocuments.delete(path);
+          }
           updatedProjects.push(...pendingUpdates);
         },
       };
@@ -193,6 +211,15 @@ const {
         projectDocuments.set(document.path, document.data);
       }
     },
+    setEngagementDocuments: (
+      documents: Array<{ path: string; data: EngagementData }>,
+    ) => {
+      engagementDocuments.clear();
+      for (const document of documents) {
+        engagementDocuments.set(document.path, document.data);
+      }
+    },
+    remainingEngagementPaths: () => [...engagementDocuments.keys()],
     setBatchFailure: (commitNumber: number | null) => {
       batchCommitCount = 0;
       batchFailureAt = commitNumber;
@@ -227,6 +254,7 @@ describe("deleteAccountData", () => {
     updatedProjects.splice(0, updatedProjects.length);
     setBatchFailure(null);
     setProjectDocuments([]);
+    setEngagementDocuments([]);
     setBuilderChildren([
       childCollection("builders/builder-1/projects", [
         {
@@ -363,6 +391,47 @@ describe("deleteAccountData", () => {
     expect(deletedPaths).not.toContain(
       "builders/storage-owner/projects/shared-project",
     );
+  });
+
+  it("deletes owner-linked engagements while preserving another owner's shared exchange", async () => {
+    setEngagementDocuments([
+      {
+        path: "projectEngagements/owned-engagement",
+        data: {
+          ownerId: "builder-1",
+          proposal: {
+            actorId: "builder-1",
+            message: "Private project proposal",
+          },
+        },
+      },
+      {
+        path: "projectEngagements/shared-other-owner",
+        data: {
+          ownerId: "storage-owner",
+          proposal: {
+            actorId: "builder-1",
+            message: "Co-owner's shared proposal",
+          },
+        },
+      },
+      {
+        path: "projectEngagements/unrelated-engagement",
+        data: {
+          ownerId: "another-owner",
+          proposal: { actorId: "another-owner", message: "Unrelated proposal" },
+        },
+      },
+    ]);
+
+    await deleteAccountData("builder-1", "builder-one", listStorageFiles);
+
+    expect(queryCalls).toContain("projectEngagements.ownerId");
+    expect(deletedPaths).toContain("projectEngagements/owned-engagement");
+    expect(remainingEngagementPaths()).toEqual([
+      "projectEngagements/shared-other-owner",
+      "projectEngagements/unrelated-engagement",
+    ]);
   });
 
   it("refuses to delete a storage owner with shared Projects", async () => {

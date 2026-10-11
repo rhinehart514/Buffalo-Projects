@@ -68,15 +68,6 @@
   font-size: 15px;
   color: var(--bp-text);
 }
-.copy button {
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 8px;
-  background: var(--bp-text);
-  color: var(--bp-surface, #fff);
-  font-size: 14px;
-  font-weight: 600;
-}
 .prompts {
   display: grid;
   gap: 12px;

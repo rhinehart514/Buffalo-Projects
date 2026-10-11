@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import styles from "./ChatGPT.module.css";
 
+import { Button } from "@/components/ui/Button";
+
 export function CopyUrl({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -20,9 +22,9 @@ export function CopyUrl({ value }: { value: string }) {
   return (
     <div className={styles["copy"]}>
       <code>{value}</code>
-      <button type="button" onClick={() => void copy()} aria-live="polite">
+      <Button type="button" onClick={() => void copy()} aria-live="polite">
         {copied ? "Copied" : "Copy"}
-      </button>
+      </Button>
     </div>
   );
 }
