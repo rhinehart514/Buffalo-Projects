@@ -1225,6 +1225,10 @@ export function PublicMapShell({
   useEffect(() => {
     if (answerStatus === "loading" && answerListRef.current) {
       answerListRef.current.scrollTop = 0;
+      // On phones the whole results rail scrolls rather than the list.
+      if (answerListRef.current.parentElement) {
+        answerListRef.current.parentElement.scrollTop = 0;
+      }
     }
   }, [answerStatus]);
   const suggestions = useMemo(
@@ -2007,13 +2011,6 @@ export function PublicMapShell({
                   />
                 </div>
               ) : null}
-              {openingNight && !answer && !savedOnly && !jobOnly ? (
-                <OpeningNightCard
-                  phase={openingNight}
-                  now={now.getTime()}
-                  onLocate={() => selectItem(OPENING_NIGHT.mapItemId)}
-                />
-              ) : null}
               <div className={styles["resultToolbar"]}>
                 {/* An answered search counts its own results beside its filters. */}
                 <span>{answer ? null : resultCountLabel || "No results"}</span>
@@ -2058,6 +2055,15 @@ export function PublicMapShell({
                 </div>
               ) : visibleResults.length ? (
                 <div className={styles["resultsList"]}>
+                  {/* Inside the scroller, so the opening never crowds the
+                      results out of a short window. */}
+                  {openingNight && !savedOnly && !jobOnly ? (
+                    <OpeningNightCard
+                      phase={openingNight}
+                      now={now.getTime()}
+                      onLocate={() => selectItem(OPENING_NIGHT.mapItemId)}
+                    />
+                  ) : null}
                   {eventOnly ? (
                     eventResultGroups.map((group) => (
                       <section
