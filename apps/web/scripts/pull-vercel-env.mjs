@@ -46,7 +46,8 @@ function dotenvLine(key, value) {
 const { envs } = await vercel(`/v10/projects/${projectId}/env`);
 const lines = [];
 for (const variable of envs.filter(isProductionVariable)) {
-  if (variable.type === "sensitive") {
+  // Vercel marks write-only values either way; neither can be read back.
+  if (variable.type === "sensitive" || variable.visibility === "secret") {
     lines.push(dotenvLine(variable.key, "[SENSITIVE]"));
     continue;
   }
