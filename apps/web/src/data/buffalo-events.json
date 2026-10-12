@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-11T16:48:00.844Z",
+  "generatedAt": "2026-10-12T20:28:43.108Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -3593,8 +3593,8 @@
       "builderFit": 3
     },
     {
-      "id": "founders-investors-celebration-reception-2026-10-27",
-      "name": "Founders & Investors Celebration Reception",
+      "id": "investors-founders-celebration-reception-2026-10-27",
+      "name": "Investors & Founders Celebration Reception",
       "eventFamily": "Launch NY",
       "type": "startup support workshop",
       "status": "upcoming",
@@ -3762,6 +3762,25 @@
       "isRecurring": false,
       "feedId": "meetup-infosec-716",
       "builderFit": 1.99
+    },
+    {
+      "id": "code-coffee-2nd-saturday-davis-hall-ub-north-2026-11-14",
+      "name": "Code & Coffee [2nd SATURDAY] @ Davis Hall - UB North",
+      "eventFamily": "Buffalo Code and Coffee",
+      "type": "developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-11-14 12:00 PM to 3:00 PM",
+      "host": "Buffalo Code and Coffee",
+      "venue": "",
+      "audience": "software developers of all levels",
+      "sourceUrl": "https://www.meetup.com/buffalo-code-coffee/events/316952509/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-11-14",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-code-coffee",
+      "builderFit": 2.16
     },
     {
       "id": "u-s-visas-immigration-101-for-startup-founders-2026-10-12",
