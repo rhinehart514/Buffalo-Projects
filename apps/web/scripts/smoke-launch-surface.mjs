@@ -28,7 +28,7 @@ const checks = [
     name: "home",
     path: "/",
     status: 200,
-    includes: ["Buffalo Projects | Make things happen in Buffalo"],
+    includes: ["Buffalo Projects | Startup Community, Jobs &amp; Events"],
   },
   {
     name: "Open Cohort",
@@ -103,13 +103,15 @@ const checks = [
     name: "Buffalo calendar",
     path: "/events",
     status: 200,
-    includes: ["Events in Buffalo"],
+    includes: ["Buffalo Events, Networking &amp; Workshops | Buffalo Projects"],
   },
   {
     name: "Buffalo jobs",
     path: "/jobs",
     status: 200,
-    includes: ["Jobs across Buffalo and Western New York"],
+    includes: [
+      "Buffalo NY Jobs &amp; Western New York Careers | Buffalo Projects",
+    ],
   },
   {
     name: "Organizations",
