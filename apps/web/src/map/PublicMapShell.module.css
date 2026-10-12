@@ -1002,7 +1002,15 @@
   .discoveryEyebrow {
     margin-bottom: 8px;
   }
+  /* The heading, lenses and pinned opening card would leave the list a
+     sliver under the floating view toggle, so the whole rail scrolls. */
+  .resultsRail {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   .resultsList {
+    flex: none;
+    overflow-y: visible;
     padding-bottom: 96px;
   }
   .resultToolbar {

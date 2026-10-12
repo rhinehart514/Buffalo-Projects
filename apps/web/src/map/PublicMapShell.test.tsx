@@ -1401,3 +1401,87 @@ describe("PublicMapShell", () => {
     });
   });
 });
+
+describe("PublicMapShell opening night", () => {
+  const openingNight: PublicMapItem = {
+    id: "event:buffalo-projects-opening-20261013",
+    kind: "event",
+    objectType: "event",
+    title: "Buffalo Projects Opening Night",
+    organization: "Hosted by Buffalo Projects",
+    summary: "An opening celebration.",
+    locationLabel: "469 Franklin Street, Buffalo, NY",
+    facts: ["2026-10-13 6:00 PM to 9:00 PM"],
+    sourceName: "Buffalo Projects",
+    sourceUrl: "https://buffaloprojects.com/cohorts/october-13",
+    detailPath: "/events/buffalo-projects-opening-20261013",
+    image: null,
+    markerImage: null,
+    date: "2026-10-13",
+    freshnessLabel: "Host-published event",
+    geometry: {
+      coordinates: [-78.8722512, 42.8985499],
+      precision: "address",
+      label: "469 Franklin Street",
+      provider: "openstreetmap-nominatim",
+      confidence: 0.98,
+      verifiedAt: "2026-08-17",
+    },
+  };
+
+  it("pins the opening above results with a calendar file and its own label", () => {
+    render(
+      <PublicMapShell
+        field={fieldProjection([...items, openingNight])}
+        nowIso="2026-10-06T16:00:00Z"
+      />,
+    );
+
+    const card = screen.getByRole("article", {
+      name: "Opening night at 469 Franklin",
+    });
+    expect(card).toHaveTextContent("Opening night · In 7 days");
+    expect(card).toHaveTextContent("Hosted by Buffalo Projects");
+    expect(card).toHaveTextContent("Nothing to prepare.");
+    expect(
+      within(card).getByRole("link", { name: "Add to calendar" }),
+    ).toHaveAttribute("href", "/cohorts/october-13/opening-night.ics");
+    expect(within(card).getByRole("link", { name: "Details" })).toHaveAttribute(
+      "href",
+      "/events/buffalo-projects-opening-20261013",
+    );
+    expect(screen.getByText("Buffalo Projects event")).toBeInTheDocument();
+  });
+
+  it("locates the opening on the map from the card", async () => {
+    const user = userEvent.setup();
+    render(
+      <PublicMapShell
+        field={fieldProjection([...items, openingNight])}
+        nowIso="2026-10-06T16:00:00Z"
+      />,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "Show opening night on the map" }),
+    );
+
+    expect(window.location.search).toContain(
+      encodeURIComponent("event:buffalo-projects-opening-20261013"),
+    );
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("drops the card once the doors close", () => {
+    render(
+      <PublicMapShell
+        field={fieldProjection([...items, openingNight])}
+        nowIso="2026-10-14T01:30:00Z"
+      />,
+    );
+
+    expect(
+      screen.queryByRole("article", { name: "Opening night at 469 Franklin" }),
+    ).not.toBeInTheDocument();
+  });
+});

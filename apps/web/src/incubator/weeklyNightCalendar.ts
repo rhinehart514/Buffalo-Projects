@@ -2,19 +2,13 @@ import { WEEKLY_COHORT_NIGHT, skippedCohortNights } from "./weeklyNight";
 
 const SITE_URL = "https://buffaloprojects.com";
 
-function icsDateTime(date: string, time: string) {
+export function icsDateTime(date: string, time: string) {
   return `${date.replaceAll("-", "")}T${time.replace(":", "")}00`;
 }
 
-/** One recurring event for the weekly cohort night. */
-export function buildWeeklyNightCalendar() {
-  const { firstNight, startTime, endTime, timeZone } = WEEKLY_COHORT_NIGHT;
+/** The America/New_York VTIMEZONE every Buffalo Projects calendar file carries. */
+export function buffaloTimeZone(timeZone: string) {
   return [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Buffalo Projects//Cohorts//EN",
-    "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
     "BEGIN:VTIMEZONE",
     `TZID:${timeZone}`,
     "BEGIN:DAYLIGHT",
@@ -32,6 +26,19 @@ export function buildWeeklyNightCalendar() {
     "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU",
     "END:STANDARD",
     "END:VTIMEZONE",
+  ];
+}
+
+/** One recurring event for the weekly cohort night. */
+export function buildWeeklyNightCalendar() {
+  const { firstNight, startTime, endTime, timeZone } = WEEKLY_COHORT_NIGHT;
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Buffalo Projects//Cohorts//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    ...buffaloTimeZone(timeZone),
     "BEGIN:VEVENT",
     "UID:cohorts-weekly-night-2026@buffaloprojects.com",
     "DTSTAMP:20260923T000000Z",

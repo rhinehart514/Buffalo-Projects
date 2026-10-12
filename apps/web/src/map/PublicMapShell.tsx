@@ -30,6 +30,7 @@ import {
 } from "./eventPresentation";
 import { MapNavigation } from "./MapNavigation";
 import { MapSearchResults } from "./MapSearchResults";
+import { OpeningNightCard } from "./OpeningNightCard";
 import {
   filterPublicMapFieldItems,
   isPublicMapObjectInspectorProjection,
@@ -79,6 +80,8 @@ import {
   MapTrifold,
   X,
 } from "@/icons";
+import { boardDate } from "@/incubator/night";
+import { OPENING_NIGHT, openingNightPhase } from "@/incubator/openingNight";
 
 const PublicMapCanvas = dynamic(
   () => import("./PublicMapCanvas").then((module) => module.PublicMapCanvas),
@@ -288,6 +291,9 @@ function kindLabel(kind: PublicMapFieldItem["kind"]): string {
 function itemKindLabel(item: PublicMapFieldItem | PublicMapItem): string {
   if (item.objectType === "organization") {
     return "Hiring organization";
+  }
+  if (item.id === OPENING_NIGHT.mapItemId) {
+    return "Buffalo Projects event";
   }
   return kindLabel(item.kind);
 }
@@ -1219,6 +1225,10 @@ export function PublicMapShell({
   useEffect(() => {
     if (answerStatus === "loading" && answerListRef.current) {
       answerListRef.current.scrollTop = 0;
+      // On phones the whole results rail scrolls rather than the list.
+      if (answerListRef.current.parentElement) {
+        answerListRef.current.parentElement.scrollTop = 0;
+      }
     }
   }, [answerStatus]);
   const suggestions = useMemo(
@@ -1271,6 +1281,9 @@ export function PublicMapShell({
   );
   // A URL selection remains inspectable when a time or text filter hides it.
   const selected = items.find((item) => item.id === selectedId) ?? null;
+  const openingNight = items.some((item) => item.id === OPENING_NIGHT.mapItemId)
+    ? openingNightPhase(now.getTime())
+    : null;
   const selectedGroup = useMemo(() => {
     if (!selected) {
       return [];
@@ -2042,6 +2055,15 @@ export function PublicMapShell({
                 </div>
               ) : visibleResults.length ? (
                 <div className={styles["resultsList"]}>
+                  {/* Inside the scroller, so the opening never crowds the
+                      results out of a short window. */}
+                  {openingNight && !savedOnly && !jobOnly ? (
+                    <OpeningNightCard
+                      phase={openingNight}
+                      now={now.getTime()}
+                      onLocate={() => selectItem(OPENING_NIGHT.mapItemId)}
+                    />
+                  ) : null}
                   {eventOnly ? (
                     eventResultGroups.map((group) => (
                       <section
@@ -2139,6 +2161,15 @@ export function PublicMapShell({
                     state: temporalFocus.presentation.state,
                     label: temporalFocus.presentation.markerLabel,
                     progress: temporalFocus.presentation.countdownProgress,
+                  }
+                : null
+            }
+            featured={
+              openingNight
+                ? {
+                    id: OPENING_NIGHT.mapItemId,
+                    date: boardDate(OPENING_NIGHT.date),
+                    label: "Opening night",
                   }
                 : null
             }

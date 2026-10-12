@@ -45,9 +45,18 @@ const BUFFALO_CAMERA = {
   bearing: -12,
 };
 
+/** A first-party event drawn as a landmark until it ends. */
+export interface PublicMapFeaturedMarker {
+  readonly id: string;
+  /** "TUE 13 OCT" */
+  readonly date: string;
+  readonly label: string;
+}
+
 export function PublicMapCanvas({
   items,
   temporalFocus,
+  featured = null,
   selectedId,
   detailsOpen,
   hoveredId,
@@ -62,6 +71,7 @@ export function PublicMapCanvas({
 }: {
   items: readonly PublicMapFieldItem[];
   temporalFocus: PublicMapTemporalFocus | null;
+  featured?: PublicMapFeaturedMarker | null;
   selectedId: string | null;
   detailsOpen: boolean;
   hoveredId: string | null;
@@ -102,6 +112,8 @@ export function PublicMapCanvas({
   const areaMarkerElementsRef = useRef(new Map<string, HTMLButtonElement>());
   const [styleReady, setStyleReady] = useState(false);
   const itemsRef = useRef(items);
+  const featuredIdRef = useRef(featured?.id ?? null);
+  featuredIdRef.current = featured?.id ?? null;
   const selectedIdRef = useRef(selectedId);
   const occludedLeftRef = useRef(occludedLeft);
   const { placementRef: selectedPlacementRef, clearPopup } =
@@ -228,7 +240,9 @@ export function PublicMapCanvas({
       const current = logoMarkersRef.current.get(markerKey);
       if (current) {
         current.coordinates = feature.geometry.coordinates;
-        current.persistent = feature.properties.kind === "venue";
+        current.persistent =
+          feature.properties.kind === "venue" ||
+          feature.properties.id === featuredIdRef.current;
         current.marker.setLngLat([...feature.geometry.coordinates] as [
           number,
           number,
@@ -324,7 +338,9 @@ export function PublicMapCanvas({
         marker,
         element,
         coordinates: feature.geometry.coordinates,
-        persistent: feature.properties.kind === "venue",
+        persistent:
+          feature.properties.kind === "venue" ||
+          feature.properties.id === featuredIdRef.current,
       });
       logoMarkerElementsRef.current.set(markerKey, element);
     }
@@ -360,6 +376,41 @@ export function PublicMapCanvas({
       map.off("resize", syncVisibility);
     };
   }, [logoFeatureCollections, styleReady]);
+
+  useEffect(() => {
+    const labelClass = styles["featuredLabel"] ?? "";
+    for (const entry of logoMarkersRef.current.values()) {
+      const { element } = entry;
+      const isFeatured =
+        featured !== null && element.dataset["mapItemId"] === featured.id;
+      element.querySelector(`.${labelClass}`)?.remove();
+      // The countdown effect reads defaultLabel, so the landmark's name lives there.
+      const baseLabel =
+        element.dataset["baseLabel"] ??
+        element.dataset["defaultLabel"] ??
+        "Map result";
+      element.dataset["baseLabel"] = baseLabel;
+      if (!isFeatured) {
+        delete element.dataset["featured"];
+        element.dataset["defaultLabel"] = baseLabel;
+        continue;
+      }
+      entry.persistent = true;
+      element.dataset["featured"] = "true";
+      element.dataset["defaultLabel"] =
+        `${baseLabel}. ${featured.label}, ${featured.date}`;
+      element.setAttribute("aria-label", element.dataset["defaultLabel"]);
+      const label = document.createElement("span");
+      const date = document.createElement("strong");
+      const caption = document.createElement("span");
+      label.className = labelClass;
+      label.setAttribute("aria-hidden", "true");
+      date.textContent = featured.date;
+      caption.textContent = featured.label;
+      label.append(date, caption);
+      element.append(label);
+    }
+  }, [featured, logoFeatureCollections, styleReady]);
 
   useEffect(() => {
     for (const element of logoMarkerElementsRef.current.values()) {

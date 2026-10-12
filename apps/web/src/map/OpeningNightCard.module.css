@@ -1,0 +1,107 @@
+/* The opening, first in the results: one raised card with a signal edge. */
+.card {
+  display: grid;
+  flex: none;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 18px;
+  border: 1.5px solid var(--bp-signal-active);
+  border-radius: 16px;
+  background: var(--bp-surface-raised);
+  box-shadow: var(--bp-shadow-floating);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.flaps {
+  font-size: 15px;
+}
+
+.kicker {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--bp-text-muted);
+}
+
+.kicker strong {
+  color: var(--bp-signal-active);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.card[data-phase="open"] .kicker strong::before {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 1px;
+  content: "";
+}
+
+.card h2 {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.summary {
+  color: var(--bp-text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.facts {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.facts li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.facts svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--bp-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions svg {
+  width: 16px;
+  height: 16px;
+}
+
+.locate {
+  margin-left: auto;
+}
+
+@media (min-width: 841px) {
+  .locate {
+    width: 36px;
+    height: 36px;
+  }
+}

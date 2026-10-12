@@ -504,3 +504,61 @@
     padding: 0.24rem;
   }
 }
+
+/* A first-party event: the marker stays at every zoom and carries a small
+   departures-board tag above it until the event ends. */
+.logoMarker[data-featured="true"] {
+  z-index: 3;
+  border-color: var(--bp-signal-active);
+  outline-color: color-mix(in srgb, var(--bp-signal-active) 28%, transparent);
+}
+
+.featuredLabel {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(100% + 0.6rem);
+  left: 50%;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.4rem 0.6rem;
+  transform: translateX(-50%);
+  border: 1.5px solid color-mix(in oklab, var(--bp-signal-active) 62%, white);
+  border-radius: 0.6rem;
+  background: color-mix(in oklab, var(--bp-text) 92%, white);
+  box-shadow: var(--bp-shadow-signal);
+  color: var(--bp-field);
+  line-height: 1;
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.featuredLabel::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border: 0.35rem solid transparent;
+  border-top-color: color-mix(in oklab, var(--bp-text) 92%, white);
+  content: "";
+}
+
+.featuredLabel strong {
+  font-family: var(--font-franklin), var(--font-inter), sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.featuredLabel span {
+  font-size: 0.6rem;
+  font-weight: 500;
+  opacity: 0.78;
+}
+
+/* On the day, the live countdown label takes over. */
+.logoMarker[data-temporal-state] .featuredLabel {
+  display: none;
+}
