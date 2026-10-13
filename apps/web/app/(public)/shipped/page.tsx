@@ -72,10 +72,14 @@ export default async function ShippedPage() {
             </span>
           </h1>
           <div className={styles["standard"]}>
-            <p className={styles["rule"]}>Ship one thing a week.</p>
+            <p className={styles["rule"]}>
+              Someone shipped something.
+              <br />
+              Tell them what you think.
+            </p>
             <p className={styles["lead"]}>
-              Anything counts. A site, a song, a fixed bike, a first customer.
-              Post it here. On Tuesday night, anyone can get up and show theirs.
+              Every week, people here ship one thing. Feedback is how it gets
+              better. Pick one, try it, and say one honest thing.
             </p>
           </div>
         </div>

@@ -35,7 +35,9 @@ describe("ShipLog", () => {
       screen.getByText("Put the workload score first."),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Add feedback" }),
+      screen.getByRole("textbox", {
+        name: "Your feedback on A class review site",
+      }),
     ).toBeInTheDocument();
   });
 });
