@@ -9,19 +9,37 @@ import { buffaloToday } from "@/incubator/weeklyNight";
  */
 export const SHIP_LOG_COLLECTION = "shipLog";
 export const SHIP_LOG_LIMIT = 300;
+/** Feedback lives in one flat collection so the page reads it in one query. */
+export const SHIP_FEEDBACK_COLLECTION = "shipFeedback";
+export const SHIP_FEEDBACK_LIMIT = 1500;
 
 export const WHAT_MAX = 140;
+export const ASK_MAX = 140;
 export const NAME_MAX = 60;
 export const LINK_MAX = 300;
+export const FEEDBACK_MAX = 280;
+
+/** One reply to a ship. Shipping deserves feedback. */
+export interface Feedback {
+  readonly id: string;
+  readonly shipId: string;
+  readonly text: string;
+  readonly name: string | null;
+  readonly createdAt: string;
+}
 
 export interface Ship {
   readonly id: string;
   readonly what: string;
+  /** What the shipper wants feedback on, if they said. */
+  readonly ask: string | null;
   readonly name: string | null;
   readonly link: string | null;
   /** The Tuesday this ship is shown on, YYYY-MM-DD. */
   readonly week: string;
   readonly createdAt: string;
+  /** Oldest first, so a thread reads top to bottom. */
+  readonly feedback: readonly Feedback[];
 }
 
 /** Accepts "example.com" as well as full URLs; only http(s) survives. */
@@ -75,6 +93,7 @@ const oneLine = (max: number) =>
 export const shipSubmissionSchema = z
   .object({
     what: oneLine(WHAT_MAX).pipe(z.string().min(2)),
+    ask: oneLine(ASK_MAX).optional().default(""),
     name: oneLine(NAME_MAX).optional().default(""),
     link: z.string().max(LINK_MAX).optional().default(""),
     // Honeypot: people never see it, so anything here is a bot.
@@ -84,8 +103,46 @@ export const shipSubmissionSchema = z
 
 export type ShipSubmission = z.output<typeof shipSubmissionSchema>;
 
+export const feedbackSubmissionSchema = z
+  .object({
+    shipId: z
+      .string()
+      .min(1)
+      .max(64)
+      .regex(/^[\w-]+$/),
+    text: oneLine(FEEDBACK_MAX).pipe(z.string().min(2)),
+    name: oneLine(NAME_MAX).optional().default(""),
+    website: z.string().max(500).optional().default(""),
+  })
+  .strict();
+
+export type FeedbackSubmission = z.output<typeof feedbackSubmissionSchema>;
+
+export const storedFeedbackSchema = z.object({
+  shipId: z.string(),
+  text: z.string(),
+  name: z.string().nullable().optional(),
+  createdAt: z.string(),
+  hidden: z.boolean().optional(),
+});
+
+export type StoredFeedback = z.output<typeof storedFeedbackSchema>;
+
+/** A stored reply as public Feedback, or null if it has been hidden. */
+export function toFeedback(
+  id: string,
+  stored: StoredFeedback,
+): Feedback | null {
+  if (stored.hidden) {
+    return null;
+  }
+  const { shipId, text, name, createdAt } = stored;
+  return { id, shipId, text, name: name ?? null, createdAt };
+}
+
 export const storedShipSchema = z.object({
   what: z.string(),
+  ask: z.string().nullable().optional(),
   name: z.string().nullable().optional(),
   link: z.string().nullable().optional(),
   week: z.string(),
@@ -100,8 +157,36 @@ export function toShip(id: string, stored: StoredShip): Ship | null {
   if (stored.hidden) {
     return null;
   }
-  const { what, name, link, week, createdAt } = stored;
-  return { id, what, name: name ?? null, link: link ?? null, week, createdAt };
+  const { what, ask, name, link, week, createdAt } = stored;
+  return {
+    id,
+    what,
+    ask: ask ?? null,
+    name: name ?? null,
+    link: link ?? null,
+    week,
+    createdAt,
+    feedback: [],
+  };
+}
+
+/** Hangs each reply on its ship, oldest first; replies to unknown ships drop. */
+export function attachFeedback(
+  ships: readonly Ship[],
+  feedback: readonly Feedback[],
+): Ship[] {
+  const byShip = new Map<string, Feedback[]>();
+  for (const reply of [...feedback].sort((a, b) =>
+    a.createdAt.localeCompare(b.createdAt),
+  )) {
+    const list = byShip.get(reply.shipId) ?? [];
+    list.push(reply);
+    byShip.set(reply.shipId, list);
+  }
+  return ships.map((ship) => ({
+    ...ship,
+    feedback: byShip.get(ship.id) ?? [],
+  }));
 }
 
 export interface ShipWeek {

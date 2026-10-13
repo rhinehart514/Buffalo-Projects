@@ -1,6 +1,11 @@
+import type { z } from "zod";
+
 import {
+  feedbackSubmissionSchema,
   normalizeLink,
   shipSubmissionSchema,
+  type Feedback,
+  type FeedbackSubmission,
   type Ship,
   type ShipSubmission,
 } from "@/shipped/shipLog";
@@ -8,6 +13,7 @@ import {
 type Body =
   | { readonly ships: readonly Ship[] }
   | { readonly ship: Ship | null }
+  | { readonly feedback: Feedback | null }
   | { readonly error: string };
 
 export interface ShippedDependencies {
@@ -16,6 +22,10 @@ export interface ShippedDependencies {
   readonly enforceRateLimit: (request: Request) => Promise<Response | null>;
   readonly listShips: () => Promise<readonly Ship[]>;
   readonly addShip: (submission: ShipSubmission) => Promise<Ship>;
+  /** Null when the ship is missing or hidden. */
+  readonly addFeedback: (
+    submission: FeedbackSubmission,
+  ) => Promise<Feedback | null>;
   readonly reportError: (message: string, cause: Error | string) => void;
 }
 
@@ -43,25 +53,40 @@ export async function handleShippedGet(deps: ShippedDependencies) {
   }
 }
 
+/** Same-origin, size-capped JSON, or the response that refuses it. */
+async function readJson(
+  request: Request,
+  deps: ShippedDependencies,
+): Promise<{ readonly raw: string } | { readonly refused: Response }> {
+  const origin = request.headers.get("origin");
+  if (!origin || !deps.allowedOrigins.has(origin)) {
+    return { refused: json({ error: "Forbidden" }, 403) };
+  }
+  const raw = await request.text();
+  if (raw.length > 4000) {
+    return { refused: json({ error: "That's too long." }, 413) };
+  }
+  return { raw };
+}
+
+/** The schema's verdict on a JSON body; malformed JSON fails like bad fields. */
+function parseBody<Schema extends z.ZodType>(schema: Schema, raw: string) {
+  try {
+    return schema.safeParse(JSON.parse(raw));
+  } catch {
+    return schema.safeParse(null);
+  }
+}
+
 export async function handleShippedPost(
   request: Request,
   deps: ShippedDependencies,
 ) {
-  const origin = request.headers.get("origin");
-  if (!origin || !deps.allowedOrigins.has(origin)) {
-    return json({ error: "Forbidden" }, 403);
+  const read = await readJson(request, deps);
+  if ("refused" in read) {
+    return read.refused;
   }
-
-  const raw = await request.text();
-  if (raw.length > 4000) {
-    return json({ error: "That's too long." }, 413);
-  }
-  let parsed;
-  try {
-    parsed = shipSubmissionSchema.safeParse(JSON.parse(raw));
-  } catch {
-    return json({ error: "Say what you shipped." }, 400);
-  }
+  const parsed = parseBody(shipSubmissionSchema, read.raw);
   if (!parsed.success) {
     return json({ error: "Say what you shipped, in a line." }, 400);
   }
@@ -83,6 +108,42 @@ export async function handleShippedPost(
   } catch (cause) {
     deps.reportError(
       "Failed to save a ship",
+      cause instanceof Error ? cause : String(cause),
+    );
+    return json({ error: "That didn't save. Try again." }, 503);
+  }
+}
+
+export async function handleFeedbackPost(
+  request: Request,
+  deps: ShippedDependencies,
+) {
+  const read = await readJson(request, deps);
+  if ("refused" in read) {
+    return read.refused;
+  }
+  const parsed = parseBody(feedbackSubmissionSchema, read.raw);
+  if (!parsed.success) {
+    return json({ error: "Say something, in a line or two." }, 400);
+  }
+
+  const limited = await deps.enforceRateLimit(request);
+  if (limited) {
+    return limited;
+  }
+  if (parsed.data.website) {
+    return json({ feedback: null }, 201);
+  }
+
+  try {
+    const feedback = await deps.addFeedback(parsed.data);
+    if (!feedback) {
+      return json({ error: "That ship isn't on the board anymore." }, 404);
+    }
+    return json({ feedback }, 201);
+  } catch (cause) {
+    deps.reportError(
+      "Failed to save feedback",
       cause instanceof Error ? cause : String(cause),
     );
     return json({ error: "That didn't save. Try again." }, 503);

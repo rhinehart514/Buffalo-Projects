@@ -13,9 +13,10 @@ import { shipWeek, type Ship } from "@/shipped/shipLog";
 import { logger } from "@/utils/logger";
 
 const SITE_URL = "https://buffaloprojects.com";
-const TITLE = "Shipped: one thing a week | Buffalo Projects";
+const TITLE =
+  "Shipped: one thing a week, and feedback on it | Buffalo Projects";
 const DESCRIPTION =
-  "Ship one thing a week. Post it here, and on Tuesday night at 469 Franklin anyone can get up and show theirs.";
+  "Ship one thing a week and get feedback on it. Post it here, and on Tuesday night at 469 Franklin anyone can get up and show theirs.";
 
 export const dynamic = "force-dynamic";
 

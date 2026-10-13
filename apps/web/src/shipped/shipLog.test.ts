@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  attachFeedback,
+  feedbackSubmissionSchema,
   groupByWeek,
   linkLabel,
   normalizeLink,
@@ -13,10 +15,12 @@ import {
 const ship = (id: string, week: string, createdAt: string): Ship => ({
   id,
   what: id,
+  ask: null,
   name: null,
   link: null,
   week,
   createdAt,
+  feedback: [],
 });
 
 describe("shipWeek", () => {
@@ -56,6 +60,7 @@ describe("shipSubmissionSchema", () => {
     const parsed = shipSubmissionSchema.parse({ what: "  a   new  site " });
     expect(parsed).toEqual({
       what: "a new site",
+      ask: "",
       name: "",
       link: "",
       website: "",
@@ -78,7 +83,13 @@ describe("toShip", () => {
         week: "2026-10-13",
         createdAt: "2026-10-13T22:00:00.000Z",
       }),
-    ).toMatchObject({ id: "a", name: null, link: null });
+    ).toMatchObject({
+      id: "a",
+      ask: null,
+      name: null,
+      link: null,
+      feedback: [],
+    });
   });
 
   it("drops hidden ships", () => {
@@ -102,5 +113,48 @@ describe("groupByWeek", () => {
     ]);
     expect(weeks.map(({ week }) => week)).toEqual(["2026-10-20", "2026-10-13"]);
     expect(weeks[1]?.ships.map(({ id }) => id)).toEqual(["late", "old"]);
+  });
+});
+
+describe("feedback", () => {
+  it("hangs replies on their ship, oldest first, and drops strays", () => {
+    const reply = (id: string, shipId: string, createdAt: string) => ({
+      id,
+      shipId,
+      text: id,
+      name: null,
+      createdAt,
+    });
+    const [withReplies, without] = attachFeedback(
+      [
+        ship("a", "2026-10-13", "2026-10-13T22:00:00.000Z"),
+        ship("b", "2026-10-13", "2026-10-13T22:05:00.000Z"),
+      ],
+      [
+        reply("late", "a", "2026-10-13T23:00:00.000Z"),
+        reply("early", "a", "2026-10-13T22:30:00.000Z"),
+        reply("stray", "gone", "2026-10-13T22:40:00.000Z"),
+      ],
+    );
+    expect(withReplies?.feedback.map(({ id }) => id)).toEqual([
+      "early",
+      "late",
+    ]);
+    expect(without?.feedback).toEqual([]);
+  });
+
+  it("only accepts plain ship ids and a real line", () => {
+    expect(
+      feedbackSubmissionSchema.safeParse({ shipId: "abc123", text: "love it" })
+        .success,
+    ).toBe(true);
+    expect(
+      feedbackSubmissionSchema.safeParse({ shipId: "../x", text: "love it" })
+        .success,
+    ).toBe(false);
+    expect(
+      feedbackSubmissionSchema.safeParse({ shipId: "abc123", text: " " })
+        .success,
+    ).toBe(false);
   });
 });

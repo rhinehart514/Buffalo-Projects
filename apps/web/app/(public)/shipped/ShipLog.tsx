@@ -7,16 +7,18 @@ import { z } from "zod";
 import o13 from "../cohorts/october-13/October13.module.css";
 
 import styles from "./Shipped.module.css";
+import { ShipRow, feedbackSchema } from "./ShipRow";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { flapDate, longDate } from "@/incubator/night";
 import {
+  ASK_MAX,
   LINK_MAX,
   NAME_MAX,
   WHAT_MAX,
   groupByWeek,
-  linkLabel,
+  type Feedback,
   type Ship,
 } from "@/shipped/shipLog";
 
@@ -26,10 +28,12 @@ const REFRESH_MS = 8000;
 const shipSchema = z.object({
   id: z.string(),
   what: z.string(),
+  ask: z.string().nullable(),
   name: z.string().nullable(),
   link: z.string().nullable(),
   week: z.string(),
   createdAt: z.string(),
+  feedback: z.array(feedbackSchema),
 });
 const listSchema = z.object({ ships: z.array(shipSchema) });
 const postSchema = z.object({
@@ -79,12 +83,13 @@ export function ShipLog({
   const known = useRef(new Set(initialShips.map((ship) => ship.id)));
 
   const [what, setWhat] = useState("");
+  const [ask, setAsk] = useState("");
   const [link, setLink] = useState("");
   const [name, setName] = useState("");
   const [website, setWebsite] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
-  const ids = { what: useId(), link: useId(), name: useId() };
+  const ids = { what: useId(), ask: useId(), link: useId(), name: useId() };
 
   const take = useCallback((incoming: readonly Ship[]) => {
     const arrived = incoming.filter((ship) => !known.current.has(ship.id));
@@ -101,6 +106,18 @@ export function ShipLog({
       });
     }
     setShips((current) => merge(current, incoming));
+  }, []);
+
+  // A reply shows at once; the next refresh brings everyone else's.
+  const addFeedback = useCallback((reply: Feedback) => {
+    setShips((current) =>
+      current.map((ship) =>
+        ship.id === reply.shipId &&
+        !ship.feedback.some(({ id }) => id === reply.id)
+          ? { ...ship, feedback: [...ship.feedback, reply] }
+          : ship,
+      ),
+    );
   }, []);
 
   useEffect(() => {
@@ -140,7 +157,7 @@ export function ShipLog({
       const response = await fetch("/api/shipped", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ what, link, name, website }),
+        body: JSON.stringify({ what, ask, link, name, website }),
       });
       const parsed = postSchema.safeParse(await response.json());
       if (!response.ok || !parsed.success) {
@@ -153,6 +170,7 @@ export function ShipLog({
         take([parsed.data.ship]);
       }
       setWhat("");
+      setAsk("");
       setLink("");
       setStatus("sent");
     } catch (cause) {
@@ -197,6 +215,17 @@ export function ShipLog({
               autoComplete="off"
               placeholder="a page that ranks every class at UB"
             />
+            <label className={styles["askLine"]} htmlFor={ids.ask}>
+              <span>I want feedback on</span>
+              <Input
+                id={ids.ask}
+                value={ask}
+                onChange={(event) => setAsk(event.target.value)}
+                maxLength={ASK_MAX}
+                autoComplete="off"
+                placeholder="the signup flow, the price, the name…"
+              />
+            </label>
             <div className={styles["details"]}>
               <label className={styles["detail"]} htmlFor={ids.link}>
                 <span>Link, if there is one</span>
@@ -243,7 +272,7 @@ export function ShipLog({
             <p className={styles["status"]} role="status" aria-live="polite">
               {error ??
                 (status === "sent"
-                  ? "Shipped. It's on the board. Show it Tuesday."
+                  ? "Shipped. It's on the board, and feedback lands under it."
                   : "")}
             </p>
           </form>
@@ -281,27 +310,12 @@ export function ShipLog({
               ) : (
                 <ol className={styles["ships"]}>
                   {list.map((ship) => (
-                    <li
+                    <ShipRow
                       key={ship.id}
-                      className={styles["row"]}
-                      data-fresh={fresh.has(ship.id) ? true : undefined}
-                    >
-                      <p className={styles["thing"]}>{ship.what}</p>
-                      <p className={styles["meta"]}>
-                        <span>{ship.name ?? "Anonymous"}</span>
-                        {ship.link ? (
-                          <a
-                            className={styles["link"]}
-                            href={ship.link}
-                            target="_blank"
-                            rel="nofollow ugc noopener noreferrer"
-                          >
-                            {linkLabel(ship.link)}{" "}
-                            <span aria-hidden="true">↗</span>
-                          </a>
-                        ) : null}
-                      </p>
-                    </li>
+                      ship={ship}
+                      fresh={fresh.has(ship.id)}
+                      onFeedback={addFeedback}
+                    />
                   ))}
                 </ol>
               )}

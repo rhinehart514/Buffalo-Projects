@@ -1,16 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  handleFeedbackPost,
   handleShippedGet,
   handleShippedPost,
   type ShippedDependencies,
 } from "./handler";
 
-import type { Ship } from "@/shipped/shipLog";
+import type { Feedback, Ship } from "@/shipped/shipLog";
 
 const SITE = "https://buffaloprojects.com";
 
 interface PostBody {
+  shipId?: string;
+  text?: string;
   what?: string;
   link?: string;
   name?: string;
@@ -18,8 +21,8 @@ interface PostBody {
   hidden?: boolean;
 }
 
-function request(body: PostBody, origin = SITE) {
-  return new Request(`${SITE}/api/shipped`, {
+function request(body: PostBody, origin = SITE, path = "/api/shipped") {
+  return new Request(`${SITE}${path}`, {
     method: "POST",
     headers: { origin },
     body: JSON.stringify(body),
@@ -30,20 +33,34 @@ function fakes(limited: Response | null = null) {
   const saved: Ship = {
     id: "ship-1",
     what: "a class review site",
+    ask: null,
     name: null,
     link: null,
     week: "2026-10-13",
     createdAt: "2026-10-13T22:00:00.000Z",
+    feedback: [],
+  };
+  const reply: Feedback = {
+    id: "reply-1",
+    shipId: "ship-1",
+    text: "the search is great",
+    name: null,
+    createdAt: "2026-10-13T22:10:00.000Z",
   };
   const addShip = vi.fn(async () => saved);
+  const addFeedback = vi.fn(
+    async (submission: { shipId: string }): Promise<Feedback | null> =>
+      submission.shipId === "ship-1" ? reply : null,
+  );
   const deps: ShippedDependencies = {
     allowedOrigins: new Set([SITE]),
     enforceRateLimit: async () => limited,
     listShips: async () => [saved],
     addShip,
+    addFeedback,
     reportError: vi.fn(),
   };
-  return { deps, addShip };
+  return { deps, addShip, addFeedback };
 }
 
 describe("The ship log API", () => {
@@ -107,5 +124,62 @@ describe("The ship log API", () => {
     const response = await handleShippedGet(deps);
     expect(response.headers.get("Cache-Control")).toContain("s-maxage=5");
     expect(await response.json()).toMatchObject({ ships: [{ id: "ship-1" }] });
+  });
+
+  it("saves feedback on a ship", async () => {
+    const { deps, addFeedback } = fakes();
+    const response = await handleFeedbackPost(
+      request(
+        { shipId: "ship-1", text: "the search is great" },
+        SITE,
+        "/api/shipped/feedback",
+      ),
+      deps,
+    );
+    expect(response.status).toBe(201);
+    expect(addFeedback).toHaveBeenCalledWith(
+      expect.objectContaining({
+        shipId: "ship-1",
+        text: "the search is great",
+      }),
+    );
+    expect(await response.json()).toMatchObject({
+      feedback: { id: "reply-1" },
+    });
+  });
+
+  it("refuses feedback on a ship that isn't there", async () => {
+    const { deps } = fakes();
+    const response = await handleFeedbackPost(
+      request({ shipId: "gone", text: "hello" }, SITE, "/api/shipped/feedback"),
+      deps,
+    );
+    expect(response.status).toBe(404);
+  });
+
+  it("refuses cross-origin and empty feedback before writing", async () => {
+    const { deps, addFeedback } = fakes();
+    const path = "/api/shipped/feedback";
+    expect(
+      (
+        await handleFeedbackPost(
+          request(
+            { shipId: "ship-1", text: "hi there" },
+            "https://evil.example",
+            path,
+          ),
+          deps,
+        )
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await handleFeedbackPost(
+          request({ shipId: "ship-1", text: "" }, SITE, path),
+          deps,
+        )
+      ).status,
+    ).toBe(400);
+    expect(addFeedback).not.toHaveBeenCalled();
   });
 });

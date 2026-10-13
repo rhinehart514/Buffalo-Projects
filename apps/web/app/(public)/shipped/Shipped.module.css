@@ -106,6 +106,26 @@
   line-height: 1.15;
 }
 
+.askLine {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.askLine > span {
+  color: var(--board-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.form .askLine input {
+  padding-block: 0.25rem 0.625rem;
+  font-size: clamp(1.125rem, 2.2cqi, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
 .details {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
@@ -207,11 +227,90 @@
 
 .row {
   display: grid;
+  gap: 0.875rem;
+  justify-items: start;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rowHead {
+  display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.5rem 2rem;
   align-items: baseline;
-  padding-block: 1.25rem;
-  border-bottom: 1px solid var(--rule);
+  justify-self: stretch;
+}
+
+/* The ask reads like a note pinned under the ship. */
+.ask {
+  max-width: 44rem;
+  padding-inline-start: 0.875rem;
+  border-inline-start: 2px solid var(--signal);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.ask > span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.thread {
+  display: grid;
+  gap: 0.625rem;
+  width: min(44rem, 100%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thread > li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.875rem 0.875rem 0.875rem 0.25rem;
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+
+.thread p {
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.thread small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.give.give {
+  border-radius: 999px;
+}
+
+.reply {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  align-items: center;
+  width: min(44rem, 100%);
+}
+
+.reply .replyText {
+  flex: 1 1 18rem;
+}
+
+.reply .replyName {
+  flex: 0 1 11rem;
+}
+
+.replyError {
+  flex-basis: 100%;
+  color: var(--bp-destructive);
+  font-size: 0.9375rem;
 }
 
 .thing {
@@ -283,8 +382,12 @@
     width: 100%;
   }
 
-  .row {
+  .rowHead {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reply .replyName {
+    flex: 1 1 100%;
   }
 
   .meta {
