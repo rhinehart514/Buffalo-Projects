@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { ONET_SOC_CODE } from "./occupations";
+
 import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
 
 /**
@@ -341,10 +343,18 @@ function decision<T extends z.ZodType>(value: T) {
   return z.strictObject({ value, confidence: z.number().min(0).max(1) });
 }
 
+/** An O*NET-SOC 2019 occupation (see `occupations.ts`). */
+export const OccupationSchema = z.strictObject({
+  /** e.g. "15-1252.00"; the first seven characters are the 2018 SOC code. */
+  code: z.string().regex(ONET_SOC_CODE),
+  title: z.string().min(1),
+});
+
 /**
  * Classifications Jev made from the posting. They are decisions, not facts:
  * no quote backs them, and a quote-backed fact always wins over them. A null
- * field was never asked (degree and work mode need a description).
+ * field was never asked (degree and work mode need a description; occupation
+ * needs a title that matches some O*NET title).
  */
 export const JobClassificationsSchema = z.strictObject({
   degree: decision(z.enum(DEGREE_CLASSES)).nullable(),
@@ -352,6 +362,13 @@ export const JobClassificationsSchema = z.strictObject({
   seniority: decision(z.enum(SENIORITY_CLASSES)).nullable(),
   /** 0 (unrelated) to 1 (core work for people building projects, companies, or tech). */
   builderFit: decision(z.number().min(0).max(1).nullable()).nullable(),
+  /**
+   * Null value: Jev chose none of the proposed occupations, or its choice
+   * fell below the gate. The default lets the committed snapshot, written
+   * before occupations existed, parse until the next refresh writes the
+   * field; remove it then.
+   */
+  occupation: decision(OccupationSchema.nullable()).nullable().default(null),
 });
 export type JobClassifications = z.infer<typeof JobClassificationsSchema>;
 

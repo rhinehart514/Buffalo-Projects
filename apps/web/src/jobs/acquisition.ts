@@ -1,10 +1,14 @@
 import type { RuntimeCollectorConfig } from "./collectorConfigs";
 import {
+  collectFindlyJobsResult,
   collectGreenhouseJobsResult,
+  collectIcimsCareerSiteJobsResult,
+  collectIcimsPortalJobsResult,
   collectJsonLdJobsResult,
   collectLeverJobsResult,
   collectPeopleAdminAtomJobsResult,
   collectSuccessFactorsRssJobsResult,
+  collectUkgRecruitingJobsResult,
   collectWordPressRestJobsResult,
   collectWorkdayJobsResult,
   type CollectorFetchOptions,
@@ -51,6 +55,14 @@ async function collectWithAdapter(
       return await collectPeopleAdminAtomJobsResult(config, options);
     case "wordpress-rest":
       return await collectWordPressRestJobsResult(config, options);
+    case "ukg-pro-recruiting":
+      return await collectUkgRecruitingJobsResult(config, options);
+    case "icims-portal":
+      return await collectIcimsPortalJobsResult(config, options);
+    case "icims-career-site":
+      return await collectIcimsCareerSiteJobsResult(config, options);
+    case "findly-search-api":
+      return await collectFindlyJobsResult(config, options);
     case "jsonld":
       return await collectJsonLdJobsResult(config, options);
   }

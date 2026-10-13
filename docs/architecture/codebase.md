@@ -12,6 +12,7 @@ Baseline inspected: `30e5b08d249adb7bfb0fa409e531c5cf5bf47842`, September 21, 20
 | Spaces | `apps/web/src/spaces` | Operator-approved access, capability, publication and requests |
 | Cohorts | `apps/web/src/cohorts` | Groups, sessions, invitations and permissioned participation |
 | Projects and WorkEntries | `packages/schema/src/index.ts`, owner-authorized builder APIs | Work and evidence remain controlled by their owners |
+| Project engagements | `apps/web/src/projectEngagements` | One Organization's two-sided, consented role in one Project (requester, host, user, attester) and its public credit; never transfers authority between Work and Organizations ([design](../design/project-organizations.md)) |
 | Public composition | `apps/web/src/composition`, `src/map`, `app/mcp` | Read projections of authorized/public records, not a new canonical store |
 | Shared capability contracts | `packages/module-contracts` and runtime packages | Describe module interfaces; a declared capability is not proof of a wired route |
 

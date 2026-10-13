@@ -32,6 +32,34 @@ export const JobIdentitySnapshotSchema = z.object({
 export const jobKey = (job: JobIdentity) =>
   job.id ?? `${job.sourceId}:${job.title}`;
 
+/**
+ * Why a job left the published snapshot. The first five are evidence the
+ * posting closed; a republisher dropping it ("absent-from-listing"), a merge
+ * into the employer's copy, and "unexplained" are not.
+ */
+export const JobRemovalReasonSchema = z.enum([
+  "absent-from-authoritative-source",
+  "detail-gone",
+  "deadline-passed",
+  "evidence-too-old",
+  "failed-liveness-check",
+  "absent-from-listing",
+  "merged-duplicate",
+  "unexplained",
+]);
+export type JobRemovalReason = z.infer<typeof JobRemovalReasonSchema>;
+
+export const JobRemovalSchema = z.object({
+  id: z.string(),
+  sourceId: z.string(),
+  title: z.string().nullable(),
+  reason: JobRemovalReasonSchema,
+  /** The last time a source confirmed the job; removal time minus this is the lag. */
+  lastCheckedAt: z.string().nullable(),
+  deadline: z.string().nullable(),
+});
+export type JobRemoval = z.infer<typeof JobRemovalSchema>;
+
 export const JOB_FIELDS = {
   pay: (job: PublishedJob) =>
     job.compensation
@@ -69,8 +97,18 @@ export interface JobChangeSet {
   added: JobSummary[];
   /** Back after the ledger saw it leave: a listing closed, then reposted. */
   reopened: JobSummary[];
-  /** A job leaves the snapshot when its source closes or stops listing it. */
-  removed: JobSummary[];
+  /**
+   * A job leaves the snapshot when its source closes or stops listing it.
+   * `reason` comes from the refresh that produced the newer snapshot, and is
+   * null when no report for that refresh is available. The newer snapshot's
+   * time minus `lastCheckedAt` is how long removal took after the last
+   * confirmation.
+   */
+  removed: Array<{
+    job: JobSummary;
+    reason: JobRemovalReason | null;
+    lastCheckedAt: string | null;
+  }>;
   changed: Array<{
     job: JobSummary;
     kinds: JobChangeKind[];
@@ -109,13 +147,18 @@ export function diffJobs(
   before: readonly PublishedJob[],
   after: readonly PublishedJob[],
   previouslyRemoved: ReadonlySet<string> = new Set(),
+  removalReasons: ReadonlyMap<string, JobRemovalReason> = new Map(),
 ): JobChangeSet {
   const diff = diffRecords({ before, after, key: jobKey, fields: JOB_FIELDS });
   const added = diff.added.map(summarizeJob);
   return {
     added: added.filter((job) => !previouslyRemoved.has(job.id)),
     reopened: added.filter((job) => previouslyRemoved.has(job.id)),
-    removed: diff.removed.map(summarizeJob),
+    removed: diff.removed.map((job) => ({
+      job: summarizeJob(job),
+      reason: removalReasons.get(jobKey(job)) ?? null,
+      lastCheckedAt: job.checkedAt,
+    })),
     changed: diff.changed.map((change) => ({
       job: summarizeJob(change.after),
       kinds: kindsFor(change.fields),

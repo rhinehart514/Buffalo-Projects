@@ -9,6 +9,7 @@ import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationProm
 import { Button } from "@/components/ui/Button";
 import { ManagedResourcesProvider } from "@/components/workspace/ManagedResources";
 import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
+import { requiresVerifiedResourceAccess } from "@/lib/resourceAccessRedirect";
 import { useAuthStore } from "@/stores/authStore";
 
 export default function AuthenticatedLayout({
@@ -109,12 +110,11 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
   }
 
   // Resource access remains grant-based; the shared shell requires no Builder.
-  const inManagement =
-    pathname === "/manage" || pathname.startsWith("/manage/");
+  const requiresVerification = requiresVerifiedResourceAccess(pathname);
   return (
     <ManagedResourcesProvider>
       <WorkspaceShell>
-        {inManagement && !user.emailVerified ? (
+        {requiresVerification && !user.emailVerified ? (
           <div className="mx-auto max-w-xl px-6 py-16">
             <EmailVerificationPrompt
               email={user.email}

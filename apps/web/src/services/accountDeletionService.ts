@@ -1,4 +1,3 @@
-
 import {
   FieldValue,
   type DocumentReference,
@@ -131,6 +130,9 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   fields: readonly string[];
 }> = [
   ...BUILDING_ACCOUNT_LINKS,
+  // Engagements belong to their Project's storage owner; mentions by a
+  // departing co-owner never authorize deleting another owner's exchange.
+  { collection: "projectEngagements", fields: ["ownerId"] },
   { collection: "workspaces", fields: ["ownerId", "userId", "creatorUid"] },
   { collection: "groups", fields: ["ownerId"] },
   { collection: "edWorkspaces", fields: ["educatorId"] },

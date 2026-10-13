@@ -4,6 +4,7 @@ import * as maplibregl from "maplibre-gl";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 
+import { createMarkerImage } from "./mapMarkers";
 import type { PublicMapFieldItem, PublicMapGeometry } from "./types";
 
 export function itemGeometries(
@@ -85,10 +86,7 @@ function createSelectionPopup(
     onClearSelection();
   });
   if (item.markerImage) {
-    const image = document.createElement("img");
-    image.src = item.markerImage.src;
-    image.alt = "";
-    artwork.append(image);
+    artwork.append(createMarkerImage(item.markerImage.src));
   } else {
     artwork.textContent = item.title
       .split(/\s+/)

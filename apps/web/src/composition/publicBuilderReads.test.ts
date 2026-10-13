@@ -53,6 +53,7 @@ function dependencies(owner: BuilderReadModel): PublicBuilderReadDependencies {
     getPublicWork: vi.fn(async () => []),
     getProjectWork: vi.fn(async () => []),
     getOwnerCredits: vi.fn(async () => []),
+    getOrganizationCredits: vi.fn(async () => []),
   };
 }
 

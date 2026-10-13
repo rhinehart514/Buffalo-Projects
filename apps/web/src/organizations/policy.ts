@@ -81,6 +81,30 @@ const STEWARD_OPERATIONS: ReadonlySet<OrganizationOperation> = new Set([
   "publish",
 ]);
 
+const VIEWER_OPERATIONS: ReadonlySet<OrganizationOperation> = new Set([
+  "read",
+  "review-projection",
+]);
+
+const ROLE_ORDER: Readonly<Record<OrganizationGrantV1["role"], number>> = {
+  owner: 0,
+  steward: 1,
+  viewer: 2,
+};
+
+function grantAllowsOperation(
+  grant: OrganizationGrantV1,
+  operation: OrganizationOperation,
+): boolean {
+  const operations =
+    grant.role === "owner"
+      ? OWNER_OPERATIONS
+      : grant.role === "steward"
+        ? STEWARD_OPERATIONS
+        : VIEWER_OPERATIONS;
+  return operations.has(operation);
+}
+
 const ADMIN_OPERATIONS: ReadonlySet<OrganizationOperation> = new Set([
   "review-projection",
   "resolve-identity",
@@ -152,12 +176,18 @@ export function authorizeOrganizationOperation(
     return { allowed: true, reason: "allowed" };
   }
 
-  const grant = request.grants.find(
-    (candidate) =>
-      candidate.organizationId === organizationId &&
-      grantMatchesActor(candidate, request.actor),
-  );
-  if (!grant) {
+  const matchingGrants = request.grants
+    .filter(
+      (candidate) =>
+        candidate.organizationId === organizationId &&
+        grantMatchesActor(candidate, request.actor),
+    )
+    .sort(
+      (a, b) =>
+        ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || a.id.localeCompare(b.id),
+    );
+  const firstGrant = matchingGrants[0];
+  if (!firstGrant) {
     const wrongResource = request.grants.some((candidate) =>
       grantMatchesActor(candidate, request.actor),
     );
@@ -166,27 +196,40 @@ export function authorizeOrganizationOperation(
       reason: wrongResource ? "wrong-resource" : "missing-grant",
     };
   }
-  if (grant.status === "revoked" || grant.revokedAt !== null) {
-    return { allowed: false, reason: "grant-revoked", grant };
-  }
-
-  const at = timestamp(request.now);
-  const effectiveAt = Date.parse(grant.effectiveAt);
-  if (!Number.isFinite(effectiveAt) || effectiveAt > at) {
-    return { allowed: false, reason: "grant-not-effective", grant };
-  }
-  if (grant.expiresAt !== null && Date.parse(grant.expiresAt) <= at) {
-    return { allowed: false, reason: "grant-expired", grant };
-  }
-
-  const allowedOperations =
-    grant.role === "owner"
-      ? OWNER_OPERATIONS
-      : grant.role === "viewer"
-        ? new Set<OrganizationOperation>(["read", "review-projection"])
-        : STEWARD_OPERATIONS;
-  if (!allowedOperations.has(request.operation)) {
-    return { allowed: false, reason: "missing-grant", grant };
+  // Historic claim/invitation grants may overlap. Rights come from any current
+  // matching grant, never from document order or a revoked stronger role.
+  const now = request.now ?? new Date();
+  const activeGrants = matchingGrants.filter((candidate) =>
+    isOrganizationGrantActive(candidate, now),
+  );
+  const grant = activeGrants.find((candidate) =>
+    grantAllowsOperation(candidate, request.operation),
+  );
+  if (!grant) {
+    if (activeGrants.length > 0) {
+      return {
+        allowed: false,
+        reason: "missing-grant",
+        grant: activeGrants[0],
+      };
+    }
+    if (firstGrant.status !== "active" || firstGrant.revokedAt !== null) {
+      return { allowed: false, reason: "grant-revoked", grant: firstGrant };
+    }
+    const at = timestamp(now);
+    const effectiveAt = Date.parse(firstGrant.effectiveAt);
+    if (
+      !Number.isFinite(at) ||
+      !Number.isFinite(effectiveAt) ||
+      effectiveAt > at
+    ) {
+      return {
+        allowed: false,
+        reason: "grant-not-effective",
+        grant: firstGrant,
+      };
+    }
+    return { allowed: false, reason: "grant-expired", grant: firstGrant };
   }
 
   const requiredScope = OPERATION_SCOPE[request.operation];

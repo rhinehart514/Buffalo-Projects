@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { transporter } from "@/services/emailTransport";
 import {
   organizationGrantFixture,
   organizationRecordFixture,
@@ -8,6 +9,21 @@ import {
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
+import { GET as WORKSPACE, PATCH } from "./route";
+import { POST as ACTIVATE } from "./activate/route";
+import { POST as PUBLISH } from "./publish/route";
+import { POST as WITHDRAW } from "./withdraw/route";
+import {
+  GET as SOURCES,
+  POST as CONNECT_SOURCE,
+  DELETE as DISCONNECT_SOURCE,
+} from "./sources/route";
+import {
+  GET as EVENT_SOURCES,
+  POST as SUBMIT_EVENT_SOURCE,
+} from "./event-sources/route";
+import { POST as PREVIEW_EVENT_SOURCE } from "./event-sources/preview/route";
+import { GET as EMBED, PUT as CHANGE_EMBED } from "./embed/route";
 import { POST as INVITATION } from "./invitation/route";
 import { GET as TEAM, POST as CHANGE_TEAM } from "./team/route";
 import { GET as OFFERINGS, POST as CHANGE_OFFERING } from "./offerings/route";
@@ -26,6 +42,7 @@ const transactionDescriptor = Object.getOwnPropertyDescriptor(
   "runTransaction",
 );
 const verify = vi.fn();
+let fixture: ReturnType<typeof createFirestoreFixture>;
 const context = () => ({ params: Promise.resolve({ id: "organization:one" }) });
 const request = (
   body?: Record<string, string | number | boolean>,
@@ -40,7 +57,8 @@ const request = (
   });
 
 beforeEach(() => {
-  const fixture = createFirestoreFixture();
+  vi.spyOn(transporter, "sendMail").mockResolvedValue({ rejected: [] });
+  fixture = createFirestoreFixture();
   fixture.seed("organizationsV2/organization:one", organizationRecordFixture());
   fixture.seed(
     "organizationsV2/organization:one/grants/grant:operator",
@@ -52,12 +70,10 @@ beforeEach(() => {
   });
   Object.defineProperty(adminAuth, "getUser", {
     configurable: true,
-    value: vi
-      .fn()
-      .mockResolvedValue({
-        displayName: "A member",
-        email: "private@example.org",
-      }),
+    value: vi.fn().mockResolvedValue({
+      displayName: "A member",
+      email: "private@example.org",
+    }),
   });
   Object.defineProperty(adminDb, "collection", {
     configurable: true,
@@ -74,14 +90,18 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const [target, key, descriptor] of [
     [adminAuth, "verifyIdToken", authDescriptor],
     [adminAuth, "getUser", userDescriptor],
     [adminDb, "collection", collectionDescriptor],
     [adminDb, "runTransaction", transactionDescriptor],
   ] as const) {
-    if (descriptor) {Object.defineProperty(target, key, descriptor);}
-    else {Reflect.deleteProperty(target, key);}
+    if (descriptor) {
+      Object.defineProperty(target, key, descriptor);
+    } else {
+      Reflect.deleteProperty(target, key);
+    }
   }
 });
 
@@ -136,7 +156,7 @@ describe("Organization member API boundaries", () => {
       email: "viewer@example.org",
       email_verified: false,
     });
-    expect((await TEAM(request(), context())).status).toBe(403);
+    expect((await TEAM(request(), context())).status).toBe(200);
     expect(
       (
         await CHANGE_TEAM(
@@ -153,5 +173,88 @@ describe("Organization member API boundaries", () => {
         )
       ).status,
     ).toBe(403);
+  });
+});
+
+describe("verified email across organization mutations", () => {
+  const writes = [
+    ["PATCH", PATCH],
+    ["activate", ACTIVATE],
+    ["publish", PUBLISH],
+    ["withdraw", WITHDRAW],
+    ["sources POST", CONNECT_SOURCE],
+    ["sources DELETE", DISCONNECT_SOURCE],
+    ["event sources", SUBMIT_EVENT_SOURCE],
+    ["event source preview", PREVIEW_EVENT_SOURCE],
+    ["embed PUT", CHANGE_EMBED],
+  ] as const;
+  it.each(writes)("requires authentication for %s", async (_name, handler) => {
+    expect((await handler(request(undefined, false), context())).status).toBe(
+      401,
+    );
+  });
+  it.each(writes)(
+    "rejects an unverified writer before any mutation for %s",
+    async (_name, handler) => {
+      fixture.seed(
+        "organizationsV2/organization:one/grants/grant:operator",
+        organizationGrantFixture(),
+      );
+      const before = [...fixture.values.entries()];
+      for (const account of [
+        { email: "owner@example.org", email_verified: false },
+        { email_verified: true },
+      ]) {
+        verify.mockResolvedValue({ uid: ORGANIZATION_ACTOR, ...account });
+        const response = await handler(
+          request({ unexpected: true }),
+          context(),
+        );
+        expect(response.status).toBe(403);
+        expect(response.headers.get("cache-control")).toBe("private, no-store");
+        expect(await response.json()).toMatchObject({
+          error: expect.stringContaining("Verify your email"),
+        });
+        expect([...fixture.values.entries()]).toEqual(before);
+      }
+    },
+  );
+  it("keeps workspace, offerings, source, event-source and embed reads available without verified email", async () => {
+    fixture.seed(
+      "organizationsV2/organization:one/grants/grant:operator",
+      organizationGrantFixture(),
+    );
+    verify.mockResolvedValue({
+      uid: ORGANIZATION_ACTOR,
+      email: "owner@example.org",
+      email_verified: false,
+    });
+    for (const handler of [
+      WORKSPACE,
+      OFFERINGS,
+      SOURCES,
+      EVENT_SOURCES,
+      EMBED,
+    ]) {
+      expect((await handler(request(), context())).status).toBe(200);
+    }
+    const team = await TEAM(request(), context());
+    expect(team.status).toBe(200);
+    expect(await team.json()).toMatchObject({
+      canManage: false,
+      invitations: [],
+    });
+  });
+  it("uses the same email gate for offering mutations", async () => {
+    verify.mockResolvedValue({
+      uid: ORGANIZATION_ACTOR,
+      email: "viewer@example.org",
+      email_verified: false,
+    });
+    const response = await CHANGE_OFFERING(
+      request({ action: "publish", id: "offering", expectedRevision: 1 }),
+      context(),
+    );
+    expect(response.status).toBe(403);
   });
 });

@@ -1,0 +1,63 @@
+import type { Metadata } from "next";
+
+import { ENTRY_LEVEL_IT_PATH, EntryLevelItView } from "./EntryLevelItView";
+
+import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import { findCredential } from "@/jobs/credentials";
+import {
+  MIN_INDEXABLE_COLLECTION_JOBS,
+  getPublicJobs,
+} from "@/jobs/publicIndex";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
+
+interface Props {
+  searchParams: Promise<{ credential?: string | string[] }>;
+}
+
+const TITLE = "Entry-Level IT Jobs in Buffalo & WNY | Buffalo Projects";
+const HEADING = "Entry-level IT jobs in Buffalo and WNY";
+const DESCRIPTION =
+  "Help desk, desktop support, and other first IT jobs open now for graduates of Per Scholas, Trocaire, BCAT, Goodwill, Google IT Support, and CompTIA training, with pay when the employer lists it.";
+
+export function generateMetadata(): Metadata {
+  const url = `https://buffaloprojects.com${ENTRY_LEVEL_IT_PATH}`;
+  const { total } = getEntryLevelItJobs(
+    getPublicJobs(),
+    FIRST_SEEN_LEDGER.jobs,
+  );
+  return {
+    title: { absolute: TITLE },
+    description: DESCRIPTION,
+    // Credential filters share the one canonical list.
+    alternates: { canonical: url },
+    robots: { index: total >= MIN_INDEXABLE_COLLECTION_JOBS, follow: true },
+    openGraph: {
+      title: TITLE,
+      description: DESCRIPTION,
+      url,
+      siteName: "Buffalo Projects",
+      type: "website",
+      locale: "en_US",
+    },
+    twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
+  };
+}
+
+export default async function EntryLevelItJobsPage({ searchParams }: Props) {
+  const { credential } = await searchParams;
+  // A repeated parameter joins to a slug that matches nothing.
+  const selected = credential ? findCredential(String(credential)) : null;
+  return (
+    <EntryLevelItView
+      title={HEADING}
+      description={DESCRIPTION}
+      data={getEntryLevelItJobs(
+        getPublicJobs(),
+        FIRST_SEEN_LEDGER.jobs,
+        selected,
+      )}
+      checkedAt={PUBLISHED_JOBS_SNAPSHOT.generatedAt}
+    />
+  );
+}

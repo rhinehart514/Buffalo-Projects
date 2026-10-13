@@ -1,0 +1,443 @@
+{
+  "edition": "2026-09",
+  "kind": "baseline",
+  "monthLabel": "September 2026",
+  "publishedOn": "2026-10-11",
+  "rebuiltOn": "2026-10-11",
+  "sourceCommit": "939915e24fae0cf63855a9f6b9085e587d19fd2d",
+  "period": {
+    "from": "2026-09-28",
+    "to": "2026-09-28"
+  },
+  "snapshotAt": "2026-09-28T18:37:45.032Z",
+  "days": 1,
+  "observedDays": 1,
+  "coding": {
+    "tech": 0,
+    "other": 0,
+    "uncoded": 1357
+  },
+  "all": {
+    "active": 1357,
+    "activeAtEnd": 1357,
+    "movement": null,
+    "pay": {
+      "disclosedShare": 0.6809137803979366,
+      "medianAnnual": 82900
+    },
+    "employers": [
+      {
+        "value": "university at buffalo",
+        "label": "University at Buffalo",
+        "active": 286,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.006993006993006993,
+        "medianAnnual": 126678
+      },
+      {
+        "value": "m and t bank",
+        "label": "M&T Bank",
+        "active": 250,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.992,
+        "medianAnnual": 114400
+      },
+      {
+        "value": "moog",
+        "label": "Moog",
+        "active": 188,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.9946808510638298,
+        "medianAnnual": 100000
+      },
+      {
+        "value": "roswell park comprehensive cancer center",
+        "label": "Roswell Park Comprehensive Cancer Center",
+        "active": 135,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.8814814814814815,
+        "medianAnnual": 63616.8
+      },
+      {
+        "value": "tops friendly markets",
+        "label": "Tops Friendly Markets",
+        "active": 69,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.9420289855072463,
+        "medianAnnual": 33280
+      },
+      {
+        "value": "suny buffalo state university",
+        "label": "SUNY Buffalo State University",
+        "active": 63,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.06349206349206349,
+        "medianAnnual": 35131.2
+      },
+      {
+        "value": "integer holdings greatbatch clarence alden",
+        "label": "Integer Holdings (Greatbatch; Clarence/Alden)",
+        "active": 46,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.9130434782608695,
+        "medianAnnual": 47840
+      },
+      {
+        "value": "west herr automotive group",
+        "label": "West Herr Automotive Group",
+        "active": 42,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0,
+        "medianAnnual": null
+      },
+      {
+        "value": "keybank",
+        "label": "KeyBank",
+        "active": 39,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 1,
+        "medianAnnual": 62400
+      },
+      {
+        "value": "acv auctions",
+        "label": "ACV Auctions",
+        "active": 35,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.8285714285714286,
+        "medianAnnual": 150000
+      }
+    ],
+    "occupations": [],
+    "seniority": [
+      {
+        "value": null,
+        "label": null,
+        "active": 792,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.5568181818181818,
+        "medianAnnual": 70000
+      },
+      {
+        "value": "mid",
+        "label": "mid",
+        "active": 154,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.9415584415584416,
+        "medianAnnual": 67900
+      },
+      {
+        "value": "senior",
+        "label": "senior",
+        "active": 141,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.8936170212765957,
+        "medianAnnual": 129450
+      },
+      {
+        "value": "lead",
+        "label": "lead",
+        "active": 127,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.889763779527559,
+        "medianAnnual": 119450
+      },
+      {
+        "value": "entry",
+        "label": "entry",
+        "active": 73,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.7671232876712328,
+        "medianAnnual": 51812.8
+      },
+      {
+        "value": "executive",
+        "label": "executive",
+        "active": 56,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.5535714285714286,
+        "medianAnnual": 206300
+      },
+      {
+        "value": "intern",
+        "label": "intern",
+        "active": 14,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.8571428571428571,
+        "medianAnnual": 58500
+      }
+    ],
+    "workModes": [
+      {
+        "value": "unknown",
+        "label": "unknown",
+        "active": 765,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.46143790849673205,
+        "medianAnnual": 58656
+      },
+      {
+        "value": "hybrid",
+        "label": "hybrid",
+        "active": 272,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.9852941176470589,
+        "medianAnnual": 114400
+      },
+      {
+        "value": "onsite",
+        "label": "onsite",
+        "active": 268,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.9514925373134329,
+        "medianAnnual": 81120
+      },
+      {
+        "value": "remote",
+        "label": "remote",
+        "active": 52,
+        "opened": null,
+        "closed": null,
+        "disclosedShare": 0.9230769230769231,
+        "medianAnnual": 162500
+      }
+    ]
+  },
+  "tech": {
+    "active": 0,
+    "activeAtEnd": 0,
+    "movement": null,
+    "pay": {
+      "disclosedShare": null,
+      "medianAnnual": null
+    },
+    "employers": [],
+    "occupations": [],
+    "seniority": [],
+    "workModes": []
+  },
+  "coverage": {
+    "sources": 19,
+    "employers": [
+      {
+        "label": "University at Buffalo",
+        "active": 286
+      },
+      {
+        "label": "M&T Bank",
+        "active": 250
+      },
+      {
+        "label": "Moog",
+        "active": 188
+      },
+      {
+        "label": "Roswell Park Comprehensive Cancer Center",
+        "active": 135
+      },
+      {
+        "label": "Tops Friendly Markets",
+        "active": 69
+      },
+      {
+        "label": "SUNY Buffalo State University",
+        "active": 63
+      },
+      {
+        "label": "Integer Holdings (Greatbatch; Clarence/Alden)",
+        "active": 46
+      },
+      {
+        "label": "West Herr Automotive Group",
+        "active": 42
+      },
+      {
+        "label": "KeyBank",
+        "active": 39
+      },
+      {
+        "label": "ACV Auctions",
+        "active": 35
+      },
+      {
+        "label": "Independent Health",
+        "active": 23
+      },
+      {
+        "label": "Northrop Grumman (Amherst)",
+        "active": 20
+      },
+      {
+        "label": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+        "active": 18
+      },
+      {
+        "label": "Centivo",
+        "active": 14
+      },
+      {
+        "label": "General Mills",
+        "active": 11
+      },
+      {
+        "label": "ARCA",
+        "active": 10
+      },
+      {
+        "label": "Rich Products",
+        "active": 10
+      },
+      {
+        "label": "The Bonadio Group",
+        "active": 10
+      },
+      {
+        "label": "Peeva",
+        "active": 7
+      },
+      {
+        "label": "SUNY Erie Community College",
+        "active": 7
+      },
+      {
+        "label": "Founders Software",
+        "active": 6
+      },
+      {
+        "label": "HeronAI",
+        "active": 6
+      },
+      {
+        "label": "New York Power Authority (NYPA)",
+        "active": 6
+      },
+      {
+        "label": "WGRZ-TV / TEGNA",
+        "active": 6
+      },
+      {
+        "label": "CoachMePlus",
+        "active": 5
+      },
+      {
+        "label": "Bechamo",
+        "active": 4
+      },
+      {
+        "label": "FitzMark",
+        "active": 4
+      },
+      {
+        "label": "Floe",
+        "active": 4
+      },
+      {
+        "label": "AireXpert",
+        "active": 3
+      },
+      {
+        "label": "Tapecon",
+        "active": 3
+      },
+      {
+        "label": "AMPAworks",
+        "active": 2
+      },
+      {
+        "label": "Go Veggies",
+        "active": 2
+      },
+      {
+        "label": "Infiuss Health",
+        "active": 2
+      },
+      {
+        "label": "Motive",
+        "active": 2
+      },
+      {
+        "label": "Odoo",
+        "active": 2
+      },
+      {
+        "label": "PostProcess Technologies",
+        "active": 2
+      },
+      {
+        "label": "Verivend",
+        "active": 2
+      },
+      {
+        "label": "Arbol",
+        "active": 1
+      },
+      {
+        "label": "FoodNerd",
+        "active": 1
+      },
+      {
+        "label": "Greenlight Networks",
+        "active": 1
+      },
+      {
+        "label": "Guidesly",
+        "active": 1
+      },
+      {
+        "label": "Helm",
+        "active": 1
+      },
+      {
+        "label": "Immersed Games",
+        "active": 1
+      },
+      {
+        "label": "Jerry",
+        "active": 1
+      },
+      {
+        "label": "Kangarootime",
+        "active": 1
+      },
+      {
+        "label": "Mean Guppy",
+        "active": 1
+      },
+      {
+        "label": "Otrafy",
+        "active": 1
+      },
+      {
+        "label": "Sealing Devices",
+        "active": 1
+      },
+      {
+        "label": "Start Smart Plus",
+        "active": 1
+      },
+      {
+        "label": "Top Seedz",
+        "active": 1
+      }
+    ]
+  }
+}

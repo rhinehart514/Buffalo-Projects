@@ -21,7 +21,6 @@
     "@buffalo/module-contracts",
     "@buffalo/projectmd",
     "@buffalo/projection-contracts",
-    "@buffalo/scanner",
     "@buffalo/schema",
     "@buffalo/surface-runtime",
     "tw-animate-css"

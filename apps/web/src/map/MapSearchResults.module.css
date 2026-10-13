@@ -518,38 +518,6 @@
 .wayOut:hover {
   background: color-mix(in srgb, var(--bp-surface) 60%, transparent);
 }
-.saveCard {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--bp-signal-active) 15%, transparent);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--bp-signal-active) 6%, transparent);
-}
-.saveCard strong {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-}
-.saveCard .meta {
-  white-space: normal;
-}
-.saveIcon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid color-mix(in srgb, var(--bp-signal-active) 15%, transparent);
-  border-radius: 11px;
-  background: var(--bp-surface);
-  color: var(--signal);
-}
-.saveIcon svg {
-  width: 16px;
-  height: 16px;
-}
 
 .answer[data-state="ready"] .chip {
   animation: rise 200ms var(--search-ease) both;

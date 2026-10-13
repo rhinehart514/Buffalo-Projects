@@ -169,3 +169,28 @@ export function mayBeWnyListing(locationsText: string | null): boolean {
   }
   return isWnyLocationText(locationsText);
 }
+
+export interface ListingPlace {
+  original: string | null;
+  display: string | null;
+  city: string | null;
+  region: string | null;
+}
+
+/**
+ * Several WNY town names recur in other states, so a posting placed only in
+ * another state is out of scope. The 43North board also lists portfolio
+ * openings worldwide, so its postings must name a WNY place.
+ */
+export function hasRegionalEvidence(
+  sourceId: string,
+  { original, display, city, region }: ListingPlace,
+): boolean {
+  const text = [original, display, [city, region].filter(Boolean).join(", ")]
+    .filter(Boolean)
+    .join("; ");
+  if (sourceId.startsWith("43north-jobs-")) {
+    return isWnyLocationText(text);
+  }
+  return !text || !isOutsideNewYork(text);
+}

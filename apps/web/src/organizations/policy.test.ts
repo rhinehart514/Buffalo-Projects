@@ -122,6 +122,87 @@ describe("Organization policy", () => {
     ).toMatchObject({ allowed: false, reason: "service-scope-missing" });
   });
 
+  it("unions current duplicate roles independently of grant order", () => {
+    const steward = { ...OWNER, id: "old-claim", role: "steward" as const };
+    for (const grants of [
+      [steward, OWNER],
+      [OWNER, steward],
+    ]) {
+      for (const operation of ["read", "publish", "manage-grants"] as const) {
+        expect(
+          authorizeOrganizationOperation({
+            actor: person(OWNER.subjectId),
+            organizationId: ORGANIZATION.id,
+            grants,
+            operation,
+            now: "2026-09-02T12:00:00.000Z",
+          }),
+        ).toMatchObject({ allowed: true, grant: OWNER });
+      }
+    }
+  });
+
+  it.each([
+    { status: "revoked" as const },
+    { revokedAt: "2026-09-02T00:00:00.000Z" },
+    { expiresAt: "2026-09-02T00:00:00.000Z" },
+    { effectiveAt: "2026-09-03T00:00:00.000Z" },
+    { subjectId: "another-owner" },
+    { subjectKind: "service" as const },
+    { organizationId: "organization:other" },
+  ])(
+    "does not derive owner authority from a stale or unrelated duplicate: %j",
+    (overrides) => {
+      const steward = {
+        ...OWNER,
+        id: "current-steward",
+        role: "steward" as const,
+      };
+      const unavailableOwner = { ...OWNER, ...overrides };
+      for (const grants of [
+        [unavailableOwner, steward],
+        [steward, unavailableOwner],
+      ]) {
+        expect(
+          authorizeOrganizationOperation({
+            actor: person(OWNER.subjectId),
+            organizationId: ORGANIZATION.id,
+            grants,
+            operation: "manage-grants",
+            now: "2026-09-02T12:00:00.000Z",
+          }).allowed,
+        ).toBe(false);
+        expect(
+          authorizeOrganizationOperation({
+            actor: person(OWNER.subjectId),
+            organizationId: ORGANIZATION.id,
+            grants,
+            operation: "publish",
+            now: "2026-09-02T12:00:00.000Z",
+          }).allowed,
+        ).toBe(true);
+      }
+    },
+  );
+
+  it("retains an effective manager when one duplicate owner grant is revoked", () => {
+    const revokedOwner = {
+      ...OWNER,
+      id: "old-owner",
+      status: "revoked" as const,
+    };
+    const otherOwner = { ...OWNER, id: "invited-owner" };
+    expect(
+      authorizeOrganizationOperation({
+        actor: person(OWNER.subjectId),
+        organizationId: ORGANIZATION.id,
+        grants: [revokedOwner, otherOwner],
+        operation: "manage-grants",
+        now: "2026-09-02T12:00:00.000Z",
+      }),
+    ).toMatchObject({ allowed: true, grant: otherOwner });
+  });
+
   it("keeps global administration bounded to reasoned review operations", () => {
     const admin: OrganizationActor = {
       subjectId: "admin-1",

@@ -84,6 +84,7 @@ const SEARCH_RESULT = {
         annualMax: null,
         annualization: "estimated",
       },
+      firstSeenAt: "2026-08-10T12:00:00.000Z",
       postedAt: "2026-08-09T12:00:00.000Z",
       deadline: null,
       checkedAt: "2026-08-10",
@@ -225,6 +226,7 @@ describe("/api/jobs/mcp", () => {
             noDegreeRequired: true,
             seniority: "entry",
             skill: "CNA",
+            newSince: "2026-08-01T00:00:00.000Z",
             sort: "builder-fit",
             limit: 10,
           },
@@ -245,12 +247,14 @@ describe("/api/jobs/mcp", () => {
         noDegreeRequired: true,
         seniority: "entry",
         skill: "CNA",
+        newSince: new Date("2026-08-01T00:00:00.000Z"),
         sort: "builder-fit",
         limit: 10,
       }),
     );
     expect(body.result.structuredContent.jobs[0]).toMatchObject({
       title: "Patient Care Assistant",
+      firstSeenAt: "2026-08-10T12:00:00.000Z",
       applicationUrl: "https://example.org/jobs/1",
       source: { organization: "Example Health" },
     });

@@ -112,25 +112,11 @@ export function JoinScreen() {
 
   const ensureBuilder = useCallback(
     async (idToken: string): Promise<boolean> => {
-      const exists = Boolean(existingBuilder);
-      const response = await fetch("/api/builder", {
-        method: exists ? "PUT" : "POST",
-        headers: {
-          Authorization: `Bearer ${idToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(
-          exists
-            ? { name: name.trim(), handle }
-            : {
-                name: name.trim(),
-                handle,
-                mode: "solo",
-                skipDefaultProject: true,
-              },
-        ),
-      });
-      if (!response.ok) {
+      const headers = {
+        Authorization: `Bearer ${idToken}`,
+        "Content-Type": "application/json",
+      };
+      const fail = async (response: Response): Promise<false> => {
         const payload = (await response.json().catch(() => ({}))) as {
           error?: string;
         };
@@ -141,8 +127,51 @@ export function JoinScreen() {
           payload.error ?? "Could not finish your account. Try again.",
         );
         return false;
+      };
+      const trimmedName = name.trim();
+
+      if (!existingBuilder) {
+        const response = await fetch("/api/builder", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            name: trimmedName,
+            handle,
+            mode: "solo",
+            skipDefaultProject: true,
+          }),
+        });
+        if (!response.ok) {
+          return fail(response);
+        }
+        setExistingBuilder({ name: trimmedName, handle });
+        return true;
       }
-      setExistingBuilder({ name: name.trim(), handle });
+
+      // The API keeps a handle change as its own identity transition, so an
+      // existing builder sends a changed handle separately from the name.
+      if (handle && handle !== existingBuilder.handle) {
+        const renamed = await fetch("/api/builder", {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({ handle }),
+        });
+        if (!renamed.ok) {
+          return fail(renamed);
+        }
+        setExistingBuilder((current) => ({ ...current, handle }));
+      }
+      if (trimmedName !== (existingBuilder.name ?? "")) {
+        const response = await fetch("/api/builder", {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({ name: trimmedName }),
+        });
+        if (!response.ok) {
+          return fail(response);
+        }
+      }
+      setExistingBuilder({ name: trimmedName, handle });
       return true;
     },
     [existingBuilder, handle, name],
@@ -158,18 +187,19 @@ export function JoinScreen() {
         setSaving(false);
         return;
       }
+      const hadProfile = Boolean(existingBuilder);
       if (!(await ensureBuilder(idToken))) {
         setSaving(false);
         return;
       }
-      toast.success("Account created.");
+      toast.success(hadProfile ? "Profile saved." : "Account created.");
       router.push(safeRedirect ?? "/app");
     } catch (error) {
       logger.error("Account handoff failed:", error);
       toast.error("Could not finish your account. Try again.");
       setSaving(false);
     }
-  }, [ensureBuilder, router, safeRedirect]);
+  }, [ensureBuilder, existingBuilder, router, safeRedirect]);
 
   if (token) {
     return <JoinTokenInvite token={token} />;

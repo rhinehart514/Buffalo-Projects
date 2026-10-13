@@ -122,3 +122,255 @@ export const wordPressPositions = [
     },
   },
 ];
+
+/** UKG `JobBoardView/LoadSearchResults` rows (ECMC and People Inc., trimmed). */
+export const ukgOpportunities = [
+  {
+    Id: "0b6f4c1e-2f53-4c8e-9a3e-6f1d2c9b7a10",
+    Featured: false,
+    Title: "Senior Technical Asst Info Systems (NY Helps) - FT - Day Shift",
+    RequisitionNumber: "SENIO005611",
+    FullTime: true,
+    JobCategoryName: "Information Technology",
+    Locations: [
+      {
+        Id: "561354d8-bd83-49ce-8c93-bab3820dc2c6",
+        LocalizedName: "Information Systems",
+        Address: {
+          Line1: "462 Grider St",
+          Line2: null,
+          City: "Buffalo",
+          PostalCode: "14215",
+          State: { Code: "NY", Name: "New York" },
+          Country: { Code: "USA", Name: "United States" },
+        },
+      },
+    ],
+    PostedDate: "2026-09-24T14:02:11.12Z",
+    BriefDescription: "HOURS: 8 hour day shift",
+    JobLocationType: 1,
+    OpportunityType: 0,
+  },
+  {
+    Id: "c8275765-8d0b-4874-be7b-7d522bab8a25",
+    Featured: false,
+    Title: "Direct Support Professional - PT",
+    RequisitionNumber: "DIREC004410",
+    FullTime: false,
+    JobCategoryName: "Direct Support",
+    Locations: [
+      {
+        Id: "139906e0-d7d7-4afc-8107-415df4dc99d8",
+        LocalizedName: "Williamsville Day Program",
+        Address: {
+          City: "Williamsville",
+          PostalCode: "14221",
+          State: { Code: "NY", Name: "New York" },
+          Country: { Code: "USA", Name: "United States" },
+        },
+      },
+      {
+        Id: "239906e0-d7d7-4afc-8107-415df4dc99d8",
+        LocalizedName: "Rochester Residence",
+        Address: {
+          City: "Rochester",
+          PostalCode: "14623",
+          State: { Code: "NY", Name: "New York" },
+          Country: { Code: "USA", Name: "United States" },
+        },
+      },
+    ],
+    PostedDate: "2026-09-28T19:28:12.839Z",
+    BriefDescription: "Support individuals in day programs.",
+    JobLocationType: 1,
+    OpportunityType: 0,
+  },
+];
+
+/** A UKG `OpportunityDetail` page; the posting is an inline script literal. */
+export function ukgDetailPage(description: string): string {
+  const detail = {
+    Id: "0b6f4c1e-2f53-4c8e-9a3e-6f1d2c9b7a10",
+    Title: "Senior Technical Asst Info Systems (NY Helps) - FT - Day Shift",
+    Description: description,
+    PayRangeVisible: false,
+  };
+  return `<!DOCTYPE html><html><body><script>
+    $(function () {
+        var opportunity = new US.Opportunity.CandidateOpportunityDetail(${JSON.stringify(detail)});
+        var applicantSourceId = null;
+    });
+  </script></body></html>`;
+}
+
+/** Canisius University's iCIMS portal `/sitemap.xml` (trimmed to two jobs). */
+export const icimsSitemap = `<?xml version='1.0' encoding='utf-8'?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://canisiusuniversity-puzzlehr.icims.com/jobs/search</loc></url><url><loc>https://canisiusuniversity-puzzlehr.icims.com/jobs/12350/facilities-operations-coordinator/job</loc><lastmod>2026-09-24T09:29:46-04:00</lastmod></url><url><loc>https://canisiusuniversity-puzzlehr.icims.com/jobs/12165/human-resources-coordinator/job</loc><lastmod>2026-09-02T14:12:46-04:00</lastmod></url></urlset>`;
+
+/** An iCIMS `?in_iframe=1` job page's JobPosting JSON-LD (Canisius, trimmed). */
+export function icimsJobPage(title: string, id: string, slug: string): string {
+  const posting = {
+    validThrough: "2027-09-24T04:00:00.000Z",
+    employmentType: "FULL_TIME",
+    "@type": "JobPosting",
+    baseSalary: {
+      minValue: 25.65,
+      maxValue: 25.65,
+      "@type": "MonetaryAmount",
+      currency: "USD",
+    },
+    salaryCurrency: "USD",
+    description: `<h2>Position Overview</h2><p>Now Hiring! ${title}</p>`,
+    directApply: true,
+    title,
+    "@context": "http://schema.org",
+    url: `https://canisiusuniversity-puzzlehr.icims.com/jobs/${id}/${slug}/job`,
+    hiringOrganization: {
+      "@type": "Organization",
+      name: "Canisius University",
+      sameAs: "https://www.canisius.edu/",
+    },
+    jobLocation: [
+      {
+        address: {
+          addressCountry: "US",
+          streetAddress: "UNAVAILABLE",
+          "@type": "PostalAddress",
+          postalCode: "UNAVAILABLE",
+          addressLocality: "Buffalo",
+          addressRegion: "NY",
+          postOfficeBoxNumber: "UNAVAILABLE",
+        },
+        "@type": "Place",
+      },
+    ],
+    datePosted: "2026-09-24T04:00:00.000Z",
+    occupationalCategory: "Education",
+  };
+  return `<!DOCTYPE html><html><head><script type="application/ld+json">${JSON.stringify(posting)}</script></head><body></body></html>`;
+}
+
+/** careers.ctg.com `/api/jobs?state=New York` rows (trimmed). */
+export const icimsCareerSiteJobs = [
+  {
+    data: {
+      slug: "17676",
+      language: "en-us",
+      req_id: "17676",
+      title: "Infrastructure Analyst II",
+      description:
+        "Are you ready to join a growing team? CTG is seeking to fill an Infrastructure Analyst II opening for our client. Location: Buffalo, NY Duration: 12 months",
+      location_name: "Buffalo, New York",
+      city: "Buffalo",
+      state: "New York",
+      country: "United States",
+      country_code: "US",
+      postal_code: "14201",
+      employment_type: "CONTRACTOR",
+      hiring_organization: "Computer Task Group, Inc",
+      posted_date: "2026-09-24T18:24:00+0000",
+      posting_expiry_date: "2026-10-24T04:00:00+0000",
+      apply_url: "https://usjobs-ctg.icims.com/jobs/17676/login",
+      tags4: ["Contract"],
+      tags5: ["No"],
+    },
+  },
+  {
+    data: {
+      slug: "17502",
+      language: "en-us",
+      req_id: "17502",
+      title: "General Counsel",
+      description:
+        "CTG is seeking to fill a General Counsel position. Location: Buffalo, NY (Hybrid Remote)",
+      location_name: "Buffalo, New York",
+      city: "Buffalo",
+      state: "New York",
+      country: "United States",
+      country_code: "US",
+      postal_code: "14201",
+      employment_type: null,
+      hiring_organization: "Computer Task Group, Inc",
+      posted_date: "2026-09-02T16:27:00+0000",
+      posting_expiry_date: "2027-09-02T04:00:00+0000",
+      apply_url: "https://usjobs-ctg.icims.com/jobs/17502/login",
+      tags4: ["Internal"],
+      tags5: ["Hybrid"],
+    },
+  },
+];
+
+/**
+ * Delaware North's Findly search rows (trimmed): one requisition posted to
+ * both the public and internal portals, plus a Florida venue.
+ */
+export const findlySearchResults = [
+  {
+    job: {
+      id: 23912687,
+      ref: "54986",
+      ats_portalid: "iCIMS-External",
+      clientid: "2026-54986",
+      title: "IT Administrative Assistant",
+      description:
+        '<div data-field="overview" class="jd-overview"><p><h2>The opportunity</h2></p></div>',
+      company_name: "Delaware North Companies",
+      primary_address: "250 Delaware Ave",
+      primary_city: "Buffalo",
+      primary_state: "NY",
+      primary_zip: "14202",
+      primary_country: "US",
+      job_type: "Full-Time",
+      open_date: "2026-09-24T09:08:36",
+      close_date: "2036-09-24T09:08:36",
+      url: "https://careers.delawarenorth.com/job/23912687/it-administrative-assistant-buffalo-ny/",
+      seo_url:
+        "https://us-careers-delawarenorth.icims.com/jobs/54986/it-administrative-assistant/job/login",
+    },
+  },
+  {
+    job: {
+      id: 23912688,
+      ref: "54986",
+      ats_portalid: "iCIMS-Internal",
+      clientid: "2026-54986",
+      title: "IT Administrative Assistant",
+      description:
+        '<div data-field="overview" class="jd-overview"><p><h2>The opportunity</h2></p></div>',
+      company_name: "Delaware North Companies",
+      primary_address: "250 Delaware Ave",
+      primary_city: "Buffalo",
+      primary_state: "NY",
+      primary_zip: "14202",
+      primary_country: "US",
+      job_type: "Full-Time",
+      open_date: "2026-09-24T09:08:44",
+      close_date: "2036-09-24T09:08:44",
+      url: "https://careers.delawarenorth.com/job/23912688/it-administrative-assistant-buffalo-ny/",
+      seo_url:
+        "https://internal-delawarenorth.icims.com/jobs/54986/it-administrative-assistant/job/login",
+    },
+  },
+  {
+    job: {
+      id: 23685574,
+      ref: "54062",
+      ats_portalid: "iCIMS-Hourly",
+      clientid: "2026-54062",
+      title: "Cook, Maria and Enzo's Ristorante",
+      description:
+        '<div data-field="overview" class="jd-overview"><p><h2>The opportunity</h2></p></div>',
+      company_name: "Delaware North Companies",
+      primary_address: "1560 Buena Vista Dr",
+      primary_city: "Lake Buena Vista",
+      primary_state: "FL",
+      primary_zip: "32830",
+      primary_country: "US",
+      job_type: "Full-Time",
+      open_date: "2026-08-10T13:09:01",
+      close_date: "2036-08-10T13:09:01",
+      url: "https://careers.delawarenorth.com/job/23685574/cook-maria-and-enzos-ristorante-lake-buena-vista-fl/",
+      seo_url:
+        "https://ushourly-careers-delawarenorth.icims.com/jobs/54062/cook%2c-maria-and-enzo%27s-ristorante/job/login",
+    },
+  },
+];

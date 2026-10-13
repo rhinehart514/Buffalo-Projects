@@ -13,7 +13,9 @@
     "scripts/refresh-jobs.ts",
     "scripts/sync-job-organizations.ts",
     "scripts/jobs-eval.ts",
+    "scripts/generate-onet-occupations.ts",
     "scripts/data-changes.ts",
+    "scripts/freeze-tech-pulse.ts",
     "scripts/alerts-digest.ts",
     "scripts/search-demand.ts"
   ]

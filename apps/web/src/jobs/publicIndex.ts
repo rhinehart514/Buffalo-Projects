@@ -1,5 +1,5 @@
 import { jobDeadline } from "./facts";
-import { isOutsideNewYork, isWnyLocationText } from "./geography";
+import { hasRegionalEvidence } from "./geography";
 
 import {
   isJobEvidenceCurrent,
@@ -62,22 +62,6 @@ export function collectionSlug(value: string): string {
 }
 
 /**
- * Several WNY town names recur in other states, so a posting placed only in
- * another state is out of scope. The 43North board also lists portfolio
- * openings worldwide, so its postings must name a WNY place.
- */
-function hasRegionalPublicationEvidence(job: PublishedJob): boolean {
-  const { original, display, city, region } = job.location;
-  const text = [original, display, [city, region].filter(Boolean).join(", ")]
-    .filter(Boolean)
-    .join("; ");
-  if (job.sourceId.startsWith("43north-jobs-")) {
-    return isWnyLocationText(text);
-  }
-  return !text || !isOutsideNewYork(text);
-}
-
-/**
  * The one publication gate for public job routes and derived collections.
  *
  * A job must have current source evidence, remain inside its published
@@ -105,7 +89,7 @@ export function isKnownPublicJob(
     job.title?.trim() &&
     (job.employer ?? job.source.organization)?.trim() &&
     (job.applicationUrl ?? job.url ?? job.source.sourceUrl)?.trim() &&
-    hasRegionalPublicationEvidence(job),
+    hasRegionalEvidence(job.sourceId, job.location),
   );
 }
 

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { FIRST_SEEN_LEDGER } from "@/changes/newThisWeek";
+import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { listPublicCohortProjections } from "@/cohorts/capabilities";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
@@ -9,6 +9,7 @@ import {
   INDEXABLE_CITY_COLLECTIONS,
   INDEXABLE_EMPLOYER_COLLECTIONS,
   INDEXABLE_SECTOR_COLLECTIONS,
+  MIN_INDEXABLE_COLLECTION_JOBS,
   getPublicJobs,
   jobPath,
 } from "@/jobs/publicIndex";
@@ -19,7 +20,11 @@ import {
   isIndexableOrganization,
   organizationLastModified,
 } from "@/organizations/search";
-import { AUGUST_2026_JOBS_EDITION } from "@/reports/editions";
+import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
+import {
+  AUGUST_2026_JOBS_EDITION,
+  TECH_PULSE_EDITIONS,
+} from "@/reports/editions";
 import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +45,7 @@ const STATIC_ROUTES = [
   "/guides/buffalo-jobs",
   "/guides/wny-ai-resources",
   "/about",
+  "/chatgpt",
   "/methodology/jobs-and-events",
   "/reports/buffalo-jobs-august-2026",
   "/legal/terms",
@@ -62,6 +68,7 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/guides/buffalo-jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
   ["/guides/wny-ai-resources", "2026-08-24"],
   ["/about", "2026-08-24"],
+  ["/chatgpt", "2026-10-06"],
   ["/methodology/jobs-and-events", "2026-08-14"],
   ["/reports/buffalo-jobs-august-2026", AUGUST_2026_JOBS_EDITION.rebuiltOn],
   ["/legal/terms", "2026-04-01"],
@@ -133,6 +140,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.65,
     }),
   );
+  // Listed only while enough openings qualify, like the collection pages.
+  const entryLevelIt: MetadataRoute.Sitemap =
+    getEntryLevelItJobs(getPublicJobs(), FIRST_SEEN_LEDGER.jobs).total >=
+    MIN_INDEXABLE_COLLECTION_JOBS
+      ? [
+          {
+            url: `${baseUrl}/jobs/entry-level-it`,
+            lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+            changeFrequency: "daily",
+            priority: 0.65,
+          },
+        ]
+      : [];
   const events: MetadataRoute.Sitemap = getIndexableEvents().map((event) => ({
     url: `${baseUrl}${eventPath(event)}`,
     changeFrequency: event.isRecurring ? "weekly" : "monthly",
@@ -153,6 +173,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.65,
   }));
 
+  const techPulseEditions: MetadataRoute.Sitemap = TECH_PULSE_EDITIONS.map(
+    (edition) => ({
+      url: `${baseUrl}/reports/tech-hiring-pulse/${edition.edition}`,
+      lastModified: edition.rebuiltOn,
+      changeFrequency: "yearly",
+      priority: 0.6,
+    }),
+  );
+
   const cohorts: MetadataRoute.Sitemap = publicCohorts
     .filter(
       (cohort) =>
@@ -165,12 +194,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
+    ...techPulseEditions,
     ...cohorts,
     ...organizations,
     ...spaces,
     ...employerPages,
     ...locationPages,
     ...sectorPages,
+    ...entryLevelIt,
     ...jobs,
     ...events,
   ];

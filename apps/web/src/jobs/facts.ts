@@ -1,3 +1,4 @@
+import { isTechOccupation, majorGroup, socCode } from "./occupations";
 import {
   PAY_PERIODS,
   UNSTATED,
@@ -24,13 +25,20 @@ export const NO_CLASSIFICATIONS: JobClassifications = {
   workMode: null,
   seniority: null,
   builderFit: null,
+  occupation: null,
 };
 
 function isPayPeriod(value: string): value is JobPay["period"] {
   return (PAY_PERIODS as readonly string[]).includes(value);
 }
 
-function sourceFieldPay(compensation: Compensation | null): JobFacts["pay"] {
+/** Disclosed structured pay; an estimate or a period without a scale is not pay. */
+export function sourceFieldPay(
+  compensation: Pick<
+    Compensation,
+    "original" | "currency" | "min" | "max" | "period" | "provenance"
+  > | null,
+): JobFacts["pay"] {
   if (
     compensation === null ||
     compensation.provenance === "estimated" ||
@@ -192,7 +200,7 @@ export function factWorkMode(job: PublishedJob): WorkMode {
   return jobWorkMode(job)?.value ?? job.workMode;
 }
 
-const ANNUAL_FACTOR: Record<JobPay["period"], number> = {
+export const ANNUAL_FACTOR: Record<JobPay["period"], number> = {
   hour: 2080,
   day: 260,
   week: 52,
@@ -220,6 +228,48 @@ export function skillTags(job: PublishedJob): string[] {
   return job.facts.skills.map((skill) => skill.value);
 }
 
+export interface JobOccupation {
+  /** O*NET-SOC 2019 code, e.g. "15-1252.00". */
+  code: string;
+  /** The 2018 SOC detailed occupation, e.g. "15-1252"; joins BLS OEWS. */
+  socCode: string;
+  title: string;
+  /** Jev's confidence in its pick among the proposed occupations. */
+  confidence: number;
+}
+
+/**
+ * The posting's O*NET-SOC occupation when Jev picked one past its gate.
+ * Showing it publicly needs `ONET_ATTRIBUTION` next to it.
+ */
+export function jobOccupation(job: PublishedJob): JobOccupation | null {
+  const decision = job.classified.occupation;
+  const value = decision?.value;
+  return decision && value
+    ? {
+        code: value.code,
+        socCode: socCode(value.code),
+        title: value.title,
+        confidence: decision.confidence,
+      }
+    : null;
+}
+
+/** The 2018 SOC major group, e.g. "15" (Computer and Mathematical), or null. */
+export function occupationMajorGroup(job: PublishedJob): string | null {
+  const occupation = jobOccupation(job);
+  return occupation ? majorGroup(occupation.code) : null;
+}
+
+/**
+ * A computer occupation (SOC 15-1200) or one of the tech-enabled occupations
+ * in `TECH_ENABLED_SOC_CODES`. Uncoded postings are not tech jobs.
+ */
+export function isTechJob(job: PublishedJob): boolean {
+  const occupation = jobOccupation(job);
+  return occupation !== null && isTechOccupation(occupation.code);
+}
+
 export interface JobFactFilters {
   workMode: WorkMode | null;
   /** Minimum disclosed pay, in `payPeriod` when given. */
@@ -230,6 +280,9 @@ export interface JobFactFilters {
   seniority: SeniorityLevel | null;
   /** A skill tag, matched case-insensitively. */
   skill: string | null;
+  /** An O*NET-SOC or SOC code or prefix: "15-1252", "15-12", or "29". */
+  occupation: string | null;
+  techOnly: boolean;
 }
 
 /**
@@ -269,6 +322,15 @@ export function matchesFactFilters(
     filters.skill !== null &&
     !skillTags(job).includes(filters.skill.trim().toLowerCase())
   ) {
+    return false;
+  }
+  if (
+    filters.occupation !== null &&
+    !jobOccupation(job)?.code.startsWith(filters.occupation)
+  ) {
+    return false;
+  }
+  if (filters.techOnly && !isTechJob(job)) {
     return false;
   }
   return true;

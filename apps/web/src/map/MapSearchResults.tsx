@@ -20,10 +20,10 @@ import {
 import type { PublicMapLayer } from "./types";
 import type { MapSearchState } from "./useMapSearch";
 
-import { useSaveSearch } from "@/alerts/SaveSearchButton";
+import { SaveSearchCard } from "@/alerts/SaveSearchCard";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button } from "@/components/ui/Button";
-import { ArrowRight, BellSimple, ChevronRight, X } from "@/icons";
+import { ArrowRight, ChevronRight, X } from "@/icons";
 
 /** Rows (or employers) a group shows before "Show all". */
 const GROUP_ROWS = 5;
@@ -467,38 +467,6 @@ function resultTotal(results: readonly PublicSearchResult[]) {
   );
 }
 
-function SaveSearchCard({
-  query,
-  layers,
-}: {
-  query: string;
-  layers: readonly PublicMapLayer[];
-}) {
-  const { state, label, save } = useSaveSearch(query, layers);
-  return (
-    <div className={styles["saveCard"]}>
-      <span className={styles["saveIcon"]} aria-hidden>
-        <BellSimple weight={state === "saved" ? "fill" : "regular"} />
-      </span>
-      <span className={styles["body"]}>
-        <strong>Save this search</strong>
-        <span className={styles["meta"]} role="status">
-          {state === "idle" ? "Get an email when a match is posted." : label}
-        </span>
-      </span>
-      <Button
-        type="button"
-        variant="primary"
-        size="sm"
-        onClick={() => void save()}
-        disabled={state === "saving" || state === "saved"}
-      >
-        {state === "saved" ? "Saved" : "Save"}
-      </Button>
-    </div>
-  );
-}
-
 function NoResults({
   response,
   layers,
@@ -597,27 +565,30 @@ function Answer({
         </div>
       ) : null}
       {order.length ? (
-        order.map((kind, index) => {
-          const numeral = NUMERALS[index] ?? String(index + 1);
-          return kind === "organization" ? (
-            <JobGroup
-              key={kind}
-              results={organizations}
-              numeral={numeral}
-              selectedId={selectedId}
-              onSelect={onSelect}
-            />
-          ) : (
-            <ListingGroup
-              key={kind}
-              kind={kind}
-              results={listings.get(kind) ?? []}
-              numeral={numeral}
-              selectedId={selectedId}
-              onSelect={onSelect}
-            />
-          );
-        })
+        <>
+          {order.map((kind, index) => {
+            const numeral = NUMERALS[index] ?? String(index + 1);
+            return kind === "organization" ? (
+              <JobGroup
+                key={kind}
+                results={organizations}
+                numeral={numeral}
+                selectedId={selectedId}
+                onSelect={onSelect}
+              />
+            ) : (
+              <ListingGroup
+                key={kind}
+                kind={kind}
+                results={listings.get(kind) ?? []}
+                numeral={numeral}
+                selectedId={selectedId}
+                onSelect={onSelect}
+              />
+            );
+          })}
+          <SaveSearchCard query={response.query} layers={layers} />
+        </>
       ) : (
         <NoResults response={response} layers={layers} onRemove={onRemove} />
       )}

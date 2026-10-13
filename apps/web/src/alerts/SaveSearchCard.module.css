@@ -1,0 +1,51 @@
+/* The results rail's invitation to turn a search into an email alert. */
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--bp-signal-active) 15%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bp-signal-active) 6%, transparent);
+}
+.icon {
+  display: grid;
+  flex: none;
+  align-self: flex-start;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--bp-signal-active) 15%, transparent);
+  border-radius: 11px;
+  background: var(--bp-surface);
+  color: hsl(var(--primary));
+}
+.icon svg {
+  width: 16px;
+  height: 16px;
+}
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.body strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.meta {
+  color: var(--bp-text-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.manage {
+  color: hsl(var(--primary));
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

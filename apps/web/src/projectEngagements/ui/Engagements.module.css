@@ -1,0 +1,130 @@
+.list {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--background));
+}
+.cardHeader {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cardHeader h3 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.role {
+  color: hsl(var(--foreground-secondary));
+  font-size: 14px;
+  line-height: 20px;
+}
+.brief {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 8px;
+  background: hsl(var(--muted));
+  font-size: 14px;
+  line-height: 20px;
+}
+.brief strong {
+  font-weight: 600;
+}
+.muted {
+  color: hsl(var(--foreground-secondary));
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.notes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notes li {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.noteMeta {
+  color: hsl(var(--foreground-secondary));
+  font-size: 12px;
+  line-height: 16px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.form {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.form label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.select {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font: inherit;
+  max-width: 100%;
+}
+.notice {
+  padding: 12px;
+  border-radius: 8px;
+  background: hsl(var(--muted));
+  font-size: 14px;
+  line-height: 20px;
+}
+.error {
+  color: hsl(var(--destructive));
+}
+.group {
+  display: grid;
+  gap: 12px;
+}
+.group h3 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: hsl(var(--foreground-secondary));
+}
+.credits {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.credits li {
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.credits a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

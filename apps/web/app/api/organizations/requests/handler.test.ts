@@ -142,3 +142,27 @@ describe("organization addition requests", () => {
     expect((await handler()(request())).status).toBe(503);
   });
 });
+
+describe("organization request lifecycle", () => {
+  it("keeps additions private and pending without issuing authority from the request handler", async () => {
+    const response = await handler()(request());
+    expect(response.status).toBe(201);
+    const input = createPending.mock.calls[0]?.[0];
+    expect(input.organizationId).toMatch(/^requested-[a-f0-9]{24}$/);
+    expect(input.organizationSlug).toBe("example-workshop");
+    expect(input.organizationRevision).toBe(0);
+    expect(input.organization).toMatchObject({
+      id: input.organizationId,
+      slug: "example-workshop",
+      lifecycle: "inactive",
+    });
+    expect(input).not.toHaveProperty("grant");
+    expect(input).not.toHaveProperty("role");
+    expect(await response.json()).not.toHaveProperty("organization");
+  });
+  it("does not replace an approved addition request", async () => {
+    getForSubject.mockResolvedValue({ status: "approved", id: "request-1" });
+    expect((await handler()(request())).status).toBe(409);
+    expect(createPending).not.toHaveBeenCalled();
+  });
+});

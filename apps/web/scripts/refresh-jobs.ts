@@ -9,8 +9,15 @@ import {
   type RuntimeCollectorConfig,
 } from "../src/jobs/collectorConfigs";
 import {
+  FirstSeenLedgerSchema,
+  type FirstSeenLedger,
+} from "../src/changes/firstSeen";
+import { jobKey } from "../src/changes/jobs";
+import {
+  CollectorError,
   collectConsiderJobsResult,
   considerScanCompleteness,
+  isGoneHttpError,
   linkedPostingDescription,
 } from "../src/jobs/collectors";
 import { collectConfiguredSource } from "../src/jobs/acquisition";
@@ -28,6 +35,10 @@ import {
 } from "../src/jobs/crossSourceDedupe";
 import { publishedDescriptions } from "../src/jobs/descriptions";
 import {
+  refreshJobOccupations,
+  type JobOccupationReport,
+} from "../src/jobs/occupationCoding";
+import {
   JOB_DESCRIPTIONS_SCHEMA_VERSION,
   JobDescriptionsSchema,
   type JobDescriptions,
@@ -35,16 +46,26 @@ import {
 import { publishedJob } from "../src/jobs/facts";
 import { refreshJobFacts, type JobFactsReport } from "../src/jobs/factsRefresh";
 import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";
-import { normalizeJobPosting } from "../src/jobs/normalize";
 import {
+  advanceLivenessStrikes,
+  checkJobLiveness,
+  type LivenessReport,
+} from "../src/jobs/liveness";
+import { normalizeJobPosting, stableJobId } from "../src/jobs/normalize";
+import {
+  aggregateDropError,
   applyCollectedPartition,
   assembleSourceRuns,
   buildCoverage,
   dedupePublishedJobs,
   FORTY_THREE_NORTH_SOURCE_ID,
+  noteRemovals,
   pruneExpiredUnattemptedJobs,
+  summarizeRemovals,
   validatePublishedSnapshot,
   type CollectedSourcePartition,
+  type JobRemovalReasons,
+  type JobRemovalReport,
 } from "../src/jobs/refresh";
 import {
   JOBS_SNAPSHOT_SCHEMA_VERSION,
@@ -71,6 +92,7 @@ const organizationSnapshotPath = join(
   "data",
   "job-organizations-snapshot.json",
 );
+const ledgerPath = join(appRoot, "src", "data", "first-seen.json");
 const reportPath = join(appRoot, "artifacts", "jobs-refresh-report.json");
 const extractionCache = fileExtractionCache(
   join(appRoot, ".cache", "extractions"),
@@ -114,6 +136,8 @@ interface RefreshReport {
   publishedPostingCount: number;
   added: number;
   removed: number;
+  /** Each job that left the snapshot and why. */
+  removals: JobRemovalReport;
   validationErrors: string[];
   published: boolean;
   sourceRuns: JobSourceRun[];
@@ -121,7 +145,9 @@ interface RefreshReport {
   rateLimitWaits: Record<string, { waits: number; waitMs: number }>;
   facts: JobFactsReport | null;
   dedupe: JobDedupeReport | null;
+  liveness: LivenessReport | null;
   classifications: JobClassificationReport | null;
+  occupations: JobOccupationReport | null;
   unparsedDeadlineCount: number;
 }
 
@@ -152,6 +178,15 @@ function readSnapshot(): PublishedJobsSnapshot | null {
   }
   return PublishedJobsSnapshotSchema.parse(
     JSON.parse(readFileSync(snapshotPath, "utf8")),
+  );
+}
+
+function readLedger(): FirstSeenLedger | null {
+  if (!existsSync(ledgerPath)) {
+    return null;
+  }
+  return FirstSeenLedgerSchema.parse(
+    JSON.parse(readFileSync(ledgerPath, "utf8")),
   );
 }
 
@@ -250,20 +285,22 @@ async function configuredPartition(
       .slice(0, 3)
       .map((failure) => failure.message)
       .join("; ");
-    const authoritativeStatus =
-      config.adapter === "jsonld" ? "partial" : result.status;
+    const authoritative = config.adapter !== "jsonld";
     return {
       sourceId,
       organization,
       collector: config.adapter,
       attemptedAt,
-      status: authoritativeStatus,
+      status: authoritative ? result.status : "partial",
       jobs,
       observed: result.jobs.length,
-      reason:
-        config.adapter === "jsonld"
-          ? "JSON-LD configuration proves a detail page, not a complete source inventory"
-          : failureSummary || null,
+      reason: authoritative
+        ? failureSummary || null
+        : "JSON-LD configuration proves a detail page, not a complete source inventory",
+      authoritative,
+      goneJobIds: result.goneDetails
+        .map((failure) => stableJobId(sourceId, failure.externalId))
+        .filter((id): id is string => id !== null),
       allowLargeIncrease: acceptGrowth,
       unparsedDeadlineCount: result.jobs.filter((job) =>
         hasUnparsedDeadline(job.deadline),
@@ -279,14 +316,23 @@ async function configuredPartition(
       jobs: [],
       observed: 0,
       reason: error instanceof Error ? error.message : String(error),
+      authoritative: config.adapter !== "jsonld",
     };
   }
 }
 
+/**
+ * The 43North board scan, plus the ids of listings whose linked posting
+ * answered 404/410: a liveness strike each, without fetching them again.
+ */
 async function fortyThreeNorthPartition(
   attemptedAt: string,
   acceptGrowth: boolean,
-): Promise<CollectedSourcePartition> {
+): Promise<{
+  partition: CollectedSourcePartition;
+  descriptionGone: Set<string>;
+}> {
+  const descriptionGone = new Set<string>();
   try {
     const source = {
       sourceId: FORTY_THREE_NORTH_SOURCE_ID,
@@ -319,18 +365,36 @@ async function fortyThreeNorthPartition(
         description: raw.applicationUrl
           ? await linkedPostingDescription(raw.applicationUrl, {
               timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS,
-            }).catch(() => null)
+            }).catch((error) => {
+              const id = stableJobId(
+                FORTY_THREE_NORTH_SOURCE_ID,
+                raw.externalId,
+              );
+              if (
+                id &&
+                error instanceof CollectorError &&
+                isGoneHttpError(error)
+              ) {
+                descriptionGone.add(id);
+              }
+              return null;
+            })
           : null,
       }),
     );
+    // A listing the board shows as accepting is current until its posting
+    // says otherwise; one with a closed window stays expired.
     const jobs: PublishedJob[] = described.map((raw) =>
       publishedJob(
-        normalizeJobPosting({ ...raw, freshness: "current" }),
+        normalizeJobPosting({
+          ...raw,
+          freshness: raw.freshness === "unknown" ? "current" : raw.freshness,
+        }),
         attemptedAt,
         "source-reported",
       ),
     );
-    return {
+    const partition: CollectedSourcePartition = {
       sourceId: FORTY_THREE_NORTH_SOURCE_ID,
       organization: "43North",
       collector: "consider",
@@ -339,21 +403,28 @@ async function fortyThreeNorthPartition(
       jobs,
       observed: result.jobs.length,
       reason,
+      // The board republishes employers' postings on its own schedule.
+      authoritative: false,
       allowLargeIncrease: acceptGrowth,
       unparsedDeadlineCount: result.jobs.filter((job) =>
         hasUnparsedDeadline(job.deadline),
       ).length,
     };
+    return { partition, descriptionGone };
   } catch (error) {
     return {
-      sourceId: FORTY_THREE_NORTH_SOURCE_ID,
-      organization: "43North",
-      collector: "consider",
-      attemptedAt,
-      status: "failed",
-      jobs: [],
-      observed: 0,
-      reason: error instanceof Error ? error.message : String(error),
+      partition: {
+        sourceId: FORTY_THREE_NORTH_SOURCE_ID,
+        organization: "43North",
+        collector: "consider",
+        attemptedAt,
+        status: "failed",
+        jobs: [],
+        observed: 0,
+        reason: error instanceof Error ? error.message : String(error),
+        authoritative: false,
+      },
+      descriptionGone,
     };
   }
 }
@@ -437,6 +508,15 @@ function difference(left: Set<string>, right: Set<string>): number {
   return [...left].filter((value) => !right.has(value)).length;
 }
 
+/** Jobs in `before` that a pipeline stage left out of `after`. */
+function droppedBy(
+  before: readonly PublishedJob[],
+  after: readonly PublishedJob[],
+): PublishedJob[] {
+  const kept = new Set(after);
+  return before.filter((job) => !kept.has(job));
+}
+
 function emptySnapshot(now: Date): PublishedJobsSnapshot {
   return {
     schemaVersion: JOBS_SNAPSHOT_SCHEMA_VERSION,
@@ -475,13 +555,16 @@ async function main(): Promise<void> {
       publishedPostingCount: existing.jobs.length,
       added: 0,
       removed: 0,
+      removals: { byReason: {}, jobs: [] },
       validationErrors,
       published: false,
       sourceRuns: existing.sourceRuns,
       rateLimitWaits: {},
       facts: null,
       dedupe: null,
+      liveness: null,
       classifications: null,
+      occupations: null,
       unparsedDeadlineCount: 0,
     };
     atomicJsonWrite(reportPath, report);
@@ -523,15 +606,17 @@ async function main(): Promise<void> {
       },
     )
   ).flat();
+  const fortyThreeNorth = includeFortyThreeNorth
+    ? await fortyThreeNorthPartition(attemptedAt, options.acceptGrowth)
+    : null;
   const partitions = [
-    ...(includeFortyThreeNorth
-      ? [await fortyThreeNorthPartition(attemptedAt, options.acceptGrowth)]
-      : []),
+    ...(fortyThreeNorth ? [fortyThreeNorth.partition] : []),
     ...configuredPartitions,
   ];
 
   let jobs = [...baseline.jobs];
   const attemptedRuns = new Map<string, JobSourceRun>();
+  const removals: JobRemovalReasons = new Map();
   for (const partition of partitions) {
     const applied = applyCollectedPartition(jobs, partition, now);
     jobs = [
@@ -539,10 +624,19 @@ async function main(): Promise<void> {
       ...applied.jobs,
     ];
     attemptedRuns.set(partition.sourceId, applied.run);
+    for (const [key, reason] of applied.removals) {
+      removals.set(key, reason);
+    }
   }
-  const activeJobs = dedupePublishedJobs(
-    pruneExpiredUnattemptedJobs(jobs, new Set(attemptedRuns.keys()), now),
-  ).filter((job) => isPostingActiveAtRead(job, now));
+  const unexpired = pruneExpiredUnattemptedJobs(
+    jobs,
+    new Set(attemptedRuns.keys()),
+    now,
+  );
+  noteRemovals(removals, droppedBy(jobs, unexpired), "evidence-too-old");
+  const unique = dedupePublishedJobs(unexpired);
+  const activeJobs = unique.filter((job) => isPostingActiveAtRead(job, now));
+  noteRemovals(removals, droppedBy(unique, activeJobs), "deadline-passed");
   // Without TYPESAFE_API_KEY only cached decisions apply; everything else
   // keeps what the previous snapshot had.
   const jev = jevRunner();
@@ -551,24 +645,72 @@ async function main(): Promise<void> {
     run,
     cache: extractionCache,
   });
-  const withFacts = await refreshJobFacts(deduped.jobs, baseline.jobs, {
+  noteRemovals(
+    removals,
+    droppedBy(activeJobs, deduped.jobs),
+    "merged-duplicate",
+  );
+  // Absence from these sources proves nothing, so their postings are checked
+  // one by one.
+  const unverifiedSources = new Set(
+    partitions
+      .filter((partition) => !partition.authoritative)
+      .map((partition) => partition.sourceId),
+  );
+  const ledger = readLedger();
+  const liveness = await checkJobLiveness(
+    deduped.jobs.filter((job) => unverifiedSources.has(job.sourceId)),
+    {
+      run,
+      cache: extractionCache,
+      fetch: { timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS },
+      descriptionGone: fortyThreeNorth?.descriptionGone,
+    },
+  );
+  const strikes = advanceLivenessStrikes(
+    ledger?.liveness ?? {},
+    liveness.checks,
+    new Set(deduped.jobs.map(jobKey)),
+    attemptedAt,
+    liveness.stats,
+  );
+  const liveJobs = deduped.jobs.filter((job) => !strikes.dead.has(jobKey(job)));
+  noteRemovals(
+    removals,
+    droppedBy(deduped.jobs, liveJobs),
+    "failed-liveness-check",
+  );
+  const withFacts = await refreshJobFacts(liveJobs, baseline.jobs, {
     run,
     cache: extractionCache,
     now,
   });
-  const classified = await refreshJobClassifications(
-    withFacts.jobs,
-    baseline.jobs,
-    { run, cache: extractionCache },
+  // A deadline read from the description can close a job the hiring
+  // system's fields left open.
+  const openJobs = withFacts.jobs.filter((job) =>
+    isPostingActiveAtRead(job, now),
   );
+  noteRemovals(
+    removals,
+    droppedBy(withFacts.jobs, openJobs),
+    "deadline-passed",
+  );
+  const classified = await refreshJobClassifications(openJobs, baseline.jobs, {
+    run,
+    cache: extractionCache,
+  });
+  const coded = await refreshJobOccupations(classified.jobs, baseline.jobs, {
+    run,
+    cache: extractionCache,
+  });
   // Full text goes to its own artifact that only job pages load, so the
   // snapshot every jobs surface reads stays small.
   const descriptions: JobDescriptions = {
     schemaVersion: JOB_DESCRIPTIONS_SCHEMA_VERSION,
     generatedAt: attemptedAt,
-    descriptions: publishedDescriptions(classified.jobs, readDescriptions()),
+    descriptions: publishedDescriptions(coded.jobs, readDescriptions()),
   };
-  jobs = classified.jobs.map((job) => ({ ...job, description: null }));
+  jobs = coded.jobs.map((job) => ({ ...job, description: null }));
 
   const sourceRuns = assembleSourceRuns(
     jobs,
@@ -588,11 +730,13 @@ async function main(): Promise<void> {
     new Set(attemptedRuns.keys()),
     now,
   ).filter((job) => isPostingActiveAtRead(job, now));
-  if (
-    comparableBaseline.length > 0 &&
-    candidate.jobs.length < Math.floor(comparableBaseline.length * 0.7)
-  ) {
-    validationErrors.push("aggregate posting count fell by more than 30%");
+  const dropError = aggregateDropError(
+    comparableBaseline,
+    candidate.jobs,
+    removals,
+  );
+  if (dropError) {
+    validationErrors.push(dropError);
   }
 
   const previousIds = identities(baseline.jobs);
@@ -605,13 +749,16 @@ async function main(): Promise<void> {
     publishedPostingCount: candidate.jobs.length,
     added: difference(candidateIds, previousIds),
     removed: difference(previousIds, candidateIds),
+    removals: summarizeRemovals(baseline.jobs, candidate.jobs, removals),
     validationErrors,
     published: !options.dryRun && validationErrors.length === 0,
     sourceRuns,
     rateLimitWaits,
     facts: withFacts.report,
     dedupe: deduped.report,
+    liveness: strikes.report,
     classifications: classified.report,
+    occupations: coded.report,
     unparsedDeadlineCount: partitions.reduce(
       (sum, partition) => sum + (partition.unparsedDeadlineCount ?? 0),
       0,
@@ -629,6 +776,11 @@ async function main(): Promise<void> {
       candidate.jobs,
       candidate.generatedAt,
     );
+    // data:changes rebuilds a missing ledger from history; strikes wait
+    // until it exists.
+    if (ledger) {
+      atomicJsonWrite(ledgerPath, { ...ledger, liveness: strikes.strikes });
+    }
   }
   console.log(JSON.stringify(report, null, 2));
 }

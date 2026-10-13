@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import type * as ProjectRepositoryModule from "@/projects/repository";
 
 vi.mock("@/services/domainService", () => ({
+  getBuilder: vi.fn(),
   getBuilderByHandle: vi.fn(),
   getProjectOwnerCredits: vi.fn(async () => []),
 }));
@@ -92,9 +93,7 @@ describe("project page metadata", () => {
       searchParams: Promise.resolve({ token: "real-token" }),
     });
 
-    expect(metadata.title).toBe(
-      "Shared Project — Jordan Builder",
-    );
+    expect(metadata.title).toBe("Shared Project — Jordan Builder");
     expect(metadata.description).toBe(
       "Inspect this project with a link token.",
     );
@@ -203,9 +202,7 @@ describe("project page metadata", () => {
       params: Promise.resolve({ handle: "jordan", project: "project-1" }),
       searchParams: Promise.resolve({ token: "profile-token" }),
     });
-    expect(allowed.title).toBe(
-      "Profile Token Project — Jordan Builder",
-    );
+    expect(allowed.title).toBe("Profile Token Project — Jordan Builder");
     expect(allowed.openGraph?.url).toBe(
       "https://buffalo.test/b/jordan/project-1?token=profile-token",
     );

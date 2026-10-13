@@ -1,5 +1,3 @@
-@import "./fonts.css";
-
 @import "tailwindcss";
 
 /* Generated Tailwind v4 `@theme` — the raw token ramps (--color-blue-400,
@@ -47,9 +45,9 @@
     --bp-grid: 8px;
     --bp-padding: 24px;
     --bp-radius: 24px;
-    /* One family serves every role—including display and data—until a
-       separately authorized type system replaces this temporary contract. */
-    --font-inter: "Inter";
+    /* One family (--font-inter, from next/font in src/fonts/inter.ts) serves
+       every role—including display and data—until a separately authorized
+       type system replaces this temporary contract. */
 
     --background: 0 0% 100%;
     --foreground: 0 0% 8%;

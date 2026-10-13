@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import {
   authenticateOrganizationSubject,
+  organizationVerifiedEmailResponse,
   authorizedOrganization,
   capabilitiesForOrganization,
   invalidateOrganizationProjection,
@@ -268,6 +269,10 @@ async function connectSource(
   if (!subject) {
     return unauthorizedResponse();
   }
+  const verification = organizationVerifiedEmailResponse(subject);
+  if (verification) {
+    return verification;
+  }
 
   let command: SourceConnectionCommand;
   try {
@@ -351,6 +356,10 @@ async function disconnectSource(
   const subject = await dependencies.authenticate(request);
   if (!subject) {
     return unauthorizedResponse();
+  }
+  const verification = organizationVerifiedEmailResponse(subject);
+  if (verification) {
+    return verification;
   }
 
   let command: SourceDisconnectionCommand;

@@ -19,11 +19,16 @@ const analyticsEnabled =
   process.env["VITE_ENABLE_ANALYTICS"] === "true" ||
   process.env["VITE_ENABLE_ANALYTICS"] === "1";
 
+/**
+ * Server-rendered so first-time visitors see it in the first paint instead of
+ * after hydration. ANALYTICS_CONSENT_STORED_SCRIPT hides it before paint once
+ * a choice is stored; the effect then removes it.
+ */
 export default function ConsentBanner({ className }: { className?: string }) {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true);
   const [consentState, setConsentState] = useState<
     "granted" | "denied" | "unset"
-  >(AnalyticsService.getConsentState());
+  >("unset");
 
   useEffect(() => {
     if (!analyticsEnabled) {
@@ -54,7 +59,7 @@ export default function ConsentBanner({ className }: { className?: string }) {
   return (
     <Card
       className={cn(
-        "fixed inset-x-4 bottom-4 z-[60] mx-auto flex max-w-3xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between",
+        "fixed inset-x-4 bottom-4 z-[60] mx-auto flex max-w-3xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between [html[data-analytics-consent]_&]:hidden",
         className,
       )}
       variant="raised"

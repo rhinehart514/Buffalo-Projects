@@ -549,6 +549,7 @@ export function createVouchService(
             contribution: vouch.contribution ?? null,
             outcome: vouch.outcome ?? null,
             text: vouch.text,
+            visible: isPublicVouch(vouch),
           },
         ];
       });
@@ -815,6 +816,8 @@ export interface BuilderVouchSummary {
   contribution: string | null;
   outcome: string | null;
   text: string | null;
+  /** False when moderation hid the vouch; project privacy still applies. */
+  visible: boolean;
 }
 
 function recordData(value: unknown): Record<string, unknown> | null {

@@ -37,7 +37,14 @@ Client configuration names vary. Use the client's Streamable HTTP or remote MCP 
 
 ### `search_jobs`
 
-Search active openings by words, location, opportunity kind, sector, work mode, source tier, disclosed pay, compensation period, or posting date. Results use cursor pagination.
+Search active openings by words, location, opportunity kind, sector, work mode, source tier, disclosed pay, compensation period, or when they were added to Buffalo Projects. Results use cursor pagination.
+
+Every job carries `firstSeenAt`, the time the opening first appeared in the Buffalo Projects index, and `postedAt`, the source's own posting date when it gives one. They differ when a source omits a posting date or when Buffalo Projects starts indexing an employer whose openings were posted earlier.
+
+- `newSince` (ISO 8601 date or time): only openings whose `firstSeenAt` is after this time, whatever their `postedAt`. To check for openings added since a previous search, pass that search's `coverage.checkedAt`. It marks the snapshot the search read, so no opening is skipped while a refresh is being published and none is returned twice.
+- `sort`: `newest` (the default) lists openings by `firstSeenAt`, most recent first, then by `postedAt`. `builder-fit` lists openings most relevant to builders first, then in `newest` order.
+
+The public Jobs API (`GET /api/jobs`) accepts the same `newSince` and `sort` parameters and returns `firstSeenAt` on every job.
 
 ### `get_job`
 

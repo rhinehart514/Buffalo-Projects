@@ -132,6 +132,11 @@ export interface CollectorResult {
   httpStatus: number | null;
   pagesFetched: number;
   detailFailures: CollectorDetailFailure[];
+  /**
+   * Listed jobs whose own detail page answered 404 or 410: the posting was
+   * taken down, so the job is left out without doubting the rest of the scan.
+   */
+  goneDetails: CollectorDetailFailure[];
   failures: CollectorFailure[];
   evidence?: CollectorEvidence;
 }
@@ -213,6 +218,53 @@ export interface WordPressRestCollectorConfig extends CollectorSourceOptions {
   pageSize?: number;
   maxPages?: number;
   maxJobs?: number;
+  opportunityKind?: OpportunityKind;
+}
+
+export interface UkgRecruitingCollectorConfig extends CollectorSourceOptions {
+  /**
+   * Public job board root, e.g.
+   * `https://recruiting.ultipro.com/PEO1000PEOP/JobBoard/7d743a67-…`.
+   */
+  boardUrl: string;
+  /** Requested as the search `Top`; UKG boards serve at most 50 per page. */
+  pageSize?: number;
+  maxJobs?: number;
+  /** Fetch each opportunity page for its full description. */
+  includeDetails?: boolean;
+  opportunityKind?: OpportunityKind;
+}
+
+export interface IcimsPortalCollectorConfig extends CollectorSourceOptions {
+  /** Classic iCIMS portal origin, e.g. `https://canisiusuniversity-puzzlehr.icims.com`. */
+  portalUrl: string;
+  maxJobs?: number;
+  opportunityKind?: OpportunityKind;
+}
+
+export interface IcimsCareerSiteCollectorConfig extends CollectorSourceOptions {
+  /** iCIMS career-site (Attract) origin, e.g. `https://careers.ctg.com`. */
+  siteUrl: string;
+  /** Search filters sent with every `/api/jobs` page, e.g. `{ state: "New York" }`. */
+  query?: Readonly<Record<string, string>>;
+  /** Requested as the search `limit`; career sites serve at most 100. */
+  pageSize?: number;
+  maxJobs?: number;
+  opportunityKind?: OpportunityKind;
+}
+
+export interface FindlyCollectorConfig extends CollectorSourceOptions {
+  /** Symphony Talent (Findly) Google-Jobs search endpoint. */
+  apiUrl: string;
+  /** Google Talent company, e.g. `companies/e4ff9e54-…`. */
+  companyName: string;
+  query?: string;
+  /** ATS portals the employer's public career site shows; others are internal. */
+  atsPortalIds: readonly string[];
+  /** Keep only rows whose `primary_state` is one of these. */
+  regions?: readonly string[];
+  pageSize?: number;
+  maxPages?: number;
   opportunityKind?: OpportunityKind;
 }
 

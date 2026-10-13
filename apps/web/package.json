@@ -8,11 +8,11 @@
     "pnpm": ">=10.0.0 <11.0.0"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "pnpm mcp:build:discovery && next dev",
     "dev:emulator": "cross-env NEXT_PUBLIC_FIREBASE_EMULATOR=1 NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-buffalo FIRESTORE_EMULATOR_HOST=localhost:8180 FIREBASE_AUTH_EMULATOR_URL=http://localhost:9099 FIREBASE_AUTH_EMULATOR_HOST=localhost:9099 FIREBASE_STORAGE_EMULATOR_HOST=localhost:9199 next dev",
-    "build": "node scripts/verify-env.mjs && next build",
+    "build": "pnpm mcp:build:discovery && node scripts/verify-env.mjs && next build",
     "verify:production-env": "node scripts/verify-env.mjs --production",
-    "build:skip-verify": "next build",
+    "build:skip-verify": "pnpm mcp:build:discovery && next build",
     "analyze": "cross-env ANALYZE=true next build",
     "start": "node scripts/start-standalone.mjs",
     "start:standalone": "node scripts/start-standalone.mjs",
@@ -20,7 +20,7 @@
     "//tokens": "—— Design tokens ——",
     "tokens:build": "node scripts/build-tokens.mjs",
     "//": "—— Type & Lint ——",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "pnpm mcp:build:discovery && tsc --noEmit -p tsconfig.json",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
     "typecheck:jobs": "tsc --noEmit -p tsconfig.jobs.json",
     "typecheck:build": "pnpm typecheck",
@@ -40,7 +40,7 @@
     "depcheck": "depcheck --skip-missing=true --ignores=\"@tailwindcss/postcss,@types/react-dom,@vitest/coverage-v8,autoprefixer,eslint-import-resolver-typescript,postcss,postcss-load-config,tw-animate-css,react-cosmos-plugin-vite\"",
     "cycles": "madge --circular --warning --extensions ts,tsx --ts-config tsconfig.json --exclude '(^|/)(__tests__/|.*\\.(test|spec)\\.)' app src",
     "//2": "—— Tests ——",
-    "test": "vitest run --coverage",
+    "test": "pnpm mcp:build:discovery && vitest run --coverage",
     "test:rules": "node scripts/test-rules-isolated.mjs",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
@@ -51,7 +51,9 @@
     "jobs:refresh:43north": "tsx scripts/refresh-jobs.ts --source=43north",
     "jobs:validate": "tsx scripts/refresh-jobs.ts --validate-only",
     "jobs:eval": "tsx scripts/jobs-eval.ts",
+    "jobs:onet": "tsx scripts/generate-onet-occupations.ts",
     "jobs:report": "tsx scripts/freeze-jobs-report.ts",
+    "jobs:pulse": "tsx scripts/freeze-tech-pulse.ts",
     "jobs:sync-organizations": "tsx scripts/sync-job-organizations.ts",
     "events:refresh": "tsx scripts/refresh-events.ts",
     "events:pull": "tsx scripts/refresh-events.ts --dry-run",
@@ -101,7 +103,8 @@
     "ladle": "ladle serve",
     "ladle:build": "ladle build",
     "typecheck:intelligence-tests": "tsc --noEmit -p tsconfig.intelligence-tests.json",
-    "eval:intelligence": "tsx scripts/intelligence-eval.ts"
+    "eval:intelligence": "tsx scripts/intelligence-eval.ts",
+    "mcp:build:discovery": "node ../mcp/scripts/build-discovery-app.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [

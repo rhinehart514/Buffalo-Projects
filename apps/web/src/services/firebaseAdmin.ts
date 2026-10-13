@@ -68,10 +68,14 @@ function initAdmin(): AdminServices {
     return { auth: getAuth(), db: firestoreWithSettings() };
   }
 
+  const storageBucket =
+    process.env["NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET"]?.trim() || undefined;
+
   if (isFirebaseEmulatorEnabled) {
     initializeApp({
       projectId:
         process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ?? "demo-buffalo",
+      storageBucket,
     });
     return { auth: getAuth(), db: firestoreWithSettings() };
   }
@@ -85,7 +89,7 @@ function initAdmin(): AdminServices {
     Buffer.from(base64, "base64").toString("utf-8"),
   ) as ServiceAccount;
 
-  initializeApp({ credential: cert(serviceAccount) });
+  initializeApp({ credential: cert(serviceAccount), storageBucket });
 
   return { auth: getAuth(), db: firestoreWithSettings() };
 }

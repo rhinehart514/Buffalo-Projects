@@ -92,7 +92,9 @@ interface SourceTestHarness {
   readonly invalidated: string[];
 }
 
-async function harness(): Promise<SourceTestHarness> {
+async function harness(
+  actor: NetworkSubject = subject,
+): Promise<SourceTestHarness> {
   const fixture = createFirestoreFixture();
   const repository = createOrganizationRepository(fixture.db);
   const organization = organizationRecordFixture({ revision: 0 });
@@ -111,7 +113,7 @@ async function harness(): Promise<SourceTestHarness> {
   const capabilities = createOrganizationCapabilities(repository);
   const invalidated: string[] = [];
   const dependencies = {
-    authenticate: async () => subject,
+    authenticate: async () => actor,
     repository,
     capabilities: {
       connectSource: capabilities.connectSource,
@@ -217,5 +219,44 @@ describe("Organization source management handlers", () => {
     );
     expect(stale.status).toBe(409);
     expect(testHarness.invalidated).toEqual([]);
+  });
+});
+
+describe("source verified-email boundary", () => {
+  it("allows unverified reads but blocks connecting and disconnecting sources", async () => {
+    const { handlers, repository, invalidated } = await harness({
+      ...subject,
+      emailVerified: false,
+    });
+    expect(
+      (
+        await handlers.GET(
+          new Request("https://example.org/sources"),
+          context(),
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (await handlers.POST(request("POST", command(2)), context())).status,
+    ).toBe(403);
+    expect(
+      (
+        await handlers.DELETE(
+          request("DELETE", {
+            schemaVersion: 1,
+            expectedRevision: 2,
+            reason: "Disconnect source",
+            requestId: "disconnect",
+            sourceId: "source:operator-site",
+          }),
+          context(),
+        )
+      ).status,
+    ).toBe(403);
+    expect(await repository.listSourceConnections("organization:one")).toEqual(
+      [],
+    );
+    expect((await repository.get("organization:one"))?.revision).toBe(2);
+    expect(invalidated).toEqual([]);
   });
 });

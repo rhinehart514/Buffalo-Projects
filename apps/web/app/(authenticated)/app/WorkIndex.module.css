@@ -453,3 +453,54 @@
     gap: 32px;
   }
 }
+
+.thisWeek {
+  padding-bottom: 32px;
+}
+.thisWeek h2 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.thisWeek a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 16px;
+}
+.thisWeek a:hover {
+  color: hsl(var(--primary));
+}
+.thisWeek a:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 4px;
+}
+.projectsPage .layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.homeRoom {
+  max-width: 480px;
+  margin-bottom: 32px;
+}
+.homeRoom h2 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.homeRoom > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.homeRoom > a:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 4px;
+}

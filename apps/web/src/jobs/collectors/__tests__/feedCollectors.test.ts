@@ -1,14 +1,26 @@
 import type { CollectorFetcher } from "../types";
+import { collectFindlyJobsResult } from "../findly";
+import {
+  collectIcimsCareerSiteJobsResult,
+  collectIcimsPortalJobsResult,
+} from "../icims";
 import { collectPeopleAdminAtomJobsResult } from "../peopleadmin";
 import { collectSuccessFactorsRssJobsResult } from "../successfactors";
+import { collectUkgRecruitingJobsResult } from "../ukg";
 import { collectWordPressRestJobsResult } from "../wordpress";
 import { sourceTotalFromHtml } from "../xml";
 import {
+  findlySearchResults,
+  icimsCareerSiteJobs,
+  icimsJobPage,
+  icimsSitemap,
   peopleAdminAtom,
   peopleAdminSearchPage,
   successFactorsRss,
   successFactorsSearchPage,
   successFactorsTileSearchPage,
+  ukgDetailPage,
+  ukgOpportunities,
   wordPressPositions,
 } from "./feedFixtures";
 
@@ -298,5 +310,455 @@ describe("WordPress REST collector", () => {
 
     expect(result.status).toBe("partial");
     expect(result.failures[0]?.message).toContain("X-WP-Total");
+  });
+});
+
+describe("UKG Pro Recruiting collector", () => {
+  const boardUrl =
+    "https://ecmc462.rec.pro.ukg.net/ERI1003ECMC/JobBoard/4d1858fb-5b2a-499b-a320-4f1f4e5bcb06";
+  const config = {
+    boardUrl,
+    sourceId: "ecmc",
+    organization: "Erie County Medical Center (ECMC)",
+  };
+  const searchUrl = `${boardUrl}/JobBoardView/LoadSearchResults`;
+  const description =
+    "<p>Provides first-line computer support. Requires A+ certification.</p>";
+
+  function ukgFetcher(
+    pages: readonly (readonly unknown[])[],
+    totalCount: number,
+    detail: string = ukgDetailPage(description),
+  ): { fetcher: CollectorFetcher; bodies: unknown[]; urls: string[] } {
+    const bodies: unknown[] = [];
+    const urls: string[] = [];
+    const fetcher: CollectorFetcher = async (url, init) => {
+      urls.push(url);
+      if (url === searchUrl) {
+        const body = JSON.parse(String(init?.body));
+        bodies.push(body);
+        const page = pages[bodies.length - 1] ?? [];
+        return textResponse(
+          JSON.stringify({ opportunities: page, totalCount }),
+        );
+      }
+      return textResponse(detail);
+    };
+    return { fetcher, bodies, urls };
+  }
+
+  it("maps board rows and reads descriptions from the detail page", async () => {
+    const { fetcher, bodies, urls } = ukgFetcher([ukgOpportunities], 2);
+
+    const result = await collectUkgRecruitingJobsResult(config, { fetcher });
+
+    expect(bodies).toEqual([
+      {
+        opportunitySearch: expect.objectContaining({
+          Top: 50,
+          Skip: 0,
+          QueryString: "",
+          Filters: [],
+        }),
+      },
+    ]);
+    expect(urls).toContain(
+      `${boardUrl}/OpportunityDetail?opportunityId=0b6f4c1e-2f53-4c8e-9a3e-6f1d2c9b7a10`,
+    );
+    expect(result.status).toBe("complete");
+    expect(result.evidence).toEqual({ sourceTotal: 2 });
+    expect(result.jobs[0]).toMatchObject({
+      externalId: "0b6f4c1e-2f53-4c8e-9a3e-6f1d2c9b7a10",
+      title: "Senior Technical Asst Info Systems (NY Helps) - FT - Day Shift",
+      employer: "Erie County Medical Center (ECMC)",
+      url: `${boardUrl}/OpportunityDetail?opportunityId=0b6f4c1e-2f53-4c8e-9a3e-6f1d2c9b7a10`,
+      description,
+      location: {
+        city: "Buffalo",
+        region: "NY",
+        postalCode: "14215",
+        country: "USA",
+      },
+      employmentType: "full_time",
+      opportunityKind: "job",
+      postedAt: "2026-09-24T14:02:11.12Z",
+    });
+    expect(result.jobs[0]?.applicationUrl).toBe(result.jobs[0]?.url);
+    expect(result.jobs[0]?.pay).toBeUndefined();
+    // Several work sites stay visible to the WNY scope check.
+    expect(result.jobs[1]).toMatchObject({
+      location: "Williamsville, NY; Rochester, NY",
+      employmentType: "part_time",
+    });
+  });
+
+  it("pages with Skip until totalCount", async () => {
+    const { fetcher, bodies } = ukgFetcher(
+      [[ukgOpportunities[0]], [ukgOpportunities[1]]],
+      2,
+    );
+
+    const result = await collectUkgRecruitingJobsResult(
+      { ...config, pageSize: 1 },
+      { fetcher },
+    );
+
+    expect(bodies).toEqual([
+      { opportunitySearch: expect.objectContaining({ Skip: 0 }) },
+      { opportunitySearch: expect.objectContaining({ Skip: 1 }) },
+    ]);
+    expect(result.status).toBe("complete");
+    expect(result.jobs).toHaveLength(2);
+  });
+
+  it("stays partial when the board holds more than it returned", async () => {
+    const { fetcher } = ukgFetcher([ukgOpportunities], 3);
+
+    const result = await collectUkgRecruitingJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("partial");
+    expect(result.truncated).toBe(true);
+    expect(result.failures[0]?.message).toContain("2 of 3");
+  });
+
+  it("records a detail failure when the page has no embedded posting", async () => {
+    const { fetcher } = ukgFetcher(
+      [[ukgOpportunities[0]]],
+      1,
+      "<html><body>Not Found</body></html>",
+    );
+
+    const result = await collectUkgRecruitingJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("partial");
+    expect(result.detailFailures[0]?.code).toBe("invalid_response");
+    expect(result.jobs[0]?.description).toBe("HOURS: 8 hour day shift");
+  });
+});
+
+describe("iCIMS portal collector", () => {
+  const portalUrl = "https://canisiusuniversity-puzzlehr.icims.com";
+  const config = {
+    portalUrl,
+    sourceId: "canisius",
+    organization: "Canisius University",
+  };
+  const pages = {
+    [`${portalUrl}/jobs/12350/facilities-operations-coordinator/job?in_iframe=1`]:
+      icimsJobPage(
+        "Facilities Operations Coordinator",
+        "12350",
+        "facilities-operations-coordinator",
+      ),
+    [`${portalUrl}/jobs/12165/human-resources-coordinator/job?in_iframe=1`]:
+      icimsJobPage(
+        "Human Resources Coordinator",
+        "12165",
+        "human-resources-coordinator",
+      ),
+  };
+
+  function portalFetcher(sitemap: string, jobPages = pages) {
+    const urls: string[] = [];
+    const fetcher: CollectorFetcher = async (url) => {
+      urls.push(url);
+      return textResponse(
+        url === `${portalUrl}/sitemap.xml` ? sitemap : (jobPages[url] ?? ""),
+      );
+    };
+    return { fetcher, urls };
+  }
+
+  it("reads the sitemap inventory and each job page's JSON-LD", async () => {
+    const { fetcher, urls } = portalFetcher(icimsSitemap);
+
+    const result = await collectIcimsPortalJobsResult(config, { fetcher });
+
+    // The disallowed /jobs/search page is never requested.
+    expect(urls).toEqual([`${portalUrl}/sitemap.xml`, ...Object.keys(pages)]);
+    expect(result.status).toBe("complete");
+    expect(result.evidence).toEqual({ sourceTotal: 2 });
+    expect(result.jobs[0]).toMatchObject({
+      externalId: "12350",
+      title: "Facilities Operations Coordinator",
+      employer: "Canisius University",
+      url: `${portalUrl}/jobs/12350/facilities-operations-coordinator/job`,
+      location: { city: "Buffalo", region: "NY", country: "US" },
+      employmentType: "full_time",
+      postedAt: "2026-09-24T04:00:00.000Z",
+      deadline: null,
+      pay: { min: 25.65, max: 25.65, currency: "USD" },
+    });
+    expect(result.jobs[0]?.applicationUrl).toBe(result.jobs[0]?.url);
+    expect(result.jobs[1]?.externalId).toBe("12165");
+  });
+
+  it("stays partial when a job page carries no JSON-LD", async () => {
+    const { fetcher } = portalFetcher(icimsSitemap, {
+      ...pages,
+      [`${portalUrl}/jobs/12165/human-resources-coordinator/job?in_iframe=1`]:
+        "<html><body>This job is no longer available.</body></html>",
+    });
+
+    const result = await collectIcimsPortalJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("partial");
+    expect(result.jobs).toHaveLength(1);
+    expect(result.detailFailures[0]).toMatchObject({
+      code: "invalid_response",
+      externalId: "12165",
+    });
+  });
+
+  it("fails when the sitemap is an index rather than the job list", async () => {
+    const { fetcher } = portalFetcher(
+      `<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>${portalUrl}/sitemap1.xml</loc></sitemap></sitemapindex>`,
+    );
+
+    const result = await collectIcimsPortalJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("failed");
+    expect(result.failures[0]?.code).toBe("invalid_response");
+  });
+});
+
+describe("iCIMS career-site collector", () => {
+  const config = {
+    siteUrl: "https://careers.ctg.com",
+    query: { state: "New York" },
+    sourceId: "ctg",
+    organization: "Computer Task Group (CTG)",
+  };
+
+  function careerSiteFetcher(
+    pages: readonly (readonly unknown[])[],
+    totalCount: number,
+  ) {
+    const urls: string[] = [];
+    const fetcher: CollectorFetcher = async (url) => {
+      urls.push(url);
+      return textResponse(
+        JSON.stringify({ jobs: pages[urls.length - 1] ?? [], totalCount }),
+      );
+    };
+    return { fetcher, urls };
+  }
+
+  it("filters the search at the source and maps the rows", async () => {
+    const { fetcher, urls } = careerSiteFetcher([icimsCareerSiteJobs], 2);
+
+    const result = await collectIcimsCareerSiteJobsResult(config, {
+      fetcher,
+    });
+
+    expect(urls).toEqual([
+      "https://careers.ctg.com/api/jobs?state=New+York&page=1&limit=100",
+    ]);
+    expect(result.status).toBe("complete");
+    expect(result.evidence).toEqual({ sourceTotal: 2 });
+    expect(result.jobs[0]).toMatchObject({
+      externalId: "17676",
+      title: "Infrastructure Analyst II",
+      employer: "Computer Task Group (CTG)",
+      url: "https://careers.ctg.com/jobs/17676",
+      location: {
+        city: "Buffalo",
+        region: "New York",
+        postalCode: "14201",
+        country: "US",
+      },
+      employmentType: "contract",
+      opportunityKind: "contract",
+      postedAt: "2026-09-24T18:24:00.000Z",
+    });
+    expect(result.jobs[0]?.applicationUrl).toBe(result.jobs[0]?.url);
+    expect(result.jobs[0]?.deadline).toBeUndefined();
+    expect(result.jobs[1]).toMatchObject({
+      employmentType: null,
+      opportunityKind: "job",
+    });
+  });
+
+  it("pages until totalCount", async () => {
+    const { fetcher, urls } = careerSiteFetcher(
+      [[icimsCareerSiteJobs[0]], [icimsCareerSiteJobs[1]]],
+      2,
+    );
+
+    const result = await collectIcimsCareerSiteJobsResult(
+      { ...config, pageSize: 1 },
+      { fetcher },
+    );
+
+    expect(urls.map((url) => new URL(url).searchParams.get("page"))).toEqual([
+      "1",
+      "2",
+    ]);
+    expect(result.status).toBe("complete");
+    expect(result.jobs).toHaveLength(2);
+  });
+
+  it("stays partial when the site holds more than it returned", async () => {
+    const { fetcher } = careerSiteFetcher([icimsCareerSiteJobs], 3);
+
+    const result = await collectIcimsCareerSiteJobsResult(config, {
+      fetcher,
+    });
+
+    expect(result.status).toBe("partial");
+    expect(result.truncated).toBe(true);
+    expect(result.failures[0]?.message).toContain("2 of 3");
+  });
+});
+
+describe("Findly search collector", () => {
+  const config = {
+    apiUrl: "https://jobsapi-google.m-cloud.io/api/job/search",
+    companyName: "companies/e4ff9e54-3b15-487d-b2e6-ff44ed5f54d1",
+    query: "Buffalo",
+    atsPortalIds: ["iCIMS-External", "iCIMS-Hourly"],
+    regions: ["NY"],
+    sourceId: "delaware-north",
+    organization: "Delaware North / Patina Group",
+  };
+
+  function findlyFetcher(
+    pages: readonly (readonly unknown[])[],
+    totalHits: number,
+  ) {
+    const urls: string[] = [];
+    const fetcher: CollectorFetcher = async (url) => {
+      urls.push(url);
+      const page = urls.length - 1;
+      return textResponse(
+        JSON.stringify({
+          searchResults: pages[page] ?? [],
+          totalHits,
+          nextPageToken: page + 1 < pages.length ? `token-${page + 1}` : null,
+        }),
+      );
+    };
+    return { fetcher, urls };
+  }
+
+  it("keeps public-portal rows in the configured regions", async () => {
+    const { fetcher, urls } = findlyFetcher([findlySearchResults], 3);
+
+    const result = await collectFindlyJobsResult(config, { fetcher });
+
+    expect(new URL(urls[0] ?? "").searchParams.get("query")).toBe("Buffalo");
+    expect(result.status).toBe("complete");
+    // The internal copy and the Florida venue are counted, not kept.
+    expect(result.evidence).toEqual({ sourceTotal: 3, outOfScopeCount: 2 });
+    expect(result.jobs).toHaveLength(1);
+    expect(result.jobs[0]).toMatchObject({
+      externalId: "54986",
+      title: "IT Administrative Assistant",
+      employer: "Delaware North / Patina Group",
+      url: "https://careers.delawarenorth.com/job/23912687/it-administrative-assistant-buffalo-ny/",
+      location: {
+        address: "250 Delaware Ave",
+        city: "Buffalo",
+        region: "NY",
+        postalCode: "14202",
+        country: "US",
+      },
+      employmentType: "full_time",
+      postedAt: "2026-09-24T09:08:36",
+    });
+    expect(result.jobs[0]?.deadline).toBeUndefined();
+  });
+
+  it("follows nextPageToken until it runs out", async () => {
+    const { fetcher, urls } = findlyFetcher(
+      [[findlySearchResults[0]], findlySearchResults.slice(1)],
+      3,
+    );
+
+    const result = await collectFindlyJobsResult(config, { fetcher });
+
+    expect(
+      urls.map((url) => new URL(url).searchParams.get("pageToken")),
+    ).toEqual([null, "token-1"]);
+    expect(result.status).toBe("complete");
+  });
+
+  it("stays partial when fewer rows arrive than totalHits", async () => {
+    const { fetcher } = findlyFetcher([findlySearchResults], 4);
+
+    const result = await collectFindlyJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("partial");
+    expect(result.failures[0]?.message).toContain("3 of 4");
+  });
+
+  it("fails the listing when the response omits totalHits", async () => {
+    const fetcher: CollectorFetcher = async () =>
+      textResponse(JSON.stringify({ searchResults: [] }));
+
+    const result = await collectFindlyJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("failed");
+    expect(result.failures[0]).toMatchObject({
+      kind: "listing",
+      code: "invalid_response",
+    });
+    expect(result.truncated).toBe(false);
+  });
+
+  it("records a fetch failure without claiming truncation", async () => {
+    const fetcher: CollectorFetcher = async () => {
+      throw new Error("offline");
+    };
+
+    const result = await collectFindlyJobsResult(config, { fetcher });
+
+    expect(result.failures).toHaveLength(1);
+    expect(result.truncated).toBe(false);
+    expect(result.evidence).toEqual({ sourceTotal: null, outOfScopeCount: 0 });
+  });
+
+  it("skips malformed and repeated rows and keeps every region without a filter", async () => {
+    const [first, internal, florida] = findlySearchResults;
+    const { fetcher } = findlyFetcher(
+      [[first, { job: { title: "No id" } }, first, internal, florida]],
+      4,
+    );
+
+    const result = await collectFindlyJobsResult(
+      { ...config, regions: undefined, query: undefined },
+      { fetcher },
+    );
+
+    // The internal posting is still out of scope; Florida is now kept.
+    expect(result.jobs.map((job) => job.location.region)).toEqual(["NY", "FL"]);
+    expect(result.evidence).toEqual({ sourceTotal: 4, outOfScopeCount: 1 });
+    expect(result.failures[0]?.message).toContain("3 of 4");
+  });
+
+  it("stops at maxPages and reports the unread pages", async () => {
+    const { fetcher, urls } = findlyFetcher(
+      findlySearchResults.map((row) => [row]),
+      3,
+    );
+
+    const result = await collectFindlyJobsResult(
+      { ...config, maxPages: 1 },
+      { fetcher },
+    );
+
+    expect(urls).toHaveLength(1);
+    expect(result.truncated).toBe(true);
+    expect(result.failures[0]?.code).toBe("truncated");
+  });
+
+  it("falls back to the numeric id when a row has no ref", async () => {
+    const [first] = findlySearchResults;
+    const job = { ...(first?.job ?? {}), ref: null, id: 777 };
+    const { fetcher } = findlyFetcher([[{ job }]], 1);
+
+    const result = await collectFindlyJobsResult(config, { fetcher });
+
+    expect(result.jobs[0]?.externalId).toBe("777");
   });
 });

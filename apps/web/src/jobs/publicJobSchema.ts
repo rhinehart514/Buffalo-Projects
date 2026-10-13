@@ -118,6 +118,11 @@ export const PublicJobSchema = z
     checkedAt: z
       .string()
       .describe("When Buffalo Projects last confirmed the source."),
+    firstSeenAt: z
+      .string()
+      .describe(
+        "When the opening first appeared in the Buffalo Projects index, whatever the source's postedAt says.",
+      ),
     postedAt: z.string().nullable(),
     deadline: z.string().nullable(),
     url: publicUrl,

@@ -7,6 +7,7 @@ import {
 
 import {
   cohortInterestSchema,
+  cohortInterestStatusSchema,
   cohortInterestSubmissionSchema,
   type CohortInterest,
   type CohortInterestSource,
@@ -270,6 +271,20 @@ export async function isCohortMember(email: string): Promise<boolean> {
     .get();
   const status = snapshot.data()?.["status"] as string | undefined;
   return status === "pending" || status === "active";
+}
+
+/** Current confirmed room membership, separate from a pending public signup. */
+export async function readWeeklyRoomMembershipStatus(
+  email: string,
+): Promise<CohortInterestStatus | null> {
+  const snapshot = await adminDb
+    .collection(COLLECTION)
+    .doc(cohortInterestId(email))
+    .get();
+  const status = cohortInterestStatusSchema.safeParse(
+    snapshot.data()?.["status"],
+  );
+  return status.success ? status.data : null;
 }
 
 /** How many live signups the weekly night has — a count, never who. */

@@ -166,7 +166,8 @@ export const CLASSIFIED_FIELDS = [
 export type ClassifiedField = (typeof CLASSIFIED_FIELDS)[number];
 
 export interface GatedClassification {
-  classified: JobClassifications;
+  /** Occupation is coded separately (`occupationCoding.ts`). */
+  classified: Omit<JobClassifications, "occupation">;
   outcomes: Partial<Record<ClassifiedField, GateOutcome>>;
 }
 
@@ -352,7 +353,7 @@ export async function refreshJobClassifications(
         return { ...job, classified: previous };
       }
       record(report, gated);
-      return { ...job, classified: gated.classified };
+      return { ...job, classified: { ...previous, ...gated.classified } };
     } catch (error) {
       report.failed += 1;
       if (report.failureSamples.length < 20) {

@@ -22,7 +22,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <main
         id="main-content"
         data-public-layout-main
-        className="relative z-10 flex-1 overflow-x-clip pt-14"
+        className="relative z-10 flex-1 overflow-x-clip pt-14 print:pt-0"
       >
         {children}
       </main>

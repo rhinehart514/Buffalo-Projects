@@ -158,6 +158,8 @@ export function ProfilePreviewScreen() {
       <div className="relative mx-auto flex max-w-[1180px] flex-col gap-10 px-6 pb-20 pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
         <RecordBento
           builder={profile.builder}
+          shownSkills={profile.shownSkills}
+          preview
           handle={profile.builder.handle}
           featuredProject={featuredProject}
           otherProjects={otherProjects}
@@ -167,6 +169,7 @@ export function ProfilePreviewScreen() {
           workEntryCount={visibleWorkEntries.length}
           githubStats={profile.builder.githubStats}
           nowMs={state.renderedAt}
+          organizationCredits={profile.organizationCredits}
         />
       </div>
     </div>

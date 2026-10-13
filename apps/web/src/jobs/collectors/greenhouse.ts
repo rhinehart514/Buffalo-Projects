@@ -7,6 +7,7 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
+  isGoneDetail,
   employmentTypeFromText,
   externalIdFromUrl,
   fetchJson,
@@ -220,6 +221,9 @@ export async function collectGreenhouseJobsResult(
           id,
         );
         detailFailures.push({ ...failure, kind: "detail" });
+        if (isGoneDetail(failure)) {
+          continue;
+        }
         detail = row;
       }
     }

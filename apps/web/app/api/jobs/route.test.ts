@@ -269,6 +269,33 @@ describe("GET /api/jobs", () => {
     }
   });
 
+  it("filters by when Buffalo Projects first published an opening", async () => {
+    // Neither fixture is in the committed ledger, so both read as first seen
+    // in the snapshot the route serves.
+    setSupply([
+      makePosting({
+        externalId: "req-late",
+        postedAt: "2026-06-01T12:00:00.000Z",
+      }),
+      makePosting({ externalId: "req-undated", postedAt: null }),
+    ]);
+    const firstSeen = async (query: string) =>
+      (await json(await GET(request(query)))).jobs.map(
+        (job: { externalId: string; firstSeenAt: string }) => [
+          job.externalId,
+          job.firstSeenAt,
+        ],
+      );
+
+    // New to Buffalo Projects, whatever the posting date says or omits.
+    expect(await firstSeen("?newSince=2026-08-01")).toEqual([
+      ["req-late", READ_AT],
+      ["req-undated", READ_AT],
+    ]);
+    // The snapshot a previous response read (coverage.checkedAt) is exclusive.
+    expect(await firstSeen(`?newSince=${READ_AT}`)).toEqual([]);
+  });
+
   it("caps limits and provides a stable cursor for the next page", async () => {
     const postings = Array.from({ length: 55 }, (_, index) =>
       makePosting({

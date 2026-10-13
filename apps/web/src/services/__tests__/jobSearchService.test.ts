@@ -1,3 +1,4 @@
+import type { FirstSeenLedger } from "@/changes/firstSeen";
 import { InvalidCursorError, toPublicJob } from "@/jobs/searchHelpers";
 import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
@@ -102,6 +103,7 @@ const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
     fixturePosting("new-since", {
       postedAt: "2026-08-22T12:00:00.000Z",
     }),
+    fixturePosting("undated", { postedAt: null }),
     fixturePosting("second-page", {
       postedAt: "2026-08-19T12:00:00.000Z",
     }),
@@ -131,6 +133,37 @@ const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
   sourceRuns: [],
 };
 
+const INDEXED_AT = "2026-08-10T00:00:00.000Z";
+const UNDATED_SEEN_AT = "2026-08-25T00:00:00.000Z";
+
+/**
+ * Everything was indexed on the 10th except "undated" (seen on the 25th) and
+ * "new-since", which the ledger has not folded in yet, so it reads as first
+ * seen at the snapshot's generatedAt.
+ */
+const FIXTURE_LEDGER: FirstSeenLedger = {
+  updatedAt: UNDATED_SEEN_AT,
+  events: {},
+  jobs: Object.fromEntries(
+    FIXTURE_SNAPSHOT.jobs
+      .filter((job) => job.externalId !== "new-since")
+      .map((job) => [
+        job.id ?? "",
+        {
+          firstSeenAt:
+            job.externalId === "undated" ? UNDATED_SEEN_AT : INDEXED_AT,
+          removedAt: null,
+        },
+      ]),
+  ),
+};
+
+const FIXTURE = {
+  now: NOW,
+  snapshot: FIXTURE_SNAPSHOT,
+  ledger: FIXTURE_LEDGER,
+};
+
 function query(overrides: Partial<JobSearchQuery> = {}): JobSearchQuery {
   return {
     search: null,
@@ -146,6 +179,8 @@ function query(overrides: Partial<JobSearchQuery> = {}): JobSearchQuery {
     noDegreeRequired: false,
     seniority: null,
     skill: null,
+    occupation: null,
+    techOnly: false,
     newSince: null,
     sort: "newest",
     cursor: null,
@@ -164,13 +199,10 @@ function seedPosting(): PublishedJob {
 
 describe("published Jobs search", () => {
   it("uses the cursor to continue without repeating the previous page", async () => {
-    const first = await searchPublishedJobs(query({ limit: 2 }), {
-      now: NOW,
-      snapshot: FIXTURE_SNAPSHOT,
-    });
+    const first = await searchPublishedJobs(query({ limit: 2 }), FIXTURE);
     const second = await searchPublishedJobs(
       query({ cursor: first.pagination.nextCursor, limit: 2 }),
-      { now: NOW, snapshot: FIXTURE_SNAPSHOT },
+      FIXTURE,
     );
 
     expect(second.pagination.cursor).toBe("provided");
@@ -197,24 +229,43 @@ describe("published Jobs search", () => {
     ["no degree required (classified)", { noDegreeRequired: true }, 1],
     ["classified seniority", { seniority: "entry" }, 1],
     ["skill tag", { skill: "Python" }, 1],
-    ["new since", { newSince: new Date("2026-08-21T00:00:00.000Z") }, 1],
+    [
+      "first seen after a time, whatever the posting date",
+      { newSince: new Date("2026-08-21T00:00:00.000Z") },
+      2,
+    ],
+    [
+      "first seen after the snapshot a previous search read",
+      { newSince: new Date(FIXTURE_SNAPSHOT.generatedAt) },
+      0,
+    ],
   ] as const)(
     "filters by %s using the published corpus",
     async (_label, filters, expected) => {
-      const result = await searchPublishedJobs(query(filters), {
-        now: NOW,
-        snapshot: FIXTURE_SNAPSHOT,
-      });
+      const result = await searchPublishedJobs(query(filters), FIXTURE);
 
       expect(result.pagination.totalMatching).toBe(expected);
       expect(result.coverage.matchingPostingCount).toBe(expected);
     },
   );
 
+  it("lists the openings most recently added to Buffalo Projects first", async () => {
+    const result = await searchPublishedJobs(query({ limit: 50 }), FIXTURE);
+
+    expect(
+      result.jobs.slice(0, 3).map((job) => [job.externalId, job.firstSeenAt]),
+    ).toEqual([
+      ["new-since", FIXTURE_SNAPSHOT.generatedAt],
+      ["undated", UNDATED_SEEN_AT],
+      // Openings indexed together follow their posting dates.
+      ["location", INDEXED_AT],
+    ]);
+  });
+
   it("orders by accepted builder fit and pages through that order", async () => {
     const first = await searchPublishedJobs(
       query({ sort: "builder-fit", limit: 1 }),
-      { now: NOW, snapshot: FIXTURE_SNAPSHOT },
+      FIXTURE,
     );
     const second = await searchPublishedJobs(
       query({
@@ -222,11 +273,11 @@ describe("published Jobs search", () => {
         limit: 1,
         cursor: first.pagination.nextCursor,
       }),
-      { now: NOW, snapshot: FIXTURE_SNAPSHOT },
+      FIXTURE,
     );
     const everything = await searchPublishedJobs(
       query({ sort: "builder-fit", limit: 50 }),
-      { now: NOW, snapshot: FIXTURE_SNAPSHOT },
+      FIXTURE,
     );
 
     expect(first.jobs[0]?.externalId).toBe("builder");
@@ -237,10 +288,7 @@ describe("published Jobs search", () => {
   });
 
   it("says whether each attribute is from the posting or classified", async () => {
-    const result = await searchPublishedJobs(query({ limit: 50 }), {
-      now: NOW,
-      snapshot: FIXTURE_SNAPSHOT,
-    });
+    const result = await searchPublishedJobs(query({ limit: 50 }), FIXTURE);
     const byId = new Map(result.jobs.map((job) => [job.externalId, job]));
 
     expect(byId.get("python")?.attributes.degree).toBeNull();
@@ -256,10 +304,7 @@ describe("published Jobs search", () => {
     "rejects an invalid cursor (%s)",
     async (cursor) => {
       await expect(
-        searchPublishedJobs(query({ cursor }), {
-          now: NOW,
-          snapshot: FIXTURE_SNAPSHOT,
-        }),
+        searchPublishedJobs(query({ cursor }), FIXTURE),
       ).rejects.toBeInstanceOf(InvalidCursorError);
     },
   );
@@ -306,10 +351,12 @@ describe("published Jobs search", () => {
           },
         },
       },
-      "2026-08-26T18:00:00.000Z",
+      "2026-08-20T00:00:00.000Z",
     );
 
     expect(projected).toMatchObject({
+      checkedAt: seed.checkedAt,
+      firstSeenAt: "2026-08-20T00:00:00.000Z",
       url: null,
       sourceUrl: null,
       location: { display: "Buffalo, NY, US" },

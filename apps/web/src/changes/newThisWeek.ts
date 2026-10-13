@@ -1,18 +1,11 @@
-import {
-  firstSeenSince,
-  FirstSeenLedgerSchema,
-  type FirstSeenLedger,
-} from "./firstSeen";
+import { firstSeenSince, type FirstSeenLedger } from "./firstSeen";
+import { FIRST_SEEN_LEDGER } from "./firstSeenLedger";
 
-import ledgerJson from "@/data/first-seen.json";
 import type {
   BuffaloNowEvent,
   BuffaloNowJob,
   BuffaloNowProjection,
 } from "@/queries/buffaloNow";
-
-export const FIRST_SEEN_LEDGER: FirstSeenLedger =
-  FirstSeenLedgerSchema.parse(ledgerJson);
 
 export const NEW_WINDOW_DAYS = 7;
 

@@ -1,5 +1,5 @@
 // oxlint-disable anti-slop/no-module-mocking -- isolate credential-free Admin startup.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   authService,
@@ -49,7 +49,11 @@ describe("credential-free Firebase Admin imports", () => {
     vi.resetModules();
     delete process.env["FIREBASE_SERVICE_ACCOUNT_BASE64"];
     process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] = "0";
+    getAppsMock.mockReturnValue([]);
+    getAuthMock.mockReturnValue(authService);
+    getFirestoreMock.mockReturnValue(dbService);
   });
+  afterEach(() => vi.unstubAllEnvs());
 
   it("does not initialize Admin while importing an authenticated route", async () => {
     const { GET } = await import("../../../app/api/builder/me/vouches/route");
@@ -87,5 +91,66 @@ describe("credential-free Firebase Admin imports", () => {
     expect(authService.verifyIdToken).toHaveBeenCalledWith("token", true);
     adminDb.collection("builders");
     expect(dbService.collection).toHaveBeenCalledWith("builders");
+  });
+
+  it("configures the supplied default Storage bucket for emulator startup", async () => {
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_EMULATOR", "1");
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID", "demo-storage-fixture");
+    vi.stubEnv(
+      "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET",
+      " demo-storage-fixture.appspot.com ",
+    );
+    const { adminDb } = await import("../firebaseAdmin");
+    adminDb.collection("builders");
+    expect(initializeAppMock).toHaveBeenCalledWith({
+      projectId: "demo-storage-fixture",
+      storageBucket: "demo-storage-fixture.appspot.com",
+    });
+  });
+
+  it("configures the supplied default Storage bucket with service-account startup", async () => {
+    const account = {
+      project_id: "fake-project",
+      client_email: "fixture@example.test",
+      private_key: "fake-test-key",
+    };
+    const credential = { fixture: "certificate" };
+    certMock.mockReturnValue(credential);
+    vi.stubEnv(
+      "FIREBASE_SERVICE_ACCOUNT_BASE64",
+      Buffer.from(JSON.stringify(account)).toString("base64"),
+    );
+    vi.stubEnv(
+      "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET",
+      "fake-storage-fixture.appspot.com",
+    );
+    const { adminDb } = await import("../firebaseAdmin");
+    adminDb.collection("builders");
+    expect(certMock).toHaveBeenCalledWith(account);
+    expect(initializeAppMock).toHaveBeenCalledWith({
+      credential,
+      storageBucket: "fake-storage-fixture.appspot.com",
+    });
+  });
+
+  it("does not invent a default Storage bucket when none was configured", async () => {
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_EMULATOR", "1");
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET", "");
+    const { adminDb } = await import("../firebaseAdmin");
+    adminDb.collection("builders");
+    expect(initializeAppMock).toHaveBeenCalledWith(
+      expect.objectContaining({ storageBucket: undefined }),
+    );
+  });
+
+  it("reuses an initialized app without changing its Storage authority", async () => {
+    getAppsMock.mockReturnValue([{}]);
+    vi.stubEnv(
+      "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET",
+      "other-configured-bucket.appspot.com",
+    );
+    const { adminDb } = await import("../firebaseAdmin");
+    adminDb.collection("builders");
+    expect(initializeAppMock).not.toHaveBeenCalled();
   });
 });

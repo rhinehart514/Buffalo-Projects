@@ -102,12 +102,29 @@ export const searchJobsMcpInputSchema = z
       .describe(
         'A skill, tool, or license tag read from the posting, such as "python", "cdl", or "forklift".',
       ),
-    newSince: validDate.optional(),
+    occupation: z
+      .string()
+      .regex(/^\d{2}(?:-\d{1,4}(?:\.\d{2})?)?$/)
+      .optional()
+      .describe(
+        'Only openings classified with high confidence into this O*NET-SOC 2019 occupation, or any occupation under a 2018 SOC prefix: "15-1252" (software developers), "15-12" (computer occupations), "29" (healthcare practitioners). Uncoded openings are excluded.',
+      ),
+    techOnly: z
+      .boolean()
+      .optional()
+      .describe(
+        "Only openings classified with high confidence into a tech occupation: SOC 15-1200 computer occupations, plus computer and information systems managers, data scientists, computer hardware engineers, computer operators, and computer repairers.",
+      ),
+    newSince: validDate
+      .optional()
+      .describe(
+        "Only openings Buffalo Projects first published after this time (each job's firstSeenAt), whatever their postedAt. To check for new openings, pass coverage.checkedAt from your previous search.",
+      ),
     sort: z
       .enum(JOB_SEARCH_SORTS)
       .default("newest")
       .describe(
-        '"newest" lists the most recently posted first. "builder-fit" lists openings most relevant to people building projects, companies, or technology first (a classification, attributes.builderFit from 0 to 1; unknown fit last).',
+        '"newest" lists openings most recently added to Buffalo Projects first (firstSeenAt, then postedAt). "builder-fit" lists openings most relevant to people building projects, companies, or technology first (a classification, attributes.builderFit from 0 to 1; unknown fit last).',
       ),
     cursor: z.string().min(1).max(512).optional(),
     limit: z
@@ -182,6 +199,7 @@ export const AgentJobSchema = PublicJobSchema.pick({
   employmentType: true,
   facts: true,
   attributes: true,
+  firstSeenAt: true,
   postedAt: true,
   deadline: true,
   checkedAt: true,
@@ -337,6 +355,8 @@ function toSearchQuery(
       input.noDegreeRequired ?? interpreted.noDegreeRequired ?? false,
     seniority: input.seniority ?? null,
     skill: input.skill?.trim() || null,
+    occupation: input.occupation ?? null,
+    techOnly: input.techOnly ?? false,
     newSince: input.newSince ? new Date(input.newSince) : null,
     sort: input.sort,
     cursor: input.cursor ?? null,
@@ -359,7 +379,7 @@ function toAgentCompensation(
 }
 
 /** Keep MCP context focused on decision facts rather than web-only imagery. */
-function toAgentJob(job: PublicJob): AgentJob {
+export function toAgentJob(job: PublicJob): AgentJob {
   return {
     id: job.id,
     title: job.title,
@@ -372,6 +392,7 @@ function toAgentJob(job: PublicJob): AgentJob {
     compensation: toAgentCompensation(job.compensation),
     facts: job.facts,
     attributes: job.attributes,
+    firstSeenAt: job.firstSeenAt,
     postedAt: job.postedAt,
     deadline: job.deadline,
     checkedAt: job.checkedAt,

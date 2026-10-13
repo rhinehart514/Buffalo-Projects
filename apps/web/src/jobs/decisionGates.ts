@@ -23,7 +23,17 @@ export const JOB_DECISION_GATES = {
   seniority: { accept: 0.9, reject: 0.5 },
   // Not in the labeled eval; a spread rubric answer ranks as unknown.
   builderFit: { accept: 0.5, reject: 0.25 },
+  // Jev's pick among proposed O*NET occupations (occupationCoding.ts). On 32
+  // labeled postings (2026-09-29) 22/23 accepted codes are defensible and
+  // every pick at 0.9 or above was; below 0.7 Jev is usually split between
+  // neighboring codes (network vs. systems administrator) or reading only
+  // the employer's boilerplate. The one accepted miss is a lathe machinist
+  // coded as a lathe operator at 0.81.
+  occupation: { accept: 0.7, reject: 0.4 },
   samePosting: { accept: 0.9, reject: 0.2 },
+  // Not in the labeled eval. Only a reject counts as a dead signal, and a
+  // job leaves after two in a row, so the reject bar is set low.
+  acceptingApplications: { accept: 0.8, reject: 0.1 },
 } as const satisfies Record<string, ConfidenceGate>;
 
 /**

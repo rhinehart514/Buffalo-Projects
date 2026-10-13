@@ -1,28 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/services/domainService", () => ({
-  getBuilderByHandle: vi.fn(),
-  getProjectOwnerCredits: vi.fn(async () => []),
-}));
-
-// oxlint-disable-next-line anti-slop/no-module-mocking -- The page test isolates the canonical persistence boundary.
-vi.mock("@/projects/repository", () => ({
-  getBuilderProjects: vi.fn(),
-  getProjectById: vi.fn(),
-  isProjectVisibleOnBuilderPage: vi.fn(() => true),
-}));
-
-// oxlint-disable-next-line anti-slop/no-module-mocking -- The page test isolates the canonical Vouch boundary.
-vi.mock("@/services/vouchService", () => ({
-  getVouchesForBuilder: vi.fn(),
-}));
-
-vi.mock("@/services/workEntryService", () => ({
-  getPublicWorkLog: vi.fn(),
-  getWorkEntries: vi.fn(),
-  resolveVisibleProjectIds: vi.fn(() => new Set()),
-}));
-
 vi.mock("@/utils/env", () => ({
   getFirebaseConfig: vi.fn(() => ({
     apiKey: "test-api-key",
@@ -32,16 +9,39 @@ vi.mock("@/utils/env", () => ({
     projectId: "test-project",
     storageBucket: "test.appspot.com",
   })),
+  getEnvVar: vi.fn(() => undefined),
   getSiteUrl: vi.fn(() => "https://buffalo.test"),
   isDevelopment: vi.fn(() => false),
   isFirebaseEmulatorEnabled: vi.fn(() => false),
 }));
 
-import BuilderProofPage, { generateMetadata } from "../page";
-import { getBuilderProjects } from "@/projects/repository";
-import { getBuilderByHandle } from "@/services/domainService";
-import { getVouchesForBuilder } from "@/services/vouchService";
-import { getPublicWorkLog } from "@/services/workEntryService";
+import { createBuilderProofPage } from "../view";
+import {
+  resolvePublicBuilderRecord,
+  type PublicBuilderReadDependencies,
+} from "@/composition/publicBuilderReads";
+
+const getBuilderByHandle = vi.fn<PublicBuilderReadDependencies["getBuilder"]>();
+const getBuilderProjects =
+  vi.fn<PublicBuilderReadDependencies["getProjects"]>();
+const getVouchesForBuilder =
+  vi.fn<PublicBuilderReadDependencies["getVouches"]>();
+const getPublicWorkLog =
+  vi.fn<PublicBuilderReadDependencies["getPublicWork"]>();
+const dependencies: PublicBuilderReadDependencies = {
+  getBuilder: getBuilderByHandle,
+  getProjects: getBuilderProjects,
+  getProject: vi.fn(),
+  getVouches: getVouchesForBuilder,
+  getPublicWork: getPublicWorkLog,
+  getProjectWork: vi.fn(),
+  getOwnerCredits: vi.fn(async () => []),
+  getOrganizationCredits: vi.fn(async () => []),
+  getShownSkills: vi.fn(async () => []),
+};
+const { BuilderProofPage, generateMetadata } = createBuilderProofPage((input) =>
+  resolvePublicBuilderRecord(input, dependencies),
+);
 
 describe("builder project page metadata", () => {
   beforeEach(() => {
@@ -92,6 +92,9 @@ describe("builder project page metadata", () => {
       "https://buffalo.test/b/jordan/json?token=profile-token",
     );
     expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.openGraph?.images).toEqual([
+      "https://buffalo.test/api/og/builder/jordan?token=profile-token",
+    ]);
   });
 
   it("propagates a public work-log outage instead of rendering valid emptiness", async () => {

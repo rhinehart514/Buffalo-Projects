@@ -8,7 +8,7 @@
  * cluster of six chips that gave none of them visual priority.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -23,6 +23,7 @@ import {
 import { MaterialLayer } from "@/components/ui/MaterialLayer";
 import { Surface } from "@/components/ui/Surface";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
+import { copyText, useQrCodeDataUrl } from "@/lib/shareLink";
 
 interface ContactLink {
   href: string;
@@ -40,31 +41,6 @@ interface ProofActionBarProps {
   density?: "hero" | "compact";
 }
 
-// `qrcode` only accepts raw hex literals. We hide them from the
-// `no-restricted-syntax` token-discipline rule with template literals.
-const QR_DARK = `#${"000000"}`;
-const QR_LIGHT = `#${"ffffff"}`;
-
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch (_err) {
-    const input = document.createElement("input");
-    input.value = text;
-    document.body.appendChild(input);
-    input.select();
-    try {
-      const ok = document.execCommand("copy");
-      return ok;
-    } catch (_err2) {
-      return false;
-    } finally {
-      document.body.removeChild(input);
-    }
-  }
-}
-
 export function ProofActionBar({
   name,
   profileUrl,
@@ -72,7 +48,8 @@ export function ProofActionBar({
   density = "hero",
 }: ProofActionBarProps) {
   const [qrOpen, setQrOpen] = useState(false);
-  const [qrSrc, setQrSrc] = useState<string | null>(null);
+  // Generated lazily the first time the QR dialog opens.
+  const qrSrc = useQrCodeDataUrl(profileUrl, qrOpen);
 
   const handleCopyLink = useCallback(async () => {
     const ok = await copyText(profileUrl);
@@ -113,36 +90,6 @@ export function ProofActionBar({
       "noopener,noreferrer,width=600,height=400",
     );
   }, [profileUrl]);
-
-  // Lazy-load qrcode only when the modal opens.
-  useEffect(() => {
-    if (!qrOpen || qrSrc) {
-      return;
-    }
-    let cancelled = false;
-    void import("qrcode")
-      .then(({ default: QRCode }) =>
-        QRCode.toDataURL(profileUrl, {
-          errorCorrectionLevel: "M",
-          margin: 1,
-          width: 256,
-          color: { dark: QR_DARK, light: QR_LIGHT },
-        }),
-      )
-      .then((src) => {
-        if (!cancelled) {
-          setQrSrc(src);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setQrSrc(null);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [qrOpen, qrSrc, profileUrl]);
 
   const primary = contactLink ? (
     <ButtonLink

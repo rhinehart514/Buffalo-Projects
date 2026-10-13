@@ -669,6 +669,17 @@ describe("vouch service", () => {
     ]);
   });
 
+  it("tells the owner when moderation hid a received vouch", async () => {
+    harness.vouches.set("shown", completedVouch("shown"));
+    harness.vouches.set("hidden", completedVouch("hidden", false));
+
+    const summaries = await harness.service.listVouchesForBuilder("builder-1");
+
+    expect(
+      Object.fromEntries(summaries.map(({ id, visible }) => [id, visible])),
+    ).toEqual({ shown: true, hidden: false });
+  });
+
   it("keeps completed summaries but fails pending requests closed when token reads fail", async () => {
     const failingNotes = createHarness({
       getBuilderTokenNotes: async () => {

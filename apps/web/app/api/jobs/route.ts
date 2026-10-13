@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { matchesFactFilters, type SeniorityLevel } from "@/jobs/facts";
 import {
   readPublicJobs,
@@ -52,6 +53,9 @@ interface JobsQuery {
   noDegreeRequired: boolean;
   seniority: SeniorityLevel | null;
   skill: string | null;
+  occupation: string | null;
+  techOnly: boolean;
+  /** Only postings Buffalo Projects first published after this time. */
   newSince: Date | null;
   sort: JobSort;
   cursor: CursorKey | null;
@@ -153,6 +157,21 @@ function parseSkill(raw: string | null): string | null {
   return value || null;
 }
 
+const OCCUPATION_PREFIX = /^\d{2}(?:-\d{1,4}(?:\.\d{2})?)?$/;
+
+function parseOccupation(raw: string | null): string | null {
+  if (raw === null) {
+    return null;
+  }
+  const value = raw.trim();
+  if (!OCCUPATION_PREFIX.test(value)) {
+    throw new InvalidJobsQueryError(
+      'occupation must be an O*NET-SOC or SOC code or prefix, such as "15-1252" or "29"',
+    );
+  }
+  return value;
+}
+
 function parseNewSince(raw: string | null): Date | null {
   if (raw === null) {
     return null;
@@ -233,6 +252,13 @@ function parseJobsQuery(searchParams: URLSearchParams): JobsQuery {
       SENIORITY_LEVELS,
     ),
     skill: parseSkill(readAlias(searchParams, ["skill"], "skill")),
+    occupation: parseOccupation(
+      readAlias(searchParams, ["occupation", "soc"], "occupation"),
+    ),
+    techOnly: parseFlag(
+      readAlias(searchParams, ["techOnly", "tech-only"], "techOnly"),
+      "techOnly",
+    ),
     newSince: parseNewSince(
       readAlias(searchParams, ["newSince", "new-since", "since"], "newSince"),
     ),
@@ -255,7 +281,11 @@ function searchFields(posting: PublishedJob) {
   ];
 }
 
-function matchesQuery(posting: PublishedJob, query: JobsQuery): boolean {
+function matchesQuery(
+  posting: PublishedJob,
+  key: CursorKey,
+  query: JobsQuery,
+): boolean {
   if (query.search && !matchesWords(searchFields(posting), query.search)) {
     return false;
   }
@@ -280,18 +310,17 @@ function matchesQuery(posting: PublishedJob, query: JobsQuery): boolean {
       noDegreeRequired: query.noDegreeRequired,
       seniority: query.seniority,
       skill: query.skill,
+      occupation: query.occupation,
+      techOnly: query.techOnly,
     })
   ) {
     return false;
   }
-  if (query.newSince !== null) {
-    const postedAt = posting.postedAt ? new Date(posting.postedAt) : null;
-    if (!postedAt || Number.isNaN(postedAt.getTime())) {
-      return false;
-    }
-    if (postedAt.getTime() < query.newSince.getTime()) {
-      return false;
-    }
+  if (
+    query.newSince !== null &&
+    Date.parse(key.firstSeenAt) <= query.newSince.getTime()
+  ) {
+    return false;
   }
   return true;
 }
@@ -363,33 +392,33 @@ export function GET(request: Request) {
       isPublishableActive(posting, now),
     );
     const matchingPostings = activePostings
-      .filter((posting) => matchesQuery(posting, query))
-      .sort((left, right) =>
-        compareCursorKeys(
-          postingCursorKey(left),
-          postingCursorKey(right),
-          query.sort,
+      .map((posting) => ({
+        posting,
+        key: postingCursorKey(
+          posting,
+          jobFirstSeenAt(posting, PUBLISHED_JOBS_SNAPSHOT.generatedAt),
         ),
+      }))
+      .filter(({ posting, key }) => matchesQuery(posting, key, query))
+      .sort((left, right) =>
+        compareCursorKeys(left.key, right.key, query.sort),
       );
     const afterCursor = query.cursor
       ? matchingPostings.filter(
-          (posting) =>
-            compareCursorKeys(
-              postingCursorKey(posting),
-              query.cursor!,
-              query.sort,
-            ) > 0,
+          ({ key }) => compareCursorKeys(key, query.cursor!, query.sort) > 0,
         )
       : matchingPostings;
     const page = afterCursor.slice(0, query.limit);
     const hasMore = afterCursor.length > page.length;
     const last = page.at(-1);
     const response = NextResponse.json({
-      jobs: page.map((posting) => toPublicJob(posting, posting.checkedAt)),
+      jobs: page.map(({ posting, key }) =>
+        toPublicJob(posting, key.firstSeenAt),
+      ),
       pagination: {
         limit: query.limit,
         cursor: query.cursor ? "provided" : null,
-        nextCursor: hasMore && last ? encodeCursor(last) : null,
+        nextCursor: hasMore && last ? encodeCursor(last.key) : null,
         hasMore,
         totalMatching: matchingPostings.length,
       },

@@ -17,6 +17,8 @@ const ACTIVE_SERVER_OWNED_PATHS = [
   "applications/application-1",
   "cohortInterest/interest-1",
   "organizations/organization-1",
+  "organizationsV2/organization-1",
+  "projectEngagements/engagement-1",
   "vouches/vouch-1",
   "vouchTokens/token-1",
   "eventClaims/claim-1",

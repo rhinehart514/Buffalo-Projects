@@ -76,6 +76,7 @@ export function OrganizationTeam({
       const result = await organizationRequest<{
         invitation?: Invitation;
         token?: string;
+        emailDelivery?: "sent" | "failed" | "not_configured";
       }>(id, "team", {
         ...command,
         expectedRevision: team.organization.revision,
@@ -90,7 +91,9 @@ export function OrganizationTeam({
         setLink(url.href);
         setEmail("");
         setMessage(
-          "Invitation created. Share this link with the person you invited. No email has been sent.",
+          result.emailDelivery === "sent"
+            ? `Invite emailed to ${result.invitation.invitedAddress}`
+            : "Couldn’t email it — copy the link below",
         );
       } else {
         setMessage("Team updated.");
@@ -207,7 +210,7 @@ export function OrganizationTeam({
           </label>
           <div>
             <Button type="submit" disabled={busy || !email.trim()}>
-              {busy ? "Creating invitation…" : "Create invitation link"}
+              {busy ? "Sending invitation…" : "Send invitation"}
             </Button>
           </div>
         </form>
@@ -295,6 +298,9 @@ export function OrganizationTeam({
       {team?.invitations.length ? (
         <section className={styles["section"]}>
           <h3 className="mt-8">Invitations</h3>
+          <p className={styles["muted"]}>
+            Resending creates a new link and cancels the old one.
+          </p>
           <ul>
             {team.invitations.map((invitation) => (
               <li className={styles["row"]} key={invitation.id}>
@@ -306,19 +312,33 @@ export function OrganizationTeam({
                     {new Date(invitation.expiresAt).toLocaleDateString()}
                   </p>
                 </div>
-                {invitation.state === "pending" && (
-                  <Button
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={() =>
-                      void change({
-                        action: "revoke-invitation",
-                        invitationId: invitation.id,
-                      })
-                    }
-                  >
-                    Cancel invitation
-                  </Button>
+                {team.canManage && invitation.state === "pending" && (
+                  <div className={styles["actions"]}>
+                    <Button
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() =>
+                        void change({
+                          action: "resend-invitation",
+                          invitationId: invitation.id,
+                        })
+                      }
+                    >
+                      Resend email
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() =>
+                        void change({
+                          action: "revoke-invitation",
+                          invitationId: invitation.id,
+                        })
+                      }
+                    >
+                      Cancel invitation
+                    </Button>
+                  </div>
                 )}
               </li>
             ))}

@@ -3,6 +3,8 @@
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import type { ComponentPropsWithRef } from "react";
 
+import { fieldBase } from "./fieldShared";
+
 import { Check, ChevronDown } from "@/icons";
 import { cn } from "@/lib/utils";
 
@@ -183,3 +185,19 @@ export const Select = {
   Item: SelectItem,
   Separator: SelectSeparator,
 } as const;
+
+/** Native select for ordinary forms, with the same owned field treatment. */
+export function NativeSelect({
+  className,
+  ref,
+  ...props
+}: ComponentPropsWithRef<"select">) {
+  return (
+    <select
+      {...props}
+      ref={ref}
+      data-slot="native-select"
+      className={cn(fieldBase, className)}
+    />
+  );
+}
