@@ -1,0 +1,454 @@
+/* Shipped: the weekly ship log. It shares the October 13 page's split-flap
+   tiles and Franklin type. The composer is a dark board, and the log reads
+   like a departures list: one week per Tuesday, newest first. Ships that
+   arrive while the page is open flip in and glow, so a projected page
+   updates in front of the room. */
+.shipped {
+  --board: color-mix(in oklab, var(--ink) 94%, white);
+  --board-rule: color-mix(in oklab, var(--on-ink) 14%, transparent);
+  --board-muted: color-mix(in oklab, var(--on-ink) 62%, transparent);
+}
+
+/* Hero */
+.hero {
+  padding-block: clamp(3rem, 7cqi, 5rem) clamp(3rem, 6cqi, 4.5rem);
+}
+
+.word {
+  margin-top: 1rem;
+  font-size: clamp(2.5rem, 12cqi, 9.5rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.standard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-top: clamp(2rem, 4cqi, 3rem);
+}
+
+.rule {
+  font-size: clamp(2.25rem, 5.4cqi, 4.25rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.lead {
+  width: min(26rem, 100%);
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+/* Composer: a dark board with one big line to fill in. */
+.composer {
+  /* Tiles on the dark board need a lighter leaf to read as tiles. */
+  --tile: color-mix(in oklab, var(--on-ink) 9%, var(--board));
+
+  color: var(--on-ink);
+  background: var(--board);
+}
+
+.composerFrame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2rem clamp(2rem, 6cqi, 5rem);
+  align-items: end;
+  padding-block: clamp(2.5rem, 6cqi, 4.5rem);
+}
+
+.form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.prompt {
+  color: var(--board-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding-inline: 0;
+  border: 0;
+  border-bottom: 1px solid var(--board-rule);
+  border-radius: 0;
+  color: var(--on-ink);
+  background: transparent;
+  caret-color: var(--on-ink-signal);
+  font: inherit;
+  outline: none;
+  transition: border-color var(--dur-hover) var(--ease-out);
+}
+
+.form input::placeholder {
+  color: color-mix(in oklab, var(--on-ink) 32%, transparent);
+}
+
+.form input:focus-visible {
+  border-bottom-color: var(--on-ink-signal);
+}
+
+.what.what {
+  padding-block: 0.25rem 0.75rem;
+  font-size: clamp(1.75rem, 4.4cqi, 3.25rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.askLine {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.askLine > span {
+  color: var(--board-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.form .askLine input {
+  padding-block: 0.25rem 0.625rem;
+  font-size: clamp(1.125rem, 2.2cqi, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  gap: 1rem 1.5rem;
+  align-items: end;
+}
+
+.detail {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.detail > span {
+  color: var(--board-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.detail input {
+  padding-block: 0.375rem 0.5rem;
+  font-size: 1.0625rem;
+}
+
+.form .ship {
+  padding: 0.875rem 1.5rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.form .ship:focus-visible {
+  outline-color: var(--on-ink-signal);
+}
+
+.status {
+  min-height: 1.5em;
+  color: var(--on-ink-signal);
+  font-size: 1rem;
+}
+
+/* Off-screen for people, still in the form for bots. */
+.trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.count {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: end;
+  font-size: clamp(2.5rem, 7cqi, 5.5rem);
+}
+
+.count p {
+  color: var(--board-muted);
+}
+
+/* Log */
+.log {
+  padding-block: clamp(3rem, 7cqi, 5rem);
+}
+
+.week + .week {
+  margin-top: clamp(3rem, 6cqi, 4.5rem);
+}
+
+.weekHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--ink);
+}
+
+.weekFlaps {
+  --tile: var(--ink);
+
+  font-size: 1.25rem;
+}
+
+.empty {
+  padding-block: 1.5rem;
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+
+.ships {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  gap: 0.875rem;
+  justify-items: start;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rowHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem 2rem;
+  align-items: baseline;
+  justify-self: stretch;
+}
+
+/* The ask reads like a note pinned under the ship. */
+.ask {
+  max-width: 44rem;
+  padding-inline-start: 0.875rem;
+  border-inline-start: 2px solid var(--signal);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.ask > span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.thread {
+  display: grid;
+  gap: 0.625rem;
+  width: min(44rem, 100%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thread > li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.875rem 0.875rem 0.875rem 0.25rem;
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+}
+
+.thread p {
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.thread small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.give.give {
+  border-radius: 999px;
+}
+
+.reply {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  align-items: center;
+  width: min(44rem, 100%);
+}
+
+.reply .replyText {
+  flex: 1 1 18rem;
+}
+
+.reply .replyName {
+  flex: 0 1 11rem;
+}
+
+.replyError {
+  flex-basis: 100%;
+  color: var(--bp-destructive);
+  font-size: 0.9375rem;
+}
+
+.thing {
+  font-size: clamp(1.25rem, 2.4cqi, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem 1rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-align: end;
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.link:hover {
+  opacity: 0.6;
+}
+
+.flapChar {
+  display: block;
+}
+
+/* Foot */
+.foot {
+  padding-block: 2.5rem 4rem;
+  border-top: 1px solid var(--rule);
+}
+
+.footRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+@container (max-width: 44rem) {
+  .composerFrame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .count {
+    order: -1;
+    justify-items: start;
+  }
+
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ship {
+    width: 100%;
+  }
+
+  .rowHead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reply .replyName {
+    flex: 1 1 100%;
+  }
+
+  .meta {
+    justify-content: flex-start;
+    text-align: start;
+  }
+}
+
+/* Motion */
+@keyframes flip {
+  from {
+    opacity: 0;
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) rotateX(-30deg);
+  }
+}
+
+@keyframes glow {
+  0%,
+  40% {
+    background-color: color-mix(in oklab, var(--signal) 14%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flapChar {
+    animation: flip 320ms var(--ease-out) both;
+    animation-delay: calc(var(--flap, 0) * 40ms);
+    backface-visibility: hidden;
+  }
+
+  .row[data-fresh] {
+    transform-origin: top;
+    animation:
+      arrive 600ms var(--ease-out) both,
+      glow 6s var(--ease-out) both;
+  }
+
+  .standard,
+  .composer {
+    animation: rise 600ms var(--ease-out) both;
+    animation-delay: 400ms;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row[data-fresh] {
+    animation: glow 6s linear both;
+  }
+}
