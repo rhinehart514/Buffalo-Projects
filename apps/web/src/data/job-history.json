@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-13T18:21:50.493Z",
+  "updatedAt": "2026-10-13T21:03:21.960Z",
   "snapshots": [
     "2026-08-10T22:48:14.666Z",
     "2026-08-11T12:00:29.786Z",
@@ -37,7 +37,8 @@
     "2026-10-09T17:28:08.577Z",
     "2026-10-10T16:15:45.626Z",
     "2026-10-11T16:40:24.960Z",
-    "2026-10-13T18:21:50.493Z"
+    "2026-10-13T18:21:50.493Z",
+    "2026-10-13T21:03:21.960Z"
   ],
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
@@ -453,7 +454,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -472,7 +473,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -547,7 +548,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -1630,7 +1631,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -1649,7 +1650,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -4634,7 +4635,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -5400,7 +5401,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -5752,7 +5753,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -7460,9 +7461,12 @@
       "regional": false,
       "sector": "technology",
       "workMode": "remote",
-      "seniority": null,
-      "degree": null,
-      "occupation": null,
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": {
+        "code": "15-1232.00",
+        "title": "Computer User Support Specialists"
+      },
       "pay": null,
       "intervals": [
         {
@@ -7476,6 +7480,10 @@
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
           "removedAt": "2026-10-13T18:21:50.493Z"
+        },
+        {
+          "listedAt": "2026-10-13T21:03:21.960Z",
+          "removedAt": null
         }
       ]
     },
@@ -9143,6 +9151,33 @@
         }
       ]
     },
+    "43north-jobs-43north-org-jobs:8372647002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Senior Manager, People Operations",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "11-1021.00",
+        "title": "General and Operations Managers"
+      },
+      "pay": {
+        "min": 133000,
+        "max": 183000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-13T21:03:21.960Z",
+          "removedAt": null
+        }
+      ]
+    },
     "43north-jobs-43north-org-jobs:8384145002": {
       "sourceId": "43north-jobs-43north-org-jobs",
       "employer": "Motive",
@@ -10326,7 +10361,7 @@
         },
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -11010,7 +11045,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -11093,11 +11128,8 @@
       "sector": "technology",
       "workMode": "remote",
       "seniority": "lead",
-      "degree": "preferred",
-      "occupation": {
-        "code": "15-1232.00",
-        "title": "Computer User Support Specialists"
-      },
+      "degree": null,
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -11952,6 +11984,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8830003002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Campaign Operations Manager",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 5000,
+        "max": 25000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-13T21:03:21.960Z",
           "removedAt": null
         }
       ]
@@ -17559,7 +17615,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -19313,6 +19369,57 @@
         }
       ]
     },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55404": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "Experienced Bartender, Patina 250",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": {
+        "code": "35-3011.00",
+        "title": "Bartenders"
+      },
+      "pay": {
+        "min": 10.7,
+        "max": 10.7,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-13T21:03:21.960Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55405": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "Food Runner, Patina 250",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 10.7,
+        "max": 10.7,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-13T21:03:21.960Z",
+          "removedAt": null
+        }
+      ]
+    },
     "erie-1-boces-e1boces-recruitfront-com-jobopportunities:ats-jid-86805": {
       "sourceId": "erie-1-boces-e1boces-recruitfront-com-jobopportunities",
       "employer": "Erie 1 BOCES",
@@ -19600,7 +19707,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -21112,7 +21219,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -23955,8 +24062,8 @@
         "title": "Pharmacy Technicians"
       },
       "pay": {
-        "min": 22.5,
-        "max": 24.5,
+        "min": 23.5,
+        "max": 25.5,
         "period": "hour",
         "currency": "USD"
       },
@@ -24189,8 +24296,8 @@
         "title": "Pharmacy Technicians"
       },
       "pay": {
-        "min": 23.5,
-        "max": 26.5,
+        "min": 24.5,
+        "max": 27.5,
         "period": "hour",
         "currency": "USD"
       },
@@ -24342,8 +24449,8 @@
         "title": "Patient Representatives"
       },
       "pay": {
-        "min": 21.5,
-        "max": 22.5,
+        "min": 22.5,
+        "max": 23.5,
         "period": "hour",
         "currency": "USD"
       },
@@ -24585,8 +24692,8 @@
       "degree": "not_required",
       "occupation": null,
       "pay": {
-        "min": 23,
-        "max": 26,
+        "min": 24,
+        "max": 27,
         "period": "hour",
         "currency": "USD"
       },
@@ -24609,8 +24716,8 @@
       "degree": "not_required",
       "occupation": null,
       "pay": {
-        "min": 21.5,
-        "max": 22.5,
+        "min": 22.5,
+        "max": 23.5,
         "period": "hour",
         "currency": "USD"
       },
@@ -28848,7 +28955,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -29396,7 +29503,7 @@
         },
         {
           "listedAt": "2026-10-09T17:28:08.577Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -30640,7 +30747,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -31777,7 +31884,7 @@
       "sourceId": "m-and-t-bank-www-mtb-com-careers",
       "employer": "M&T Bank",
       "canonicalEmployer": "m and t bank",
-      "title": "property Preservation Specialist III",
+      "title": "Property Preservation Specialist III",
       "regional": true,
       "sector": "finance_insurance",
       "workMode": "hybrid",
@@ -33987,7 +34094,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -40005,7 +40112,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -42233,7 +42340,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -47237,6 +47344,33 @@
         }
       ]
     },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20608": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Intern, Design Engineering - Test Equipment",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "hybrid",
+      "seniority": "intern",
+      "degree": "required",
+      "occupation": {
+        "code": "17-2071.00",
+        "title": "Electrical Engineers"
+      },
+      "pay": {
+        "min": 25.5,
+        "max": 31,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-13T21:03:21.960Z",
+          "removedAt": null
+        }
+      ]
+    },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20613": {
       "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
       "employer": "Moog",
@@ -47503,7 +47637,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -49172,6 +49306,30 @@
         }
       ]
     },
+    "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst:r10255837": {
+      "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+      "employer": "Northrop Grumman (Amherst)",
+      "canonicalEmployer": "northrop grumman amherst",
+      "title": "Principal Project Manager",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 85600,
+        "max": 128400,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-13T21:03:21.960Z",
+          "removedAt": null
+        }
+      ]
+    },
     "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-101272": {
       "sourceId": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
       "employer": "Northwest Bank",
@@ -50398,7 +50556,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-13T21:03:21.960Z"
         }
       ]
     },
@@ -50833,7 +50991,7 @@
       "regional": true,
       "sector": "healthcare",
       "workMode": "unknown",
-      "seniority": "senior",
+      "seniority": null,
       "degree": "preferred",
       "occupation": {
         "code": "39-9041.00",
