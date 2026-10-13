@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-12T20:28:43.108Z",
+  "generatedAt": "2026-10-13T18:37:36.709Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -3781,25 +3781,6 @@
       "isRecurring": false,
       "feedId": "meetup-buffalo-code-coffee",
       "builderFit": 2.16
-    },
-    {
-      "id": "u-s-visas-immigration-101-for-startup-founders-2026-10-12",
-      "name": "U.S. Visas & Immigration 101 for Startup Founders",
-      "eventFamily": "Founder Institute / Meetup",
-      "type": "founder education meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-12 12:00 PM to 2:00 PM",
-      "host": "Founder Institute / Startup Founder 101",
-      "venue": "",
-      "audience": "aspiring and early-stage founders",
-      "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316753088/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-12",
-      "isRecurring": false,
-      "feedId": "meetup-buffalo-startup-founder-101",
-      "builderFit": 2.98
     },
     {
       "id": "from-dreamer-to-doer-build-the-founder-mindset-2026-10-13",

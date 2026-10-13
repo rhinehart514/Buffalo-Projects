@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-12T20:28:43.108Z",
+  "updatedAt": "2026-10-13T18:37:36.709Z",
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -35,7 +35,7 @@
     },
     "43north-jobs-43north-org-jobs:052ee8f0-427e-4c1e-825b-00802b869f3f": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:06109030-fd13-4af3-a0ca-334abc5398ee": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -56,6 +56,10 @@
     "43north-jobs-43north-org-jobs:0e0839e9-3bdd-4332-951f-71935b89ebd0": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
       "removedAt": "2026-09-25T16:59:39.720Z"
+    },
+    "43north-jobs-43north-org-jobs:0ed0c559-e925-450a-8b7f-a45ea219d76d": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
     },
     "43north-jobs-43north-org-jobs:0ff898d0-1db1-4e56-8a38-bd339fc51f6a": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
@@ -127,7 +131,7 @@
     },
     "43north-jobs-43north-org-jobs:11cc2709-f30b-4231-b5ba-1e5283179c7d": {
       "firstSeenAt": "2026-09-26T18:35:45.942Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:1296ccf7-586b-4348-9616-e37403c9dabd": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -481,6 +485,10 @@
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": null
     },
+    "43north-jobs-43north-org-jobs:3467a358-003a-4332-ad7a-057c37519c4e": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
     "43north-jobs-43north-org-jobs:34853": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-26T17:17:15.756Z"
@@ -679,7 +687,7 @@
     },
     "43north-jobs-43north-org-jobs:38738": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:38851": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -763,7 +771,7 @@
     },
     "43north-jobs-43north-org-jobs:39904": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:39912": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
@@ -839,6 +847,14 @@
     },
     "43north-jobs-43north-org-jobs:40208": {
       "firstSeenAt": "2026-10-11T16:40:24.960Z",
+      "removedAt": null
+    },
+    "43north-jobs-43north-org-jobs:40224": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "43north-jobs-43north-org-jobs:40232": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
       "removedAt": null
     },
     "43north-jobs-43north-org-jobs:4077307": {
@@ -1007,7 +1023,7 @@
     },
     "43north-jobs-43north-org-jobs:488086bc-8e25-4e3d-a9ab-f3b2ac634fdb": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:48c11677-8ec8-4efb-a51f-017fd7f8d12b": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
@@ -1131,7 +1147,7 @@
     },
     "43north-jobs-43north-org-jobs:58dd40ad-cdd5-4580-a449-f4a8766ee564": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:58e5c00f-7386-489b-ac00-c65381a76119": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -1305,6 +1321,10 @@
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-10-02T16:41:17.263Z"
     },
+    "43north-jobs-43north-org-jobs:752989cc-a20f-4ac9-bb08-06a7a8ed67c7": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
     "43north-jobs-43north-org-jobs:755af48a-aac5-412b-b3e5-6f8bfa80e0db": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
       "removedAt": "2026-10-02T16:41:17.263Z"
@@ -1331,7 +1351,7 @@
     },
     "43north-jobs-43north-org-jobs:7812320002": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:7812327002": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -1379,7 +1399,7 @@
     },
     "43north-jobs-43north-org-jobs:79aed496-9a0c-4314-8aaa-7c5547a9ef98": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:79c49317-a471-4cc2-9ff3-a28a7ddeab7a": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
@@ -1511,7 +1531,7 @@
     },
     "43north-jobs-43north-org-jobs:8384145002": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:8387963002": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -1707,7 +1727,7 @@
     },
     "43north-jobs-43north-org-jobs:8676371002": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": "2026-10-03T15:10:13.986Z"
+      "removedAt": null
     },
     "43north-jobs-43north-org-jobs:8677780002": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
@@ -1735,7 +1755,7 @@
     },
     "43north-jobs-43north-org-jobs:8682504002": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:8682523002": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -1895,7 +1915,7 @@
     },
     "43north-jobs-43north-org-jobs:8781585002": {
       "firstSeenAt": "2026-09-12T14:11:33.170Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:8781587002": {
       "firstSeenAt": "2026-09-12T14:11:33.170Z",
@@ -1927,11 +1947,11 @@
     },
     "43north-jobs-43north-org-jobs:8784520002": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:8784616002": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:8787033002": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -1948,6 +1968,10 @@
     "43north-jobs-43north-org-jobs:87ca2419-1d7a-4a86-ae61-26cdd081ebdb": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
       "removedAt": "2026-09-11T15:54:59.188Z"
+    },
+    "43north-jobs-43north-org-jobs:87d259fc-1ba8-4c12-ad74-dd0ae0d7689a": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
     },
     "43north-jobs-43north-org-jobs:87dab3e3-9d26-4a14-9c3a-cc2951e73dfd": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -1991,7 +2015,7 @@
     },
     "43north-jobs-43north-org-jobs:8831546002": {
       "firstSeenAt": "2026-10-07T17:51:30.196Z",
-      "removedAt": "2026-10-09T17:28:08.577Z"
+      "removedAt": null
     },
     "43north-jobs-43north-org-jobs:8841992002": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -2041,6 +2065,10 @@
       "firstSeenAt": "2026-10-07T17:51:30.196Z",
       "removedAt": null
     },
+    "43north-jobs-43north-org-jobs:8876967002": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
     "43north-jobs-43north-org-jobs:88a6fb0c-696f-4999-a65f-2b85cfc4736e": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-10-02T16:41:17.263Z"
@@ -2068,6 +2096,10 @@
     "43north-jobs-43north-org-jobs:8e11d1bd-b863-48c2-b499-f0297c8346d3": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
       "removedAt": "2026-09-11T15:54:59.188Z"
+    },
+    "43north-jobs-43north-org-jobs:8e80fd50-6fb0-4132-a15f-107f737cb6e2": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
     },
     "43north-jobs-43north-org-jobs:90931e02-9834-4834-989d-4a06f29eeb8c": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -2133,6 +2165,10 @@
       "firstSeenAt": "2026-09-26T18:35:45.942Z",
       "removedAt": null
     },
+    "43north-jobs-43north-org-jobs:99fab3fc-585a-4f3c-990d-f359c691d374": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
     "43north-jobs-43north-org-jobs:9a2a44b9-f060-49be-a46e-cd38ea44f3ed": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
       "removedAt": "2026-10-02T16:41:17.263Z"
@@ -2153,6 +2189,10 @@
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
       "removedAt": "2026-09-11T15:54:59.188Z"
     },
+    "43north-jobs-43north-org-jobs:a07694c5-4835-457e-b970-9e92c1b49325": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
     "43north-jobs-43north-org-jobs:a0ab9e2b-fee3-4b26-a5c9-2f7bcd13e910": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
       "removedAt": "2026-10-10T16:15:45.626Z"
@@ -2172,6 +2212,10 @@
     "43north-jobs-43north-org-jobs:a6721227-9d91-4736-a81b-b3eec02a836a": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
       "removedAt": "2026-09-12T14:11:33.170Z"
+    },
+    "43north-jobs-43north-org-jobs:a742a5df-fe13-48bf-8e6f-13025ef72340": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
     },
     "43north-jobs-43north-org-jobs:a7baebcf-4448-4d30-b1b2-65a47c5e50d6": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
@@ -2307,7 +2351,7 @@
     },
     "43north-jobs-43north-org-jobs:b4e253fd-9839-4fb4-9d50-b3c5a64038da": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:b6006627-a45b-4921-bd0b-85e874cbaeb3": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -2327,7 +2371,7 @@
     },
     "43north-jobs-43north-org-jobs:b7af1de5-4675-488b-9a6e-78516a6f60ef": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:b85865cd-9677-40f9-ba2f-593768cdb3c4": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -2643,7 +2687,7 @@
     },
     "43north-jobs-43north-org-jobs:f53cc735-18c2-4b8c-8f1a-b8f81bfdf533": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "43north-jobs-43north-org-jobs:f5e2d41d-e7e8-49f6-8227-bd61a0e757f6": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -2837,6 +2881,22 @@
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-24T15:19:43.879Z"
     },
+    "canisius-university-canisiusuniversity-puzzlehr-icims-com:12118": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "canisius-university-canisiusuniversity-puzzlehr-icims-com:12165": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "canisius-university-canisiusuniversity-puzzlehr-icims-com:12315": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "canisius-university-canisiusuniversity-puzzlehr-icims-com:12350": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
     "canisius-university-canisiusuniversity-puzzlehr-icims-com:ats-path-11931": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-24T15:19:43.879Z"
@@ -2853,6 +2913,66 @@
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-24T15:19:43.879Z"
     },
+    "computer-task-group-ctg-careers-ctg-com:16566": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17502": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17580": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17593": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17597": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17624": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17661": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17667": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17668": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17676": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17728": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17758": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17781": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17802": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "computer-task-group-ctg-careers-ctg-com:17804": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
     "d-youville-university-dyouville-university-prismhr-hire-com:ats-path-1035230": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-24T15:19:43.879Z"
@@ -2861,6 +2981,242 @@
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-24T15:19:43.879Z"
     },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:51331": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:51672": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:52755": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:52877": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:53045": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:53062": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:53492": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:53552": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:53553": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:53554": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:53603": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:53685": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:53687": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:53688": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:53690": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54031": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54304": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54342": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54344": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54440": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54445": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54459": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54477": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54493": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54498": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54520": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54526": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54568": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54603": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54626": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54705": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54744": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54830": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54881": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54886": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54909": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54924": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54936": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54965": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54986": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55025": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55026": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55027": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55040": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55052": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55062": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55072": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55082": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55083": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55088": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55159": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55216": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55233": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55237": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55239": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55295": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55343": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55351": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55363": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
     "erie-1-boces-e1boces-recruitfront-com-jobopportunities:ats-jid-86805": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-24T15:19:43.879Z"
@@ -2868,6 +3224,574 @@
     "erie-2-chautauqua-cattaraugus-boces-e2ccb-recruitfront-com-jobopportunities:ats-jid-88184": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-24T15:19:43.879Z"
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:016bcbc2-f177-40fa-849f-e28ea38431d1": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:0213d342-422f-498e-a5ff-8193f6341f03": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:05602406-b23c-4acd-9997-d1752e47c3bd": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:05e8e297-7b60-4b70-9e3c-983b1332b959": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:09d13b5e-d539-434b-974f-c0fb6ab271a4": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:0b926f81-f283-45d6-860f-2f718cdb5ffd": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:0cd4bd97-2714-462e-93e9-ef5ec4c3db5c": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:0fff6e7b-acda-4f6d-a9ed-6e7017420bb7": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:1182d4de-fdb5-48d8-bfc0-e4b4f8894a91": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:1342a366-702d-403b-9db3-c7fe2696dd28": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:13d59ca2-ad59-4844-b12d-eae7d3281420": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:1555379c-5a1b-4047-b1e8-69a9c6a1f767": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:167c6284-8ef2-497a-a77d-3b040483cfbf": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:171e8055-62e3-44dd-ae04-e6e20acdaf99": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:18cf1291-8b77-427a-9755-390693d8d80f": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:18f3af0d-ee01-447c-858c-9577ab4032fa": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:1dbfa6dc-683c-4be8-b58a-26196bf460f8": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:212559ea-a5bc-4932-abb9-559ca67fd543": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:229fedcb-b429-41fe-a272-cf58520e2bc6": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:26230133-4bbd-4a3e-8239-9e47de5e1fe9": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:26c79603-86a1-492f-b2ac-08e8facee369": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:28e975e5-6ee6-4a21-b861-f0e39313cea6": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:2adcfaec-c8a1-4240-b40a-45a10b88ca6b": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:2c1d2523-5704-4d6e-8044-50c48d906761": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:2eff9416-8721-48e4-bf9d-65ab033521fc": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:2fb7eef5-9927-4322-9af0-3a22cf7b9463": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:340db164-eee1-401f-8900-bb861c21dd83": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:361a40c3-14bc-456f-9c43-40619f4604f9": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:3c8bb1a7-2d8b-460a-8a1f-9bfd9a52a70b": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:3cc110bf-7404-4060-8fa8-b3ab3e8574e9": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:3da1fa4f-5a97-48a4-b488-a71f3202af63": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:3e2cc0f1-95b4-47e8-8ac6-c022758cbd12": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:3e934710-7182-42cb-ad4f-b256318e0e10": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:40c25a74-401a-4051-8ac9-120d1346dfd5": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:4405edfd-8462-4cc7-a4bd-9fc4b0b27a6d": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:47022499-7b0d-4a06-9cb0-ad11b817335b": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:4796096d-ab2c-4982-a36c-65703255c029": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:47e7e144-8441-43c7-9932-0b1d1b8b28f2": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:488fc057-bd33-4bdf-a1a9-084cca6278ee": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:51db4481-0d2e-4773-9ea6-b699d95c4e79": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:52f02c38-5e66-4220-9cd9-72f3709dbaff": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:53759a8a-68c7-467b-b2ec-5576400c7dda": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:53b59a8f-58a7-4212-91c2-9f96013bd2fe": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:55f2d001-2741-4b3c-ae08-9316184f62a6": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:56551623-812b-4ea0-86c4-a76db615261c": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:56f035df-5a5a-42e4-82c0-898d1ea6934e": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:578aa5ca-c306-4113-95e5-ff9ba68ed443": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:57b99ead-53fa-4dfc-8704-8447a69b8dfc": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:5a6d71d8-1e1c-4d21-9d11-cc5b43569459": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:5bbe9f48-3e93-4b32-80de-69f7af4ede72": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:5c62b0e7-9413-4aeb-8f3d-17d5e897e906": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:5cc2df43-c0ba-4e16-8d94-8cbf7a81de6b": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:5edcf41e-da44-47e6-b789-e40ecf69372f": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:60c1a650-4e6d-4b42-8135-7e16a637599c": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:628664bc-39d8-4da7-be01-78bc796a9c29": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:6571b7d7-9710-401e-bf3a-7d96f700d525": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:692ba57f-bb23-4643-b795-5d18d26b1453": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:69af1ba7-ffde-46b1-862b-d389d1a2e7eb": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:6ec69596-c873-4a05-b00c-aab49be071aa": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:70b3ddfc-7c60-4b46-bd7b-346ec7c5994b": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:71bc9c3b-74e1-4290-a115-2cac5731482a": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:73ac4dfa-1929-4bfe-848e-d66166309685": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:73aed162-2a9b-46e0-96fb-92af430394c3": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:7a05550c-1af6-4bf1-a824-9e88eff1e7f1": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:7bf0ac06-819c-45ce-8e91-64fc2ec11341": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:7cff2e2e-acf8-4880-90af-2e90e1a4fa23": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:80f46ea3-a2ef-4f87-8f89-c41604c2b993": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:8117dfaf-e77f-4a66-8a3c-90f8b1dcd872": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:82972893-0c63-4fd0-8f35-53695d8cbb33": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:833f527e-f192-4eae-879e-3c8eb66b3a1a": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:83874866-e4b5-4ee6-bece-413f73256f55": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:839d2239-e2c8-4fe6-a4fd-7dec6438c594": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:87e1267c-f7af-4726-9a17-cdbde15ecca3": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:8891eb01-4dac-4cb2-b9df-0c3f7f51196b": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:8a04350d-0bab-4d93-a2e4-bfa16801dabb": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:8c24cff4-de42-4a4b-97e9-373b2ce57995": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:9076f763-bcf3-4312-8ad9-37038ea73439": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:94065695-e03c-484c-921e-5c25364d677f": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:9472cba7-bd90-4971-b944-9274c4d69696": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:95c977f2-c1de-4f85-9ab6-76051647fd43": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:9624bccc-2e1c-4b59-aa1d-6cc05de06ad4": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:962b83ae-946a-43c5-8eff-4001a07b69a6": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:9f7d2b91-425a-48d4-a822-669579534fdc": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:a19a077b-343c-4986-9ba5-ffe524d61e37": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:a3fd1bb6-a890-401e-83e1-148c04d2b8fc": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:a44ec09e-98ec-43b3-8250-ac93600e528c": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:a4a348c2-7719-4cbe-9851-56e62c18a382": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:a5f0c1f3-e0bf-4411-97c8-687bcd0bae00": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:a6d0999e-080a-4499-bb5c-4dfb88b98d82": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:a72e3c5b-3f72-40df-8c62-c96af4598dc2": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:a7ec4469-cb19-41ad-afbe-fc0421836be5": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:a8303c98-e156-4029-bcf9-784cbc336b94": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:a883d234-1ed6-4a78-87de-89b55147b46d": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:ab0a9674-faac-405f-8ad2-29d42a656e49": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:ad5fe62c-bb26-42a1-bd6e-eaf50f2735f2": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:aeb08cf7-2bc0-4f28-9da5-886edafe9b6d": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:b037a15e-ffb5-4a3f-9129-a65a02666724": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:b1c81a14-bd4e-4758-a370-94475e5f0f59": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:b311bff0-cfc6-4b12-ac90-92913e5c323a": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:b6c72160-921b-4532-9d6b-800b603dafd6": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:b7315118-1677-4b36-860f-464c2995b364": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:b78e8630-70de-420f-b9c1-7e4e2dc52924": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:bb83d675-4e08-4d5f-96e4-7338ed3594da": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:bcd4b772-113f-43ce-bf36-fe1dfbdc17bd": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:bfc9e959-ddf0-4c0f-b156-69dc8f2cf4f8": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:c6806d99-fa39-4b62-9154-a28ee960420c": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:c8275765-8d0b-4874-be7b-7d522bab8a25": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:c8fa9956-c240-499d-b129-14e34ead87f3": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:c9754c8d-48e9-4760-be73-5f418f753f73": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:c9ca33d1-15c2-4b7b-b5c9-d55d97d97ab8": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:cd72137d-58d9-4461-8a27-bc3b0ead39d2": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:ce2671da-558a-4239-88a4-8e79a4b00d59": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:cf6acbdc-aeda-49e0-92e5-5fd48f85b9d5": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:cf82cb0f-12f2-43cc-96b3-b55ba6294eb7": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:d14fedb9-b14e-4c74-9e48-8ec864000644": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:d1e26fa0-9d2c-4f06-bc32-ea1ce1d01cbb": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:d225ac82-49f8-4326-9c2e-87653f4e2d80": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:d22711f9-73b2-44ed-b94e-45c38fd25750": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:d282f32f-399c-4488-8dc4-76add2f1d251": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:d31b5a4d-752a-4f0f-8905-36b6e6eee95f": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:d4b2a97b-e360-48dc-8453-07a6c7c927b4": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:d5680bf4-985c-4f0e-ba18-66d4850c15ff": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:d6401d21-e52b-4dc5-a0b4-5a9f10e93f21": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:d764a4b4-f48a-455f-ac39-e0b964fdb035": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:dda0172f-3a5b-4d39-af44-9632a71b2c6e": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:e08f45e5-d267-48b2-ac09-1e2aeeae770a": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:e609fd34-d5cb-489d-a784-ba4e62901073": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:e68115ff-1b2f-4ef0-bff1-ae54fcb6b48d": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:e7761ee0-8d81-4a12-b7a9-80224909025a": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:e7c243f7-c4f4-486e-b505-5a96e0b3d5c0": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:e857e689-53d6-4ecf-b074-6d530a429056": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:ec531727-e14a-4964-aa29-8a9c57d56ad3": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:ec9e6479-aaee-4216-8e29-653c68eeba1e": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:ee9cdf55-c9da-4df7-8d70-d94607ec7969": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:f0c58030-c3f1-4427-a947-0be44f89f1b1": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:f4f31302-28c0-45be-874c-e52794df9f39": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:f7fd0189-0764-4264-9135-a25fa3c0e1da": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:fad6790d-1b2d-41c2-a916-6ec03b9fc59a": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:fd2f5ab2-915f-4a70-a9ed-060b195dfde0": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:fe2e90d3-abee-4e14-9f49-a8a5ad589430": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:fe32a1c0-196c-4992-94cd-2b54d3e4c5a9": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:fe515b6b-2eb2-4e79-9839-9b844faba41c": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
     },
     "erie-county-water-authority-www-ecwa-org-employment:url-sha256-466854cf28391ba3f58af6c92b20367c8a5f812e7681e1809cdb315495353b73": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -2963,6 +3887,10 @@
     },
     "general-mills-careers-generalmills-com-na:10130787": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
+      "removedAt": null
+    },
+    "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc:j287470": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
       "removedAt": null
     },
     "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc:url-sha256-3eaaa69a4e064711d7d85fdbeda020f962404ba324f1c86ce29647f242057297": {
@@ -3099,7 +4027,7 @@
     },
     "independent-health-www-independenthealth-com-about-careers:r0012586": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "independent-health-www-independenthealth-com-about-careers:r0012587": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -3115,6 +4043,98 @@
     },
     "independent-health-www-independenthealth-com-about-careers:r0012612": {
       "firstSeenAt": "2026-10-08T17:54:22.623Z",
+      "removedAt": null
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012622": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012627": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-113910": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-114397": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-115045": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-115443": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-115552": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-116679": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-116727": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-116749": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-116993": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117408": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117410": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117448": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117509": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117537": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117551": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117553": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117554": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117579": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117604": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117769": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117791": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
       "removedAt": null
     },
     "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r33217": {
@@ -3255,7 +4275,7 @@
     },
     "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36409": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36410": {
       "firstSeenAt": "2026-09-15T15:35:33.589Z",
@@ -3429,6 +4449,10 @@
       "firstSeenAt": "2026-10-12T20:19:42.214Z",
       "removedAt": null
     },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36893": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
     "ironworkers-local-union-6-jatc-dol-ny-gov-news-iron-workers-local-union-6:url-sha256-926e91035d74103ef4934917325d7d7fd9c1b2e1d097d15a66632051ba4a172a": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-24T15:19:43.879Z"
@@ -3579,7 +4603,7 @@
     },
     "keybank-www-key-com-about-careers-html:r-41852": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "keybank-www-key-com-about-careers-html:r-41874": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -3619,7 +4643,7 @@
     },
     "keybank-www-key-com-about-careers-html:r-42088": {
       "firstSeenAt": "2026-09-12T14:11:33.170Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "keybank-www-key-com-about-careers-html:r-42100": {
       "firstSeenAt": "2026-09-12T14:11:33.170Z",
@@ -4375,7 +5399,7 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r89521": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "m-and-t-bank-www-mtb-com-careers:r89530": {
       "firstSeenAt": "2026-09-15T15:35:33.589Z",
@@ -4815,7 +5839,7 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r90346": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "m-and-t-bank-www-mtb-com-careers:r90355": {
       "firstSeenAt": "2026-09-28T18:37:45.032Z",
@@ -4923,7 +5947,7 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r90536": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "m-and-t-bank-www-mtb-com-careers:r90539": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -5011,7 +6035,7 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r90702": {
       "firstSeenAt": "2026-10-03T15:10:13.986Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "m-and-t-bank-www-mtb-com-careers:r90704": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
@@ -5035,6 +6059,10 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r90720": {
       "firstSeenAt": "2026-10-09T17:28:08.577Z",
+      "removedAt": null
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90721": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
       "removedAt": null
     },
     "m-and-t-bank-www-mtb-com-careers:r90724": {
@@ -5135,6 +6163,10 @@
     },
     "m-and-t-bank-www-mtb-com-careers:r90975": {
       "firstSeenAt": "2026-10-07T17:51:30.196Z",
+      "removedAt": "2026-10-13T18:21:50.493Z"
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90980": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
       "removedAt": null
     },
     "m-and-t-bank-www-mtb-com-careers:r90985": {
@@ -5153,6 +6185,10 @@
       "firstSeenAt": "2026-10-09T17:28:08.577Z",
       "removedAt": null
     },
+    "m-and-t-bank-www-mtb-com-careers:r91056": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
     "m-and-t-bank-www-mtb-com-careers:r91087": {
       "firstSeenAt": "2026-10-09T17:28:08.577Z",
       "removedAt": null
@@ -5165,8 +6201,20 @@
       "firstSeenAt": "2026-10-10T16:15:45.626Z",
       "removedAt": null
     },
+    "m-and-t-bank-www-mtb-com-careers:r91133": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
     "m-and-t-bank-www-mtb-com-careers:r91136": {
       "firstSeenAt": "2026-10-09T17:28:08.577Z",
+      "removedAt": null
+    },
+    "m-and-t-bank-www-mtb-com-careers:r91191": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "m-and-t-bank-www-mtb-com-careers:r91210": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
       "removedAt": null
     },
     "mattel-fisher-price-jobs-mattel-com-en-search-jobs-east-20aurora:ats-requisition-97755658224": {
@@ -6095,7 +7143,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19530": {
       "firstSeenAt": "2026-08-26T17:17:15.756Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19533": {
       "firstSeenAt": "2026-08-24T15:19:43.879Z",
@@ -6539,7 +7587,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20272": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20277": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
@@ -6691,7 +7739,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20560": {
       "firstSeenAt": "2026-10-09T17:28:08.577Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20561": {
       "firstSeenAt": "2026-10-09T17:28:08.577Z",
@@ -6707,7 +7755,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20591": {
       "firstSeenAt": "2026-10-10T16:15:45.626Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20595": {
       "firstSeenAt": "2026-10-09T17:28:08.577Z",
@@ -6721,6 +7769,14 @@
       "firstSeenAt": "2026-10-10T16:15:45.626Z",
       "removedAt": null
     },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20665": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20673": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
     "national-fuel-www-nationalfuel-com-corporate-careers:url-sha256-1e53a1bde554405b988e90e5ee6165cfca95ce56adf687e72c5d82c26ca1b3cc": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-24T15:19:43.879Z"
@@ -6732,6 +7788,62 @@
     "national-fuel-www-nationalfuel-com-corporate-careers:url-sha256-d9bbbd36f019b765f6652225ffcd952a0ec41210420ddcd0ae90d52d27d3bacd": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-24T15:19:43.879Z"
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr4780": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr4868": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr4888": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr4945": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr4961": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr4985": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5042": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5054": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5070": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5073": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5079": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5083": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5092": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5130": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
     },
     "neighborhood-health-center-of-wny-nhcwny-org-careers-overview:ats-opportunityid-1737fb97-667a-4ec3-8fac-0f367df57b13": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -6989,9 +8101,365 @@
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
       "removedAt": null
     },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-101272": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-101559": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-101816": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-101824": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-102046": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-102071": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-102155": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-102262": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-102332": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-102363": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-102403": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-102408": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-102454": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
     "orleans-niagara-boces-www-applitrack-com-onboces-onlineapp-jobpostings-output-asp:url-sha256-65fbd6d32cfa91073a45700210e0c5d829ae8c348c242bfcb11acb00aad05dcc": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": "2026-08-24T15:19:43.879Z"
+    },
+    "people-inc-www-people-inc-org-careers:04b76f53-61d0-4915-8ad9-5434cf4f3783": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:0849e8bc-dc8d-4a69-809a-17e1a4e3fcb9": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:091c908b-ceba-4fb7-ad73-4959b0d44e96": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:14965a9d-f0ad-4794-a36f-319e44442df9": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:1607455c-c70d-44c7-9ac4-7f042397d6b5": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:18d5c375-54db-4ad6-869f-86e051877630": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:202e6759-0d84-46fc-a608-0aaec2c0ffd3": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:21eac120-65bb-430e-b5fc-e6ff7983c407": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:22cb3fb9-4550-4770-b1c9-7d21b6907303": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:2322d9d4-1256-437d-96c7-90736e6a7800": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:283494ff-9cb3-47b1-a4c2-e40de03ba329": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:29975f14-5a2f-4074-b218-a93c6508638b": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:2a2afa4b-13f0-476c-bfb8-56735f34f384": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:2acc8a48-a06c-4901-970f-ed10af76a22f": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:34964309-3261-48df-9094-5b92874efd9d": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:350287a1-e881-4f05-a3c0-f57a3a019acd": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:3c27957f-e857-4c75-b55a-221cf4cb280f": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:3c5cb889-5ff9-4938-8eb7-602588abb4bb": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:3d646de7-1d26-4958-b771-95593ae1c9cc": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:3d6a2f00-86c5-4a76-a7d3-cd08157ed467": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:3dae3660-7c6b-462d-8b38-36aa93abd30f": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:3f06035f-11ae-41f3-8f88-6f19f57401cb": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:425becfe-091f-44a0-9d86-df37e88612a8": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:42f301af-8241-445d-bebf-ab2fc91e276c": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:45de98d9-5fae-439d-b7cd-9c32e653aff4": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:48a23076-3048-4115-8429-ee9e431c837f": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:51269ab3-06ed-4404-9b33-4d780f69db09": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:51e2c0ca-d60a-4b83-b3f6-aa763f5f2d96": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:5a3e2b9a-4b5e-45ad-8e19-007324aefb0c": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:5c44c281-b8c5-478c-9afd-55be1eca0530": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:5d31d817-7270-49ed-b86f-832a3950d418": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:5d3bc587-730b-4e6a-9684-197fd359a441": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:6332b5c2-1425-4036-859d-4730abfca701": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:63f4d44f-5f56-4c19-b533-77fa9ca113bc": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:71ccff34-187e-4e24-88e2-2cc0828f5f49": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:768949d0-a667-478a-838f-284b7436f1f1": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:76a853b7-5679-4502-8ce0-e5536dafdbcc": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:7f2bd9a5-be81-4558-8709-c2594b16005b": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:83e485da-ffd9-4cc8-a24a-5dcff469cc61": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:841bd159-e2f8-4441-a465-215057f2acc3": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:89f74b6b-c339-462c-a723-14378bb030a1": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:8b9a1c65-261b-4faf-86f8-714455c77a64": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:97ffc90e-26ca-4ef2-910f-477048703df6": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:998d754f-5514-4e22-b813-a67abb40a8c3": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:99a78a82-84e1-4487-b518-7a5a0c54fb0d": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:9b248eb9-1c67-4deb-b498-1035e553979f": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:a0bb1b5a-ad0e-4818-aa73-b4f4c810dc76": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:a5502b3b-a510-43c9-9436-21c9245ca59f": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:a6b54fd0-7a37-4134-9042-783a5a770957": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:a8830c13-b93b-4137-8d23-9bd6d74a6de2": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:ac4b8949-203f-4f50-a93d-bba8a0bda7c1": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:aedff86d-1d95-4a5e-bffe-f8f470c9eca2": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:b4befbe2-dfdb-470a-b01a-ce935c78fc73": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:bb252408-64e6-4b47-95ec-4ea577ec86b0": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:bd0fe609-792a-4026-a78f-a72be5e409c3": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:bff9f339-1855-45e2-a2f3-1ccd68ce2fdd": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:c124916a-bc0d-4c58-ac5b-2e93a0afdc38": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:c16e485a-623b-42c8-9091-cca56c43e9f3": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:c17b0c18-d5e4-4cb3-a8a8-4717f8b30dbf": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:c4dacd78-ea9f-4b1e-85d0-78c0ce0aa250": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:d28b3508-4b43-4f7e-b7f5-675147a8b9b9": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:d8e5d8b4-4f88-445d-af8a-2553f68ac2dd": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:dce88ed5-7a5e-4651-ac15-2d4dd0cff9f8": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:de3f67a6-6932-4355-91db-94150c951b46": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:e0a582e7-758c-42dd-86d6-223b9cb621ce": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:e6b7716a-a5a5-420c-96e5-e7a04ba176c4": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:eb9f80e7-452b-47be-aa12-5a3182f32e4e": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:ec7099a4-7a8c-4aae-9706-dfb9fa6b97a4": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:ee403d7b-540b-4c21-b928-4d668bb10c09": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:f2c05b32-f58a-479f-b677-c2c2f8c51098": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:f52571e2-f9a9-4378-a0f6-a9cae6bca727": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:fcbc0490-d164-44ef-9d78-829b8620032a": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:fd3d5656-29d6-4eb8-a6dc-56cf2c0f8c9e": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:fdef3936-e32b-4d61-b109-5685de81c624": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:fe6deff7-4d6d-4965-ad36-331117b323ac": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "people-inc-www-people-inc-org-careers:fef6c1c2-fc70-418a-a8b0-3fa24273b022": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
     },
     "planned-parenthood-of-central-and-western-new-york-recruiting-paylocity-com-recruiting-jobs-list-3291-planned-parenthood-of-central-and-western-new-york:ats-path-4263613": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -7911,7 +9379,7 @@
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21457": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21459": {
       "firstSeenAt": "2026-09-26T18:35:45.942Z",
@@ -8215,7 +9683,7 @@
     },
     "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr103854": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr103888": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
@@ -8263,7 +9731,7 @@
     },
     "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr104111": {
       "firstSeenAt": "2026-09-18T15:00:58.764Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr104146": {
       "firstSeenAt": "2026-10-03T15:10:13.986Z",
@@ -8563,6 +10031,10 @@
     },
     "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8548": {
       "firstSeenAt": "2026-10-08T17:54:22.623Z",
+      "removedAt": "2026-10-13T18:21:50.493Z"
+    },
+    "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8549": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
       "removedAt": null
     },
     "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:ats-path-8371": {
@@ -8643,11 +10115,11 @@
     },
     "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0003016": {
       "firstSeenAt": "2026-09-23T15:28:16.115Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0003017": {
       "firstSeenAt": "2026-09-23T15:28:16.115Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0003019": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
@@ -9307,7 +10779,7 @@
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:61183": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:61270": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -11119,10 +12591,18 @@
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64935": {
       "firstSeenAt": "2026-10-09T17:28:08.577Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:21:50.493Z"
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64952": {
       "firstSeenAt": "2026-10-10T16:15:45.626Z",
+      "removedAt": null
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64982": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
+      "removedAt": null
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64983": {
+      "firstSeenAt": "2026-10-13T18:21:50.493Z",
       "removedAt": null
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:ats-path-63377": {
@@ -12285,7 +13765,7 @@
     },
     "u-s-visas-immigration-101-for-startup-founders-2026-10-12": {
       "firstSeenAt": "2026-09-28T18:48:34.935Z",
-      "removedAt": null
+      "removedAt": "2026-10-13T18:37:36.709Z"
     },
     "ub-acm": {
       "firstSeenAt": "2026-09-02T19:30:10.747Z",
@@ -12570,6 +14050,53 @@
     "z80-labs": {
       "firstSeenAt": "2026-09-02T19:30:10.747Z",
       "removedAt": null
+    }
+  },
+  "liveness": {
+    "43north-jobs-43north-org-jobs:10016": {
+      "strikes": 1,
+      "lastStrikeAt": "2026-10-13T18:21:50.493Z",
+      "evidence": "http-404"
+    },
+    "43north-jobs-43north-org-jobs:10017": {
+      "strikes": 1,
+      "lastStrikeAt": "2026-10-13T18:21:50.493Z",
+      "evidence": "http-404"
+    },
+    "43north-jobs-43north-org-jobs:10276": {
+      "strikes": 1,
+      "lastStrikeAt": "2026-10-13T18:21:50.493Z",
+      "evidence": "http-404"
+    },
+    "43north-jobs-43north-org-jobs:15025": {
+      "strikes": 1,
+      "lastStrikeAt": "2026-10-13T18:21:50.493Z",
+      "evidence": "http-404"
+    },
+    "43north-jobs-43north-org-jobs:15026": {
+      "strikes": 1,
+      "lastStrikeAt": "2026-10-13T18:21:50.493Z",
+      "evidence": "http-404"
+    },
+    "43north-jobs-43north-org-jobs:4465": {
+      "strikes": 1,
+      "lastStrikeAt": "2026-10-13T18:21:50.493Z",
+      "evidence": "http-404"
+    },
+    "43north-jobs-43north-org-jobs:4483": {
+      "strikes": 1,
+      "lastStrikeAt": "2026-10-13T18:21:50.493Z",
+      "evidence": "http-404"
+    },
+    "43north-jobs-43north-org-jobs:8676371002": {
+      "strikes": 1,
+      "lastStrikeAt": "2026-10-13T18:21:50.493Z",
+      "evidence": "description-gone"
+    },
+    "43north-jobs-43north-org-jobs:8731098002": {
+      "strikes": 1,
+      "lastStrikeAt": "2026-10-13T18:21:50.493Z",
+      "evidence": "description-gone"
     }
   }
 }
