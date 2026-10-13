@@ -287,10 +287,6 @@
   font-size: 0.8125rem;
 }
 
-.give.give {
-  border-radius: 999px;
-}
-
 .reply {
   display: flex;
   flex-wrap: wrap;
@@ -307,10 +303,18 @@
   flex: 0 1 11rem;
 }
 
-.replyError {
+.replyStatus {
   flex-basis: 100%;
-  color: var(--bp-destructive);
+  min-height: 1.4em;
+  color: var(--muted);
   font-size: 0.9375rem;
+}
+
+.composerTitle {
+  font-size: clamp(1.5rem, 3cqi, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
 }
 
 .thing {

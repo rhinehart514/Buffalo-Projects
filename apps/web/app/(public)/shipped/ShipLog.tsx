@@ -187,6 +187,44 @@ export function ShipLog({
 
   return (
     <>
+      <section className={styles["log"]} aria-label="Ship log">
+        <div className={o13["frame"]}>
+          {weeks.map(({ week, ships: list }) => (
+            <section
+              key={week}
+              className={styles["week"]}
+              aria-label={longDate(week)}
+            >
+              <header className={styles["weekHead"]}>
+                <Flaps
+                  text={`TUE ${flapDate(week)}`}
+                  className={styles["weekFlaps"]}
+                />
+                <p className={o13["label"]}>
+                  {week === currentWeek ? "This week · " : ""}
+                  {list.length} shipped
+                </p>
+              </header>
+              {list.length === 0 ? (
+                <p className={styles["empty"]}>
+                  Nothing up yet this week. When someone ships, it shows here.
+                </p>
+              ) : (
+                <ol className={styles["ships"]}>
+                  {list.map((ship) => (
+                    <ShipRow
+                      key={ship.id}
+                      ship={ship}
+                      fresh={fresh.has(ship.id)}
+                      onFeedback={addFeedback}
+                    />
+                  ))}
+                </ol>
+              )}
+            </section>
+          ))}
+        </div>
+      </section>
       <section className={styles["composer"]} aria-labelledby="post-heading">
         <div className={`${o13["frame"]} ${styles["composerFrame"]}`}>
           <h2 id="post-heading" className="sr-only">
@@ -196,6 +234,9 @@ export function ShipLog({
             className={styles["form"]}
             onSubmit={(event) => void submit(event)}
           >
+            <p className={styles["composerTitle"]}>
+              Shipped something? Put it up for feedback.
+            </p>
             <label className={styles["prompt"]} htmlFor={ids.what}>
               This week I shipped
             </label>
@@ -272,7 +313,7 @@ export function ShipLog({
             <p className={styles["status"]} role="status" aria-live="polite">
               {error ??
                 (status === "sent"
-                  ? "Shipped. It's on the board, and feedback lands under it."
+                  ? "It's on the board. Feedback lands under it."
                   : "")}
             </p>
           </form>
@@ -282,45 +323,6 @@ export function ShipLog({
               {total === 1 ? "thing shipped" : "things shipped"}
             </p>
           </div>
-        </div>
-      </section>
-
-      <section className={styles["log"]} aria-label="Ship log">
-        <div className={o13["frame"]}>
-          {weeks.map(({ week, ships: list }) => (
-            <section
-              key={week}
-              className={styles["week"]}
-              aria-label={longDate(week)}
-            >
-              <header className={styles["weekHead"]}>
-                <Flaps
-                  text={`TUE ${flapDate(week)}`}
-                  className={styles["weekFlaps"]}
-                />
-                <p className={o13["label"]}>
-                  {week === currentWeek ? "This week · " : ""}
-                  {list.length} shipped
-                </p>
-              </header>
-              {list.length === 0 ? (
-                <p className={styles["empty"]}>
-                  Nothing yet this week. Be first.
-                </p>
-              ) : (
-                <ol className={styles["ships"]}>
-                  {list.map((ship) => (
-                    <ShipRow
-                      key={ship.id}
-                      ship={ship}
-                      fresh={fresh.has(ship.id)}
-                      onFeedback={addFeedback}
-                    />
-                  ))}
-                </ol>
-              )}
-            </section>
-          ))}
         </div>
       </section>
     </>
