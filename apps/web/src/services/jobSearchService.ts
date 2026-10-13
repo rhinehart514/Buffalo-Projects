@@ -1,3 +1,5 @@
+import type { FirstSeenLedger } from "@/changes/firstSeen";
+import { FIRST_SEEN_LEDGER, jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import {
   annualMinimumPay,
   matchesFactFilters,
@@ -30,6 +32,7 @@ import {
   JOB_SORTS,
   postingCursorKey,
   toPublicJob,
+  type CursorKey,
   type JobSort,
 } from "@/jobs/searchHelpers";
 import { matchesWords } from "@/lib/wordMatch";
@@ -64,6 +67,7 @@ export interface JobSearchQuery {
   seniority: SeniorityLevel | null;
   /** A skill tag read from the posting, such as "python" or "cdl". */
   skill: string | null;
+  /** Only postings Buffalo Projects first published after this time. */
   newSince: Date | null;
   sort: JobSort;
   cursor: string | null;
@@ -90,7 +94,11 @@ function locationFields(posting: PublishedJob) {
   ];
 }
 
-function matchesQuery(posting: PublishedJob, query: JobSearchQuery): boolean {
+function matchesQuery(
+  posting: PublishedJob,
+  key: CursorKey,
+  query: JobSearchQuery,
+): boolean {
   if (query.search && !matchesWords(searchableFields(posting), query.search)) {
     return false;
   }
@@ -131,14 +139,11 @@ function matchesQuery(posting: PublishedJob, query: JobSearchQuery): boolean {
       return false;
     }
   }
-  if (query.newSince !== null) {
-    const postedAt = posting.postedAt ? new Date(posting.postedAt) : null;
-    if (!postedAt || Number.isNaN(postedAt.getTime())) {
-      return false;
-    }
-    if (postedAt.getTime() < query.newSince.getTime()) {
-      return false;
-    }
+  if (
+    query.newSince !== null &&
+    Date.parse(key.firstSeenAt) <= query.newSince.getTime()
+  ) {
+    return false;
   }
   return true;
 }
@@ -170,43 +175,49 @@ function publicCoverage(
   };
 }
 
+interface SnapshotOptions {
+  snapshot?: PublishedJobsSnapshot;
+  ledger?: FirstSeenLedger;
+}
+
 /** Search the same published, active corpus used by the public jobs page. */
 // Keep rejected-promise errors for callers even though snapshot reads are synchronous.
 // eslint-disable-next-line @typescript-eslint/require-await
 export async function searchPublishedJobs(
   query: JobSearchQuery,
-  options: { now?: Date; snapshot?: PublishedJobsSnapshot } = {},
+  options: SnapshotOptions & { now?: Date } = {},
 ) {
   const now = options.now ?? new Date();
   const snapshot = options.snapshot ?? PUBLISHED_JOBS_SNAPSHOT;
+  const ledger = options.ledger ?? FIRST_SEEN_LEDGER;
   const cursor = decodeCursor(query.cursor);
   const activePostings = snapshot.jobs.filter((posting) =>
     isPublishableActive(posting, now),
   );
   const matchingPostings = activePostings
-    .filter((posting) => matchesQuery(posting, query))
-    .sort((left, right) =>
-      compareCursorKeys(
-        postingCursorKey(left),
-        postingCursorKey(right),
-        query.sort,
+    .map((posting) => ({
+      posting,
+      key: postingCursorKey(
+        posting,
+        jobFirstSeenAt(posting, snapshot.generatedAt, ledger),
       ),
-    );
+    }))
+    .filter(({ posting, key }) => matchesQuery(posting, key, query))
+    .sort((left, right) => compareCursorKeys(left.key, right.key, query.sort));
   const afterCursor = cursor
     ? matchingPostings.filter(
-        (posting) =>
-          compareCursorKeys(postingCursorKey(posting), cursor, query.sort) > 0,
+        ({ key }) => compareCursorKeys(key, cursor, query.sort) > 0,
       )
     : matchingPostings;
   const page = afterCursor.slice(0, query.limit);
   const hasMore = afterCursor.length > page.length;
   const last = page.at(-1);
   return {
-    jobs: page.map((posting) => toPublicJob(posting, posting.checkedAt)),
+    jobs: page.map(({ posting, key }) => toPublicJob(posting, key.firstSeenAt)),
     pagination: {
       limit: query.limit,
       cursor: cursor ? "provided" : null,
-      nextCursor: hasMore && last ? encodeCursor(last) : null,
+      nextCursor: hasMore && last ? encodeCursor(last.key) : null,
       hasMore,
       totalMatching: matchingPostings.length,
     },
@@ -222,7 +233,7 @@ export async function searchPublishedJobs(
 
 export function getPublishedJobById(
   id: string,
-  options: { now?: Date; snapshot?: PublishedJobsSnapshot } = {},
+  options: SnapshotOptions & { now?: Date } = {},
 ) {
   const now = options.now ?? new Date();
   const snapshot = options.snapshot ?? PUBLISHED_JOBS_SNAPSHOT;
@@ -232,7 +243,14 @@ export function getPublishedJobById(
   if (!posting) {
     return null;
   }
-  return toPublicJob(posting, posting.checkedAt);
+  return toPublicJob(
+    posting,
+    jobFirstSeenAt(
+      posting,
+      snapshot.generatedAt,
+      options.ledger ?? FIRST_SEEN_LEDGER,
+    ),
+  );
 }
 
 export function listPublishedJobSources(

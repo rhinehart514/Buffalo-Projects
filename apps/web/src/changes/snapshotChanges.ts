@@ -14,7 +14,13 @@ import {
   type FirstSeenLedger,
   type LedgerStep,
 } from "./firstSeen";
-import { diffJobs, jobKey, type JobChangeSet, type JobIdentity } from "./jobs";
+import {
+  diffJobs,
+  jobKey,
+  type JobChangeSet,
+  type JobIdentity,
+  type JobRemovalReason,
+} from "./jobs";
 
 import type { EventSourceRecord } from "@/events/schema";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
@@ -92,6 +98,8 @@ export function computeDataChanges(input: {
     after: Snapshot<EventSourceRecord>;
   };
   ledger: FirstSeenLedger;
+  /** Why each job left, from the refresh report for the newer snapshot. */
+  jobRemovalReasons?: ReadonlyMap<string, JobRemovalReason>;
 }): { changes: DataChanges; ledger: FirstSeenLedger } {
   const { jobs, events, ledger } = input;
   const eventChanges = diffEvents(
@@ -107,6 +115,7 @@ export function computeDataChanges(input: {
         jobs.before.records,
         jobs.after.records,
         removedKeys(ledger.jobs),
+        input.jobRemovalReasons,
       ),
     },
     events: {
@@ -126,6 +135,7 @@ export function computeDataChanges(input: {
       ),
       jobs: advanceJobs(ledger.jobs, jobs.before, jobs.after),
       events: advanceEvents(ledger.events, events.before, events.after),
+      liveness: ledger.liveness,
     },
   };
 }

@@ -4,13 +4,16 @@ import { publishedJob } from "../facts";
 import { normalizeJobPosting } from "../normalize";
 import type { PublishedJob, PublishedJobsSnapshot } from "../publishedSnapshot";
 import {
+  aggregateDropError,
   applyCollectedPartition,
   assembleSourceRuns,
   buildCoverage,
   dedupePublishedJobs,
   pruneExpiredUnattemptedJobs,
+  summarizeRemovals,
   validatePublishedSnapshot,
   canonicalListingKey,
+  type CollectedSourcePartition,
 } from "../refresh";
 
 const NOW = new Date("2026-08-10T12:00:00.000Z");
@@ -71,6 +74,7 @@ describe("jobs snapshot publication", () => {
         jobs: [job("new")],
         observed: 1,
         reason: null,
+        authoritative: true,
       },
       NOW,
     );
@@ -95,6 +99,7 @@ describe("jobs snapshot publication", () => {
         jobs: [],
         observed: 0,
         reason: "pagination stopped early",
+        authoritative: false,
       },
       NOW,
     );
@@ -119,6 +124,7 @@ describe("jobs snapshot publication", () => {
         jobs: [],
         observed: 0,
         reason: "timeout",
+        authoritative: true,
       },
       NOW,
     );
@@ -244,6 +250,7 @@ describe("jobs snapshot publication", () => {
         jobs: [job("one", { employer: null })],
         observed: 1,
         reason: null,
+        authoritative: true,
       },
       NOW,
     );
@@ -286,5 +293,154 @@ describe("jobs snapshot publication", () => {
       healthySourceCount: 1,
       failedSourceCount: 1,
     });
+  });
+});
+
+describe("dead job removal", () => {
+  function partition(
+    overrides: Partial<CollectedSourcePartition>,
+  ): CollectedSourcePartition {
+    return {
+      sourceId: "test-source",
+      organization: "Test Employer",
+      collector: "workday-cxs",
+      attemptedAt: NOW.toISOString(),
+      status: "complete",
+      jobs: [],
+      observed: 0,
+      reason: null,
+      authoritative: true,
+      ...overrides,
+    };
+  }
+
+  it("accepts a complete, empty scan of an employer's own system as no openings", () => {
+    const result = applyCollectedPartition(
+      [job("a"), job("b")],
+      partition({}),
+      NOW,
+    );
+
+    expect(result.jobs).toEqual([]);
+    expect(result.run).toMatchObject({ status: "healthy", published: 0 });
+    expect([...result.removals]).toEqual([
+      ["test-source:a", "absent-from-authoritative-source"],
+      ["test-source:b", "absent-from-authoritative-source"],
+    ]);
+  });
+
+  it("keeps a republisher's inventory when its scan comes back empty", () => {
+    const result = applyCollectedPartition(
+      [job("a")],
+      partition({ collector: "consider", authoritative: false }),
+      NOW,
+    );
+
+    expect(result.run.status).toBe("retained");
+    expect(result.jobs).toHaveLength(1);
+    expect(result.removals.size).toBe(0);
+  });
+
+  it("drops a job whose detail page is gone without doubting the rest", () => {
+    const partial = applyCollectedPartition(
+      [job("gone"), job("kept")],
+      partition({
+        status: "partial",
+        jobs: [job("kept")],
+        observed: 1,
+        goneJobIds: ["test-source:gone"],
+      }),
+      NOW,
+    );
+    expect(partial.jobs.map((entry) => entry.externalId)).toEqual(["kept"]);
+    expect(partial.jobs[0]?.evidenceBasis).toBe("retained-after-failure");
+    expect([...partial.removals]).toEqual([
+      ["test-source:gone", "detail-gone"],
+    ]);
+
+    const healthy = applyCollectedPartition(
+      [job("gone"), job("kept")],
+      partition({
+        jobs: [job("kept")],
+        observed: 1,
+        goneJobIds: ["test-source:gone"],
+      }),
+      NOW,
+    );
+    expect(healthy.run.status).toBe("healthy");
+    expect([...healthy.removals]).toEqual([
+      ["test-source:gone", "detail-gone"],
+    ]);
+  });
+
+  it("names a passed deadline over absence, and age when nothing can be retained", () => {
+    const closed = applyCollectedPartition(
+      [job("late", { deadline: "2026-08-01" }), job("kept")],
+      partition({ jobs: [job("kept")], observed: 1 }),
+      NOW,
+    );
+    expect([...closed.removals]).toEqual([
+      ["test-source:late", "deadline-passed"],
+    ]);
+
+    const old = applyCollectedPartition(
+      [job("old", { checkedAt: "2026-07-01T12:00:00.000Z" })],
+      partition({ status: "failed" }),
+      NOW,
+    );
+    expect([...old.removals]).toEqual([
+      ["test-source:old", "evidence-too-old"],
+    ]);
+  });
+
+  it("reports every removed job with its reason, defaulting to unexplained", () => {
+    const report = summarizeRemovals(
+      [job("a"), job("b"), job("c")],
+      [job("c")],
+      new Map([["test-source:a", "detail-gone"]]),
+    );
+
+    expect(report.byReason).toEqual({ "detail-gone": 1, unexplained: 1 });
+    expect(report.jobs).toEqual([
+      {
+        id: "test-source:a",
+        sourceId: "test-source",
+        title: "Technician a",
+        reason: "detail-gone",
+        lastCheckedAt: NOW.toISOString(),
+        deadline: null,
+      },
+      expect.objectContaining({ id: "test-source:b", reason: "unexplained" }),
+    ]);
+  });
+
+  it("blocks a large drop only when the removals are unexplained", () => {
+    const baseline = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"].map(
+      (id) => job(id),
+    );
+    const published = baseline.slice(0, 5);
+    const removed = baseline.slice(5).map((entry) => entry.id ?? "");
+
+    expect(aggregateDropError(baseline, published, new Map())).toMatch(
+      /fell by more than 30%/,
+    );
+    expect(
+      aggregateDropError(
+        baseline,
+        published,
+        new Map(
+          removed.map(
+            (id) => [id, "absent-from-authoritative-source"] as const,
+          ),
+        ),
+      ),
+    ).toBeNull();
+    expect(
+      aggregateDropError(
+        baseline,
+        published,
+        new Map(removed.map((id) => [id, "absent-from-listing"] as const)),
+      ),
+    ).toMatch(/fell by more than 30%/);
   });
 });

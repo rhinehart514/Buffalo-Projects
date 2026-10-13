@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { FIRST_SEEN_LEDGER, selectNewThisWeek } from "./newThisWeek";
+import { FIRST_SEEN_LEDGER } from "./firstSeenLedger";
+import { selectNewThisWeek } from "./newThisWeek";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";

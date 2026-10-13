@@ -11,7 +11,9 @@ import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
 export interface ActiveEvidencePosting {
   freshness?: unknown;
-  deadline?: unknown;
+  deadline?: string | null;
+  /** A published job's deadline fact, which may come from the description. */
+  facts?: { deadline?: { value: string } | null } | null;
 }
 
 export interface ParsedActiveDeadline {
@@ -239,25 +241,14 @@ export function parseActiveDeadline(
     : null;
 }
 
-/** Return true only when freshness and deadline evidence are publishable. */
-export function isPostingActiveAtRead(
-  posting: ActiveEvidencePosting,
-  now: Date | string = new Date(),
+function deadlineOpen(
+  deadline: string | null | undefined,
+  readAt: Date,
 ): boolean {
-  if (posting.freshness !== "current") {
-    return false;
-  }
-
-  const readAt = now instanceof Date ? now : new Date(now);
-  if (Number.isNaN(readAt.getTime())) {
-    return false;
-  }
-
-  const deadline = posting.deadline;
   if (deadline === null || deadline === undefined) {
     return true;
   }
-  if (typeof deadline === "string" && ROLLING_DEADLINE_PATTERN.test(deadline)) {
+  if (ROLLING_DEADLINE_PATTERN.test(deadline)) {
     return true;
   }
 
@@ -272,6 +263,30 @@ export function isPostingActiveAtRead(
     : parsed.localDateTime
       ? parsed.localDateTime > localDateTime(readAt)
       : parsed.timestamp > readAt.getTime();
+}
+
+/**
+ * Return true only when freshness and deadline evidence are publishable. The
+ * hiring system's deadline and the deadline fact (the one structured data
+ * publishes as validThrough) must both still be open.
+ */
+export function isPostingActiveAtRead(
+  posting: ActiveEvidencePosting,
+  now: Date | string = new Date(),
+): boolean {
+  if (posting.freshness !== "current") {
+    return false;
+  }
+
+  const readAt = now instanceof Date ? now : new Date(now);
+  if (Number.isNaN(readAt.getTime())) {
+    return false;
+  }
+
+  return (
+    deadlineOpen(posting.deadline, readAt) &&
+    deadlineOpen(posting.facts?.deadline?.value, readAt)
+  );
 }
 
 function readTimestamp(now: Date | string): number {

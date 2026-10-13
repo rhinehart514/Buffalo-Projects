@@ -9,6 +9,9 @@
  * The first-seen ledger (src/data/first-seen.json) records when each record
  * first appeared in a committed snapshot. Without one, it is rebuilt by
  * replaying every committed version of both files up to the base.
+ *
+ * Removed jobs carry the reason the jobs refresh recorded, when the refresh
+ * report in artifacts/ describes the working-tree snapshot.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -25,7 +28,9 @@ import {
 } from "../src/changes/firstSeen";
 import {
   JobIdentitySnapshotSchema,
+  JobRemovalSchema,
   parseJobsSnapshot,
+  type JobRemovalReason,
 } from "../src/changes/jobs";
 import {
   advanceEvents,
@@ -40,6 +45,32 @@ const JOBS_PATH = "src/data/jobs-snapshot.json";
 const EVENTS_PATH = "src/data/buffalo-events.json";
 const LEDGER_PATH = join(appRoot, "src", "data", "first-seen.json");
 const OUTPUT_PATH = join(appRoot, "artifacts", "data-changes.json");
+const REFRESH_REPORT_PATH = join(
+  appRoot,
+  "artifacts",
+  "jobs-refresh-report.json",
+);
+
+const RefreshRemovalsSchema = z.object({
+  generatedAt: z.string(),
+  removals: z.object({ jobs: z.array(JobRemovalSchema) }),
+});
+
+/** Removal reasons from the refresh that wrote the snapshot at `generatedAt`. */
+function jobRemovalReasons(generatedAt: string): Map<string, JobRemovalReason> {
+  if (!existsSync(REFRESH_REPORT_PATH)) {
+    return new Map();
+  }
+  const report = RefreshRemovalsSchema.safeParse(
+    JSON.parse(readFileSync(REFRESH_REPORT_PATH, "utf8")),
+  );
+  if (!report.success || report.data.generatedAt !== generatedAt) {
+    return new Map();
+  }
+  return new Map(
+    report.data.removals.jobs.map((removal) => [removal.id, removal.reason]),
+  );
+}
 
 function git(...args: string[]): string {
   return execFileSync("git", args, {
@@ -119,6 +150,7 @@ function rebuildLedger(base: string): FirstSeenLedger {
     updatedAt: timestamps.at(-1) ?? new Date(0).toISOString(),
     jobs: jobs.entries,
     events: events.entries,
+    liveness: {},
   };
 }
 
@@ -146,6 +178,7 @@ function main(): void {
     },
     events: { before: eventsBefore, after: eventsAfter },
     ledger,
+    jobRemovalReasons: jobRemovalReasons(jobsAfter.generatedAt),
   });
 
   atomicJsonWrite(OUTPUT_PATH, { base, ...result.changes });
@@ -154,8 +187,16 @@ function main(): void {
   }
 
   const { jobs, events, savedEventAlerts } = result.changes;
+  const removalCounts = new Map<string, number>();
+  for (const { reason } of jobs.removed) {
+    const label = reason ?? "no report";
+    removalCounts.set(label, (removalCounts.get(label) ?? 0) + 1);
+  }
+  const removalSummary = [...removalCounts]
+    .map(([reason, count]) => `${count} ${reason}`)
+    .join(", ");
   console.log(
-    `jobs   +${jobs.added.length} reopened ${jobs.reopened.length} -${jobs.removed.length} changed ${jobs.changed.length}`,
+    `jobs   +${jobs.added.length} reopened ${jobs.reopened.length} -${jobs.removed.length}${removalSummary ? ` (${removalSummary})` : ""} changed ${jobs.changed.length}`,
   );
   console.log(
     `events +${events.added.length} -${events.removed.length} (${events.removed.filter((removal) => removal.reason === "withdrawn").length} withdrawn) changed ${events.changed.length}`,
