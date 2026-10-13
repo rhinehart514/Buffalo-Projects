@@ -1,0 +1,111 @@
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  handleShippedGet,
+  handleShippedPost,
+  type ShippedDependencies,
+} from "./handler";
+
+import type { Ship } from "@/shipped/shipLog";
+
+const SITE = "https://buffaloprojects.com";
+
+interface PostBody {
+  what?: string;
+  link?: string;
+  name?: string;
+  website?: string;
+  hidden?: boolean;
+}
+
+function request(body: PostBody, origin = SITE) {
+  return new Request(`${SITE}/api/shipped`, {
+    method: "POST",
+    headers: { origin },
+    body: JSON.stringify(body),
+  });
+}
+
+function fakes(limited: Response | null = null) {
+  const saved: Ship = {
+    id: "ship-1",
+    what: "a class review site",
+    name: null,
+    link: null,
+    week: "2026-10-13",
+    createdAt: "2026-10-13T22:00:00.000Z",
+  };
+  const addShip = vi.fn(async () => saved);
+  const deps: ShippedDependencies = {
+    allowedOrigins: new Set([SITE]),
+    enforceRateLimit: async () => limited,
+    listShips: async () => [saved],
+    addShip,
+    reportError: vi.fn(),
+  };
+  return { deps, addShip };
+}
+
+describe("The ship log API", () => {
+  it("posts a ship and returns it", async () => {
+    const { deps, addShip } = fakes();
+    const response = await handleShippedPost(
+      request({ what: "  a class   review site " }),
+      deps,
+    );
+    expect(response.status).toBe(201);
+    expect(addShip).toHaveBeenCalledWith(
+      expect.objectContaining({ what: "a class review site" }),
+    );
+    expect(await response.json()).toMatchObject({ ship: { id: "ship-1" } });
+  });
+
+  it("rejects cross-origin posts before writing", async () => {
+    const { deps, addShip } = fakes();
+    const response = await handleShippedPost(
+      request({ what: "spam" }, "https://evil.example"),
+      deps,
+    );
+    expect(response.status).toBe(403);
+    expect(addShip).not.toHaveBeenCalled();
+  });
+
+  it("rejects links that are not web addresses and unknown fields", async () => {
+    const { deps, addShip } = fakes();
+    for (const body of [
+      { what: "a thing", link: "javascript:alert(1)" },
+      { what: "a thing", hidden: false },
+      { what: "" },
+    ]) {
+      expect((await handleShippedPost(request(body), deps)).status).toBe(400);
+    }
+    expect(addShip).not.toHaveBeenCalled();
+  });
+
+  it("answers bots like people and stores nothing", async () => {
+    const { deps, addShip } = fakes();
+    const response = await handleShippedPost(
+      request({ what: "a thing", website: "https://spam.example" }),
+      deps,
+    );
+    expect(response.status).toBe(201);
+    expect(addShip).not.toHaveBeenCalled();
+  });
+
+  it("stops at the rate limit", async () => {
+    const { deps, addShip } = fakes(new Response(null, { status: 429 }));
+    const response = await handleShippedPost(
+      request({ what: "a thing" }),
+      deps,
+    );
+    expect(response.status).toBe(429);
+    expect(addShip).not.toHaveBeenCalled();
+  });
+
+  it("serves the log with a short edge cache", async () => {
+    const { deps } = fakes();
+    const response = await handleShippedGet(deps);
+    expect(response.headers.get("Cache-Control")).toContain("s-maxage=5");
+    expect(await response.json()).toMatchObject({ ships: [{ id: "ship-1" }] });
+  });
+});

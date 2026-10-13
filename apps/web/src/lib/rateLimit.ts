@@ -32,6 +32,7 @@ export type RateLimitClass =
   | "api.map-search-ai-day" // 5/day per IP AI budget
   | "api.cohort-interest-public" // 60/hour per IP (public cohort interest)
   | "api.early-access-public" // 20/hour per IP (organization testing requests)
+  | "api.shipped-public" // 60/hour per IP (ship log posts)
   | "api.cli-exchange" // 10/min per IP (one-time browser-to-CLI exchange)
   | "api.webhook-inbound" // 60/min per IP (inbound work writes)
   | "api.admin"; //         60/min per uid
@@ -88,6 +89,12 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "3600 s",
     windowSeconds: 3600,
   },
+  // A room posting from one makerspace network shares an IP.
+  "api.shipped-public": {
+    limit: 60,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
   "api.cli-exchange": { limit: 10, window: "60 s", windowSeconds: 60 },
   "api.webhook-inbound": { limit: 60, window: "60 s", windowSeconds: 60 },
   "api.admin": { limit: 60, window: "60 s", windowSeconds: 60 },
@@ -121,6 +128,7 @@ const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
   "api.map-search-ai-day",
   "api.cohort-interest-public",
   "api.early-access-public",
+  "api.shipped-public",
   "api.cli-exchange",
   "api.webhook-inbound",
 ]);
