@@ -121,6 +121,53 @@ const SOFTWARE = [
   term("canva"),
 ] as const;
 
+/**
+ * Help desk, desktop, and network support: what local IT training programs
+ * and CompTIA certificates teach. Words that are ordinary elsewhere
+ * ("troubleshooting" a machine, "networking" events, "hardware" stores)
+ * match only with a computing qualifier. Windows is left out: office
+ * postings name it as often as IT ones, so it says nothing about the work.
+ * So is DNS, which nursing postings use for a Director of Nursing Services.
+ */
+const IT_SUPPORT = [
+  term("help desk", "helpdesk", "service desk"),
+  term("desktop support"),
+  pattern(
+    "it troubleshooting",
+    String.raw`(?:computer|pc|hardware|software|network|desktop|end[\s-]user)\s+troubleshooting|troubleshoot(?:ing)?\s+(?:computers?|pcs?|hardware|software|network(?:s|ing)?|desktops?|laptops?|printers?|end[\s-]user)`,
+  ),
+  pattern(
+    "computer hardware",
+    String.raw`(?:computer|pc|desktop|laptop)\s+hardware|hardware\s+(?:installation|repair|support|troubleshooting)`,
+  ),
+  term("macos", "mac os", "os x"),
+  term("remote desktop", "rdp"),
+  term("intune"),
+  term("jamf"),
+  term("zendesk"),
+  term("freshservice"),
+  term("itil"),
+  pattern(
+    "networking",
+    String.raw`(?:computer|data|enterprise|wired|wireless)\s+networking|networking\s+(?:fundamentals|concepts|protocols|equipment|hardware|infrastructure)`,
+  ),
+  term("tcp/ip"),
+  exact("lan/wan", "LAN/WAN", "LAN", "WAN"),
+  term("dhcp"),
+  exact("vpn", "VPN", "VPNs"),
+  exact("cisco", "Cisco"),
+  term("firewalls", "firewall"),
+  term("siem"),
+  pattern("comptia a+", String.raw`CompTIA\s+A\+|A\+\s+certifi(?:ed|cation)`),
+  pattern("comptia network+", String.raw`(?:CompTIA\s+)?Network\+`),
+  pattern("comptia security+", String.raw`(?:CompTIA\s+)?Security\+`),
+  term("ccna"),
+  pattern(
+    "google it support certificate",
+    String.raw`Google\s+IT\s+Support(?:\s+Professional)?\s+Certificate`,
+  ),
+] as const;
+
 const OFFICE = [
   term("microsoft office", "ms office", "office 365", "microsoft 365", "m365"),
   exact("excel", "Excel", "EXCEL"),
@@ -230,6 +277,7 @@ const LANGUAGES = [
 
 export const JOB_SKILL_VOCABULARY: readonly VocabularyTerm[] = [
   ...SOFTWARE,
+  ...IT_SUPPORT,
   ...OFFICE,
   ...DESIGN_MEDIA,
   ...BUSINESS,

@@ -3,11 +3,15 @@
 // Regenerate with: node apps/web/scripts/generate-job-collector-configs.mjs
 
 import type {
+  FindlyCollectorConfig,
   GreenhouseCollectorConfig,
+  IcimsCareerSiteCollectorConfig,
+  IcimsPortalCollectorConfig,
   JsonLdCollectorConfig,
   LeverCollectorConfig,
   PeopleAdminAtomCollectorConfig,
   SuccessFactorsRssCollectorConfig,
+  UkgRecruitingCollectorConfig,
   WordPressRestCollectorConfig,
   WorkdayCollectorConfig,
 } from "./collectors/types";
@@ -40,6 +44,26 @@ export type RuntimeCollectorConfig =
     })
   | (WordPressRestCollectorConfig & {
       adapter: "wordpress-rest";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (UkgRecruitingCollectorConfig & {
+      adapter: "ukg-pro-recruiting";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (IcimsPortalCollectorConfig & {
+      adapter: "icims-portal";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (IcimsCareerSiteCollectorConfig & {
+      adapter: "icims-career-site";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (FindlyCollectorConfig & {
+      adapter: "findly-search-api";
       canonicalSourceId: string;
       pagination: { type: string; parameters: readonly string[] };
     })
@@ -113,6 +137,110 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
+    adapter: "icims-portal",
+    canonicalSourceId:
+      "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+    sourceId: "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+    source: {
+      sourceId: "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+      organization: "Canisius University",
+      sourceUrl: "https://canisiusuniversity-puzzlehr.icims.com/",
+      sourceTier: "canonical-employer",
+      sector: "education",
+      geography: "Buffalo, Erie County, New York State / multi-region",
+      platform: "iCIMS (canisiusuniversity-puzzlehr.icims.com)",
+      verifiedAt: "2026-09-29",
+    },
+    organization: "Canisius University",
+    sourceUrl: "https://canisiusuniversity-puzzlehr.icims.com/",
+    sourceTier: "canonical-employer",
+    sector: "education",
+    geography: "Buffalo, Erie County, New York State / multi-region",
+    platform: "iCIMS (canisiusuniversity-puzzlehr.icims.com)",
+    opportunityKind: "job",
+    portalUrl: "https://canisiusuniversity-puzzlehr.icims.com",
+    maxJobs: 1000,
+    pagination: {
+      type: "sitemap",
+      parameters: [],
+    },
+  },
+  {
+    adapter: "icims-career-site",
+    canonicalSourceId: "computer-task-group-ctg-careers-ctg-com",
+    sourceId: "computer-task-group-ctg-careers-ctg-com",
+    source: {
+      sourceId: "computer-task-group-ctg-careers-ctg-com",
+      organization: "Computer Task Group (CTG)",
+      sourceUrl: "https://careers.ctg.com/",
+      sourceTier: "canonical-employer",
+      sector: "technology",
+      geography: "Buffalo, Erie County, New York State / multi-region",
+      platform: "iCIMS career site (careers.ctg.com, portal usjobs-ctg)",
+      verifiedAt: "2026-09-29",
+    },
+    organization: "Computer Task Group (CTG)",
+    sourceUrl: "https://careers.ctg.com/",
+    sourceTier: "canonical-employer",
+    sector: "technology",
+    geography: "Buffalo, Erie County, New York State / multi-region",
+    platform: "iCIMS career site (careers.ctg.com, portal usjobs-ctg)",
+    opportunityKind: "job",
+    siteUrl: "https://careers.ctg.com",
+    query: {
+      state: "New York",
+    },
+    pageSize: 100,
+    maxJobs: 1000,
+    pagination: {
+      type: "page-limit",
+      parameters: ["page", "limit"],
+    },
+  },
+  {
+    adapter: "findly-search-api",
+    canonicalSourceId:
+      "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+    sourceId:
+      "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+    source: {
+      sourceId:
+        "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      organization: "Delaware North / Patina Group",
+      sourceUrl: "https://careers.delawarenorth.com/buffalo-jobs/",
+      sourceTier: "canonical-employer",
+      sector: "retail_hospitality_food",
+      geography: "Buffalo, New York State / multi-region",
+      platform: "Findly (Symphony Talent) career site over iCIMS",
+      verifiedAt: "2026-09-29",
+    },
+    organization: "Delaware North / Patina Group",
+    sourceUrl: "https://careers.delawarenorth.com/buffalo-jobs/",
+    sourceTier: "canonical-employer",
+    sector: "retail_hospitality_food",
+    geography: "Buffalo, New York State / multi-region",
+    platform: "Findly (Symphony Talent) career site over iCIMS",
+    opportunityKind: "job",
+    apiUrl: "https://jobsapi-google.m-cloud.io/api/job/search",
+    companyName: "companies/e4ff9e54-3b15-487d-b2e6-ff44ed5f54d1",
+    query: "Buffalo",
+    atsPortalIds: [
+      "iCIMS-UK-Careers",
+      "iCIMS-Express",
+      "iCIMS-Bruins",
+      "iCIMS-External",
+      "iCIMS-Hourly",
+      "iCIMS-ANZ",
+    ],
+    regions: ["NY"],
+    pageSize: 100,
+    maxPages: 50,
+    pagination: {
+      type: "nextPageToken",
+      parameters: ["pageSize", "pageToken"],
+    },
+  },
+  {
     adapter: "jsonld",
     canonicalSourceId: "elderwood-www-elderwoodcareers-com-wny",
     sourceId: "elderwood-www-elderwoodcareers-com-wny",
@@ -138,6 +266,37 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "pr-page",
       parameters: ["pr", "schemaId", "o"],
+    },
+  },
+  {
+    adapter: "ukg-pro-recruiting",
+    canonicalSourceId: "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+    sourceId: "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+    source: {
+      sourceId: "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      organization: "Erie County Medical Center (ECMC)",
+      sourceUrl: "https://www.ecmc.edu/careers/",
+      sourceTier: "official-public",
+      sector: "healthcare",
+      geography: "Buffalo, Erie County",
+      platform: "UKG Pro Recruiting (ecmc462.rec.pro.ukg.net, ERI1003ECMC)",
+      verifiedAt: "2026-09-29",
+    },
+    organization: "Erie County Medical Center (ECMC)",
+    sourceUrl: "https://www.ecmc.edu/careers/",
+    sourceTier: "official-public",
+    sector: "healthcare",
+    geography: "Buffalo, Erie County",
+    platform: "UKG Pro Recruiting (ecmc462.rec.pro.ukg.net, ERI1003ECMC)",
+    opportunityKind: "job",
+    boardUrl:
+      "https://ecmc462.rec.pro.ukg.net/ERI1003ECMC/JobBoard/4d1858fb-5b2a-499b-a320-4f1f4e5bcb06",
+    pageSize: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "top-skip",
+      parameters: ["Top", "Skip"],
     },
   },
   {
@@ -209,6 +368,47 @@ export const JOB_COLLECTOR_CONFIGS = [
   {
     adapter: "workday-cxs",
     canonicalSourceId:
+      "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
+    sourceId:
+      "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
+    source: {
+      sourceId:
+        "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
+      organization: "Highmark Health / Highmark Inc.",
+      sourceUrl: "https://careers.highmarkhealth.org/brands/highmark-inc",
+      sourceTier: "canonical-employer",
+      sector: "finance_insurance",
+      geography: "Buffalo, Remote / New York eligible",
+      platform:
+        "Workday (highmarkhealth.wd1.myworkdayjobs.com, highmark board)",
+      verifiedAt: "2026-09-29",
+    },
+    organization: "Highmark Health / Highmark Inc.",
+    sourceUrl: "https://careers.highmarkhealth.org/brands/highmark-inc",
+    sourceTier: "canonical-employer",
+    sector: "finance_insurance",
+    geography: "Buffalo, Remote / New York eligible",
+    platform: "Workday (highmarkhealth.wd1.myworkdayjobs.com, highmark board)",
+    opportunityKind: "job",
+    host: "https://highmarkhealth.wd1.myworkdayjobs.com",
+    tenant: "highmarkhealth",
+    board: "highmark",
+    searchText: "",
+    appliedFacets: {
+      locations: ["0e37f24cf6771000c9bff00275940000"],
+    },
+    pageSize: 20,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "workday-cxs",
+    canonicalSourceId:
       "independent-health-www-independenthealth-com-about-careers",
     sourceId: "independent-health-www-independenthealth-com-about-careers",
     source: {
@@ -233,6 +433,47 @@ export const JOB_COLLECTOR_CONFIGS = [
     board: "IHA_Careers",
     searchText: "",
     appliedFacets: {},
+    pageSize: 20,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "workday-cxs",
+    canonicalSourceId:
+      "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+    sourceId: "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+    source: {
+      sourceId: "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      organization: "Ingram Micro",
+      sourceUrl: "https://ingrammicro.wd5.myworkdayjobs.com/IngramMicro",
+      sourceTier: "canonical-employer",
+      sector: "technology",
+      geography: "Buffalo, Erie County",
+      platform: "Workday (ingrammicro.wd5.myworkdayjobs.com)",
+      verifiedAt: "2026-09-29",
+    },
+    organization: "Ingram Micro",
+    sourceUrl: "https://ingrammicro.wd5.myworkdayjobs.com/IngramMicro",
+    sourceTier: "canonical-employer",
+    sector: "technology",
+    geography: "Buffalo, Erie County",
+    platform: "Workday (ingrammicro.wd5.myworkdayjobs.com)",
+    opportunityKind: "job",
+    host: "https://ingrammicro.wd5.myworkdayjobs.com",
+    tenant: "ingrammicro",
+    board: "IngramMicro",
+    searchText: "",
+    appliedFacets: {
+      locations: [
+        "2d65a4129541100117450e76633e0000",
+        "a6677473dec701767264a7d3a2a30f0d",
+      ],
+    },
     pageSize: 20,
     maxPages: 50,
     maxJobs: 1000,
@@ -447,6 +688,42 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
+    adapter: "workday-cxs",
+    canonicalSourceId:
+      "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+    sourceId: "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+    source: {
+      sourceId: "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+      organization: "NBT Bank (formerly Evans Bank)",
+      sourceUrl: "https://nbtbancorp.wd12.myworkdayjobs.com/NBT-B",
+      sourceTier: "canonical-employer",
+      sector: "finance_insurance",
+      geography: "Buffalo, Erie County, New York State / multi-region",
+      platform: "Workday (nbtbancorp.wd12.myworkdayjobs.com)",
+      verifiedAt: "2026-09-29",
+    },
+    organization: "NBT Bank (formerly Evans Bank)",
+    sourceUrl: "https://nbtbancorp.wd12.myworkdayjobs.com/NBT-B",
+    sourceTier: "canonical-employer",
+    sector: "finance_insurance",
+    geography: "Buffalo, Erie County, New York State / multi-region",
+    platform: "Workday (nbtbancorp.wd12.myworkdayjobs.com)",
+    opportunityKind: "job",
+    host: "https://nbtbancorp.wd12.myworkdayjobs.com",
+    tenant: "nbtbancorp",
+    board: "NBT-B",
+    searchText: "",
+    appliedFacets: {},
+    pageSize: 20,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
+    },
+  },
+  {
     adapter: "successfactors-rss",
     canonicalSourceId: "new-york-power-authority-nypa-www-nypa-gov-careers",
     sourceId: "new-york-power-authority-nypa-www-nypa-gov-careers",
@@ -511,6 +788,77 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "offset-limit",
       parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "workday-cxs",
+    canonicalSourceId:
+      "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
+    sourceId:
+      "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
+    source: {
+      sourceId:
+        "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
+      organization: "Northwest Bank",
+      sourceUrl: "https://northwest.wd1.myworkdayjobs.com/Northwest_Careers",
+      sourceTier: "canonical-employer",
+      sector: "finance_insurance",
+      geography:
+        "Buffalo, Erie County, Niagara County, New York State / multi-region",
+      platform: "Workday (northwest.wd1.myworkdayjobs.com)",
+      verifiedAt: "2026-09-29",
+    },
+    organization: "Northwest Bank",
+    sourceUrl: "https://northwest.wd1.myworkdayjobs.com/Northwest_Careers",
+    sourceTier: "canonical-employer",
+    sector: "finance_insurance",
+    geography:
+      "Buffalo, Erie County, Niagara County, New York State / multi-region",
+    platform: "Workday (northwest.wd1.myworkdayjobs.com)",
+    opportunityKind: "job",
+    host: "https://northwest.wd1.myworkdayjobs.com",
+    tenant: "northwest",
+    board: "Northwest_Careers",
+    searchText: "",
+    appliedFacets: {},
+    pageSize: 20,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "ukg-pro-recruiting",
+    canonicalSourceId: "people-inc-www-people-inc-org-careers",
+    sourceId: "people-inc-www-people-inc-org-careers",
+    source: {
+      sourceId: "people-inc-www-people-inc-org-careers",
+      organization: "People Inc.",
+      sourceUrl: "https://www.people-inc.org/careers/",
+      sourceTier: "canonical-employer",
+      sector: "healthcare",
+      geography: "Buffalo, Erie County, New York State / multi-region",
+      platform: "UKG Pro Recruiting (recruiting.ultipro.com, PEO1000PEOP)",
+      verifiedAt: "2026-09-29",
+    },
+    organization: "People Inc.",
+    sourceUrl: "https://www.people-inc.org/careers/",
+    sourceTier: "canonical-employer",
+    sector: "healthcare",
+    geography: "Buffalo, Erie County, New York State / multi-region",
+    platform: "UKG Pro Recruiting (recruiting.ultipro.com, PEO1000PEOP)",
+    opportunityKind: "job",
+    boardUrl:
+      "https://recruiting.ultipro.com/PEO1000PEOP/JobBoard/7d743a67-21fb-49fb-a863-fce2b9a51f38",
+    pageSize: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "top-skip",
+      parameters: ["Top", "Skip"],
     },
   },
   {

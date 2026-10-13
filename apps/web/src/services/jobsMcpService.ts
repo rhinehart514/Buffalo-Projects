@@ -102,6 +102,19 @@ export const searchJobsMcpInputSchema = z
       .describe(
         'A skill, tool, or license tag read from the posting, such as "python", "cdl", or "forklift".',
       ),
+    occupation: z
+      .string()
+      .regex(/^\d{2}(?:-\d{1,4}(?:\.\d{2})?)?$/)
+      .optional()
+      .describe(
+        'Only openings classified with high confidence into this O*NET-SOC 2019 occupation, or any occupation under a 2018 SOC prefix: "15-1252" (software developers), "15-12" (computer occupations), "29" (healthcare practitioners). Uncoded openings are excluded.',
+      ),
+    techOnly: z
+      .boolean()
+      .optional()
+      .describe(
+        "Only openings classified with high confidence into a tech occupation: SOC 15-1200 computer occupations, plus computer and information systems managers, data scientists, computer hardware engineers, computer operators, and computer repairers.",
+      ),
     newSince: validDate
       .optional()
       .describe(
@@ -342,6 +355,8 @@ function toSearchQuery(
       input.noDegreeRequired ?? interpreted.noDegreeRequired ?? false,
     seniority: input.seniority ?? null,
     skill: input.skill?.trim() || null,
+    occupation: input.occupation ?? null,
+    techOnly: input.techOnly ?? false,
     newSince: input.newSince ? new Date(input.newSince) : null,
     sort: input.sort,
     cursor: input.cursor ?? null,

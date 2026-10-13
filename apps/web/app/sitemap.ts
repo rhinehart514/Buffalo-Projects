@@ -9,6 +9,7 @@ import {
   INDEXABLE_CITY_COLLECTIONS,
   INDEXABLE_EMPLOYER_COLLECTIONS,
   INDEXABLE_SECTOR_COLLECTIONS,
+  MIN_INDEXABLE_COLLECTION_JOBS,
   getPublicJobs,
   jobPath,
 } from "@/jobs/publicIndex";
@@ -19,7 +20,11 @@ import {
   isIndexableOrganization,
   organizationLastModified,
 } from "@/organizations/search";
-import { AUGUST_2026_JOBS_EDITION } from "@/reports/editions";
+import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
+import {
+  AUGUST_2026_JOBS_EDITION,
+  TECH_PULSE_EDITIONS,
+} from "@/reports/editions";
 import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
@@ -133,6 +138,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.65,
     }),
   );
+  // Listed only while enough openings qualify, like the collection pages.
+  const entryLevelIt: MetadataRoute.Sitemap =
+    getEntryLevelItJobs(getPublicJobs(), FIRST_SEEN_LEDGER.jobs).total >=
+    MIN_INDEXABLE_COLLECTION_JOBS
+      ? [
+          {
+            url: `${baseUrl}/jobs/entry-level-it`,
+            lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+            changeFrequency: "daily",
+            priority: 0.65,
+          },
+        ]
+      : [];
   const events: MetadataRoute.Sitemap = getIndexableEvents().map((event) => ({
     url: `${baseUrl}${eventPath(event)}`,
     changeFrequency: event.isRecurring ? "weekly" : "monthly",
@@ -153,6 +171,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.65,
   }));
 
+  const techPulseEditions: MetadataRoute.Sitemap = TECH_PULSE_EDITIONS.map(
+    (edition) => ({
+      url: `${baseUrl}/reports/tech-hiring-pulse/${edition.edition}`,
+      lastModified: edition.rebuiltOn,
+      changeFrequency: "yearly",
+      priority: 0.6,
+    }),
+  );
+
   const cohorts: MetadataRoute.Sitemap = publicCohorts
     .filter(
       (cohort) =>
@@ -165,12 +192,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
+    ...techPulseEditions,
     ...cohorts,
     ...organizations,
     ...spaces,
     ...employerPages,
     ...locationPages,
     ...sectorPages,
+    ...entryLevelIt,
     ...jobs,
     ...events,
   ];

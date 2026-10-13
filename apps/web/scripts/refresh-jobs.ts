@@ -35,6 +35,10 @@ import {
 } from "../src/jobs/crossSourceDedupe";
 import { publishedDescriptions } from "../src/jobs/descriptions";
 import {
+  refreshJobOccupations,
+  type JobOccupationReport,
+} from "../src/jobs/occupationCoding";
+import {
   JOB_DESCRIPTIONS_SCHEMA_VERSION,
   JobDescriptionsSchema,
   type JobDescriptions,
@@ -143,6 +147,7 @@ interface RefreshReport {
   dedupe: JobDedupeReport | null;
   liveness: LivenessReport | null;
   classifications: JobClassificationReport | null;
+  occupations: JobOccupationReport | null;
   unparsedDeadlineCount: number;
 }
 
@@ -559,6 +564,7 @@ async function main(): Promise<void> {
       dedupe: null,
       liveness: null,
       classifications: null,
+      occupations: null,
       unparsedDeadlineCount: 0,
     };
     atomicJsonWrite(reportPath, report);
@@ -693,14 +699,18 @@ async function main(): Promise<void> {
     run,
     cache: extractionCache,
   });
+  const coded = await refreshJobOccupations(classified.jobs, baseline.jobs, {
+    run,
+    cache: extractionCache,
+  });
   // Full text goes to its own artifact that only job pages load, so the
   // snapshot every jobs surface reads stays small.
   const descriptions: JobDescriptions = {
     schemaVersion: JOB_DESCRIPTIONS_SCHEMA_VERSION,
     generatedAt: attemptedAt,
-    descriptions: publishedDescriptions(classified.jobs, readDescriptions()),
+    descriptions: publishedDescriptions(coded.jobs, readDescriptions()),
   };
-  jobs = classified.jobs.map((job) => ({ ...job, description: null }));
+  jobs = coded.jobs.map((job) => ({ ...job, description: null }));
 
   const sourceRuns = assembleSourceRuns(
     jobs,
@@ -748,6 +758,7 @@ async function main(): Promise<void> {
     dedupe: deduped.report,
     liveness: strikes.report,
     classifications: classified.report,
+    occupations: coded.report,
     unparsedDeadlineCount: partitions.reduce(
       (sum, partition) => sum + (partition.unparsedDeadlineCount ?? 0),
       0,

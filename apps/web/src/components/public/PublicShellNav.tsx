@@ -34,7 +34,7 @@ export function PublicShellNav({
       data-public-shell-nav
       data-position={position}
       data-material={material}
-      className={`bp-system ${styles["header"]}`}
+      className={`bp-system ${styles["header"]} print:hidden`}
     >
       <a
         href="#main-content"

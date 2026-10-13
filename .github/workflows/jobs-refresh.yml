@@ -80,7 +80,7 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT_BASE64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BASE64 }}
         run: pnpm --filter @buffalo/web events:refresh
 
-      - name: Record typed changes and first-seen dates
+      - name: Record typed changes, first-seen dates, and job history
         run: pnpm --filter @buffalo/web data:changes
 
       - name: Run focused jobs, events, and changes tests
@@ -149,6 +149,7 @@ jobs:
             apps/web/src/data/job-descriptions.json
             apps/web/src/data/buffalo-events.json
             apps/web/src/data/first-seen.json
+            apps/web/src/data/job-history.json
           )
           git add -- "${published[@]}"
 

@@ -5,7 +5,7 @@
     "verifiedAt": "2026-08-10",
     "taxonomyVersion": "2026-08-10-v2",
     "registrySource": "gtm/jobs-research/wave3-canonical-source-registry.json",
-    "canonicalSourceCount": 118,
+    "canonicalSourceCount": 122,
     "notes": [
       "A source may map to more than one sector only when its employer or pathway materially spans fields; counts are source-to-sector mappings, not unique sources.",
       "defaultOpportunityKinds describe what a source can expose by default, not the status or eligibility of an individual opening.",
@@ -2307,11 +2307,83 @@
       ],
       "automationReadiness": "automatic",
       "priority": "P1"
+    },
+    {
+      "sourceId": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
+      "organization": "Northwest Bank",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "finance-insurance"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "Niagara County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+      "organization": "NBT Bank (formerly Evans Bank)",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "finance-insurance"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "organization": "Ingram Micro",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "technology"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "computer-task-group-ctg-careers-ctg-com",
+      "organization": "Computer Task Group (CTG)",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "technology"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
     }
   ],
   "coverage": {
-    "canonicalSourceCount": 118,
-    "mappedSourceCount": 118,
+    "canonicalSourceCount": 122,
+    "mappedSourceCount": 122,
     "mappingCoveragePercent": 100,
     "unmappedSourceIds": [],
     "uncertainItemCount": 57,
@@ -2739,7 +2811,7 @@
     ],
     "bySourceTier": {
       "official-public": 32,
-      "canonical-employer": 70,
+      "canonical-employer": 74,
       "official-program": 11,
       "local-board": 2,
       "staffing-agency": 3
@@ -2753,17 +2825,17 @@
       "arts-culture": 8,
       "retail-hospitality-food": 8,
       "energy-utilities": 6,
-      "finance-insurance": 6,
+      "finance-insurance": 8,
       "professional-services": 6,
       "manufacturing": 12,
       "construction-trades": 11,
       "training-apprenticeship": 11,
       "multi-sector-board": 4,
-      "technology": 4,
+      "technology": 6,
       "public-service": 10
     },
     "byDefaultOpportunityKind": {
-      "job": 102,
+      "job": 106,
       "temporary": 4,
       "internship": 3,
       "apprenticeship": 10,
@@ -2773,23 +2845,23 @@
       "civil-service-exam": 3
     },
     "byGeographyScope": {
-      "Buffalo": 91,
-      "New York State / multi-region": 84,
-      "Erie County": 54,
+      "Buffalo": 95,
+      "New York State / multi-region": 87,
+      "Erie County": 58,
       "Remote / New York eligible": 7,
-      "Niagara County": 14,
+      "Niagara County": 15,
       "Chautauqua County": 2,
       "Cattaraugus County": 1,
       "Orleans County": 1
     },
     "byAutomationReadiness": {
       "assisted": 33,
-      "automatic": 69,
+      "automatic": 73,
       "manual": 16
     },
     "byPriority": {
-      "P0": 55,
-      "P1": 56,
+      "P0": 56,
+      "P1": 59,
       "P2": 7
     },
     "multiSectorSourceCount": 18,

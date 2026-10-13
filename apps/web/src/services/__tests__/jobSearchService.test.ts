@@ -179,6 +179,8 @@ function query(overrides: Partial<JobSearchQuery> = {}): JobSearchQuery {
     noDegreeRequired: false,
     seniority: null,
     skill: null,
+    occupation: null,
+    techOnly: false,
     newSince: null,
     sort: "newest",
     cursor: null,

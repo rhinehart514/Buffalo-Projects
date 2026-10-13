@@ -149,6 +149,12 @@ function collectJobPostingNodes(
   return { truncated, nodesVisited };
 }
 
+/** iCIMS fills unknown address parts with the literal "UNAVAILABLE". */
+function addressPart(record: JsonRecord, key: string): string | null {
+  const value = stringField(record, key);
+  return value?.toUpperCase() === "UNAVAILABLE" ? null : value;
+}
+
 function jsonLdLocation(value: unknown): string | RawLocation | null {
   const stack: Array<{ value: unknown; depth: number }> = [{ value, depth: 0 }];
   const locations: Array<string | RawLocation> = [];
@@ -185,12 +191,12 @@ function jsonLdLocation(value: unknown): string | RawLocation | null {
     }
     const address = recordValue(record["address"]) ?? record;
     const location = locationInput({
-      raw: stringField(record, "name"),
-      address: stringField(address, "streetAddress"),
-      city: stringField(address, "addressLocality"),
-      region: stringField(address, "addressRegion"),
-      postalCode: stringField(address, "postalCode"),
-      country: stringField(address, "addressCountry"),
+      raw: addressPart(record, "name"),
+      address: addressPart(address, "streetAddress"),
+      city: addressPart(address, "addressLocality"),
+      region: addressPart(address, "addressRegion"),
+      postalCode: addressPart(address, "postalCode"),
+      country: addressPart(address, "addressCountry"),
     });
     if (location) {
       locations.push(location);
