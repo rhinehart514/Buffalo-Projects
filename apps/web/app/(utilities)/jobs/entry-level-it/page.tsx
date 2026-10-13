@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { ENTRY_LEVEL_IT_PATH, EntryLevelItView } from "./EntryLevelItView";
 
-import { FIRST_SEEN_LEDGER } from "@/changes/newThisWeek";
+import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { findCredential } from "@/jobs/credentials";
 import {
   MIN_INDEXABLE_COLLECTION_JOBS,
