@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
 const BUFFALO_NEIGHBORHOODS_SOURCE =
   "https://data.buffalony.gov/resource/ekfg-mtu8.geojson?$limit=100";
@@ -24,23 +25,34 @@ function isFeatureCollection(
   );
 }
 
-/** Five decimals is about one meter, well below what the map can draw. */
-function roundCoordinates(value: unknown): unknown {
-  if (typeof value === "number") {
-    return Math.round(value * 1e5) / 1e5;
-  }
-  return Array.isArray(value) ? value.map(roundCoordinates) : value;
-}
+type Coordinates = number | Coordinates[];
+
+const coordinatesSchema: z.ZodType<Coordinates> = z.lazy(() =>
+  z.union([z.number(), z.array(coordinatesSchema)]),
+);
 
 /** The map labels neighborhoods by name; the source's other fields go unused. */
-function projectFeature(feature: unknown) {
-  const { properties, geometry } = (feature ?? {}) as {
-    properties?: Record<string, unknown> | null;
-    geometry?: { type?: unknown; coordinates?: unknown } | null;
-  };
+const featureSchema = z.object({
+  properties: z.object({ nbhdname: z.string().nullish() }).nullish(),
+  geometry: z
+    .object({ type: z.string(), coordinates: coordinatesSchema })
+    .nullish(),
+});
+
+/** Five decimals is about one meter, well below what the map can draw. */
+function roundCoordinates(value: Coordinates): Coordinates {
+  return Array.isArray(value)
+    ? value.map(roundCoordinates)
+    : Math.round(value * 1e5) / 1e5;
+}
+
+function projectFeature({
+  properties,
+  geometry,
+}: z.infer<typeof featureSchema>) {
   return {
     type: "Feature",
-    properties: { nbhdname: properties?.["nbhdname"] ?? null },
+    properties: { nbhdname: properties?.nbhdname ?? null },
     geometry: geometry
       ? {
           type: geometry.type,
@@ -72,7 +84,10 @@ export async function GET(): Promise<NextResponse> {
     return NextResponse.json(
       {
         type: "FeatureCollection",
-        features: data.features.map(projectFeature),
+        features: data.features.flatMap((feature) => {
+          const parsed = featureSchema.safeParse(feature);
+          return parsed.success ? [projectFeature(parsed.data)] : [];
+        }),
       },
       {
         headers: {
