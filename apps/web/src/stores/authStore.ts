@@ -2,11 +2,9 @@ import type { StateCreator } from "zustand";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import { isFirebaseConfigured } from "../services/firebase";
-import { authService, type User } from "../services/firebaseAuth";
 import { logger } from "../utils/logger";
 
-import type { BuilderMode } from "@/types/domain";
+import type { BuilderMode, User } from "@/types/domain";
 
 interface AuthState {
   user: User | null;
@@ -38,12 +36,26 @@ interface AuthState {
   clearError: () => void;
 }
 
-function requireFirebase() {
-  if (!isFirebaseConfigured) {
+/**
+ * Firebase loads on first use so pages that only read auth state do not ship
+ * it in their initial bundle. Null means Firebase is not configured.
+ */
+async function loadAuthService() {
+  const [{ isFirebaseConfigured }, { authService }] = await Promise.all([
+    import("../services/firebase"),
+    import("../services/firebaseAuth"),
+  ]);
+  return isFirebaseConfigured ? authService : null;
+}
+
+async function requireAuthService() {
+  const authService = await loadAuthService();
+  if (!authService) {
     throw new Error(
       "Authentication requires Firebase configuration. Running in local mode.",
     );
   }
+  return authService;
 }
 
 const createAuthStore = () => {
@@ -69,7 +81,8 @@ const createAuthStore = () => {
         try {
           set({ loading: true });
 
-          if (!isFirebaseConfigured) {
+          const authService = await loadAuthService();
+          if (!authService) {
             set({
               loading: false,
               initialized: true,
@@ -170,7 +183,7 @@ const createAuthStore = () => {
     signIn: async (email, password) => {
       try {
         set({ submitting: true, error: null });
-        requireFirebase();
+        const authService = await requireAuthService();
         const user = await authService.signIn(email, password);
         set({ user, submitting: false });
       } catch (error: unknown) {
@@ -184,7 +197,7 @@ const createAuthStore = () => {
     signUp: async (email, password, profile) => {
       try {
         set({ submitting: true, error: null });
-        requireFirebase();
+        const authService = await requireAuthService();
         const user = await authService.register(email, password, profile);
         set({ user, submitting: false });
       } catch (error: unknown) {
@@ -199,7 +212,8 @@ const createAuthStore = () => {
       try {
         set({ submitting: true, error: null });
 
-        if (!isFirebaseConfigured) {
+        const authService = await loadAuthService();
+        if (!authService) {
           set({
             user: null,
             submitting: false,

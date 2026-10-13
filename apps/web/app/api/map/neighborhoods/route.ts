@@ -24,6 +24,32 @@ function isFeatureCollection(
   );
 }
 
+/** Five decimals is about one meter, well below what the map can draw. */
+function roundCoordinates(value: unknown): unknown {
+  if (typeof value === "number") {
+    return Math.round(value * 1e5) / 1e5;
+  }
+  return Array.isArray(value) ? value.map(roundCoordinates) : value;
+}
+
+/** The map labels neighborhoods by name; the source's other fields go unused. */
+function projectFeature(feature: unknown) {
+  const { properties, geometry } = (feature ?? {}) as {
+    properties?: Record<string, unknown> | null;
+    geometry?: { type?: unknown; coordinates?: unknown } | null;
+  };
+  return {
+    type: "Feature",
+    properties: { nbhdname: properties?.["nbhdname"] ?? null },
+    geometry: geometry
+      ? {
+          type: geometry.type,
+          coordinates: roundCoordinates(geometry.coordinates),
+        }
+      : null,
+  };
+}
+
 export async function GET(): Promise<NextResponse> {
   try {
     const response = await fetch(BUFFALO_NEIGHBORHOODS_SOURCE, {
@@ -43,13 +69,19 @@ export async function GET(): Promise<NextResponse> {
       });
     }
 
-    return NextResponse.json(data, {
-      headers: {
-        "Cache-Control":
-          "public, s-maxage=86400, stale-while-revalidate=604800",
-        "X-Data-Source": "Open Data Buffalo",
+    return NextResponse.json(
+      {
+        type: "FeatureCollection",
+        features: data.features.map(projectFeature),
       },
-    });
+      {
+        headers: {
+          "Cache-Control":
+            "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800",
+          "X-Data-Source": "Open Data Buffalo",
+        },
+      },
+    );
   } catch {
     return NextResponse.json(EMPTY_FEATURE_COLLECTION, {
       headers: { "Cache-Control": "no-store" },

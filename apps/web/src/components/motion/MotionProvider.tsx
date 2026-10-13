@@ -5,10 +5,13 @@
 
 "use client";
 
-import { LazyMotion, MotionConfig, domMax } from "motion/react";
+import { LazyMotion, MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 
 import { EASE } from "@/lib/animations";
+
+const loadFeatures = () =>
+  import("./features").then((module) => module.default);
 
 interface MotionProviderProps {
   children: ReactNode;
@@ -22,7 +25,7 @@ export function MotionProvider({ children }: MotionProviderProps) {
   // users. Note: transform/layout only — token opacity reduced paths still
   // come from each intent token's `.reduced` variant.
   return (
-    <LazyMotion features={domMax} strict>
+    <LazyMotion features={loadFeatures} strict>
       <MotionConfig
         reducedMotion="user"
         transition={{

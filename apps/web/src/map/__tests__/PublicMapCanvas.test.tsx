@@ -20,6 +20,7 @@ const maplibreMock = vi.hoisted(() => {
       properties?: MapFeatureProperties;
     }>;
     lngLat?: { lng: number; lat: number };
+    originalEvent?: Event;
   };
   type Listener = (payload?: MapEventPayload) => void;
   type MapSourceOptions = object;
@@ -468,12 +469,8 @@ describe("PublicMapCanvas", () => {
 
     act(() => map.emit("style.load"));
     expect(props.onReady).toHaveBeenCalledOnce();
-    expect(props.onViewportChange).toHaveBeenCalledWith({
-      west: -79,
-      south: 42.7,
-      east: -78.6,
-      north: 43.1,
-    });
+    act(() => map.emit("moveend", {}));
+    expect(props.onViewportChange).not.toHaveBeenCalled();
     expect(map.controls).toHaveLength(1);
     expect(map.sources.size).toBe(4);
     expect(map.layers.length).toBeGreaterThan(10);
@@ -521,8 +518,15 @@ describe("PublicMapCanvas", () => {
       map.emit("zoom");
     });
     expect(areaMarker).toHaveAttribute("data-close", "true");
-    act(() => map.emit("moveend"));
-    expect(props.onViewportChange).toHaveBeenCalledTimes(2);
+    act(() =>
+      map.emit("moveend", { originalEvent: new MouseEvent("mouseup") }),
+    );
+    expect(props.onViewportChange).toHaveBeenCalledExactlyOnceWith({
+      west: -79,
+      south: 42.7,
+      east: -78.6,
+      north: 43.1,
+    });
 
     rerender(
       <PublicMapCanvas

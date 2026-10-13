@@ -100,6 +100,16 @@ const nextConfig = {
   // framer-motion 12.x re-exports from motion-dom/motion-utils bare specifiers;
   // webpack can't resolve them without transpilation.
   transpilePackages: ["framer-motion", "motion-dom", "motion-utils"],
+  webpack(config) {
+    // `@/icons` is a pure re-export barrel. Marking it side-effect free lets
+    // webpack link each import to the one icon it names; otherwise every
+    // route, including the root error boundary, ships every icon in the app.
+    config.module.rules.push({
+      test: /[\\/]src[\\/]icons[\\/]index\.ts$/,
+      sideEffects: false,
+    });
+    return config;
+  },
   eslint: {
     // ESLint is run separately in CI; skip during Vercel build to unblock deploys.
     ignoreDuringBuilds: true,
