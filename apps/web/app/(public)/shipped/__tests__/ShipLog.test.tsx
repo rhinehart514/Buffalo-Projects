@@ -28,8 +28,14 @@ describe("ShipLog", () => {
   it("shows a ship with its ask and feedback", () => {
     render(<ShipLog initialShips={[ship]} currentWeek="2026-10-13" />);
     expect(screen.getByText("A class review site")).toBeInTheDocument();
-    expect(screen.getByText("Would you trust these reviews?")).toBeInTheDocument();
-    expect(screen.getByText("Put the workload score first.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Add feedback" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Would you trust these reviews?"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Put the workload score first."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Add feedback" }),
+    ).toBeInTheDocument();
   });
 });
