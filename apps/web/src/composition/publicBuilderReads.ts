@@ -19,11 +19,16 @@ import {
   type BuilderPrivacy,
 } from "@/domain/builderPrivacy";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
+import { listProfileCredits } from "@/projectEngagements/service";
 import {
   getBuilderProjects,
   getProjectById,
   isProjectVisibleOnBuilderPage,
 } from "@/projects/repository";
+import type { ShownSkill, SkillReader } from "@/projects/skills";
+import { shareSkillsRoom } from "@/projects/skills/readers";
+import { skillsService } from "@/projects/skills/server";
 import {
   hasActiveProjectShareToken,
   resolveVisibleProjectIds,
@@ -77,6 +82,9 @@ export interface PublicBuilderRecordProjection extends PublicBuilderIdentityProj
     Record<string, readonly PublicOwnerCredit[]>
   >;
   readonly hiddenProjectCount: number;
+  readonly shownSkills?: readonly ShownSkill[];
+  /** Organization credits on visible public Projects, rechecked at read time. */
+  readonly organizationCredits: readonly PublicEngagementCredit[];
 }
 
 export interface PublicProjectRecordProjection {
@@ -99,6 +107,9 @@ export interface PublicBuilderReadDependencies {
   getPublicWork: typeof getPublicWorkLog;
   getProjectWork: typeof getWorkEntries;
   getOwnerCredits: typeof getProjectOwnerCredits;
+  getShownSkills?: (uid: string, reader: SkillReader) => Promise<ShownSkill[]>;
+  shareRoom?: (builderId: string, readerId: string) => Promise<boolean>;
+  getOrganizationCredits: typeof listProfileCredits;
 }
 
 const DEFAULT_DEPENDENCIES: PublicBuilderReadDependencies = {
@@ -109,6 +120,9 @@ const DEFAULT_DEPENDENCIES: PublicBuilderReadDependencies = {
   getPublicWork: getPublicWorkLog,
   getProjectWork: getWorkEntries,
   getOwnerCredits: getProjectOwnerCredits,
+  getShownSkills: skillsService.readShownSkills,
+  shareRoom: shareSkillsRoom,
+  getOrganizationCredits: listProfileCredits,
 };
 
 function publicProfileToken(
@@ -205,6 +219,7 @@ async function fullBuilderRecordProjection(
     readonly handle: string;
     readonly token?: string;
     readonly siteUrl: string;
+    readonly readerUid?: string;
   },
   dependencies: PublicBuilderReadDependencies,
 ): Promise<PublicReadResult<PublicBuilderRecordProjection>> {
@@ -224,6 +239,36 @@ async function fullBuilderRecordProjection(
     const visibleVouches = vouches.filter((vouch) =>
       hasProjectScope(vouch.projectId, visibleIds),
     );
+    // Audience membership is checked from current records. It never grants access
+    // to private entries or to another project's evidence.
+    const memberProjectIds = new Set(
+      input.readerUid
+        ? projects
+            .filter(
+              (project) =>
+                project.builderId === input.readerUid ||
+                project.coOwnerIds?.includes(input.readerUid!) ||
+                project.collaboratorIds?.includes(input.readerUid!),
+            )
+            .map((project) => project.id)
+        : [],
+    );
+    const roomMember =
+      input.readerUid && dependencies.shareRoom
+        ? await dependencies
+            .shareRoom(builder.uid, input.readerUid)
+            .catch(() => false)
+        : false;
+    const skillReader: SkillReader = {
+      kind: "public",
+      visibleProjectIds: new Set([...visibleIds, ...memberProjectIds]),
+      community: memberProjectIds.size > 0 || roomMember,
+    };
+    const shownSkills =
+      (await dependencies
+        .getShownSkills?.(builder.uid, skillReader)
+        .catch(() => [])) ?? [];
+
     const credits = await Promise.all(
       visibleProjects
         .filter((project) => (project.coOwnerIds?.length ?? 0) > 0)
@@ -237,6 +282,21 @@ async function fullBuilderRecordProjection(
             ] as const,
         ),
     );
+    // Credits are additive: an outage drops them, never the profile.
+    let organizationCredits: readonly PublicEngagementCredit[] = [];
+    try {
+      organizationCredits = await dependencies.getOrganizationCredits(
+        visibleProjects
+          .filter((project) => project.privacy === "public")
+          .map((project) => ({
+            ownerId: project.builderId || builder.uid,
+            projectId: project.id,
+            projectPath: `/b/${encodeURIComponent(builder.handle)}/${encodeURIComponent(project.slug || project.id)}`,
+          })),
+      );
+    } catch (error) {
+      console.error("[profile] organization credits unavailable", error);
+    }
     const identity = identityProjection(
       builder,
       input,
@@ -246,6 +306,8 @@ async function fullBuilderRecordProjection(
       status: "found",
       value: {
         ...identity,
+        cacheScope: input.readerUid ? "private" : identity.cacheScope,
+        shownSkills,
         projects: toPublicClientProjects(visibleProjects),
         vouches: toPublicClientVouches(visibleVouches),
         workEntries: toPublicClientWorkEntries(workEntries),
@@ -253,6 +315,7 @@ async function fullBuilderRecordProjection(
           credits.filter(([, owners]) => owners.length > 0),
         ),
         hiddenProjectCount: projects.length - visibleProjects.length,
+        organizationCredits,
       },
     };
   } catch {
@@ -266,6 +329,7 @@ export async function resolvePublicBuilderRecord(
     readonly token?: string;
     readonly siteUrl: string;
     readonly mode: "identity" | "full";
+    readonly readerUid?: string;
   },
   dependencies: PublicBuilderReadDependencies = DEFAULT_DEPENDENCIES,
 ): Promise<
@@ -282,6 +346,13 @@ export async function resolvePublicBuilderRecord(
     return { status: "unavailable", cause: "identity" };
   }
   if (!builder) {
+    return { status: "not-found" };
+  }
+  const privacy = resolveBuilderPrivacy(builder.privacy);
+  if (
+    privacy === "private" ||
+    (privacy === "link" && !publicProfileToken(builder, input.token))
+  ) {
     return { status: "not-found" };
   }
   if (input.mode === "identity") {

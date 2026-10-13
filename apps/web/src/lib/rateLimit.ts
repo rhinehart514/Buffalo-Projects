@@ -19,6 +19,7 @@ import { logger } from "@/utils/logger";
 
 export type RateLimitClass =
   | "api.read" //   GET       → 120/min per uid
+  | "api.organization-invite" // 10/hour per owner + organization
   | "api.write" //  POST/PATCH/PUT/DELETE → 30/min per uid
   | "api.agent" //  agent invocations     → 10/min per uid
   | "api.oauth-callback" // 5/hour per uid
@@ -43,6 +44,11 @@ interface ClassConfig {
 
 const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.read": { limit: 120, window: "60 s", windowSeconds: 60 },
+  "api.organization-invite": {
+    limit: 10,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
   "api.write": { limit: 30, window: "60 s", windowSeconds: 60 },
   "api.agent": { limit: 10, window: "60 s", windowSeconds: 60 },
   "api.oauth-callback": { limit: 5, window: "3600 s", windowSeconds: 3600 },
@@ -104,10 +110,11 @@ function getRedis(): Redis | null {
 const limiterCache = new Map<RateLimitClass, Ratelimit | null>();
 
 /**
- * Public routes that create state or invoke a paid model cannot become
+ * Email invitations and public routes that create state or invoke a paid model cannot become
  * unlimited just because the distributed limiter is unavailable.
  */
 const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
+  "api.organization-invite",
   "api.vouch-public",
   "api.extract-public",
   "api.map-search-public",

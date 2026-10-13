@@ -2,7 +2,11 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
 import { createPublicMcpServer } from "./publicServer";
-import { assertPublicMcpOrigin, boundedPublicMcpRequest, PublicMcpRequestError } from "./requestSecurity";
+import {
+  assertPublicMcpOrigin,
+  boundedPublicMcpRequest,
+  PublicMcpRequestError,
+} from "./requestSecurity";
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 
@@ -12,9 +16,13 @@ const RESPONSE_HEADERS = {
 } as const;
 
 function failure(status: number, message: string): Response {
-  return Response.json({ jsonrpc: "2.0", error: { code: -32000, message }, id: null }, {
-    status, headers: RESPONSE_HEADERS,
-  });
+  return Response.json(
+    { jsonrpc: "2.0", error: { code: -32000, message }, id: null },
+    {
+      status,
+      headers: RESPONSE_HEADERS,
+    },
+  );
 }
 function methodNotAllowed(): Response {
   return failure(405, "Method not allowed.");
@@ -58,26 +66,50 @@ export async function handlePublicMcpRequest(
       headers.set(name, value);
     }
     return new Response(response.body, {
-      status: response.status, statusText: response.statusText, headers,
+      status: response.status,
+      statusText: response.statusText,
+      headers,
     });
   } finally {
     await server.close();
   }
 }
 
-function guardedMethodResponse(request: Request | undefined, options: boolean): Response {
+function guardedMethodResponse(
+  request: Request | undefined,
+  options: boolean,
+): Response {
   try {
     if (request) {
       assertPublicMcpOrigin(request);
     }
-    return options ? new Response(null, { status: 204, headers: { ...RESPONSE_HEADERS, Allow: "POST, OPTIONS" } }) : methodNotAllowed();
+    return options
+      ? new Response(null, {
+          status: 204,
+          headers: { ...RESPONSE_HEADERS, Allow: "POST, OPTIONS" },
+        })
+      : methodNotAllowed();
   } catch (error) {
     return error instanceof PublicMcpRequestError
       ? failure(error.status, error.message)
       : failure(503, "Public MCP is temporarily unavailable");
   }
 }
+/** A person who opens the server URL in a browser gets setup steps; MCP clients still get 405. */
+function wantsSetupPage(request: Request | undefined): request is Request {
+  const accept = request?.headers.get("Accept") ?? "";
+  return accept.includes("text/html") && !accept.includes("text/event-stream");
+}
 export function getPublicMcpResponse(request?: Request): Response {
+  if (wantsSetupPage(request) && request.headers.get("Origin") === null) {
+    return new Response(null, {
+      status: 303,
+      headers: {
+        ...RESPONSE_HEADERS,
+        Location: new URL("/chatgpt", request.url).toString(),
+      },
+    });
+  }
   return guardedMethodResponse(request, false);
 }
 export function deletePublicMcpResponse(request?: Request): Response {

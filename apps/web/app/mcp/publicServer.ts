@@ -5,6 +5,11 @@ import {
 } from "./publicNetwork";
 
 import {
+  registerDiscoveryAppResource,
+  registerDiscoveryAppTools,
+  type DiscoveryAppOptions,
+} from "@/adapters/mcp/discoveryApp";
+import {
   registerPublicBuildTools,
   type PublicBuildReader,
 } from "@/building/publicMcp";
@@ -21,16 +26,23 @@ import { registerJobsMcpTools } from "@/services/jobsMcpService";
 
 export interface PublicMcpServerOptions extends PublicNetworkMcpServerOptions {
   readonly events?: EventsMcpServerOptions;
+  readonly discoveryApp?: DiscoveryAppOptions;
   readonly building?: PublicBuildReader;
   readonly intelligence?: IntelligenceMcpOptions;
 }
 
 /** One public endpoint, composed from the owning modules' approved read projections. */
 export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
-  const { events, building, intelligence, ...networkOptions } = options;
+  const { events, building, intelligence, discoveryApp, ...networkOptions } =
+    options;
   const server = createPublicNetworkMcpServer(networkOptions);
   registerJobsMcpTools(server);
   registerEventsMcpTools(server, events);
+  registerDiscoveryAppResource(server);
+  registerDiscoveryAppTools(server, {
+    ...discoveryApp,
+    events: discoveryApp?.events ?? events,
+  });
   registerPublicBuildTools(server, building);
   registerIntelligenceTools(
     server,

@@ -2,6 +2,7 @@ import { ZodError } from "zod";
 
 import {
   authenticateOrganizationSubject,
+  organizationVerifiedEmailResponse,
   authorizedOrganization,
   mapOrganizationError,
   organizationRepository,
@@ -105,6 +106,12 @@ async function authorize(
   const subject = await dependencies.authenticate(request);
   if (!subject) {
     return { response: unauthorizedResponse() };
+  }
+  if (operation === "connect-source") {
+    const verification = organizationVerifiedEmailResponse(subject);
+    if (verification) {
+      return { response: verification };
+    }
   }
   try {
     const managed = await authorizedOrganization(

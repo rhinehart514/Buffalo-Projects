@@ -18,7 +18,7 @@ import {
   organizationFromSnapshot,
   parseGrantSnapshot,
 } from "./repository";
-import { OrganizationTeamError } from "./team";
+import { OrganizationTeamError, requireVerified } from "./team";
 
 import type { NetworkSubject } from "@/lib/networkAuth";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -77,6 +77,7 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
     subject: NetworkSubject,
     command: z.infer<typeof offeringCommandSchema>,
   ) {
+    requireVerified(subject);
     const root = ref(id);
     const offeringId = command.id ?? randomUUID();
     const target = root.collection("offerings").doc(offeringId);
@@ -86,7 +87,6 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
         .map((s) => parseGrantSnapshot(s, id))
         .filter((g) => g !== null);
       if (
-        !subject.emailVerified ||
         !organization ||
         !authorizeOrganizationOperation({
           actor: { subjectId: subject.uid, kind: "person" },

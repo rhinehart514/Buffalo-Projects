@@ -11,7 +11,16 @@ vi.mock("@/services/workEntryService", async (importOriginal) => ({
 
 import { PATCH } from "../route";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { updateWorkEntry, WorkEntryAccessError } from "@/services/workEntryService";
+import { scheduleSkillRefresh } from "@/projects/skills/server";
+import * as SkillsServer from "@/projects/skills/server";
+
+vi.spyOn(SkillsServer, "scheduleSkillRefresh").mockImplementation(
+  () => undefined,
+);
+import {
+  updateWorkEntry,
+  WorkEntryAccessError,
+} from "@/services/workEntryService";
 
 const context = { params: Promise.resolve({ entryId: "entry-1" }) };
 
@@ -26,7 +35,12 @@ function request(body: unknown) {
 describe("PATCH /api/builder/work-entries/[entryId]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: "builder-1" } as never);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({
+      uid: "builder-1",
+      email: null,
+      emailVerified: false,
+      isAdmin: false,
+    });
     vi.mocked(updateWorkEntry).mockResolvedValue(undefined);
   });
 
@@ -50,8 +64,13 @@ describe("PATCH /api/builder/work-entries/[entryId]", () => {
   });
 
   it("maps denied project authority without exposing a server error", async () => {
-    vi.mocked(updateWorkEntry).mockRejectedValue(new WorkEntryAccessError("Project unavailable", 404));
-    const response = await PATCH(request({ projectId: "other-project" }), context);
+    vi.mocked(updateWorkEntry).mockRejectedValue(
+      new WorkEntryAccessError("Project unavailable", 404),
+    );
+    const response = await PATCH(
+      request({ projectId: "other-project" }),
+      context,
+    );
     expect(response.status).toBe(404);
   });
 
@@ -62,5 +81,16 @@ describe("PATCH /api/builder/work-entries/[entryId]", () => {
     expect(updateWorkEntry).toHaveBeenCalledWith("builder-1", "entry-1", {
       projectId: null,
     });
+  });
+
+  it("re-reads the author's skills after a visibility change, and not after a failed write", async () => {
+    const response = await PATCH(request({ visibility: "private" }), context);
+    expect(response.status).toBe(200);
+    expect(scheduleSkillRefresh).toHaveBeenCalledWith("builder-1");
+
+    vi.mocked(scheduleSkillRefresh).mockClear();
+    vi.mocked(updateWorkEntry).mockRejectedValue({ code: 5 });
+    await PATCH(request({ visibility: "public" }), context);
+    expect(scheduleSkillRefresh).not.toHaveBeenCalled();
   });
 });

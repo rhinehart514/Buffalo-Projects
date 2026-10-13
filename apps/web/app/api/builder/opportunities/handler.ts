@@ -4,9 +4,12 @@ import type { Opportunities } from "@/jobs/projectMatchContract";
 import { matchJobs, type MatchSource } from "@/jobs/projectMatches";
 import { getPublicJobs } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import { matchShownSkills, reachableSkills } from "@/jobs/skillMatches";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { getBuilderProjects } from "@/projects/repository";
+import { projectListedSkills, type OwnSkillsView } from "@/projects/skills";
+import { skillsService } from "@/projects/skills/server";
 import { getBuilder } from "@/services/domainService";
 import type { BuilderReadModel, Project } from "@/types/domain";
 import { logger } from "@/utils/logger";
@@ -30,15 +33,19 @@ export interface OpportunitiesDependencies {
   readIntroduction: (uid: string) => Promise<IntroductionForMatching | null>;
   readProjects: (uid: string) => Promise<readonly ProjectForMatching[]>;
   readJobs: () => readonly PublishedJob[];
+  /** The caller's own Skills; matching reads only confirmed Shown skills. */
+  readSkills: (uid: string) => Promise<OwnSkillsView>;
   reportError: (cause: unknown) => void;
 }
 
 const liveDependencies: OpportunitiesDependencies = {
   enforceRateLimit: enforceApiRateLimit,
-  authenticate: (request) => verifyBuilderSubject(request, { requireBuilder: true }),
+  authenticate: (request) =>
+    verifyBuilderSubject(request, { requireBuilder: true }),
   readIntroduction: getBuilder,
   readProjects: getBuilderProjects,
   readJobs: getPublicJobs,
+  readSkills: (uid) => skillsService.readOwnSkills(uid),
   reportError: (cause) => logger.error("Error matching opportunities:", cause),
 };
 
@@ -67,12 +74,27 @@ function sourcesFor(
   return sources;
 }
 
+function projectListedByTag(
+  projects: readonly ProjectForMatching[],
+): Map<string, { id: string; title: string }> {
+  const listed = new Map<string, { id: string; title: string }>();
+  for (const project of projects) {
+    for (const tag of projectListedSkills(project)) {
+      if (!listed.has(tag)) {
+        listed.set(tag, { id: project.id, title: project.title });
+      }
+    }
+  }
+  return listed;
+}
+
 /**
  * GET /api/builder/opportunities
  *
- * Auth: Bearer ID token. Reads the caller's own projects and introduction
- * against the published jobs. Private to the caller: nothing is stored, shared,
- * or applied for.
+ * Auth: Bearer ID token. Reads the caller's own projects, introduction and
+ * Shown skills against the published jobs. Skill matches carry both quotes
+ * (the posting's and the caller's own line) and name required credentials
+ * plainly. Private to the caller: nothing is shared or applied for.
  */
 export async function handleOpportunities(
   request: Request,
@@ -92,15 +114,30 @@ export async function handleOpportunities(
   }
 
   try {
-    const [introduction, projects] = await Promise.all([
+    const [introduction, projects, skills] = await Promise.all([
       dependencies.readIntroduction(caller.uid),
       dependencies.readProjects(caller.uid),
+      dependencies.readSkills(caller.uid).catch((cause) => {
+        dependencies.reportError(cause);
+        return null;
+      }),
     ]);
     const jobs = dependencies.readJobs();
     const body: Opportunities = {
       matches: matchJobs(sourcesFor(introduction, projects), jobs),
       openings: jobs.length,
+      skillMatches: matchShownSkills(skills?.shown ?? [], jobs),
+      reachable: reachableSkills({
+        shown: (skills?.shown ?? []).map((skill) => skill.skill),
+        suggested: (skills?.suggested ?? []).map((skill) => skill.skill),
+        projectListed: projectListedByTag(projects),
+        jobs,
+      }),
+      shownSkills: skills?.shown.length ?? 0,
     };
+    if (new URL(request.url).searchParams.get("includeSkills") === "1") {
+      body.skills = skills;
+    }
     return NextResponse.json(body, { headers: NO_STORE });
   } catch (cause) {
     dependencies.reportError(cause);

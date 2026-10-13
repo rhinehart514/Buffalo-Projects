@@ -368,8 +368,11 @@ export function hydrateBuilderDocument(
   if (stored.scanIgnoreKeys) {
     builder.scanIgnoreKeys = stored.scanIgnoreKeys;
   }
-  if (stored.schoolName || legacySchoolName) {
-    builder.schoolName = stored.schoolName?.trim() || legacySchoolName;
+  if (stored.schoolName !== undefined) {
+    // An explicit empty canonical value records the Builder clearing affiliation.
+    builder.schoolName = stored.schoolName.trim();
+  } else if (legacySchoolName) {
+    builder.schoolName = legacySchoolName;
   }
   if (schoolResult.success) {
     builder.school = schoolResult.data;

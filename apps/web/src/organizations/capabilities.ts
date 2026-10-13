@@ -351,8 +351,10 @@ async function readPersistedOrganization(
   identifier: string,
   repository: OrganizationPublicRepository,
 ): Promise<OrganizationRecordV1 | null> {
+  // Canonical IDs such as requested-{hash} can also match the slug syntax.
+  // Keep slug precedence, then try the ID before treating the canonical store as a miss.
   return isLikelySlug(identifier)
-    ? repository.getBySlug(identifier)
+    ? ((await repository.getBySlug(identifier)) ?? repository.get(identifier))
     : repository.get(identifier);
 }
 
@@ -506,9 +508,10 @@ export async function findOrganization(
         ? (input as Record<string, unknown>)["idOrSlug"]
         : input;
     const identifier = requiredIdentifier(candidate);
-    const organization = isLikelySlug(identifier)
-      ? await repository.getBySlug(identifier)
-      : await repository.get(identifier);
+    const organization = await readPersistedOrganization(
+      identifier,
+      repository,
+    );
     const publicOrganization =
       organization ??
       findDerivedPublicOrganization(identifier, {

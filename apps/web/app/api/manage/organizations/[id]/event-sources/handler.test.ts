@@ -227,3 +227,26 @@ describe("organizer event source routes", () => {
     expect(await other.store.listPending()).toEqual([]);
   });
 });
+
+describe("event source verified-email boundary", () => {
+  it("allows reads but rejects unverified preview and submission before spending the reader budget", async () => {
+    const { handlers, store, limited } = await harness({
+      ...owner,
+      emailVerified: false,
+    });
+    expect(
+      (
+        await handlers.GET(
+          new Request("https://example.org/event-sources"),
+          context,
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (await handlers.PREVIEW(post({ url: EVENTS_URL }), context)).status,
+    ).toBe(403);
+    expect((await handlers.POST(submission(), context)).status).toBe(403);
+    expect(limited).toEqual([]);
+    expect(await store.listForOrganization("organization:one")).toEqual([]);
+  });
+});

@@ -8,6 +8,7 @@ import {
   normalizeBuilderWebUrl,
 } from "@/domain/builderUrlSafety";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
+import { suggestHandle } from "@/lib/handle";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import {
   BuilderIdentityError,
@@ -202,15 +203,17 @@ const builderCreateBodySchema = z.object({
   handle: z.string().optional(),
   projectTitle: z.string().optional(),
   projectDescription: z.string().optional(),
-  artifact: z.object({
-    type: z.string().optional(),
-    title: z.string().optional(),
-    description: z.string().optional(),
-    imageUrl: z.string().optional(),
-    sourceUrl: z.string().optional(),
-    rawInput: z.string().optional(),
-    metadata: z.object({ topics: z.array(z.string()).optional() }).optional(),
-  }).optional(),
+  artifact: z
+    .object({
+      type: z.string().optional(),
+      title: z.string().optional(),
+      description: z.string().optional(),
+      imageUrl: z.string().optional(),
+      sourceUrl: z.string().optional(),
+      rawInput: z.string().optional(),
+      metadata: z.object({ topics: z.array(z.string()).optional() }).optional(),
+    })
+    .optional(),
   track: z.string().optional(),
   mode: z.string().optional(),
   tags: z.array(z.string()).optional(),
@@ -246,7 +249,8 @@ async function createFirstWorkEntryFromArtifact(args: {
 }
 
 export async function GET(request: Request) {
-  const decoded = (await verifyBuilderSubject(request)) ?? (await verifyApiKey(request));
+  const decoded =
+    (await verifyBuilderSubject(request)) ?? (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -274,9 +278,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const parsed = builderCreateBodySchema.safeParse(await request.json().catch(() => null));
+  const parsed = builderCreateBodySchema.safeParse(
+    await request.json().catch(() => null),
+  );
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid builder data" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid builder data" },
+      { status: 400 },
+    );
   }
 
   try {
@@ -620,7 +629,14 @@ export async function PUT(request: Request) {
           { status: 400 },
         );
       }
-      requestedHandle = body["handle"];
+      // Resubmitting the current handle (for example from /join) is not an
+      // identity transition and must not block other profile fields.
+      if (
+        !existing.handle ||
+        suggestHandle(body["handle"]) !== existing.handle
+      ) {
+        requestedHandle = body["handle"];
+      }
     }
 
     // ── Tags (string array, max 10) ─────────────────────────────────
@@ -718,7 +734,7 @@ export async function PUT(request: Request) {
         !validThemes.includes(body["theme"] as (typeof validThemes)[number])
       ) {
         return NextResponse.json(
-          { error: "theme must be one of: midnight, graphite, lake" },
+          { error: "theme must be one of: midnight, graphite, lake, indigo" },
           { status: 400 },
         );
       }

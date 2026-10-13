@@ -3,6 +3,7 @@ import { z, ZodError } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { scheduleSkillRefresh } from "@/projects/skills/server";
 import { getBuilder } from "@/services/domainService";
 import {
   getWorkEntries,
@@ -177,6 +178,7 @@ export async function POST(request: Request) {
     // echo the live page URL — "logged · live at /b/<handle>" — instead of a
     // bare success. The page is the payoff; surface where it landed.
     const builder = await getBuilder(decoded.uid);
+    scheduleSkillRefresh(decoded.uid);
 
     return NextResponse.json(
       { entry, handle: builder?.handle ?? null },

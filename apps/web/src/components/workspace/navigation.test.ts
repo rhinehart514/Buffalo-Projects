@@ -4,8 +4,10 @@ import { workspaceSection } from "./navigation";
 describe("shared workspace destinations", () => {
   it.each([
     ["/app", "work"],
-    ["/app/project-1", "work"],
-    ["/app/private", "work"],
+    ["/app/projects", "projects"],
+    ["/app/projects/new", "projects"],
+    ["/app/project-1", "projects"],
+    ["/app/private", "projects"],
     ["/app/profile", "profile"],
     ["/app/profile-preview", "profile"],
     ["/app/settings", "settings"],

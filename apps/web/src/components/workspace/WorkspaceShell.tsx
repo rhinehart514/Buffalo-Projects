@@ -32,6 +32,7 @@ import {
 import {
   Buildings,
   Home,
+  FolderOpen,
   LogOut,
   Map,
   MapPin,
@@ -46,6 +47,7 @@ import { useAuthStore } from "@/stores/authStore";
 
 const icons = {
   profile: UserRound,
+  projects: FolderOpen,
   work: Home,
   overview: Home,
   organization: Buildings,
@@ -185,6 +187,9 @@ function SidebarContents({ onNavigate }: { onNavigate?: () => void }) {
             ) : (
               <>
                 {navLink("work")}
+                {navLink("projects")}
+                {navLink("profile")}
+                {navLink("settings")}
                 <Link href="/" className={styles["link"]} onClick={navigate}>
                   <Map size={20} aria-hidden />
                   <span>Explore Buffalo</span>

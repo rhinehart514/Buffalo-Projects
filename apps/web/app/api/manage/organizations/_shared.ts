@@ -23,6 +23,7 @@ import {
   OrganizationRepositoryError,
   type OrganizationRepository,
 } from "@/organizations/repository";
+import { requireVerified, OrganizationTeamError } from "@/organizations/team";
 
 const httpUrlSchema = z
   .string()
@@ -112,6 +113,21 @@ export async function authenticateOrganizationSubject(
   request: Request,
 ): Promise<NetworkSubject | null> {
   return verifyNetworkSubject(request);
+}
+
+/** Share the team mutation email gate without changing private read access. */
+export function organizationVerifiedEmailResponse(
+  subject: NetworkSubject,
+): Response | null {
+  try {
+    requireVerified(subject);
+    return null;
+  } catch (error) {
+    if (error instanceof OrganizationTeamError) {
+      return privateJson({ error: error.message }, error.status);
+    }
+    throw error;
+  }
 }
 
 function normalizedIdentifier(identifier: string): string | null {

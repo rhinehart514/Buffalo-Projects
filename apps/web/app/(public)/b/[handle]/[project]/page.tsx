@@ -6,6 +6,8 @@ import { ProjectPage } from "./ProjectPage";
 
 import { resolvePublicProjectRecord } from "@/composition/publicBuilderReads";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
+import { listProjectCreditsForHandle } from "@/projectEngagements/service";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
@@ -131,6 +133,16 @@ export default async function ProjectDetailPage({
     routeToken,
   } = result.value;
 
+  // Only public Projects carry Organization credit; link-only pages show none.
+  let credits: PublicEngagementCredit[] = [];
+  if (project.privacy === "public") {
+    try {
+      credits = await listProjectCreditsForHandle(handle, project.id);
+    } catch (error) {
+      // Credits are additive; the Project page renders without them.
+      console.error("[projects] organization credits unavailable", error);
+    }
+  }
   const siteUrl = getSiteUrl();
   const authorProfileUrl = builderHref ? `${siteUrl}${builderHref}` : undefined;
   const jsonLd = {
@@ -157,6 +169,7 @@ export default async function ProjectDetailPage({
       <ProjectPage
         builder={builder}
         project={project}
+        credits={credits}
         vouches={[...vouches]}
         workEntries={[...workEntries]}
         handle={handle}

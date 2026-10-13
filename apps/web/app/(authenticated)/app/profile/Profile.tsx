@@ -14,7 +14,9 @@ import { z } from "zod";
 
 import { ProfileModal } from "../components/ProfileModal";
 
+import { BuffaloHasThis } from "./BuffaloHasThis";
 import styles from "./Profile.module.css";
+import { ShownInYourWork, type RunSkillCommand } from "./ShownInYourWork";
 
 import { CohortTicket } from "@/components/public/cohort/CohortTicket";
 import { useCohortRoom } from "@/components/public/cohort/useCohortMembership";
@@ -26,11 +28,27 @@ import {
   opportunitiesResponseSchema,
   type Opportunities,
 } from "@/jobs/projectMatchContract";
-import { clientRequest } from "@/lib/clientRequest";
+import { clientRequest, ClientRequestError } from "@/lib/clientRequest";
 import {
   BUILDER_CHANGED_EVENT,
   PROJECTS_CHANGED_EVENT,
 } from "@/lib/projectEvents";
+import {
+  briefMatchesResponseSchema,
+  type BriefMatch,
+} from "@/organizations/briefMatchContract";
+import {
+  engagementRoleLabels,
+  engagementSchema,
+  type ProjectEngagement,
+} from "@/projectEngagements/contracts";
+import { isCreditedState, isPubliclyCredited } from "@/projectEngagements/core";
+import {
+  ownSkillsViewSchema,
+  skillLabel,
+  type OwnSkillsView,
+  type SkillCommand,
+} from "@/projects/skills";
 import { useAuthStore } from "@/stores/authStore";
 
 /** The introduction fields this page shows, decoded from `/api/builder`. */
@@ -47,10 +65,57 @@ const builderResponseSchema = z.object({
 export type Introduction = z.infer<typeof introductionSchema>;
 type Project = z.infer<typeof projectsResponseSchema>["projects"][number];
 
+const engagementsResponseSchema = z.object({
+  engagements: z.array(engagementSchema),
+});
+
 export interface ProfileData {
   builder: Introduction | null;
   projects: Project[];
   opportunities: Opportunities | null;
+  briefs?: BriefMatch[] | null;
+  /** The caller's own Skills; null when they couldn't load. */
+  skills: OwnSkillsView | null;
+  /** Organization engagements on Projects you own or co-own. */
+  engagements?: ProjectEngagement[];
+}
+
+/**
+ * Where your credited work lives: one read covers Projects stored under you;
+ * each co-owned Project is read on its own, so the server checks your access.
+ */
+export function engagementReads(
+  uid: string,
+  projects: ReadonlyArray<Pick<Project, "id" | "builderId">>,
+): string[] {
+  return [
+    "/api/building/engagements",
+    ...projects
+      .filter((project) => project.builderId !== uid)
+      .map(
+        (project) =>
+          `/api/building/engagements?${new URLSearchParams({
+            ownerId: project.builderId,
+            projectId: project.id,
+          }).toString()}`,
+      ),
+  ];
+}
+
+async function loadEngagements(
+  uid: string,
+  projects: Project[],
+): Promise<ProjectEngagement[]> {
+  const lists = await Promise.all(
+    engagementReads(uid, projects).map((path) =>
+      read(path, engagementsResponseSchema)
+        .then((result) => result.engagements)
+        // One unreadable Project hides only its own credits.
+        .catch(() => []),
+    ),
+  );
+  const byId = new Map(lists.flat().map((record) => [record.id, record]));
+  return [...byId.values()];
 }
 
 export type ProfileState =
@@ -67,19 +132,45 @@ async function read<Schema extends z.ZodType>(
   );
 }
 
-async function loadProfile(): Promise<ProfileData> {
+async function loadProfile(uid: string): Promise<ProfileData> {
   const { builder } = await read("/api/builder", builderResponseSchema);
   if (!builder) {
-    return { builder: null, projects: [], opportunities: null };
+    return { builder: null, projects: [], opportunities: null, skills: null };
   }
-  const [{ projects }, opportunities] = await Promise.all([
+  const [{ projects }, opportunities, briefs] = await Promise.all([
     read("/api/builder/projects", projectsResponseSchema),
-    // Opportunities are extra: the page stands without them.
-    read("/api/builder/opportunities", opportunitiesResponseSchema).catch(
-      () => null,
-    ),
+    // Opportunities and skills are extra: the page stands without them.
+    readOpportunities(true).catch(() => null),
+    read("/api/builder/briefs", briefMatchesResponseSchema)
+      .then((body) => body.matches)
+      .catch(() => null),
   ]);
-  return { builder, projects, opportunities };
+  const engagements = await loadEngagements(uid, projects);
+  return {
+    engagements,
+    builder,
+    projects,
+    opportunities,
+    briefs,
+    skills: opportunities?.skills ?? null,
+  };
+}
+
+function readOpportunities(includeSkills = false): Promise<Opportunities> {
+  return read(
+    `/api/builder/opportunities${includeSkills ? "?includeSkills=1" : ""}`,
+    opportunitiesResponseSchema,
+  );
+}
+
+async function sendSkillCommand(command: SkillCommand): Promise<OwnSkillsView> {
+  return ownSkillsViewSchema.parse(
+    await clientRequest<unknown>("/api/builder/skills", {
+      method: "POST",
+      body: JSON.stringify(command),
+      signal: AbortSignal.timeout(20000),
+    }),
+  );
 }
 
 /**
@@ -100,7 +191,7 @@ export function Profile() {
       return;
     }
     let live = true;
-    void loadProfile()
+    void loadProfile(uid)
       .then((data) => live && setState({ status: "ready", data }))
       .catch(
         () =>
@@ -124,10 +215,71 @@ export function Profile() {
     };
   }, []);
 
+  const runSkillCommand: RunSkillCommand = async (command) => {
+    try {
+      const skills = await sendSkillCommand(command);
+      setState((current) =>
+        current.status === "ready"
+          ? { status: "ready", data: { ...current.data, skills } }
+          : current,
+      );
+      if (command.action === "dismiss") {
+        toast(
+          `Removed. We won’t suggest ${skillLabel(command.skill)} from this entry again.`,
+          {
+            action: {
+              label: "Undo",
+              onClick: () =>
+                void runSkillCommand({
+                  action: "undismiss",
+                  skill: command.skill,
+                  entryId: command.entryId,
+                }),
+            },
+          },
+        );
+      }
+      // A confirmed or removed skill changes what matches; refresh quietly.
+      void readOpportunities()
+        .then((opportunities) =>
+          setState((current) =>
+            current.status === "ready"
+              ? { status: "ready", data: { ...current.data, opportunities } }
+              : current,
+          ),
+        )
+        .catch(() => undefined);
+      void read("/api/builder/briefs", briefMatchesResponseSchema)
+        .then(({ matches: briefs }) =>
+          setState((current) =>
+            current.status === "ready"
+              ? { status: "ready", data: { ...current.data, briefs } }
+              : current,
+          ),
+        )
+        .catch(() =>
+          setState((current) =>
+            current.status === "ready"
+              ? { status: "ready", data: { ...current.data, briefs: null } }
+              : current,
+          ),
+        );
+      return true;
+    } catch (cause) {
+      toast.error(
+        cause instanceof ClientRequestError
+          ? cause.message
+          : "Couldn’t save that. Try again.",
+      );
+      return false;
+    }
+  };
+
   return (
     <>
       <ProfileView
         state={state}
+        onSkillCommand={runSkillCommand}
         room={room}
         ticket={<CohortTicket onNavigate={() => undefined} />}
         editButton={editButton}
@@ -151,8 +303,10 @@ export function ProfileView({
   editButton,
   onEdit,
   onRetry,
+  onSkillCommand = () => Promise.resolve(false),
 }: {
   state: ProfileState;
+  onSkillCommand?: RunSkillCommand;
   room: CohortRoom | null;
   ticket: ReactNode;
   editButton?: RefObject<HTMLButtonElement | null>;
@@ -174,7 +328,14 @@ export function ProfileView({
       </div>
     );
   }
-  const { builder, projects, opportunities } = state.data;
+  const {
+    builder,
+    projects,
+    opportunities,
+    skills,
+    briefs,
+    engagements = [],
+  } = state.data;
   if (!builder) {
     return (
       <div className={styles["page"]}>
@@ -190,10 +351,28 @@ export function ProfileView({
     <div className={styles["page"]}>
       <header className={styles["hero"]}>
         <Identity builder={builder} editButton={editButton} onEdit={onEdit} />
-        <Room room={room} ticket={ticket} />
       </header>
+      <section className={styles["section"]} aria-labelledby="proof-heading">
+        <div className={styles["sectionHead"]}>
+          <h2 id="proof-heading">Proof</h2>
+        </div>
+        <OrganizationCredits engagements={engagements} projects={projects} />
+        <ShownInYourWork skills={skills} onCommand={onSkillCommand} />
+      </section>
       <Projects projects={projects} />
-      <AlreadyInBuffalo opportunities={opportunities} />
+      <BuffaloHasThis
+        opportunities={opportunities}
+        briefs={briefs ?? null}
+        onRetry={onRetry}
+      />
+      <section className={styles["section"]} aria-labelledby="room-heading">
+        <div className={styles["sectionHead"]}>
+          <h2 id="room-heading">Room</h2>
+        </div>
+        <div className={styles["roomSection"]}>
+          <Room room={room} ticket={ticket} />
+        </div>
+      </section>
     </div>
   );
 }
@@ -252,6 +431,9 @@ function Identity({
         </Button>
         <Link className={styles["textLink"]} href="/app/profile-preview">
           See it as others do <ArrowUpRight size={16} aria-hidden />
+        </Link>
+        <Link className={styles["textLink"]} href="/app/profile/vouches">
+          Your vouches <ArrowRight size={16} aria-hidden />
         </Link>
       </div>
     </div>
@@ -367,59 +549,80 @@ function Projects({ projects }: { projects: Project[] }) {
   );
 }
 
-function AlreadyInBuffalo({
-  opportunities,
+function creditStatus(
+  engagement: ProjectEngagement,
+  project: Project | undefined,
+): string {
+  if (!engagement.credit.builder) {
+    return "Hidden: you turned off public credit.";
+  }
+  if (!engagement.credit.organization) {
+    return `Not shown: ${engagement.organizationName} hasn’t agreed to show it.`;
+  }
+  if (project?.privacy !== "public") {
+    return "Shown once this project is public.";
+  }
+  return isPubliclyCredited(engagement)
+    ? "Both sides agreed. Shown while the organization and source profile stay public."
+    : "Not shown yet.";
+}
+
+/** The top rung of your proof: Organizations that accepted or confirmed your work. */
+function OrganizationCredits({
+  engagements,
+  projects,
 }: {
-  opportunities: Opportunities | null;
+  engagements: ProjectEngagement[];
+  projects: Project[];
 }) {
-  if (!opportunities) {
+  const credited = engagements.filter(isCreditedState);
+  if (credited.length === 0) {
     return null;
   }
-  const { matches, openings } = opportunities;
+  const projectKey = (ownerId: string, projectId: string) =>
+    `${ownerId}/${projectId}`;
+  const byKey = new Map(
+    projects.map((project) => [
+      projectKey(project.builderId, project.id),
+      project,
+    ]),
+  );
   return (
-    <section className={styles["section"]} aria-labelledby="buffalo-heading">
+    <section
+      className={styles["section"]}
+      aria-labelledby="organizations-heading"
+    >
       <div className={styles["sectionHead"]}>
         <div>
-          <h2 id="buffalo-heading">Already in Buffalo</h2>
+          <h3 id="organizations-heading">Organizations</h3>
           <p>
-            Openings that fit your work, read from the jobs Buffalo Projects
-            already publishes. Only you see these, and each one links to its
-            source.
+            Work an organization accepted or confirmed. Each line appears on
+            your public profile while you and the organization both choose to
+            show it.
           </p>
         </div>
       </div>
       <ul className={styles["grid"]}>
-        {matches.map((match) => (
-          <li key={match.path}>
-            <Link href={match.path} className={styles["opening"]}>
-              <small>{match.kind}</small>
-              <h3>{match.jobTitle}</h3>
-              <span>
-                {match.employer} · {match.location}
-              </span>
+        {credited.map((engagement) => (
+          <li key={engagement.id}>
+            <Link
+              href={`/app/${engagement.projectId}`}
+              className={styles["opening"]}
+            >
+              <small>{engagementRoleLabels[engagement.role]}</small>
+              <h4>{engagement.organizationName}</h4>
+              <span>{engagement.projectTitle}</span>
               <p className={styles["because"]}>
-                For {match.projectTitle} — shares “{match.because.join(", ")}”
+                {creditStatus(
+                  engagement,
+                  byKey.get(
+                    projectKey(engagement.ownerId, engagement.projectId),
+                  ),
+                )}
               </p>
             </Link>
           </li>
         ))}
-        {matches.length === 0 ? (
-          <li className={styles["nothing"]}>
-            <p>
-              Nothing fits closely yet. Say what a project is looking for, or
-              add skills to your profile, and this fills in.
-            </p>
-          </li>
-        ) : null}
-        <li>
-          <Link href="/jobs" className={styles["openings"]}>
-            <strong>{openings}</strong>
-            <span>openings listed in Buffalo right now</span>
-            <span className={styles["textLink"]}>
-              Browse jobs <ArrowRight size={16} aria-hidden />
-            </span>
-          </Link>
-        </li>
       </ul>
     </section>
   );

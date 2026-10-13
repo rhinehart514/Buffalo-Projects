@@ -15,6 +15,10 @@ import {
   parseOrganizationInvitation,
 } from "./contracts";
 import {
+  sendOrganizationInvitationEmail,
+  type InvitationEmailDelivery,
+} from "./invitationEmail";
+import {
   authorizeOrganizationOperation,
   isOrganizationGrantActive,
 } from "./policy";
@@ -26,6 +30,7 @@ import {
 } from "./repository";
 
 import type { NetworkSubject } from "@/lib/networkAuth";
+import { checkRateLimit } from "@/lib/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const roleSchema = z.enum(["owner", "steward", "viewer"]);
@@ -35,6 +40,17 @@ export const teamCommandSchema = z.discriminatedUnion("action", [
       action: z.literal("invite"),
       email: z.string().trim().email().max(320),
       role: roleSchema,
+      expectedRevision: z.number().int().nonnegative(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("resend-invitation"),
+      invitationId: z
+        .string()
+        .min(1)
+        .max(200)
+        .regex(/^[^/]+$/),
       expectedRevision: z.number().int().nonnegative(),
     })
     .strict(),
@@ -100,7 +116,7 @@ function matchesToken(token: string, hash: string) {
   const b = Buffer.from(hash);
   return a.length === b.length && timingSafeEqual(a, b);
 }
-function requireVerified(subject: NetworkSubject) {
+export function requireVerified(subject: NetworkSubject) {
   if (!subject.emailVerified || !subject.email) {
     throw new OrganizationTeamError(
       "Verify your email before managing organization access.",
@@ -118,7 +134,6 @@ export function createOrganizationTeam(db: Firestore = adminDb) {
     return db.collection(ORGANIZATIONS_COLLECTION).doc(id);
   }
   async function read(organizationId: string, subject: NetworkSubject) {
-    requireVerified(subject);
     const ref = orgRef(organizationId);
     return db.runTransaction(async (tx) => {
       const snapshot = await tx.get(ref);
@@ -136,12 +151,14 @@ export function createOrganizationTeam(db: Firestore = adminDb) {
       if (!organization || !decision.allowed) {
         throw new OrganizationTeamError("Organization unavailable.", 404);
       }
-      const canManage = authorizeOrganizationOperation({
+      const managesGrants = authorizeOrganizationOperation({
         actor: { subjectId: subject.uid, kind: "person" },
         organizationId,
         grants,
         operation: "manage-grants",
       }).allowed;
+      const canManage =
+        managesGrants && subject.emailVerified && Boolean(subject.email);
       const invitations = canManage
         ? (await tx.get(ref.collection("invitations"))).docs.map((s) =>
             redactOrganizationInvitation(
@@ -161,12 +178,35 @@ export function createOrganizationTeam(db: Firestore = adminDb) {
     organizationId: string,
     subject: NetworkSubject,
     command: z.infer<typeof teamCommandSchema>,
-  ) {
+  ): Promise<{
+    revision: number;
+    invitation?: ReturnType<typeof redactOrganizationInvitation>;
+    token?: string;
+    emailDelivery?: InvitationEmailDelivery;
+  }> {
     requireVerified(subject);
     const ref = orgRef(organizationId);
-    const token = randomBytes(32).toString("base64url");
+    const createsInvitation =
+      command.action === "invite" || command.action === "resend-invitation";
+    if (createsInvitation) {
+      const limit = await checkRateLimit(
+        "api.organization-invite",
+        `${subject.uid}:${organizationId}`,
+      );
+      if (!limit.allowed) {
+        throw new OrganizationTeamError(
+          limit.unavailable
+            ? "Invitation protection is temporarily unavailable. Try again later."
+            : "Too many invitations. Try again later.",
+          limit.unavailable ? 503 : 429,
+        );
+      }
+    }
+    const token = createsInvitation
+      ? randomBytes(32).toString("base64url")
+      : "";
     const invitationId = randomUUID();
-    return db.runTransaction(async (tx) => {
+    const committed = await db.runTransaction(async (tx) => {
       const organization = organizationFromSnapshot(await tx.get(ref));
       const grantSnapshots = await tx.get(ref.collection("grants"));
       const grants = grantSnapshots.docs
@@ -191,39 +231,74 @@ export function createOrganizationTeam(db: Firestore = adminDb) {
       }
       const now = new Date().toISOString();
       let invitation;
-      if (command.action === "invite") {
-        if (command.email.toLowerCase() === subject.email) {
+      if (
+        command.action === "invite" ||
+        command.action === "resend-invitation"
+      ) {
+        // Read everything before any writes: resend rotates both records atomically.
+        const pending = await tx.get(ref.collection("invitations"));
+        const invitations = pending.docs
+          .map((s) => parseInvitationSnapshot(s, organizationId))
+          .filter((i) => i !== null);
+        const previous =
+          command.action === "resend-invitation"
+            ? invitations.find((i) => i.id === command.invitationId)
+            : null;
+        if (command.action === "resend-invitation") {
+          if (!previous) {
+            throw new OrganizationTeamError("Invitation unavailable.", 404);
+          }
+          if (
+            previous.state !== "pending" ||
+            Date.parse(previous.expiresAt) <= Date.now()
+          ) {
+            throw new OrganizationTeamError(
+              "This invitation is no longer pending.",
+              409,
+            );
+          }
+        }
+        const email = (
+          command.action === "invite" ? command.email : previous!.invitedAddress
+        ).toLowerCase();
+        const role =
+          command.action === "invite" ? command.role : previous!.intendedRole;
+        if (email === subject.email!.toLowerCase()) {
           throw new OrganizationTeamError(
             "You already belong to this organization.",
             400,
           );
         }
-        const pending = await tx.get(ref.collection("invitations"));
         if (
-          pending.docs.some((s) => {
-            const i = parseInvitationSnapshot(s, organizationId);
-            return (
-              i &&
-              i.invitedAddress.toLowerCase() === command.email.toLowerCase() &&
+          invitations.some(
+            (i) =>
+              i.id !== previous?.id &&
+              i.invitedAddress.toLowerCase() === email &&
               i.state === "pending" &&
-              Date.parse(i.expiresAt) > Date.now()
-            );
-          })
+              Date.parse(i.expiresAt) > Date.now(),
+          )
         ) {
           throw new OrganizationTeamError(
             "An invitation for this email is already pending. Cancel it before creating another.",
             409,
           );
         }
+        if (previous) {
+          tx.update(ref.collection("invitations").doc(previous.id), {
+            state: "revoked",
+            updatedAt: now,
+            revision: previous.revision + 1,
+          });
+        }
         invitation = parseOrganizationInvitation({
           schemaVersion: 1,
           id: invitationId,
           organizationId,
-          intendedRole: command.role,
-          invitedAddress: command.email.toLowerCase(),
+          intendedRole: role,
+          invitedAddress: email,
           inviterId: subject.uid,
           tokenHash: digest(token),
-          expiresAt: new Date(Date.now() + 7 * 86400000).toISOString(),
+          expiresAt: new Date(Date.parse(now) + 7 * 86400000).toISOString(),
           acceptedSubjectId: null,
           state: "pending",
           createdAt: now,
@@ -302,12 +377,25 @@ export function createOrganizationTeam(db: Firestore = adminDb) {
         },
       );
       return {
+        organizationName: organization.displayName,
         revision: organization.revision + 1,
         ...(invitation
           ? { invitation: redactOrganizationInvitation(invitation), token }
           : {}),
       };
     });
+    const { organizationName, ...result } = committed;
+    // Firestore may retry the callback. Send exactly once, after the commit.
+    if (result.invitation && result.token) {
+      const emailDelivery = await sendOrganizationInvitationEmail({
+        organizationName,
+        invitation: result.invitation,
+        token: result.token,
+        inviterEmail: subject.email!,
+      });
+      return { ...result, emailDelivery };
+    }
+    return result;
   }
   async function invitation(
     organizationId: string,

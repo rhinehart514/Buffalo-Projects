@@ -4,14 +4,17 @@ import {
   OrganizationCapabilityError,
   type FindOrganizationResult,
 } from "@/organizations/capabilities";
+import { organizationPublicJsonSchema } from "@/organizations/publicJson";
+import { listOrganizationCredits } from "@/projectEngagements/service";
 
 const IDENTIFIER_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,199}$/u;
-const CACHE_CONTROL =
-  "public, max-age=60, s-maxage=300, stale-while-revalidate=3600";
+// Credit consent and public source visibility must be checked for every read.
+const CACHE_CONTROL = "no-store";
 
 export interface PublicOrganizationHandlerDependencies {
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The injected capability validates raw route input before resolution.
   findOrganization: (input: unknown) => Promise<FindOrganizationResult>;
+  readCredits?: typeof listOrganizationCredits;
 }
 
 function errorResponse(
@@ -37,6 +40,7 @@ function errorResponse(
  */
 export function createPublicOrganizationHandler({
   findOrganization,
+  readCredits = listOrganizationCredits,
 }: PublicOrganizationHandlerDependencies) {
   return async function getPublicOrganization(
     idOrSlug: string,
@@ -56,7 +60,14 @@ export function createPublicOrganizationHandler({
       if (!result.found || !result.projection) {
         return errorResponse("Organization not found", 404);
       }
-      return NextResponse.json(result.projection, {
+      const organizationCredits = await readCredits(
+        result.projection.organization.id,
+      );
+      const body = organizationPublicJsonSchema.parse({
+        ...result.projection,
+        organizationCredits,
+      });
+      return NextResponse.json(body, {
         headers: {
           "Cache-Control": CACHE_CONTROL,
           "X-Content-Type-Options": "nosniff",

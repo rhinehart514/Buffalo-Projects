@@ -1,5 +1,6 @@
 import {
   authenticateOrganizationSubject,
+  organizationVerifiedEmailResponse,
   authorizedOrganization,
   organizationRepository,
 } from "../../_shared";
@@ -46,5 +47,12 @@ export async function PUT(
   request: Request,
   { params }: Context,
 ): Promise<Response> {
+  const subject = await authenticateOrganizationSubject(request);
+  if (subject) {
+    const verification = organizationVerifiedEmailResponse(subject);
+    if (verification) {
+      return verification;
+    }
+  }
   return handlers.PUT(request, (await params).id);
 }

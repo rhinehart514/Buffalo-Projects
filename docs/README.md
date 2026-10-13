@@ -9,6 +9,7 @@
 | [Buffalo intelligence](intelligence/README.md) | What is implemented in discovery, judgments, private intentions and watches? |
 | [Codebase map](architecture/codebase.md) | Where does behavior live, and what is actually connected? |
 | [Public MCP](architecture/public-mcp.md) | Which endpoint should a client use, and what can it do? |
+| [Projects and Organizations](design/project-organizations.md) | How does an Organization ask for, support, use or confirm a builder's Project, and when is that credited publicly? |
 | [Ship or open](runbooks/ship-or-open.md) | What qualifies for the weekly obligation without exposing others' work? |
 | [Release](runbooks/release.md) | What must pass before a change is live? |
 | [September 21 verification](releases/2026-09-21/verification.md) | What was inspected or executed during this change? |

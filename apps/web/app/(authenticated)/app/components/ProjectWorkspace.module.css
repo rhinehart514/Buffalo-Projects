@@ -115,7 +115,27 @@
   padding-top: 32px;
 }
 .viewTabs {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px;
   margin-bottom: 32px;
+}
+.viewTabs [data-slot="tabs-indicator"] {
+  display: none;
+}
+.viewTabs [data-slot="tabs-trigger"] {
+  min-height: 44px;
+}
+.viewTabs [data-active] {
+  background: var(--bp-signal-surface);
+}
+.viewPanel h2 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
 }
 .viewPanel {
   border-top: 1px solid hsl(var(--border));
@@ -328,10 +348,7 @@
   gap: 32px;
 }
 .ask {
-  padding: 24px;
-  border: 1px solid hsl(var(--primary) / 0.2);
-  background: hsl(var(--primary) / 0.04);
-  border-radius: 24px;
+  max-width: 65ch;
 }
 .ask p {
   margin-top: 16px;
@@ -375,6 +392,16 @@
 }
 .contextSection nav > a:hover {
   color: hsl(var(--primary));
+}
+.shareLink {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.shareLink button {
+  justify-self: start;
 }
 .sharingActions {
   display: flex;

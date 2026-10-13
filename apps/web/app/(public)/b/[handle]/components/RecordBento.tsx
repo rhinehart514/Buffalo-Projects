@@ -7,6 +7,7 @@ import { Link } from "next-view-transitions";
 import { useEffect, useState } from "react";
 
 import { formatDisplayName } from "./builderPageHelpers";
+import { OrganizationCreditsTile } from "./OrganizationCreditsTile";
 import { ProofLedgerCard, type ProofLedgerGroup } from "./ProofLedgerCard";
 import type {
   PublicBuilderClient,
@@ -19,6 +20,7 @@ import {
   type RecordCardStatus,
   type RecordEvidenceEntry,
 } from "./RecordCard";
+import { ShownSkillsTile } from "./ShownSkillsTile";
 import { StatCard } from "./StatCard";
 
 import { BentoTile } from "@/components/composition/Bento";
@@ -38,8 +40,13 @@ import {
 } from "@/icons";
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
+import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
+import type { ShownSkill } from "@/projects/skills";
 interface RecordBentoProps {
   builder: PublicBuilderClient;
+  shownSkills?: readonly ShownSkill[];
+  /** Preview uses the saved public projection without a viewer-specific request. */
+  preview?: boolean;
   handle: string;
   token?: string;
   featuredProject: PublicProjectClient | null;
@@ -53,10 +60,14 @@ interface RecordBentoProps {
   githubStats?: PublicGitHubStats;
   /** Request-time clock, threaded so relative labels don't freeze at SSR. */
   nowMs: number;
+  /** Organization credits both sides agreed to show. */
+  organizationCredits?: readonly PublicEngagementCredit[];
 }
 
 export function RecordBento({
   builder,
+  shownSkills = [],
+  preview = false,
   handle,
   token,
   featuredProject,
@@ -67,6 +78,7 @@ export function RecordBento({
   workEntryCount,
   githubStats,
   nowMs,
+  organizationCredits = [],
 }: RecordBentoProps) {
   const reduce = useReducedMotion() ?? false;
   const aboutLine = strongLine(builder.bio, 24);
@@ -95,13 +107,6 @@ export function RecordBento({
     : ANIMATIONS.variants.staggerContainer;
   const itemVariants = reduce ? undefined : staggerSettle;
 
-  const hasContext = Boolean(
-    aboutLine ||
-    ledgerVouches.length ||
-    links.length ||
-    (!githubFocal && hasGithubSignal),
-  );
-
   return (
     <m.section
       className="relative space-y-10 md:space-y-12"
@@ -122,45 +127,90 @@ export function RecordBento({
           nowMs={nowMs}
         />
       </m.div>
-      <div
-        className={cn(
-          "grid items-start gap-10 md:gap-12",
-          hasContext && !isSparse && "lg:grid-cols-[minmax(0,1fr)_280px]",
-        )}
-      >
-        <div
-          className={cn(
-            "min-w-0 space-y-8",
-            isSparse && !githubFocal && "hidden",
-          )}
+      {aboutLine || links.length > 0 ? (
+        <m.div
+          variants={itemVariants}
+          className="grid min-w-0 gap-8 sm:grid-cols-2"
         >
-          {featuredProject ? (
-            <m.div variants={itemVariants} className="min-w-0">
-              <div className="mb-4 flex items-center justify-between gap-4">
-                <h2 className="text-sm font-medium text-foreground">
-                  Selected work
-                </h2>
-                <span className="text-xs tabular-nums text-foreground-secondary">
-                  {projectCount} {projectCount === 1 ? "project" : "projects"}
-                </span>
-              </div>
-              <FeaturedRecord
-                project={featuredProject}
-                handle={handle}
-                token={token}
-                nowMs={nowMs}
-              />
-            </m.div>
-          ) : githubFocal && cadence ? (
-            <m.div variants={itemVariants}>
+          {aboutLine ? (
+            <section aria-labelledby="public-about-heading">
+              <h2
+                id="public-about-heading"
+                className="text-sm font-medium text-foreground"
+              >
+                About
+              </h2>
+              <p className="mt-3 max-w-[70ch] break-words text-sm leading-7 text-foreground-secondary">
+                {aboutLine}
+              </p>
+            </section>
+          ) : null}
+          {links.length > 0 ? <LinksTile links={links} /> : null}
+        </m.div>
+      ) : null}
+      <m.section
+        variants={itemVariants}
+        aria-labelledby="public-proof-heading"
+        className="space-y-8 border-t border-border pt-8"
+      >
+        <h2
+          id="public-proof-heading"
+          className="text-xl font-semibold text-foreground"
+        >
+          Proof
+        </h2>
+        <ShownSkillsTile
+          skills={shownSkills}
+          handle={handle}
+          token={token}
+          preview={preview}
+          headingLevel={3}
+        />
+        <div className="grid min-w-0 gap-8 sm:grid-cols-2">
+          <OrganizationCreditsTile
+            credits={organizationCredits}
+            token={token}
+            headingLevel={3}
+          />
+          {ledgerVouches.length > 0 ? (
+            <VouchLedger vouches={ledgerVouches} />
+          ) : null}
+          {cadence && cadence.total > 0 ? (
+            githubFocal ? (
               <GithubShipFocal cadence={cadence} builder={builder} />
-            </m.div>
+            ) : (
+              <CadenceTile cadence={cadence} />
+            )
+          ) : null}
+        </div>
+      </m.section>
+      {!isSparse ? (
+        <m.section
+          variants={itemVariants}
+          aria-labelledby="public-projects-heading"
+          className="min-w-0 space-y-8 border-t border-border pt-8"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <h2
+              id="public-projects-heading"
+              className="text-xl font-semibold text-foreground"
+            >
+              Projects
+            </h2>
+            <span className="text-xs tabular-nums text-foreground-secondary">
+              {projectCount} {projectCount === 1 ? "project" : "projects"}
+            </span>
+          </div>
+          {featuredProject ? (
+            <FeaturedRecord
+              project={featuredProject}
+              handle={handle}
+              token={token}
+              nowMs={nowMs}
+            />
           ) : null}
           {otherProjects.length > 0 ? (
-            <m.div
-              variants={itemVariants}
-              className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 [&>*]:min-w-0 [&>*]:col-span-1"
-            >
+            <div className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 [&>*]:min-w-0 [&>*]:col-span-1">
               {otherProjects.map((project) => (
                 <ProjectRecord
                   key={project.id}
@@ -170,36 +220,10 @@ export function RecordBento({
                   nowMs={nowMs}
                 />
               ))}
-            </m.div>
+            </div>
           ) : null}
-        </div>
-        {hasContext ? (
-          <m.aside
-            variants={itemVariants}
-            aria-label="About and connections"
-            className={cn(
-              "grid min-w-0 gap-8 [&>*]:min-w-0 [&>*]:col-span-1",
-              isSparse ? "sm:grid-cols-2" : "lg:sticky lg:top-24",
-            )}
-          >
-            {aboutLine ? (
-              <section>
-                <h2 className="text-sm font-medium text-foreground">About</h2>
-                <p className="mt-3 break-words text-sm leading-7 text-foreground-secondary">
-                  {aboutLine}
-                </p>
-              </section>
-            ) : null}
-            {links.length > 0 ? <LinksTile links={links} /> : null}
-            {ledgerVouches.length > 0 ? (
-              <VouchLedger vouches={ledgerVouches} />
-            ) : null}
-            {!githubFocal && cadence && cadence.total > 0 ? (
-              <CadenceTile cadence={cadence} />
-            ) : null}
-          </m.aside>
-        ) : null}
-      </div>
+        </m.section>
+      ) : null}
       {isSparse ? (
         <m.div variants={itemVariants}>
           <OwnerPublishPrompt handle={handle} hasAnyProof={sparseHasAnyProof} />
@@ -502,60 +526,83 @@ function VouchLedger({ vouches }: { vouches: readonly PublicVouchClient[] }) {
 // OWNER PUBLISH PROMPT — wired into the live body, client-gated on handle
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-function OwnerPublishPrompt({
+/** A signed-in viewer who can mint an ID token, or null when signed out. */
+interface OwnerAuthUser {
+  getIdToken: () => Promise<string>;
+}
+
+/** Attach an auth listener; resolves to its detach function. */
+export type SubscribeToOwnerAuth = (
+  onUser: (user: OwnerAuthUser | null) => void,
+) => Promise<() => void>;
+
+const subscribeToFirebaseAuth: SubscribeToOwnerAuth = async (onUser) => {
+  const { getAuth, onAuthStateChanged } = await import("firebase/auth");
+  return onAuthStateChanged(getAuth(), onUser);
+};
+
+export function OwnerPublishPrompt({
   handle,
   hasAnyProof,
+  subscribeToAuth = subscribeToFirebaseAuth,
 }: {
   handle: string;
   hasAnyProof: boolean;
+  subscribeToAuth?: SubscribeToOwnerAuth;
 }) {
   const [isOwner, setIsOwner] = useState(false);
 
   useEffect(() => {
     let active = true;
-    void import("firebase/auth")
-      .then(({ getAuth, onAuthStateChanged }) => {
-        const auth = getAuth();
-        const unsub = onAuthStateChanged(auth, (user) => {
-          if (!user) {
-            if (active) {
-              setIsOwner(false);
-            }
+    let unsubscribe: (() => void) | undefined;
+    void subscribeToAuth((user) => {
+      if (!user) {
+        if (active) {
+          setIsOwner(false);
+        }
+        return;
+      }
+      void user
+        .getIdToken()
+        .then((token) =>
+          fetch("/api/builder", {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+        )
+        .then(async (response) => {
+          if (!response.ok || !active) {
             return;
           }
-          void user
-            .getIdToken()
-            .then((token) =>
-              fetch("/api/builder", {
-                headers: { Authorization: `Bearer ${token}` },
-              }),
-            )
-            .then(async (response) => {
-              if (!response.ok || !active) {
-                return;
-              }
-              const data = (await response.json()) as {
-                builder?: { handle?: string } | null;
-              };
-              if (active) {
-                setIsOwner(data.builder?.handle === handle);
-              }
-            })
-            .catch(() => {
-              if (active) {
-                setIsOwner(false);
-              }
-            });
+          const data = (await response.json()) as {
+            builder?: { handle?: string } | null;
+          };
+          if (active) {
+            setIsOwner(data.builder?.handle === handle);
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setIsOwner(false);
+          }
         });
-        return unsub;
+    })
+      .then((detach) => {
+        // The listener attaches after an async import. If the prompt unmounted
+        // first, detach now; otherwise keep it for the effect cleanup.
+        if (active) {
+          unsubscribe = detach;
+        } else {
+          detach();
+        }
       })
       .catch(() => {
         // Firebase not initialized — stay hidden.
       });
     return () => {
       active = false;
+      unsubscribe?.();
     };
-  }, [handle]);
+  }, [handle, subscribeToAuth]);
 
   if (!isOwner) {
     return null;

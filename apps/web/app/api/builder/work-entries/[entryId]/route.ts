@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z, ZodError } from "zod";
 
 import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { scheduleSkillRefresh } from "@/projects/skills/server";
 import {
   WorkEntryAccessError,
   deleteWorkEntry,
@@ -41,6 +42,7 @@ async function handle(
 
   try {
     await updateWorkEntry(decoded.uid, entryId, updates);
+    scheduleSkillRefresh(decoded.uid);
     return NextResponse.json({ ok: true });
   } catch (error) {
     if (error instanceof WorkEntryAccessError) {
@@ -95,5 +97,6 @@ export async function DELETE(
     }
     throw error;
   }
+  scheduleSkillRefresh(decoded.uid);
   return new NextResponse(null, { status: 204 });
 }

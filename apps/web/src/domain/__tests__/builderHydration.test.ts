@@ -68,6 +68,23 @@ describe("hydrateBuilderDocument", () => {
     expect(builder.lastActiveAt).toEqual(new Date(0));
   });
 
+  it("keeps an explicitly cleared affiliation empty after a legacy school record", () => {
+    const legacy = { name: "Legacy Owner", school: "University at Buffalo" };
+    expect(hydrateBuilderDocument("legacy-owner", legacy).schoolName).toBe(
+      "University at Buffalo",
+    );
+    expect(
+      hydrateBuilderDocument("legacy-owner", { ...legacy, schoolName: "" })
+        .schoolName,
+    ).toBe("");
+    expect(
+      hydrateBuilderDocument("legacy-owner", {
+        ...legacy,
+        schoolName: " Daemen ",
+      }).schoolName,
+    ).toBe("Daemen");
+  });
+
   it("migrates the retired indigo profile theme to lake blue", () => {
     const builder = hydrateBuilderDocument("legacy-theme-owner", {
       name: "Legacy Theme Owner",

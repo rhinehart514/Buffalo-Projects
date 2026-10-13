@@ -1,0 +1,94 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+
+import styles from "./ChatGPT.module.css";
+import { CopyUrl } from "./CopyUrl";
+
+const SITE_URL = "https://buffaloprojects.com";
+const SERVER_URL = `${SITE_URL}/mcp`;
+const DESCRIPTION =
+  "Add Buffalo Projects to ChatGPT and ask for current Buffalo and Western New York jobs and events, with links to the original postings.";
+
+export const metadata: Metadata = {
+  title: { absolute: "Add Buffalo Projects to ChatGPT" },
+  description: DESCRIPTION,
+  alternates: { canonical: `${SITE_URL}/chatgpt` },
+};
+
+const PROMPTS = [
+  "Find Buffalo jobs that do not require a degree and disclose pay.",
+  "Find upcoming Buffalo events where I can meet other builders.",
+  "Help me compare public Buffalo opportunities for someone interested in manufacturing.",
+];
+
+export default function ChatGPTPage() {
+  return (
+    <article className={`bp-system ${styles["page"]}`}>
+      <header className={styles["header"]}>
+        <Image
+          src="/brand/buffalo-projects-rocket.svg"
+          alt=""
+          width={72}
+          height={77}
+          priority
+        />
+        <p className="eyebrow">Buffalo Projects for ChatGPT</p>
+        <h1 className={styles["title"]}>Ask ChatGPT what’s open in Buffalo.</h1>
+        <p className={styles["introduction"]}>
+          Find current jobs and events across Buffalo and Western New York
+          without leaving ChatGPT. Results link to the original posting. It’s
+          free and needs no Buffalo Projects account.
+        </p>
+      </header>
+
+      <section aria-labelledby="add-steps" className={styles["section"]}>
+        <h2 id="add-steps">Add it in about a minute</h2>
+        <ol className={styles["steps"]}>
+          <li>
+            Open{" "}
+            <a
+              href="https://chatgpt.com/plugins"
+              target="_blank"
+              rel="noreferrer"
+            >
+              ChatGPT Plugins
+            </a>
+            , select <strong>+</strong>, then{" "}
+            <strong>Add custom MCP server</strong>.
+          </li>
+          <li>
+            Name it <strong>Buffalo Projects</strong> and paste this server URL:
+            <CopyUrl value={SERVER_URL} />
+          </li>
+          <li>Leave authentication off. It reads public listings only.</li>
+          <li>
+            Confirm the warning, then select <strong>Create as a plugin</strong>
+            .
+          </li>
+          <li>
+            Start a new chat, type <strong>@</strong>, and choose{" "}
+            <strong>Buffalo Projects</strong>.
+          </li>
+        </ol>
+        <p className={styles["note"]}>
+          Some work and school accounts turn off custom servers. If you don’t
+          see the option, ask your workspace admin.
+        </p>
+      </section>
+
+      <section aria-labelledby="try-prompts" className={styles["section"]}>
+        <h2 id="try-prompts">Then try asking</h2>
+        <ul className={styles["prompts"]}>
+          {PROMPTS.map((prompt) => (
+            <li key={prompt}>“{prompt}”</li>
+          ))}
+        </ul>
+        <p className={styles["note"]}>
+          Buffalo Projects only reads public jobs and events. It never applies,
+          registers, or contacts anyone for you. Employers and organizers decide
+          who gets in.
+        </p>
+      </section>
+    </article>
+  );
+}

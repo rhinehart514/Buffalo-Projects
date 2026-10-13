@@ -1,5 +1,6 @@
 import {
   authenticateOrganizationSubject,
+  organizationVerifiedEmailResponse,
   authoredFields,
   authorizedOrganization,
   capabilitiesForOrganization,
@@ -68,6 +69,10 @@ export async function PATCH(
   const subject = await authenticateOrganizationSubject(request);
   if (!subject) {
     return unauthorizedResponse();
+  }
+  const verification = organizationVerifiedEmailResponse(subject);
+  if (verification) {
+    return verification;
   }
 
   let command: ReturnType<typeof organizationUpdateCommandSchema.parse>;

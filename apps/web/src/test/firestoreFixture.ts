@@ -3,7 +3,11 @@ import type { DocumentData, Firestore } from "firebase-admin/firestore";
 interface QueryState {
   readonly path?: string;
   readonly group?: string;
-  readonly filters: readonly { field: string; value: string }[];
+  readonly filters: readonly {
+    field: string;
+    operator: string;
+    value: string;
+  }[];
   readonly order?: { field: string; direction: string };
   readonly limit?: number;
 }
@@ -69,9 +73,16 @@ export function createFirestoreFixture() {
         return path.startsWith(prefix) && !remainder.includes("/");
       });
       paths = paths.filter((path) =>
-        state.filters.every(
-          ({ field, value }) => values.get(path)?.[field] === value,
-        ),
+        state.filters.every(({ field, operator, value }) => {
+          const actual = values.get(path)?.[field];
+          if (operator === "==") {
+            return actual === value;
+          }
+          if (operator === "array-contains") {
+            return Array.isArray(actual) && actual.includes(value);
+          }
+          throw new Error(`Unsupported fixture query operator: ${operator}`);
+        }),
       );
       if (state.order) {
         const { field, direction } = state.order;
@@ -89,8 +100,11 @@ export function createFirestoreFixture() {
     };
     return {
       get,
-      where: (field: string, _operator: string, value: string) =>
-        query({ ...state, filters: [...state.filters, { field, value }] }),
+      where: (field: string, operator: string, value: string) =>
+        query({
+          ...state,
+          filters: [...state.filters, { field, operator, value }],
+        }),
       orderBy: (field: string, direction: string) =>
         query({ ...state, order: { field, direction } }),
       limit: (limit: number) => query({ ...state, limit }),

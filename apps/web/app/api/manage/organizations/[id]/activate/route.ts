@@ -1,5 +1,6 @@
 import {
   authenticateOrganizationSubject,
+  organizationVerifiedEmailResponse,
   authoredFields,
   authorizedOrganization,
   invalidateOrganizationProjection,
@@ -34,6 +35,10 @@ export async function POST(
   const subject = await authenticateOrganizationSubject(request);
   if (!subject) {
     return unauthorizedResponse();
+  }
+  const verification = organizationVerifiedEmailResponse(subject);
+  if (verification) {
+    return verification;
   }
 
   let command: ReturnType<typeof organizationUpdateCommandSchema.parse>;
