@@ -16,10 +16,8 @@ export function dependencies(request?: Request): ShippedDependencies {
     enforceRateLimit: (incoming: Request) =>
       enforce("api.shipped-public", ipIdentifier(incoming)),
     listShips,
-    addShip: (submission: Parameters<typeof addShip>[0]) => addShip(submission),
-    addFeedback: (submission: Parameters<typeof addFeedback>[0]) =>
-      addFeedback(submission),
-    reportError: (message: string, cause: Error | string) =>
-      logger.error(message, cause),
+    addShip,
+    addFeedback,
+    reportError: logger.error,
   };
 }
