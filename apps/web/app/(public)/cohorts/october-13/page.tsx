@@ -10,6 +10,7 @@ import { ESSAY } from "./why/essay";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { flapDate, monthDay, nightTime, nextNight } from "@/incubator/night";
+import { openingNightPhase } from "@/incubator/openingNight";
 import {
   WEEKLY_COHORT_NIGHT,
   buffaloToday,
@@ -46,6 +47,7 @@ export const metadata: Metadata = {
 };
 
 const NIGHTS_SHOWN = 8;
+const OPEN_HOUSE_PATH = `${WEEKLY_COHORT_NIGHT.path}/open-house`;
 
 const { hours, place, address, day, cost } = WEEKLY_COHORT_NIGHT;
 
@@ -140,6 +142,12 @@ export default function October13Page() {
                   Add to calendar
                 </ButtonLink>
               </div>
+              {openingNightPhase() && (
+                <Link className={styles["textLink"]} href={OPEN_HOUSE_PATH}>
+                  Opening night open house: schedule and parking{" "}
+                  <span aria-hidden="true">→</span>
+                </Link>
+              )}
             </div>
           </div>
         </div>

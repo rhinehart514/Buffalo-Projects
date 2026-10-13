@@ -1,0 +1,148 @@
+/* Opening night as one page: the four times people ask about and the parking
+   map. Same type and rules as the October 13 page; the print
+   sheet in /places/469-franklin follows the same order. */
+.openHouse {
+  --park: var(--bp-success);
+  --accessible: var(--signal);
+
+  padding-bottom: clamp(3rem, 6cqi, 5rem);
+}
+
+.openHouse :where(ol, ul, figure) {
+  margin: 0;
+  padding: 0;
+}
+
+.hero {
+  padding-block: clamp(3rem, 7cqi, 5rem) clamp(2rem, 4cqi, 3rem);
+}
+
+.eyebrow {
+  color: var(--signal);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.headline {
+  margin-top: 1rem;
+  font-size: clamp(3.5rem, 13cqi, 9rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+}
+
+.lead {
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 2.5rem clamp(2rem, 5cqi, 4rem);
+  align-items: start;
+}
+
+/* Schedule: one heavy rule over each time. */
+.schedule {
+  display: grid;
+  list-style: none;
+}
+
+.schedule li {
+  display: grid;
+  gap: 0.375rem;
+  padding-block: 0.875rem 1.25rem;
+  border-top: 2px solid var(--ink);
+}
+
+.time {
+  font-size: clamp(2.75rem, 7cqi, 4.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.schedule p {
+  max-width: 24rem;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+/* Parking */
+.map img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.875rem;
+}
+
+.legend {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+  list-style: none;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mark {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 0.375rem;
+  background: var(--ink);
+}
+
+.mark[data-mark="park"] {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--park);
+}
+
+.mark[data-mark="accessible"] {
+  background: var(--accessible);
+}
+
+.directions {
+  margin-top: 1.25rem;
+  font-size: 1rem;
+}
+
+.foot {
+  margin-top: clamp(3rem, 6cqi, 4.5rem);
+}
+
+.footRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  font-size: 1rem;
+}
+
+@container (max-width: 44rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .footRow {
+    display: none;
+  }
+}
