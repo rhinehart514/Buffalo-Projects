@@ -2,8 +2,8 @@
    map. Same type and rules as the October 13 page; the print
    sheet in /places/469-franklin follows the same order. */
 .openHouse {
-  --park: #2d6e46;
-  --accessible: #0a6fcb;
+  --park: var(--bp-success);
+  --accessible: var(--signal);
 
   padding-bottom: clamp(3rem, 6cqi, 5rem);
 }
