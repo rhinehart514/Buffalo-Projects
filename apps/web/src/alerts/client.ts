@@ -8,6 +8,17 @@ import {
 
 const errorSchema = z.object({ error: z.string() });
 
+/** A refused alerts request; 409 means the saved-search limit is reached. */
+export class AlertsRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "AlertsRequestError";
+  }
+}
+
 /** GET or PUT /api/alerts as the signed-in person. */
 export async function alertsRequest(
   mutation?: AlertsMutation,
@@ -32,10 +43,11 @@ export async function alertsRequest(
   const data: unknown = await response.json();
   if (!response.ok) {
     const parsed = errorSchema.safeParse(data);
-    throw new Error(
+    throw new AlertsRequestError(
       parsed.success
         ? parsed.data.error
         : "Could not save your alerts. Try again.",
+      response.status,
     );
   }
   return AlertsViewSchema.parse(data);

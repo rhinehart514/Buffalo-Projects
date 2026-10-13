@@ -15,6 +15,10 @@ const headers = { "Cache-Control": "private, no-store" };
 const json = (data: AlertsView | { error: string }, status = 200) =>
   NextResponse.json(data, { status, headers });
 
+const sameQuery = (left: string, right: string) =>
+  left.trim().replace(/\s+/gu, " ").toLowerCase() ===
+  right.trim().replace(/\s+/gu, " ").toLowerCase();
+
 interface AlertsDependencies {
   /** The signed-in Builder's uid, or null. */
   viewer: (request: Request) => Promise<string | null>;
@@ -87,6 +91,13 @@ export function createAlertsHandlers({
           frequency: body.frequency,
           savedEventAlerts: body.savedEventAlerts,
         });
+      } else if (
+        // Saving the same words again (say, after signing in) keeps one alert.
+        (await store.listSearches(uid)).some((search) =>
+          sameQuery(search.query, body.query),
+        )
+      ) {
+        return json(await view(uid));
       } else {
         const { intent, mode } = await interpret(body.query, uid);
         const requested = intent.requestedLayers.filter(
