@@ -691,4 +691,74 @@ describe("Findly search collector", () => {
     expect(result.status).toBe("partial");
     expect(result.failures[0]?.message).toContain("3 of 4");
   });
+
+  it("fails the listing when the response omits totalHits", async () => {
+    const fetcher: CollectorFetcher = async () =>
+      textResponse(JSON.stringify({ searchResults: [] }));
+
+    const result = await collectFindlyJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("failed");
+    expect(result.failures[0]).toMatchObject({
+      kind: "listing",
+      code: "invalid_response",
+    });
+    expect(result.truncated).toBe(false);
+  });
+
+  it("records a fetch failure without claiming truncation", async () => {
+    const fetcher: CollectorFetcher = async () => {
+      throw new Error("offline");
+    };
+
+    const result = await collectFindlyJobsResult(config, { fetcher });
+
+    expect(result.failures).toHaveLength(1);
+    expect(result.truncated).toBe(false);
+    expect(result.evidence).toEqual({ sourceTotal: null, outOfScopeCount: 0 });
+  });
+
+  it("skips malformed and repeated rows and keeps every region without a filter", async () => {
+    const [first, internal, florida] = findlySearchResults;
+    const { fetcher } = findlyFetcher(
+      [[first, { job: { title: "No id" } }, first, internal, florida]],
+      4,
+    );
+
+    const result = await collectFindlyJobsResult(
+      { ...config, regions: undefined, query: undefined },
+      { fetcher },
+    );
+
+    // The internal posting is still out of scope; Florida is now kept.
+    expect(result.jobs.map((job) => job.location.region)).toEqual(["NY", "FL"]);
+    expect(result.evidence).toEqual({ sourceTotal: 4, outOfScopeCount: 1 });
+    expect(result.failures[0]?.message).toContain("3 of 4");
+  });
+
+  it("stops at maxPages and reports the unread pages", async () => {
+    const { fetcher, urls } = findlyFetcher(
+      findlySearchResults.map((row) => [row]),
+      3,
+    );
+
+    const result = await collectFindlyJobsResult(
+      { ...config, maxPages: 1 },
+      { fetcher },
+    );
+
+    expect(urls).toHaveLength(1);
+    expect(result.truncated).toBe(true);
+    expect(result.failures[0]?.code).toBe("truncated");
+  });
+
+  it("falls back to the numeric id when a row has no ref", async () => {
+    const [first] = findlySearchResults;
+    const job = { ...(first?.job ?? {}), ref: null, id: 777 };
+    const { fetcher } = findlyFetcher([[{ job }]], 1);
+
+    const result = await collectFindlyJobsResult(config, { fetcher });
+
+    expect(result.jobs[0]?.externalId).toBe("777");
+  });
 });

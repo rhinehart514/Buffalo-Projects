@@ -1,6 +1,17 @@
+import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
-import { loadOccupationCases, runOccupationEval } from "../occupationEval";
+import {
+  JOB_OCCUPATION_FIXTURE_DIR,
+  loadOccupationCases,
+  runOccupationEval,
+} from "../occupationEval";
+
+import { fileExtractionCache } from "@/services/groundedExtraction";
+import { jevCacheKey, type JevRunner } from "@/services/jev";
 
 describe("O*NET occupation eval", () => {
   it("covers thirty labeled postings, tech and not", () => {
@@ -32,5 +43,35 @@ describe("O*NET occupation eval", () => {
         cases: [{ ...first!, description: "Changed description" }],
       }),
     ).rejects.toThrow(/No Jev recording/);
+  });
+
+  it("re-records every case in live mode", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "occupation-eval-"));
+    try {
+      cpSync(
+        join(JOB_OCCUPATION_FIXTURE_DIR, "postings"),
+        join(directory, "postings"),
+        { recursive: true },
+      );
+      // A stand-in for Jev that answers from the committed recordings.
+      const recorded = fileExtractionCache(
+        join(JOB_OCCUPATION_FIXTURE_DIR, "recordings"),
+      );
+      const run = (async (request) => ({
+        answers: await recorded.read(jevCacheKey(request)),
+        usage: { input_tokens: 1, output_tokens: 1 },
+      })) as JevRunner;
+
+      const result = await runOccupationEval({ directory, run });
+
+      expect(result.stats.calls).toBeGreaterThan(0);
+      expect(result.stats.cacheHits).toBe(0);
+      expect(result.rawAccuracy).toBeGreaterThanOrEqual(0.85);
+      const rewritten = join(directory, "recordings");
+      expect(existsSync(rewritten)).toBe(true);
+      expect(readdirSync(rewritten).length).toBeGreaterThan(0);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 });
