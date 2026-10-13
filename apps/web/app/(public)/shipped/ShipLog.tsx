@@ -8,6 +8,8 @@ import o13 from "../cohorts/october-13/October13.module.css";
 
 import styles from "./Shipped.module.css";
 
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { flapDate, longDate } from "@/incubator/night";
 import {
   LINK_MAX,
@@ -179,7 +181,7 @@ export function ShipLog({
             <label className={styles["prompt"]} htmlFor={ids.what}>
               This week I shipped
             </label>
-            <input
+            <Input
               id={ids.what}
               className={styles["what"]}
               value={what}
@@ -198,7 +200,7 @@ export function ShipLog({
             <div className={styles["details"]}>
               <label className={styles["detail"]} htmlFor={ids.link}>
                 <span>Link, if there is one</span>
-                <input
+                <Input
                   id={ids.link}
                   value={link}
                   onChange={(event) => setLink(event.target.value)}
@@ -211,7 +213,7 @@ export function ShipLog({
               </label>
               <label className={styles["detail"]} htmlFor={ids.name}>
                 <span>Your name, if you want</span>
-                <input
+                <Input
                   id={ids.name}
                   value={name}
                   onChange={(event) => setName(event.target.value)}
@@ -222,20 +224,21 @@ export function ShipLog({
               </label>
               <label className={styles["trap"]} aria-hidden="true">
                 Website
-                <input
+                <Input
                   tabIndex={-1}
                   value={website}
                   onChange={(event) => setWebsite(event.target.value)}
                   autoComplete="off"
                 />
               </label>
-              <button
+              <Button
                 type="submit"
+                size="lg"
                 className={styles["ship"]}
                 disabled={status === "sending"}
               >
                 {status === "sending" ? "Shipping…" : "Ship it"}
-              </button>
+              </Button>
             </div>
             <p className={styles["status"]} role="status" aria-live="polite">
               {error ??

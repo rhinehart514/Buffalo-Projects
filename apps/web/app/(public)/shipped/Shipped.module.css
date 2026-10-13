@@ -77,6 +77,8 @@
 .form input {
   width: 100%;
   min-width: 0;
+  min-height: 0;
+  padding-inline: 0;
   border: 0;
   border-bottom: 1px solid var(--board-rule);
   border-radius: 0;
@@ -129,37 +131,15 @@
   font-size: 1.0625rem;
 }
 
-.ship {
+.form .ship {
   padding: 0.875rem 1.5rem;
-  border: 0;
   border-radius: 999px;
-  color: var(--bp-on-signal);
-  background: var(--signal);
-  font: inherit;
   font-size: 1rem;
   font-weight: 600;
-  cursor: pointer;
-  transition:
-    transform var(--dur-press) var(--ease-out),
-    opacity var(--dur-hover) var(--ease-out);
 }
 
-.ship:hover {
-  opacity: 0.9;
-}
-
-.ship:active {
-  transform: scale(0.97);
-}
-
-.ship:disabled {
-  cursor: progress;
-  opacity: 0.7;
-}
-
-.ship:focus-visible {
-  outline: 2px solid var(--on-ink-signal);
-  outline-offset: 3px;
+.form .ship:focus-visible {
+  outline-color: var(--on-ink-signal);
 }
 
 .status {
