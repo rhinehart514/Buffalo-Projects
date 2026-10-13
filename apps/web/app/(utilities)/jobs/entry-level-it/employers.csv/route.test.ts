@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { GET } from "./route";
 
-import { FIRST_SEEN_LEDGER } from "@/changes/newThisWeek";
+import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { getPublicJobs } from "@/jobs/publicIndex";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 
