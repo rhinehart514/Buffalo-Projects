@@ -19,6 +19,9 @@ describe("email transport", () => {
       port: 587,
       secure: false,
       auth: { user: "", pass: "" },
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 10_000,
     });
     expect(SMTP_FROM).toBe('"Buffalo" <noreply@buffaloprojects.com>');
   });

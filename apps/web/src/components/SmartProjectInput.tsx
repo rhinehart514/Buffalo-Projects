@@ -33,7 +33,10 @@ import { logger } from "@/utils/logger";
 
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const PDF_TYPE = "application/pdf";
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB: image covers go to Storage
+// Files read by AI travel as base64 JSON; Vercel rejects bodies over 4.5 MB,
+// so 3 MB of raw bytes (about 4 MB encoded) is the most that can arrive.
+const MAX_EXTRACT_FILE_SIZE = 3 * 1024 * 1024;
 
 type Busy = null | { label: string };
 
@@ -307,6 +310,11 @@ export function SmartProjectInput({
           return getDownloadURL(task.snapshot.ref);
         })();
         const extracted = (async (): Promise<ParsedArtifact | null> => {
+          if (file.size > MAX_EXTRACT_FILE_SIZE) {
+            // Too large to read with AI; the cover still uploads and the
+            // filename becomes the title.
+            return null;
+          }
           try {
             const token = await getIdToken();
             const data = await fileToBase64(file);
@@ -351,8 +359,10 @@ export function SmartProjectInput({
       }
 
       if (file.type === PDF_TYPE) {
-        if (file.size > MAX_FILE_SIZE) {
-          reportError("PDF must be under 10MB.");
+        if (file.size > MAX_EXTRACT_FILE_SIZE) {
+          reportError(
+            "PDFs must be under 3 MB. Try a smaller export, or paste a link instead.",
+          );
           return;
         }
         setBusy({ label: "Reading with AI…" });
@@ -664,7 +674,7 @@ export function SmartProjectInput({
               size="content"
               disabled={Boolean(busy)}
               aria-label="Attach a file or screenshot"
-              title="Image, PDF, or text · up to 10 MB"
+              title="Image up to 10 MB, PDF up to 3 MB, or text"
               onClick={() => fileInputRef.current?.click()}
             >
               <Upload size={18} aria-hidden />

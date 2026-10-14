@@ -5,6 +5,7 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { FieldValue } from "firebase-admin/firestore";
+import { after } from "next/server";
 
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
@@ -53,6 +54,19 @@ async function writeSystemLog(entry: SystemLogEntry): Promise<void> {
   }
 }
 
+/**
+ * Inside a request, after() keeps the function alive until the write settles
+ * instead of letting the platform freeze it mid-write. Outside a request
+ * (scripts, tests) the write runs fire-and-forget as before.
+ */
+function scheduleSystemLog(entry: SystemLogEntry): void {
+  try {
+    after(() => writeSystemLog(entry));
+  } catch {
+    void writeSystemLog(entry);
+  }
+}
+
 // Convenience methods
 export const systemLogger = {
   /**
@@ -63,7 +77,7 @@ export const systemLogger = {
     message: string,
     context?: Record<string, unknown>,
   ): void {
-    void writeSystemLog({ category: "auth", level, message, context });
+    scheduleSystemLog({ category: "auth", level, message, context });
   },
 
   /**
@@ -74,7 +88,7 @@ export const systemLogger = {
     message: string,
     context?: Record<string, unknown>,
   ): void {
-    void writeSystemLog({ category: "cron", level, message, context });
+    scheduleSystemLog({ category: "cron", level, message, context });
   },
 
   /**
@@ -85,14 +99,14 @@ export const systemLogger = {
     message: string,
     context?: Record<string, unknown>,
   ): void {
-    void writeSystemLog({ category: "webhook", level, message, context });
+    scheduleSystemLog({ category: "webhook", level, message, context });
   },
 
   /**
    * Log API errors and unexpected failures.
    */
   error(message: string, context?: Record<string, unknown>): void {
-    void writeSystemLog({
+    scheduleSystemLog({
       category: "error",
       level: "error",
       message,

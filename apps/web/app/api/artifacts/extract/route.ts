@@ -19,8 +19,11 @@ import { logger } from "@/utils/logger";
  * rate-limited per IP and strictly size/type-guarded — it calls a paid LLM.
  */
 
-// ~9MB of raw bytes once base64-decoded (base64 inflates ~33%).
-const MAX_BASE64_LENGTH = 12_000_000;
+// 3 MB of raw bytes once base64-decoded (base64 inflates ~33%). Vercel
+// rejects request bodies over 4.5 MB before this handler runs, so a larger
+// limit here would only produce an opaque platform error.
+const MAX_RAW_BYTES = 3 * 1024 * 1024;
+const MAX_BASE64_LENGTH = Math.ceil(MAX_RAW_BYTES / 3) * 4;
 
 export async function POST(request: Request) {
   if (!isExtractionConfigured()) {
@@ -73,7 +76,7 @@ export async function POST(request: Request) {
   }
   if (data.length > MAX_BASE64_LENGTH) {
     return NextResponse.json(
-      { error: "File is too large. Keep it under ~9MB.", code: "TOO_LARGE" },
+      { error: "File is too large. Keep it under 3 MB.", code: "TOO_LARGE" },
       { status: 413 },
     );
   }

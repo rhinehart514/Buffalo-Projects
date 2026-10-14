@@ -26,11 +26,17 @@ if (!user || !pass) {
   );
 }
 
+/** A slow SMTP server must fail the send, not hold the request open. */
+const SMTP_TIMEOUT_MS = 10_000;
+
 export const transporter = nodemailer.createTransport({
   host,
   port,
   secure: port === 465,
   auth: { user: user || "", pass: pass || "" },
+  connectionTimeout: SMTP_TIMEOUT_MS,
+  greetingTimeout: SMTP_TIMEOUT_MS,
+  socketTimeout: SMTP_TIMEOUT_MS,
 });
 
 export const SMTP_FROM =
