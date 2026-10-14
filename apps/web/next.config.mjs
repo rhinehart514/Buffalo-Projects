@@ -141,6 +141,17 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        // The October 13 open house has passed; its links land on the
+        // weekly night instead.
+        source: "/cohorts/october-13/open-house",
+        destination: "/cohorts/october-13",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
