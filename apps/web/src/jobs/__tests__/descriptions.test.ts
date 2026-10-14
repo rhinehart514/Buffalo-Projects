@@ -145,7 +145,7 @@ describe("JobPosting structured data", () => {
     });
   });
 
-  it("marks a remote role as telecommute open to US applicants", () => {
+  it("marks a remote role as telecommute without assuming who may apply", () => {
     const structured = jobPostingStructuredData(
       job({ location: "Remote", employmentType: "internship" }),
       PAGE_URL,
@@ -155,9 +155,23 @@ describe("JobPosting structured data", () => {
     expect(structured).toMatchObject({
       employmentType: "INTERN",
       jobLocationType: "TELECOMMUTE",
-      applicantLocationRequirements: { "@type": "Country" },
     });
     expect(structured?.jobLocation).toBeUndefined();
+    expect(structured?.applicantLocationRequirements).toBeUndefined();
+  });
+
+  it("limits remote applicants to a country only when the posting states one", () => {
+    const remote = job({ location: "Remote" });
+    const structured = jobPostingStructuredData(
+      { ...remote, location: { ...remote.location, country: "US" } },
+      PAGE_URL,
+      "<p>Work from anywhere in the US.</p>",
+      null,
+    );
+    expect(structured?.applicantLocationRequirements).toEqual({
+      "@type": "Country",
+      name: "US",
+    });
   });
 
   it("gives a state code and a real city, never a campus building", () => {
@@ -179,6 +193,59 @@ describe("JobPosting structured data", () => {
       null,
     );
     expect(building?.jobLocation?.address.addressLocality).toBeUndefined();
-    expect(building?.jobLocation?.address.addressRegion).toBe("NY");
+    // Every published posting is in WNY, but the source named no state or
+    // country, so none is sent.
+    expect(building?.jobLocation?.address.addressRegion).toBeUndefined();
+    expect(building?.jobLocation?.address.addressCountry).toBeUndefined();
+  });
+
+  it("sends a range, a lone bound, or an exact amount as the posting states it", () => {
+    const salaryOf = (pay: { min: number | null; max: number | null }) => {
+      const base = job();
+      return jobPostingStructuredData(
+        {
+          ...base,
+          facts: {
+            ...base.facts,
+            pay: {
+              value: { ...pay, period: "year", currency: "USD" },
+              quote: null,
+              origin: "source-field",
+            },
+          },
+        },
+        PAGE_URL,
+        "<p>Run the line.</p>",
+        null,
+      )?.baseSalary?.value;
+    };
+    expect(salaryOf({ min: 60_000, max: 80_000 })).toEqual({
+      "@type": "QuantitativeValue",
+      value: undefined,
+      minValue: 60_000,
+      maxValue: 80_000,
+      unitText: "YEAR",
+    });
+    expect(salaryOf({ min: 60_000, max: null })).toEqual({
+      "@type": "QuantitativeValue",
+      value: undefined,
+      minValue: 60_000,
+      maxValue: undefined,
+      unitText: "YEAR",
+    });
+    expect(salaryOf({ min: null, max: 80_000 })).toEqual({
+      "@type": "QuantitativeValue",
+      value: undefined,
+      minValue: undefined,
+      maxValue: 80_000,
+      unitText: "YEAR",
+    });
+    expect(salaryOf({ min: 70_000, max: 70_000 })).toEqual({
+      "@type": "QuantitativeValue",
+      value: 70_000,
+      minValue: undefined,
+      maxValue: undefined,
+      unitText: "YEAR",
+    });
   });
 });

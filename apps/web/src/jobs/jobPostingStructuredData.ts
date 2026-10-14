@@ -48,8 +48,13 @@ function locality(job: PublishedJob): string | null {
     : null;
 }
 
+/**
+ * The posting's address, from what the source states only. A stated US state
+ * implies the US; nothing else is filled in, even though every published
+ * posting is placed in Western New York.
+ */
 function place(job: PublishedJob) {
-  const country = job.location.country ?? "US";
+  const region = usStateCode(job.location.region ?? "") ?? undefined;
   return {
     "@type": "Place",
     address: {
@@ -59,31 +64,31 @@ function place(job: PublishedJob) {
           ? job.location.address
           : undefined,
       addressLocality: locality(job) ?? undefined,
-      // Only Western New York postings are published, so a US posting
-      // without a region is still in New York.
-      addressRegion:
-        usStateCode(job.location.region ?? "") ??
-        (country === "US" ? "NY" : undefined),
+      addressRegion: region,
       postalCode: job.location.postalCode ?? undefined,
-      addressCountry: country,
+      addressCountry: job.location.country ?? (region ? "US" : undefined),
     },
   };
 }
 
+/**
+ * A range stays a range; a single stated bound stays a bound ("from $X" is a
+ * minValue, "up to $X" a maxValue). Only min equal to max is an exact value.
+ */
 function baseSalary(job: PublishedJob) {
   const pay = job.facts.pay?.value;
   if (!pay) {
     return undefined;
   }
-  const range = pay.min !== null && pay.max !== null && pay.min !== pay.max;
+  const exact = pay.min !== null && pay.min === pay.max;
   return {
     "@type": "MonetaryAmount",
     currency: pay.currency,
     value: {
       "@type": "QuantitativeValue",
-      value: range ? undefined : (pay.min ?? pay.max),
-      minValue: range ? pay.min : undefined,
-      maxValue: range ? pay.max : undefined,
+      value: exact ? pay.min : undefined,
+      minValue: exact ? undefined : (pay.min ?? undefined),
+      maxValue: exact ? undefined : (pay.max ?? undefined),
       unitText: PAY_UNITS[pay.period],
     },
   };
@@ -128,9 +133,11 @@ export function jobPostingStructuredData(
     // tied to that place as well.
     jobLocation: remote && !locality(job) ? undefined : place(job),
     jobLocationType: remote ? "TELECOMMUTE" : undefined,
-    applicantLocationRequirements: remote
-      ? { "@type": "Country", name: job.location.country ?? "US" }
-      : undefined,
+    // Only a country the posting states; remote is not assumed to mean US.
+    applicantLocationRequirements:
+      remote && job.location.country
+        ? { "@type": "Country", name: job.location.country }
+        : undefined,
     baseSalary: baseSalary(job),
     // Applications continue on the employer's own listing.
     directApply: false,
