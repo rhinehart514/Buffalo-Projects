@@ -35,7 +35,7 @@ pnpm --filter @buffalo/web eval:intelligence --output=artifacts/intelligence/eva
 
 The last command is a synthetic local-only evaluation. Calling the vendor additionally requires both `--jev` and `--allow-paid-model-calls`; this is a deliberate paid action, not a routine test command. No live vendor call was made during implementation.
 
-The emulator suite requires the exact demo project `demo-buffalo-staged`, local Auth on 9099 and local Firestore on 8180. `vitest.build-emulator.config.ts` refuses other projects and non-loopback hosts. The existing `.github/workflows/build-emulator.yml` supplies the full environment and runs both the existing building journeys and new intelligence journeys. Tests create uniquely prefixed synthetic records and clean only their own records. Never run this suite against a live Firebase project.
+The emulator suite requires the exact demo project `demo-buffalo-staged`, local Auth on 9099 and local Firestore on 8180. `vitest.build-emulator.config.ts` refuses other projects and non-loopback hosts. Start the emulators with that project and ports before running both the existing building journeys and new intelligence journeys. Tests create uniquely prefixed synthetic records and clean only their own records. Never run this suite against a live Firebase project.
 
 ## Authorized rollout sequence
 
