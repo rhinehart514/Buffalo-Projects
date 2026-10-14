@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Firestore } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import {
   SHIP_FEEDBACK_COLLECTION,
@@ -26,13 +27,7 @@ import { adminDb } from "@/services/firebaseAdmin";
 /** gRPC FAILED_PRECONDITION: the composite index is missing or building. */
 const FAILED_PRECONDITION = 9;
 
-function isMissingIndex(error: unknown): boolean {
-  return (
-    error instanceof Error &&
-    "code" in error &&
-    error.code === FAILED_PRECONDITION
-  );
-}
+const missingIndexError = z.object({ code: z.literal(FAILED_PRECONDITION) });
 
 async function newestVisible(
   database: Firestore,
@@ -43,7 +38,7 @@ async function newestVisible(
   try {
     return await newest.where("hidden", "==", false).limit(limit).get();
   } catch (error) {
-    if (!isMissingIndex(error)) {
+    if (!missingIndexError.safeParse(error).success) {
       throw error;
     }
     console.warn(

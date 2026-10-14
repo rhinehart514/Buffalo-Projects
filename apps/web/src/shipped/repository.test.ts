@@ -38,7 +38,7 @@ function recordingDatabase(options: { indexMissing?: boolean } = {}) {
     collection: (name: string) => query(name, []),
   };
   // SAFETY: listShips uses only collection().where().orderBy().limit().get().
-  return { database: implementation as unknown as Firestore, gets };
+  return { database: implementation as Firestore, gets };
 }
 
 afterEach(() => {
