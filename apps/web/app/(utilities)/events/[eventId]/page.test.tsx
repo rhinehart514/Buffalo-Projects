@@ -9,6 +9,7 @@ import * as eventLinkage from "@/spaces/eventLinkage";
 
 let eventId: string;
 let relevance: { category: "technology"; quote: string } | undefined;
+let viewOverride: { venue?: string; name?: string } = {};
 let restoreSpies: Array<() => void> = [];
 
 beforeEach(() => {
@@ -21,6 +22,7 @@ beforeEach(() => {
     .mockImplementation(() => ({
       ...composed,
       record: { ...composed.record, relevance },
+      view: { ...composed.view, ...viewOverride },
     }));
   const organizationSpy = vi
     .spyOn(runtime, "findComposedOrganization")
@@ -36,6 +38,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  viewOverride = {};
   restoreSpies.forEach((restore) => restore());
   vi.useRealTimers();
 });
@@ -63,5 +66,21 @@ describe("event detail page", () => {
     relevance = undefined;
     await renderPage();
     expect(screen.queryByText("Why it's listed")).not.toBeInTheDocument();
+  });
+
+  it("leaves out the venue when the source gives none", async () => {
+    relevance = undefined;
+    viewOverride = { venue: "", name: "Founder breakfast" };
+    await renderPage();
+    expect(document.body).not.toHaveTextContent(/Hosted at\s*\./u);
+    expect(screen.queryByText("Venue")).not.toBeInTheDocument();
+  });
+
+  it("says Online for a virtual event", async () => {
+    relevance = undefined;
+    viewOverride = { venue: "Zoom", name: "Security meetup" };
+    await renderPage();
+    expect(document.body).toHaveTextContent(/\. Online\./u);
+    expect(document.body).not.toHaveTextContent("Hosted at Zoom");
   });
 });

@@ -8,7 +8,10 @@ import {
   findComposedEvent,
   findComposedOrganization,
 } from "@/composition/runtime";
-import { eventStructuredData } from "@/events/eventStructuredData";
+import {
+  eventStructuredData,
+  eventVenueLabel,
+} from "@/events/eventStructuredData";
 import { eventDateRange } from "@/events/eventTiming";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
 import { breadcrumbList } from "@/lib/jsonLd";
@@ -32,7 +35,16 @@ interface Props {
 function eventDescription(
   view: NonNullable<ReturnType<typeof findComposedEvent>>["view"],
 ) {
-  return `${view.name}, hosted by ${view.host}. ${view.dateOrCadence}. ${view.venue}. Check the credited organizer source for final details.`;
+  const venue = eventVenueLabel(view.venue, view.name);
+  return `${view.name}, hosted by ${view.host}. ${view.dateOrCadence}.${venue ? ` ${venue}.` : ""} Check the credited organizer source for final details.`;
+}
+
+/** "Hosted at X." for a place, "Online." for virtual, nothing when unknown. */
+function venueSentence(venue: string | null): string {
+  if (!venue) {
+    return "";
+  }
+  return venue === "Online" ? " Online." : ` Hosted at ${venue}.`;
 }
 
 function readableSchedule(value: string): string {
@@ -115,6 +127,7 @@ export default async function EventDetailPage({ params }: Props) {
     notFound();
   }
   const { record, view } = composed;
+  const venue = eventVenueLabel(view.venue, view.name);
   const space = getPublicSpaceForEvent(record);
   const hostOrganization = await findComposedOrganization(
     record.organization.id,
@@ -136,7 +149,7 @@ export default async function EventDetailPage({ params }: Props) {
     pageUrl,
     name: view.name,
     description: `${view.type} for ${view.audience}, hosted by ${view.host}.`,
-    venue: view.venue,
+    venue: venue ?? "",
     dateOrCadence: view.dateOrCadence,
     upcomingDate,
     registrationUrl: sourceContinuationUrl,
@@ -171,7 +184,7 @@ export default async function EventDetailPage({ params }: Props) {
   const facts = [
     ["Host", view.host],
     ["Date or cadence", readableSchedule(view.dateOrCadence)],
-    ["Venue", view.venue],
+    ...(venue ? ([["Venue", venue]] as const) : []),
     ["Audience", view.audience],
     ["Type", view.type],
     ["Status", view.status],
@@ -196,7 +209,7 @@ export default async function EventDetailPage({ params }: Props) {
       eyebrow="Independently hosted event"
       title={view.name}
       subtitle={`Hosted by ${view.host} · ${readableSchedule(view.dateOrCadence)}`}
-      summary={`${view.type.charAt(0).toUpperCase()}${view.type.slice(1)} for ${view.audience}. Hosted at ${view.venue}.`}
+      summary={`${view.type.charAt(0).toUpperCase()}${view.type.slice(1)} for ${view.audience}.${venueSentence(venue)}`}
       media={{
         src: view.imagePath ?? undefined,
         alt: view.imageAlt ?? "",

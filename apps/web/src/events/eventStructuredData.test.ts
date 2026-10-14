@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { eventStructuredData, venueAddress } from "./eventStructuredData";
+import {
+  eventStructuredData,
+  eventVenueLabel,
+  venueAddress,
+} from "./eventStructuredData";
 
 const base = {
   pageUrl: "https://buffaloprojects.com/events/pitch-night",
@@ -157,5 +161,25 @@ describe("venueAddress", () => {
       addressLocality: undefined,
       addressRegion: "NY",
     });
+  });
+});
+
+describe("eventVenueLabel", () => {
+  it("names online-only venues Online", () => {
+    expect(eventVenueLabel("Zoom", "Meetup")).toBe("Online");
+    expect(eventVenueLabel("", "Infosec 716 October Virtual Meetup")).toBe(
+      "Online",
+    );
+  });
+
+  it("keeps in-person and mixed venues as published", () => {
+    expect(eventVenueLabel(" Tri-Main ", "Meetup")).toBe("Tri-Main");
+    expect(eventVenueLabel("Online and Tri-Main", "Meetup")).toBe(
+      "Online and Tri-Main",
+    );
+  });
+
+  it("returns null when there is no place", () => {
+    expect(eventVenueLabel("", "Founder breakfast")).toBeNull();
   });
 });

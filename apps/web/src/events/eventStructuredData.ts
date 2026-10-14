@@ -84,6 +84,20 @@ export function venueAddress(venue: string) {
   };
 }
 
+/**
+ * The venue a page can show: "Online" for online-only listings (including a
+ * venue-less listing whose own name says it's virtual), the published venue
+ * otherwise, or null when the source gives no place at all.
+ */
+export function eventVenueLabel(venue: string, name: string): string | null {
+  const trimmed = venue.trim();
+  if (!trimmed) {
+    return ONLINE_VENUE.test(name) ? "Online" : null;
+  }
+  const parts = trimmed.split(/\s+and\s+/iu);
+  return parts.every((part) => ONLINE_VENUE.test(part)) ? "Online" : trimmed;
+}
+
 /** Splits "Online and Tri-Main, 2495 Main Street" into its online and in-person parts. */
 function eventLocation(venue: string, registrationUrl: string) {
   const parts = venue.split(/\s+and\s+/iu).map((part) => part.trim());
