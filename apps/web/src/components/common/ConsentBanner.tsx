@@ -59,32 +59,41 @@ export default function ConsentBanner({ className }: { className?: string }) {
   return (
     <Card
       className={cn(
-        "fixed inset-x-4 bottom-4 z-[60] mx-auto flex max-w-3xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between [html[data-analytics-consent]_&]:hidden",
+        // A compact bottom bar on phones: one line and two buttons, so it
+        // doesn't cover the page. The explanation joins it from sm up.
+        "fixed inset-x-2 bottom-2 z-[60] mx-auto flex max-w-3xl flex-row items-center justify-between gap-3 sm:inset-x-4 sm:bottom-4 sm:gap-4 [html[data-analytics-consent]_&]:hidden",
         className,
       )}
       variant="raised"
       radius="lg"
-      padding="lg"
+      padding="sm"
       role="region"
       aria-label="Analytics consent banner"
     >
-      <CardHeader className="mb-0 max-w-2xl gap-2">
-        <CardTitle as="h2">Allow analytics cookies?</CardTitle>
-        <CardDescription>
+      <CardHeader className="mb-0 min-w-0 max-w-2xl gap-2">
+        <CardTitle as="h2" className="text-[14px] sm:text-base">
+          Allow analytics cookies?
+        </CardTitle>
+        <CardDescription className="hidden sm:block">
           We use privacy-conscious analytics to understand which public guides,
           jobs, events, and cohort information people find useful. Declining
           keeps analytics off on this device.
         </CardDescription>
       </CardHeader>
-      <CardFooter className="mt-0 flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+      <CardFooter className="mt-0 shrink-0 flex-row items-center gap-2">
         <Button
+          size="sm"
           variant="outline"
           onClick={decline}
           aria-pressed={consentState === "denied"}
         >
           Decline
         </Button>
-        <Button onClick={accept} aria-pressed={consentState === "granted"}>
+        <Button
+          size="sm"
+          onClick={accept}
+          aria-pressed={consentState === "granted"}
+        >
           Accept
         </Button>
       </CardFooter>
