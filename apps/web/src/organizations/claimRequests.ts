@@ -24,7 +24,15 @@ import {
   organizationFromSnapshot,
 } from "./repository";
 
+import { invalidatePublicReadModel } from "@/lib/publicReadCache";
 import { adminDb } from "@/services/firebaseAdmin";
+
+/** Claims change public stewardship; refresh the public read model on commit. */
+async function afterOrganizationWrite<T>(write: Promise<T>): Promise<T> {
+  const result = await write;
+  invalidatePublicReadModel("organizations");
+  return result;
+}
 
 const httpUrlSchema = z
   .string()
@@ -331,125 +339,127 @@ export function createOrganizationClaimRequestStore(
       const now = timestampValue(input.now);
 
       try {
-        return await db.runTransaction(async (transaction) => {
-          const [claimSnapshot, organizationSnapshot, slugSnapshot] =
-            await Promise.all([
-              transaction.get(ref),
-              transaction.get(organizationRef),
-              transaction.get(slugReservationRef),
-            ]);
-          const existing = requestFromSnapshot(claimSnapshot);
-          if (existing) {
-            if (existing.status === "pending") {
-              return { request: existing, created: false };
+        return await afterOrganizationWrite(
+          db.runTransaction(async (transaction) => {
+            const [claimSnapshot, organizationSnapshot, slugSnapshot] =
+              await Promise.all([
+                transaction.get(ref),
+                transaction.get(organizationRef),
+                transaction.get(slugReservationRef),
+              ]);
+            const existing = requestFromSnapshot(claimSnapshot);
+            if (existing) {
+              if (existing.status === "pending") {
+                return { request: existing, created: false };
+              }
+              throw new OrganizationClaimRequestError(
+                "already_exists",
+                "A prior Organization claim request has already been reviewed",
+              );
             }
-            throw new OrganizationClaimRequestError(
-              "already_exists",
-              "A prior Organization claim request has already been reviewed",
-            );
-          }
 
-          const persistedOrganization =
-            organizationFromSnapshot(organizationSnapshot);
-          const slugReservation = slugSnapshot.exists
-            ? organizationSlugReservationSchema.safeParse(slugSnapshot.data())
-            : null;
-          if (
-            slugReservation &&
-            (!slugReservation.success ||
-              slugReservation.data.organizationId !== input.organizationId)
-          ) {
-            throw new OrganizationClaimRequestError(
-              "conflict",
-              "Organization slug is reserved by another record",
-            );
-          }
-          const organization = persistedOrganization ?? input.organization;
-          if (
-            organization.id !== input.organizationId ||
-            organization.slug !== input.organizationSlug ||
-            organization.revision !== input.organizationRevision
-          ) {
-            throw new OrganizationClaimRequestError(
-              "conflict",
-              "Organization changed; reload before retrying",
-            );
-          }
-          if (
-            organization.stewardship !== "unclaimed" &&
-            organization.stewardship !== "pending"
-          ) {
-            throw new OrganizationClaimRequestError(
-              "unavailable",
-              "Organization stewardship is not available",
-            );
-          }
+            const persistedOrganization =
+              organizationFromSnapshot(organizationSnapshot);
+            const slugReservation = slugSnapshot.exists
+              ? organizationSlugReservationSchema.safeParse(slugSnapshot.data())
+              : null;
+            if (
+              slugReservation &&
+              (!slugReservation.success ||
+                slugReservation.data.organizationId !== input.organizationId)
+            ) {
+              throw new OrganizationClaimRequestError(
+                "conflict",
+                "Organization slug is reserved by another record",
+              );
+            }
+            const organization = persistedOrganization ?? input.organization;
+            if (
+              organization.id !== input.organizationId ||
+              organization.slug !== input.organizationSlug ||
+              organization.revision !== input.organizationRevision
+            ) {
+              throw new OrganizationClaimRequestError(
+                "conflict",
+                "Organization changed; reload before retrying",
+              );
+            }
+            if (
+              organization.stewardship !== "unclaimed" &&
+              organization.stewardship !== "pending"
+            ) {
+              throw new OrganizationClaimRequestError(
+                "unavailable",
+                "Organization stewardship is not available",
+              );
+            }
 
-          const request = organizationClaimRequestSchema.parse({
-            schemaVersion: 1,
-            id,
-            organizationId: input.organizationId,
-            organizationSlug: input.organizationSlug,
-            organizationRevision: input.organizationRevision,
-            claimantSubjectId: input.claimantSubjectId,
-            claimantEmail: input.claimantEmail,
-            claimantEmailVerified: true,
-            reason: input.reason,
-            evidenceUrls: input.evidenceUrls,
-            status: "pending",
-            createdAt: now,
-            updatedAt: now,
-            reviewedAt: null,
-            reviewedBy: null,
-            reviewReason: null,
-            revision: 1,
-          });
-          const pendingOrganization = freezeOrganizationRecord(
-            parseOrganizationRecord({
-              ...organization,
-              stewardship: "pending",
+            const request = organizationClaimRequestSchema.parse({
+              schemaVersion: 1,
+              id,
+              organizationId: input.organizationId,
+              organizationSlug: input.organizationSlug,
+              organizationRevision: input.organizationRevision,
+              claimantSubjectId: input.claimantSubjectId,
+              claimantEmail: input.claimantEmail,
+              claimantEmailVerified: true,
+              reason: input.reason,
+              evidenceUrls: input.evidenceUrls,
+              status: "pending",
+              createdAt: now,
               updatedAt: now,
-              revision: organization.revision + 1,
-            }),
-          );
-          transaction.create(ref, requestDocumentData(request));
-          if (organization.stewardship === "pending") {
-            // Other claimants can enter the same review queue without changing
-            // the organization's revision or disturbing earlier requests.
-          } else if (persistedOrganization) {
-            transaction.update(
-              organizationRef,
-              organizationDocumentData(pendingOrganization),
-            );
-          } else {
-            transaction.create(
-              organizationRef,
-              organizationDocumentData(pendingOrganization),
-            );
-          }
-          if (!slugReservation) {
-            transaction.create(slugReservationRef, {
-              organizationId: pendingOrganization.id,
-              claimedAt: now,
+              reviewedAt: null,
+              reviewedBy: null,
+              reviewReason: null,
+              revision: 1,
             });
-          }
-          if (organization.stewardship !== "pending") {
-            transaction.set(
-              organizationRef
-                .collection(ORGANIZATION_REVISIONS_SUBCOLLECTION)
-                .doc(`revision-${pendingOrganization.revision}-${id}`),
-              revisionDocumentData(
-                pendingOrganization,
-                input.claimantSubjectId,
-                "Stewardship request submitted for review",
-                ["stewardship"],
-                id,
-                now,
-              ),
+            const pendingOrganization = freezeOrganizationRecord(
+              parseOrganizationRecord({
+                ...organization,
+                stewardship: "pending",
+                updatedAt: now,
+                revision: organization.revision + 1,
+              }),
             );
-          }
-          return { request, created: true };
-        });
+            transaction.create(ref, requestDocumentData(request));
+            if (organization.stewardship === "pending") {
+              // Other claimants can enter the same review queue without changing
+              // the organization's revision or disturbing earlier requests.
+            } else if (persistedOrganization) {
+              transaction.update(
+                organizationRef,
+                organizationDocumentData(pendingOrganization),
+              );
+            } else {
+              transaction.create(
+                organizationRef,
+                organizationDocumentData(pendingOrganization),
+              );
+            }
+            if (!slugReservation) {
+              transaction.create(slugReservationRef, {
+                organizationId: pendingOrganization.id,
+                claimedAt: now,
+              });
+            }
+            if (organization.stewardship !== "pending") {
+              transaction.set(
+                organizationRef
+                  .collection(ORGANIZATION_REVISIONS_SUBCOLLECTION)
+                  .doc(`revision-${pendingOrganization.revision}-${id}`),
+                revisionDocumentData(
+                  pendingOrganization,
+                  input.claimantSubjectId,
+                  "Stewardship request submitted for review",
+                  ["stewardship"],
+                  id,
+                  now,
+                ),
+              );
+            }
+            return { request, created: true };
+          }),
+        );
       } catch (error) {
         if (error instanceof OrganizationClaimRequestError) {
           throw error;
@@ -540,199 +550,201 @@ export function createOrganizationClaimRequestStore(
         .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
         .doc(input.requestId);
       try {
-        return await db.runTransaction(async (transaction) => {
-          const requestSnapshot = await transaction.get(requestRef);
-          const currentRequest = requestFromSnapshot(requestSnapshot);
-          if (!currentRequest) {
-            throw new OrganizationClaimRequestError(
-              "unavailable",
-              "Claim request is unavailable",
+        return await afterOrganizationWrite(
+          db.runTransaction(async (transaction) => {
+            const requestSnapshot = await transaction.get(requestRef);
+            const currentRequest = requestFromSnapshot(requestSnapshot);
+            if (!currentRequest) {
+              throw new OrganizationClaimRequestError(
+                "unavailable",
+                "Claim request is unavailable",
+              );
+            }
+            const organizationRef = db
+              .collection(ORGANIZATIONS_COLLECTION)
+              .doc(currentRequest.organizationId);
+            const grantId = `grant:${currentRequest.id}`;
+            const grantRef = organizationRef
+              .collection(ORGANIZATION_GRANTS_SUBCOLLECTION)
+              .doc(grantId);
+            const [organizationSnapshot, grantSnapshot, grantSnapshots] =
+              await Promise.all([
+                transaction.get(organizationRef),
+                transaction.get(grantRef),
+                transaction.get(
+                  organizationRef.collection(ORGANIZATION_GRANTS_SUBCOLLECTION),
+                ),
+              ]);
+            const organization = organizationFromSnapshot(organizationSnapshot);
+            if (!organization) {
+              throw new OrganizationClaimRequestError(
+                "unavailable",
+                "Organization is unavailable",
+              );
+            }
+            const currentGrant = grantFromSnapshot(grantSnapshot);
+            const grants = grantSnapshots.docs
+              .map(grantFromSnapshot)
+              .filter((grant) => grant !== null);
+            // An invitation may have granted access while this claim awaited review.
+            // Reuse that person's grant so approval cannot create competing authority.
+            const existingPersonGrant = grants.find(
+              (grant) =>
+                grant.organizationId === organization.id &&
+                grant.subjectKind === "person" &&
+                grant.subjectId === currentRequest.claimantSubjectId &&
+                isOrganizationGrantActive(grant, now),
             );
-          }
-          const organizationRef = db
-            .collection(ORGANIZATIONS_COLLECTION)
-            .doc(currentRequest.organizationId);
-          const grantId = `grant:${currentRequest.id}`;
-          const grantRef = organizationRef
-            .collection(ORGANIZATION_GRANTS_SUBCOLLECTION)
-            .doc(grantId);
-          const [organizationSnapshot, grantSnapshot, grantSnapshots] =
-            await Promise.all([
-              transaction.get(organizationRef),
-              transaction.get(grantRef),
-              transaction.get(
-                organizationRef.collection(ORGANIZATION_GRANTS_SUBCOLLECTION),
-              ),
-            ]);
-          const organization = organizationFromSnapshot(organizationSnapshot);
-          if (!organization) {
-            throw new OrganizationClaimRequestError(
-              "unavailable",
-              "Organization is unavailable",
-            );
-          }
-          const currentGrant = grantFromSnapshot(grantSnapshot);
-          const grants = grantSnapshots.docs
-            .map(grantFromSnapshot)
-            .filter((grant) => grant !== null);
-          // An invitation may have granted access while this claim awaited review.
-          // Reuse that person's grant so approval cannot create competing authority.
-          const existingPersonGrant = grants.find(
-            (grant) =>
-              grant.organizationId === organization.id &&
-              grant.subjectKind === "person" &&
-              grant.subjectId === currentRequest.claimantSubjectId &&
-              isOrganizationGrantActive(grant, now),
-          );
-          const nextStatus =
-            input.decision === "approve" ? "approved" : "rejected";
-          if (currentRequest.status === nextStatus) {
-            return {
-              request: currentRequest,
-              organization,
-              grant: currentGrant ?? existingPersonGrant ?? null,
-              changed: false,
-            };
-          }
-          if (currentRequest.status !== "pending") {
-            throw new OrganizationClaimRequestError(
-              "conflict",
-              "Claim request has already been reviewed",
-            );
-          }
-          if (
-            organization.stewardship !== "pending" &&
-            organization.stewardship !== "unclaimed" &&
-            organization.stewardship !== "stewarded"
-          ) {
-            throw new OrganizationClaimRequestError(
-              "conflict",
-              "Organization stewardship changed before review",
-            );
-          }
+            const nextStatus =
+              input.decision === "approve" ? "approved" : "rejected";
+            if (currentRequest.status === nextStatus) {
+              return {
+                request: currentRequest,
+                organization,
+                grant: currentGrant ?? existingPersonGrant ?? null,
+                changed: false,
+              };
+            }
+            if (currentRequest.status !== "pending") {
+              throw new OrganizationClaimRequestError(
+                "conflict",
+                "Claim request has already been reviewed",
+              );
+            }
+            if (
+              organization.stewardship !== "pending" &&
+              organization.stewardship !== "unclaimed" &&
+              organization.stewardship !== "stewarded"
+            ) {
+              throw new OrganizationClaimRequestError(
+                "conflict",
+                "Organization stewardship changed before review",
+              );
+            }
 
-          // Read ownership and competing claims before any transaction writes.
-          // Approval uses current authority, including grant expiry and revocation.
-          const claimSnapshots = await transaction.get(
-            db
-              .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
-              .where("organizationId", "==", organization.id),
-          );
-          const hasOwner = grants.some((grant) => {
-            return (
-              grant?.organizationId === organization.id &&
-              grant.role === "owner" &&
-              isOrganizationGrantActive(grant, now)
+            // Read ownership and competing claims before any transaction writes.
+            // Approval uses current authority, including grant expiry and revocation.
+            const claimSnapshots = await transaction.get(
+              db
+                .collection(ORGANIZATION_CLAIM_REQUESTS_COLLECTION)
+                .where("organizationId", "==", organization.id),
             );
-          });
-          const hasOtherPendingClaim = claimSnapshots.docs.some(
-            (snapshot) =>
-              snapshot.id !== currentRequest.id &&
-              requestFromSnapshot(snapshot)?.status === "pending",
-          );
+            const hasOwner = grants.some((grant) => {
+              return (
+                grant?.organizationId === organization.id &&
+                grant.role === "owner" &&
+                isOrganizationGrantActive(grant, now)
+              );
+            });
+            const hasOtherPendingClaim = claimSnapshots.docs.some(
+              (snapshot) =>
+                snapshot.id !== currentRequest.id &&
+                requestFromSnapshot(snapshot)?.status === "pending",
+            );
 
-          const nextRequest = organizationClaimRequestSchema.parse({
-            ...currentRequest,
-            status: nextStatus,
-            reviewedAt: now,
-            reviewedBy: input.reviewerId,
-            reviewReason: input.reason,
-            updatedAt: now,
-            revision: currentRequest.revision + 1,
-          });
-          const nextOrganization = freezeOrganizationRecord(
-            parseOrganizationRecord({
-              ...organization,
-              stewardship:
-                input.decision === "approve"
-                  ? "stewarded"
-                  : organization.stewardship === "stewarded"
-                    ? "stewarded"
-                    : hasOtherPendingClaim
-                      ? "pending"
-                      : "unclaimed",
+            const nextRequest = organizationClaimRequestSchema.parse({
+              ...currentRequest,
+              status: nextStatus,
+              reviewedAt: now,
+              reviewedBy: input.reviewerId,
+              reviewReason: input.reason,
               updatedAt: now,
-              revision: organization.revision + 1,
-            }),
-          );
-          let grant: OrganizationGrantV1 | null = null;
-          if (input.decision === "approve") {
-            const role =
-              existingPersonGrant?.role === "owner" || !hasOwner
-                ? "owner"
-                : "steward";
-            if (existingPersonGrant) {
-              grant = existingPersonGrant;
-              if (existingPersonGrant.role !== role) {
+              revision: currentRequest.revision + 1,
+            });
+            const nextOrganization = freezeOrganizationRecord(
+              parseOrganizationRecord({
+                ...organization,
+                stewardship:
+                  input.decision === "approve"
+                    ? "stewarded"
+                    : organization.stewardship === "stewarded"
+                      ? "stewarded"
+                      : hasOtherPendingClaim
+                        ? "pending"
+                        : "unclaimed",
+                updatedAt: now,
+                revision: organization.revision + 1,
+              }),
+            );
+            let grant: OrganizationGrantV1 | null = null;
+            if (input.decision === "approve") {
+              const role =
+                existingPersonGrant?.role === "owner" || !hasOwner
+                  ? "owner"
+                  : "steward";
+              if (existingPersonGrant) {
+                grant = existingPersonGrant;
+                if (existingPersonGrant.role !== role) {
+                  grant = parseOrganizationGrant({
+                    ...existingPersonGrant,
+                    role,
+                    issuerId: input.reviewerId,
+                    updatedAt: now,
+                    revision: existingPersonGrant.revision + 1,
+                  });
+                }
+              } else {
                 grant = parseOrganizationGrant({
-                  ...existingPersonGrant,
+                  schemaVersion: 1,
+                  id: grantId,
+                  organizationId: organization.id,
+                  subjectId: currentRequest.claimantSubjectId,
+                  subjectKind: "person",
                   role,
                   issuerId: input.reviewerId,
+                  status: "active",
+                  effectiveAt: now,
+                  expiresAt: null,
+                  revokedAt: null,
+                  createdAt: now,
                   updatedAt: now,
-                  revision: existingPersonGrant.revision + 1,
+                  revision: 1,
                 });
               }
-            } else {
-              grant = parseOrganizationGrant({
-                schemaVersion: 1,
-                id: grantId,
-                organizationId: organization.id,
-                subjectId: currentRequest.claimantSubjectId,
-                subjectKind: "person",
-                role,
-                issuerId: input.reviewerId,
-                status: "active",
-                effectiveAt: now,
-                expiresAt: null,
-                revokedAt: null,
-                createdAt: now,
-                updatedAt: now,
-                revision: 1,
-              });
             }
-          }
 
-          transaction.set(requestRef, requestDocumentData(nextRequest));
-          transaction.update(
-            organizationRef,
-            organizationDocumentData(nextOrganization),
-          );
-          if (
-            grant &&
-            (!existingPersonGrant ||
-              grant.revision !== existingPersonGrant.revision)
-          ) {
+            transaction.set(requestRef, requestDocumentData(nextRequest));
+            transaction.update(
+              organizationRef,
+              organizationDocumentData(nextOrganization),
+            );
+            if (
+              grant &&
+              (!existingPersonGrant ||
+                grant.revision !== existingPersonGrant.revision)
+            ) {
+              transaction.set(
+                organizationRef
+                  .collection(ORGANIZATION_GRANTS_SUBCOLLECTION)
+                  .doc(grant.id),
+                grantDocumentData(grant),
+              );
+            }
             transaction.set(
               organizationRef
-                .collection(ORGANIZATION_GRANTS_SUBCOLLECTION)
-                .doc(grant.id),
-              grantDocumentData(grant),
-            );
-          }
-          transaction.set(
-            organizationRef
-              .collection(ORGANIZATION_REVISIONS_SUBCOLLECTION)
-              .doc(
-                `revision-${nextOrganization.revision}-${currentRequest.id}`,
+                .collection(ORGANIZATION_REVISIONS_SUBCOLLECTION)
+                .doc(
+                  `revision-${nextOrganization.revision}-${currentRequest.id}`,
+                ),
+              revisionDocumentData(
+                nextOrganization,
+                input.reviewerId,
+                grant
+                  ? `${input.reason}\nAssigned ${grant.role} role to approved claimant.`
+                  : input.reason,
+                ["stewardship", ...(grant ? ["grants"] : [])],
+                currentRequest.id,
+                now,
               ),
-            revisionDocumentData(
-              nextOrganization,
-              input.reviewerId,
-              grant
-                ? `${input.reason}\nAssigned ${grant.role} role to approved claimant.`
-                : input.reason,
-              ["stewardship", ...(grant ? ["grants"] : [])],
-              currentRequest.id,
-              now,
-            ),
-          );
-          return {
-            request: nextRequest,
-            organization: nextOrganization,
-            grant,
-            changed: true,
-          };
-        });
+            );
+            return {
+              request: nextRequest,
+              organization: nextOrganization,
+              grant,
+              changed: true,
+            };
+          }),
+        );
       } catch (error) {
         if (error instanceof OrganizationClaimRequestError) {
           throw error;

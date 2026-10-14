@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 
 import { verifyNetworkSubject, type NetworkSubject } from "@/lib/networkAuth";
+import { invalidatePublicReadModel } from "@/lib/publicReadCache";
 import { canPublishOrganization } from "@/organizations/policy";
 import {
   createOrganizationRepository,
@@ -215,9 +216,18 @@ export async function currentSpaceGrants(
   grants: readonly SpaceGrantV1[],
   repository: OrganizationRepository = createOrganizationRepository(),
 ): Promise<readonly SpaceGrantV1[]> {
-  const operatorIds = [...new Set(grants
-    .filter((grant) => grant.subjectKind === "person" && grant.subjectId === subject.uid && grant.issuedBy.kind === "organization")
-    .map((grant) => grant.issuedBy.id))];
+  const operatorIds = [
+    ...new Set(
+      grants
+        .filter(
+          (grant) =>
+            grant.subjectKind === "person" &&
+            grant.subjectId === subject.uid &&
+            grant.issuedBy.kind === "organization",
+        )
+        .map((grant) => grant.issuedBy.id),
+    ),
+  ];
   const validOperators = new Set<string>();
   for (const id of operatorIds) {
     if (!record.operatorOrganizationIds.includes(id)) {
@@ -228,14 +238,21 @@ export async function currentSpaceGrants(
       continue;
     }
     const organizationGrants = await repository.listGrants(id);
-    if (canPublishOrganization({ subjectId: subject.uid, kind: "person" }, operator, organizationGrants)) {
+    if (
+      canPublishOrganization(
+        { subjectId: subject.uid, kind: "person" },
+        operator,
+        organizationGrants,
+      )
+    ) {
       validOperators.add(id);
     }
   }
-  return grants.filter((grant) =>
-    grant.issuedBy.kind !== "organization" ||
-    grant.subjectId !== subject.uid ||
-    validOperators.has(grant.issuedBy.id),
+  return grants.filter(
+    (grant) =>
+      grant.issuedBy.kind !== "organization" ||
+      grant.subjectId !== subject.uid ||
+      validOperators.has(grant.issuedBy.id),
   );
 }
 
@@ -259,6 +276,7 @@ export function spaceRequestResponse(request: SpaceUseRequestV1) {
 /** Revalidation is best-effort outside a Next request cache context (e.g. unit tests). */
 export function invalidateSpaceProjection(space: SpaceRecordV1): void {
   try {
+    invalidatePublicReadModel("spaces", "cohortSessions");
     revalidateTag(`space:${space.id}`);
     revalidatePath(`/spaces/${space.slug}`);
     revalidatePath("/", "page");
@@ -339,7 +357,11 @@ export async function authorizedSpace(
   if (!record) {
     throw Object.assign(new Error("Space not found"), { code: "not-found" });
   }
-  const grants = await currentSpaceGrants(record, subject, await repository.listGrants(record.id));
+  const grants = await currentSpaceGrants(
+    record,
+    subject,
+    await repository.listGrants(record.id),
+  );
   const decision = authorizeSpaceOperation({
     record,
     // Firebase sessions represent people. Organization and service grants

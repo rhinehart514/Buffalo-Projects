@@ -3,6 +3,7 @@ import {
   findPublicOrganization,
   type OrganizationPublicRepository,
 } from "@/organizations/capabilities";
+import { createPublicOrganizationRepository } from "@/organizations/publicSnapshot";
 import type { OrganizationIdentity } from "@/publicData/identity";
 import type { SpacePlaceProjection } from "@/spaces/projections";
 import { resolveSpacePlace } from "@/spaces/publicIndex";
@@ -56,13 +57,14 @@ async function resolvePublicOperator(
 function withPublicSources(
   dependencies: PublicSpaceResolverDependencies,
 ): PublicSpaceResolverDependencies {
+  // One Organization repository per read shares the cached snapshot across
+  // every operator lookup instead of rebuilding it per Organization.
+  const organizationRepository =
+    dependencies.organizationRepository ?? createPublicOrganizationRepository();
   return {
     resolvePlace: resolveEvidenceBackedSpacePlace,
     resolveOrganization: (organizationId) =>
-      resolvePublicOperator(
-        organizationId,
-        dependencies.organizationRepository,
-      ),
+      resolvePublicOperator(organizationId, organizationRepository),
     ...dependencies,
   };
 }

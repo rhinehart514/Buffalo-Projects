@@ -15,7 +15,7 @@ describe("GET /events/calendar.ics", () => {
       'inline; filename="buffalo-events.ics"',
     );
     expect(response.headers.get("cache-control")).toBe(
-      "public, max-age=60, must-revalidate",
+      "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
     );
     expect(body).toMatch(/^BEGIN:VCALENDAR\r\n/);
     expect(body).toMatch(/\r\nEND:VCALENDAR\r\n$/);

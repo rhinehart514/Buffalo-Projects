@@ -14,6 +14,7 @@ import type { CohortSpaceRequest } from "@/cohorts/spaceRequests";
 import { createCohortSpaceRequests } from "@/composition/cohortSpaceRequests";
 import { verifyNetworkSubject, type NetworkSubject } from "@/lib/networkAuth";
 import { privateNoStoreJson } from "@/lib/noStoreJson";
+import { invalidatePublicReadModel } from "@/lib/publicReadCache";
 import { OrganizationCapabilityError } from "@/organizations/capabilities";
 import { SpaceCapabilityError } from "@/spaces/capabilities";
 
@@ -97,6 +98,7 @@ export function invalidateCohortProjection(
   slug?: string | null,
 ): void {
   try {
+    invalidatePublicReadModel("cohortSessions");
     revalidateTag(`cohort:${cohortId}`);
     revalidatePath("/", "page");
     revalidatePath("/events", "page");

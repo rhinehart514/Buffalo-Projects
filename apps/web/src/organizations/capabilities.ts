@@ -28,6 +28,7 @@ import {
   derivePublicOrganizations,
   findDerivedPublicOrganization,
 } from "./publicIndex";
+import { createPublicOrganizationRepository } from "./publicSnapshot";
 import {
   createOrganizationRepository,
   OrganizationRepositoryError,
@@ -295,7 +296,10 @@ export type OrganizationPublicRepository = Pick<
   Partial<
     Pick<
       OrganizationRepository,
-      "list" | "listSourceConnections" | "listIdentityResolutions"
+      | "list"
+      | "listSourceConnections"
+      | "listAllSourceConnections"
+      | "listIdentityResolutions"
     >
   >;
 
@@ -399,7 +403,7 @@ async function boundedPersistedOrganizationProjection(
  * withdrawal that the store has not been able to confirm.
  */
 export async function listPublicOrganizationProjections(
-  repository: OrganizationPublicRepository = createOrganizationRepository(),
+  repository: OrganizationPublicRepository = createPublicOrganizationRepository(),
   options: OrganizationProjectionOptions = {},
   readDeadlineMs = DEFAULT_PUBLIC_ORGANIZATION_READ_DEADLINE_MS,
 ): Promise<readonly OrganizationPublicProjectionV1[]> {
@@ -449,12 +453,37 @@ export async function listPublicOrganizationProjections(
     }
   }
 
+  // One collection-group read replaces a per-Organization source read when
+  // the repository supports it. Organizations whose sources are malformed keep
+  // the per-Organization read so the failure surfaces exactly as before.
+  const sourceIndex =
+    !options.connectedSources && repository.listAllSourceConnections
+      ? await boundedRead(
+          Promise.resolve().then(
+            () =>
+              repository.listAllSourceConnections?.() ?? Promise.resolve(null),
+          ),
+          readDeadlineMs,
+        )
+      : null;
+  const indexedSources =
+    sourceIndex?.status === "resolved" ? sourceIndex.value : null;
+  const malformedSources = new Set(
+    indexedSources?.malformedOrganizationIds ?? [],
+  );
+
   const canonicalProjections = await Promise.all(
     records.map((record) =>
       boundedPersistedOrganizationProjection(
         record,
         repository,
-        { ...options, resolutions },
+        indexedSources && !malformedSources.has(record.id)
+          ? {
+              ...options,
+              resolutions,
+              connectedSources: indexedSources.sources[record.id] ?? [],
+            }
+          : { ...options, resolutions },
         readDeadlineMs,
       ),
     ),
@@ -895,7 +924,7 @@ export async function publishOrganizationProjection(
 export async function findPublicOrganization(
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This public capability validates adapter input before resolving an Organization.
   input: unknown,
-  repository: OrganizationPublicRepository = createOrganizationRepository(),
+  repository: OrganizationPublicRepository = createPublicOrganizationRepository(),
   options: OrganizationProjectionOptions = {},
   readDeadlineMs = DEFAULT_PUBLIC_ORGANIZATION_READ_DEADLINE_MS,
 ): Promise<FindOrganizationResult> {

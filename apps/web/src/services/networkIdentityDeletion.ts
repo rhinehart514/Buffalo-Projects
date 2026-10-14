@@ -12,6 +12,7 @@ import {
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { invalidatePublicReadModel } from "@/lib/publicReadCache";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export type NetworkResourceType = "organization" | "space" | "cohort";
@@ -904,5 +905,8 @@ export async function revokeAndLeaveNetworkIdentities(
     options.now instanceof Date
       ? options.now.toISOString()
       : (options.now ?? plan.checkedAt);
-  return store.apply(plan, at);
+  const result = await store.apply(plan, at);
+  // Revoked operator grants can unpublish Spaces; refresh public reads.
+  invalidatePublicReadModel();
+  return result;
 }

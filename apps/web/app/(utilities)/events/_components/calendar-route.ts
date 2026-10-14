@@ -19,7 +19,9 @@ export function createCalendarFeedRoute(
       ),
       {
         headers: {
-          "Cache-Control": "public, max-age=60, must-revalidate",
+          // Published sessions only; a short CDN window bounds unpublish delay.
+          "Cache-Control":
+            "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
           "Content-Disposition": 'inline; filename="buffalo-events.ics"',
           "Content-Type": "text/calendar; charset=utf-8",
         },

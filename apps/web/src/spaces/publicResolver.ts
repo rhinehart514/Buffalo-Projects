@@ -11,7 +11,8 @@ import {
   getPublicSpaceProjectionBySlug,
   resolveSpacePlace,
 } from "./publicIndex";
-import { createSpaceRepository, type SpaceRepository } from "./repository";
+import { createPublicSpaceRepository } from "./publicSnapshot";
+import type { SpaceRepository } from "./repository";
 
 import { boundedRead } from "@/lib/boundedRead";
 import {
@@ -53,6 +54,30 @@ async function resolvePublicOperator(
         name: result.projection.organization.displayName,
       }
     : null;
+}
+
+function withMemoizedOperators(
+  dependencies: PublicSpaceResolverDependencies,
+): PublicSpaceResolverDependencies {
+  const resolve =
+    dependencies.resolveOrganization ??
+    ((organizationId: string) =>
+      resolvePublicOperator(
+        organizationId,
+        dependencies.organizationRepository,
+      ));
+  const reads = new Map<string, Promise<OrganizationIdentity | null>>();
+  return {
+    ...dependencies,
+    resolveOrganization: (organizationId) => {
+      let read = reads.get(organizationId);
+      if (!read) {
+        read = Promise.resolve().then(() => resolve(organizationId));
+        reads.set(organizationId, read);
+      }
+      return read;
+    },
+  };
 }
 
 function checkedInProjection(identifier: string): PublicSpaceProjection | null {
@@ -150,7 +175,7 @@ export async function resolvePublicSpaceProjection(
   if (!identifier) {
     return null;
   }
-  const repository = dependencies.repository ?? createSpaceRepository();
+  const repository = dependencies.repository ?? createPublicSpaceRepository();
   const deadlineMs =
     dependencies.readDeadlineMs ?? DEFAULT_PUBLIC_SPACE_READ_DEADLINE_MS;
   const recordRead = await boundedRead(
@@ -180,7 +205,7 @@ export async function resolvePublicSpaceProjection(
 export async function listPublicSpaceProjections(
   dependencies: PublicSpaceResolverDependencies = {},
 ): Promise<readonly PublicSpaceProjection[]> {
-  const repository = dependencies.repository ?? createSpaceRepository();
+  const repository = dependencies.repository ?? createPublicSpaceRepository();
   const deadlineMs =
     dependencies.readDeadlineMs ?? DEFAULT_PUBLIC_SPACE_READ_DEADLINE_MS;
   const recordsRead = await boundedRead(repository.list(), deadlineMs);
@@ -188,11 +213,13 @@ export async function listPublicSpaceProjections(
     return getOperatorControlledSpaceProjections();
   }
   const records: readonly SpaceRecordV1[] = recordsRead.value;
+  // Spaces share operators: resolve each Organization once per list read.
+  const listDependencies = withMemoizedOperators(dependencies);
   const projections = await Promise.all(
     records.map((record) =>
       resolvePublicSpaceRecordProjection(
         record,
-        dependencies,
+        listDependencies,
         repository,
         deadlineMs,
       ),

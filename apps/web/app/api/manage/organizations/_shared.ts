@@ -5,6 +5,7 @@ import { ZodError, z } from "zod";
 
 import { verifyNetworkSubject, type NetworkSubject } from "@/lib/networkAuth";
 import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
+import { invalidatePublicReadModel } from "@/lib/publicReadCache";
 import {
   createOrganizationCapabilities,
   OrganizationCapabilityError,
@@ -264,6 +265,7 @@ export function invalidateOrganizationProjection(
   organization: OrganizationRecordV1,
 ): void {
   try {
+    invalidatePublicReadModel("organizations");
     revalidateTag(`organization:${organization.id}`);
     revalidatePath("/organizations");
     revalidatePath(`/organizations/${organization.slug}`);

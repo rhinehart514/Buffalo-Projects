@@ -118,6 +118,15 @@ export interface OrganizationGrantMutationOptions extends Omit<
   readonly now?: Date | string;
 }
 
+/** Source connections grouped by Organization id. */
+export interface OrganizationSourceConnectionIndex {
+  readonly sources: Readonly<
+    Record<string, readonly OrganizationSourceConnectionV1[]>
+  >;
+  /** Organizations whose source reads would fail individually. */
+  readonly malformedOrganizationIds: readonly string[];
+}
+
 export interface OrganizationRepository {
   get(id: string): Promise<OrganizationRecordV1 | null>;
   getBySlug(slug: string): Promise<OrganizationRecordV1 | null>;
@@ -158,6 +167,8 @@ export interface OrganizationRepository {
   listSourceConnections(
     organizationId: string,
   ): Promise<readonly OrganizationSourceConnectionV1[]>;
+  /** Optional batched read used by public list projections. */
+  listAllSourceConnections?(): Promise<OrganizationSourceConnectionIndex>;
   saveSourceConnection(
     connection: OrganizationSourceConnectionV1,
     options: OrganizationGrantMutationOptions,
@@ -1030,6 +1041,37 @@ export class FirestoreOrganizationRepository implements OrganizationRepository {
         (source): source is OrganizationSourceConnectionV1 => source !== null,
       )
       .sort((left, right) => left.sourceId.localeCompare(right.sourceId));
+  }
+
+  /**
+   * Read every Organization's source connections in one collection-group
+   * query. A malformed source marks only its Organization, matching the
+   * per-Organization read, which throws for that Organization alone.
+   */
+  async listAllSourceConnections(): Promise<OrganizationSourceConnectionIndex> {
+    const snapshot = await this.db
+      .collectionGroup(ORGANIZATION_SOURCES_SUBCOLLECTION)
+      .get();
+    const sources: Record<string, OrganizationSourceConnectionV1[]> = {};
+    const malformed = new Set<string>();
+    for (const document of snapshot.docs) {
+      const parent = document.ref.parent.parent;
+      if (!parent || parent.parent.id !== ORGANIZATIONS_COLLECTION) {
+        continue;
+      }
+      try {
+        const source = parseSourceSnapshot(document, parent.id);
+        if (source) {
+          (sources[parent.id] ??= []).push(source);
+        }
+      } catch {
+        malformed.add(parent.id);
+      }
+    }
+    for (const list of Object.values(sources)) {
+      list.sort((left, right) => left.sourceId.localeCompare(right.sourceId));
+    }
+    return { sources, malformedOrganizationIds: [...malformed].sort() };
   }
 
   async saveSourceConnection(
