@@ -42,6 +42,8 @@ vi.mock("@/utils/logger", () => ({
 import { checkRateLimit } from "../rateLimit";
 import { checkFirestoreRateLimit } from "../firestoreRateLimit";
 
+const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
 describe("checkRateLimit during a distributed limiter outage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -101,6 +103,57 @@ describe("checkRateLimit during a distributed limiter outage", () => {
       checkRateLimit("api.extract-public", identifier),
     ).resolves.toMatchObject({ allowed: false, remaining: 0 });
     expect(remoteLimit).toHaveBeenCalledTimes(11);
-    expect(loggerWarn).toHaveBeenCalled();
+    expect(consoleWarn).toHaveBeenCalled();
+  });
+
+  it.each(["api.write", "api.admin", "api.oauth-callback"] as const)(
+    "bounds %s with the local budget instead of allowing it",
+    async (rateLimitClass) => {
+      const identifier = `uid:outage:${rateLimitClass}`;
+      let allowed = 0;
+      for (let request = 0; request < 100; request += 1) {
+        if ((await checkRateLimit(rateLimitClass, identifier)).allowed) {
+          allowed += 1;
+        }
+      }
+      expect(allowed).toBeGreaterThan(0);
+      expect(allowed).toBeLessThan(100);
+      expect(consoleWarn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          `${rateLimitClass} errored; using local budget`,
+        ),
+        expect.anything(),
+      );
+    },
+  );
+
+  it("still allows plain reads during an outage", async () => {
+    for (let request = 0; request < 200; request += 1) {
+      await expect(
+        checkRateLimit("api.read", "uid:outage-read"),
+      ).resolves.toMatchObject({ allowed: true });
+    }
+  });
+
+  it("meters agent model calls through Firestore in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.mocked(checkFirestoreRateLimit).mockResolvedValueOnce({
+      allowed: false,
+      limit: 10,
+      remaining: 0,
+      resetEpochMs: 100_000,
+      retryAfterSeconds: 30,
+    });
+    await expect(checkRateLimit("api.agent", "org:one")).resolves.toMatchObject(
+      { allowed: false },
+    );
+    expect(checkFirestoreRateLimit).toHaveBeenCalledWith(
+      "api.agent",
+      "org:one",
+      10,
+      60,
+    );
+    expect(remoteLimit).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
   });
 });

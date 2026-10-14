@@ -36,7 +36,52 @@ export type RateLimitClass =
   | "api.shipped-public" // 60/hour per IP (ship log posts)
   | "api.cli-exchange" // 10/min per IP (one-time browser-to-CLI exchange)
   | "api.webhook-inbound" // 60/min per IP (inbound work writes)
-  | "api.admin"; //         60/min per uid
+  | "api.admin" //         60/min per uid
+  // Global (constant-key) budgets. Call with GLOBAL_RATE_LIMIT_KEY.
+  | "api.map-search-ai-global-day" // paid Ask interpretations, all visitors
+  | "api.project-field-global-day" // paid Project Field requests, all visitors
+  | "api.shipped-global-week" // ship log posts, all visitors
+  | "api.shipped-feedback-global-week" // ship log replies, all visitors
+  // Per-identity creation and click budgets.
+  | "api.vouch-issue" // 20/day per Builder
+  | "api.cohort-create" // 10/day per subject
+  | "api.offering-click" // 60/hour per IP
+  | "api.mcp-ip"; // 120/min per IP, before any key lookup
+
+/** The identifier for classes that meter everyone together. */
+export const GLOBAL_RATE_LIMIT_KEY = "global";
+
+/** A positive integer from the environment, or the fallback. */
+function envLimit(name: string, fallback: number): number {
+  const parsed = Number.parseInt(process.env[name] ?? "", 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+/**
+ * Conservative defaults; raise them in the environment once real traffic and
+ * Jev spend are measured. Each Project Field request makes up to 24 Jev calls.
+ */
+export const PUBLIC_SEARCH_AI_GLOBAL_DAILY_LIMIT = envLimit(
+  "PUBLIC_SEARCH_AI_GLOBAL_DAILY_LIMIT",
+  2_000,
+);
+export const PROJECT_FIELD_GLOBAL_DAILY_LIMIT = envLimit(
+  "PROJECT_FIELD_GLOBAL_DAILY_LIMIT",
+  200,
+);
+export const SHIP_LOG_GLOBAL_WEEKLY_LIMIT = envLimit(
+  "SHIP_LOG_GLOBAL_WEEKLY_LIMIT",
+  150,
+);
+export const SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT = envLimit(
+  "SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT",
+  600,
+);
+/** Shared egress: ChatGPT and Claude connectors reach us from few IPs. */
+export const MCP_IP_RATE_LIMIT_PER_MINUTE = envLimit(
+  "MCP_IP_RATE_LIMIT_PER_MINUTE",
+  120,
+);
 
 interface ClassConfig {
   limit: number;
@@ -99,6 +144,34 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.cli-exchange": { limit: 10, window: "60 s", windowSeconds: 60 },
   "api.webhook-inbound": { limit: 60, window: "60 s", windowSeconds: 60 },
   "api.admin": { limit: 60, window: "60 s", windowSeconds: 60 },
+  "api.map-search-ai-global-day": {
+    limit: PUBLIC_SEARCH_AI_GLOBAL_DAILY_LIMIT,
+    window: "86400 s",
+    windowSeconds: 86400,
+  },
+  "api.project-field-global-day": {
+    limit: PROJECT_FIELD_GLOBAL_DAILY_LIMIT,
+    window: "86400 s",
+    windowSeconds: 86400,
+  },
+  "api.shipped-global-week": {
+    limit: SHIP_LOG_GLOBAL_WEEKLY_LIMIT,
+    window: "604800 s",
+    windowSeconds: 604800,
+  },
+  "api.shipped-feedback-global-week": {
+    limit: SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT,
+    window: "604800 s",
+    windowSeconds: 604800,
+  },
+  "api.vouch-issue": { limit: 20, window: "86400 s", windowSeconds: 86400 },
+  "api.cohort-create": { limit: 10, window: "86400 s", windowSeconds: 86400 },
+  "api.offering-click": { limit: 60, window: "3600 s", windowSeconds: 3600 },
+  "api.mcp-ip": {
+    limit: MCP_IP_RATE_LIMIT_PER_MINUTE,
+    window: "60 s",
+    windowSeconds: 60,
+  },
 };
 
 let cachedRedis: Redis | null | undefined;
@@ -118,8 +191,9 @@ function getRedis(): Redis | null {
 const limiterCache = new Map<RateLimitClass, Ratelimit | null>();
 
 /**
- * Email invitations and public routes that create state or invoke a paid model cannot become
- * unlimited just because the distributed limiter is unavailable.
+ * Email invitations, paid model calls, and public routes that create state
+ * cannot become unlimited just because the distributed limiter is
+ * unavailable. In production these always meter through Firestore.
  */
 const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
   "api.organization-invite",
@@ -132,7 +206,31 @@ const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
   "api.shipped-public",
   "api.cli-exchange",
   "api.webhook-inbound",
+  "api.agent",
+  "api.map-search-ai-global-day",
+  "api.project-field-global-day",
 ]);
+
+/**
+ * Plain reads are the only classes that stay open when Redis is absent or
+ * failing; the generic middleware limiter still bounds them. Every other class
+ * (writes, admin, OAuth, creation budgets) falls back to a process-local
+ * budget rather than allowing the request.
+ */
+const FAIL_OPEN_CLASSES = new Set<RateLimitClass>([
+  "api.read",
+  "api.vouch-read-public",
+  "api.handle-check-public",
+]);
+
+const warnedUnconfigured = new Set<RateLimitClass>();
+
+/**
+ * logger.warn is silent in production; a limiter outage must reach the logs.
+ */
+function warnFallback(message: string, err?: unknown) {
+  console.warn(`[rate-limit] ${message}`, err ?? "");
+}
 
 interface LocalWindow {
   count: number;
@@ -259,7 +357,14 @@ export async function checkRateLimit(
   }
   const limiter = getLimiter(cls);
   if (!limiter) {
-    if (LOCALLY_BOUNDED_PUBLIC_CLASSES.has(cls)) {
+    if (!FAIL_OPEN_CLASSES.has(cls)) {
+      if (
+        process.env.NODE_ENV === "production" &&
+        !warnedUnconfigured.has(cls)
+      ) {
+        warnedUnconfigured.add(cls);
+        warnFallback(`${cls} has no Redis limiter; using local budget`);
+      }
       return localFallback(cls, identifier);
     }
     return {
@@ -283,14 +388,11 @@ export async function checkRateLimit(
       ),
     };
   } catch (err) {
-    if (LOCALLY_BOUNDED_PUBLIC_CLASSES.has(cls)) {
-      logger.warn(`rate limiter ${cls} errored; using local budget`, err);
+    if (!FAIL_OPEN_CLASSES.has(cls)) {
+      warnFallback(`${cls} errored; using local budget`, err);
       return localFallback(cls, identifier);
     }
-    logger.warn(
-      `rate limiter ${cls} errored; allowing authenticated request`,
-      err,
-    );
+    warnFallback(`${cls} errored; allowing read`, err);
     return {
       allowed: true,
       limit: cfg.limit,

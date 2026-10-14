@@ -29,6 +29,7 @@ import {
   checkRateLimit,
   enforce,
   getLimiter,
+  GLOBAL_RATE_LIMIT_KEY,
   ipIdentifier,
 } from "../rateLimit";
 
@@ -62,6 +63,29 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
     expect(out.limit).toBe(120);
     expect(out.remaining).toBe(120);
     expect(out.retryAfterSeconds).toBe(0);
+  });
+
+  it("bounds writes with a local budget instead of allowing them", async () => {
+    for (let request = 0; request < 30; request += 1) {
+      await expect(
+        checkRateLimit("api.write", "uid:local-write"),
+      ).resolves.toMatchObject({ allowed: true, limit: 30 });
+    }
+    await expect(
+      checkRateLimit("api.write", "uid:local-write"),
+    ).resolves.toMatchObject({ allowed: false, remaining: 0 });
+  });
+
+  it("meters global budgets under one key with conservative defaults", async () => {
+    await expect(
+      checkRateLimit("api.project-field-global-day", GLOBAL_RATE_LIMIT_KEY),
+    ).resolves.toMatchObject({ allowed: true, limit: 200 });
+    await expect(
+      checkRateLimit("api.map-search-ai-global-day", GLOBAL_RATE_LIMIT_KEY),
+    ).resolves.toMatchObject({ allowed: true, limit: 2_000 });
+    await expect(
+      checkRateLimit("api.mcp-ip", "ip:shared-egress"),
+    ).resolves.toMatchObject({ allowed: true, limit: 120 });
   });
 
   it("returns the right window per class", async () => {
