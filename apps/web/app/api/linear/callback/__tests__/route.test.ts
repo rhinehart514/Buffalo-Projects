@@ -13,6 +13,8 @@ vi.mock("@/utils/logger", () => ({
   logger: { error: vi.fn() },
 }));
 
+vi.mock("@/services/domainService", () => ({ getBuilder: vi.fn() }));
+
 import { GET } from "../route";
 import { OAUTH_STATE_COOKIE, signOAuthState } from "@/lib/oauthState";
 import {
@@ -22,6 +24,7 @@ import {
   storeLinearCredentials,
   storeLinearWebhookLookup,
 } from "@/services/linearService";
+import { getBuilder } from "@/services/domainService";
 
 function manuallySignedState(returnTo: string): {
   state: string;
@@ -60,6 +63,7 @@ describe("GET /api/linear/callback", () => {
     });
     vi.mocked(storeLinearCredentials).mockResolvedValue(undefined);
     vi.mocked(storeLinearWebhookLookup).mockResolvedValue(undefined);
+    vi.mocked(getBuilder).mockResolvedValue({ uid: "builder-1" } as never);
   });
 
   afterEach(() => {
@@ -143,4 +147,27 @@ describe("GET /api/linear/callback", () => {
       `${OAUTH_STATE_COOKIE.linear}=; Path=/; Max-Age=0`,
     );
   });
+  it.each([
+    ["missing", null],
+    ["suspended", { uid: "builder-1", status: "suspended" }],
+    ["deleting", { uid: "builder-1", status: "deleted" }],
+  ])(
+    "refuses to connect a %s account after the state was issued",
+    async (_label, builder) => {
+      vi.mocked(getBuilder).mockResolvedValueOnce(builder as never);
+      const { state, nonce } = signOAuthState({ uid: "builder-1" });
+      const response = await GET(
+        new Request(
+          `https://buffaloprojects.com/api/linear/callback?code=oauth-code&state=${encodeURIComponent(state)}`,
+          { headers: { cookie: `${OAUTH_STATE_COOKIE.linear}=${nonce}` } },
+        ),
+      );
+
+      expect(response.headers.get("location")).toContain(
+        "linear=error&reason=account_unavailable",
+      );
+      expect(exchangeLinearCode).not.toHaveBeenCalled();
+      expect(storeLinearCredentials).not.toHaveBeenCalled();
+    },
+  );
 });

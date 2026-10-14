@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import {
   OAUTH_STATE_COOKIE,
   sanitizeOAuthReturnPath,
@@ -195,6 +196,13 @@ export async function GET(request: NextRequest) {
     if (!builder) {
       return NextResponse.redirect(
         landing({ github: "error", reason: "builder_not_found" }),
+      );
+    }
+    // The signed state may predate a suspension or deletion; recheck the
+    // account before writing anything to it.
+    if (isBuilderAccountDisabled(builder)) {
+      return NextResponse.redirect(
+        landing({ github: "error", reason: "account_unavailable" }),
       );
     }
 

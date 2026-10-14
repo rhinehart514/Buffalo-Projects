@@ -60,7 +60,56 @@ const AI_TOOL_VALUES: readonly AITool[] = [
 ];
 
 const MAX_TAGS = 10;
+const MAX_TAG_LENGTH = 40;
+const MAX_NAME_LENGTH = 100;
 const MAX_SEEKING = 7;
+const SEEKING_TYPE_VALUES = [
+  "internship",
+  "job",
+  "grant",
+  "mentorship",
+  "collaboration",
+  "event",
+  "resource",
+] as const;
+type SeekingType = (typeof SEEKING_TYPE_VALUES)[number];
+
+type ListParse =
+  | { readonly ok: true; readonly values: string[] }
+  | { readonly ok: false; readonly error: string };
+
+/** Lowercased, trimmed, de-empty tags; any tag over the length cap fails. */
+function parseTags(raw: readonly unknown[]): ListParse {
+  const tags = raw
+    .filter((t): t is string => typeof t === "string")
+    .map((t) => t.trim().toLowerCase())
+    .filter((t) => t.length > 0);
+  if (tags.some((t) => t.length > MAX_TAG_LENGTH)) {
+    return {
+      ok: false,
+      error: `Each tag must be ${MAX_TAG_LENGTH} characters or fewer`,
+    };
+  }
+  return { ok: true, values: tags.slice(0, MAX_TAGS) };
+}
+
+/** Seeking types must come from the fixed vocabulary. */
+function parseSeekingTypes(raw: readonly unknown[]): ListParse {
+  const values = raw
+    .filter((t): t is string => typeof t === "string")
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0);
+  if (values.some((t) => !SEEKING_TYPE_VALUES.includes(t as SeekingType))) {
+    return {
+      ok: false,
+      error: `seekingTypes must be one of: ${SEEKING_TYPE_VALUES.join(", ")}`,
+    };
+  }
+  return {
+    ok: true,
+    values: Array.from(new Set(values)).slice(0, MAX_SEEKING),
+  };
+}
 const OPEN_TO_VALUES = ["hiring", "collab", "mentoring", "feedback"] as const;
 const DISCOVERY_ORG_TYPES = [
   "recruiter",
@@ -319,6 +368,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Field too long" }, { status: 400 });
     }
 
+    if (body.name && body.name.trim().length > MAX_NAME_LENGTH) {
+      return NextResponse.json(
+        { error: `name must be ${MAX_NAME_LENGTH} characters or fewer` },
+        { status: 400 },
+      );
+    }
+    const createTags = parseTags(body.tags ?? []);
+    if (!createTags.ok) {
+      return NextResponse.json({ error: createTags.error }, { status: 400 });
+    }
+    const createSeekingTypes = parseSeekingTypes(body.seekingTypes ?? []);
+    if (!createSeekingTypes.ok) {
+      return NextResponse.json(
+        { error: createSeekingTypes.error },
+        { status: 400 },
+      );
+    }
+
     const track: Track = body.track === "operator" ? "operator" : "builder";
     const mode: BuilderMode = "solo";
 
@@ -450,13 +517,12 @@ export async function POST(request: Request) {
       uid: decoded.uid,
       name: builderName,
       ...(requestedHandle ? { handle: requestedHandle } : {}),
-      email: decoded.email ?? "",
+      // An unverified address may belong to someone else; never store it.
+      email: decoded.emailVerified && decoded.email ? decoded.email : "",
       track,
       mode,
-      tags: (body.tags ?? [])
-        .slice(0, 10)
-        .map((t: string) => t.trim().toLowerCase()),
-      seekingTypes: (body.seekingTypes ?? []).slice(0, 7),
+      tags: createTags.values,
+      seekingTypes: createSeekingTypes.values,
       ...(body.school?.trim() ? { schoolName: body.school.trim() } : {}),
       ...(body.major?.trim() ? { major: body.major.trim() } : {}),
       ...(typeof body.gradYear === "number" &&
@@ -586,6 +652,12 @@ export async function PUT(request: Request) {
             );
           }
           const trimmed = val.trim();
+          if (field === "name" && trimmed.length > MAX_NAME_LENGTH) {
+            return NextResponse.json(
+              { error: `name must be ${MAX_NAME_LENGTH} characters or fewer` },
+              { status: 400 },
+            );
+          }
           if (trimmed.length > 500) {
             return NextResponse.json(
               { error: `${field} must be under 500 characters` },
@@ -647,11 +719,11 @@ export async function PUT(request: Request) {
           { status: 400 },
         );
       }
-      updates["tags"] = (body["tags"] as unknown[])
-        .filter((t): t is string => typeof t === "string")
-        .map((t) => t.trim().toLowerCase())
-        .filter((t) => t.length > 0)
-        .slice(0, MAX_TAGS);
+      const tags = parseTags(body["tags"] as unknown[]);
+      if (!tags.ok) {
+        return NextResponse.json({ error: tags.error }, { status: 400 });
+      }
+      updates["tags"] = tags.values;
     }
 
     // ── Seeking types (string array, max 7) ─────────────────────────
@@ -662,11 +734,14 @@ export async function PUT(request: Request) {
           { status: 400 },
         );
       }
-      updates["seekingTypes"] = (body["seekingTypes"] as unknown[])
-        .filter((t): t is string => typeof t === "string")
-        .map((t) => t.trim())
-        .filter((t) => t.length > 0)
-        .slice(0, MAX_SEEKING);
+      const seekingTypes = parseSeekingTypes(body["seekingTypes"] as unknown[]);
+      if (!seekingTypes.ok) {
+        return NextResponse.json(
+          { error: seekingTypes.error },
+          { status: 400 },
+        );
+      }
+      updates["seekingTypes"] = seekingTypes.values;
     }
 
     // ── Social links (object) ───────────────────────────────────────

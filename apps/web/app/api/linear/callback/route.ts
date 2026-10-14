@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 
+import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import {
   OAUTH_STATE_COOKIE,
   sanitizeOAuthReturnPath,
   verifyOAuthState,
 } from "@/lib/oauthState";
+import { getBuilder } from "@/services/domainService";
 import {
   exchangeLinearCode,
   fetchLinearViewer,
@@ -77,6 +79,15 @@ export async function GET(request: Request) {
   const webhookUrl = `${siteUrl}/api/linear/webhook`;
 
   try {
+    // The signed state may predate a suspension or deletion; recheck the
+    // account before exchanging the code or writing credentials to it.
+    const builder = await getBuilder(uid);
+    if (!builder || isBuilderAccountDisabled(builder)) {
+      return NextResponse.redirect(
+        landing({ linear: "error", reason: "account_unavailable" }),
+      );
+    }
+
     const accessToken = await exchangeLinearCode(code, redirectUri);
     if (!accessToken) {
       return NextResponse.redirect(

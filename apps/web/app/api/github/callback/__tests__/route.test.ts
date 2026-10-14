@@ -229,6 +229,24 @@ describe("GET /api/github/callback", () => {
     );
     expect(patchBuilder).not.toHaveBeenCalled();
 
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ access_token: "github-secret" }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ login: "octocat" }),
+      })
+      .mockResolvedValueOnce({ ok: true, json: async () => [] });
+    getBuilder.mockResolvedValueOnce({ status: "suspended", tags: [] });
+
+    const suspended = await GET(signedRequest());
+    expect(suspended.headers.get("location")).toContain(
+      "reason=account_unavailable",
+    );
+    expect(patchBuilder).not.toHaveBeenCalled();
+
     fetchMock.mockReset();
     fetchMock
       .mockResolvedValueOnce({

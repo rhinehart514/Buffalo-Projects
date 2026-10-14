@@ -675,6 +675,59 @@ describe("POST /api/builder", () => {
     expect(callTags[0]).toBe("tag0");
   });
 
+  it("rejects over-long tags, unknown seeking types, and over-long names on create", async () => {
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
+    vi.mocked(getBuilder).mockResolvedValue(null);
+
+    const longTag = await POST(
+      makePostRequest({ name: "Jane", tags: ["x".repeat(41)] }),
+    );
+    expect(longTag.status).toBe(400);
+
+    const badSeeking = await POST(
+      makePostRequest({ name: "Jane", seekingTypes: ["<script>"] }),
+    );
+    expect(badSeeking.status).toBe(400);
+
+    const longName = await POST(makePostRequest({ name: "n".repeat(101) }));
+    expect(longName.status).toBe(400);
+    expect(vi.mocked(createBuilder)).not.toHaveBeenCalled();
+  });
+
+  it("stores the email only when the token says it is verified", async () => {
+    vi.mocked(getBuilder).mockResolvedValue(null);
+    vi.mocked(createBuilder).mockResolvedValue({
+      uid: "user-1",
+      handle: "jane",
+      tags: [],
+    } as any);
+    vi.mocked(patchBuilder).mockResolvedValue(undefined);
+
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({
+      ...mockUser,
+      email: "victim@example.com",
+      emailVerified: false,
+    } as any);
+    await POST(
+      makePostRequest({
+        name: "Jane",
+        seekingTypes: ["internship", "mentorship"],
+      }),
+    );
+    expect(vi.mocked(createBuilder)).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        email: "",
+        seekingTypes: ["internship", "mentorship"],
+      }),
+    );
+
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
+    await POST(makePostRequest({ name: "Jane" }));
+    expect(vi.mocked(createBuilder)).toHaveBeenLastCalledWith(
+      expect.objectContaining({ email: "test@example.com" }),
+    );
+  });
+
   it("creates a first project from parsed artifact input", async () => {
     vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getBuilder).mockResolvedValue(null);
@@ -790,6 +843,25 @@ describe("PUT /api/builder", () => {
     changeBuilderPrivacy.mockImplementation(async (_uid, privacy) => ({
       privacy,
     }));
+  });
+
+  it("rejects over-long tags, unknown seeking types, and over-long names on update", async () => {
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser);
+    vi.mocked(getBuilder).mockResolvedValue({
+      uid: "user-1",
+      handle: "jane",
+      tags: [],
+    } as any);
+
+    for (const body of [
+      { tags: ["ok", "y".repeat(41)] },
+      { seekingTypes: ["job", "anything-else"] },
+      { name: "n".repeat(101) },
+    ]) {
+      const response = await PUT(makePutRequest(body));
+      expect(response.status).toBe(400);
+    }
+    expect(vi.mocked(patchBuilder)).not.toHaveBeenCalled();
   });
 
   it("rejects a non-object patch before writing", async () => {
