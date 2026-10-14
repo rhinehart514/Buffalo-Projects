@@ -13,7 +13,10 @@ import {
   AuthTextLink,
 } from "@/components/auth/FocusShell";
 import { HandleClaimer } from "@/components/auth/HandleClaimer";
-import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
+import {
+  meetsPasswordRules,
+  PasswordStrengthIndicator,
+} from "@/components/auth/PasswordStrengthIndicator";
 import type { HandleStatus } from "@/components/auth/useHandleAvailability";
 import { Surface } from "@/components/ui/Surface";
 import { suggestHandle } from "@/lib/handle";
@@ -74,10 +77,7 @@ export function JoinAccountStep({
   const credentialsReady =
     signedIn ||
     (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
-      password.length >= 8 &&
-      /[A-Z]/.test(password) &&
-      /[a-z]/.test(password) &&
-      /\d/.test(password) &&
+      meetsPasswordRules(password) &&
       name.trim().length > 0);
   const busy = submitting || saving;
   const canSubmit =
@@ -162,17 +162,14 @@ export function JoinAccountStep({
                 id="join-password"
                 type="password"
                 label="Password"
-                placeholder="At least 8 characters"
+                placeholder="8+ characters, mixed case, a number"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 autoComplete="new-password"
                 disabled={busy}
                 required
               />
-              <PasswordStrengthIndicator
-                password={password}
-                showRequirements={false}
-              />
+              <PasswordStrengthIndicator password={password} showRequirements />
             </div>
           </>
         )}

@@ -13,7 +13,10 @@ import {
   AuthTextLink,
   FocusShell,
 } from "@/components/auth/FocusShell";
-import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
+import {
+  meetsPasswordRules,
+  PasswordStrengthIndicator,
+} from "@/components/auth/PasswordStrengthIndicator";
 import { authContext } from "@/lib/authContext";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -40,11 +43,7 @@ export function ManagementSignUpScreen({
     }
   }, [user, router, destination]);
 
-  const validPassword =
-    password.length >= 8 &&
-    /[A-Z]/.test(password) &&
-    /[a-z]/.test(password) &&
-    /\d/.test(password);
+  const validPassword = meetsPasswordRules(password);
   const canSubmit =
     name.trim().length > 0 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
@@ -124,17 +123,14 @@ export function ManagementSignUpScreen({
             id="management-password"
             type="password"
             label="Password"
-            placeholder="At least 8 characters"
+            placeholder="8+ characters, mixed case, a number"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="new-password"
             disabled={submitting}
             required
           />
-          <PasswordStrengthIndicator
-            password={password}
-            showRequirements={false}
-          />
+          <PasswordStrengthIndicator password={password} showRequirements />
         </div>
 
         <AuthSubmitButton

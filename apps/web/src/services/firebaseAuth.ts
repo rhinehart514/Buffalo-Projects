@@ -244,7 +244,9 @@ class FirebaseAuthService {
           "This email already has an account. Try signing in instead.",
         );
       case "auth/weak-password":
-        return new Error("Password must be at least 6 characters");
+        return new Error(
+          "Password needs 8+ characters with an uppercase letter, a lowercase letter, and a number",
+        );
       case "auth/invalid-email":
         return new Error("Invalid email address");
       case "auth/too-many-requests":

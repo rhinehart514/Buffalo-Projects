@@ -142,6 +142,23 @@ describe("JoinScreen", () => {
     );
   }, 30_000);
 
+  it("shows the password rule it enforces", async () => {
+    const user = userEvent.setup();
+    render(<JoinScreen />);
+
+    const password = screen.getByLabelText("Password");
+    expect(password).toHaveAttribute(
+      "placeholder",
+      "8+ characters, mixed case, a number",
+    );
+    await user.type(password, "password");
+    expect(screen.getByText("Contains uppercase letter")).toBeInTheDocument();
+    expect(screen.getByText("Contains number")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Create account" }),
+    ).toBeDisabled();
+  });
+
   it("honors a safe account-handoff destination", () => {
     navigationMocks.query = "redirect=%2Fapp%2Fproject-1";
     render(<JoinScreen />);

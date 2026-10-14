@@ -250,7 +250,9 @@ describe("FirebaseAuthService", () => {
 
     await expect(
       authService.register("test@example.com", "12", {}),
-    ).rejects.toThrow("Password must be at least 6 characters");
+    ).rejects.toThrow(
+      "Password needs 8+ characters with an uppercase letter, a lowercase letter, and a number",
+    );
   });
 
   it("maps auth/invalid-email to friendly error", async () => {

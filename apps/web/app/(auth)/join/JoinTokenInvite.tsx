@@ -14,7 +14,11 @@ import {
   AuthTextLink,
   FocusShell,
 } from "@/components/auth/FocusShell";
-import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
+import {
+  meetsPasswordRules,
+  PASSWORD_RULE_HINT,
+  PasswordStrengthIndicator,
+} from "@/components/auth/PasswordStrengthIndicator";
 import { AlertCircle, Loader2 } from "@/icons";
 import { auth } from "@/services/firebase";
 import { logger } from "@/utils/logger";
@@ -36,7 +40,9 @@ export function JoinTokenInvite({ token }: { token: string }) {
   useEffect(() => {
     const validate = async () => {
       try {
-        const res = await fetch(`/api/auth/join?token=${encodeURIComponent(token)}`);
+        const res = await fetch(
+          `/api/auth/join?token=${encodeURIComponent(token)}`,
+        );
         if (!res.ok) {
           const data = (await res.json()) as { error: string };
           setError(data.error || "Invalid or expired invite link.");
@@ -58,14 +64,8 @@ export function JoinTokenInvite({ token }: { token: string }) {
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
-    if (
-      password.length < 8 ||
-      !/[A-Z]/.test(password) ||
-      !/\d/.test(password)
-    ) {
-      setError(
-        "Password must be at least 8 characters with uppercase and a number.",
-      );
+    if (!meetsPasswordRules(password)) {
+      setError(`Password needs ${PASSWORD_RULE_HINT}.`);
       return;
     }
     setSubmitting(true);

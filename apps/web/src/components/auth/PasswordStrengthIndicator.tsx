@@ -30,6 +30,14 @@ const requirements: PasswordRequirement[] = [
   },
 ];
 
+/** Placeholder and error copy for the sign-up password rule. */
+export const PASSWORD_RULE_HINT =
+  "8+ characters with an uppercase letter, a lowercase letter, and a number";
+
+export function meetsPasswordRules(password: string): boolean {
+  return requirements.every((req) => req.test(password));
+}
+
 export function PasswordStrengthIndicator({
   password,
   showRequirements = true,
