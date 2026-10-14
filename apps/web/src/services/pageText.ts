@@ -1,6 +1,8 @@
 import { JSDOM } from "jsdom";
 import TurndownService from "turndown";
 
+import { isSafeLinkUrl } from "@/lib/safeLinkUrl";
+
 const NOISE_SELECTOR =
   "script, style, noscript, svg, iframe, nav, header, footer, form, [aria-hidden='true']";
 
@@ -14,7 +16,17 @@ export function htmlToMarkdown(html: string, pageUrl: string): string {
     node.remove();
   }
   for (const link of document.querySelectorAll("a[href]")) {
-    link.setAttribute("href", (link as HTMLAnchorElement).href);
+    const href = (link as HTMLAnchorElement).href;
+    if (isSafeLinkUrl(href)) {
+      link.setAttribute("href", href);
+    } else {
+      link.removeAttribute("href");
+    }
+  }
+  for (const media of document.querySelectorAll("img[src]")) {
+    if (!isSafeLinkUrl(media.getAttribute("src") ?? "")) {
+      media.removeAttribute("src");
+    }
   }
   const root = document.querySelector("main") ?? document.body;
   const turndown = new TurndownService({ headingStyle: "atx" });

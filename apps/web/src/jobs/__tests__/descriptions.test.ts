@@ -71,6 +71,34 @@ describe("job descriptions", () => {
     expect(html).toContain("<li>Weekends</li>");
     expect(html).not.toMatch(/<script|<img|onerror/u);
   });
+
+  it("strips link and image URLs whose scheme is not http, https, or mailto", () => {
+    const html = descriptionHtml(
+      [
+        "[a](JaVaScRiPt:alert(1))",
+        "[b](&#106;avascript:alert(2))",
+        "[c](<  javascript:alert(3)>)",
+        "[d](data:text/html,<b>x</b>)",
+        "![e](vbscript:msgbox)",
+        "[apply](https://example.com/apply)",
+        "[mail](mailto:jobs@example.com)",
+        "[rel](/jobs/1)",
+      ].join("\n\n"),
+    );
+    expect(html).not.toMatch(/javascript|vbscript|data:/iu);
+    expect(html).toContain('href="https://example.com/apply"');
+    expect(html).toContain('href="mailto:jobs@example.com"');
+    expect(html).toContain('href="/jobs/1"');
+    expect(html).toContain(">a</a>");
+  });
+
+  it("drops unsafe hrefs when collected HTML becomes Markdown", () => {
+    const markdown = descriptionMarkdown(
+      '<p><a href=" JaVa&#x09;ScRiPt:alert(1)">bad</a> <a href="https://ok.example/">ok</a></p>',
+    );
+    expect(markdown).not.toMatch(/script/iu);
+    expect(markdown).toContain("[ok](https://ok.example/)");
+  });
 });
 
 describe("JobPosting structured data", () => {
