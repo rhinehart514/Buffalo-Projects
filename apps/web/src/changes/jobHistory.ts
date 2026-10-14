@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { jobKey } from "./jobs";
 
+import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
+import { mayCarryEstimatedPay, samePay } from "@/jobs/estimatedPay";
 import { sourceFieldPay } from "@/jobs/facts";
 import { hasRegionalEvidence } from "@/jobs/geography";
 import {
@@ -121,8 +123,11 @@ function accepted(
     : null;
 }
 
-/** What the history keeps about a posting, from its latest observation. */
-function observe(job: ObservedJob): Omit<JobHistoryRecord, "intervals"> {
+/** What the history keeps about a posting, from its latest observation at `at`. */
+function observe(
+  job: ObservedJob,
+  at: string,
+): Omit<JobHistoryRecord, "intervals"> {
   return {
     sourceId: job.sourceId,
     employer: job.employer,
@@ -138,10 +143,75 @@ function observe(job: ObservedJob): Omit<JobHistoryRecord, "intervals"> {
     degree: accepted(job.classified?.degree),
     occupation: job.classified?.occupation?.value ?? null,
     // Before facts existed, disclosed pay came only from the hiring system.
-    pay: job.facts
-      ? (job.facts.pay?.value ?? null)
-      : (sourceFieldPay(job.compensation)?.value ?? null),
+    // A 43North range read before the estimate fix may be Consider's guess.
+    pay: mayCarryEstimatedPay(job.sourceId, at)
+      ? null
+      : job.facts
+        ? (job.facts.pay?.value ?? null)
+        : (sourceFieldPay(job.compensation)?.value ?? null),
   };
+}
+
+/** The snapshot a record's attributes were last read from. */
+function lastObservedAt(history: JobHistory, record: JobHistoryRecord): string {
+  const removedAt = record.intervals.at(-1)?.removedAt ?? null;
+  if (removedAt === null) {
+    return history.updatedAt;
+  }
+  const removed = Date.parse(removedAt);
+  return (
+    history.snapshots
+      .filter((snapshot) => Date.parse(snapshot) < removed)
+      .at(-1) ?? record.intervals.at(-1)!.listedAt
+  );
+}
+
+/**
+ * A posting's pay as the fixed 43North collector (or any other source) read
+ * it; null when the history's latest read may have been a Consider estimate.
+ */
+export function payReadAfterFix(
+  history: JobHistory,
+  key: string,
+): JobHistoryRecord["pay"] {
+  const record = history.jobs[key];
+  if (
+    !record ||
+    mayCarryEstimatedPay(record.sourceId, lastObservedAt(history, record))
+  ) {
+    return null;
+  }
+  return record.pay;
+}
+
+/**
+ * Applies corrections the history must always carry, whenever it was written:
+ * opted-out employers are dropped, and pay read where it may have been a
+ * Consider estimate is cleared. `verified` is a later history; a cleared pay
+ * is kept when that history read the same range for the posting after the
+ * fix. Frozen editions pass the current history here.
+ */
+export function correctJobHistory(
+  history: JobHistory,
+  verified: JobHistory | null = null,
+): JobHistory {
+  const jobs: Record<string, JobHistoryRecord> = {};
+  for (const [key, record] of Object.entries(history.jobs)) {
+    if (isEmployerOptedOut(record)) {
+      continue;
+    }
+    if (
+      record.pay === null ||
+      !mayCarryEstimatedPay(record.sourceId, lastObservedAt(history, record))
+    ) {
+      jobs[key] = record;
+      continue;
+    }
+    const confirmed =
+      verified !== null && samePay(payReadAfterFix(verified, key), record.pay);
+    jobs[key] = confirmed ? record : { ...record, pay: null };
+  }
+  return { ...history, jobs };
 }
 
 export const EMPTY_JOB_HISTORY: JobHistory = {
@@ -170,6 +240,9 @@ export function advanceJobHistory(
   const next = new Map(Object.entries(history.jobs));
   const listed = new Set<string>();
   for (const job of snapshot.jobs) {
+    if (isEmployerOptedOut(job)) {
+      continue;
+    }
     const key = jobKey(job);
     if (listed.has(key)) {
       throw new Error(`duplicate key "${key}" in jobs snapshot ${at}`);
@@ -179,13 +252,13 @@ export function advanceJobHistory(
     if (moves) {
       const open = intervals.at(-1)?.removedAt === null;
       next.set(key, {
-        ...observe(job),
+        ...observe(job, at),
         intervals: open
           ? intervals
           : [...intervals, { listedAt: at, removedAt: null }],
       });
     } else if (intervals.length > 0) {
-      next.set(key, { ...observe(job), intervals });
+      next.set(key, { ...observe(job, at), intervals });
     }
   }
   if (moves) {
@@ -202,7 +275,7 @@ export function advanceJobHistory(
       }
     }
   }
-  return {
+  return correctJobHistory({
     updatedAt: moves ? at : history.updatedAt,
     snapshots: moves ? [...history.snapshots, at] : history.snapshots,
     jobs: Object.fromEntries(
@@ -210,5 +283,5 @@ export function advanceJobHistory(
         left < right ? -1 : left > right ? 1 : 0,
       ),
     ),
-  };
+  });
 }

@@ -6,15 +6,21 @@
  *
  * Writes src/data/reports/jobs-<edition>.json (the page's figures) and
  * public/reports/buffalo-jobs-<month>-<year>.csv (the rows behind them).
- * Rerunning with the same commit reproduces the same edition.
+ * Rerunning with the same commit reproduces the same edition, with the
+ * corrections every edition carries: opted-out employers are left out, and
+ * pay that may have been a Consider estimate is kept only when the working-tree
+ * job history read the same range after the fix (`correctEditionSnapshot`).
  */
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { atomicJsonWrite, atomicWrite } from "./atomic-write";
 
+import { JobHistorySchema } from "../src/changes/jobHistory";
 import {
   buildJobsEdition,
+  correctEditionSnapshot,
   EditionSnapshotSchema,
   jobsEditionCsv,
 } from "../src/reports/jobsEdition";
@@ -52,14 +58,22 @@ const sourceCommit = execFileSync("git", ["rev-parse", commit], {
   cwd: appRoot,
   encoding: "utf8",
 }).trim();
-const snapshot = EditionSnapshotSchema.parse(
+const verified = JobHistorySchema.parse(
   JSON.parse(
-    execFileSync("git", ["show", `${sourceCommit}:${SNAPSHOT_PATH}`], {
-      cwd: appRoot,
-      encoding: "utf8",
-      maxBuffer: 256 * 1024 * 1024,
-    }),
+    readFileSync(join(appRoot, "src", "data", "job-history.json"), "utf8"),
   ),
+);
+const snapshot = correctEditionSnapshot(
+  EditionSnapshotSchema.parse(
+    JSON.parse(
+      execFileSync("git", ["show", `${sourceCommit}:${SNAPSHOT_PATH}`], {
+        cwd: appRoot,
+        encoding: "utf8",
+        maxBuffer: 256 * 1024 * 1024,
+      }),
+    ),
+  ),
+  verified,
 );
 
 const report = buildJobsEdition(snapshot, {

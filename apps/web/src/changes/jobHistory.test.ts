@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   advanceJobHistory,
+  correctJobHistory,
   EMPTY_JOB_HISTORY,
   JobHistorySnapshotSchema,
   type JobHistory,
@@ -227,5 +228,125 @@ describe("job history", () => {
 
   it("rejects duplicate keys in one snapshot", () => {
     expect(() => fold([MON, [job("a"), job("a")]])).toThrow(/duplicate key/);
+  });
+});
+
+describe("job history corrections", () => {
+  const BEFORE_FIX = "2026-10-13T21:44:15.283Z";
+  const FIX = "2026-10-14T15:30:53.908Z";
+  const LATER = "2026-10-15T15:00:00.000Z";
+  const pay = (min: number, max: number) => ({
+    original: null,
+    currency: "USD",
+    min,
+    max,
+    period: "year" as const,
+    provenance: "unknown" as const,
+  });
+  const fortyThreeNorth = (id: string, min: number, max: number) =>
+    job(id, {
+      sourceId: "43north-jobs-43north-org-jobs",
+      employer: "Example Portfolio Co",
+      canonicalEmployer: "example portfolio co",
+      compensation: pay(min, max),
+    });
+
+  it("leaves out employers that asked to be removed, from any source", () => {
+    const history = fold([
+      MON,
+      [
+        job("a"),
+        job("b", { employer: "Floe", canonicalEmployer: "floe" }),
+        job("c", { employer: "FLOE", canonicalEmployer: null }),
+      ],
+    ]);
+    expect(Object.keys(history.jobs)).toEqual(["a"]);
+    expect(
+      Object.keys(
+        correctJobHistory({
+          ...history,
+          jobs: {
+            ...history.jobs,
+            b: { ...history.jobs.a!, canonicalEmployer: "floe" },
+          },
+        }).jobs,
+      ),
+    ).toEqual(["a"]);
+  });
+
+  it("clears 43North pay read before the estimate fix, keeping later reads", () => {
+    const history = fold(
+      [
+        BEFORE_FIX,
+        [
+          fortyThreeNorth("closed", 90_000, 220_000),
+          fortyThreeNorth("open", 90_000, 130_000),
+        ],
+      ],
+      [FIX, [fortyThreeNorth("open", 90_000, 130_000)]],
+    );
+    expect(history.jobs.closed?.pay).toBeNull();
+    expect(history.jobs.open?.pay).toEqual({
+      min: 90_000,
+      max: 130_000,
+      period: "year",
+      currency: "USD",
+    });
+  });
+
+  it("keeps other sources' pay before the fix", () => {
+    const history = fold([
+      BEFORE_FIX,
+      [job("a", { compensation: pay(50_000, 60_000) })],
+    ]);
+    expect(history.jobs.a?.pay).not.toBeNull();
+  });
+
+  it("restores a frozen edition's pay only when a later read confirmed it", () => {
+    const frozen: JobHistory = {
+      updatedAt: BEFORE_FIX,
+      snapshots: [BEFORE_FIX],
+      jobs: {
+        same: {
+          sourceId: "43north-jobs-43north-org-jobs",
+          employer: "Example Portfolio Co",
+          canonicalEmployer: "example portfolio co",
+          title: "Engineer",
+          regional: true,
+          sector: "technology",
+          workMode: "onsite",
+          seniority: null,
+          degree: null,
+          occupation: null,
+          pay: { min: 90_000, max: 130_000, period: "year", currency: "USD" },
+          intervals: [span(BEFORE_FIX, null)],
+        },
+      },
+    };
+    frozen.jobs.estimate = {
+      ...frozen.jobs.same!,
+      pay: { min: 90_000, max: 220_000, period: "year", currency: "USD" },
+    };
+    frozen.jobs.gone = frozen.jobs.same!;
+    const verified: JobHistory = {
+      updatedAt: LATER,
+      snapshots: [BEFORE_FIX, FIX, LATER],
+      jobs: {
+        same: { ...frozen.jobs.same!, intervals: [span(BEFORE_FIX, null)] },
+        // The fixed collector dropped the estimate.
+        estimate: {
+          ...frozen.jobs.estimate,
+          pay: null,
+          intervals: [span(BEFORE_FIX, null)],
+        },
+        // Closed before the fix, so never re-read.
+        gone: { ...frozen.jobs.same!, intervals: [span(BEFORE_FIX, FIX)] },
+      },
+    };
+    const corrected = correctJobHistory(frozen, verified);
+    expect(corrected.jobs.same?.pay).toEqual(frozen.jobs.same!.pay);
+    expect(corrected.jobs.estimate?.pay).toBeNull();
+    expect(corrected.jobs.gone?.pay).toBeNull();
+    expect(correctJobHistory(frozen).jobs.same?.pay).toBeNull();
   });
 });

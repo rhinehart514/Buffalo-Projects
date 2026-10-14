@@ -2,16 +2,21 @@ import { z } from "zod";
 
 import { diffRecords, type FieldChange } from "./diff";
 
+import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
 import { jobDeadline } from "@/jobs/facts";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { PublishedJobsSnapshotSchema } from "@/jobs/schema";
 
+/** A jobs snapshot as the change set reads it, without opted-out employers. */
 export function parseJobsSnapshot(json: z.infer<ReturnType<typeof z.json>>): {
   generatedAt: string;
   jobs: PublishedJob[];
 } {
   const snapshot = PublishedJobsSnapshotSchema.parse(json);
-  return { generatedAt: snapshot.generatedAt, jobs: snapshot.jobs };
+  return {
+    generatedAt: snapshot.generatedAt,
+    jobs: snapshot.jobs.filter((job) => !isEmployerOptedOut(job)),
+  };
 }
 
 export type JobIdentity = Pick<PublishedJob, "id" | "sourceId" | "title">;

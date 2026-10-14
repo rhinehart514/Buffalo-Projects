@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import { payReadAfterFix, type JobHistory } from "@/changes/jobHistory";
+import { jobKey } from "@/changes/jobs";
+import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
+import { mayCarryEstimatedPay, samePay } from "@/jobs/estimatedPay";
 import { isWnyLocationText } from "@/jobs/geography";
 import {
   EmploymentTypeSchema,
@@ -16,9 +20,11 @@ import {
  */
 
 const EditionJobSchema = z.object({
+  id: z.string().nullable().optional(),
   sourceId: z.string(),
   title: z.string().nullable(),
   employer: z.string().nullable(),
+  canonicalEmployer: z.string().nullable().optional(),
   url: z.string().nullable(),
   applicationUrl: z.string().nullable(),
   source: z.object({
@@ -116,12 +122,13 @@ function applicationUrl(job: EditionJob): string | null {
 }
 
 /**
- * The publication rule: a current, attributable listing with a way to apply.
- * The 43North board also lists portfolio roles elsewhere, so its openings must
- * name a Western New York place.
+ * The publication rule: a current, attributable listing with a way to apply,
+ * from an employer that has not asked to be left out. The 43North board also
+ * lists portfolio roles elsewhere, so its openings must name a Western New
+ * York place.
  */
 export function isEditionOpening(job: EditionJob): boolean {
-  if (job.freshness !== "current") {
+  if (job.freshness !== "current" || isEmployerOptedOut(job)) {
     return false;
   }
   if (!job.title?.trim() || !employerName(job) || !applicationUrl(job)) {
@@ -144,6 +151,37 @@ export function isEditionOpening(job: EditionJob): boolean {
 
 export function editionOpenings(snapshot: EditionSnapshot): EditionJob[] {
   return snapshot.jobs.filter(isEditionOpening);
+}
+
+/**
+ * Clears pay a snapshot read where it may have been a Consider estimate (see
+ * `mayCarryEstimatedPay`), keeping it only when `verified`, the current job
+ * history, read the same range for the posting after the fix. Freezing an
+ * edition always applies this, so rerunning an old commit stays corrected.
+ */
+export function correctEditionSnapshot(
+  snapshot: EditionSnapshot,
+  verified: JobHistory | null,
+): EditionSnapshot {
+  return {
+    ...snapshot,
+    jobs: snapshot.jobs.map((job) => {
+      const pay = job.compensation;
+      if (
+        pay === null ||
+        !mayCarryEstimatedPay(job.sourceId, snapshot.generatedAt)
+      ) {
+        return job;
+      }
+      const confirmed =
+        verified !== null &&
+        samePay(
+          payReadAfterFix(verified, jobKey({ ...job, id: job.id ?? null })),
+          pay,
+        );
+      return confirmed ? job : { ...job, compensation: null };
+    }),
+  };
 }
 
 function countBy(

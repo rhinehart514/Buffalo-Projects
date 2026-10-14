@@ -619,21 +619,6 @@
       ]
     },
     {
-      "id": "organization:floe-1bnvgvz",
-      "name": "Floe",
-      "aliases": [],
-      "firstSeenAt": "2026-08-12T12:01:58.186Z",
-      "lastSeenAt": "2026-09-26T03:40:24.887Z",
-      "activeOpeningCount": 0,
-      "sourceIds": [
-        "43north-jobs-43north-org-jobs"
-      ],
-      "observedLocations": [
-        "Buffalo",
-        "NYC; Buffalo"
-      ]
-    },
-    {
       "id": "organization:foodnerd-1ai07h2",
       "name": "FoodNerd",
       "aliases": [],

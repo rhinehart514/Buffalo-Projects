@@ -3,7 +3,7 @@
   "kind": "baseline",
   "monthLabel": "September 2026",
   "publishedOn": "2026-10-11",
-  "rebuiltOn": "2026-10-11",
+  "rebuiltOn": "2026-10-14",
   "sourceCommit": "939915e24fae0cf63855a9f6b9085e587d19fd2d",
   "period": {
     "from": "2026-09-28",
@@ -15,15 +15,15 @@
   "coding": {
     "tech": 0,
     "other": 0,
-    "uncoded": 1357
+    "uncoded": 1353
   },
   "all": {
-    "active": 1357,
-    "activeAtEnd": 1357,
+    "active": 1353,
+    "activeAtEnd": 1353,
     "movement": null,
     "pay": {
-      "disclosedShare": 0.6809137803979366,
-      "medianAnnual": 82900
+      "disclosedShare": 0.6223207686622321,
+      "medianAnnual": 77500
     },
     "employers": [
       {
@@ -113,8 +113,8 @@
         "active": 35,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.8285714285714286,
-        "medianAnnual": 150000
+        "disclosedShare": 0,
+        "medianAnnual": null
       }
     ],
     "occupations": [],
@@ -122,11 +122,11 @@
       {
         "value": null,
         "label": null,
-        "active": 792,
+        "active": 790,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.5568181818181818,
-        "medianAnnual": 70000
+        "disclosedShare": 0.5,
+        "medianAnnual": 62691.200000000004
       },
       {
         "value": "mid",
@@ -134,8 +134,8 @@
         "active": 154,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.9415584415584416,
-        "medianAnnual": 67900
+        "disclosedShare": 0.9025974025974026,
+        "medianAnnual": 67600
       },
       {
         "value": "senior",
@@ -143,16 +143,16 @@
         "active": 141,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.8936170212765957,
+        "disclosedShare": 0.7943262411347518,
         "medianAnnual": 129450
       },
       {
         "value": "lead",
         "label": "lead",
-        "active": 127,
+        "active": 125,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.889763779527559,
+        "disclosedShare": 0.856,
         "medianAnnual": 119450
       },
       {
@@ -161,8 +161,8 @@
         "active": 73,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.7671232876712328,
-        "medianAnnual": 51812.8
+        "disclosedShare": 0.6986301369863014,
+        "medianAnnual": 50960
       },
       {
         "value": "executive",
@@ -170,7 +170,7 @@
         "active": 56,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.5535714285714286,
+        "disclosedShare": 0.5178571428571429,
         "medianAnnual": 206300
       },
       {
@@ -179,19 +179,19 @@
         "active": 14,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.8571428571428571,
-        "medianAnnual": 58500
+        "disclosedShare": 0.6428571428571429,
+        "medianAnnual": 58240
       }
     ],
     "workModes": [
       {
         "value": "unknown",
         "label": "unknown",
-        "active": 765,
+        "active": 761,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.46143790849673205,
-        "medianAnnual": 58656
+        "disclosedShare": 0.40341655716162944,
+        "medianAnnual": 50710.4
       },
       {
         "value": "hybrid",
@@ -199,7 +199,7 @@
         "active": 272,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.9852941176470589,
+        "disclosedShare": 0.9816176470588235,
         "medianAnnual": 114400
       },
       {
@@ -208,7 +208,7 @@
         "active": 268,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.9514925373134329,
+        "disclosedShare": 0.9440298507462687,
         "medianAnnual": 81120
       },
       {
@@ -217,8 +217,8 @@
         "active": 52,
         "opened": null,
         "closed": null,
-        "disclosedShare": 0.9230769230769231,
-        "medianAnnual": 162500
+        "disclosedShare": 0.28846153846153844,
+        "medianAnnual": 125000
       }
     ]
   },
@@ -344,10 +344,6 @@
       },
       {
         "label": "FitzMark",
-        "active": 4
-      },
-      {
-        "label": "Floe",
         "active": 4
       },
       {

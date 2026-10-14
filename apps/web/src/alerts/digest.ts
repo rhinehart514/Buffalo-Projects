@@ -3,6 +3,7 @@ import type { Subscriber } from "./store";
 
 import type { SavedEventAlert } from "@/changes/alerts";
 import type { FirstSeenEntries, FirstSeenLedger } from "@/changes/firstSeen";
+import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
 import { renderBuffaloNowMap } from "@/map/data";
 import {
   rankPublicMapItems,
@@ -156,7 +157,11 @@ export function newMapItems(
     ...projection,
     data: {
       ...projection.data,
-      jobs: projection.data.jobs.filter((job) => jobs.has(job.id)),
+      // The projection already drops opted-out employers; a digest is an
+      // email that can't be recalled, so check again.
+      jobs: projection.data.jobs.filter(
+        (job) => jobs.has(job.id) && !isEmployerNameOptedOut(job.employer),
+      ),
       events: projection.data.events.filter(
         (event) => Boolean(event.upcomingDate) && events.has(event.id),
       ),

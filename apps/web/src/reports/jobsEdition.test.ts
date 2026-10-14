@@ -3,8 +3,11 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { AUGUST_2026_JOBS_EDITION } from "./editions";
+import type { JobHistory } from "@/changes/jobHistory";
+
 import {
   buildJobsEdition,
+  correctEditionSnapshot,
   type EditionSnapshot,
   JOBS_EDITION_CSV_HEADINGS,
   jobsEditionCsv,
@@ -178,5 +181,93 @@ describe("August 2026 edition", () => {
     expect(AUGUST_2026_JOBS_EDITION.snapshotGeneratedAt).toBe(
       "2026-08-12T12:01:58.186Z",
     );
+  });
+});
+
+describe("edition corrections", () => {
+  const compensation = (min: number, max: number) => ({
+    original: null,
+    currency: "USD",
+    min,
+    max,
+    period: "year",
+  });
+  const board = (id: string, min: number, max: number) =>
+    job({
+      id,
+      sourceId: "43north-jobs-43north-org-jobs",
+      employer: "Example Portfolio Co",
+      compensation: compensation(min, max),
+    });
+
+  it("leaves out employers that asked to be removed, in figures and CSV", () => {
+    const snapshot: EditionSnapshot = {
+      generatedAt: "2026-08-12T12:00:00Z",
+      jobs: [
+        job(),
+        job({ employer: "Floe" }),
+        job({ employer: "Moog", canonicalEmployer: "floe" }),
+      ],
+    };
+    expect(buildJobsEdition(snapshot, identity).openings).toBe(1);
+    expect(jobsEditionCsv(snapshot)).not.toMatch(/floe/iu);
+  });
+
+  it("keeps 43North pay only where the fixed collector read the same range", () => {
+    const snapshot: EditionSnapshot = {
+      generatedAt: "2026-08-12T12:00:00Z",
+      jobs: [
+        board("confirmed", 90_000, 130_000),
+        board("estimate", 90_000, 220_000),
+        job({
+          id: "employer-site",
+          compensation: compensation(50_000, 60_000),
+        }),
+      ],
+    };
+    const record = {
+      sourceId: "43north-jobs-43north-org-jobs",
+      employer: "Example Portfolio Co",
+      canonicalEmployer: "example portfolio co",
+      title: "Machinist",
+      regional: true,
+      sector: "technology",
+      workMode: "onsite",
+      seniority: null,
+      degree: null,
+      occupation: null,
+      intervals: [{ listedAt: "2026-08-10T00:00:00.000Z", removedAt: null }],
+    };
+    const verified: JobHistory = {
+      updatedAt: "2026-10-14T15:30:53.908Z",
+      snapshots: ["2026-10-14T15:30:53.908Z"],
+      jobs: {
+        confirmed: {
+          ...record,
+          pay: { min: 90_000, max: 130_000, period: "year", currency: "USD" },
+        },
+        estimate: { ...record, pay: null },
+      },
+    };
+    const pays = (corrected: EditionSnapshot) =>
+      corrected.jobs.map((entry) => entry.compensation?.max ?? null);
+    expect(pays(correctEditionSnapshot(snapshot, verified))).toEqual([
+      130_000,
+      null,
+      60_000,
+    ]);
+    expect(pays(correctEditionSnapshot(snapshot, null))).toEqual([
+      null,
+      null,
+      60_000,
+    ]);
+    expect(
+      pays(
+        correctEditionSnapshot(
+          { ...snapshot, generatedAt: "2026-10-20T12:00:00Z" },
+          null,
+        ),
+      ),
+    ).toEqual([130_000, 220_000, 60_000]);
   });
 });

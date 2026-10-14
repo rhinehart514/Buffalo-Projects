@@ -3,15 +3,15 @@
   "slug": "buffalo-jobs-august-2026",
   "monthLabel": "August 2026",
   "publishedOn": "2026-08-14",
-  "rebuiltOn": "2026-09-29",
+  "rebuiltOn": "2026-10-14",
   "sourceCommit": "8d5d7a1cbd87ab9ec96c70d88cba0066d6d4e23d",
   "snapshotGeneratedAt": "2026-08-12T12:01:58.186Z",
   "checkedFrom": "2026-08-10",
   "checkedThrough": "2026-08-12",
-  "openings": 648,
-  "employerCount": 96,
+  "openings": 645,
+  "employerCount": 95,
   "sourceCount": 65,
-  "carriedForward": 157,
+  "carriedForward": 154,
   "employers": [
     {
       "key": "Moog",
@@ -61,7 +61,7 @@
     },
     {
       "key": "technology",
-      "count": 146
+      "count": 143
     },
     {
       "key": "healthcare",
@@ -127,7 +127,7 @@
     },
     {
       "key": "local-board",
-      "count": 142
+      "count": 139
     },
     {
       "key": "official-program",
@@ -141,7 +141,7 @@
   "workModes": [
     {
       "key": "unknown",
-      "count": 381
+      "count": 378
     },
     {
       "key": "onsite",
@@ -163,7 +163,7 @@
     },
     {
       "key": "unknown",
-      "count": 225
+      "count": 222
     },
     {
       "key": "part_time",
@@ -181,20 +181,20 @@
   "listingAge": {
     "withinWeek": 117,
     "withinMonth": 172,
-    "overMonth": 270,
+    "overMonth": 267,
     "unknown": 89
   },
   "pay": {
-    "listed": 180,
+    "listed": 69,
     "salaried": {
-      "count": 117,
-      "medianLow": 80000,
-      "medianHigh": 130000
+      "count": 35,
+      "medianLow": 69000,
+      "medianHigh": 82500
     },
     "hourly": {
-      "count": 56,
-      "medianLow": 20.875,
-      "medianHigh": 24.585
+      "count": 27,
+      "medianLow": 20,
+      "medianHigh": 23
     }
   }
 }

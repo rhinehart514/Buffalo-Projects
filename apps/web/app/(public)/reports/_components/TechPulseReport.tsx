@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { ReportCorrections } from "./ReportCorrections";
+
 import reading from "@/components/public/PublicReading.module.css";
 import {
   COMPUTER_OCCUPATION_SOC_CODES,
@@ -738,6 +740,8 @@ export function TechPulseReport({
           Download the tables as CSV
         </a>
       </header>
+
+      <ReportCorrections publishedOn={edition.publishedOn} />
 
       <StatGrid edition={edition} />
 

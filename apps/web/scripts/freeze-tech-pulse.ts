@@ -7,14 +7,18 @@
  * Writes src/data/reports/tech-pulse-<edition>.json (the page's figures) and
  * public/reports/tech-hiring-pulse-<edition>.csv (its aggregate tables), then
  * register the JSON in src/reports/editions.ts. Rerunning with the same
- * commit reproduces the same edition.
+ * commit reproduces the same edition, with the corrections every edition
+ * carries (`correctJobHistory`): opted-out employers are left out, and pay
+ * that may have been a Consider estimate is kept only when the working-tree
+ * history read the same range after the fix.
  */
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { atomicJsonWrite, atomicWrite } from "./atomic-write";
 
-import { JobHistorySchema } from "../src/changes/jobHistory";
+import { correctJobHistory, JobHistorySchema } from "../src/changes/jobHistory";
 import { buildTechPulseEdition, techPulseCsv } from "../src/reports/techPulse";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -42,14 +46,22 @@ const sourceCommit = execFileSync("git", ["rev-parse", commit], {
   cwd: appRoot,
   encoding: "utf8",
 }).trim();
-const history = JobHistorySchema.parse(
+const verified = JobHistorySchema.parse(
   JSON.parse(
-    execFileSync("git", ["show", `${sourceCommit}:${HISTORY_PATH}`], {
-      cwd: appRoot,
-      encoding: "utf8",
-      maxBuffer: 256 * 1024 * 1024,
-    }),
+    readFileSync(join(appRoot, "src", "data", "job-history.json"), "utf8"),
   ),
+);
+const history = correctJobHistory(
+  JobHistorySchema.parse(
+    JSON.parse(
+      execFileSync("git", ["show", `${sourceCommit}:${HISTORY_PATH}`], {
+        cwd: appRoot,
+        encoding: "utf8",
+        maxBuffer: 256 * 1024 * 1024,
+      }),
+    ),
+  ),
+  verified,
 );
 
 const report = buildTechPulseEdition(history, {

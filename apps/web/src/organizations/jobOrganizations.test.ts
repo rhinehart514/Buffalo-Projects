@@ -141,3 +141,32 @@ describe("job organization catalog", () => {
     ]);
   });
 });
+
+describe("job organization catalog opt-outs", () => {
+  it("drops an employer that asked to be removed, including its earlier record", () => {
+    const previous: JobOrganizationCatalog = {
+      schemaVersion: 1,
+      generatedAt: "2026-08-17T12:00:00.000Z",
+      organizations: [
+        {
+          id: jobOrganizationId("Floe"),
+          name: "Floe",
+          aliases: [],
+          firstSeenAt: "2026-08-12T12:01:58.186Z",
+          lastSeenAt: "2026-09-26T03:40:24.887Z",
+          activeOpeningCount: 0,
+          sourceIds: ["43north-jobs-43north-org-jobs"],
+          observedLocations: ["Buffalo"],
+        },
+      ],
+    };
+    const catalog = buildJobOrganizationCatalog(
+      previous,
+      [job("a", "Floe"), job("b", "Example Works")],
+      "2026-10-14T15:30:53.908Z",
+    );
+    expect(
+      catalog.organizations.map((organization) => organization.name),
+    ).toEqual(["Example Works"]);
+  });
+});

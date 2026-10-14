@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ReportCorrections } from "./ReportCorrections";
+
 import reading from "@/components/public/PublicReading.module.css";
 import type { Sector, SourceTier } from "@/jobs/schema";
 import {
@@ -241,6 +243,8 @@ export function JobsEditionReport({ edition }: { edition: JobsEdition }) {
           Download all {edition.openings} rows as CSV
         </a>
       </header>
+
+      <ReportCorrections publishedOn={edition.publishedOn} />
 
       <StatGrid edition={edition} />
 

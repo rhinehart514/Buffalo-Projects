@@ -140,6 +140,30 @@ describe("TechPulseReport", () => {
     ).toBeInTheDocument();
   });
 
+  it("dates the pay correction on editions published before it, and only those", () => {
+    const { unmount } = render(
+      <TechPulseReport edition={BASELINE} editions={TECH_PULSE_EDITIONS} />,
+    );
+    const correction = screen.getByRole("complementary", {
+      name: "Corrections",
+    });
+    expect(correction).toHaveTextContent(
+      /^Correction, October 14, 2026: An earlier version of this report counted some salary estimates as employer-posted pay/,
+    );
+    expect(correction).not.toHaveTextContent(/43North|Floe/i);
+    unmount();
+
+    render(
+      <TechPulseReport
+        edition={OCTOBER}
+        editions={[OCTOBER, ...TECH_PULSE_EDITIONS]}
+      />,
+    );
+    expect(
+      screen.queryByRole("complementary", { name: "Corrections" }),
+    ).toBeNull();
+  });
+
   it("canonicalizes every edition at its month URL", () => {
     expect(techPulseMetadata(BASELINE).alternates?.canonical).toBe(
       "https://buffaloprojects.com/reports/tech-hiring-pulse/2026-09",

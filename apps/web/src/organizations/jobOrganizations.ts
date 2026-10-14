@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import {
+  isEmployerNameOptedOut,
+  isEmployerOptedOut,
+} from "@/jobs/employerOptOuts";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { organizationIdentity } from "@/publicData/identity";
 
@@ -57,7 +61,8 @@ function uniqueSorted(values: Iterable<string>): string[] {
 
 /**
  * Upserts the durable organization catalog from replaceable opening records.
- * Organizations remain known when their current opening count returns to zero.
+ * Organizations remain known when their current opening count returns to zero,
+ * unless they asked to be left out; then they are forgotten.
  */
 export function buildJobOrganizationCatalog(
   previous: JobOrganizationCatalog | null,
@@ -66,6 +71,11 @@ export function buildJobOrganizationCatalog(
 ): JobOrganizationCatalog {
   const records = new Map<string, JobOrganizationRecord>();
   for (const organization of previous?.organizations ?? []) {
+    if (
+      [organization.name, ...organization.aliases].some(isEmployerNameOptedOut)
+    ) {
+      continue;
+    }
     const id = jobOrganizationId(organization.name);
     const known = records.get(id);
     if (!known) {
@@ -97,6 +107,9 @@ export function buildJobOrganizationCatalog(
   const activeById = new Map<string, PublishedJob[]>();
 
   for (const job of jobs) {
+    if (isEmployerOptedOut(job)) {
+      continue;
+    }
     const name = employerName(job);
     if (!name) {
       throw new Error(
