@@ -12,6 +12,8 @@ import {
 } from "./session";
 import { createCommonsStore, type CommonsStore } from "./store";
 
+import { ipIdentifier } from "@/lib/rateLimit";
+
 const headers = {
   "Cache-Control": "private, no-store",
   "X-Robots-Tag": "noindex, nofollow",
@@ -133,14 +135,8 @@ export function createCommonsHttp(
         return refuse("Request origin is not allowed.", 403);
       }
       try {
-        const ip =
-          request.headers
-            .get("x-vercel-forwarded-for")
-            ?.split(",")[0]
-            ?.trim() ??
-          request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-          "unknown";
-        if (!(await access.allowAttempt(ip))) {
+        // Platform-trusted address, with IPv6 bucketed by /64.
+        if (!(await access.allowAttempt(ipIdentifier(request)))) {
           return NextResponse.json(
             { error: "Too many attempts. Try again in 15 minutes." },
             { status: 429, headers: { ...headers, "Retry-After": "900" } },

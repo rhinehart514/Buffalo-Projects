@@ -118,6 +118,47 @@ describe("Commons access boundary", () => {
     expect(response.status).toBe(403);
     expect(transaction).not.toHaveBeenCalled();
   });
+  it("limits each client without a site-wide lockout", async () => {
+    const stored = new Map<string, Record<string, unknown>>();
+    const database = {
+      collection: () => ({
+        doc: (id: string) => ({
+          id,
+          get: async () => ({ data: () => config }),
+        }),
+      }),
+      runTransaction: async (
+        run: (tx: {
+          get: (ref: {
+            id: string;
+          }) => Promise<{ get: (f: string) => unknown }>;
+          set: (ref: { id: string }, value: Record<string, unknown>) => void;
+        }) => Promise<boolean>,
+      ) =>
+        run({
+          get: async (ref) => ({ get: (field) => stored.get(ref.id)?.[field] }),
+          set: (ref, value) => {
+            stored.set(ref.id, value);
+          },
+        }),
+    };
+    // SAFETY: allowAttempt uses only collection().doc() and a transaction's
+    // get/set, all provided above.
+    const access = createCommonsAccess(database as unknown as Firestore);
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      expect(await access.allowAttempt("ip:attacker")).toBe(true);
+    }
+    expect(await access.allowAttempt("ip:attacker")).toBe(false);
+
+    // Many strangers spending their own attempts never block an invitee.
+    for (let stranger = 0; stranger < 40; stranger += 1) {
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        await access.allowAttempt(`ip:stranger-${stranger}`);
+      }
+    }
+    expect(await access.allowAttempt("ip:invitee")).toBe(true);
+  });
   it("fails closed when the shared limiter is unavailable", async () => {
     const { http, transaction } = context;
     transaction.mockRejectedValue(new Error("offline"));

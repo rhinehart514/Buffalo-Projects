@@ -14,6 +14,8 @@ import { z } from "zod";
 import { adminDb } from "@/services/firebaseAdmin";
 export const COOKIE = "bp-commons-session";
 export const SESSION_SECONDS = 8 * 60 * 60;
+/** Password attempts per client (IP, IPv6 /64) per 15 minutes. */
+const ATTEMPTS_PER_CLIENT = 5;
 const configSchema = z.object({
   salt: z.string(),
   passwordHash: z.string().regex(/^[a-f0-9]{128}$/),
@@ -82,27 +84,27 @@ export function createCommonsAccess(
       const payload = `${Math.floor(Date.now() / 1000) + SESSION_SECONDS}.${randomBytes(16).toString("hex")}`;
       return `${payload}.${sign(payload, cfg.sessionSecret)}`;
     },
-    /** Shared, durable limits fail closed; never an in-memory limit on serverless. */
-    async allowAttempt(ip: string) {
+    /**
+     * Shared, durable per-client limit that fails closed; never an in-memory
+     * limit on serverless. There is deliberately no site-wide bucket: one was
+     * small enough that a stranger could lock every invitee out.
+     */
+    async allowAttempt(client: string) {
       const window = Math.floor(Date.now() / (15 * 60 * 1000));
-      const hash = createHash("sha256").update(ip).digest("hex");
-      const collection = database.collection("communityCommonsAccessLimits");
-      const refs = [collection.doc(hash), collection.doc("global")];
+      const hash = createHash("sha256").update(client).digest("hex");
+      const ref = database.collection("communityCommonsAccessLimits").doc(hash);
       return database.runTransaction(async (tx) => {
-        const docs = await tx.getAll(...refs);
-        const counts = docs.map((doc) =>
-          doc.get("window") === window ? Number(doc.get("count") ?? 0) : 0,
-        );
-        if (counts[0]! >= 5 || counts[1]! >= 30) {
+        const doc = await tx.get(ref);
+        const count =
+          doc.get("window") === window ? Number(doc.get("count") ?? 0) : 0;
+        if (count >= ATTEMPTS_PER_CLIENT) {
           return false;
         }
-        refs.forEach((ref, i) =>
-          tx.set(ref, {
-            window,
-            count: counts[i]! + 1,
-            expiresAt: new Date((window + 2) * 15 * 60 * 1000),
-          }),
-        );
+        tx.set(ref, {
+          window,
+          count: count + 1,
+          expiresAt: new Date((window + 2) * 15 * 60 * 1000),
+        });
         return true;
       });
     },
