@@ -1,9 +1,47 @@
 import type { ShippedDependencies } from "./handler";
 
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import {
+  enforce,
+  GLOBAL_RATE_LIMIT_KEY,
+  ipIdentifier,
+  type RateLimitClass,
+} from "@/lib/rateLimit";
 import { addFeedback, addShip, listShips } from "@/shipped/repository";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
+
+/**
+ * The site-wide weekly ceiling. Per-IP limits stop one poster; this stops a
+ * crowd of addresses from flooding the board past what a week of ship nights
+ * produces.
+ */
+export async function enforceShippedWeeklyCap(
+  kind: "ship" | "feedback",
+  check: (
+    cls: RateLimitClass,
+    identifier: string,
+  ) => Promise<Response | null> = enforce,
+): Promise<Response | null> {
+  const limited = await check(
+    kind === "ship"
+      ? "api.shipped-global-week"
+      : "api.shipped-feedback-global-week",
+    GLOBAL_RATE_LIMIT_KEY,
+  );
+  if (!limited || limited.status !== 429) {
+    return limited;
+  }
+  return Response.json(
+    { error: "The ship log is full for this week. Try again next week." },
+    {
+      status: 429,
+      headers: {
+        "Cache-Control": "no-store",
+        "Retry-After": limited.headers.get("Retry-After") ?? "3600",
+      },
+    },
+  );
+}
 
 /** The real wiring for the ship log handlers. */
 export function dependencies(request?: Request): ShippedDependencies {
@@ -15,6 +53,7 @@ export function dependencies(request?: Request): ShippedDependencies {
     allowedOrigins,
     enforceRateLimit: (incoming: Request) =>
       enforce("api.shipped-public", ipIdentifier(incoming)),
+    enforceWeeklyCap: (kind) => enforceShippedWeeklyCap(kind),
     listShips,
     addShip,
     addFeedback,

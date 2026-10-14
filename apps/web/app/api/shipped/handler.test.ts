@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { enforceShippedWeeklyCap } from "./dependencies";
 import {
   handleFeedbackPost,
   handleShippedGet,
@@ -52,16 +53,75 @@ function fakes(limited: Response | null = null) {
     async (submission: { shipId: string }): Promise<Feedback | null> =>
       submission.shipId === "ship-1" ? reply : null,
   );
+  const enforceWeeklyCap = vi.fn(
+    async (_kind: "ship" | "feedback"): Promise<Response | null> => null,
+  );
   const deps: ShippedDependencies = {
     allowedOrigins: new Set([SITE]),
     enforceRateLimit: async () => limited,
+    enforceWeeklyCap,
     listShips: async () => [saved],
     addShip,
     addFeedback,
     reportError: vi.fn(),
   };
-  return { deps, addShip, addFeedback };
+  return { deps, addShip, addFeedback, enforceWeeklyCap };
 }
+
+describe("The ship log weekly cap", () => {
+  it("refuses ships and replies once the week's cap is spent", async () => {
+    const { deps, addShip, addFeedback, enforceWeeklyCap } = fakes();
+    enforceWeeklyCap.mockResolvedValue(
+      Response.json({ error: "full" }, { status: 429 }),
+    );
+
+    const ship = await handleShippedPost(request({ what: "a thing" }), deps);
+    const reply = await handleFeedbackPost(
+      request(
+        { shipId: "ship-1", text: "nice" },
+        SITE,
+        "/api/shipped/feedback",
+      ),
+      deps,
+    );
+
+    expect(ship.status).toBe(429);
+    expect(reply.status).toBe(429);
+    expect(enforceWeeklyCap.mock.calls).toEqual([["ship"], ["feedback"]]);
+    expect(addShip).not.toHaveBeenCalled();
+    expect(addFeedback).not.toHaveBeenCalled();
+  });
+
+  it("does not spend the cap on honeypot posts", async () => {
+    const { deps, enforceWeeklyCap } = fakes();
+    await handleShippedPost(
+      request({ what: "a thing", website: "https://spam.example" }),
+      deps,
+    );
+    expect(enforceWeeklyCap).not.toHaveBeenCalled();
+  });
+
+  it("meters ships and replies under separate global keys", async () => {
+    const check = vi.fn(async () =>
+      Response.json(
+        { error: "Too many requests" },
+        { status: 429, headers: { "Retry-After": "120" } },
+      ),
+    );
+    const ship = await enforceShippedWeeklyCap("ship", check);
+    await enforceShippedWeeklyCap("feedback", check);
+
+    expect(check.mock.calls).toEqual([
+      ["api.shipped-global-week", "global"],
+      ["api.shipped-feedback-global-week", "global"],
+    ]);
+    expect(ship?.status).toBe(429);
+    expect(ship?.headers.get("Retry-After")).toBe("120");
+    await expect(ship?.json()).resolves.toMatchObject({
+      error: expect.stringContaining("full for this week"),
+    });
+  });
+});
 
 describe("The ship log API", () => {
   it("posts a ship and returns it", async () => {

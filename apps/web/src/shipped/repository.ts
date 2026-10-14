@@ -22,18 +22,23 @@ import { buffaloToday } from "@/incubator/weeklyNight";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /**
- * The newest public ships with their feedback. Hidden ships and replies are
- * filtered here, not in the query, so no composite index is needed.
+ * The newest public ships with their feedback. Hidden documents are excluded
+ * in the query (hidden + createdAt composite index), so hiding spam frees its
+ * slot in the 300/1500 windows instead of pushing real posts out. Every
+ * document has been created with `hidden: false`; toShip/toFeedback still
+ * drop anything hidden as a second check.
  */
 export async function listShips(): Promise<Ship[]> {
   const [shipDocs, feedbackDocs] = await Promise.all([
     adminDb
       .collection(SHIP_LOG_COLLECTION)
+      .where("hidden", "==", false)
       .orderBy("createdAt", "desc")
       .limit(SHIP_LOG_LIMIT)
       .get(),
     adminDb
       .collection(SHIP_FEEDBACK_COLLECTION)
+      .where("hidden", "==", false)
       .orderBy("createdAt", "desc")
       .limit(SHIP_FEEDBACK_LIMIT)
       .get(),

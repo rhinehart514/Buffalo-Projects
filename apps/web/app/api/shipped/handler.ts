@@ -20,6 +20,10 @@ export interface ShippedDependencies {
   /** Origins allowed to post: the site, plus the request's own outside production. */
   readonly allowedOrigins: ReadonlySet<string>;
   readonly enforceRateLimit: (request: Request) => Promise<Response | null>;
+  /** The site-wide weekly ceiling, spent only by posts that will be stored. */
+  readonly enforceWeeklyCap: (
+    kind: "ship" | "feedback",
+  ) => Promise<Response | null>;
   readonly listShips: () => Promise<readonly Ship[]>;
   readonly addShip: (submission: ShipSubmission) => Promise<Ship>;
   /** Null when the ship is missing or hidden. */
@@ -102,6 +106,10 @@ export async function handleShippedPost(
   if (parsed.data.website) {
     return json({ ship: null }, 201);
   }
+  const capped = await deps.enforceWeeklyCap("ship");
+  if (capped) {
+    return capped;
+  }
 
   try {
     return json({ ship: await deps.addShip(parsed.data) }, 201);
@@ -133,6 +141,10 @@ export async function handleFeedbackPost(
   }
   if (parsed.data.website) {
     return json({ feedback: null }, 201);
+  }
+  const capped = await deps.enforceWeeklyCap("feedback");
+  if (capped) {
+    return capped;
   }
 
   try {
