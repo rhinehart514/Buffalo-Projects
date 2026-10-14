@@ -32,45 +32,50 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
   }
   async function list(id: string, subject?: NetworkSubject) {
     const root = ref(id);
-    return db.runTransaction(async (tx) => {
-      const organization = organizationFromSnapshot(await tx.get(root));
-      if (!organization) {
-        throw new OrganizationTeamError("Organization unavailable.", 404);
-      }
-      if (subject) {
-        const grants = (await tx.get(root.collection("grants"))).docs
-          .map((s) => parseGrantSnapshot(s, id))
-          .filter((g) => g !== null);
-        if (
-          !authorizeOrganizationOperation({
-            actor: { subjectId: subject.uid, kind: "person" },
-            organizationId: id,
-            grants,
-            operation: "read",
-          }).allowed
-        ) {
+    // A read-only transaction keeps one consistent snapshot without taking
+    // write locks, so anonymous page views cannot contend with edits.
+    return db.runTransaction(
+      async (tx) => {
+        const organization = organizationFromSnapshot(await tx.get(root));
+        if (!organization) {
           throw new OrganizationTeamError("Organization unavailable.", 404);
         }
-      } else if (!isPublicOrganization(organization)) {
-        return [];
-      }
-      const offerings = (await tx.get(root.collection("offerings"))).docs.map(
-        (s) => offeringSchema.parse(s.data()),
-      );
-      return offerings
-        .map((o) =>
-          !subject && o.publishedFields && o.state !== "closed"
-            ? { ...o, ...o.publishedFields, state: "published" as const }
-            : o,
-        )
-        .filter(
-          (o) =>
-            subject ||
-            (o.state === "published" &&
-              (!o.deadline || Date.parse(o.deadline) > Date.now())),
-        )
-        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-    });
+        if (subject) {
+          const grants = (await tx.get(root.collection("grants"))).docs
+            .map((s) => parseGrantSnapshot(s, id))
+            .filter((g) => g !== null);
+          if (
+            !authorizeOrganizationOperation({
+              actor: { subjectId: subject.uid, kind: "person" },
+              organizationId: id,
+              grants,
+              operation: "read",
+            }).allowed
+          ) {
+            throw new OrganizationTeamError("Organization unavailable.", 404);
+          }
+        } else if (!isPublicOrganization(organization)) {
+          return [];
+        }
+        const offerings = (await tx.get(root.collection("offerings"))).docs.map(
+          (s) => offeringSchema.parse(s.data()),
+        );
+        return offerings
+          .map((o) =>
+            !subject && o.publishedFields && o.state !== "closed"
+              ? { ...o, ...o.publishedFields, state: "published" as const }
+              : o,
+          )
+          .filter(
+            (o) =>
+              subject ||
+              (o.state === "published" &&
+                (!o.deadline || Date.parse(o.deadline) > Date.now())),
+          )
+          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      },
+      { readOnly: true },
+    );
   }
   async function mutate(
     id: string,

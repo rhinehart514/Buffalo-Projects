@@ -570,12 +570,15 @@ export async function getPublicCohortProjection(
   idOrSlug: string,
   options: { readonly generatedAt?: string } = {},
 ): Promise<CohortPublicSummaryV1 | null> {
-  const candidate = await repository.getCohort(idOrSlug.trim());
+  const identifier = idOrSlug.trim();
+  const candidate = await repository.getCohort(identifier);
   const cohort =
     candidate ??
-    (await repository.listCohorts()).find(
-      (item) => item.slug === idOrSlug.trim(),
-    ) ??
+    (repository.getCohortBySlug
+      ? await repository.getCohortBySlug(identifier)
+      : (await repository.listCohorts()).find(
+          (item) => item.slug === identifier,
+        )) ??
     null;
   if (!cohort || !projectPublicCohortSummary(cohort, options)) {
     return null;

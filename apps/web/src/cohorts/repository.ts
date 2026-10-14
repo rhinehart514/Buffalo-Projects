@@ -127,6 +127,8 @@ export interface CohortInvitationAcceptanceResult {
 export interface CohortRepository {
   getCohort(id: string): Promise<CohortRecordV1 | null>;
   listCohorts(): Promise<readonly CohortRecordV1[]>;
+  /** Indexed single-field lookup; callers fall back to listCohorts when absent. */
+  getCohortBySlug?(slug: string): Promise<CohortRecordV1 | null>;
   listCohortsForSubject?(subjectId: string): Promise<readonly CohortRecordV1[]>;
   createCohort(
     input: CohortCreateRepositoryInput,
@@ -650,6 +652,20 @@ export class FirestoreCohortRepository implements CohortRepository {
   async getCohort(id: string): Promise<CohortRecordV1 | null> {
     const snapshot = await cohortDocument(id, this.db).get();
     return snapshot.exists ? parseCohortSnapshot(snapshot) : null;
+  }
+
+  async getCohortBySlug(slug: string): Promise<CohortRecordV1 | null> {
+    const normalized = slug.trim();
+    if (!normalized) {
+      return null;
+    }
+    const snapshot = await this.db
+      .collection(COHORTS_COLLECTION)
+      .where("slug", "==", normalized)
+      .limit(1)
+      .get();
+    const first = snapshot.docs[0];
+    return first ? parseCohortSnapshot(first) : null;
   }
 
   async listCohorts(): Promise<readonly CohortRecordV1[]> {
@@ -1467,9 +1483,11 @@ export class FirestoreCohortRepository implements CohortRepository {
       if (
         (priorParticipant &&
           (priorParticipant.subjectId !== input.subjectId ||
-            (priorParticipant.status !== "left" && priorParticipant.status !== "removed"))) ||
+            (priorParticipant.status !== "left" &&
+              priorParticipant.status !== "removed"))) ||
         (priorGrant &&
-          (priorGrant.subjectId !== input.subjectId || priorGrant.status !== "revoked"))
+          (priorGrant.subjectId !== input.subjectId ||
+            priorGrant.status !== "revoked"))
       ) {
         throw new CohortRepositoryError(
           "already-exists",
@@ -1498,10 +1516,17 @@ export class FirestoreCohortRepository implements CohortRepository {
         timestamp,
       );
       const participant = priorParticipant
-        ? cohortParticipantSchema.parse({ ...freshParticipant, revision: priorParticipant.revision + 1 })
+        ? cohortParticipantSchema.parse({
+            ...freshParticipant,
+            revision: priorParticipant.revision + 1,
+          })
         : freshParticipant;
       const grant = priorGrant
-        ? cohortGrantSchema.parse({ ...freshGrant, createdAt: priorGrant.createdAt, revision: priorGrant.revision + 1 })
+        ? cohortGrantSchema.parse({
+            ...freshGrant,
+            createdAt: priorGrant.createdAt,
+            revision: priorGrant.revision + 1,
+          })
         : freshGrant;
       const acceptedInvitation = cohortInvitationSchema.parse({
         ...invitation,
@@ -1518,10 +1543,16 @@ export class FirestoreCohortRepository implements CohortRepository {
           .collection("joinRequests")
           .doc(createHash("sha256").update(input.subjectId).digest("hex")),
       );
-      if (priorParticipant) {transaction.set(participantRef, participant);}
-      else {transaction.create(participantRef, participant);}
-      if (priorGrant) {transaction.set(grantRef, grant);}
-      else {transaction.create(grantRef, grant);}
+      if (priorParticipant) {
+        transaction.set(participantRef, participant);
+      } else {
+        transaction.create(participantRef, participant);
+      }
+      if (priorGrant) {
+        transaction.set(grantRef, grant);
+      } else {
+        transaction.create(grantRef, grant);
+      }
       writeRevision(
         transaction,
         cohortId,
