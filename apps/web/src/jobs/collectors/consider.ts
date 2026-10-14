@@ -314,7 +314,10 @@ function considerPeriod(value: unknown): RawCompensationPeriod | null {
 
 function considerSalary(value: unknown): RawCompensation | null {
   const salary = recordValue(value);
-  if (!salary) {
+  // isOriginal=false marks a range Consider estimated, not one the employer
+  // posted. The 43North board never shows these; publishing one as pay
+  // misstated Floe's band (2026-10-13), and none of 64 matched a posting.
+  if (!salary || salary["isOriginal"] === false) {
     return null;
   }
 

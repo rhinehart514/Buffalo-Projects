@@ -618,6 +618,64 @@ describe("public jobs collectors", () => {
     });
   });
 
+  it("drops a Consider salary the board marks as estimated", async () => {
+    const salary = (
+      minValue: number,
+      maxValue: number,
+      isOriginal: boolean,
+    ) => ({
+      period: { label: "Year", value: "year" },
+      minValue,
+      maxValue,
+      currency: { label: "USD", value: "USD" },
+      isOriginal,
+    });
+    const row = (jobId: string, pay: ReturnType<typeof salary>) => ({
+      applicationWindow: { status: "accepting" },
+      applyUrl: `https://jobs.ashbyhq.com/example/${jobId}`,
+      companyName: "Example Portfolio Company",
+      jobId,
+      locations: ["Buffalo, New York, United States"],
+      salary: pay,
+      title: "Associate Product Engineer",
+      url: `https://jobs.ashbyhq.com/example/${jobId}`,
+    });
+    const fetcher: CollectorFetcher = async (url) => {
+      if (url === "https://jobs.43north.org/jobs") {
+        const response = htmlResponse(
+          '<script>window.serverInitialData = {"csrfToken":"csrf"};</script>',
+        );
+        return {
+          ...response,
+          headers: {
+            get: (name: string) =>
+              name.toLowerCase() === "set-cookie"
+                ? "session=value; Path=/"
+                : response.headers.get(name),
+          },
+        };
+      }
+      return jsonResponse({
+        total: 2,
+        jobs: [
+          row("estimated", salary(90000, 220000, false)),
+          row("posted", salary(90000, 130000, true)),
+        ],
+        meta: { size: 2 },
+      });
+    };
+
+    const result = await collectConsiderJobsResult({}, { fetcher });
+
+    expect(result.jobs.map((job) => [job.externalId, job.pay])).toEqual([
+      ["estimated", null],
+      [
+        "posted",
+        expect.objectContaining({ min: 90000, max: 130000, period: "year" }),
+      ],
+    ]);
+  });
+
   it("marks a listing whose application window closed as expired", async () => {
     const row = (jobId: string, status: string) => ({
       applicationWindow: { status },
