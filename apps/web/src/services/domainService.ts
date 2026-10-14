@@ -93,6 +93,13 @@ export async function getBuilder(
   return hydrateBuilderDocument(snap.id, snap.data());
 }
 
+/** A handleIndex entry its owner has moved away from (see changeBuilderHandle). */
+const retiredHandleIndexSchema = z
+  .object({ uid: z.string().min(1), retiredAt: z.unknown() })
+  .refine((entry) => entry.retiredAt !== undefined && entry.retiredAt !== null);
+
+const currentHandleSchema = z.object({ handle: z.string().min(1) });
+
 /**
  * Resolve a handle its owner has since changed to the owner's current handle.
  * Only answers when the current profile is visible to this reader (public, or
@@ -107,22 +114,23 @@ export async function resolveRetiredHandle(
     .collection("handleIndex")
     .doc(handle)
     .get();
-  const indexData = indexSnapshot.exists ? indexSnapshot.data() : undefined;
-  const uid: unknown = indexData?.["uid"];
-  if (!indexData?.["retiredAt"] || typeof uid !== "string" || !uid) {
+  const retired = retiredHandleIndexSchema.safeParse(indexSnapshot.data());
+  if (!indexSnapshot.exists || !retired.success) {
     return null;
   }
-  const builderSnapshot = await adminDb.collection("builders").doc(uid).get();
-  const currentHandle: unknown = builderSnapshot.exists
-    ? builderSnapshot.data()?.["handle"]
-    : undefined;
+  const builderSnapshot = await adminDb
+    .collection("builders")
+    .doc(retired.data.uid)
+    .get();
+  const current = currentHandleSchema.safeParse(builderSnapshot.data());
   if (
-    typeof currentHandle !== "string" ||
-    !currentHandle ||
-    currentHandle === handle
+    !builderSnapshot.exists ||
+    !current.success ||
+    current.data.handle === handle
   ) {
     return null;
   }
+  const currentHandle = current.data.handle;
   const visible = await getBuilderByHandle(
     currentHandle,
     options?.shareToken ? { shareToken: options.shareToken } : undefined,

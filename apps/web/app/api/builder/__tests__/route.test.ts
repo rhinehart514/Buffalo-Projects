@@ -696,6 +696,7 @@ describe("POST /api/builder", () => {
 
   it("stores the email only when the token says it is verified", async () => {
     vi.mocked(getBuilder).mockResolvedValue(null);
+    // SAFETY: POST returns the created Builder as-is; only uid, handle, and tags are read.
     vi.mocked(createBuilder).mockResolvedValue({
       uid: "user-1",
       handle: "jane",
@@ -707,7 +708,7 @@ describe("POST /api/builder", () => {
       ...mockUser,
       email: "victim@example.com",
       emailVerified: false,
-    } as any);
+    });
     await POST(
       makePostRequest({
         name: "Jane",
@@ -847,6 +848,7 @@ describe("PUT /api/builder", () => {
 
   it("rejects over-long tags, unknown seeking types, and over-long names on update", async () => {
     vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser);
+    // SAFETY: Validation rejects these bodies before PUT reads anything beyond the stored uid and handle.
     vi.mocked(getBuilder).mockResolvedValue({
       uid: "user-1",
       handle: "jane",

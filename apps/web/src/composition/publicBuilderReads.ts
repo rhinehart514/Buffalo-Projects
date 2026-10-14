@@ -309,27 +309,34 @@ async function fullBuilderRecordProjection(
       input,
       filterGithubStatsToVisibleProjects(builder.githubStats, visibleProjects),
     );
+    const record: PublicBuilderRecordProjection = {
+      ...identity,
+      cacheScope: input.readerUid ? "private" : identity.cacheScope,
+      shownSkills,
+      projects: toPublicClientProjects(visibleProjects),
+      vouches: toPublicClientVouches(visibleVouches),
+      workEntries: toPublicClientWorkEntries(workEntries),
+      ownerCreditsByProject: Object.fromEntries(
+        credits.filter(([, owners]) => owners.length > 0),
+      ),
+      organizationCredits,
+    };
+    // Only the owner's preview or a valid share-token holder learns that
+    // hidden Projects exist; anonymous readers get no count at all.
+    const revealsHiddenCount =
+      input.includeHiddenProjectCount ||
+      publicProfileToken(builder, input.token) ||
+      projects.some((project) =>
+        hasActiveProjectShareToken(project, input.token),
+      );
     return {
       status: "found",
-      value: {
-        ...identity,
-        cacheScope: input.readerUid ? "private" : identity.cacheScope,
-        shownSkills,
-        projects: toPublicClientProjects(visibleProjects),
-        vouches: toPublicClientVouches(visibleVouches),
-        workEntries: toPublicClientWorkEntries(workEntries),
-        ownerCreditsByProject: Object.fromEntries(
-          credits.filter(([, owners]) => owners.length > 0),
-        ),
-        ...(input.includeHiddenProjectCount ||
-        publicProfileToken(builder, input.token) ||
-        projects.some((project) =>
-          hasActiveProjectShareToken(project, input.token),
-        )
-          ? { hiddenProjectCount: projects.length - visibleProjects.length }
-          : {}),
-        organizationCredits,
-      },
+      value: revealsHiddenCount
+        ? {
+            ...record,
+            hiddenProjectCount: projects.length - visibleProjects.length,
+          }
+        : record,
     };
   } catch {
     return { status: "unavailable", cause: "aggregates" };

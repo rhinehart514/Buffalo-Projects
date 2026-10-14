@@ -14,7 +14,7 @@ export function hasRecentAuth(
   maxAgeSeconds: number = RECENT_AUTH_MAX_AGE_SECONDS,
 ): boolean {
   const authTime = subject.authTime;
-  if (typeof authTime !== "number" || !Number.isFinite(authTime)) {
+  if (authTime === undefined || !Number.isFinite(authTime)) {
     return false;
   }
   const nowSec = Math.floor(nowMs / 1000);

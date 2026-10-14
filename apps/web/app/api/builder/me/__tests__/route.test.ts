@@ -129,6 +129,7 @@ describe("DELETE /api/builder/me", () => {
   });
 
   it("requires a sign-in within the last five minutes", async () => {
+    // SAFETY: DELETE reads only uid and authTime from the subject before refusing a stale sign-in.
     vi.mocked(verifyBuilderSubject).mockResolvedValue({
       ...decoded,
       authTime: Math.floor(Date.now() / 1000) - 6 * 60,

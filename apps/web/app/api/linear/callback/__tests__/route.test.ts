@@ -13,9 +13,10 @@ vi.mock("@/utils/logger", () => ({
   logger: { error: vi.fn() },
 }));
 
-vi.mock("@/services/domainService", () => ({ getBuilder: vi.fn() }));
-
-import { GET } from "../route";
+import {
+  createLinearCallbackHandler,
+  type LinearCallbackDependencies,
+} from "../handler";
 import { OAUTH_STATE_COOKIE, signOAuthState } from "@/lib/oauthState";
 import {
   exchangeLinearCode,
@@ -24,7 +25,9 @@ import {
   storeLinearCredentials,
   storeLinearWebhookLookup,
 } from "@/services/linearService";
-import { getBuilder } from "@/services/domainService";
+
+const getBuilder = vi.fn<LinearCallbackDependencies["getBuilder"]>();
+const GET = createLinearCallbackHandler({ getBuilder });
 
 function manuallySignedState(returnTo: string): {
   state: string;
@@ -63,7 +66,7 @@ describe("GET /api/linear/callback", () => {
     });
     vi.mocked(storeLinearCredentials).mockResolvedValue(undefined);
     vi.mocked(storeLinearWebhookLookup).mockResolvedValue(undefined);
-    vi.mocked(getBuilder).mockResolvedValue({ uid: "builder-1" } as never);
+    getBuilder.mockResolvedValue({ status: "active" });
   });
 
   afterEach(() => {
@@ -149,12 +152,12 @@ describe("GET /api/linear/callback", () => {
   });
   it.each([
     ["missing", null],
-    ["suspended", { uid: "builder-1", status: "suspended" }],
-    ["deleting", { uid: "builder-1", status: "deleted" }],
+    ["suspended", { status: "suspended" }],
+    ["deleting", { status: "deleted" }],
   ])(
     "refuses to connect a %s account after the state was issued",
     async (_label, builder) => {
-      vi.mocked(getBuilder).mockResolvedValueOnce(builder as never);
+      getBuilder.mockResolvedValueOnce(builder);
       const { state, nonce } = signOAuthState({ uid: "builder-1" });
       const response = await GET(
         new Request(

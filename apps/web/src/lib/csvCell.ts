@@ -5,16 +5,19 @@
  */
 const FORMULA_PREFIX = /^[=+\-@\t\r]/u;
 
+/** A plain decimal literal such as "-5" or "1.5e3": a value, never a formula. */
+const NUMERIC_LITERAL = /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/iu;
+
 /**
  * One quoted CSV cell. Text that a spreadsheet would treat as a formula is
- * prefixed with a single quote so it renders as text. Numbers pass through
- * unchanged, so negative figures stay numeric.
+ * prefixed with a single quote so it renders as text. Plain numeric literals
+ * pass through unchanged, so negative figures stay numeric.
  */
 export function csvCell(value: string | number | null | undefined): string {
-  if (typeof value === "number") {
-    return `"${String(value)}"`;
-  }
-  const text = value ?? "";
-  const safe = FORMULA_PREFIX.test(text) ? `'${text}` : text;
+  const text = value === null || value === undefined ? "" : String(value);
+  const safe =
+    FORMULA_PREFIX.test(text) && !NUMERIC_LITERAL.test(text)
+      ? `'${text}`
+      : text;
   return `"${safe.replaceAll('"', '""')}"`;
 }

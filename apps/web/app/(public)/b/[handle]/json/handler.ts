@@ -488,6 +488,32 @@ export function createBuilderJsonHandler(
       0,
     );
 
+    const trustGraphCounts = {
+      claimedByBuilder: visibleProjects.reduce(
+        (count, project) => count + (project.proofStatements?.length ?? 0),
+        0,
+      ),
+      sourcedFromGithub:
+        (sourceCounts["github_commit"] ?? 0) +
+        (sourceCounts["github_release"] ?? 0) +
+        visibleProjects.filter((project) => project.githubRepoUrl).length,
+      loggedByMcp: sourceCounts["mcp"] ?? 0,
+      loggedByAgent: sourceCounts["agent"] ?? 0,
+      loggedByCli: sourceCounts["cli"] ?? 0,
+      addedManually: sourceCounts["manual"] ?? 0,
+      vouchedByPerson: completedVisibleVouches.length,
+      creditedByOrganization: organizationCredits.length,
+      visibleEvidenceLinks:
+        supportingLinkCount +
+        visibleProjects.filter((project) => project.projectUrl).length,
+    };
+    // The hidden-Project count appears only when the read projection revealed
+    // it to this reader (owner preview or a valid share token).
+    const trustGraph =
+      hiddenProjectCount === undefined
+        ? trustGraphCounts
+        : { ...trustGraphCounts, hiddenProjectCount };
+
     const credential = {
       "@context": "https://schema.org",
       "@type": "ProfilePage",
@@ -530,26 +556,7 @@ export function createBuilderJsonHandler(
         handle,
         token,
       }),
-      trustGraph: {
-        claimedByBuilder: visibleProjects.reduce(
-          (count, project) => count + (project.proofStatements?.length ?? 0),
-          0,
-        ),
-        sourcedFromGithub:
-          (sourceCounts["github_commit"] ?? 0) +
-          (sourceCounts["github_release"] ?? 0) +
-          visibleProjects.filter((project) => project.githubRepoUrl).length,
-        loggedByMcp: sourceCounts["mcp"] ?? 0,
-        loggedByAgent: sourceCounts["agent"] ?? 0,
-        loggedByCli: sourceCounts["cli"] ?? 0,
-        addedManually: sourceCounts["manual"] ?? 0,
-        vouchedByPerson: completedVisibleVouches.length,
-        creditedByOrganization: organizationCredits.length,
-        visibleEvidenceLinks:
-          supportingLinkCount +
-          visibleProjects.filter((project) => project.projectUrl).length,
-        ...(hiddenProjectCount !== undefined ? { hiddenProjectCount } : {}),
-      },
+      trustGraph,
       interfaces: {
         publicJson: {
           url: jsonUrl,

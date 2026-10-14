@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 const ALLOWED_SCHEMES = new Set(["http", "https", "mailto"]);
 
 /**
@@ -35,10 +37,19 @@ export function isSafeLinkUrl(value: string): boolean {
   return ALLOWED_SCHEMES.has(scheme.toLowerCase());
 }
 
+/** The value shapes hast allows on an element property. */
+type HastPropertyValue =
+  | boolean
+  | number
+  | string
+  | null
+  | undefined
+  | ReadonlyArray<string | number>;
+
 interface HastElementLike {
   type: string;
   tagName?: string;
-  properties?: Record<string, unknown>;
+  properties?: Record<string, HastPropertyValue>;
   children?: HastElementLike[];
 }
 
@@ -60,7 +71,8 @@ export function stripUnsafeHastUrls(node: HastElementLike): void {
         continue;
       }
       // Anything that is not a plain string is unexpected for a URL: drop it.
-      if (typeof value !== "string" || !isSafeLinkUrl(value)) {
+      const url = z.string().safeParse(value);
+      if (!url.success || !isSafeLinkUrl(url.data)) {
         delete node.properties[key];
       }
     }

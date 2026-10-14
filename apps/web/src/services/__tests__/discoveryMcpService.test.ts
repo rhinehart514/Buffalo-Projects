@@ -328,12 +328,15 @@ describe("discovery MCP project responses", () => {
   });
 
   it("leaves agent-drafted work out of project milestones", async () => {
+    // SAFETY: get_project reads only the public Project fields present in this fixture.
     vi.mocked(getProjectById).mockResolvedValue(publicProject as never);
+    // SAFETY: get_project reads only builderId and the handle/name from the consented profile.
     vi.mocked(getDiscoveryBuilderProfileByHandle).mockResolvedValue({
       builderId: "builder-1",
       profile: { handle: "alice", name: "Alice" },
     } as never);
     vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
+    // SAFETY: Milestones read only title, narrative, occurredAt, source, and agentDrafted.
     vi.mocked(getWorkEntries).mockResolvedValue([
       {
         title: "Kept",
