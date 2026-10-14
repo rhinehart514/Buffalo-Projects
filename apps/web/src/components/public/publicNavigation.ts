@@ -1,4 +1,5 @@
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
+import { LATEST_REPORT } from "@/reports/published";
 
 // The space lives inside the next-night chip; the bar stays brand, Explore
 // Buffalo, the night, and You.
@@ -24,7 +25,7 @@ export const PUBLIC_FOOTER_LINKS = [
   { href: "/events", label: "Buffalo calendar" },
   { href: "/jobs", label: "Buffalo jobs" },
   { href: "/guides/learn-ai-buffalo", label: "Buffalo AI guide" },
-  { href: "/reports/buffalo-jobs-august-2026", label: "Jobs report" },
+  { href: LATEST_REPORT.path, label: "Jobs report" },
   { href: "/methodology/jobs-and-events", label: "Methodology" },
   { href: "/about", label: "About" },
   { href: "/legal/privacy", label: "Privacy" },

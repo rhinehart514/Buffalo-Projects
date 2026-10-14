@@ -25,6 +25,7 @@ import {
   AUGUST_2026_JOBS_EDITION,
   TECH_PULSE_EDITIONS,
 } from "@/reports/editions";
+import { LATEST_REPORT } from "@/reports/published";
 import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +48,7 @@ const STATIC_ROUTES = [
   "/about",
   "/chatgpt",
   "/methodology/jobs-and-events",
+  "/reports",
   "/reports/buffalo-jobs-august-2026",
   "/legal/terms",
   "/legal/privacy",
@@ -70,6 +72,7 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/about", "2026-08-24"],
   ["/chatgpt", "2026-10-06"],
   ["/methodology/jobs-and-events", "2026-08-14"],
+  ["/reports", LATEST_REPORT.publishedOn],
   ["/reports/buffalo-jobs-august-2026", AUGUST_2026_JOBS_EDITION.rebuiltOn],
   ["/legal/terms", "2026-04-01"],
   ["/legal/privacy", "2026-08-19"],

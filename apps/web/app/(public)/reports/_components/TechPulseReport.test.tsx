@@ -91,6 +91,11 @@ describe("TechPulseReport", () => {
     expect(screen.getByText(/not the whole regional job market/)).toBeVisible();
     expect(screen.getByText(ONET_ATTRIBUTION, { exact: false })).toBeVisible();
     expect(screen.getByText("15-1252")).toBeInTheDocument();
+    expect(screen.queryByText("Pending")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("tech share of coded postings"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("all postings")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Download the tables as CSV" }),
     ).toHaveAttribute("href", "/reports/tech-hiring-pulse-2026-09.csv");

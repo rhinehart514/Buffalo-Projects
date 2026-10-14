@@ -196,20 +196,25 @@ function Table<Row>({
 
 function StatGrid({ edition }: { edition: TechPulseEdition }) {
   const coded = edition.coding.tech + edition.coding.other > 0;
+  // Figures that need coded postings are left out until coding lands,
+  // rather than shown as "Pending".
   const stats = [
-    [coded ? number(edition.tech.active) : "Pending", "tech postings"],
+    coded ? [number(edition.tech.active), "tech postings"] : null,
     [number(edition.all.active), "all postings"],
-    [
-      coded
-        ? share(edition.tech.active, edition.coding.tech + edition.coding.other)
-        : "Pending",
-      "tech share of coded postings",
-    ],
+    coded
+      ? [
+          share(
+            edition.tech.active,
+            edition.coding.tech + edition.coding.other,
+          ),
+          "tech share of coded postings",
+        ]
+      : null,
     [number(edition.coverage.employers.length), "employers covered"],
-  ] as const;
+  ].filter((stat): stat is [string, string] => stat !== null);
   return (
     <section
-      className="mt-12 grid gap-px border border-[var(--bp-border)] bg-[var(--bp-border)] sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-4"
+      className={`mt-12 grid gap-px border border-[var(--bp-border)] bg-[var(--bp-border)] sm:grid-cols-2 ${stats.length === 4 ? "lg:grid-cols-4 print:grid-cols-4" : "print:grid-cols-2"}`}
       aria-label="Edition totals"
     >
       {stats.map(([value, label]) => (
