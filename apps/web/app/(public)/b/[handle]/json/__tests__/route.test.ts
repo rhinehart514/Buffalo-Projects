@@ -527,9 +527,16 @@ describe("GET /b/[handle]/json", () => {
     );
     const publicData = (await publicRes.json()) as {
       projects: Array<{ title: string }>;
+      trustGraph: Record<string, unknown>;
+      agentBrief: { caveats: string[] };
     };
 
     expect(publicData.projects.map((p) => p.title)).toEqual(["Public Project"]);
+    // Anonymous readers never learn how many Projects are withheld.
+    expect(publicData.trustGraph).not.toHaveProperty("hiddenProjectCount");
+    expect(publicData.agentBrief.caveats.join(" ")).not.toMatch(
+      /require a different share token/u,
+    );
 
     const linkRes = await GET(
       new Request("https://buffalo.test/b/jordan/json?token=link-token"),
@@ -537,8 +544,10 @@ describe("GET /b/[handle]/json", () => {
     );
     const linkData = (await linkRes.json()) as {
       projects: Array<{ title: string }>;
+      trustGraph: Record<string, unknown>;
     };
 
+    expect(linkData.trustGraph["hiddenProjectCount"]).toBe(0);
     expect(linkRes.status).toBe(200);
     expect(linkData.projects.map((p) => p.title)).toEqual([
       "Public Project",

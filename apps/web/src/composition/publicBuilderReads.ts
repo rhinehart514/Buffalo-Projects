@@ -81,7 +81,11 @@ export interface PublicBuilderRecordProjection extends PublicBuilderIdentityProj
   readonly ownerCreditsByProject: Readonly<
     Record<string, readonly PublicOwnerCredit[]>
   >;
-  readonly hiddenProjectCount: number;
+  /**
+   * Projects this reader cannot see. Present only for the owner's preview or a
+   * reader holding a valid share token; anonymous readers never learn it.
+   */
+  readonly hiddenProjectCount?: number;
   readonly shownSkills?: readonly ShownSkill[];
   /** Organization credits on visible public Projects, rechecked at read time. */
   readonly organizationCredits: readonly PublicEngagementCredit[];
@@ -220,6 +224,7 @@ async function fullBuilderRecordProjection(
     readonly token?: string;
     readonly siteUrl: string;
     readonly readerUid?: string;
+    readonly includeHiddenProjectCount?: boolean;
   },
   dependencies: PublicBuilderReadDependencies,
 ): Promise<PublicReadResult<PublicBuilderRecordProjection>> {
@@ -277,7 +282,9 @@ async function fullBuilderRecordProjection(
             [
               project.id,
               publicOwnerCredits(
-                await dependencies.getOwnerCredits(project).catch(() => []),
+                await dependencies
+                  .getOwnerCredits(project, { pageOwnerUid: builder.uid })
+                  .catch(() => []),
               ),
             ] as const,
         ),
@@ -314,7 +321,13 @@ async function fullBuilderRecordProjection(
         ownerCreditsByProject: Object.fromEntries(
           credits.filter(([, owners]) => owners.length > 0),
         ),
-        hiddenProjectCount: projects.length - visibleProjects.length,
+        ...(input.includeHiddenProjectCount ||
+        publicProfileToken(builder, input.token) ||
+        projects.some((project) =>
+          hasActiveProjectShareToken(project, input.token),
+        )
+          ? { hiddenProjectCount: projects.length - visibleProjects.length }
+          : {}),
         organizationCredits,
       },
     };
@@ -384,7 +397,11 @@ export async function resolveOwnerBuilderPreviewRecord(
   if (!builder || builder.uid !== input.uid) {
     return { status: "not-found" };
   }
-  return fullBuilderRecordProjection(builder, input, dependencies);
+  return fullBuilderRecordProjection(
+    builder,
+    { ...input, includeHiddenProjectCount: true },
+    dependencies,
+  );
 }
 
 function canViewProject(

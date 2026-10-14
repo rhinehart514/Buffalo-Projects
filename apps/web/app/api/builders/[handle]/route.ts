@@ -71,7 +71,10 @@ export async function GET(request: Request, { params }: Params) {
     publicProjects
       .filter((p) => (p.coOwnerIds?.length ?? 0) > 0)
       .map(async (p) => {
-        ownerCreditsById.set(p.id, await getProjectOwnerCredits(p));
+        ownerCreditsById.set(
+          p.id,
+          await getProjectOwnerCredits(p, { pageOwnerUid: builder.uid }),
+        );
       }),
   );
 

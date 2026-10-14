@@ -12,6 +12,7 @@ import {
   BuilderHydrationError,
   hydrateBuilderDocument,
 } from "@/domain/builderHydration";
+import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import {
   normalizeBuilderUrlPatch,
@@ -198,8 +199,14 @@ type ProjectOwnerCreditSource = Pick<
 // so resolve this ONLY for projects with a non-empty coOwnerIds to avoid
 // per-builder reads on ordinary pages. Owners whose builder can't be resolved
 // are dropped.
+//
+// Every owner other than `pageOwnerUid` (the person whose page is being
+// rendered) is credited only when their own profile is public and they have
+// not hidden the project from their page — a private or link-only co-owner is
+// never named on someone else's page.
 export async function getProjectOwnerCredits(
   project: ProjectOwnerCreditSource,
+  options: { readonly pageOwnerUid?: string } = {},
 ): Promise<ProjectOwnerCredit[]> {
   const ids = [project.builderId, ...(project.coOwnerIds ?? [])];
   const contributions = project.ownerContributions ?? {};
@@ -210,10 +217,12 @@ export async function getProjectOwnerCredits(
   ids.forEach((uid, i) => {
     const b = builders[i];
     const isStorageOwner = i === 0;
+    const isPageOwner = uid === options.pageOwnerUid;
     if (
       !b ||
       isBuilderAccountDisabled(b) ||
-      (!isStorageOwner && !isProjectVisibleOnBuilderPage(project, uid))
+      !isProjectVisibleOnBuilderPage(project, uid) ||
+      (!isPageOwner && resolveBuilderPrivacy(b.privacy) !== "public")
     ) {
       return;
     }

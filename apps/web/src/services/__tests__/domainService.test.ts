@@ -239,7 +239,7 @@ describe("co-owner public page presence", () => {
   it("does not resolve a co-owner identity or credit before publication", async () => {
     mockDocRef.get = vi.fn(async () => ({
       exists: true,
-      data: () => ({ name: "Builder", handle: "builder" }),
+      data: () => ({ name: "Builder", handle: "builder", privacy: "public" }),
     }));
 
     await expect(getProjectOwnerCredits(sharedProject)).resolves.toHaveLength(
@@ -251,6 +251,61 @@ describe("co-owner public page presence", () => {
         ownerPageVisible: ["co-owner"],
       }),
     ).resolves.toHaveLength(2);
+  });
+
+  it.each(["private", "link"] as const)(
+    "never credits a %s co-owner on another Builder's page",
+    async (privacy) => {
+      // Reads alternate storage owner, co-owner (Promise.all order).
+      let readIndex = 0;
+      mockDocRef.get = vi.fn(async () => {
+        const isStorageOwner = readIndex++ % 2 === 0;
+        return {
+          exists: true,
+          id: isStorageOwner ? "storage-owner" : "co-owner",
+          data: () =>
+            isStorageOwner
+              ? { name: "Owner", handle: "owner", privacy: "public" }
+              : { name: "Quiet Co-owner", handle: "quiet", privacy },
+        };
+      });
+      const published = {
+        ...sharedProject,
+        ownerPageVisible: ["co-owner"],
+        ownerContributions: { "co-owner": "secret role" },
+      };
+
+      const onOwnerPage = await getProjectOwnerCredits(published, {
+        pageOwnerUid: "storage-owner",
+      });
+      expect(onOwnerPage.map((c) => c.uid)).toEqual(["storage-owner"]);
+      expect(JSON.stringify(onOwnerPage)).not.toContain("secret role");
+
+      // The co-owner's own page may still show themselves.
+      const onCoOwnerPage = await getProjectOwnerCredits(published, {
+        pageOwnerUid: "co-owner",
+      });
+      expect(onCoOwnerPage.map((c) => c.uid)).toEqual([
+        "storage-owner",
+        "co-owner",
+      ]);
+    },
+  );
+
+  it("omits a storage owner who hid the Project from their own page", async () => {
+    mockDocRef.get = vi.fn(async () => ({
+      exists: true,
+      data: () => ({ name: "Builder", handle: "builder", privacy: "public" }),
+    }));
+    const credits = await getProjectOwnerCredits(
+      {
+        ...sharedProject,
+        ownerPageVisible: ["co-owner"],
+        ownerPageHidden: ["storage-owner"],
+      },
+      { pageOwnerUid: "co-owner" },
+    );
+    expect(credits.map((c) => c.uid)).toEqual(["co-owner"]);
   });
 
   it.each([
@@ -269,10 +324,15 @@ describe("co-owner public page presence", () => {
           id: isStorageOwner ? "storage-owner" : "co-owner",
           data: () =>
             isStorageOwner
-              ? { name: "Active Owner", handle: "active-owner" }
+              ? {
+                  name: "Active Owner",
+                  handle: "active-owner",
+                  privacy: "public",
+                }
               : {
                   name: "Revoked Co-owner",
                   handle: "revoked-co-owner",
+                  privacy: "public",
                   ...revokedState,
                 },
         };

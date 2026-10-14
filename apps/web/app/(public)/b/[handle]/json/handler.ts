@@ -323,7 +323,7 @@ function buildAgentBrief({
   projects: readonly PublicProjectClient[];
   workEntries: readonly PublicWorkEntryClient[];
   vouches: readonly PublicVouchClient[];
-  hiddenProjectCount: number;
+  hiddenProjectCount: number | undefined;
   siteUrl: string;
   handle: string;
   token?: string;
@@ -400,7 +400,7 @@ function buildAgentBrief({
     ],
     caveats: [
       "This packet includes only work visible to this URL.",
-      hiddenProjectCount > 0
+      hiddenProjectCount !== undefined && hiddenProjectCount > 0
         ? `${hiddenProjectCount} project${
             hiddenProjectCount === 1 ? " is" : "s are"
           } private or require a different share token.`
@@ -548,7 +548,7 @@ export function createBuilderJsonHandler(
         visibleEvidenceLinks:
           supportingLinkCount +
           visibleProjects.filter((project) => project.projectUrl).length,
-        hiddenProjectCount,
+        ...(hiddenProjectCount !== undefined ? { hiddenProjectCount } : {}),
       },
       interfaces: {
         publicJson: {
