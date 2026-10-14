@@ -331,8 +331,24 @@ export async function changeBuilderHandle(
       uid,
       claimedAt: FieldValue.serverTimestamp(),
     });
-    if (oldHandleIndexRef && oldIndex?.data()?.["uid"] === uid) {
-      tx.delete(oldHandleIndexRef);
+    // Retire the previous handle instead of releasing it. Old links, shares,
+    // and agent records keep pointing at this Builder (and redirect to the new
+    // handle) rather than becoming claimable by someone else. The owner can
+    // reclaim it; account deletion frees it with the rest of the uid's index.
+    if (oldHandleIndexRef) {
+      if (!oldIndex?.exists) {
+        tx.set(oldHandleIndexRef, {
+          uid,
+          claimedAt: FieldValue.serverTimestamp(),
+          retiredAt: FieldValue.serverTimestamp(),
+        });
+      } else if (oldIndex.data()?.["uid"] === uid) {
+        tx.set(
+          oldHandleIndexRef,
+          { retiredAt: FieldValue.serverTimestamp() },
+          { merge: true },
+        );
+      }
     }
     tx.update(builderRef, {
       handle,

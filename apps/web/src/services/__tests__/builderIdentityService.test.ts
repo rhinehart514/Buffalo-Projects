@@ -221,13 +221,69 @@ describe("builderIdentityService", () => {
       expect.objectContaining({ path: "handleIndex/new-handle" }),
       expect.objectContaining({ uid: "builder-1" }),
     );
-    expect(tx.delete).toHaveBeenCalledWith(
+    expect(tx.delete).not.toHaveBeenCalled();
+    expect(tx.set).toHaveBeenCalledWith(
       expect.objectContaining({ path: "handleIndex/old-handle" }),
+      { retiredAt: "SERVER_TIMESTAMP" },
+      { merge: true },
     );
     expect(tx.update).toHaveBeenCalledWith(
       expect.objectContaining({ path: "builders/builder-1" }),
       expect.objectContaining({ handle: "new-handle" }),
     );
+  });
+
+  it("reserves a legacy unindexed old handle for its owner", async () => {
+    queue(
+      document(true, { handle: "old-handle" }),
+      document(false),
+      query(),
+      query([], 0),
+      document(false),
+    );
+
+    await changeBuilderHandle("builder-1", "new-handle");
+    expect(tx.set).toHaveBeenCalledWith(
+      expect.objectContaining({ path: "handleIndex/old-handle" }),
+      expect.objectContaining({
+        uid: "builder-1",
+        retiredAt: "SERVER_TIMESTAMP",
+      }),
+    );
+  });
+
+  it("leaves an old handle index owned by someone else untouched", async () => {
+    queue(
+      document(true, { handle: "old-handle" }),
+      document(false),
+      query(),
+      query([], 0),
+      document(true, { uid: "other-builder" }),
+    );
+
+    await changeBuilderHandle("builder-1", "new-handle");
+    expect(tx.set).not.toHaveBeenCalledWith(
+      expect.objectContaining({ path: "handleIndex/old-handle" }),
+      expect.anything(),
+      expect.anything(),
+    );
+    expect(tx.set).toHaveBeenCalledTimes(2);
+  });
+
+  it("refuses a retired handle to anyone but its owner", async () => {
+    queue(
+      document(true, { handle: "current" }),
+      document(true, { uid: "other-builder", retiredAt: "then" }),
+      query(),
+      query([], 0),
+      document(true, { uid: "builder-1" }),
+    );
+
+    await expect(
+      changeBuilderHandle("builder-1", "old-handle"),
+    ).rejects.toMatchObject<Partial<BuilderIdentityError>>({
+      code: "HANDLE_TAKEN",
+    });
   });
 
   it("enforces the rolling handle limit before any write", async () => {

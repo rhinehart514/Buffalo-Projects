@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
 import {
@@ -17,6 +17,7 @@ import {
 import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
 import { curateProjects } from "@/lib/curation";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { resolveRetiredHandle } from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
@@ -31,6 +32,7 @@ const NOT_FOUND_METADATA = {
 
 export function createBuilderProofPage(
   readRecord: typeof resolvePublicBuilderRecord = resolvePublicBuilderRecord,
+  resolveRetired: typeof resolveRetiredHandle = resolveRetiredHandle,
 ) {
   const getCachedBuilder = cache(
     (handle: string, token: string | undefined, mode: "identity" | "full") =>
@@ -97,6 +99,10 @@ export function createBuilderProofPage(
     };
   }
 
+  function resolveRetiredHandle_(handle: string, token: string | undefined) {
+    return resolveRetired(handle, token ? { shareToken: token } : undefined);
+  }
+
   async function BuilderProofPage({ params, searchParams }: Props) {
     const { handle } = await params;
     const { token } = await searchParams;
@@ -108,6 +114,15 @@ export function createBuilderProofPage(
 
     const result = await getCachedBuilder(handle, token, "full");
     if (result.status === "not-found") {
+      // A handle its owner changed keeps pointing at that owner.
+      const currentHandle = await resolveRetiredHandle_(handle, token);
+      if (currentHandle) {
+        redirect(
+          `/b/${encodeURIComponent(currentHandle)}${
+            token ? `?token=${encodeURIComponent(token)}` : ""
+          }`,
+        );
+      }
       // The segment's not-found boundary renders the standard 404 UI and, for
       // the record's owner only (client-detected), swaps in the private-state
       // panel with the explicit publish action.

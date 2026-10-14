@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
 import { ProjectPage } from "./ProjectPage";
@@ -8,6 +8,7 @@ import { resolvePublicProjectRecord } from "@/composition/publicBuilderReads";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { listProjectCreditsForHandle } from "@/projectEngagements/service";
+import { resolveRetiredHandle } from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
@@ -117,6 +118,18 @@ export default async function ProjectDetailPage({
     "full",
   );
   if (result.status === "not-found") {
+    // A handle its owner changed keeps pointing at that owner's Project.
+    const currentHandle = await resolveRetiredHandle(
+      handle,
+      token ? { shareToken: token } : undefined,
+    );
+    if (currentHandle) {
+      redirect(
+        `/b/${encodeURIComponent(currentHandle)}/${encodeURIComponent(projectId)}${
+          token ? `?token=${encodeURIComponent(token)}` : ""
+        }`,
+      );
+    }
     notFound();
   }
   if (result.status === "unavailable") {

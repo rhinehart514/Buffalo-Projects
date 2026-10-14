@@ -93,6 +93,43 @@ export async function getBuilder(
   return hydrateBuilderDocument(snap.id, snap.data());
 }
 
+/**
+ * Resolve a handle its owner has since changed to the owner's current handle.
+ * Only answers when the current profile is visible to this reader (public, or
+ * link-shared with a matching token), so a redirect never discloses where a
+ * private Builder moved.
+ */
+export async function resolveRetiredHandle(
+  handle: string,
+  options?: { shareToken?: string },
+): Promise<string | null> {
+  const indexSnapshot = await adminDb
+    .collection("handleIndex")
+    .doc(handle)
+    .get();
+  const indexData = indexSnapshot.exists ? indexSnapshot.data() : undefined;
+  const uid: unknown = indexData?.["uid"];
+  if (!indexData?.["retiredAt"] || typeof uid !== "string" || !uid) {
+    return null;
+  }
+  const builderSnapshot = await adminDb.collection("builders").doc(uid).get();
+  const currentHandle: unknown = builderSnapshot.exists
+    ? builderSnapshot.data()?.["handle"]
+    : undefined;
+  if (
+    typeof currentHandle !== "string" ||
+    !currentHandle ||
+    currentHandle === handle
+  ) {
+    return null;
+  }
+  const visible = await getBuilderByHandle(
+    currentHandle,
+    options?.shareToken ? { shareToken: options.shareToken } : undefined,
+  );
+  return visible ? currentHandle : null;
+}
+
 export async function getBuilderByHandle(
   handle: string,
   options?: { includePrivate?: boolean; shareToken?: string },

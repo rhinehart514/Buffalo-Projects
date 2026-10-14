@@ -39,8 +39,10 @@ const dependencies: PublicBuilderReadDependencies = {
   getOrganizationCredits: vi.fn(async () => []),
   getShownSkills: vi.fn(async () => []),
 };
-const { BuilderProofPage, generateMetadata } = createBuilderProofPage((input) =>
-  resolvePublicBuilderRecord(input, dependencies),
+const resolveRetiredHandle = vi.fn(async (): Promise<string | null> => null);
+const { BuilderProofPage, generateMetadata } = createBuilderProofPage(
+  (input) => resolvePublicBuilderRecord(input, dependencies),
+  resolveRetiredHandle,
 );
 
 describe("builder project page metadata", () => {
@@ -140,5 +142,35 @@ describe("builder project page metadata", () => {
     ).rejects.toThrow("Public Builder record is temporarily unavailable");
 
     expect(getPublicWorkLog).not.toHaveBeenCalled();
+  });
+
+  it("redirects a retired handle to the owner's current handle", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue(null);
+    resolveRetiredHandle.mockResolvedValueOnce("new-handle");
+
+    await expect(
+      BuilderProofPage({
+        params: Promise.resolve({ handle: "old-handle" }),
+        searchParams: Promise.resolve({ token: "profile-token" }),
+      }),
+    ).rejects.toMatchObject({
+      digest: expect.stringContaining("/b/new-handle?token=profile-token"),
+    });
+    expect(resolveRetiredHandle).toHaveBeenCalledWith("old-handle", {
+      shareToken: "profile-token",
+    });
+  });
+
+  it("404s an unknown handle that was never retired", async () => {
+    vi.mocked(getBuilderByHandle).mockResolvedValue(null);
+
+    await expect(
+      BuilderProofPage({
+        params: Promise.resolve({ handle: "nobody" }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).rejects.toMatchObject({
+      digest: expect.stringContaining("NEXT_HTTP_ERROR_FALLBACK;404"),
+    });
   });
 });
