@@ -59,11 +59,12 @@ else
 fi
 
 step "Checkout main"
+# Only the latest commit is needed, and the full history is several GB.
 if [[ ! -d "$WORKDIR/.git" ]]; then
-  git clone --quiet "$REPO_URL" "$WORKDIR"
+  git clone --quiet --depth 1 --branch main "$REPO_URL" "$WORKDIR"
 fi
 cd "$WORKDIR"
-git fetch --quiet origin main
+git fetch --quiet --depth 1 origin main
 git checkout --quiet -B main origin/main
 git reset --quiet --hard origin/main
 git clean -fdq -e apps/web/.cache -e node_modules
