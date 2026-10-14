@@ -8,6 +8,7 @@ import {
   type CohortMeetingV1,
   type CohortParticipantV1,
   type CohortRecordV1,
+  redactInvitation,
 } from "./contracts";
 import { freezeDeep } from "./freezeDeep";
 import { assertRoleCanPerform } from "./policy";
@@ -55,7 +56,11 @@ export function buildCohortExport(input: CohortExportInput): CohortExportV1 {
       participants,
       meetings: [...input.meetings],
       grants: input.actorRole === "convener" ? [...input.grants] : [],
-      invitations: input.actorRole === "convener" ? [...input.invitations] : [],
+      // Even a convener's export never carries invitation token digests.
+      invitations:
+        input.actorRole === "convener"
+          ? input.invitations.map(redactInvitation)
+          : [],
     },
   });
   return freezeDeep(exportRecord);

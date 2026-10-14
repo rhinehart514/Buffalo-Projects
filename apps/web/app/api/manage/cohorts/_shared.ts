@@ -206,38 +206,7 @@ export function mapCohortError(error: unknown): NextResponse {
   return privateNoStoreJson({ error: "Cohort operation failed" }, 500);
 }
 
-export function redactInvitation(invitation: {
-  id: string;
-  resourceType: "cohort";
-  resourceId: string;
-  invitedAddress: string;
-  intendedRole: string;
-  inviterSubjectId: string;
-  expiresAt: string;
-  status: string;
-  acceptedSubjectId: string | null;
-  createdAt: string;
-  acceptedAt: string | null;
-  revokedAt: string | null;
-  revision: number;
-}): Record<string, unknown> {
-  // tokenHash is deliberately omitted. It is a bearer credential even though
-  // it is one-way and cannot be used to reconstruct the invitation token.
-  return {
-    id: invitation.id,
-    resourceType: invitation.resourceType,
-    resourceId: invitation.resourceId,
-    invitedAddress: invitation.invitedAddress,
-    intendedRole: invitation.intendedRole,
-    expiresAt: invitation.expiresAt,
-    status: invitation.status,
-    accepted: invitation.status === "accepted",
-    createdAt: invitation.createdAt,
-    acceptedAt: invitation.acceptedAt,
-    revokedAt: invitation.revokedAt,
-    revision: invitation.revision,
-  };
-}
+export { redactInvitation } from "@/cohorts/contracts";
 
 /** Private UI-safe meeting fields; the creator subject binding stays server-side. */
 export function privateMeetingView(

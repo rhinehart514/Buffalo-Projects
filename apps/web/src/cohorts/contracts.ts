@@ -274,6 +274,66 @@ export const cohortInvitationSchema = z
   });
 export type CohortInvitationV1 = z.infer<typeof cohortInvitationSchema>;
 
+/**
+ * The convener-visible shape of an invitation. tokenHash and subject
+ * bindings stay server-side: the digest is a bearer credential even though it
+ * is one-way.
+ */
+export const cohortRedactedInvitationSchema = z
+  .object({
+    id: cohortIdSchema,
+    resourceType: z.literal("cohort"),
+    resourceId: cohortIdSchema,
+    invitedAddress: z.string().trim().min(1).max(320),
+    intendedRole: cohortGrantRoleSchema,
+    expiresAt: cohortTimestampSchema,
+    status: cohortInvitationStatusSchema,
+    accepted: z.boolean(),
+    createdAt: cohortTimestampSchema,
+    acceptedAt: cohortTimestampSchema.nullable(),
+    revokedAt: cohortTimestampSchema.nullable(),
+    revision: z.number().int().positive(),
+  })
+  .strict();
+export type CohortRedactedInvitationV1 = z.infer<
+  typeof cohortRedactedInvitationSchema
+>;
+
+export function redactInvitation<
+  T extends Pick<
+    CohortInvitationV1,
+    | "id"
+    | "resourceType"
+    | "resourceId"
+    | "invitedAddress"
+    | "expiresAt"
+    | "createdAt"
+    | "acceptedAt"
+    | "revokedAt"
+    | "revision"
+  > & { intendedRole: string; status: string },
+>(
+  invitation: T,
+): Omit<CohortRedactedInvitationV1, "intendedRole" | "status"> &
+  Pick<T, "intendedRole" | "status"> {
+  // tokenHash is deliberately omitted. It is a bearer credential even though
+  // it is one-way and cannot be used to reconstruct the invitation token.
+  return {
+    id: invitation.id,
+    resourceType: invitation.resourceType,
+    resourceId: invitation.resourceId,
+    invitedAddress: invitation.invitedAddress,
+    intendedRole: invitation.intendedRole,
+    expiresAt: invitation.expiresAt,
+    status: invitation.status,
+    accepted: invitation.status === "accepted",
+    createdAt: invitation.createdAt,
+    acceptedAt: invitation.acceptedAt,
+    revokedAt: invitation.revokedAt,
+    revision: invitation.revision,
+  };
+}
+
 export const cohortMeetingStatusSchema = z.enum([
   "scheduled",
   "cancelled",
@@ -515,7 +575,7 @@ export const cohortExportSchema = z
         participants: z.array(cohortParticipantSchema),
         meetings: z.array(cohortMeetingSchema),
         grants: z.array(cohortGrantSchema),
-        invitations: z.array(cohortInvitationSchema),
+        invitations: z.array(cohortRedactedInvitationSchema),
         sharedWork: z
           .array(
             z
