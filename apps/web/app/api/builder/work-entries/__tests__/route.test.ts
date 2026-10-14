@@ -19,15 +19,8 @@ vi.mock("@/services/workEntryService", async (importOriginal) => ({
 }));
 vi.mock("@/services/domainService", () => ({ getBuilder: vi.fn() }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
-vi.mock("@/lib/rateLimit", () => ({ enforce: vi.fn(async () => null) }));
-vi.mock("@/lib/builderCaps", async (importOriginal) => ({
-  ...(await importOriginal<typeof BuilderCaps>()),
-  assertWorkEntryCapacity: vi.fn(async () => undefined),
-}));
-
 import { GET, POST } from "../route";
-import * as BuilderCaps from "@/lib/builderCaps";
-import { enforce } from "@/lib/rateLimit";
+import { BuilderCapError } from "@/lib/builderCaps";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { scheduleSkillRefresh } from "@/projects/skills/server";
@@ -157,6 +150,9 @@ describe("GET /api/builder/work-entries — Project history", () => {
 describe("POST /api/builder/work-entries — actor attribution", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Use the process-local write budget instead of the .env.test Redis host.
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
     vi.mocked(createManualWorkEntry).mockResolvedValue({
       id: "work-1",
     } as never);
@@ -164,22 +160,32 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
   });
 
   it("spends the per-Builder write budget before creating", async () => {
-    vi.mocked(verifyBuilderSubject).mockResolvedValue(builder as never);
-    vi.mocked(enforce).mockResolvedValueOnce(
-      Response.json({ code: "RATE_LIMITED" }, { status: 429 }) as never,
-    );
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({
+      uid: "work-burst-builder",
+      email: null,
+      emailVerified: false,
+      isAdmin: false,
+    });
+    // The write budget is 30 a minute; invalid bodies still spend it.
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      expect((await POST(request({}))).status).toBe(400);
+    }
 
     const res = await POST(request({ title: "Spam" }));
 
     expect(res.status).toBe(429);
-    expect(enforce).toHaveBeenCalledWith("api.write", "builder-1");
     expect(createManualWorkEntry).not.toHaveBeenCalled();
   });
 
   it("refuses a new entry at the 5,000-entry cap with a clear error", async () => {
-    vi.mocked(verifyBuilderSubject).mockResolvedValue(builder as never);
-    vi.mocked(BuilderCaps.assertWorkEntryCapacity).mockRejectedValueOnce(
-      new BuilderCaps.BuilderCapError("work entries", 5_000),
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({
+      uid: "builder-1",
+      email: null,
+      emailVerified: false,
+      isAdmin: false,
+    });
+    vi.mocked(createManualWorkEntry).mockRejectedValueOnce(
+      new BuilderCapError("work entries", 5_000),
     );
 
     const res = await POST(request({ title: "One more" }));
@@ -190,7 +196,6 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
       cap: 5_000,
       error: expect.stringContaining("5,000 work entries"),
     });
-    expect(createManualWorkEntry).not.toHaveBeenCalled();
   });
 
   it("honors source 'cli' from an API-key (integration) caller", async () => {

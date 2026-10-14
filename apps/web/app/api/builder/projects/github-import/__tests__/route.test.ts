@@ -13,12 +13,9 @@ vi.mock("@/services/projectService", () => ({
   createProject: vi.fn(),
 }));
 
-vi.mock("@/lib/rateLimit", () => ({ enforce: vi.fn(async () => null) }));
-
 import { POST } from "../route";
 import { BuilderCapError } from "@/lib/builderCaps";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforce } from "@/lib/rateLimit";
 import { createProject, getProjects } from "@/services/projectService";
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
@@ -37,6 +34,9 @@ function makePostRequest(body: Record<string, unknown>) {
 describe("POST /api/builder/projects/github-import", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Use the process-local write budget instead of the .env.test Redis host.
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
     vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(getProjects).mockResolvedValue([]);
     vi.mocked(createProject).mockResolvedValue({
@@ -49,22 +49,30 @@ describe("POST /api/builder/projects/github-import", () => {
   });
 
   it("spends the per-Builder write budget before importing", async () => {
-    vi.mocked(enforce).mockResolvedValueOnce(
-      Response.json({ code: "RATE_LIMITED" }, { status: 429 }) as never,
-    );
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({
+      uid: "import-burst-builder",
+      email: null,
+      emailVerified: false,
+      isAdmin: false,
+    });
+    // The write budget is 30 a minute; malformed bodies still spend it.
+    for (let request = 0; request < 30; request += 1) {
+      expect((await POST(makePostRequest({}))).status).toBe(400);
+    }
     const res = await POST(
       makePostRequest({
         repos: [{ name: "a", url: "https://github.com/acme/a" }],
       }),
     );
     expect(res.status).toBe(429);
-    expect(enforce).toHaveBeenCalledWith("api.write", "builder-1");
     expect(createProject).not.toHaveBeenCalled();
   });
 
   it("stops at the project cap and reports what was imported", async () => {
+    // SAFETY: the route only counts and returns the created Project.
+    const imported = { id: "project-a" } as any;
     vi.mocked(createProject)
-      .mockResolvedValueOnce({ id: "project-a" } as any)
+      .mockResolvedValueOnce(imported)
       .mockRejectedValueOnce(new BuilderCapError("projects", 200));
     const repos = [
       { name: "a", url: "https://github.com/acme/a" },

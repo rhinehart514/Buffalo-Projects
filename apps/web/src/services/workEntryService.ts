@@ -21,6 +21,10 @@ import {
 import { z } from "zod";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import {
+  BuilderCapError,
+  MAX_WORK_ENTRIES_PER_BUILDER,
+} from "@/lib/builderCaps";
 import { applyWriteTrust } from "@/lib/writeTrust";
 import {
   PersistedRecordError,
@@ -687,6 +691,10 @@ export function createWorkEntryService(
   ): Promise<WorkEntry> {
     const validatedBuilderId = entityIdSchema.parse(builderId);
     const validated = manualWorkEntryWriteSchema.parse(data);
+    const held = await workEntriesRef(validatedBuilderId).count().get();
+    if (held.data().count >= MAX_WORK_ENTRIES_PER_BUILDER) {
+      throw new BuilderCapError("work entries", MAX_WORK_ENTRIES_PER_BUILDER);
+    }
     const projectResolution = validated.projectId
       ? await requireEditableProject(validatedBuilderId, validated.projectId)
       : undefined;

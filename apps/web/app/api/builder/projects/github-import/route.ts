@@ -148,7 +148,9 @@ export async function POST(request: Request) {
     {
       projects: created,
       imported: created.length,
-      ...(capReached ? { error: capReached.message, capReached: true } : {}),
+      capReached: capReached !== null,
+      // Omitted from the JSON when the import finished under the cap.
+      capMessage: capReached?.message,
     },
     { status: 201 },
   );

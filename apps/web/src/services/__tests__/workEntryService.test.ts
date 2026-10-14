@@ -136,15 +136,21 @@ const {
 import type { Project } from "@/types/domain";
 
 // Wire the standard workEntries/projects collection mock for createManualWorkEntry.
-function mockManualCollections(opts?: { entryId?: string }) {
+function mockManualCollections(opts?: { entryId?: string; held?: number }) {
   mockDocRef.id = opts?.entryId ?? "entry-id";
+  const held = opts?.held ?? 0;
   mockAdminDb.collection = vi.fn((name: string) => {
     if (name === "builders") {
       return {
         doc: vi.fn(() => ({
           collection: vi.fn((subName: string) => {
             if (subName === "workEntries") {
-              return { doc: mockCollectionRef.doc };
+              return {
+                doc: mockCollectionRef.doc,
+                count: () => ({
+                  get: async () => ({ data: () => ({ count: held }) }),
+                }),
+              };
             }
             if (subName === "projects") {
               return { doc: vi.fn(() => mockDocRef) };
@@ -395,6 +401,16 @@ describe("workEntryService", () => {
       ).rejects.toThrow();
 
       expect(resolveEditableProject).not.toHaveBeenCalled();
+      expect(runTransactionSpy).not.toHaveBeenCalled();
+      expect(mockTransaction.set).not.toHaveBeenCalled();
+    });
+
+    it("refuses a new entry once the Builder holds 5,000", async () => {
+      mockManualCollections({ held: 5_000 });
+
+      await expect(
+        createManualWorkEntry("builder-1", { title: "One more" }),
+      ).rejects.toMatchObject({ name: "BuilderCapError", cap: 5_000 });
       expect(runTransactionSpy).not.toHaveBeenCalled();
       expect(mockTransaction.set).not.toHaveBeenCalled();
     });
@@ -817,14 +833,19 @@ describe("workEntryService", () => {
         makeWorkEntryDoc("manual-2", { source: "manual" }),
       ];
       const query = {
-        limit: vi.fn(() => ({ get: async () => ({ docs, size: docs.length }) })),
+        limit: vi.fn(() => ({
+          get: async () => ({ docs, size: docs.length }),
+        })),
       };
       mockAdminDb.collection = vi.fn(() => ({
         doc: vi.fn(() => ({
           collection: vi.fn(() => ({ orderBy: vi.fn(() => query) })),
         })),
       }));
-      const page = await getOwnWorkEntriesPage("builder-1", { limit: 1, source: "github" });
+      const page = await getOwnWorkEntriesPage("builder-1", {
+        limit: 1,
+        source: "github",
+      });
       expect(page.entries.map((entry) => entry.id)).toEqual(["github-1"]);
       expect(page.nextCursor).toBe("github-1");
     });

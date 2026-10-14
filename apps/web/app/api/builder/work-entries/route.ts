@@ -2,11 +2,7 @@ import { NextResponse } from "next/server";
 import { z, ZodError } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
-import {
-  assertWorkEntryCapacity,
-  BuilderCapError,
-  builderCapResponse,
-} from "@/lib/builderCaps";
+import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { enforce } from "@/lib/rateLimit";
 import { scheduleSkillRefresh } from "@/projects/skills/server";
@@ -169,7 +165,6 @@ export async function POST(request: Request) {
   );
 
   try {
-    await assertWorkEntryCapacity(decoded.uid);
     const entry = await createManualWorkEntry(decoded.uid, {
       title: body.title,
       projectId: body.projectId,

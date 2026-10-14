@@ -1,5 +1,3 @@
-import type { Firestore } from "firebase-admin/firestore";
-
 /**
  * Lifetime ceilings on what one Builder can create. Far above any real
  * portfolio; they exist so a script with a valid session or API key cannot
@@ -25,21 +23,4 @@ export function builderCapResponse(error: BuilderCapError): Response {
     { error: error.message, code: "BUILDER_CAP_REACHED", cap: error.cap },
     { status: 409 },
   );
-}
-
-/** Throws BuilderCapError once the Builder holds the maximum work entries. */
-export async function assertWorkEntryCapacity(
-  builderId: string,
-  database?: Firestore,
-): Promise<void> {
-  const db = database ?? (await import("@/services/firebaseAdmin")).adminDb;
-  const snapshot = await db
-    .collection("builders")
-    .doc(builderId)
-    .collection("workEntries")
-    .count()
-    .get();
-  if (snapshot.data().count >= MAX_WORK_ENTRIES_PER_BUILDER) {
-    throw new BuilderCapError("work entries", MAX_WORK_ENTRIES_PER_BUILDER);
-  }
 }

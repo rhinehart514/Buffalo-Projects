@@ -30,12 +30,9 @@ vi.mock("@/utils/slugGenerator", () => ({
   withRandomSuffix: vi.fn((value: string) => `${value}-abc123`),
 }));
 
-vi.mock("@/lib/rateLimit", () => ({ enforce: vi.fn(async () => null) }));
-
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { BuilderCapError } from "@/lib/builderCaps";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforce } from "@/lib/rateLimit";
 import * as projectRepository from "@/projects/repository";
 import {
   createProject,
@@ -153,6 +150,9 @@ describe("GET /api/builder/projects", () => {
 describe("POST /api/builder/projects", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Use the process-local write budget instead of the .env.test Redis host.
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
     vi.mocked(verifyBuilderSubject).mockResolvedValue(mockUser as any);
     vi.mocked(createProject).mockResolvedValue(
       projectFixture({ slug: "proof-profile-abc123" }) as any,
@@ -160,14 +160,20 @@ describe("POST /api/builder/projects", () => {
   });
 
   it("spends the per-Builder write budget before creating", async () => {
-    vi.mocked(enforce).mockResolvedValueOnce(
-      Response.json({ code: "RATE_LIMITED" }, { status: 429 }) as never,
-    );
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({
+      uid: "project-burst-builder",
+      email: null,
+      emailVerified: false,
+      isAdmin: false,
+    });
+    // The write budget is 30 a minute; invalid bodies still spend it.
+    for (let request = 0; request < 30; request += 1) {
+      expect((await POST(makePostRequest({}))).status).toBe(400);
+    }
 
     const res = await POST(makePostRequest({ title: "Spam" }));
 
     expect(res.status).toBe(429);
-    expect(enforce).toHaveBeenCalledWith("api.write", "builder-1");
     expect(createProject).not.toHaveBeenCalled();
   });
 
