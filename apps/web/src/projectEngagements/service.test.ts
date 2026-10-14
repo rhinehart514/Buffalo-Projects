@@ -763,6 +763,17 @@ describe("profile credits", () => {
     expect(await listOrganizationCredits(ORG, fixture.db)).toEqual([]);
   });
 
+  it("keeps an unlisted public profile's credits off the Organization page", async () => {
+    const fixture = setup();
+    await confirmedUse(fixture.db);
+    fixture.seed("builders/maker", {
+      ...fixture.values.get("builders/maker"),
+      showInDirectory: false,
+    });
+    expect(await listProfileCredits(visible, fixture.db)).toHaveLength(1);
+    expect(await listOrganizationCredits(ORG, fixture.db)).toEqual([]);
+  });
+
   it("lets an Organization viewer read engagements but not act", async () => {
     const fixture = setup();
     const record = await confirmedUse(fixture.db);

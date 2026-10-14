@@ -558,6 +558,7 @@ export async function listOrganizationEngagements(
 const ownerPrivacyFieldsSchema = z.object({
   privacy: builderPrivacySchema.optional().catch(undefined),
   profilePublic: z.boolean().optional().catch(undefined),
+  showInDirectory: z.boolean().optional().catch(undefined),
 });
 
 function ownerProfileIsPublic(ownerData: DocumentData): boolean {
@@ -572,10 +573,23 @@ function ownerProfileIsPublic(ownerData: DocumentData): boolean {
 }
 
 /**
+ * Public and listed. An owner who opted out of the directory is not surfaced
+ * on Organization pages either, even with a public profile.
+ */
+function ownerProfileIsPublicAndListed(ownerData: DocumentData): boolean {
+  const fields = ownerPrivacyFieldsSchema.safeParse(ownerData);
+  return (
+    fields.success &&
+    fields.data.showInDirectory !== false &&
+    ownerProfileIsPublic(ownerData)
+  );
+}
+
+/**
  * The public path of a Project whose credit may be shown. Readers that have
  * not already passed the profile's own visibility check (an Organization page)
- * also require the owner's profile to be public, so a link-only or private
- * profile's work never surfaces there.
+ * also require the owner's profile to be public and listed in the directory,
+ * so a link-only, private, or unlisted profile's work never surfaces there.
  */
 async function publicProjectPath(
   database: Firestore,
@@ -599,7 +613,7 @@ async function publicProjectPath(
     !owner.exists ||
     !handle.success ||
     isBuilderAccountDisabled(ownerData) ||
-    (options.requirePublicOwner && !ownerProfileIsPublic(ownerData)) ||
+    (options.requirePublicOwner && !ownerProfileIsPublicAndListed(ownerData)) ||
     !parsed?.success ||
     parsed.data.privacy !== "public"
   ) {
