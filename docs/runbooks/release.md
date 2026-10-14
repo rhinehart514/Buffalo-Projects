@@ -4,7 +4,7 @@ A branch, merge, deployment and public verification are separate steps. Never ma
 
 ## Before merge
 
-Record the reviewed head/base SHAs and inspect the complete diff. Run existing lint, typecheck, unit/contract tests, coverage, production build, emulator rules and relevant browser journeys. Use the pinned lockfile. A targeted success does not excuse a failed full release gate. Existing failures are recorded with provenance, not hidden by baseline changes or disabled assertions.
+Record the reviewed head/base SHAs and inspect the complete diff. There is no hosted CI: `pnpm verify` on the reviewed head is the release gate, and Vercel deploys `main` when it moves. It covers lint, typecheck, unit/contract tests, coverage, production build, emulator rules and relevant browser journeys. Use the pinned lockfile. A targeted success does not excuse a failed full release gate. Existing failures are recorded with provenance, not hidden by baseline changes or disabled assertions.
 
 Review owner/public data boundaries, source attribution, migrations, rollback and runtime configuration. A new external source also needs an approved acquisition path and redistribution terms. Public MCP additions need a protocol test and a production tool-list/call check after deployment.
 

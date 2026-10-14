@@ -1,9 +1,18 @@
+# Local quality gate (GitHub Actions is retired).
+#   pre-commit: staged files only, a few seconds.
+#   pre-push:   typecheck + lint + tests related to the change (scripts/pre-push.mjs).
+#   merge:      run `pnpm verify` before merging to main; Vercel deploys main.
+# LEFTHOOK=0 skips hooks in an emergency; `pnpm verify` is still required.
 pre-commit:
   parallel: true
   commands:
     eslint:
-      glob: "*.{ts,tsx}"
-      run: pnpm --filter @buffalo/web lint
+      root: "apps/web/"
+      glob: "apps/web/{app,src}/**.{ts,tsx}"
+      run: node --max-old-space-size=6144 ./node_modules/eslint/bin/eslint.js --max-warnings=0 --no-warn-ignored {staged_files}
+    anti-slop:
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
+      run: node scripts/check-anti-slop-baseline.mjs --files {staged_files}
     prettier:
       root: "apps/web/"
       glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md}"
@@ -11,10 +20,9 @@ pre-commit:
       stage_fixed: true
 pre-push:
   commands:
-    typecheck:
-      run: pnpm typecheck
-    tests:
-      run: pnpm test
+    gate:
+      use_stdin: true
+      run: node scripts/pre-push.mjs
 commit-msg:
   commands:
     no-emoji:

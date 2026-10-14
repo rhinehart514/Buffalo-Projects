@@ -2,7 +2,7 @@
 
 ## Setup and boundaries
 
-Use the pinned Node and pnpm versions from `package.json`, install with the lockfile, and use Firebase emulators for local data. Java 21 is required by the repository's emulator CI setup. Environment files, account data, customer files and credentials do not belong in commits, test fixtures, issue bodies or screenshots.
+Use the pinned Node and pnpm versions from `package.json`, install with the lockfile, and use Firebase emulators for local data. Java 21 is required by the Firestore emulator that `pnpm verify` uses. Environment files, account data, customer files and credentials do not belong in commits, test fixtures, issue bodies or screenshots.
 
 Deletions and moves need evidence of ownership and references, including build scripts and deployments.
 
@@ -14,15 +14,16 @@ Use a branch for a coherent outcome. Several branches may proceed together, but 
 
 ## Checks
 
-From the repository root:
+There is no hosted CI. The quality gate runs locally, and Vercel deploys `main` as soon as it moves.
 
-```sh
-pnpm check
-pnpm check:deep
-pnpm --filter @buffalo/web exec vitest run app/mcp src/events app/api/jobs/mcp app/api/events/mcp
-```
+- **pre-commit** (lefthook): ESLint, the anti-slop ratchet and Prettier on staged files only.
+- **pre-push** (`scripts/pre-push.mjs`): typecheck, workspace lint, the anti-slop ratchet, and the web and package unit tests related to files changed since the remote branch (or `origin/main`). Pushes that only delete refs skip it.
+- **Before merging to `main`**: `pnpm verify` must pass. It runs the production dependency audit, `pnpm check:deep`, changed-file coverage against `origin/main`, the production build, and the public and analytics Chromium E2E suites. The build and E2E use synthetic public Firebase config and blank every `.env.local` key, so they never touch live services.
+- `pnpm verify:quick` (typecheck, lint, script and unit tests without coverage) is the faster loop while working.
 
-The Vitest command exercises domain behavior and MCP transport composition. It does not replace `check:deep`, changed-file coverage, the production build, emulator rules or browser journeys.
+`pnpm verify` needs network access for the audit, Java 21 for the Firestore emulator (`brew install openjdk@21`) and Playwright Chromium (`pnpm --filter @buffalo/web exec playwright install chromium`). A step whose infrastructure is missing reports `SKIP` with the reason; treat a skip as a check not run in the PR. `--no-audit`, `--no-build`, `--no-e2e` and `--keep-going` narrow or continue a run. `LEFTHOOK=0` bypasses hooks in an emergency, not the merge gate.
+
+For MCP and domain work, `pnpm --filter @buffalo/web exec vitest run app/mcp src/events app/api/jobs/mcp app/api/events/mcp` is a quick protocol check. Unit tests never load `.env.local` and strip AI and admin credentials (`apps/web/src/test/live-service-env.ts`), so they cannot reach live services.
 
 Public protocol changes require a real protocol journey, not only direct function tests. Changes to owner data also require authorization, withdrawal and deletion regression cases. User-interface changes need rendered desktop and narrow-screen checks.
 
