@@ -43,6 +43,7 @@ vi.mock("@/cohorts/capabilities", () => ({
   createCohort: createCohortSpy,
 }));
 
+import { POST as requestCohortSpace } from "../[cohortId]/space-requests/route";
 import { GET, POST } from "../route";
 
 const subject = {
@@ -148,6 +149,26 @@ describe("/api/manage/cohorts", () => {
     expect(payload.data).toHaveLength(1);
     expect(payload.data[0].cohort.id).toBe("cohort-visible");
     expect(payload.data[0].role).toBe("convener");
+  });
+
+  it("refuses to create a Cohort for an unverified email", async () => {
+    verifySubjectSpy.mockResolvedValue({ ...subject, emailVerified: false });
+
+    const response = await POST(request({ schemaVersion: 1, name: "Spam" }));
+
+    expect(response.status).toBe(403);
+    expect(createCohortSpy).not.toHaveBeenCalled();
+  });
+
+  it("refuses a Cohort Space request for an unverified email", async () => {
+    verifySubjectSpy.mockResolvedValue({ ...subject, emailVerified: false });
+
+    const response = await requestCohortSpace(
+      request({ schemaVersion: 1, spaceId: "space-1" }),
+      { params: Promise.resolve({ cohortId: "cohort-1" }) },
+    );
+
+    expect(response.status).toBe(403);
   });
 
   it("creates a private Cohort using the authenticated subject, without Builder fields", async () => {

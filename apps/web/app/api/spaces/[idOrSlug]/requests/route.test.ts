@@ -90,6 +90,27 @@ describe("POST /api/spaces/[idOrSlug]/requests", () => {
     expect(requestSpaceUseMock).not.toHaveBeenCalled();
   });
 
+  it("refuses a Space request from an unverified email", async () => {
+    verifySubject.mockResolvedValue({
+      uid: "person-1",
+      email: "person@example.com",
+      emailVerified: false,
+    });
+    const response = await POST(
+      request({
+        requestedStartsAt: "2030-01-01T10:00:00.000Z",
+        requestedEndsAt: "2030-01-01T11:00:00.000Z",
+        approximateGroupSize: 3,
+        purposeSummary: "Build together",
+        contact: "person@example.com",
+      }),
+      params(),
+    );
+
+    expect(response.status).toBe(403);
+    expect(requestSpaceUseMock).not.toHaveBeenCalled();
+  });
+
   it("rejects body attempts to choose a different requester", async () => {
     const response = await POST(
       request({

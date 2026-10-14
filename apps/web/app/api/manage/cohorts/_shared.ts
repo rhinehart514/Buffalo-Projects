@@ -36,6 +36,22 @@ export function unauthorizedResponse(): NextResponse {
 }
 
 /**
+ * Actions that reach other people (a new Cohort, a request a Space operator
+ * reads) need an address Firebase has verified, so unverified throwaway
+ * accounts cannot spam operators or impersonate a contact.
+ */
+export function unverifiedEmailResponse(action: string): NextResponse {
+  return privateNoStoreJson(
+    { error: `Verify your email before ${action}.` },
+    403,
+  );
+}
+
+export function hasVerifiedEmail(subject: NetworkSubject): boolean {
+  return Boolean(subject.email) && subject.emailVerified;
+}
+
+/**
  * A private resource must not reveal whether an id exists to a subject without
  * an active grant. Capability errors intentionally collapse to 404 here.
  */

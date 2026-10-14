@@ -2,11 +2,13 @@ import {
   authenticateCohortSubject,
   dataResponse,
   getCohortRepository,
+  hasVerifiedEmail,
   invalidateCohortProjection,
   mapCohortError,
   readJsonRecord,
   requestIdFrom,
   unauthorizedResponse,
+  unverifiedEmailResponse,
 } from "./_shared";
 
 import { createCohort } from "@/cohorts/capabilities";
@@ -79,6 +81,9 @@ export async function POST(request: Request): Promise<Response> {
   const subject = await authenticateCohortSubject(request);
   if (!subject) {
     return unauthorizedResponse();
+  }
+  if (!hasVerifiedEmail(subject)) {
+    return unverifiedEmailResponse("creating a cohort");
   }
 
   try {

@@ -26,6 +26,14 @@ export async function POST(request: Request, { params }: Params) {
   if (!subject) {
     return privateJson({ error: "Unauthorized" }, 401);
   }
+  // The operator receives this request and its contact details; require an
+  // address Firebase has verified so throwaway accounts cannot spam them.
+  if (!subject.email || subject.emailVerified !== true) {
+    return privateJson(
+      { error: "Verify your email before requesting a space." },
+      403,
+    );
+  }
   const rateLimit = await enforceApiRateLimit(
     request,
     `space-request:${subject.uid}`,

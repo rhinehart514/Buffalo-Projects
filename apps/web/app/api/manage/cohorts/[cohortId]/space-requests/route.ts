@@ -3,11 +3,13 @@ import {
   createCohortSpaceRequests,
   dataResponse,
   getCohortRepository,
+  hasVerifiedEmail,
   mapCohortError,
   privateSpaceQueueView,
   readJsonRecord,
   requestIdFrom,
   unauthorizedResponse,
+  unverifiedEmailResponse,
 } from "../../_shared";
 
 import { listCohortSpaceRequests, requestSpace } from "@/cohorts/capabilities";
@@ -55,6 +57,9 @@ export async function POST(
   const subject = await authenticateCohortSubject(request);
   if (!subject) {
     return unauthorizedResponse();
+  }
+  if (!hasVerifiedEmail(subject)) {
+    return unverifiedEmailResponse("requesting a space");
   }
   const { cohortId } = await params;
 
