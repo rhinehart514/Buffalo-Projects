@@ -13,6 +13,7 @@ const callDiscoveryMcpTool = vi.fn();
 const reserveDiscoveryOrgQuery = vi.fn();
 const verifyDiscoveryOrgRequest = vi.fn();
 const POST = createDiscoveryMcpPostHandler({
+  limitIp: async () => ({ allowed: true }),
   limit: async () => ({ allowed: true }),
   verify: verifyDiscoveryOrgRequest,
   reserve: reserveDiscoveryOrgQuery,

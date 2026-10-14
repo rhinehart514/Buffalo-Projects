@@ -226,11 +226,10 @@ const FAIL_OPEN_CLASSES = new Set<RateLimitClass>([
 const warnedUnconfigured = new Set<RateLimitClass>();
 
 /**
- * logger.warn is silent in production; a limiter outage must reach the logs.
+ * logger.warn is silent in production; a limiter outage must reach the logs,
+ * so the fallback paths below call console.warn directly.
  */
-function warnFallback(message: string, err?: unknown) {
-  console.warn(`[rate-limit] ${message}`, err ?? "");
-}
+const FALLBACK_WARNING = "[rate-limit]";
 
 interface LocalWindow {
   count: number;
@@ -363,7 +362,9 @@ export async function checkRateLimit(
         !warnedUnconfigured.has(cls)
       ) {
         warnedUnconfigured.add(cls);
-        warnFallback(`${cls} has no Redis limiter; using local budget`);
+        console.warn(
+          `${FALLBACK_WARNING} ${cls} has no Redis limiter; using local budget`,
+        );
       }
       return localFallback(cls, identifier);
     }
@@ -389,10 +390,13 @@ export async function checkRateLimit(
     };
   } catch (err) {
     if (!FAIL_OPEN_CLASSES.has(cls)) {
-      warnFallback(`${cls} errored; using local budget`, err);
+      console.warn(
+        `${FALLBACK_WARNING} ${cls} errored; using local budget`,
+        err,
+      );
       return localFallback(cls, identifier);
     }
-    warnFallback(`${cls} errored; allowing read`, err);
+    console.warn(`${FALLBACK_WARNING} ${cls} errored; allowing read`, err);
     return {
       allowed: true,
       limit: cfg.limit,

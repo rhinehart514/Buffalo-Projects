@@ -375,23 +375,21 @@ describe("POST /api/project-field production rate limits", () => {
 describe("POST /api/project-field deadline", () => {
   it("passes one abort deadline to every Jev call and stops at it", async () => {
     const signals: (AbortSignal | undefined)[] = [];
-    const slow = vi.fn(
-      (_request: unknown, options?: { signal?: AbortSignal }) =>
-        new Promise<never>((_resolve, reject) => {
-          signals.push(options?.signal);
-          options?.signal?.addEventListener("abort", () =>
-            reject(new Error("aborted")),
-          );
-        }),
-    );
+    // Never answers on its own; only the deadline ends each call.
+    const slow: JevRunner = (_request, options) =>
+      new Promise((_resolve, reject) => {
+        signals.push(options?.signal);
+        options?.signal?.addEventListener("abort", () =>
+          reject(new Error("aborted")),
+        );
+      });
     const deadlinePost = createProjectFieldHandler({
       createContextId: () => "ctx-deadline",
       enforceRateLimit: async () => ({ allowed: true }),
       getCapabilityCatalog: () => capabilityCatalog,
       getBuffaloNowProjection: () => buffaloNow,
       now: () => NOW,
-      // SAFETY: the fake never resolves, so its result type is irrelevant.
-      jev: slow as unknown as JevRunner,
+      jev: slow,
       deadlineMs: 20,
     });
 
@@ -400,7 +398,7 @@ describe("POST /api/project-field deadline", () => {
     );
 
     expect(response.status).toBe(503);
-    expect(slow).toHaveBeenCalled();
+    expect(signals.length).toBeGreaterThan(0);
     expect(signals.every((signal) => signal?.aborted)).toBe(true);
   });
 });

@@ -153,6 +153,9 @@ function mcpRequest(body: Record<string, unknown>, token?: string) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // The per-IP MCP limit uses its process-local budget, not .env.test's Redis.
+  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
   mockSearchPublishedJobs.mockResolvedValue(SEARCH_RESULT);
   mockVerifyOrganization.mockResolvedValue(null);
   mockReserveOrganizationQuery.mockResolvedValue({ ok: true });

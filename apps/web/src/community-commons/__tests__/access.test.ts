@@ -119,8 +119,20 @@ describe("Commons access boundary", () => {
     expect(transaction).not.toHaveBeenCalled();
   });
   it("limits each client without a site-wide lockout", async () => {
-    const stored = new Map<string, Record<string, unknown>>();
-    const database = {
+    interface Bucket {
+      window: number;
+      count: number;
+    }
+    const stored = new Map<string, Bucket>();
+    const tx = {
+      get: async (ref: { id: string }) => ({
+        get: (field: keyof Bucket) => stored.get(ref.id)?.[field],
+      }),
+      set: (ref: { id: string }, value: Bucket) => {
+        stored.set(ref.id, value);
+      },
+    };
+    const implementation = {
       collection: () => ({
         doc: (id: string) => ({
           id,
@@ -128,23 +140,12 @@ describe("Commons access boundary", () => {
         }),
       }),
       runTransaction: async (
-        run: (tx: {
-          get: (ref: {
-            id: string;
-          }) => Promise<{ get: (f: string) => unknown }>;
-          set: (ref: { id: string }, value: Record<string, unknown>) => void;
-        }) => Promise<boolean>,
-      ) =>
-        run({
-          get: async (ref) => ({ get: (field) => stored.get(ref.id)?.[field] }),
-          set: (ref, value) => {
-            stored.set(ref.id, value);
-          },
-        }),
+        run: (transaction: typeof tx) => Promise<boolean>,
+      ) => run(tx),
     };
     // SAFETY: allowAttempt uses only collection().doc() and a transaction's
     // get/set, all provided above.
-    const access = createCommonsAccess(database as unknown as Firestore);
+    const access = createCommonsAccess(implementation as Firestore);
 
     for (let attempt = 0; attempt < 5; attempt += 1) {
       expect(await access.allowAttempt("ip:attacker")).toBe(true);

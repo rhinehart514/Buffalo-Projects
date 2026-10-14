@@ -1,5 +1,7 @@
 import "server-only";
 
+import type { Firestore } from "firebase-admin/firestore";
+
 import {
   SHIP_FEEDBACK_COLLECTION,
   SHIP_FEEDBACK_LIMIT,
@@ -28,15 +30,17 @@ import { adminDb } from "@/services/firebaseAdmin";
  * document has been created with `hidden: false`; toShip/toFeedback still
  * drop anything hidden as a second check.
  */
-export async function listShips(): Promise<Ship[]> {
+export async function listShips(
+  database: Firestore = adminDb,
+): Promise<Ship[]> {
   const [shipDocs, feedbackDocs] = await Promise.all([
-    adminDb
+    database
       .collection(SHIP_LOG_COLLECTION)
       .where("hidden", "==", false)
       .orderBy("createdAt", "desc")
       .limit(SHIP_LOG_LIMIT)
       .get(),
-    adminDb
+    database
       .collection(SHIP_FEEDBACK_COLLECTION)
       .where("hidden", "==", false)
       .orderBy("createdAt", "desc")

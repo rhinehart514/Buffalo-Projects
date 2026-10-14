@@ -153,14 +153,12 @@ export function VouchForm({ token }: { token: string }) {
     setStatus("submitting");
 
     try {
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-      };
+      const headers = new Headers({ "Content-Type": "application/json" });
       // Anonymous vouching is the norm; a signed-in session is sent only so
       // the server can refuse a Builder vouching for themselves.
       const idToken = await getIdToken().catch(() => null);
       if (idToken) {
-        headers["Authorization"] = `Bearer ${idToken}`;
+        headers.set("Authorization", `Bearer ${idToken}`);
       }
       const res = await fetch(`/api/vouch/${token}`, {
         method: "POST",

@@ -10,6 +10,7 @@ const {
   mockTokenGet,
   mockTokenSet,
   mockEnforce,
+  mockVerifyIdToken,
   rateLimitedResponse,
 } = vi.hoisted(() => ({
   mockGetBuilder: vi.fn(),
@@ -21,6 +22,7 @@ const {
   mockTokenGet: vi.fn(),
   mockTokenSet: vi.fn(),
   mockEnforce: vi.fn(),
+  mockVerifyIdToken: vi.fn(),
   rateLimitedResponse: Response.json(
     { error: "Too many requests", code: "RATE_LIMITED" },
     { status: 429 },
@@ -43,6 +45,7 @@ vi.mock("@/projects/repository", () => ({
 }));
 
 vi.mock("@/services/firebaseAdmin", () => ({
+  adminAuth: { verifyIdToken: mockVerifyIdToken },
   adminDb: {
     collection: vi.fn(() => ({
       doc: vi.fn(() => ({
@@ -68,14 +71,6 @@ vi.mock("@/utils/logger", () => ({
   logger: {
     error: vi.fn(),
   },
-}));
-
-const { mockVerifyNetworkSubject } = vi.hoisted(() => ({
-  mockVerifyNetworkSubject: vi.fn(),
-}));
-
-vi.mock("@/lib/networkAuth", () => ({
-  verifyNetworkSubject: mockVerifyNetworkSubject,
 }));
 
 import { GET, POST } from "../route";
@@ -471,7 +466,7 @@ describe("/api/vouch/[token]", () => {
       projectId: "project-1",
       completedAt: null,
     });
-    mockVerifyNetworkSubject.mockResolvedValue({ uid: "builder-1" });
+    mockVerifyIdToken.mockResolvedValue({ uid: "builder-1" });
 
     const res = await POST(
       new Request("http://test.local", {
@@ -494,7 +489,7 @@ describe("/api/vouch/[token]", () => {
       projectId: "project-1",
       completedAt: null,
     });
-    mockVerifyNetworkSubject.mockResolvedValue({ uid: "mentor-1" });
+    mockVerifyIdToken.mockResolvedValue({ uid: "mentor-1" });
     mockRedeemVouch.mockResolvedValue({ ok: true });
 
     const res = await POST(

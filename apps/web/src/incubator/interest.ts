@@ -20,6 +20,7 @@ import {
   type DocumentData,
   type QueryDocumentSnapshot,
 } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import { ensureCohortSignupAccount } from "./signupAccount";
 
@@ -84,16 +85,14 @@ export const MAX_VERIFICATION_SENDS_PER_DAY = 3;
 export const VERIFICATION_RESEND_INTERVAL_MS = 10 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function recentVerificationSends(stored: unknown, nowMs: number): number[] {
-  return Array.isArray(stored)
-    ? stored.filter(
-        (value): value is number =>
-          typeof value === "number" &&
-          Number.isFinite(value) &&
-          value > nowMs - DAY_MS &&
-          value <= nowMs,
-      )
-    : [];
+/** Malformed stored history counts as no sends rather than blocking forever. */
+const storedSendTimesSchema = z.array(z.number().finite()).catch([]);
+
+function recentVerificationSends(
+  stored: readonly number[],
+  nowMs: number,
+): number[] {
+  return stored.filter((sentAt) => sentAt > nowMs - DAY_MS && sentAt <= nowMs);
 }
 
 function mayResendVerification(sendTimes: number[], nowMs: number): boolean {
@@ -156,7 +155,7 @@ export async function submitCohortInterest(
     }
     const now = FieldValue.serverTimestamp();
     const sendTimes = recentVerificationSends(
-      existing.data()?.["verificationSendTimes"],
+      storedSendTimesSchema.parse(existing.data()?.["verificationSendTimes"]),
       nowMs,
     );
     if (existingStatus === "pending") {

@@ -1,45 +1,30 @@
-// oxlint-disable anti-slop/no-module-mocking -- isolate the click-count transaction and limiter.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-const { follow, enforce } = vi.hoisted(() => ({
-  follow: vi.fn(),
-  enforce: vi.fn(),
-}));
-
-vi.mock("@/organizations/offerings", () => ({
-  createOrganizationOfferings: () => ({ follow }),
-}));
-vi.mock("@/lib/rateLimit", () => ({
-  enforce,
-  ipIdentifier: () => "ip:203.0.113.9",
-}));
-
-import { GET } from "./route";
+import { createOfferingGoHandler } from "./handler";
 
 const params = {
   params: Promise.resolve({ idOrSlug: "acme", offeringId: "office-hours" }),
 };
 
-describe("GET offering go redirect", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    enforce.mockResolvedValue(null);
-    follow.mockResolvedValue("https://example.com/apply");
-  });
+function handler(limited: Response | null = null) {
+  const follow = vi.fn(async () => "https://example.com/apply");
+  const limit = vi.fn(async () => limited);
+  return { GET: createOfferingGoHandler({ limit, follow }), follow, limit };
+}
 
+describe("GET offering go redirect", () => {
   it("counts the click and redirects within the per-IP budget", async () => {
+    const { GET, follow } = handler();
+
     const response = await GET(new Request("https://x.test/go"), params);
 
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe("https://example.com/apply");
-    expect(enforce).toHaveBeenCalledWith(
-      "api.offering-click",
-      "ip:203.0.113.9",
-    );
+    expect(follow).toHaveBeenCalledWith("acme", "office-hours");
   });
 
   it("refuses without counting once the IP is over its click budget", async () => {
-    enforce.mockResolvedValueOnce(
+    const { GET, follow } = handler(
       Response.json(
         { code: "RATE_LIMITED" },
         { status: 429, headers: { "Retry-After": "900" } },

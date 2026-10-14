@@ -1,43 +1,43 @@
-// oxlint-disable anti-slop/no-module-mocking -- isolate the Firestore query boundary.
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const { queries, collection } = vi.hoisted(() => {
-  const queries: { name: string; calls: unknown[][] }[] = [];
-  const collection = vi.fn((name: string) => {
-    const record = { name, calls: [] as unknown[][] };
-    queries.push(record);
-    const query = {
-      where: (...args: unknown[]) => {
-        record.calls.push(["where", ...args]);
-        return query;
-      },
-      orderBy: (...args: unknown[]) => {
-        record.calls.push(["orderBy", ...args]);
-        return query;
-      },
-      limit: (...args: unknown[]) => {
-        record.calls.push(["limit", ...args]);
-        return query;
-      },
-      get: async () => ({ docs: [] }),
-    };
-    return query;
-  });
-  return { queries, collection };
-});
-
-vi.mock("server-only", () => ({}));
-vi.mock("@/services/firebaseAdmin", () => ({ adminDb: { collection } }));
+import type { Firestore } from "firebase-admin/firestore";
+import { describe, expect, it } from "vitest";
 
 import { listShips } from "./repository";
 
-describe("listShips", () => {
-  beforeEach(() => {
-    queries.length = 0;
-  });
+/** Records each query chain so the test can read the filters back. */
+function recordingDatabase() {
+  const queries: { name: string; calls: (string | number | boolean)[][] }[] =
+    [];
+  const implementation = {
+    collection(name: string) {
+      const record = { name, calls: [] as (string | number | boolean)[][] };
+      queries.push(record);
+      const query = {
+        where(field: string, op: string, value: boolean) {
+          record.calls.push(["where", field, op, value]);
+          return query;
+        },
+        orderBy(field: string, direction: string) {
+          record.calls.push(["orderBy", field, direction]);
+          return query;
+        },
+        limit(count: number) {
+          record.calls.push(["limit", count]);
+          return query;
+        },
+        get: async () => ({ docs: [] }),
+      };
+      return query;
+    },
+  };
+  // SAFETY: listShips uses only collection().where().orderBy().limit().get().
+  return { database: implementation as Firestore, queries };
+}
 
+describe("listShips", () => {
   it("excludes hidden ships and replies before the window limit", async () => {
-    await listShips();
+    const { database, queries } = recordingDatabase();
+
+    await listShips(database);
 
     expect(queries.map((query) => query.name)).toEqual([
       "shipLog",

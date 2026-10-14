@@ -16,6 +16,7 @@ vi.mock("@/utils/logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn() },
 }));
 
+import { POST as postWithHeader } from "../../route";
 import { POST } from "../route";
 
 const params = { params: Promise.resolve({ token: "wh_test-token" }) };
@@ -181,5 +182,60 @@ describe("POST /api/webhook/inbound/[token]", () => {
     ).toBe(true);
     expect(responses.at(-1)?.status).toBe(429);
     expect(createDraft).toHaveBeenCalledTimes(60);
+  });
+});
+
+describe("POST /api/webhook/inbound (Authorization header)", () => {
+  function headerRequest(headers: Record<string, string> = {}): Request {
+    return new Request("https://buffaloprojects.com/api/webhook/inbound", {
+      method: "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body: JSON.stringify({ title: "Shipped feature" }),
+    });
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resolveToken.mockResolvedValue("builder-1");
+    normalizeItem.mockReturnValue({
+      title: "Shipped feature",
+      sourceRef: "external-1",
+      occurredAt: new Date("2026-08-25T12:00:00.000Z"),
+    });
+    createDraft.mockResolvedValue({ id: "entry-1", created: true });
+  });
+
+  it("accepts the token as a bearer credential", async () => {
+    const response = await postWithHeader(
+      headerRequest({ Authorization: "Bearer wh_header-token" }),
+    );
+
+    expect(response.status).toBe(201);
+    expect(resolveToken).toHaveBeenCalledWith("wh_header-token");
+    expect(createDraft).toHaveBeenCalledWith(
+      "builder-1",
+      expect.objectContaining({ title: "Shipped feature" }),
+    );
+  });
+
+  it("refuses a missing or non-bearer credential without a lookup", async () => {
+    expect((await postWithHeader(headerRequest())).status).toBe(401);
+    expect(
+      (
+        await postWithHeader(
+          headerRequest({ Authorization: "Basic d2g6dG9rZW4=" }),
+        )
+      ).status,
+    ).toBe(401);
+    expect(resolveToken).not.toHaveBeenCalled();
+  });
+
+  it("refuses an unknown bearer token", async () => {
+    resolveToken.mockResolvedValueOnce(null);
+    const response = await postWithHeader(
+      headerRequest({ Authorization: "Bearer wh_wrong" }),
+    );
+    expect(response.status).toBe(401);
+    expect(createDraft).not.toHaveBeenCalled();
   });
 });
