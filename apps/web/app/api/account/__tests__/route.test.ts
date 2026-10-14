@@ -69,6 +69,7 @@ const subject = {
   uid: "person-1",
   email: "person@example.org",
   emailVerified: true,
+  authTime: Math.floor(Date.now() / 1000),
 };
 
 function makeRequest(confirmation?: string): Request {
@@ -106,6 +107,32 @@ describe("general account deletion", () => {
     });
     mocks.completeAccountDeletion.mockResolvedValue(undefined);
     mocks.deleteUser.mockResolvedValue(undefined);
+  });
+
+  it("requires a recent sign-in before deleting", async () => {
+    mocks.verifyNetworkSubject.mockResolvedValueOnce({
+      ...subject,
+      authTime: Math.floor(Date.now() / 1000) - 10 * 60,
+    });
+    const response = await deleteAccount(
+      makeRequest(ACCOUNT_DELETION_CONFIRMATION),
+    );
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({
+      code: "RECENT_AUTH_REQUIRED",
+    });
+    expect(mocks.preflightNetworkIdentityDeletion).not.toHaveBeenCalled();
+    expect(mocks.deleteUser).not.toHaveBeenCalled();
+
+    mocks.verifyNetworkSubject.mockResolvedValueOnce({
+      uid: subject.uid,
+      email: subject.email,
+      emailVerified: true,
+    });
+    const missing = await deleteAccount(
+      makeRequest(ACCOUNT_DELETION_CONFIRMATION),
+    );
+    expect(missing.status).toBe(401);
   });
 
   it("requires authentication and an explicit confirmation phrase", async () => {

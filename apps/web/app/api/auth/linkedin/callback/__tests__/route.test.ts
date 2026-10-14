@@ -199,10 +199,10 @@ describe("GET /api/auth/linkedin/callback", () => {
     const response = await GET(request);
 
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toContain("/signin?error=");
-    expect(response.headers.get("location")).toContain(
-      "User%20denied%20access",
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/signin?error=linkedin_denied",
     );
+    expect(response.headers.get("location")).not.toContain("denied%20access");
   });
 
   it("redirects to signin when missing code", async () => {
@@ -212,7 +212,7 @@ describe("GET /api/auth/linkedin/callback", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toContain(
-      "Missing%20authorization%20code",
+      "error=linkedin_missing_code",
     );
   });
 
@@ -223,7 +223,7 @@ describe("GET /api/auth/linkedin/callback", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toContain(
-      "Missing%20authorization%20code",
+      "error=linkedin_missing_code",
     );
   });
 
@@ -237,7 +237,7 @@ describe("GET /api/auth/linkedin/callback", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toContain(
-      "Invalid%20state%20parameter",
+      "error=linkedin_invalid_state",
     );
   });
 
@@ -256,7 +256,7 @@ describe("GET /api/auth/linkedin/callback", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toContain(
-      "Failed%20to%20authenticate%20with%20LinkedIn",
+      "error=linkedin_token_failed",
     );
   });
 
@@ -280,7 +280,7 @@ describe("GET /api/auth/linkedin/callback", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toContain(
-      "Failed%20to%20get%20LinkedIn%20profile",
+      "error=linkedin_profile_failed",
     );
   });
 
@@ -308,7 +308,7 @@ describe("GET /api/auth/linkedin/callback", () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toContain(
-      "verified%20email%20address",
+      "error=linkedin_unverified_email",
     );
   });
 
@@ -335,7 +335,7 @@ describe("GET /api/auth/linkedin/callback", () => {
     );
 
     expect(response.headers.get("location")).toContain(
-      "verified%20email%20address",
+      "error=linkedin_unverified_email",
     );
     expect(mockAdminAuth.createUser).not.toHaveBeenCalled();
   });
@@ -472,7 +472,9 @@ describe("GET /api/auth/linkedin/callback", () => {
       ),
     );
 
-    expect(response.headers.get("location")).toContain("already%20registered");
+    expect(response.headers.get("location")).toContain(
+      "error=linkedin_email_exists",
+    );
     expect(mockAdminAuth.createCustomToken).not.toHaveBeenCalled();
   });
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { hasRecentAuth, RECENT_AUTH_REQUIRED_CODE } from "@/lib/recentAuth";
 import {
   AccountDeletionOwnershipError,
   beginAccountDeletion,
@@ -38,6 +39,15 @@ export async function DELETE(request: Request) {
   const decoded = await verifyBuilderSubject(request, { allowDeleting: true });
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!hasRecentAuth(decoded)) {
+    return NextResponse.json(
+      {
+        error: "Sign in again to delete your account.",
+        code: RECENT_AUTH_REQUIRED_CODE,
+      },
+      { status: 401, headers: { "Cache-Control": "private, no-store" } },
+    );
   }
 
   const confirmHeader = request.headers.get("X-Confirm-Delete");

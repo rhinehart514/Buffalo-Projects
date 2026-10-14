@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { verifyNetworkSubject } from "@/lib/networkAuth";
+import { hasRecentAuth, RECENT_AUTH_REQUIRED_CODE } from "@/lib/recentAuth";
 import {
   AccountDeletionOwnershipError,
   beginAccountDeletion,
@@ -40,7 +41,9 @@ async function confirmationFromRequest(
     return header;
   }
   try {
-    const parsed = z.object({ confirmation: z.string() }).safeParse(await request.json());
+    const parsed = z
+      .object({ confirmation: z.string() })
+      .safeParse(await request.json());
     return parsed.success ? parsed.data.confirmation.trim() : null;
   } catch {
     return null;
@@ -76,6 +79,15 @@ export async function deleteAccount(request: Request): Promise<Response> {
   const subject = await verifyNetworkSubject(request);
   if (!subject) {
     return privateJson({ error: "Unauthorized" }, 401);
+  }
+  if (!hasRecentAuth(subject)) {
+    return privateJson(
+      {
+        error: "Sign in again to delete your account.",
+        code: RECENT_AUTH_REQUIRED_CODE,
+      },
+      401,
+    );
   }
 
   const confirmation = await confirmationFromRequest(request);

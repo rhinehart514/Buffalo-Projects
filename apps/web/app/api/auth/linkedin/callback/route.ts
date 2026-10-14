@@ -12,6 +12,7 @@ import {
   linkedinReturnCookieOptions,
   linkedinReturnPath,
 } from "@/lib/linkedinReturnPath";
+import { signInErrorPath } from "@/lib/signInErrors";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -118,16 +119,14 @@ export async function GET(request: NextRequest) {
 
     // LinkedIn returned an error (user denied, etc.)
     if (error) {
-      const description =
-        searchParams.get("error_description") || "LinkedIn sign-in was denied";
       return NextResponse.redirect(
-        `${siteUrl}/signin?error=${encodeURIComponent(description)}`,
+        `${siteUrl}${signInErrorPath("linkedin_denied")}`,
       );
     }
 
     if (!code || !state) {
       return NextResponse.redirect(
-        `${siteUrl}/signin?error=${encodeURIComponent("Missing authorization code")}`,
+        `${siteUrl}${signInErrorPath("linkedin_missing_code")}`,
       );
     }
 
@@ -135,7 +134,7 @@ export async function GET(request: NextRequest) {
     const storedState = request.cookies.get("linkedin_oauth_state")?.value;
     if (!storedState || storedState !== state) {
       return NextResponse.redirect(
-        `${siteUrl}/signin?error=${encodeURIComponent("Invalid state parameter. Please try again.")}`,
+        `${siteUrl}${signInErrorPath("linkedin_invalid_state")}`,
       );
     }
 
@@ -160,7 +159,7 @@ export async function GET(request: NextRequest) {
       const err = await tokenResponse.text();
       logger.error("LinkedIn token exchange failed:", err);
       return NextResponse.redirect(
-        `${siteUrl}/signin?error=${encodeURIComponent("Failed to authenticate with LinkedIn")}`,
+        `${siteUrl}${signInErrorPath("linkedin_token_failed")}`,
       );
     }
 
@@ -180,7 +179,7 @@ export async function GET(request: NextRequest) {
     if (!userInfoResponse.ok) {
       logger.error("LinkedIn userinfo failed:", await userInfoResponse.text());
       return NextResponse.redirect(
-        `${siteUrl}/signin?error=${encodeURIComponent("Failed to get LinkedIn profile")}`,
+        `${siteUrl}${signInErrorPath("linkedin_profile_failed")}`,
       );
     }
 
@@ -188,14 +187,14 @@ export async function GET(request: NextRequest) {
 
     if (!profile.sub || !profile.email || profile.email_verified !== true) {
       return NextResponse.redirect(
-        `${siteUrl}/signin?error=${encodeURIComponent("LinkedIn account must provide a verified email address")}`,
+        `${siteUrl}${signInErrorPath("linkedin_unverified_email")}`,
       );
     }
 
     const normalizedEmail = profile.email.trim().toLowerCase();
     if (!normalizedEmail) {
       return NextResponse.redirect(
-        `${siteUrl}/signin?error=${encodeURIComponent("LinkedIn account must provide a verified email address")}`,
+        `${siteUrl}${signInErrorPath("linkedin_unverified_email")}`,
       );
     }
 
@@ -221,7 +220,7 @@ export async function GET(request: NextRequest) {
       const existingLinkedInSub = existingProfileData?.["linkedinSub"];
       if (existingLinkedInSub !== profile.sub) {
         return NextResponse.redirect(
-          `${siteUrl}/signin?error=${encodeURIComponent("This email is already registered. Sign in with your existing method before connecting LinkedIn.")}`,
+          `${siteUrl}${signInErrorPath("linkedin_email_exists")}`,
         );
       }
 
@@ -314,7 +313,7 @@ export async function GET(request: NextRequest) {
   } catch (err) {
     logger.error("LinkedIn OAuth error:", err);
     return NextResponse.redirect(
-      `${siteUrl}/signin?error=${encodeURIComponent("Something went wrong. Please try again.")}`,
+      `${siteUrl}${signInErrorPath("linkedin_failed")}`,
     );
   }
 }

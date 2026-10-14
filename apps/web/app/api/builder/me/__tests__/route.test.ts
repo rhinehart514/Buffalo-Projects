@@ -70,7 +70,11 @@ import { getBuilder, toClientSafeBuilder } from "@/services/domainService";
 import { DELETE, GET } from "../route";
 import { AccountDeletionOwnershipError } from "@/services/accountDeletionService";
 
-const decoded = { uid: "builder-1", email: "builder@example.com" };
+const decoded = {
+  uid: "builder-1",
+  email: "builder@example.com",
+  authTime: Math.floor(Date.now() / 1000),
+};
 const builder = { uid: decoded.uid, handle: "builder-one" };
 
 function makeRequest(confirm?: string): Request {
@@ -120,6 +124,22 @@ describe("DELETE /api/builder/me", () => {
 
     expect(response.status).toBe(401);
     expect(vi.mocked(getBuilder)).not.toHaveBeenCalled();
+    expect(vi.mocked(deleteAccountData)).not.toHaveBeenCalled();
+    expect(mockDeleteUser).not.toHaveBeenCalled();
+  });
+
+  it("requires a sign-in within the last five minutes", async () => {
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({
+      ...decoded,
+      authTime: Math.floor(Date.now() / 1000) - 6 * 60,
+    } as never);
+
+    const response = await DELETE(makeRequest("builder-one"));
+
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({
+      code: "RECENT_AUTH_REQUIRED",
+    });
     expect(vi.mocked(deleteAccountData)).not.toHaveBeenCalled();
     expect(mockDeleteUser).not.toHaveBeenCalled();
   });

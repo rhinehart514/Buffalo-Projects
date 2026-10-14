@@ -23,6 +23,7 @@ import {
   isResourceAccessRedirect,
   requiresVerifiedResourceAccess,
 } from "@/lib/resourceAccessRedirect";
+import { signInErrorMessage } from "@/lib/signInErrors";
 import { authService } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
@@ -63,8 +64,9 @@ export function SignInScreen() {
     }
   }, [searchParams]);
 
-  // Show LinkedIn OAuth errors via toast
-  const oauthError = searchParams.get("error");
+  // Show sign-in errors (LinkedIn OAuth, re-auth prompts) via toast. Only
+  // fixed messages for known codes are shown; query text is never rendered.
+  const oauthError = signInErrorMessage(searchParams.get("error"));
   useEffect(() => {
     if (oauthError) {
       toast.error(oauthError);

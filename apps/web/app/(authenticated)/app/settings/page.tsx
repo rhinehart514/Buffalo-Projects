@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/Button";
 import { PageHeader, PageShell } from "@/components/ui/Surface";
 import { clientRequest } from "@/lib/clientRequest";
 import { getIdToken } from "@/lib/getIdToken";
+import { RECENT_AUTH_REQUIRED_CODE } from "@/lib/recentAuth";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/types/domain";
 import { logger } from "@/utils/logger";
@@ -210,7 +211,21 @@ export default function SettingsPage() {
         return "Incorrect current password.";
       }
       if (!res.ok) {
-        return "Failed to update password.";
+        const data = z
+          .object({ error: z.string() })
+          .safeParse(await res.json().catch(() => null));
+        return data.success ? data.data.error : "Failed to update password.";
+      }
+      // The server revokes every session after a password change. Sign this
+      // browser back in with the new password so it keeps working.
+      if (!(await reauthAndGetToken(newPassword))) {
+        toast.success("Password updated. Sign in with your new password.");
+        const { getAuth, signOut } = await import("firebase/auth");
+        await signOut(getAuth());
+        router.replace(
+          `/signin?redirect=${encodeURIComponent("/app/settings")}`,
+        );
+        return null;
       }
       toast.success("Password updated");
       return null;
@@ -247,8 +262,25 @@ export default function SettingsPage() {
 
       if (!res.ok) {
         const data = z
-          .object({ error: z.string() })
+          .object({ error: z.string(), code: z.string().optional() })
           .safeParse(await res.json().catch(() => null));
+        if (
+          res.status === 401 &&
+          data.success &&
+          data.data.code === RECENT_AUTH_REQUIRED_CODE
+        ) {
+          // Deletion needs a sign-in from the last few minutes. Sign out and
+          // send the person back here after a fresh sign-in.
+          toast.error(
+            "For your security, sign in again to delete your account.",
+          );
+          const { getAuth, signOut } = await import("firebase/auth");
+          await signOut(getAuth());
+          router.replace(
+            `/signin?redirect=${encodeURIComponent("/app/settings")}&error=reauth_required`,
+          );
+          return;
+        }
         toast.error(
           data.success ? data.data.error : "Failed to delete account.",
         );

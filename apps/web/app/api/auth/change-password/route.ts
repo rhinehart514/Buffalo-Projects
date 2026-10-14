@@ -8,7 +8,6 @@ import { logger } from "@/utils/logger";
 
 const changePasswordBodySchema = z.object({ newPassword: z.string() });
 
-
 /**
  * POST /api/auth/change-password
  *
@@ -35,10 +34,7 @@ export async function POST(request: Request) {
   const FIVE_MIN = 5 * 60;
   const nowSec = Math.floor(Date.now() / 1000);
   const authTime = z.number().safeParse(decoded.authTime);
-  if (
-    !authTime.success ||
-    nowSec - authTime.data > FIVE_MIN
-  ) {
+  if (!authTime.success || nowSec - authTime.data > FIVE_MIN) {
     return noStoreJson({ error: "Incorrect current password." }, 401);
   }
 
@@ -70,17 +66,30 @@ export async function POST(request: Request) {
     );
   }
   if (!/[0-9]/.test(newPassword)) {
-    return noStoreJson(
-      { error: "Password must contain a number" },
-      400,
-    );
+    return noStoreJson({ error: "Password must contain a number" }, 400);
   }
 
   try {
     await adminAuth.updateUser(decoded.uid, { password: newPassword });
-    return noStoreJson({ ok: true });
   } catch (err) {
     logger.error("change-password error", err);
     return noStoreJson({ error: "Failed to update password" }, 500);
   }
+
+  // End every existing session: refresh tokens minted before the change stop
+  // working, and checkRevoked verification rejects their ID tokens. The
+  // client signs in again with the new password after this response.
+  try {
+    await adminAuth.revokeRefreshTokens(decoded.uid);
+  } catch (err) {
+    logger.error("change-password session revocation failed", err);
+    return noStoreJson(
+      {
+        error:
+          "Password updated, but other sessions could not be signed out. Try again.",
+      },
+      500,
+    );
+  }
+  return noStoreJson({ ok: true });
 }
