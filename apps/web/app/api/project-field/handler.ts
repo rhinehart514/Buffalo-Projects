@@ -43,6 +43,22 @@ interface ProjectFieldHandlerDependencies {
   readonly now: () => string;
   /** Jev makes every decision; null (no TYPESAFE_API_KEY) answers 503. */
   readonly jev: JevRunner | null;
+  /** Total time every Jev call in one request may take; defaults to 25 s. */
+  readonly deadlineMs?: number;
+}
+
+/** Inside the route's 30 s maxDuration, with room to answer. */
+const DEFAULT_JEV_DEADLINE_MS = 25_000;
+
+/**
+ * Binds one abort deadline to every Jev call in a request, so slow or
+ * throttled upstream answers end the request instead of the platform timeout.
+ */
+function withDeadline(run: JevRunner, signal: AbortSignal): JevRunner {
+  return (request, options) => {
+    signal.throwIfAborted();
+    return run(request, { ...options, signal });
+  };
 }
 
 const PRIVATE_RESPONSE_HEADERS = {
@@ -125,6 +141,7 @@ export function createProjectFieldHandler({
   getBuffaloNowProjection,
   now,
   jev,
+  deadlineMs = DEFAULT_JEV_DEADLINE_MS,
 }: ProjectFieldHandlerDependencies) {
   return async function handleProjectField(
     request: Request,
@@ -201,7 +218,7 @@ export function createProjectFieldHandler({
                 candidates,
                 changes: [],
               },
-              jev,
+              withDeadline(jev, AbortSignal.timeout(deadlineMs)),
             );
       const brief = compileProjectBrief({ compiled });
       const headers = new Headers(PRIVATE_RESPONSE_HEADERS);

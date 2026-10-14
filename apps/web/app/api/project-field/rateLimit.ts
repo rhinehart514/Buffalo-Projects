@@ -1,6 +1,9 @@
+import { GLOBAL_RATE_LIMIT_KEY } from "@/lib/rateLimit";
+
 type ProjectFieldBudgetClass =
   | "api.map-search-public"
-  | "api.map-search-ai-day";
+  | "api.map-search-ai-day"
+  | "api.project-field-global-day";
 
 interface GenericRateLimitResult {
   readonly allowed: boolean;
@@ -39,6 +42,37 @@ export function createProjectFieldRateLimiter({
       return { allowed: false, response: hourly };
     }
     const daily = await enforceBudget("api.map-search-ai-day", identifier);
-    return daily ? { allowed: false, response: daily } : generic;
+    if (daily) {
+      return { allowed: false, response: daily };
+    }
+    // One shared ceiling on paid Jev work, whoever is asking.
+    const shared = await enforceBudget(
+      "api.project-field-global-day",
+      GLOBAL_RATE_LIMIT_KEY,
+    );
+    return shared
+      ? { allowed: false, response: sharedBudgetExhausted(shared) }
+      : generic;
   };
+}
+
+/** Says plainly that the whole site's budget is spent, not this visitor's. */
+function sharedBudgetExhausted(limited: Response): Response {
+  if (limited.status !== 429) {
+    return limited;
+  }
+  const retryAfter = limited.headers.get("Retry-After");
+  return Response.json(
+    {
+      error: {
+        code: "AI_DAILY_BUDGET_EXHAUSTED",
+        message:
+          "Project Field has used today's AI budget. Try again tomorrow.",
+      },
+    },
+    {
+      status: 429,
+      headers: retryAfter ? { "Retry-After": retryAfter } : {},
+    },
+  );
 }

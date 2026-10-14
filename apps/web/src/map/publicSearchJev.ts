@@ -45,7 +45,7 @@ import {
 } from "./searchResults";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
-import { checkRateLimit } from "@/lib/rateLimit";
+import { checkRateLimit, GLOBAL_RATE_LIMIT_KEY } from "@/lib/rateLimit";
 import {
   choiceAnswerSchema,
   choiceFromEnum,
@@ -246,9 +246,24 @@ export function publicSearchJev(usageIdentifier: string): PublicSearchJev {
           return run(request);
         }
       : null,
-    spendBudget: async () =>
-      (await checkRateLimit("api.map-search-ai-day", usageIdentifier)).allowed,
+    spendBudget: () => spendPublicSearchBudget(usageIdentifier),
   };
+}
+
+/**
+ * Spends one unit of the visitor's daily budget, then one of the shared
+ * daily budget. Either running out sends the search to the local,
+ * no-model interpreter.
+ */
+export async function spendPublicSearchBudget(
+  usageIdentifier: string,
+  check: typeof checkRateLimit = checkRateLimit,
+): Promise<boolean> {
+  if (!(await check("api.map-search-ai-day", usageIdentifier)).allowed) {
+    return false;
+  }
+  return (await check("api.map-search-ai-global-day", GLOBAL_RATE_LIMIT_KEY))
+    .allowed;
 }
 
 const FOLLOW_UP =

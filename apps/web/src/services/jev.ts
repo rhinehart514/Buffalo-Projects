@@ -28,9 +28,13 @@ export { choice, noul, score };
 /** Answers to any request, keyed by question name. */
 export type JevAnswers = SystemOneResult<Questions>["answers"];
 
-/** The one call Jev makes; tests inject a fake with the same signature. */
+/**
+ * The one call Jev makes; tests inject a fake with the same signature. Per-call
+ * options (a deadline signal) layer over the options the runner was built with.
+ */
 export type JevRunner = <const Q extends Questions>(
   request: SystemOneRequest<Q>,
+  options?: RequestOptions,
 ) => Promise<SystemOneResult<Q>>;
 
 let client: TypeSafeClient | null = null;
@@ -49,7 +53,17 @@ export function jevRunner(options?: RequestOptions): JevRunner | null {
   }
   client ??= new TypeSafeClient({ logLevel: "error" });
   const live = client;
-  return (request) => live.systemOne(request, options);
+  return (request, callOptions) =>
+    live.systemOne(
+      request,
+      callOptions
+        ? {
+            ...options,
+            ...callOptions,
+            retry: { ...options?.retry, ...callOptions.retry },
+          }
+        : options,
+    );
 }
 
 /**

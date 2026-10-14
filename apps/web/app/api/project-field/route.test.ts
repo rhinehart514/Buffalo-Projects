@@ -2,6 +2,7 @@ import { defineQueryProjection } from "@buffalo/projection-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ProjectFieldCapabilityCatalog } from "@/queries/projectFieldCandidates";
+import type { JevRunner } from "@/services/jev";
 import { FIT_CHOICES } from "@/services/projectFieldInterpreter";
 import { choiceAnswer, fakeJev, scoreAnswer } from "@/test/fakeJev";
 
@@ -340,5 +341,66 @@ describe("POST /api/project-field production rate limits", () => {
       "api.map-search-ai-day",
       "ip:route-test",
     );
+  });
+
+  it("refuses with a clear 429 once the shared daily budget is spent", async () => {
+    enforceBudget
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(
+        Response.json(
+          { error: "Too many requests" },
+          { status: 429, headers: { "Retry-After": "3600" } },
+        ),
+      );
+
+    const result = await enforceProductionRateLimit(
+      request({ intent: "inspection software" }),
+    );
+
+    expect(enforceBudget).toHaveBeenNthCalledWith(
+      3,
+      "api.project-field-global-day",
+      "global",
+    );
+    expect(result.allowed).toBe(false);
+    expect(result.response?.status).toBe(429);
+    expect(result.response?.headers.get("Retry-After")).toBe("3600");
+    await expect(result.response?.json()).resolves.toMatchObject({
+      error: { code: "AI_DAILY_BUDGET_EXHAUSTED" },
+    });
+  });
+});
+
+describe("POST /api/project-field deadline", () => {
+  it("passes one abort deadline to every Jev call and stops at it", async () => {
+    const signals: (AbortSignal | undefined)[] = [];
+    const slow = vi.fn(
+      (_request: unknown, options?: { signal?: AbortSignal }) =>
+        new Promise<never>((_resolve, reject) => {
+          signals.push(options?.signal);
+          options?.signal?.addEventListener("abort", () =>
+            reject(new Error("aborted")),
+          );
+        }),
+    );
+    const deadlinePost = createProjectFieldHandler({
+      createContextId: () => "ctx-deadline",
+      enforceRateLimit: async () => ({ allowed: true }),
+      getCapabilityCatalog: () => capabilityCatalog,
+      getBuffaloNowProjection: () => buffaloNow,
+      now: () => NOW,
+      // SAFETY: the fake never resolves, so its result type is irrelevant.
+      jev: slow as unknown as JevRunner,
+      deadlineMs: 20,
+    });
+
+    const response = await deadlinePost(
+      request({ intent: "inspection software for manufacturers" }),
+    );
+
+    expect(response.status).toBe(503);
+    expect(slow).toHaveBeenCalled();
+    expect(signals.every((signal) => signal?.aborted)).toBe(true);
   });
 });

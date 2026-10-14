@@ -9,6 +9,7 @@ import {
   rerankPublicSearchHits,
   resolveFollowUp,
   searchPublicMap,
+  spendPublicSearchBudget,
   type PublicSearchJev,
 } from "./publicSearchJev";
 import type { OrganizationResult } from "./searchContract";
@@ -780,5 +781,45 @@ describe("searchPublicMap", () => {
     expect(result.criteria.map((criterion) => criterion.id)).not.toContain(
       "work-mode",
     );
+  });
+});
+
+describe("spendPublicSearchBudget", () => {
+  function outcome(allowed: boolean) {
+    return {
+      allowed,
+      limit: 1,
+      remaining: 0,
+      resetEpochMs: 0,
+      retryAfterSeconds: 0,
+    };
+  }
+
+  it("spends the visitor budget, then the shared daily budget", async () => {
+    const check = vi.fn(async () => outcome(true));
+    await expect(spendPublicSearchBudget("ip:visitor", check)).resolves.toBe(
+      true,
+    );
+    expect(check.mock.calls).toEqual([
+      ["api.map-search-ai-day", "ip:visitor"],
+      ["api.map-search-ai-global-day", "global"],
+    ]);
+  });
+
+  it("falls back to local search once the shared budget is spent", async () => {
+    const check = vi.fn(async (cls: string) =>
+      outcome(cls === "api.map-search-ai-day"),
+    );
+    await expect(spendPublicSearchBudget("ip:visitor", check)).resolves.toBe(
+      false,
+    );
+  });
+
+  it("leaves the shared budget alone for a visitor over their own", async () => {
+    const check = vi.fn(async () => outcome(false));
+    await expect(spendPublicSearchBudget("ip:visitor", check)).resolves.toBe(
+      false,
+    );
+    expect(check).toHaveBeenCalledTimes(1);
   });
 });
