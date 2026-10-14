@@ -8,7 +8,7 @@ import {
   PublicMcpRequestError,
 } from "./requestSecurity";
 
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 
 const RESPONSE_HEADERS = {
   "Cache-Control": "private, no-store",
@@ -28,11 +28,11 @@ function methodNotAllowed(): Response {
   return failure(405, "Method not allowed.");
 }
 interface PublicMcpRouteDependencies {
-  enforceRateLimit: typeof enforceApiRateLimit;
+  enforceRateLimit: (request: Request) => Promise<McpRateLimitResult>;
   createServer: () => McpServer;
 }
 const defaultDependencies: PublicMcpRouteDependencies = {
-  enforceRateLimit: enforceApiRateLimit,
+  enforceRateLimit: enforceMcpIpLimit,
   createServer: createPublicMcpServer,
 };
 

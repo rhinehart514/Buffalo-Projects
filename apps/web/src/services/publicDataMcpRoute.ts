@@ -3,6 +3,12 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import {
+  boundedPublicMcpRequest,
+  PublicMcpRequestError,
+} from "../../app/mcp/requestSecurity";
+
+import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   reserveDiscoveryOrgQuery,
@@ -29,7 +35,10 @@ export interface PublicDataMcpRouteOptions {
 export interface PublicDataMcpRouteDependencies {
   verifyOrganization: typeof verifyDiscoveryOrgRequest;
   reserveOrganizationQuery: typeof reserveDiscoveryOrgQuery;
+  /** Per-organization burst limit for keyed traffic. */
   rateLimit: typeof enforceApiRateLimit;
+  /** Per-IP limit for every request; defaults to the api.mcp-ip class. */
+  limitIp?: (request: Request) => Promise<McpRateLimitResult>;
 }
 
 const CORS_HEADERS = {
@@ -136,7 +145,25 @@ export function createPublicDataMcpRoute(
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
 
-  async function POST(request: Request) {
+  async function POST(incoming: Request) {
+    // Anonymous connectors and keyed partners alike spend the per-IP budget
+    // before a key lookup or body parse.
+    const ipLimit = await (dependencies.limitIp ?? enforceMcpIpLimit)(incoming);
+    if (!ipLimit.allowed) {
+      return ipLimit.response
+        ? withCors(ipLimit.response)
+        : jsonRpcError(null, -32029, "Rate limit exceeded", 429);
+    }
+    let request: Request;
+    try {
+      request = await boundedPublicMcpRequest(incoming);
+    } catch (error) {
+      if (error instanceof PublicMcpRequestError) {
+        return jsonRpcError(null, -32600, error.message, error.status);
+      }
+      throw error;
+    }
+
     const [identity, envelope] = await Promise.all([
       optionalOrganizationIdentity(request, dependencies.verifyOrganization),
       requestEnvelope(request),
@@ -153,12 +180,16 @@ export function createPublicDataMcpRoute(
       );
     }
 
-    const rateLimit = await dependencies.rateLimit(
-      request,
-      identity ? `${options.rateLimitScope}:${identity.orgId}` : undefined,
-    );
-    if (!rateLimit.allowed && rateLimit.response) {
-      return withCors(rateLimit.response);
+    // Organization keys keep their own per-organization burst limit; the
+    // anonymous budget is the per-IP limit above, not the 10/min default.
+    if (identity) {
+      const rateLimit = await dependencies.rateLimit(
+        request,
+        `${options.rateLimitScope}:${identity.orgId}`,
+      );
+      if (!rateLimit.allowed && rateLimit.response) {
+        return withCors(rateLimit.response);
+      }
     }
 
     if (identity && envelope.method === "tools/call") {

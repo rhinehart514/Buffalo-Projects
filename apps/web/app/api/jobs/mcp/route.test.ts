@@ -1,3 +1,7 @@
+// @vitest-environment node
+// The route bounds the body by rebuilding the Request; jsdom's AbortSignal is
+// not the one Node's Request accepts.
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type * as JobSearchService from "@/services/jobSearchService";

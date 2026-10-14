@@ -1,3 +1,7 @@
+// @vitest-environment node
+// The route bounds the body by rebuilding the Request; jsdom's AbortSignal is
+// not the one Node's Request accepts.
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
@@ -17,12 +21,17 @@ import type { searchEventsMcpInputSchema } from "@/services/eventsMcpService";
 import { createPublicDataMcpRoute } from "@/services/publicDataMcpRoute";
 import { todayIso } from "@/time/buffaloDate";
 
-const { mockVerifyOrganization, mockReserveOrganizationQuery, mockRateLimit } =
-  vi.hoisted(() => ({
-    mockVerifyOrganization: vi.fn(),
-    mockReserveOrganizationQuery: vi.fn(),
-    mockRateLimit: vi.fn(),
-  }));
+const {
+  mockVerifyOrganization,
+  mockReserveOrganizationQuery,
+  mockRateLimit,
+  mockLimitIp,
+} = vi.hoisted(() => ({
+  mockVerifyOrganization: vi.fn(),
+  mockReserveOrganizationQuery: vi.fn(),
+  mockRateLimit: vi.fn(),
+  mockLimitIp: vi.fn(),
+}));
 
 function record(
   overrides: Partial<EventSourceRecord> & Pick<EventSourceRecord, "id">,
@@ -94,6 +103,7 @@ const { GET, OPTIONS, POST } = createPublicDataMcpRoute(
     verifyOrganization: mockVerifyOrganization,
     reserveOrganizationQuery: mockReserveOrganizationQuery,
     rateLimit: mockRateLimit,
+    limitIp: mockLimitIp,
   },
 );
 
@@ -165,6 +175,61 @@ beforeEach(() => {
   mockVerifyOrganization.mockResolvedValue(null);
   mockReserveOrganizationQuery.mockResolvedValue({ ok: true });
   mockRateLimit.mockResolvedValue({ allowed: true });
+  mockLimitIp.mockResolvedValue({ allowed: true });
+});
+
+describe("/api/events/mcp abuse limits", () => {
+  it("limits by IP before looking up an organization key", async () => {
+    mockLimitIp.mockResolvedValueOnce({
+      allowed: false,
+      response: Response.json({ code: "RATE_LIMITED" }, { status: 429 }),
+    });
+
+    const response = await POST(
+      mcpRequest(
+        { id: 1, method: "tools/call", params: { name: "search_events" } },
+        "bd_live_partner",
+      ),
+    );
+
+    expect(response.status).toBe(429);
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(mockVerifyOrganization).not.toHaveBeenCalled();
+  });
+
+  it("refuses a body over 64 KB before key lookup", async () => {
+    const response = await POST(
+      new Request("https://buffaloprojects.com/api/events/mcp", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer bd_live_partner",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", pad: "x".repeat(70_000) }),
+      }),
+    );
+
+    expect(response.status).toBe(413);
+    expect(mockVerifyOrganization).not.toHaveBeenCalled();
+  });
+
+  it("does not put anonymous connectors on the 10/min default limiter", async () => {
+    const response = await POST(
+      mcpRequest({
+        id: 2,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-06-18",
+          capabilities: {},
+          clientInfo: { name: "chatgpt", version: "1" },
+        },
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(mockLimitIp).toHaveBeenCalledOnce();
+    expect(mockRateLimit).not.toHaveBeenCalled();
+  });
 });
 
 afterEach(() => {

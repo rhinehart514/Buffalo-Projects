@@ -2,6 +2,12 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import {
+  boundedPublicMcpRequest,
+  PublicMcpRequestError,
+} from "../../mcp/requestSecurity";
+
+import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   createDiscoveryMcpServer,
@@ -53,10 +59,12 @@ function jsonRpcError(
   );
 }
 
-const envelopeSchema = z.object({
-  id: z.union([z.string(), z.number()]).optional(),
-  method: z.string().optional(),
-}).passthrough();
+const envelopeSchema = z
+  .object({
+    id: z.union([z.string(), z.number()]).optional(),
+    method: z.string().optional(),
+  })
+  .passthrough();
 
 async function requestEnvelope(request: Request) {
   try {
@@ -65,7 +73,9 @@ async function requestEnvelope(request: Request) {
       return { id: null, method: null, batch: true };
     }
     const parsed = envelopeSchema.safeParse(value);
-    if (!parsed.success) {return { id: null, method: null, batch: false };}
+    if (!parsed.success) {
+      return { id: null, method: null, batch: false };
+    }
     return {
       id: parsed.data.id ?? null,
       method: parsed.data.method ?? null,
@@ -98,6 +108,8 @@ export function OPTIONS() {
 }
 
 interface DiscoveryMcpRouteDependencies {
+  /** Per-IP budget checked before the key lookup or body parse. */
+  limitIp: (request: Request) => Promise<McpRateLimitResult>;
   limit: typeof enforceApiRateLimit;
   verify: typeof verifyDiscoveryOrgRequest;
   reserve: typeof reserveDiscoveryOrgQuery;
@@ -107,60 +119,85 @@ interface DiscoveryMcpRouteDependencies {
 export function createDiscoveryMcpPostHandler(
   overrides: Partial<DiscoveryMcpRouteDependencies> = {},
 ) {
-const dependencies: DiscoveryMcpRouteDependencies = {
-  limit: enforceApiRateLimit,
-  verify: verifyDiscoveryOrgRequest,
-  reserve: reserveDiscoveryOrgQuery,
-  createServer: createDiscoveryMcpServer,
-  ...overrides,
-};
-return async function POST(request: Request) {
-  const [identity, envelope] = await Promise.all([
-    dependencies.verify(request),
-    requestEnvelope(request),
-  ]);
-  if (!identity) {
-    return jsonRpcError(envelope.id, -32001, "Unauthorized", 401);
-  }
-  if (envelope.batch) {
-    return jsonRpcError(null, -32600, "Batch requests are not supported", 400);
-  }
-
-  // Per-org burst protection (keyed by org, not IP, so a shared agent runtime
-  // can't be throttled by another org's traffic).
-  const rateLimit = await dependencies.limit(request, `mcp:${identity.orgId}`);
-  if (!rateLimit.allowed && rateLimit.response) {
-    return withHeaders(rateLimit.response);
-  }
-
-  if (
-    envelope.method === "tools/call" ||
-    envelope.method === "resources/read"
-  ) {
-    const reservation = await dependencies.reserve(identity.orgId);
-    if (!reservation.ok && reservation.reason === "quota-exceeded") {
-      return jsonRpcError(
-        envelope.id,
-        -32002,
-        "Query quota exceeded. Contact Buffalo Projects to raise your limit.",
-        429,
-      );
+  const dependencies: DiscoveryMcpRouteDependencies = {
+    limitIp: enforceMcpIpLimit,
+    limit: enforceApiRateLimit,
+    verify: verifyDiscoveryOrgRequest,
+    reserve: reserveDiscoveryOrgQuery,
+    createServer: createDiscoveryMcpServer,
+    ...overrides,
+  };
+  return async function POST(incoming: Request) {
+    const ipLimit = await dependencies.limitIp(incoming);
+    if (!ipLimit.allowed) {
+      return ipLimit.response
+        ? withHeaders(ipLimit.response)
+        : jsonRpcError(null, -32029, "Rate limit exceeded", 429);
     }
-    if (!reservation.ok) {
+    let request: Request;
+    try {
+      request = await boundedPublicMcpRequest(incoming);
+    } catch (error) {
+      if (error instanceof PublicMcpRequestError) {
+        return jsonRpcError(null, -32600, error.message, error.status);
+      }
+      throw error;
+    }
+
+    const [identity, envelope] = await Promise.all([
+      dependencies.verify(request),
+      requestEnvelope(request),
+    ]);
+    if (!identity) {
       return jsonRpcError(envelope.id, -32001, "Unauthorized", 401);
     }
-  }
+    if (envelope.batch) {
+      return jsonRpcError(
+        null,
+        -32600,
+        "Batch requests are not supported",
+        400,
+      );
+    }
 
-  const server = dependencies.createServer(identity);
-  const transport = new WebStandardStreamableHTTPServerTransport({
-    sessionIdGenerator: undefined,
-    enableJsonResponse: true,
-  });
-  await server.connect(transport);
-  try {
-    return withHeaders(await transport.handleRequest(request));
-  } finally {
-    await server.close();
-  }
-}
+    // Per-org burst protection (keyed by org, not IP, so a shared agent runtime
+    // can't be throttled by another org's traffic).
+    const rateLimit = await dependencies.limit(
+      request,
+      `mcp:${identity.orgId}`,
+    );
+    if (!rateLimit.allowed && rateLimit.response) {
+      return withHeaders(rateLimit.response);
+    }
+
+    if (
+      envelope.method === "tools/call" ||
+      envelope.method === "resources/read"
+    ) {
+      const reservation = await dependencies.reserve(identity.orgId);
+      if (!reservation.ok && reservation.reason === "quota-exceeded") {
+        return jsonRpcError(
+          envelope.id,
+          -32002,
+          "Query quota exceeded. Contact Buffalo Projects to raise your limit.",
+          429,
+        );
+      }
+      if (!reservation.ok) {
+        return jsonRpcError(envelope.id, -32001, "Unauthorized", 401);
+      }
+    }
+
+    const server = dependencies.createServer(identity);
+    const transport = new WebStandardStreamableHTTPServerTransport({
+      sessionIdGenerator: undefined,
+      enableJsonResponse: true,
+    });
+    await server.connect(transport);
+    try {
+      return withHeaders(await transport.handleRequest(request));
+    } finally {
+      await server.close();
+    }
+  };
 }

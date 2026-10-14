@@ -1,3 +1,7 @@
+// @vitest-environment node
+// The route bounds the body by rebuilding the Request; jsdom's AbortSignal is
+// not the one Node's Request accepts.
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createDiscoveryMcpServer } from "@/services/discoveryMcpService";
@@ -12,7 +16,8 @@ const POST = createDiscoveryMcpPostHandler({
   limit: async () => ({ allowed: true }),
   verify: verifyDiscoveryOrgRequest,
   reserve: reserveDiscoveryOrgQuery,
-  createServer: (identity) => createDiscoveryMcpServer(identity, { callTool: callDiscoveryMcpTool }),
+  createServer: (identity) =>
+    createDiscoveryMcpServer(identity, { callTool: callDiscoveryMcpTool }),
 });
 
 const identity = {
@@ -63,10 +68,22 @@ describe("/api/mcp", () => {
   });
 
   it("rejects JSON-RPC batches before dispatching unmetered calls", async () => {
-    const response = await POST(makeRequest([
-      { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_builders", arguments: {} } },
-      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "search_builders", arguments: {} } },
-    ]));
+    const response = await POST(
+      makeRequest([
+        {
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name: "search_builders", arguments: {} },
+        },
+        {
+          jsonrpc: "2.0",
+          id: 2,
+          method: "tools/call",
+          params: { name: "search_builders", arguments: {} },
+        },
+      ]),
+    );
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ error: { code: -32600 } });
     expect(callDiscoveryMcpTool).not.toHaveBeenCalled();
@@ -242,5 +259,33 @@ describe("/api/mcp", () => {
       content: [{ text: "Discovery tool failed." }],
     });
     expect(JSON.stringify(data)).not.toContain("Firestore");
+  });
+
+  it("limits by IP and bounds the body before verifying the key", async () => {
+    const limitIp = vi
+      .fn()
+      .mockResolvedValueOnce({
+        allowed: false,
+        response: Response.json({ code: "RATE_LIMITED" }, { status: 429 }),
+      })
+      .mockResolvedValue({ allowed: true });
+    const guarded = createDiscoveryMcpPostHandler({
+      limitIp,
+      limit: async () => ({ allowed: true }),
+      verify: verifyDiscoveryOrgRequest,
+      reserve: reserveDiscoveryOrgQuery,
+    });
+
+    const limited = await guarded(
+      makeRequest({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+    );
+    const oversized = await guarded(
+      makeRequest({ jsonrpc: "2.0", pad: "x".repeat(70_000) }),
+    );
+
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(oversized.status).toBe(413);
+    expect(verifyDiscoveryOrgRequest).not.toHaveBeenCalled();
   });
 });
