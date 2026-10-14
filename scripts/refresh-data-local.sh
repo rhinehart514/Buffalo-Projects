@@ -59,12 +59,12 @@ else
 fi
 
 step "Checkout main"
-# Only the latest commit is needed, and the full history is several GB.
+# Recent history is enough to rebase onto main; the full history is several GB.
 if [[ ! -d "$WORKDIR/.git" ]]; then
-  git clone --quiet --depth 1 --branch main "$REPO_URL" "$WORKDIR"
+  git clone --quiet --depth 50 --branch main "$REPO_URL" "$WORKDIR"
 fi
 cd "$WORKDIR"
-git fetch --quiet --depth 1 origin main
+git fetch --quiet --depth 50 origin main
 git checkout --quiet -B main origin/main
 git reset --quiet --hard origin/main
 git clean -fdq -e apps/web/.cache -e node_modules
@@ -127,6 +127,9 @@ else
   git commit --quiet --no-verify -m "chore(data): refresh jobs and events snapshots"
   CHANGED=1
   if [[ "$PUSH" == 1 ]]; then
+    # main may have moved during the refresh; the snapshot files are ours alone.
+    git fetch --quiet --depth 50 origin main
+    git rebase --quiet origin/main
     git push --quiet --no-verify origin HEAD:main
   fi
 fi
