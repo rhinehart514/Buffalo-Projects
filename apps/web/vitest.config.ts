@@ -1,16 +1,23 @@
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseEnv } from "node:util";
 
 import react from "@vitejs/plugin-react";
-import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
+
+import { withoutLiveServiceKeys } from "./src/test/live-service-env";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default defineConfig(({ mode }) => {
-  // Load test environment variables from .env.test
-  const env = loadEnv(mode, process.cwd(), "");
+  // Only the committed, inert .env.test feeds unit tests. Vite's loadEnv would
+  // also merge .env.local, which carries live keys on developer machines.
+  const envFile = path.resolve(__dirname, `.env.${mode}`);
+  const env = withoutLiveServiceKeys(
+    existsSync(envFile) ? parseEnv(readFileSync(envFile, "utf8")) : {},
+  );
 
   return {
     plugins: [react()],
@@ -81,6 +88,18 @@ export default defineConfig(({ mode }) => {
         "context/**",
         ".claude/**",
         "**/.claude/**",
+        // Local scratch copies and generated output are not source; picking
+        // them up runs stale duplicates of real tests.
+        "**/.scratch/**",
+        "**/.cleanup-audit/**",
+        "**/.artifacts/**",
+        "**/.codex-runtime/**",
+        "**/.cache/**",
+        "artifacts/**",
+        "output/**",
+        "coverage/**",
+        "cosmos-export/**",
+        "test-results/**",
       ],
       globals: true,
       env,

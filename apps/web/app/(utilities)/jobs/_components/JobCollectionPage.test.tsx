@@ -4,8 +4,7 @@ import { z } from "zod";
 
 import { JobCollectionPage } from "./JobCollectionPage";
 
-import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import type { BuffaloNowJob, BuffaloNowProjection } from "@/queries/buffaloNow";
 import { getJobCollectionProjection } from "@/queries/jobCollections";
 
 const structuredDataSchema = z.object({
@@ -17,21 +16,116 @@ const structuredDataSchema = z.object({
   ),
 });
 
+// A handful of openings is enough to exercise every section of the page. The
+// real snapshot (1,000+ Buffalo rows) made each accessible-role query walk a
+// huge jsdom tree; snapshot-backed derivation is covered in
+// src/queries/jobCollections.test.ts.
+const CHECKED_AT = "2026-10-01T12:00:00.000Z";
+
+const baseJob = {
+  description: null,
+  organizationId: "org",
+  location: "Buffalo, NY",
+  city: "Buffalo",
+  pay: null,
+  deadline: null,
+  applicationUrl: null,
+  sourceUrl: null,
+  checkedAt: CHECKED_AT,
+  image: null,
+  locationPath: "/jobs/location/buffalo",
+} satisfies Partial<BuffaloNowJob>;
+
+const JOBS: readonly BuffaloNowJob[] = [
+  {
+    ...baseJob,
+    id: "acme-engineer",
+    title: "Software Engineer",
+    employer: "Acme Robotics",
+    pay: "$90,000 - $120,000",
+    applicationUrl: "https://example.com/acme/apply",
+    sourceId: "acme",
+    sourceName: "Acme Robotics",
+    detailPath: "/jobs/acme-engineer",
+    employerPath: "/jobs/employer/acme-robotics",
+    sector: "technology",
+    sectorPath: "/jobs/sector/technology",
+  },
+  {
+    ...baseJob,
+    id: "acme-technician",
+    title: "Manufacturing Technician",
+    employer: "Acme Robotics",
+    sourceId: "acme",
+    sourceName: "Acme Robotics",
+    detailPath: "/jobs/acme-technician",
+    employerPath: "/jobs/employer/acme-robotics",
+    sector: "manufacturing",
+    sectorPath: "/jobs/sector/manufacturing",
+  },
+  {
+    ...baseJob,
+    id: "lakeside-analyst",
+    title: "Data Analyst",
+    employer: "Lakeside Health",
+    sourceId: "lakeside",
+    sourceName: "Lakeside Health",
+    detailPath: "/jobs/lakeside-analyst",
+    employerPath: "/jobs/employer/lakeside-health",
+    sector: "healthcare",
+    sectorPath: "/jobs/sector/healthcare",
+  },
+  {
+    ...baseJob,
+    id: "north-welder",
+    title: "Welder",
+    employer: "North Fabrication",
+    location: "Tonawanda, NY",
+    city: "Tonawanda",
+    locationPath: "/jobs/location/tonawanda",
+    sourceId: "north",
+    sourceName: "North Fabrication",
+    detailPath: "/jobs/north-welder",
+    employerPath: "/jobs/employer/north-fabrication",
+    sector: "manufacturing",
+    sectorPath: "/jobs/sector/manufacturing",
+  },
+];
+
+const BUFFALO_NOW: BuffaloNowProjection = {
+  contractVersion: "1.0.0",
+  id: "public.buffalo-now",
+  kind: "buffalo-now",
+  version: "1.0.0",
+  generatedAt: CHECKED_AT,
+  scope: { kind: "public" },
+  evidence: ["acme", "lakeside", "north"].map((sourceId) => ({
+    sourceId,
+    observedAt: CHECKED_AT,
+  })),
+  data: {
+    asOf: CHECKED_AT.slice(0, 10),
+    activeDomains: ["jobs", "events"],
+    counts: { currentOpenings: JOBS.length, upcomingEvents: 0 },
+    jobs: JOBS,
+    events: [],
+    jobsEvidence: { status: "current", checkedAt: CHECKED_AT },
+  },
+};
+
 describe("JobCollectionPage", () => {
   it("turns a current collection into a fact-rich, connected search page", () => {
     const projection = getJobCollectionProjection(
       "location",
       "buffalo",
-      getBuffaloNowProjection(
-        PUBLISHED_JOBS_SNAPSHOT.generatedAt.slice(0, 10),
-        PUBLISHED_JOBS_SNAPSHOT.generatedAt,
-      ),
+      BUFFALO_NOW,
     );
     expect(projection).not.toBeNull();
     if (!projection) {
       throw new Error("Expected the Buffalo collection projection");
     }
     const collection = projection.data.collection;
+    expect(projection.data.jobs).toHaveLength(3);
 
     const { container } = render(
       <JobCollectionPage
@@ -54,6 +148,9 @@ describe("JobCollectionPage", () => {
       "href",
       "/jobs",
     );
+    expect(
+      screen.getByRole("link", { name: /^Acme Robotics\s*2$/ }),
+    ).toHaveAttribute("href", "/jobs/employer/acme-robotics");
 
     const structuredData = structuredDataSchema.parse(
       JSON.parse(

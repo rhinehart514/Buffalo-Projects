@@ -4,6 +4,12 @@ import "@testing-library/jest-dom";
 
 import type * as NextLinkModule from "next/link";
 
+import { clearLiveServiceKeys } from "./live-service-env";
+
+// Unit tests never talk to live AI or admin services, whatever the shell or a
+// local env file holds. Tests opt in per case with vi.stubEnv.
+clearLiveServiceKeys();
+
 const originalStderrWrite = process.stderr.write.bind(process.stderr);
 const suppressedStderrPatterns = [/Could not parse CSS stylesheet/];
 

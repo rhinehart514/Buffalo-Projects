@@ -29,6 +29,15 @@ export default defineConfig({
       "apps/mcp/src/**/*.{test,spec}.ts",
       "packages/*/src/**/*.{test,spec}.ts",
     ],
+    exclude: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.scratch/**",
+      "**/.cleanup-audit/**",
+      "**/.artifacts/**",
+      "**/artifacts/**",
+      "**/output/**",
+    ],
     coverage: {
       include: ["packages/*/src/**/*.ts"],
       exclude: ["packages/*/src/**/*.test.ts"],
