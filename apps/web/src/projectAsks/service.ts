@@ -10,6 +10,7 @@ import {
   BuildInvalid,
   createOwnedStore,
   currentPublicProject,
+  currentPublicProjects,
   projectFingerprint,
   requireProjectAccess,
 } from "@/building/store";
@@ -47,11 +48,15 @@ export async function executeAsk(actorId: string, command: AskCommand) {
         updatedAt: now.toISOString(),
       };
       if (command.action === "withdraw") {
-        if (!current) {throw new BuildForbidden();}
+        if (!current) {
+          throw new BuildForbidden();
+        }
         return { ...current, ...meta, publication: "withdrawn" as const };
       }
       if (command.action === "resolve") {
-        if (!current) {throw new BuildForbidden();}
+        if (!current) {
+          throw new BuildForbidden();
+        }
         return {
           ...current,
           ...meta,
@@ -61,18 +66,23 @@ export async function executeAsk(actorId: string, command: AskCommand) {
       }
       const reference =
         command.action === "save" ? command.project : current?.project;
-      if (!reference) {throw new BuildForbidden();}
+      if (!reference) {
+        throw new BuildForbidden();
+      }
       const project = await requireProjectAccess(
         transaction,
         reference,
         actorId,
       );
       const text = project.currentAsk?.trim();
-      if (!text)
-        {throw new BuildInvalid("Add the current ask to your Project first");}
+      if (!text) {
+        throw new BuildInvalid("Add the current ask to your Project first");
+      }
       const expiresOn =
         command.action === "save" ? command.expiresOn : current?.expiresOn;
-      if (!expiresOn) {throw new BuildForbidden();}
+      if (!expiresOn) {
+        throw new BuildForbidden();
+      }
       try {
         validateAskExpiry(expiresOn, now);
       } catch (error) {
@@ -89,12 +99,14 @@ export async function executeAsk(actorId: string, command: AskCommand) {
             "The Project changed. Save and review the ask again before publishing",
           );
         }
-        if (project.privacy !== "public")
-          {throw new BuildInvalid(
+        if (project.privacy !== "public") {
+          throw new BuildInvalid(
             "The source Project must be public before this ask is published",
-          );}
-        if (current.lifecycle !== "open")
-          {throw new BuildInvalid("Save a new draft to reopen a resolved ask");}
+          );
+        }
+        if (current.lifecycle !== "open") {
+          throw new BuildInvalid("Save a new draft to reopen a resolved ask");
+        }
       }
       return {
         ...meta,
@@ -119,33 +131,61 @@ export async function executeAsk(actorId: string, command: AskCommand) {
   );
 }
 
+/** A query scans up to this many pages for matches before returning. */
+const MAX_SEARCH_PAGES = 5;
+const SEARCH_PAGE_TARGET = 50;
+
 export async function listPublicAsks(cursor: string | null, query = "") {
   const now = new Date();
-  const page = await askStore.listPublished(cursor);
   const words = query.trim().toLowerCase().split(/\s+/u).filter(Boolean);
-  const values = await Promise.all(
-    page.records.map(async (ask) => {
-      if (!askIsOpen(ask, now)) {return null;}
-      if (
-        !words.every((word) =>
-          `${ask.title} ${ask.text}`.toLowerCase().includes(word),
-        )
-      )
-        {return null;}
-      return (await currentPublicProject(ask.project, ask.sourceFingerprint))
-        ? publicAsk(ask, now)
-        : null;
-    }),
+  const candidates: Awaited<
+    ReturnType<typeof askStore.listPublished>
+  >["records"] = [];
+  let nextCursor = cursor;
+  let pages = 0;
+  // Without a query this reads one page, as before. With a query it keeps
+  // scanning so matches beyond the first page are found, bounded per request.
+  do {
+    const page = await askStore.listPublished(nextCursor);
+    pages += 1;
+    nextCursor = page.nextCursor;
+    candidates.push(
+      ...page.records.filter(
+        (ask) =>
+          askIsOpen(ask, now) &&
+          words.every((word) =>
+            `${ask.title} ${ask.text}`.toLowerCase().includes(word),
+          ),
+      ),
+    );
+  } while (
+    words.length > 0 &&
+    nextCursor !== null &&
+    candidates.length < SEARCH_PAGE_TARGET &&
+    pages < MAX_SEARCH_PAGES
+  );
+  const visible = await currentPublicProjects(
+    candidates.map((ask) => ({
+      reference: ask.project,
+      fingerprint: ask.sourceFingerprint,
+    })),
   );
   return {
-    asks: values.filter((ask) => ask !== null),
-    nextCursor: page.nextCursor,
+    asks: candidates
+      .filter((_, index) => visible[index] === true)
+      .map((ask) => publicAsk(ask, now))
+      .filter((ask) => ask !== null),
+    nextCursor,
   };
 }
 
 export async function getPublicAsk(id: string) {
   const ask = await askStore.get(id);
-  if (!ask || !(await currentPublicProject(ask.project, ask.sourceFingerprint)))
-    {return null;}
+  if (
+    !ask ||
+    !(await currentPublicProject(ask.project, ask.sourceFingerprint))
+  ) {
+    return null;
+  }
   return publicAsk(ask, new Date());
 }

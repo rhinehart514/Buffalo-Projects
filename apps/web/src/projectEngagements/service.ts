@@ -582,11 +582,14 @@ async function publicProjectPath(
   ownerId: string,
   projectId: string,
   options: { requirePublicOwner: boolean },
+  preloaded?: readonly [DocumentSnapshot, DocumentSnapshot],
 ): Promise<string | null> {
-  const [owner, project] = await Promise.all([
-    database.collection("builders").doc(ownerId).get(),
-    projectDocument(ownerId, projectId, database).get(),
-  ]);
+  const [owner, project] =
+    preloaded ??
+    (await Promise.all([
+      database.collection("builders").doc(ownerId).get(),
+      projectDocument(ownerId, projectId, database).get(),
+    ]));
   const ownerData = owner.data() ?? {};
   const handle = builderHandleSchema.safeParse(ownerData);
   const parsed = project.exists
@@ -660,13 +663,27 @@ export async function listOrganizationCredits(
   const records = (
     await queryEngagements(database, [["organizationId", organizationId]])
   ).filter(isPubliclyCredited);
+  // One getAll for every owner and Project instead of two reads per credit.
+  const references = records.flatMap((record) => [
+    database.collection("builders").doc(record.ownerId),
+    projectDocument(record.ownerId, record.projectId, database),
+  ]);
+  const documents = references.length
+    ? await database.getAll(...references)
+    : [];
+  const byPath = new Map(
+    documents.map((document) => [document.ref.path, document]),
+  );
   const credits = await Promise.all(
-    records.map(async (record) => {
+    records.map(async (record, index) => {
+      const owner = byPath.get(references[index * 2]?.path ?? "");
+      const project = byPath.get(references[index * 2 + 1]?.path ?? "");
       const path = await publicProjectPath(
         database,
         record.ownerId,
         record.projectId,
         { requirePublicOwner: true },
+        owner && project ? [owner, project] : undefined,
       );
       return path ? credit(record, organization, path) : null;
     }),

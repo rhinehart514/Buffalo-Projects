@@ -164,6 +164,58 @@ export async function requireProjectAccess(
   return project;
 }
 
+/**
+ * Batched form of currentPublicProject for list reads: one getAll for every
+ * distinct owner and Project instead of two reads per record.
+ */
+export async function currentPublicProjects(
+  entries: readonly {
+    readonly reference: ProjectReference;
+    readonly fingerprint: string;
+  }[],
+  database: Firestore = adminDb,
+): Promise<boolean[]> {
+  if (entries.length === 0) {
+    return [];
+  }
+  const ownerRefs = new Map(
+    entries.map(({ reference }) => [
+      reference.ownerId,
+      database.collection("builders").doc(reference.ownerId),
+    ]),
+  );
+  const projectRefs = new Map(
+    entries.map(({ reference }) => [
+      `${reference.ownerId}/${reference.projectId}`,
+      projectDocument(reference.ownerId, reference.projectId, database),
+    ]),
+  );
+  const documents = await database.getAll(
+    ...ownerRefs.values(),
+    ...projectRefs.values(),
+  );
+  const byPath = new Map(
+    documents.map((document) => [document.ref.path, document]),
+  );
+  return entries.map(({ reference, fingerprint }) => {
+    const owner = byPath.get(ownerRefs.get(reference.ownerId)?.path ?? "");
+    const document = byPath.get(
+      projectRefs.get(`${reference.ownerId}/${reference.projectId}`)?.path ??
+        "",
+    );
+    if (!owner?.exists || !document?.exists) {
+      return false;
+    }
+    const project = projectAuthoritySchema.safeParse(document.data());
+    return (
+      !isBuilderAccountDisabled(owner.data() ?? {}) &&
+      project.success &&
+      project.data.privacy === "public" &&
+      projectFingerprint(project.data) === fingerprint
+    );
+  });
+}
+
 /** Every public read checks current source visibility; no CDN stores private authority. */
 export async function currentPublicProject(
   reference: ProjectReference,
