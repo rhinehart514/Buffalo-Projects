@@ -45,6 +45,7 @@ export const JobRemovalReasonSchema = z.enum([
   "failed-liveness-check",
   "absent-from-listing",
   "merged-duplicate",
+  "employer-opt-out",
   "unexplained",
 ]);
 export type JobRemovalReason = z.infer<typeof JobRemovalReasonSchema>;
