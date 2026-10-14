@@ -12,6 +12,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
+import { getIdToken } from "@/lib/getIdToken";
 import { logger } from "@/utils/logger";
 
 type Status =
@@ -53,7 +54,8 @@ const vouchInfoSchema = z.object({
 });
 const vouchSubmitSchema = z.object({
   error: z.string().optional(),
-  reason: z.enum(["expired", "already_submitted"]).optional(),
+  // Other reasons (self_vouch, invalid_submission, ...) show their message.
+  reason: z.string().optional(),
   publicPageUrl: z.string().nullable().optional(),
 });
 
@@ -151,9 +153,18 @@ export function VouchForm({ token }: { token: string }) {
     setStatus("submitting");
 
     try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      // Anonymous vouching is the norm; a signed-in session is sent only so
+      // the server can refuse a Builder vouching for themselves.
+      const idToken = await getIdToken().catch(() => null);
+      if (idToken) {
+        headers["Authorization"] = `Bearer ${idToken}`;
+      }
       const res = await fetch(`/api/vouch/${token}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           authorName: authorName.trim(),
           authorRole: authorRole.trim(),

@@ -70,6 +70,14 @@ vi.mock("@/utils/logger", () => ({
   },
 }));
 
+const { mockVerifyNetworkSubject } = vi.hoisted(() => ({
+  mockVerifyNetworkSubject: vi.fn(),
+}));
+
+vi.mock("@/lib/networkAuth", () => ({
+  verifyNetworkSubject: mockVerifyNetworkSubject,
+}));
+
 import { GET, POST } from "../route";
 
 const params = { params: Promise.resolve({ token: "vouch-token" }) };
@@ -454,6 +462,52 @@ describe("/api/vouch/[token]", () => {
       contribution: "Shipped a useful project.",
       outcome: "The team could verify real progress.",
     });
+  });
+
+  it("refuses a Builder vouching for themselves from their own session", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockVerifyNetworkSubject.mockResolvedValue({ uid: "builder-1" });
+
+    const res = await POST(
+      new Request("http://test.local", {
+        method: "POST",
+        headers: { Authorization: "Bearer self-token" },
+        body: JSON.stringify(validSubmission()),
+      }),
+      params,
+    );
+
+    expect(res.status).toBe(403);
+    await expect(res.json()).resolves.toMatchObject({ reason: "self_vouch" });
+    expect(mockRedeemVouch).not.toHaveBeenCalled();
+  });
+
+  it("lets another signed-in person redeem", async () => {
+    mockGetVouchByToken.mockResolvedValue({
+      id: "vouch-1",
+      builderId: "builder-1",
+      projectId: "project-1",
+      completedAt: null,
+    });
+    mockVerifyNetworkSubject.mockResolvedValue({ uid: "mentor-1" });
+    mockRedeemVouch.mockResolvedValue({ ok: true });
+
+    const res = await POST(
+      new Request("http://test.local", {
+        method: "POST",
+        headers: { Authorization: "Bearer mentor-token" },
+        body: JSON.stringify(validSubmission()),
+      }),
+      params,
+    );
+
+    expect(res.status).toBe(200);
+    expect(mockRedeemVouch).toHaveBeenCalled();
   });
 
   it("stores an omitted role as null instead of an invalid empty string", async () => {

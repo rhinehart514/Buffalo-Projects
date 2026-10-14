@@ -33,6 +33,10 @@ const {
   };
 });
 
+const { mockEnforce } = vi.hoisted(() => ({ mockEnforce: vi.fn() }));
+
+vi.mock("@/lib/rateLimit", () => ({ enforce: mockEnforce }));
+
 vi.mock("nanoid", () => ({ nanoid: vi.fn(() => "vouch-token") }));
 
 vi.mock("@/lib/networkAuth", () => ({
@@ -96,6 +100,7 @@ function makeRawRequest(body: string): Request {
 describe("POST /api/builder/me/vouch-tokens", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockEnforce.mockResolvedValue(null);
     mockAuth.mockResolvedValue(mockUser);
     mockApiKey.mockResolvedValue(null);
     mockResolveEditableProject.mockResolvedValue({
@@ -153,6 +158,49 @@ describe("POST /api/builder/me/vouch-tokens", () => {
         },
       );
     });
+  });
+
+  it("spends the per-Builder daily issuance budget", async () => {
+    mockEnforce.mockResolvedValueOnce(
+      Response.json({ code: "RATE_LIMITED" }, { status: 429 }),
+    );
+
+    const res = await POST(makeRequest({}));
+
+    expect(res.status).toBe(429);
+    expect(mockEnforce).toHaveBeenCalledWith("api.vouch-issue", "builder-1");
+    expect(mockIssueVouchToken).not.toHaveBeenCalled();
+  });
+
+  it("refuses a new link while 50 unredeemed links are outstanding", async () => {
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+    const open = Array.from({ length: 50 }, (_, index) => ({
+      id: `token-${index}`,
+      token: `token-${index}`,
+      projectId: null,
+      note: null,
+      createdAt: null,
+      expiresAt: future,
+      redeemed: false,
+      redeemedAt: null,
+      revoked: false,
+      revokedAt: null,
+    }));
+    mockListOwnerVouchTokens.mockResolvedValueOnce(open);
+
+    const res = await POST(makeRequest({}));
+
+    expect(res.status).toBe(429);
+    expect(mockIssueVouchToken).not.toHaveBeenCalled();
+
+    // Used, revoked, and expired links do not count against the ceiling.
+    mockListOwnerVouchTokens.mockResolvedValueOnce([
+      ...open.slice(0, 47),
+      { ...open[47]!, redeemed: true },
+      { ...open[48]!, revoked: true },
+      { ...open[49]!, expiresAt: new Date(0).toISOString() },
+    ]);
+    expect((await POST(makeRequest({}))).status).toBe(201);
   });
 
   it("creates a project vouch token with the canonical site URL", async () => {

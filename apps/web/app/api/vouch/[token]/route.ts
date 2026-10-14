@@ -2,6 +2,7 @@ import { vouchSubmissionSchema } from "@buffalo/schema";
 import { NextResponse } from "next/server";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { verifyNetworkSubject } from "@/lib/networkAuth";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import { getProjectById } from "@/projects/repository";
 import { getBuilder } from "@/services/domainService";
@@ -142,6 +143,22 @@ export async function POST(request: Request, { params }: Params) {
         },
         { status: 400 },
       );
+    }
+
+    // Redemption stays anonymous. A signed-in caller is checked only so a
+    // Builder cannot vouch for themselves from their own session.
+    if (request.headers.has("Authorization")) {
+      const subject = await verifyNetworkSubject(request);
+      if (subject?.uid === vouch.builderId) {
+        return NextResponse.json(
+          {
+            error:
+              "You can't vouch for your own work. Send this link to someone who saw it.",
+            reason: "self_vouch",
+          },
+          { status: 403 },
+        );
+      }
     }
 
     const submission = vouchSubmissionSchema.safeParse(

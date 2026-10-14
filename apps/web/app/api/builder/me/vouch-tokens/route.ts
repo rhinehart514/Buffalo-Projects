@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { enforce } from "@/lib/rateLimit";
 import { resolveEditableProject } from "@/services/projectService";
 import {
   issueVouchToken,
@@ -14,6 +15,22 @@ import { getSiteUrl } from "@/utils/env";
 
 const DEFAULT_EXPIRY_DAYS = 30;
 const MAX_EXPIRY_DAYS = 90;
+/** Unredeemed, unrevoked, unexpired links one Builder may hold at once. */
+const MAX_OUTSTANDING_VOUCH_TOKENS = 50;
+/** Newest tokens inspected for the outstanding count. */
+const OUTSTANDING_SCAN = 100;
+
+function countOutstanding(
+  tokens: readonly OwnerVouchToken[],
+  now = Date.now(),
+): number {
+  return tokens.filter(
+    (token) =>
+      !token.redeemed &&
+      !token.revoked &&
+      (token.expiresAt === null || Date.parse(token.expiresAt) > now),
+  ).length;
+}
 const VouchTokenRequest = z
   .object({
     note: z.string().trim().max(200).optional(),
@@ -63,6 +80,27 @@ export async function POST(request: Request) {
     return privateJson({ error: "Invalid vouch token request" }, 400);
   }
   const body = parsed.data;
+
+  const limited = await enforce("api.vouch-issue", decoded.uid);
+  if (limited) {
+    return limited;
+  }
+  let outstanding: number;
+  try {
+    outstanding = countOutstanding(
+      await listOwnerVouchTokens(decoded.uid, OUTSTANDING_SCAN),
+    );
+  } catch {
+    return privateJson({ error: "Failed to load vouch tokens" }, 500);
+  }
+  if (outstanding >= MAX_OUTSTANDING_VOUCH_TOKENS) {
+    return privateJson(
+      {
+        error: `You have ${MAX_OUTSTANDING_VOUCH_TOKENS} open vouch links. Revoke some, or wait for them to be used or expire, before creating more.`,
+      },
+      429,
+    );
+  }
 
   let project: { id: string; storageOwnerId: string } | undefined;
   if (body.projectId) {
