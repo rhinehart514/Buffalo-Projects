@@ -76,6 +76,35 @@ export function cohortInterestId(email: string): string {
     .digest("hex")}`;
 }
 
+/**
+ * Confirmation emails per address. The record's ID is an HMAC of the
+ * address, so these counters are per email without storing it in a key.
+ */
+export const MAX_VERIFICATION_SENDS_PER_DAY = 3;
+export const VERIFICATION_RESEND_INTERVAL_MS = 10 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function recentVerificationSends(stored: unknown, nowMs: number): number[] {
+  return Array.isArray(stored)
+    ? stored.filter(
+        (value): value is number =>
+          typeof value === "number" &&
+          Number.isFinite(value) &&
+          value > nowMs - DAY_MS &&
+          value <= nowMs,
+      )
+    : [];
+}
+
+function mayResendVerification(sendTimes: number[], nowMs: number): boolean {
+  return (
+    sendTimes.length < MAX_VERIFICATION_SENDS_PER_DAY &&
+    sendTimes.every(
+      (sentAt) => sentAt <= nowMs - VERIFICATION_RESEND_INTERVAL_MS,
+    )
+  );
+}
+
 export async function submitCohortInterest(
   input: CohortInterestSubmission,
   source: CohortInterestSource = "open_cohorts_landing",
@@ -104,6 +133,7 @@ export async function submitCohortInterest(
     .digest("hex");
 
   const state = await adminDb.runTransaction(async (transaction) => {
+    const nowMs = Date.now();
     const existing = await transaction.get(ref);
     const existingStatus = existing.data()?.["status"] as string | undefined;
     const isNew = !existing.exists;
@@ -125,6 +155,28 @@ export async function submitCohortInterest(
       };
     }
     const now = FieldValue.serverTimestamp();
+    const sendTimes = recentVerificationSends(
+      existing.data()?.["verificationSendTimes"],
+      nowMs,
+    );
+    if (existingStatus === "pending") {
+      // Anyone can submit any address, so a re-submit must not rewrite the
+      // pending record or mint a new planning receipt for it. It may only
+      // resend the confirmation, and only within the per-address budget.
+      const shouldSendVerification = mayResendVerification(sendTimes, nowMs);
+      if (shouldSendVerification) {
+        transaction.update(ref, {
+          verificationSendTimes: [...sendTimes, nowMs],
+          updatedAt: now,
+        });
+      }
+      return {
+        isNew: false,
+        resubscribed: false,
+        verificationRequired: true,
+        shouldSendVerification,
+      };
+    }
 
     transaction.set(
       ref,
@@ -144,6 +196,7 @@ export async function submitCohortInterest(
         communicationConsent: FieldValue.delete(),
         communicationConsentAt: FieldValue.delete(),
         planningTokenHash,
+        verificationSendTimes: [...sendTimes, nowMs],
         updatedAt: now,
         unsubscribedAt: null,
         ...(isNew ? { createdAt: now } : {}),

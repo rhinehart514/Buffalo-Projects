@@ -15,6 +15,7 @@ const {
     status?: string;
     email?: string;
     communicationConsentRequested?: boolean;
+    verificationSendTimes?: number[];
   };
   let existingData: ExistingInterestData | undefined;
   type FakeRef = { id: string };
@@ -222,6 +223,7 @@ describe("incubator interest", () => {
         communicationConsent: "DELETE_FIELD",
         communicationConsentAt: "DELETE_FIELD",
         planningTokenHash: expect.any(String),
+        verificationSendTimes: [expect.any(Number)],
         createdAt: "SERVER_TIMESTAMP",
         updatedAt: "SERVER_TIMESTAMP",
         unsubscribedAt: null,
@@ -231,12 +233,13 @@ describe("incubator interest", () => {
     expect(setSpy.mock.calls[0]?.[1]).not.toHaveProperty("ip");
   });
 
-  it("returns a duplicate result without replacing createdAt", async () => {
-    setExisting(true, "pending");
+  it("resends to a pending address without rewriting its record", async () => {
+    setExisting(true, "pending", { planningTokenHash: "original-receipt" });
 
     const result = await submitCohortInterest({
       email: "builder@example.com",
       communicationConsent: true,
+      exploration: "overwritten by a stranger",
     });
 
     expect(result).toMatchObject({
@@ -246,7 +249,67 @@ describe("incubator interest", () => {
       verificationRequired: true,
       shouldSendVerification: true,
     });
-    expect(setSpy.mock.calls[0]?.[1]).not.toHaveProperty("createdAt");
+    expect(result.ok && result.planningToken).toBeFalsy();
+    expect(setSpy).not.toHaveBeenCalled();
+    expect(updateSpy).toHaveBeenCalledWith(expect.anything(), {
+      verificationSendTimes: [expect.any(Number)],
+      updatedAt: "SERVER_TIMESTAMP",
+    });
+  });
+
+  it("does not resend within ten minutes of the last confirmation email", async () => {
+    setExisting(true, "pending", {
+      verificationSendTimes: [Date.now() - 5 * 60 * 1000],
+    });
+
+    const result = await submitCohortInterest({
+      email: "builder@example.com",
+      communicationConsent: true,
+    });
+
+    expect(result).toMatchObject({ ok: true, shouldSendVerification: false });
+    expect(updateSpy).not.toHaveBeenCalled();
+  });
+
+  it("sends at most three confirmation emails per address per day", async () => {
+    const hour = 60 * 60 * 1000;
+    setExisting(true, "pending", {
+      verificationSendTimes: [
+        Date.now() - 25 * hour,
+        Date.now() - 3 * hour,
+        Date.now() - 2 * hour,
+        Date.now() - hour,
+      ],
+    });
+
+    const result = await submitCohortInterest({
+      email: "builder@example.com",
+      communicationConsent: true,
+    });
+
+    expect(result).toMatchObject({ ok: true, shouldSendVerification: false });
+    expect(updateSpy).not.toHaveBeenCalled();
+
+    setExisting(true, "pending", {
+      verificationSendTimes: [Date.now() - 25 * hour, Date.now() - hour],
+    });
+    await expect(
+      submitCohortInterest({
+        email: "builder@example.com",
+        communicationConsent: true,
+      }),
+    ).resolves.toMatchObject({ shouldSendVerification: true });
+  });
+
+  it("records the first confirmation send on a new record", async () => {
+    await submitCohortInterest({
+      email: "builder@example.com",
+      communicationConsent: true,
+    });
+    expect(setSpy.mock.calls[0]?.[1]).toMatchObject({
+      verificationSendTimes: [expect.any(Number)],
+    });
+    expect(setSpy.mock.calls[0]?.[1]).toHaveProperty("createdAt");
   });
 
   it("preserves the unsubscribe suppression record on public submit", async () => {
