@@ -40,7 +40,13 @@ export async function POST(request: Request) {
   try {
     const token = await mintWebhookToken(decoded.uid);
     const url = `${getSiteUrl()}/api/webhook/inbound/${token}`;
-    return NextResponse.json({ url });
+    // Senders that can set headers should prefer `endpoint` with
+    // `Authorization: Bearer <token>`, which keeps the token out of URLs.
+    return NextResponse.json({
+      url,
+      endpoint: `${getSiteUrl()}/api/webhook/inbound`,
+      token,
+    });
   } catch (err) {
     logger.error("webhook token mint failed", err);
     return NextResponse.json(
