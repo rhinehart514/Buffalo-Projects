@@ -39,7 +39,7 @@ export default function AiEventsBuffaloGuide() {
         },
         {
           question: "Does Buffalo Projects run every listed event?",
-          answer: `No. External events remain independently hosted and are labeled with their actual organizer. ${OPEN_COHORT_INTEREST.planningWindow} for our startup and business leader cohorts, meeting ${WEEKLY_MEETING_TIME}.`,
+          answer: `No. External events remain independently hosted and are labeled with their actual organizer. Our startup and business leader cohorts meet ${WEEKLY_MEETING_TIME} at ${OPEN_COHORT_INTEREST.place}.`,
         },
       ]}
       sources={[

@@ -10,6 +10,7 @@ import { CohortsIllustration } from "./CohortsIllustration";
 import styles from "./MapIntroduction.module.css";
 import { OrganizationIllustration } from "./OrganizationIllustration";
 
+import { NextNightDate } from "@/components/public/cohort/NextNightDate";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { ArrowRight, X } from "@/icons";
@@ -164,12 +165,12 @@ export function MapIntroduction({
                     a business with peers. No selling.
                   </p>
                   <p>
-                    First cohorts start October 13, 2026. Open houses begin in
-                    late September. We’ll email details October 6; meeting times
-                    will be confirmed separately.
+                    Cohorts meet every Tuesday, 6–9 pm, at 469 Franklin. Free;
+                    just come.
+                    <NextNightDate />
                   </p>
                   <p>
-                    Date doesn’t work? Sign up to hear about groups on other
+                    Tuesdays don’t work? Sign up to hear about groups on other
                     days too.
                   </p>
                   <Button variant="ghost" size="content" onClick={onCohorts}>
@@ -187,7 +188,7 @@ export function MapIntroduction({
                       Sign up for cohorts <ArrowRight aria-hidden />
                     </Button>
                     <p className={styles["signupNote"]}>
-                      Starts October 13. Other days are being planned.
+                      Every Tuesday, 6–9 pm. Other days are being planned.
                     </p>
                   </>
                 )}

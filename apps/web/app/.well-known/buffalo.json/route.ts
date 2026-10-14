@@ -19,7 +19,7 @@ const PUBLIC_FACTS = {
     cohorts:
       "Cohorts are private-first groups whose participants choose to continue together. They may meet virtually and later request a Space. Only authorized public summaries are exposed, and no cohort is active.",
     open_cohort:
-      "The /open-cohort form records interest in a planned free, in-person working room at 469 Franklin Makerspace, a separate initiative. The first cohorts start October 13, 2026. Cohorts meet Tuesdays, 6–9 pm. Capacity and other operating details are not confirmed. Interest does not create a Cohort, membership, application, selection decision, or confirmed seat.",
+      "Free, in-person startup and business leader cohorts meet every Tuesday, 6–9 pm, at 469 Franklin Makerspace, a separate initiative. No registration is needed to attend. The /open-cohort form records interest for updates; it does not create a Cohort, membership, application, selection decision, or confirmed seat.",
     accounts_and_management:
       "People authenticate individually when they need account recovery, repeated private access, or authority to manage a resource. /manage shows only resources covered by a current grant. Organizations, Spaces, and Cohorts are not account types or shared logins. A management identity does not create a Builder, handle, profile, or Project.",
     public_mcp:

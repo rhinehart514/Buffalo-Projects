@@ -10,7 +10,6 @@ import { ESSAY } from "./why/essay";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { flapDate, monthDay, nightTime, nextNight } from "@/incubator/night";
-import { openingNightPhase } from "@/incubator/openingNight";
 import {
   WEEKLY_COHORT_NIGHT,
   buffaloToday,
@@ -21,7 +20,7 @@ import { serializeJsonLd } from "@/lib/jsonLd";
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Buffalo Founder & Builder Cohorts: Tuesdays | Buffalo Projects";
 const DESCRIPTION =
-  "Free Tuesday cohorts in Buffalo for founders, project builders, and business leaders. Starting October 13, 2026, 6–9 pm at 469 Franklin. Bring work or an idea.";
+  "Free Tuesday cohorts in Buffalo for founders, project builders, and business leaders. Every Tuesday, 6–9 pm at 469 Franklin. Bring work or an idea.";
 
 export const revalidate = 3600;
 
@@ -47,8 +46,6 @@ export const metadata: Metadata = {
 };
 
 const NIGHTS_SHOWN = 8;
-const OPEN_HOUSE_PATH = `${WEEKLY_COHORT_NIGHT.path}/open-house`;
-
 const { hours, place, address, day, cost } = WEEKLY_COHORT_NIGHT;
 
 const FAQ_JSON_LD = {
@@ -142,12 +139,6 @@ export default function October13Page() {
                   Add to calendar
                 </ButtonLink>
               </div>
-              {openingNightPhase() && (
-                <Link className={styles["textLink"]} href={OPEN_HOUSE_PATH}>
-                  Opening night open house: schedule and parking{" "}
-                  <span aria-hidden="true">→</span>
-                </Link>
-              )}
             </div>
           </div>
         </div>

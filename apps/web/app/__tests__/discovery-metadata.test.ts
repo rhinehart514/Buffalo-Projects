@@ -242,7 +242,8 @@ describe("public discovery metadata", () => {
     );
     expect(machineText).toContain("469 Franklin Makerspace");
     expect(machineText).toContain("a separate initiative");
-    expect(machineText).toContain("operating details are not confirmed");
+    expect(machineText).toContain("every Tuesday, 6–9 pm");
+    expect(machineText).not.toMatch(/October 13|October 6/u);
     expect(machineText).toContain(
       "Signed-in people can develop private Projects",
     );

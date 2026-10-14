@@ -39,7 +39,7 @@ export default function LearnAiBuffaloGuide() {
     <GuidePage
       eyebrow="Buffalo AI guide / Beginner learning"
       title={TITLE}
-      answer={`A beginner in Buffalo can follow independently hosted AI meetups and check University at Buffalo AI events. Check the organizer’s current audience, prerequisites, and dates. Buffalo Projects also has planned cohorts for startup people and business leaders; they are not scheduled AI classes.`}
+      answer={`A beginner in Buffalo can follow independently hosted AI meetups and check University at Buffalo AI events. Check the organizer’s current audience, prerequisites, and dates. Buffalo Projects also has weekly cohorts for startup people and business leaders; they are not scheduled AI classes.`}
       path="/guides/learn-ai-buffalo"
       reviewed="August 24, 2026"
       reviewedAt="2026-08-24"
@@ -48,7 +48,7 @@ export default function LearnAiBuffaloGuide() {
         {
           label: "Buffalo Projects cohort interest",
           href: "/cohorts/interest",
-          note: "startup and business leader groups starting October 13, 2026",
+          note: "startup and business leader groups meeting every Tuesday",
         },
         {
           label: "Buffalo and WNY events calendar",
@@ -73,10 +73,9 @@ export default function LearnAiBuffaloGuide() {
           Start with the kind of room you want
         </h2>
         <p className="mt-4">
-          Buffalo Projects is planning in-person cohorts at 469 Franklin for
+          Buffalo Projects runs free in-person cohorts at 469 Franklin for
           startup people and business leaders to work through challenges
-          together. Cohorts start October 13, 2026 and meet{" "}
-          {WEEKLY_MEETING_TIME}; participation will be confirmed separately.
+          together. Cohorts meet {WEEKLY_MEETING_TIME}; just come.
         </p>
         <p className="mt-4">
           Independently hosted meetups and university events may offer talks,

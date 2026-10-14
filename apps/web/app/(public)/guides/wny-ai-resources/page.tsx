@@ -40,7 +40,7 @@ export default function WnyAiResourcesGuide() {
         },
         {
           question: "Are Buffalo Projects cohort meeting dates available?",
-          answer: `${OPEN_COHORT_INTEREST.planningWindow} for the startup and business leader cohorts at ${OPEN_COHORT_INTEREST.place}, meeting ${WEEKLY_MEETING_TIME}. Participation will be confirmed separately.`,
+          answer: `Startup and business leader cohorts meet ${WEEKLY_MEETING_TIME} at ${OPEN_COHORT_INTEREST.place}. Free; just come.`,
         },
       ]}
       sources={[

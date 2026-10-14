@@ -6,12 +6,13 @@ import { CohortInterestForm } from "../../_components/CohortInterestForm";
 
 import styles from "./CohortSignup.module.css";
 
+import { NextNightDate } from "@/components/public/cohort/NextNightDate";
 import { isCohortInterestEnabled } from "@/incubator/interestAvailability";
 
 export const metadata: Metadata = {
   title: { absolute: "Register interest in Cohorts | Buffalo Projects" },
   description:
-    "Buffalo Projects cohorts start October 13, 2026 at 469 Franklin. Open houses begin in late September; dates and times to be announced.",
+    "Buffalo Projects cohorts meet every Tuesday, 6–9 pm, at 469 Franklin. Free; just come. Register interest for updates.",
   alternates: { canonical: "/cohorts/interest" },
 };
 
@@ -33,17 +34,15 @@ export default async function CohortSignupPage({
         <h1 className={styles["title"]}>Find your people.</h1>
         <div className={styles["intro"]}>
           <p>
-            Our first in-person cohorts at{" "}
-            <Link href="/spaces/469-franklin">469 Franklin</Link>, starting{" "}
-            <time dateTime="2026-10-13">October 13, 2026</time>. Bring a
+            In-person cohorts every Tuesday, 6–9 pm, at{" "}
+            <Link href="/spaces/469-franklin">469 Franklin</Link>. Bring a
             challenge to work through together. Groups form around interests and
             availability; more than one group can form for each audience. No
             selling.
           </p>
           <p>
-            Open houses begin in late September. Come use the space and meet the
-            people building here. Dates and times to be announced. We’ll email
-            registrants on October 6 with details for October 13.
+            Free; just come.
+            <NextNightDate /> Register interest to hear about new groups.
           </p>
         </div>
       </header>

@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import styles from "./CohortsIntroduction.module.css";
 import { Sketch } from "./OrganizationIllustration";
 
+import { NextNightDate } from "@/components/public/cohort/NextNightDate";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeft, ArrowRight } from "@/icons";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
@@ -118,9 +119,8 @@ export function CohortsIntroduction({
           ))}
         </ul>
         <p className={styles["planning"]}>
-          Our first cohorts start October 13, 2026. Open houses at 469 Franklin
-          begin in late September; dates and times to be announced. Details go
-          to registrants October 6.
+          Cohorts meet every Tuesday, 6–9 pm, at 469 Franklin. Free; just come.
+          <NextNightDate />
         </p>
         <p className={styles["planning"]}>{OPEN_COHORT_INTEREST.otherDays}</p>
       </section>
