@@ -180,14 +180,16 @@ describe("discovery MCP project responses", () => {
 
   it("returns only the consented discovery projection for a builder", async () => {
     vi.mocked(getDiscoveryBuilderProfileByHandle).mockResolvedValue({
-      id: "builder-1",
-      handle: "alice",
-      name: "Alice",
-      oneLiner: "Consented summary",
-      school: null,
-      graduationYear: null,
-      location: null,
-      skills: [],
+      builderId: "builder-1",
+      profile: {
+        handle: "alice",
+        name: "Alice",
+        oneLiner: "Consented summary",
+        school: null,
+        graduationYear: null,
+        location: null,
+        skills: [],
+      },
     } as never);
     vi.mocked(getBuilder).mockResolvedValue({
       uid: "builder-1",
@@ -280,14 +282,16 @@ describe("discovery MCP project responses", () => {
       handle: "alice",
     } as never);
     vi.mocked(getDiscoveryBuilderProfileByHandle).mockResolvedValue({
-      id: "builder-1",
-      handle: "alice",
-      name: "Alice",
-      oneLiner: "Building useful tools",
-      school: "UB",
-      graduationYear: 2026,
-      location: "Buffalo",
-      skills: ["TypeScript"],
+      builderId: "builder-1",
+      profile: {
+        handle: "alice",
+        name: "Alice",
+        oneLiner: "Building useful tools",
+        school: "UB",
+        graduationYear: 2026,
+        location: "Buffalo",
+        skills: ["TypeScript"],
+      },
     } as never);
     vi.mocked(getWorkEntries).mockResolvedValue([] as never);
     vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
@@ -323,11 +327,48 @@ describe("discovery MCP project responses", () => {
     );
   });
 
+  it("leaves agent-drafted work out of project milestones", async () => {
+    vi.mocked(getProjectById).mockResolvedValue(publicProject as never);
+    vi.mocked(getDiscoveryBuilderProfileByHandle).mockResolvedValue({
+      builderId: "builder-1",
+      profile: { handle: "alice", name: "Alice" },
+    } as never);
+    vi.mocked(getVouchesForBuilder).mockResolvedValue([]);
+    vi.mocked(getWorkEntries).mockResolvedValue([
+      {
+        title: "Kept",
+        narrative: { shipped: "Shipped onboarding" },
+        occurredAt: new Date("2026-10-01T00:00:00.000Z"),
+        source: "manual",
+      },
+      {
+        title: "Draft",
+        narrative: { shipped: "AGENT_DRAFT_SENTINEL" },
+        occurredAt: new Date("2026-10-02T00:00:00.000Z"),
+        source: "agent",
+        agentDrafted: true,
+      },
+    ] as never);
+
+    const result = await callDiscoveryMcpTool(identity, "get_project", {
+      handle: "alice",
+      projectId: "project-1",
+    });
+
+    expect(result).toMatchObject({
+      topMilestones: [{ title: "Shipped onboarding" }],
+    });
+    expect(JSON.stringify(result)).not.toContain("AGENT_DRAFT_SENTINEL");
+    expect(JSON.stringify(result)).not.toContain("builder-1");
+  });
+
   it("does not return a project hidden from the builder's public record", async () => {
     vi.mocked(getDiscoveryBuilderProfileByHandle).mockResolvedValue({
-      id: "builder-1",
-      handle: "alice",
-      name: "Alice",
+      builderId: "builder-1",
+      profile: {
+        handle: "alice",
+        name: "Alice",
+      },
     } as never);
     vi.mocked(getBuilder).mockResolvedValue({
       uid: "builder-1",

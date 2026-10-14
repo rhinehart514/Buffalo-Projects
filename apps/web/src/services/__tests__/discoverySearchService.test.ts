@@ -410,7 +410,10 @@ describe("discoverySearchService compatibility boundary", () => {
     );
     await expect(
       getDiscoveryBuilderProfileByHandle(" Jane ", "accelerator"),
-    ).resolves.toMatchObject({ id: "builder-1", handle: "jane" });
+    ).resolves.toMatchObject({
+      builderId: "builder-1",
+      profile: { handle: "jane" },
+    });
     expect(getBuilderByHandle).toHaveBeenCalledWith("jane", {
       includePrivate: true,
     });

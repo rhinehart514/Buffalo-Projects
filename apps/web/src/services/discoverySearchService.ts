@@ -118,8 +118,8 @@ export interface SearchBuildersInput extends DiscoveryParsedFilters {
 
 export interface DiscoverySearchResult {
   total: number;
+  /** Organization-facing rows: identified by public handle, never storage uid. */
   builders: Array<{
-    id: string;
     handle: string;
     name: string;
     oneLiner?: string | null;
@@ -140,6 +140,16 @@ export interface DiscoverySearchResult {
 }
 
 export type DiscoveryBuilderProfile = DiscoverySearchResult["builders"][number];
+
+/**
+ * A consented Builder resolved for server-side reads. `builderId` is the
+ * storage uid used for follow-up queries and must never be returned to an
+ * organization; `profile` is the organization-facing projection.
+ */
+export interface DiscoveryBuilderSubject {
+  readonly builderId: string;
+  readonly profile: DiscoveryBuilderProfile;
+}
 
 function uniq(values: Array<string | undefined | null>): string[] {
   return Array.from(
@@ -823,7 +833,6 @@ export async function searchBuildersForDiscovery(
     total: filtered.length,
     parsedFilters,
     builders: filtered.slice(offset, offset + limit).map((index) => ({
-      id: index.builderId,
       handle: index.handle,
       name: index.name,
       oneLiner: index.oneLiner,
@@ -846,7 +855,7 @@ export async function searchBuildersForDiscovery(
 export async function getDiscoveryBuilderProfileByHandle(
   handle: string,
   orgType: DiscoveryOrgType = "recruiter",
-): Promise<DiscoveryBuilderProfile | null> {
+): Promise<DiscoveryBuilderSubject | null> {
   const normalizedHandle = handle.trim().toLowerCase();
   if (!normalizedHandle) {
     return null;
@@ -866,21 +875,23 @@ export async function getDiscoveryBuilderProfileByHandle(
     return null;
   }
   return {
-    id: index.builderId,
-    handle: index.handle,
-    name: index.name,
-    oneLiner: index.oneLiner,
-    avatarUrl: index.avatarUrl,
-    school: index.school,
-    schoolSlug: index.schoolSlug ?? null,
-    region: index.region ?? null,
-    graduationYear: index.graduationYear,
-    location: index.location,
-    skills: index.skills.slice(0, 12),
-    projectCount: index.publicProjectCount,
-    vouchCount: index.vouchCount,
-    matchReasons: ["Consented to discovery for your organization type"],
-    evidenceTypes: index.evidenceTypes,
-    projects: index.projects,
+    builderId: index.builderId,
+    profile: {
+      handle: index.handle,
+      name: index.name,
+      oneLiner: index.oneLiner,
+      avatarUrl: index.avatarUrl,
+      school: index.school,
+      schoolSlug: index.schoolSlug ?? null,
+      region: index.region ?? null,
+      graduationYear: index.graduationYear,
+      location: index.location,
+      skills: index.skills.slice(0, 12),
+      projectCount: index.publicProjectCount,
+      vouchCount: index.vouchCount,
+      matchReasons: ["Consented to discovery for your organization type"],
+      evidenceTypes: index.evidenceTypes,
+      projects: index.projects,
+    },
   };
 }

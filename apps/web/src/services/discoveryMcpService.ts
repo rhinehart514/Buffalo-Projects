@@ -299,20 +299,21 @@ export async function callDiscoveryMcpTool(
 
   if (name === "get_builder") {
     const input = getBuilderInputSchema.parse(args ?? {});
-    const profile = await getDiscoveryBuilderProfileByHandle(
+    const subject = await getDiscoveryBuilderProfileByHandle(
       input.handle,
       orgType,
     );
-    if (!profile) {
+    if (!subject) {
       throw new Error("Builder not found or not discoverable for this org.");
     }
+    const { builderId, profile } = subject;
 
     const [projects, vouches] = await Promise.all([
-      getBuilderProjects(profile.id),
-      getVouchesForBuilder(profile.id),
+      getBuilderProjects(builderId),
+      getVouchesForBuilder(builderId),
     ]);
     const publicProjects = projects.filter((project) =>
-      isPublicProjectForBuilder(project, profile.id),
+      isPublicProjectForBuilder(project, builderId),
     );
     const publicVouches = filterVouchesToDiscoveryScope(
       vouches,
@@ -346,38 +347,40 @@ export async function callDiscoveryMcpTool(
 
   if (name === "get_project") {
     const input = getProjectInputSchema.parse(args ?? {});
-    let profile = input.handle
+    let subject = input.handle
       ? await getDiscoveryBuilderProfileByHandle(input.handle, orgType)
       : null;
 
     // Preserve already-issued clients without keeping the raw storage id in
     // the advertised contract or any response. The id is resolved immediately
     // back to the Builder's current public handle and current consent.
-    if (!profile && input.builderId) {
+    if (!subject && input.builderId) {
       const legacyBuilder = await getBuilder(input.builderId);
       if (legacyBuilder?.handle) {
-        const legacyProfile = await getDiscoveryBuilderProfileByHandle(
+        const legacySubject = await getDiscoveryBuilderProfileByHandle(
           legacyBuilder.handle,
           orgType,
         );
-        profile = legacyProfile?.id === input.builderId ? legacyProfile : null;
+        subject =
+          legacySubject?.builderId === input.builderId ? legacySubject : null;
       }
     }
-    if (!profile) {
+    if (!subject) {
       throw new Error("Builder not found or not discoverable for this org.");
     }
+    const { builderId } = subject;
 
-    const project = await getProjectById(profile.id, input.projectId);
-    if (!project || !isPublicProjectForBuilder(project, profile.id)) {
+    const project = await getProjectById(builderId, input.projectId);
+    if (!project || !isPublicProjectForBuilder(project, builderId)) {
       throw new Error("Project not found or not public.");
     }
 
     const [workEntries, vouches] = await Promise.all([
-      getWorkEntries(profile.id, {
+      getWorkEntries(builderId, {
         projectId: project.id,
         publicOnly: true,
       }),
-      getVouchesForBuilder(profile.id),
+      getVouchesForBuilder(builderId),
     ]);
     const projectVouches = vouches.filter(
       (vouch) => vouch.projectId === project.id,
@@ -388,8 +391,9 @@ export async function callDiscoveryMcpTool(
       evidence: projectEvidence(project, projectVouches.length),
       // Milestone-grade entries are work entries carrying a narrative (storage
       // convergence). Surface those as the project's top updates for agents.
+      // Agent-drafted entries await the Builder's approval; never surface them.
       topMilestones: workEntries
-        .filter((entry) => entry.narrative)
+        .filter((entry) => entry.narrative && entry.agentDrafted !== true)
         .slice(0, 5)
         .map((entry) => ({
           title: entry.narrative?.shipped || entry.title,
