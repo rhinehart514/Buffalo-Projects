@@ -7,8 +7,10 @@ import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
+import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { enforce } from "@/lib/rateLimit";
 import { getBuilderProjects } from "@/projects/repository";
 import {
   createProject,
@@ -49,6 +51,10 @@ export async function POST(request: Request) {
     (await verifyApiKey(request));
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const limited = await enforce("api.write", decoded.uid);
+  if (limited) {
+    return limited;
   }
 
   try {
@@ -118,6 +124,9 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (err) {
+    if (err instanceof BuilderCapError) {
+      return builderCapResponse(err);
+    }
     if (err instanceof ZodError) {
       return NextResponse.json(
         { error: "Invalid project data" },

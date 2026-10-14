@@ -27,6 +27,7 @@ import { nanoid } from "nanoid";
 import { z } from "zod";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { BuilderCapError, MAX_PROJECTS_PER_BUILDER } from "@/lib/builderCaps";
 import { encryptField, decryptField } from "@/lib/tokenEncryption";
 import {
   ProjectLifecycleConflictError,
@@ -218,6 +219,9 @@ export function createProjectService(
     // Get current project count for ordering. A caller may override with an
     // explicit rank within a curation tier.
     const existing = await projectCollection(builderId).count().get();
+    if (existing.data().count >= MAX_PROJECTS_PER_BUILDER) {
+      throw new BuilderCapError("projects", MAX_PROJECTS_PER_BUILDER);
+    }
     const order =
       typeof input.order === "number" && input.order >= 0
         ? input.order

@@ -688,6 +688,19 @@ describe("createProject", () => {
     );
   });
 
+  it("refuses a new Project once the Builder holds 200", async () => {
+    const original = mockCountRef.get;
+    mockCountRef.get = async () => ({ data: () => ({ count: 200 }) });
+    try {
+      await expect(
+        createProject("builder-1", { title: "Two hundred and first" }),
+      ).rejects.toMatchObject({ name: "BuilderCapError", cap: 200 });
+      expect(mockDocRef.set).not.toHaveBeenCalled();
+    } finally {
+      mockCountRef.get = original;
+    }
+  });
+
   it("honors an explicit nonnegative order", async () => {
     await createProject("builder-1", {
       title: "Pinned project",

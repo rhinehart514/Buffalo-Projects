@@ -19,6 +19,7 @@ import {
 } from "@/cohorts/contracts";
 import { hasExactCohortScopes, isGrantActive } from "@/cohorts/policy";
 import { nextScheduledMeeting } from "@/cohorts/repository";
+import { enforce } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -84,6 +85,13 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (!hasVerifiedEmail(subject)) {
     return unverifiedEmailResponse("creating a cohort");
+  }
+  // Burst limit, then a daily creation budget: forming a cohort is rare.
+  const limited =
+    (await enforce("api.write", subject.uid)) ??
+    (await enforce("api.cohort-create", subject.uid));
+  if (limited) {
+    return limited;
   }
 
   try {

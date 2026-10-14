@@ -19,8 +19,15 @@ vi.mock("@/services/workEntryService", async (importOriginal) => ({
 }));
 vi.mock("@/services/domainService", () => ({ getBuilder: vi.fn() }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
+vi.mock("@/lib/rateLimit", () => ({ enforce: vi.fn(async () => null) }));
+vi.mock("@/lib/builderCaps", async (importOriginal) => ({
+  ...(await importOriginal<typeof BuilderCaps>()),
+  assertWorkEntryCapacity: vi.fn(async () => undefined),
+}));
 
 import { GET, POST } from "../route";
+import * as BuilderCaps from "@/lib/builderCaps";
+import { enforce } from "@/lib/rateLimit";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { scheduleSkillRefresh } from "@/projects/skills/server";
@@ -154,6 +161,36 @@ describe("POST /api/builder/work-entries — actor attribution", () => {
       id: "work-1",
     } as never);
     vi.mocked(getBuilder).mockResolvedValue({ handle: "ada" } as never);
+  });
+
+  it("spends the per-Builder write budget before creating", async () => {
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(builder as never);
+    vi.mocked(enforce).mockResolvedValueOnce(
+      Response.json({ code: "RATE_LIMITED" }, { status: 429 }) as never,
+    );
+
+    const res = await POST(request({ title: "Spam" }));
+
+    expect(res.status).toBe(429);
+    expect(enforce).toHaveBeenCalledWith("api.write", "builder-1");
+    expect(createManualWorkEntry).not.toHaveBeenCalled();
+  });
+
+  it("refuses a new entry at the 5,000-entry cap with a clear error", async () => {
+    vi.mocked(verifyBuilderSubject).mockResolvedValue(builder as never);
+    vi.mocked(BuilderCaps.assertWorkEntryCapacity).mockRejectedValueOnce(
+      new BuilderCaps.BuilderCapError("work entries", 5_000),
+    );
+
+    const res = await POST(request({ title: "One more" }));
+
+    expect(res.status).toBe(409);
+    await expect(res.json()).resolves.toMatchObject({
+      code: "BUILDER_CAP_REACHED",
+      cap: 5_000,
+      error: expect.stringContaining("5,000 work entries"),
+    });
+    expect(createManualWorkEntry).not.toHaveBeenCalled();
   });
 
   it("honors source 'cli' from an API-key (integration) caller", async () => {

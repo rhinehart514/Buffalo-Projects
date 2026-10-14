@@ -13,8 +13,12 @@ vi.mock("@/services/projectService", () => ({
   createProject: vi.fn(),
 }));
 
+vi.mock("@/lib/rateLimit", () => ({ enforce: vi.fn(async () => null) }));
+
 import { POST } from "../route";
+import { BuilderCapError } from "@/lib/builderCaps";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { enforce } from "@/lib/rateLimit";
 import { createProject, getProjects } from "@/services/projectService";
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
@@ -42,6 +46,45 @@ describe("POST /api/builder/projects/github-import", () => {
       privacy: "private",
       githubRepoUrl: "https://github.com/acme/launch-kit",
     } as any);
+  });
+
+  it("spends the per-Builder write budget before importing", async () => {
+    vi.mocked(enforce).mockResolvedValueOnce(
+      Response.json({ code: "RATE_LIMITED" }, { status: 429 }) as never,
+    );
+    const res = await POST(
+      makePostRequest({
+        repos: [{ name: "a", url: "https://github.com/acme/a" }],
+      }),
+    );
+    expect(res.status).toBe(429);
+    expect(enforce).toHaveBeenCalledWith("api.write", "builder-1");
+    expect(createProject).not.toHaveBeenCalled();
+  });
+
+  it("stops at the project cap and reports what was imported", async () => {
+    vi.mocked(createProject)
+      .mockResolvedValueOnce({ id: "project-a" } as any)
+      .mockRejectedValueOnce(new BuilderCapError("projects", 200));
+    const repos = [
+      { name: "a", url: "https://github.com/acme/a" },
+      { name: "b", url: "https://github.com/acme/b" },
+      { name: "c", url: "https://github.com/acme/c" },
+    ];
+
+    const partial = await POST(makePostRequest({ repos }));
+    expect(partial.status).toBe(201);
+    await expect(partial.json()).resolves.toMatchObject({
+      imported: 1,
+      capReached: true,
+    });
+    expect(createProject).toHaveBeenCalledTimes(2);
+
+    vi.mocked(createProject).mockRejectedValueOnce(
+      new BuilderCapError("projects", 200),
+    );
+    const none = await POST(makePostRequest({ repos }));
+    expect(none.status).toBe(409);
   });
 
   it("imports GitHub repos as private projects for review before publishing", async () => {

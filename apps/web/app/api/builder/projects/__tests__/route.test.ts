@@ -30,8 +30,12 @@ vi.mock("@/utils/slugGenerator", () => ({
   withRandomSuffix: vi.fn((value: string) => `${value}-abc123`),
 }));
 
+vi.mock("@/lib/rateLimit", () => ({ enforce: vi.fn(async () => null) }));
+
 import { verifyApiKey } from "@/lib/apiKeyAuth";
+import { BuilderCapError } from "@/lib/builderCaps";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { enforce } from "@/lib/rateLimit";
 import * as projectRepository from "@/projects/repository";
 import {
   createProject,
@@ -153,6 +157,33 @@ describe("POST /api/builder/projects", () => {
     vi.mocked(createProject).mockResolvedValue(
       projectFixture({ slug: "proof-profile-abc123" }) as any,
     );
+  });
+
+  it("spends the per-Builder write budget before creating", async () => {
+    vi.mocked(enforce).mockResolvedValueOnce(
+      Response.json({ code: "RATE_LIMITED" }, { status: 429 }) as never,
+    );
+
+    const res = await POST(makePostRequest({ title: "Spam" }));
+
+    expect(res.status).toBe(429);
+    expect(enforce).toHaveBeenCalledWith("api.write", "builder-1");
+    expect(createProject).not.toHaveBeenCalled();
+  });
+
+  it("answers a clear 409 at the 200-project cap", async () => {
+    vi.mocked(createProject).mockRejectedValueOnce(
+      new BuilderCapError("projects", 200),
+    );
+
+    const res = await POST(makePostRequest({ title: "One more" }));
+
+    expect(res.status).toBe(409);
+    await expect(res.json()).resolves.toMatchObject({
+      code: "BUILDER_CAP_REACHED",
+      cap: 200,
+      error: expect.stringContaining("200 projects"),
+    });
   });
 
   it("creates a private project with a generated slug by default", async () => {

@@ -43,6 +43,9 @@ vi.mock("@/cohorts/capabilities", () => ({
   createCohort: createCohortSpy,
 }));
 
+const { enforceSpy } = vi.hoisted(() => ({ enforceSpy: vi.fn() }));
+vi.mock("@/lib/rateLimit", () => ({ enforce: enforceSpy }));
+
 import { POST as requestCohortSpace } from "../[cohortId]/space-requests/route";
 import { GET, POST } from "../route";
 
@@ -69,6 +72,7 @@ function request(body?: unknown): Request {
 describe("/api/manage/cohorts", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    enforceSpy.mockResolvedValue(null);
     verifySubjectSpy.mockResolvedValue(subject);
     listCohortsSpy.mockResolvedValue([]);
     listGrantsSpy.mockResolvedValue([]);
@@ -169,6 +173,25 @@ describe("/api/manage/cohorts", () => {
     );
 
     expect(response.status).toBe(403);
+  });
+
+  it("spends the write and daily creation budgets before creating", async () => {
+    enforceSpy
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(
+        Response.json({ code: "RATE_LIMITED" }, { status: 429 }),
+      );
+
+    const response = await POST(
+      request({ schemaVersion: 1, name: "A Cohort" }),
+    );
+
+    expect(response.status).toBe(429);
+    expect(enforceSpy.mock.calls).toEqual([
+      ["api.write", "subject-1"],
+      ["api.cohort-create", "subject-1"],
+    ]);
+    expect(createCohortSpy).not.toHaveBeenCalled();
   });
 
   it("creates a private Cohort using the authenticated subject, without Builder fields", async () => {

@@ -2,7 +2,13 @@ import { NextResponse } from "next/server";
 import { z, ZodError } from "zod";
 
 import { verifyApiKey } from "@/lib/apiKeyAuth";
+import {
+  assertWorkEntryCapacity,
+  BuilderCapError,
+  builderCapResponse,
+} from "@/lib/builderCaps";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { enforce } from "@/lib/rateLimit";
 import { scheduleSkillRefresh } from "@/projects/skills/server";
 import { getBuilder } from "@/services/domainService";
 import {
@@ -109,6 +115,10 @@ export async function POST(request: Request) {
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const limited = await enforce("api.write", decoded.uid);
+  if (limited) {
+    return limited;
+  }
 
   let body;
   try {
@@ -159,6 +169,7 @@ export async function POST(request: Request) {
   );
 
   try {
+    await assertWorkEntryCapacity(decoded.uid);
     const entry = await createManualWorkEntry(decoded.uid, {
       title: body.title,
       projectId: body.projectId,
@@ -185,6 +196,9 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (err) {
+    if (err instanceof BuilderCapError) {
+      return builderCapResponse(err);
+    }
     if (err instanceof WorkEntryAccessError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
     }

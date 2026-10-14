@@ -2,7 +2,9 @@ import { projectCreateInputSchema } from "@buffalo/schema";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { enforce } from "@/lib/rateLimit";
 import { getBuilder } from "@/services/domainService";
 import { getProjects, createProject } from "@/services/projectService";
 
@@ -60,6 +62,10 @@ export async function POST(request: Request) {
   if (!decoded) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const limited = await enforce("api.write", decoded.uid);
+  if (limited) {
+    return limited;
+  }
 
   const parsed = z
     .object({
@@ -116,18 +122,34 @@ export async function POST(request: Request) {
   );
 
   const created = [];
+  let capReached: BuilderCapError | null = null;
   for (const input of inputs.data) {
     const url = input.githubRepoUrl!;
     const key = url.replace(/\/$/, "").toLowerCase();
     if (importedUrls.has(key)) {
       continue;
     }
-    created.push(await createProject(decoded.uid, input));
+    try {
+      created.push(await createProject(decoded.uid, input));
+    } catch (error) {
+      if (!(error instanceof BuilderCapError)) {
+        throw error;
+      }
+      capReached = error;
+      break;
+    }
     importedUrls.add(key);
   }
 
+  if (capReached && created.length === 0) {
+    return builderCapResponse(capReached);
+  }
   return NextResponse.json(
-    { projects: created, imported: created.length },
+    {
+      projects: created,
+      imported: created.length,
+      ...(capReached ? { error: capReached.message, capReached: true } : {}),
+    },
     { status: 201 },
   );
 }
