@@ -11,9 +11,11 @@ export interface CohortRoomDependencies {
   enforceRateLimit: (
     request: Request,
   ) => Promise<{ allowed: boolean; response?: Response }>;
-  authenticate: (
-    request: Request,
-  ) => Promise<{ uid: string; email: string | null } | null>;
+  authenticate: (request: Request) => Promise<{
+    uid: string;
+    email: string | null;
+    emailVerified: boolean;
+  } | null>;
   isMember: (email: string) => Promise<boolean>;
   countMembers: () => Promise<number>;
 }
@@ -50,7 +52,10 @@ export async function handleCohortRoom(
   }
 
   const [joined, members] = await Promise.all([
-    caller.email ? dependencies.isMember(caller.email) : false,
+    // Membership is keyed by email; an unverified address could be anyone's.
+    caller.email && caller.emailVerified
+      ? dependencies.isMember(caller.email)
+      : false,
     dependencies.countMembers(),
   ]);
   const body: CohortRoom = { joined, members };

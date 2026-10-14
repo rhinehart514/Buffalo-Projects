@@ -22,7 +22,11 @@ function dependencies(
   return {
     asked,
     enforceRateLimit: async () => ({ allowed: true }),
-    authenticate: async () => ({ uid: "u1", email: "a@b.co" }),
+    authenticate: async () => ({
+      uid: "u1",
+      email: "a@b.co",
+      emailVerified: true,
+    }),
     isMember: async (email) => {
       asked.push(email);
       return true;
@@ -45,7 +49,10 @@ describe("GET /api/cohort-interest/me", () => {
   });
 
   it("returns a member count through the live route for a verified caller", async () => {
-    const fixture = installAdminNetworkFixture("person-1", "person@example.com");
+    const fixture = installAdminNetworkFixture(
+      "person-1",
+      "person@example.com",
+    );
     Object.defineProperty(adminDb, "collection", {
       configurable: true,
       value: (name: string) => {
@@ -63,11 +70,16 @@ describe("GET /api/cohort-interest/me", () => {
       },
     });
 
-    const response = await GET(new Request(request().url, {
-      headers: { Authorization: "Bearer valid-token" },
-    }));
+    const response = await GET(
+      new Request(request().url, {
+        headers: { Authorization: "Bearer valid-token" },
+      }),
+    );
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ joined: false, members: 0 });
+    await expect(response.json()).resolves.toEqual({
+      joined: false,
+      members: 0,
+    });
   });
 
   it("rejects a request without a signed-in user", async () => {
@@ -88,8 +100,30 @@ describe("GET /api/cohort-interest/me", () => {
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
 
+  it("does not answer membership for an unverified email", async () => {
+    const deps = dependencies({
+      authenticate: async () => ({
+        uid: "u1",
+        email: "a@b.co",
+        emailVerified: false,
+      }),
+    });
+    const response = await handleCohortRoom(request(), deps);
+    expect(cohortRoomSchema.parse(await response.json())).toEqual({
+      joined: false,
+      members: 4,
+    });
+    expect(deps.asked).toEqual([]);
+  });
+
   it("treats an account without an email as not joined", async () => {
-    const deps = dependencies({ authenticate: async () => ({ uid: "u1" }) });
+    const deps = dependencies({
+      authenticate: async () => ({
+        uid: "u1",
+        email: null,
+        emailVerified: false,
+      }),
+    });
     const response = await handleCohortRoom(request(), deps);
     expect(cohortRoomSchema.parse(await response.json())).toEqual({
       joined: false,
