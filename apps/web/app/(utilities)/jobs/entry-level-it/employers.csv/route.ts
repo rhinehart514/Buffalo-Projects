@@ -1,13 +1,12 @@
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { findCredential } from "@/jobs/credentials";
 import { getPublicJobs } from "@/jobs/publicIndex";
+import { csvCell } from "@/lib/csvCell";
 import { formatPay, getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 
 const SITE_URL = "https://buffaloprojects.com";
 
-function cell(value: string | number | null | undefined): string {
-  return `"${String(value ?? "").replaceAll('"', '""')}"`;
-}
+const cell = csvCell;
 
 /**
  * The page's employer table for job developers, one row per opening so it

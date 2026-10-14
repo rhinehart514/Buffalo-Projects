@@ -8,6 +8,7 @@ import {
   type JobGroup,
   type JobTrends,
 } from "@/changes/jobTrends";
+import { csvCell } from "@/lib/csvCell";
 import { todayIso } from "@/time/buffaloDate";
 
 /**
@@ -281,9 +282,7 @@ function sliceRows(scope: "tech" | "all", data: PulseSlice): CsvRow[] {
   ];
 }
 
-function cell(value: string | number | null): string {
-  return `"${String(value ?? "").replaceAll('"', '""')}"`;
-}
+const cell = csvCell;
 
 /**
  * The edition's aggregate tables, one table row per line. Opened and closed

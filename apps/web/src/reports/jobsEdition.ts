@@ -11,6 +11,7 @@ import {
   SourceTierSchema,
   WorkModeSchema,
 } from "@/jobs/schema";
+import { csvCell } from "@/lib/csvCell";
 
 /**
  * A monthly jobs report is frozen from one committed jobs snapshot. Snapshot
@@ -306,9 +307,7 @@ export function buildJobsEdition(
   });
 }
 
-function cell(value: string | null | undefined): string {
-  return `"${(value ?? "").replaceAll('"', '""')}"`;
-}
+const cell = csvCell;
 
 function compensationText(job: EditionJob): string {
   const pay = job.compensation;
