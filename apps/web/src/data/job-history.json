@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-13T21:44:15.283Z",
+  "updatedAt": "2026-10-14T15:30:53.908Z",
   "snapshots": [
     "2026-08-10T22:48:14.666Z",
     "2026-08-11T12:00:29.786Z",
@@ -39,7 +39,8 @@
     "2026-10-11T16:40:24.960Z",
     "2026-10-13T18:21:50.493Z",
     "2026-10-13T21:03:21.960Z",
-    "2026-10-13T21:44:15.283Z"
+    "2026-10-13T21:44:15.283Z",
+    "2026-10-14T15:30:53.908Z"
   ],
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
@@ -347,12 +348,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 80000,
-        "max": 120000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -407,7 +403,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -459,7 +455,7 @@
         },
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -482,7 +478,7 @@
         },
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -497,12 +493,7 @@
       "seniority": "senior",
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 140000,
-        "max": 220000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -524,12 +515,7 @@
         "code": "15-1254.00",
         "title": "Web Developers"
       },
-      "pay": {
-        "min": 130000,
-        "max": 220000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -561,7 +547,7 @@
         },
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -677,12 +663,7 @@
         "code": "15-1299.08",
         "title": "Computer Systems Engineers/Architects"
       },
-      "pay": {
-        "min": 105000,
-        "max": 205000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -704,12 +685,7 @@
         "code": "15-1252.00",
         "title": "Software Developers"
       },
-      "pay": {
-        "min": 145000,
-        "max": 230000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -728,12 +704,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 70000,
-        "max": 250000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -752,12 +723,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 130000,
-        "max": 220000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -776,12 +742,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 140000,
-        "max": 205000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -800,12 +761,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 170000,
-        "max": 280000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -896,12 +852,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 135000,
-        "max": 220000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -1648,7 +1599,7 @@
         },
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -1671,7 +1622,7 @@
         },
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -1689,12 +1640,7 @@
         "code": "41-3091.00",
         "title": "Sales Representatives of Services, Except Advertising, Insurance, Financial Services, and Travel"
       },
-      "pay": {
-        "min": 80000,
-        "max": 280000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -1840,7 +1786,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-09T17:28:08.577Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -1922,12 +1868,7 @@
       "seniority": "intern",
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 25000,
-        "max": 45000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -2072,12 +2013,7 @@
         "code": "15-1254.00",
         "title": "Web Developers"
       },
-      "pay": {
-        "min": 130000,
-        "max": 220000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
@@ -2576,12 +2512,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 45000,
-        "max": 120000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -2940,12 +2871,7 @@
         "code": "11-3031.00",
         "title": "Financial Managers"
       },
-      "pay": {
-        "min": 75000,
-        "max": 200000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
@@ -3060,12 +2986,7 @@
       "seniority": "executive",
       "degree": "required",
       "occupation": null,
-      "pay": {
-        "min": 180000,
-        "max": 285000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -3108,12 +3029,7 @@
       "seniority": "mid",
       "degree": "preferred",
       "occupation": null,
-      "pay": {
-        "min": 105000,
-        "max": 190000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -3223,12 +3139,7 @@
       "seniority": "mid",
       "degree": "preferred",
       "occupation": null,
-      "pay": {
-        "min": 135000,
-        "max": 270000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -3247,12 +3158,7 @@
       "seniority": null,
       "degree": "preferred",
       "occupation": null,
-      "pay": {
-        "min": 135000,
-        "max": 270000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -3346,12 +3252,7 @@
         "code": "15-1252.00",
         "title": "Software Developers"
       },
-      "pay": {
-        "min": 150000,
-        "max": 250000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -3445,12 +3346,7 @@
         "code": "15-1252.00",
         "title": "Software Developers"
       },
-      "pay": {
-        "min": 140000,
-        "max": 205000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -3656,12 +3552,7 @@
       "seniority": "senior",
       "degree": "required",
       "occupation": null,
-      "pay": {
-        "min": 105000,
-        "max": 180000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -3726,12 +3617,7 @@
       "seniority": null,
       "degree": "preferred",
       "occupation": null,
-      "pay": {
-        "min": 95000,
-        "max": 205000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -3889,12 +3775,7 @@
       "seniority": "lead",
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 135000,
-        "max": 230000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
@@ -3961,12 +3842,7 @@
       "seniority": "senior",
       "degree": "preferred",
       "occupation": null,
-      "pay": {
-        "min": 120000,
-        "max": 220000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
@@ -4012,12 +3888,7 @@
         "code": "15-1252.00",
         "title": "Software Developers"
       },
-      "pay": {
-        "min": 140000,
-        "max": 205000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
@@ -4079,12 +3950,7 @@
       "seniority": "mid",
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 115000,
-        "max": 195000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
@@ -4103,12 +3969,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 70000,
-        "max": 125000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
@@ -4173,12 +4034,7 @@
         "code": "41-3091.00",
         "title": "Sales Representatives of Services, Except Advertising, Insurance, Financial Services, and Travel"
       },
-      "pay": {
-        "min": 95000,
-        "max": 185000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
@@ -4200,12 +4056,7 @@
         "code": "15-1299.05",
         "title": "Information Security Engineers"
       },
-      "pay": {
-        "min": 150000,
-        "max": 230000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
@@ -4267,12 +4118,7 @@
       "seniority": "entry",
       "degree": "required",
       "occupation": null,
-      "pay": {
-        "min": 35000,
-        "max": 105000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
@@ -4315,12 +4161,7 @@
       "seniority": "entry",
       "degree": "preferred",
       "occupation": null,
-      "pay": {
-        "min": 60000,
-        "max": 105000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
@@ -4420,7 +4261,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-12T14:11:33.170Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -4438,12 +4279,7 @@
         "code": "13-2041.00",
         "title": "Credit Analysts"
       },
-      "pay": {
-        "min": 65000,
-        "max": 100000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-12T14:11:33.170Z",
@@ -4534,12 +4370,7 @@
       "seniority": "entry",
       "degree": "preferred",
       "occupation": null,
-      "pay": {
-        "min": 80000,
-        "max": 235000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
@@ -4558,12 +4389,7 @@
       "seniority": "lead",
       "degree": "preferred",
       "occupation": null,
-      "pay": {
-        "min": 135000,
-        "max": 225000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
@@ -4698,12 +4524,7 @@
         "code": "13-1111.00",
         "title": "Management Analysts"
       },
-      "pay": {
-        "min": 60000,
-        "max": 175000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
@@ -4722,12 +4543,7 @@
       "seniority": null,
       "degree": "required",
       "occupation": null,
-      "pay": {
-        "min": 105000,
-        "max": 230000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
@@ -4746,12 +4562,7 @@
       "seniority": null,
       "degree": "preferred",
       "occupation": null,
-      "pay": {
-        "min": 135000,
-        "max": 220000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
@@ -4917,12 +4728,7 @@
         "code": "43-4051.00",
         "title": "Customer Service Representatives"
       },
-      "pay": {
-        "min": 80000,
-        "max": 160000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
@@ -4944,12 +4750,7 @@
         "code": "43-3051.00",
         "title": "Payroll and Timekeeping Clerks"
       },
-      "pay": {
-        "min": 90000,
-        "max": 200000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
@@ -4968,12 +4769,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 75000,
-        "max": 130000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
@@ -4995,12 +4791,7 @@
         "code": "43-4051.00",
         "title": "Customer Service Representatives"
       },
-      "pay": {
-        "min": 80000,
-        "max": 160000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
@@ -5022,12 +4813,7 @@
         "code": "43-4051.00",
         "title": "Customer Service Representatives"
       },
-      "pay": {
-        "min": 80000,
-        "max": 160000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-09T17:28:08.577Z",
@@ -5049,12 +4835,7 @@
         "code": "43-4051.00",
         "title": "Customer Service Representatives"
       },
-      "pay": {
-        "min": 80000,
-        "max": 160000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-09T17:28:08.577Z",
@@ -5076,12 +4857,7 @@
         "code": "43-4051.00",
         "title": "Customer Service Representatives"
       },
-      "pay": {
-        "min": 80000,
-        "max": 160000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-10T16:15:45.626Z",
@@ -5100,12 +4876,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 65000,
-        "max": 95000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-11T16:40:24.960Z",
@@ -5143,12 +4914,7 @@
       "seniority": null,
       "degree": "not_required",
       "occupation": null,
-      "pay": {
-        "min": 75000,
-        "max": 130000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
@@ -5426,7 +5192,7 @@
         },
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -5468,12 +5234,7 @@
         "code": "17-2011.00",
         "title": "Aerospace Engineers"
       },
-      "pay": {
-        "min": 110000,
-        "max": 200000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -5495,12 +5256,7 @@
         "code": "15-1254.00",
         "title": "Web Developers"
       },
-      "pay": {
-        "min": 130000,
-        "max": 220000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-26T18:35:45.942Z",
@@ -5538,12 +5294,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 105000,
-        "max": 185000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -5562,12 +5313,7 @@
       "seniority": "lead",
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 40000,
-        "max": 160000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -5643,12 +5389,7 @@
         "code": "15-1254.00",
         "title": "Web Developers"
       },
-      "pay": {
-        "min": 130000,
-        "max": 220000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -5694,12 +5435,7 @@
         "code": "15-1252.00",
         "title": "Software Developers"
       },
-      "pay": {
-        "min": 140000,
-        "max": 205000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -5782,7 +5518,7 @@
         },
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -5819,12 +5555,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 50000,
-        "max": 90000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -5966,12 +5697,7 @@
         "code": "15-1232.00",
         "title": "Computer User Support Specialists"
       },
-      "pay": {
-        "min": 35000,
-        "max": 130000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -6017,12 +5743,7 @@
         "code": "13-2011.00",
         "title": "Accountants and Auditors"
       },
-      "pay": {
-        "min": 50000,
-        "max": 155000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -6041,12 +5762,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 60000,
-        "max": 90000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -6068,12 +5784,7 @@
         "code": "15-1252.00",
         "title": "Software Developers"
       },
-      "pay": {
-        "min": 80000,
-        "max": 125000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -6092,12 +5803,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 20000,
-        "max": 125000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -6140,12 +5846,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 30000,
-        "max": 85000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -7683,7 +7384,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-10T16:15:45.626Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -8883,6 +8584,30 @@
         }
       ]
     },
+    "43north-jobs-43north-org-jobs:8191727002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Senior Product Manager, International Markets",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 150000,
+        "max": 185000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T15:30:53.908Z",
+          "removedAt": null
+        }
+      ]
+    },
     "43north-jobs-43north-org-jobs:8202194002": {
       "sourceId": "43north-jobs-43north-org-jobs",
       "employer": "Motive",
@@ -8899,7 +8624,7 @@
       },
       "pay": {
         "min": 142000,
-        "max": 225000,
+        "max": 195000,
         "period": "year",
         "currency": "USD"
       },
@@ -9490,12 +9215,7 @@
         "code": "13-1082.00",
         "title": "Project Management Specialists"
       },
-      "pay": {
-        "min": 65000,
-        "max": 235000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-12T14:11:33.170Z",
@@ -10279,12 +9999,7 @@
         "code": "13-1111.00",
         "title": "Management Analysts"
       },
-      "pay": {
-        "min": 105000,
-        "max": 190000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
@@ -10960,12 +10675,7 @@
       "seniority": "executive",
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 135000,
-        "max": 260000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
@@ -11591,12 +11301,7 @@
         "code": "15-1243.01",
         "title": "Data Warehousing Specialists"
       },
-      "pay": {
-        "min": 75000,
-        "max": 175000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
@@ -11681,12 +11386,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 90000,
-        "max": 180000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
@@ -11822,12 +11522,7 @@
       "seniority": "executive",
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 145000,
-        "max": 250000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
@@ -11856,6 +11551,30 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-02T16:41:17.263Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8811671002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "GTM Strategy & Operations Manager- Special Projects",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 147000,
+        "max": 211000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T15:30:53.908Z",
+          "removedAt": null
         }
       ]
     },
@@ -11949,12 +11668,7 @@
       "seniority": "executive",
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 145000,
-        "max": 250000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
@@ -12028,12 +11742,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 5000,
-        "max": 25000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-13T21:03:21.960Z",
@@ -12342,6 +12051,10 @@
         {
           "listedAt": "2026-10-09T17:28:08.577Z",
           "removedAt": "2026-10-10T16:15:45.626Z"
+        },
+        {
+          "listedAt": "2026-10-14T15:30:53.908Z",
+          "removedAt": null
         }
       ]
     },
@@ -12411,6 +12124,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8880889002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Director, Product Strategy & Monetization",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 185000,
+        "max": 255000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T15:30:53.908Z",
           "removedAt": null
         }
       ]
@@ -12609,7 +12346,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -12700,12 +12437,7 @@
         "code": "15-1252.00",
         "title": "Software Developers"
       },
-      "pay": {
-        "min": 115000,
-        "max": 250000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -12727,12 +12459,7 @@
         "code": "15-1252.00",
         "title": "Software Developers"
       },
-      "pay": {
-        "min": 45000,
-        "max": 115000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -12754,12 +12481,7 @@
         "code": "15-1252.00",
         "title": "Software Developers"
       },
-      "pay": {
-        "min": 45000,
-        "max": 115000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -12778,12 +12500,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 95000,
-        "max": 205000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -12805,12 +12522,7 @@
         "code": "15-1252.00",
         "title": "Software Developers"
       },
-      "pay": {
-        "min": 85000,
-        "max": 205000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -13552,12 +13264,7 @@
         "code": "15-1252.00",
         "title": "Software Developers"
       },
-      "pay": {
-        "min": 120000,
-        "max": 205000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -13709,7 +13416,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -13736,7 +13443,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -13763,7 +13470,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -13802,12 +13509,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 65000,
-        "max": 185000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
@@ -13838,7 +13540,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -13886,7 +13588,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -13910,7 +13612,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -13961,7 +13663,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -13988,7 +13690,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -14007,7 +13709,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -14226,7 +13928,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -14572,12 +14274,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 80000,
-        "max": 140000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -14684,7 +14381,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -14901,6 +14598,25 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-10T16:15:45.626Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:ceefa211-93d6-4651-b796-73c0f645ad8d": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Customer Experience Advocate (Remote, Insurance Tech Startup)",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T15:30:53.908Z",
+          "removedAt": null
         }
       ]
     },
@@ -15299,12 +15015,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 65000,
-        "max": 100000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -15828,7 +15539,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -15855,7 +15566,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T15:30:53.908Z"
         }
       ]
     },
@@ -15918,12 +15629,7 @@
       "seniority": "entry",
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 40000,
-        "max": 75000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
@@ -16405,7 +16111,7 @@
       "employer": "Jerry",
       "canonicalEmployer": "jerry",
       "title": "Remote Customer Support Agent (P&C)",
-      "regional": true,
+      "regional": false,
       "sector": "technology",
       "workMode": "remote",
       "seniority": null,
@@ -16632,12 +16338,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 70000,
-        "max": 175000,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
