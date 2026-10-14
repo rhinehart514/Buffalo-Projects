@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-14T15:30:53.908Z",
+  "updatedAt": "2026-10-14T20:15:25.174Z",
   "snapshots": [
     "2026-08-10T22:48:14.666Z",
     "2026-08-11T12:00:29.786Z",
@@ -40,7 +40,8 @@
     "2026-10-13T18:21:50.493Z",
     "2026-10-13T21:03:21.960Z",
     "2026-10-13T21:44:15.283Z",
-    "2026-10-14T15:30:53.908Z"
+    "2026-10-14T15:30:53.908Z",
+    "2026-10-14T20:15:25.174Z"
   ],
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
@@ -312,7 +313,10 @@
       "workMode": "hybrid",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "13-1082.00",
+        "title": "Project Management Specialists"
+      },
       "pay": null,
       "intervals": [
         {
@@ -401,6 +405,10 @@
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
           "removedAt": "2026-10-14T15:30:53.908Z"
+        },
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
         }
       ]
     },
@@ -424,6 +432,10 @@
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
           "removedAt": "2026-10-14T15:30:53.908Z"
+        },
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
         }
       ]
     },
@@ -488,6 +500,10 @@
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
           "removedAt": "2026-10-14T15:30:53.908Z"
+        },
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
         }
       ]
     },
@@ -561,7 +577,10 @@
       "workMode": "remote",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "13-1161.01",
+        "title": "Search Marketing Strategists"
+      },
       "pay": null,
       "intervals": [
         {
@@ -1380,6 +1399,10 @@
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
           "removedAt": "2026-10-14T15:30:53.908Z"
+        },
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
         }
       ]
     },
@@ -1403,6 +1426,10 @@
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
           "removedAt": "2026-10-14T15:30:53.908Z"
+        },
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
         }
       ]
     },
@@ -2449,7 +2476,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "not_required",
+      "degree": null,
       "occupation": {
         "code": "43-5032.00",
         "title": "Dispatchers, Except Police, Fire, and Ambulance"
@@ -2472,10 +2499,7 @@
       "workMode": "remote",
       "seniority": null,
       "degree": "required",
-      "occupation": {
-        "code": "11-3031.00",
-        "title": "Financial Managers"
-      },
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -2569,7 +2593,7 @@
       "sector": "technology",
       "workMode": "remote",
       "seniority": "executive",
-      "degree": "required",
+      "degree": null,
       "occupation": null,
       "pay": null,
       "intervals": [
@@ -2607,7 +2631,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": "mid",
-      "degree": "preferred",
+      "degree": null,
       "occupation": null,
       "pay": null,
       "intervals": [
@@ -2702,7 +2726,7 @@
       "sector": "technology",
       "workMode": "remote",
       "seniority": "mid",
-      "degree": "preferred",
+      "degree": null,
       "occupation": null,
       "pay": null,
       "intervals": [
@@ -2721,7 +2745,7 @@
       "sector": "technology",
       "workMode": "remote",
       "seniority": null,
-      "degree": "preferred",
+      "degree": null,
       "occupation": null,
       "pay": null,
       "intervals": [
@@ -2806,7 +2830,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -2876,7 +2900,7 @@
       "sector": "technology",
       "workMode": "remote",
       "seniority": "mid",
-      "degree": "required",
+      "degree": null,
       "occupation": {
         "code": "15-1252.00",
         "title": "Software Developers"
@@ -3050,7 +3074,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": "senior",
-      "degree": "required",
+      "degree": null,
       "occupation": null,
       "pay": null,
       "intervals": [
@@ -3069,11 +3093,8 @@
       "sector": "technology",
       "workMode": "remote",
       "seniority": "executive",
-      "degree": "required",
-      "occupation": {
-        "code": "15-2051.00",
-        "title": "Data Scientists"
-      },
+      "degree": null,
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -3109,9 +3130,12 @@
       "regional": true,
       "sector": "technology",
       "workMode": "remote",
-      "seniority": null,
-      "degree": "preferred",
-      "occupation": null,
+      "seniority": "senior",
+      "degree": null,
+      "occupation": {
+        "code": "17-2072.00",
+        "title": "Electronics Engineers, Except Computer"
+      },
       "pay": null,
       "intervals": [
         {
@@ -3306,7 +3330,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -3337,12 +3361,9 @@
       "regional": true,
       "sector": "technology",
       "workMode": "remote",
-      "seniority": "senior",
-      "degree": "preferred",
-      "occupation": {
-        "code": "15-1252.00",
-        "title": "Software Developers"
-      },
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -3379,8 +3400,11 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": "lead",
-      "degree": "preferred",
-      "occupation": null,
+      "degree": null,
+      "occupation": {
+        "code": "43-5032.00",
+        "title": "Dispatchers, Except Police, Fire, and Ambulance"
+      },
       "pay": null,
       "intervals": [
         {
@@ -3475,10 +3499,7 @@
       "workMode": "unknown",
       "seniority": "senior",
       "degree": null,
-      "occupation": {
-        "code": "41-3091.00",
-        "title": "Sales Representatives of Services, Except Advertising, Insurance, Financial Services, and Travel"
-      },
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -3537,8 +3558,11 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "not_required",
-      "occupation": null,
+      "degree": null,
+      "occupation": {
+        "code": "11-3071.00",
+        "title": "Transportation, Storage, and Distribution Managers"
+      },
       "pay": null,
       "intervals": [
         {
@@ -3556,7 +3580,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": "entry",
-      "degree": "required",
+      "degree": null,
       "occupation": null,
       "pay": null,
       "intervals": [
@@ -3594,7 +3618,7 @@
       "sector": "technology",
       "workMode": "remote",
       "seniority": "entry",
-      "degree": "preferred",
+      "degree": null,
       "occupation": null,
       "pay": null,
       "intervals": [
@@ -3689,7 +3713,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "required",
+      "degree": null,
       "occupation": {
         "code": "13-2041.00",
         "title": "Credit Analysts"
@@ -3768,7 +3792,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": "entry",
-      "degree": "preferred",
+      "degree": null,
       "occupation": null,
       "pay": null,
       "intervals": [
@@ -3787,7 +3811,7 @@
       "sector": "technology",
       "workMode": "remote",
       "seniority": "lead",
-      "degree": "preferred",
+      "degree": null,
       "occupation": null,
       "pay": null,
       "intervals": [
@@ -3806,7 +3830,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "not_required",
+      "degree": null,
       "occupation": null,
       "pay": null,
       "intervals": [
@@ -3834,7 +3858,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-26T18:35:45.942Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -3904,11 +3928,8 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": "mid",
-      "degree": "required",
-      "occupation": {
-        "code": "13-1111.00",
-        "title": "Management Analysts"
-      },
+      "degree": null,
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -3926,7 +3947,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "required",
+      "degree": null,
       "occupation": null,
       "pay": null,
       "intervals": [
@@ -3945,7 +3966,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "preferred",
+      "degree": null,
       "occupation": null,
       "pay": null,
       "intervals": [
@@ -4083,7 +4104,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "not_required",
+      "degree": null,
       "occupation": {
         "code": "43-4051.00",
         "title": "Customer Service Representatives"
@@ -4105,7 +4126,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": "senior",
-      "degree": "preferred",
+      "degree": null,
       "occupation": {
         "code": "43-3051.00",
         "title": "Payroll and Timekeeping Clerks"
@@ -4146,7 +4167,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "not_required",
+      "degree": null,
       "occupation": {
         "code": "43-4051.00",
         "title": "Customer Service Representatives"
@@ -4168,7 +4189,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "not_required",
+      "degree": null,
       "occupation": {
         "code": "43-4051.00",
         "title": "Customer Service Representatives"
@@ -4190,7 +4211,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "not_required",
+      "degree": null,
       "occupation": {
         "code": "43-4051.00",
         "title": "Customer Service Representatives"
@@ -4212,7 +4233,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "not_required",
+      "degree": null,
       "occupation": {
         "code": "43-4051.00",
         "title": "Customer Service Representatives"
@@ -4235,7 +4256,10 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "13-1022.00",
+        "title": "Wholesale and Retail Buyers, Except Farm Products"
+      },
       "pay": null,
       "intervals": [
         {
@@ -4253,7 +4277,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "not_required",
+      "degree": null,
       "occupation": null,
       "pay": null,
       "intervals": [
@@ -4278,7 +4302,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -4503,6 +4527,10 @@
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
           "removedAt": "2026-10-14T15:30:53.908Z"
+        },
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
         }
       ]
     },
@@ -4557,10 +4585,7 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": {
-        "code": "15-1254.00",
-        "title": "Web Developers"
-      },
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -4649,7 +4674,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -4731,10 +4756,7 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": {
-        "code": "15-1252.00",
-        "title": "Software Developers"
-      },
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -4809,6 +4831,10 @@
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
           "removedAt": "2026-10-14T15:30:53.908Z"
+        },
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
         }
       ]
     },
@@ -5837,7 +5863,7 @@
       "sector": "technology",
       "workMode": "remote",
       "seniority": "executive",
-      "degree": "required",
+      "degree": null,
       "occupation": null,
       "pay": {
         "min": 135000,
@@ -7522,7 +7548,7 @@
       "regional": false,
       "sector": "technology",
       "workMode": "remote",
-      "seniority": null,
+      "seniority": "senior",
       "degree": null,
       "occupation": null,
       "pay": {
@@ -7594,10 +7620,7 @@
       "workMode": "remote",
       "seniority": "mid",
       "degree": null,
-      "occupation": {
-        "code": "15-1211.00",
-        "title": "Computer Systems Analysts"
-      },
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -7691,7 +7714,7 @@
       "sector": "technology",
       "workMode": "remote",
       "seniority": null,
-      "degree": "preferred",
+      "degree": null,
       "occupation": {
         "code": "41-3091.00",
         "title": "Sales Representatives of Services, Except Advertising, Insurance, Financial Services, and Travel"
@@ -7772,7 +7795,7 @@
       "regional": false,
       "sector": "technology",
       "workMode": "remote",
-      "seniority": null,
+      "seniority": "mid",
       "degree": null,
       "occupation": null,
       "pay": null,
@@ -8243,7 +8266,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -8438,7 +8461,7 @@
       "regional": false,
       "sector": "technology",
       "workMode": "remote",
-      "seniority": "mid",
+      "seniority": null,
       "degree": "preferred",
       "occupation": {
         "code": "41-3091.00",
@@ -9657,8 +9680,8 @@
       "regional": false,
       "sector": "technology",
       "workMode": "remote",
-      "seniority": "lead",
-      "degree": "required",
+      "seniority": null,
+      "degree": null,
       "occupation": {
         "code": "27-3031.00",
         "title": "Public Relations Specialists"
@@ -9919,7 +9942,7 @@
       "sourceId": "43north-jobs-43north-org-jobs",
       "employer": "Motive",
       "canonicalEmployer": "motive",
-      "title": "Staff Product Manager - Connected Devices",
+      "title": "Senior / Staff Product Manager - IoT Connected Devices",
       "regional": false,
       "sector": "technology",
       "workMode": "remote",
@@ -10695,7 +10718,10 @@
       "workMode": "remote",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "11-3021.00",
+        "title": "Computer and Information Systems Managers"
+      },
       "pay": {
         "min": 179000,
         "max": 258000,
@@ -10786,7 +10812,7 @@
       "regional": false,
       "sector": "technology",
       "workMode": "remote",
-      "seniority": null,
+      "seniority": "executive",
       "degree": null,
       "occupation": null,
       "pay": {
@@ -12126,7 +12152,10 @@
       "workMode": "remote",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "43-4051.00",
+        "title": "Customer Service Representatives"
+      },
       "pay": {
         "min": 21.63,
         "max": 21.63,
@@ -13451,7 +13480,10 @@
       "workMode": "remote",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "15-2051.00",
+        "title": "Data Scientists"
+      },
       "pay": {
         "min": 110000,
         "max": 140000,
@@ -13758,7 +13790,10 @@
       "workMode": "remote",
       "seniority": "senior",
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "15-2051.00",
+        "title": "Data Scientists"
+      },
       "pay": {
         "min": 140000,
         "max": 160000,
@@ -14026,7 +14061,10 @@
       "workMode": "remote",
       "seniority": "senior",
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "15-1252.00",
+        "title": "Software Developers"
+      },
       "pay": {
         "min": 115000,
         "max": 145000,
@@ -14133,7 +14171,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -14242,7 +14280,10 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "11-3031.01",
+        "title": "Treasurers and Controllers"
+      },
       "pay": {
         "min": 100000,
         "max": 150000,
@@ -14270,7 +14311,10 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "53-7065.00",
+        "title": "Stockers and Order Fillers"
+      },
       "pay": null,
       "intervals": [
         {
@@ -15012,7 +15056,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -15244,7 +15288,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -15502,6 +15546,25 @@
         }
       ]
     },
+    "computer-task-group-ctg-careers-ctg-com:17817": {
+      "sourceId": "computer-task-group-ctg-careers-ctg-com",
+      "employer": "Computer Task Group (CTG)",
+      "canonicalEmployer": "computer task group ctg",
+      "title": "Product Owner II",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
     "d-youville-university-dyouville-university-prismhr-hire-com:ats-path-1035230": {
       "sourceId": "d-youville-university-dyouville-university-prismhr-hire-com",
       "employer": "D’Youville University",
@@ -15672,7 +15735,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -15927,7 +15990,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -16545,7 +16608,7 @@
       "regional": true,
       "sector": "retail_hospitality_food",
       "workMode": "unknown",
-      "seniority": null,
+      "seniority": "executive",
       "degree": null,
       "occupation": {
         "code": "11-3021.00",
@@ -16601,7 +16664,10 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "35-2014.00",
+        "title": "Cooks, Restaurant"
+      },
       "pay": {
         "min": 16.5,
         "max": 16.5,
@@ -16700,7 +16766,7 @@
       "title": "Director of Labor Relations",
       "regional": true,
       "sector": "retail_hospitality_food",
-      "workMode": "remote",
+      "workMode": "unknown",
       "seniority": "executive",
       "degree": "preferred",
       "occupation": {
@@ -16781,7 +16847,10 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": "preferred",
-      "occupation": null,
+      "occupation": {
+        "code": "13-1075.00",
+        "title": "Labor Relations Specialists"
+      },
       "pay": {
         "min": 62354,
         "max": 62354,
@@ -16913,7 +16982,10 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "43-6014.00",
+        "title": "Secretaries and Administrative Assistants, Except Legal, Medical, and Executive"
+      },
       "pay": {
         "min": 62354,
         "max": 85800,
@@ -17130,6 +17202,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T21:03:21.960Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55437": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "Dishwasher, Hamburg Gaming",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "35-9021.00",
+        "title": "Dishwashers"
+      },
+      "pay": {
+        "min": 16.5,
+        "max": 17,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -17830,6 +17929,33 @@
         }
       ]
     },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:2e53b63f-0920-4841-b531-8e8e87adc638": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "Patient Access Services Representative (NY HELPS) - FT - Day Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "29-2099.08",
+        "title": "Patient Representatives"
+      },
+      "pay": {
+        "min": 23.58,
+        "max": 29.21,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
     "erie-county-medical-center-ecmc-www-ecmc-edu-careers:2eff9416-8721-48e4-bf9d-65ab033521fc": {
       "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
       "employer": "Erie County Medical Center (ECMC)",
@@ -17880,7 +18006,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -17944,7 +18070,7 @@
       "sector": "healthcare",
       "workMode": "unknown",
       "seniority": "lead",
-      "degree": null,
+      "degree": "preferred",
       "occupation": {
         "code": "29-1141.00",
         "title": "Registered Nurses"
@@ -18319,7 +18445,7 @@
       "sector": "healthcare",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "not_required",
+      "degree": null,
       "occupation": {
         "code": "47-2031.00",
         "title": "Carpenters"
@@ -19617,7 +19743,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -19956,12 +20082,7 @@
         "code": "25-2051.00",
         "title": "Special Education Teachers, Preschool"
       },
-      "pay": {
-        "min": 40,
-        "max": null,
-        "period": "hour",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
@@ -20722,6 +20843,33 @@
         }
       ]
     },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:ee185f67-b862-42ff-af46-cd70039339ea": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "Certified Nursing Assistant - FT - Day Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "31-1131.00",
+        "title": "Nursing Assistants"
+      },
+      "pay": {
+        "min": 19.89,
+        "max": 26.23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
     "erie-county-medical-center-ecmc-www-ecmc-edu-careers:ee9cdf55-c9da-4df7-8d70-d94607ec7969": {
       "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
       "employer": "Erie County Medical Center (ECMC)",
@@ -20745,7 +20893,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -20944,7 +21092,7 @@
       "sector": "healthcare",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "preferred",
+      "degree": null,
       "occupation": null,
       "pay": {
         "min": 31.6,
@@ -21741,13 +21889,10 @@
       "title": "Supervisor of Logistics and Fulfillment",
       "regional": true,
       "sector": "finance_insurance",
-      "workMode": "unknown",
+      "workMode": "hybrid",
       "seniority": "lead",
       "degree": "preferred",
-      "occupation": {
-        "code": "11-3071.00",
-        "title": "Transportation, Storage, and Distribution Managers"
-      },
+      "occupation": null,
       "pay": {
         "min": 65000,
         "max": 77500,
@@ -22465,6 +22610,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": "2026-10-14T20:15:25.174Z"
+        }
+      ]
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012624": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Systems & Integration Manager",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "11-3021.00",
+        "title": "Computer and Information Systems Managers"
+      },
+      "pay": {
+        "min": 70000,
+        "max": 90000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -22492,6 +22664,81 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012633": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Compliance Specialist",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-1041.00",
+        "title": "Compliance Officers"
+      },
+      "pay": {
+        "min": 30,
+        "max": 35,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012634": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Network Compliance & Risk Administrator",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 70000,
+        "max": 90000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012637": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Proposal Coordinator",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 24,
+        "max": 28,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -22642,7 +22889,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -22690,6 +22937,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-116837": {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "canonicalEmployer": "ingram micro",
+      "title": "Account Representative (I, II, SR)",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": {
+        "code": "41-4012.00",
+        "title": "Sales Representatives, Wholesale and Manufacturing, Except Technical and Scientific Products"
+      },
+      "pay": {
+        "min": 58800,
+        "max": 100000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -23004,7 +23278,7 @@
       "sector": "technology",
       "workMode": "unknown",
       "seniority": null,
-      "degree": null,
+      "degree": "preferred",
       "occupation": null,
       "pay": {
         "min": 43800,
@@ -23015,6 +23289,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117906": {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "canonicalEmployer": "ingram micro",
+      "title": "Sr Business Development Representative",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 56000,
+        "max": 89600,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -23195,7 +23493,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -23219,7 +23517,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -23322,7 +23620,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -23370,7 +23668,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -23942,7 +24240,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -24594,7 +24892,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -24618,6 +24916,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36707": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Engineer II - Manufacturing",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "preferred",
+      "occupation": {
+        "code": "17-2112.03",
+        "title": "Manufacturing Engineers"
+      },
+      "pay": {
+        "min": 71250,
+        "max": 104500,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -24834,6 +25159,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36801": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Engineer, Senior - Manufacturing",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": {
+        "code": "17-2112.03",
+        "title": "Manufacturing Engineers"
+      },
+      "pay": {
+        "min": 102000,
+        "max": 149600,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -25100,7 +25452,10 @@
       "workMode": "hybrid",
       "seniority": null,
       "degree": "preferred",
-      "occupation": null,
+      "occupation": {
+        "code": "13-2072.00",
+        "title": "Loan Officers"
+      },
       "pay": {
         "min": 79000,
         "max": 146000,
@@ -25981,7 +26336,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -26059,7 +26414,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -26554,7 +26909,10 @@
       "workMode": "hybrid",
       "seniority": "senior",
       "degree": "preferred",
-      "occupation": null,
+      "occupation": {
+        "code": "41-3031.00",
+        "title": "Securities, Commodities, and Financial Services Sales Agents"
+      },
       "pay": {
         "min": 128000,
         "max": 268000,
@@ -27381,7 +27739,10 @@
       "workMode": "hybrid",
       "seniority": "lead",
       "degree": "required",
-      "occupation": null,
+      "occupation": {
+        "code": "13-2061.00",
+        "title": "Financial Examiners"
+      },
       "pay": {
         "min": 107500,
         "max": 179100,
@@ -27694,7 +28055,7 @@
       "regional": true,
       "sector": "finance_insurance",
       "workMode": "hybrid",
-      "seniority": null,
+      "seniority": "entry",
       "degree": "preferred",
       "occupation": null,
       "pay": {
@@ -28498,7 +28859,7 @@
       "sector": "finance_insurance",
       "workMode": "hybrid",
       "seniority": "senior",
-      "degree": null,
+      "degree": "preferred",
       "occupation": null,
       "pay": {
         "min": 139700,
@@ -31028,7 +31389,7 @@
         },
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -31112,7 +31473,7 @@
       "sector": "finance_insurance",
       "workMode": "onsite",
       "seniority": null,
-      "degree": null,
+      "degree": "required",
       "occupation": null,
       "pay": {
         "min": 89600,
@@ -31253,7 +31614,7 @@
       "regional": true,
       "sector": "finance_insurance",
       "workMode": "onsite",
-      "seniority": null,
+      "seniority": "senior",
       "degree": "preferred",
       "occupation": {
         "code": "11-3021.00",
@@ -32400,7 +32761,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -32896,7 +33257,7 @@
         },
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -33486,7 +33847,7 @@
       "sourceId": "m-and-t-bank-www-mtb-com-careers",
       "employer": "M&T Bank",
       "canonicalEmployer": "m and t bank",
-      "title": "Strategic Initiatives Change Management Lead",
+      "title": "Strategic Initiatives Organization Change Management Lead",
       "regional": true,
       "sector": "finance_insurance",
       "workMode": "hybrid",
@@ -33904,7 +34265,7 @@
       "sector": "finance_insurance",
       "workMode": "hybrid",
       "seniority": null,
-      "degree": "preferred",
+      "degree": null,
       "occupation": {
         "code": "15-1299.08",
         "title": "Computer Systems Engineers/Architects"
@@ -34137,7 +34498,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -34644,7 +35005,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-28T18:37:45.032Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -34723,6 +35084,30 @@
         }
       ]
     },
+    "m-and-t-bank-www-mtb-com-careers:r90579": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Analytics and Insights Lead (Enterprise Operations Enablement Data & Analytics) - Hybrid",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 74600,
+        "max": 124400,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
     "m-and-t-bank-www-mtb-com-careers:r90582": {
       "sourceId": "m-and-t-bank-www-mtb-com-careers",
       "employer": "M&T Bank",
@@ -34797,6 +35182,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-03T15:10:13.986Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90651": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Forward Deployed Product Owner - Employee Knowledge Management & Content",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "15-1299.03",
+        "title": "Document Management Specialists"
+      },
+      "pay": {
+        "min": 148300,
+        "max": 247100,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -34986,7 +35398,7 @@
       "regional": true,
       "sector": "finance_insurance",
       "workMode": "hybrid",
-      "seniority": "senior",
+      "seniority": null,
       "degree": "preferred",
       "occupation": null,
       "pay": {
@@ -35195,10 +35607,7 @@
       "workMode": "hybrid",
       "seniority": "mid",
       "degree": "preferred",
-      "occupation": {
-        "code": "11-9199.02",
-        "title": "Compliance Managers"
-      },
+      "occupation": null,
       "pay": {
         "min": 107500,
         "max": 179100,
@@ -35532,7 +35941,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -35679,7 +36088,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-07T17:51:30.196Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -35741,16 +36150,13 @@
       "sourceId": "m-and-t-bank-www-mtb-com-careers",
       "employer": "M&T Bank",
       "canonicalEmployer": "m and t bank",
-      "title": "Software Engineer - Oracle Cloud Applicatoins",
+      "title": "Software Engineer - Oracle Cloud Applications",
       "regional": true,
       "sector": "finance_insurance",
       "workMode": "hybrid",
       "seniority": "entry",
       "degree": "preferred",
-      "occupation": {
-        "code": "15-1252.00",
-        "title": "Software Developers"
-      },
+      "occupation": null,
       "pay": {
         "min": 80900,
         "max": 134800,
@@ -35812,6 +36218,33 @@
         }
       ]
     },
+    "m-and-t-bank-www-mtb-com-careers:r90974": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Senior Software Engineer - C#/.Net",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": {
+        "code": "15-1252.00",
+        "title": "Software Developers"
+      },
+      "pay": {
+        "min": 97100,
+        "max": 161800,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
     "m-and-t-bank-www-mtb-com-careers:r90975": {
       "sourceId": "m-and-t-bank-www-mtb-com-careers",
       "employer": "M&T Bank",
@@ -35864,7 +36297,7 @@
       "sourceId": "m-and-t-bank-www-mtb-com-careers",
       "employer": "M&T Bank",
       "canonicalEmployer": "m and t bank",
-      "title": "Banking Services Operations Associate II - MICR",
+      "title": "Banking Services Operations Associate II - MICR (Second Shift - See details in posting)",
       "regional": true,
       "sector": "finance_insurance",
       "workMode": "hybrid",
@@ -35880,6 +36313,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-09T17:28:08.577Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r91000": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Business Systems Analyst III - Product & Pricing",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "mid",
+      "degree": "preferred",
+      "occupation": {
+        "code": "15-1211.00",
+        "title": "Computer Systems Analysts"
+      },
+      "pay": {
+        "min": 29.9,
+        "max": 49.84,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -36132,7 +36592,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T21:44:15.283Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -36140,13 +36600,16 @@
       "sourceId": "m-and-t-bank-www-mtb-com-careers",
       "employer": "M&T Bank",
       "canonicalEmployer": "m and t bank",
-      "title": "Banking Services Operations Associate III - IPDS Recons",
+      "title": "Operational Accounting Associate III – Banking Controls",
       "regional": true,
       "sector": "finance_insurance",
       "workMode": "hybrid",
       "seniority": "mid",
       "degree": "not_required",
-      "occupation": null,
+      "occupation": {
+        "code": "43-3031.00",
+        "title": "Bookkeeping, Accounting, and Auditing Clerks"
+      },
       "pay": {
         "min": 20.55,
         "max": 34.25,
@@ -36156,6 +36619,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r91197": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "GCM Client Administrator II",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "mid",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 22.61,
+        "max": 37.67,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -36180,6 +36667,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r91258": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Solutions Developer",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "required",
+      "occupation": {
+        "code": "15-1252.00",
+        "title": "Software Developers"
+      },
+      "pay": {
+        "min": 150155,
+        "max": 150155,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -37198,7 +37712,10 @@
       "workMode": "onsite",
       "seniority": null,
       "degree": "required",
-      "occupation": null,
+      "occupation": {
+        "code": "17-2071.00",
+        "title": "Electrical Engineers"
+      },
       "pay": {
         "min": 75000,
         "max": 100000,
@@ -39006,7 +39523,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -41326,7 +41843,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -42064,7 +42581,7 @@
       "sector": "manufacturing",
       "workMode": "hybrid",
       "seniority": "executive",
-      "degree": null,
+      "degree": "preferred",
       "occupation": null,
       "pay": {
         "min": 165000,
@@ -42593,10 +43110,7 @@
       "workMode": "onsite",
       "seniority": null,
       "degree": "preferred",
-      "occupation": {
-        "code": "51-9162.00",
-        "title": "Computer Numerically Controlled Tool Programmers"
-      },
+      "occupation": null,
       "pay": {
         "min": 80000,
         "max": 120000,
@@ -43043,10 +43557,7 @@
       "workMode": "onsite",
       "seniority": "mid",
       "degree": "not_required",
-      "occupation": {
-        "code": "51-4041.00",
-        "title": "Machinists"
-      },
+      "occupation": null,
       "pay": {
         "min": 28,
         "max": 37,
@@ -43067,10 +43578,13 @@
       "title": "Indirect Procurement Lead",
       "regional": true,
       "sector": "manufacturing",
-      "workMode": "remote",
+      "workMode": "hybrid",
       "seniority": "lead",
       "degree": "required",
-      "occupation": null,
+      "occupation": {
+        "code": "13-1023.00",
+        "title": "Purchasing Agents, Except Wholesale, Retail, and Farm Products"
+      },
       "pay": {
         "min": 80000,
         "max": 110000,
@@ -43081,6 +43595,10 @@
         {
           "listedAt": "2026-09-14T16:58:51.999Z",
           "removedAt": "2026-10-02T16:41:17.263Z"
+        },
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
         }
       ]
     },
@@ -43216,10 +43734,7 @@
       "workMode": "onsite",
       "seniority": "mid",
       "degree": "not_required",
-      "occupation": {
-        "code": "51-2092.00",
-        "title": "Team Assemblers"
-      },
+      "occupation": null,
       "pay": {
         "min": 25,
         "max": 32,
@@ -43816,7 +44331,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-22T15:32:39.817Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -44566,7 +45081,7 @@
       "sector": "manufacturing",
       "workMode": "onsite",
       "seniority": "intern",
-      "degree": null,
+      "degree": "required",
       "occupation": null,
       "pay": {
         "min": 25,
@@ -44578,6 +45093,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-11T16:40:24.960Z"
+        },
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
         }
       ]
     },
@@ -44760,6 +45279,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-07T17:51:30.196Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20533": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Business Unit Director, Commercial Aftermarket Airframe",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": "executive",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 225000,
+        "max": 300000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -45010,6 +45553,33 @@
         }
       ]
     },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20578": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Mechanical Receiving Inspection",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "51-9061.00",
+        "title": "Inspectors, Testers, Sorters, Samplers, and Weighers"
+      },
+      "pay": {
+        "min": 26.44,
+        "max": 36.06,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20591": {
       "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
       "employer": "Moog",
@@ -45108,6 +45678,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T21:03:21.960Z",
+          "removedAt": "2026-10-14T20:15:25.174Z"
+        }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20611": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Senior Data Developer",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 100000,
+        "max": 135000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -45135,6 +45729,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-10T16:15:45.626Z",
+          "removedAt": "2026-10-14T20:15:25.174Z"
+        }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20642": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Quality Control Technician",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "51-9061.00",
+        "title": "Inspectors, Testers, Sorters, Samplers, and Weighers"
+      },
+      "pay": {
+        "min": 30,
+        "max": 45,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -45183,6 +45804,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20706": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Logistics Technician I - 2nd Shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": {
+        "code": "43-5011.00",
+        "title": "Cargo and Freight Agents"
+      },
+      "pay": {
+        "min": 22,
+        "max": 25,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -45563,10 +46211,7 @@
       "workMode": "unknown",
       "seniority": "senior",
       "degree": "not_required",
-      "occupation": {
-        "code": "13-2072.00",
-        "title": "Loan Officers"
-      },
+      "occupation": null,
       "pay": {
         "min": 20.1,
         "max": 26.79,
@@ -46708,7 +47353,7 @@
       "title": "Assembler 3",
       "regional": true,
       "sector": "manufacturing",
-      "workMode": "unknown",
+      "workMode": "onsite",
       "seniority": "mid",
       "degree": null,
       "occupation": {
@@ -46840,10 +47485,7 @@
       "workMode": "onsite",
       "seniority": "mid",
       "degree": null,
-      "occupation": {
-        "code": "17-3023.00",
-        "title": "Electrical and Electronic Engineering Technologists and Technicians"
-      },
+      "occupation": null,
       "pay": {
         "min": 50900,
         "max": 84900,
@@ -48343,8 +48985,8 @@
         "title": "Personal Care Aides"
       },
       "pay": {
-        "min": 20,
-        "max": 20,
+        "min": 19,
+        "max": 19,
         "period": "hour",
         "currency": "USD"
       },
@@ -49338,7 +49980,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -49828,6 +50470,33 @@
         }
       ]
     },
+    "rich-products-careers-rich-com:1440175900": {
+      "sourceId": "rich-products-careers-rich-com",
+      "employer": "Rich Products",
+      "canonicalEmployer": "rich products",
+      "title": "Carrier Procurement Representative",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-1023.00",
+        "title": "Purchasing Agents, Except Wholesale, Retail, and Farm Products"
+      },
+      "pay": {
+        "min": 45390,
+        "max": 61410,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
     "rich-products-careers-rich-com:ats-requisition-1405252500": {
       "sourceId": "rich-products-careers-rich-com",
       "employer": "Rich Products",
@@ -49983,8 +50652,11 @@
       "sector": "healthcare",
       "workMode": "unknown",
       "seniority": "lead",
-      "degree": "preferred",
-      "occupation": null,
+      "degree": null,
+      "occupation": {
+        "code": "35-1012.00",
+        "title": "First-Line Supervisors of Food Preparation and Serving Workers"
+      },
       "pay": {
         "min": 50425,
         "max": 50425,
@@ -51700,7 +52372,7 @@
       "sector": "healthcare",
       "workMode": "unknown",
       "seniority": "lead",
-      "degree": "preferred",
+      "degree": null,
       "occupation": {
         "code": "11-9111.00",
         "title": "Medical and Health Services Managers"
@@ -51944,7 +52616,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -52979,7 +53651,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -53208,7 +53880,10 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "43-4171.00",
+        "title": "Receptionists and Information Clerks"
+      },
       "pay": {
         "min": 24.38,
         "max": null,
@@ -53390,7 +54065,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -53822,7 +54497,7 @@
       "sector": "healthcare",
       "workMode": "unknown",
       "seniority": null,
-      "degree": null,
+      "degree": "preferred",
       "occupation": null,
       "pay": {
         "min": 52979,
@@ -54032,7 +54707,7 @@
       "sector": "healthcare",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "required",
+      "degree": null,
       "occupation": {
         "code": "29-2012.00",
         "title": "Medical and Clinical Laboratory Technicians"
@@ -54193,7 +54868,7 @@
       "sector": "healthcare",
       "workMode": "unknown",
       "seniority": "entry",
-      "degree": null,
+      "degree": "required",
       "occupation": {
         "code": "15-2051.02",
         "title": "Clinical Data Managers"
@@ -54385,7 +55060,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -54424,7 +55099,7 @@
       "regional": true,
       "sector": "healthcare",
       "workMode": "unknown",
-      "seniority": null,
+      "seniority": "mid",
       "degree": "required",
       "occupation": {
         "code": "29-1141.00",
@@ -54678,7 +55353,7 @@
       "sector": "healthcare",
       "workMode": "unknown",
       "seniority": null,
-      "degree": "required",
+      "degree": null,
       "occupation": null,
       "pay": {
         "min": 62514,
@@ -55042,7 +55717,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -55104,6 +55779,33 @@
         }
       ]
     },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21522": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Senior Respiratory Therapist",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "required",
+      "occupation": {
+        "code": "29-1126.00",
+        "title": "Respiratory Therapists"
+      },
+      "pay": {
+        "min": 40.34,
+        "max": null,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21530": {
       "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
       "employer": "Roswell Park Comprehensive Cancer Center",
@@ -55149,6 +55851,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21556": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Administrative Assistant II",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": {
+        "code": "43-6011.00",
+        "title": "Executive Secretaries and Executive Administrative Assistants"
+      },
+      "pay": {
+        "min": 59049,
+        "max": 59049,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -55479,13 +56208,25 @@
       "sector": "retail_hospitality_food",
       "workMode": "unknown",
       "seniority": null,
-      "degree": null,
-      "occupation": null,
-      "pay": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "35-3031.00",
+        "title": "Waiters and Waitresses"
+      },
+      "pay": {
+        "min": 10.7,
+        "max": 10.7,
+        "period": "hour",
+        "currency": "USD"
+      },
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
           "removedAt": "2026-08-24T15:19:43.879Z"
+        },
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
         }
       ]
     },
@@ -55575,7 +56316,10 @@
       "workMode": "unknown",
       "seniority": "lead",
       "degree": "not_required",
-      "occupation": null,
+      "occupation": {
+        "code": "11-2011.00",
+        "title": "Advertising and Promotions Managers"
+      },
       "pay": {
         "min": 43344.65,
         "max": 43344.65,
@@ -56709,7 +57453,7 @@
       "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
       "employer": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
       "canonicalEmployer": "seneca buffalo creek casino seneca gaming corporation",
-      "title": "Restaurant Host",
+      "title": "WD Bar & Grille, Restaurant Host",
       "regional": true,
       "sector": "retail_hospitality_food",
       "workMode": "unknown",
@@ -56766,7 +57510,10 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "21-1012.00",
+        "title": "Educational, Guidance, and Career Counselors and Advisors"
+      },
       "pay": null,
       "intervals": [
         {
@@ -58065,7 +58812,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -58084,7 +58831,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -58226,6 +58973,44 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8553": {
+      "sourceId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+      "employer": "SUNY Buffalo State University",
+      "canonicalEmployer": "suny buffalo state university",
+      "title": "Graduate Assistant 10 Months",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8554": {
+      "sourceId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+      "employer": "SUNY Buffalo State University",
+      "canonicalEmployer": "suny buffalo state university",
+      "title": "Graduate Assistant 10 Months",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -59587,10 +60372,7 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": {
-        "code": "53-7065.00",
-        "title": "Stockers and Order Fillers"
-      },
+      "occupation": null,
       "pay": {
         "min": 16,
         "max": null,
@@ -59758,10 +60540,7 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": {
-        "code": "53-7065.00",
-        "title": "Stockers and Order Fillers"
-      },
+      "occupation": null,
       "pay": {
         "min": 16,
         "max": null,
@@ -59785,7 +60564,10 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "53-7065.00",
+        "title": "Stockers and Order Fillers"
+      },
       "pay": {
         "min": 16,
         "max": null,
@@ -60092,7 +60874,10 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "53-7065.00",
+        "title": "Stockers and Order Fillers"
+      },
       "pay": {
         "min": 16,
         "max": null,
@@ -60352,11 +61137,11 @@
       "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
       "employer": "Tops Friendly Markets",
       "canonicalEmployer": "tops friendly markets",
-      "title": "Pharmacist Part Time Store #9",
+      "title": "Staff Pharmacist- Part Time",
       "regional": true,
       "sector": "retail_hospitality_food",
       "workMode": "unknown",
-      "seniority": null,
+      "seniority": "senior",
       "degree": null,
       "occupation": {
         "code": "29-1051.00",
@@ -60379,11 +61164,11 @@
       "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
       "employer": "Tops Friendly Markets",
       "canonicalEmployer": "tops friendly markets",
-      "title": "Tops Full Time Pharmacist Store #240",
+      "title": "Staff Pharmacist",
       "regional": true,
       "sector": "retail_hospitality_food",
       "workMode": "unknown",
-      "seniority": null,
+      "seniority": "senior",
       "degree": null,
       "occupation": {
         "code": "29-1051.00",
@@ -60508,7 +61293,7 @@
       "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
       "employer": "Tops Friendly Markets",
       "canonicalEmployer": "tops friendly markets",
-      "title": "Full-Time Staff Pharmacist Store #214",
+      "title": "Staff Pharmacist Store",
       "regional": true,
       "sector": "retail_hospitality_food",
       "workMode": "unknown",
@@ -60610,11 +61395,11 @@
       "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
       "employer": "Tops Friendly Markets",
       "canonicalEmployer": "tops friendly markets",
-      "title": "Pharmacist",
+      "title": "Staff Pharmacist",
       "regional": true,
       "sector": "retail_hospitality_food",
       "workMode": "unknown",
-      "seniority": null,
+      "seniority": "senior",
       "degree": null,
       "occupation": {
         "code": "29-1051.00",
@@ -60736,11 +61521,11 @@
       "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
       "employer": "Tops Friendly Markets",
       "canonicalEmployer": "tops friendly markets",
-      "title": "Pharmacist",
+      "title": "Staff Pharmacist",
       "regional": true,
       "sector": "retail_hospitality_food",
       "workMode": "unknown",
-      "seniority": null,
+      "seniority": "senior",
       "degree": null,
       "occupation": {
         "code": "29-1051.00",
@@ -60835,7 +61620,7 @@
       "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
       "employer": "Tops Friendly Markets",
       "canonicalEmployer": "tops friendly markets",
-      "title": "Warehouse Selection Auditor",
+      "title": "Warehouse Selection Auditor DAYS",
       "regional": true,
       "sector": "retail_hospitality_food",
       "workMode": "unknown",
@@ -60859,7 +61644,7 @@
       "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
       "employer": "Tops Friendly Markets",
       "canonicalEmployer": "tops friendly markets",
-      "title": "Representiative Dist Shipping",
+      "title": "Representiative Dist Shipping DAYS",
       "regional": true,
       "sector": "retail_hospitality_food",
       "workMode": "unknown",
@@ -60892,10 +61677,7 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": {
-        "code": "35-3023.01",
-        "title": "Baristas"
-      },
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -60935,7 +61717,7 @@
       "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
       "employer": "Tops Friendly Markets",
       "canonicalEmployer": "tops friendly markets",
-      "title": "Pharmacist - Per Diem",
+      "title": "Pharmacist - Per Diem/ Part Time",
       "regional": true,
       "sector": "retail_hospitality_food",
       "workMode": "unknown",
@@ -61149,6 +61931,108 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1439961500": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Representative Dist Receiving DAYS",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "43-5071.00",
+        "title": "Shipping, Receiving, and Inventory Clerks"
+      },
+      "pay": {
+        "min": 17,
+        "max": 18,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1439995000": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Utility Clerk DAYS",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 17,
+        "max": 18,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1440023000": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Warehouse Supervisor NIGHTS",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 62354,
+        "max": 67354,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1440045100": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Representative Payroll Dist",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "43-3051.00",
+        "title": "Payroll and Timekeeping Clerks"
+      },
+      "pay": {
+        "min": 19,
+        "max": 22,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
           "removedAt": null
         }
       ]
@@ -65942,7 +66826,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -67014,7 +67898,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -67226,7 +68110,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-03T15:10:13.986Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -67638,7 +68522,10 @@
       "workMode": "onsite",
       "seniority": null,
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "43-4111.00",
+        "title": "Interviewers, Except Eligibility and Loan"
+      },
       "pay": null,
       "intervals": [
         {
@@ -67955,7 +68842,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -68792,7 +69679,7 @@
       "title": "Systems Administrator I",
       "regional": true,
       "sector": "education",
-      "workMode": "unknown",
+      "workMode": "hybrid",
       "seniority": "entry",
       "degree": null,
       "occupation": {
@@ -68825,7 +69712,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -68847,7 +69734,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -69050,7 +69937,7 @@
       "title": "Academic Scholar- Clinical Assistant/ Associate Professor, Division of Geriatrics & Palliative Medicine",
       "regional": true,
       "sector": "education",
-      "workMode": "unknown",
+      "workMode": "onsite",
       "seniority": null,
       "degree": null,
       "occupation": null,
@@ -69610,7 +70497,7 @@
       "regional": true,
       "sector": "education",
       "workMode": "unknown",
-      "seniority": "executive",
+      "seniority": null,
       "degree": null,
       "occupation": null,
       "pay": null,
@@ -71107,10 +71994,7 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": {
-        "code": "25-1071.00",
-        "title": "Health Specialties Teachers, Postsecondary"
-      },
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -71238,7 +72122,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
-          "removedAt": null
+          "removedAt": "2026-10-14T20:15:25.174Z"
         }
       ]
     },
@@ -71469,6 +72353,217 @@
         }
       ]
     },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64993": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Service & Repair Mechanic (HVAC-R)",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65004": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Application Development Analyst",
+      "regional": true,
+      "sector": "education",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "15-1211.00",
+        "title": "Computer Systems Analysts"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65005": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Lab Manager",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "11-9121.00",
+        "title": "Natural Sciences Managers"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65009": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Confidential Legal and Executive Assistant to the Chief Campus Counsel and Office of General Counsel",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "43-6011.00",
+        "title": "Executive Secretaries and Executive Administrative Assistants"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65011": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Systems Administrator II",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": {
+        "code": "15-1244.00",
+        "title": "Network and Computer Systems Administrators"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65012": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Finance & Business Operations Manager, Office of Biomedical Research",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": null,
+      "occupation": {
+        "code": "11-3031.00",
+        "title": "Financial Managers"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65013": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Donor Experience Coordinator, University Advancement",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65018": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Postdoctoral Associate, Physiology and Biophysics",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": {
+        "code": "19-1021.00",
+        "title": "Biochemists and Biophysicists"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65019": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Instructional Support Associate",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65021": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Assistant to Director, Counseling Services",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "11-3012.00",
+        "title": "Administrative Services Managers"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:ats-path-63377": {
       "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
       "employer": "University at Buffalo",
@@ -71647,10 +72742,7 @@
       "workMode": "unknown",
       "seniority": "lead",
       "degree": null,
-      "occupation": {
-        "code": "49-1011.00",
-        "title": "First-Line Supervisors of Mechanics, Installers, and Repairers"
-      },
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -71833,10 +72925,7 @@
       "workMode": "unknown",
       "seniority": "lead",
       "degree": null,
-      "occupation": {
-        "code": "49-1011.00",
-        "title": "First-Line Supervisors of Mechanics, Installers, and Repairers"
-      },
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -72198,10 +73287,7 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": {
-        "code": "49-9071.00",
-        "title": "Maintenance and Repair Workers, General"
-      },
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
@@ -72239,10 +73325,7 @@
       "workMode": "unknown",
       "seniority": null,
       "degree": null,
-      "occupation": {
-        "code": "53-3033.00",
-        "title": "Light Truck Drivers"
-      },
+      "occupation": null,
       "pay": null,
       "intervals": [
         {
