@@ -43,6 +43,7 @@ import {
   JobDescriptionsSchema,
   type JobDescriptions,
 } from "../src/jobs/descriptionsSchema";
+import { isEmployerOptedOut } from "../src/jobs/employerOptOuts";
 import { publishedJob } from "../src/jobs/facts";
 import { refreshJobFacts, type JobFactsReport } from "../src/jobs/factsRefresh";
 import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";
@@ -634,7 +635,9 @@ async function main(): Promise<void> {
     now,
   );
   noteRemovals(removals, droppedBy(jobs, unexpired), "evidence-too-old");
-  const unique = dedupePublishedJobs(unexpired);
+  const listable = unexpired.filter((job) => !isEmployerOptedOut(job));
+  noteRemovals(removals, droppedBy(unexpired, listable), "employer-opt-out");
+  const unique = dedupePublishedJobs(listable);
   const activeJobs = unique.filter((job) => isPostingActiveAtRead(job, now));
   noteRemovals(removals, droppedBy(unique, activeJobs), "deadline-passed");
   // Without TYPESAFE_API_KEY only cached decisions apply; everything else
