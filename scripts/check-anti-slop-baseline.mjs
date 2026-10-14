@@ -2,6 +2,7 @@ import {
   existsSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -135,15 +136,63 @@ export function collectAntiSlopFindings(root, diagnostics) {
   return { findings, nativeErrors };
 }
 
-function sourceFiles(directory, files = []) {
+function isScannedSource(file) {
+  if (!SOURCE_EXTENSIONS.has(extname(file))) return false;
+  return !file
+    .split("/")
+    .slice(0, -1)
+    .some(
+      (segment) =>
+        IGNORED_DIRECTORIES.has(segment) || segment.startsWith(".next"),
+    );
+}
+
+// Tracked plus untracked-but-not-ignored files, so gitignored scratch copies
+// (.cleanup-audit/, .scratch/, output/) never reach the ratchet. Returns null
+// when `root` is not the top of a git checkout.
+function gitSourceFiles(root) {
+  const topLevel = spawnSync("git", ["rev-parse", "--show-toplevel"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  if (topLevel.status !== 0) return null;
+  if (realpathSync(topLevel.stdout.trim()) !== realpathSync(root)) return null;
+  const listed = spawnSync(
+    "git",
+    ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+    { cwd: root, encoding: "utf8", maxBuffer: 50 * 1024 * 1024 },
+  );
+  if (listed.status !== 0) return null;
+  return [...new Set(listed.stdout.split("\0").filter(Boolean))]
+    .filter(isScannedSource)
+    .map((file) => join(root, file))
+    .filter((path) => existsSync(path));
+}
+
+function walkSourceFiles(directory, files = []) {
   for (const entry of readdirSync(directory)) {
     if (IGNORED_DIRECTORIES.has(entry) || entry.startsWith(".next")) continue;
     const path = join(directory, entry);
     const stats = statSync(path);
-    if (stats.isDirectory()) sourceFiles(path, files);
+    if (stats.isDirectory()) walkSourceFiles(path, files);
     else if (SOURCE_EXTENSIONS.has(extname(path))) files.push(path);
   }
   return files;
+}
+
+export function listAntiSlopSourceFiles(root = DEFAULT_ROOT) {
+  const absoluteRoot = resolve(root);
+  return gitSourceFiles(absoluteRoot) ?? walkSourceFiles(absoluteRoot);
+}
+
+// Restrict a run to explicit paths (for example lefthook's staged files).
+// Baseline fingerprints are per file, so a subset compares cleanly.
+export function selectAntiSlopFiles(root, paths) {
+  const absoluteRoot = resolve(root);
+  const scanned = new Set(listAntiSlopSourceFiles(absoluteRoot));
+  return [...new Set(paths.map((path) => resolve(absoluteRoot, path)))].filter(
+    (path) => scanned.has(path),
+  );
 }
 
 function parseSuppression(file, line, raw) {
@@ -206,10 +255,11 @@ function sourceComment(line) {
   return null;
 }
 
-export function scanAntiSlopSuppressions(root = DEFAULT_ROOT) {
+export function scanAntiSlopSuppressions(root = DEFAULT_ROOT, files) {
   const absoluteRoot = resolve(root);
   const suppressions = [];
-  for (const path of sourceFiles(absoluteRoot).sort()) {
+  const paths = files ?? listAntiSlopSourceFiles(absoluteRoot);
+  for (const path of [...paths].sort()) {
     const file = relativePath(absoluteRoot, path);
     const lines = readFileSync(path, "utf8").split(/\r?\n/u);
     for (let index = 0; index < lines.length; index += 1) {
@@ -334,7 +384,11 @@ function loadBaseline(path) {
   }
 }
 
-export function collectOxlintDiagnostics(root, run = spawnSync) {
+export function collectOxlintDiagnostics(
+  root,
+  run = spawnSync,
+  targets = ["."],
+) {
   // Invoke the installed CLI directly so package-manager notices cannot pollute JSON.
   const result = run(
     process.execPath,
@@ -342,7 +396,7 @@ export function collectOxlintDiagnostics(root, run = spawnSync) {
       join(root, "node_modules", "oxlint", "bin", "oxlint"),
       "--format",
       "json",
-      ".",
+      ...targets,
     ],
     {
       cwd: root,
@@ -367,9 +421,13 @@ export function collectOxlintDiagnostics(root, run = spawnSync) {
   }
 }
 
-function currentReport(root, diagnostics = collectOxlintDiagnostics(root)) {
-  const lint = collectAntiSlopFindings(root, diagnostics);
-  return { ...lint, suppressions: scanAntiSlopSuppressions(root) };
+function currentReport(root, diagnostics, files) {
+  const targets = files ? files.map((path) => relativePath(root, path)) : ["."];
+  const lint = collectAntiSlopFindings(
+    root,
+    diagnostics ?? collectOxlintDiagnostics(root, spawnSync, targets),
+  );
+  return { ...lint, suppressions: scanAntiSlopSuppressions(root, files) };
 }
 
 function printTotals(findings) {
@@ -436,9 +494,21 @@ export function runAntiSlopCheck({
   baselinePath = DEFAULT_BASELINE_PATH,
   updateBaseline = false,
   diagnostics,
+  files,
 } = {}) {
   const absoluteRoot = resolve(root);
-  const report = currentReport(absoluteRoot, diagnostics);
+  if (files && updateBaseline) {
+    process.stderr.write(
+      "--update-baseline needs the full tree; drop the file list.\n",
+    );
+    return 1;
+  }
+  const selected = files ? selectAntiSlopFiles(absoluteRoot, files) : null;
+  if (selected?.length === 0) {
+    process.stdout.write("Anti-slop ratchet: no source files to check.\n");
+    return 0;
+  }
+  const report = currentReport(absoluteRoot, diagnostics, selected);
   printTotals(report.findings);
   const existingBaseline = loadBaseline(baselinePath);
   if (updateBaseline) {
@@ -523,8 +593,11 @@ const invokedPath = process.argv[1]
   ? pathToFileURL(resolve(process.argv[1])).href
   : null;
 if (invokedPath === import.meta.url) {
-  const args = new Set(process.argv.slice(2));
+  // Usage: check-anti-slop-baseline.mjs [--update-baseline] [--files <path>...]
+  const argv = process.argv.slice(2);
+  const filesIndex = argv.indexOf("--files");
   process.exitCode = runAntiSlopCheck({
-    updateBaseline: args.has("--update-baseline"),
+    updateBaseline: argv.includes("--update-baseline"),
+    files: filesIndex === -1 ? undefined : argv.slice(filesIndex + 1),
   });
 }

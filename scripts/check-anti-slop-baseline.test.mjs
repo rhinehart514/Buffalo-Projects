@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -13,6 +14,7 @@ import {
   normalizeFingerprintText,
   runAntiSlopCheck,
   scanAntiSlopSuppressions,
+  selectAntiSlopFiles,
 } from "./check-anti-slop-baseline.mjs";
 
 const fixtures = [];
@@ -59,6 +61,43 @@ test("suppression scan excludes nested agent worktrees but includes new source f
   assert.deepEqual(
     scanAntiSlopSuppressions(root).map((entry) => entry.file),
     ["src/new.ts"],
+  );
+});
+
+test("suppression scan skips gitignored scratch copies in a git checkout", async () => {
+  const directive = "// oxlint-disable-next-line anti-slop/example\n";
+  const root = await fixture({
+    ".gitignore": "/.cleanup-audit/\n/output/\n",
+    "src/tracked.ts": directive,
+    "src/untracked.ts": directive,
+    ".cleanup-audit/src/tracked.ts": directive,
+    "output/copy.ts": directive,
+  });
+  const init = spawnSync("git", ["init", "-q"], { cwd: root });
+  assert.equal(init.status, 0);
+  spawnSync("git", ["add", "src/tracked.ts", ".gitignore"], { cwd: root });
+  assert.deepEqual(
+    scanAntiSlopSuppressions(root).map((entry) => entry.file),
+    ["src/tracked.ts", "src/untracked.ts"],
+  );
+});
+
+test("an explicit file list narrows the scan to existing source files", async () => {
+  const directive =
+    "// oxlint-disable-next-line anti-slop/example -- Fixture boundary.\n";
+  const root = await fixture({
+    "src/a.ts": directive,
+    "src/b.ts": directive,
+    "README.md": directive,
+  });
+  const selected = selectAntiSlopFiles(root, [
+    "src/a.ts",
+    "README.md",
+    "src/deleted.ts",
+  ]);
+  assert.deepEqual(
+    scanAntiSlopSuppressions(root, selected).map((entry) => entry.file),
+    ["src/a.ts"],
   );
 });
 
