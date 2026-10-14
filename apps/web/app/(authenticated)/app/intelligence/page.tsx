@@ -6,7 +6,7 @@ import { IntelligenceWorkspace } from "@/intelligence/ui/IntelligenceWorkspace";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Your intentions and updates | Buffalo Projects",
+  title: "Your intentions and updates",
   robots: { index: false, follow: false },
 };
 export default function IntelligenceWorkspacePage() {

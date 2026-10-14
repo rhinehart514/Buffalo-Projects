@@ -7,7 +7,8 @@ import { listPublicExhibits } from "@/exhibits/service";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Science fair | Buffalo Projects",
+  robots: { index: false, follow: false },
+  title: "Science fair",
   description:
     "Explore the work, try the results, and find a concrete way to help.",
 };

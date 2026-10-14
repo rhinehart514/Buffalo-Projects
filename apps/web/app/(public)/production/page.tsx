@@ -7,7 +7,8 @@ import { listPublicOutputs } from "@/weeklyProduction/service";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Weekly production | Buffalo Projects",
+  robots: { index: false, follow: false },
+  title: "Weekly production",
   description:
     "Inspect shipped and open outputs from Buffalo Projects and 469 Franklin.",
 };

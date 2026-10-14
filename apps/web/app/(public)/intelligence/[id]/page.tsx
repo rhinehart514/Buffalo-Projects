@@ -10,7 +10,7 @@ import "@/intelligence/ui/intelligence.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Source-backed connections | Buffalo Projects",
+  title: "Source-backed connections",
   robots: { index: false, follow: false },
 };
 export default async function ContextPage({

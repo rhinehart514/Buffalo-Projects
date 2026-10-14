@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { recordIdSchema } from "@/building/contracts";
@@ -5,6 +6,12 @@ import { PublicBuildFrame } from "@/building/ui/PublicBuildViews";
 import { listPublicExhibits } from "@/exhibits/service";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Exhibits",
+  robots: { index: false, follow: false },
+};
+
 export default async function ExhibitsPage({
   searchParams,
 }: {

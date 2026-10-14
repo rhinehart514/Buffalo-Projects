@@ -6,7 +6,7 @@ import { DiscoverySearch } from "@/intelligence/ui/DiscoverySearch";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Find a way forward in Buffalo | Buffalo Projects",
+  title: "Find a way forward in Buffalo",
   robots: { index: false, follow: false },
 };
 export default function IntelligencePage() {

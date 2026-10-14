@@ -10,7 +10,8 @@ import { listPublicAsks } from "@/projectAsks/service";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Asks and offers | Buffalo Projects",
+  robots: { index: false, follow: false },
+  title: "Asks and offers",
   description: "Find a concrete way to help work move forward in Buffalo.",
   alternates: { types: { "application/feed+json": "/feeds/asks.json" } },
 };

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { EarlyAccess } from "./screen";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: { absolute: "More to work with · Buffalo Projects early access" },
   description:
     "We’re bringing Lightcast data into Buffalo Projects. Join early testing to help people connect their experience to work and learning in Buffalo.",

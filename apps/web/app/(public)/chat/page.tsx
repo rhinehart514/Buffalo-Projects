@@ -7,7 +7,7 @@ import { ChatDiscovery } from "@/intelligence/ui/ChatDiscovery";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Chat with Buffalo | Buffalo Projects",
+  title: "Chat with Buffalo",
   description:
     "Describe what you are trying to do and search current, source-backed Buffalo opportunities.",
   robots: { index: false, follow: false },
