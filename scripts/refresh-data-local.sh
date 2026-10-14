@@ -127,7 +127,9 @@ else
   git commit --quiet --no-verify -m "chore(data): refresh jobs and events snapshots"
   CHANGED=1
   if [[ "$PUSH" == 1 ]]; then
-    # main may have moved during the refresh; the snapshot files are ours alone.
+    # Drop generated files we don't publish, then replay the data commit on
+    # the latest main; the snapshot files are ours alone.
+    git reset --quiet --hard HEAD
     git fetch --quiet --depth 50 origin main
     git rebase --quiet origin/main
     git push --quiet --no-verify origin HEAD:main
