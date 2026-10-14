@@ -37,7 +37,12 @@ describe("FrontierLab", () => {
     expect(
       await screen.findByRole("heading", { name: "Know what changed." }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "469 Franklin" })).toBeVisible();
+    // The record card fades in through AnimatePresence; wait for opacity 1.
+    await waitFor(() =>
+      expect(
+        screen.getByRole("heading", { name: "469 Franklin" }),
+      ).toBeVisible(),
+    );
     expect(
       screen.getByRole("button", { name: /Owner-submitted record/i }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -46,7 +51,12 @@ describe("FrontierLab", () => {
     expect(
       await screen.findByRole("heading", { name: "See where it connects." }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "469 Franklin" })).toBeVisible();
+    // The record card fades in through AnimatePresence; wait for opacity 1.
+    await waitFor(() =>
+      expect(
+        screen.getByRole("heading", { name: "469 Franklin" }),
+      ).toBeVisible(),
+    );
     expect(
       screen.getByRole("button", { name: "Space: 469 Franklin" }),
     ).toHaveAttribute("aria-pressed", "true");
