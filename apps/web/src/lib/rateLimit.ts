@@ -2,6 +2,7 @@ import { Ratelimit, type Duration } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { NextResponse } from "next/server";
 
+import { ipBucket } from "./ipBucket";
 import { PUBLIC_SEARCH_AI_DAILY_LIMIT } from "./publicSearchPolicy";
 
 import { getRateLimitConfig } from "@/utils/env";
@@ -359,19 +360,19 @@ export function ipIdentifier(request: Request): string {
       request.headers.get("x-vercel-forwarded-for"),
     );
     if (vercelForwardedFor) {
-      return `ip:${vercelForwardedFor}`;
+      return `ip:${ipBucket(vercelForwardedFor)}`;
     }
 
     const forwardedFor = firstHeaderValue(
       request.headers.get("x-forwarded-for"),
     );
     if (forwardedFor) {
-      return `ip:${forwardedFor}`;
+      return `ip:${ipBucket(forwardedFor)}`;
     }
 
     const realIp = firstHeaderValue(request.headers.get("x-real-ip"));
     if (realIp) {
-      return `ip:${realIp}`;
+      return `ip:${ipBucket(realIp)}`;
     }
 
     return "ip:anonymous";
@@ -385,7 +386,7 @@ export function ipIdentifier(request: Request): string {
     cfConnectingIp &&
     request.headers.get("cf-ray")
   ) {
-    return `ip:${cfConnectingIp}`;
+    return `ip:${ipBucket(cfConnectingIp)}`;
   }
 
   return "ip:anonymous";

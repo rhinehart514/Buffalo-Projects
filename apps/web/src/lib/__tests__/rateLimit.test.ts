@@ -273,6 +273,18 @@ describe("ipIdentifier", () => {
     expect(ipIdentifier(r)).toBe("ip:anonymous");
   });
 
+  it("buckets rotating IPv6 addresses by /64", () => {
+    vi.stubEnv("VERCEL", "1");
+    const first = new Request("http://localhost/x", {
+      headers: { "x-vercel-forwarded-for": "2001:db8:1:2::a" },
+    });
+    const rotated = new Request("http://localhost/x", {
+      headers: { "x-vercel-forwarded-for": "2001:db8:1:2:ffff:1:2:3" },
+    });
+    expect(ipIdentifier(first)).toBe("ip:2001:db8:1:2::/64");
+    expect(ipIdentifier(rotated)).toBe(ipIdentifier(first));
+  });
+
   it("returns ip:anonymous when no headers are present", () => {
     const r = new Request("http://localhost/x");
     expect(ipIdentifier(r)).toBe("ip:anonymous");

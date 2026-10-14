@@ -1,6 +1,7 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
+import { ipBucket } from "@/lib/ipBucket";
 import { getRateLimitConfig } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -23,6 +24,11 @@ const MEMORY_BUCKET_CAPACITY = 10_000;
 const memoryBuckets = new Map<string, MemoryBucket>();
 
 const getClientIdentifier = (request: Request): string => {
+  const identifier = getClientAddress(request);
+  return identifier === "anonymous" ? identifier : ipBucket(identifier);
+};
+
+const getClientAddress = (request: Request): string => {
   // These headers are only authoritative when the request passed through the
   // platform that owns them. On another deployment a caller can set all of
   // them directly and bypass an IP-based limit by rotating the value.
