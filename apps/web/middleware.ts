@@ -117,7 +117,10 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Match all routes so security headers and auth guards apply consistently.
-    "/((?!_next/static|_next/image|favicon.ico).*)",
+    // Match all routes so security headers and auth guards apply
+    // consistently, except static assets: an edge invocation per image, font,
+    // or script costs latency and invocations and protects nothing. Dynamic
+    // routes with extensions (.ics, .json, .txt, .xml) still match.
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|css|js|map|mp4|webm)$).*)",
   ],
 };

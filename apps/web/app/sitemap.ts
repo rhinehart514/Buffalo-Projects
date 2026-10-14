@@ -28,8 +28,9 @@ import {
 import { LATEST_REPORT } from "@/reports/published";
 import { getSiteUrl } from "@/utils/env";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+// Regenerate at most hourly. Public reads come from the cached read model,
+// and each listing already degrades to an empty section on a failed read.
+export const revalidate = 3600;
 
 const STATIC_ROUTES = [
   "/",
