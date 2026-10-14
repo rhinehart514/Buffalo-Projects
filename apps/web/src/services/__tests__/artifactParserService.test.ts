@@ -224,6 +224,16 @@ describe("artifactParserService", () => {
         "https://metadata.google.internal/computeMetadata/v1",
         "https://[::1]/admin",
         "https://[fd12:3456::1]/internal",
+        "https://192.88.99.1/relay",
+        "https://[64:ff9b::a9fe:a9fe]/nat64-metadata",
+        "https://[64:ff9b:1::a00:8]/nat64-local",
+        "https://[2002:a9fe:a9fe::1]/6to4",
+        "https://[2001:0:4136:e378::1]/teredo",
+        "https://[fec0::1]/site-local",
+        "https://[100::1]/discard",
+        "https://public.example:6379/redis",
+        "https://public.example:8080/admin",
+        "http://public.example:22/ssh",
       ]) {
         const result = await parseArtifact(input);
 
@@ -232,6 +242,29 @@ describe("artifactParserService", () => {
       }
 
       expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it("fails closed when DNS answers with a NAT64 or 6to4 address", async () => {
+      for (const address of ["64:ff9b::a00:8", "2002:a00:8::1"]) {
+        mockLookup.mockResolvedValueOnce([{ address, family: 6 }]);
+        const result = await parseArtifact("https://tunnel.example/page");
+        expect(result.enriched, address).toBe(false);
+      }
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it("still fetches public hosts on explicit standard ports", async () => {
+      mockFetch.mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: new Headers(),
+      });
+      await expect(
+        fetchPublic("https://public.example:443/page", {}),
+      ).resolves.not.toBeNull();
+      await expect(
+        fetchPublic("http://public.example:80/page", {}),
+      ).resolves.not.toBeNull();
     });
 
     it("fails closed when a public hostname resolves to a private address", async () => {

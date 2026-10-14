@@ -43,6 +43,8 @@ function isBlockedIPv4(octets: readonly number[]): boolean {
     (first === 192 && second === 0 && third === 0) ||
     (first === 192 && second === 0 && third === 2) ||
     (first === 192 && second === 168) ||
+    // 6to4 relay anycast: forwards to arbitrary IPv6 destinations.
+    (first === 192 && second === 88 && third === 99) ||
     (first === 198 && second >= 18 && second <= 19) ||
     (first === 198 && second === 51 && third === 100) ||
     (first === 203 && second === 0 && third === 113) ||
@@ -126,7 +128,20 @@ function isBlockedIPv6(words: readonly number[]): boolean {
   const linkLocal = (first & 0xffc0) === 0xfe80;
   const uniqueLocal = (first & 0xfe00) === 0xfc00;
   const multicast = (first & 0xff00) === 0xff00;
-  const documentation = first === 0x2001 && words[1] === 0x0db8;
+  const second = words[1] ?? 0;
+  const documentation = first === 0x2001 && second === 0x0db8;
+  // Deprecated site-local (fec0::/10) is still routed internally by some hosts.
+  const siteLocal = (first & 0xffc0) === 0xfec0;
+  // Discard-only prefix (100::/64).
+  const discard =
+    first === 0x0100 && words.slice(1, 4).every((word) => word === 0);
+  // Translation and tunnel prefixes embed an IPv4 address that a gateway will
+  // reach on our behalf, including private and metadata ones: NAT64
+  // (64:ff9b::/96 and local-use 64:ff9b:1::/48), 6to4 (2002::/16), and
+  // Teredo (2001::/32). Public sites do not need them.
+  const nat64 = first === 0x0064 && second === 0xff9b;
+  const sixToFour = first === 0x2002;
+  const teredo = first === 0x2001 && second === 0x0000;
 
   if (
     allZero ||
@@ -134,7 +149,12 @@ function isBlockedIPv6(words: readonly number[]): boolean {
     linkLocal ||
     uniqueLocal ||
     multicast ||
-    documentation
+    documentation ||
+    siteLocal ||
+    discard ||
+    nat64 ||
+    sixToFour ||
+    teredo
   ) {
     return true;
   }
@@ -176,12 +196,19 @@ function isBlockedHostname(hostname: string): boolean {
   );
 }
 
+/**
+ * Only the standard web ports. A user-supplied URL must not turn this server
+ * into a port scanner or reach non-HTTP services (SMTP, Redis, admin ports)
+ * on otherwise public hosts. URL normalizes a scheme's default port to "".
+ */
+const ALLOWED_PORTS = new Set(["", "80", "443"]);
+
 function isSafeRemoteUrl(url: URL): boolean {
   if (
     (url.protocol !== "http:" && url.protocol !== "https:") ||
     url.username ||
     url.password ||
-    url.port === "0"
+    !ALLOWED_PORTS.has(url.port)
   ) {
     return false;
   }
