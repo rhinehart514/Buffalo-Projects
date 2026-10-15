@@ -18,14 +18,23 @@ export function isPublicNavigationCurrent(
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+// Every sitemap page needs an inbound link, or search engines treat it as an
+// orphan and leave it unindexed. These links are the only path to several.
 export const PUBLIC_FOOTER_LINKS = [
   { href: "/app/profile", label: "Your profile" },
   { href: "/spaces", label: "Spaces" },
   { href: WEEKLY_COHORT_NIGHT.path, label: "Cohorts" },
+  { href: "/open-cohort", label: "Open cohort" },
   { href: "/events", label: "Buffalo calendar" },
   { href: "/jobs", label: "Buffalo jobs" },
+  { href: "/new-this-week", label: "New this week" },
+  { href: "/guides/buffalo-jobs", label: "Buffalo jobs guide" },
   { href: "/guides/learn-ai-buffalo", label: "Buffalo AI guide" },
+  { href: "/guides/ai-events-buffalo", label: "AI events guide" },
+  { href: "/guides/wny-ai-resources", label: "WNY AI resources" },
   { href: LATEST_REPORT.path, label: "Jobs report" },
+  { href: "/reports", label: "All reports" },
+  { href: "/chatgpt", label: "Use in ChatGPT" },
   { href: "/methodology/jobs-and-events", label: "Methodology" },
   { href: "/about", label: "About" },
   { href: "/legal/privacy", label: "Privacy" },

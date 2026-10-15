@@ -541,6 +541,84 @@ function ResultRow({
     geometries.length > 0 &&
     geometries.every((geometry) => geometry.precision === "area");
 
+  const selectProps = {
+    className: styles["resultSelect"],
+    onPointerEnter: () => onHover(true),
+    onPointerLeave: () => onHover(false),
+    onFocus: () => onHover(true),
+    onBlur: () => onHover(false),
+    "data-map-item-id": item.id,
+    "data-has-image": Boolean(item.markerImage),
+    "aria-current": active ? ("true" as const) : undefined,
+  };
+  const rowContent = (
+    <>
+      {item.markerImage ? (
+        <span
+          className={styles["resultIdentity"]}
+          data-kind={item.kind}
+          aria-hidden="true"
+        >
+          <Image
+            src={item.markerImage.src}
+            alt=""
+            width={42}
+            height={42}
+            sizes="42px"
+          />
+        </span>
+      ) : null}
+      <span className={styles["resultCopy"]}>
+        <span className={styles["resultKind"]}>{itemKindLabel(item)}</span>
+        <m.strong
+          // Only the row a person is pointing at or has open can morph into
+          // the inspector. Tagging every row makes Motion measure the whole
+          // list on each render, which forces layout on hover and hydration.
+          layoutId={
+            reduce || !(active || hovered)
+              ? undefined
+              : `map-result-title-${item.id}`
+          }
+          transition={{
+            type: "spring",
+            stiffness: 360,
+            damping: 38,
+            mass: 0.8,
+          }}
+        >
+          {item.title}
+        </m.strong>
+        {timePresentation ? (
+          <span
+            className={styles["resultTime"]}
+            data-state={timePresentation.state}
+          >
+            {timePresentation.exactLabel}
+            {timePresentation.relativeLabel ? (
+              <small>{timePresentation.relativeLabel}</small>
+            ) : null}
+          </span>
+        ) : null}
+        {item.organization !== item.title &&
+        !(item.objectType === "organization" && item.recordCount > 0) ? (
+          <span>{item.organization}</span>
+        ) : null}
+        {item.objectType === "organization" && item.recordCount > 0 ? (
+          <span className={styles["openingCount"]}>
+            {item.recordCount.toLocaleString("en-US")}{" "}
+            {item.recordCount === 1 ? "open role" : "open roles"}{" "}
+            <ArrowRight aria-hidden />
+          </span>
+        ) : null}
+        <span className={styles["resultLocation"]}>
+          <MapPin aria-hidden weight={hasAddress ? "fill" : "light"} />
+          {item.locationLabel}
+          {hasOnlyAreaGeography ? <small>Approximate</small> : null}
+        </span>
+      </span>
+    </>
+  );
+
   return (
     <li
       className={styles["resultItem"]}
@@ -548,84 +626,41 @@ function ResultRow({
       data-active={active || undefined}
       data-hovered={hovered || undefined}
     >
-      <Button
-        type="button"
-        variant="ghost"
-        size="content"
-        className={styles["resultSelect"]}
-        onClick={onSelect}
-        onPointerEnter={() => onHover(true)}
-        onPointerLeave={() => onHover(false)}
-        onFocus={() => onHover(true)}
-        onBlur={() => onHover(false)}
-        data-map-item-id={item.id}
-        data-has-image={Boolean(item.markerImage)}
-        aria-current={active ? "true" : undefined}
-      >
-        {item.markerImage ? (
-          <span
-            className={styles["resultIdentity"]}
-            data-kind={item.kind}
-            aria-hidden="true"
-          >
-            <Image
-              src={item.markerImage.src}
-              alt=""
-              width={42}
-              height={42}
-              sizes="42px"
-            />
-          </span>
-        ) : null}
-        <span className={styles["resultCopy"]}>
-          <span className={styles["resultKind"]}>{itemKindLabel(item)}</span>
-          <m.strong
-            // Only the row a person is pointing at or has open can morph into
-            // the inspector. Tagging every row makes Motion measure the whole
-            // list on each render, which forces layout on hover and hydration.
-            layoutId={
-              reduce || !(active || hovered)
-                ? undefined
-                : `map-result-title-${item.id}`
+      {item.detailPath ? (
+        // A real link, so the server-rendered Map hands crawlers a path to
+        // every detail page. A plain click keeps people on the Map.
+        <ButtonLink
+          href={item.detailPath}
+          variant="ghost"
+          size="content"
+          {...selectProps}
+          onClick={(event) => {
+            if (
+              event.button !== 0 ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.altKey
+            ) {
+              return;
             }
-            transition={{
-              type: "spring",
-              stiffness: 360,
-              damping: 38,
-              mass: 0.8,
-            }}
-          >
-            {item.title}
-          </m.strong>
-          {timePresentation ? (
-            <span
-              className={styles["resultTime"]}
-              data-state={timePresentation.state}
-            >
-              {timePresentation.exactLabel}
-              {timePresentation.relativeLabel ? (
-                <small>{timePresentation.relativeLabel}</small>
-              ) : null}
-            </span>
-          ) : null}
-          {item.organization !== item.title &&
-          !(item.objectType === "organization" && item.recordCount > 0) ? (
-            <span>{item.organization}</span>
-          ) : null}
-          {item.objectType === "organization" && item.recordCount > 0 ? (
-            <span className={styles["openingCount"]}>
-              {item.recordCount.toLocaleString("en-US")}{" "}
-              {item.recordCount === 1 ? "open role" : "open roles"}{" "}
-              <ArrowRight aria-hidden />
-            </span>
-          ) : null}
-          <span className={styles["resultLocation"]}>
-            <MapPin aria-hidden weight={hasAddress ? "fill" : "light"} />
-            {item.locationLabel}
-            {hasOnlyAreaGeography ? <small>Approximate</small> : null}
-          </span>
-        </span>
-      </Button>
+            event.preventDefault();
+            onSelect();
+          }}
+        >
+          {rowContent}
+        </ButtonLink>
+      ) : (
+        <Button
+          type="button"
+          variant="ghost"
+          size="content"
+          {...selectProps}
+          onClick={onSelect}
+        >
+          {rowContent}
+        </Button>
+      )}
       <Button
         type="button"
         variant="ghost"
