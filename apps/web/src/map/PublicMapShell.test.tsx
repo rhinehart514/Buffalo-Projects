@@ -403,6 +403,19 @@ describe("PublicMapShell", () => {
     expect(screen.getByText(/Draft Space record/)).toBeInTheDocument();
   });
 
+  it("renders result rows as crawlable links that still open the inspector", () => {
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+
+    const jobRow = document.querySelector('[data-map-item-id="job:1"]');
+    expect(jobRow?.tagName).toBe("A");
+    expect(jobRow).toHaveAttribute("href", "/jobs/1");
+
+    // fireEvent returns false when the handler prevented navigation.
+    expect(fireEvent.click(jobRow!, { button: 0 })).toBe(false);
+    expect(jobRow).toHaveAttribute("aria-current", "true");
+    expect(fireEvent.click(jobRow!, { button: 0, metaKey: true })).toBe(true);
+  });
+
   it("synchronizes list selection, inspector focus, URL state, and focus restoration", async () => {
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);

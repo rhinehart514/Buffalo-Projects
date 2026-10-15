@@ -104,6 +104,10 @@ export function projectPublicMapFieldItem(
   if (item.organizationPath) {
     projected.organizationPath = item.organizationPath;
   }
+  const detailPath = item.organizationPath ?? item.detailPath;
+  if (detailPath) {
+    projected.detailPath = detailPath;
+  }
   if (item.layers) {
     projected.layers = item.layers;
   }

@@ -283,7 +283,7 @@
   background: var(--bp-signal-faint);
   opacity: 1;
 }
-.resultSelect[data-slot="button"] {
+.resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
   display: grid;
   width: 100%;
   min-height: 112px;
@@ -297,6 +297,7 @@
   background: transparent;
   text-align: left;
   color: var(--bp-text);
+  text-decoration: none;
   white-space: normal;
   box-shadow: none;
   transform: none;
@@ -1060,7 +1061,7 @@
   .shell:has(.inspector) .workspacePanel {
     visibility: hidden;
   }
-  .resultSelect[data-slot="button"] {
+  .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
     grid-template-columns: 40px minmax(0, 1fr);
     gap: 12px;
     padding-block: 16px;
@@ -1078,7 +1079,7 @@
     gap: 8px;
     padding-inline: 12px;
   }
-  .resultSelect[data-slot="button"] {
+  .resultSelect:is([data-slot="button"], [data-slot="button-link"]) {
     padding-right: 32px;
   }
 }

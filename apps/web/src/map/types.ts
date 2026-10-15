@@ -76,6 +76,11 @@ export interface PublicMapFieldItem {
   objectType?: PublicMapObjectType;
   /** Canonical object route for an Organization aggregate. */
   organizationPath?: string;
+  /**
+   * Public page for this result. Rows render it as a real link so crawlers can
+   * follow the Map to every detail page; a plain click still opens the inspector.
+   */
+  detailPath?: string;
   layers?: readonly PublicMapLayer[];
   title: string;
   organization: string;
