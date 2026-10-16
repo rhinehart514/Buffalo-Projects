@@ -45,6 +45,39 @@ export const peopleAdminAtom = `<?xml version="1.0" encoding="UTF-8"?>
   </entry>
 </feed>`;
 
+/**
+ * www.ubjobs.buffalo.edu/postings/64704, captured 2026-10-16 (rows trimmed).
+ * Its Atom entry was published 2026-10-07.
+ */
+export const ubPostingPage = `<table>
+  <tr><th>Position Title</th>
+                      <td>Postdoctoral Associate, Materials Design and Innovation</td></tr>
+  <tr><th>Job Type</th>
+                      <td>Full-Time</td></tr>
+  <tr><th>Salary Range</th>
+                      <td>$60,000</td></tr>
+  <tr><th>Posted</th>
+                      <td>09/02/2026</td></tr>
+  <tr><th>Deadline for applicants</th>
+                      <td>Open Until Filled</td></tr>
+</table>`;
+
+/** jobs.buffalostate.edu/postings/8470, captured 2026-10-16 (rows trimmed). */
+export const buffaloStatePostingPage = `<table>
+  <tr><th>Posting Date</th>
+                      <td>04/01/2025</td></tr>
+  <tr><th>Budget Title</th>
+                      <td>Office Assistant 1 (Keyboarding)</td></tr>
+  <tr><th>FTE</th>
+                      <td>Full-Time</td></tr>
+  <tr><th>Appointment Type</th>
+                      <td>Temporary</td></tr>
+  <tr><th>Application Deadline Date</th>
+                      <td></td></tr>
+  <tr><th>Open Until Filled</th>
+                      <td>Yes</td></tr>
+</table>`;
+
 /** www.ubjobs.buffalo.edu/postings/search — the heading carries the count. */
 export function peopleAdminSearchPage(total: number): string {
   return `<!DOCTYPE html><html><body><h3 class="no-pad-bottom pad-left result-section " tabindex="-1">View Results

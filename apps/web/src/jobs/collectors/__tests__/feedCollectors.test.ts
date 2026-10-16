@@ -4,12 +4,17 @@ import {
   collectIcimsCareerSiteJobsResult,
   collectIcimsPortalJobsResult,
 } from "../icims";
-import { collectPeopleAdminAtomJobsResult } from "../peopleadmin";
+import { normalizeCompensation } from "../../normalize";
+import {
+  collectPeopleAdminAtomJobsResult,
+  postingPageFacts,
+} from "../peopleadmin";
 import { collectSuccessFactorsRssJobsResult } from "../successfactors";
 import { collectUkgRecruitingJobsResult } from "../ukg";
 import { collectWordPressRestJobsResult } from "../wordpress";
 import { sourceTotalFromHtml } from "../xml";
 import {
+  buffaloStatePostingPage,
   findlySearchResults,
   icimsCareerSiteJobs,
   icimsJobPage,
@@ -19,6 +24,7 @@ import {
   successFactorsRss,
   successFactorsSearchPage,
   successFactorsTileSearchPage,
+  ubPostingPage,
   ukgDetailPage,
   ukgOpportunities,
   wordPressPositions,
@@ -177,6 +183,53 @@ describe("PeopleAdmin Atom collector", () => {
       employmentType: null,
       deadline: null,
     });
+  });
+
+  it("dates a posting by its page, not the feed's republish time", async () => {
+    const fetcher: CollectorFetcher = async (url) =>
+      url.endsWith(".atom")
+        ? textResponse(peopleAdminAtom)
+        : url.endsWith("/postings/64504")
+          ? textResponse(ubPostingPage)
+          : textResponse(peopleAdminSearchPage(2));
+
+    const result = await collectPeopleAdminAtomJobsResult(config, {
+      fetcher,
+    });
+
+    // The entry was published 2026-09-25; the page says posted 09/02/2026.
+    expect(result.jobs[1]).toMatchObject({
+      postedAt: "2026-09-02",
+      pay: "Salary Range: $60,000",
+      employmentType: "full_time",
+      deadline: null,
+    });
+    expect(normalizeCompensation(result.jobs[1]?.pay)).toMatchObject({
+      min: 60000,
+      max: 60000,
+      period: "year",
+      currency: "USD",
+    });
+    // A page without a posted date keeps the feed's.
+    expect(result.jobs[0]?.postedAt).toBe("2026-09-24T20:10:09.000Z");
+  });
+
+  it("reads Buffalo State's posting date and temporary appointment", () => {
+    expect(postingPageFacts(buffaloStatePostingPage)).toEqual({
+      postedAt: "2025-04-01",
+      employmentType: "temporary",
+      deadline: null,
+    });
+  });
+
+  it("publishes no pay for a salary field that is not a rate", () => {
+    for (const salary of ["Competitive", "$4,500 per 3 credit hour course"]) {
+      expect(
+        postingPageFacts(
+          `<table><tr><th>Salary Range</th><td>${salary}</td></tr></table>`,
+        ).pay,
+      ).toBeUndefined();
+    }
   });
 
   it("keeps a posting whose page fails, as a partial run", async () => {
