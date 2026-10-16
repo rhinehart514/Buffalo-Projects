@@ -4,16 +4,16 @@ import styles from "./JobCollectionPage.module.css";
 import { SourceConfirmationBadge } from "./JobTrust";
 
 import { OutboundLink } from "@/components/common/OutboundLink";
-import {
-  groupRequisitions,
-  PAY_NOT_POSTED,
-  type RequisitionGroup,
-} from "@/jobs/listingTrust";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { organizationEntityId } from "@/organizations/search";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
 import type { JobCollectionProjection } from "@/queries/jobCollections";
+import {
+  groupRequisitions,
+  PAY_NOT_POSTED,
+  type RequisitionGroup,
+} from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";

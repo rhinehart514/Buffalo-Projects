@@ -4,7 +4,11 @@ import styles from "./PublicMapShell.module.css";
 import type { PublicMapOpening } from "./types";
 
 import { ArrowRight } from "@/icons";
-import { groupRequisitions, type RequisitionGroup } from "@/jobs/listingTrust";
+import {
+  groupRequisitions,
+  PAY_NOT_POSTED,
+  type RequisitionGroup,
+} from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 type GroupedOpening = PublicMapOpening & {
@@ -68,7 +72,7 @@ function OpeningGroup({ group }: { group: RequisitionGroup<GroupedOpening> }) {
                     ? `Opening posted ${formatBuffaloDate(opening.postedAt, { year: undefined })}`
                     : `Opening ${index + 1}`
                 }
-                detail={opening.compensation ?? "Pay not posted by employer"}
+                detail={opening.compensation ?? PAY_NOT_POSTED}
               />
             </li>
           ))}

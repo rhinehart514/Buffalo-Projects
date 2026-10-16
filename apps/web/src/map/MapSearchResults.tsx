@@ -24,7 +24,10 @@ import { SaveSearchCard } from "@/alerts/SaveSearchCard";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button } from "@/components/ui/Button";
 import { ArrowRight, ChevronRight, X } from "@/icons";
-import { groupRequisitions, PAY_NOT_POSTED } from "@/jobs/listingTrust";
+import {
+  groupRequisitions,
+  PAY_NOT_POSTED,
+} from "@/queries/jobListingPresentation";
 
 /** Rows (or employers) a group shows before "Show all". */
 const GROUP_ROWS = 5;

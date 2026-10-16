@@ -3,13 +3,14 @@ import { describe, expect, it } from "vitest";
 import {
   confirmationPlace,
   formatPay,
-  groupRequisitions,
   isAlwaysHiring,
   possessive,
 } from "../listingTrust";
 import { PUBLISHED_JOBS_SNAPSHOT } from "../publishedSnapshot";
 import type { JobSourceRun, PublishedJob } from "../schema";
 import { employerStatedPay, jobSourceConfirmation } from "../trust";
+
+import { groupRequisitions } from "@/queries/jobListingPresentation";
 
 const GENERATED_AT = "2026-10-16T11:17:14.277Z";
 const EARLIER = "2026-10-13T10:00:00.000Z";

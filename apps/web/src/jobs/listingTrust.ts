@@ -1,6 +1,6 @@
 /**
- * Client-safe pieces of job trust signals: grouping, the "Always hiring"
- * split, and wording. Server-only evidence lives in `trust.ts`.
+ * Client-safe pieces of job trust signals: the "Always hiring" cutoff,
+ * pay wording, and source wording. Server-only evidence lives in `trust.ts`.
  */
 
 import type { JobPay } from "./schema";
@@ -69,8 +69,6 @@ export function formatPay(pay: JobPay): string {
   return `${amount} a${pay.period === "hour" ? "n" : ""} ${pay.period}`;
 }
 
-export const PAY_NOT_POSTED = "Pay not posted by employer";
-
 /**
  * True when the employer's own posted date is more than 180 days before the
  * snapshot. Measured against the snapshot, not the reader's clock, so a
@@ -87,56 +85,4 @@ export function isAlwaysHiring(
     new Date(asOf).getTime() - new Date(postedAt).getTime() >
     ALWAYS_HIRING_AFTER_DAYS * DAY_MS
   );
-}
-
-interface RequisitionFields {
-  readonly employer: string;
-  readonly title: string;
-  readonly location: string | null;
-}
-
-export interface RequisitionGroup<T extends RequisitionFields> {
-  readonly key: string;
-  /** The first requisition's title, as published. */
-  readonly title: string;
-  readonly jobs: readonly T[];
-}
-
-function normalizeText(value: string | null): string {
-  return (value ?? "")
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLocaleLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
-
-/** Same employer, title, and location as a reader sees them. */
-function requisitionKey(job: RequisitionFields): string {
-  return [job.employer, job.title, job.location].map(normalizeText).join("|");
-}
-
-/**
- * Collapse requisitions a viewer cannot tell apart into one entry, keeping
- * the list's order (a group sits where its first member was).
- */
-export function groupRequisitions<T extends RequisitionFields>(
-  jobs: readonly T[],
-): RequisitionGroup<T>[] {
-  const groups = new Map<string, T[]>();
-  for (const job of jobs) {
-    const key = requisitionKey(job);
-    const existing = groups.get(key);
-    if (existing) {
-      existing.push(job);
-    } else {
-      groups.set(key, [job]);
-    }
-  }
-  return [...groups.entries()].map(([key, members]) => ({
-    key,
-    title: members[0]!.title,
-    jobs: members,
-  }));
 }

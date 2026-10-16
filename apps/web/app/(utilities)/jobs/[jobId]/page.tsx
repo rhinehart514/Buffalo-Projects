@@ -15,7 +15,7 @@ import {
 } from "@/composition/runtime";
 import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
-import { isAlwaysHiring, PAY_NOT_POSTED } from "@/jobs/listingTrust";
+import { isAlwaysHiring } from "@/jobs/listingTrust";
 import {
   collectionSlug,
   employerName,
@@ -38,6 +38,7 @@ import {
   organizationEntityId,
   organizationPageUrl,
 } from "@/organizations/search";
+import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
