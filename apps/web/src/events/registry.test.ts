@@ -20,6 +20,11 @@ const approved: EventFeed = {
   defaults: { eventFamily: "Test Organizer", type: "", audience: "" },
 };
 
+// Retention keeps only upcoming events, so the fixture must stay in the future.
+const UPCOMING_DATE = new Date(Date.now() + 30 * 24 * 60 * 60 * 1_000)
+  .toISOString()
+  .slice(0, 10);
+
 function record(id: string, feedId: string | null): EventSourceRecord {
   return {
     id,
@@ -27,7 +32,7 @@ function record(id: string, feedId: string | null): EventSourceRecord {
     eventFamily: "family",
     type: "",
     status: "upcoming",
-    dateOrCadence: "2026-10-14",
+    dateOrCadence: UPCOMING_DATE,
     host: "host",
     venue: "",
     audience: "",
@@ -35,7 +40,7 @@ function record(id: string, feedId: string | null): EventSourceRecord {
     imagePath: null,
     imageAlt: null,
     imageSourceUrl: null,
-    startDate: "2026-10-14",
+    startDate: UPCOMING_DATE,
     isRecurring: false,
     feedId,
   };
