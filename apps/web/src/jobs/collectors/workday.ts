@@ -212,6 +212,39 @@ async function fetchWorkdayDetail(
   return workdayPayloadInfo(payload);
 }
 
+/** A public Workday posting URL: tenant.wdN.myworkdayjobs.com/[locale/]board/job/... */
+const WORKDAY_POSTING_URL =
+  /^(https:\/\/([a-z0-9-]+)\.wd\d+\.myworkdayjobs\.com)\/(?:[a-z]{2}-[A-Z]{2}\/)?([^/?#]+)(\/job\/[^?#]+)/u;
+
+/**
+ * One posting read the way the collector reads it: the tenant's CXS detail
+ * endpoint, mapped by the same code. Null when the URL is not a Workday
+ * posting; a removed posting throws the endpoint's HTTP 404.
+ */
+export async function fetchWorkdayPosting(
+  url: string,
+  options: CollectorFetchOptions = {},
+): Promise<RawJobPosting | null> {
+  const match = WORKDAY_POSTING_URL.exec(url);
+  if (!match?.[1] || !match[2] || !match[3] || !match[4]) {
+    return null;
+  }
+  const config: WorkdayCollectorConfig = {
+    host: match[1],
+    tenant: match[2],
+    board: match[3],
+  };
+  const externalPath = match[4];
+  const detail = await fetchWorkdayDetail(config, externalPath, options);
+  const source = buildSource(
+    config,
+    `workday:${config.tenant}:${config.board}`,
+    workdaySearchUrl(config),
+    "Workday CXS",
+  );
+  return workdayRawPosting(config, source, { externalPath }, detail);
+}
+
 export async function collectWorkdayJobsResult(
   config: WorkdayCollectorConfig,
   options: CollectorFetchOptions = {},

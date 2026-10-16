@@ -74,7 +74,7 @@ const MAX_WORDS = /\b(up to|maximum|max\.?)\b/;
  * A single amount is a minimum or maximum when words next to it say so:
  * "Starting Pay: $30.15/hour" and "$30.15/hour starting pay" are both minimums.
  */
-function payCandidates(markdown: string): PayCandidate[] {
+export function payCandidates(markdown: string): PayCandidate[] {
   return moneyCandidates(markdown).map((candidate) => {
     const near = markdown
       .slice(Math.max(0, candidate.start - 30), candidate.end + 25)

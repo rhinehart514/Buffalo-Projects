@@ -153,6 +153,34 @@ async function fetchGreenhouseDetail(
   return recordValue(payload);
 }
 
+/** A public Greenhouse posting URL: (job-)boards.greenhouse.io/<board>/jobs/<id>. */
+const GREENHOUSE_POSTING_URL =
+  /^https:\/\/(?:job-)?boards\.greenhouse\.io\/([^/?#]+)\/jobs\/(\d+)/u;
+
+/**
+ * One posting read through the board API, mapped as the collector maps it.
+ * Null when the URL is not a Greenhouse posting; a removed posting throws the
+ * API's HTTP 404.
+ */
+export async function fetchGreenhousePosting(
+  url: string,
+  options: CollectorFetchOptions = {},
+): Promise<RawJobPosting | null> {
+  const match = GREENHOUSE_POSTING_URL.exec(url);
+  if (!match?.[1] || !match[2]) {
+    return null;
+  }
+  const config: GreenhouseCollectorConfig = { boardToken: match[1] };
+  const source = buildSource(
+    config,
+    `greenhouse:${config.boardToken}`,
+    greenhouseJobsEndpoint(config),
+    "Greenhouse",
+  );
+  const detail = await fetchGreenhouseDetail(config, match[2], options);
+  return greenhouseRawPosting(config, source, detail ?? {});
+}
+
 export async function collectGreenhouseJobsResult(
   config: GreenhouseCollectorConfig,
   options: CollectorFetchOptions = {},

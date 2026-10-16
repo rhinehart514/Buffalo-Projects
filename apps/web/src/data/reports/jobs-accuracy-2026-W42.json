@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "week": "2026-W42",
+  "checkedOn": "2026-10-16",
+  "method": "manual-agent baseline",
+  "methodNote": "An agent opened each sampled job's live source on 2026-10-16 and compared open/closed, title, location, pay, employment type, posted date, description, and apply link by hand. Totals were recorded; per-job verdicts and per-source rates were not. Examples are jobs the manual audit counted whose saved source responses show the error.",
+  "snapshotGeneratedAt": "2026-10-14T20:15:25.174Z",
+  "sampling": {
+    "seed": "20261016",
+    "rule": "One job per source under 40 listings, two per larger source, seven (one per employer) from the 43North board; at most three per employer.",
+    "population": 1780
+  },
+  "sampleIds": [
+    "43north-jobs-43north-org-jobs:fulfillment-team-warehouse-remix",
+    "43north-jobs-43north-org-jobs:8021088002",
+    "43north-jobs-43north-org-jobs:18555",
+    "43north-jobs-43north-org-jobs:am9icg9zddryrzvj-av2nb-tamozm7cy",
+    "43north-jobs-43north-org-jobs:9244",
+    "43north-jobs-43north-org-jobs:37612",
+    "43north-jobs-43north-org-jobs:ceefa211-93d6-4651-b796-73c0f645ad8d",
+    "canisius-university-canisiusuniversity-puzzlehr-icims-com:12315",
+    "computer-task-group-ctg-careers-ctg-com:17802",
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54965",
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55437",
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:fad6790d-1b2d-41c2-a916-6ec03b9fc59a",
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:171e8055-62e3-44dd-ae04-e6e20acdaf99",
+    "general-mills-careers-generalmills-com-na:10130391",
+    "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc:j287470",
+    "independent-health-www-independenthealth-com-about-careers:r0012507",
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117408",
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36301",
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r33217",
+    "keybank-www-key-com-about-careers-html:r-42344",
+    "m-and-t-bank-www-mtb-com-careers:r90235",
+    "m-and-t-bank-www-mtb-com-careers:r89193",
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19942",
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18680",
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5130",
+    "new-york-power-authority-nypa-www-nypa-gov-careers:1423596100",
+    "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst:r10249741",
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-101272",
+    "people-inc-www-people-inc-org-careers:7f2bd9a5-be81-4558-8709-c2594b16005b",
+    "people-inc-www-people-inc-org-careers:5a3e2b9a-4b5e-45ad-8e19-007324aefb0c",
+    "rich-products-careers-rich-com:1418716100",
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21071",
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21145",
+    "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr103824",
+    "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8502",
+    "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8470",
+    "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0003023",
+    "the-bonadio-group-www-bonadio-com-careers:20260177",
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1244422000",
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1245359300",
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64704",
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64734",
+    "west-herr-automotive-group-westherrjobs-com:2450",
+    "west-herr-automotive-group-westherrjobs-com:2445",
+    "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007:5156667007"
+  ],
+  "status": "published",
+  "counts": {
+    "sampled": 45,
+    "verified": 45,
+    "unverifiable": 0,
+    "exact": 29,
+    "withError": 16
+  },
+  "errorRate": 0.3556,
+  "errorTypes": [
+    {
+      "type": "closed",
+      "count": 3,
+      "rate": 0.0667
+    },
+    {
+      "type": "title",
+      "count": 0,
+      "rate": 0
+    },
+    {
+      "type": "location",
+      "count": 0,
+      "rate": 0
+    },
+    {
+      "type": "pay-missing",
+      "count": 6,
+      "rate": 0.1333
+    },
+    {
+      "type": "pay-wrong",
+      "count": 0,
+      "rate": 0
+    },
+    {
+      "type": "employment-type",
+      "count": 5,
+      "rate": 0.1111
+    },
+    {
+      "type": "posted-date",
+      "count": 7,
+      "rate": 0.1556
+    },
+    {
+      "type": "description-missing",
+      "count": 6,
+      "rate": 0.1333
+    },
+    {
+      "type": "apply-link",
+      "count": 0,
+      "rate": 0
+    }
+  ],
+  "fieldsChecked": [
+    {
+      "field": "open",
+      "count": 45
+    },
+    {
+      "field": "title",
+      "count": 45
+    },
+    {
+      "field": "location",
+      "count": 45
+    },
+    {
+      "field": "pay",
+      "count": 45
+    },
+    {
+      "field": "employment-type",
+      "count": 45
+    },
+    {
+      "field": "posted-date",
+      "count": 45
+    },
+    {
+      "field": "description",
+      "count": 45
+    },
+    {
+      "field": "apply-link",
+      "count": 45
+    }
+  ],
+  "sources": [],
+  "alerts": [],
+  "examples": [
+    {
+      "type": "closed",
+      "jobId": "keybank-www-key-com-about-careers-html:r-42344",
+      "employer": "KeyBank",
+      "title": "Lead Teller",
+      "shown": "listed as open",
+      "source": "The source answered HTTP 404."
+    },
+    {
+      "type": "posted-date",
+      "jobId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search:8470",
+      "employer": "SUNY Buffalo State University",
+      "title": "Office Assistant 1 (Keyboarding)",
+      "shown": "2026-09-16",
+      "source": "2025-04-01"
+    },
+    {
+      "type": "posted-date",
+      "jobId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64704",
+      "employer": "University at Buffalo",
+      "title": "Postdoctoral Associate, Materials Design and Innovation",
+      "shown": "2026-10-07",
+      "source": "2026-09-02"
+    },
+    {
+      "type": "pay-missing",
+      "jobId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:64704",
+      "employer": "University at Buffalo",
+      "title": "Postdoctoral Associate, Materials Design and Innovation",
+      "shown": "no pay shown",
+      "source": "$60,000"
+    },
+    {
+      "type": "pay-missing",
+      "jobId": "tops-friendly-markets-www-topsmarkets-com-hiring:1245359300",
+      "employer": "Tops Friendly Markets",
+      "title": "Warehouse Associate- Selectors- Varying Day and Evening Shifts",
+      "shown": "no pay shown",
+      "source": "$22.15, $25.16, $22.65, $25.45"
+    },
+    {
+      "type": "description-missing",
+      "jobId": "west-herr-automotive-group-westherrjobs-com:2450",
+      "employer": "West Herr Automotive Group",
+      "title": "Sales Manager",
+      "shown": "no description",
+      "source": "7611 characters of description"
+    },
+    {
+      "type": "description-missing",
+      "jobId": "43north-jobs-43north-org-jobs:fulfillment-team-warehouse-remix",
+      "employer": "ARCA",
+      "title": "Fulfillment Team/Warehouse – Remix",
+      "shown": "no description",
+      "source": "3283 characters of description"
+    }
+  ],
+  "results": []
+}

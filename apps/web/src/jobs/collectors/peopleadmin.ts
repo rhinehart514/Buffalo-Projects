@@ -83,6 +83,22 @@ export function postingPageFacts(
   };
 }
 
+/**
+ * The posted date and stated salary a posting page shows ("Posted" on UB,
+ * "Posting Date" on Buffalo State; "Salary Range"). Read by the accuracy
+ * audit; the collector takes dates from the feed.
+ */
+export function postingPageStatedFacts(html: string): {
+  postedAt: string | null;
+  salary: string | null;
+} {
+  const fields = postingFields(html);
+  return {
+    postedAt: usDate(fields.get("Posted") ?? fields.get("Posting Date")),
+    salary: fields.get("Salary Range") ?? null,
+  };
+}
+
 /** Canonical posting URL on the portal host plus its numeric posting ID. */
 function postingIdentity(
   href: string | null,
