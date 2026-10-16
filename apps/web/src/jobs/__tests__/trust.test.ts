@@ -1,0 +1,223 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  confirmationPlace,
+  formatPay,
+  groupRequisitions,
+  isAlwaysHiring,
+  possessive,
+} from "../listingTrust";
+import { PUBLISHED_JOBS_SNAPSHOT } from "../publishedSnapshot";
+import type { JobSourceRun, PublishedJob } from "../schema";
+import { employerStatedPay, jobSourceConfirmation } from "../trust";
+
+const GENERATED_AT = "2026-10-16T11:17:14.277Z";
+const EARLIER = "2026-10-13T10:00:00.000Z";
+
+const base = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+  (job) => job.sourceTier === "canonical-employer",
+)!;
+
+function job(overrides: Partial<PublishedJob> = {}): PublishedJob {
+  return {
+    ...base,
+    sourceId: "geico-workday",
+    employer: "GEICO",
+    source: {
+      ...base.source,
+      organization: "GEICO",
+      sourceUrl: "https://geico.example/jobs",
+    },
+    evidenceBasis: "checked-at-source",
+    checkedAt: GENERATED_AT,
+    compensation: null,
+    facts: { ...base.facts, pay: null },
+    ...overrides,
+  };
+}
+
+function run(overrides: Partial<JobSourceRun> = {}): JobSourceRun {
+  return {
+    sourceId: "geico-workday",
+    organization: "GEICO",
+    collector: "workday",
+    status: "healthy",
+    attemptedAt: GENERATED_AT,
+    lastSuccessfulAt: GENERATED_AT,
+    observed: 10,
+    published: 10,
+    previous: 9,
+    reason: null,
+    ...overrides,
+  };
+}
+
+describe("jobSourceConfirmation", () => {
+  it("claims current only when the job's own source ran cleanly", () => {
+    expect(
+      jobSourceConfirmation(job(), {
+        generatedAt: GENERATED_AT,
+        sourceRuns: [run()],
+      }),
+    ).toEqual({
+      state: "current",
+      at: GENERATED_AT,
+      sourceName: "GEICO",
+      sourceIsEmployer: true,
+      sourceUrl: "https://geico.example/jobs",
+    });
+  });
+
+  it("falls back to the last successful scan when the source was retained", () => {
+    const confirmation = jobSourceConfirmation(
+      job({ evidenceBasis: "retained-after-failure", checkedAt: EARLIER }),
+      {
+        generatedAt: GENERATED_AT,
+        sourceRuns: [run({ status: "retained", lastSuccessfulAt: EARLIER })],
+      },
+    );
+    expect(confirmation.state).toBe("last");
+    expect(confirmation.at).toBe(EARLIER);
+  });
+
+  it("does not claim current for a failed, partial, or missing run", () => {
+    for (const sourceRuns of [
+      [run({ status: "failed", lastSuccessfulAt: null })],
+      [run({ status: "partial" })],
+      [],
+    ]) {
+      const confirmation = jobSourceConfirmation(job({ checkedAt: EARLIER }), {
+        generatedAt: GENERATED_AT,
+        sourceRuns,
+      });
+      expect(confirmation.state).toBe("last");
+      expect(confirmation.at <= GENERATED_AT).toBe(true);
+    }
+  });
+
+  it("never treats a retained job as current even beside a healthy run", () => {
+    expect(
+      jobSourceConfirmation(job({ evidenceBasis: "retained-after-failure" }), {
+        generatedAt: GENERATED_AT,
+        sourceRuns: [run()],
+      }).state,
+    ).toBe("last");
+  });
+
+  it("names a republishing board instead of the employer", () => {
+    const confirmation = jobSourceConfirmation(
+      job({
+        employer: "ACV Auctions",
+        source: { ...base.source, organization: "43North" },
+      }),
+      { generatedAt: GENERATED_AT, sourceRuns: [run()] },
+    );
+    expect(confirmation.sourceIsEmployer).toBe(false);
+    expect(confirmationPlace(confirmation)).toBe("43North’s job board");
+  });
+
+  it("reads every published job without throwing", () => {
+    for (const published of PUBLISHED_JOBS_SNAPSHOT.jobs) {
+      const confirmation = jobSourceConfirmation(
+        published,
+        PUBLISHED_JOBS_SNAPSHOT,
+      );
+      expect(Number.isNaN(new Date(confirmation.at).getTime())).toBe(false);
+    }
+  });
+});
+
+describe("employerStatedPay", () => {
+  it("prefers the hiring system's pay field", () => {
+    expect(
+      employerStatedPay(
+        job({
+          compensation: {
+            original: "$22 - $25 per hour",
+            currency: "USD",
+            min: 22,
+            max: 25,
+            period: "hour",
+            provenance: "disclosed",
+            annualMin: null,
+            annualMax: null,
+            annualization: "not_available",
+          },
+        }),
+      ),
+    ).toBe("$22 - $25 per hour");
+  });
+
+  it("uses pay quoted from the employer's description", () => {
+    expect(
+      employerStatedPay(
+        job({
+          facts: {
+            ...base.facts,
+            pay: {
+              value: { min: 19, max: 21, period: "hour", currency: "USD" },
+              quote: "Hourly wage of $19.00 - 21.00",
+              origin: "description",
+            },
+          },
+        }),
+      ),
+    ).toBe("$19.00–$21.00 an hour");
+  });
+
+  it("returns null when the employer posted no pay", () => {
+    expect(employerStatedPay(job())).toBeNull();
+  });
+});
+
+describe("listing helpers", () => {
+  it("moves postings over 180 days old to always hiring", () => {
+    expect(isAlwaysHiring("2026-04-01T00:00:00Z", GENERATED_AT)).toBe(true);
+    expect(isAlwaysHiring("2026-05-01T00:00:00Z", GENERATED_AT)).toBe(false);
+    expect(isAlwaysHiring(null, GENERATED_AT)).toBe(false);
+    expect(isAlwaysHiring("not a date", GENERATED_AT)).toBe(false);
+  });
+
+  it("groups requisitions a reader cannot tell apart, keeping order", () => {
+    const groups = groupRequisitions([
+      {
+        id: "a",
+        employer: "ECMC",
+        title: "General Duty Nurse",
+        location: "Buffalo, NY",
+      },
+      {
+        id: "b",
+        employer: "ECMC",
+        title: "Registrar",
+        location: "Buffalo, NY",
+      },
+      {
+        id: "c",
+        employer: "ecmc",
+        title: "General duty nurse ",
+        location: "Buffalo NY",
+      },
+      {
+        id: "d",
+        employer: "ECMC",
+        title: "General Duty Nurse",
+        location: "Amherst, NY",
+      },
+    ]);
+    expect(groups.map((group) => group.jobs.map((entry) => entry.id))).toEqual([
+      ["a", "c"],
+      ["b"],
+      ["d"],
+    ]);
+    expect(groups[0]?.title).toBe("General Duty Nurse");
+  });
+
+  it("writes possessives and pay the way people read them", () => {
+    expect(possessive("GEICO")).toBe("GEICO’s");
+    expect(possessive("Wegmans")).toBe("Wegmans’");
+    expect(
+      formatPay({ min: 74193, max: null, period: "year", currency: "USD" }),
+    ).toBe("$74,193 a year");
+  });
+});

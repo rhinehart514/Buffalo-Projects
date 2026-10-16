@@ -169,29 +169,4 @@ export function getEntryLevelItJobs(
   };
 }
 
-const MONEY = {
-  hour: new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }),
-  other: new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }),
-};
-
-/** "$27.89–$30.29 an hour", "$74,193 a year". */
-export function formatPay(pay: JobPay): string {
-  const money = (value: number) =>
-    pay.currency === "USD"
-      ? (pay.period === "hour" ? MONEY.hour : MONEY.other).format(value)
-      : `${value.toLocaleString("en-US")} ${pay.currency}`;
-  const amount =
-    pay.min !== null && pay.max !== null && pay.min !== pay.max
-      ? `${money(pay.min)}–${money(pay.max)}`
-      : money((pay.min ?? pay.max)!);
-  return `${amount} a${pay.period === "hour" ? "n" : ""} ${pay.period}`;
-}
+export { formatPay } from "@/jobs/listingTrust";
