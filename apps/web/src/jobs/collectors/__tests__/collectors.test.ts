@@ -702,7 +702,10 @@ describe("public jobs collectors", () => {
       });
     };
 
-    const result = await collectConsiderJobsResult({}, { fetcher });
+    const result = await collectConsiderJobsResult(
+      { now: new Date("2026-08-21T00:00:00Z") },
+      { fetcher },
+    );
 
     expect(calls).toHaveLength(2);
     expect(calls[0]?.url).toBe("https://jobs.43north.org/jobs");
@@ -855,7 +858,10 @@ describe("public jobs collectors", () => {
       });
     };
 
-    const result = await collectConsiderJobsResult({}, { fetcher });
+    const result = await collectConsiderJobsResult(
+      { now: new Date("2026-08-21T00:00:00Z") },
+      { fetcher },
+    );
 
     expect(result.jobs).toHaveLength(1);
     expect(result.evidence).toMatchObject({
@@ -866,6 +872,144 @@ describe("public jobs collectors", () => {
     expect(considerScanCompleteness(result)).toEqual({
       complete: true,
       reason: null,
+    });
+  });
+
+  describe("43North listing age and reposts (audit 2026-10-16)", () => {
+    const now = new Date("2026-10-16T12:00:00Z");
+    const listing = (
+      jobId: string,
+      companyName: string,
+      title: string,
+      location: string,
+      timeStamp: string,
+      applyUrl: string,
+    ) => ({
+      applicationWindow: { status: "accepting" },
+      applyUrl,
+      companyName,
+      jobId,
+      locations: [location],
+      timeStamp,
+      title,
+      url: applyUrl,
+    });
+    const rows = [
+      listing(
+        "18555",
+        "Hypercare",
+        "Future Internship Opportunities - Marketing, Business Operations, Customer Success",
+        "Toronto, Ontario, Canada",
+        "2022-12-22T03:52:12Z",
+        "https://hypercare.applytojobs.ca/internships/18555",
+      ),
+      listing(
+        "fulfillment-team-warehouse-remix",
+        "ARCA",
+        "Fulfillment Team/Warehouse – Remix",
+        "Buffalo",
+        "2024-03-15T00:00:00Z",
+        "https://www.arcaindustries.com/jobs/fulfillment-team-warehouse-remix/",
+      ),
+      listing(
+        "40131",
+        "ACV Auctions",
+        "Titles Account Support Representative",
+        "Buffalo, NY, USA",
+        "2026-10-07T04:00:00Z",
+        "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/40131",
+      ),
+      listing(
+        "40183",
+        "ACV Auctions",
+        "Titles Account Support Representative",
+        "Buffalo, NY, USA",
+        "2026-10-08T04:00:00Z",
+        "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/40183",
+      ),
+      listing(
+        "am9icg9zddryrzvj-av2nb-tamozm7cy",
+        "Kangarootime",
+        "Kangarootime - Customer Support",
+        "Buffalo",
+        "2026-08-31T23:55:50Z",
+        "https://jobs.gem.com/43north/am9icG9zdDryRZvj_Av2nB-TAmozM7CY",
+      ),
+      listing(
+        "ceefa211-93d6-4651-b796-73c0f645ad8d",
+        "Jerry",
+        "Customer Experience Advocate",
+        "Buffalo, New York",
+        "2026-10-13T00:00:00Z",
+        "https://jobs.ashbyhq.com/Jerry.ai/ceefa211-93d6-4651-b796-73c0f645ad8d",
+      ),
+    ];
+    const board =
+      (detail: (url: string) => CollectorResponse): CollectorFetcher =>
+      async (url) => {
+        if (url === "https://jobs.43north.org/jobs") {
+          const response = htmlResponse(
+            '<script>window.serverInitialData = {"csrfToken":"csrf"};</script>',
+          );
+          return {
+            ...response,
+            headers: {
+              get: (name: string) =>
+                name.toLowerCase() === "set-cookie"
+                  ? "session=value; Path=/"
+                  : response.headers.get(name),
+            },
+          };
+        }
+        if (url === "https://jobs.43north.org/api-boards/search-jobs/") {
+          return jsonResponse({
+            total: rows.length,
+            jobs: rows,
+            meta: { size: rows.length },
+          });
+        }
+        return detail(url);
+      };
+
+    it("leaves out listings older than 90 days and keeps a repost's newest copy", async () => {
+      const result = await collectConsiderJobsResult(
+        { now },
+        { fetcher: board(() => htmlResponse("")) },
+      );
+
+      expect(result.jobs.map((job) => job.externalId)).toEqual([
+        "40183",
+        "am9icg9zddryrzvj-av2nb-tamozm7cy",
+        "ceefa211-93d6-4651-b796-73c0f645ad8d",
+      ]);
+      expect(result.evidence).toMatchObject({
+        sourceTotal: 6,
+        staleRejectedCount: 2,
+        repostDuplicateCount: 1,
+      });
+      // Deliberate exclusions do not make the scan incomplete.
+      expect(considerScanCompleteness(result).complete).toBe(true);
+    });
+
+    it("drops a listing over 30 days old whose detail check failed", async () => {
+      const result = await collectConsiderJobsResult(
+        { now, verifyCanonicalDetails: true },
+        {
+          fetcher: board(() => ({
+            ...htmlResponse("Service Unavailable"),
+            ok: false,
+            status: 503,
+          })),
+        },
+      );
+
+      // Kangarootime (posted 08/31) is dropped; Jerry (10/13) and the ACV
+      // repost (10/08) stand on the board's listing.
+      expect(result.jobs.map((job) => job.externalId)).toEqual([
+        "40183",
+        "ceefa211-93d6-4651-b796-73c0f645ad8d",
+      ]);
+      expect(result.evidence).toMatchObject({ unverifiedStaleCount: 1 });
     });
   });
 

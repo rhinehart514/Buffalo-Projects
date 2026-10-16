@@ -1305,6 +1305,7 @@ export const JOB_COLLECTOR_CONFIGS = [
     pageSize: 100,
     maxPages: 50,
     maxJobs: 1000,
+    includeDetails: true,
     pagination: {
       type: "page",
       parameters: ["per_page", "page"],

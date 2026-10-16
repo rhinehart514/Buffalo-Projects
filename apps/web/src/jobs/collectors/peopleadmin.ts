@@ -35,8 +35,23 @@ function linkHref(entry: Element, rel: string): string | null {
   return link?.getAttribute("href")?.trim() || null;
 }
 
-/** Posting-page fields that state the employment type, most specific first. */
-const EMPLOYMENT_TYPE_FIELDS = ["Job Type", "FTE", "Appointment Type"];
+/**
+ * Posting-page fields that state the employment type, most specific first.
+ * Buffalo State's "Appointment Type: Temporary" outranks "FTE: Full-Time": a
+ * full-time temporary appointment is still temporary.
+ */
+const EMPLOYMENT_TYPE_FIELDS = ["Appointment Type", "Job Type", "FTE"];
+
+/** UB labels the posting date "Posted"; Buffalo State, "Posting Date". */
+const POSTED_DATE_FIELDS = ["Posted", "Posting Date"];
+
+/**
+ * A salary field that is only a dollar amount or range with an optional
+ * period: "$60,000", "$48,000 - $50,000", "$17.35 per hour". Anything else
+ * ("Competitive", "$4,500 per 3 credit hour course") is not a rate.
+ */
+const SALARY_PATTERN =
+  /^\$\s?[\d,]+(?:\.\d{2})?(?:\s*(?:-|–|to)\s*\$?\s?[\d,]+(?:\.\d{2})?)?(?:\s*(?:per|\/|an?)\s*(?:hour|hr|year|yr|annum))?\.?$/iu;
 
 /** A posting page's labeled fields: `<th>Job Type</th><td>Full-Time</td>`. */
 export function postingFields(html: string): Map<string, string> {
@@ -68,19 +83,38 @@ function usDate(value: string | undefined): string | null {
     : null;
 }
 
-/** What a posting page states that its Atom entry does not. */
-export function postingPageFacts(
-  html: string,
-): Pick<RawJobPosting, "employmentType" | "deadline"> {
+type PostingPageFacts = Pick<
+  RawJobPosting,
+  "employmentType" | "deadline" | "postedAt" | "pay"
+>;
+
+/**
+ * What a posting page states that its Atom entry does not. The feed's
+ * `published` moves when an entry is republished (UB 64704 was posted
+ * 09/02/2026 and published 10/07); the page's posted date does not.
+ */
+export function postingPageFacts(html: string): PostingPageFacts {
   const fields = postingFields(html);
   const employmentType =
     EMPLOYMENT_TYPE_FIELDS.map((label) =>
       employmentTypeFromText(fields.get(label)),
     ).find((type) => type !== null) ?? null;
-  return {
+  const facts: PostingPageFacts = {
     employmentType,
     deadline: usDate(fields.get("Application Deadline Date")),
   };
+  const posted = POSTED_DATE_FIELDS.map((label) =>
+    usDate(fields.get(label)),
+  ).find((date) => date !== null);
+  if (posted) {
+    facts.postedAt = posted;
+  }
+  const salary = fields.get("Salary Range");
+  if (salary && SALARY_PATTERN.test(salary)) {
+    // The label stays in the text: "salary" is what states an annual period.
+    facts.pay = `Salary Range: ${salary}`;
+  }
+  return facts;
 }
 
 /** Canonical posting URL on the portal host plus its numeric posting ID. */
@@ -158,7 +192,7 @@ export async function collectPeopleAdminAtomJobsResult(
         continue;
       }
       seenIds.add(identity.externalId);
-      let pageFacts: Pick<RawJobPosting, "employmentType" | "deadline"> = {};
+      let pageFacts: PostingPageFacts = {};
       if (includeDetails) {
         try {
           const page = await fetchTextWithStatus(identity.url, {

@@ -14,9 +14,6 @@ const GREENHOUSE_HOSTS = new Set([
   "boards.greenhouse.io",
 ]);
 
-/** Hiring systems that publish the whole posting as JobPosting JSON-LD. */
-const JSON_LD_HOSTS = new Set(["jobs.ashbyhq.com", "jobs.lever.co"]);
-
 const DAYFORCE_HOST = "jobs.dayforcehcm.com";
 
 /** Greenhouse pages render in the browser; its public board API has the text. */
@@ -88,8 +85,8 @@ async function fetchPage(
 
 /**
  * The full posting from the hiring system a job board links to. Boards such
- * as 43North list the role but not its text. Null when the link points at a
- * system this can't read.
+ * as 43North list the role but not its text. Null when the linked page has
+ * no description this can read.
  */
 export async function linkedPostingDescription(
   link: string,
@@ -108,11 +105,11 @@ export async function linkedPostingDescription(
     });
     return stringField(recordValue(job), "content");
   }
-  if (JSON_LD_HOSTS.has(url.hostname)) {
-    return jobPostingDescription(await fetchPage(link, options));
-  }
   if (url.hostname === DAYFORCE_HOST) {
     return dayforceDescription(await fetchPage(link, options));
   }
-  return null;
+  // Ashby and Lever always publish JobPosting JSON-LD; so do many employer
+  // sites the board links to (Hypercare's applytojobs.ca, Peeva's
+  // WordPress), which otherwise published without any description.
+  return jobPostingDescription(await fetchPage(link, options));
 }
