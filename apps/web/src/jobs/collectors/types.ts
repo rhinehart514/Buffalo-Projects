@@ -219,6 +219,8 @@ export interface WordPressRestCollectorConfig extends CollectorSourceOptions {
   maxPages?: number;
   maxJobs?: number;
   opportunityKind?: OpportunityKind;
+  /** Read the rendered page of a record whose REST content is empty. */
+  includeDetails?: boolean;
 }
 
 export interface UkgRecruitingCollectorConfig extends CollectorSourceOptions {

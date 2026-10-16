@@ -11,7 +11,10 @@ import {
 } from "../peopleadmin";
 import { collectSuccessFactorsRssJobsResult } from "../successfactors";
 import { collectUkgRecruitingJobsResult } from "../ukg";
-import { collectWordPressRestJobsResult } from "../wordpress";
+import {
+  collectWordPressRestJobsResult,
+  postingPageDetail,
+} from "../wordpress";
 import { sourceTotalFromHtml } from "../xml";
 import {
   buffaloStatePostingPage,
@@ -27,6 +30,7 @@ import {
   ubPostingPage,
   ukgDetailPage,
   ukgOpportunities,
+  westHerrPositionPage,
   wordPressPositions,
 } from "./feedFixtures";
 
@@ -301,6 +305,67 @@ describe("WordPress REST collector", () => {
     sourceId: "west-herr",
     organization: "West Herr Automotive Group",
   };
+
+  it("reads an empty record's description and base wage from its page", async () => {
+    const pages = new Map([
+      [
+        "https://westherrjobs.com/position/vehicle-accessories-outside-sales-professional/",
+        westHerrPositionPage(
+          "Sales Manager",
+          "$59,228/yr.",
+          "$80,000-$140,000/yr.",
+        ),
+      ],
+      [
+        "https://westherrjobs.com/position/parts-warehouse-shipping-receiving-clerk/",
+        westHerrPositionPage("Sales Assistant", "$16-$19/hr.", ""),
+      ],
+    ]);
+    const fetcher: CollectorFetcher = async (url) =>
+      url.includes("/wp-json/")
+        ? textResponse(JSON.stringify(wordPressPositions), {
+            "X-WP-Total": "2",
+            "X-WP-TotalPages": "1",
+          })
+        : textResponse(pages.get(url) ?? "");
+
+    const result = await collectWordPressRestJobsResult(
+      { ...config, includeDetails: true },
+      { fetcher },
+    );
+
+    expect(result.status).toBe("complete");
+    const [manager, assistant] = result.jobs;
+    expect(manager?.pay).toBe("Base Wage: $59,228/yr.");
+    expect(normalizeCompensation(manager?.pay)).toMatchObject({
+      min: 59228,
+      max: 59228,
+      period: "year",
+    });
+    expect(normalizeCompensation(assistant?.pay)).toMatchObject({
+      min: 16,
+      max: 19,
+      period: "hour",
+    });
+    expect(manager?.description).toContain("Base Wage:");
+    expect(manager?.description).toContain("What To Expect:");
+    expect(manager?.description).toContain("Create meaningful employment");
+    for (const excluded of [
+      "Sales Manager</h1>",
+      "Share this position",
+      "Audi of Buffalo",
+      "Voted Best Place",
+      "Copyright",
+    ]) {
+      expect(manager?.description).not.toContain(excluded);
+    }
+  });
+
+  it("publishes no pay when the page states none", () => {
+    expect(
+      postingPageDetail(westHerrPositionPage("Porter", "", "")).pay,
+    ).toBeNull();
+  });
 
   it("maps embedded taxonomy terms and proves completeness from headers", async () => {
     const calls: string[] = [];

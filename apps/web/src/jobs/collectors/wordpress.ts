@@ -80,10 +80,58 @@ function postedAt(post: WordPressPost): string | null {
     : null;
 }
 
+/** What a rendered posting page states that its REST record leaves empty. */
+export interface PostingPageDetail {
+  description: string | null;
+  pay: string | null;
+}
+
+/** Fact-list rows such as `<li><strong>Base Wage:</strong> $16-$19/hr.</li>`. */
+const FACT_ROW =
+  /<li[^>]*>\s*<strong[^>]*>([^<]+?):?\s*<\/strong>([^<]*)<\/li>/gu;
+const HEADING_ONLY = /^\s*<h2[^>]*>([\s\S]*?)<\/h2>\s*$/u;
+
+/**
+ * Description and pay from a Divi theme-builder posting page (West Herr):
+ * the fact list under the title, then each `<h2>` section and its body. The
+ * section listing dealership locations ends the posting; locations come from
+ * the taxonomy. Only "Base Wage" is pay; bonus or commission potential is not.
+ */
+export function postingPageDetail(html: string): PostingPageDetail {
+  const blocks = [
+    ...html.matchAll(/<div class="et_pb_text_inner">([\s\S]*?)<\/div>/gu),
+  ].map((match) => match[1] ?? "");
+  const titleIndex = blocks.findIndex((block) => /<h1[\s>]/u.test(block));
+  const kept: string[] = [];
+  let pay: string | null = null;
+  let afterHeading = false;
+  for (const block of titleIndex < 0 ? [] : blocks.slice(titleIndex + 1)) {
+    const heading = HEADING_ONLY.exec(block)?.[1];
+    if (heading !== undefined && /location/iu.test(htmlText(heading))) {
+      break;
+    }
+    const facts = [...block.matchAll(FACT_ROW)];
+    if (facts.length > 0) {
+      kept.push(block);
+      const wage = facts.find(
+        (row) => htmlText(row[1] ?? "").toLowerCase() === "base wage",
+      );
+      const value = stringValue(htmlText(wage?.[2] ?? ""));
+      pay = value && /\$\s?\d/u.test(value) ? `Base Wage: ${value}` : null;
+    } else if (heading !== undefined || afterHeading) {
+      kept.push(block);
+    }
+    afterHeading = heading !== undefined;
+  }
+  const description = kept.join("\n").trim();
+  return { description: htmlText(description) ? description : null, pay };
+}
+
 function wordPressRawPosting(
   config: WordPressRestCollectorConfig,
   source: ReturnType<typeof buildSource>,
   post: WordPressPost,
+  detail: PostingPageDetail | null,
 ): RawJobPosting {
   const url = canonicalUrl(post.link);
   const locations = termNames(post, config.locationTaxonomy);
@@ -99,7 +147,8 @@ function wordPressRawPosting(
     employer: source.organization ?? null,
     url,
     applicationUrl: url,
-    description: htmlText(content) ? content : null,
+    description: htmlText(content) ? content : (detail?.description ?? null),
+    pay: detail?.pay ?? undefined,
     location,
     opportunityKind:
       config.opportunityKind ?? opportunityKindFromEmployment(employmentType),
@@ -115,7 +164,9 @@ function wordPressRawPosting(
  * Generic WordPress REST custom-post-type collector. Pages with
  * `per_page`/`page` and proves completeness with X-WP-Total/X-WP-TotalPages.
  * Only fields WordPress exposes are mapped; pay and deadlines are never
- * inferred.
+ * inferred. West Herr's `position` records carry empty content and no ACF
+ * fields (checked 2026-10-16), so with `includeDetails` an empty record reads
+ * its rendered page for the description and stated base wage.
  */
 export async function collectWordPressRestJobsResult(
   config: WordPressRestCollectorConfig,
@@ -134,6 +185,7 @@ export async function collectWordPressRestJobsResult(
   const jobs: RawJobPosting[] = [];
   const seenIds = new Set<number>();
   const failures: CollectorFailure[] = [];
+  const detailFailures: CollectorFailure[] = [];
   let pagesFetched = 0;
   let httpStatus: number | null = null;
   let sourceTotal: number | null = null;
@@ -186,7 +238,28 @@ export async function collectWordPressRestJobsResult(
         continue;
       }
       seenIds.add(post.data.id);
-      jobs.push(wordPressRawPosting(config, source, post.data));
+      let detail: PostingPageDetail | null = null;
+      const pageUrl = canonicalUrl(post.data.link);
+      if (
+        config.includeDetails &&
+        pageUrl &&
+        !htmlText(post.data.content?.rendered ?? "")
+      ) {
+        try {
+          const page = await fetchTextWithStatus(pageUrl, {
+            ...options,
+            ...hostPolicyForUrl(firstUrl),
+            headers: { Accept: "text/html", ...options.headers },
+          });
+          detail = postingPageDetail(page.text);
+        } catch (error) {
+          detailFailures.push({
+            ...collectorFailure(error, "detail", pageUrl, String(post.data.id)),
+            kind: "detail",
+          });
+        }
+      }
+      jobs.push(wordPressRawPosting(config, source, post.data, detail));
     }
 
     if (totalPages === null || page >= totalPages || rows.length === 0) {
@@ -220,7 +293,7 @@ export async function collectWordPressRestJobsResult(
     jobs,
     pagesFetched,
     httpStatus,
-    [],
+    detailFailures,
     failures,
     truncated,
   );

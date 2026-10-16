@@ -85,6 +85,43 @@ export function peopleAdminSearchPage(total: number): string {
     )</span></h3></body></html>`;
 }
 
+/**
+ * westherrjobs.com/position/sales-manager/ and /sales-assistant/, captured
+ * 2026-10-16: the Divi text modules in page order, lists trimmed.
+ */
+export function westHerrPositionPage(
+  title: string,
+  baseWage: string,
+  potential: string,
+): string {
+  const module = (inner: string) =>
+    `<div class="et_pb_module et_pb_text"><div class="et_pb_text_inner">${inner}</div>\n\t\t\t</div>`;
+  return `<!DOCTYPE html><html><body><header>${module(
+    '<p><a href="https://www.westherr.com/" target="_blank" rel="noopener" title="West Herr Automotive Group">WestHerr.com</a></p>',
+  )}</header><div id="et-main-area">${[
+    `<h1>${title}</h1>`,
+    `<ul style="padding: 0;">
+<li><strong style="color: #057ac0;">Reports To:</strong> General Manager/Director of Operations</li>
+<li><strong style="color: #057ac0;">Location:</strong> Buffalo, Rochester, Syracuse, NY</li>
+<li><strong style="color: #057ac0;">FLSA Status:</strong> Exempt</li>
+<li><strong style="color: #057ac0;">Base Wage:</strong> ${baseWage}</li>
+<li id="compensation"><strong style="color: #057ac0;">Potential Compensation with bonus and/or commission:</strong> ${potential}</li>
+</ul>`,
+    "Share this position with a friend:",
+    "<h2>The West Herr Way:</h2>",
+    "<p>At West Herr, we’re all about our customers. Because we don’t sell, we serve. That’s the West Herr way.</p>\n",
+    "<h2>What To Expect:</h2>",
+    `<p><strong>As a ${title} for West Herr, you’ll also:</strong></p>\n<ul>\n<li>Create meaningful employment and career paths</li>\n</ul>`,
+    "<h2>Openings at the <br />following locations:</h2>",
+    '<h3 class="position-location-headers">Buffalo</h3><ul class="position-location-list"><li>Audi of Buffalo</li></ul>',
+    "<h2>Voted Best Place to Work</h2>\n<h3>every year since 2005</h3>",
+  ]
+    .map(module)
+    .join("")}</div><footer>${module(
+    "Copyright © 2026 West Herr Auto Group",
+  )}</footer></body></html>`;
+}
+
 /** westherrjobs.com/wp-json/wp/v2/position?_embed=wp:term (terms trimmed). */
 export const wordPressPositions = [
   {

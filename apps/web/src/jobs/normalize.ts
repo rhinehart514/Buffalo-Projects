@@ -455,7 +455,7 @@ function detectCompensationPeriod(value: string): CompensationPeriod {
   if (/\b(?:month|monthly)\b|\/\s*m(?:o|onth)?\b/i.test(value)) {
     return "month";
   }
-  if (/\b(?:year|annual|annually|salary|salaried)\b/i.test(value)) {
+  if (/\b(?:year|yr|annual|annually|salary|salaried)\b/i.test(value)) {
     return "year";
   }
   return "unknown";
