@@ -332,6 +332,43 @@ export const JOB_COLLECTOR_CONFIGS = [
   },
   {
     adapter: "workday-cxs",
+    canonicalSourceId: "geico-geico-wd1-myworkdayjobs-com-external",
+    sourceId: "geico-geico-wd1-myworkdayjobs-com-external",
+    source: {
+      sourceId: "geico-geico-wd1-myworkdayjobs-com-external",
+      organization: "GEICO",
+      sourceUrl: "https://geico.wd1.myworkdayjobs.com/External",
+      sourceTier: "canonical-employer",
+      sector: "finance_insurance",
+      geography: "Buffalo, Erie County",
+      platform: "Workday (geico.wd1.myworkdayjobs.com, External board)",
+      verifiedAt: "2026-10-15",
+    },
+    organization: "GEICO",
+    sourceUrl: "https://geico.wd1.myworkdayjobs.com/External",
+    sourceTier: "canonical-employer",
+    sector: "finance_insurance",
+    geography: "Buffalo, Erie County",
+    platform: "Workday (geico.wd1.myworkdayjobs.com, External board)",
+    opportunityKind: "job",
+    host: "https://geico.wd1.myworkdayjobs.com",
+    tenant: "geico",
+    board: "External",
+    searchText: "",
+    appliedFacets: {
+      locations: ["7f9f219be127019f241d8513f301edd7"],
+    },
+    pageSize: 20,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "workday-cxs",
     canonicalSourceId: "general-mills-careers-generalmills-com-na",
     sourceId: "general-mills-careers-generalmills-com-na",
     source: {
@@ -952,24 +989,24 @@ export const JOB_COLLECTOR_CONFIGS = [
     host: "https://roswellpark.wd5.myworkdayjobs.com",
     tenant: "roswellpark",
     board: "ExternalCareers",
-    // Roswell names its main-campus buildings; the Amherst satellite and
-    // "Off Campus" postings keep the name Workday gives them.
-    siteLocations: Object.fromEntries(
-      [
-        "Admin Services Bldg. (ASB)",
-        "Basic Science Bldg. (GBSB)",
-        "Bieler Clinical Sciences Center (BCSC)",
-        "Cancer Cell Center (CCC)",
-        "Carlton House",
-        "Cell & Virus Bldg. (C&V)",
-        "Grace Cancer Drug Cntr (GCDC)",
-        "Hospital",
-        "Medical Research Complex (MRC)",
-        "North Bldg.",
-        "Research Studies Center (RSC)",
-        "Roswell",
-      ].map((site) => [site, "Elm & Carlton Streets, Buffalo, NY 14263"]),
-    ),
+    siteLocations: {
+      "Admin Services Bldg. (ASB)": "Elm & Carlton Streets, Buffalo, NY 14263",
+      "Basic Science Bldg. (GBSB)": "Elm & Carlton Streets, Buffalo, NY 14263",
+      "Bieler Clinical Sciences Center (BCSC)":
+        "Elm & Carlton Streets, Buffalo, NY 14263",
+      "Cancer Cell Center (CCC)": "Elm & Carlton Streets, Buffalo, NY 14263",
+      "Carlton House": "Elm & Carlton Streets, Buffalo, NY 14263",
+      "Cell & Virus Bldg. (C&V)": "Elm & Carlton Streets, Buffalo, NY 14263",
+      "Grace Cancer Drug Cntr (GCDC)":
+        "Elm & Carlton Streets, Buffalo, NY 14263",
+      Hospital: "Elm & Carlton Streets, Buffalo, NY 14263",
+      "Medical Research Complex (MRC)":
+        "Elm & Carlton Streets, Buffalo, NY 14263",
+      "North Bldg.": "Elm & Carlton Streets, Buffalo, NY 14263",
+      "Research Studies Center (RSC)":
+        "Elm & Carlton Streets, Buffalo, NY 14263",
+      Roswell: "Elm & Carlton Streets, Buffalo, NY 14263",
+    },
     searchText: "",
     appliedFacets: {},
     pageSize: 20,
@@ -1046,7 +1083,6 @@ export const JOB_COLLECTOR_CONFIGS = [
       "Buffalo State applicant portal (custom public ATS) | Buffalo State applicant portal; implementation not exposed",
     opportunityKind: "job",
     siteUrl: "https://jobs.buffalostate.edu",
-    // Buffalo State has one campus, at 1300 Elmwood Ave.
     location: "Buffalo, NY 14222",
     maxJobs: 1000,
     pagination: {
@@ -1183,7 +1219,6 @@ export const JOB_COLLECTOR_CONFIGS = [
       "UB Jobs applicant portal (custom public ATS) | UB Jobs portal (official HTML job board) | UBJobs portal; ATS implementation not exposed",
     opportunityKind: "job",
     siteUrl: "https://www.ubjobs.buffalo.edu",
-    // UB's North, South, and Downtown campuses all have Buffalo, NY addresses.
     location: "Buffalo, NY",
     maxJobs: 1000,
     pagination: {
@@ -1192,7 +1227,7 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
-    adapter: "jsonld",
+    adapter: "workday-cxs",
     canonicalSourceId: "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
     sourceId: "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
     source: {
@@ -1201,22 +1236,45 @@ export const JOB_COLLECTOR_CONFIGS = [
       sourceUrl: "https://jobs.wegmans.com/en/buffalo-jobs",
       sourceTier: "canonical-employer",
       sector: "retail_hospitality_food",
-      geography: "Buffalo, Erie County, New York State / multi-region",
-      platform: "TalentBrew",
-      verifiedAt: "2026-08-10",
+      geography: "Buffalo, Erie County, Niagara County",
+      platform:
+        "Workday (wegmans.wd1.myworkdayjobs.com, Wegmans board); jobs.wegmans.com TalentBrew front end",
+      verifiedAt: "2026-10-15",
     },
     organization: "Wegmans Food Markets",
     sourceUrl: "https://jobs.wegmans.com/en/buffalo-jobs",
     sourceTier: "canonical-employer",
     sector: "retail_hospitality_food",
-    geography: "Buffalo, Erie County, New York State / multi-region",
-    platform: "TalentBrew",
+    geography: "Buffalo, Erie County, Niagara County",
+    platform:
+      "Workday (wegmans.wd1.myworkdayjobs.com, Wegmans board); jobs.wegmans.com TalentBrew front end",
     opportunityKind: "job",
-    url: "https://jobs.wegmans.com/en/buffalo-jobs",
-    freshness: "current",
+    host: "https://wegmans.wd1.myworkdayjobs.com",
+    tenant: "wegmans",
+    board: "Wegmans",
+    siteLocations: {
+      "Alberta Drive": "675 Alberta Drive, Amherst, NY 14226",
+      "Amherst Street": "601 Amherst Street, Buffalo, NY 14207",
+      "Dick Road": "651 Dick Road, Depew, NY 14043",
+      "Losson Road": "4960 Transit Road, Depew, NY 14043",
+      McKinley: "3740 McKinley Pkwy, Blasdell, NY 14219",
+      "Military Road": "1577 Military Road, Niagara Falls, NY 14304",
+      "Niagara Falls Blvd": "3135 Niagara Falls Blvd, Amherst, NY 14228",
+      "Sheridan Drive": "5275 Sheridan Drive, Williamsville, NY 14221",
+      "Transit Road": "8270 Transit Road, Williamsville, NY 14221",
+      "West Seneca": "370 Orchard Park Road, West Seneca, NY 14224",
+    },
+    searchText: "",
+    appliedFacets: {
+      Location_Region_State_Province: ["9819bf0148e54f89adb255aa7bead635"],
+    },
+    pageSize: 20,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
     pagination: {
-      type: "TalentBrew-page",
-      parameters: ["page when present"],
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
     },
   },
   {

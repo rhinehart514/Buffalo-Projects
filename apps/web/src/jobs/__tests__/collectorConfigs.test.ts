@@ -3,7 +3,28 @@ import { describe, expect, it } from "vitest";
 import {
   AUTOMATED_COLLECTOR_CONFIGS,
   JOB_COLLECTOR_CONFIGS,
+  type RuntimeCollectorConfig,
 } from "../collectorConfigs";
+import { isWnyLocationText, mayBeWnyListing } from "../geography";
+import { normalizeLocation } from "../normalize";
+
+function automatedConfig(sourceId: string): RuntimeCollectorConfig {
+  const config = AUTOMATED_COLLECTOR_CONFIGS.find(
+    (candidate) => candidate.sourceId === sourceId,
+  );
+  if (!config) {
+    throw new Error(`No automated collector for ${sourceId}`);
+  }
+  return config;
+}
+
+function workdayConfig(sourceId: string) {
+  const config = automatedConfig(sourceId);
+  if (config.adapter !== "workday-cxs") {
+    throw new Error(`${sourceId} is not a Workday source`);
+  }
+  return config;
+}
 
 describe("runtime job collector selection", () => {
   it("runs only adapters that can prove a complete source inventory", () => {
@@ -16,5 +37,80 @@ describe("runtime job collector selection", () => {
         (config) => config.adapter !== "jsonld",
       ),
     ).toBe(true);
+  });
+
+  it("reads GEICO's board through its Getzville office facet", () => {
+    const geico = workdayConfig("geico-geico-wd1-myworkdayjobs-com-external");
+
+    expect(geico).toMatchObject({
+      organization: "GEICO",
+      host: "https://geico.wd1.myworkdayjobs.com",
+      tenant: "geico",
+      board: "External",
+      searchText: "",
+      appliedFacets: { locations: ["7f9f219be127019f241d8513f301edd7"] },
+      includeDetails: true,
+    });
+  });
+
+  it("reads Wegmans' New York stores and keeps only its WNY ones", () => {
+    const wegmans = workdayConfig(
+      "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+    );
+    const stores = wegmans.siteLocations ?? {};
+    const inScope = (store: string) => mayBeWnyListing(stores[store] ?? store);
+
+    expect(wegmans).toMatchObject({
+      organization: "Wegmans Food Markets",
+      host: "https://wegmans.wd1.myworkdayjobs.com",
+      tenant: "wegmans",
+      board: "Wegmans",
+      appliedFacets: {
+        Location_Region_State_Province: ["9819bf0148e54f89adb255aa7bead635"],
+      },
+    });
+    expect(Object.keys(stores)).toHaveLength(10);
+    for (const address of Object.values(stores)) {
+      expect(isWnyLocationText(address)).toBe(true);
+      expect(normalizeLocation(address)).toMatchObject({
+        region: "NY",
+        postalCode: expect.stringMatching(/^14\d{3}$/u),
+      });
+    }
+    expect(normalizeLocation(stores["McKinley"])).toMatchObject({
+      address: "3740 McKinley Pkwy",
+      city: "Blasdell",
+    });
+    // Rochester, Syracuse, and downstate stores are skipped before any
+    // detail fetch.
+    for (const store of [
+      "Pittsford",
+      "Rochester - Main Office",
+      "Fairmount",
+      "Astor Place",
+    ]) {
+      expect(inScope(store)).toBe(false);
+    }
+    expect(inScope("Transit Road")).toBe(true);
+  });
+
+  it("keeps fixed locations that portals do not report", () => {
+    const roswell = workdayConfig(
+      "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+    );
+    expect(roswell.siteLocations?.["Hospital"]).toBe(
+      "Elm & Carlton Streets, Buffalo, NY 14263",
+    );
+
+    for (const sourceId of [
+      "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+      "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+    ]) {
+      const portal = automatedConfig(sourceId);
+      expect(portal.adapter).toBe("peopleadmin-atom");
+      expect(portal.adapter === "peopleadmin-atom" && portal.location).toMatch(
+        /^Buffalo, NY/u,
+      );
+    }
   });
 });
