@@ -445,6 +445,33 @@ describe("UKG Pro Recruiting collector", () => {
     });
   });
 
+  it("dates a posting by the detail page's original posted date", async () => {
+    // ECMC Psychiatric Case Manager, 2026-10-16: the search row's PostedDate
+    // was its UpdatedDate; the detail page kept the 10/01 posting date.
+    const row = {
+      ...ukgOpportunities[0],
+      PostedDate: "2026-10-12T13:36:33.916Z",
+    };
+    const { fetcher } = ukgFetcher(
+      [[row]],
+      1,
+      ukgDetailPage(description, {
+        PostedDate: "2026-10-01T17:40:04.675Z",
+        UpdatedDate: "2026-10-12T13:36:33.916Z",
+      }),
+    );
+
+    const result = await collectUkgRecruitingJobsResult(config, { fetcher });
+
+    expect(result.jobs[0]?.postedAt).toBe("2026-10-01T17:40:04.675Z");
+
+    const listingOnly = await collectUkgRecruitingJobsResult(
+      { ...config, includeDetails: false },
+      { fetcher: ukgFetcher([[row]], 1).fetcher },
+    );
+    expect(listingOnly.jobs[0]?.postedAt).toBe("2026-10-12T13:36:33.916Z");
+  });
+
   it("pages with Skip until totalCount", async () => {
     const { fetcher, bodies } = ukgFetcher(
       [[ukgOpportunities[0]], [ukgOpportunities[1]]],

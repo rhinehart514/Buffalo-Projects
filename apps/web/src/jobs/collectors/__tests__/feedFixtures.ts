@@ -221,12 +221,16 @@ export const ukgOpportunities = [
 ];
 
 /** A UKG `OpportunityDetail` page; the posting is an inline script literal. */
-export function ukgDetailPage(description: string): string {
+export function ukgDetailPage(
+  description: string,
+  fields: { PostedDate?: string; UpdatedDate?: string } = {},
+): string {
   const detail = {
     Id: "0b6f4c1e-2f53-4c8e-9a3e-6f1d2c9b7a10",
     Title: "Senior Technical Asst Info Systems (NY Helps) - FT - Day Shift",
     Description: description,
     PayRangeVisible: false,
+    ...fields,
   };
   return `<!DOCTYPE html><html><body><script>
     $(function () {
