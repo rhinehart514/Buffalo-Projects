@@ -29,13 +29,20 @@ interface Props {
   /** Saves a record that already passed AdminEventRecordSchema; returns server field errors. */
   readonly onSave: (record: EventSourceRecord) => Promise<Errors | null>;
   readonly onCancel: () => void;
+  /** Overrides the submit button's label, e.g. when saving approves a draft. */
+  readonly submitLabel?: string;
 }
 
 /**
  * Every input, label, help text, required marker, and validation message is
  * derived from EventSourceRecordSchema; the API validates with the same schema.
  */
-export function AdminEventForm({ initial, onSave, onCancel }: Props) {
+export function AdminEventForm({
+  initial,
+  onSave,
+  onCancel,
+  submitLabel,
+}: Props) {
   const [values, setValues] = useState<RecordFormValues>(() =>
     initial ? recordFormValues(initial, FIELDS) : emptyRecordFormValues(FIELDS),
   );
@@ -138,7 +145,7 @@ export function AdminEventForm({ initial, onSave, onCancel }: Props) {
           status={saving ? "pending" : undefined}
           disabled={saving}
         >
-          {initial ? "Save event" : "Add event"}
+          {submitLabel ?? (initial ? "Save event" : "Add event")}
         </Button>
         <Button
           type="button"

@@ -17,6 +17,7 @@ import type { JevRunner, JevStats } from "@/services/jev";
 import {
   dateCandidates,
   moneyCandidates,
+  numberCandidates,
   scoreCandidates,
   selectEach,
   selectOne,
@@ -65,34 +66,94 @@ export function factsMarkdown(description: string): string {
 export interface PayCandidate extends MoneyCandidate {
   /** "Starting at $19" states a minimum; "up to $30" a maximum. */
   bound: "min" | "max" | null;
+  /** The amount sits under a pay field label: "Pay Rate Starting at:". */
+  labeled: boolean;
 }
 
 const MIN_WORDS = /\b(starting|starts|start|from|minimum|min\.?|at least)\b/;
 const MAX_WORDS = /\b(up to|maximum|max\.?)\b/;
+/** A field label that names pay and ends where its amount begins. */
+const PAY_LABEL =
+  /\b(?:pay|salary|wage|wages|compensation|hourly rate)\b[^$\n]{0,40}:$/;
+/** Most characters between "Minimum: $25.00" and "Maximum: $37.50". */
+const MAX_BOUND_GAP = 120;
+
+function boundOf(text: string): PayCandidate["bound"] {
+  return MIN_WORDS.test(text) ? "min" : MAX_WORDS.test(text) ? "max" : null;
+}
+
+/**
+ * The words an amount follows, back to the previous amount: its own line, or
+ * the line above when the amount stands alone ("**Pay Range Minimum:**",
+ * then "$25.00").
+ */
+function labelBefore(markdown: string, from: number, start: number): string {
+  const lines = markdown.slice(from, start).split("\n");
+  const own = lines.pop() ?? "";
+  const label = own.trim()
+    ? own
+    : ([...lines].reverse().find((line) => line.trim()) ?? "");
+  return label
+    .replace(/[*_#>|]/g, "")
+    .trim()
+    .toLowerCase();
+}
 
 /**
  * A single amount is a minimum or maximum when words next to it say so:
  * "Starting Pay: $30.15/hour" and "$30.15/hour starting pay" are both minimums.
+ * A labeled minimum followed by a labeled maximum ("Pay Range Minimum: $25.00
+ * … Pay Range Maximum: $37.50") is one range, so the reader sees it whole.
  */
-function payCandidates(markdown: string): PayCandidate[] {
-  return moneyCandidates(markdown).map((candidate) => {
+export function payCandidates(markdown: string): PayCandidate[] {
+  const money = moneyCandidates(markdown);
+  const read = money.map((candidate, index) => {
+    const label = labelBefore(
+      markdown,
+      Math.max(money[index - 1]?.end ?? 0, candidate.start - MAX_BOUND_GAP),
+      candidate.start,
+    );
     const near = markdown
       .slice(Math.max(0, candidate.start - 30), candidate.end + 25)
       .split("\n")
       .find((line) => line.includes(candidate.text))
       ?.toLowerCase();
     return {
-      ...candidate,
+      start: candidate.start,
+      end: candidate.end,
+      low: candidate.low,
+      high: candidate.high,
+      labeled: PAY_LABEL.test(label),
       bound:
-        candidate.high !== null || near === undefined
+        candidate.high !== null
           ? null
-          : MIN_WORDS.test(near)
-            ? "min"
-            : MAX_WORDS.test(near)
-              ? "max"
-              : null,
+          : (boundOf(label) ?? (near === undefined ? null : boundOf(near))),
     };
   });
+  const spans: typeof read = [];
+  let mergedNext = false;
+  for (const [index, low] of read.entries()) {
+    if (mergedNext) {
+      mergedNext = false;
+      continue;
+    }
+    const high = read[index + 1];
+    mergedNext = Boolean(
+      high &&
+      low.labeled &&
+      high.labeled &&
+      low.bound === "min" &&
+      high.bound === "max" &&
+      high.start - low.end <= MAX_BOUND_GAP &&
+      low.low <= high.low,
+    );
+    spans.push(
+      mergedNext && high
+        ? { ...low, end: high.end, high: high.low, bound: null }
+        : low,
+    );
+  }
+  return numberCandidates(markdown, spans);
 }
 
 // ━━━ Questions ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

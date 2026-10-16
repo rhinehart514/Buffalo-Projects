@@ -12,6 +12,8 @@
 | [Projects and Organizations](design/project-organizations.md) | How does an Organization ask for, support, use or confirm a builder's Project, and when is that credited publicly? |
 | [Ship or open](runbooks/ship-or-open.md) | What qualifies for the weekly obligation without exposing others' work? |
 | [Release](runbooks/release.md) | What must pass before a change is live? |
+| [Jobs accuracy audit](runbooks/jobs-accuracy-audit.md) | How often is a published job right, and how is that checked each week? |
+| [Buffalo Inbox](operations/buffalo-inbox.md) | How do forwarded newsletters reach the events review queue, and what must be set up before it is live? |
 | [September 21 verification](releases/2026-09-21/verification.md) | What was inspected or executed during this change? |
 
 Existing technical records remain useful: [Jobs MCP](jobs-mcp.md) documents the compatible Jobs-only endpoint; [cohort integration](cohort-integration.md) records earlier integration behavior and checks. Treat dated test counts as evidence for that date and commit, not the present release.

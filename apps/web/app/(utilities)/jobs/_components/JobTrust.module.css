@@ -1,0 +1,27 @@
+.line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--bp-text);
+}
+.line a {
+  color: var(--bp-signal-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--bp-text-muted);
+}
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bp-success);
+}
+[data-state="last"] > .dot {
+  background: var(--bp-warning);
+}

@@ -40,6 +40,7 @@
     "jobs:refresh": "pnpm --filter @buffalo/web jobs:refresh",
     "jobs:refresh:43north": "pnpm --filter @buffalo/web jobs:refresh:43north",
     "jobs:validate": "pnpm --filter @buffalo/web jobs:validate",
+    "jobs:audit": "pnpm --filter @buffalo/web jobs:audit",
     "format": "pnpm --filter @buffalo/web format",
     "prepare": "lefthook install || true",
     "test:pr-privacy": "node --test scripts/check-pr-privacy.test.mjs",

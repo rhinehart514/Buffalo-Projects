@@ -41,7 +41,16 @@ const searchSchema = z.object({
   opportunities: z.array(z.unknown()),
   totalCount: z.number().int().nonnegative(),
 });
-const detailSchema = z.object({ Description: z.string().nullish() });
+/**
+ * The detail page's PostedDate is when the opportunity was first posted; the
+ * search row's moves with edits (ECMC's posted 10/01 listed as 10/12, its
+ * UpdatedDate).
+ */
+const detailSchema = z.object({
+  Description: z.string().nullish(),
+  PostedDate: z.string().nullish(),
+});
+type UkgDetail = z.infer<typeof detailSchema>;
 
 /** Detail pages embed the posting as `CandidateOpportunityDetail({...})`. */
 const DETAIL_MARKER = "CandidateOpportunityDetail(";
@@ -84,7 +93,7 @@ function jsonObjectAt(text: string, start: number): string | null {
 }
 
 /** The posting object embedded in a UKG opportunity detail page. */
-function ukgDetailFromHtml(html: string): z.infer<typeof detailSchema> | null {
+function ukgDetailFromHtml(html: string): UkgDetail | null {
   const marker = html.indexOf(DETAIL_MARKER);
   const json =
     marker < 0 ? null : jsonObjectAt(html, marker + DETAIL_MARKER.length);
@@ -130,7 +139,7 @@ function ukgRawPosting(
   config: UkgRecruitingCollectorConfig,
   source: ReturnType<typeof buildSource>,
   opportunity: UkgOpportunity,
-  description: string | null,
+  detail: UkgDetail | null,
 ): RawJobPosting {
   const url = canonicalUrl(detailUrl(config, opportunity.Id));
   return {
@@ -140,7 +149,9 @@ function ukgRawPosting(
     employer: source.organization ?? null,
     url,
     applicationUrl: url,
-    description: description ?? stringValue(opportunity.BriefDescription),
+    description:
+      stringValue(detail?.Description) ??
+      stringValue(opportunity.BriefDescription),
     location: ukgLocation(opportunity),
     opportunityKind: config.opportunityKind ?? "job",
     sector: source.sector,
@@ -152,15 +163,67 @@ function ukgRawPosting(
         : opportunity.FullTime === false
           ? "part_time"
           : null,
-    postedAt: stringValue(opportunity.PostedDate),
+    postedAt:
+      stringValue(detail?.PostedDate) ?? stringValue(opportunity.PostedDate),
   };
 }
 
-async function fetchDescription(
+const embeddedPostingSchema = opportunitySchema.extend({
+  Description: z.string().nullish(),
+  OpportunityIsClosed: z.boolean().nullish(),
+});
+
+function embeddedPosting(
+  html: string,
+): z.infer<typeof embeddedPostingSchema> | null {
+  const marker = html.indexOf(DETAIL_MARKER);
+  const json =
+    marker < 0 ? null : jsonObjectAt(html, marker + DETAIL_MARKER.length);
+  if (!json) {
+    return null;
+  }
+  try {
+    const parsed = embeddedPostingSchema.safeParse(JSON.parse(json));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The posting a UKG opportunity page embeds, mapped as the collector maps
+ * it, and whether the board marks it closed. Null when the page carries none.
+ */
+export function ukgPostingFromHtml(
+  html: string,
+  pageUrl: string,
+): { posting: RawJobPosting; closed: boolean } | null {
+  const boardUrl = /^(.*)\/OpportunityDetail\b/u.exec(pageUrl)?.[1];
+  const opportunity = embeddedPosting(html);
+  if (!boardUrl || !opportunity) {
+    return null;
+  }
+  const config: UkgRecruitingCollectorConfig = { boardUrl };
+  const source = buildSource(
+    config,
+    `ukg:${new URL(boardUrl).host}${new URL(boardUrl).pathname}`,
+    boardUrl,
+    "UKG Pro Recruiting",
+  );
+  return {
+    posting: ukgRawPosting(config, source, opportunity, {
+      Description: opportunity.Description,
+      PostedDate: opportunity.PostedDate,
+    }),
+    closed: opportunity.OpportunityIsClosed === true,
+  };
+}
+
+async function fetchDetail(
   config: UkgRecruitingCollectorConfig,
   id: string,
   options: CollectorFetchOptions,
-): Promise<string | null> {
+): Promise<UkgDetail> {
   const url = detailUrl(config, id);
   const response = await fetchTextWithStatus(url, {
     ...options,
@@ -175,13 +238,14 @@ async function fetchDescription(
       response.status,
     );
   }
-  return stringValue(detail.Description);
+  return detail;
 }
 
 /**
  * UKG Pro Recruiting (formerly UltiPro) public job board. Pages the board's
  * `LoadSearchResults` JSON with Top/Skip and proves completeness against its
- * `totalCount`; each opportunity page supplies the full description. Pay and
+ * `totalCount`; each opportunity page supplies the full description and the
+ * original posting date. Pay and
  * deadlines are left to the description text.
  */
 export async function collectUkgRecruitingJobsResult(
@@ -264,14 +328,10 @@ export async function collectUkgRecruitingJobsResult(
         continue;
       }
       seenIds.add(opportunity.data.Id);
-      let description: string | null = null;
+      let detail: UkgDetail | null = null;
       if (includeDetails) {
         try {
-          description = await fetchDescription(
-            config,
-            opportunity.data.Id,
-            options,
-          );
+          detail = await fetchDetail(config, opportunity.data.Id, options);
         } catch (error) {
           detailFailures.push({
             ...collectorFailure(
@@ -284,7 +344,7 @@ export async function collectUkgRecruitingJobsResult(
           });
         }
       }
-      jobs.push(ukgRawPosting(config, source, opportunity.data, description));
+      jobs.push(ukgRawPosting(config, source, opportunity.data, detail));
     }
 
     if (rows.length < pageSize || skip + pageSize >= (sourceTotal ?? 0)) {

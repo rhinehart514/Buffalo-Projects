@@ -85,13 +85,22 @@ describe("linkedPostingDescription", () => {
     );
   });
 
-  it("does not fetch systems it can't read", async () => {
-    const { calls, fetcher } = serving({});
+  it("reads JobPosting JSON-LD from an employer's own site", async () => {
+    // peeva.co/jobs/software-development-intern-2/ (43North), 2026-10-16.
+    const link = "https://peeva.co/jobs/software-development-intern-2/";
+    const { fetcher } = serving({
+      [link]: `<script type="application/ld+json">{"@context":"http:\\/\\/schema.org\\/","@type":"JobPosting","title":"Software Development Intern","description":"<h2 class=\\"wp-block-heading\\"><strong>Requirements<\\/strong><\\/h2>\\n<ul><li>Good communication skills.<\\/li><\\/ul>"}</script>`,
+    });
+    await expect(linkedPostingDescription(link, { fetcher })).resolves.toBe(
+      '<h2 class="wp-block-heading"><strong>Requirements</strong></h2>\n<ul><li>Good communication skills.</li></ul>',
+    );
+  });
+
+  it("returns null for a page without a JobPosting", async () => {
+    const link = "https://careers.example.com/jobs/1";
+    const { fetcher } = serving({ [link]: "<p>Apply by email.</p>" });
     await expect(
-      linkedPostingDescription("https://careers.example.com/jobs/1", {
-        fetcher,
-      }),
+      linkedPostingDescription(link, { fetcher }),
     ).resolves.toBeNull();
-    expect(calls).toEqual([]);
   });
 });

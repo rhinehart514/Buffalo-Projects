@@ -1,0 +1,192 @@
+#!/usr/bin/env tsx
+/**
+ * Checks a stratified sample of published jobs against their live sources
+ * and freezes the week's accuracy report.
+ *
+ *   pnpm jobs:audit                  sample this ISO week, write the report
+ *   pnpm jobs:audit --dry-run        print the report; write nothing
+ *   pnpm jobs:audit --week=2026-W43  a named week (the seed)
+ *   pnpm jobs:audit --replace        overwrite an existing week's report
+ *
+ * Writes src/data/reports/jobs-accuracy-<week>.json and rebuilds
+ * src/data/reports/jobs-accuracy-history.json, which the methodology page
+ * reads. Prints a Markdown summary and, for each source over the alert
+ * rate, a GitHub issue body to paste. Runbook: docs/runbooks/jobs-accuracy-audit.md.
+ *
+ * JOBS_ACCURACY_AUDIT=off is the kill switch: the script exits without
+ * fetching anything.
+ */
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { atomicJsonWrite } from "./atomic-write";
+
+import { classifyJob, shownJob } from "../src/jobs/accuracy/classify";
+import {
+  isoWeek,
+  SAMPLE_RULE,
+  stratifiedSample,
+} from "../src/jobs/accuracy/sample";
+import type { JobAuditResult } from "../src/jobs/accuracy/schema";
+import { readSource } from "../src/jobs/accuracy/sourceRead";
+import { HostThrottle } from "../src/jobs/collectors/hostThrottle";
+import { JobDescriptionsSchema } from "../src/jobs/descriptionsSchema";
+import { isEmployerOptedOut } from "../src/jobs/employerOptOuts";
+import { PublishedJobsSnapshotSchema } from "../src/jobs/schema";
+import {
+  accuracyHistory,
+  accuracySummaryMarkdown,
+  buildAccuracyReport,
+  JobsAccuracyReportSchema,
+  sourceIssueBodies,
+  type JobsAccuracyReport,
+} from "../src/reports/jobsAccuracy";
+
+const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const dataDir = join(appRoot, "src", "data");
+const reportsDir = join(dataDir, "reports");
+const historyPath = join(reportsDir, "jobs-accuracy-history.json");
+const REPORT_FILE = /^jobs-accuracy-(\d{4}-W\d{2})\.json$/u;
+
+/** Identifies the audit to the employers whose pages it reads. */
+const USER_AGENT =
+  "BuffaloProjectsAccuracyAudit/1.0 (+https://buffaloprojects.com/methodology/jobs-and-events)";
+/** One request at a time per host, at least this far apart. */
+const HOST_GAP_MS = 1_500;
+const TIMEOUT_MS = 15_000;
+
+function flag(name: string): boolean {
+  return process.argv.includes(`--${name}`);
+}
+
+function option(name: string): string | null {
+  const prefix = `--${name}=`;
+  return (
+    process.argv
+      .find((entry) => entry.startsWith(prefix))
+      ?.slice(prefix.length) ?? null
+  );
+}
+
+function reportPath(week: string): string {
+  return join(reportsDir, `jobs-accuracy-${week}.json`);
+}
+
+function committedReports(): JobsAccuracyReport[] {
+  return readdirSync(reportsDir)
+    .filter((name) => REPORT_FILE.test(name))
+    .map((name) =>
+      JobsAccuracyReportSchema.parse(
+        JSON.parse(readFileSync(join(reportsDir, name), "utf8")),
+      ),
+    );
+}
+
+async function main(): Promise<void> {
+  if (process.env["JOBS_ACCURACY_AUDIT"] === "off") {
+    console.log("JOBS_ACCURACY_AUDIT=off: the accuracy audit is switched off.");
+    return;
+  }
+  const now = new Date();
+  const checkedOn = now.toISOString().slice(0, 10);
+  const week = option("week") ?? isoWeek(now);
+  if (!/^\d{4}-W\d{2}$/u.test(week)) {
+    throw new Error(`--week must be YYYY-Www, got ${week}`);
+  }
+  const dryRun = flag("dry-run");
+  if (!dryRun && existsSync(reportPath(week)) && !flag("replace")) {
+    throw new Error(
+      `${reportPath(week)} exists. Pass --replace to overwrite it, or --dry-run to look without writing.`,
+    );
+  }
+
+  const snapshot = PublishedJobsSnapshotSchema.parse(
+    JSON.parse(readFileSync(join(dataDir, "jobs-snapshot.json"), "utf8")),
+  );
+  const descriptionIds = new Set(
+    JobDescriptionsSchema.parse(
+      JSON.parse(readFileSync(join(dataDir, "job-descriptions.json"), "utf8")),
+    ).descriptions.map((description) => description.id),
+  );
+  const population = snapshot.jobs.filter((job) => !isEmployerOptedOut(job));
+  const sample = stratifiedSample(population, week);
+  console.log(
+    `Sampled ${sample.length} of ${population.length} jobs for ${week}; reading sources one host at a time.`,
+  );
+
+  const throttle = new HostThrottle(() => ({
+    concurrency: 1,
+    minIntervalMs: HOST_GAP_MS,
+  }));
+  const results: JobAuditResult[] = [];
+  for (const [index, job] of sample.entries()) {
+    const shown = shownJob(job, descriptionIds);
+    const observation = await readSource(job, {
+      userAgent: USER_AGENT,
+      timeoutMs: TIMEOUT_MS,
+      retries: 1,
+      throttle,
+    });
+    const result = classifyJob(shown, observation, checkedOn);
+    results.push(result);
+    const note =
+      result.verdict === "error"
+        ? result.errors.map((error) => error.type).join(", ")
+        : result.verdict === "unverifiable"
+          ? result.reason
+          : "";
+    console.log(
+      `[${index + 1}/${sample.length}] ${result.verdict.padEnd(12)} ${job.employer ?? "?"}: ${job.title ?? "?"}${note ? ` (${note})` : ""}`,
+    );
+  }
+
+  // Stop rule: when nothing could be reached, the network is the problem,
+  // not the sources; a week of "unreachable" would be noise in the history.
+  if (
+    results.length > 0 &&
+    results.every(
+      (result) =>
+        result.verdict === "unverifiable" && result.reason === "unreachable",
+    )
+  ) {
+    console.error(
+      "No source was reachable. Nothing written; check the network and rerun.",
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  const earlier = committedReports()
+    .filter((report) => report.week < week && report.status === "published")
+    .sort((left, right) => right.week.localeCompare(left.week));
+  const report = buildAccuracyReport({
+    week,
+    checkedOn,
+    method: "automated",
+    methodNote:
+      "pnpm jobs:audit read each sampled job's apply link (and the Workday or Greenhouse API behind it) and compared the fields the source states with the published listing.",
+    snapshotGeneratedAt: snapshot.generatedAt,
+    seed: week,
+    rule: SAMPLE_RULE,
+    population: population.length,
+    results,
+    previous: earlier[0] ?? null,
+  });
+
+  console.log(`\n${accuracySummaryMarkdown(report)}`);
+  for (const issue of sourceIssueBodies(report)) {
+    console.log(
+      `\n---- GitHub issue (paste; not filed) ----\nTitle: ${issue.title}\n\n${issue.body}`,
+    );
+  }
+  if (dryRun) {
+    console.log("\n--dry-run: nothing written.");
+    return;
+  }
+  atomicJsonWrite(reportPath(week), report);
+  atomicJsonWrite(historyPath, accuracyHistory(committedReports()));
+  console.log(`\nWrote ${reportPath(week)} and ${historyPath}`);
+}
+
+await main();

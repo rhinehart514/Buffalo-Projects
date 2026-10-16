@@ -4,12 +4,20 @@ import {
   collectIcimsCareerSiteJobsResult,
   collectIcimsPortalJobsResult,
 } from "../icims";
-import { collectPeopleAdminAtomJobsResult } from "../peopleadmin";
+import { normalizeCompensation } from "../../normalize";
+import {
+  collectPeopleAdminAtomJobsResult,
+  postingPageFacts,
+} from "../peopleadmin";
 import { collectSuccessFactorsRssJobsResult } from "../successfactors";
 import { collectUkgRecruitingJobsResult } from "../ukg";
-import { collectWordPressRestJobsResult } from "../wordpress";
+import {
+  collectWordPressRestJobsResult,
+  postingPageDetail,
+} from "../wordpress";
 import { sourceTotalFromHtml } from "../xml";
 import {
+  buffaloStatePostingPage,
   findlySearchResults,
   icimsCareerSiteJobs,
   icimsJobPage,
@@ -19,8 +27,10 @@ import {
   successFactorsRss,
   successFactorsSearchPage,
   successFactorsTileSearchPage,
+  ubPostingPage,
   ukgDetailPage,
   ukgOpportunities,
+  westHerrPositionPage,
   wordPressPositions,
 } from "./feedFixtures";
 
@@ -179,6 +189,53 @@ describe("PeopleAdmin Atom collector", () => {
     });
   });
 
+  it("dates a posting by its page, not the feed's republish time", async () => {
+    const fetcher: CollectorFetcher = async (url) =>
+      url.endsWith(".atom")
+        ? textResponse(peopleAdminAtom)
+        : url.endsWith("/postings/64504")
+          ? textResponse(ubPostingPage)
+          : textResponse(peopleAdminSearchPage(2));
+
+    const result = await collectPeopleAdminAtomJobsResult(config, {
+      fetcher,
+    });
+
+    // The entry was published 2026-09-25; the page says posted 09/02/2026.
+    expect(result.jobs[1]).toMatchObject({
+      postedAt: "2026-09-02",
+      pay: "Salary Range: $60,000",
+      employmentType: "full_time",
+      deadline: null,
+    });
+    expect(normalizeCompensation(result.jobs[1]?.pay)).toMatchObject({
+      min: 60000,
+      max: 60000,
+      period: "year",
+      currency: "USD",
+    });
+    // A page without a posted date keeps the feed's.
+    expect(result.jobs[0]?.postedAt).toBe("2026-09-24T20:10:09.000Z");
+  });
+
+  it("reads Buffalo State's posting date and temporary appointment", () => {
+    expect(postingPageFacts(buffaloStatePostingPage)).toEqual({
+      postedAt: "2025-04-01",
+      employmentType: "temporary",
+      deadline: null,
+    });
+  });
+
+  it("publishes no pay for a salary field that is not a rate", () => {
+    for (const salary of ["Competitive", "$4,500 per 3 credit hour course"]) {
+      expect(
+        postingPageFacts(
+          `<table><tr><th>Salary Range</th><td>${salary}</td></tr></table>`,
+        ).pay,
+      ).toBeUndefined();
+    }
+  });
+
   it("keeps a posting whose page fails, as a partial run", async () => {
     const fetcher: CollectorFetcher = async (url) => {
       if (url.endsWith("/postings/64504")) {
@@ -248,6 +305,67 @@ describe("WordPress REST collector", () => {
     sourceId: "west-herr",
     organization: "West Herr Automotive Group",
   };
+
+  it("reads an empty record's description and base wage from its page", async () => {
+    const pages = new Map([
+      [
+        "https://westherrjobs.com/position/vehicle-accessories-outside-sales-professional/",
+        westHerrPositionPage(
+          "Sales Manager",
+          "$59,228/yr.",
+          "$80,000-$140,000/yr.",
+        ),
+      ],
+      [
+        "https://westherrjobs.com/position/parts-warehouse-shipping-receiving-clerk/",
+        westHerrPositionPage("Sales Assistant", "$16-$19/hr.", ""),
+      ],
+    ]);
+    const fetcher: CollectorFetcher = async (url) =>
+      url.includes("/wp-json/")
+        ? textResponse(JSON.stringify(wordPressPositions), {
+            "X-WP-Total": "2",
+            "X-WP-TotalPages": "1",
+          })
+        : textResponse(pages.get(url) ?? "");
+
+    const result = await collectWordPressRestJobsResult(
+      { ...config, includeDetails: true },
+      { fetcher },
+    );
+
+    expect(result.status).toBe("complete");
+    const [manager, assistant] = result.jobs;
+    expect(manager?.pay).toBe("Base Wage: $59,228/yr.");
+    expect(normalizeCompensation(manager?.pay)).toMatchObject({
+      min: 59228,
+      max: 59228,
+      period: "year",
+    });
+    expect(normalizeCompensation(assistant?.pay)).toMatchObject({
+      min: 16,
+      max: 19,
+      period: "hour",
+    });
+    expect(manager?.description).toContain("Base Wage:");
+    expect(manager?.description).toContain("What To Expect:");
+    expect(manager?.description).toContain("Create meaningful employment");
+    for (const excluded of [
+      "Sales Manager</h1>",
+      "Share this position",
+      "Audi of Buffalo",
+      "Voted Best Place",
+      "Copyright",
+    ]) {
+      expect(manager?.description).not.toContain(excluded);
+    }
+  });
+
+  it("publishes no pay when the page states none", () => {
+    expect(
+      postingPageDetail(westHerrPositionPage("Porter", "", "")).pay,
+    ).toBeNull();
+  });
 
   it("maps embedded taxonomy terms and proves completeness from headers", async () => {
     const calls: string[] = [];
@@ -390,6 +508,33 @@ describe("UKG Pro Recruiting collector", () => {
       location: "Williamsville, NY; Rochester, NY",
       employmentType: "part_time",
     });
+  });
+
+  it("dates a posting by the detail page's original posted date", async () => {
+    // ECMC Psychiatric Case Manager, 2026-10-16: the search row's PostedDate
+    // was its UpdatedDate; the detail page kept the 10/01 posting date.
+    const row = {
+      ...ukgOpportunities[0],
+      PostedDate: "2026-10-12T13:36:33.916Z",
+    };
+    const { fetcher } = ukgFetcher(
+      [[row]],
+      1,
+      ukgDetailPage(description, {
+        PostedDate: "2026-10-01T17:40:04.675Z",
+        UpdatedDate: "2026-10-12T13:36:33.916Z",
+      }),
+    );
+
+    const result = await collectUkgRecruitingJobsResult(config, { fetcher });
+
+    expect(result.jobs[0]?.postedAt).toBe("2026-10-01T17:40:04.675Z");
+
+    const listingOnly = await collectUkgRecruitingJobsResult(
+      { ...config, includeDetails: false },
+      { fetcher: ukgFetcher([[row]], 1).fetcher },
+    );
+    expect(listingOnly.jobs[0]?.postedAt).toBe("2026-10-12T13:36:33.916Z");
   });
 
   it("pages with Skip until totalCount", async () => {

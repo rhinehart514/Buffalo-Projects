@@ -2,6 +2,7 @@ import {
   isPostingActiveAtRead,
   MAX_JOB_EVIDENCE_AGE_MS,
 } from "./activeEvidence";
+import { hasRegionalEvidence } from "./geography";
 import {
   JOBS_SNAPSHOT_SCHEMA_VERSION,
   type JobSourceRun,
@@ -193,12 +194,30 @@ function publishableJob(job: PublishedJob): boolean {
   );
 }
 
+/**
+ * The public gate's regional rule (`hasRegionalEvidence`), applied before
+ * publication: the 43North board lists portfolio roles in Pakistan, India,
+ * and Canada (43 on 2026-10-16), which no public surface shows.
+ */
+export function isRegionalJob(job: PublishedJob): boolean {
+  return hasRegionalEvidence(job.sourceId, job.location);
+}
+
 function lastCheckedAt(jobs: readonly PublishedJob[]): number | null {
   const values = jobs
     .map((job) => timestamp(job.checkedAt))
     .filter((value): value is number => value !== null);
   return values.length > 0 ? Math.max(...values) : null;
 }
+
+/**
+ * Days a failing source's last good inventory stays published. A retained
+ * job carries the check time of the source's last successful scan, so this
+ * is days since that scan. West Herr observed 0 and kept publishing 42
+ * postings (2026-10-16 audit); past this, they leave as "evidence-too-old".
+ */
+export const MAX_RETAINED_SOURCE_AGE_DAYS = 5;
+const MAX_RETAINED_SOURCE_AGE_MS = MAX_RETAINED_SOURCE_AGE_DAYS * 86_400_000;
 
 export function retainablePreviousJobs(
   jobs: readonly PublishedJob[],
@@ -207,7 +226,7 @@ export function retainablePreviousJobs(
   const checkedAt = lastCheckedAt(jobs);
   if (
     checkedAt === null ||
-    now.getTime() - checkedAt > MAX_JOB_EVIDENCE_AGE_MS
+    now.getTime() - checkedAt > MAX_RETAINED_SOURCE_AGE_MS
   ) {
     return [];
   }
@@ -317,7 +336,9 @@ export function applyCollectedPartition(
 ): { jobs: PublishedJob[]; run: JobSourceRun; removals: JobRemovalReasons } {
   const previous = sourceJobs(previousJobs, partition.sourceId);
   const gone = new Set(partition.goneJobIds);
-  const safeJobs = dedupePublishedJobs(partition.jobs.filter(publishableJob));
+  const safeJobs = dedupePublishedJobs(
+    partition.jobs.filter(publishableJob).filter(isRegionalJob),
+  );
   const complete = partition.status === "complete";
   const noOpenings = partition.authoritative && partition.observed === 0;
   const healthy =
@@ -328,6 +349,8 @@ export function applyCollectedPartition(
   const removals: JobRemovalReasons = new Map();
   const isGone = (job: PublishedJob) => job.id !== null && gone.has(job.id);
   noteClosed(removals, previous.filter(isGone), "detail-gone", now);
+  const outside = (job: PublishedJob) => !isRegionalJob(job);
+  noteClosed(removals, previous.filter(outside), "outside-region", now);
 
   if (healthy) {
     const collected = new Set(safeJobs.map(jobIdentity));
@@ -357,18 +380,22 @@ export function applyCollectedPartition(
     };
   }
 
-  const listed = previous.filter((job) => !isGone(job));
+  const listed = previous.filter((job) => !isGone(job) && !outside(job));
   const retained = retainablePreviousJobs(listed, now);
   if (retained.length === 0) {
     noteClosed(removals, listed, "evidence-too-old", now);
   }
-  const reason =
+  const failure =
     partition.reason ??
     (partition.status !== "complete"
       ? `collector returned ${partition.status}`
       : safeJobs.length === 0
         ? "complete scan produced no publishable jobs"
         : "source count increased beyond the publication gate");
+  const reason =
+    listed.length > 0 && retained.length === 0
+      ? `${failure}; dropped ${listed.length} retained postings: no successful scan in ${MAX_RETAINED_SOURCE_AGE_DAYS} days`
+      : failure;
   return {
     removals,
     jobs: retained,

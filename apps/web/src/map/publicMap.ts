@@ -955,7 +955,11 @@ function buildJobOrganization(
     freshnessLabel: formatCheckedAt(checkedAt),
     geometry: primaryGeometry,
     mapPlacements,
-    openings: ordered.map((job) => ({
+    // Fresh postings lead; ones posted over 180 days ago follow as "Always hiring".
+    openings: [
+      ...ordered.filter((job) => !job.alwaysHiring),
+      ...ordered.filter((job) => job.alwaysHiring),
+    ].map((job) => ({
       id: job.id,
       title: job.title,
       description: job.description ?? null,
@@ -974,6 +978,8 @@ function buildJobOrganization(
       attributes: job.attributes ?? NO_ATTRIBUTES,
       builderFit: job.builderFit ?? null,
       skills: job.skills ?? [],
+      postedAt: job.postedAt ?? null,
+      alwaysHiring: job.alwaysHiring ?? false,
     })),
   };
 }

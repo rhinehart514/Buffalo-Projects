@@ -18,6 +18,22 @@ function outboundKind(pathname: string) {
   return "public_source";
 }
 
+/**
+ * The off-site URL a click leads to, or null for an on-site link. Source links
+ * route through /go/ for the cookieless counter and carry the listing's real
+ * URL in `data-outbound-url`, so GA still records the true destination.
+ */
+export function outboundDestination(
+  anchor: HTMLAnchorElement,
+  pageUrl: string,
+): URL | null {
+  const destination = new URL(
+    anchor.dataset["outboundUrl"] ?? anchor.getAttribute("href") ?? "",
+    pageUrl,
+  );
+  return destination.origin === new URL(pageUrl).origin ? null : destination;
+}
+
 export function PublicAnalytics() {
   const pathname = usePathname();
 
@@ -43,8 +59,8 @@ export function PublicAnalytics() {
       if (!(anchor instanceof HTMLAnchorElement)) {
         return;
       }
-      const destination = new URL(anchor.href, window.location.href);
-      if (destination.origin === window.location.origin) {
+      const destination = outboundDestination(anchor, window.location.href);
+      if (!destination) {
         return;
       }
       AnalyticsService.track("outbound_click", {

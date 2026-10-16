@@ -298,9 +298,10 @@ function readTimestamp(now: Date | string): number {
 }
 
 /**
- * A published observation remains usable only for the same bounded window a
- * failed refresh may retain its previous source inventory. A calendar-date
- * read counts as the end of that UTC day.
+ * A published observation remains usable only for a bounded window; a failed
+ * refresh retains a source's previous inventory for less
+ * (`MAX_RETAINED_SOURCE_AGE_DAYS` in refresh.ts). A calendar-date read counts
+ * as the end of that UTC day.
  */
 export function isJobEvidenceCurrent(
   checkedAt: string | null | undefined,

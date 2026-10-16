@@ -46,6 +46,10 @@ export interface PublicMapOpening {
   builderFit: number | null;
   /** Skill, tool, and license tags read from the posting. */
   skills: readonly string[];
+  /** The employer's own posted date, when the source gives one. */
+  postedAt?: string | null;
+  /** Posted more than 180 days before the snapshot; listed after fresh roles. */
+  alwaysHiring?: boolean;
 }
 
 export interface PublicMapSource {

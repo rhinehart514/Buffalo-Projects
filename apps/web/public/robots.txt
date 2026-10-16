@@ -45,6 +45,7 @@ Allow: /
 # *
 User-agent: *
 Allow: /
+Disallow: /go/
 
 # Host
 Host: https://buffaloprojects.com

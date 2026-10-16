@@ -213,6 +213,80 @@ describe("description facts", () => {
   it("returns null when Jev is unavailable and nothing is cached", async () => {
     expect(await scoreJobFacts(INPUT, { run: null })).toBeNull();
   });
+
+  /** A Jev that finds every amount equally plausible as hourly pay. */
+  const undecidedJev = () =>
+    makeFakeJev((request) =>
+      Object.fromEntries(
+        Object.entries(request.questions).map(([name, question]) =>
+          question.type === "choice"
+            ? [
+                name,
+                {
+                  type: "choice",
+                  choice: "hour",
+                  confidence: 0.9,
+                  probabilities: {
+                    hour: 0.9,
+                    day: 0.02,
+                    week: 0.02,
+                    month: 0.02,
+                    year: 0.04,
+                  },
+                },
+              ]
+            : [name, { type: "noul", noul: 0.6 }],
+        ),
+      ),
+    ).run;
+
+  it("reads a labeled minimum and maximum as one range", async () => {
+    // Highmark's Workday layout: each label and amount in its own paragraph.
+    for (const description of [
+      "<p><b>Pay Range Minimum:</b></p><p>$25.00</p><p><b>Pay Range Maximum:</b></p><p>$37.50</p>",
+      "<p>Pay Range Minimum: $25.00 Pay Range Maximum: $37.50</p>",
+    ]) {
+      const scores = await scoreJobFacts(
+        { ...INPUT, title: "Client Service Manager / NY", description },
+        { run: undecidedJev() },
+      );
+      expect(scores?.pay).toHaveLength(1);
+      expect(selectJobFacts(scores!).pay?.value).toEqual({
+        min: 25,
+        max: 37.5,
+        period: "hour",
+        currency: "USD",
+      });
+    }
+  });
+
+  it("reads a starting rate under a label on the line above as a minimum", async () => {
+    // Tops 1245359300 (Lancaster warehouse selectors), 2026-10-16. Its four
+    // rates for two selector roles stay unstated (the eval's hand label);
+    // the labeled starting rate is still read as a minimum, not a range.
+    const description = `<p><strong>Pay Rate Starting at: </strong></p>
+<p>$22.15/ hr training rate of pay for perishable and grocery selectors.  Upon completion of training, rate of pay for perishable and grocery selectors starts at $25.16.</p>
+<p> </p>
+<p>$22.65/ hr training rate of pay for freezer selectors.  Upon completion of training, rate of pay for freezer selectors starts at $25.45. </p>
+<p>Rates of pay are determined by labor contract seniority </p>`;
+    const scores = await scoreJobFacts(
+      { ...INPUT, title: "Warehouse Associate- Selectors", description },
+      { run: undecidedJev() },
+    );
+    expect(
+      scores?.pay.map(({ candidate }) => [
+        candidate.text,
+        candidate.bound,
+        candidate.labeled,
+      ]),
+    ).toEqual([
+      ["$22.15", "min", true],
+      ["$25.16", "min", false],
+      ["$22.65", null, false],
+      ["$25.45", "min", false],
+    ]);
+    expect(selectJobFacts(scores!).pay).toBeNull();
+  });
 });
 
 describe("source-field facts", () => {

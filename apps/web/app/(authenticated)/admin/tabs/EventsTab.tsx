@@ -6,6 +6,7 @@ import { z } from "zod";
 import { ADMIN_PANEL_CLASS } from "../components/AdminAtoms";
 
 import { AdminEventForm } from "./AdminEventForm";
+import { InboxQueue } from "./InboxQueue";
 
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
@@ -257,6 +258,7 @@ export function EventsTab() {
 
   return (
     <div className="grid gap-6">
+      <InboxQueue onApproved={() => void load()} />
       <section
         className={ADMIN_PANEL_CLASS}
         aria-labelledby="event-sources-heading"

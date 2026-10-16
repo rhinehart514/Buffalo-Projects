@@ -747,6 +747,44 @@
 .openingPreview li a:hover strong {
   color: var(--bp-signal-ink);
 }
+.openingPreviewNote {
+  margin: 0 0 4px;
+  color: var(--bp-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.openingGroup summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.openingGroup summary::-webkit-details-marker {
+  display: none;
+}
+.openingGroup summary:hover strong {
+  color: var(--bp-signal-ink);
+}
+.openingGroupToggle {
+  flex: none;
+  color: var(--bp-signal-ink);
+  font-size: 12px;
+  line-height: 16px;
+}
+.openingGroup details[open] .openingGroupToggle {
+  visibility: hidden;
+}
+.openingGroup ul {
+  padding-left: 12px;
+  border-left: 2px solid var(--bp-border-soft);
+}
+.openingGroup ul li:last-child {
+  border-bottom: 0;
+}
 .allOpeningsLink {
   display: flex;
   justify-content: space-between;
