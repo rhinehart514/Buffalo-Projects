@@ -106,6 +106,12 @@ export interface CollectorEvidence {
   canonicalDetailVerifiedCount?: number;
   freshnessUnknownCount?: number;
   staleAcceptingCount?: number;
+  /** Listings left out because the source's own timestamp is too old. */
+  staleRejectedCount?: number;
+  /** Listings left out because a failed detail check met an aging posting. */
+  unverifiedStaleCount?: number;
+  /** Listings left out as reposts of a newer copy (same employer, title, place). */
+  repostDuplicateCount?: number;
   partialReasons?: string[];
   notes?: string[];
 }
@@ -288,6 +294,8 @@ export interface ConsiderCollectorConfig extends CollectorSourceOptions {
   /** Exact public hosts permitted for canonical application/detail URLs. */
   allowedApplyHosts?: readonly string[];
   opportunityKind?: OpportunityKind;
+  /** The time listing ages are measured from; defaults to now. */
+  now?: Date;
 }
 
 export interface JsonLdExtractionOptions {

@@ -86,7 +86,15 @@ export const CONSIDER_ALLOWED_APPLY_HOSTS = [
   "yamumedia.com",
 ] as const;
 
-const STALE_TIMESTAMP_MS = 90 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+/**
+ * The board keeps portfolio listings open for years (a 2022 Hypercare
+ * internship and 2024 ARCA and Peeva roles on 2026-10-16). Older than this,
+ * a listing is not published.
+ */
+const STALE_TIMESTAMP_MS = 90 * DAY_MS;
+/** A listing this old whose canonical detail check failed is not published. */
+const UNVERIFIED_STALE_MS = 30 * DAY_MS;
 
 interface ConsiderPage {
   total: number;
@@ -538,12 +546,43 @@ async function verifyCanonicalDetail(
   return { verified: true, status: response.status };
 }
 
-function staleTimestamp(value: string | null, now = Date.now()): boolean {
+function olderThan(
+  value: string | null | undefined,
+  ageMs: number,
+  now: number,
+): boolean {
   if (!value) {
     return false;
   }
   const timestamp = Date.parse(value);
-  return Number.isFinite(timestamp) && now - timestamp > STALE_TIMESTAMP_MS;
+  return Number.isFinite(timestamp) && now - timestamp > ageMs;
+}
+
+/** One opening reposted under a new jobId shares employer, title, and place. */
+function repostKey(posting: RawJobPosting): string {
+  return [posting.employer, posting.title, posting.location]
+    .map((part) => (stringValue(part) ?? "").replace(/\s+/g, " ").toLowerCase())
+    .join("|");
+}
+
+function timestampMs(value: string | null | undefined): number {
+  const timestamp = Date.parse(value ?? "");
+  return Number.isFinite(timestamp) ? timestamp : Number.NEGATIVE_INFINITY;
+}
+
+/** The copy still accepting applications, then the newer one. */
+function preferredRepost(
+  left: RawJobPosting,
+  right: RawJobPosting,
+): RawJobPosting {
+  const leftOpen = left.freshness !== "expired";
+  const rightOpen = right.freshness !== "expired";
+  if (leftOpen !== rightOpen) {
+    return leftOpen ? left : right;
+  }
+  return timestampMs(left.postedAt) > timestampMs(right.postedAt)
+    ? left
+    : right;
 }
 
 function evidenceWithUnknownFreshness(
@@ -609,6 +648,11 @@ export async function collectConsiderJobsResult(
   let acceptingCount = 0;
   let policyRejectedCount = 0;
   let staleAcceptingCount = 0;
+  let staleRejectedCount = 0;
+  let unverifiedStaleCount = 0;
+  let repostDuplicateCount = 0;
+  const repostIndex = new Map<string, number>();
+  const now = (config.now ?? new Date()).getTime();
   let canonicalDetailVerifiedCount = 0;
   let nextMeta: { size: number; sequence?: string } = { size: pageSize };
   let hasMore = false;
@@ -719,7 +763,7 @@ export async function collectConsiderJobsResult(
       );
       if (status === "accepting") {
         acceptingCount += 1;
-        if (staleTimestamp(stringField(row, "timeStamp"))) {
+        if (olderThan(stringField(row, "timeStamp"), STALE_TIMESTAMP_MS, now)) {
           staleAcceptingCount += 1;
         }
       }
@@ -737,6 +781,10 @@ export async function collectConsiderJobsResult(
         failures.push(
           collectorFailure(error, "detail", CONSIDER_JOBS_ENDPOINT, externalId),
         );
+        continue;
+      }
+      if (olderThan(posting.postedAt, STALE_TIMESTAMP_MS, now)) {
+        staleRejectedCount += 1;
         continue;
       }
 
@@ -765,7 +813,29 @@ export async function collectConsiderJobsResult(
           if (isGoneDetail(failure)) {
             continue;
           }
+          // Not gone, but not confirmed either: only a recent listing
+          // stands on the board's word alone.
+          if (olderThan(posting.postedAt, UNVERIFIED_STALE_MS, now)) {
+            unverifiedStaleCount += 1;
+            continue;
+          }
         }
+      }
+      // A repost is dated: undated listings are never merged on title alone.
+      const key = Number.isFinite(timestampMs(posting.postedAt))
+        ? repostKey(posting)
+        : null;
+      const earlier = key === null ? undefined : repostIndex.get(key);
+      const kept = earlier === undefined ? undefined : jobs[earlier];
+      if (earlier !== undefined && kept) {
+        repostDuplicateCount += 1;
+        if (preferredRepost(posting, kept) === posting) {
+          jobs[earlier] = posting;
+        }
+        continue;
+      }
+      if (key !== null) {
+        repostIndex.set(key, jobs.length);
       }
       jobs.push(posting);
     }
@@ -816,10 +886,14 @@ export async function collectConsiderJobsResult(
     canonicalDetailVerifiedCount,
     freshnessUnknownCount,
     staleAcceptingCount,
+    staleRejectedCount,
+    unverifiedStaleCount,
+    repostDuplicateCount,
     partialReasons: [],
     notes: [
       "Consider applicationWindow.status=accepting is retained as source evidence but is not sufficient to mark a posting current.",
       "Salary values are preserved from the Consider response with provenance unknown; canonical ATS salary is not merged automatically.",
+      `Listings older than ${STALE_TIMESTAMP_MS / DAY_MS} days, or older than ${UNVERIFIED_STALE_MS / DAY_MS} days with a failed detail check, are not published; a repost keeps only its newest copy.`,
     ],
   };
   if (verifyDetails && jobs.length > maxCanonicalDetails) {
@@ -852,8 +926,8 @@ export interface ConsiderScanCompleteness {
 
 /**
  * A board scan is complete when every listing the board reported was either
- * collected or deliberately excluded by host policy. One excluded listing must
- * not demote the whole board to a partial scan.
+ * collected or deliberately excluded (host policy, age, or a repost). One
+ * excluded listing must not demote the whole board to a partial scan.
  */
 export function considerScanCompleteness(
   result: CollectorResult,
@@ -861,6 +935,11 @@ export function considerScanCompleteness(
   const sourceTotal = result.evidence?.sourceTotal ?? null;
   const acceptingCount = result.evidence?.acceptingCount ?? null;
   const policyRejectedCount = result.evidence?.policyRejectedCount ?? 0;
+  const excludedCount =
+    policyRejectedCount +
+    (result.evidence?.staleRejectedCount ?? 0) +
+    (result.evidence?.unverifiedStaleCount ?? 0) +
+    (result.evidence?.repostDuplicateCount ?? 0);
   const collected = result.jobs.length;
   const listingFailed = result.failures.some(
     (failure) => failure.kind === "listing",
@@ -870,7 +949,7 @@ export function considerScanCompleteness(
     !result.truncated &&
     !listingFailed &&
     acceptingCount === sourceTotal &&
-    collected + policyRejectedCount === sourceTotal;
+    collected + excludedCount === sourceTotal;
   if (complete) {
     return { complete, reason: null };
   }
@@ -881,7 +960,7 @@ export function considerScanCompleteness(
   return {
     complete,
     reason: [
-      `incomplete board scan: source=${sourceTotal}, accepting=${acceptingCount}, collected=${collected}, policyRejected=${policyRejectedCount}`,
+      `incomplete board scan: source=${sourceTotal}, accepting=${acceptingCount}, collected=${collected}, policyRejected=${policyRejectedCount}, excluded=${excludedCount}`,
       failures,
     ]
       .filter(Boolean)
