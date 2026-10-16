@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-14T20:36:38.482Z",
+  "generatedAt": "2026-10-16T11:26:47.617Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -1918,7 +1918,7 @@
       "startDate": "2026-08-20",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.59
+      "builderFit": 2.56
     },
     {
       "id": "bgs-in-person-meeting-20260827",
@@ -1937,7 +1937,7 @@
       "startDate": "2026-08-27",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.29
+      "builderFit": 2.26
     },
     {
       "id": "bgs-project-night-20260827",
@@ -2374,7 +2374,7 @@
       "startDate": "2026-08-18",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 3
+      "builderFit": 2.99
     },
     {
       "id": "bocc-20260825",
@@ -2716,7 +2716,7 @@
       "startDate": "2026-08-08",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.68
+      "builderFit": 2.65
     },
     {
       "id": "bpl-3d-printer-20260815",
@@ -2773,7 +2773,7 @@
       "startDate": "2026-08-29",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.67
+      "builderFit": 2.65
     },
     {
       "id": "bpl-3d-printer-20260905",
@@ -2792,7 +2792,7 @@
       "startDate": "2026-09-05",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.68
+      "builderFit": 2.65
     },
     {
       "id": "bpl-3d-printer-20260912",
@@ -2811,7 +2811,7 @@
       "startDate": "2026-09-12",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.68
+      "builderFit": 2.65
     },
     {
       "id": "bpl-3d-printer-20260919",
@@ -2830,7 +2830,7 @@
       "startDate": "2026-09-19",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.68
+      "builderFit": 2.65
     },
     {
       "id": "bpl-3d-printer-20260926",
@@ -2849,7 +2849,7 @@
       "startDate": "2026-09-26",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.68
+      "builderFit": 2.65
     },
     {
       "id": "bpl-3d-printer-20261003",
@@ -2868,7 +2868,7 @@
       "startDate": "2026-10-03",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.68
+      "builderFit": 2.65
     },
     {
       "id": "bpl-3d-printer-20261010",
@@ -2887,7 +2887,7 @@
       "startDate": "2026-10-10",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.68
+      "builderFit": 2.65
     },
     {
       "id": "wnylc-small-business-clinic-20260819",
@@ -2944,7 +2944,7 @@
       "startDate": "2026-09-01",
       "isRecurring": false,
       "feedId": null,
-      "builderFit": 2.93
+      "builderFit": 2.94
     },
     {
       "id": "wnylc-wedi-clinic-20261006",
@@ -3726,25 +3726,6 @@
       "builderFit": 2.26
     },
     {
-      "id": "infosec-716-october-virtual-meetup-2026-10-14",
-      "name": "Infosec 716 October Virtual Meetup",
-      "eventFamily": "Infosec 716",
-      "type": "security community meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-14 6:00 PM to 8:00 PM",
-      "host": "Infosec 716",
-      "venue": "",
-      "audience": "security practitioners and students",
-      "sourceUrl": "https://www.meetup.com/infosec-716/events/316582394/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-14",
-      "isRecurring": false,
-      "feedId": "meetup-infosec-716",
-      "builderFit": 1.97
-    },
-    {
       "id": "infosec-716-november-2026",
       "name": "Infosec 716 November Pre-Holiday Meetup",
       "eventFamily": "Infosec 716",
@@ -3783,6 +3764,25 @@
       "builderFit": 2.12
     },
     {
+      "id": "building-a-unicorn-with-ai-agents-from-idea-to-first-check-2026-10-19",
+      "name": "Building a Unicorn with AI Agents: From Idea to First Check",
+      "eventFamily": "Founder Institute / Meetup",
+      "type": "founder education meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-19 1:00 PM to 3:00 PM",
+      "host": "Founder Institute / Startup Founder 101",
+      "venue": "",
+      "audience": "aspiring and early-stage founders",
+      "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316997982/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-19",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-startup-founder-101",
+      "builderFit": 3
+    },
+    {
       "id": "how-to-use-ai-to-position-your-startup-to-buyers-2026-10-20",
       "name": "How to Use AI to Position Your Startup to Buyers",
       "eventFamily": "Founder Institute / Meetup",
@@ -3802,6 +3802,44 @@
       "builderFit": 3
     },
     {
+      "id": "ip-for-ai-startups-how-founders-can-create-a-defensible-moat-2026-10-26",
+      "name": "IP for AI Startups: How Founders Can Create a Defensible Moat",
+      "eventFamily": "Founder Institute / Meetup",
+      "type": "founder education meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-26 8:30 PM to 10:30 PM",
+      "host": "Founder Institute / Startup Founder 101",
+      "venue": "",
+      "audience": "aspiring and early-stage founders",
+      "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316992398/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-26",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-startup-founder-101",
+      "builderFit": 3
+    },
+    {
+      "id": "wp-buffalo-morning-coffee-meetup-at-platter-s-chocolate-fact-2026-10-28",
+      "name": "WP Buffalo Morning Coffee Meetup at Platter's Chocolate Factory",
+      "eventFamily": "Buffalo WordPress Meetup",
+      "type": "web developer meetup",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-28 8:00 AM to 9:00 AM",
+      "host": "Buffalo WordPress Meetup",
+      "venue": "",
+      "audience": "WordPress developers and site builders",
+      "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/316997952/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-28",
+      "isRecurring": false,
+      "feedId": "meetup-buffalo-wordpress",
+      "builderFit": 2.1
+    },
+    {
       "id": "monthly-in-person-meetup-dash-s-on-hertel-2026-11-05",
       "name": "Monthly in person meetup - Dash's on Hertel",
       "eventFamily": "Buffalo WordPress Meetup",
@@ -3818,7 +3856,7 @@
       "startDate": "2026-11-05",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "builderFit": 2.11
+      "builderFit": 2.12
     },
     {
       "id": "monthly-in-person-meetup-dash-s-on-hertel-2026-12-03",
@@ -3837,7 +3875,7 @@
       "startDate": "2026-12-03",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "builderFit": 2.1
+      "builderFit": 2.12
     },
     {
       "id": "monthly-in-person-meetup-dash-s-on-hertel-2027-01-07",
@@ -3875,7 +3913,7 @@
       "startDate": "2027-02-04",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "builderFit": 2.11
+      "builderFit": 2.12
     },
     {
       "id": "business-law-advice-at-the-exchange-at-beverly-gray-2026-10-21",
@@ -3894,7 +3932,7 @@
       "startDate": "2026-10-21",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
-      "builderFit": 2.92
+      "builderFit": 2.94
     },
     {
       "id": "business-law-advice-at-the-exchange-at-beverly-gray-2026-11-18",
@@ -3932,26 +3970,7 @@
       "startDate": "2026-12-16",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
-      "builderFit": 2.95
-    },
-    {
-      "id": "business-law-advice-at-the-women-business-center-at-canisius-2026-10-14",
-      "name": "Business Law Advice at the Women Business Center at Canisius University",
-      "eventFamily": "Erie County community business events",
-      "type": "small business support session",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-14 10:00 AM to 12:00 PM",
-      "host": "Erie County Business Hub",
-      "venue": "Science Hall @ Canisius College, 1901 Main Steet, Buffalo, NY 14208",
-      "audience": "small business owners and entrepreneurs",
-      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-14",
-      "isRecurring": true,
-      "feedId": "page-erie-county-business-events",
-      "builderFit": 2.93
+      "builderFit": 2.94
     },
     {
       "id": "business-law-advice-at-the-women-business-center-at-canisius-2026-11-11",
@@ -3970,7 +3989,7 @@
       "startDate": "2026-11-11",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
-      "builderFit": 2.95
+      "builderFit": 2.93
     },
     {
       "id": "business-law-advice-at-the-women-business-center-at-canisius-2026-12-09",
@@ -3992,6 +4011,25 @@
       "builderFit": 2.93
     },
     {
+      "id": "business-law-advice-at-the-women-business-center-at-canisius-2027-01-13",
+      "name": "Business Law Advice at the Women Business Center at Canisius University",
+      "eventFamily": "Erie County community business events",
+      "type": "small business support session",
+      "status": "upcoming",
+      "dateOrCadence": "2027-01-13 10:00 AM to 12:00 PM",
+      "host": "Erie County Business Hub",
+      "venue": "Science Hall @ Canisius College, 1901 Main Steet, Buffalo, NY 14208",
+      "audience": "small business owners and entrepreneurs",
+      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2027-01-13",
+      "isRecurring": true,
+      "feedId": "page-erie-county-business-events",
+      "builderFit": 2.93
+    },
+    {
       "id": "wnylc-wedi-clinic-20261103",
       "name": "Business Law Advice at WEDI",
       "eventFamily": "Small Business Legal Clinic",
@@ -4008,7 +4046,7 @@
       "startDate": "2026-11-03",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
-      "builderFit": 2.91
+      "builderFit": 2.92
     },
     {
       "id": "wnylc-wedi-clinic-20261201",
@@ -4065,7 +4103,7 @@
       "startDate": "2026-11-04",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
-      "builderFit": 2.96
+      "builderFit": 2.97
     },
     {
       "id": "virtual-business-law-advice-2026-12-02",
@@ -4084,7 +4122,7 @@
       "startDate": "2026-12-02",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
-      "builderFit": 2.96
+      "builderFit": 2.97
     },
     {
       "id": "virtual-business-law-advice-2027-01-06",
@@ -4104,150 +4142,6 @@
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
       "builderFit": 2.97
-    },
-    {
-      "id": "seas-dream-lab-from-parts-to-motion-what-you-need-to-build-a-2026-10-14",
-      "name": "SEAS DREAM Lab — From Parts to Motion — What You Need to Build a Desktop Robotic Arm",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-14 12:00 PM to 1:30 PM",
-      "host": "University at Buffalo",
-      "venue": "Bonner Hall - Room 118",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/seas-dream-lab--from-parts-to-motion--what-you-need-to-build-a-desktop-robotic-arm/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-14",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "making",
-        "probability": 0.91,
-        "quote": "This session breaks down the parts you need to build your own desktop arm: servos, controller, structure, power, and software."
-      },
-      "builderFit": 2.22
-    },
-    {
-      "id": "ai-unleashed-create-an-interactive-tutor-with-gemini-noteboo-2026-10-14",
-      "name": "AI Unleashed: Create an Interactive Tutor with Gemini Notebook",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-14 3:00 PM to 4:00 PM",
-      "host": "University at Buffalo",
-      "venue": "Silverman Library,Room 310,Capen Hall",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/ai-unleashed-create-an-interactive-tutor-with-gemini-notebook/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-14",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "technology",
-        "probability": 0.88,
-        "quote": "AI Unleashed: Create an Interactive Tutor with Gemini Notebook"
-      },
-      "builderFit": 1.99
-    },
-    {
-      "id": "linkedin-hacks-skillshop-2026-10-14",
-      "name": "LinkedIn Hacks Skillshop",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-14 4:00 PM to 5:00 PM",
-      "host": "University at Buffalo",
-      "venue": "Student Union - Pride & Tradition Room 330",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/linkedin-hacks-skillshop-12/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-14",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "careers",
-        "probability": 0.78,
-        "quote": null
-      },
-      "builderFit": 1.97
-    },
-    {
-      "id": "mae-seminar-series-electrical-monitoring-of-additive-manufac-2026-10-15",
-      "name": "MAE Seminar Series — Electrical Monitoring of Additive Manufacturing",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-15 3:30 PM to 4:30 PM",
-      "host": "University at Buffalo",
-      "venue": "Furnas Hall - Room 206",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/mae-seminar-series--electrical-monitoring-of-additive-manufacturing/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-15",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "technology",
-        "probability": 0.86,
-        "quote": "MAE Seminar Series — Electrical Monitoring of Additive Manufacturing"
-      },
-      "builderFit": 1.97
-    },
-    {
-      "id": "wise-and-iis-how-to-get-an-internship-panel-2026-10-15",
-      "name": "WiSE and IIS — How to Get an Internship Panel",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-15 5:00 PM to 6:00 PM",
-      "host": "University at Buffalo",
-      "venue": "Bell Hall — Room 216",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/wise-and-iis--how-to-get-an-internship-panel/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-15",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "careers",
-        "probability": 0.88,
-        "quote": "WiSE and IIS — How to Get an Internship Panel"
-      },
-      "builderFit": 1.72
-    },
-    {
-      "id": "seas-dream-lab-and-space-bulls-basic-soldering-skills-worksh-2026-10-15",
-      "name": "SEAS DREAM Lab and Space Bulls- Basic Soldering Skills Workshop",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-15 6:00 PM to 7:30 PM",
-      "host": "University at Buffalo",
-      "venue": "Bonner Hall - Room 118",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/seas-dream-lab-and-space-bulls--basic-soldering-skills-workshop/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-15",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "making",
-        "probability": 0.91,
-        "quote": "We will use beginner-friendly “Learn to Solder” kits to introduce members to the fundamentals of soldering."
-      },
-      "builderFit": 2.16
     },
     {
       "id": "seas-dream-lab-from-parts-to-motion-what-you-need-to-build-a-2026-10-16",
@@ -4536,6 +4430,30 @@
         "quote": "Explore careers in manufacturing by connecting with employers from companies across Western New York!"
       },
       "builderFit": 1.94
+    },
+    {
+      "id": "nyc-career-trek-2027-info-session-2026-10-29",
+      "name": "NYC Career Trek 2027 - info session",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-29 12:00 PM to 1:00 PM",
+      "host": "University at Buffalo",
+      "venue": "Hayes Hall",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/nyc-career-trek-2027---info-session/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-29",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "careers",
+        "probability": 0.82,
+        "quote": "NYC Career Trek 2027 - info session"
+      },
+      "builderFit": 0.96
     },
     {
       "id": "stem-research-opportunity-fair-2026-10-29",
@@ -4874,6 +4792,30 @@
       "builderFit": 2.93
     },
     {
+      "id": "introduction-to-cricut-2026-11-21",
+      "name": "Introduction to Cricut",
+      "eventFamily": "Buffalo & Erie County Public Library programs",
+      "type": "library program",
+      "status": "upcoming",
+      "dateOrCadence": "2026-11-21 10:30 AM to 1:30 PM",
+      "host": "Buffalo & Erie County Public Library",
+      "venue": "Concord Public Library",
+      "audience": "Erie County residents",
+      "sourceUrl": "https://buffalolib.libcal.com/event/17833336",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-11-21",
+      "isRecurring": false,
+      "feedId": "libcal-buffalo-erie-library",
+      "relevance": {
+        "category": "making",
+        "probability": 0.86,
+        "quote": "Computers & the Internet,  Craft/Maker Event,  Workshop"
+      },
+      "builderFit": 2
+    },
+    {
       "id": "bpl-3d-printer-20261121",
       "name": "3D Printer Certification Class",
       "eventFamily": "Launch Pad 3D Printer Certification",
@@ -4994,6 +4936,54 @@
       "builderFit": 2.93
     },
     {
+      "id": "job-fair-2027-01-22",
+      "name": "Job Fair",
+      "eventFamily": "Buffalo & Erie County Public Library programs",
+      "type": "library program",
+      "status": "upcoming",
+      "dateOrCadence": "2027-01-22 10:00 AM to 1:00 PM",
+      "host": "Buffalo & Erie County Public Library",
+      "venue": "Central Library",
+      "audience": "Erie County residents",
+      "sourceUrl": "https://buffalolib.libcal.com/event/16968816",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2027-01-22",
+      "isRecurring": false,
+      "feedId": "libcal-buffalo-erie-library",
+      "relevance": {
+        "category": "careers",
+        "probability": 0.75,
+        "quote": "Job Fair"
+      },
+      "builderFit": 1.91
+    },
+    {
+      "id": "job-fair-2027-04-23",
+      "name": "Job Fair",
+      "eventFamily": "Buffalo & Erie County Public Library programs",
+      "type": "library program",
+      "status": "upcoming",
+      "dateOrCadence": "2027-04-23 10:00 AM to 1:00 PM",
+      "host": "Buffalo & Erie County Public Library",
+      "venue": "Central Library",
+      "audience": "Erie County residents",
+      "sourceUrl": "https://buffalolib.libcal.com/event/16968817",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2027-04-23",
+      "isRecurring": false,
+      "feedId": "libcal-buffalo-erie-library",
+      "relevance": {
+        "category": "careers",
+        "probability": 0.75,
+        "quote": "Job Fair"
+      },
+      "builderFit": 1.91
+    },
+    {
       "id": "job-fair-2027-07-23",
       "name": "Job Fair",
       "eventFamily": "Buffalo & Erie County Public Library programs",
@@ -5036,10 +5026,10 @@
       "feedId": "squarespace-wnylc",
       "relevance": {
         "category": "small-business",
-        "probability": 0.94,
+        "probability": 0.93,
         "quote": "Small Business Legal Clinic"
       },
-      "builderFit": 2.93
+      "builderFit": 2.94
     },
     {
       "id": "small-business-legal-clinic-2026-11-03",
@@ -5084,10 +5074,10 @@
       "feedId": "squarespace-wnylc",
       "relevance": {
         "category": "small-business",
-        "probability": 0.92,
+        "probability": 0.93,
         "quote": "Small Business Legal Clinic"
       },
-      "builderFit": 2.95
+      "builderFit": 2.94
     },
     {
       "id": "small-business-legal-clinic-2026-12-01",
@@ -5111,7 +5101,7 @@
         "probability": 0.93,
         "quote": "Small Business Legal Clinic"
       },
-      "builderFit": 2.95
+      "builderFit": 2.92
     },
     {
       "id": "wnylc-small-business-clinic-20261216",
