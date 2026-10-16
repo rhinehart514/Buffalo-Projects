@@ -150,6 +150,8 @@ export default async function EventDetailPage({ params }: Props) {
     name: view.name,
     description: `${view.type} for ${view.audience}, hosted by ${view.host}.`,
     venue: venue ?? "",
+    type: view.type,
+    audience: view.audience,
     dateOrCadence: view.dateOrCadence,
     upcomingDate,
     registrationUrl: sourceContinuationUrl,

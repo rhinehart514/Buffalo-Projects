@@ -8,6 +8,16 @@ const STREET_LINE = /^\d+[A-Za-z]?\s+\S/u;
 const REGION_LINE = /^NY(?:\s+(\d{5}))?$/iu;
 /** A city name after the street; rejects "Suite 5" and "2nd Floor". */
 const CITY_LINE = /^(?!(?:suite|room|floor|unit)\b)[A-Za-z][A-Za-z .'-]*$/iu;
+/**
+ * Listings have no access field, so restriction is read from the host's own
+ * words in the venue, type, audience, or name: "invite-only", "Private",
+ * "member networking event", "accepted founders". "Community members" alone
+ * describes who comes, not who may.
+ */
+const RESTRICTED_ACCESS =
+  /\b(?:invite[- ]only|invitation[- ]only|by invitation|members?[- ]only|member networking|private|closed to the public|accepted (?:founders|teams|participants|startups))\b/iu;
+/** A place the host keeps undisclosed is not a location a searcher can use. */
+const UNDISCLOSED_VENUE = /shared with registered participants|\bTB[AD]\b/iu;
 
 export interface EventStructuredDataInput {
   readonly pageUrl: string;
@@ -20,6 +30,9 @@ export interface EventStructuredDataInput {
   /** Where people register: the organizer's own page. */
   readonly registrationUrl: string;
   readonly imageUrl: string | null;
+  /** The listing's own type and audience wording, read for access limits. */
+  readonly type: string;
+  readonly audience: string;
   readonly organizer: {
     readonly "@id"?: string;
     readonly name: string;
@@ -128,13 +141,40 @@ function eventLocation(venue: string, registrationUrl: string) {
   };
 }
 
+/** True when the listing's own words limit who may attend. */
+export function isRestrictedEvent(
+  input: Pick<EventStructuredDataInput, "name" | "venue" | "type" | "audience">,
+): boolean {
+  return [input.name, input.venue, input.type, input.audience].some((text) =>
+    RESTRICTED_ACCESS.test(text),
+  );
+}
+
+/** True when the venue names a physical place someone can go to. */
+function hasPhysicalVenue(venue: string): boolean {
+  return venue
+    .split(/\s+and\s+/iu)
+    .map((part) => part.trim())
+    .some(
+      (part) =>
+        part && !ONLINE_VENUE.test(part) && !UNDISCLOSED_VENUE.test(part),
+    );
+}
+
 /**
- * Google's Event rich result reads this. It needs a dated occurrence and a
- * location, so an undated or venue-less listing gets no Event node.
+ * Google's Event rich result reads this. Since June 2025 it covers only
+ * in-person events open to the public, at a dated occurrence. Undated,
+ * online-only, undisclosed-venue, and invite- or member-only listings get no
+ * Event node; their pages still describe them.
  */
 export function eventStructuredData(input: EventStructuredDataInput) {
   const timing = parseLocalEventTiming(input.dateOrCadence, input.upcomingDate);
-  if (!input.upcomingDate || !timing || !input.venue.trim()) {
+  if (
+    !input.upcomingDate ||
+    !timing ||
+    !hasPhysicalVenue(input.venue) ||
+    isRestrictedEvent(input)
+  ) {
     return null;
   }
   const endStated = statesEndTime(input.dateOrCadence);

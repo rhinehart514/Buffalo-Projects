@@ -10,6 +10,7 @@ import {
 import { adminDb } from "@/services/firebaseAdmin";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
+import { INDEXABLE_CITY_COLLECTIONS } from "@/jobs/publicIndex";
 
 import { GET as getPublicFacts } from "../.well-known/buffalo.json/route";
 import { GET as getAgentsGuide } from "../agents.md/route";
@@ -88,9 +89,24 @@ describe("public discovery metadata", () => {
           entry.lastModified !== undefined,
       ),
     ).toBe(true);
+    const eventEntries = entries.filter((entry) =>
+      /\/events\/[a-z0-9-]+$/.test(entry.url),
+    );
+    expect(eventEntries.length).toBeGreaterThan(0);
     expect(
-      entries.some((entry) => /\/events\/[a-z0-9-]+$/.test(entry.url)),
+      eventEntries.every(
+        (entry) =>
+          entry.lastModified !== undefined &&
+          !Number.isNaN(new Date(entry.lastModified).getTime()),
+      ),
     ).toBe(true);
+    // Every WNY town with enough current openings, not a fixed list.
+    const locationSlugs = entries
+      .map((entry) => /\/jobs\/location\/([a-z0-9-]+)$/.exec(entry.url)?.[1])
+      .filter((slug): slug is string => Boolean(slug));
+    expect(locationSlugs).toEqual(
+      INDEXABLE_CITY_COLLECTIONS.map((collection) => collection.slug),
+    );
     expect(entries.some((entry) => entry.lastModified !== undefined)).toBe(
       true,
     );
