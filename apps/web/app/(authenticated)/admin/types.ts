@@ -8,6 +8,7 @@ export type Tab =
   | "discovery"
   | "events"
   | "demand"
+  | "job-reports"
   | "logs";
 
 export interface BuilderItem {
