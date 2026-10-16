@@ -16,6 +16,7 @@
     "scripts/generate-onet-occupations.ts",
     "scripts/data-changes.ts",
     "scripts/freeze-tech-pulse.ts",
+    "scripts/jobs-accuracy-audit.ts",
     "scripts/alerts-digest.ts",
     "scripts/search-demand.ts",
     "scripts/notify-search-engines.ts"

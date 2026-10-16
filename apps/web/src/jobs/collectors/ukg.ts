@@ -168,6 +168,57 @@ function ukgRawPosting(
   };
 }
 
+const embeddedPostingSchema = opportunitySchema.extend({
+  Description: z.string().nullish(),
+  OpportunityIsClosed: z.boolean().nullish(),
+});
+
+function embeddedPosting(
+  html: string,
+): z.infer<typeof embeddedPostingSchema> | null {
+  const marker = html.indexOf(DETAIL_MARKER);
+  const json =
+    marker < 0 ? null : jsonObjectAt(html, marker + DETAIL_MARKER.length);
+  if (!json) {
+    return null;
+  }
+  try {
+    const parsed = embeddedPostingSchema.safeParse(JSON.parse(json));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The posting a UKG opportunity page embeds, mapped as the collector maps
+ * it, and whether the board marks it closed. Null when the page carries none.
+ */
+export function ukgPostingFromHtml(
+  html: string,
+  pageUrl: string,
+): { posting: RawJobPosting; closed: boolean } | null {
+  const boardUrl = /^(.*)\/OpportunityDetail\b/u.exec(pageUrl)?.[1];
+  const opportunity = embeddedPosting(html);
+  if (!boardUrl || !opportunity) {
+    return null;
+  }
+  const config: UkgRecruitingCollectorConfig = { boardUrl };
+  const source = buildSource(
+    config,
+    `ukg:${new URL(boardUrl).host}${new URL(boardUrl).pathname}`,
+    boardUrl,
+    "UKG Pro Recruiting",
+  );
+  return {
+    posting: ukgRawPosting(config, source, opportunity, {
+      Description: opportunity.Description,
+      PostedDate: opportunity.PostedDate,
+    }),
+    closed: opportunity.OpportunityIsClosed === true,
+  };
+}
+
 async function fetchDetail(
   config: UkgRecruitingCollectorConfig,
   id: string,

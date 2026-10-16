@@ -105,7 +105,7 @@ function labelBefore(markdown: string, from: number, start: number): string {
  * A labeled minimum followed by a labeled maximum ("Pay Range Minimum: $25.00
  * … Pay Range Maximum: $37.50") is one range, so the reader sees it whole.
  */
-function payCandidates(markdown: string): PayCandidate[] {
+export function payCandidates(markdown: string): PayCandidate[] {
   const money = moneyCandidates(markdown);
   const read = money.map((candidate, index) => {
     const label = labelBefore(

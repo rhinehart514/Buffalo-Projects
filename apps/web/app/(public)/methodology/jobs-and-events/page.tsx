@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AccuracySection } from "./AccuracySection";
+
 import reading from "@/components/public/PublicReading.module.css";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { JOBS_ACCURACY_HISTORY } from "@/reports/editions";
 
 const SITE_URL = "https://buffaloprojects.com";
 
@@ -83,6 +86,8 @@ export default function MethodologyPage() {
           </li>
         ))}
       </ol>
+
+      <AccuracySection history={JOBS_ACCURACY_HISTORY} />
 
       <section className="mt-12 max-w-[68ch] text-[15px] leading-7 text-[var(--bp-text-muted)]">
         <h2 className="text-[24px] font-semibold text-[var(--bp-text)]">

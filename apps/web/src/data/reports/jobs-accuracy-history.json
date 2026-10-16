@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "weeks": [
+    {
+      "week": "2026-W42",
+      "checkedOn": "2026-10-16",
+      "method": "manual-agent baseline",
+      "status": "published",
+      "counts": {
+        "sampled": 45,
+        "verified": 45,
+        "unverifiable": 0,
+        "exact": 29,
+        "withError": 16
+      },
+      "errorRate": 0.3556,
+      "errorTypes": [
+        {
+          "type": "closed",
+          "count": 3,
+          "rate": 0.0667
+        },
+        {
+          "type": "title",
+          "count": 0,
+          "rate": 0
+        },
+        {
+          "type": "location",
+          "count": 0,
+          "rate": 0
+        },
+        {
+          "type": "pay-missing",
+          "count": 6,
+          "rate": 0.1333
+        },
+        {
+          "type": "pay-wrong",
+          "count": 0,
+          "rate": 0
+        },
+        {
+          "type": "employment-type",
+          "count": 5,
+          "rate": 0.1111
+        },
+        {
+          "type": "posted-date",
+          "count": 7,
+          "rate": 0.1556
+        },
+        {
+          "type": "description-missing",
+          "count": 6,
+          "rate": 0.1333
+        },
+        {
+          "type": "apply-link",
+          "count": 0,
+          "rate": 0
+        }
+      ]
+    }
+  ]
+}
