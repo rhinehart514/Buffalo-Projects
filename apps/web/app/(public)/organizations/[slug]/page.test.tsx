@@ -183,9 +183,9 @@ describe("OrganizationPage", () => {
       params: Promise.resolve({ slug: "test-organization" }),
     });
 
+    // Past 60 characters the site name goes, so the page's own words show.
     expect(metadata.title).toEqual({
-      absolute:
-        "Test Organization in Buffalo: events and open roles | Buffalo Projects",
+      absolute: "Test Organization in Buffalo: events and open roles",
     });
     expect(metadata.alternates).toEqual({
       canonical: "https://buffaloprojects.com/organizations/test-organization",

@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Employer jobs not found" };
   }
   const collection = projection.data.collection;
-  const title = `${collection.label} Jobs & Careers | Buffalo Projects`;
+  const title = `${collection.label} Jobs & Careers`;
   const description = `Browse ${projection.data.jobs.length} current ${collection.label} opening${projection.data.jobs.length === 1 ? "" : "s"}. Review role locations and requirements, then apply through the original job listing.`;
   return jobCollectionMetadata(projection, title, description);
 }

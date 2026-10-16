@@ -416,6 +416,20 @@ describe("PublicMapShell", () => {
     expect(fireEvent.click(jobRow!, { button: 0, metaKey: true })).toBe(true);
   });
 
+  it("ends the results with links to About, the guides, and the legal pages", () => {
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+
+    const site = screen.getByRole("navigation", {
+      name: "About Buffalo Projects",
+    });
+    const hrefs = within(site)
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+    expect(hrefs).toEqual(
+      expect.arrayContaining(["/about", "/legal/privacy", "/legal/terms"]),
+    );
+  });
+
   it("synchronizes list selection, inspector focus, URL state, and focus restoration", async () => {
     const user = userEvent.setup();
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);

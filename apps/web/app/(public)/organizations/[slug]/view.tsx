@@ -9,6 +9,7 @@ import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
 import { getIndexableEvents } from "@/events/publicIndex";
 import { getPublicJobs } from "@/jobs/publicIndex";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
+import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { organizationBenchmarks } from "@/organizations/benchmarks";
 import {
   findPublicOrganization,
@@ -67,8 +68,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
   const url = organizationPageUrl(projection.organization.slug);
-  const description = organizationDescription(projection);
-  const title = `${organizationTitle(projection)} | Buffalo Projects`;
+  const description = metaDescription(organizationDescription(projection));
+  const title = pageTitle(organizationTitle(projection));
   return {
     title: { absolute: title },
     description,

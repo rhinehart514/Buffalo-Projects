@@ -40,3 +40,19 @@ export const PUBLIC_FOOTER_LINKS = [
   { href: "/legal/privacy", label: "Privacy" },
   { href: "/legal/terms", label: "Terms" },
 ] as const;
+
+// The Map has no footer, so its results end with the pages a visitor or a
+// crawler otherwise reaches only from deeper pages.
+const MAP_SITE_HREFS = new Set<string>([
+  "/about",
+  "/guides/buffalo-jobs",
+  "/guides/learn-ai-buffalo",
+  LATEST_REPORT.path,
+  "/methodology/jobs-and-events",
+  "/legal/privacy",
+  "/legal/terms",
+]);
+
+export const MAP_SITE_LINKS = PUBLIC_FOOTER_LINKS.filter((link) =>
+  MAP_SITE_HREFS.has(link.href),
+);

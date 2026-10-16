@@ -13,7 +13,7 @@ import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 export const revalidate = 3600;
 
 const SITE_URL = "https://buffaloprojects.com";
-const TITLE = "Buffalo Events, Networking & Workshops | Buffalo Projects";
+const TITLE = "Buffalo Events, Meetups & Networking | Buffalo Projects";
 const DESCRIPTION =
   "Find upcoming Buffalo and Western New York events, including startup meetups, networking, talks, and workshops. Check dates and register with the organizer.";
 

@@ -3,6 +3,7 @@ import "server-only";
 import type { Metadata } from "next";
 import { cache } from "react";
 
+import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
   getJobCollectionProjection,
@@ -17,9 +18,11 @@ export const getJobCollection = cache((kind: JobCollectionKind, slug: string) =>
 
 export function jobCollectionMetadata(
   projection: JobCollectionProjection,
-  title: string,
-  description: string,
+  titleCore: string,
+  fullDescription: string,
 ): Metadata {
+  const title = pageTitle(titleCore);
+  const description = metaDescription(fullDescription);
   const { kind, slug, indexable } = projection.data.collection;
   const url = `https://buffaloprojects.com/jobs/${kind}/${slug}`;
   return {

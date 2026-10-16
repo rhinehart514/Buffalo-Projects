@@ -32,6 +32,8 @@ export interface JobCollectionProjectionData {
     readonly locations: number;
     readonly sectors: number;
     readonly listingsWithPay: number;
+    readonly fullTime: number;
+    readonly partTime: number;
     readonly sources: number;
     readonly latestCheck: string | null;
   };
@@ -164,6 +166,22 @@ function relatedGroups(
     .filter((group) => group.links.length > 0);
 }
 
+/** Town pages link to each other, so each one is a step from the rest. */
+function otherLocationsGroup(
+  slug: string,
+  jobs: readonly BuffaloNowJob[],
+): readonly JobCollectionRelatedGroup[] {
+  const links = groupsFor("location", jobs)
+    .filter((group) => group.slug !== slug)
+    .slice(0, 8)
+    .map((group) => ({
+      href: pathFor("location", group.jobs[0]!) ?? "/jobs",
+      label: group.label,
+      count: group.jobs.length,
+    }));
+  return links.length ? [{ title: "Other towns hiring", links }] : [];
+}
+
 export function getJobCollectionProjection(
   kind: JobCollectionKind,
   slug: string,
@@ -208,10 +226,19 @@ export function getJobCollectionProjection(
         locations: cities.size,
         sectors: new Set(group.jobs.map((job) => job.sector)).size,
         listingsWithPay: group.jobs.filter((job) => job.pay).length,
+        fullTime: group.jobs.filter((job) => job.employmentType === "full_time")
+          .length,
+        partTime: group.jobs.filter((job) => job.employmentType === "part_time")
+          .length,
         sources: sourceIds.size,
         latestCheck: checks.at(-1) ?? null,
       },
-      relatedGroups: relatedGroups(kind, group.jobs, buffaloNow.data.jobs),
+      relatedGroups: [
+        ...relatedGroups(kind, group.jobs, buffaloNow.data.jobs),
+        ...(kind === "location"
+          ? otherLocationsGroup(group.slug, buffaloNow.data.jobs)
+          : []),
+      ],
     },
   });
 }

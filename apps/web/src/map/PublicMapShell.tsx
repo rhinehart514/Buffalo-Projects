@@ -62,6 +62,7 @@ import {
   Inspector as SystemInspector,
 } from "@/components/composition/SystemComposition";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
+import { MAP_SITE_LINKS } from "@/components/public/publicNavigation";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -2143,6 +2144,16 @@ export function PublicMapShell({
                   ) : (
                     <ol>{visibleResults.map(renderResultRow)}</ol>
                   )}
+                  <nav
+                    aria-label="About Buffalo Projects"
+                    className={styles["siteLinks"]}
+                  >
+                    {MAP_SITE_LINKS.map((link) => (
+                      <Link key={link.href} href={link.href}>
+                        {link.label}
+                      </Link>
+                    ))}
+                  </nav>
                 </div>
               ) : (
                 <div
