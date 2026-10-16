@@ -1,5 +1,5 @@
 /** Towns and cities that locate a posting in Western New York. */
-const WNY_PLACES = [
+export const WNY_PLACES = [
   "Akron",
   "Alden",
   "Amherst",
@@ -31,6 +31,17 @@ const WNY_PLACES = [
   "West Seneca",
   "Williamsville",
 ] as const;
+
+/**
+ * True for a name that places a posting in WNY even without a state, as
+ * free-text admission already treats it. Other WNY municipalities share names
+ * with better-known places elsewhere (Medina, Portland, Charlotte), so they
+ * need the posting to say New York.
+ */
+export function isStandaloneWnyPlace(name: string): boolean {
+  const lower = name.trim().toLowerCase();
+  return WNY_PLACES.some((place) => place.toLowerCase() === lower);
+}
 
 const WNY_PLACE_PATTERN = new RegExp(
   `\\b(?:${[...WNY_PLACES, "erie county", "niagara county", "western new york", "wny"].join("|")})\\b`,

@@ -15,6 +15,7 @@ import {
   employerName,
   publicCityName,
 } from "./publicIndex";
+import type { PublishedJob } from "./publishedSnapshot";
 import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
 import type { PublishedJobsSnapshot } from "./publishedSnapshot";
 
@@ -159,6 +160,79 @@ describe("public jobs index", () => {
     expect(
       slugs.every((slug) => findPublicJob(slug, SNAPSHOT_READ_AT) !== null),
     ).toBe(true);
+  });
+
+  it("names a location page for any WNY town, never junk or out-of-region places", () => {
+    const sample = SNAPSHOT_JOBS.at(0);
+    if (!sample) {
+      throw new Error("Expected a current snapshot job");
+    }
+    const at = (
+      city: string | null,
+      region: string | null,
+      country: string | null = "US",
+    ): PublishedJob => ({
+      ...sample,
+      location: { ...sample.location, city, region, country },
+    });
+
+    // Towns outside the old fixed list, in their canonical spelling.
+    expect(publicCityName(at("Lockport", "NY"))).toBe("Lockport");
+    expect(publicCityName(at("HAMBURG", "New York"))).toBe("Hamburg");
+    expect(publicCityName(at("Batavia", "NY", "USA"))).toBe("Batavia");
+    expect(publicCityName(at("LeRoy", "NY"))).toBe("Le Roy");
+    // Remote, state-only, NYC, other states, and other countries.
+    expect(publicCityName(at("Remote", "NY"))).toBeNull();
+    expect(publicCityName(at("New York", "NY"))).toBeNull();
+    expect(publicCityName(at(null, "NY"))).toBeNull();
+    expect(publicCityName(at("Rochester", "NY"))).toBeNull();
+    expect(publicCityName(at("Palo Alto", "CA"))).toBeNull();
+    expect(publicCityName(at("Lancaster", "PA"))).toBeNull();
+    expect(publicCityName(at("Buffalo", "NY", "CA"))).toBeNull();
+    // Without a state, only towns admission already reads as WNY count;
+    // Charlotte, North Carolina and Medina, Ohio stay out.
+    expect(publicCityName(at("Buffalo", null, null))).toBe("Buffalo");
+    expect(publicCityName(at("Williamsville", "HQ"))).toBe("Williamsville");
+    expect(publicCityName(at("Charlotte", null))).toBeNull();
+    expect(publicCityName(at("Medina", null))).toBeNull();
+  });
+
+  it("keeps the slugs of location pages already in search", () => {
+    const legacy = {
+      Alden: "alden",
+      Amherst: "amherst",
+      Blasdell: "blasdell",
+      Buffalo: "buffalo",
+      Cheektowaga: "cheektowaga",
+      "East Aurora": "east-aurora",
+      Fredonia: "fredonia",
+      Getzville: "getzville",
+      "Grand Island": "grand-island",
+      Lewiston: "lewiston",
+      "Niagara Falls": "niagara-falls",
+      "North Tonawanda": "north-tonawanda",
+      "Orchard Park": "orchard-park",
+      Sanborn: "sanborn",
+      "West Seneca": "west-seneca",
+      Williamsville: "williamsville",
+    };
+    const sample = SNAPSHOT_JOBS.at(0);
+    if (!sample) {
+      throw new Error("Expected a current snapshot job");
+    }
+    for (const [city, slug] of Object.entries(legacy)) {
+      const job = {
+        ...sample,
+        location: {
+          ...sample.location,
+          city: city.toUpperCase(),
+          region: "NY",
+        },
+      };
+      expect(buildJobCollections([job], publicCityName)).toMatchObject([
+        { slug, label: city },
+      ]);
+    }
   });
 
   it("builds observed employer, city, and sector collections", () => {

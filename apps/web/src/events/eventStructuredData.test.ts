@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   eventStructuredData,
   eventVenueLabel,
+  isRestrictedEvent,
   venueAddress,
 } from "./eventStructuredData";
 
@@ -12,6 +13,8 @@ const base = {
   description: "Founder meetup for founders, hosted by Launch NY.",
   registrationUrl: "https://example.com/pitch-night",
   imageUrl: null,
+  type: "founder meetup",
+  audience: "founders builders operators and community members",
   organizer: { name: "Launch NY", url: "https://example.com" },
 };
 
@@ -73,17 +76,41 @@ describe("eventStructuredData", () => {
     });
   });
 
-  it("points online events at the registration page", () => {
-    const event = eventStructuredData({
+  // Google's Event rich result dropped online events in June 2025.
+  it("omits the Event for online-only and undisclosed venues", () => {
+    for (const venue of [
+      "Online",
+      "Zoom and Webinar",
+      "Buffalo, venue shared with registered participants",
+    ]) {
+      expect(
+        eventStructuredData({
+          ...base,
+          venue,
+          dateOrCadence: "2026-10-14",
+          upcomingDate: "2026-10-14",
+        }),
+      ).toBeNull();
+    }
+  });
+
+  it("omits the Event when the host limits who may attend", () => {
+    const dated = {
       ...base,
-      venue: "Online",
+      venue: "Seneca One, 1 Seneca Street Buffalo",
       dateOrCadence: "2026-10-14",
       upcomingDate: "2026-10-14",
-    });
-    expect(event).toMatchObject({
-      eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
-      location: { "@type": "VirtualLocation", url: base.registrationUrl },
-    });
+    };
+    for (const restriction of [
+      { venue: "Buffalo NY invite-only" },
+      { venue: "Private / WNYVA pipeline" },
+      { type: "member networking event" },
+      { audience: "accepted founders mentors partners" },
+      { name: "Members-only roundtable" },
+    ]) {
+      expect(eventStructuredData({ ...dated, ...restriction })).toBeNull();
+    }
+    expect(eventStructuredData(dated)).not.toBeNull();
   });
 
   it("marks hybrid events as mixed with both locations", () => {
@@ -123,6 +150,27 @@ describe("eventStructuredData", () => {
         upcomingDate: "2026-10-14",
       }),
     ).toBeNull();
+  });
+});
+
+describe("isRestrictedEvent", () => {
+  it("reads community members as an audience, not a restriction", () => {
+    expect(
+      isRestrictedEvent({
+        name: "Buffalo Open Coffee Club",
+        venue: "Seneca One",
+        type: "founder coffee meetup",
+        audience: "founders builders operators and community members",
+      }),
+    ).toBe(false);
+    expect(
+      isRestrictedEvent({
+        name: "LinkUp",
+        venue: "Seneca One",
+        type: "networking",
+        audience: "BNP members only",
+      }),
+    ).toBe(true);
   });
 });
 
