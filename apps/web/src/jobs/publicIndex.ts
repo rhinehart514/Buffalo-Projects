@@ -1,5 +1,10 @@
 import { jobDeadline } from "./facts";
-import { hasRegionalEvidence } from "./geography";
+import {
+  hasRegionalEvidence,
+  isStandaloneWnyPlace,
+  usStateCode,
+} from "./geography";
+import { findWnyMunicipality } from "./wnyMunicipalities";
 
 import {
   isJobEvidenceCurrent,
@@ -322,28 +327,27 @@ export const MIN_INDEXABLE_COLLECTION_JOBS = 3;
 export function isIndexableCollection(collection: JobCollection): boolean {
   return collection.jobs.length >= MIN_INDEXABLE_COLLECTION_JOBS;
 }
-const PUBLIC_CITY_NAMES = new Set([
-  "Alden",
-  "Amherst",
-  "Blasdell",
-  "Buffalo",
-  "Cheektowaga",
-  "East Aurora",
-  "Fredonia",
-  "Getzville",
-  "Grand Island",
-  "Lewiston",
-  "Niagara Falls",
-  "North Tonawanda",
-  "Orchard Park",
-  "Sanborn",
-  "West Seneca",
-  "Williamsville",
-]);
+const US_COUNTRY = /^(?:us|usa|united states(?: of america)?)$/iu;
 
+/**
+ * The WNY town a posting names, in its canonical spelling, or null. Each place
+ * with enough current openings gets a public location page, so the city must
+ * be a listed municipality of the eight WNY counties (not "Remote", a state,
+ * or New York City), in the US, and stated as New York. A posting without a
+ * state still counts for the towns admission already reads as WNY on their
+ * own; any other region must name New York.
+ */
 export function publicCityName(job: PublishedJob): string | null {
-  const city = job.location.city;
-  return city && PUBLIC_CITY_NAMES.has(city) ? city : null;
+  const { city, region, country } = job.location;
+  const place = city ? findWnyMunicipality(city) : null;
+  if (!place || (country && !US_COUNTRY.test(country.trim()))) {
+    return null;
+  }
+  const state = region ? usStateCode(region) : null;
+  if (state === "NY") {
+    return place.name;
+  }
+  return state === null && isStandaloneWnyPlace(place.name) ? place.name : null;
 }
 
 export const CITY_COLLECTIONS = buildJobCollections(

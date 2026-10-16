@@ -89,7 +89,8 @@ describe("public Job collection projections", () => {
       towns?.links.every(
         (link) =>
           link.href.startsWith("/jobs/location/") &&
-          link.href !== "/jobs/location/buffalo",
+          link.href !== "/jobs/location/buffalo" &&
+          link.count >= 3,
       ),
     ).toBe(true);
   });

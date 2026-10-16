@@ -166,13 +166,21 @@ function relatedGroups(
     .filter((group) => group.links.length > 0);
 }
 
-/** Town pages link to each other, so each one is a step from the rest. */
+/**
+ * Town pages link to each other, so each one is a step from the rest. Only
+ * towns with an indexable page are offered, so the links lead somewhere a
+ * searcher can land.
+ */
 function otherLocationsGroup(
   slug: string,
   jobs: readonly BuffaloNowJob[],
 ): readonly JobCollectionRelatedGroup[] {
   const links = groupsFor("location", jobs)
-    .filter((group) => group.slug !== slug)
+    .filter(
+      (group) =>
+        group.slug !== slug &&
+        group.jobs.length >= MIN_INDEXABLE_COLLECTION_JOBS,
+    )
     .slice(0, 8)
     .map((group) => ({
       href: pathFor("location", group.jobs[0]!) ?? "/jobs",
