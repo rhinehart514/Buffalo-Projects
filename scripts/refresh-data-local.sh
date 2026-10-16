@@ -9,7 +9,9 @@
 #   TYPESAFE_API_KEY, FIREBASE_SERVICE_ACCOUNT_BASE64       (refresh)
 #   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM,
 #   UNSUBSCRIBE_SECRET                                      (alert emails)
-# Without the mail variables the digest renders but nothing is sent.
+#   GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64, INDEXNOW_KEY    (search engines)
+# Without the mail variables the digest renders but nothing is sent; without a
+# search-engine variable that engine is skipped.
 #
 # Usage: scripts/refresh-data-local.sh [--accept-growth] [--no-push]
 set -euo pipefail
@@ -159,6 +161,14 @@ if [[ "$CHANGED" == 1 && "$PUSH" == 1 ]]; then
     echo "No mail credentials in $ENV_FILE; rendering the digest without sending."
     pnpm --filter @buffalo/web alerts:digest --dry-run || true
   fi
+fi
+
+if [[ "$PUBLIC" == success ]]; then
+  # Only once the new pages are live, or crawlers fetch the old ones. HEAD~1
+  # is what main served before this data commit. Never fails the refresh.
+  step "Notify search engines"
+  pnpm --filter @buffalo/web search:notify --base=HEAD~1 ||
+    echo "Search engine notification failed; the sitemap still lists every page."
 fi
 
 step "Summarize search demand"
