@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { SourceConfirmationLine } from "../_components/JobTrust";
 import { sourceImageFor } from "../source-image";
 
+import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
+import { OutboundLink } from "@/components/common/OutboundLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import {
@@ -12,6 +15,7 @@ import {
 } from "@/composition/runtime";
 import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
+import { isAlwaysHiring } from "@/jobs/listingTrust";
 import {
   collectionSlug,
   employerName,
@@ -23,13 +27,18 @@ import {
   isIndexableJobPage,
   jobDescriptionHtml,
 } from "@/jobs/publishedDescriptions";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { JobReportButton } from "@/jobs/reports/JobReportButton";
+import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { breadcrumbList } from "@/lib/jsonLd";
+import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { metaDescription } from "@/lib/searchSnippet";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
 import {
   organizationEntityId,
   organizationPageUrl,
 } from "@/organizations/search";
+import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -45,15 +54,24 @@ function formatDate(value: string | null): string {
   return value ? formatBuffaloDate(value) : "Not listed";
 }
 
+function hostname(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 function descriptionFor(
   view: NonNullable<ReturnType<typeof findComposedJob>>["view"],
+  pay: string | null,
 ) {
   // Searchers compare type and pay first, so those lead when the source has them.
   const facts = [
     view.employmentType === "Unknown"
       ? null
       : `${view.employmentType.slice(0, 1)}${view.employmentType.slice(1).toLowerCase().replace(" ", "-")} role.`,
-    view.compensation === "Not listed" ? null : `Pay: ${view.compensation}.`,
+    pay ? `Pay: ${pay}.` : null,
   ].filter(Boolean);
   return metaDescription(
     `${view.title} at ${view.employer} in ${view.location}. ${facts.join(" ")} Apply through the credited source.`,
@@ -82,7 +100,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const { view } = composed;
   const title = `${view.title} at ${view.employer}`;
-  const description = descriptionFor(view);
+  const description = descriptionFor(view, employerStatedPay(composed.record));
   const url = `${SITE_URL}${view.detailPath}`;
   return {
     title: { absolute: title },
@@ -104,8 +122,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** A known route whose source evidence aged out: explain it, never offer apply. */
 function PausedJobListing({
   job,
+  slug,
 }: {
   job: NonNullable<ReturnType<typeof findKnownJob>>;
+  slug: string;
 }) {
   const lastChecked = formatDate(job.checkedAt);
   return (
@@ -140,6 +160,7 @@ function PausedJobListing({
           <Link href="/jobs" className={styles["primary"]}>
             View current jobs
           </Link>
+          <JobReportButton jobId={slug} />
         </aside>
       }
     />
@@ -152,7 +173,7 @@ export default async function JobDetailPage({ params }: Props) {
   if (!composed) {
     const known = findKnownJob(jobId);
     if (known && !isJobEvidenceCurrent(known.checkedAt)) {
-      return <PausedJobListing job={known} />;
+      return <PausedJobListing job={known} slug={jobId} />;
     }
     notFound();
   }
@@ -201,10 +222,15 @@ export default async function JobDetailPage({ params }: Props) {
       : null,
   );
 
+  const record = composed.record;
+  const generatedAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt;
+  const confirmation = jobSourceConfirmation(record, PUBLISHED_JOBS_SNAPSHOT);
+  const pay = employerStatedPay(record);
+  const alwaysHiring = isAlwaysHiring(record.postedAt, generatedAt);
   const facts = [
     ["Employer", employer],
     ["Location", compiledJob.location],
-    ["Compensation", compiledJob.compensation],
+    ["Pay", pay ?? PAY_NOT_POSTED],
     [
       "Employment type",
       compiledJob.employmentType === "Unknown"
@@ -219,9 +245,12 @@ export default async function JobDetailPage({ params }: Props) {
       ? []
       : ([["Level", compiledJob.seniority]] as const)),
     ["Sector", compiledJob.sector],
-    ["Posted", formatDate(compiledJob.postedAt)],
+    ["Posted by employer", formatDate(record.postedAt)],
+    [
+      "On Buffalo Projects since",
+      formatDate(jobFirstSeenAt(record, generatedAt)),
+    ],
     ["Deadline", formatDate(compiledJob.deadline)],
-    ["Last checked", formatDate(compiledJob.checkedAt)],
   ] as const;
   const missingFacts = facts
     .filter(([, value]) => value === "Not listed")
@@ -240,7 +269,12 @@ export default async function JobDetailPage({ params }: Props) {
       eyebrow="Job opening"
       title={compiledJob.title}
       subtitle={`${employer} · ${compiledJob.location}`}
-      summary={`Source: ${compiledJob.sourceLabel}. Checked ${formatDate(compiledJob.checkedAt)}.`}
+      summary={
+        <SourceConfirmationLine
+          confirmation={confirmation}
+          goPath={outboundPathForDetail(compiledJob.detailPath, "source")}
+        />
+      }
       media={{
         src: sourceImage?.localPath,
         alt: sourceImage?.alt,
@@ -259,6 +293,15 @@ export default async function JobDetailPage({ params }: Props) {
           </div>
         ) : null,
         notices: [
+          ...(alwaysHiring
+            ? [
+                <span key="always-hiring">
+                  <strong>Always hiring:</strong> the employer posted this more
+                  than 180 days ago and still lists it. Some roles stay open
+                  year-round. Check the details on the employer’s site.
+                </span>,
+              ]
+            : []),
           ...(missingFacts.length > 0
             ? [
                 <span key="missing">
@@ -277,14 +320,16 @@ export default async function JobDetailPage({ params }: Props) {
             current requirements and availability there.
           </p>
           {applyAt ? (
-            <a
-              href={applyAt}
-              target="_blank"
-              rel="noreferrer"
-              className={styles["primary"]}
-            >
-              Apply at source ↗
-            </a>
+            <>
+              <OutboundLink
+                url={applyAt}
+                goPath={outboundPathForDetail(compiledJob.detailPath)}
+                className={styles["primary"]}
+              >
+                Apply at source ↗
+              </OutboundLink>
+              <p className={styles["destination"]}>Opens {hostname(applyAt)}</p>
+            </>
           ) : null}
           <nav className={styles["links"]} aria-label="Related jobs">
             {organization ? (
@@ -310,6 +355,7 @@ export default async function JobDetailPage({ params }: Props) {
               All Buffalo and WNY jobs
             </Link>
           </nav>
+          <JobReportButton jobId={jobId} />
         </aside>
       }
     />

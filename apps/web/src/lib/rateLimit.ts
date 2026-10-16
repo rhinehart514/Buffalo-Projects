@@ -34,6 +34,7 @@ export type RateLimitClass =
   | "api.cohort-interest-public" // 60/hour per IP (public cohort interest)
   | "api.early-access-public" // 20/hour per IP (organization testing requests)
   | "api.shipped-public" // 60/hour per IP (ship log posts)
+  | "api.job-report-public" // 20/hour per IP (wrong-listing reports)
   | "api.cli-exchange" // 10/min per IP (one-time browser-to-CLI exchange)
   | "api.webhook-inbound" // 60/min per IP (inbound work writes)
   | "api.admin" //         60/min per uid
@@ -141,6 +142,12 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "3600 s",
     windowSeconds: 3600,
   },
+  // Reports are rare; a shared office IP flagging a few listings stays under it.
+  "api.job-report-public": {
+    limit: 20,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
   "api.cli-exchange": { limit: 10, window: "60 s", windowSeconds: 60 },
   "api.webhook-inbound": { limit: 60, window: "60 s", windowSeconds: 60 },
   "api.admin": { limit: 60, window: "60 s", windowSeconds: 60 },
@@ -204,6 +211,7 @@ const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
   "api.cohort-interest-public",
   "api.early-access-public",
   "api.shipped-public",
+  "api.job-report-public",
   "api.cli-exchange",
   "api.webhook-inbound",
   "api.agent",

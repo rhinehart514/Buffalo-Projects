@@ -10,6 +10,7 @@ import {
 } from "@/composition/publicReads";
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import type { LocalEventTiming } from "@/events/eventTiming";
+import type { JobSourceConfirmation } from "@/jobs/listingTrust";
 import { createDerivedPublicOrganizationLookup } from "@/organizations/publicIndex";
 import type { PublicOpeningAttributes } from "@/queries/publicJobProjectionContract";
 import { todayIso } from "@/time/buffaloDate";
@@ -47,6 +48,12 @@ export interface BuffaloNowJob {
   readonly skills?: readonly string[];
   /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
   readonly builderFit?: number | null;
+  /** The employer's own posted date, or null when the source has none. */
+  readonly postedAt?: string | null;
+  /** Posted more than 180 days before the snapshot: shown under "Always hiring". */
+  readonly alwaysHiring?: boolean;
+  /** What the snapshot's source run proves about the job still being listed. */
+  readonly sourceConfirmation?: JobSourceConfirmation;
 }
 
 export interface BuffaloNowEvent {
@@ -234,6 +241,9 @@ export function getBuffaloNowProjection(
       attributes: job.attributes,
       skills: job.skills,
       builderFit: job.builderFit,
+      postedAt: job.postedAt ?? null,
+      alwaysHiring: job.alwaysHiring ?? false,
+      sourceConfirmation: job.sourceConfirmation,
     });
     evidence.push({
       sourceId: job.sourceId,

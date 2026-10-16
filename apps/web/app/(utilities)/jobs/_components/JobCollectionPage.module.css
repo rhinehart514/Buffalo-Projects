@@ -136,10 +136,86 @@
   font-size: 14px;
   line-height: 20px;
 }
-.jobAction a:last-child:not(:nth-child(2)) {
+.jobAction a.apply,
+.requisitions a.apply {
   min-height: 32px;
   font-size: 12px;
   color: var(--bp-text-muted);
+}
+.jobAction > [data-unstated] {
+  font-style: italic;
+}
+.jobs > li.requisitions {
+  display: block;
+}
+.requisitions summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+.requisitions summary::-webkit-details-marker {
+  display: none;
+}
+.requisitions summary strong {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.requisitions summary:hover strong {
+  color: var(--bp-signal-ink);
+}
+.requisitions summary:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 2px;
+}
+.expand {
+  color: var(--bp-signal-ink);
+  font-size: 14px;
+  line-height: 20px;
+}
+.expand::after {
+  content: " ▾";
+}
+.requisitions details[open] .expand::after {
+  content: " ▴";
+}
+.requisitions ol {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.requisitions ol > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 0 12px 16px;
+  border-left: 2px solid var(--bp-border-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.requisitions ol > li > a:first-child {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  color: var(--bp-signal-ink);
+  font-weight: 500;
+}
+.requisitionFacts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--bp-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.alwaysHiring {
+  margin-top: 48px;
 }
 .context {
   padding-top: 16px;
@@ -265,5 +341,9 @@
   .jobAction > span {
     width: 100%;
     text-align: left;
+  }
+  .requisitions summary {
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
 }

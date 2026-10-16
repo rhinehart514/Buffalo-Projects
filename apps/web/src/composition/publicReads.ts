@@ -19,16 +19,21 @@ import {
   skillTags,
 } from "@/jobs/facts";
 import {
+  isAlwaysHiring,
+  type JobSourceConfirmation,
+} from "@/jobs/listingTrust";
+import {
   applicationUrl,
   collectionSlug,
   employerName,
-  formatCompensation,
   readPublicJobs,
   type PublicJobsEvidenceStatus,
   jobPath,
   publicCityName,
   publicLocationName,
 } from "@/jobs/publicIndex";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
 import type { PublicOpeningAttributes } from "@/queries/publicJobProjectionContract";
 
@@ -63,6 +68,12 @@ export interface PublishedOpeningRead {
   readonly skills?: readonly string[];
   /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
   readonly builderFit?: number | null;
+  /** The employer's own posted date, or null when the source has none. */
+  readonly postedAt?: string | null;
+  /** True when the posted date is more than 180 days before the snapshot. */
+  readonly alwaysHiring?: boolean;
+  /** What the snapshot's source run proves about the job still being listed. */
+  readonly sourceConfirmation?: JobSourceConfirmation;
 }
 
 export interface PublishedEventRead {
@@ -110,7 +121,6 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
   const publicJobs = readPublicJobs(today);
   const jobs = publicJobs.jobs.map((job): PublishedOpeningRead => {
     const employer = employerName(job);
-    const compensation = formatCompensation(job);
     const city = publicCityName(job);
     return {
       id: job.id ?? `${job.sourceId}:${job.title}`,
@@ -120,7 +130,7 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       organizationId: jobOrganizationId(employer),
       location: publicLocationName(job),
       city,
-      pay: compensation === "Not listed" ? null : compensation,
+      pay: employerStatedPay(job),
       deadline: jobDeadline(job),
       applicationUrl: applicationUrl(job),
       sourceId: job.sourceId,
@@ -144,6 +154,12 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
       },
       skills: skillTags(job),
       builderFit: builderFit(job),
+      postedAt: job.postedAt,
+      alwaysHiring: isAlwaysHiring(
+        job.postedAt,
+        PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+      ),
+      sourceConfirmation: jobSourceConfirmation(job, PUBLISHED_JOBS_SNAPSHOT),
     };
   });
   const events = getPublicEvents(today).map((event): PublishedEventRead => {

@@ -16,6 +16,13 @@ const structuredDataSchema = z.object({
   ),
 });
 
+const itemListSchema = z.object({
+  "@graph": z.tuple([
+    z.unknown(),
+    z.object({ itemListElement: z.array(z.object({ url: z.string() })) }),
+  ]),
+});
+
 // A handful of openings is enough to exercise every section of the page. The
 // real snapshot (1,000+ Buffalo rows) made each accessible-role query walk a
 // huge jsdom tree; snapshot-backed derivation is covered in
@@ -165,5 +172,111 @@ describe("JobCollectionPage", () => {
     expect(structuredData["@graph"][1]?.numberOfItems).toBe(
       projection.data.jobs.length,
     );
+  });
+
+  it("groups identical requisitions, lists always-hiring roles apart, and counts apply clicks", () => {
+    const nurse = {
+      ...baseJob,
+      title: "General Duty Nurse",
+      employer: "Lakeside Health",
+      sourceId: "lakeside",
+      sourceName: "Lakeside Health",
+      employerPath: "/jobs/employer/lakeside-health",
+      sector: "healthcare",
+      sectorPath: "/jobs/sector/healthcare",
+      alwaysHiring: false,
+    } satisfies Partial<BuffaloNowJob>;
+    const jobs: BuffaloNowJob[] = [
+      {
+        ...nurse,
+        id: "nurse-1",
+        detailPath: "/jobs/nurse-1",
+        postedAt: "2026-10-02T12:00:00Z",
+        applicationUrl: "https://lakeside.example/apply/1",
+        sourceConfirmation: {
+          state: "current",
+          at: CHECKED_AT,
+          sourceName: "Lakeside Health",
+          sourceIsEmployer: true,
+          sourceUrl: "https://lakeside.example/jobs",
+        },
+      },
+      {
+        ...nurse,
+        id: "nurse-2",
+        detailPath: "/jobs/nurse-2",
+        postedAt: "2026-10-05T12:00:00Z",
+        pay: "$40 an hour",
+      },
+      {
+        ...nurse,
+        id: "pool",
+        title: "Lecturer Pool",
+        detailPath: "/jobs/pool",
+        postedAt: "2025-09-01T00:00:00Z",
+        alwaysHiring: true,
+      },
+    ];
+    const projection = getJobCollectionProjection(
+      "employer",
+      "lakeside-health",
+      {
+        ...BUFFALO_NOW,
+        data: { ...BUFFALO_NOW.data, jobs },
+      },
+    );
+    if (!projection) {
+      throw new Error("Expected the Lakeside collection projection");
+    }
+    const { container } = render(
+      <JobCollectionPage
+        eyebrow="Jobs"
+        title="Lakeside Health jobs"
+        description="Openings."
+        projection={projection}
+        canonicalPath="/jobs/employer/lakeside-health"
+      />,
+    );
+
+    const fresh = screen.getByRole("list", { name: "Lakeside Health jobs" });
+    expect(fresh).toHaveTextContent("General Duty Nurse — 2 openings");
+    expect(fresh).not.toHaveTextContent("Lecturer Pool");
+    // Each requisition keeps its own page inside the card.
+    expect(
+      screen.getByRole("link", { name: "Opening posted October 2" }),
+    ).toHaveAttribute("href", "/jobs/nurse-1");
+    expect(
+      screen.getByRole("link", { name: "Opening posted October 5" }),
+    ).toHaveAttribute("href", "/jobs/nurse-2");
+    expect(fresh).toHaveTextContent("Pay not posted by employer");
+    expect(fresh).toHaveTextContent("$40 an hour");
+    expect(fresh).toHaveTextContent(/Confirmed (today|yesterday|on Oct 1)/);
+
+    const apply = screen.getByRole("link", { name: "Apply at source ↗" });
+    expect(apply).toHaveAttribute("href", "/go/job/nurse-1");
+    expect(apply).toHaveAttribute(
+      "data-outbound-url",
+      "https://lakeside.example/apply/1",
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Always hiring" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("list", { name: "Lakeside Health jobs: always hiring" }),
+    ).toHaveTextContent("Lecturer Pool");
+
+    // Every requisition stays in the structured list, fresh ones first.
+    const itemList = itemListSchema.parse(
+      JSON.parse(
+        container.querySelector('script[type="application/ld+json"]')
+          ?.textContent ?? "{}",
+      ),
+    )["@graph"][1];
+    expect(itemList.itemListElement.map((item) => item.url)).toEqual([
+      "https://buffaloprojects.com/jobs/nurse-1",
+      "https://buffaloprojects.com/jobs/nurse-2",
+      "https://buffaloprojects.com/jobs/pool",
+    ]);
   });
 });

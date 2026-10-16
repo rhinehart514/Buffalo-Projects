@@ -24,6 +24,10 @@ import { SaveSearchCard } from "@/alerts/SaveSearchCard";
 import { RocketLoader } from "@/components/status/RocketLoader";
 import { Button } from "@/components/ui/Button";
 import { ArrowRight, ChevronRight, X } from "@/icons";
+import {
+  groupRequisitions,
+  PAY_NOT_POSTED,
+} from "@/queries/jobListingPresentation";
 
 /** Rows (or employers) a group shows before "Show all". */
 const GROUP_ROWS = 5;
@@ -335,6 +339,18 @@ function ListingGroup({
   );
 }
 
+function PostingPay({ pay }: { pay: string | null }) {
+  return (
+    <span
+      className={styles["pay"]}
+      data-unstated={!pay || undefined}
+      title={pay ?? undefined}
+    >
+      {pay ? compactPay(pay) : PAY_NOT_POSTED}
+    </span>
+  );
+}
+
 function EmployerPanel({
   result,
   index,
@@ -376,23 +392,46 @@ function EmployerPanel({
       </Button>
       {result.postings.length ? (
         <ol className={styles["postings"]}>
-          {result.postings.map((posting) => (
-            <li key={posting.id} className={styles["posting"]}>
-              <span className={styles["body"]}>
-                <Link href={posting.detailPath} className={styles["title"]}>
-                  {posting.title}
-                </Link>
-                <span className={styles["meta"]}>{posting.location}</span>
-              </span>
-              <span
-                className={styles["pay"]}
-                data-unstated={!posting.pay || undefined}
-                title={posting.pay ?? undefined}
-              >
-                {posting.pay ? compactPay(posting.pay) : "Pay not listed"}
-              </span>
-            </li>
-          ))}
+          {groupRequisitions(
+            result.postings.map((posting) => ({
+              ...posting,
+              employer: result.title,
+            })),
+          ).map((group) => {
+            const [first, ...rest] = group.jobs;
+            if (!first) {
+              return null;
+            }
+            return (
+              <li key={group.key} className={styles["posting"]}>
+                <span className={styles["body"]}>
+                  <Link href={first.detailPath} className={styles["title"]}>
+                    {rest.length
+                      ? `${group.title} — ${group.jobs.length} openings`
+                      : first.title}
+                  </Link>
+                  <span className={styles["meta"]}>{first.location}</span>
+                  {rest.length ? (
+                    <span className={styles["meta"]}>
+                      {group.jobs.map((posting, index) => (
+                        <span key={posting.id}>
+                          {index ? " · " : ""}
+                          <Link href={posting.detailPath}>
+                            Opening {index + 1}
+                          </Link>
+                        </span>
+                      ))}
+                    </span>
+                  ) : null}
+                </span>
+                {rest.every((posting) => posting.pay === first.pay) ? (
+                  <PostingPay pay={first.pay} />
+                ) : (
+                  <span className={styles["pay"]}>Pay varies by opening</span>
+                )}
+              </li>
+            );
+          })}
         </ol>
       ) : null}
     </li>
