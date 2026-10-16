@@ -10,6 +10,7 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
+import { metaDescription } from "@/lib/searchSnippet";
 import type { JobsEdition } from "@/reports/jobsEdition";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -95,7 +96,9 @@ function countOf(counts: JobsEdition["workModes"], key: string): number {
 
 export function jobsEditionMetadata(edition: JobsEdition): Metadata {
   const title = reportTitle(edition);
-  const description = `${edition.openings.toLocaleString("en-US")} current openings across ${edition.employerCount} Buffalo and Western New York employers, checked at ${edition.sourceCount} sources ${checkedWindow(edition)}. Employer concentration, sectors, listing age, and published pay.`;
+  const description = metaDescription(
+    `${edition.openings.toLocaleString("en-US")} current openings at ${edition.employerCount} Buffalo and WNY employers, checked at ${edition.sourceCount} sources. Sectors, listing age, and published pay.`,
+  );
   return {
     title: { absolute: title },
     description,

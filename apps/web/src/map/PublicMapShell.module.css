@@ -235,6 +235,30 @@
   padding: 0;
   margin: 0;
 }
+.siteLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--bp-border);
+  font-size: 12px;
+}
+.siteLinks a {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  color: var(--bp-text-muted);
+  text-decoration: none;
+}
+.siteLinks a:hover,
+.siteLinks a:focus-visible {
+  color: var(--bp-text);
+  text-decoration: underline;
+}
+.shell[data-display="list"] .siteLinks {
+  grid-column: 1 / -1;
+}
 .mixedResultGroup + .mixedResultGroup,
 .eventTimeGroup + .eventTimeGroup {
   margin-top: 24px;

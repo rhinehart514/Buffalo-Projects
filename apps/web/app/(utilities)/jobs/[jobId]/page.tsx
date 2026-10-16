@@ -24,6 +24,7 @@ import {
   jobDescriptionHtml,
 } from "@/jobs/publishedDescriptions";
 import { breadcrumbList } from "@/lib/jsonLd";
+import { metaDescription } from "@/lib/searchSnippet";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
 import {
   organizationEntityId,
@@ -47,7 +48,16 @@ function formatDate(value: string | null): string {
 function descriptionFor(
   view: NonNullable<ReturnType<typeof findComposedJob>>["view"],
 ) {
-  return `${view.title} at ${view.employer} in ${view.location}. Review source-checked facts and continue to the credited application source.`;
+  // Searchers compare type and pay first, so those lead when the source has them.
+  const facts = [
+    view.employmentType === "Unknown"
+      ? null
+      : `${view.employmentType.slice(0, 1)}${view.employmentType.slice(1).toLowerCase().replace(" ", "-")} role.`,
+    view.compensation === "Not listed" ? null : `Pay: ${view.compensation}.`,
+  ].filter(Boolean);
+  return metaDescription(
+    `${view.title} at ${view.employer} in ${view.location}. ${facts.join(" ")} Apply through the credited source.`,
+  );
 }
 
 export function generateStaticParams() {

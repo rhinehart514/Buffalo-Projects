@@ -13,7 +13,7 @@ import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 export const revalidate = 3600;
 
 const SITE_URL = "https://buffaloprojects.com";
-const TITLE = "Buffalo NY Jobs & Western New York Careers | Buffalo Projects";
+const TITLE = "Buffalo NY Jobs & WNY Careers | Buffalo Projects";
 const DESCRIPTION =
   "Find jobs in Buffalo, NY and Western New York. Explore openings by employer, location, and field, then apply directly through the original job listing.";
 

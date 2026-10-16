@@ -18,6 +18,7 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
+import { metaDescription } from "@/lib/searchSnippet";
 import {
   PULSE_COMPARABLE_FROM,
   type PulseGroup,
@@ -115,7 +116,9 @@ function countOf(groups: readonly PulseGroup[], value: string | null): number {
 export function techPulseMetadata(edition: TechPulseEdition): Metadata {
   const title = reportTitle(edition);
   const url = `${SITE_URL}${techPulsePath(edition)}`;
-  const description = `Tech job postings in Buffalo and Western New York, ${editionName(edition)}: ${number(edition.all.active)} postings from ${edition.coverage.employers.length} employers, mostly read from their own career systems, with occupations, employers, seniority, pay disclosure, and work arrangement. Open data and method.`;
+  const description = metaDescription(
+    `${number(edition.all.active)} tech job postings in Buffalo and WNY, ${editionName(edition)}, from ${edition.coverage.employers.length} employers: occupations, seniority, pay disclosure, and work arrangement. Open data.`,
+  );
   return {
     title: { absolute: title },
     description,

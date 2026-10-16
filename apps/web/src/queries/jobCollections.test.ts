@@ -66,4 +66,31 @@ describe("public Job collection projections", () => {
       ),
     ).toBe(true);
   });
+
+  it("counts each source's stated schedule and links a town to other towns", () => {
+    const now = getBuffaloNowProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
+    const buffalo = getJobCollectionProjection("location", "buffalo", now);
+    if (!buffalo) {
+      throw new Error("Expected a Buffalo location collection");
+    }
+    const { jobs, facts, relatedGroups } = buffalo.data;
+
+    expect(facts.fullTime).toBe(
+      jobs.filter((job) => job.employmentType === "full_time").length,
+    );
+    expect(facts.partTime).toBe(
+      jobs.filter((job) => job.employmentType === "part_time").length,
+    );
+    const towns = relatedGroups.find(
+      (group) => group.title === "Other towns hiring",
+    );
+    expect(towns?.links.length).toBeGreaterThan(0);
+    expect(
+      towns?.links.every(
+        (link) =>
+          link.href.startsWith("/jobs/location/") &&
+          link.href !== "/jobs/location/buffalo",
+      ),
+    ).toBe(true);
+  });
 });

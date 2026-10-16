@@ -103,15 +103,13 @@ const checks = [
     name: "Buffalo calendar",
     path: "/events",
     status: 200,
-    includes: ["Buffalo Events, Networking &amp; Workshops | Buffalo Projects"],
+    includes: ["Buffalo Events, Meetups &amp; Networking | Buffalo Projects"],
   },
   {
     name: "Buffalo jobs",
     path: "/jobs",
     status: 200,
-    includes: [
-      "Buffalo NY Jobs &amp; Western New York Careers | Buffalo Projects",
-    ],
+    includes: ["Buffalo NY Jobs &amp; WNY Careers | Buffalo Projects"],
   },
   {
     name: "Organizations",

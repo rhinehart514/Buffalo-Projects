@@ -45,6 +45,8 @@ export function JobCollectionPage({
       : kind === "location"
         ? [
             ["Employers hiring", facts.employers],
+            ["Full-time", facts.fullTime],
+            ["Part-time", facts.partTime],
             ["Fields represented", facts.sectors],
           ]
         : [
