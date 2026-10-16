@@ -4,7 +4,7 @@
     "scope": "Canonical registry consolidated from all five wave1 datasets: education/nonprofit, healthcare, private services, public sector, and trades/manufacturing.",
     "verifiedAt": "2026-08-10",
     "rawSourceCount": 135,
-    "canonicalSourceCount": 122,
+    "canonicalSourceCount": 123,
     "duplicatesMerged": 18,
     "deduplicationMethod": "Grouped exact source URLs, then canonicalized four known non-material URL variants: Buffalo Public Schools sort query, Erie 1 BOCES RecruitFront root, Roswell Park careers landing page to its linked Workday feed, and UB careers landing page to UBJobs search. Distinct opportunity feeds remain separate and carry feedRelation/relatedFeedIds.",
     "sourceTierDefinitions": {
@@ -1552,28 +1552,31 @@
         "retail"
       ],
       "geography": [
-        "Buffalo, Amherst, Blasdell, and other WNY stores"
+        "Buffalo, Amherst, Williamsville, Depew, Blasdell, West Seneca, and Niagara Falls stores"
       ],
-      "platform": "TalentBrew",
-      "activeListingCount": 1,
+      "platform": "Workday (wegmans.wd1.myworkdayjobs.com, Wegmans board); jobs.wegmans.com TalentBrew front end",
+      "activeListingCount": 80,
       "representativeOpenings": [
         {
-          "title": "Asset Protection Officer",
-          "url": "https://jobs.wegmans.com/en/buffalo-jobs",
-          "pay": null,
-          "location": "Buffalo, NY (Amherst St store)",
-          "deadline": null
+          "title": "Cashier",
+          "url": "https://wegmans.wd1.myworkdayjobs.com/Wegmans/job/Transit-Road/Cashier_R0297467",
+          "pay": "$16.50 - $17 / hour",
+          "location": "8270 Transit Road, Williamsville, NY 14221",
+          "deadline": "2026-10-18"
         }
       ],
       "imageCandidate": {
         "url": "https://tbcdn.talentbrew.com/company/1839/gst_v1_0/wegmans-careers-logo-new.png",
         "sourceUrl": "https://jobs.wegmans.com/en/buffalo-jobs"
       },
-      "verifiedAt": "2026-08-10",
-      "automationApproach": "Use the TalentBrew Buffalo location filter, parse visible cards, and preserve the filter URL plus any canonical detail link.",
-      "robotsTermsUncertainty": "The page displayed a posting date but no close date and may include only one store filter result. Check jobs.wegmans.com robots/terms and verify store location before surfacing.",
+      "verifiedAt": "2026-10-15",
+      "automationApproach": "Workday CXS JSON API POST to /wday/cxs/wegmans/Wegmans/jobs filtered by the State 'New York' facet (278 of 594 postings on 2026-10-15); listing rows are kept only when their store name maps to one of ten WNY store addresses, then per-posting detail GET.",
+      "robotsTermsUncertainty": "Workday names locations by store ('Transit Road', 'McKinley'), not town; the WNY store-to-address map in the P0 record decides scope, so a newly opened WNY store is skipped until it is added there. Corporate roles in Rochester are out of scope. Robots/terms were not independently adjudicated.",
       "sourceTier": "canonical-employer",
-      "feedRelation": "Standalone canonical feed."
+      "feedRelation": "Standalone canonical feed.",
+      "mergedSourceUrls": [
+        "https://wegmans.wd1.myworkdayjobs.com/Wegmans"
+      ]
     },
     {
       "id": "jericho-road-community-health-center-jrchc-org-careers",
@@ -4583,6 +4586,37 @@
       "verifiedAt": "2026-09-29",
       "automationApproach": "Workday CXS JSON API POST to /wday/cxs/ingrammicro/IngramMicro/jobs filtered by the 'Buffalo, NY, United States of America' and 'NY - Buffalo, HQ' location facets (25 of 505 postings on 2026-09-29), then per-posting detail GET.",
       "robotsTermsUncertainty": "Global board; only the Buffalo-area location facets are read. Robots/terms were not independently adjudicated.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "geico-geico-wd1-myworkdayjobs-com-external",
+      "organization": "GEICO",
+      "sourceUrl": "https://geico.wd1.myworkdayjobs.com/External",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "major-local-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Getzville, NY (Amherst office)"
+      ],
+      "platform": "Workday (geico.wd1.myworkdayjobs.com, External board)",
+      "activeListingCount": 7,
+      "representativeOpenings": [
+        {
+          "title": "Customer Service Representative",
+          "url": "https://geico.wd1.myworkdayjobs.com/External/job/Getzville-NY/Customer-Service-Representative_R0065960",
+          "pay": null,
+          "location": "Getzville, NY",
+          "deadline": null
+        }
+      ],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-15",
+      "automationApproach": "Workday CXS JSON API POST to /wday/cxs/geico/External/jobs filtered by the 'Getzville, NY' location facet (7 of 294 postings on 2026-10-15), then per-posting detail GET; multi-office postings are placed at their Getzville entry.",
+      "robotsTermsUncertainty": "National board; only the Getzville facet is read. Most Getzville postings are hybrid roles also open at other GEICO offices. Remote-only postings are excluded. Robots/terms were not independently adjudicated.",
       "sourceTier": "canonical-employer",
       "feedRelation": "Standalone canonical feed."
     },

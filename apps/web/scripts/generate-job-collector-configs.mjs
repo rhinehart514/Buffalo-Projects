@@ -575,6 +575,30 @@ const findlyParts = (record, url, label) => {
   return parts;
 };
 
+/**
+ * Tenants that name locations after their own buildings or stores: the
+ * address each name stands for, so WNY scope and JobPosting addresses hold.
+ */
+const siteLocationsFor = (record, label) => {
+  if (record.siteLocations === undefined) return {};
+  if (!isRecord(record.siteLocations)) {
+    fail(`${label} siteLocations must be an object`);
+  }
+  const entries = Object.entries(record.siteLocations);
+  if (entries.length === 0) fail(`${label} siteLocations is empty`);
+  for (const [site, address] of entries) {
+    requireString(site, `${label} siteLocations key`);
+    requireString(address, `${label} siteLocations.${site}`);
+  }
+  return { siteLocations: Object.fromEntries(entries) };
+};
+
+/** Where every posting on a portal is, when entries carry no location. */
+const fixedLocationFor = (record, label) =>
+  record.location === undefined
+    ? {}
+    : { location: requireString(record.location, `${label} location`) };
+
 const numberFromBody = (record, key, fallback) => {
   const body = record.listingEndpoint.body;
   const value = isRecord(body) ? body[key] : null;
@@ -666,6 +690,7 @@ const supportedConfig = (record, canonicalSource, mapping) => {
       adapter,
       ...base,
       ...parts,
+      ...siteLocationsFor(record, `P0 ${record.sourceId}`),
       searchText,
       appliedFacets,
       pageSize: numberFromBody(record, "limit", DEFAULT_PAGE_SIZE),
@@ -715,6 +740,7 @@ const supportedConfig = (record, canonicalSource, mapping) => {
       adapter,
       ...base,
       ...peopleAdminParts(listing.url, `P0 ${record.sourceId} listingEndpoint`),
+      ...fixedLocationFor(record, `P0 ${record.sourceId}`),
       maxJobs: MAX_JOBS,
       pagination,
     };
