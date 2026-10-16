@@ -357,30 +357,34 @@ async function fortyThreeNorthPartition(
     );
     const { complete, reason } = considerScanCompleteness(result);
     // The board lists roles without their text; each employer's own hiring
-    // system has it. A posting that can't be read is published without it.
+    // system has it. A posting that can't be read keeps whatever text the
+    // board supplied, if any.
     const described = await mapConcurrent(
       result.jobs,
       MAX_CONCURRENCY,
       async (raw) => ({
         ...raw,
-        description: raw.applicationUrl
-          ? await linkedPostingDescription(raw.applicationUrl, {
-              timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS,
-            }).catch((error) => {
-              const id = stableJobId(
-                FORTY_THREE_NORTH_SOURCE_ID,
-                raw.externalId,
-              );
-              if (
-                id &&
-                error instanceof CollectorError &&
-                isGoneHttpError(error)
-              ) {
-                descriptionGone.add(id);
-              }
-              return null;
-            })
-          : null,
+        description:
+          (raw.applicationUrl
+            ? await linkedPostingDescription(raw.applicationUrl, {
+                timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS,
+              }).catch((error) => {
+                const id = stableJobId(
+                  FORTY_THREE_NORTH_SOURCE_ID,
+                  raw.externalId,
+                );
+                if (
+                  id &&
+                  error instanceof CollectorError &&
+                  isGoneHttpError(error)
+                ) {
+                  descriptionGone.add(id);
+                }
+                return null;
+              })
+            : null) ??
+          raw.description ??
+          null,
       }),
     );
     // A listing the board shows as accepting is current until its posting
