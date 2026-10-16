@@ -31,6 +31,7 @@ import {
 import { MapNavigation } from "./MapNavigation";
 import { MapSearchResults } from "./MapSearchResults";
 import { OpeningNightCard } from "./OpeningNightCard";
+import { OpeningPreview } from "./OpeningPreview";
 import {
   filterPublicMapFieldItems,
   isPublicMapObjectInspectorProjection,
@@ -83,6 +84,7 @@ import {
 } from "@/icons";
 import { boardDate } from "@/incubator/night";
 import { OPENING_NIGHT, openingNightPhase } from "@/incubator/openingNight";
+import { outboundPathForDetail } from "@/lib/outboundLinks";
 
 const PublicMapCanvas = dynamic(
   () => import("./PublicMapCanvas").then((module) => module.PublicMapCanvas),
@@ -907,23 +909,7 @@ function Inspector({
             className={styles["openingPreview"]}
             aria-label="Current openings"
           >
-            <div className={styles["openingPreviewHeading"]}>
-              <strong>Current openings</strong>
-              <span>{item.openings.length.toLocaleString("en-US")}</span>
-            </div>
-            <ul>
-              {item.openings.map((opening) => (
-                <li key={opening.id}>
-                  <Link href={opening.detailPath}>
-                    <span>
-                      <strong>{opening.title}</strong>
-                      <small>{opening.locationLabel}</small>
-                    </span>
-                    <ArrowRight aria-hidden />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <OpeningPreview openings={item.openings} employer={item.title} />
             {item.detailPath && item.openings.length > 4 ? (
               <Link
                 href={item.detailPath}
@@ -971,9 +957,15 @@ function Inspector({
             <ButtonLink
               variant="continuation"
               size="lg"
-              href={item.sourceUrl}
+              // Counted through /go/ when the item has a detail page; the real
+              // URL stays on the link for analytics and inspection.
+              href={
+                (item.detailPath && outboundPathForDetail(item.detailPath)) ||
+                item.sourceUrl
+              }
+              data-outbound-url={item.sourceUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noreferrer nofollow"
               className={styles["sourceAction"]}
             >
               <span>

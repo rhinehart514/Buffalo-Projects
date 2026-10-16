@@ -205,6 +205,14 @@
 .secondary:active {
   transform: scale(0.98);
 }
+.destination {
+  margin: 8px 0 0;
+  color: var(--bp-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .links {
   display: flex;
   flex-direction: column;

@@ -80,4 +80,85 @@ describe("Job detail evidence", () => {
       title: { absolute: expect.stringContaining(job?.title ?? "") },
     });
   });
+
+  it("shows source proof, pay status, first-seen date and a report option", async () => {
+    const job = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+      (candidate) =>
+        candidate.sourceTier === "canonical-employer" &&
+        !candidate.compensation &&
+        !candidate.facts.pay &&
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+    );
+    if (!job) {
+      throw new Error("Expected an employer-sourced opening without pay");
+    }
+    const slug = jobSlug(job);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(SNAPSHOT_AT);
+
+    const { container } = render(
+      await JobDetailPage({ params: Promise.resolve({ jobId: slug }) }),
+    );
+
+    const run = PUBLISHED_JOBS_SNAPSHOT.sourceRuns.find(
+      (entry) => entry.sourceId === job.sourceId,
+    );
+    const summary = container.querySelector("header p:last-of-type");
+    if (run?.status === "healthy") {
+      expect(summary).toHaveTextContent(/^Still on .+ site as of .+\.$/);
+    } else {
+      expect(summary).toHaveTextContent(/^Last confirmed /);
+    }
+    const sourceLink = summary?.querySelector("a");
+    expect(sourceLink?.getAttribute("href")).toBe(`/go/job/${slug}?to=source`);
+    expect(sourceLink).toHaveAttribute(
+      "data-outbound-url",
+      job.source.sourceUrl,
+    );
+
+    expect(screen.getByText("Pay not posted by employer")).toBeInTheDocument();
+    expect(screen.getByText("On Buffalo Projects since")).toBeInTheDocument();
+    expect(screen.getByText("Posted by employer")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Something wrong?" }),
+    ).toBeInTheDocument();
+
+    const apply = screen.getByRole("link", { name: /Apply at source/ });
+    expect(apply).toHaveAttribute("href", `/go/job/${slug}`);
+    expect(apply).toHaveAttribute(
+      "data-outbound-url",
+      job.applicationUrl ?? job.url,
+    );
+
+    // JobPosting keeps pointing at this page, never at the counted redirect.
+    for (const script of container.querySelectorAll(
+      'script[type="application/ld+json"]',
+    )) {
+      expect(script.textContent).not.toContain("/go/");
+    }
+  });
+
+  it("reports quoted description pay instead of claiming none", async () => {
+    const job = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+      (candidate) =>
+        !candidate.compensation &&
+        candidate.facts.pay &&
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+    );
+    if (!job) {
+      throw new Error(
+        "Expected an opening with pay quoted from its description",
+      );
+    }
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(SNAPSHOT_AT);
+
+    render(
+      await JobDetailPage({ params: Promise.resolve({ jobId: jobSlug(job) }) }),
+    );
+
+    expect(
+      screen.queryByText("Pay not posted by employer"),
+    ).not.toBeInTheDocument();
+  });
 });

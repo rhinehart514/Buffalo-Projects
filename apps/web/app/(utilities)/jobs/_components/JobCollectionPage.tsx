@@ -1,9 +1,18 @@
 import Link from "next/link";
 
 import styles from "./JobCollectionPage.module.css";
+import { SourceConfirmationBadge } from "./JobTrust";
 
+import { OutboundLink } from "@/components/common/OutboundLink";
+import {
+  groupRequisitions,
+  PAY_NOT_POSTED,
+  type RequisitionGroup,
+} from "@/jobs/listingTrust";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
+import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { organizationEntityId } from "@/organizations/search";
+import type { BuffaloNowJob } from "@/queries/buffaloNow";
 import type { JobCollectionProjection } from "@/queries/jobCollections";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -11,6 +20,113 @@ const SITE_URL = "https://buffaloprojects.com";
 
 function formatCheckedAt(value: string): string {
   return formatBuffaloDate(value);
+}
+
+function ApplyLink({ job }: { job: BuffaloNowJob }) {
+  return job.applicationUrl ? (
+    <OutboundLink
+      url={job.applicationUrl}
+      goPath={outboundPathForDetail(job.detailPath)}
+      className={styles["apply"]}
+    >
+      Apply at source ↗
+    </OutboundLink>
+  ) : null;
+}
+
+function JobFacts({ job }: { job: BuffaloNowJob }) {
+  return (
+    <>
+      <span data-unstated={!job.pay || undefined}>
+        {job.pay ?? PAY_NOT_POSTED}
+      </span>
+      {job.sourceConfirmation ? (
+        <SourceConfirmationBadge confirmation={job.sourceConfirmation} />
+      ) : null}
+    </>
+  );
+}
+
+function SingleJob({ job }: { job: BuffaloNowJob }) {
+  return (
+    <li>
+      <div className={styles["jobCopy"]}>
+        <span>{job.employer}</span>
+        <Link href={job.detailPath}>{job.title}</Link>
+        <p>{job.location}</p>
+      </div>
+      <div className={styles["jobAction"]}>
+        <JobFacts job={job} />
+        <Link href={job.detailPath}>
+          View role <span aria-hidden>→</span>
+        </Link>
+        <ApplyLink job={job} />
+      </div>
+    </li>
+  );
+}
+
+/**
+ * Requisitions a reader cannot tell apart (same employer, title, and
+ * location) share one card. Each keeps its own detail page inside it.
+ */
+function RequisitionCard({
+  group,
+}: {
+  group: RequisitionGroup<BuffaloNowJob>;
+}) {
+  const first = group.jobs[0]!;
+  return (
+    <li className={styles["requisitions"]}>
+      <details>
+        <summary>
+          <span className={styles["jobCopy"]}>
+            <span>{first.employer}</span>
+            <strong>
+              {group.title} — {group.jobs.length} openings
+            </strong>
+            <span>{first.location}</span>
+          </span>
+          <span className={styles["expand"]}>Show openings</span>
+        </summary>
+        <ol>
+          {group.jobs.map((job, index) => (
+            <li key={job.detailPath}>
+              <Link href={job.detailPath}>
+                {job.postedAt
+                  ? `Opening posted ${formatBuffaloDate(job.postedAt, { year: undefined })}`
+                  : `Opening ${index + 1}`}
+              </Link>
+              <span className={styles["requisitionFacts"]}>
+                <JobFacts job={job} />
+              </span>
+              <ApplyLink job={job} />
+            </li>
+          ))}
+        </ol>
+      </details>
+    </li>
+  );
+}
+
+function JobList({
+  jobs,
+  label,
+}: {
+  jobs: readonly BuffaloNowJob[];
+  label: string;
+}) {
+  return (
+    <ol className={styles["jobs"]} aria-label={label}>
+      {groupRequisitions(jobs).map((group) =>
+        group.jobs.length === 1 ? (
+          <SingleJob key={group.key} job={group.jobs[0]!} />
+        ) : (
+          <RequisitionCard key={group.key} group={group} />
+        ),
+      )}
+    </ol>
+  );
 }
 
 export function JobCollectionPage({
@@ -30,11 +146,15 @@ export function JobCollectionPage({
   organization?: { readonly slug: string; readonly displayName: string } | null;
 }) {
   const { jobs, facts, relatedGroups: groups } = projection.data;
-  const orderedJobs = [...jobs].sort(
+  const sortedJobs = [...jobs].sort(
     (left, right) =>
       left.employer.localeCompare(right.employer) ||
       left.title.localeCompare(right.title),
   );
+  // Postings over 180 days old are listed apart, after the fresh ones.
+  const fresh = sortedJobs.filter((job) => !job.alwaysHiring);
+  const alwaysHiring = sortedJobs.filter((job) => job.alwaysHiring);
+  const orderedJobs = [...fresh, ...alwaysHiring];
   const kind = projection.data.collection.kind;
   const scopeFacts =
     kind === "employer"
@@ -113,32 +233,29 @@ export function JobCollectionPage({
               </h2>
               <span>By employer</span>
             </div>
-            <ol className={styles["jobs"]} aria-label={title}>
-              {orderedJobs.map((job) => (
-                <li key={job.detailPath}>
-                  <div className={styles["jobCopy"]}>
-                    <span>{job.employer}</span>
-                    <Link href={job.detailPath}>{job.title}</Link>
-                    <p>{job.location}</p>
-                  </div>
-                  <div className={styles["jobAction"]}>
-                    <span>{job.pay ?? "Pay not listed"}</span>
-                    <Link href={job.detailPath}>
-                      View role <span aria-hidden>→</span>
-                    </Link>
-                    {job.applicationUrl ? (
-                      <a
-                        href={job.applicationUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Apply at source ↗
-                      </a>
-                    ) : null}
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <JobList jobs={fresh} label={title} />
+            {alwaysHiring.length ? (
+              <section
+                className={styles["alwaysHiring"]}
+                aria-labelledby="always-hiring"
+              >
+                <div className={styles["listHeading"]}>
+                  <h2 id="always-hiring">Always hiring</h2>
+                  <span>
+                    {alwaysHiring.length.toLocaleString("en-US")} posted over
+                    180 days ago
+                  </span>
+                </div>
+                <p className={styles["sourceNote"]}>
+                  The employer posted these more than 180 days ago and still
+                  lists them. Some roles stay open year-round.
+                </p>
+                <JobList
+                  jobs={alwaysHiring}
+                  label={`${title}: always hiring`}
+                />
+              </section>
+            ) : null}
             <p className={styles["sourceNote"]}>
               Applications go to the credited listing source. Check the current
               requirements and availability there.

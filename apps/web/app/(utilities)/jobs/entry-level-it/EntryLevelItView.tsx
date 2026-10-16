@@ -175,7 +175,7 @@ export function EntryLevelItView({
                         <span>
                           {opening.pay
                             ? formatPay(opening.pay)
-                            : "Pay not listed"}
+                            : "Pay not posted by employer"}
                         </span>
                         <Link href={opening.detailPath}>
                           View role <span aria-hidden>→</span>

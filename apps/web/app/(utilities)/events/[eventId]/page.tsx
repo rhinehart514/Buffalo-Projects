@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { OutboundLink } from "@/components/common/OutboundLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import {
@@ -15,6 +16,7 @@ import {
 import { eventDateRange } from "@/events/eventTiming";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
 import { breadcrumbList } from "@/lib/jsonLd";
+import { outboundPathForDetail } from "@/lib/outboundLinks";
 import {
   organizationEntityId,
   organizationPageUrl,
@@ -233,14 +235,13 @@ export default async function EventDetailPage({ params }: Props) {
           <p className={styles["trust"]}>
             See the organizer’s page for registration and the latest details.
           </p>
-          <a
-            href={sourceContinuationUrl}
-            target="_blank"
-            rel="noreferrer"
+          <OutboundLink
+            url={sourceContinuationUrl}
+            goPath={outboundPathForDetail(view.detailPath)}
             className={styles["primary"]}
           >
             View event & registration ↗
-          </a>
+          </OutboundLink>
           <Link href="/events" className={styles["secondary"]}>
             Browse all events
           </Link>
