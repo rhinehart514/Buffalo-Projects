@@ -13,6 +13,7 @@ import {
   considerScanCompleteness,
 } from "../consider";
 import { collectWorkdayJobsResult } from "../workday";
+import { mayBeWnyListing } from "../../geography";
 import {
   greenhousePage,
   jsonLdHtml,
@@ -84,9 +85,13 @@ describe("public jobs collectors", () => {
     expect(calls[0]?.url).toBe(
       "https://careers.example.test/wday/cxs/example/External_Career_Site/jobs",
     );
-    expect(calls[0]?.init?.headers).toMatchObject({
-      "User-Agent": "BuffaloProjectsJobsCollector/1.0",
-    });
+    // fetch's default Accept-Language "*" gets an HTTP 500 from some tenants.
+    for (const call of calls) {
+      expect(call.init?.headers).toMatchObject({
+        "User-Agent": "BuffaloProjectsJobsCollector/1.0",
+        "Accept-Language": "en-US",
+      });
+    }
     expect(JSON.parse(String(calls[0]?.init?.body))).toMatchObject({
       appliedFacets: {},
       limit: 1,
@@ -501,6 +506,103 @@ describe("public jobs collectors", () => {
     expect(result.jobs.map((job) => job.location)).toEqual([
       "Elm & Carlton Streets, Buffalo, NY 14263",
       "Satellite: Amherst Center",
+    ]);
+  });
+
+  it("places a posting open at several offices at its WNY office", async () => {
+    const fetcher: CollectorFetcher = async (_url, init) =>
+      init?.method === "POST"
+        ? jsonResponse({
+            total: 1,
+            jobPostings: [
+              {
+                title: "Senior Process Analyst",
+                externalPath:
+                  "/job/Fredericksburg-VA/Senior-Process-Analyst_R0066159",
+                locationsText: "10 Locations",
+              },
+            ],
+          })
+        : jsonResponse({
+            jobPostingInfo: {
+              title: "Senior Process Analyst",
+              location: "Fredericksburg, VA",
+              additionalLocations: [
+                "Akron, OH",
+                "Getzville, NY",
+                "Bethesda, MD",
+              ],
+            },
+          });
+
+    const result = await collectWorkdayJobsResult(
+      {
+        host: "https://careers.example.test",
+        tenant: "example",
+        board: "External",
+        sourceId: "example-workday",
+        organization: "Example Employer",
+      },
+      { fetcher },
+    );
+
+    expect(result.jobs.map((job) => job.location)).toEqual(["Getzville, NY"]);
+  });
+
+  it("scopes store-named listings by the address each store stands for", async () => {
+    const detailUrls: string[] = [];
+    const fetcher: CollectorFetcher = async (url, init) => {
+      if (init?.method === "POST") {
+        return jsonResponse({
+          total: 3,
+          jobPostings: [
+            ["Transit Road", "Cashier_R1"],
+            ["Pittsford", "Cashier_R2"],
+            ["2 Locations", "Cook_R3"],
+          ].map(([locationsText, slug]) => ({
+            title: slug?.split("_")[0],
+            externalPath: `/job/x/${slug}`,
+            locationsText,
+          })),
+        });
+      }
+      detailUrls.push(url);
+      return jsonResponse({
+        jobPostingInfo: url.endsWith("Cook_R3")
+          ? {
+              title: "Cook",
+              location: "Pittsford",
+              additionalLocations: ["Transit Road"],
+            }
+          : { title: "Cashier", location: "Transit Road" },
+      });
+    };
+
+    const result = await collectWorkdayJobsResult(
+      {
+        host: "https://careers.example.test",
+        tenant: "example",
+        board: "Stores",
+        sourceId: "example-workday",
+        organization: "Example Grocer",
+        siteLocations: {
+          "Transit Road": "8270 Transit Road, Williamsville, NY 14221",
+        },
+        listingInScope: mayBeWnyListing,
+      },
+      { fetcher },
+    );
+
+    // An unmapped store is skipped before its detail is fetched; a
+    // multi-store posting is fetched and placed at its WNY store.
+    expect(detailUrls.map((url) => url.split("/").at(-1))).toEqual([
+      "Cashier_R1",
+      "Cook_R3",
+    ]);
+    expect(result.evidence).toMatchObject({ outOfScopeCount: 1 });
+    expect(result.jobs.map((job) => job.location)).toEqual([
+      "8270 Transit Road, Williamsville, NY 14221",
+      "8270 Transit Road, Williamsville, NY 14221",
     ]);
   });
 

@@ -1,3 +1,4 @@
+import { isWnyLocationText } from "../geography";
 import type { RawJobPosting } from "../types";
 
 import {
@@ -46,6 +47,10 @@ function workdayDetailEndpoint(
   )}/${encodeURIComponent(config.board)}${externalPath}`;
 }
 
+function workdayLocale(config: WorkdayCollectorConfig): string {
+  return stringValue(config.locale) ?? "en-US";
+}
+
 function workdayPublicUrl(
   config: WorkdayCollectorConfig,
   externalPath: string | null,
@@ -59,9 +64,8 @@ function workdayPublicUrl(
     return null;
   }
 
-  const locale = stringValue(config.locale) ?? "en-US";
   return canonicalUrl(
-    `${trimEndSlash(config.host)}/${locale}/${config.board}${externalPath}`,
+    `${trimEndSlash(config.host)}/${workdayLocale(config)}/${config.board}${externalPath}`,
   );
 }
 
@@ -120,19 +124,23 @@ function workdayRawPosting(
     stringField(detail, "title", "jobTitle") ?? stringField(row, "title");
   const primaryLocation = stringField(detail, "location");
   // Some tenants use a work arrangement ("Hybrid Career") as the primary
-  // location and list the real place under additionalLocations.
-  const placeLocation = [
+  // location and list the real place under additionalLocations; a posting
+  // open at several offices is placed at its WNY one.
+  const places = [
     primaryLocation,
     ...arrayValue(detail?.["additionalLocations"]).map(stringValue),
-  ].find(
-    (candidate): candidate is string =>
-      candidate !== null && PLACE_PATTERN.test(candidate),
-  );
-  const siteLocation = primaryLocation
-    ? (config.siteLocations?.[primaryLocation] ?? null)
-    : null;
+  ].flatMap((candidate) => {
+    if (candidate === null) {
+      return [];
+    }
+    const site = config.siteLocations?.[candidate];
+    if (site) {
+      return [site];
+    }
+    return PLACE_PATTERN.test(candidate) ? [candidate] : [];
+  });
+  const placeLocation = places.find(isWnyLocationText) ?? places[0] ?? null;
   const detailLocation =
-    siteLocation ??
     workdayLocation(placeLocation) ??
     workdayLocation(detail?.["location"]) ??
     workdayLocation(detail?.["locations"]) ??
@@ -196,6 +204,7 @@ async function fetchWorkdayDetail(
       ...hostPolicyForUrl(workdayDetailEndpoint(config, externalPath)),
       headers: {
         Accept: "application/json",
+        "Accept-Language": workdayLocale(config),
         ...options.headers,
       },
     },
@@ -244,6 +253,9 @@ export async function collectWorkdayJobsResult(
           method: "POST",
           headers: {
             Accept: "application/json",
+            // Some tenants (GEICO) answer the search with HTTP 500 when the
+            // language is fetch's default "*".
+            "Accept-Language": workdayLocale(config),
             "Content-Type": "application/json",
             ...options.headers,
           },
@@ -296,9 +308,13 @@ export async function collectWorkdayJobsResult(
         continue;
       }
       seenIds.add(dedupeKey);
+      const locationsText = stringField(row, "locationsText");
       if (
         config.listingInScope &&
-        !config.listingInScope(stringField(row, "locationsText"))
+        !config.listingInScope(
+          (locationsText && config.siteLocations?.[locationsText]) ??
+            locationsText,
+        )
       ) {
         outOfScopeCount += 1;
         continue;
