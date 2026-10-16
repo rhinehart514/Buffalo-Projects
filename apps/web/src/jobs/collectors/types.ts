@@ -158,7 +158,7 @@ export interface WorkdayCollectorConfig extends CollectorSourceOptions {
    * Tenants that name locations after their own buildings ("Hospital",
    * "Carlton House"): the address each such name stands for.
    */
-  siteLocations?: Readonly<Record<string, string>>;
+  siteLocations?: Readonly<Partial<Record<string, string>>>;
   opportunityKind?: OpportunityKind;
 }
 
