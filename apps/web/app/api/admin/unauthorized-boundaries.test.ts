@@ -7,6 +7,8 @@ import { GET as listInterests } from "./cohort/interests/route";
 import { POST as reviewEventSource } from "./event-sources/[sourceId]/route";
 import { GET as listEventSources } from "./event-sources/route";
 import { DELETE as deleteEvent } from "./events/[eventId]/route";
+import { POST as actOnInboxMessage } from "./inbox/[messageId]/route";
+import { GET as listInbox } from "./inbox/route";
 import { GET as listEvents, POST as saveEvent } from "./events/route";
 import { GET as listLogs } from "./logs/route";
 import { GET as readSearchDemand } from "./search-demand/route";
@@ -29,7 +31,6 @@ async function expectUnauthorized(
   result: Promise<Response>,
   status = 401,
   body: { ok?: boolean; error: string } = {
-
     error: "Unauthorized",
   },
 ): Promise<void> {
@@ -58,6 +59,12 @@ describe("Admin authentication boundary", () => {
     );
     await expectUnauthorized(listEvents(request("GET")));
     await expectUnauthorized(saveEvent(request("POST")));
+    await expectUnauthorized(listInbox(request("GET")));
+    await expectUnauthorized(
+      actOnInboxMessage(request("POST"), {
+        params: Promise.resolve({ messageId: "message-1" }),
+      }),
+    );
     await expectUnauthorized(
       deleteEvent(request("DELETE"), {
         params: Promise.resolve({ eventId: "event-1" }),

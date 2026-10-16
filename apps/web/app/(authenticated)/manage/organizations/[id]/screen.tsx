@@ -12,6 +12,7 @@ import {
 } from "./OrganizationEditor";
 import { OrganizationEmbedSettings } from "./OrganizationEmbedSettings";
 import { OrganizationEventSources } from "./OrganizationEventSources";
+import { OrganizationInbox } from "./OrganizationInbox";
 import { OrganizationSourceConnections } from "./OrganizationSourceConnections";
 import { OrganizationWorkspace } from "./OrganizationWorkspace";
 
@@ -70,9 +71,12 @@ async function responseError(
 export function OrganizationManagementScreen({
   organizationId,
   onAccessRedirect = navigateToClaim,
+  inboxEnabled = false,
 }: {
   readonly organizationId: string;
   readonly onAccessRedirect?: (href: string) => void;
+  /** Buffalo Inbox is live (server switch); shows the organization's address. */
+  readonly inboxEnabled?: boolean;
 }) {
   const user = useAuthStore((state) => state.user);
   const initialized = useAuthStore((state) => state.initialized);
@@ -437,6 +441,13 @@ export function OrganizationManagementScreen({
                 canSubmit={managed.permissions.includes("connect-source")}
               />
             </div>
+            {inboxEnabled &&
+            managed.organization.lifecycle === "active" &&
+            managed.permissions.includes("connect-source") ? (
+              <div id="organization-inbox" className="scroll-mt-28">
+                <OrganizationInbox slug={managed.organization.slug} />
+              </div>
+            ) : null}
             {managed.permissions.includes("publish") ? (
               <div id="organization-embedding" className="scroll-mt-28">
                 <OrganizationEmbedSettings
