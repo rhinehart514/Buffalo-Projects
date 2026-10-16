@@ -13,6 +13,8 @@ import {
   summarizeRemovals,
   validatePublishedSnapshot,
   canonicalListingKey,
+  FORTY_THREE_NORTH_SOURCE_ID,
+  MAX_RETAINED_SOURCE_AGE_DAYS,
   type CollectedSourcePartition,
 } from "../refresh";
 
@@ -390,6 +392,88 @@ describe("dead job removal", () => {
     );
     expect([...old.removals]).toEqual([
       ["test-source:old", "evidence-too-old"],
+    ]);
+  });
+
+  it(`drops a failing source's retained postings ${MAX_RETAINED_SOURCE_AGE_DAYS} days after its last success`, () => {
+    // West Herr, 2026-10-16: observed 0 while 42 retained postings stayed up.
+    const lastSuccess = (days: number) =>
+      new Date(NOW.getTime() - days * 86_400_000).toISOString();
+    const failed = partition({
+      status: "failed",
+      reason: "WordPress REST response was not valid JSON",
+    });
+
+    const recent = applyCollectedPartition(
+      [job("a", { checkedAt: lastSuccess(4) }), job("b")],
+      failed,
+      NOW,
+    );
+    expect(recent.run.status).toBe("retained");
+    expect(recent.jobs).toHaveLength(2);
+
+    const aged = applyCollectedPartition(
+      [
+        job("a", { checkedAt: lastSuccess(6) }),
+        job("b", { checkedAt: lastSuccess(6) }),
+      ],
+      failed,
+      NOW,
+    );
+    expect(aged.jobs).toEqual([]);
+    expect(aged.run).toMatchObject({
+      status: "failed",
+      published: 0,
+      previous: 2,
+      reason:
+        "WordPress REST response was not valid JSON; dropped 2 retained postings: no successful scan in 5 days",
+    });
+    expect([...aged.removals]).toEqual([
+      ["test-source:a", "evidence-too-old"],
+      ["test-source:b", "evidence-too-old"],
+    ]);
+  });
+
+  it("publishes only 43North postings placed in WNY", () => {
+    const placed = (id: string, place: string): PublishedJob => {
+      const base = job(id);
+      return {
+        ...base,
+        sourceId: FORTY_THREE_NORTH_SOURCE_ID,
+        id: `${FORTY_THREE_NORTH_SOURCE_ID}:${id}`,
+        location: {
+          ...base.location,
+          original: place,
+          display: place,
+          city: null,
+          region: null,
+          postalCode: null,
+          country: null,
+        },
+      };
+    };
+    // Motive and Hypercare listings from the 2026-10-16 audit.
+    const pakistan = placed("8021088002", "Remote - Islamabad & Lahore");
+    const toronto = placed("18555", "Toronto, Ontario, Canada");
+    const buffalo = placed("37612", "Buffalo, NY, USA; New York, NY, USA");
+
+    const result = applyCollectedPartition(
+      [pakistan, buffalo],
+      partition({
+        sourceId: FORTY_THREE_NORTH_SOURCE_ID,
+        organization: "43North",
+        collector: "consider",
+        authoritative: false,
+        jobs: [pakistan, toronto, buffalo],
+        observed: 3,
+      }),
+      NOW,
+    );
+
+    expect(result.jobs.map((entry) => entry.externalId)).toEqual(["37612"]);
+    expect(result.run).toMatchObject({ status: "healthy", published: 1 });
+    expect([...result.removals]).toEqual([
+      [`${FORTY_THREE_NORTH_SOURCE_ID}:8021088002`, "outside-region"],
     ]);
   });
 
