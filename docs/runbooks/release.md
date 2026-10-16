@@ -16,6 +16,23 @@ GitHub Actions is retired. There are no workflows in this repository.
 - **Deploy.** Vercel's Git integration deploys every push to `main` to production, and every other branch to a preview. The Vercel build runs `scripts/verify-env.mjs` first and refuses to ship without the required production variables.
 - **Data refresh.** `scripts/refresh-data-local.sh` runs the daily jobs and events refresh on a maintainer's Mac at 7:17 AM (install with `scripts/install-refresh-schedule.sh`). It works in its own checkout under `~/.buffalo-projects/refresh`, validates the snapshots, commits them to `main`, waits until the live API serves the new snapshot, then sends saved-search digests. Secrets live in `~/.config/buffalo-projects/refresh.env`. Logs are in `~/Library/Logs/buffalo-projects/`. A failure shows a macOS notification.
 - **Run it by hand** with `launchctl kickstart gui/$(id -u)/com.buffaloprojects.refresh`, or run the script directly with `--no-push` to refresh without publishing.
+- **Search engine notifications.** Once the live API serves the new snapshot, the refresh runs `pnpm --filter @buffalo/web search:notify --base=HEAD~1` (`apps/web/scripts/notify-search-engines.ts`). It compares the previous and new published data the way the sitemap does. Google's Indexing API gets `URL_UPDATED` for new or changed job pages that carry JobPosting data, newest first, then `URL_DELETED` for job pages that closed or stopped being indexable, at most 200 per run (Google's default daily quota). IndexNow (Bing, Yandex and others; Google ignores it) gets one batch of every changed job, collection and event page. A missing credential skips that engine with one log line, and a failed notification never fails the refresh. `--dry-run` prints what would be sent; `--backfill` announces every current page once (run it on consecutive days to work through the Google quota).
+
+### Search engine notification setup (one time)
+
+Variables, in `~/.config/buffalo-projects/refresh.env`:
+
+- `GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64`: the service account key JSON, base64-encoded (`base64 -i key.json | tr -d '\n'`).
+- `INDEXNOW_KEY`: 8 to 128 characters of letters, digits and dashes (`uuidgen | tr -d '-' | tr 'A-F' 'a-f'`). Set the same value as a Vercel production environment variable so `https://buffaloprojects.com/indexnow-key.txt` serves it; until it does, the route 404s and submissions are skipped.
+
+Steps:
+
+1. In Google Cloud, create or pick a project, enable the **Web Search Indexing API** (`indexing.googleapis.com`), create a service account with no project roles, and download a JSON key for it.
+2. In Search Console, open the `sc-domain:buffaloprojects.com` property, then Settings, Users and permissions, and add the service account's `client_email` as an **Owner**. Without Owner the API returns 403 and the run stops after the first request.
+3. Generate the IndexNow key, add it to Vercel production and redeploy, and confirm `/indexnow-key.txt` returns it.
+4. Add both variables to `refresh.env`, then check with `pnpm --filter @buffalo/web search:notify --dry-run` and a first real run (`--backfill` to announce the existing backlog).
+
+The Indexing API is officially supported only for JobPosting and livestream pages, so the script never sends other pages to Google; those rely on the sitemap and IndexNow.
 
 ## Deployment authorization
 

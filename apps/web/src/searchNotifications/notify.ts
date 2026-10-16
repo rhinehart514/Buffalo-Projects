@@ -1,0 +1,136 @@
+/**
+ * Sends a notification plan to Google and IndexNow. Each engine is optional:
+ * a missing credential logs one line and skips it, and an engine's failure is
+ * reported rather than thrown so one never blocks the other.
+ */
+import {
+  fetchAccessToken,
+  GOOGLE_INDEXING_ENV,
+  publishGoogleNotifications,
+  readServiceAccount,
+  type Fetch,
+} from "./google";
+import {
+  buildIndexNowPayload,
+  INDEXNOW_KEY_ENV,
+  readIndexNowKey,
+  submitIndexNow,
+  type KeyFileFetch,
+} from "./indexNow";
+import { SEARCH_SITE_URL, type SearchNotificationPlan } from "./plan";
+
+export interface NotifyDependencies {
+  env: Readonly<Record<string, string | undefined>>;
+  fetch: Fetch;
+  fetchKeyFile: KeyFileFetch;
+  log: (line: string) => void;
+  now?: Date;
+}
+
+export interface NotifyOutcome {
+  google: "skipped" | "sent" | "failed" | "dry-run";
+  indexNow: "skipped" | "sent" | "failed" | "dry-run";
+}
+
+async function notifyGoogle(
+  plan: SearchNotificationPlan,
+  dryRun: boolean,
+  deps: NotifyDependencies,
+): Promise<NotifyOutcome["google"]> {
+  const { notifications, deferred } = plan.google;
+  if (dryRun) {
+    deps.log(
+      `google: would publish ${notifications.length} (${deferred.length} over the daily limit)`,
+    );
+    for (const { type, reason, url } of notifications) {
+      deps.log(`  ${type} ${reason} ${url}`);
+    }
+    return "dry-run";
+  }
+  const read = readServiceAccount(deps.env[GOOGLE_INDEXING_ENV]);
+  if (read.status === "invalid") {
+    deps.log(`google: ${GOOGLE_INDEXING_ENV} is unreadable: ${read.message}`);
+    return "failed";
+  }
+  if (read.status === "missing") {
+    deps.log(`google: ${GOOGLE_INDEXING_ENV} is not set; skipping`);
+    return "skipped";
+  }
+  if (notifications.length === 0) {
+    deps.log("google: no job page changes to publish");
+    return "sent";
+  }
+  try {
+    const token = await fetchAccessToken(read.account, deps.fetch, deps.now);
+    const result = await publishGoogleNotifications(
+      notifications,
+      token,
+      deps.fetch,
+    );
+    deps.log(
+      `google: published ${result.sent}/${notifications.length}, ${result.failed.length} failed, ${deferred.length} over the daily limit`,
+    );
+    for (const failure of result.failed.slice(0, 5)) {
+      deps.log(`  failed ${failure.status} ${failure.url}: ${failure.message}`);
+    }
+    if (result.stoppedBy) {
+      deps.log(`google: stopped early, ${result.stoppedBy}`);
+    }
+    return result.failed.length === 0 ? "sent" : "failed";
+  } catch (error) {
+    deps.log(`google: ${String(error)}`);
+    return "failed";
+  }
+}
+
+async function notifyIndexNow(
+  plan: SearchNotificationPlan,
+  dryRun: boolean,
+  deps: NotifyDependencies,
+  siteUrl: string,
+): Promise<NotifyOutcome["indexNow"]> {
+  const key = readIndexNowKey(deps.env[INDEXNOW_KEY_ENV]);
+  if (dryRun) {
+    deps.log(`indexnow: would submit ${plan.indexNow.length} URLs`);
+    for (const url of plan.indexNow) {
+      deps.log(`  ${url}`);
+    }
+    return "dry-run";
+  }
+  if (!key) {
+    deps.log(`indexnow: ${INDEXNOW_KEY_ENV} is not set or invalid; skipping`);
+    return "skipped";
+  }
+  if (plan.indexNow.length === 0) {
+    deps.log("indexnow: no changed URLs to submit");
+    return "sent";
+  }
+  try {
+    const result = await submitIndexNow(
+      buildIndexNowPayload(plan.indexNow, key, siteUrl),
+      deps.fetch,
+      deps.fetchKeyFile,
+    );
+    deps.log(`indexnow: ${result.message}`);
+    return result.status !== null && result.status < 300 ? "sent" : "failed";
+  } catch (error) {
+    deps.log(`indexnow: ${String(error)}`);
+    return "failed";
+  }
+}
+
+export async function notifySearchEngines(
+  plan: SearchNotificationPlan,
+  options: { dryRun: boolean; siteUrl?: string },
+  deps: NotifyDependencies,
+): Promise<NotifyOutcome> {
+  return {
+    google: await notifyGoogle(plan, options.dryRun, deps),
+    indexNow: await notifyIndexNow(
+      plan,
+      options.dryRun,
+      deps,
+      options.siteUrl ?? SEARCH_SITE_URL,
+    ),
+  };
+}

@@ -201,6 +201,18 @@ export function isIndexableJob(job: PublishedJob): boolean {
   return jobIndexQuality(job) >= MIN_INDEXABLE_JOB_FACTS;
 }
 
+/**
+ * A page carrying the posting's full text has substance of its own. Without
+ * it, a page earns indexing only by listing enough facts. `descriptions` is
+ * the set of job ids with published full text.
+ */
+export function hasIndexableJobPage(
+  job: PublishedJob,
+  descriptions: { has(id: string): boolean },
+): boolean {
+  return (job.id !== null && descriptions.has(job.id)) || isIndexableJob(job);
+}
+
 const JOBS_BY_SLUG = new Map(
   PUBLISHED_JOBS_SNAPSHOT.jobs.map((job) => [jobSlug(job), job]),
 );

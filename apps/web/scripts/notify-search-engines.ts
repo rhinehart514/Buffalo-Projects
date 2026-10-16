@@ -1,0 +1,158 @@
+#!/usr/bin/env tsx
+/**
+ * Tells search engines which public pages changed between two published
+ * states, so new and closed job pages do not wait for a sitemap crawl.
+ * Run it after the refreshed snapshot is live; the refresh does.
+ *
+ *   pnpm search:notify                 compare the working tree with the
+ *                                      previous committed jobs snapshot
+ *   pnpm search:notify --base=<ref>    compare with the data at any commit
+ *   pnpm search:notify --backfill      announce every current page once
+ *   pnpm search:notify --dry-run       print what would be sent; send nothing
+ *
+ * Google (Indexing API, job pages with JobPosting data only, at most 200 per
+ * run) needs GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64. IndexNow (Bing, Yandex
+ * and others) needs INDEXNOW_KEY, also set in the deployment so
+ * /indexnow-key.txt serves it. Without either, that engine is skipped. A
+ * failed notification is logged; the exit code is 0 unless the data could
+ * not be read.
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { z } from "zod";
+
+import { parseJobsSnapshot } from "../src/changes/jobs";
+import { EventsArtifactSchema } from "../src/events/schema";
+import { JobDescriptionsSchema } from "../src/jobs/descriptionsSchema";
+import { notifySearchEngines } from "../src/searchNotifications/notify";
+import {
+  EMPTY_SITE_STATE,
+  planSearchNotifications,
+  type PublishedSiteState,
+} from "../src/searchNotifications/plan";
+
+const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const JOBS_PATH = "src/data/jobs-snapshot.json";
+const DESCRIPTIONS_PATH = "src/data/job-descriptions.json";
+const EVENTS_PATH = "src/data/buffalo-events.json";
+
+function git(...args: string[]): string {
+  return execFileSync("git", args, {
+    cwd: appRoot,
+    encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
+  });
+}
+
+/** A file's text, or null when it does not exist in that state. */
+type Read = (path: string) => string | null;
+
+const readWorking: Read = (path) => {
+  const file = join(appRoot, path);
+  return existsSync(file) ? readFileSync(file, "utf8") : null;
+};
+
+function readCommitted(ref: string): Read {
+  return (path) =>
+    git("ls-tree", "--name-only", ref, "--", path).trim() === ""
+      ? null
+      : git("show", `${ref}:./${path}`);
+}
+
+const JsonTextSchema = z
+  .string()
+  .transform((text) => z.json().parse(JSON.parse(text)));
+
+/**
+ * A missing descriptions or events file (an old commit) reads as empty, but
+ * a present file that fails to parse stops the run: treating it as empty
+ * would announce every job page as deleted.
+ */
+function siteState(read: Read): PublishedSiteState {
+  const jobs = parseJobsSnapshot(JsonTextSchema.parse(read(JOBS_PATH)));
+  const descriptionsText = read(DESCRIPTIONS_PATH);
+  const eventsText = read(EVENTS_PATH);
+  const descriptions =
+    descriptionsText === null
+      ? []
+      : JobDescriptionsSchema.parse(JsonTextSchema.parse(descriptionsText))
+          .descriptions;
+  return {
+    jobs: {
+      ...jobs,
+      descriptions: new Map(descriptions.map(({ id, text }) => [id, text])),
+    },
+    events:
+      eventsText === null
+        ? null
+        : EventsArtifactSchema.parse(JsonTextSchema.parse(eventsText)),
+  };
+}
+
+/**
+ * The published state before the working tree's: HEAD when the snapshot has
+ * uncommitted changes, otherwise the commit before the snapshot last changed.
+ */
+function defaultBase(): string {
+  const dirty = git("status", "--porcelain", "--", JOBS_PATH).trim() !== "";
+  if (dirty) {
+    return "HEAD";
+  }
+  const last = git("log", "-1", "--format=%H", "HEAD", "--", JOBS_PATH).trim();
+  return `${last}~1`;
+}
+
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  const dryRun = args.includes("--dry-run");
+  const backfill = args.includes("--backfill");
+  const baseArgument = args
+    .find((argument) => argument.startsWith("--base="))
+    ?.slice("--base=".length);
+  const unknown = args.filter(
+    (argument) =>
+      argument !== "--dry-run" &&
+      argument !== "--backfill" &&
+      !argument.startsWith("--base="),
+  );
+  if (unknown.length > 0) {
+    console.error(`Unknown argument: ${unknown.join(" ")}`);
+    process.exitCode = 2;
+    return;
+  }
+
+  const base = backfill ? null : (baseArgument ?? defaultBase());
+  const before = base ? siteState(readCommitted(base)) : EMPTY_SITE_STATE;
+  const after = siteState(readWorking);
+  const plan = planSearchNotifications(before, after);
+
+  console.log(
+    `search notifications: ${base ? `base ${base} (${before.jobs.generatedAt})` : "backfill"} -> working tree (${after.jobs.generatedAt})`,
+  );
+  console.log(
+    `job pages with JobPosting data ${plan.counts.googleEligibleBefore} -> ${plan.counts.googleEligibleAfter}; indexable job pages ${plan.counts.indexableJobsBefore} -> ${plan.counts.indexableJobsAfter}`,
+  );
+  const byType = (type: string) =>
+    plan.google.notifications.filter((item) => item.type === type).length;
+  console.log(
+    `google: ${byType("URL_UPDATED")} URL_UPDATED, ${byType("URL_DELETED")} URL_DELETED, ${plan.google.deferred.length} deferred; indexnow: ${plan.indexNow.length} URLs`,
+  );
+
+  await notifySearchEngines(
+    plan,
+    { dryRun },
+    {
+      env: process.env,
+      fetch: (url, init) =>
+        fetch(url, { ...init, signal: AbortSignal.timeout(30_000) }),
+      fetchKeyFile: (url) =>
+        fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15_000) }),
+      log: (line) => console.log(line),
+    },
+  );
+}
+
+await main();

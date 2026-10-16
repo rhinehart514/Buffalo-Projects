@@ -6,7 +6,7 @@ import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 
 import { JobDescriptionsSchema } from "./descriptionsSchema";
-import { isIndexableJob } from "./publicIndex";
+import { hasIndexableJobPage } from "./publicIndex";
 import type { PublishedJob } from "./schema";
 
 import descriptionsJson from "@/data/job-descriptions.json";
@@ -48,15 +48,9 @@ export function descriptionHtml(markdown: string): string {
   return String(markdownToHtml.processSync(markdown));
 }
 
-/**
- * A page carrying the posting's full text has substance of its own. Without
- * it, a page earns indexing only by listing enough facts.
- */
+/** Whether the published job page may be indexed; see hasIndexableJobPage. */
 export function isIndexableJobPage(job: PublishedJob): boolean {
-  return (
-    (job.id !== null && PUBLISHED_JOB_DESCRIPTIONS.has(job.id)) ||
-    isIndexableJob(job)
-  );
+  return hasIndexableJobPage(job, PUBLISHED_JOB_DESCRIPTIONS);
 }
 
 /** The posting's full text as safe HTML, or null when the source sent none. */
