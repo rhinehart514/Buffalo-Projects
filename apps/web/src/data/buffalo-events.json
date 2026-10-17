@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-16T11:26:47.617Z",
+  "generatedAt": "2026-10-17T11:26:30.105Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -4144,102 +4144,6 @@
       "builderFit": 2.97
     },
     {
-      "id": "seas-dream-lab-from-parts-to-motion-what-you-need-to-build-a-2026-10-16",
-      "name": "SEAS DREAM Lab — From Parts to Motion — What You Need to Build a Desktop Robotic Arm",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-16 12:00 PM to 1:30 PM",
-      "host": "University at Buffalo",
-      "venue": "Bonner Hall - Room 118",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/seas-dream-lab--from-parts-to-motion--what-you-need-to-build-a-desktop-robotic-arm-1/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-16",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "making",
-        "probability": 0.91,
-        "quote": "This session breaks down the parts you need to build your own desktop arm: servos, controller, structure, power, and software."
-      },
-      "builderFit": 2.22
-    },
-    {
-      "id": "mdi-seminar-series-high-temperature-chemistry-of-aerospace-m-2026-10-16",
-      "name": "MDI Seminar Series — High-Temperature Chemistry of Aerospace Materials",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-16 1:00 PM to 2:00 PM",
-      "host": "University at Buffalo",
-      "venue": "Capen Hall",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/mdi-seminar-series--high-temperature-chemistry-of-aerospace-materials/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-16",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "technology",
-        "probability": 0.81,
-        "quote": "Engineering and Applied Sciences,  Science and Technology,  Academic"
-      },
-      "builderFit": 0.87
-    },
-    {
-      "id": "seas-dream-lab-introduction-to-fusion-360-and-3d-printing-2026-10-16",
-      "name": "SEAS DREAM Lab — Introduction to Fusion 360 and 3D Printing",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-16 3:00 PM to 4:30 PM",
-      "host": "University at Buffalo",
-      "venue": "Bonner Hall - Room 118",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/seas-dream-lab--introduction-to-fusion-360-and-3d-printing/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-16",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "making",
-        "probability": 0.95,
-        "quote": "Learn the basics of &lt;b&gt;Fusion 360&lt;b&gt;, design your own 3D models, and bring your ideas to life through &lt;b&gt;3D printing&lt;b&gt;!"
-      },
-      "builderFit": 2.25
-    },
-    {
-      "id": "behind-the-scenes-buffalo-film-tv-2026-10-16",
-      "name": "Behind the Scenes: Buffalo Film + TV",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-16 5:00 PM to 7:00 PM",
-      "host": "University at Buffalo",
-      "venue": "Center for the Arts Room B83,Student Union - Landmark Room 210",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/behind-the-scenes-buffalo-film--tv/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-16",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "careers",
-        "probability": 0.84,
-        "quote": "Personal and Professional Development"
-      },
-      "builderFit": 1.25
-    },
-    {
       "id": "wise-and-shine-finding-and-preparing-for-conferences-2026-10-20",
       "name": "WiSE and Shine: Finding and Preparing for Conferences",
       "eventFamily": "University at Buffalo events",
@@ -4310,30 +4214,6 @@
         "quote": null
       },
       "builderFit": 1.18
-    },
-    {
-      "id": "mae-seminar-series-nature-inspired-surface-engineering-from-2026-10-22",
-      "name": "MAE Seminar Series — Nature-Inspired Surface Engineering: From Micro/Nanostructures to Multifunctional Surfaces",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-22 3:30 PM to 4:30 PM",
-      "host": "University at Buffalo",
-      "venue": "Furnas Hall - Room 206",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/mae-seminar-series--nature-inspired-surface-engineering-from-micronanostructures-to-multifunctional-surfaces/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-22",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "technology",
-        "probability": 0.77,
-        "quote": "Engineering and Applied Sciences,  Science and Technology,  Academic"
-      },
-      "builderFit": 1.54
     },
     {
       "id": "bme-speaker-series-quantitative-mri-and-physics-informed-pan-2026-10-23",
@@ -4600,6 +4480,54 @@
       "builderFit": 1.91
     },
     {
+      "id": "wny-prosperity-fellowship-info-session-2026-11-12",
+      "name": "WNY Prosperity Fellowship Info Session",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-11-12 5:30 PM to 6:30 PM",
+      "host": "University at Buffalo",
+      "venue": "Online",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/wny-prosperity-fellowship-info-session/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-11-12",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "startups",
+        "probability": 0.93,
+        "quote": "Entrepreneurship and Commercialization"
+      },
+      "builderFit": 2.94
+    },
+    {
+      "id": "wny-prosperity-fellowship-info-session-2026-11-16",
+      "name": "WNY Prosperity Fellowship Info Session",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-11-16 4:30 PM to 5:30 PM",
+      "host": "University at Buffalo",
+      "venue": "Online",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/wny-prosperity-fellowship-info-session-1/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-11-16",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "startups",
+        "probability": 0.92,
+        "quote": "Entrepreneurship and Commercialization"
+      },
+      "builderFit": 2.93
+    },
+    {
       "id": "engaging-industry-ndas-and-mctas-2026-11-18",
       "name": "Engaging Industry: NDAs and MCTAs",
       "eventFamily": "University at Buffalo events",
@@ -4694,6 +4622,30 @@
         "quote": "AI Unleashed: Build a Custom AI Interview Simulator"
       },
       "builderFit": 1.92
+    },
+    {
+      "id": "wny-prosperity-fellowship-info-session-2026-12-03",
+      "name": "WNY Prosperity Fellowship Info Session",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-12-03 7:00 PM to 8:00 PM",
+      "host": "University at Buffalo",
+      "venue": "Online",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/wny-prosperity-fellowship-info-session-2/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-12-03",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "startups",
+        "probability": 0.93,
+        "quote": "Entrepreneurship and Commercialization"
+      },
+      "builderFit": 2.95
     },
     {
       "id": "bme-speaker-series-wearable-ultrasound-technology-2026-12-04",
