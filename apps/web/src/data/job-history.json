@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-17T11:17:12.747Z",
+  "updatedAt": "2026-10-18T11:17:16.925Z",
   "snapshots": [
     "2026-08-10T22:48:14.666Z",
     "2026-08-11T12:00:29.786Z",
@@ -43,7 +43,8 @@
     "2026-10-14T15:30:53.908Z",
     "2026-10-14T20:15:25.174Z",
     "2026-10-16T11:17:14.277Z",
-    "2026-10-17T11:17:12.747Z"
+    "2026-10-17T11:17:12.747Z",
+    "2026-10-18T11:17:16.925Z"
   ],
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
@@ -4819,7 +4820,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
-          "removedAt": null
+          "removedAt": "2026-10-18T11:17:16.925Z"
         }
       ]
     },
@@ -23359,7 +23360,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-18T11:17:16.925Z"
         }
       ]
     },
@@ -28415,7 +28416,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-18T11:17:16.925Z"
         }
       ]
     },
@@ -44051,7 +44052,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-16T15:26:42.611Z",
-          "removedAt": null
+          "removedAt": "2026-10-18T11:17:16.925Z"
         }
       ]
     },
@@ -62691,7 +62692,7 @@
       "sector": "professional_services",
       "workMode": "remote",
       "seniority": null,
-      "degree": null,
+      "degree": "required",
       "occupation": {
         "code": "43-3021.00",
         "title": "Billing and Posting Clerks"
@@ -62737,7 +62738,7 @@
       "sector": "professional_services",
       "workMode": "unknown",
       "seniority": "senior",
-      "degree": null,
+      "degree": "required",
       "occupation": {
         "code": "13-2011.00",
         "title": "Accountants and Auditors"
@@ -62768,7 +62769,7 @@
       "sector": "professional_services",
       "workMode": "unknown",
       "seniority": "senior",
-      "degree": null,
+      "degree": "required",
       "occupation": {
         "code": "13-2011.00",
         "title": "Accountants and Auditors"
@@ -62795,7 +62796,7 @@
       "sector": "professional_services",
       "workMode": "unknown",
       "seniority": null,
-      "degree": null,
+      "degree": "required",
       "occupation": null,
       "pay": {
         "min": 80000,
@@ -62819,7 +62820,7 @@
       "sector": "professional_services",
       "workMode": "unknown",
       "seniority": null,
-      "degree": null,
+      "degree": "required",
       "occupation": null,
       "pay": {
         "min": 80000,
@@ -62860,9 +62861,9 @@
       "title": "Seasonal Administrative Assistant",
       "regional": true,
       "sector": "professional_services",
-      "workMode": "unknown",
+      "workMode": "onsite",
       "seniority": null,
-      "degree": null,
+      "degree": "not_required",
       "occupation": {
         "code": "43-6014.00",
         "title": "Secretaries and Administrative Assistants, Except Legal, Medical, and Executive"
@@ -62889,7 +62890,7 @@
       "sector": "professional_services",
       "workMode": "unknown",
       "seniority": "senior",
-      "degree": null,
+      "degree": "required",
       "occupation": {
         "code": "13-2011.00",
         "title": "Accountants and Auditors"
@@ -62934,6 +62935,30 @@
         }
       ]
     },
+    "the-bonadio-group-www-bonadio-com-careers:20260207": {
+      "sourceId": "the-bonadio-group-www-bonadio-com-careers",
+      "employer": "The Bonadio Group",
+      "canonicalEmployer": "the bonadio group",
+      "title": "Tax Manager - High Net Worth",
+      "regional": true,
+      "sector": "professional_services",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 80000,
+        "max": 100000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-18T11:17:16.925Z",
+          "removedAt": null
+        }
+      ]
+    },
     "the-bonadio-group-www-bonadio-com-careers:20260240": {
       "sourceId": "the-bonadio-group-www-bonadio-com-careers",
       "employer": "The Bonadio Group",
@@ -62962,7 +62987,7 @@
       "sector": "professional_services",
       "workMode": "unknown",
       "seniority": null,
-      "degree": null,
+      "degree": "required",
       "occupation": null,
       "pay": {
         "min": 21,
@@ -62986,7 +63011,7 @@
       "sector": "professional_services",
       "workMode": "unknown",
       "seniority": null,
-      "degree": null,
+      "degree": "required",
       "occupation": null,
       "pay": {
         "min": 100000,
@@ -63001,7 +63026,7 @@
         }
       ]
     },
-    "the-bonadio-group-www-bonadio-com-careers:20260294": {
+    "the-bonadio-group-www-bonadio-com-careers:20260286": {
       "sourceId": "the-bonadio-group-www-bonadio-com-careers",
       "employer": "The Bonadio Group",
       "canonicalEmployer": "the bonadio group",
@@ -63010,7 +63035,53 @@
       "sector": "professional_services",
       "workMode": "unknown",
       "seniority": "executive",
-      "degree": null,
+      "degree": "required",
+      "occupation": {
+        "code": "11-3031.00",
+        "title": "Financial Managers"
+      },
+      "pay": {
+        "min": 105000,
+        "max": 135000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-18T11:17:16.925Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "the-bonadio-group-www-bonadio-com-careers:20260292": {
+      "sourceId": "the-bonadio-group-www-bonadio-com-careers",
+      "employer": "The Bonadio Group",
+      "canonicalEmployer": "the bonadio group",
+      "title": "Senior Consultant, Government & Municipality",
+      "regional": true,
+      "sector": "professional_services",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "required",
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-18T11:17:16.925Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "the-bonadio-group-www-bonadio-com-careers:20260294": {
+      "sourceId": "the-bonadio-group-www-bonadio-com-careers",
+      "employer": "The Bonadio Group",
+      "canonicalEmployer": "the bonadio group",
+      "title": "Director, Outsource Accounting and Finance",
+      "regional": true,
+      "sector": "professional_services",
+      "workMode": "hybrid",
+      "seniority": "executive",
+      "degree": "required",
       "occupation": {
         "code": "11-3031.00",
         "title": "Financial Managers"
@@ -64435,7 +64506,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-18T11:17:16.925Z"
         }
       ]
     },
@@ -64462,7 +64533,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-18T11:17:16.925Z"
         }
       ]
     },
@@ -77581,7 +77652,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-18T11:17:16.925Z"
         }
       ]
     },
@@ -77608,7 +77679,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-18T11:17:16.925Z"
         }
       ]
     },
@@ -82598,7 +82669,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-18T11:17:16.925Z"
         }
       ]
     },
@@ -82721,7 +82792,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-18T11:17:16.925Z"
         }
       ]
     },
@@ -83162,7 +83233,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-18T11:17:16.925Z"
         }
       ]
     },
@@ -83186,7 +83257,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-18T11:17:16.925Z"
         }
       ]
     },
@@ -83291,7 +83362,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-18T11:17:16.925Z"
         }
       ]
     },
@@ -83423,6 +83494,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298197": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Store Associate",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "53-7065.00",
+        "title": "Stockers and Order Fillers"
+      },
+      "pay": {
+        "min": 16.5,
+        "max": 17,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-18T11:17:16.925Z",
           "removedAt": null
         }
       ]
@@ -83627,6 +83725,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298754": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Overnight Baker",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "51-3011.00",
+        "title": "Bakers"
+      },
+      "pay": {
+        "min": 18,
+        "max": 18.5,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-18T11:17:16.925Z",
           "removedAt": null
         }
       ]

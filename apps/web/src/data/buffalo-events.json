@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T11:26:30.105Z",
+  "generatedAt": "2026-10-18T11:27:30.061Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -2890,6 +2890,25 @@
       "builderFit": 2.65
     },
     {
+      "id": "bpl-3d-printer-20261017",
+      "name": "3D Printer Certification Class",
+      "eventFamily": "Launch Pad 3D Printer Certification",
+      "type": "maker certification workshop",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-17 12:00 PM to 1:00 PM",
+      "host": "Buffalo and Erie County Public Library",
+      "venue": "Central Library West Room, 1 Lafayette Square Buffalo",
+      "audience": "makers students creative entrepreneurs and library patrons",
+      "sourceUrl": "https://buffalolib.libcal.com/event/16753340",
+      "imagePath": "/events/bpl-3d-printer-certification-2026.jpg",
+      "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
+      "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
+      "startDate": "2026-10-17",
+      "isRecurring": false,
+      "feedId": null,
+      "builderFit": 2.65
+    },
+    {
       "id": "wnylc-small-business-clinic-20260819",
       "name": "Small Business Legal Clinic",
       "eventFamily": "Small Business Legal Clinic",
@@ -4144,6 +4163,30 @@
       "builderFit": 2.97
     },
     {
+      "id": "cse-python-in-practice-tips-tools-techniques-2026-10-19",
+      "name": "CSE — Python In Practice: Tips, Tools & Techniques",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-19 5:00 PM to 7:30 PM",
+      "host": "University at Buffalo",
+      "venue": "Davis Hall",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/cse--python-in-practice-tips-tools--techniques/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-19",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "technology",
+        "probability": 0.93,
+        "quote": null
+      },
+      "builderFit": 2.02
+    },
+    {
       "id": "wise-and-shine-finding-and-preparing-for-conferences-2026-10-20",
       "name": "WiSE and Shine: Finding and Preparing for Conferences",
       "eventFamily": "University at Buffalo events",
@@ -4190,6 +4233,30 @@
         "quote": null
       },
       "builderFit": 1.5
+    },
+    {
+      "id": "cse-llms-ai-agents-2026-10-20",
+      "name": "CSE — LLMs & AI Agents",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-10-20 6:00 PM to 7:30 PM",
+      "host": "University at Buffalo",
+      "venue": "Davis Hall",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/cse--llms--ai-agents/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-10-20",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "technology",
+        "probability": 0.94,
+        "quote": null
+      },
+      "builderFit": 2.18
     },
     {
       "id": "wise-workshop-how-to-get-research-experience-2026-10-21",
@@ -4522,10 +4589,10 @@
       "feedId": "ub-calendar",
       "relevance": {
         "category": "startups",
-        "probability": 0.92,
+        "probability": 0.93,
         "quote": "Entrepreneurship and Commercialization"
       },
-      "builderFit": 2.93
+      "builderFit": 2.94
     },
     {
       "id": "engaging-industry-ndas-and-mctas-2026-11-18",
@@ -4645,7 +4712,7 @@
         "probability": 0.93,
         "quote": "Entrepreneurship and Commercialization"
       },
-      "builderFit": 2.95
+      "builderFit": 2.94
     },
     {
       "id": "bme-speaker-series-wearable-ultrasound-technology-2026-12-04",
@@ -4694,30 +4761,6 @@
         "quote": "UB Alumni Webinar: Get to Know the UB School of Management’s Center for Entrepreneurial Leadership"
       },
       "builderFit": 2.76
-    },
-    {
-      "id": "bpl-3d-printer-20261017",
-      "name": "3D Printer Certification Class",
-      "eventFamily": "Launch Pad 3D Printer Certification",
-      "type": "maker certification workshop",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-17 12:00 PM to 1:00 PM",
-      "host": "Buffalo and Erie County Public Library",
-      "venue": "West Room, Central Library",
-      "audience": "makers students creative entrepreneurs and library patrons",
-      "sourceUrl": "https://buffalolib.libcal.com/event/16753340",
-      "imagePath": "/events/bpl-3d-printer-certification-2026.jpg",
-      "imageAlt": "Launch Pad 3D printing certification artwork showing a printer at work",
-      "imageSourceUrl": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/376404/images/3D_Printing_Classes__Facebook_Post_.png",
-      "startDate": "2026-10-17",
-      "isRecurring": false,
-      "feedId": "libcal-buffalo-erie-library",
-      "relevance": {
-        "category": "making",
-        "probability": 0.91,
-        "quote": null
-      },
-      "builderFit": 2.93
     },
     {
       "id": "bpl-3d-printer-20261107",

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-17T11:26:30.105Z",
+  "updatedAt": "2026-10-18T11:27:30.061Z",
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -951,7 +951,7 @@
     },
     "43north-jobs-43north-org-jobs:4475483298": {
       "firstSeenAt": "2026-10-08T17:54:22.623Z",
-      "removedAt": null
+      "removedAt": "2026-10-18T11:17:16.925Z"
     },
     "43north-jobs-43north-org-jobs:4478": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -4207,7 +4207,7 @@
     },
     "independent-health-www-independenthealth-com-about-careers:r0012574": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-10-18T11:17:16.925Z"
     },
     "independent-health-www-independenthealth-com-about-careers:r0012578": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
@@ -5011,7 +5011,7 @@
     },
     "keybank-www-key-com-about-careers-html:r-42255": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
-      "removedAt": null
+      "removedAt": "2026-10-18T11:17:16.925Z"
     },
     "keybank-www-key-com-about-careers-html:r-42297": {
       "firstSeenAt": "2026-09-22T15:32:39.817Z",
@@ -7579,7 +7579,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19391": {
       "firstSeenAt": "2026-09-16T15:26:42.611Z",
-      "removedAt": null
+      "removedAt": "2026-10-18T11:17:16.925Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19403": {
       "firstSeenAt": "2026-08-12T12:01:58.186Z",
@@ -10801,6 +10801,10 @@
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
       "removedAt": null
     },
+    "the-bonadio-group-www-bonadio-com-careers:20260207": {
+      "firstSeenAt": "2026-10-18T11:17:16.925Z",
+      "removedAt": null
+    },
     "the-bonadio-group-www-bonadio-com-careers:20260240": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
       "removedAt": "2026-09-18T15:00:58.764Z"
@@ -10811,6 +10815,14 @@
     },
     "the-bonadio-group-www-bonadio-com-careers:20260263": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
+      "removedAt": null
+    },
+    "the-bonadio-group-www-bonadio-com-careers:20260286": {
+      "firstSeenAt": "2026-10-18T11:17:16.925Z",
+      "removedAt": null
+    },
+    "the-bonadio-group-www-bonadio-com-careers:20260292": {
+      "firstSeenAt": "2026-10-18T11:17:16.925Z",
       "removedAt": null
     },
     "the-bonadio-group-www-bonadio-com-careers:20260294": {
@@ -11047,11 +11059,11 @@
     },
     "tops-friendly-markets-www-topsmarkets-com-hiring:1420065600": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-10-18T11:17:16.925Z"
     },
     "tops-friendly-markets-www-topsmarkets-com-hiring:1420066900": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
-      "removedAt": null
+      "removedAt": "2026-10-18T11:17:16.925Z"
     },
     "tops-friendly-markets-www-topsmarkets-com-hiring:1420564100": {
       "firstSeenAt": "2026-09-25T16:59:39.720Z",
@@ -13611,11 +13623,11 @@
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65116": {
       "firstSeenAt": "2026-10-16T11:17:14.277Z",
-      "removedAt": null
+      "removedAt": "2026-10-18T11:17:16.925Z"
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65117": {
       "firstSeenAt": "2026-10-16T11:17:14.277Z",
-      "removedAt": null
+      "removedAt": "2026-10-18T11:17:16.925Z"
     },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65118": {
       "firstSeenAt": "2026-10-16T11:17:14.277Z",
@@ -14463,7 +14475,7 @@
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0291734": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
-      "removedAt": null
+      "removedAt": "2026-10-18T11:17:16.925Z"
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0294613": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
@@ -14483,7 +14495,7 @@
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0296038": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
-      "removedAt": null
+      "removedAt": "2026-10-18T11:17:16.925Z"
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0296170": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
@@ -14551,11 +14563,11 @@
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0297467": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
-      "removedAt": null
+      "removedAt": "2026-10-18T11:17:16.925Z"
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0297617": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
-      "removedAt": null
+      "removedAt": "2026-10-18T11:17:16.925Z"
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0297618": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
@@ -14571,7 +14583,7 @@
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0297655": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
-      "removedAt": null
+      "removedAt": "2026-10-18T11:17:16.925Z"
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0297692": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
@@ -14591,6 +14603,10 @@
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298119": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
+      "removedAt": null
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298197": {
+      "firstSeenAt": "2026-10-18T11:17:16.925Z",
       "removedAt": null
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298238": {
@@ -14623,6 +14639,10 @@
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298280": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
+      "removedAt": null
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298754": {
+      "firstSeenAt": "2026-10-18T11:17:16.925Z",
       "removedAt": null
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298759": {
@@ -15410,6 +15430,14 @@
     "collide-connect-celebrate-2026-10-08": {
       "firstSeenAt": "2026-09-25T17:06:39.573Z",
       "removedAt": "2026-10-09T17:39:07.050Z"
+    },
+    "cse-llms-ai-agents-2026-10-20": {
+      "firstSeenAt": "2026-10-18T11:27:30.061Z",
+      "removedAt": null
+    },
+    "cse-python-in-practice-tips-tools-techniques-2026-10-19": {
+      "firstSeenAt": "2026-10-18T11:27:30.061Z",
+      "removedAt": null
     },
     "cse-workshop-ai-tools-in-industry-modern-development-workflo-2026-10-06": {
       "firstSeenAt": "2026-10-06T17:27:24.889Z",
