@@ -1,34 +1,9 @@
 import { hasContent, type Digest } from "./digest";
-import { renderDigestEmail } from "./email";
+import { renderDigestEmail, type DigestLinks } from "./email";
+import { oneClickUnsubscribeHeaders, type Mailer } from "./mailer";
 import type { AlertsStore } from "./store";
 
 import { logger } from "@/utils/logger";
-
-export interface OutgoingEmail {
-  to: string;
-  subject: string;
-  text: string;
-  html: string;
-  headers: Record<string, string>;
-}
-
-/** The one thing delivery needs from a mail provider; tests pass a fake. */
-export interface Mailer {
-  send(email: OutgoingEmail): Promise<void>;
-}
-
-/** Production mail through the shared nodemailer transport. */
-export async function smtpMailer(): Promise<Mailer> {
-  if (!process.env["SMTP_USER"] || !process.env["SMTP_PASS"]) {
-    throw new Error("SMTP_USER and SMTP_PASS are required to send alerts.");
-  }
-  const { SMTP_FROM, transporter } = await import("@/services/emailTransport");
-  return {
-    async send(email) {
-      await transporter.sendMail({ from: SMTP_FROM, ...email });
-    },
-  };
-}
 
 /** Recipient as written to a dry-run artifact: enough to recognize, not to mail. */
 export function maskAddress(address: string): string {
@@ -74,7 +49,8 @@ export async function deliverDigests(input: {
   store: Pick<AlertsStore, "markChecked">;
   addresses: ReadonlyMap<string, string>;
   site: string;
-  unsubscribeUrl: (uid: string) => string;
+  /** Absolute unsubscribe and manage links for one recipient. */
+  links: (uid: string) => Omit<DigestLinks, "site">;
   mailer: Mailer | null;
 }): Promise<DeliveryReport> {
   const dryRun = input.mailer === null;
@@ -104,11 +80,8 @@ export async function deliverDigests(input: {
     } else if (!address) {
       report.noAddress += 1;
     } else {
-      const unsubscribe = input.unsubscribeUrl(digest.uid);
-      const email = renderDigestEmail(digest, {
-        site: input.site,
-        unsubscribe,
-      });
+      const links = input.links(digest.uid);
+      const email = renderDigestEmail(digest, { site: input.site, ...links });
       report.emails.push({
         uid: digest.uid,
         to: maskAddress(address),
@@ -121,10 +94,7 @@ export async function deliverDigests(input: {
           await input.mailer.send({
             to: address,
             ...email,
-            headers: {
-              "List-Unsubscribe": `<${unsubscribe}>`,
-              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-            },
+            headers: oneClickUnsubscribeHeaders(links.unsubscribe),
           });
           report.sent += 1;
         } catch (error) {

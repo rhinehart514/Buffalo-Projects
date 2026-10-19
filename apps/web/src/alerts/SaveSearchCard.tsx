@@ -3,7 +3,9 @@
 import Link from "next/link";
 
 import { AlertEmailVerification } from "./AlertEmailVerification";
+import type { requestEmailAlert } from "./client";
 import { MANAGE_ALERTS_PATH } from "./contracts";
+import { EmailAlertForm } from "./EmailAlertForm";
 import {
   saveSearchLabel,
   useSaveSearchDependencies,
@@ -20,14 +22,37 @@ export function SaveSearchCardContent({
   query,
   layers,
   sendVerification,
+  requestEmail,
   ...dependencies
 }: {
   query: string;
   layers: readonly PublicMapLayer[];
   sendVerification?: () => Promise<void>;
+  requestEmail?: typeof requestEmailAlert;
 } & SaveSearchDependencies) {
   const { outcome, save } = useSaveSearchState(query, layers, dependencies);
   const saved = outcome.status === "saved";
+  if (dependencies.signedOut) {
+    return (
+      <div className={styles["card"]}>
+        <span className={styles["icon"]} aria-hidden>
+          <BellSimple />
+        </span>
+        <span className={styles["body"]}>
+          <strong>Email me new matches</strong>
+          <span className={styles["meta"]}>
+            Get an email when a match for this search is posted.
+          </span>
+          <EmailAlertForm
+            query={query}
+            layers={layers}
+            onSignIn={() => void save({ toasts: false })}
+            {...(requestEmail ? { request: requestEmail } : {})}
+          />
+        </span>
+      </div>
+    );
+  }
   return (
     <div className={styles["card"]}>
       <span className={styles["icon"]} aria-hidden>

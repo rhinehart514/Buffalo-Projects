@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { deliverDigests, maskAddress, type Mailer } from "./deliver";
+import { deliverDigests, maskAddress } from "./deliver";
 import type { Digest } from "./digest";
 import { renderDigestEmail } from "./email";
+import type { Mailer } from "./mailer";
 import {
   createUnsubscribeToken,
   verifyUnsubscribeToken,
@@ -63,6 +64,7 @@ describe("renderDigestEmail", () => {
   const email = renderDigestEmail(withMatch, {
     site: SITE,
     unsubscribe: `${SITE}/api/alerts/unsubscribe/token`,
+    manage: `${SITE}/app/settings#alerts`,
   });
 
   it("uses fixed copy around published fields", () => {
@@ -91,7 +93,7 @@ describe("renderDigestEmail", () => {
     expect(
       renderDigestEmail(
         { ...withMatch, searches: [] },
-        { site: SITE, unsubscribe: "u" },
+        { site: SITE, unsubscribe: "u", manage: "m" },
       ).subject,
     ).toBe("An event you saved has changed");
   });
@@ -115,7 +117,10 @@ describe("deliverDigests", () => {
       store: { markChecked },
       addresses,
       site: SITE,
-      unsubscribeUrl: (uid) => `${SITE}/api/alerts/unsubscribe/${uid}-token`,
+      links: (uid) => ({
+        unsubscribe: `${SITE}/api/alerts/unsubscribe/${uid}-token`,
+        manage: `${SITE}/app/settings#alerts`,
+      }),
       mailer: {
         send: async (email) => {
           sent.push(email);
@@ -154,7 +159,7 @@ describe("deliverDigests", () => {
       store: { markChecked },
       addresses,
       site: SITE,
-      unsubscribeUrl: () => "u",
+      links: () => ({ unsubscribe: "u", manage: "m" }),
       mailer: { send: () => Promise.reject(new Error("smtp down")) },
     });
     expect(report).toMatchObject({ sent: 0, failed: 1 });
@@ -167,7 +172,10 @@ describe("deliverDigests", () => {
       store: { markChecked },
       addresses,
       site: SITE,
-      unsubscribeUrl: () => `${SITE}/api/alerts/unsubscribe/dry-run`,
+      links: () => ({
+        unsubscribe: `${SITE}/api/alerts/unsubscribe/dry-run`,
+        manage: `${SITE}/app/settings#alerts`,
+      }),
       mailer: null,
     });
     expect(report).toMatchObject({ dryRun: true, sent: 0, noAddress: 1 });

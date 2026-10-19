@@ -10,9 +10,13 @@
  *   pnpm alerts:digest --dry-run --subscribers=<file.json>
  *                                 sample subscribers instead of Firestore
  *
- * Sending needs FIREBASE_SERVICE_ACCOUNT_BASE64, SMTP_USER, SMTP_PASS, and
- * UNSUBSCRIBE_SECRET. TYPESAFE_API_KEY adds Jev's relevance judgment; without
- * it, only the typed filters' precise matches are sent.
+ * Recipients are Builders with saved searches (verified account address
+ * only) and email-only subscribers who confirmed from their inbox.
+ *
+ * Sending needs FIREBASE_SERVICE_ACCOUNT_BASE64, UNSUBSCRIBE_SECRET, and a
+ * mail provider: RESEND_API_KEY (primary; RESEND_FROM optional), or
+ * SMTP_USER with SMTP_PASS as the fallback. TYPESAFE_API_KEY adds Jev's relevance judgment; without it, only
+ * the typed filters' precise matches are sent.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -25,14 +29,16 @@ import {
   DIGEST_FREQUENCIES,
   type SavedSearch,
 } from "../src/alerts/contracts";
-import { deliverDigests, smtpMailer } from "../src/alerts/deliver";
+import { digestAudience } from "../src/alerts/audience";
+import { deliverDigests } from "../src/alerts/deliver";
 import {
   buildDigests,
   jevRelevanceJudge,
   jevReinterpreter,
 } from "../src/alerts/digest";
+import { firestoreEmailAlertsStore } from "../src/alerts/emailSubscriptionStore";
+import { configuredMailer, type Mailer } from "../src/alerts/mailer";
 import { firestoreAlertsStore, type Subscriber } from "../src/alerts/store";
-import { createUnsubscribeToken } from "../src/alerts/unsubscribeToken";
 import type { SavedEventAlert } from "../src/changes/alerts";
 import { FirstSeenLedgerSchema } from "../src/changes/firstSeen";
 import { buildLocalSearchIntent } from "../src/map/publicSearch";
@@ -161,12 +167,28 @@ async function main(): Promise<void> {
   const savedEventAlerts = readSavedEventAlerts();
   const projection = getBuffaloNowProjection(now.slice(0, 10), now);
 
+  let mailer: Mailer | null = null;
+  if (!dryRun) {
+    mailer = await configuredMailer();
+    if (!mailer) {
+      throw new Error(
+        "Set RESEND_API_KEY (or SMTP_USER and SMTP_PASS) to send alerts.",
+      );
+    }
+  }
+
   const { adminAuth, adminDb } = await import("../src/services/firebaseAdmin");
-  const store = firestoreAlertsStore(adminDb, adminAuth);
+  const site = getSiteUrl();
+  const audience = digestAudience({
+    builders: firestoreAlertsStore(adminDb, adminAuth),
+    email: firestoreEmailAlertsStore(adminDb),
+    site,
+    dryRun,
+  });
   const sample = samplePath ? readSamples(samplePath) : null;
   const subscribers =
     sample?.subscribers ??
-    (await store.loadSubscribers(
+    (await audience.loadSubscribers(
       savedEventAlerts.map((alert) => alert.savedItemId),
     ));
 
@@ -183,27 +205,20 @@ async function main(): Promise<void> {
   });
   if (!dryRun) {
     for (const { uid, search } of reinterpreted) {
-      await store.updateSearchIntent(
-        uid,
-        search.id,
-        search.intent,
-        search.mode,
-      );
+      await audience.updateSearchIntent(uid, search);
     }
   }
 
-  const site = getSiteUrl();
   const addresses =
     sample?.addresses ??
-    (await store.recipients(digests.map((digest) => digest.uid)));
+    (await audience.recipients(digests.map((digest) => digest.uid)));
   const report = await deliverDigests({
     digests,
-    store,
+    store: audience,
     addresses,
     site,
-    unsubscribeUrl: (uid) =>
-      `${site}/api/alerts/unsubscribe/${dryRun ? "dry-run" : createUnsubscribeToken(uid)}`,
-    mailer: dryRun ? null : await smtpMailer(),
+    links: audience.links,
+    mailer,
   });
 
   mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
