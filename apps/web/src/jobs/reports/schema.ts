@@ -47,7 +47,6 @@ export const JobReportInputSchema = z
     website: z.string().max(500).optional().default(""),
   })
   .strict();
-export type JobReportInput = z.infer<typeof JobReportInputSchema>;
 
 /** One stored report. `ipHash` is a keyed hash for abuse control, never the address. */
 export const JobReportRecordSchema = z.object({
@@ -67,7 +66,6 @@ export type JobReportRecord = z.infer<typeof JobReportRecordSchema>;
 export const JobReportListItemSchema = JobReportRecordSchema.omit({
   ipHash: true,
 }).extend({ id: z.string().min(1) });
-export type JobReportListItem = z.infer<typeof JobReportListItemSchema>;
 
 const reasonCounts = z.object(
   Object.fromEntries(

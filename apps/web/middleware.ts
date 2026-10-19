@@ -73,6 +73,16 @@ export function middleware(request: NextRequest) {
     );
   }
 
+  // The October 13 open house has passed; its links land on the weekly night.
+  // Answer 308 here: a page-level permanentRedirect streams behind the root
+  // loading boundary and returns 200, and framework config redirects are
+  // reserved against legacy-route sprawl by assert-launch-surface.mjs.
+  if (pathname === "/cohorts/october-13/open-house") {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/cohorts/october-13", request.url), 308),
+    );
+  }
+
   if (pathname === "/cohorts") {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/?cohorts=1", request.url), 307),

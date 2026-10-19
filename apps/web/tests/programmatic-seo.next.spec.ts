@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
 
+import { publishedJobCollections } from "./support/publishedJobCollections";
+
 const structuredDataSchema = z.object({
   "@graph": z.array(z.object({ "@type": z.string() })),
 });
@@ -73,12 +75,20 @@ test.describe("Buffalo jobs programmatic search pages", () => {
   test("a thin employer collection remains useful but is not indexed", async ({
     page,
   }) => {
-    await page.goto("/jobs/employer/sealing-devices", {
+    const thin = publishedJobCollections("employer").find(
+      (collection) => !collection.indexable,
+    );
+    expect(
+      thin,
+      "the published snapshot should have at least one employer below the indexing floor",
+    ).toBeDefined();
+
+    await page.goto(`/jobs/employer/${thin!.slug}`, {
       waitUntil: "domcontentloaded",
     });
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Jobs at Sealing Devices",
+      `Jobs at ${thin!.label}`,
     );
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",

@@ -83,6 +83,13 @@ describe("middleware", () => {
       ),
     ).toContain("/open-cohort");
   });
+  it("permanently redirects the past October 13 open house", () => {
+    const response = middleware(request("/cohorts/october-13/open-house"));
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe(
+      "https://buffaloprojects.com/cohorts/october-13",
+    );
+  });
   it("opens the current project creation dialog", () => {
     expect(
       middleware(request("/app/projects/new")).headers.get("location"),
