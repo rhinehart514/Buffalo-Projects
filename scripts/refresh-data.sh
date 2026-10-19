@@ -1,0 +1,272 @@
+#!/usr/bin/env bash
+# The daily jobs and events refresh. One entry for both runners:
+#   mac      scripts/refresh-data-local.sh (launchd) checks out main and runs this
+#   sandbox  /api/cron/refresh starts a Vercel Sandbox on main and runs this
+#
+# Run it from the root of a checkout it may reset: it moves to the latest main,
+# refreshes the snapshots, validates them, commits the five published files,
+# rebases and pushes to main (Vercel deploys main), waits until the public API
+# serves the new snapshot, sends saved-search digests, notifies search engines
+# and summarizes search demand.
+#
+# Guards (apps/web/src/ops/refreshRunner.ts): REFRESH_RUNNER must name this
+# runner, a Firestore lease stops overlapping runs, and a runner that the
+# production cron didn't schedule stands down. Each run writes
+# refreshRuns/<run id> and emails ADMIN_EMAILS when it fails.
+#
+# Environment: TYPESAFE_API_KEY, FIREBASE_SERVICE_ACCOUNT_BASE64 (refresh);
+# SMTP_*, UNSUBSCRIBE_SECRET, ADMIN_EMAILS (mail); GOOGLE_INDEXING_SERVICE_
+# ACCOUNT_BASE64, INDEXNOW_KEY (search engines); REFRESH_GITHUB_TOKEN (push
+# from a machine without git credentials); REFRESH_CALLBACK_URL and
+# REFRESH_CALLBACK_TOKEN (sandbox only: ask production to stop the VM).
+#
+# Usage: scripts/refresh-data.sh --runner=mac|sandbox [--accept-growth] [--no-push] [--force]
+set -euo pipefail
+
+# Everything runs inside a function: bash reads a script as it executes, and
+# the checkout below may rewrite this very file.
+refresh_main() {
+  RUNNER=""
+  ACCEPT_GROWTH=""
+  PUSH=1
+  FORCE=""
+  for arg in "$@"; do
+    case "$arg" in
+      --runner=*) RUNNER="${arg#--runner=}" ;;
+      --accept-growth) ACCEPT_GROWTH="--accept-growth" ;;
+      --no-push) PUSH=0 ;;
+      --force) FORCE="--force" ;;
+      *) echo "Unknown argument: $arg" >&2; exit 2 ;;
+    esac
+  done
+  if [[ "$RUNNER" != mac && "$RUNNER" != sandbox ]]; then
+    echo "--runner=mac or --runner=sandbox is required" >&2
+    exit 2
+  fi
+
+  REPO_URL="${BUFFALO_REPO_URL:-https://github.com/rhinehart514/Buffalo-Projects.git}"
+  SITE="https://buffaloprojects.com"
+  RUN_ID="${REFRESH_RUN_ID:-$RUNNER-$(date -u +%Y%m%dT%H%M%SZ)}"
+  REPO_ROOT="$(pwd)"
+  if [[ -z "${REFRESH_LOG_FILE:-}" ]]; then
+    REFRESH_LOG_FILE="${TMPDIR:-/tmp}/refresh-$RUN_ID.log"
+    exec > >(tee -a "$REFRESH_LOG_FILE") 2>&1
+  fi
+  ACQUIRED=0
+  SUMMARY=""
+  JOBS=skipped
+  EVENTS=skipped
+  PUBLIC=skipped
+  CHANGED=0
+  trap on_exit EXIT
+
+  if [[ "$RUNNER" == sandbox ]]; then
+    step "Prepare the sandbox"
+    ensure_tool jq
+    if ! command -v pnpm >/dev/null 2>&1; then
+      sudo -n corepack enable >/dev/null 2>&1 || sudo -n npm install -g --silent pnpm@10
+    fi
+  fi
+  if [[ -n "${REFRESH_GITHUB_TOKEN:-}" ]]; then
+    # Supply the token to this checkout's git on demand, so it never lands in a
+    # remote URL, a log, or anyone's global config.
+    # shellcheck disable=SC2016
+    git config credential.https://github.com.helper \
+      '!f() { test "$1" = get && echo username=x-access-token && echo "password=$REFRESH_GITHUB_TOKEN"; }; f'
+  fi
+  git config user.email >/dev/null 2>&1 || git config user.email "refresh@buffaloprojects.com"
+  git config user.name >/dev/null 2>&1 || git config user.name "Buffalo Projects refresh"
+
+  step "Checkout main"
+  # Recent history is enough to rebase onto main; the full history is several GB.
+  git remote set-url origin "$REPO_URL" 2>/dev/null || git remote add origin "$REPO_URL"
+  fetch_main
+  git checkout --quiet -B main origin/main
+  git reset --quiet --hard origin/main
+  git clean -fdq -e apps/web/.cache -e node_modules
+
+  step "Install and build packages"
+  corepack enable >/dev/null 2>&1 || true
+  pnpm install --frozen-lockfile --silent
+  pnpm -r --filter "./packages/**" build
+
+  step "Take the refresh lease ($RUN_ID)"
+  local acquire_status=0
+  run_bookkeeping acquire "--runner=$RUNNER" "--run-id=$RUN_ID" $FORCE || acquire_status=$?
+  if [[ "$acquire_status" == 3 ]]; then
+    SUMMARY="stood down"
+    exit 0
+  elif [[ "$acquire_status" != 0 ]]; then
+    echo "Could not take the refresh lease; stopping so two runs can't overlap."
+    exit 1
+  fi
+  ACQUIRED=1
+
+  JOBS=success
+  EVENTS=success
+  step "Refresh jobs"
+  pnpm --filter @buffalo/web jobs:refresh $ACCEPT_GROWTH || JOBS=failure
+  step "Refresh events"
+  pnpm --filter @buffalo/web events:refresh || EVENTS=failure
+
+  step "Record changes and validate"
+  pnpm --filter @buffalo/web data:changes
+  pnpm --filter @buffalo/web exec vitest run job events changes
+  pnpm --filter @buffalo/web jobs:eval
+  pnpm --filter @buffalo/web typecheck
+  pnpm --filter @buffalo/web typecheck:jobs
+
+  step "Triage sources"
+  if pnpm --filter @buffalo/web data:triage; then
+    local report=apps/web/artifacts/data-triage.json
+    if [[ -f "$report" && "$(jq '.attentionCount' "$report")" -gt 0 ]] && command -v gh >/dev/null 2>&1; then
+      local issue
+      issue="$(gh issue list --label data-triage --state open --json number --jq '.[0].number' 2>/dev/null || true)"
+      if [[ -n "$issue" ]]; then
+        gh issue edit "$issue" --body-file apps/web/artifacts/data-triage.md || true
+      else
+        gh issue create --title "Data sources need attention" --label data-triage \
+          --body-file apps/web/artifacts/data-triage.md || true
+      fi
+    fi
+  fi
+  if [[ -n "${REFRESH_ARTIFACT_DIR:-}" ]]; then
+    cp apps/web/artifacts/*.json apps/web/artifacts/*.md "$REFRESH_ARTIFACT_DIR/" 2>/dev/null || true
+  fi
+
+  step "Commit validated snapshots"
+  local published=(
+    apps/web/src/data/jobs-snapshot.json
+    apps/web/src/data/job-descriptions.json
+    apps/web/src/data/buffalo-events.json
+    apps/web/src/data/first-seen.json
+    apps/web/src/data/job-history.json
+  )
+  git add -- "${published[@]}"
+  if git diff --cached --quiet; then
+    echo "The validated snapshots are unchanged."
+  else
+    local unexpected
+    unexpected="$(git diff --cached --name-only | grep -vxF "${published[@]/#/-e}" || true)"
+    if [[ -n "$unexpected" ]]; then
+      echo "Refusing to commit unexpected generated paths:"
+      echo "$unexpected"
+      SUMMARY="unexpected generated files"
+      exit 1
+    fi
+    # Validation already ran above, so skip the repository-wide hooks.
+    git commit --quiet --no-verify -m "chore(data): refresh jobs and events snapshots"
+    CHANGED=1
+    if [[ "$PUSH" == 1 ]]; then
+      # Drop generated files we don't publish, then replay the data commit on
+      # the latest main; the snapshot files are ours alone.
+      git reset --quiet --hard HEAD
+      fetch_main
+      git rebase --quiet origin/main
+      git push --quiet --no-verify origin HEAD:main
+    fi
+  fi
+
+  if [[ "$CHANGED" == 1 && "$PUSH" == 1 ]]; then
+    step "Wait for Vercel to serve the new snapshot"
+    local expected api=""
+    expected="$(jq -r '.generatedAt' apps/web/src/data/jobs-snapshot.json)"
+    PUBLIC=failure
+    for _ in $(seq 1 60); do
+      api="$(curl -fsS --max-time 15 "$SITE/api/jobs?limit=1" | jq -r '.coverage.snapshotGeneratedAt // empty' || true)"
+      if [[ "$api" == "$expected" ]]; then
+        PUBLIC=success
+        break
+      fi
+      sleep 20
+    done
+    echo "Expected $expected; public API serves ${api:-nothing}"
+
+    step "Send saved-search digests"
+    export NEXT_PUBLIC_SITE_URL="$SITE"
+    if [[ -n "${SMTP_USER:-}" && -n "${UNSUBSCRIBE_SECRET:-}" ]]; then
+      pnpm --filter @buffalo/web alerts:digest || true
+    else
+      echo "No mail credentials; rendering the digest without sending."
+      pnpm --filter @buffalo/web alerts:digest --dry-run || true
+    fi
+  fi
+
+  if [[ "$PUBLIC" == success ]]; then
+    # Only once the new pages are live, or crawlers fetch the old ones. HEAD~1
+    # is what main served before this data commit. Never fails the refresh.
+    step "Notify search engines"
+    pnpm --filter @buffalo/web search:notify --base=HEAD~1 ||
+      echo "Search engine notification failed; the sitemap still lists every page."
+  fi
+
+  step "Summarize search demand"
+  pnpm --filter @buffalo/web data:demand || true
+
+  SUMMARY="jobs $JOBS, events $EVENTS, changed $CHANGED, live $PUBLIC"
+  step "Done: $SUMMARY"
+  if [[ "$JOBS" == failure || "$EVENTS" == failure || "$PUBLIC" == failure ]]; then
+    exit 1
+  fi
+}
+
+step() { printf '\n== %s (%s)\n' "$1" "$(date +%H:%M:%S)"; }
+
+notify() {
+  command -v osascript >/dev/null 2>&1 || return 0
+  osascript -e "display notification \"$1\" with title \"Buffalo Projects refresh\"" >/dev/null 2>&1 || true
+}
+
+ensure_tool() {
+  command -v "$1" >/dev/null 2>&1 && return 0
+  if command -v apt-get >/dev/null 2>&1; then
+    sudo -n apt-get update -qq && sudo -n apt-get install -y -qq "$1"
+  elif command -v dnf >/dev/null 2>&1; then
+    sudo -n dnf install -y -q "$1"
+  else
+    echo "Missing $1 and no package manager to install it." >&2
+    return 1
+  fi
+}
+
+fetch_main() {
+  git fetch --quiet --depth 50 origin "+refs/heads/main:refs/remotes/origin/main"
+}
+
+# The run bookkeeping CLI; called directly so its stand-down exit code survives.
+run_bookkeeping() {
+  (cd "$REPO_ROOT/apps/web" && ./node_modules/.bin/tsx scripts/refresh-run.ts "$@")
+}
+
+on_exit() {
+  local code=$?
+  trap - EXIT
+  set +e
+  if [[ "$code" != 0 && -z "$SUMMARY" ]]; then
+    SUMMARY="stopped with exit $code; jobs $JOBS, events $EVENTS, changed $CHANGED, live $PUBLIC"
+  fi
+  if [[ "$ACQUIRED" == 1 ]]; then
+    local status=success
+    [[ "$code" != 0 ]] && status=failure
+    local unpublished=""
+    [[ "$PUSH" == 0 ]] && unpublished="--unpublished"
+    run_bookkeeping finish "--runner=$RUNNER" "--run-id=$RUN_ID" "--status=$status" \
+      "--summary=$SUMMARY" "--log=$REFRESH_LOG_FILE" $unpublished ||
+      echo "Could not record the run; the lease expires on its own."
+  fi
+  if [[ "$code" != 0 ]]; then
+    notify "Refresh needs attention: $SUMMARY. Log: $REFRESH_LOG_FILE"
+  elif [[ "$SUMMARY" != "stood down" ]]; then
+    notify "Refresh done: $SUMMARY"
+  fi
+  if [[ -n "${REFRESH_CALLBACK_URL:-}" && -n "${REFRESH_CALLBACK_TOKEN:-}" ]]; then
+    # Last step: production stops this VM, so nothing after this runs.
+    jq -cn --arg runId "$RUN_ID" --arg token "$REFRESH_CALLBACK_TOKEN" '{runId: $runId, token: $token}' |
+      curl -fsS --max-time 30 -X POST -H 'Content-Type: application/json' --data-binary @- \
+        "$REFRESH_CALLBACK_URL" >/dev/null ||
+      echo "Stop callback failed; the sandbox stops at its session timeout."
+  fi
+  exit "$code"
+}
+
+refresh_main "$@"; exit $?
