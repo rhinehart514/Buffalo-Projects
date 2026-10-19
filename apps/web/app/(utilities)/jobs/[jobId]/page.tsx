@@ -6,6 +6,8 @@ import { SourceConfirmationLine } from "../_components/JobTrust";
 import { sourceImageFor } from "../source-image";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
+import { jobListedAtSourceStart } from "@/changes/jobHistoryLedger";
+import { buffaloDaysSince } from "@/changes/listingTenure";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
@@ -14,8 +16,14 @@ import {
   findComposedOrganization,
 } from "@/composition/runtime";
 import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
+import { jobOccupation } from "@/jobs/facts";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
 import { isAlwaysHiring } from "@/jobs/listingTrust";
+import { ONET_ATTRIBUTION } from "@/jobs/occupations";
+import {
+  postingSkillGroups,
+  type SkillRequirement,
+} from "@/jobs/postingSkills";
 import {
   collectionSlug,
   employerName,
@@ -39,7 +47,7 @@ import {
   organizationPageUrl,
 } from "@/organizations/search";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
-import { formatBuffaloDate } from "@/time/buffaloDate";
+import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
 
@@ -52,6 +60,53 @@ interface Props {
 
 function formatDate(value: string | null): string {
   return value ? formatBuffaloDate(value) : "Not listed";
+}
+
+/** "October 2, 2026 · 17 days ago": our first sighting, never the employer's post date. */
+function firstSeenLabel(firstSeenAt: string): string {
+  const days = buffaloDaysSince(firstSeenAt, todayIso());
+  const ago = days === 0 ? "today" : `${days} day${days === 1 ? "" : "s"} ago`;
+  return `${formatBuffaloDate(firstSeenAt)} · ${ago}`;
+}
+
+const REQUIREMENT_HEADINGS: Record<SkillRequirement, string> = {
+  required: "Required",
+  preferred: "Preferred",
+  mentioned: "Mentioned",
+};
+
+/** The skills the posting names, each beside the words it was read from. */
+function PostingSkills({
+  skills,
+}: {
+  skills: Parameters<typeof postingSkillGroups>[0];
+}) {
+  const groups = postingSkillGroups(skills);
+  if (groups.length === 0) {
+    return null;
+  }
+  return (
+    <div className={styles["description"]}>
+      <h3 className={styles["descriptionTitle"]}>Skills in the posting</h3>
+      <p className={styles["skillsLead"]}>
+        Each skill is quoted from the posting. A model sorted them into
+        required, preferred, and mentioned; the quote is the evidence.
+      </p>
+      {groups.map((group) => (
+        <section key={group.requirement} className={styles["skillGroup"]}>
+          <h4>{REQUIREMENT_HEADINGS[group.requirement]}</h4>
+          <ul>
+            {group.quotes.map(({ quote, labels }) => (
+              <li key={quote}>
+                <strong>{labels.join(", ")}</strong>
+                <blockquote>“{quote}”</blockquote>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
 }
 
 function hostname(url: string): string {
@@ -227,6 +282,8 @@ export default async function JobDetailPage({ params }: Props) {
   const confirmation = jobSourceConfirmation(record, PUBLISHED_JOBS_SNAPSHOT);
   const pay = employerStatedPay(record);
   const alwaysHiring = isAlwaysHiring(record.postedAt, generatedAt);
+  const occupation = jobOccupation(record);
+  const sourceStart = jobListedAtSourceStart(record);
   const facts = [
     ["Employer", employer],
     ["Location", compiledJob.location],
@@ -245,10 +302,13 @@ export default async function JobDetailPage({ params }: Props) {
       ? []
       : ([["Level", compiledJob.seniority]] as const)),
     ["Sector", compiledJob.sector],
+    ...(occupation
+      ? ([["Occupation (O*NET)", `${occupation.title} (classified)`]] as const)
+      : []),
     ["Posted by employer", formatDate(record.postedAt)],
     [
-      "On Buffalo Projects since",
-      formatDate(jobFirstSeenAt(record, generatedAt)),
+      "First seen on Buffalo Projects",
+      firstSeenLabel(jobFirstSeenAt(record, generatedAt)),
     ],
     ["Deadline", formatDate(compiledJob.deadline)],
   ] as const;
@@ -286,12 +346,20 @@ export default async function JobDetailPage({ params }: Props) {
         title: "About this role",
         lead: "Details from the published listing. Values marked classified were read by a model with high confidence, not quoted from the posting.",
         facts,
-        details: descriptionHtml ? (
-          <div className={styles["description"]}>
-            <h3 className={styles["descriptionTitle"]}>Full description</h3>
-            <div dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
-          </div>
-        ) : null,
+        details: (
+          <>
+            <PostingSkills skills={record.facts.skills} />
+            {descriptionHtml ? (
+              <div className={styles["description"]}>
+                <h3 className={styles["descriptionTitle"]}>Full description</h3>
+                <div dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+              </div>
+            ) : null}
+            {occupation ? (
+              <p className={styles["attribution"]}>{ONET_ATTRIBUTION}</p>
+            ) : null}
+          </>
+        ),
         notices: [
           ...(alwaysHiring
             ? [
@@ -299,6 +367,15 @@ export default async function JobDetailPage({ params }: Props) {
                   <strong>Always hiring:</strong> the employer posted this more
                   than 180 days ago and still lists it. Some roles stay open
                   year-round. Check the details on the employer’s site.
+                </span>,
+              ]
+            : []),
+          ...(sourceStart
+            ? [
+                <span key="source-start">
+                  <strong>May have been open longer:</strong> the listing was
+                  already up when Buffalo Projects first read its source, on{" "}
+                  {formatBuffaloDate(sourceStart)}.
                 </span>,
               ]
             : []),

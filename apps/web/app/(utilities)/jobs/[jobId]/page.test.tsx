@@ -3,6 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import JobDetailPage, { generateMetadata, generateStaticParams } from "./page";
 
+import { JobHistorySchema } from "@/changes/jobHistory";
+import { jobKey } from "@/changes/jobs";
+import { listedAtSourceStart } from "@/changes/listingTenure";
+import historyJson from "@/data/job-history.json";
 import { MAX_JOB_EVIDENCE_AGE_MS } from "@/jobs/activeEvidence";
 import { findKnownJob, getKnownJobSlugs, jobSlug } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
@@ -117,7 +121,12 @@ describe("Job detail evidence", () => {
     );
 
     expect(screen.getByText("Pay not posted by employer")).toBeInTheDocument();
-    expect(screen.getByText("On Buffalo Projects since")).toBeInTheDocument();
+    expect(
+      screen.getByText("First seen on Buffalo Projects"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("On Buffalo Projects since"),
+    ).not.toBeInTheDocument();
     expect(screen.getByText("Posted by employer")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Something wrong?" }),
@@ -136,6 +145,88 @@ describe("Job detail evidence", () => {
     )) {
       expect(script.textContent).not.toContain("/go/");
     }
+  });
+
+  it("quotes the posting's skills and names its O*NET occupation with credit", async () => {
+    const job = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+      (candidate) =>
+        candidate.facts.skills.some(
+          (skill) => skill.requirement === "required",
+        ) &&
+        candidate.classified.occupation?.value &&
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+    );
+    if (!job) {
+      throw new Error("Expected an opening with skills and an occupation");
+    }
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(SNAPSHOT_AT);
+
+    render(
+      await JobDetailPage({ params: Promise.resolve({ jobId: jobSlug(job) }) }),
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "Skills in the posting" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Required" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Occupation (O*NET)")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        `${job.classified.occupation!.value!.title} (classified)`,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Includes information from the O\*NET/),
+    ).toBeInTheDocument();
+  });
+
+  it("shows no skills, occupation, or credit when the posting has none", async () => {
+    const job = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+      (candidate) =>
+        candidate.facts.skills.length === 0 &&
+        !candidate.classified.occupation?.value &&
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+    );
+    if (!job) {
+      throw new Error("Expected an opening without skills or an occupation");
+    }
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(SNAPSHOT_AT);
+
+    render(
+      await JobDetailPage({ params: Promise.resolve({ jobId: jobSlug(job) }) }),
+    );
+
+    expect(screen.queryByText("Skills in the posting")).not.toBeInTheDocument();
+    expect(screen.queryByText("Occupation (O*NET)")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Includes information from the O\*NET/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("says a listing may be older when it was up before its source was read", async () => {
+    const history = JobHistorySchema.parse(historyJson);
+    const job = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+      (candidate) =>
+        listedAtSourceStart(history, jobKey(candidate)) !== null &&
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+    );
+    if (!job) {
+      throw new Error(
+        "Expected an opening listed when its source was first read",
+      );
+    }
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(SNAPSHOT_AT);
+
+    render(
+      await JobDetailPage({ params: Promise.resolve({ jobId: jobSlug(job) }) }),
+    );
+
+    expect(screen.getByText("May have been open longer:")).toBeInTheDocument();
   });
 
   it("reports quoted description pay instead of claiming none", async () => {
