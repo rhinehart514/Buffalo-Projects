@@ -8,10 +8,25 @@ import {
   MEETUP_HOSTS,
   type EventFeed,
 } from "./feeds";
-import { emptyFeedResult, parseIcsFeed, type FeedParseResult } from "./ics";
+import {
+  emptyFeedResult,
+  isMeetupFeed,
+  parseIcsFeed,
+  type FeedParseResult,
+  type StatedLocation,
+} from "./ics";
 import { hasJsonLdEvents, parseJsonLdEvents } from "./jsonLd";
+import {
+  LUMA_MAX_PAGES,
+  lumaCalendarId,
+  LumaItemsPageSchema,
+  lumaItemsUrl,
+  lumaLocations,
+} from "./luma";
+import { fillMeetupVenues, type MeetupVenueStats } from "./meetupVenues";
 import { readPageEvents } from "./pageEvents";
 import type { EventSourcePreview } from "./sourceContracts";
+import type { SourcePageReader } from "./sourcePage";
 import { parseSquarespaceEvents } from "./squarespace";
 
 import { fetchTextWithStatus } from "@/jobs/collectors/http";
@@ -33,6 +48,17 @@ export interface EventReaderOptions {
   run?: JevRunner | null;
   cache?: ExtractionCache;
   stats?: JevStats;
+  /**
+   * The refresh reads past the calendar export: Luma's item list for each
+   * event's location type and address, and each Meetup event page for its
+   * venue. Absent (previews, tests of the parser alone) skips both.
+   */
+  enrich?: {
+    pages: SourcePageReader;
+    meetup?: MeetupVenueStats;
+    /** Luma calendars whose item list could not be read, with the reason. */
+    lumaFailures?: string[];
+  };
 }
 
 export interface FeedReadResult {
@@ -77,6 +103,46 @@ async function fetchText(
   return response.text;
 }
 
+/**
+ * Luma's own location for every upcoming item on the feed's calendar. A
+ * failed read leaves the ICS reading in place (a link with coordinates is in
+ * person, "Venue on Luma"); it never fails the feed.
+ */
+async function readLumaLocations(
+  feed: EventFeed,
+  options: EventReaderOptions,
+): Promise<Map<string, StatedLocation> | undefined> {
+  const calendarId = lumaCalendarId(feed);
+  if (!calendarId) {
+    return undefined;
+  }
+  const pages: unknown[] = [];
+  let cursor: string | undefined;
+  try {
+    for (let index = 0; index < LUMA_MAX_PAGES; index += 1) {
+      const page: unknown = JSON.parse(
+        await fetchText(
+          lumaItemsUrl(calendarId, cursor),
+          LUMA_HOSTS,
+          "application/json",
+          options,
+        ),
+      );
+      pages.push(page);
+      const parsed = LumaItemsPageSchema.safeParse(page);
+      cursor = parsed.success ? parsed.data.next_cursor : undefined;
+      if (!parsed.success || !parsed.data.has_more || !cursor) {
+        break;
+      }
+    }
+  } catch (error) {
+    options.enrich?.lumaFailures?.push(
+      `${feed.id}: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+  return lumaLocations(pages);
+}
+
 function acceptFor(format: EventFeed["format"]): string {
   return format === "ics" ? "text/calendar, */*;q=0.1" : "text/html";
 }
@@ -96,7 +162,18 @@ export async function readEventFeed(
       options,
     ));
   if (feed.format === "ics") {
-    return { result: parseIcsFeed(text, feed, options.now), page: null };
+    const locations = options.enrich
+      ? await readLumaLocations(feed, options)
+      : undefined;
+    const result = parseIcsFeed(text, feed, options.now, { locations });
+    if (options.enrich && isMeetupFeed(feed)) {
+      await fillMeetupVenues(
+        result,
+        options.enrich.pages,
+        options.enrich.meetup,
+      );
+    }
+    return { result, page: null };
   }
   if (feed.format === "squarespace") {
     return {

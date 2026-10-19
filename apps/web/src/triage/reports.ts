@@ -33,6 +33,22 @@ export const EventsRefreshReportSchema = z.object({
       reason: z.string().nullable(),
     }),
   ),
+  /** The hand-curated re-check; absent in reports from before 2026-10-19. */
+  curatedChecks: z
+    .object({
+      flagged: z.array(
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          sourceUrl: z.string(),
+          flags: z.array(z.object({ kind: z.string(), detail: z.string() })),
+          action: z.enum(["hidden", "kept"]),
+          heldBack: z.string().nullable(),
+          checkedAt: z.string().nullable(),
+        }),
+      ),
+    })
+    .optional(),
 });
 
 export type JobsRefreshReport = z.infer<typeof JobsRefreshReportSchema>;
@@ -107,6 +123,36 @@ export function selectTriageCases(
         failureText: [...(run.reason ? [run.reason] : []), ...run.rejected],
       });
     }
+  }
+  // Hand-curated rows whose cited page disagreed or could not be read. A
+  // hidden row is "failed" (a person confirms the removal), a date or venue
+  // mismatch is "partial" (the public row may be wrong), and an unreadable
+  // page or a held-back removal is "retained" (still shown as before).
+  for (const check of events?.curatedChecks?.flagged ?? []) {
+    const mismatch = check.flags.some((flag) =>
+      /mismatch|not-found/.test(flag.kind),
+    );
+    cases.push({
+      pipeline: "events",
+      sourceId: check.id,
+      organization: check.name,
+      collector: "curated-check",
+      status:
+        check.action === "hidden"
+          ? "failed"
+          : mismatch
+            ? "partial"
+            : "retained",
+      observed: 1,
+      published: check.action === "hidden" ? 0 : 1,
+      previous: null,
+      lastSuccessfulAt: check.checkedAt,
+      failureText: [
+        ...check.flags.map((flag) => `${flag.kind}: ${flag.detail}`),
+        ...(check.heldBack ? [check.heldBack] : []),
+        `source: ${check.sourceUrl}`,
+      ],
+    });
   }
   return cases.sort(
     (left, right) =>

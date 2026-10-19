@@ -1,0 +1,39 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Luma//TechBuffalo//EN
+X-WR-CALNAME:TechBuffalo
+X-WR-CALDESC:Luma Calendar
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+DTSTART:20261110T133000Z
+DTEND:20261110T220000Z
+DTSTAMP:20261019T164756Z
+ORGANIZER;CN="TechNYC":MAILTO:calendar-invite@lu.ma
+UID:evt-WI1jnaBc3iZF4rc@events.lu.ma
+SUMMARY:Buffalo Build Day
+DESCRIPTION:Get up-to-date information at: https://luma.com/8keimn1y\n\nAd
+ dress:\nCheck event page for more details.\n\nHosted by TechNYC & TechBuff
+ alo
+LOCATION:https://luma.com/event/evt-WI1jnaBc3iZF4rc
+GEO:42.87832957969444;-78.87717778868767
+SEQUENCE:214591676
+STATUS:TENTATIVE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261112T223000Z
+DTEND:20261113T003000Z
+DTSTAMP:20261019T164756Z
+ORGANIZER;CN="TechBuffalo":MAILTO:calendar-invite@lu.ma
+UID:calev-mctllpOb8Wwdfao@events.lu.ma
+SUMMARY:Women in Tech Meetup
+DESCRIPTION:Find more information on https://luma.com/TechBuffalo
+LOCATION:https://mms.thewitnetwork.com/Calendar/moreinfo.php?org_id=WITN&e
+ ventid=225576
+GEO:42.8911391;-78.8769609
+SEQUENCE:214591676
+STATUS:TENTATIVE
+END:VEVENT
+END:VCALENDAR
