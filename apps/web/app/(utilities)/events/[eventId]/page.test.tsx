@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import EventDetailPage from "./page";
@@ -87,5 +87,50 @@ describe("event detail page", () => {
     await renderPage();
     expect(document.body).toHaveTextContent(/\. Online\./u);
     expect(document.body).not.toHaveTextContent("Hosted at Zoom");
+  });
+
+  function withRecord(fields: {
+    sourceCheckedAt?: string;
+    feedId: string | null;
+  }) {
+    const base = runtime.findComposedEvent(eventId)!;
+    vi.mocked(runtime.findComposedEvent).mockReturnValue({
+      ...base,
+      record: { ...base.record, ...fields },
+    });
+  }
+
+  function lastChecked() {
+    return screen.getByText("Last checked").nextElementSibling?.textContent;
+  }
+
+  it("shows when the organizer's feed was last read", async () => {
+    relevance = undefined;
+    withRecord({ sourceCheckedAt: "2026-09-24T15:05:00.000Z", feedId: "feed" });
+    await renderPage();
+    expect(lastChecked()).toBe(
+      "September 24, 2026 at 11:05 AM, from the organizer’s feed",
+    );
+  });
+
+  it("shows when a hand-entered row's page was last read", async () => {
+    relevance = undefined;
+    withRecord({ sourceCheckedAt: "2026-10-18T15:05:00.000Z", feedId: null });
+    await renderPage();
+    expect(lastChecked()).toBe(
+      "October 18, 2026 at 11:05 AM, from the organizer’s page",
+    );
+  });
+
+  it("says plainly when no check is recorded", async () => {
+    relevance = undefined;
+    withRecord({ sourceCheckedAt: undefined, feedId: null });
+    await renderPage();
+    expect(lastChecked()).toMatch(/^Not recorded yet\. Entered by hand/);
+
+    cleanup();
+    withRecord({ sourceCheckedAt: undefined, feedId: "feed" });
+    await renderPage();
+    expect(lastChecked()).toMatch(/^Not recorded yet\./);
   });
 });

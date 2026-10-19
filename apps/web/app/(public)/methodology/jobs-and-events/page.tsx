@@ -30,7 +30,7 @@ const steps = [
   ],
   [
     "Check freshness",
-    "The jobs snapshot records when each opening was checked and whether it was observed directly, checked at its source, or temporarily retained after a source failure.",
+    "The jobs snapshot records when each opening was checked and whether it was observed directly, checked at its source, or temporarily retained after a source failure. Job pages show the day Buffalo Projects first saw a listing, never as the employer's post date. Employer pages show how long closed postings stayed listed once at least ten have come down. Event pages show the last time Buffalo Projects successfully read the event's source (the organizer's feed, or the organizer's page for a hand-entered event), and say so when that is not recorded.",
   ],
   [
     "Control indexing",

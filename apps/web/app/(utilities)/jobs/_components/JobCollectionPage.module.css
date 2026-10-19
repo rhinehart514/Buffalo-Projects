@@ -254,6 +254,9 @@
   font-size: 12px;
   line-height: 16px;
 }
+.daysListed {
+  margin-top: 40px;
+}
 .related {
   display: grid;
   gap: 32px;

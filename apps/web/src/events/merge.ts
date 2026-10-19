@@ -121,6 +121,7 @@ export function mergeEventRecords(input: {
       const suspiciousDrop =
         previousUpcoming.length > 0 &&
         result.records.length < previousUpcoming.length * 0.7;
+      // A healthy read stamps its records; retained ones keep their last read.
       records = suspiciousDrop
         ? previousUpcoming
         : result.records.map((record) => ({

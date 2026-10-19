@@ -125,7 +125,7 @@ export const EventSourceRecordSchema = z
     sourceCheckedAt: z.iso.datetime().optional().meta({
       title: "Source checked at",
       description:
-        "When a refresh last read this record's source successfully: its feed, or for a hand-curated row its cited page. Never set by a failed read.",
+        "The last time a refresh successfully read this event's source: its organizer's feed, or for a hand-curated row its cited page. A failed read never sets it; a row kept after a failed read keeps its last successful time. Empty when no successful read has been recorded.",
     }),
     builderFit: BuilderFitSchema.optional().meta({
       title: "Builder fit",

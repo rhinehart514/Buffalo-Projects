@@ -70,4 +70,39 @@ describe("event feed merging", () => {
     });
     expect(after.records).toHaveLength(0);
   });
+
+  it("stamps records a feed read, keeps the last read on retained ones, and leaves curated rows unstamped", () => {
+    const earlier = "2026-09-24T12:00:00.000Z";
+    const read = mergeEventRecords({
+      curated: [
+        {
+          ...event("curated", "2026-10-03"),
+          feedId: null,
+          sourceUrl: "https://example.com/curated",
+        },
+      ],
+      previous: [],
+      attempts: [success([event("fresh", "2026-10-01")])],
+    });
+    expect(
+      Object.fromEntries(
+        read.records.map((record) => [record.id, record.sourceCheckedAt]),
+      ),
+    ).toEqual({ curated: undefined, fresh: attemptedAt });
+
+    const retained = mergeEventRecords({
+      curated: [],
+      previous: [{ ...event("old", "2026-10-01"), sourceCheckedAt: earlier }],
+      attempts: [
+        {
+          feed,
+          attemptedAt,
+          outcome: { ok: false as const, error: "timeout" },
+        },
+      ],
+    });
+    expect(retained.records.map((record) => record.sourceCheckedAt)).toEqual([
+      earlier,
+    ]);
+  });
 });
