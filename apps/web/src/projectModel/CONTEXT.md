@@ -33,4 +33,4 @@ _Avoid_: Context dump, memory
 - A goal's number changes only from an observation or an owner's report. Finishing a move or an agent task never changes it.
 - Owners and co-owners can change anything in the model. Collaborators can propose next moves and mark a move assigned to them blocked or waiting.
 - An assignee or a member wait must name someone on the Project.
-- v1 is limited to builder ids in `PROJECT_MODEL_BUILDER_IDS`.
+- v1 is limited to Projects enrolled through `PROJECT_MODEL_BUILDER_IDS`: a Project is enrolled when its owner or a co-owner is on the list, and then every member reads it and makes the changes their role allows. Connecting a cloud agent still needs the account itself on the list.

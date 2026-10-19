@@ -13,7 +13,7 @@ Buffalo Projects never runs an agent of its own and never pays for agent compute
 - Every record lives under the Project's owner: `builders/{ownerId}/projects/{projectId}/…`. Agent credentials live under the person who granted them: `builders/{uid}/agentConnections/{id}`. Nothing is top-level or public.
 - Firestore rules already deny every client read and write (`firestore.rules:10-11`). All access goes through server routes that call `requireProjectAccess` (`apps/web/src/building/store.ts:142`).
 - Nothing in this spec publishes anything. There is no public projection of a goal, part, move, or task.
-- v1 is limited to an allowlist in `PROJECT_MODEL_BUILDER_IDS`: builder uids or `github:<login>` entries matched against the GitHub account a builder connected. Unset means off for everyone; everyone else sees no change.
+- v1 is limited to an allowlist in `PROJECT_MODEL_BUILDER_IDS`: builder uids or `github:<login>` entries matched against the GitHub account a builder connected. A Project is enrolled when its owner or a co-owner is on the list; every member of an enrolled Project can then read it and make the changes their role allows. Connecting a cloud agent still requires the account itself on the list. Unset means off for everyone; everyone else sees no change.
 
 ## Where it fits
 

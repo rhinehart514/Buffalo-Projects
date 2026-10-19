@@ -7,6 +7,7 @@ import {
   McpServer,
   ResourceTemplate,
 } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { densityRubric } from "@buffalo/density";
 import {
   examplesForTemplate,
@@ -20,6 +21,12 @@ import { profileCardHtml } from "./generated/profile-card-html.js";
 import { content, evidenceInput, resourceContents } from "./format.js";
 import { profileCardResourceUri } from "./constants.js";
 import { buffaloPrompts } from "./resources.js";
+import {
+  renderProjectStatus,
+  renderTeamStatus,
+  type ProjectStatus,
+  type TeamStatus,
+} from "./status.js";
 import {
   addProjectsInputSchema,
   agentTaskDecideInputSchema,
@@ -40,6 +47,7 @@ import {
   projectFocusInputSchema,
   projectModelChangeInputSchema,
   projectModelReadInputSchema,
+  projectStatusInputSchema,
   refreshProjectsInputSchema,
   requestVouchInputSchema,
   saveWorkInputSchema,
@@ -62,9 +70,12 @@ const SERVER_INSTRUCTIONS = [
   "WHEN the Builder explicitly approves recording a shipped unit of work, call buffalo.log_work with a one-line summary of what THEY accomplished (their contribution and judgment, not raw diffs). Each WorkEntry is private activity evidence by default; the Builder chooses what to make public.",
   "",
   "Do not log trivial or in-progress steps, never fabricate work, and always ask for explicit owner approval before calling buffalo.log_work. A WorkEntry records reported activity; it does not prove an external Result.",
+  "",
+  "ON A SHARED Project, call buffalo.project_status (or buffalo.projects_status for every Project) to see what is waiting on this Builder and what is blocked before starting. When the Builder agrees, keep it current: buffalo.project_model_change with assignMove or setMoveBlocked, and buffalo.log_work with visibility \"project\" for work only the Project's members should see.",
 ].join("\n");
 
-type ToolResult = ReturnType<typeof content>;
+type ToolResult = ReturnType<typeof content> &
+  Pick<CallToolResult, "structuredContent">;
 
 function toolRegistration<Schema extends z.ZodObject<z.ZodRawShape>, Result>({
   name,
@@ -73,6 +84,7 @@ function toolRegistration<Schema extends z.ZodObject<z.ZodRawShape>, Result>({
   readOnly,
   destructive,
   localOnly = false,
+  structured,
   run,
   summary,
 }: {
@@ -82,6 +94,10 @@ function toolRegistration<Schema extends z.ZodObject<z.ZodRawShape>, Result>({
   readOnly?: boolean;
   destructive?: boolean;
   localOnly?: boolean;
+  /** Also return the result as structuredContent for hosts that read it. */
+  structured?: (
+    result: Awaited<Result>,
+  ) => CallToolResult["structuredContent"];
   run: (input: z.output<Schema>) => Result | Promise<Result>;
   summary?: (result: Awaited<Result>, input: z.output<Schema>) => string;
 }) {
@@ -104,7 +120,10 @@ function toolRegistration<Schema extends z.ZodObject<z.ZodRawShape>, Result>({
         async (rawInput): Promise<ToolResult> => {
           const input = schema.parse(rawInput);
           const result = await run(input);
-          return content(result, summary?.(result, input));
+          const text = content(result, summary?.(result, input));
+          return structured
+            ? { ...text, structuredContent: structured(result) }
+            : text;
         },
       );
     },
@@ -238,6 +257,20 @@ const toolRegistrations = [
     schema: projectBriefInputSchema, readOnly: true,
     run: (input) => buffaloTools["buffalo.project_brief"].handler(input),
     summary: (result) => result.text,
+  }),
+  toolRegistration({
+    name: "buffalo.project_status", title: "Read Buffalo Project status",
+    schema: projectStatusInputSchema, readOnly: true,
+    structured: (result: ProjectStatus) => result,
+    run: (input) => buffaloTools["buffalo.project_status"].handler(input),
+    summary: (result) => renderProjectStatus(result),
+  }),
+  toolRegistration({
+    name: "buffalo.projects_status", title: "Read status of all your Buffalo Projects",
+    schema: hostedReadInputSchema, readOnly: true,
+    structured: (result: TeamStatus) => result,
+    run: (input) => buffaloTools["buffalo.projects_status"].handler(input),
+    summary: (result) => renderTeamStatus(result),
   }),
   toolRegistration({
     name: "buffalo.project_model_read", title: "Read Buffalo Project model",

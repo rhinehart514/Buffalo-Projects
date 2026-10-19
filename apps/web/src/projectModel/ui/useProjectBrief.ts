@@ -16,9 +16,9 @@ export interface ProjectBriefController {
 }
 
 /**
- * Loads the Project brief for the Goals view. Viewers outside the allowlist
- * get `disabled` and never see the view; a later failed refresh keeps the last
- * good brief on screen beside the error.
+ * Loads the Project brief for the Goals view. Viewers of a Project that no
+ * owner enrolled through the allowlist get `disabled` and never see the view;
+ * a later failed refresh keeps the last good brief on screen beside the error.
  */
 export function useProjectBrief(projectId: string): ProjectBriefController {
   const [status, setStatus] = useState<BriefStatus>("loading");

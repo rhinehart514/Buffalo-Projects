@@ -176,6 +176,45 @@ const hostedMcpProject = {
   primarySkills: [],
 };
 const today = new Date().toISOString().slice(0, 10);
+const sharedStatus = {
+  project: {
+    id: "project-1",
+    ownerId: "builder-owner",
+    title: "Shared smoke Project",
+    href: "/app/project-1",
+  },
+  viewer: { builderId: "builder-1", role: "collaborator", canEditModel: false },
+  modelEnabled: true,
+  modelRevision: 4,
+  shipped: [],
+  inProgress: [],
+  blocked: [
+    {
+      moveId: "m-deploy",
+      text: "Deploy the demo",
+      blockedOn: "Waiting for DNS",
+      assigneeId: "builder-1",
+    },
+  ],
+  waitingOn: [
+    {
+      kind: "move",
+      moveId: "m-review",
+      text: "Review the pricing page",
+      waitingOn: { kind: "member", builderId: "builder-1" },
+      reason: "Needs a second read",
+      assigneeId: "builder-owner",
+    },
+  ],
+  members: [
+    { builderId: "builder-owner", name: "Owner", role: "owner" },
+    { builderId: "builder-1", name: "Smoke", role: "collaborator" },
+  ],
+  needsViewer: 1,
+  assignedToViewer: 1,
+  lastActivityAt: null,
+  generatedAt: new Date().toISOString(),
+};
 let savedWorkPayload: SmokePayload = {};
 let vouchPayload: SmokePayload = {};
 let ignoredKeysPayload: string[] = [];
@@ -273,6 +312,16 @@ const hostedServer = createServer(async (request, response) => {
     return;
   }
 
+  if (url.pathname === "/api/projects/project-1/status") {
+    response.end(JSON.stringify({ status: sharedStatus }));
+    return;
+  }
+
+  if (url.pathname === "/api/projects/status") {
+    response.end(JSON.stringify({ projects: [sharedStatus], omitted: 0 }));
+    return;
+  }
+
   if (url.pathname === "/api/builder/me") {
     response.end(
       JSON.stringify({
@@ -353,6 +402,12 @@ const savedWork = await buffaloTools["buffalo.log_work"].handler({
   sourceUrl: "https://github.com/rhinehart514/Buffalo-Projects/pull/1",
   visibility: "private",
 });
+const sharedProjectStatus = await buffaloTools[
+  "buffalo.project_status"
+].handler({ projectId: "project-1" });
+const allProjectsStatus = await buffaloTools["buffalo.projects_status"].handler(
+  {},
+);
 const listedWork = await buffaloTools["buffalo.list_work"].handler({
   projectId: "project-1",
   source: "mcp",
@@ -644,6 +699,15 @@ assert(
   savedWorkPayload["sourceUrl"] ===
     "https://github.com/rhinehart514/Buffalo-Projects/pull/1",
   "log_work sends sourceUrl",
+);
+assert(
+  sharedProjectStatus.needsViewer === 1 &&
+    sharedProjectStatus.blocked[0]?.moveId === "m-deploy",
+  "project_status reads the shared Project status",
+);
+assert(
+  allProjectsStatus.projects.length === 1 && allProjectsStatus.omitted === 0,
+  "projects_status reads every member Project",
 );
 assert(listedWork.count === 1, "list_work filters by source");
 assert(
