@@ -13,14 +13,17 @@
 # Without the mail variables the digest renders but nothing is sent; without a
 # search-engine variable that engine is skipped.
 #
-# Usage: scripts/refresh-data-local.sh [--accept-growth] [--no-push]
+# Usage: scripts/refresh-data-local.sh [--accept-growth] [--accept-drop] [--no-push]
+# --accept-drop publishes source drops a person reviewed (see SOURCE_DROP_LIMITS).
 set -euo pipefail
 
 ACCEPT_GROWTH=""
+ACCEPT_DROP=""
 PUSH=1
 for arg in "$@"; do
   case "$arg" in
     --accept-growth) ACCEPT_GROWTH="--accept-growth" ;;
+    --accept-drop) ACCEPT_DROP="--accept-drop" ;;
     --no-push) PUSH=0 ;;
     *) echo "Unknown argument: $arg" >&2; exit 2 ;;
   esac
@@ -79,7 +82,7 @@ pnpm -r --filter "./packages/**" build
 JOBS=success
 EVENTS=success
 step "Refresh jobs"
-pnpm --filter @buffalo/web jobs:refresh $ACCEPT_GROWTH || JOBS=failure
+pnpm --filter @buffalo/web jobs:refresh $ACCEPT_GROWTH $ACCEPT_DROP || JOBS=failure
 step "Refresh events"
 pnpm --filter @buffalo/web events:refresh || EVENTS=failure
 

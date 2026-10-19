@@ -96,6 +96,29 @@ describe("buildJobsEdition", () => {
     expect(jobsEditionCsv(snapshot).trim().split("\n")).toHaveLength(3);
   });
 
+  it("leaves US-remote openings at WNY companies out of WNY counts", () => {
+    const snapshot: EditionSnapshot = {
+      generatedAt: "2026-10-19T12:00:00Z",
+      jobs: [
+        job(),
+        job({
+          sourceId: "43north-jobs-43north-org-jobs",
+          employer: "Motive",
+          workMode: "remote",
+          location: {
+            original: "United States - Remote",
+            display: "United States - Remote",
+            city: null,
+            region: null,
+            country: "US",
+          },
+        }),
+      ],
+    };
+
+    expect(buildJobsEdition(snapshot, identity).openings).toBe(1);
+  });
+
   it("summarizes evidence, listing age, and published pay per period", () => {
     const snapshot: EditionSnapshot = {
       generatedAt: "2026-08-12T12:00:00Z",
