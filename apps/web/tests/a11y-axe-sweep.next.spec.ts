@@ -118,24 +118,34 @@ for (const path of publicSurfaces) {
   });
 }
 
-// Detail pages come from the published snapshots, so pick one of each from
-// the sitemap instead of pinning records that the daily refresh can remove.
+// Detail pages come from the published snapshots, so pick one of each from a
+// live index instead of pinning records that the daily refresh can remove.
+// Organizations come from their directory: the hourly sitemap is prerendered
+// at build time, where the Organization store is unreachable and the sitemap
+// deliberately omits Organizations rather than guess from derived listings.
 const detailPatterns = [
   {
     name: "job detail",
+    index: "/sitemap.xml",
     pattern: /^\/jobs\/(?!employer\/|sector\/|location\/)[^/]+$/,
   },
-  { name: "event detail", pattern: /^\/events\/[^/]+$/ },
-  { name: "organization profile", pattern: /^\/organizations\/(?!add$)[^/]+$/ },
+  { name: "event detail", index: "/sitemap.xml", pattern: /^\/events\/[^/]+$/ },
+  {
+    name: "organization profile",
+    index: "/organizations",
+    pattern: /^\/organizations\/(?!add$)[^/]+$/,
+  },
 ];
 
-for (const { name, pattern } of detailPatterns) {
+for (const { name, index, pattern } of detailPatterns) {
   test(`a11y: ${name}`, async ({ page, request }) => {
-    const sitemap = await (await request.get("/sitemap.xml")).text();
-    const path = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
-      .map(([, loc]) => new URL(loc!).pathname)
+    const body = await (await request.get(index)).text();
+    const path = [
+      ...body.matchAll(/<loc>([^<]+)<\/loc>|href="(\/[^"]+)"/g),
+    ]
+      .map(([, loc, href]) => (loc ? new URL(loc).pathname : href!))
       .find((candidate) => pattern.test(candidate));
-    expect(path, `sitemap lists a ${name}`).toBeDefined();
+    expect(path, `${index} lists a ${name}`).toBeDefined();
     await page.goto(path!, { waitUntil: "domcontentloaded" });
     assertClean(path!, await scan(page, path!));
   });

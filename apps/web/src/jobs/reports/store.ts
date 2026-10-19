@@ -66,6 +66,4 @@ export function createJobReportStore(database: JobReportDatabase) {
   };
 }
 
-export type JobReportStore = ReturnType<typeof createJobReportStore>;
-
 export { JOB_REPORTS_COLLECTION };

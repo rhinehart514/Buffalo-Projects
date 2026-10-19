@@ -1,6 +1,7 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
 import { copyFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
 // MapLibre 6's worker imports a sibling module. Next's asset bundling does
 // not preserve that relationship, so serve both installed files together.
@@ -116,6 +117,10 @@ const nextConfig = {
   },
   // Note: Turbopack is the default in Next.js 16, but production builds use Webpack
   output: "standalone",
+  // Pin tracing to this monorepo. Inferred from lockfiles, a git worktree
+  // nested inside another checkout traces from the outer repository and
+  // buries server.js under .next/standalone/<worktree path>.
+  outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)),
   // Use cacheMaxMemorySize instead of deprecated isrMemoryCacheSize (removed in Next.js 14.1+)
   cacheMaxMemorySize: 0,
   images: {
@@ -140,17 +145,6 @@ const nextConfig = {
         hostname: "*.licdn.com",
       },
     ],
-  },
-  async redirects() {
-    return [
-      {
-        // The October 13 open house has passed; its links land on the
-        // weekly night instead.
-        source: "/cohorts/october-13/open-house",
-        destination: "/cohorts/october-13",
-        permanent: true,
-      },
-    ];
   },
   async headers() {
     return [

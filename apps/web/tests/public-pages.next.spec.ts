@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+import { WEEKLY_COHORT_NIGHT } from "../src/incubator/weeklyNight";
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 const HYDRATION_PATTERN =
   /hydration|hydrating|did not match|text content does not match|server rendered html/i;
 
@@ -142,7 +148,7 @@ test.describe("Public Pages — About", () => {
     ).toBeVisible();
     await expect(
       page.getByText(
-        /Startup and business leader cohorts start October 13, 2026/,
+        `Startup and business leader cohorts meet there every ${WEEKLY_COHORT_NIGHT.day}, ${WEEKLY_COHORT_NIGHT.hours}`,
       ),
     ).toBeVisible();
   });
@@ -223,23 +229,31 @@ test.describe("Public Pages — Organizations", () => {
       name: "Find an organization",
     });
     await expect(search).toBeVisible();
-    await search.fill("ARCA");
+    // The directory is rebuilt from the daily jobs and events refresh, so
+    // follow whichever Organization it lists first instead of pinning a name.
+    const listed = page
+      .locator(
+        '#directory a[href^="/organizations/"]:not([href="/organizations/add"])',
+      )
+      .first();
+    await expect(listed).toBeVisible();
+    const href = await listed.getAttribute("href");
+    const name = (await listed.locator("strong").innerText()).trim();
+    expect(href).toMatch(/^\/organizations\/[^/]+$/);
+    expect(name.length).toBeGreaterThan(0);
 
-    const organization = page.getByRole("link", { name: /ARCA/ }).first();
-    await expect(organization).toHaveAttribute("href", "/organizations/arca");
-    await Promise.all([
-      page.waitForURL("**/organizations/arca"),
-      organization.click(),
-    ]);
+    await search.fill(name);
+    const organization = page
+      .getByRole("link", { name: new RegExp(escapeRegExp(name)) })
+      .first();
+    await expect(organization).toHaveAttribute("href", href!);
+    await Promise.all([page.waitForURL(`**${href}`), organization.click()]);
 
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("ARCA");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
     const stewardship = page.getByRole("link", {
       name: "Request access",
     });
-    await expect(stewardship).toHaveAttribute(
-      "href",
-      "/organizations/arca/claim",
-    );
+    await expect(stewardship).toHaveAttribute("href", `${href}/claim`);
     await stewardship.click();
 
     await expect(

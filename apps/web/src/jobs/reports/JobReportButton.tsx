@@ -10,6 +10,10 @@ import {
   type JobReportReason,
 } from "./schema";
 
+import { Button } from "@/components/ui/Button";
+import { RadioChoiceCard, RadioChoiceGroup } from "@/components/ui/ChoiceCard";
+import { Textarea } from "@/components/ui/Textarea";
+
 type Status = "idle" | "sending" | "sent" | "failed";
 
 /** "Something wrong?" on a job page: one tap, no account, no cookie. */
@@ -57,15 +61,17 @@ export function JobReportButton({ jobId }: { jobId: string }) {
 
   return (
     <div className={styles["report"]}>
-      <button
+      <Button
         type="button"
+        variant="link"
+        size="sm"
         className={styles["toggle"]}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
       >
         Something wrong?
-      </button>
+      </Button>
       {open ? (
         <form
           id={panelId}
@@ -76,23 +82,25 @@ export function JobReportButton({ jobId }: { jobId: string }) {
             <legend className={styles["legend"]}>
               What looks wrong with this listing?
             </legend>
-            {JOB_REPORT_REASONS.map((value) => (
-              <label key={value} className={styles["reason"]}>
-                <input
-                  type="radio"
-                  name="reason"
+            <RadioChoiceGroup<JobReportReason | null>
+              name="reason"
+              value={reason}
+              onValueChange={(value) => setReason(value)}
+              className={styles["reasonList"]}
+            >
+              {JOB_REPORT_REASONS.map((value) => (
+                <RadioChoiceCard<JobReportReason | null>
+                  key={value}
                   value={value}
-                  checked={reason === value}
-                  onChange={() => setReason(value)}
+                  title={JOB_REPORT_REASON_LABELS[value]}
                 />
-                {JOB_REPORT_REASON_LABELS[value]}
-              </label>
-            ))}
+              ))}
+            </RadioChoiceGroup>
           </fieldset>
           <label htmlFor={noteId} className={styles["noteLabel"]}>
             Anything else? (optional)
           </label>
-          <textarea
+          <Textarea
             id={noteId}
             className={styles["note"]}
             value={note}
@@ -108,6 +116,7 @@ export function JobReportButton({ jobId }: { jobId: string }) {
             <label>
               Website
               <input
+                data-native-control="honeypot"
                 type="text"
                 name="website"
                 tabIndex={-1}
@@ -122,13 +131,14 @@ export function JobReportButton({ jobId }: { jobId: string }) {
               That didn&apos;t send. Try again in a minute.
             </p>
           ) : null}
-          <button
+          <Button
             type="submit"
+            variant="outline"
             className={styles["send"]}
             disabled={!reason || status === "sending"}
           >
             {status === "sending" ? "Sending…" : "Send report"}
-          </button>
+          </Button>
         </form>
       ) : null}
     </div>
