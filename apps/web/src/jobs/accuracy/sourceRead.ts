@@ -1,7 +1,8 @@
 import {
   CollectorError,
+  employmentTypeFromText,
   extractJsonLdJobPostingsWithEvidence,
-  fetchGreenhousePosting,
+  fetchGreenhousePostingWithMetadata,
   fetchTextWithStatus,
   fetchWorkdayPosting,
   postingFields,
@@ -9,11 +10,13 @@ import {
   postingPageStatedFacts,
   ukgPostingFromHtml,
   type CollectorFetchOptions,
+  type GreenhouseMetadataField,
 } from "../collectors";
 import { factsMarkdown, payCandidates } from "../descriptionFacts";
 import { redirectedToListing } from "../liveness";
 import { normalizeJobPosting } from "../normalize";
 import type { EmploymentType, JobPosting, NormalizedLocation } from "../schema";
+import { statedEmploymentType } from "../statedEmploymentType";
 import type { RawJobPosting } from "../types";
 
 import type { UnverifiableReason } from "./schema";
@@ -85,11 +88,17 @@ const NOT_PAY_WORDS =
 
 const SHORT_CONTEXT = 300;
 
-/** The words around an amount, within its line. */
+/**
+ * The words around an amount, within its line and, after it, its sentence:
+ * West Herr's "Base Wage: $16.00 – $20.00/hr. Potential Compensation with
+ * bonus …" is base pay, whatever the next sentence says.
+ */
 function surroundings(text: string, start: number, end: number): string {
   const before = text.slice(Math.max(0, start - 80), start);
-  const after = text.slice(end, end + 40);
-  return `${before.slice(before.lastIndexOf("\n") + 1)}${text.slice(start, end)}${after.split("\n")[0] ?? ""}`;
+  const line = text.slice(end, end + 40).split("\n")[0] ?? "";
+  const sentenceEnd = /[.;!?](?:\s|$)/u.exec(line);
+  const after = sentenceEnd ? line.slice(0, sentenceEnd.index + 1) : line;
+  return `${before.slice(before.lastIndexOf("\n") + 1)}${text.slice(start, end)}${after}`;
 }
 
 /** Amounts a posting states as pay: dollar figures next to words about pay. */
@@ -171,6 +180,52 @@ function fromRaw(raw: RawJobPosting, via: ReadVia): ObservedPosting {
   return observed(normalizeJobPosting(raw), via);
 }
 
+/**
+ * The type the source's own words state, read from its raw text and not
+ * from any collector's parsed fields: a collector that drops a field (the
+ * Tops feed has no type field; 43North keeps only the board's) would
+ * otherwise drop it here too, and the audit could never see it missing.
+ */
+function withRawStatedType(
+  posting: ObservedPosting,
+  title: string | null,
+  rawText: string | null,
+): ObservedPosting {
+  if (posting.employmentType !== null) {
+    return posting;
+  }
+  const stated = statedEmploymentType(title, rawText);
+  return stated ? { ...posting, employmentType: stated.value } : posting;
+}
+
+/**
+ * Greenhouse has no employment-type field; boards publish one as a custom
+ * metadata field ("Employee Type: Full-time = 80-100hrs/bi-weekly"). Any
+ * field named for a type, schedule or status counts, whatever the collector
+ * maps.
+ */
+const TYPE_FIELD_NAME = /\b(?:type|schedule|status|time|hours)\b/iu;
+
+function greenhouseRecordType(
+  metadata: readonly GreenhouseMetadataField[],
+): EmploymentType | null {
+  for (const field of metadata) {
+    const type = TYPE_FIELD_NAME.test(field.name)
+      ? employmentTypeFromText(field.value)
+      : null;
+    if (type) {
+      return type;
+    }
+  }
+  return null;
+}
+
+/** The page's <title>, which often names the role and its schedule. */
+function pageTitle(html: string): string | null {
+  const title = /<title[^>]*>([\s\S]*?)<\/title>/iu.exec(html)?.[1];
+  return title ? title.replace(/\s+/gu, " ").trim() : null;
+}
+
 function failure(error: CollectorError): SourceObservation {
   if (error.code === "http" && error.status === 404) {
     return closed("http-404", "The source answered HTTP 404.");
@@ -230,14 +285,40 @@ async function readApi(
   options: CollectorFetchOptions,
 ): Promise<SourceObservation | "blocked" | null> {
   const readers = [
-    { via: "workday-api" as const, read: fetchWorkdayPosting },
-    { via: "greenhouse-api" as const, read: fetchGreenhousePosting },
+    {
+      via: "workday-api" as const,
+      read: async (link: string, fetchOptions: CollectorFetchOptions) => {
+        const raw = await fetchWorkdayPosting(link, fetchOptions);
+        return raw ? { raw, rawType: null } : null;
+      },
+    },
+    {
+      via: "greenhouse-api" as const,
+      read: async (link: string, fetchOptions: CollectorFetchOptions) => {
+        const read = await fetchGreenhousePostingWithMetadata(
+          link,
+          fetchOptions,
+        );
+        return read
+          ? { raw: read.posting, rawType: greenhouseRecordType(read.metadata) }
+          : null;
+      },
+    },
   ];
   for (const { via, read } of readers) {
     try {
-      const raw = await read(url, options);
-      if (raw) {
-        return posting(fromRaw(raw, via));
+      const found = await read(url, options);
+      if (found) {
+        const observation = fromRaw(found.raw, via);
+        return posting(
+          found.rawType && observation.employmentType === null
+            ? { ...observation, employmentType: found.rawType }
+            : withRawStatedType(
+                observation,
+                found.raw.title ?? null,
+                found.raw.description ?? null,
+              ),
+        );
       }
     } catch (error) {
       if (!(error instanceof CollectorError)) {
@@ -262,18 +343,23 @@ function peopleAdminPosting(html: string, text: string): ObservedPosting {
     location: null,
     employmentType: postingPageFacts(html).employmentType ?? null,
     postedOn: stated.postedAt,
+    // "$0.00" is an empty salary field: it states no pay.
     payAmounts: salary
-      ? moneyCandidates(salary).flatMap((candidate) =>
-          candidate.high === null
-            ? [candidate.low]
-            : [candidate.low, candidate.high],
-        )
+      ? moneyCandidates(salary)
+          .flatMap((candidate) =>
+            candidate.high === null
+              ? [candidate.low]
+              : [candidate.low, candidate.high],
+          )
+          .filter((amount) => amount > 0)
       : statedPayAmounts(text),
     descriptionChars: text.length,
   };
 }
 
 function readPage(html: string, pageUrl: string): SourceObservation {
+  const text = htmlToText(html);
+  const title = pageTitle(html);
   const ukg = ukgPostingFromHtml(html, pageUrl);
   if (ukg) {
     return ukg.closed
@@ -281,9 +367,10 @@ function readPage(html: string, pageUrl: string): SourceObservation {
           "source-marked-closed",
           "The UKG board marks the opportunity closed.",
         )
-      : posting(fromRaw(ukg.posting, "ukg-page"));
+      : posting(
+          withRawStatedType(fromRaw(ukg.posting, "ukg-page"), title, text),
+        );
   }
-  const text = htmlToText(html);
   if (CLOSED_NOTICE.test(text)) {
     return closed(
       "closed-notice",
@@ -292,10 +379,12 @@ function readPage(html: string, pageUrl: string): SourceObservation {
   }
   const [jsonLd] = extractJsonLdJobPostingsWithEvidence(html, pageUrl).jobs;
   if (jsonLd) {
-    return posting(fromRaw(jsonLd, "json-ld"));
+    return posting(withRawStatedType(fromRaw(jsonLd, "json-ld"), title, text));
   }
   if (/\/postings\/\d+/u.test(pageUrl) && postingFields(html).size >= 5) {
-    return posting(peopleAdminPosting(html, text));
+    return posting(
+      withRawStatedType(peopleAdminPosting(html, text), title, text),
+    );
   }
   if (text.length < MIN_PAGE_TEXT) {
     return unverifiable(
@@ -307,7 +396,7 @@ function readPage(html: string, pageUrl: string): SourceObservation {
     via: "page-text",
     titles: [],
     location: null,
-    employmentType: null,
+    employmentType: statedEmploymentType(title, text)?.value ?? null,
     postedOn: null,
     payAmounts: statedPayAmounts(text),
     descriptionChars: text.length,

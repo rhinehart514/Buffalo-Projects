@@ -1,5 +1,12 @@
+import type { EmploymentType } from "../schema";
+
+import {
+  greenhouseMetadata,
+  greenhouseMetadataEmploymentType,
+} from "./greenhouse";
 import {
   arrayValue,
+  employmentTypeFromText,
   fetchJson,
   fetchTextWithStatus,
   hostPolicyForUrl,
@@ -24,7 +31,31 @@ function greenhouseApiUrl(url: URL): string | null {
     : null;
 }
 
-function jobPostingDescription(html: string): string | null {
+/** What a linked posting states that a job board's own row may not. */
+export interface LinkedPosting {
+  description: string | null;
+  /** The posting's own employment type; null when it states none. */
+  employmentType: EmploymentType | null;
+}
+
+/**
+ * schema.org allows one employment type or a list; only an unambiguous one
+ * counts.
+ */
+function jsonLdEmploymentType(
+  posting: ReturnType<typeof recordValue>,
+): EmploymentType | null {
+  const declared = posting?.["employmentType"];
+  const types = new Set(
+    (Array.isArray(declared) ? declared : [declared])
+      .map((entry) => employmentTypeFromText(entry))
+      .filter((type): type is EmploymentType => type !== null),
+  );
+  const [only] = types;
+  return types.size === 1 && only ? only : null;
+}
+
+function jobPostingJsonLd(html: string): LinkedPosting | null {
   for (const payload of parseJsonScriptPayloads(html)) {
     const nodes = [
       payload,
@@ -34,7 +65,10 @@ function jobPostingDescription(html: string): string | null {
     for (const node of nodes) {
       const record = recordValue(node);
       if (record?.["@type"] === "JobPosting") {
-        return stringField(record, "description");
+        return {
+          description: stringField(record, "description"),
+          employmentType: jsonLdEmploymentType(record),
+        };
       }
     }
   }
@@ -85,31 +119,37 @@ async function fetchPage(
 
 /**
  * The full posting from the hiring system a job board links to. Boards such
- * as 43North list the role but not its text. Null when the linked page has
- * no description this can read.
+ * as 43North list the role but not its text, and often not its employment
+ * type. Null when the linked page has no posting this can read.
  */
-export async function linkedPostingDescription(
+export async function linkedPosting(
   link: string,
   options: CollectorFetchOptions,
-): Promise<string | null> {
+): Promise<LinkedPosting | null> {
   const url = new URL(link);
   if (GREENHOUSE_HOSTS.has(url.hostname)) {
     const api = greenhouseApiUrl(url);
     if (!api) {
       return null;
     }
-    const job = await fetchJson<object>(api, {
-      ...options,
-      ...hostPolicyForUrl(api),
-      headers: { Accept: "application/json", ...options.headers },
-    });
-    return stringField(recordValue(job), "content");
+    const job = recordValue(
+      await fetchJson<object>(api, {
+        ...options,
+        ...hostPolicyForUrl(api),
+        headers: { Accept: "application/json", ...options.headers },
+      }),
+    );
+    return {
+      description: stringField(job, "content"),
+      employmentType: greenhouseMetadataEmploymentType(greenhouseMetadata(job)),
+    };
   }
   if (url.hostname === DAYFORCE_HOST) {
-    return dayforceDescription(await fetchPage(link, options));
+    const description = dayforceDescription(await fetchPage(link, options));
+    return description ? { description, employmentType: null } : null;
   }
   // Ashby and Lever always publish JobPosting JSON-LD; so do many employer
   // sites the board links to (Hypercare's applytojobs.ca, Peeva's
   // WordPress), which otherwise published without any description.
-  return jobPostingDescription(await fetchPage(link, options));
+  return jobPostingJsonLd(await fetchPage(link, options));
 }

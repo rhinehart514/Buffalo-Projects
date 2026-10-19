@@ -1,6 +1,7 @@
 import { JOB_FACT_RULES, type JobFactRules } from "./decisionGates";
 import { descriptionHash, descriptionMarkdown } from "./description";
 import type { DescriptionFacts } from "./facts";
+import { PLAUSIBLE_PAY } from "./payPlausibility";
 import {
   ExperienceSchema,
   JobPaySchema,
@@ -278,15 +279,6 @@ export async function scoreJobFacts(
 }
 
 // ━━━ Values ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-/** Pay outside these bounds is a misread (company revenue, a purchase limit, a typo). */
-const PLAUSIBLE_PAY: Record<PayPeriod, readonly [number, number]> = {
-  hour: [5, 500],
-  day: [40, 5_000],
-  week: [200, 20_000],
-  month: [800, 100_000],
-  year: [10_000, 5_000_000],
-};
 
 /**
  * Amounts from the span; the period is Jev's most probable one under which

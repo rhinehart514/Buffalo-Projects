@@ -3,6 +3,7 @@ import {
   normalizeImageProvenance,
   normalizeImageReviewState,
 } from "./imageMetadata";
+import { isPlausiblePay } from "./payPlausibility";
 import type {
   Compensation,
   CompensationPeriod,
@@ -18,6 +19,7 @@ import type {
   SourceTier,
   WorkMode,
 } from "./schema";
+import { statedEmploymentType } from "./statedEmploymentType";
 import type {
   RawCompensationInput,
   RawJobPosting,
@@ -497,10 +499,12 @@ function finiteNumber(value: unknown): number | null {
   return value;
 }
 
+/** "$62,353.20- $65,000.00/yr" reads 62353.2 and 65000, not 62 and 353.2. */
 function parseAmountText(value: string): number[] {
   const matches =
-    value.match(/(?<![\d.])(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?![\d.])/g) ??
-    [];
+    value.match(
+      /(?<![\d.])(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\d.])/g,
+    ) ?? [];
   return matches
     .map((match) => Number(match.replace(/,/g, "")))
     .filter((amount) => Number.isFinite(amount));
@@ -566,8 +570,12 @@ export function normalizeCompensation(
   const explicitPeriod = record
     ? normalizeCompensationPeriod(record["period"])
     : "unknown";
+  const suppliesAmounts =
+    suppliedMin !== null || suppliedMax !== null || suppliedAmount !== null;
+  // A supplied record without amounts is the employer's wording only
+  // ("$4,500 per 3 credit hour course"); its words name no rate period.
   const period =
-    explicitPeriod !== "unknown"
+    explicitPeriod !== "unknown" || (record && !suppliesAmounts)
       ? explicitPeriod
       : detectCompensationPeriod(sourceText);
   const numbers = record ? [] : parseAmountText(sourceText);
@@ -600,6 +608,25 @@ export function normalizeCompensation(
 
   if (min !== null && max !== null && min > max) {
     [min, max] = [max, min];
+  }
+
+  // "$0.00" is a hiring system's empty salary field, not pay.
+  const amounts = [min, max].filter((value) => value !== null);
+  if (amounts.length > 0 && amounts.every((value) => value <= 0)) {
+    return null;
+  }
+  // An amount no rate could be (a misread, a placeholder, per-course pay
+  // read as hourly) is not structured pay. The employer's words stay.
+  if (
+    amounts.length > 0 &&
+    period !== "unknown" &&
+    !isPlausiblePay(min, max, period)
+  ) {
+    if (original === null) {
+      return null;
+    }
+    min = null;
+    max = null;
   }
 
   const explicitProvenance = record
@@ -698,6 +725,21 @@ function normalizeEmploymentType(value: unknown): EmploymentType {
     default:
       return "unknown";
   }
+}
+
+/**
+ * The hiring system's employment-type field, else the type the posting
+ * states in its title or text (Tops: "accepting applications for current and
+ * future part-time openings"). Unknown when neither states one.
+ */
+function postingEmploymentType(
+  raw: RawJobPosting,
+  title: string | null,
+): EmploymentType {
+  const field = normalizeEmploymentType(raw.employmentType);
+  return field !== "unknown"
+    ? field
+    : (statedEmploymentType(title, raw.description)?.value ?? "unknown");
 }
 
 function normalizeFreshness(value: unknown): Freshness {
@@ -871,7 +913,7 @@ export function normalizeJobPosting(raw: RawJobPosting): JobPosting {
     sector: normalizeSector(raw.sector ?? source.sector),
     sourceTier: normalizeSourceTier(raw.sourceTier ?? source.sourceTier),
     workMode,
-    employmentType: normalizeEmploymentType(raw.employmentType),
+    employmentType: postingEmploymentType(raw, title),
     freshness: normalizeFreshness(raw.freshness),
     postedAt: trimOrNull(raw.postedAt),
     deadline: trimOrNull(raw.deadline),

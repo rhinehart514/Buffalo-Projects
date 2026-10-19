@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { linkedPostingDescription } from "../linkedDescription";
+import { linkedPosting } from "../linkedDescription";
 import type { CollectorFetcher } from "../types";
+
+const linkedPostingDescription = async (
+  ...args: Parameters<typeof linkedPosting>
+) => (await linkedPosting(...args))?.description ?? null;
 
 function textResponse(body: string) {
   return {
@@ -30,7 +34,7 @@ function serving(pages: Record<string, string>) {
   return { calls, fetcher };
 }
 
-describe("linkedPostingDescription", () => {
+describe("linkedPosting description", () => {
   it("reads a Greenhouse posting through the public board API", async () => {
     const api =
       "https://boards-api.greenhouse.io/v1/boards/acme/jobs/123?content=true";

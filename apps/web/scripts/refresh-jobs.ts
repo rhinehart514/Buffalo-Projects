@@ -18,7 +18,7 @@ import {
   collectConsiderJobsResult,
   considerScanCompleteness,
   isGoneHttpError,
-  linkedPostingDescription,
+  linkedPosting,
 } from "../src/jobs/collectors";
 import { collectConfiguredSource } from "../src/jobs/acquisition";
 import {
@@ -356,36 +356,37 @@ async function fortyThreeNorthPartition(
       { timeoutMs: SOURCE_TIMEOUT_MS, maxResponseBytes: 8_000_000 },
     );
     const { complete, reason } = considerScanCompleteness(result);
-    // The board lists roles without their text; each employer's own hiring
-    // system has it. A posting that can't be read keeps whatever text the
-    // board supplied, if any.
+    // The board lists roles without their text, and often without their
+    // employment type; each employer's own hiring system has both. A posting
+    // that can't be read keeps whatever the board supplied, if any.
     const described = await mapConcurrent(
       result.jobs,
       MAX_CONCURRENCY,
-      async (raw) => ({
-        ...raw,
-        description:
-          (raw.applicationUrl
-            ? await linkedPostingDescription(raw.applicationUrl, {
-                timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS,
-              }).catch((error) => {
-                const id = stableJobId(
-                  FORTY_THREE_NORTH_SOURCE_ID,
-                  raw.externalId,
-                );
-                if (
-                  id &&
-                  error instanceof CollectorError &&
-                  isGoneHttpError(error)
-                ) {
-                  descriptionGone.add(id);
-                }
-                return null;
-              })
-            : null) ??
-          raw.description ??
-          null,
-      }),
+      async (raw) => {
+        const linked = raw.applicationUrl
+          ? await linkedPosting(raw.applicationUrl, {
+              timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS,
+            }).catch((error) => {
+              const id = stableJobId(
+                FORTY_THREE_NORTH_SOURCE_ID,
+                raw.externalId,
+              );
+              if (
+                id &&
+                error instanceof CollectorError &&
+                isGoneHttpError(error)
+              ) {
+                descriptionGone.add(id);
+              }
+              return null;
+            })
+          : null;
+        return {
+          ...raw,
+          description: linked?.description ?? raw.description ?? null,
+          employmentType: raw.employmentType ?? linked?.employmentType ?? null,
+        };
+      },
     );
     // A listing the board shows as accepting is current until its posting
     // says otherwise; one with a closed window stays expired.

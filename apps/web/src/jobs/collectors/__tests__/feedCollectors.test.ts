@@ -226,14 +226,16 @@ describe("PeopleAdmin Atom collector", () => {
     });
   });
 
-  it("publishes no pay for a salary field that is not a rate", () => {
-    for (const salary of ["Competitive", "$4,500 per 3 credit hour course"]) {
-      expect(
-        postingPageFacts(
-          `<table><tr><th>Salary Range</th><td>${salary}</td></tr></table>`,
-        ).pay,
-      ).toBeUndefined();
-    }
+  it("publishes no rate for a salary field that is not one", () => {
+    const pay = (salary: string) =>
+      postingPageFacts(
+        `<table><tr><th>Salary Range</th><td>${salary}</td></tr></table>`,
+      ).pay;
+    expect(pay("Competitive")).toBeUndefined();
+    // Posted pay that is not a rate keeps the employer's words, no amounts.
+    expect(pay("$4,500 per 3 credit hour course")).toEqual({
+      original: "Salary Range: $4,500 per 3 credit hour course",
+    });
   });
 
   it("keeps a posting whose page fails, as a partial run", async () => {
