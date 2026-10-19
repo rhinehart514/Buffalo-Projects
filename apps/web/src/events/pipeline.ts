@@ -4,6 +4,7 @@ import type {
   PublishedEvent,
   PublishedEventsSnapshot,
 } from "./schema";
+import { isVenuePlaceholder } from "./venues";
 
 import {
   canonicalIdentityKey,
@@ -58,7 +59,8 @@ function eventPlace(
   if (
     !label ||
     /\b(?:online|virtual|zoom)\b/i.test(label) ||
-    /shared with registered participants/i.test(label)
+    /shared with registered participants/i.test(label) ||
+    isVenuePlaceholder(label)
   ) {
     return null;
   }
@@ -85,7 +87,9 @@ export function normalizeEventRecord(
     name: required(record.name, "a name"),
     host,
     sourceUrl,
-    checkedAt,
+    // A hand-curated row read successfully this run (or earlier) carries its
+    // own time; otherwise the snapshot time stands, as before.
+    checkedAt: record.sourceCheckedAt ?? checkedAt,
     occurrenceDates: dates,
     rangeEndDate: range?.endDate ?? null,
     seriesId: eventSeriesId(record),

@@ -59,6 +59,7 @@
     "events:refresh": "tsx scripts/refresh-events.ts",
     "events:pull": "tsx scripts/refresh-events.ts --dry-run",
     "events:page-eval": "tsx scripts/page-events-eval.ts",
+    "events:audit": "tsx scripts/events-accuracy-audit.ts",
     "data:changes": "tsx scripts/data-changes.ts",
     "data:triage": "tsx scripts/data-triage.ts",
     "search:notify": "tsx scripts/notify-search-engines.ts",

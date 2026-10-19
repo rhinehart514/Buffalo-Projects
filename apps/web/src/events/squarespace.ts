@@ -10,6 +10,7 @@ import {
   type FeedParseResult,
 } from "./ics";
 import { EventSourceRecordSchema } from "./schema";
+import { cleanVenueText } from "./venues";
 
 /**
  * One upcoming event as a Squarespace events page lists it. Squarespace also
@@ -24,10 +25,12 @@ export const SquarespaceListingSchema = z.object({
   dates: z
     .string()
     .regex(/^\d{8}(T\d{6}Z)?\/\d{8}(T\d{6}Z)?$/, "unreadable export dates"),
+  /** The place name the page shows ("WEDI"). */
   address: z.string(),
+  /** The street address from the calendar export link; the page hides it behind "(map)". */
+  location: z.string().default(""),
   description: z.string(),
 });
-
 
 function text(node: Element | null): string {
   return (node?.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -54,6 +57,9 @@ export function readSquarespaceListings(html: string): unknown[] {
         "",
       dates: google ? (new URL(google).searchParams.get("dates") ?? "") : "",
       address: text(address),
+      location: google
+        ? (new URL(google).searchParams.get("location") ?? "").trim()
+        : "",
       description: text(article.querySelector(".eventlist-description")),
     };
   });
@@ -61,7 +67,9 @@ export function readSquarespaceListings(html: string): unknown[] {
 
 function exportDate(value: string): { date: Date; allDay: boolean } {
   const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{6})Z)?$/.exec(value);
-  if (!match) {throw new Error(`Invalid Squarespace export date: ${value}`);}
+  if (!match) {
+    throw new Error(`Invalid Squarespace export date: ${value}`);
+  }
   const [, y, m, d, time] = match;
   if (!time) {
     return { date: new Date(`${y}-${m}-${d}T12:00:00Z`), allDay: true };
@@ -85,13 +93,15 @@ export function parseSquarespaceEvents(
   for (const raw of readSquarespaceListings(html)) {
     const listing = SquarespaceListingSchema.safeParse(raw);
     if (!listing.success) {
-      const title = z.object({ title: z.string() }).safeParse(raw).data?.title || "untitled event";
+      const title =
+        z.object({ title: z.string() }).safeParse(raw).data?.title ||
+        "untitled event";
       result.rejected.push(
         `${title}: ${listing.error.issues[0]?.message ?? "invalid listing"}`,
       );
       continue;
     }
-    const { title, path, dates, address, description } = listing.data;
+    const { title, path, dates, address, location, description } = listing.data;
     const [startText = "", endText = ""] = dates.split("/");
     const start = exportDate(startText);
     const end = exportDate(endText);
@@ -113,7 +123,7 @@ export function parseSquarespaceEvents(
         ? startDate
         : localDateTimeRange(start.date, end.date),
       host: feed.organization,
-      venue: address,
+      venue: cleanVenueText([address, location]),
       audience: feed.defaults.audience,
       sourceUrl: new URL(path, feed.url).toString(),
       imagePath: null,
