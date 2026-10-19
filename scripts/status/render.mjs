@@ -1,4 +1,4 @@
-// Human summary for `pnpm status`: red first, then what is waiting on Jacob,
+// Human summary for `pnpm status`: red first, then what is waiting on the maintainer,
 // then the numbers. Pure: takes the status object, returns lines.
 
 const fmt = (value, suffix = "") => (value == null ? "?" : `${value}${suffix}`);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Founder ops status: one read-only snapshot of the refresh, data freshness,
-// production, work waiting on Jacob, owed setup, trust and usage.
+// production, work waiting on the maintainer, owed setup, trust and usage.
 //
 //   pnpm status           human summary (red, waiting on you, numbers)
 //   pnpm status --json    the full JSON instead

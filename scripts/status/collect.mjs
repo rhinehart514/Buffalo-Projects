@@ -365,7 +365,7 @@ async function collectProduction(repo) {
   };
 }
 
-// 4. Work waiting on Jacob -------------------------------------------------
+// 4. Work waiting on the maintainer ---------------------------------------
 
 function collectWaiting(now, repo) {
   const result = { alerts: [] };
