@@ -73,11 +73,26 @@ describe("/api/invites/[token]", () => {
   });
 
   it("requires authentication before rate limiting invite responses", async () => {
-    verifyBuilderSubject.mockResolvedValueOnce(null);
+    verifyBuilderSubject.mockResolvedValue(null);
     const response = await POST(request({ action: "accept" }), params);
 
     expect(response.status).toBe(401);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(enforce).not.toHaveBeenCalled();
+  });
+
+  it("routes a signed-in user without a Builder profile to account setup", async () => {
+    verifyBuilderSubject.mockImplementation(
+      async (_request: Request, options?: { requireBuilder?: boolean }) =>
+        options?.requireBuilder ? null : { uid: "new-1", email: null },
+    );
+    const response = await POST(request({ action: "accept" }), params);
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toMatchObject({
+      code: "profile_required",
+    });
+    expect(acceptInvite).not.toHaveBeenCalled();
     expect(enforce).not.toHaveBeenCalled();
   });
 

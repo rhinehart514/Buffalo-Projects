@@ -39,7 +39,8 @@ export type ProjectInviteStatus =
   | "pending"
   | "accepted"
   | "declined"
-  | "expired";
+  | "expired"
+  | "revoked";
 
 /**
  * Tier an invite grants on accept. `collaborator` = secondary read access

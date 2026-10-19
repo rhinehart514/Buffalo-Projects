@@ -79,7 +79,14 @@ export function InviteScreen({
         if (!res.ok) {
           const data = (await res.json().catch(() => ({}))) as {
             error?: string;
+            code?: string;
           };
+          if (data.code === "profile_required") {
+            // Signed in but no Builder profile yet: finish setup, then come
+            // back here to accept.
+            router.push(`/join?start=account&redirect=/invite/${token}`);
+            return;
+          }
           toast.error(data.error ?? "Failed to respond to invite");
           return;
         }
