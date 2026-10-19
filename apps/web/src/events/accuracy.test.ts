@@ -197,6 +197,22 @@ describe("auditEvent", () => {
       expect(venueErrors("Zoom and Hatch", {})).toEqual([]);
     });
 
+    // buffalo-build-day-2026-11-10: Luma hides the street, its page says "Buffalo, NY".
+    it("accepts a hidden-address venue when the source states only the city", () => {
+      expect(
+        venueErrors(
+          "Buffalo, NY (address shared with registered participants)",
+          { place: "Buffalo, NY" },
+        ),
+      ).toEqual([]);
+      expect(
+        venueErrors(
+          "Rochester, NY (address shared with registered participants)",
+          { place: "Buffalo, NY" },
+        ),
+      ).toHaveLength(1);
+    });
+
     it("has nothing to compare when the source names no place", () => {
       expect(venueErrors("Anywhere", { place: null })).toEqual([]);
     });

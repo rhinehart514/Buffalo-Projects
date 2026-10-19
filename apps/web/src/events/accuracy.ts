@@ -4,7 +4,7 @@ import { localDate, localWallMinutes } from "./ics";
 import { pageFactsVenue, type PageEventFacts } from "./jsonLd";
 import type { EventSourceRecord, PublishedEvent } from "./schema";
 import { matchPageEvent, type SourcePageRead } from "./sourcePage";
-import { isVenuePlaceholder } from "./venues";
+import { isVenuePlaceholder, REGISTERED_ONLY_SUFFIX } from "./venues";
 
 /**
  * The automated events audit: a published event compared with its own
@@ -149,7 +149,11 @@ function venueErrors(ours: string, facts: PageEventFacts): EventAuditError[] {
   }
   if (statedPlace && oursPlace) {
     const theirs = words(statedPlace);
-    if (![...words(oursPlace)].some((word) => theirs.has(word))) {
+    // "Buffalo, NY (address shared with registered participants)" states the
+    // same city as a source that hides the street: both reduce to no words.
+    const ourWords = [...words(oursPlace.replace(REGISTERED_ONLY_SUFFIX, ""))];
+    const sameCityOnly = theirs.size === 0 && ourWords.length === 0;
+    if (!sameCityOnly && !ourWords.some((word) => theirs.has(word))) {
       return [
         {
           type: "wrong-venue",
