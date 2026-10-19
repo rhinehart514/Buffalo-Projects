@@ -15,7 +15,10 @@ const {
 
 vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/middleware/rateLimit", () => ({ enforceApiRateLimit }));
-vi.mock("@/services/emailTransport", () => ({ SMTP_FROM: "Buffalo <hello@example.com>", transporter: { sendMail } }));
+vi.mock("@/services/emailTransport", () => ({
+  SMTP_FROM: "Buffalo <hello@example.com>",
+  transporter: { sendMail },
+}));
 vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: { generateVerifyAndChangeEmailLink },
 }));
@@ -46,12 +49,41 @@ describe("POST /api/auth/change-email", () => {
     vi.clearAllMocks();
     enforceApiRateLimit.mockResolvedValue({ allowed: true });
     verifyBuilderSubject.mockResolvedValue(recentAuth());
-    generateVerifyAndChangeEmailLink.mockResolvedValue("https://example.com/verify");
+    generateVerifyAndChangeEmailLink.mockResolvedValue(
+      "https://example.com/verify",
+    );
     sendMail.mockResolvedValue(undefined);
+    vi.stubEnv("RESEND_API_KEY", "");
+    vi.stubEnv("SMTP_USER", "smtp-user");
+    vi.stubEnv("SMTP_PASS", "smtp-pass");
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("sends through Resend instead of SMTP when RESEND_API_KEY is set", async () => {
+    vi.stubEnv("RESEND_API_KEY", "re_test");
+    const fetcher = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetcher);
+
+    const response = await POST(request({ newEmail: "new@example.com" }));
+
+    expect(response.status).toBe(200);
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(fetcher).toHaveBeenCalledWith(
+      "https://api.resend.com/emails",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("reports an unconfigured mail provider as a delivery failure", async () => {
+    vi.stubEnv("SMTP_USER", "");
+    const response = await POST(request({ newEmail: "new@example.com" }));
+    expect(response.status).toBe(503);
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(generateVerifyAndChangeEmailLink).not.toHaveBeenCalled();
   });
 
   it("rate-limits before authentication and Firebase writes", async () => {
@@ -114,21 +146,30 @@ describe("POST /api/auth/change-email", () => {
     expect(response.headers.get("cache-control")).toBe("no-store");
     const body = await response.json();
     expect(body).toEqual({ ok: true });
-    expect(generateVerifyAndChangeEmailLink).toHaveBeenCalledWith("old@example.com", "new@example.com");
-    expect(sendMail).toHaveBeenCalledWith(expect.objectContaining({
-      to: "new@example.com",
-      text: expect.stringContaining("https://example.com/verify"),
-    }));
+    expect(generateVerifyAndChangeEmailLink).toHaveBeenCalledWith(
+      "old@example.com",
+      "new@example.com",
+    );
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "new@example.com",
+        text: expect.stringContaining("https://example.com/verify"),
+      }),
+    );
     expect(JSON.stringify(body)).not.toContain("token");
   });
 
   it("hides email collisions and maps provider validation errors safely", async () => {
-    generateVerifyAndChangeEmailLink.mockRejectedValueOnce({ code: "auth/email-already-exists" });
+    generateVerifyAndChangeEmailLink.mockRejectedValueOnce({
+      code: "auth/email-already-exists",
+    });
     const collision = await POST(request({ newEmail: "taken@example.com" }));
     expect(collision.status).toBe(200);
     expect(await collision.json()).toEqual({ ok: true });
 
-    generateVerifyAndChangeEmailLink.mockRejectedValueOnce({ code: "auth/invalid-email" });
+    generateVerifyAndChangeEmailLink.mockRejectedValueOnce({
+      code: "auth/invalid-email",
+    });
     const invalid = await POST(request({ newEmail: "invalid@example.com" }));
     expect(invalid.status).toBe(400);
     expect(await invalid.json()).toEqual({ error: "Invalid email" });

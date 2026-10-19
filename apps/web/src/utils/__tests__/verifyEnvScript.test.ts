@@ -45,6 +45,7 @@ const productionEnv = {
   ...publicValues,
   ...secretValues,
   COHORT_INTEREST_ENABLED: "",
+  RESEND_API_KEY: "",
   NODE_ENV: "production",
 };
 
@@ -150,6 +151,22 @@ describe("production environment verification", () => {
       env: {
         ...productionEnv,
         COHORT_INTEREST_ENABLED: "false",
+        SMTP_USER: "",
+        SMTP_PASS: "",
+      },
+    });
+
+    expect(result.status).toBe(0);
+    expect(result.stdout).not.toContain("SMTP_USER is not set");
+    expect(result.stdout).not.toContain("SMTP_PASS is not set");
+  });
+
+  it("permits missing SMTP credentials when Resend is the mail provider", () => {
+    const result = spawnSync(process.execPath, [scriptPath, "--production"], {
+      encoding: "utf8",
+      env: {
+        ...productionEnv,
+        RESEND_API_KEY: "re_test_key",
         SMTP_USER: "",
         SMTP_PASS: "",
       },

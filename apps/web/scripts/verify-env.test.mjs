@@ -27,6 +27,7 @@ const fixture = {
   COHORT_INTEREST_ENABLED: "false",
   SMTP_USER: "",
   SMTP_PASS: "",
+  RESEND_API_KEY: "",
   VERCEL: "",
   VERCEL_ENV: "",
   NODE_ENV: "test",

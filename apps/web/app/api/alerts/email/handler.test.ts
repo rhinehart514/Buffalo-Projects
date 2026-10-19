@@ -11,7 +11,7 @@ import {
   requestSignup,
   type EmailSubscription,
 } from "@/alerts/emailSubscriptions";
-import type { OutgoingEmail } from "@/alerts/mailer";
+import type { OutgoingEmail } from "@/services/mailer";
 import {
   verifyConfirmToken,
   verifyEmailSubscriberToken,

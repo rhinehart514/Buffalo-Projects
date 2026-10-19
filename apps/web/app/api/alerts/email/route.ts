@@ -3,7 +3,6 @@ import { randomBytes } from "node:crypto";
 import { createEmailSignupHandler } from "./handler";
 
 import { firestoreEmailAlertsStore } from "@/alerts/emailSubscriptionStore";
-import { configuredMailer, mailProvider } from "@/alerts/mailer";
 import {
   canSignAlertLinks,
   emailSubscriberId,
@@ -12,6 +11,7 @@ import { isTrustedReportOrigin } from "@/jobs/reports/http";
 import { enforce, GLOBAL_RATE_LIMIT_KEY, ipIdentifier } from "@/lib/rateLimit";
 import { buildLocalSearchIntent } from "@/map/publicSearch";
 import { adminDb } from "@/services/firebaseAdmin";
+import { configuredMailer, mailProvider } from "@/services/mailer";
 import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";

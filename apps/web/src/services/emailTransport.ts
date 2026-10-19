@@ -3,7 +3,8 @@ import nodemailer from "nodemailer";
 import { logger } from "@/utils/logger";
 
 /**
- * Shared email transporter for all API routes.
+ * SMTP fallback transport. Senders use `configuredMailer()` in ./mailer,
+ * which picks Resend when RESEND_API_KEY is set and this transport otherwise.
  * Credentials come from environment variables — never hardcode.
  *
  * Required env vars:

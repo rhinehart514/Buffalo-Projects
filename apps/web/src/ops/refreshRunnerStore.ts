@@ -13,6 +13,8 @@ import {
   type RefreshRunRecord,
 } from "./refreshRunner";
 
+import { configuredMailer } from "@/services/mailer";
+
 export interface RunStore {
   get(runId: string): Promise<RefreshRunRecord | null>;
   save(record: Partial<RefreshRunRecord> & { runId: string }): Promise<void>;
@@ -63,26 +65,24 @@ export async function refreshStores(): Promise<RefreshStores> {
   };
 }
 
-/** Emails ADMIN_EMAILS through the shared SMTP transport. Never throws. */
+/**
+ * Emails ADMIN_EMAILS through the shared mailer (Resend, else SMTP). Never
+ * throws.
+ */
 export async function sendRefreshAlert(
   record: RefreshRunRecord,
+  env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<boolean> {
-  const to = adminEmails();
-  if (
-    to.length === 0 ||
-    !process.env["SMTP_USER"] ||
-    !process.env["SMTP_PASS"]
-  ) {
+  const to = adminEmails(env["ADMIN_EMAILS"]);
+  const mailer = to.length > 0 ? await configuredMailer(env) : null;
+  if (!mailer) {
     console.error(
-      `Refresh ${record.runId} ended with ${record.status}; no ADMIN_EMAILS or SMTP credentials to alert`,
+      `Refresh ${record.runId} ended with ${record.status}; no ADMIN_EMAILS or mail provider to alert`,
     );
     return false;
   }
   try {
-    const { transporter, SMTP_FROM } =
-      await import("@/services/emailTransport");
-    await transporter.sendMail({
-      from: SMTP_FROM,
+    await mailer.send({
       to,
       subject: `Buffalo Projects refresh ${record.status} (${record.runner})`,
       text: refreshFailureAlertText(record),

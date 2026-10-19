@@ -1,8 +1,8 @@
 import { hasContent, type Digest } from "./digest";
 import { renderDigestEmail, type DigestLinks } from "./email";
-import { oneClickUnsubscribeHeaders, type Mailer } from "./mailer";
 import type { AlertsStore } from "./store";
 
+import { oneClickUnsubscribeHeaders, type Mailer } from "@/services/mailer";
 import { logger } from "@/utils/logger";
 
 /** Recipient as written to a dry-run artifact: enough to recognize, not to mail. */

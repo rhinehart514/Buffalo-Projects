@@ -17,7 +17,7 @@ interface EventFacts {
  *
  *   collectionGroup("savedOpportunities").where("id", "in", savedItemIds)
  *
- * then send each owner one message through `services/emailTransport`.
+ * then send each owner one message through `services/mailer`.
  * Delivery is not wired yet; `pnpm data:changes` writes these payloads to
  * artifacts/data-changes.json.
  */
