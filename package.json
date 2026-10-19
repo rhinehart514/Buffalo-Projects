@@ -34,6 +34,8 @@
     "check:deep": "pnpm test:scripts && pnpm lint:anti-slop && pnpm lint:workspace && pnpm test:tools && pnpm verify:runtime-packages && pnpm verify:adapter-packages && pnpm --filter @buffalo/web check:deep && pnpm typecheck",
     "verify": "node scripts/verify.mjs",
     "verify:quick": "node scripts/verify.mjs --quick",
+    "status": "node scripts/status/status.mjs",
+    "test:status": "vitest run --config vitest.packages.config.ts scripts/status",
     "emulators": "pnpm --filter @buffalo/web emulators",
     "seed:emulator": "pnpm --filter @buffalo/web seed:emulator",
     "jobs:pull": "pnpm --filter @buffalo/web jobs:pull",
