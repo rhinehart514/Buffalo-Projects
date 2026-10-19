@@ -1,14 +1,20 @@
 #!/usr/bin/env tsx
 /**
  * Checks a stratified sample of published jobs against their live sources
- * and freezes the week's accuracy report.
+ * and, when asked, freezes the week's accuracy report. Read-only by default.
  *
- *   pnpm jobs:audit                  sample this ISO week, write the report
- *   pnpm jobs:audit --dry-run        print the report; write nothing
+ *   pnpm jobs:audit                  sample this ISO week, print the report
+ *   pnpm jobs:audit --write          also write the week's report
  *   pnpm jobs:audit --week=2026-W43  a named week (the seed)
- *   pnpm jobs:audit --replace        overwrite an existing week's report
+ *   pnpm jobs:audit --write --replace  overwrite an existing week's report
+ *   pnpm jobs:audit --rendered       also read each job's live page on
+ *                                    buffaloprojects.com (--site=URL to
+ *                                    point elsewhere) and print where it
+ *                                    differs from the source
  *
- * Writes src/data/reports/jobs-accuracy-<week>.json and rebuilds
+ * `--dry-run` is accepted and changes nothing: it is the default.
+ *
+ * With --write, writes src/data/reports/jobs-accuracy-<week>.json and rebuilds
  * src/data/reports/jobs-accuracy-history.json, which the methodology page
  * reads. Prints a Markdown summary and, for each source over the alert
  * rate, a GitHub issue body to paste. Runbook: docs/runbooks/jobs-accuracy-audit.md.
@@ -24,15 +30,21 @@ import { atomicJsonWrite } from "./atomic-write";
 
 import { classifyJob, shownJob } from "../src/jobs/accuracy/classify";
 import {
+  renderedPageMismatches,
+  type RenderedMismatch,
+} from "../src/jobs/accuracy/renderedPage";
+import {
   isoWeek,
   SAMPLE_RULE,
   stratifiedSample,
 } from "../src/jobs/accuracy/sample";
 import type { JobAuditResult } from "../src/jobs/accuracy/schema";
 import { readSource } from "../src/jobs/accuracy/sourceRead";
+import { fetchTextWithStatus } from "../src/jobs/collectors";
 import { HostThrottle } from "../src/jobs/collectors/hostThrottle";
 import { JobDescriptionsSchema } from "../src/jobs/descriptionsSchema";
 import { isEmployerOptedOut } from "../src/jobs/employerOptOuts";
+import { jobPath } from "../src/jobs/publicIndex";
 import { PublishedJobsSnapshotSchema } from "../src/jobs/schema";
 import {
   accuracyHistory,
@@ -94,12 +106,20 @@ async function main(): Promise<void> {
   if (!/^\d{4}-W\d{2}$/u.test(week)) {
     throw new Error(`--week must be YYYY-Www, got ${week}`);
   }
-  const dryRun = flag("dry-run");
-  if (!dryRun && existsSync(reportPath(week)) && !flag("replace")) {
+  const write = flag("write");
+  if (write && flag("dry-run")) {
+    throw new Error("--write and --dry-run contradict each other.");
+  }
+  if (write && existsSync(reportPath(week)) && !flag("replace")) {
     throw new Error(
-      `${reportPath(week)} exists. Pass --replace to overwrite it, or --dry-run to look without writing.`,
+      `${reportPath(week)} exists. Pass --replace to overwrite it, or drop --write to look without writing.`,
     );
   }
+  const rendered = flag("rendered");
+  const site = (option("site") ?? "https://buffaloprojects.com").replace(
+    /\/+$/u,
+    "",
+  );
 
   const snapshot = PublishedJobsSnapshotSchema.parse(
     JSON.parse(readFileSync(join(dataDir, "jobs-snapshot.json"), "utf8")),
@@ -120,6 +140,11 @@ async function main(): Promise<void> {
     minIntervalMs: HOST_GAP_MS,
   }));
   const results: JobAuditResult[] = [];
+  const renderedMismatches: {
+    job: string;
+    page: string;
+    mismatches: RenderedMismatch[];
+  }[] = [];
   for (const [index, job] of sample.entries()) {
     const shown = shownJob(job, descriptionIds);
     const observation = await readSource(job, {
@@ -130,6 +155,37 @@ async function main(): Promise<void> {
     });
     const result = classifyJob(shown, observation, checkedOn);
     results.push(result);
+    if (rendered && observation.kind === "posting") {
+      const page = `${site}${jobPath(job)}`;
+      try {
+        const html = await fetchTextWithStatus(page, {
+          userAgent: USER_AGENT,
+          timeoutMs: TIMEOUT_MS,
+          retries: 1,
+          throttle,
+          allowedHosts: [new URL(page).hostname],
+          allowedHostRelation: "exact",
+          headers: { Accept: "text/html" },
+        });
+        // A source restamped with today's date says nothing about posting.
+        const { postedOn, employmentType } = observation.posting;
+        const mismatches = renderedPageMismatches(html.text, {
+          postedOn: postedOn === checkedOn ? null : postedOn,
+          employmentType,
+        });
+        if (mismatches.length > 0) {
+          renderedMismatches.push({
+            job: `${job.employer ?? "?"}: ${job.title ?? "?"}`,
+            page,
+            mismatches,
+          });
+        }
+      } catch (error) {
+        console.warn(
+          `Rendered page ${page} unreadable: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
     const note =
       result.verdict === "error"
         ? result.errors.map((error) => error.type).join(", ")
@@ -175,13 +231,27 @@ async function main(): Promise<void> {
   });
 
   console.log(`\n${accuracySummaryMarkdown(report)}`);
+  if (rendered) {
+    console.log(
+      `\n## Live pages (not counted above)\n\n${renderedMismatches.length} of ${sample.length} sampled job pages differ from their source.`,
+    );
+    for (const entry of renderedMismatches) {
+      for (const mismatch of entry.mismatches) {
+        console.log(
+          `- ${entry.job} (${entry.page}): ${mismatch.field} shows "${mismatch.rendered}", source "${mismatch.expected}"`,
+        );
+      }
+    }
+  }
   for (const issue of sourceIssueBodies(report)) {
     console.log(
       `\n---- GitHub issue (paste; not filed) ----\nTitle: ${issue.title}\n\n${issue.body}`,
     );
   }
-  if (dryRun) {
-    console.log("\n--dry-run: nothing written.");
+  if (!write) {
+    console.log(
+      "\nRead-only: nothing written. Pass --write to save the report.",
+    );
     return;
   }
   atomicJsonWrite(reportPath(week), report);

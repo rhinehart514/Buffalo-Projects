@@ -56,6 +56,20 @@ const MONEY = {
   }),
 };
 
+/**
+ * Follows pay shown in the employer's own words because it is not a rate
+ * ("Salary Range: $4,500 per 3 credit hour course (employer’s wording)").
+ */
+const EMPLOYER_WORDING_NOTE = "(employer’s wording)";
+
+export function inEmployerWording(text: string): string {
+  return `${text} ${EMPLOYER_WORDING_NOTE}`;
+}
+
+export function isEmployerWording(text: string): boolean {
+  return text.endsWith(EMPLOYER_WORDING_NOTE);
+}
+
 /** "$27.89–$30.29 an hour", "$74,193 a year". */
 export function formatPay(pay: JobPay): string {
   const money = (value: number) =>

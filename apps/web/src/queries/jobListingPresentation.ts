@@ -7,6 +7,12 @@
 /** Shown wherever the employer published no pay. Never replaced by an estimate. */
 export const PAY_NOT_POSTED = "Pay not posted by employer";
 
+/**
+ * True for pay shown in the employer's own words because it is not a rate
+ * ("$4,500 per 3 credit hour course"); renderers show it as written.
+ */
+export { isEmployerWording } from "@/jobs/listingTrust";
+
 interface RequisitionFields {
   readonly employer: string;
   readonly title: string;

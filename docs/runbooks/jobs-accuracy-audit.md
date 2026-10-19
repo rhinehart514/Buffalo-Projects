@@ -6,13 +6,16 @@ A weekly check of how often a published job matches its live source. The result 
 
 ```sh
 export PATH=/opt/homebrew/opt/node@24/bin:$PATH
-pnpm jobs:audit              # this ISO week; writes the report
-pnpm jobs:audit --dry-run    # print only
+pnpm jobs:audit                # this ISO week; print only (the default)
+pnpm jobs:audit --rendered     # also read each sampled job's live page
+pnpm jobs:audit --write        # this ISO week; writes the report
 ```
 
-The script samples about 45 jobs from `apps/web/src/data/jobs-snapshot.json`, reads each source one request at a time per host (1.5 s apart, 15 s timeout, user agent `BuffaloProjectsAccuracyAudit/1.0`), and writes `apps/web/src/data/reports/jobs-accuracy-<week>.json` plus `jobs-accuracy-history.json`, which the methodology page reads. It prints a Markdown summary and a GitHub issue body for each flagged source. It never files issues, pushes or deploys. Commit the two files and merge through the normal gate.
+The script samples about 45 jobs from `apps/web/src/data/jobs-snapshot.json` and reads each source one request at a time per host (1.5 s apart, 15 s timeout, user agent `BuffaloProjectsAccuracyAudit/1.0`). It writes nothing unless given `--write`; then it writes `apps/web/src/data/reports/jobs-accuracy-<week>.json` plus `jobs-accuracy-history.json`, which the methodology page reads. (`--dry-run` is still accepted; it is the default.) It prints a Markdown summary and a GitHub issue body for each flagged source. It never files issues, pushes or deploys. Commit the two files and merge through the normal gate.
 
-`--week=2026-W43` reruns a named week; the week is the sampling seed, so the same snapshot gives the same jobs. An existing week is never overwritten without `--replace`.
+`--week=2026-W43` reruns a named week; the week is the sampling seed, so the same snapshot gives the same jobs. An existing week is never overwritten without `--write --replace`.
+
+`--rendered` also fetches each sampled job's page on buffaloprojects.com (`--site=` points elsewhere, such as a preview) and prints where the live page differs from the source: a posted date shown on another day, an employment type the source states but the page doesn't, or a JSON-LD `baseSalary` no rate could be. These are listed beside the report, not counted in its rate.
 
 ## Cadence
 
@@ -20,7 +23,7 @@ Weekly, Monday, after the morning jobs refresh, so the sample reflects the snaps
 
 ## What it checks
 
-For each sampled job: still open, title, location, pay (stated by the employer vs shown), full-time/part-time, posted date, description, and apply link. Sources are read with the collectors' own code: the Workday and Greenhouse APIs, the posting UKG embeds, JSON-LD, PeopleAdmin's labeled fields, and the page text as a last resort. A field the source does not state, or that the reader cannot see, is unchecked; it is never counted as an error.
+For each sampled job: still open, title, location, pay (stated by the employer vs shown), full-time/part-time, posted date, description, and apply link. Sources are read with the collectors' own code: the Workday and Greenhouse APIs, the posting UKG embeds, JSON-LD, PeopleAdmin's labeled fields, and the page text as a last resort. Employment type is also read from the source's raw words, independent of any collector's mapping: Greenhouse metadata fields named for a type or schedule, the page title, and explicit statements in the page text ("Job Type: Full-Time", "accepting applications for current and future part-time openings"). Pay shown in the employer's own words (pay that is not a rate, such as "$4,500 per 3 credit hour course") is checked against the source's amounts; a shown rate of $0 or outside the plausible band is an error whatever the source says. A field the source does not state, or that the reader cannot see, is unchecked; it is never counted as an error.
 
 A job is `unverifiable` (with a reason) when the source refuses (401/403), rate-limits, times out, redirects to another host, or renders only in the browser.
 
@@ -32,9 +35,9 @@ A job is `unverifiable` (with a reason) when the source refuses (401/403), rate-
 
 ## Self-check
 
-Before committing a week, read the printed errors. Open two or three sources by hand. If the audit is wrong (a closed notice that is really "open until filled", a placeholder salary read as pay), fix the reader with a test and rerun with `--replace`. Do not edit numbers in a report by hand.
+Before committing a week, read the printed errors. Open two or three sources by hand. If the audit is wrong (a closed notice that is really "open until filled", a placeholder salary read as pay), fix the reader with a test and rerun with `--write --replace`. Do not edit numbers in a report by hand.
 
-The baseline (2026-W42) was done by hand on 2026-10-16: 29 of 45 exactly right. Replaying the same saved source responses through the automated reader found the same number of posted-date errors (7) but fewer pay-missing (3 vs 6), description-missing (5 vs 6; the sixth is a browser-only page) and closed (1 vs 3) errors, and no employment-type errors (manual: 5): SuccessFactors and several 43North hiring pages state full-time/part-time only in prose, which the reader does not interpret. Expect automated weeks to undercount those types relative to the baseline.
+The baseline (2026-W42) was done by hand on 2026-10-16: 29 of 45 exactly right. Replaying the same saved source responses through the automated reader found the same number of posted-date errors (7) but fewer pay-missing (3 vs 6), description-missing (5 vs 6; the sixth is a browser-only page) and closed (1 vs 3) errors, and no employment-type errors (manual: 5): SuccessFactors and several 43North hiring pages state full-time/part-time only in prose, which the reader does not interpret. Expect automated weeks to undercount those types relative to the baseline. Since 2026-10-19 the reader interprets explicit prose statements of the type (see above), which closes most of that gap; the manual 2026-10-19 audit found 8 such errors in 60 that the automated run reported as 0.
 
 ## Stop rules
 

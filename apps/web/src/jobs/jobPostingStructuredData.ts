@@ -1,6 +1,7 @@
 import { jobDeadline } from "./facts";
 import { isWnyLocationText, trailingWnyPlace, usStateCode } from "./geography";
 import { isUsEligible } from "./jobScope";
+import { isPlausibleJobPay } from "./payPlausibility";
 import type { EmploymentType, PublishedJob } from "./schema";
 
 /** Google's JobPosting employmentType values; unlisted types are omitted. */
@@ -115,7 +116,9 @@ function remotePlace(
  */
 function baseSalary(job: PublishedJob) {
   const pay = job.facts.pay?.value;
-  if (!pay) {
+  // Google reads baseSalary as the employer's offer; a value no rate could
+  // be ($0, a misparsed "$62–$353.20 a year") is omitted, never sent.
+  if (!pay || !isPlausibleJobPay(pay)) {
     return undefined;
   }
   const exact = pay.min !== null && pay.min === pay.max;
