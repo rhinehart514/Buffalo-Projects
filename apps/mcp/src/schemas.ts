@@ -52,7 +52,7 @@ export const saveWorkInputSchema = hostedReadInputSchema.extend({
   projectId: z.string().min(1).optional(),
   sourceUrl: z.string().url().optional(),
   operationId: z.string().min(1).optional(),
-  visibility: z.enum(["private", "public"]).optional(),
+  visibility: z.enum(["private", "project", "public"]).optional(),
 });
 
 export const listWorkInputSchema = hostedReadInputSchema.extend({
@@ -157,7 +157,9 @@ const recordIdSchema = z
   .max(128)
   .regex(/^[A-Za-z0-9_-]+$/u, "Use letters, numbers, - or _");
 const modelText = (max: number) => z.string().trim().min(1).max(max);
-const calendarDaySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u, "Use YYYY-MM-DD");
+const calendarDaySchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/u, "Use YYYY-MM-DD");
 
 export const projectReferenceSchema = z
   .object({ ownerId: recordIdSchema, projectId: recordIdSchema })
@@ -227,6 +229,27 @@ export const projectModelChangeSchema = z.discriminatedUnion("kind", [
     .strict(),
   z
     .object({ kind: z.literal("setAmbition"), text: modelText(600).nullable() })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("assignMove"),
+      moveId: recordIdSchema,
+      assigneeId: recordIdSchema.nullable(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("setMoveBlocked"),
+      moveId: recordIdSchema,
+      blockedOn: modelText(200).nullable(),
+      waitingOn: z
+        .union([
+          z.object({ builderId: recordIdSchema }).strict(),
+          z.object({ label: modelText(120) }).strict(),
+        ])
+        .nullable()
+        .optional(),
+    })
     .strict(),
 ]);
 

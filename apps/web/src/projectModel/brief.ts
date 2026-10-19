@@ -40,6 +40,12 @@ export async function readProjectBrief(
     ...context.ownerIds,
     ...presence.sessions.map((session) => session.builderId),
     ...tasks.map((task) => task.connectionOwnerId),
+    ...model.moves.flatMap((move) => [
+      ...(move.assigneeId ? [move.assigneeId] : []),
+      ...(move.waitingOn && "builderId" in move.waitingOn
+        ? [move.waitingOn.builderId]
+        : []),
+    ]),
   ]);
   const openTasks: BriefTask[] = tasks
     .filter((task) => service.taskIsOpen(task))

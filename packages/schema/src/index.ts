@@ -62,7 +62,22 @@ export const workEntrySourceSchema = z.enum([
   "linear",
 ]);
 
-export const workEntryVisibilitySchema = z.enum(["public", "private"]);
+/**
+ * Who may read a WorkEntry. "public" may reach public surfaces; "project" is
+ * readable only by current members of the linked Project and is never public;
+ * "private" is readable only by the builder who logged it. Public readers must
+ * test `visibility === "public"`, never `!== "private"`.
+ */
+export const workEntryVisibilitySchema = z.enum([
+  "public",
+  "project",
+  "private",
+]);
+
+/** The single public-reader predicate for WorkEntry visibility. */
+export function isPublicWorkEntryVisibility(visibility: string): boolean {
+  return visibility === "public";
+}
 
 export const workEntryExtractionConfidenceSchema = z.enum([
   "high",

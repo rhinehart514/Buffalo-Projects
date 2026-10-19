@@ -98,7 +98,7 @@ export const skillEvidenceLineSchema = z
     /** Offset of `line` within the field's text. */
     start: z.number().int().nonnegative(),
     occurredAt: z.string(),
-    entryVisibility: z.enum(["public", "private"]),
+    entryVisibility: z.enum(["public", "project", "private"]),
     support: evidenceSupportSchema,
   })
   .strict();

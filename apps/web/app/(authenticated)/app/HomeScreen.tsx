@@ -9,7 +9,7 @@ import { NewProjectModal } from "./components/NewProjectModal";
 import { ProfileModal } from "./components/ProfileModal";
 import { HomePending } from "./HomePending";
 import { useAppData } from "./hooks/useAppData";
-import { describeActor } from "./lib/workLog";
+import { describeActor, workVisibilityLabel } from "./lib/workLog";
 import styles from "./WorkIndex.module.css";
 
 import { YourCohorts } from "@/cohorts/CohortConnections";
@@ -474,9 +474,7 @@ export function HomeScreen({
                             <span className={styles["activityMeta"]}>
                               {describeActor(entry.source).label} ·{" "}
                               {timeAgo(entry.occurredAt)} ·{" "}
-                              {entry.visibility === "public"
-                                ? "Public"
-                                : "Private"}
+                              {workVisibilityLabel(entry.visibility)}
                             </span>
                           </span>
                         </Link>

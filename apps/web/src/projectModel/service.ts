@@ -103,6 +103,8 @@ export interface ProjectContext {
   readonly title: string;
   readonly access: ModelAccess;
   readonly ownerIds: readonly string[];
+  /** Owners, co-owners and collaborators. */
+  readonly memberIds: readonly string[];
 }
 
 function contextFrom(
@@ -116,6 +118,9 @@ function contextFrom(
     title: authority.title,
     access: ownerIds.includes(actorId) ? "edit" : "read",
     ownerIds,
+    memberIds: [
+      ...new Set([...ownerIds, ...(authority.collaboratorIds ?? [])]),
+    ],
   };
 }
 
@@ -204,7 +209,9 @@ export async function changeProjectModel(
     }
     let next: ProjectModel;
     try {
-      next = applyModelChanges(current, changes, actorId, context.access, now);
+      next = applyModelChanges(current, changes, actorId, context.access, now, {
+        memberIds: context.memberIds,
+      });
     } catch (error) {
       if (error instanceof ModelRuleBroken) {
         throw new BuildInvalid(error.message);

@@ -91,7 +91,7 @@ export function buildProofVisibilitySummary(args: {
   );
   const publicEntries = args.workEntries.filter(
     (entry) =>
-      entry.visibility !== "private" &&
+      entry.visibility === "public" &&
       hasVisibleProjectScope(entry.projectId, visibleProjectIds),
   );
   const completedVouches = args.vouches.filter(

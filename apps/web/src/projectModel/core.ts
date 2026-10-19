@@ -30,10 +30,19 @@ export function emptyModel(ownerId: string, projectId: string): ProjectModel {
 
 export type ModelAccess = "edit" | "read";
 
+export interface ModelChangeOptions {
+  /**
+   * Everyone on the Project (owners, co-owners, collaborators). When given,
+   * assignees and member waits must name one of them.
+   */
+  readonly memberIds?: readonly string[];
+}
+
 /**
  * Applies changes in order. Owners and co-owners may make any change;
- * collaborators may only propose moves. Rules hold after every change, so a
- * batch can never pass through an invalid model.
+ * collaborators may propose moves and mark a move assigned to them blocked.
+ * Rules hold after every change, so a batch can never pass through an invalid
+ * model.
  */
 export function applyModelChanges(
   model: ProjectModel,
@@ -41,13 +50,17 @@ export function applyModelChanges(
   actorId: string,
   access: ModelAccess,
   now: Date,
+  options: ModelChangeOptions = {},
 ): ProjectModel {
   const at = now.toISOString();
   let next: ProjectModel = { ...model };
   for (const change of changes) {
-    if (access === "read" && change.kind !== "proposeMove") {
-      throw new ModelRuleBroken("Collaborators can only propose next moves");
+    if (access === "read" && !collaboratorMayApply(next, change, actorId)) {
+      throw new ModelRuleBroken(
+        "Collaborators can only propose next moves or update moves assigned to them",
+      );
     }
+    assertNamesMembers(change, options.memberIds);
     next = applyOne(next, change, actorId, at);
     assertModelRules(next);
   }
@@ -57,6 +70,52 @@ export function applyModelChanges(
     updatedAt: at,
     updatedBy: actorId,
   };
+}
+
+function collaboratorMayApply(
+  model: ProjectModel,
+  change: ModelChange,
+  actorId: string,
+): boolean {
+  if (change.kind === "proposeMove") {
+    return true;
+  }
+  if (change.kind === "setMoveBlocked") {
+    const move = model.moves.find((item) => item.id === change.moveId);
+    return move?.assigneeId === actorId;
+  }
+  return false;
+}
+
+function assertNamesMembers(
+  change: ModelChange,
+  memberIds: readonly string[] | undefined,
+): void {
+  if (!memberIds) {
+    return;
+  }
+  const named =
+    change.kind === "assignMove"
+      ? change.assigneeId
+      : change.kind === "setMoveBlocked" &&
+          change.waitingOn &&
+          "builderId" in change.waitingOn
+        ? change.waitingOn.builderId
+        : null;
+  if (named !== null && !memberIds.includes(named)) {
+    throw new ModelRuleBroken("Name someone who is on this Project");
+  }
+}
+
+function openMove(model: ProjectModel, moveId: string): NextMove {
+  const move = model.moves.find((item) => item.id === moveId);
+  if (!move) {
+    throw new ModelRuleBroken(`No move ${moveId}`);
+  }
+  if (move.status !== "open" && move.status !== "tasked") {
+    throw new ModelRuleBroken("Only an open next move can change");
+  }
+  return move;
 }
 
 function applyOne(
@@ -140,6 +199,9 @@ function applyOne(
         status: "open",
         createdAt: at,
         closedAt: null,
+        assigneeId: null,
+        blockedOn: null,
+        waitingOn: null,
       };
       return { ...model, moves: pruneClosed([...model.moves, move]) };
     }
@@ -159,6 +221,24 @@ function applyOne(
     }
     case "setAmbition":
       return { ...model, ambition: change.text };
+    case "assignMove": {
+      const move = openMove(model, change.moveId);
+      return {
+        ...model,
+        moves: upsert(model.moves, { ...move, assigneeId: change.assigneeId }),
+      };
+    }
+    case "setMoveBlocked": {
+      const move = openMove(model, change.moveId);
+      return {
+        ...model,
+        moves: upsert(model.moves, {
+          ...move,
+          blockedOn: change.blockedOn,
+          waitingOn: change.waitingOn,
+        }),
+      };
+    }
   }
 }
 
@@ -389,7 +469,25 @@ export function renderBrief(
       }),
     ]);
   }
-  sections.push(moveLines(model, input.tasks));
+  sections.push(moveLines(model, input.tasks, input.names));
+  const stuck = rankMoves(model).filter(
+    (move) => move.blockedOn !== null || move.waitingOn !== null,
+  );
+  if (stuck.length > 0) {
+    sections.push([
+      "",
+      "## Blocked / waiting on",
+      ...stuck.map((move) => {
+        const parts = [
+          move.waitingOn
+            ? `waiting on ${waitingOnName(move.waitingOn, input.names)}`
+            : null,
+          move.blockedOn ? `blocked: ${move.blockedOn}` : null,
+        ].filter(Boolean);
+        return `- ${move.text} — ${parts.join("; ")} [${move.id}]`;
+      }),
+    ]);
+  }
   const others = input.presence.sessions.filter(
     (session) => session.sessionId !== input.viewerSessionId,
   );
@@ -483,7 +581,21 @@ function goalLines(model: ProjectModel, now: Date): string[] {
   ];
 }
 
-function moveLines(model: ProjectModel, tasks: readonly BriefTask[]): string[] {
+/** A member wait renders by first name; an outside party by its label. */
+export function waitingOnName(
+  waitingOn: NonNullable<NextMove["waitingOn"]>,
+  names: ReadonlyMap<string, string>,
+): string {
+  return "label" in waitingOn
+    ? waitingOn.label
+    : (names.get(waitingOn.builderId) ?? "a Project member");
+}
+
+function moveLines(
+  model: ProjectModel,
+  tasks: readonly BriefTask[],
+  names: ReadonlyMap<string, string>,
+): string[] {
   const ranked = rankMoves(model).slice(0, 5);
   if (ranked.length === 0) {
     return [
@@ -504,7 +616,10 @@ function moveLines(model: ProjectModel, tasks: readonly BriefTask[]): string[] {
       const handed = task
         ? ` — with ${task.connectionOwnerName}'s ${task.runner} (${task.status})`
         : "";
-      return `${index + 1}. ${move.text} → goal ${goals}${handed} [${move.id}]`;
+      const assignee = move.assigneeId
+        ? ` · ${names.get(move.assigneeId) ?? "a member"} has it`
+        : "";
+      return `${index + 1}. ${move.text} → goal ${goals}${assignee}${handed} [${move.id}]`;
     }),
   ];
 }

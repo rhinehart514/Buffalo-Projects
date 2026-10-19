@@ -7,8 +7,10 @@ import {
   projectSchema,
   projectUpdateInputSchema,
   projectsResponseSchema,
+  isPublicWorkEntryVisibility,
   vouchSubmissionSchema,
   workEntrySchema,
+  workEntryVisibilitySchema,
 } from "./index";
 
 describe("shared schemas", () => {
@@ -47,6 +49,18 @@ describe("shared schemas", () => {
     expect(parsed).not.toHaveProperty("externalProjectRefId");
     expect(parsed).not.toHaveProperty("contributionRequestId");
     expect(parsed).not.toHaveProperty("contributionStatus");
+  });
+
+  it("accepts members-only project visibility that is never public", () => {
+    expect(workEntryVisibilitySchema.options).toEqual([
+      "public",
+      "project",
+      "private",
+    ]);
+    expect(isPublicWorkEntryVisibility("public")).toBe(true);
+    expect(isPublicWorkEntryVisibility("project")).toBe(false);
+    expect(isPublicWorkEntryVisibility("private")).toBe(false);
+    expect(workEntryVisibilitySchema.safeParse("link").success).toBe(false);
   });
 
   it("keeps legacy raw-event references readable on stored WorkEntries", () => {

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import type { ModelChangeInput, PresenceSession } from "./contracts";
-import { modelChangeSchema } from "./contracts";
+import {
+  modelChangeSchema,
+  nextMoveSchema,
+  projectModelSchema,
+} from "./contracts";
 import {
   applyModelChanges,
   detectOverlaps,
@@ -338,5 +342,202 @@ describe("brief", () => {
     expect(text).toContain("## Goals");
     expect(text).toContain("## Rules");
     expect(text.split("\n").every((line) => !line.endsWith("…"))).toBe(true);
+  });
+});
+
+describe("assigned, blocked and waiting moves", () => {
+  const withMove = () =>
+    applyModelChanges(
+      seeded(),
+      changes({
+        kind: "proposeMove",
+        move: { id: "m1", text: "Sign the venue", goalIds: ["g-people"] },
+      }),
+      "jacob",
+      "edit",
+      now,
+    );
+
+  it("parses moves stored before assignee, blocked and waiting existed", () => {
+    const stored = {
+      id: "m-old",
+      text: "Old move",
+      why: null,
+      goalIds: ["g-people"],
+      proposedBy: "jacob",
+      proposedVia: null,
+      status: "open",
+      createdAt: now.toISOString(),
+      closedAt: null,
+    };
+    expect(nextMoveSchema.parse(stored)).toMatchObject({
+      assigneeId: null,
+      blockedOn: null,
+      waitingOn: null,
+    });
+    const model = projectModelSchema.parse({
+      ...emptyModel("jacob", "bp"),
+      goals: seeded().goals,
+      moves: [stored],
+    });
+    expect(model.moves[0]?.waitingOn).toBeNull();
+  });
+
+  it("new moves start unassigned and unblocked", () => {
+    expect(withMove().moves[0]).toMatchObject({
+      assigneeId: null,
+      blockedOn: null,
+      waitingOn: null,
+    });
+  });
+
+  it("owners assign a move to a member and mark it blocked on someone", () => {
+    const next = applyModelChanges(
+      withMove(),
+      changes(
+        { kind: "assignMove", moveId: "m1", assigneeId: "noah" },
+        {
+          kind: "setMoveBlocked",
+          moveId: "m1",
+          blockedOn: "Lease draft not back",
+          waitingOn: { label: "the landlord" },
+        },
+      ),
+      "jacob",
+      "edit",
+      now,
+      { memberIds: ["jacob", "noah"] },
+    );
+    expect(next.moves[0]).toMatchObject({
+      assigneeId: "noah",
+      blockedOn: "Lease draft not back",
+      waitingOn: { label: "the landlord" },
+    });
+    const cleared = applyModelChanges(
+      next,
+      changes({ kind: "setMoveBlocked", moveId: "m1", blockedOn: null }),
+      "jacob",
+      "edit",
+      now,
+    );
+    expect(cleared.moves[0]).toMatchObject({
+      blockedOn: null,
+      waitingOn: null,
+    });
+  });
+
+  it("refuses an assignee or member wait outside the Project", () => {
+    expect(() =>
+      applyModelChanges(
+        withMove(),
+        changes({ kind: "assignMove", moveId: "m1", assigneeId: "stranger" }),
+        "jacob",
+        "edit",
+        now,
+        { memberIds: ["jacob", "noah"] },
+      ),
+    ).toThrow(/on this Project/u);
+    expect(() =>
+      applyModelChanges(
+        withMove(),
+        changes({
+          kind: "setMoveBlocked",
+          moveId: "m1",
+          blockedOn: null,
+          waitingOn: { builderId: "stranger" },
+        }),
+        "jacob",
+        "edit",
+        now,
+        { memberIds: ["jacob", "noah"] },
+      ),
+    ).toThrow(/on this Project/u);
+  });
+
+  it("refuses to change a closed move", () => {
+    const closed = applyModelChanges(
+      withMove(),
+      changes({ kind: "closeMove", moveId: "m1", outcome: "done" }),
+      "jacob",
+      "edit",
+      now,
+    );
+    expect(() =>
+      applyModelChanges(
+        closed,
+        changes({ kind: "assignMove", moveId: "m1", assigneeId: null }),
+        "jacob",
+        "edit",
+        now,
+      ),
+    ).toThrow(/open next move/u);
+  });
+
+  it("lets a collaborator mark only a move assigned to them blocked", () => {
+    const blocked = changes({
+      kind: "setMoveBlocked",
+      moveId: "m1",
+      blockedOn: "Need venue keys",
+      waitingOn: { builderId: "jacob" },
+    });
+    expect(() =>
+      applyModelChanges(withMove(), blocked, "noah", "read", now),
+    ).toThrow(/only propose/u);
+    const assigned = applyModelChanges(
+      withMove(),
+      changes({ kind: "assignMove", moveId: "m1", assigneeId: "noah" }),
+      "jacob",
+      "edit",
+      now,
+    );
+    const next = applyModelChanges(assigned, blocked, "noah", "read", now, {
+      memberIds: ["jacob", "noah"],
+    });
+    expect(next.moves[0]?.waitingOn).toEqual({ builderId: "jacob" });
+    expect(() =>
+      applyModelChanges(
+        assigned,
+        changes({ kind: "assignMove", moveId: "m1", assigneeId: null }),
+        "noah",
+        "read",
+        now,
+      ),
+    ).toThrow(/only propose/u);
+  });
+
+  it("the brief names who has a move and lists blocked and waiting moves", () => {
+    const model = applyModelChanges(
+      withMove(),
+      changes(
+        { kind: "assignMove", moveId: "m1", assigneeId: "noah" },
+        {
+          kind: "setMoveBlocked",
+          moveId: "m1",
+          blockedOn: "Lease draft not back",
+          waitingOn: { builderId: "jacob" },
+        },
+      ),
+      "jacob",
+      "edit",
+      now,
+    );
+    const text = renderBrief({
+      title: "Buffalo Projects",
+      ownerNames: ["Jacob"],
+      model,
+      presence: { sessions: [], overlaps: [] },
+      tasks: [],
+      viewerSessionId: null,
+      names: new Map([
+        ["noah", "Noah"],
+        ["jacob", "Jacob"],
+      ]),
+      now,
+    });
+    expect(text).toContain("1. Sign the venue → goal 1 · Noah has it [m1]");
+    expect(text).toContain("## Blocked / waiting on");
+    expect(text).toContain(
+      "- Sign the venue — waiting on Jacob; blocked: Lease draft not back [m1]",
+    );
   });
 });

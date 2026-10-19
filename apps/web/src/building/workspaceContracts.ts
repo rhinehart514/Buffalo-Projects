@@ -54,7 +54,7 @@ export const workspaceEvidenceSchema = z.object({
     z.object({
       id: z.string(),
       title: z.string(),
-      visibility: z.enum(["public", "private"]),
+      visibility: z.enum(["public", "project", "private"]),
       evidenceLinks: z.array(z.string()).nullish(),
       agentDrafted: z.boolean().optional(),
     }),

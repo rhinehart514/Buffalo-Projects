@@ -13,6 +13,7 @@ import {
 import {
   FieldValue,
   type DocumentData,
+  type DocumentReference,
   type Firestore,
   type Transaction,
   type UpdateData,
@@ -37,12 +38,12 @@ import {
   resolveEditableProject as defaultResolveEditableProject,
   resolveReadableProject as defaultResolveReadableProject,
 } from "@/services/projectService";
-import type { WorkEntry } from "@/types/domain";
+import type { WorkEntry, WorkEntryVisibility } from "@/types/domain";
 
 export class WorkEntryAccessError extends Error {
   constructor(
     message: string,
-    readonly status: 403 | 404,
+    readonly status: 400 | 403 | 404,
   ) {
     super(message);
     this.name = "WorkEntryAccessError";
@@ -92,6 +93,11 @@ const githubDataSchema = z
   })
   .strict();
 
+const PROJECT_VISIBILITY_NEEDS_PROJECT = {
+  message: "Project visibility needs a linked Project",
+  path: ["visibility"],
+};
+
 const workEntryCreateFields = {
   projectId: entityIdSchema.optional(),
   extractionConfidence: workEntryExtractionConfidenceSchema.optional(),
@@ -117,7 +123,11 @@ export const workEntryIdempotentWriteSchema = z
     source: workEntrySourceSchema,
     visibility: workEntryVisibilitySchema,
   })
-  .strict();
+  .strict()
+  .refine(
+    (value) => value.visibility !== "project" || Boolean(value.projectId),
+    PROJECT_VISIBILITY_NEEDS_PROJECT,
+  );
 
 /** Strict storage-boundary contract for manual and attributed integration writes. */
 export const manualWorkEntryWriteSchema = z
@@ -126,7 +136,17 @@ export const manualWorkEntryWriteSchema = z
     source: workEntrySourceSchema.optional(),
     visibility: workEntryVisibilitySchema.optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (value) => value.visibility !== "project" || Boolean(value.projectId),
+    PROJECT_VISIBILITY_NEEDS_PROJECT,
+  );
+
+/** The stored link and visibility an update decides against. */
+const storedLinkSchema = z.object({
+  projectId: z.string().optional().catch(undefined),
+  visibility: workEntryVisibilitySchema.optional().catch(undefined),
+});
 
 /** Strict storage-boundary contract for owner-editable WorkEntry fields. */
 export const workEntryUpdateWriteSchema = z
@@ -148,7 +168,7 @@ export const manualWorkEntryRequestSchema = z
     projectId: entityIdSchema.optional(),
     annotation: boundedOptionalString(4000).optional(),
     source: boundedRequiredString(64).optional(),
-    visibility: z.enum(["public", "private"]).optional(),
+    visibility: workEntryVisibilitySchema.optional(),
     operationId: sourceRefSchema.optional(),
     sourceUrl: httpUrlSchema.optional(),
     narrative: z
@@ -170,7 +190,7 @@ export const workEntryUpdateRequestSchema = z
   .object({
     title: boundedRequiredString(200).optional(),
     annotation: boundedOptionalString(4000).optional(),
-    visibility: z.enum(["public", "private"]).optional(),
+    visibility: workEntryVisibilitySchema.optional(),
     projectId: z.union([entityIdSchema, z.literal(""), z.null()]).optional(),
   })
   .strict()
@@ -238,20 +258,33 @@ export function createWorkEntryService(
   /**
    * Project links are owner-controlled references, not free-form labels. Keep
    * the check at the service boundary so API, webhook, and adapter writers all
-   * share the same storage-owner/co-owner authorization rule.
+   * share the same authorization rule: owners and co-owners may link any
+   * entry; a collaborator may link only entries that stay off public surfaces
+   * ("project" or "private"). `visibility` undefined means the caller does not
+   * know the final visibility yet; the transaction rechecks it.
    */
-  async function requireEditableProject(
+  async function requireAttachableProject(
     builderId: string,
     projectId: string,
-  ): Promise<{ storageOwnerId: string }> {
-    const resolution = await resolveEditableProject(projectId, builderId);
-    if (!resolution) {
-      throw new WorkEntryAccessError(
-        "Project not found or caller lacks edit authority",
-        404,
-      );
+    visibility: WorkEntryVisibility | undefined,
+  ): Promise<{ storageOwnerId: string; asCollaborator: boolean }> {
+    const editable = await resolveEditableProject(projectId, builderId);
+    if (editable) {
+      return { storageOwnerId: editable.storageOwnerId, asCollaborator: false };
     }
-    return resolution;
+    if (visibility !== "public") {
+      const readable = await resolveReadableProject(projectId, builderId);
+      if (readable?.access === "collaborator") {
+        return {
+          storageOwnerId: readable.storageOwnerId,
+          asCollaborator: true,
+        };
+      }
+    }
+    throw new WorkEntryAccessError(
+      "Project not found or caller lacks edit authority",
+      404,
+    );
   }
 
   /**
@@ -265,6 +298,7 @@ export function createWorkEntryService(
     builderId: string,
     projectId: string,
     storageOwnerId: string,
+    allowCollaborator = false,
   ) {
     const ref = projectRef(storageOwnerId, projectId);
     const snapshot = await transaction.get(ref);
@@ -277,7 +311,10 @@ export function createWorkEntryService(
     const project = projectFromSnapshot(snapshot, storageOwnerId);
     if (
       builderId !== storageOwnerId &&
-      !(project.coOwnerIds ?? []).includes(builderId)
+      !(project.coOwnerIds ?? []).includes(builderId) &&
+      !(
+        allowCollaborator && (project.collaboratorIds ?? []).includes(builderId)
+      )
     ) {
       throw new WorkEntryAccessError(
         "Project not found or caller lacks edit authority",
@@ -390,7 +427,11 @@ export function createWorkEntryService(
     const validatedSourceRef = sourceRefSchema.parse(sourceRef);
     const validated = workEntryIdempotentWriteSchema.parse(data);
     const projectResolution = validated.projectId
-      ? await requireEditableProject(validatedBuilderId, validated.projectId)
+      ? await requireAttachableProject(
+          validatedBuilderId,
+          validated.projectId,
+          validated.visibility,
+        )
       : undefined;
     const id = workEntryId(
       validatedBuilderId,
@@ -427,6 +468,7 @@ export function createWorkEntryService(
               validatedBuilderId,
               validated.projectId,
               projectResolution?.storageOwnerId ?? validatedBuilderId,
+              projectResolution?.asCollaborator ?? false,
             )
           : undefined;
         transaction.create(
@@ -487,12 +529,24 @@ export function createWorkEntryService(
 
   async function getWorkEntries(
     builderId: string,
-    opts?: { limit?: number; projectId?: string; publicOnly?: boolean },
+    opts?: {
+      limit?: number;
+      projectId?: string;
+      /** Only entries a public reader may see. */
+      publicOnly?: boolean;
+      /** Only entries another member of `projectId` may see. */
+      memberVisible?: boolean;
+    },
   ): Promise<WorkEntry[]> {
     let q = workEntriesRef(builderId).orderBy("createdAt", "desc");
 
     if (opts?.publicOnly) {
       q = q.where("visibility", "==", "public");
+    } else if (opts?.memberVisible) {
+      if (!opts.projectId) {
+        throw new Error("Member-visible reads require a Project");
+      }
+      q = q.where("visibility", "in", ["public", "project"]);
     }
     if (opts?.projectId) {
       q = q.where("projectId", "==", opts.projectId);
@@ -577,7 +631,8 @@ export function createWorkEntryService(
    * authorizes the viewer against the canonical Project, then unions every
    * authorized contributor partition. Private entries remain visible only to
    * the builder who logged them; another participant's entries join the shared
-   * history only when that participant deliberately marked the entry public.
+   * history only when that participant marked the entry "project" (members
+   * only) or "public".
    * Reads are always bounded to protect the participant fan-out.
    */
   function boundedHistoryLimit(value: number | undefined): number {
@@ -610,7 +665,7 @@ export function createWorkEntryService(
         getWorkEntries(contributorId, {
           projectId,
           limit,
-          ...(contributorId === viewerUid ? {} : { publicOnly: true }),
+          memberVisible: contributorId !== viewerUid,
         }),
       ),
     );
@@ -644,23 +699,80 @@ export function createWorkEntryService(
     }
 
     const projectResolution = validated.projectId
-      ? await requireEditableProject(validatedBuilderId, validated.projectId)
+      ? await requireAttachableProject(
+          validatedBuilderId,
+          validated.projectId,
+          validated.visibility,
+        )
       : undefined;
+    // Relinking, publishing or narrowing to "project" depends on the stored
+    // link and visibility, so those updates read the entry first.
+    const needsStoredEntry =
+      validated.projectId !== undefined ||
+      validated.visibility === "public" ||
+      validated.visibility === "project";
 
     await adminDb.runTransaction(async (transaction) => {
       await requireTransactionalActiveBuilder(transaction, validatedBuilderId);
-      const linkedProjectRef = validated.projectId
-        ? await requireTransactionalProjectAuthority(
-            transaction,
-            validatedBuilderId,
-            validated.projectId,
-            projectResolution?.storageOwnerId ?? validatedBuilderId,
-          )
-        : undefined;
-      transaction.update(
-        workEntriesRef(validatedBuilderId).doc(validatedEntryId),
-        updates as UpdateData<DocumentData>,
+      const entryRef = workEntriesRef(validatedBuilderId).doc(validatedEntryId);
+      const stored = storedLinkSchema.parse(
+        needsStoredEntry
+          ? ((await transaction.get(entryRef)).data() ?? {})
+          : {},
       );
+      const finalProjectId =
+        validated.projectId === undefined
+          ? (stored.projectId ?? null)
+          : validated.projectId;
+      const finalVisibility =
+        validated.visibility ?? stored.visibility ?? "private";
+      if (finalVisibility === "project" && !finalProjectId) {
+        if (validated.visibility === "project") {
+          throw new WorkEntryAccessError(
+            "Project visibility needs a linked Project",
+            400,
+          );
+        }
+        // Unlinking members-only work keeps it off every other reader.
+        updates["visibility"] = "private";
+      }
+
+      let linkedProjectRef: DocumentReference | undefined;
+      if (validated.projectId) {
+        if (projectResolution?.asCollaborator && finalVisibility === "public") {
+          throw new WorkEntryAccessError(
+            "Project not found or caller lacks edit authority",
+            404,
+          );
+        }
+        linkedProjectRef = await requireTransactionalProjectAuthority(
+          transaction,
+          validatedBuilderId,
+          validated.projectId,
+          projectResolution?.storageOwnerId ?? validatedBuilderId,
+          projectResolution?.asCollaborator ?? false,
+        );
+      } else if (validated.visibility === "public" && finalProjectId) {
+        // Publishing work linked to a Project needs edit authority on it, so a
+        // collaborator cannot publish members-only work about the Project.
+        const editable = await resolveEditableProject(
+          finalProjectId,
+          validatedBuilderId,
+        );
+        if (!editable) {
+          throw new WorkEntryAccessError(
+            "Project not found or caller lacks edit authority",
+            404,
+          );
+        }
+        await requireTransactionalProjectAuthority(
+          transaction,
+          validatedBuilderId,
+          finalProjectId,
+          editable.storageOwnerId,
+        );
+      }
+      transaction.update(entryRef, updates as UpdateData<DocumentData>);
       if (linkedProjectRef) {
         transaction.update(linkedProjectRef, {
           lastActiveAt: FieldValue.serverTimestamp(),
@@ -695,9 +807,6 @@ export function createWorkEntryService(
     if (held.data().count >= MAX_WORK_ENTRIES_PER_BUILDER) {
       throw new BuilderCapError("work entries", MAX_WORK_ENTRIES_PER_BUILDER);
     }
-    const projectResolution = validated.projectId
-      ? await requireEditableProject(validatedBuilderId, validated.projectId)
-      : undefined;
     const now = new Date();
     const occurredAt = validated.occurredAt ?? now;
     const source = validated.source ?? "manual";
@@ -712,6 +821,13 @@ export function createWorkEntryService(
       validated.visibility,
       validated.agentDrafted,
     );
+    const projectResolution = validated.projectId
+      ? await requireAttachableProject(
+          validatedBuilderId,
+          validated.projectId,
+          trust.visibility,
+        )
+      : undefined;
     const entryData: Omit<
       WorkEntry,
       "id" | "builderId" | "dateKey" | "createdAt"
@@ -786,6 +902,7 @@ export function createWorkEntryService(
               validatedBuilderId,
               validated.projectId,
               projectResolution?.storageOwnerId ?? validatedBuilderId,
+              projectResolution?.asCollaborator ?? false,
             )
           : undefined;
         transaction.set(ref, payload as WithFieldValue<DocumentData>);

@@ -77,6 +77,11 @@ describe("buildProofVisibilitySummary", () => {
       workEntries: [
         entry(),
         entry({ id: "private", visibility: "private" }),
+        entry({
+          id: "members-only",
+          projectId: "project-1",
+          visibility: "project",
+        }),
         entry({ id: "hidden-project-entry", projectId: "private" }),
       ],
       vouches: [

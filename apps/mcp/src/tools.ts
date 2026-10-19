@@ -245,7 +245,7 @@ export const buffaloTools = {
   },
   "buffalo.log_work": {
     description:
-      "Log a real shipped unit of work as a WorkEntry in the Builder's Buffalo record — a feature merged, bug fixed, release cut, document, or decision. Pass a one-line summary of what the Builder accomplished (their contribution, not raw diffs). WorkEntries are private by default and may be attached to one authorized Project. Idempotent (safe to retry). Do not log trivial or in-progress steps. Requires a server-configured Buffalo account connection.",
+      "Log a real shipped unit of work as a WorkEntry in the Builder's Buffalo record — a feature merged, bug fixed, release cut, document, or decision. Pass a one-line summary of what the Builder accomplished (their contribution, not raw diffs). WorkEntries are private by default and may be attached to one authorized Project. Visibility 'project' shares the entry with that Project's members only and never makes it public; a collaborator may attach only 'project' or 'private' entries. Idempotent (safe to retry). Do not log trivial or in-progress steps. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof saveWorkInputSchema>) => {
       const { baseUrl } = hostedReadConfig();
       const response = await hostedFetch("/api/builder/work-entries", {
@@ -572,7 +572,7 @@ export const buffaloTools = {
       readProjectModel(input.projectId),
   },
   "buffalo.project_model_change": {
-    description: `Change one Project's model by projectId with a list of changes: setGoal, observeGoal, removeGoal, setPart, removePart, proposeMove, closeMove, setAmbition. Reads the current revision itself and retries once if someone else changed the model first. Owners can make any change; a collaborator with read access can only proposeMove. Changes the shared model the owners see, so make changes the Builder asked for or agreed to. ${OWNER_RULE}`,
+    description: `Change one Project's model by projectId with a list of changes: setGoal, observeGoal, removeGoal, setPart, removePart, proposeMove, closeMove, setAmbition, assignMove (give an open move to a Project member, or null), setMoveBlocked (blockedOn: short reason or null; waitingOn: {builderId} of a member, {label} for an outside party, or null). Reads the current revision itself and retries once if someone else changed the model first. Owners can make any change; a collaborator with read access can only proposeMove, or setMoveBlocked on a move assigned to them. Changes the shared model the owners see, so make changes the Builder asked for or agreed to. ${OWNER_RULE}`,
     handler: async (input: z.infer<typeof projectModelChangeInputSchema>) => {
       for (let attempt = 1; ; attempt += 1) {
         const current = await readProjectModel(input.projectId);
@@ -649,8 +649,9 @@ export const buffaloTools = {
       if (!connection) {
         throw new Error(
           `No agent connection ${input.connectionId} on this Project. Available: ${
-            connections.map((candidate) => `${candidate.id} (${candidate.label})`).join(", ") ||
-            "none — an owner connects one in Buffalo settings"
+            connections
+              .map((candidate) => `${candidate.id} (${candidate.label})`)
+              .join(", ") || "none — an owner connects one in Buffalo settings"
           }.`,
         );
       }

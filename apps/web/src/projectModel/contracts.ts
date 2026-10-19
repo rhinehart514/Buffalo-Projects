@@ -45,6 +45,16 @@ export type ProjectPart = z.infer<typeof projectPartSchema>;
 
 export const moveStatusSchema = z.enum(["open", "tasked", "done", "dropped"]);
 
+/**
+ * Who or what a next move is waiting on: a Project member by builder id, or a
+ * named outside party ("the landlord", "Stripe review").
+ */
+export const moveWaitingOnSchema = z.union([
+  z.object({ builderId: recordIdSchema }).strict(),
+  z.object({ label: text(120) }).strict(),
+]);
+export type MoveWaitingOn = z.infer<typeof moveWaitingOnSchema>;
+
 /** A proposed action on a Project, tied to the Project goals it serves. */
 export const nextMoveSchema = z
   .object({
@@ -57,6 +67,11 @@ export const nextMoveSchema = z
     status: moveStatusSchema,
     createdAt: z.string().datetime(),
     closedAt: z.string().datetime().nullable(),
+    // Added with shared Project status. Defaults keep moves stored before
+    // these fields existed readable.
+    assigneeId: recordIdSchema.nullable().default(null),
+    blockedOn: text(200).nullable().default(null),
+    waitingOn: moveWaitingOnSchema.nullable().default(null),
   })
   .strict();
 export type NextMove = z.infer<typeof nextMoveSchema>;
@@ -114,6 +129,21 @@ export const modelChangeSchema = z.discriminatedUnion("kind", [
     .strict(),
   z
     .object({ kind: z.literal("setAmbition"), text: text(600).nullable() })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("assignMove"),
+      moveId: recordIdSchema,
+      assigneeId: recordIdSchema.nullable(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal("setMoveBlocked"),
+      moveId: recordIdSchema,
+      blockedOn: text(200).nullable(),
+      waitingOn: moveWaitingOnSchema.nullable().default(null),
+    })
     .strict(),
 ]);
 export type ModelChange = z.infer<typeof modelChangeSchema>;

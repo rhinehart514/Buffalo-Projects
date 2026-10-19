@@ -22,7 +22,7 @@
 // create path already owns.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import type { WorkEntrySource } from "@/types/domain";
+import type { WorkEntrySource, WorkEntryVisibility } from "@/types/domain";
 
 /**
  * Trust tiers:
@@ -81,7 +81,7 @@ export function trustForSource(source: WorkEntrySource): WriteTrust {
 
 export interface AppliedTrust {
   /** The visibility the entry should actually be stored with. */
-  visibility: "public" | "private";
+  visibility: WorkEntryVisibility;
   /** Whether to flag the entry as an agent-drafted review draft. */
   agentDrafted: boolean;
   trust: WriteTrust;
@@ -94,7 +94,7 @@ export interface AppliedTrust {
  */
 export function applyWriteTrust(
   source: WorkEntrySource,
-  requestedVisibility: "public" | "private" | undefined,
+  requestedVisibility: WorkEntryVisibility | undefined,
   requestedAgentDrafted?: boolean,
 ): AppliedTrust {
   const trust = trustForSource(source);

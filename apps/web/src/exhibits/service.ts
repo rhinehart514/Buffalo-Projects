@@ -25,7 +25,7 @@ const store = createOwnedStore("projectExhibits", exhibitRecordSchema);
 const sourceEvidenceSchema = z.object({
   title: z.string().min(1).max(200),
   projectId: z.string(),
-  visibility: z.enum(["public", "private"]),
+  visibility: z.enum(["public", "project", "private"]),
   evidenceLinks: z.array(publicUrlSchema).max(12).nullish(),
   agentDrafted: z.boolean().optional(),
 });

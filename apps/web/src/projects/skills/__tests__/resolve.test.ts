@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { extractSkillEvidence } from "../extract";
 import { emptyDecision, type SkillDecision } from "../model";
 import {
+  evidenceVisibleTo,
   resolveOwnSkills,
   shownSkillsForReader,
   type VouchForSkills,
@@ -189,4 +190,25 @@ it("keeps a witness's hidden Project out of the public skill", () => {
       visibleProjectIds: new Set(["air"]),
     })[0]?.vouches,
   ).toEqual([]);
+});
+
+it("never shows a line from members-only Project work to a public reader", () => {
+  const [line] = extractSkillEvidence([
+    entry({
+      id: "members-only",
+      title: "Soldered the sensor onto the board",
+      visibility: "project",
+      projectId: "air",
+    }),
+  ]);
+  expect(line?.entryVisibility).toBe("project");
+  expect(
+    line &&
+      evidenceVisibleTo(line, {
+        kind: "public",
+        visibleProjectIds: new Set(["air"]),
+        community: true,
+      }),
+  ).toBe(false);
+  expect(line && evidenceVisibleTo(line, { kind: "self" })).toBe(true);
 });

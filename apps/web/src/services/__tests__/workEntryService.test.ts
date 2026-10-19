@@ -626,6 +626,140 @@ describe("workEntryService", () => {
     });
   });
 
+  describe("members-only Project work", () => {
+    function useEntryDocument() {
+      // SAFETY: updateWorkEntry reads only builders/{id}/workEntries/{id} here.
+      mockAdminDb.collection = vi.fn(() => ({
+        doc: vi.fn(() => ({
+          collection: vi.fn(() => ({ doc: vi.fn(() => mockDocRef) })),
+        })),
+      })) as any;
+    }
+
+    const sharedProject = (
+      overrides: { readonly collaboratorIds?: readonly string[] } = {},
+    ) => ({
+      id: "project-1",
+      exists: true,
+      data: () => ({
+        title: "Shared Project",
+        description: "Shared",
+        privacy: "private",
+        coOwnerIds: [],
+        collaboratorIds: ["builder-1"],
+        createdAt: { toDate: () => new Date("2026-08-01") },
+        lastActiveAt: { toDate: () => new Date("2026-08-02") },
+        ...overrides,
+      }),
+    });
+
+    it("lets a collaborator attach members-only work to a Project they belong to", async () => {
+      const writes = mockManualCollections();
+      resolveEditableProject.mockResolvedValueOnce(null);
+      resolveReadableProject.mockResolvedValueOnce({
+        storageOwnerId: "storage-owner",
+        access: "collaborator",
+      });
+      setDocSnap(sharedProject());
+
+      const entry = await createManualWorkEntry("builder-1", {
+        title: "Wired the venue sign-up",
+        projectId: "project-1",
+        visibility: "project",
+      });
+
+      expect(entry.visibility).toBe("project");
+      expect(writes.add).toHaveBeenCalledTimes(1);
+      expect(writes.add.mock.calls[0]?.[1]).toMatchObject({
+        visibility: "project",
+        projectId: "project-1",
+      });
+    });
+
+    it("refuses a collaborator's public work on a Project they cannot edit", async () => {
+      mockManualCollections();
+      resolveEditableProject.mockResolvedValueOnce(null);
+
+      await expect(
+        createManualWorkEntry("builder-1", {
+          title: "Publishing someone else's Project",
+          projectId: "project-1",
+          visibility: "public",
+        }),
+      ).rejects.toThrow("Project not found or caller lacks edit authority");
+      expect(resolveReadableProject).not.toHaveBeenCalled();
+      expect(mockTransaction.set).not.toHaveBeenCalled();
+    });
+
+    it("refuses a collaborator removed before the linked write commits", async () => {
+      mockManualCollections();
+      resolveEditableProject.mockResolvedValueOnce(null);
+      resolveReadableProject.mockResolvedValueOnce({
+        storageOwnerId: "storage-owner",
+        access: "collaborator",
+      });
+      setDocSnap(sharedProject({ collaboratorIds: [] }));
+
+      await expect(
+        createManualWorkEntry("builder-1", {
+          title: "Late collaborator work",
+          projectId: "project-1",
+          visibility: "project",
+        }),
+      ).rejects.toThrow("Project not found or caller lacks edit authority");
+      expect(mockTransaction.set).not.toHaveBeenCalled();
+    });
+
+    it("requires a linked Project for members-only visibility", async () => {
+      await expect(
+        createManualWorkEntry("builder-1", {
+          title: "Members of nothing",
+          visibility: "project",
+        }),
+      ).rejects.toThrow(/Project visibility needs a linked Project/u);
+      expect(mockTransaction.set).not.toHaveBeenCalled();
+    });
+
+    it("refuses a collaborator publishing an entry already linked to the Project", async () => {
+      resolveEditableProject.mockResolvedValueOnce(null);
+      useEntryDocument();
+      setDocSnap({
+        exists: true,
+        data: () => ({ projectId: "project-1", visibility: "project" }),
+      });
+
+      await expect(
+        updateWorkEntry("builder-1", "entry-1", { visibility: "public" }),
+      ).rejects.toThrow("Project not found or caller lacks edit authority");
+      expect(mockTransaction.update).not.toHaveBeenCalled();
+    });
+
+    it("makes members-only work private when it is unlinked", async () => {
+      useEntryDocument();
+      setDocSnap({
+        exists: true,
+        data: () => ({ projectId: "project-1", visibility: "project" }),
+      });
+
+      await updateWorkEntry("builder-1", "entry-1", { projectId: null });
+
+      expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
+        projectId: { _delete: true },
+        visibility: "private",
+      });
+    });
+
+    it("refuses members-only visibility on an unlinked entry", async () => {
+      useEntryDocument();
+      setDocSnap({ exists: true, data: () => ({ visibility: "private" }) });
+
+      await expect(
+        updateWorkEntry("builder-1", "entry-1", { visibility: "project" }),
+      ).rejects.toMatchObject({ status: 400 });
+      expect(mockTransaction.update).not.toHaveBeenCalled();
+    });
+  });
+
   // ── Write-trust applied at the create path ──
   describe("createManualWorkEntry — write-trust by source", () => {
     it("keeps requested visibility for a high-trust source (agent → public)", async () => {
@@ -852,7 +986,7 @@ describe("workEntryService", () => {
   });
 
   describe("getAuthorizedProjectWorkEntries", () => {
-    it("unions caller-owned private work with only deliberately public participant work", async () => {
+    it("unions caller-owned private work with only members-visible participant work", async () => {
       resolveReadableProject.mockResolvedValue({
         storageOwnerId: "storage-owner",
         isStorageOwner: false,
@@ -892,6 +1026,11 @@ describe("workEntryService", () => {
               visibility: "private",
               occurredAt: new Date("2026-06-04T10:00:00Z"),
             }),
+            makeWorkEntryDoc("collaborator-members-entry", {
+              projectId: "project-1",
+              visibility: "project",
+              occurredAt: new Date("2026-06-05T10:00:00Z"),
+            }),
           ],
         };
       const queriesByOwner: Record<string, Record<string, any>> = {};
@@ -903,13 +1042,15 @@ describe("workEntryService", () => {
             query.where = vi.fn(() => query);
             query.limit = vi.fn(() => query);
             query.get = vi.fn(async () => {
-              const publicOnly = query.where.mock.calls.some(
-                (call: unknown[]) =>
-                  call[0] === "visibility" && call[2] === "public",
-              );
+              const visibilityFilter = query.where.mock.calls.find(
+                (call: unknown[]) => call[0] === "visibility",
+              ) as [string, string, string | string[]] | undefined;
+              const allowed = visibilityFilter
+                ? ([] as string[]).concat(visibilityFilter[2])
+                : null;
               const docs = (docsByOwner[ownerId] ?? []).filter(
                 (document) =>
-                  !publicOnly || document.data().visibility === "public",
+                  !allowed || allowed.includes(document.data().visibility),
               );
               return { docs, empty: docs.length === 0 };
             });
@@ -926,15 +1067,16 @@ describe("workEntryService", () => {
       );
 
       expect(result.map((entry) => `${entry.builderId}/${entry.id}`)).toEqual([
+        "collaborator/collaborator-members-entry",
         "viewer/viewer-entry",
         "other-owner/other-entry",
         "storage-owner/storage-entry",
       ]);
-      expect(queriesByOwner["viewer"]?.where).not.toHaveBeenCalledWith(
-        "visibility",
-        "==",
-        "public",
-      );
+      expect(
+        queriesByOwner["viewer"]?.where.mock.calls.some(
+          (call: unknown[]) => call[0] === "visibility",
+        ),
+      ).toBe(false);
       for (const participant of [
         "storage-owner",
         "other-owner",
@@ -942,8 +1084,8 @@ describe("workEntryService", () => {
       ]) {
         expect(queriesByOwner[participant]?.where).toHaveBeenCalledWith(
           "visibility",
-          "==",
-          "public",
+          "in",
+          ["public", "project"],
         );
       }
     });
@@ -1058,6 +1200,49 @@ describe("workEntryService", () => {
         "==",
         "public",
       );
+    });
+
+    it("never returns members-only Project work to a public reader, even on a public Project", async () => {
+      mockAdminDb.collection = vi.fn(() => ({
+        doc: vi.fn(() => ({
+          collection: vi.fn(() => ({
+            orderBy: vi.fn(() => mockWorkEntriesQuery),
+          })),
+        })),
+      }));
+      const stored = [
+        makeWorkEntryDoc("members-only", {
+          projectId: "public-project",
+          visibility: "project",
+          occurredAt: { toDate: () => new Date("2024-01-04") },
+        }),
+        makeWorkEntryDoc("published", {
+          projectId: "public-project",
+          visibility: "public",
+          occurredAt: { toDate: () => new Date("2024-01-03") },
+        }),
+      ];
+      // Honour the store's visibility filter, as Firestore would.
+      mockWorkEntriesQuery.get = async () => {
+        const filter = mockWorkEntriesQuery.where.mock.calls.find(
+          (call: unknown[]) => call[0] === "visibility",
+        ) as [string, string, string] | undefined;
+        const docs = stored.filter(
+          (document) => !filter || document.data().visibility === filter[2],
+        );
+        return { docs, empty: docs.length === 0 };
+      };
+
+      const result = await getPublicWorkLog("builder-1", {
+        visibleProjectIds: new Set(["public-project"]),
+      });
+      const projectWork = await getWorkEntries("builder-1", {
+        projectId: "public-project",
+        publicOnly: true,
+      });
+
+      expect(result.map((entry) => entry.id)).toEqual(["published"]);
+      expect(projectWork.map((entry) => entry.id)).toEqual(["published"]);
     });
 
     it("propagates an unavailable public log instead of asserting valid emptiness", async () => {

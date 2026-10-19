@@ -170,7 +170,7 @@ export async function POST(request: Request) {
       projectId: body.projectId,
       annotation: body.annotation,
       source,
-      visibility: body.visibility === "public" ? "public" : "private",
+      visibility: body.visibility ?? "private",
       sourceRef: body.operationId,
       ...(narrative ? { narrative } : {}),
       ...(metric ? { metric } : {}),

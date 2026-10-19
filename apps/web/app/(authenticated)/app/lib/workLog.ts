@@ -26,6 +26,19 @@ export interface LogEntry {
   count?: number;
 }
 
+const VISIBILITY_LABEL: Record<WorkEntry["visibility"], string> = {
+  public: "Public",
+  project: "Project members",
+  private: "Private",
+};
+
+/** Reader-facing label for who can see a work entry. */
+export function workVisibilityLabel(
+  visibility: WorkEntry["visibility"],
+): string {
+  return VISIBILITY_LABEL[visibility];
+}
+
 /** A time-bucketed slice of the log, e.g. "This week" or "May 2026". */
 interface LogGroup {
   label: string;
