@@ -2,7 +2,7 @@
 // cuts mid-word. These keep generated titles and descriptions inside that.
 
 const SITE_SUFFIX = " | Buffalo Projects";
-const TITLE_LIMIT = 60;
+export const TITLE_LIMIT = 60;
 const DESCRIPTION_LIMIT = 160;
 
 /** Adds the site name when it fits; the page's own words matter more. */

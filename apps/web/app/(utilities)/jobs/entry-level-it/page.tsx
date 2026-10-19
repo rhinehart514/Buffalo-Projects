@@ -19,6 +19,9 @@ const TITLE = "Entry-Level IT Jobs in Buffalo & WNY | Buffalo Projects";
 const HEADING = "Entry-level IT jobs in Buffalo and WNY";
 const DESCRIPTION =
   "Help desk, desktop support, and other first IT jobs open now for graduates of Per Scholas, Trocaire, BCAT, Goodwill, Google IT Support, and CompTIA training, with pay when the employer lists it.";
+// The full sentence runs past the 160 characters Google shows.
+const META_DESCRIPTION =
+  "Help desk, desktop support, and other first IT jobs in Buffalo for Per Scholas, Trocaire, BCAT, Goodwill, Google IT Support, and CompTIA grads.";
 
 export function generateMetadata(): Metadata {
   const url = `https://buffaloprojects.com${ENTRY_LEVEL_IT_PATH}`;
@@ -28,19 +31,19 @@ export function generateMetadata(): Metadata {
   );
   return {
     title: { absolute: TITLE },
-    description: DESCRIPTION,
+    description: META_DESCRIPTION,
     // Credential filters share the one canonical list.
     alternates: { canonical: url },
     robots: { index: total >= MIN_INDEXABLE_COLLECTION_JOBS, follow: true },
     openGraph: {
       title: TITLE,
-      description: DESCRIPTION,
+      description: META_DESCRIPTION,
       url,
       siteName: "Buffalo Projects",
       type: "website",
       locale: "en_US",
     },
-    twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
+    twitter: { card: "summary", title: TITLE, description: META_DESCRIPTION },
   };
 }
 

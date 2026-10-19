@@ -74,7 +74,8 @@ function descriptionFor(
     pay ? `Pay: ${pay}.` : null,
   ].filter(Boolean);
   return metaDescription(
-    `${view.title} at ${view.employer} in ${view.location}. ${facts.join(" ")} Apply through the credited source.`,
+    // "Employer is hiring" matches how people search ("tops hiring").
+    `${view.employer} is hiring: ${view.title} in ${view.location.replace(/, US$/u, "")}. ${facts.join(" ")} Read the details, then apply through the original listing.`,
   );
 }
 

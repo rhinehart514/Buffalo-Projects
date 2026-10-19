@@ -78,6 +78,7 @@ describe("Job detail evidence", () => {
       generateMetadata({ params: Promise.resolve({ jobId: slug }) }),
     ).resolves.toMatchObject({
       title: { absolute: expect.stringContaining(job?.title ?? "") },
+      description: expect.stringMatching(/ is hiring: /),
     });
   });
 

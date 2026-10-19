@@ -1,5 +1,7 @@
 import type { OrganizationPublicProjectionV1 } from "./contracts";
 
+import { TITLE_LIMIT } from "@/lib/searchSnippet";
+
 export const ORGANIZATION_SITE_URL = "https://buffaloprojects.com";
 
 export function organizationPageUrl(slug: string): string {
@@ -56,7 +58,12 @@ export function organizationTitle(
     projection.jobs.length > 0 ? "open roles" : null,
   ].filter(Boolean);
   const name = projection.organization.displayName;
-  return listed.length > 0
-    ? `${name} in Buffalo: ${listed.join(" and ")}`
-    : `${name} in Buffalo`;
+  // Long names keep the name and drop the qualifiers Google would cut off.
+  const candidates = [
+    listed.length > 0 ? `${name} in Buffalo: ${listed.join(" and ")}` : null,
+    `${name} in Buffalo`,
+  ].filter((candidate): candidate is string => candidate !== null);
+  return (
+    candidates.find((candidate) => candidate.length <= TITLE_LIMIT) ?? name
+  );
 }
