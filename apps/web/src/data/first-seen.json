@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-18T11:27:30.061Z",
+  "updatedAt": "2026-10-19T11:27:20.443Z",
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
       "firstSeenAt": "2026-09-11T15:54:59.188Z",
@@ -875,6 +875,10 @@
     },
     "43north-jobs-43north-org-jobs:40349": {
       "firstSeenAt": "2026-10-16T11:17:14.277Z",
+      "removedAt": null
+    },
+    "43north-jobs-43north-org-jobs:40387": {
+      "firstSeenAt": "2026-10-19T11:17:10.495Z",
       "removedAt": null
     },
     "43north-jobs-43north-org-jobs:4077307": {
@@ -5011,7 +5015,7 @@
     },
     "keybank-www-key-com-about-careers-html:r-42255": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
-      "removedAt": "2026-10-18T11:17:16.925Z"
+      "removedAt": null
     },
     "keybank-www-key-com-about-careers-html:r-42297": {
       "firstSeenAt": "2026-09-22T15:32:39.817Z",
@@ -6669,6 +6673,10 @@
       "firstSeenAt": "2026-10-16T11:17:14.277Z",
       "removedAt": null
     },
+    "m-and-t-bank-www-mtb-com-careers:r91206": {
+      "firstSeenAt": "2026-10-19T11:17:10.495Z",
+      "removedAt": null
+    },
     "m-and-t-bank-www-mtb-com-careers:r91210": {
       "firstSeenAt": "2026-10-13T18:21:50.493Z",
       "removedAt": null
@@ -8119,7 +8127,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20334": {
       "firstSeenAt": "2026-09-28T18:37:45.032Z",
-      "removedAt": null
+      "removedAt": "2026-10-19T11:17:10.495Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20335": {
       "firstSeenAt": "2026-10-02T16:41:17.263Z",
@@ -8179,7 +8187,7 @@
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20429": {
       "firstSeenAt": "2026-10-12T20:19:42.214Z",
-      "removedAt": null
+      "removedAt": "2026-10-19T11:17:10.495Z"
     },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20451": {
       "firstSeenAt": "2026-10-07T17:51:30.196Z",
@@ -9379,7 +9387,7 @@
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-20974": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
-      "removedAt": null
+      "removedAt": "2026-10-19T11:17:10.495Z"
     },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-20986": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -10699,7 +10707,7 @@
     },
     "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0002959": {
       "firstSeenAt": "2026-10-08T17:54:22.623Z",
-      "removedAt": null
+      "removedAt": "2026-10-19T11:17:10.495Z"
     },
     "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0002960": {
       "firstSeenAt": "2026-08-10T22:48:14.666Z",
@@ -14505,6 +14513,10 @@
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
       "removedAt": null
     },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0296307": {
+      "firstSeenAt": "2026-10-19T11:17:10.495Z",
+      "removedAt": null
+    },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0296507": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
       "removedAt": null
@@ -14519,11 +14531,11 @@
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0296678": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
-      "removedAt": null
+      "removedAt": "2026-10-19T11:17:10.495Z"
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0296679": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
-      "removedAt": null
+      "removedAt": "2026-10-19T11:17:10.495Z"
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0296702": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
@@ -14651,10 +14663,14 @@
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298781": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
-      "removedAt": null
+      "removedAt": "2026-10-19T11:17:10.495Z"
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298818": {
       "firstSeenAt": "2026-10-17T11:17:12.747Z",
+      "removedAt": null
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298857": {
+      "firstSeenAt": "2026-10-19T11:17:10.495Z",
       "removedAt": null
     },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0299248": {

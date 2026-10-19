@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-18T11:17:16.925Z",
+  "updatedAt": "2026-10-19T11:17:10.495Z",
   "snapshots": [
     "2026-08-10T22:48:14.666Z",
     "2026-08-11T12:00:29.786Z",
@@ -44,7 +44,8 @@
     "2026-10-14T20:15:25.174Z",
     "2026-10-16T11:17:14.277Z",
     "2026-10-17T11:17:12.747Z",
-    "2026-10-18T11:17:16.925Z"
+    "2026-10-18T11:17:16.925Z",
+    "2026-10-19T11:17:10.495Z"
   ],
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
@@ -4415,6 +4416,28 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:40387": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "ACV Auctions",
+      "canonicalEmployer": "acv auctions",
+      "title": "Software Engineer IV, Viper Engineering",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "15-1252.00",
+        "title": "Software Developers"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T11:17:10.495Z",
           "removedAt": null
         }
       ]
@@ -28417,6 +28440,10 @@
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
           "removedAt": "2026-10-18T11:17:16.925Z"
+        },
+        {
+          "listedAt": "2026-10-19T11:17:10.495Z",
+          "removedAt": null
         }
       ]
     },
@@ -38949,6 +38976,33 @@
         }
       ]
     },
+    "m-and-t-bank-www-mtb-com-careers:r91206": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Employee Relations Specialist",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-1075.00",
+        "title": "Labor Relations Specialists"
+      },
+      "pay": {
+        "min": 74600,
+        "max": 124400,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T11:17:10.495Z",
+          "removedAt": null
+        }
+      ]
+    },
     "m-and-t-bank-www-mtb-com-careers:r91210": {
       "sourceId": "m-and-t-bank-www-mtb-com-careers",
       "employer": "M&T Bank",
@@ -47265,7 +47319,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-28T18:37:45.032Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T11:17:10.495Z"
         }
       ]
     },
@@ -47647,7 +47701,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T11:17:10.495Z"
         }
       ]
     },
@@ -50553,7 +50607,7 @@
       "sourceId": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
       "employer": "Northwest Bank",
       "canonicalEmployer": "northwest bank",
-      "title": "Portfolio Manager II or III",
+      "title": "C&I Portfolio Manager II or III",
       "regional": true,
       "sector": "finance_insurance",
       "workMode": "hybrid",
@@ -54868,7 +54922,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T11:17:10.495Z"
         }
       ]
     },
@@ -62323,7 +62377,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T11:17:10.495Z"
         }
       ]
     },
@@ -82850,6 +82904,33 @@
         }
       ]
     },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0296307": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Produce Truck Unloader",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "53-7062.00",
+        "title": "Laborers and Freight, Stock, and Material Movers, Hand"
+      },
+      "pay": {
+        "min": 16.5,
+        "max": 17,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T11:17:10.495Z",
+          "removedAt": null
+        }
+      ]
+    },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0296507": {
       "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
       "employer": "Wegmans Food Markets",
@@ -82945,7 +83026,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T11:17:10.495Z"
         }
       ]
     },
@@ -82972,7 +83053,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T11:17:10.495Z"
         }
       ]
     },
@@ -83803,7 +83884,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T11:17:10.495Z"
         }
       ]
     },
@@ -83827,6 +83908,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298857": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Store Associate",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 16.5,
+        "max": 17,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T11:17:10.495Z",
           "removedAt": null
         }
       ]
