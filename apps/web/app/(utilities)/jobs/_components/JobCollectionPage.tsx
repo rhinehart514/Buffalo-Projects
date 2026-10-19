@@ -3,6 +3,7 @@ import Link from "next/link";
 import styles from "./JobCollectionPage.module.css";
 import { SourceConfirmationBadge } from "./JobTrust";
 
+import type { DaysListed } from "@/changes/listingTenure";
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
@@ -136,6 +137,7 @@ export function JobCollectionPage({
   projection,
   canonicalPath,
   organization = null,
+  daysListed = null,
 }: {
   eyebrow: string;
   title: string;
@@ -144,6 +146,8 @@ export function JobCollectionPage({
   canonicalPath: string;
   /** The organization profile these openings belong to, for employer pages. */
   organization?: { readonly slug: string; readonly displayName: string } | null;
+  /** How long this employer's closed postings stayed listed; null hides it. */
+  daysListed?: DaysListed | null;
 }) {
   const { jobs, facts, relatedGroups: groups } = projection.data;
   const sortedJobs = [...jobs].sort(
@@ -284,6 +288,28 @@ export function JobCollectionPage({
                   : ""}
               </p>
             </section>
+            {daysListed ? (
+              <section
+                className={styles["daysListed"]}
+                aria-labelledby="days-listed"
+              >
+                <h2 id="days-listed">How long postings stay up</h2>
+                <dl className={styles["facts"]}>
+                  <div>
+                    <dt>Median days listed</dt>
+                    <dd>{daysListed.days.toLocaleString("en-US")}</dd>
+                  </div>
+                </dl>
+                <p className={styles["checked"]}>
+                  Across {daysListed.postings.toLocaleString("en-US")} postings
+                  that came down since {formatBuffaloDate(daysListed.since)},
+                  counted from the day Buffalo Projects first saw each one to
+                  the day its source stopped listing it. Postings still up, and
+                  postings already up when we started reading the source, are
+                  left out.
+                </p>
+              </section>
+            ) : null}
             {groups.length ? (
               <nav
                 className={styles["related"]}

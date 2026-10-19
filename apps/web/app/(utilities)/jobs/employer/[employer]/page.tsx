@@ -7,6 +7,7 @@ import {
   jobCollectionMetadata,
 } from "../../_lib/collections";
 
+import { employerDaysListed } from "@/changes/jobHistoryLedger";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobCollectionSlugs } from "@/queries/jobCollections";
 
@@ -48,6 +49,7 @@ export default async function EmployerJobsPage({ params }: Props) {
       description={`Current openings attributed to ${collection.label}. Buffalo Projects sends every application to the credited listing source.`}
       projection={projection}
       canonicalPath={`/jobs/employer/${collection.slug}`}
+      daysListed={employerDaysListed(collection.slug)}
     />
   );
 }
