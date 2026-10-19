@@ -70,6 +70,23 @@ function readableSchedule(value: string): string {
   return time ? `${label} · ${time}` : label;
 }
 
+/**
+ * When Buffalo Projects last read the event from its organizer, or a plain
+ * statement that it does not know. The snapshot's own time is never used: a
+ * hand-entered row or a row kept after its feed failed was not read then.
+ */
+function lastCheckedLabel(record: {
+  sourceReadAt?: string | undefined;
+  feedId: string | null;
+}): string {
+  if (record.sourceReadAt) {
+    return `${formatBuffaloDate(record.sourceReadAt, { hour: "numeric", minute: "2-digit" })}, from the organizer’s feed`;
+  }
+  return record.feedId === null
+    ? "Not tracked. Entered by hand from the organizer’s page, which is not re-read automatically."
+    : "Not recorded yet. Confirm the details with the organizer.";
+}
+
 export function generateStaticParams() {
   return getBuffaloNowProjection().data.events.map((event) => ({
     eventId: event.id,
@@ -192,6 +209,7 @@ export default async function EventDetailPage({ params }: Props) {
     ["Audience", view.audience],
     ["Type", view.type],
     ["Status", view.status],
+    ["Last checked", lastCheckedLabel(record)],
     // Jev decides whether a broad-calendar event is listed; the reason is
     // shown only when the listing's own words back it, checked by code.
     ...(record.relevance?.quote

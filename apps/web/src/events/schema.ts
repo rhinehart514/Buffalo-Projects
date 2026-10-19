@@ -122,6 +122,11 @@ export const EventSourceRecordSchema = z
       description:
         "Set only for events from broad calendars that passed classification.",
     }),
+    sourceReadAt: z.iso.datetime().optional().meta({
+      title: "Source read at",
+      description:
+        "When a refresh last read this event from its organizer's feed. A row kept after its feed failed keeps its last successful read. Empty for hand-curated rows, which no refresh re-reads, and for feed rows not read since this field was added.",
+    }),
     builderFit: BuilderFitSchema.optional().meta({
       title: "Builder fit",
       description:
@@ -141,7 +146,6 @@ export const EventsArtifactSchema = z.object({
   generatedAt: z.iso.datetime(),
   records: z.array(EventSourceRecordSchema),
 });
-
 
 /**
  * A source record after identity resolution: the shape Buffalo publishes.
@@ -187,7 +191,6 @@ export const EventsSnapshotCoverageSchema = z.object({
   organizationCount: z.number().int().min(0),
   placeCount: z.number().int().min(0),
 });
-
 
 export const PublishedEventsSnapshotSchema = z.object({
   schemaVersion: z.literal(1),
