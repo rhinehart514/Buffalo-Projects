@@ -34,7 +34,18 @@ test.describe("Navigation", () => {
 });
 
 test.describe("Retired routes", () => {
-  for (const path of ["/dashboard", "/curriculum", "/program", "/programs", "/builders", "/mentor", "/targets", "/apply", "/profile", "/gallery", "/edit/something"]) {
+  for (const path of [
+    "/dashboard",
+    "/curriculum",
+    "/program",
+    "/programs",
+    "/mentor",
+    "/targets",
+    "/apply",
+    "/profile",
+    "/gallery",
+    "/edit/something",
+  ]) {
     test(`${path} is gone`, async ({ request }) => {
       const response = await request.get(path, { maxRedirects: 0 });
       expect(response.status()).toBe(404);
@@ -56,8 +67,6 @@ test.describe("Protected Route Redirects", () => {
     await expect(page).toHaveURL(/\/signin/);
     expect(new URL(page.url()).searchParams.get("redirect")).toBe("/admin");
   });
-
-
 });
 
 test.describe("Auth Pages", () => {

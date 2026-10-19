@@ -140,7 +140,7 @@ const ADR_0007_PRODUCTION_COMPOSITION = new Map([
     },
   ],
   [
-    "apps/web/app/(public)/b/[handle]/page.tsx",
+    "apps/web/app/(profile)/b/[handle]/page.tsx",
     {
       from: "@/composition/publicBuilderReads",
       required: ["resolvePublicBuilderRecord"],
@@ -148,7 +148,7 @@ const ADR_0007_PRODUCTION_COMPOSITION = new Map([
     },
   ],
   [
-    "apps/web/app/(public)/b/[handle]/[project]/page.tsx",
+    "apps/web/app/(profile)/b/[handle]/[project]/page.tsx",
     {
       from: "@/composition/publicBuilderReads",
       required: ["resolvePublicProjectRecord"],
@@ -156,7 +156,7 @@ const ADR_0007_PRODUCTION_COMPOSITION = new Map([
     },
   ],
   [
-    "apps/web/app/(public)/b/[handle]/json/route.ts",
+    "apps/web/app/(profile)/b/[handle]/json/route.ts",
     {
       from: "@/composition/publicBuilderReads",
       required: ["resolvePublicBuilderRecord"],

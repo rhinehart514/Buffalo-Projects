@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { listPublicCohortProjections } from "@/cohorts/capabilities";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
+import { listPublicBuilderDirectory } from "@/composition/publicBuilderDirectory";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
 import { eventPath, getIndexableEvents } from "@/events/publicIndex";
 import {
@@ -81,15 +82,20 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
-  const [publicSpaces, publicOrganizations, publicCohorts] = await Promise.all([
-    listPublicSpaceProjections(),
-    // A failed canonical read cannot restore a withdrawn derived listing.
-    // Other public domains can remain discoverable while this store recovers.
-    listPublicOrganizationProjections().catch(() => []),
-    listPublicCohortProjections(createFirestoreCohortRepository()).catch(
-      () => [],
-    ),
-  ]);
+  const [publicSpaces, publicOrganizations, publicCohorts, publicBuilders] =
+    await Promise.all([
+      listPublicSpaceProjections(),
+      // A failed canonical read cannot restore a withdrawn derived listing.
+      // Other public domains can remain discoverable while this store recovers.
+      listPublicOrganizationProjections().catch(() => []),
+      listPublicCohortProjections(createFirestoreCohortRepository()).catch(
+        () => [],
+      ),
+      // Only Builders who chose public privacy, stay listed, and have a
+      // visible project or public work entry. Private and link-only
+      // records are never indexed.
+      listPublicBuilderDirectory().catch(() => []),
+    ]);
 
   const staticRoutes: MetadataRoute.Sitemap = STATIC_ROUTES.map((path) => ({
     url: `${baseUrl}${path}`,
@@ -198,12 +204,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}/cohorts/${cohort.slug}`,
     }));
 
+  // The directory is listed only once it has someone in it; an empty
+  // directory page is noindex.
+  const builderDirectory: MetadataRoute.Sitemap =
+    publicBuilders.length > 0
+      ? [
+          {
+            url: `${baseUrl}/builders`,
+            changeFrequency: "weekly",
+            priority: 0.6,
+          },
+        ]
+      : [];
+  const builders: MetadataRoute.Sitemap = publicBuilders.map((builder) => ({
+    url: `${baseUrl}/b/${encodeURIComponent(builder.handle)}`,
+    lastModified: builder.lastActiveAt?.toISOString(),
+    changeFrequency: "weekly",
+    priority: 0.5,
+  }));
+
   return [
     ...staticRoutes,
     ...techPulseEditions,
     ...cohorts,
     ...organizations,
     ...spaces,
+    ...builderDirectory,
+    ...builders,
     ...employerPages,
     ...locationPages,
     ...sectorPages,

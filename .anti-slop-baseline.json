@@ -204,97 +204,97 @@
         "count": 2
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/[project]/page.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/[project]/page.tsx",
         "context": "...(authorProfileUrl ? { url: authorProfileUrl } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/[project]/page.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/[project]/page.tsx",
         "context": "...(cacheScope === \"private\"",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/[project]/page.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/[project]/page.tsx",
         "context": "...(token ? { token } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "...(opts.limit ? { limit: opts.limit } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/route.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/route.ts",
         "context": "...(agentIdentity.metric ? { metric: agentIdentity.metric } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/route.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/route.ts",
         "context": "...(links.github !== undefined ? { github: links.github } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/route.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/route.ts",
         "context": "...(links.linkedin !== undefined ? { linkedin: links.linkedin } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/route.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/route.ts",
         "context": "...(links.twitter !== undefined ? { twitter: links.twitter } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/route.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/route.ts",
         "context": "...(links.website !== undefined ? { website: links.website } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/route.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/route.ts",
         "context": "...(ownerCredits && ownerCredits.length > 1",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/route.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/route.ts",
         "context": "...(token ? { token } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/page.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/page.tsx",
         "context": "...(builder.avatarUrl ? { image: builder.avatarUrl } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/page.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/page.tsx",
         "context": "...(builder.bio ? { description: builder.bio } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/page.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/page.tsx",
         "context": "...(builder.oneLiner ? { jobTitle: builder.oneLiner } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/page.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/page.tsx",
         "context": "...(projection.cacheScope === \"private\"",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/page.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/page.tsx",
         "context": "...(token ? { token } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
@@ -1352,13 +1352,13 @@
     ],
     "anti-slop(no-known-value-widening)": [
       {
-        "file": "apps/web/app/(public)/b/[handle]/[project]/ProjectPage.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/[project]/ProjectPage.tsx",
         "context": "const VISIBILITY_LABEL: Record<string, string> = {",
         "message": "The explicit open dictionary type on binding `VISIBILITY_LABEL` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/OwnerToolbar.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/OwnerToolbar.tsx",
         "context": "const PRIVACY_LABELS: Record<string, string> = {",
         "message": "The explicit open dictionary type on binding `PRIVACY_LABELS` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
@@ -1822,61 +1822,61 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/__tests__/page.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/__tests__/page.test.ts",
         "context": "vi.mock(\"@/services/domainService\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/__tests__/page.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/__tests__/page.test.ts",
         "context": "vi.mock(\"@/services/workEntryService\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/__tests__/page.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/__tests__/page.test.ts",
         "context": "vi.mock(\"@/utils/env\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/[project]/__tests__/page.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/[project]/__tests__/page.test.ts",
         "context": "vi.mock(\"@/services/domainService\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/[project]/__tests__/page.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/[project]/__tests__/page.test.ts",
         "context": "vi.mock(\"@/services/workEntryService\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/[project]/__tests__/page.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/[project]/__tests__/page.test.ts",
         "context": "vi.mock(\"@/utils/env\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "vi.mock(\"@/projects/visibility\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "vi.mock(\"@/services/domainService\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "vi.mock(\"@/services/workEntryService\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "vi.mock(\"@/utils/env\", async (importActual) => {",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
@@ -3356,13 +3356,13 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/components/RecordBento.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/components/RecordBento.tsx",
         "context": "if (v && typeof v === \"object\" && \"seconds\" in v) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/components/RecordBento.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/components/RecordBento.tsx",
         "context": "if (v && typeof v === \"object\" && \"toDate\" in v) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
@@ -5158,7 +5158,7 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/components/RecordBento.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/components/RecordBento.tsx",
         "context": "function toDate(v: unknown): Date {",
         "message": "Parameter `v` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
         "count": 1
@@ -7114,163 +7114,163 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/__tests__/page.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/__tests__/page.test.ts",
         "context": "vi.mocked(getBuilderByHandle).mockResolvedValue({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 3
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/[project]/__tests__/page.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/[project]/__tests__/page.test.ts",
         "context": "const children = (result as { props: { children: unknown[] } }).props",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/[project]/__tests__/page.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/[project]/__tests__/page.test.ts",
         "context": "const projectPage = children[1] as {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/[project]/__tests__/page.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/[project]/__tests__/page.test.ts",
         "context": "vi.mocked(getBuilderByHandle).mockResolvedValue({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 6
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/[project]/__tests__/page.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/[project]/__tests__/page.test.ts",
         "context": "vi.mocked(getProjectById).mockResolvedValue({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 8
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/components/__tests__/builderPageHelpers.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/components/__tests__/builderPageHelpers.test.ts",
         "context": "commits: [",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/components/__tests__/builderPageHelpers.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/components/__tests__/builderPageHelpers.test.ts",
         "context": "const builder = toPublicClientBuilder({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/components/__tests__/builderPageHelpers.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/components/__tests__/builderPageHelpers.test.ts",
         "context": "const project = toPublicClientProject({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/components/__tests__/builderPageHelpers.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/components/__tests__/builderPageHelpers.test.ts",
         "context": "const projects = toPublicClientProjects([",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/components/__tests__/builderPageHelpers.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/components/__tests__/builderPageHelpers.test.ts",
         "context": "const vouches = toPublicClientVouches([",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/components/__tests__/builderPageHelpers.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/components/__tests__/builderPageHelpers.test.ts",
         "context": "const workEntries = toPublicClientWorkEntries([",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/components/RecordBento.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/components/RecordBento.tsx",
         "context": "const data = (await response.json()) as {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/components/RecordBento.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/components/RecordBento.tsx",
         "context": "return (v as { toDate: () => Date }).toDate();",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/components/RecordBento.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/components/RecordBento.tsx",
         "context": "return new Date((v as { seconds: number }).seconds * 1000);",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "const body = (await response.json()) as {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "const data = (await res.json()) as {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 4
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "const linkData = (await linkRes.json()) as {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "const privateData = (await privateRes.json()) as {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "const publicData = (await publicRes.json()) as {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 2
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "vi.mocked(getBuilderByHandle).mockResolvedValue({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 4
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "vi.mocked(getBuilderProjects).mockResolvedValue([",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 6
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "vi.mocked(getVouchesForBuilder).mockResolvedValue([",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 3
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
         "context": "vi.mocked(getWorkEntries).mockResolvedValue([",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 2
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/json/route.ts",
+        "file": "apps/web/app/(profile)/b/[handle]/json/route.ts",
         "context": "{} as Record<string, number>,",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/OwnerPrivateGate.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/OwnerPrivateGate.tsx",
         "context": "? ((await res.json()) as {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/OwnerPrivateGate.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/OwnerPrivateGate.tsx",
         "context": "const data = (await res.json().catch(() => ({}))) as {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/b/[handle]/OwnerToolbar.tsx",
+        "file": "apps/web/app/(profile)/b/[handle]/OwnerToolbar.tsx",
         "context": "const data = (await response.json()) as {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
@@ -9055,7 +9055,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/app/(public)/b/[handle]/__tests__/OwnerPrivateGate.test.tsx",
+      "file": "apps/web/app/(profile)/b/[handle]/__tests__/OwnerPrivateGate.test.tsx",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"
@@ -9065,7 +9065,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/app/(public)/b/[handle]/__tests__/OwnerPrivateGate.test.tsx",
+      "file": "apps/web/app/(profile)/b/[handle]/__tests__/OwnerPrivateGate.test.tsx",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"
@@ -9075,7 +9075,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/app/(public)/b/[handle]/__tests__/OwnerPrivateGate.test.tsx",
+      "file": "apps/web/app/(profile)/b/[handle]/__tests__/OwnerPrivateGate.test.tsx",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"
@@ -9085,7 +9085,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/app/(public)/b/[handle]/__tests__/page.test.ts",
+      "file": "apps/web/app/(profile)/b/[handle]/__tests__/page.test.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"
@@ -9095,7 +9095,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/app/(public)/b/[handle]/__tests__/page.test.ts",
+      "file": "apps/web/app/(profile)/b/[handle]/__tests__/page.test.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"
@@ -9105,7 +9105,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/app/(public)/b/[handle]/[project]/__tests__/page.test.ts",
+      "file": "apps/web/app/(profile)/b/[handle]/[project]/__tests__/page.test.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"
@@ -9115,7 +9115,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/app/(public)/b/[handle]/[project]/__tests__/page.test.ts",
+      "file": "apps/web/app/(profile)/b/[handle]/[project]/__tests__/page.test.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"
@@ -9125,7 +9125,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+      "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"
@@ -9135,7 +9135,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/app/(public)/b/[handle]/json/__tests__/route.test.ts",
+      "file": "apps/web/app/(profile)/b/[handle]/json/__tests__/route.test.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"

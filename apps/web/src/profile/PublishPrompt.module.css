@@ -1,0 +1,38 @@
+.prompt {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+  margin-bottom: 48px;
+  padding: 24px;
+  border: 1px solid var(--bp-border);
+  border-radius: 20px;
+  background: var(--bp-field);
+}
+
+.prompt h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.prompt p,
+.prompt li {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--bp-text-muted);
+}
+
+.prompt ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-import { RecordBento } from "../../../(public)/b/[handle]/components/RecordBento";
+import { RecordBento } from "../../../(profile)/b/[handle]/components/RecordBento";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Surface } from "@/components/ui/Surface";
