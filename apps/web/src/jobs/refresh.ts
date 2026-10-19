@@ -2,7 +2,7 @@ import {
   isPostingActiveAtRead,
   MAX_JOB_EVIDENCE_AGE_MS,
 } from "./activeEvidence";
-import { hasRegionalEvidence } from "./geography";
+import { isInCoverage } from "./jobScope";
 import {
   JOBS_SNAPSHOT_SCHEMA_VERSION,
   type JobSourceRun,
@@ -34,6 +34,8 @@ export interface CollectedSourcePartition {
   /** Ids of listed jobs whose detail page answered 404 or 410. */
   goneJobIds?: readonly string[];
   allowLargeIncrease?: boolean;
+  /** A person reviewed a flagged drop (`--accept-drop`); publish it. */
+  allowLargeDrop?: boolean;
   unparsedDeadlineCount?: number;
 }
 
@@ -195,12 +197,13 @@ function publishableJob(job: PublishedJob): boolean {
 }
 
 /**
- * The public gate's regional rule (`hasRegionalEvidence`), applied before
- * publication: the 43North board lists portfolio roles in Pakistan, India,
- * and Canada (43 on 2026-10-16), which no public surface shows.
+ * The public gate's coverage rule (`isInCoverage` in jobScope.ts), applied
+ * before publication: a WNY posting, or a US-remote one at a WNY company.
+ * The 43North board also lists portfolio roles in Pakistan, India, and
+ * Canada (43 on 2026-10-16), which no public surface shows.
  */
 export function isRegionalJob(job: PublishedJob): boolean {
-  return hasRegionalEvidence(job.sourceId, job.location);
+  return isInCoverage(job);
 }
 
 function lastCheckedAt(jobs: readonly PublishedJob[]): number | null {
@@ -308,6 +311,58 @@ function suspiciousIncrease(previous: number, next: number): boolean {
   return previous > 0 && next > previous * 4 && next - previous > 100;
 }
 
+/**
+ * Day-over-day shrink one source may show before a person has to look. On
+ * 2026-10-17 a rule change cut the 43North board from 256 postings at 36
+ * employers to 44 at 10 and published silently. Floors keep a small source's
+ * ordinary churn (2 of 5 postings closing) from tripping the gate.
+ */
+export const SOURCE_DROP_LIMITS = {
+  /** Largest share of postings one refresh may lose. */
+  jobs: 0.15,
+  /** Largest share of distinct employers one refresh may lose. */
+  employers: 0.25,
+  /** Sources with fewer previous postings are not checked for job loss. */
+  minJobs: 20,
+  /** Sources with fewer previous employers are not checked for employer loss. */
+  minEmployers: 4,
+} as const;
+
+export const SUSPICIOUS_DROP_REASON = "suspicious drop";
+
+function employerKey(job: PublishedJob): string {
+  return (job.canonicalEmployer ?? job.employer ?? "").trim().toLowerCase();
+}
+
+/**
+ * Why `next` looks like a broken scan or rule rather than real closings, or
+ * null. Postings that closed on evidence (detail page gone, deadline passed)
+ * leave `previous` first, so a real cleanup still publishes.
+ */
+export function suspiciousSourceDrop(
+  previous: readonly PublishedJob[],
+  next: readonly PublishedJob[],
+): string | null {
+  const reasons: string[] = [];
+  if (
+    previous.length >= SOURCE_DROP_LIMITS.minJobs &&
+    next.length < previous.length * (1 - SOURCE_DROP_LIMITS.jobs)
+  ) {
+    reasons.push(`postings ${previous.length} to ${next.length}`);
+  }
+  const before = new Set(previous.map(employerKey)).size;
+  const after = new Set(next.map(employerKey)).size;
+  if (
+    before >= SOURCE_DROP_LIMITS.minEmployers &&
+    after < before * (1 - SOURCE_DROP_LIMITS.employers)
+  ) {
+    reasons.push(`employers ${before} to ${after}`);
+  }
+  return reasons.length > 0
+    ? `${SUSPICIOUS_DROP_REASON} (${reasons.join(", ")}); kept the previous postings until a person reviews it and reruns with --accept-drop`
+    : null;
+}
+
 /** Notes `jobs` as removed, as "deadline-passed" when that is also true. */
 function noteClosed(
   reasons: JobRemovalReasons,
@@ -341,13 +396,23 @@ export function applyCollectedPartition(
   );
   const complete = partition.status === "complete";
   const noOpenings = partition.authoritative && partition.observed === 0;
+  const isGone = (job: PublishedJob) => job.id !== null && gone.has(job.id);
+  const dropReason =
+    complete && !partition.allowLargeDrop
+      ? suspiciousSourceDrop(
+          previous.filter(
+            (job) => !isGone(job) && isPostingActiveAtRead(job, now),
+          ),
+          safeJobs,
+        )
+      : null;
   const healthy =
     complete &&
     (safeJobs.length > 0 || noOpenings) &&
     (partition.allowLargeIncrease ||
-      !suspiciousIncrease(previous.length, safeJobs.length));
+      !suspiciousIncrease(previous.length, safeJobs.length)) &&
+    dropReason === null;
   const removals: JobRemovalReasons = new Map();
-  const isGone = (job: PublishedJob) => job.id !== null && gone.has(job.id);
   noteClosed(removals, previous.filter(isGone), "detail-gone", now);
   const outside = (job: PublishedJob) => !isRegionalJob(job);
   noteClosed(removals, previous.filter(outside), "outside-region", now);
@@ -386,6 +451,7 @@ export function applyCollectedPartition(
     noteClosed(removals, listed, "evidence-too-old", now);
   }
   const failure =
+    dropReason ??
     partition.reason ??
     (partition.status !== "complete"
       ? `collector returned ${partition.status}`

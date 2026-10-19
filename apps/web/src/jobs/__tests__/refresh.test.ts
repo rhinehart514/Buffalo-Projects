@@ -15,6 +15,8 @@ import {
   canonicalListingKey,
   FORTY_THREE_NORTH_SOURCE_ID,
   MAX_RETAINED_SOURCE_AGE_DAYS,
+  SOURCE_DROP_LIMITS,
+  suspiciousSourceDrop,
   type CollectedSourcePartition,
 } from "../refresh";
 
@@ -477,6 +479,46 @@ describe("dead job removal", () => {
     ]);
   });
 
+  it("lists a 43North portfolio company's US-remote posting and drops other remote ones", () => {
+    const remote = (id: string, place: string, country: string | null) => {
+      const base = job(id);
+      return {
+        ...base,
+        sourceId: FORTY_THREE_NORTH_SOURCE_ID,
+        id: `${FORTY_THREE_NORTH_SOURCE_ID}:${id}`,
+        workMode: "remote" as const,
+        location: {
+          ...base.location,
+          original: place,
+          display: place,
+          city: null,
+          region: null,
+          postalCode: null,
+          country,
+        },
+      };
+    };
+    // Motive listings on the 2026-10-16 board.
+    const us = remote("us", "United States - Remote", "US");
+    const canada = remote("ca", "Canada - Remote", "CA");
+    const anywhere = remote("any", "Remote job", null);
+
+    const result = applyCollectedPartition(
+      [],
+      partition({
+        sourceId: FORTY_THREE_NORTH_SOURCE_ID,
+        organization: "43North",
+        collector: "consider",
+        authoritative: false,
+        jobs: [us, canada, anywhere],
+        observed: 3,
+      }),
+      NOW,
+    );
+
+    expect(result.jobs.map((entry) => entry.externalId)).toEqual(["us"]);
+  });
+
   it("reports every removed job with its reason, defaulting to unexplained", () => {
     const report = summarizeRemovals(
       [job("a"), job("b"), job("c")],
@@ -526,5 +568,91 @@ describe("dead job removal", () => {
         new Map(removed.map((id) => [id, "absent-from-listing"] as const)),
       ),
     ).toMatch(/fell by more than 30%/);
+  });
+});
+
+describe("suspicious source drop", () => {
+  const many = (count: number, employers = 1) =>
+    Array.from({ length: count }, (_, index) =>
+      job(`j${index}`, {
+        employer: `Employer ${index % employers}`,
+        canonicalEmployer: `employer ${index % employers}`,
+      }),
+    );
+
+  it("flags a source that loses more than 15% of its postings", () => {
+    expect(suspiciousSourceDrop(many(20), many(17))).toBeNull();
+    expect(suspiciousSourceDrop(many(20), many(16))).toMatch(
+      /^suspicious drop \(postings 20 to 16\)/u,
+    );
+  });
+
+  it("flags a source that loses more than 25% of its employers", () => {
+    // 43North, 2026-10-17: 36 employers fell to 10.
+    expect(suspiciousSourceDrop(many(8, 4), many(8, 3))).toBeNull();
+    expect(suspiciousSourceDrop(many(16, 8), many(16, 5))).toMatch(
+      /employers 8 to 5/u,
+    );
+  });
+
+  it("leaves small sources to ordinary churn", () => {
+    expect(SOURCE_DROP_LIMITS.minJobs).toBe(20);
+    expect(suspiciousSourceDrop(many(10), many(2))).toBeNull();
+    expect(suspiciousSourceDrop(many(9, 3), many(9, 1))).toBeNull();
+  });
+
+  it("keeps the previous postings and names the drop until a person accepts it", () => {
+    const previous = many(30);
+    const partition: CollectedSourcePartition = {
+      sourceId: "test-source",
+      organization: "Test Employer",
+      collector: "workday-cxs",
+      attemptedAt: NOW.toISOString(),
+      status: "complete",
+      jobs: many(10),
+      observed: 10,
+      reason: null,
+      authoritative: true,
+    };
+
+    const flagged = applyCollectedPartition(previous, partition, NOW);
+    expect(flagged.run.status).toBe("retained");
+    expect(flagged.run.reason).toMatch(
+      /^suspicious drop \(postings 30 to 10\)/u,
+    );
+    expect(flagged.jobs).toHaveLength(30);
+
+    const accepted = applyCollectedPartition(
+      previous,
+      { ...partition, allowLargeDrop: true },
+      NOW,
+    );
+    expect(accepted.run.status).toBe("healthy");
+    expect(accepted.jobs).toHaveLength(10);
+  });
+
+  it("does not count postings that closed on evidence", () => {
+    const previous = [
+      ...many(20),
+      ...Array.from({ length: 10 }, (_, index) =>
+        job(`late${index}`, { deadline: "2026-08-01" }),
+      ),
+    ];
+    const result = applyCollectedPartition(
+      previous,
+      {
+        sourceId: "test-source",
+        organization: "Test Employer",
+        collector: "workday-cxs",
+        attemptedAt: NOW.toISOString(),
+        status: "complete",
+        jobs: many(20),
+        observed: 20,
+        reason: null,
+        authoritative: true,
+      },
+      NOW,
+    );
+    expect(result.run.status).toBe("healthy");
   });
 });
