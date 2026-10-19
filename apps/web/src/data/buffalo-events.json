@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-19T11:27:20.443Z",
+  "generatedAt": "2026-10-19T20:37:32.723Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -113,6 +113,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:05.620Z",
       "builderFit": 2.49
     },
     {
@@ -132,6 +133,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:05.620Z",
       "builderFit": 2.34
     },
     {
@@ -303,6 +305,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:05.620Z",
       "builderFit": 2.06
     },
     {
@@ -341,6 +344,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:05.620Z",
       "builderFit": 1.65
     },
     {
@@ -379,6 +383,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:05.620Z",
       "builderFit": 2.96
     },
     {
@@ -436,6 +441,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:05.620Z",
       "builderFit": 2.06
     },
     {
@@ -474,6 +480,7 @@
       "startDate": "2026-10-28",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:07.528Z",
       "builderFit": 2.36
     },
     {
@@ -512,6 +519,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:08.516Z",
       "builderFit": 2.07
     },
     {
@@ -550,6 +558,7 @@
       "startDate": "2026-05-13",
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:09.050Z",
       "builderFit": 3
     },
     {
@@ -569,6 +578,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:09.234Z",
       "builderFit": 2.99
     },
     {
@@ -645,6 +655,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:09.360Z",
       "builderFit": 3
     },
     {
@@ -797,6 +808,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:09.901Z",
       "builderFit": 3
     },
     {
@@ -1044,6 +1056,7 @@
       "startDate": "2026-10-27",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:10.620Z",
       "builderFit": 2.99
     },
     {
@@ -1139,6 +1152,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:11.003Z",
       "builderFit": 3
     },
     {
@@ -1158,6 +1172,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:12.531Z",
       "builderFit": 3
     },
     {
@@ -1177,6 +1192,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:12.563Z",
       "builderFit": 2.83
     },
     {
@@ -1405,6 +1421,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:12.618Z",
       "builderFit": 2.06
     },
     {
@@ -1519,6 +1536,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:12.618Z",
       "builderFit": 2.81
     },
     {
@@ -1538,6 +1556,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:12.618Z",
       "builderFit": 2.11
     },
     {
@@ -1652,6 +1671,7 @@
       "startDate": "2026-10-22",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:13.783Z",
       "builderFit": 2.18
     },
     {
@@ -1868,7 +1888,7 @@
       "name": "Infosec 716 October Virtual Meetup",
       "eventFamily": "Infosec 716",
       "type": "security meetup",
-      "status": "upcoming",
+      "status": "inactive",
       "dateOrCadence": "2026-10-21 6:00 PM to 8:00 PM",
       "host": "Infosec 716",
       "venue": "Online and Bit Haven at Tri-Main, 2495 Main Street Suite 351 Buffalo",
@@ -2108,6 +2128,7 @@
       "startDate": "2026-11-04",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:14.688Z",
       "builderFit": 3
     },
     {
@@ -2545,6 +2566,7 @@
       "startDate": "2026-10-20",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
       "builderFit": 2.99
     },
     {
@@ -2564,6 +2586,7 @@
       "startDate": "2026-10-27",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:19.037Z",
       "builderFit": 2.99
     },
     {
@@ -2583,6 +2606,7 @@
       "startDate": "2026-11-03",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:19.194Z",
       "builderFit": 2.99
     },
     {
@@ -2602,6 +2626,7 @@
       "startDate": "2026-11-10",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
       "builderFit": 2.99
     },
     {
@@ -2621,6 +2646,7 @@
       "startDate": "2026-11-17",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
       "builderFit": 2.99
     },
     {
@@ -2640,6 +2666,7 @@
       "startDate": "2026-11-24",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
       "builderFit": 2.99
     },
     {
@@ -2659,6 +2686,7 @@
       "startDate": "2026-12-01",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
       "builderFit": 2.99
     },
     {
@@ -2678,6 +2706,7 @@
       "startDate": "2026-12-08",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
       "builderFit": 2.99
     },
     {
@@ -2697,6 +2726,7 @@
       "startDate": "2026-12-15",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
       "builderFit": 2.99
     },
     {
@@ -3438,6 +3468,7 @@
       "startDate": "2026-10-30",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:20.199Z",
       "builderFit": 0.35
     },
     {
@@ -3457,6 +3488,7 @@
       "startDate": "2026-12-10",
       "isRecurring": false,
       "feedId": null,
+      "sourceCheckedAt": "2026-10-19T20:38:21.608Z",
       "builderFit": 0.55
     },
     {
@@ -3543,7 +3575,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-11-10 8:30 AM to 5:00 PM",
       "host": "TechBuffalo",
-      "venue": "Online",
+      "venue": "Buffalo, NY (address shared with registered participants)",
       "audience": "WNY technology professionals and builders",
       "sourceUrl": "https://luma.com/8keimn1y",
       "imagePath": null,
@@ -3552,7 +3584,8 @@
       "startDate": "2026-11-10",
       "isRecurring": false,
       "feedId": "luma-techbuffalo",
-      "builderFit": 2.84
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "builderFit": 2.88
     },
     {
       "id": "women-in-tech-meetup-2026-11-12",
@@ -3562,7 +3595,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-11-12 5:30 PM to 7:30 PM",
       "host": "TechBuffalo",
-      "venue": "Online",
+      "venue": "Delaware North, Global Headquarters, 250 Delaware Ave, Buffalo, NY 14202",
       "audience": "WNY technology professionals and builders",
       "sourceUrl": "https://luma.com/TechBuffalo",
       "imagePath": null,
@@ -3571,7 +3604,8 @@
       "startDate": "2026-11-12",
       "isRecurring": false,
       "feedId": "luma-techbuffalo",
-      "builderFit": 2.2
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "builderFit": 2.21
     },
     {
       "id": "webinar-making-your-financials-work-for-you-2026-10-21",
@@ -3590,6 +3624,7 @@
       "startDate": "2026-10-21",
       "isRecurring": false,
       "feedId": "luma-launch-ny",
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 3
     },
     {
@@ -3609,6 +3644,7 @@
       "startDate": "2026-10-27",
       "isRecurring": false,
       "feedId": "luma-launch-ny",
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 3
     },
     {
@@ -3619,7 +3655,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-10-27 5:30 PM to 7:30 PM",
       "host": "Launch NY",
-      "venue": "Buffalo Convention Center, 153 Franklin St Young Men's Christian Association Central Building, Buffalo, NY 14202, USA",
+      "venue": "Buffalo Convention Center, 153 Franklin St Young Men's Christian Association Central Building, NY 14202",
       "audience": "Upstate New York founders and startups",
       "sourceUrl": "https://luma.com/1syz84zf",
       "imagePath": null,
@@ -3628,6 +3664,7 @@
       "startDate": "2026-10-27",
       "isRecurring": false,
       "feedId": "luma-launch-ny",
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.98
     },
     {
@@ -3638,7 +3675,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-10-22 7:00 PM to 9:00 PM",
       "host": "Buffalo Game Space",
-      "venue": "Tri-Main, 2495 Main Street Suite 454 Buffalo",
+      "venue": "Buffalo Game Space, 2495 Main Street, Suite #454, NY",
       "audience": "game developers artists musicians designers and coders",
       "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417095/",
       "imagePath": "/events/bgs-in-person-20260827.jpg",
@@ -3647,7 +3684,8 @@
       "startDate": "2026-10-22",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "builderFit": 2.26
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "builderFit": 2.22
     },
     {
       "id": "villa-maria-college-presents-bgsjamxxii-2026-10-23",
@@ -3655,9 +3693,9 @@
       "eventFamily": "Buffalo Game Space",
       "type": "game developer meetup",
       "status": "upcoming",
-      "dateOrCadence": "2026-10-23 7:00 PM to 7:00 PM",
+      "dateOrCadence": "2026-10-23 7:00 PM to 2026-10-25 7:00 PM",
       "host": "Buffalo Game Space",
-      "venue": "",
+      "venue": "Villa Maria College, 240 Pine Ridge Rd, Buffalo, NY",
       "audience": "game developers, artists, and players",
       "sourceUrl": "https://www.meetup.com/buffalogamespace/events/316622976/",
       "imagePath": null,
@@ -3666,7 +3704,8 @@
       "startDate": "2026-10-23",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "builderFit": 2.3
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "builderFit": 2.38
     },
     {
       "id": "bgs-virtual-hangout-20261105",
@@ -3685,6 +3724,7 @@
       "startDate": "2026-11-05",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.17
     },
     {
@@ -3695,7 +3735,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-11-19 7:00 PM to 9:00 PM",
       "host": "Buffalo Game Space",
-      "venue": "Tri-Main, 2495 Main Street Suite 454 Buffalo",
+      "venue": "Buffalo Game Space, 2495 Main Street, Suite #454, NY",
       "audience": "game developers artists musicians designers and coders",
       "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417097/",
       "imagePath": "/events/bgs-in-person-20260827.jpg",
@@ -3704,7 +3744,8 @@
       "startDate": "2026-11-19",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "builderFit": 2.26
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "builderFit": 2.25
     },
     {
       "id": "bgs-virtual-hangout-20261203",
@@ -3723,6 +3764,7 @@
       "startDate": "2026-12-03",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.17
     },
     {
@@ -3733,7 +3775,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-12-17 7:00 PM to 9:00 PM",
       "host": "Buffalo Game Space",
-      "venue": "Tri-Main, 2495 Main Street Suite 454 Buffalo",
+      "venue": "Buffalo Game Space, 2495 Main Street, Suite #454, NY",
       "audience": "game developers artists musicians designers and coders",
       "sourceUrl": "https://www.meetup.com/buffalogamespace/events/314417144/",
       "imagePath": "/events/bgs-in-person-20260827.jpg",
@@ -3742,6 +3784,7 @@
       "startDate": "2026-12-17",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.26
     },
     {
@@ -3752,7 +3795,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-11-18 6:00 PM to 9:00 PM",
       "host": "Infosec 716",
-      "venue": "Bit Haven at Tri-Main, 2495 Main Street Suite 351 Buffalo",
+      "venue": "Tri-Main Center, 2495 Main Street, Buffalo, NY",
       "audience": "information security practitioners students and leaders",
       "sourceUrl": "https://www.meetup.com/infosec-716/events/315741578/",
       "imagePath": "/events/infosec-716-november-2026.jpg",
@@ -3761,7 +3804,8 @@
       "startDate": "2026-11-18",
       "isRecurring": false,
       "feedId": "meetup-infosec-716",
-      "builderFit": 1.99
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "builderFit": 1.98
     },
     {
       "id": "code-coffee-2nd-saturday-davis-hall-ub-north-2026-11-14",
@@ -3771,7 +3815,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-11-14 12:00 PM to 3:00 PM",
       "host": "Buffalo Code and Coffee",
-      "venue": "",
+      "venue": "Davis Hall, University at Buffalo, White Rd, Buffalo, NY 14260",
       "audience": "software developers of all levels",
       "sourceUrl": "https://www.meetup.com/buffalo-code-coffee/events/316952509/",
       "imagePath": null,
@@ -3780,7 +3824,8 @@
       "startDate": "2026-11-14",
       "isRecurring": false,
       "feedId": "meetup-buffalo-code-coffee",
-      "builderFit": 2.12
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "builderFit": 2.13
     },
     {
       "id": "building-a-unicorn-with-ai-agents-from-idea-to-first-check-2026-10-19",
@@ -3847,7 +3892,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-10-28 8:00 AM to 9:00 AM",
       "host": "Buffalo WordPress Meetup",
-      "venue": "",
+      "venue": "Platter's Chocolate Factory, 908 Niagara Falls Blvd, North Tonawanda, NY 14120",
       "audience": "WordPress developers and site builders",
       "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/316997952/",
       "imagePath": null,
@@ -3856,7 +3901,8 @@
       "startDate": "2026-10-28",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "builderFit": 2.1
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "builderFit": 2.11
     },
     {
       "id": "monthly-in-person-meetup-dash-s-on-hertel-2026-11-05",
@@ -3866,7 +3912,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-11-05 6:00 PM to 8:00 PM",
       "host": "Buffalo WordPress Meetup",
-      "venue": "",
+      "venue": "Dash's, 1770 Hertel Ave, Buffalo, NY",
       "audience": "WordPress developers and site builders",
       "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/316870223/",
       "imagePath": null,
@@ -3875,7 +3921,8 @@
       "startDate": "2026-11-05",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "builderFit": 2.12
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "builderFit": 2.1
     },
     {
       "id": "monthly-in-person-meetup-dash-s-on-hertel-2026-12-03",
@@ -3885,7 +3932,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-12-03 6:00 PM to 8:00 PM",
       "host": "Buffalo WordPress Meetup",
-      "venue": "",
+      "venue": "Dash's, 1770 Hertel Ave, Buffalo, NY",
       "audience": "WordPress developers and site builders",
       "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/316976904/",
       "imagePath": null,
@@ -3894,7 +3941,8 @@
       "startDate": "2026-12-03",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "builderFit": 2.12
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "builderFit": 2.1
     },
     {
       "id": "monthly-in-person-meetup-dash-s-on-hertel-2027-01-07",
@@ -3904,7 +3952,7 @@
       "status": "upcoming",
       "dateOrCadence": "2027-01-07 6:00 PM to 8:00 PM",
       "host": "Buffalo WordPress Meetup",
-      "venue": "",
+      "venue": "Dash's, 1770 Hertel Ave, Buffalo, NY",
       "audience": "WordPress developers and site builders",
       "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/fhnqztykccbkb/",
       "imagePath": null,
@@ -3913,7 +3961,8 @@
       "startDate": "2027-01-07",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "builderFit": 2.12
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "builderFit": 2.1
     },
     {
       "id": "monthly-in-person-meetup-dash-s-on-hertel-2027-02-04",
@@ -3923,7 +3972,7 @@
       "status": "upcoming",
       "dateOrCadence": "2027-02-04 6:00 PM to 8:00 PM",
       "host": "Buffalo WordPress Meetup",
-      "venue": "",
+      "venue": "Dash's, 1770 Hertel Ave, Buffalo, NY",
       "audience": "WordPress developers and site builders",
       "sourceUrl": "https://www.meetup.com/buffalo-wordpress/events/fhnqztykcdbgb/",
       "imagePath": null,
@@ -3932,63 +3981,82 @@
       "startDate": "2027-02-04",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "builderFit": 2.12
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "builderFit": 2.1
     },
     {
-      "id": "business-law-advice-at-the-exchange-at-beverly-gray-2026-10-21",
-      "name": "Business Law Advice at the Exchange at Beverly Gray",
-      "eventFamily": "Erie County community business events",
-      "type": "small business support session",
+      "id": "wnylc-small-business-clinic-20261021",
+      "name": "Small Business Legal Clinic",
+      "eventFamily": "Small Business Legal Clinic",
+      "type": "small business legal clinic",
       "status": "upcoming",
       "dateOrCadence": "2026-10-21 3:00 PM to 6:00 PM",
-      "host": "Erie County Business Hub",
-      "venue": "334 East Utica Street, Buffalo, NY 14208",
+      "host": "Western New York Law Center",
+      "venue": "The Exchange at Beverly Gray, 334 East Utica Street, Buffalo, NY 14208",
       "audience": "small business owners and entrepreneurs",
-      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
+      "sourceUrl": "https://www.wnylc.com/news-events/small-business-legal-clinic-ke9p9-nhrwj-szjd6-cb9fd-n5d4p-nnpxh",
+      "imagePath": "/events/wnylc-small-business-legal-clinic-2026.webp",
+      "imageAlt": "Small Business Legal Clinic wordmark from the Western New York Law Center",
+      "imageSourceUrl": "https://static1.squarespace.com/static/67d5f19f42cdf803b5ff462b/67e965a562afe83abe9dfdcb/697cd1516d36b74b45e3e39f/1782403775882/SBLC+Logo.png?format=1500w",
       "startDate": "2026-10-21",
-      "isRecurring": true,
-      "feedId": "page-erie-county-business-events",
+      "isRecurring": false,
+      "feedId": "squarespace-wnylc",
+      "relevance": {
+        "category": "small-business",
+        "probability": 0.93,
+        "quote": "Small Business Legal Clinic"
+      },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.94
     },
     {
-      "id": "business-law-advice-at-the-exchange-at-beverly-gray-2026-11-18",
-      "name": "Business Law Advice at the Exchange at Beverly Gray",
-      "eventFamily": "Erie County community business events",
-      "type": "small business support session",
+      "id": "wnylc-small-business-clinic-20261118",
+      "name": "Small Business Legal Clinic",
+      "eventFamily": "Small Business Legal Clinic",
+      "type": "small business legal clinic",
       "status": "upcoming",
       "dateOrCadence": "2026-11-18 3:00 PM to 6:00 PM",
-      "host": "Erie County Business Hub",
-      "venue": "334 East Utica Street, Buffalo, NY 14208",
+      "host": "Western New York Law Center",
+      "venue": "The Exchange at Beverly Gray, 334 East Utica Street, Buffalo, NY 14208",
       "audience": "small business owners and entrepreneurs",
-      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
+      "sourceUrl": "https://www.wnylc.com/news-events/small-business-legal-clinic-ke9p9-nhrwj-szjd6-cb9fd-n5d4p-nnpxh-yn8mw",
+      "imagePath": "/events/wnylc-small-business-legal-clinic-2026.webp",
+      "imageAlt": "Small Business Legal Clinic wordmark from the Western New York Law Center",
+      "imageSourceUrl": "https://static1.squarespace.com/static/67d5f19f42cdf803b5ff462b/67e965a562afe83abe9dfdcb/697cd1938827d24123d5ba25/1782403775882/SBLC+Logo.png?format=1500w",
       "startDate": "2026-11-18",
-      "isRecurring": true,
-      "feedId": "page-erie-county-business-events",
+      "isRecurring": false,
+      "feedId": "squarespace-wnylc",
+      "relevance": {
+        "category": "small-business",
+        "probability": 0.93,
+        "quote": "Small Business Legal Clinic"
+      },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.94
     },
     {
-      "id": "business-law-advice-at-the-exchange-at-beverly-gray-2026-12-16",
-      "name": "Business Law Advice at the Exchange at Beverly Gray",
-      "eventFamily": "Erie County community business events",
-      "type": "small business support session",
+      "id": "wnylc-small-business-clinic-20261216",
+      "name": "Small Business Legal Clinic",
+      "eventFamily": "Small Business Legal Clinic",
+      "type": "small business legal clinic",
       "status": "upcoming",
       "dateOrCadence": "2026-12-16 3:00 PM to 6:00 PM",
-      "host": "Erie County Business Hub",
-      "venue": "334 East Utica Street, Buffalo, NY 14208",
+      "host": "Western New York Law Center",
+      "venue": "The Exchange at Beverly Gray, 334 East Utica Street, Buffalo, NY 14208",
       "audience": "small business owners and entrepreneurs",
-      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
+      "sourceUrl": "https://www.wnylc.com/news-events/small-business-legal-clinic-ke9p9-nhrwj-szjd6-cb9fd-n5d4p-nnpxh-yn8mw-lpcc5",
+      "imagePath": "/events/wnylc-small-business-legal-clinic-2026.webp",
+      "imageAlt": "Small Business Legal Clinic wordmark from the Western New York Law Center",
+      "imageSourceUrl": "https://static1.squarespace.com/static/67d5f19f42cdf803b5ff462b/67e965a562afe83abe9dfdcb/697cd1c8275d587d0ee7427e/1782403775882/SBLC+Logo.png?format=1500w",
       "startDate": "2026-12-16",
-      "isRecurring": true,
-      "feedId": "page-erie-county-business-events",
+      "isRecurring": false,
+      "feedId": "squarespace-wnylc",
+      "relevance": {
+        "category": "small-business",
+        "probability": 0.93,
+        "quote": "Small Business Legal Clinic"
+      },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.94
     },
     {
@@ -4008,6 +4076,7 @@
       "startDate": "2026-11-11",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.93
     },
     {
@@ -4027,6 +4096,7 @@
       "startDate": "2026-12-09",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.93
     },
     {
@@ -4046,44 +4116,57 @@
       "startDate": "2027-01-13",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.93
     },
     {
       "id": "wnylc-wedi-clinic-20261103",
-      "name": "Business Law Advice at WEDI",
+      "name": "Small Business Legal Clinic",
       "eventFamily": "Small Business Legal Clinic",
       "type": "small business legal clinic",
       "status": "upcoming",
       "dateOrCadence": "2026-11-03 12:00 PM to 2:00 PM",
       "host": "Western New York Law Center and WEDI",
-      "venue": "West Side Bazaar, 1432 Niagara Street, Buffalo, NY 14213",
+      "venue": "WEDI, 1432 Niagara Street, Buffalo, NY 14213",
       "audience": "small business owners entrepreneurs and market vendors",
-      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "sourceUrl": "https://www.wnylc.com/news-events/d00jsn9knbffg72cgs120pgvs7cjlg-zmlxh-flmkj-habp4-hg6nb-fp466-t6saw-nnsm4-xhymn",
       "imagePath": null,
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-11-03",
-      "isRecurring": true,
-      "feedId": "page-erie-county-business-events",
+      "isRecurring": false,
+      "feedId": "squarespace-wnylc",
+      "relevance": {
+        "category": "small-business",
+        "probability": 0.93,
+        "quote": "Small Business Legal Clinic"
+      },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.92
     },
     {
       "id": "wnylc-wedi-clinic-20261201",
-      "name": "Business Law Advice at WEDI",
+      "name": "Small Business Legal Clinic",
       "eventFamily": "Small Business Legal Clinic",
       "type": "small business legal clinic",
       "status": "upcoming",
       "dateOrCadence": "2026-12-01 12:00 PM to 2:00 PM",
       "host": "Western New York Law Center and WEDI",
-      "venue": "West Side Bazaar, 1432 Niagara Street, Buffalo, NY 14213",
+      "venue": "WEDI, 1432 Niagara Street, Buffalo, NY 14213",
       "audience": "small business owners entrepreneurs and market vendors",
-      "sourceUrl": "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      "sourceUrl": "https://www.wnylc.com/news-events/d00jsn9knbffg72cgs120pgvs7cjlg-zmlxh-flmkj-habp4-hg6nb-fp466-t6saw-nnsm4-xhymn-rfmfd",
       "imagePath": null,
       "imageAlt": null,
       "imageSourceUrl": null,
       "startDate": "2026-12-01",
-      "isRecurring": true,
-      "feedId": "page-erie-county-business-events",
+      "isRecurring": false,
+      "feedId": "squarespace-wnylc",
+      "relevance": {
+        "category": "small-business",
+        "probability": 0.93,
+        "quote": "Small Business Legal Clinic"
+      },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.92
     },
     {
@@ -4103,6 +4186,7 @@
       "startDate": "2027-01-05",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.94
     },
     {
@@ -4122,6 +4206,7 @@
       "startDate": "2026-11-04",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.97
     },
     {
@@ -4141,6 +4226,7 @@
       "startDate": "2026-12-02",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.97
     },
     {
@@ -4160,6 +4246,7 @@
       "startDate": "2027-01-06",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.97
     },
     {
@@ -4184,6 +4271,7 @@
         "probability": 0.93,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.02
     },
     {
@@ -4208,6 +4296,7 @@
         "probability": 0.87,
         "quote": "Come learn how to find conferences, how to manage your time at a conference, and presentation best practices."
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.81
     },
     {
@@ -4232,6 +4321,7 @@
         "probability": 0.76,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.5
     },
     {
@@ -4256,6 +4346,7 @@
         "probability": 0.94,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.18
     },
     {
@@ -4280,6 +4371,7 @@
         "probability": 0.77,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.18
     },
     {
@@ -4304,6 +4396,7 @@
         "probability": 0.77,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.78
     },
     {
@@ -4328,6 +4421,7 @@
         "probability": 0.76,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.44
     },
     {
@@ -4352,6 +4446,7 @@
         "probability": 0.76,
         "quote": "Scientific Communication Workshop 3: Communicating Scientific Findings with AI"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.58
     },
     {
@@ -4376,6 +4471,7 @@
         "probability": 0.96,
         "quote": "Explore careers in manufacturing by connecting with employers from companies across Western New York!"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.94
     },
     {
@@ -4400,6 +4496,7 @@
         "probability": 0.82,
         "quote": "NYC Career Trek 2027 - info session"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 0.96
     },
     {
@@ -4424,6 +4521,7 @@
         "probability": 0.9,
         "quote": "Engineering and Applied Sciences,  Personal and Professional Development,  Science and Technology"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.58
     },
     {
@@ -4448,6 +4546,7 @@
         "probability": 0.79,
         "quote": "Personal and Professional Development,  Entrepreneurship and Commercialization"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.92
     },
     {
@@ -4472,6 +4571,7 @@
         "probability": 0.95,
         "quote": "Entrepreneurship and Commercialization"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.97
     },
     {
@@ -4496,6 +4596,7 @@
         "probability": 0.81,
         "quote": "Learn how to turn your academic research into strong resume bullets that resonate with employers."
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.82
     },
     {
@@ -4520,6 +4621,7 @@
         "probability": 0.77,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.69
     },
     {
@@ -4544,6 +4646,7 @@
         "probability": 0.88,
         "quote": "Engineering and Applied Sciences,  Personal and Professional Development,  Science and Technology"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.91
     },
     {
@@ -4568,7 +4671,33 @@
         "probability": 0.93,
         "quote": "Entrepreneurship and Commercialization"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.94
+    },
+    {
+      "id": "front-and-center-lunch-with-designer-alex-center-2026-11-16",
+      "name": "Front and Center lunch with Designer Alex Center",
+      "eventFamily": "University at Buffalo events",
+      "type": "university event",
+      "status": "upcoming",
+      "dateOrCadence": "2026-11-16 11:30 AM to 12:30 PM",
+      "host": "University at Buffalo",
+      "venue": "Center for the Arts",
+      "audience": "UB students, researchers, and the Buffalo community",
+      "sourceUrl": "https://calendar.buffalo.edu/event/front-and-center-lunch-with-designer-alex-center/",
+      "imagePath": null,
+      "imageAlt": null,
+      "imageSourceUrl": null,
+      "startDate": "2026-11-16",
+      "isRecurring": false,
+      "feedId": "ub-calendar",
+      "relevance": {
+        "category": "careers",
+        "probability": 0.8,
+        "quote": "A UB alumnus working as a designer visits meet with current Art students."
+      },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "builderFit": 0.96
     },
     {
       "id": "wny-prosperity-fellowship-info-session-2026-11-16",
@@ -4592,6 +4721,7 @@
         "probability": 0.93,
         "quote": "Entrepreneurship and Commercialization"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.94
     },
     {
@@ -4616,6 +4746,7 @@
         "probability": 0.88,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.68
     },
     {
@@ -4640,6 +4771,7 @@
         "probability": 0.92,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.99
     },
     {
@@ -4664,6 +4796,7 @@
         "probability": 0.95,
         "quote": "Entrepreneurship and Commercialization"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.97
     },
     {
@@ -4688,6 +4821,7 @@
         "probability": 0.89,
         "quote": "AI Unleashed: Build a Custom AI Interview Simulator"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.92
     },
     {
@@ -4712,6 +4846,7 @@
         "probability": 0.93,
         "quote": "Entrepreneurship and Commercialization"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.94
     },
     {
@@ -4736,6 +4871,7 @@
         "probability": 0.77,
         "quote": "BME Speaker Series — Wearable Ultrasound Technology"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.88
     },
     {
@@ -4760,6 +4896,7 @@
         "probability": 0.78,
         "quote": "UB Alumni Webinar: Get to Know the UB School of Management’s Center for Entrepreneurial Leadership"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.76
     },
     {
@@ -4784,6 +4921,7 @@
         "probability": 0.91,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.93
     },
     {
@@ -4808,6 +4946,7 @@
         "probability": 0.86,
         "quote": "Computers & the Internet,  Craft/Maker Event,  Workshop"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2
     },
     {
@@ -4832,6 +4971,7 @@
         "probability": 0.91,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.93
     },
     {
@@ -4856,6 +4996,7 @@
         "probability": 0.91,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.93
     },
     {
@@ -4880,6 +5021,7 @@
         "probability": 0.91,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.93
     },
     {
@@ -4904,6 +5046,7 @@
         "probability": 0.91,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.93
     },
     {
@@ -4928,6 +5071,7 @@
         "probability": 0.91,
         "quote": null
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 2.93
     },
     {
@@ -4952,6 +5096,7 @@
         "probability": 0.75,
         "quote": "Job Fair"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.91
     },
     {
@@ -4976,6 +5121,7 @@
         "probability": 0.75,
         "quote": "Job Fair"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.91
     },
     {
@@ -5000,127 +5146,8 @@
         "probability": 0.75,
         "quote": "Job Fair"
       },
+      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
       "builderFit": 1.91
-    },
-    {
-      "id": "wnylc-small-business-clinic-20261021",
-      "name": "Small Business Legal Clinic",
-      "eventFamily": "Small Business Legal Clinic",
-      "type": "small business legal clinic",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-21 3:00 PM to 6:00 PM",
-      "host": "Western New York Law Center",
-      "venue": "The Exchange at Beverly Gray",
-      "audience": "small business owners and entrepreneurs",
-      "sourceUrl": "https://www.wnylc.com/news-events/small-business-legal-clinic-ke9p9-nhrwj-szjd6-cb9fd-n5d4p-nnpxh",
-      "imagePath": "/events/wnylc-small-business-legal-clinic-2026.webp",
-      "imageAlt": "Small Business Legal Clinic wordmark from the Western New York Law Center",
-      "imageSourceUrl": "https://static1.squarespace.com/static/67d5f19f42cdf803b5ff462b/67e965a562afe83abe9dfdcb/697cd1516d36b74b45e3e39f/1782403775882/SBLC+Logo.png?format=1500w",
-      "startDate": "2026-10-21",
-      "isRecurring": false,
-      "feedId": "squarespace-wnylc",
-      "relevance": {
-        "category": "small-business",
-        "probability": 0.93,
-        "quote": "Small Business Legal Clinic"
-      },
-      "builderFit": 2.94
-    },
-    {
-      "id": "small-business-legal-clinic-2026-11-03",
-      "name": "Small Business Legal Clinic",
-      "eventFamily": "Western New York Law Center clinics",
-      "type": "legal clinic",
-      "status": "upcoming",
-      "dateOrCadence": "2026-11-03 12:00 PM to 2:00 PM",
-      "host": "Western New York Law Center",
-      "venue": "WEDI",
-      "audience": "Buffalo residents and small business owners",
-      "sourceUrl": "https://www.wnylc.com/news-events/d00jsn9knbffg72cgs120pgvs7cjlg-zmlxh-flmkj-habp4-hg6nb-fp466-t6saw-nnsm4-xhymn",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-11-03",
-      "isRecurring": false,
-      "feedId": "squarespace-wnylc",
-      "relevance": {
-        "category": "small-business",
-        "probability": 0.93,
-        "quote": "Small Business Legal Clinic"
-      },
-      "builderFit": 2.92
-    },
-    {
-      "id": "wnylc-small-business-clinic-20261118",
-      "name": "Small Business Legal Clinic",
-      "eventFamily": "Small Business Legal Clinic",
-      "type": "small business legal clinic",
-      "status": "upcoming",
-      "dateOrCadence": "2026-11-18 3:00 PM to 6:00 PM",
-      "host": "Western New York Law Center",
-      "venue": "The Exchange at Beverly Gray",
-      "audience": "small business owners and entrepreneurs",
-      "sourceUrl": "https://www.wnylc.com/news-events/small-business-legal-clinic-ke9p9-nhrwj-szjd6-cb9fd-n5d4p-nnpxh-yn8mw",
-      "imagePath": "/events/wnylc-small-business-legal-clinic-2026.webp",
-      "imageAlt": "Small Business Legal Clinic wordmark from the Western New York Law Center",
-      "imageSourceUrl": "https://static1.squarespace.com/static/67d5f19f42cdf803b5ff462b/67e965a562afe83abe9dfdcb/697cd1938827d24123d5ba25/1782403775882/SBLC+Logo.png?format=1500w",
-      "startDate": "2026-11-18",
-      "isRecurring": false,
-      "feedId": "squarespace-wnylc",
-      "relevance": {
-        "category": "small-business",
-        "probability": 0.93,
-        "quote": "Small Business Legal Clinic"
-      },
-      "builderFit": 2.94
-    },
-    {
-      "id": "small-business-legal-clinic-2026-12-01",
-      "name": "Small Business Legal Clinic",
-      "eventFamily": "Western New York Law Center clinics",
-      "type": "legal clinic",
-      "status": "upcoming",
-      "dateOrCadence": "2026-12-01 12:00 PM to 2:00 PM",
-      "host": "Western New York Law Center",
-      "venue": "WEDI",
-      "audience": "Buffalo residents and small business owners",
-      "sourceUrl": "https://www.wnylc.com/news-events/d00jsn9knbffg72cgs120pgvs7cjlg-zmlxh-flmkj-habp4-hg6nb-fp466-t6saw-nnsm4-xhymn-rfmfd",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-12-01",
-      "isRecurring": false,
-      "feedId": "squarespace-wnylc",
-      "relevance": {
-        "category": "small-business",
-        "probability": 0.93,
-        "quote": "Small Business Legal Clinic"
-      },
-      "builderFit": 2.92
-    },
-    {
-      "id": "wnylc-small-business-clinic-20261216",
-      "name": "Small Business Legal Clinic",
-      "eventFamily": "Small Business Legal Clinic",
-      "type": "small business legal clinic",
-      "status": "upcoming",
-      "dateOrCadence": "2026-12-16 3:00 PM to 6:00 PM",
-      "host": "Western New York Law Center",
-      "venue": "The Exchange at Beverly Gray",
-      "audience": "small business owners and entrepreneurs",
-      "sourceUrl": "https://www.wnylc.com/news-events/small-business-legal-clinic-ke9p9-nhrwj-szjd6-cb9fd-n5d4p-nnpxh-yn8mw-lpcc5",
-      "imagePath": "/events/wnylc-small-business-legal-clinic-2026.webp",
-      "imageAlt": "Small Business Legal Clinic wordmark from the Western New York Law Center",
-      "imageSourceUrl": "https://static1.squarespace.com/static/67d5f19f42cdf803b5ff462b/67e965a562afe83abe9dfdcb/697cd1c8275d587d0ee7427e/1782403775882/SBLC+Logo.png?format=1500w",
-      "startDate": "2026-12-16",
-      "isRecurring": false,
-      "feedId": "squarespace-wnylc",
-      "relevance": {
-        "category": "small-business",
-        "probability": 0.93,
-        "quote": "Small Business Legal Clinic"
-      },
-      "builderFit": 2.94
     }
   ]
 }

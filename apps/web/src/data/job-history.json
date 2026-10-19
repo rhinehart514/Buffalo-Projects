@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-19T11:17:10.495Z",
+  "updatedAt": "2026-10-19T20:15:26.468Z",
   "snapshots": [
     "2026-08-10T22:48:14.666Z",
     "2026-08-11T12:00:29.786Z",
@@ -45,7 +45,8 @@
     "2026-10-16T11:17:14.277Z",
     "2026-10-17T11:17:12.747Z",
     "2026-10-18T11:17:16.925Z",
-    "2026-10-19T11:17:10.495Z"
+    "2026-10-19T11:17:10.495Z",
+    "2026-10-19T20:15:26.468Z"
   ],
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
@@ -91,6 +92,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -196,6 +201,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -280,6 +289,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -1676,6 +1689,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -1874,6 +1891,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -2156,6 +2177,10 @@
         {
           "listedAt": "2026-10-10T16:15:45.626Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -2278,6 +2303,10 @@
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -2509,6 +2538,10 @@
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -3107,6 +3140,10 @@
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -4129,7 +4166,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -4513,6 +4550,10 @@
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -4844,6 +4885,10 @@
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
           "removedAt": "2026-10-18T11:17:16.925Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -5471,6 +5516,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -5495,6 +5544,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -5755,6 +5808,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -5861,6 +5918,33 @@
         }
       ]
     },
+    "43north-jobs-43north-org-jobs:5766b619-ab6d-4d88-97fd-4e2c9f8992cc": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Customer Service Agent (Remote, Tech Startup)",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "43-4051.00",
+        "title": "Customer Service Representatives"
+      },
+      "pay": {
+        "min": 19,
+        "max": 21,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
     "43north-jobs-43north-org-jobs:5796845002": {
       "sourceId": "43north-jobs-43north-org-jobs",
       "employer": "Motive",
@@ -5939,6 +6023,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -6247,6 +6335,10 @@
         {
           "listedAt": "2026-09-26T18:35:45.942Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -6274,6 +6366,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -6298,6 +6394,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -6764,6 +6864,10 @@
         {
           "listedAt": "2026-10-03T15:10:13.986Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -6956,6 +7060,10 @@
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -7037,6 +7145,10 @@
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -7413,6 +7525,10 @@
         {
           "listedAt": "2026-10-07T17:51:30.196Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -7469,8 +7585,8 @@
         "title": "General and Operations Managers"
       },
       "pay": {
-        "min": 120000,
-        "max": 160000,
+        "min": 160000,
+        "max": 200000,
         "period": "year",
         "currency": "USD"
       },
@@ -7478,6 +7594,10 @@
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -7811,6 +7931,10 @@
         {
           "listedAt": "2026-09-12T14:11:33.170Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -8099,6 +8223,10 @@
         {
           "listedAt": "2026-10-13T21:03:21.960Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -8383,6 +8511,10 @@
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -8449,6 +8581,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -9010,6 +9146,10 @@
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -9089,6 +9229,10 @@
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -9431,6 +9575,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -9515,6 +9663,10 @@
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -9558,6 +9710,10 @@
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -9675,6 +9831,10 @@
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -9737,6 +9897,10 @@
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -9897,6 +10061,10 @@
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -9947,6 +10115,10 @@
         {
           "listedAt": "2026-10-10T16:15:45.626Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10182,6 +10354,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10206,6 +10382,10 @@
         {
           "listedAt": "2026-09-12T14:11:33.170Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10223,7 +10403,12 @@
         "code": "13-1111.00",
         "title": "Management Analysts"
       },
-      "pay": null,
+      "pay": {
+        "min": 154000,
+        "max": 222000,
+        "period": "year",
+        "currency": "USD"
+      },
       "intervals": [
         {
           "listedAt": "2026-09-12T14:11:33.170Z",
@@ -10232,6 +10417,10 @@
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10256,6 +10445,10 @@
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10362,6 +10555,10 @@
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10424,6 +10621,10 @@
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10470,6 +10671,10 @@
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10496,7 +10701,7 @@
       "sourceId": "43north-jobs-43north-org-jobs",
       "employer": "Motive",
       "canonicalEmployer": "motive",
-      "title": "Regional Vice President, Strategic Sales (Central/Mountain)",
+      "title": "Regional Vice President, Strategic Sales (Central)",
       "regional": false,
       "sector": "technology",
       "workMode": "remote",
@@ -10508,6 +10713,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10527,6 +10736,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-02T16:41:17.263Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10551,6 +10764,10 @@
         {
           "listedAt": "2026-10-14T15:30:53.908Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10579,6 +10796,10 @@
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10634,6 +10855,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10657,6 +10882,10 @@
         {
           "listedAt": "2026-10-10T16:15:45.626Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10703,6 +10932,10 @@
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10812,6 +11045,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10870,6 +11107,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10943,6 +11184,10 @@
         {
           "listedAt": "2026-10-03T15:10:13.986Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -10970,6 +11215,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -11023,6 +11272,10 @@
         {
           "listedAt": "2026-10-14T15:30:53.908Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -11054,6 +11307,10 @@
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -11100,6 +11357,10 @@
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -11124,6 +11385,37 @@
         {
           "listedAt": "2026-10-14T15:30:53.908Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8886671002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Senior Collections Analyst",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": "senior",
+      "degree": "required",
+      "occupation": {
+        "code": "43-3011.00",
+        "title": "Bill and Account Collectors"
+      },
+      "pay": {
+        "min": 88000,
+        "max": 121000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -11208,6 +11500,10 @@
         {
           "listedAt": "2026-10-09T17:28:08.577Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -11314,6 +11610,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -11565,6 +11865,10 @@
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -11678,6 +11982,10 @@
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -11724,6 +12032,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -11816,6 +12128,10 @@
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -11862,6 +12178,10 @@
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -11886,6 +12206,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -11972,6 +12296,10 @@
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -12015,6 +12343,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -12077,6 +12409,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -13106,6 +13442,10 @@
         {
           "listedAt": "2026-10-07T17:51:30.196Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -13339,6 +13679,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -13401,6 +13745,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -13844,6 +14192,10 @@
         {
           "listedAt": "2026-10-10T16:15:45.626Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -13979,6 +14331,10 @@
         {
           "listedAt": "2026-10-03T15:10:13.986Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -14108,6 +14464,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -14154,6 +14514,10 @@
         {
           "listedAt": "2026-10-10T16:15:45.626Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -14371,6 +14735,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -14398,6 +14766,10 @@
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -14468,6 +14840,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -14565,6 +14941,10 @@
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -15984,6 +16364,25 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "computer-task-group-ctg-careers-ctg-com:17833": {
+      "sourceId": "computer-task-group-ctg-careers-ctg-com",
+      "employer": "Computer Task Group (CTG)",
+      "canonicalEmployer": "computer task group ctg",
+      "title": "Direct Marketing Campaign Manager",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -18288,7 +18687,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -18477,7 +18876,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-14T20:15:25.174Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -19353,6 +19752,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:6848571e-6107-4afb-b835-774c3302f3a4": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "Respiratory Care Practitioner PTPD - PD - Varied Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": {
+        "code": "29-1126.00",
+        "title": "Respiratory Therapists"
+      },
+      "pay": {
+        "min": 45.05,
+        "max": 45.05,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -22068,7 +22494,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -22713,6 +23139,49 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": "2026-10-19T20:15:26.468Z"
+        }
+      ]
+    },
+    "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc:j287756": {
+      "sourceId": "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
+      "employer": "Highmark Health / Highmark Inc.",
+      "canonicalEmployer": "highmark health highmark inc",
+      "title": "Account Manager Sales - HMIG",
+      "regional": false,
+      "sector": "finance_insurance",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 72000,
+        "max": 108000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc:j288339": {
+      "sourceId": "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
+      "employer": "Highmark Health / Highmark Inc.",
+      "canonicalEmployer": "highmark health highmark inc",
+      "title": "Summer 2027 Community Affairs (Buffalo, NY) Undergraduate Intern (Open)",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "intern",
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -23407,7 +23876,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -23684,6 +24153,30 @@
         }
       ]
     },
+    "independent-health-www-independenthealth-com-about-careers:r0012625": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Manager, Billing & Operations",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 76500,
+        "max": 95000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
     "independent-health-www-independenthealth-com-about-careers:r0012627": {
       "sourceId": "independent-health-www-independenthealth-com-about-careers",
       "employer": "Independent Health",
@@ -23782,6 +24275,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-14T20:15:25.174Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "independent-health-www-independenthealth-com-about-careers:r0012646": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Billing Specialist",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 22.5,
+        "max": 23.5,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -24007,7 +24524,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-14T20:15:25.174Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -24056,6 +24573,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117354": {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "canonicalEmployer": "ingram micro",
+      "title": "Manager, Platform Operations",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": {
+        "code": "11-1021.00",
+        "title": "General and Operations Managers"
+      },
+      "pay": {
+        "min": 88700,
+        "max": 150800,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -24589,7 +25133,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -26468,6 +27012,30 @@
         }
       ]
     },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36807": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II- AC",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 20,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
     "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36816": {
       "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
       "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
@@ -26558,6 +27126,25 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36874": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I - AC",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -27596,14 +28183,38 @@
         }
       ]
     },
+    "keybank-www-key-com-about-careers-html:r-41633": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Electronic Payments Product Manager",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 80000,
+        "max": 150000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
     "keybank-www-key-com-about-careers-html:r-41644": {
       "sourceId": "keybank-www-key-com-about-careers-html",
       "employer": "KeyBank",
       "canonicalEmployer": "keybank",
-      "title": "Senior Lead Treasury Analyst, Treasury Operations",
+      "title": "Senior Lead Treasury Analyst – Data, Analytics, and Reporting",
       "regional": true,
       "sector": "finance_insurance",
-      "workMode": "hybrid",
+      "workMode": "unknown",
       "seniority": null,
       "degree": "preferred",
       "occupation": null,
@@ -27866,7 +28477,10 @@
       "workMode": "hybrid",
       "seniority": null,
       "degree": "required",
-      "occupation": null,
+      "occupation": {
+        "code": "23-1011.00",
+        "title": "Lawyers"
+      },
       "pay": {
         "min": 128000,
         "max": 268000,
@@ -27881,6 +28495,10 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-10T16:15:45.626Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -28579,6 +29197,33 @@
         }
       ]
     },
+    "keybank-www-key-com-about-careers-html:r-42384": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Business Analytics Sr Associate",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": {
+        "code": "15-2051.00",
+        "title": "Data Scientists"
+      },
+      "pay": {
+        "min": 80000,
+        "max": 150000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
     "keybank-www-key-com-about-careers-html:r-42397": {
       "sourceId": "keybank-www-key-com-about-careers-html",
       "employer": "KeyBank",
@@ -28708,6 +29353,33 @@
         }
       ]
     },
+    "keybank-www-key-com-about-careers-html:r-42529": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Lead Financial Crimes Investigator",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-2099.04",
+        "title": "Fraud Examiners, Investigators and Analysts"
+      },
+      "pay": {
+        "min": 52000,
+        "max": 80000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
     "keybank-www-key-com-about-careers-html:r-42532": {
       "sourceId": "keybank-www-key-com-about-careers-html",
       "employer": "KeyBank",
@@ -28812,6 +29484,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-42655": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Sr Client Service Specialist, Commercial Card",
+      "regional": false,
+      "sector": "finance_insurance",
+      "workMode": "remote",
+      "seniority": "senior",
+      "degree": null,
+      "occupation": {
+        "code": "43-4051.00",
+        "title": "Customer Service Representatives"
+      },
+      "pay": {
+        "min": 52000,
+        "max": 80000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -30155,7 +30854,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -30968,6 +31667,33 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r88390": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Part- Time Teller (28 hrs/wk) - North Forest Branch",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "43-3071.00",
+        "title": "Tellers"
+      },
+      "pay": {
+        "min": 18,
+        "max": 26.21,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -32577,6 +33303,30 @@
         }
       ]
     },
+    "m-and-t-bank-www-mtb-com-careers:r89211": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Universal Banker - Orchard Park Branch",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 18.68,
+        "max": 31.14,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
     "m-and-t-bank-www-mtb-com-careers:r89241": {
       "sourceId": "m-and-t-bank-www-mtb-com-careers",
       "employer": "M&T Bank",
@@ -33571,6 +34321,33 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-07T17:51:30.196Z"
+        }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r89620": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Dealer Commercial Services Senior Relationship Manager (FL - East Coast)",
+      "regional": false,
+      "sector": "finance_insurance",
+      "workMode": "remote",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-2072.00",
+        "title": "Loan Officers"
+      },
+      "pay": {
+        "min": 123600,
+        "max": 206000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -35445,7 +36222,7 @@
         },
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -36306,7 +37083,7 @@
         },
         {
           "listedAt": "2026-10-09T17:28:08.577Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -36341,7 +37118,7 @@
         },
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -38550,6 +39327,33 @@
         }
       ]
     },
+    "m-and-t-bank-www-mtb-com-careers:r91014": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Part-Time Teller (25/hrs week)  - Olean Branch",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "43-3071.00",
+        "title": "Tellers"
+      },
+      "pay": {
+        "min": 18,
+        "max": 26.21,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
     "m-and-t-bank-www-mtb-com-careers:r91022": {
       "sourceId": "m-and-t-bank-www-mtb-com-careers",
       "employer": "M&T Bank",
@@ -38726,6 +39530,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-09T17:28:08.577Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r91096": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Cloud Platform Engineer",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "15-1299.08",
+        "title": "Computer Systems Engineers/Architects"
+      },
+      "pay": {
+        "min": 116400,
+        "max": 194000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -39047,6 +39878,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
+          "removedAt": "2026-10-19T20:15:26.468Z"
+        }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r91219": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Bilingual (Spanish) Teller - Fountain Plaza Branch",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "43-3071.00",
+        "title": "Tellers"
+      },
+      "pay": {
+        "min": 18,
+        "max": 26.21,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -42914,6 +43772,10 @@
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
           "removedAt": "2026-10-06T17:14:45.931Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -44905,7 +45767,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -45735,6 +46597,10 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-08T17:54:22.623Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -46523,7 +47389,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -46923,7 +47789,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-07T17:51:30.196Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -46985,7 +47851,10 @@
       "workMode": "onsite",
       "seniority": "intern",
       "degree": null,
-      "occupation": null,
+      "occupation": {
+        "code": "17-2071.00",
+        "title": "Electrical Engineers"
+      },
       "pay": {
         "min": 25,
         "max": 31,
@@ -46996,6 +47865,10 @@
         {
           "listedAt": "2026-09-25T19:53:03.995Z",
           "removedAt": "2026-10-11T16:40:24.960Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -47977,7 +48850,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-07T17:51:30.196Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -48718,7 +49591,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -48766,7 +49639,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -48791,6 +49664,30 @@
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
           "removedAt": "2026-10-13T21:03:21.960Z"
+        }
+      ]
+    },
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr4970": {
+      "sourceId": "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+      "employer": "NBT Bank (formerly Evans Bank)",
+      "canonicalEmployer": "nbt bank formerly evans bank",
+      "title": "Compliance Specialist III - TPA/DPS",
+      "regional": false,
+      "sector": "finance_insurance",
+      "workMode": "remote",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 71160,
+        "max": 94903,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -49974,7 +50871,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -55271,7 +56168,7 @@
       "degree": "required",
       "occupation": null,
       "pay": {
-        "min": 93659,
+        "min": 97874,
         "max": null,
         "period": "year",
         "currency": "USD"
@@ -57094,7 +57991,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-24T15:19:43.879Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -59339,7 +60236,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -59404,7 +60301,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -59575,6 +60472,33 @@
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
           "removedAt": "2026-08-24T15:19:43.879Z"
+        }
+      ]
+    },
+    "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr103579": {
+      "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+      "employer": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "canonicalEmployer": "seneca buffalo creek casino seneca gaming corporation",
+      "title": "The Creek, Production Cook",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "35-2014.00",
+        "title": "Cooks, Restaurant"
+      },
+      "pay": {
+        "min": 17.92,
+        "max": null,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -59823,7 +60747,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-24T15:19:43.879Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -60509,6 +61433,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr104226": {
+      "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+      "employer": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "canonicalEmployer": "seneca buffalo creek casino seneca gaming corporation",
+      "title": "Dual Rate Service Technician II/Facilities Shift Manager",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "49-9071.00",
+        "title": "Maintenance and Repair Workers, General"
+      },
+      "pay": {
+        "min": 22,
+        "max": null,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -63149,6 +64100,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "the-bonadio-group-www-bonadio-com-careers:20260298": {
+      "sourceId": "the-bonadio-group-www-bonadio-com-careers",
+      "employer": "The Bonadio Group",
+      "canonicalEmployer": "the bonadio group",
+      "title": "Tax Manager",
+      "regional": true,
+      "sector": "professional_services",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 85000,
+        "max": 95000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -75909,12 +76884,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -76082,12 +77052,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -76109,12 +77074,7 @@
         "code": "19-1042.00",
         "title": "Medical Scientists, Except Epidemiologists"
       },
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -76190,12 +77150,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -76263,12 +77218,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -76414,12 +77364,7 @@
       "seniority": null,
       "degree": "required",
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -76463,12 +77408,7 @@
         "code": "11-9111.00",
         "title": "Medical and Health Services Managers"
       },
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -76487,12 +77427,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -76560,12 +77495,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -76678,12 +77608,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -76702,12 +77627,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -76862,12 +77782,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -76886,12 +77801,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -77177,12 +78087,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -77201,12 +78106,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -77271,12 +78171,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -77373,12 +78268,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -78610,7 +79500,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -78954,7 +79844,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -79519,12 +80409,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -79584,12 +80469,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -79692,12 +80572,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -79741,12 +80616,7 @@
         "code": "29-1229.02",
         "title": "Hospitalists"
       },
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -79788,7 +80658,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -80001,12 +80871,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80066,12 +80931,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80131,12 +80991,7 @@
       "seniority": "executive",
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80177,12 +81032,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80201,12 +81051,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80276,12 +81121,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80303,12 +81143,7 @@
         "code": "29-1216.00",
         "title": "General Internal Medicine Physicians"
       },
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80327,12 +81162,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80402,12 +81232,7 @@
         "code": "29-1215.00",
         "title": "Family Medicine Physicians"
       },
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80426,12 +81251,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80450,12 +81270,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80477,12 +81292,7 @@
         "code": "29-1222.00",
         "title": "Physicians, Pathologists"
       },
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80501,12 +81311,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80525,12 +81330,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80549,12 +81349,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80600,12 +81395,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80627,12 +81417,7 @@
         "code": "29-1214.00",
         "title": "Emergency Medicine Physicians"
       },
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80651,12 +81436,7 @@
       "seniority": null,
       "degree": null,
       "occupation": null,
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -80679,8 +81459,8 @@
         "title": "Biological Technicians"
       },
       "pay": {
-        "min": 20,
-        "max": 951.4,
+        "min": 20951.4,
+        "max": 21600,
         "period": "year",
         "currency": "USD"
       },
@@ -80706,8 +81486,8 @@
         "title": "Biological Technicians"
       },
       "pay": {
-        "min": 23,
-        "max": 32.2,
+        "min": 23032.2,
+        "max": 24032.2,
         "period": "year",
         "currency": "USD"
       },
@@ -81590,7 +82370,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-19T20:15:26.468Z"
         }
       ]
     },
@@ -82011,12 +82791,7 @@
         "code": "29-1218.00",
         "title": "Obstetricians and Gynecologists"
       },
-      "pay": {
-        "min": 0,
-        "max": 0,
-        "period": "year",
-        "currency": "USD"
-      },
+      "pay": null,
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
@@ -82590,6 +83365,52 @@
         }
       ]
     },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65376": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Buyer, Purchasing & Contract Services",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "13-1023.00",
+        "title": "Purchasing Agents, Except Wholesale, Retail, and Farm Products"
+      },
+      "pay": {
+        "min": 53000,
+        "max": 55000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65377": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Adjunct Practicum Educator/Practicum Liaison, School of Social Work",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:ats-path-63377": {
       "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
       "employer": "University at Buffalo",
@@ -83027,6 +83848,10 @@
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
           "removedAt": "2026-10-19T11:17:10.495Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -83054,6 +83879,10 @@
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
           "removedAt": "2026-10-19T11:17:10.495Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -83420,6 +84249,30 @@
         }
       ]
     },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0297653": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Team Member",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 16.5,
+        "max": 17,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0297655": {
       "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
       "employer": "Wegmans Food Markets",
@@ -83606,6 +84459,33 @@
         }
       ]
     },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298215": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Stocker",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "53-7065.00",
+        "title": "Stockers and Order Fillers"
+      },
+      "pay": {
+        "min": 16.5,
+        "max": 17,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298238": {
       "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
       "employer": "Wegmans Food Markets",
@@ -83732,6 +84612,33 @@
         }
       ]
     },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298255": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Dishwasher",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "35-9021.00",
+        "title": "Dishwashers"
+      },
+      "pay": {
+        "min": 16.5,
+        "max": 17,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
     "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298270": {
       "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
       "employer": "Wegmans Food Markets",
@@ -83806,6 +84713,111 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298299": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Overnight Stocker",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "53-7065.00",
+        "title": "Stockers and Order Fillers"
+      },
+      "pay": {
+        "min": 18,
+        "max": 18.5,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298322": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Sub Shop Customer Service",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 16.5,
+        "max": 17,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298341": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Customer Service Coordinator",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "43-4051.00",
+        "title": "Customer Service Representatives"
+      },
+      "pay": {
+        "min": 17.5,
+        "max": 18,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298748": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Overnight Stocker",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "53-7065.00",
+        "title": "Stockers and Order Fillers"
+      },
+      "pay": {
+        "min": 18,
+        "max": 18.5,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -83885,6 +84897,10 @@
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
           "removedAt": "2026-10-19T11:17:10.495Z"
+        },
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
         }
       ]
     },
@@ -83932,6 +84948,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-19T11:17:10.495Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0298909": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Pharmacy Technician",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "29-2052.00",
+        "title": "Pharmacy Technicians"
+      },
+      "pay": {
+        "min": 19,
+        "max": 19.5,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
@@ -84527,6 +85570,54 @@
         }
       ]
     },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0300269": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Customer Service Manager",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 21.75,
+        "max": 23.25,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0300270": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Customer Service Manager",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 21.75,
+        "max": 23.25,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
     "west-herr-automotive-group-westherrjobs-com:2436": {
       "sourceId": "west-herr-automotive-group-westherrjobs-com",
       "employer": "West Herr Automotive Group",
@@ -84641,8 +85732,8 @@
         "title": "First-Line Supervisors of Mechanics, Installers, and Repairers"
       },
       "pay": {
-        "min": 62,
-        "max": 353.2,
+        "min": 62353.2,
+        "max": 62400,
         "period": "year",
         "currency": "USD"
       },
@@ -84872,8 +85963,8 @@
         "title": "First-Line Supervisors of Mechanics, Installers, and Repairers"
       },
       "pay": {
-        "min": 62,
-        "max": 353.2,
+        "min": 62353.2,
+        "max": 67600,
         "period": "year",
         "currency": "USD"
       },
@@ -85106,8 +86197,8 @@
         "title": "Accountants and Auditors"
       },
       "pay": {
-        "min": 62,
-        "max": 353.2,
+        "min": 62353.2,
+        "max": 65000,
         "period": "year",
         "currency": "USD"
       },
@@ -85160,8 +86251,8 @@
         "title": "Payroll and Timekeeping Clerks"
       },
       "pay": {
-        "min": 62,
-        "max": 353.2,
+        "min": 62353.2,
+        "max": 65000,
         "period": "year",
         "currency": "USD"
       },
@@ -85187,8 +86278,8 @@
         "title": "Accountants and Auditors"
       },
       "pay": {
-        "min": 62,
-        "max": 353.2,
+        "min": 62353.2,
+        "max": 78000,
         "period": "year",
         "currency": "USD"
       },
@@ -85268,8 +86359,8 @@
         "title": "Financial Managers"
       },
       "pay": {
-        "min": 66,
-        "max": 405.8,
+        "min": 66405.8,
+        "max": 76400,
         "period": "year",
         "currency": "USD"
       },
@@ -85782,6 +86873,33 @@
         },
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007:5260632007": {
+      "sourceId": "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007",
+      "employer": "WGRZ-TV / TEGNA",
+      "canonicalEmployer": "wgrz tv tegna",
+      "title": "Director, Product Marketing",
+      "regional": false,
+      "sector": "media",
+      "workMode": "remote",
+      "seniority": "executive",
+      "degree": "required",
+      "occupation": {
+        "code": "11-2021.00",
+        "title": "Marketing Managers"
+      },
+      "pay": {
+        "min": 140000,
+        "max": 170000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-19T20:15:26.468Z",
           "removedAt": null
         }
       ]
