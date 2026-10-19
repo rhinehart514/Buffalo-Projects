@@ -40,6 +40,7 @@ export const DEMAND = {
   /** A signature is reported only when this many visitor buckets searched it. */
   minVisitors: 2,
   maxGaps: 25,
+  maxZeroResultQueries: 40,
   concurrency: 8,
 } as const;
 
@@ -195,8 +196,38 @@ export async function aggregateDemand(input: {
     count(bySignature, key, visitor, signal.resultCount);
   }
 
+  const misses = new Map<string, Tally>();
+  for (const signal of input.signals) {
+    if (signal.zeroResultText) {
+      count(
+        misses,
+        signal.zeroResultText,
+        `${signal.day}|${signal.visitorBucket}`,
+        0,
+      );
+    }
+  }
+
   const low = (value: number) => value <= DEMAND.lowResults;
   return {
+    surfaces: {
+      ask: input.signals.filter((signal) => signal.surface !== "filter").length,
+      filter: input.signals.filter((signal) => signal.surface === "filter")
+        .length,
+    },
+    zeroResultQueries: [...misses]
+      .map(([text, value]) => ({
+        text,
+        searches: value.searches,
+        visitors: value.visitors.size,
+      }))
+      .sort(
+        (left, right) =>
+          right.visitors - left.visitors ||
+          right.searches - left.searches ||
+          left.text.localeCompare(right.text),
+      )
+      .slice(0, DEMAND.maxZeroResultQueries),
     generatedAt: input.generatedAt,
     since: input.since,
     until: input.until,

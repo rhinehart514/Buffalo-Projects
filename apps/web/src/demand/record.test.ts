@@ -6,6 +6,8 @@ import type { SearchDemandSignal } from "./contracts";
 import { buildLocalSearchIntent, intentFilters } from "@/map/publicSearch";
 import type { PublicSearchResponse } from "@/map/searchContract";
 
+const FIREFOX =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0";
 const intent = buildLocalSearchIntent("maker events for jane doe");
 const response: PublicSearchResponse = {
   query: intent.query,
@@ -34,8 +36,8 @@ const response: PublicSearchResponse = {
   ],
   relaxations: [],
 };
-const search = { response, items: [] };
-const request = (headers: HeadersInit = {}) =>
+const search = { response, items: [], surface: "ask" as const };
+const request = (headers: HeadersInit = { "user-agent": FIREFOX }) =>
   new Request("http://localhost/api/map/search", { method: "POST", headers });
 
 const tasks: Array<() => Promise<void>> = [];
@@ -68,7 +70,7 @@ beforeEach(() => {
 });
 
 it("writes the typed signal after the response, without the raw query", async () => {
-  recorder()(request({ "user-agent": "Firefox" }), search);
+  recorder()(request(), search);
   expect(tasks).toHaveLength(1);
   expect(signals).toHaveLength(0);
 
@@ -78,13 +80,35 @@ it("writes the typed signal after the response, without the raw query", async ()
     layers: ["event"],
     requestedLayers: ["event"],
     resultCount: 1,
+    surface: "ask",
   });
   expect(JSON.stringify(signals[0])).not.toMatch(/jane|doe|firefox/iu);
 });
 
-it("records nothing under Global Privacy Control or without Firestore", () => {
+it("records a miss's redacted words, marked with where the search came from", async () => {
+  recorder()(request(), {
+    response: { ...response, query: "Welding near 14201", results: [] },
+    items: [],
+    surface: "filter",
+  });
+  await tasks[0]?.();
+  expect(signals[0]).toMatchObject({
+    resultCount: 0,
+    surface: "filter",
+    zeroResultText: "welding near",
+  });
+});
+
+it("records nothing under GPC, DNT, a declined analytics choice, for bots, or without Firestore", () => {
   const record = recorder();
-  record(request({ "Sec-GPC": "1" }), search);
+  record(request({ "user-agent": FIREFOX, "Sec-GPC": "1" }), search);
+  record(request({ "user-agent": FIREFOX, DNT: "1" }), search);
+  record(
+    request({ "user-agent": FIREFOX, "x-analytics-consent": "denied" }),
+    search,
+  );
+  record(request({ "user-agent": "Googlebot/2.1" }), search);
+  record(request({}), search);
   configured = false;
   record(request(), search);
   expect(tasks).toHaveLength(0);

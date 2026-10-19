@@ -9,6 +9,8 @@ import {
 } from "./searchContract";
 import type { PublicMapLayer } from "./types";
 
+import { analyticsChoiceHeaders } from "@/services/analyticsConsent";
+
 /** Organizations, events, and places shown for one answered search. */
 const RESULT_LIMIT = 30;
 
@@ -61,7 +63,10 @@ export function useMapSearch() {
     try {
       const response = await fetch("/api/map/search", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...analyticsChoiceHeaders(),
+        },
         body: JSON.stringify({ ...request, limit: RESULT_LIMIT }),
         signal: controller.signal,
       });

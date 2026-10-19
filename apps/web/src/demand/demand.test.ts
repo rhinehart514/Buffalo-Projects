@@ -51,21 +51,36 @@ function signal(
       filters: intentFilters(buildLocalSearchIntent(query)),
       mode: "local",
       layers: ["job", "event", "place"],
-      resultCount: 0,
+      resultCount: overrides.resultCount ?? 0,
       vocabulary: publicVocabulary(items),
       connection: "ip:203.0.113.9|Firefox",
       day: "2026-09-25",
+      surface: "ask",
+      query,
     }),
     ...overrides,
   };
 }
 
 describe("demandSignal", () => {
-  it("keeps only words the site publishes, never the raw query", () => {
-    const result = signal("printer class with jane doe at 12 elm street");
+  it("keeps only words the site publishes, never the raw query, when a search finds something", () => {
+    const result = signal("printer class with jane doe at 12 elm street", {
+      resultCount: 3,
+    });
     // "street" is on a published listing; "elm", "jane", and "doe" are not.
     expect(result.terms).toEqual(["printer", "class", "street"]);
+    expect(result.zeroResultText).toBeUndefined();
     expect(JSON.stringify(result)).not.toMatch(/jane|doe|elm|203\.0|firefox/iu);
+    expect(SearchDemandSignalSchema.parse(result)).toEqual(result);
+  });
+
+  it("keeps a redacted copy of the words only when a search finds nothing", () => {
+    const result = signal(
+      "Welding apprenticeship near 14201, call Jane Doe 716-555-0100 or jane@example.com https://x.example/jobs @janedoe",
+    );
+    expect(result.resultCount).toBe(0);
+    expect(result.zeroResultText).toBe("welding apprenticeship near call or");
+    expect(result.zeroResultText).not.toMatch(/jane|doe|716|14201|example|@/iu);
     expect(SearchDemandSignalSchema.parse(result)).toEqual(result);
   });
 
@@ -86,6 +101,8 @@ describe("demandSignal", () => {
         vocabulary: publicVocabulary(items),
         connection,
         day,
+        surface: "filter",
+        query,
       }).visitorBucket;
     const first = bucket("maker events", "2026-09-25", "ip:a");
     expect(first).toMatch(/^[0-9a-f]{4}$/u);
@@ -207,6 +224,12 @@ describe("aggregateDemand", () => {
         maxResults: 1,
       }),
     ]);
+    // Only the misses keep their (redacted) words, counted by visitor.
+    expect(report.zeroResultQueries).toEqual([
+      { text: "maker events", searches: 2, visitors: 1 },
+    ]);
+    expect(report.surfaces).toEqual({ ask: 5, filter: 0 });
+    expect(JSON.stringify(report.gaps)).not.toContain("zeroResultText");
     expect(run).toHaveBeenCalledTimes(2);
   });
 

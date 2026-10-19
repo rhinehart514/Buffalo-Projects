@@ -11,6 +11,9 @@ import {
 
 export const MAX_TERMS = 8;
 export const MAX_LOCATIONS = 2;
+export const MAX_ZERO_RESULT_TEXT = 80;
+export const DEMAND_SURFACES = ["ask", "filter"] as const;
+export type DemandSurface = (typeof DEMAND_SURFACES)[number];
 
 const layer = z.enum(["job", "event", "place"]);
 
@@ -34,13 +37,30 @@ export const SearchDemandSignalSchema = z.object({
   /** Records returned: openings, events, and places (see `countRecords`). */
   resultCount: z.number().int().min(0),
   visitorBucket: z.string().regex(/^[0-9a-f]{4}$/u),
+  /**
+   * Where the search came from: an explicit Ask (Enter or the arrow) or the
+   * board's type-to-filter box. Records before 2026-10-19 are all `ask`.
+   */
+  surface: z.enum(DEMAND_SURFACES).optional(),
+  /**
+   * Zero-result searches only: the query lowercased with numbers, email
+   * addresses, links, handles and punctuation removed (see
+   * `redactSearchText`). Absent whenever the search found anything.
+   */
+  zeroResultText: z.string().max(MAX_ZERO_RESULT_TEXT).optional(),
 });
 export type SearchDemandSignal = z.infer<typeof SearchDemandSignalSchema>;
 
 /** The typed signature of a search: what two searches share when they ask the same. */
 export type DemandSignature = Omit<
   SearchDemandSignal,
-  "day" | "mode" | "layers" | "resultCount" | "visitorBucket"
+  | "day"
+  | "mode"
+  | "layers"
+  | "resultCount"
+  | "visitorBucket"
+  | "surface"
+  | "zeroResultText"
 >;
 
 const DemandSignatureSchema = SearchDemandSignalSchema.omit({
@@ -49,6 +69,8 @@ const DemandSignatureSchema = SearchDemandSignalSchema.omit({
   layers: true,
   resultCount: true,
   visitorBucket: true,
+  surface: true,
+  zeroResultText: true,
 });
 
 const intent = z.enum(DEMAND_INTENTS);
@@ -85,5 +107,19 @@ export const DemandReportSchema = z.object({
       maxResults: z.number().int(),
     }),
   ),
+  /** Searches by where they came from; absent on reports before 2026-10-19. */
+  surfaces: z
+    .object({ ask: z.number().int(), filter: z.number().int() })
+    .optional(),
+  /** Redacted text of searches that found nothing, most visitors first. */
+  zeroResultQueries: z
+    .array(
+      z.object({
+        text: z.string(),
+        searches: z.number().int(),
+        visitors: z.number().int(),
+      }),
+    )
+    .default([]),
 });
 export type DemandReport = z.infer<typeof DemandReportSchema>;
