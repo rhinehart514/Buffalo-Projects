@@ -136,7 +136,8 @@ export async function handleRefreshCron(
 }
 
 export interface RefreshCompleteDependencies {
-  now: () => Date;
+  /** The clock for the stop record; the system clock when omitted. */
+  now?: () => Date;
   stores: () => Promise<Pick<RefreshStores, "runs">>;
   stop: (sandboxName: string) => Promise<{ activeCpuMs: number | null }>;
   /** Runs work after the response is sent (Next.js `after`). */
@@ -178,7 +179,7 @@ export async function handleRefreshComplete(
         const { activeCpuMs } = await deps.stop(sandboxName);
         const stopped: Partial<RefreshRunRecord> & { runId: string } = {
           runId,
-          stoppedAt: deps.now().toISOString(),
+          stoppedAt: (deps.now?.() ?? new Date()).toISOString(),
         };
         if (activeCpuMs !== null) {
           stopped.activeCpuMs = activeCpuMs;

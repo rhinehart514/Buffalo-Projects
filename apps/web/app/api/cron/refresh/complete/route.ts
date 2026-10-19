@@ -10,7 +10,6 @@ export const maxDuration = 60;
 
 export function POST(request: Request): Promise<Response> {
   return handleRefreshComplete(request, {
-    now: () => new Date(),
     stores: refreshStores,
     stop: stopRefreshSandbox,
     later: after,

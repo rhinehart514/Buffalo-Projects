@@ -233,6 +233,12 @@ export interface PublicSearchJev {
   spendBudget: () => Promise<boolean>;
 }
 
+/** The local, no-model interpreter only: never runs Jev, never spends budget. */
+export const LOCAL_ONLY_JEV: PublicSearchJev = {
+  run: null,
+  spendBudget: () => Promise.resolve(false),
+};
+
 /** Production Jev access for one visitor's daily budget. */
 export function publicSearchJev(usageIdentifier: string): PublicSearchJev {
   return {

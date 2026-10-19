@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { recordSearchDemand, type RecordSearchDemand } from "@/demand/record";
-import { searchPublicMap, type PublicSearchJev } from "@/map/publicSearchJev";
+import { LOCAL_ONLY_JEV, searchPublicMap } from "@/map/publicSearchJev";
 import { PublicMapLayerSchema } from "@/map/searchContract";
 import type { PublicMapItem } from "@/map/types";
 
@@ -20,12 +20,6 @@ const FilterSearchSchema = z
       .default([...PublicMapLayerSchema.options]),
   })
   .strict();
-
-/** The local, no-model interpreter: a filter search never spends Jev. */
-const NO_JEV: PublicSearchJev = {
-  run: null,
-  spendBudget: () => Promise.resolve(false),
-};
 
 interface SearchDemandBeaconDependencies {
   /** True when this connection may record another search now. */
@@ -72,7 +66,8 @@ export function createSearchDemandBeaconHandler({
     const response = await searchPublicMap(
       { ...parsed.data, history: [], limit: 200 },
       items,
-      NO_JEV,
+      // A filter search never spends Jev.
+      LOCAL_ONLY_JEV,
     );
     record(request, { response, items, surface: "filter" });
     return done;
