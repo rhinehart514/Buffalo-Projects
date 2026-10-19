@@ -18,7 +18,7 @@ import {
 import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
-const TITLE = "Buffalo Founder & Builder Cohorts: Tuesdays | Buffalo Projects";
+const TITLE = "Buffalo Founder & Builder Cohorts on Tuesdays";
 const DESCRIPTION =
   "Free Tuesday cohorts in Buffalo for founders, project builders, and business leaders. Every Tuesday, 6–9 pm at 469 Franklin. Bring work or an idea.";
 

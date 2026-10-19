@@ -87,6 +87,17 @@ describe("organization search helpers", () => {
     );
   });
 
+  it("drops qualifiers that would push a long name past 60 characters", () => {
+    const named = (displayName: string) =>
+      projection({ jobs: [job("Nurse")] }, { displayName });
+    expect(
+      organizationTitle(named("Roswell Park Comprehensive Cancer Center")),
+    ).toBe("Roswell Park Comprehensive Cancer Center in Buffalo");
+    const longName =
+      "UB Alumni Lifelong Learning and Center for Entrepreneurial Leadership";
+    expect(organizationTitle(named(longName))).toBe(longName);
+  });
+
   it("names distinct roles and counts the rest", () => {
     expect(
       organizationDescription(

@@ -3,8 +3,13 @@ import Link from "next/link";
 
 import { OrganizationIndex } from "./OrganizationIndex";
 import styles from "./Organizations.module.css";
+import {
+  ORGANIZATIONS_PAGE_URL,
+  organizationsCollectionJsonLd,
+} from "./structuredData";
 
 import { ButtonLink } from "@/components/ui/Button";
+import { serializeJsonLd } from "@/lib/jsonLd";
 import { OrganizationIllustration } from "@/map/OrganizationIllustration";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 
@@ -14,7 +19,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: { absolute: "Organizations in Buffalo | Buffalo Projects" },
   description: DESCRIPTION,
-  alternates: { canonical: "https://buffaloprojects.com/organizations" },
+  alternates: { canonical: ORGANIZATIONS_PAGE_URL },
 };
 
 export const dynamic = "force-dynamic";
@@ -33,8 +38,17 @@ export default async function OrganizationsPage() {
     location: projection.observedLocations[0] ?? null,
   }));
 
+  const structuredData = organizationsCollectionJsonLd(
+    projections,
+    DESCRIPTION,
+  );
+
   return (
     <article className={`${styles["page"]} bp-system`}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
       <header className={`${styles["frame"]} ${styles["hero"]}`}>
         <div className={styles["heroCopy"]}>
           <p className={styles["eyebrow"]}>Buffalo Projects</p>

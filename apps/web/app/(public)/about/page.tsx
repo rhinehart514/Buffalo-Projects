@@ -10,7 +10,7 @@ const ABOUT_DESCRIPTION =
   "Buffalo Projects builds technology to increase what people can make happen in Buffalo and Western New York. Explore the new chapter.";
 
 export const metadata: Metadata = {
-  title: { absolute: "About Buffalo Projects" },
+  title: { absolute: "About Buffalo Projects: Free Tools for Buffalo & WNY" },
   description: ABOUT_DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/about` },
 };

@@ -7,6 +7,7 @@ import {
   jobCollectionMetadata,
 } from "../../_lib/collections";
 
+import { TITLE_LIMIT } from "@/lib/searchSnippet";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobCollectionSlugs } from "@/queries/jobCollections";
 
@@ -29,7 +30,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Employer jobs not found" };
   }
   const collection = projection.data.collection;
-  const title = `${collection.label} Jobs & Careers`;
+  const careers = `${collection.label} Jobs & Careers`;
+  const title =
+    careers.length <= TITLE_LIMIT ? careers : `${collection.label} Jobs`;
   const description = `Browse ${projection.data.jobs.length} current ${collection.label} opening${projection.data.jobs.length === 1 ? "" : "s"}. Review role locations and requirements, then apply through the original job listing.`;
   return jobCollectionMetadata(projection, title, description);
 }
