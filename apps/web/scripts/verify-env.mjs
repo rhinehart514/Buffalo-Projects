@@ -295,9 +295,14 @@ function runVerification() {
       },
     ];
 
+    // Resend (RESEND_API_KEY) is the primary mail provider; SMTP is required
+    // only as the fallback when no Resend key is configured.
+    const resendKey = process.env.RESEND_API_KEY;
+    const hasResend =
+      resendKey === "[SENSITIVE]" || !isPlaceholderValue(resendKey);
     for (const { name, warning } of PRODUCTION_VARS) {
       if (
-        process.env.COHORT_INTEREST_ENABLED === "false" &&
+        (process.env.COHORT_INTEREST_ENABLED === "false" || hasResend) &&
         (name === "SMTP_USER" || name === "SMTP_PASS")
       ) {
         continue;

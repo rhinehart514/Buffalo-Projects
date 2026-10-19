@@ -3,13 +3,12 @@ import { z } from "zod";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { noStoreJson } from "@/lib/noStoreJson";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { SMTP_FROM, transporter } from "@/services/emailTransport";
 import { adminAuth } from "@/services/firebaseAdmin";
+import { configuredMailer } from "@/services/mailer";
 import { logger } from "@/utils/logger";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const changeEmailBodySchema = z.object({ newEmail: z.string() });
-
 
 /**
  * POST /api/auth/change-email
@@ -71,12 +70,15 @@ export async function POST(request: Request) {
   }
 
   try {
+    const mailer = await configuredMailer();
+    if (!mailer) {
+      throw new Error("No mail provider configured");
+    }
     const link = await adminAuth.generateVerifyAndChangeEmailLink(
       currentEmail,
       newEmail,
     );
-    await transporter.sendMail({
-      from: SMTP_FROM,
+    await mailer.send({
       to: newEmail,
       subject: "Confirm your new Buffalo Projects email",
       text: `Confirm your new email address by opening this link:\n\n${link}\n\nIf you did not request this change, you can ignore this message.`,

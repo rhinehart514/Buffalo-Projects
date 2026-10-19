@@ -37,7 +37,7 @@ import {
   jevReinterpreter,
 } from "../src/alerts/digest";
 import { firestoreEmailAlertsStore } from "../src/alerts/emailSubscriptionStore";
-import { configuredMailer, type Mailer } from "../src/alerts/mailer";
+import { configuredMailer, type Mailer } from "../src/services/mailer";
 import { firestoreAlertsStore, type Subscriber } from "../src/alerts/store";
 import type { SavedEventAlert } from "../src/changes/alerts";
 import { FirstSeenLedgerSchema } from "../src/changes/firstSeen";

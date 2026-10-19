@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { deliverDigests, maskAddress } from "./deliver";
 import type { Digest } from "./digest";
 import { renderDigestEmail } from "./email";
-import type { Mailer } from "./mailer";
+import type { Mailer } from "@/services/mailer";
 import {
   createUnsubscribeToken,
   verifyUnsubscribeToken,

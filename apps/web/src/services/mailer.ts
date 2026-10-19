@@ -1,14 +1,20 @@
 import { resendApiKey, resendFromAddress } from "@/inbox/config";
 
+/**
+ * The one server-side mail transport. Every sender (alert digests, refresh and
+ * freshness alerts, invitations, confirmations) goes through
+ * `configuredMailer()`: Resend's HTTP API when RESEND_API_KEY is set, the
+ * nodemailer SMTP transport (`SMTP_*`) as the fallback.
+ */
 export interface OutgoingEmail {
-  to: string;
+  to: string | readonly string[];
   subject: string;
   text: string;
-  html: string;
-  headers: Record<string, string>;
+  html?: string;
+  headers?: Record<string, string>;
 }
 
-/** The one thing delivery needs from a mail provider; tests pass a fake. */
+/** The one thing a sender needs from a mail provider; tests pass a fake. */
 export interface Mailer {
   send(email: OutgoingEmail): Promise<void>;
 }
@@ -26,20 +32,31 @@ type Env = Readonly<Record<string, string | undefined>>;
 const RESEND_EMAILS_URL = "https://api.resend.com/emails";
 const SEND_TIMEOUT_MS = 10_000;
 
+function recipients(to: OutgoingEmail["to"]): string[] {
+  return [to].flat();
+}
+
 /** Mail through the shared nodemailer transport (`SMTP_*`). */
 export async function smtpMailer(): Promise<Mailer> {
   const { SMTP_FROM, transporter } = await import("@/services/emailTransport");
   return {
     async send(email) {
-      await transporter.sendMail({ from: SMTP_FROM, ...email });
+      const delivery = await transporter.sendMail({
+        from: SMTP_FROM,
+        ...email,
+        to: recipients(email.to).join(", "),
+      });
+      if (delivery?.rejected?.length) {
+        throw new Error("Recipient rejected");
+      }
     },
   };
 }
 
 /**
  * Mail through Resend's HTTP API with plain fetch (no SDK dependency), so the
- * key the inbox already uses sends alerts too. `from` must be on a domain
- * verified in Resend.
+ * key the inbox already uses sends all outbound mail. `from` must be on a
+ * domain verified in Resend.
  */
 export function resendMailer(
   apiKey: string,
@@ -56,9 +73,10 @@ export function resendMailer(
         },
         body: JSON.stringify({
           from,
-          to: [email.to],
+          to: recipients(email.to),
           subject: email.subject,
           text: email.text,
+          // JSON.stringify drops undefined fields, so text-only mail omits them.
           html: email.html,
           headers: email.headers,
         }),

@@ -3,7 +3,7 @@ import {
   renderCohortInterestEmail,
   type CohortInterestEmailTemplate,
 } from "@/incubator/interestEmailTemplates";
-import { SMTP_FROM, transporter } from "@/services/emailTransport";
+import { configuredMailer, mailProvider } from "@/services/mailer";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -18,7 +18,7 @@ export interface CohortInterestEmailResult {
 }
 
 function canSendEmail(): boolean {
-  return Boolean(process.env["SMTP_USER"] && process.env["SMTP_PASS"]);
+  return mailProvider() !== null;
 }
 
 async function send(
@@ -26,15 +26,15 @@ async function send(
   template: CohortInterestEmailTemplate,
   data: Record<string, unknown>,
 ): Promise<CohortInterestEmailResult> {
-  if (!canSendEmail()) {
-    logger.info("SMTP not configured; skipping cohort interest email");
-    return { sent: false, error: "smtp_not_configured" };
+  const mailer = await configuredMailer();
+  if (!mailer) {
+    logger.info("Mail not configured; skipping cohort interest email");
+    return { sent: false, error: "mail_not_configured" };
   }
 
   const rendered = renderCohortInterestEmail(template, data);
   try {
-    await transporter.sendMail({
-      from: SMTP_FROM,
+    await mailer.send({
       to: email,
       subject: rendered.subject ?? "Buffalo cohort interest",
       html: rendered.html,
@@ -59,8 +59,8 @@ export async function sendCohortInterestVerification({
   email,
 }: CohortInterestEmailInput): Promise<CohortInterestEmailResult> {
   if (!canSendEmail()) {
-    logger.info("SMTP not configured; skipping cohort interest email");
-    return { sent: false, error: "smtp_not_configured" };
+    logger.info("Mail not configured; skipping cohort interest email");
+    return { sent: false, error: "mail_not_configured" };
   }
 
   let token: string;

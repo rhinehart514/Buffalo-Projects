@@ -2,12 +2,12 @@ import { ALERT_LAYERS, type AlertLayer } from "@/alerts/contracts";
 import { renderConfirmationEmail } from "@/alerts/email";
 import { EmailSignupSchema } from "@/alerts/emailSubscriptions";
 import type { EmailAlertsStore } from "@/alerts/emailSubscriptionStore";
-import { oneClickUnsubscribeHeaders, type Mailer } from "@/alerts/mailer";
 import {
   createConfirmToken,
   createEmailSubscriberToken,
 } from "@/alerts/unsubscribeToken";
 import type { PublicSearchIntent, PublicSearchMode } from "@/map/publicSearch";
+import { oneClickUnsubscribeHeaders, type Mailer } from "@/services/mailer";
 import { logger } from "@/utils/logger";
 
 const MAX_BODY_BYTES = 2_000;

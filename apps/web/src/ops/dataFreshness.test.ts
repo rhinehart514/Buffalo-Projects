@@ -1,11 +1,15 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   checkDataFreshness,
   freshnessAlertText,
+  sendFreshnessAlert,
   type FreshnessDependencies,
+  type SnapshotAge,
 } from "./dataFreshness";
+
+import { transporter } from "@/services/emailTransport";
 
 const now = new Date("2026-10-16T15:00:00Z");
 
@@ -74,5 +78,82 @@ describe("checkDataFreshness", () => {
     ]);
     expect(text).toContain("47 hours ago");
     expect(text).toContain("com.buffaloprojects.refresh");
+  });
+});
+
+describe("sendFreshnessAlert", () => {
+  const stale: SnapshotAge[] = [
+    {
+      name: "jobs",
+      generatedAt: "2026-10-14T15:30:53Z",
+      ageHours: 47.5,
+      stale: true,
+    },
+  ];
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  function resendFetch() {
+    const fetcher = vi.fn(
+      async (_url: string | URL | Request, _init?: RequestInit) =>
+        new Response("{}", { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetcher);
+    return fetcher;
+  }
+
+  it("sends through Resend when RESEND_API_KEY is set, even with SMTP configured", async () => {
+    const fetcher = resendFetch();
+    const sendMail = vi.spyOn(transporter, "sendMail");
+
+    await sendFreshnessAlert(stale, {
+      ADMIN_EMAILS: "a@example.org",
+      RESEND_API_KEY: "re_test",
+      SMTP_USER: "smtp-user",
+      SMTP_PASS: "smtp-pass",
+    });
+
+    expect(sendMail).not.toHaveBeenCalled();
+    const [url, init] = fetcher.mock.calls[0]!;
+    expect(url).toBe("https://api.resend.com/emails");
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      to: ["a@example.org"],
+      subject: "Buffalo Projects data is stale",
+    });
+  });
+
+  it("falls back to SMTP without a Resend key", async () => {
+    const fetcher = resendFetch();
+    const sendMail = vi
+      .spyOn(transporter, "sendMail")
+      .mockResolvedValue({ rejected: [] });
+
+    await sendFreshnessAlert(stale, {
+      ADMIN_EMAILS: "a@example.org",
+      SMTP_USER: "smtp-user",
+      SMTP_PASS: "smtp-pass",
+    });
+
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "a@example.org",
+        subject: "Buffalo Projects data is stale",
+      }),
+    );
+  });
+
+  it("skips without admins and fails loudly without a provider", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const fetcher = resendFetch();
+
+    await sendFreshnessAlert(stale, { RESEND_API_KEY: "re_test" });
+    expect(fetcher).not.toHaveBeenCalled();
+    await expect(
+      sendFreshnessAlert(stale, { ADMIN_EMAILS: "a@example.org" }),
+    ).rejects.toThrow("no mail provider");
   });
 });

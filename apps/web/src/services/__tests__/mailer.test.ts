@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { configuredMailer, mailProvider, resendMailer } from "./mailer";
+import { configuredMailer, mailProvider, resendMailer } from "../mailer";
 
 const email = {
   to: "reader@example.com",

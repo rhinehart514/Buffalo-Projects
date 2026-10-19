@@ -4,7 +4,7 @@ import { digestAudience } from "./audience";
 import type { SavedSearch } from "./contracts";
 import { deliverDigests } from "./deliver";
 import type { Digest } from "./digest";
-import type { Mailer } from "./mailer";
+import type { Mailer } from "@/services/mailer";
 import type { Subscriber } from "./store";
 import {
   verifyEmailSubscriberToken,

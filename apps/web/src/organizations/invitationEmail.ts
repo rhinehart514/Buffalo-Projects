@@ -2,6 +2,7 @@ import "server-only";
 
 import type { OrganizationInvitationV1 } from "./contracts";
 
+import { configuredMailer } from "@/services/mailer";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -34,12 +35,12 @@ export async function sendOrganizationInvitationEmail(input: {
   token: string;
   inviterEmail: string;
 }): Promise<InvitationEmailDelivery> {
-  if (!process.env["SMTP_USER"] || !process.env["SMTP_PASS"]) {
-    return "not_configured";
-  }
   try {
-    const { SMTP_FROM, transporter } =
-      await import("@/services/emailTransport");
+    const mailer = await configuredMailer();
+    if (!mailer) {
+      return "not_configured";
+    }
+    // The shared mailer rejects when SMTP refuses the recipient.
     const { invitation } = input;
     const url = new URL(
       `/manage/organizations/${encodeURIComponent(invitation.organizationId)}/invitation`,
@@ -66,8 +67,7 @@ export async function sendOrganizationInvitationEmail(input: {
       `Accept invitation: ${url.href}`,
       "If you weren’t expecting this invitation, you can ignore this email.",
     ];
-    const delivery = await transporter.sendMail({
-      from: SMTP_FROM,
+    await mailer.send({
       to: invitation.invitedAddress,
       subject: `Invitation to join ${input.organizationName} on Buffalo Projects`,
       text: paragraphs.join("\n\n"),
@@ -79,12 +79,9 @@ export async function sendOrganizationInvitationEmail(input: {
         )
         .join("\n"),
     });
-    if (delivery.rejected?.length) {
-      throw new Error("Recipient rejected");
-    }
     return "sent";
   } catch {
-    // An SMTP error may contain the entire message, including the live token.
+    // A provider error may contain the entire message, including the live token.
     logger.error("Organization invitation email failed", {
       organizationId: input.invitation.organizationId,
       invitationId: input.invitation.id,
