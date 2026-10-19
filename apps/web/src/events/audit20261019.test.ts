@@ -299,6 +299,45 @@ describe("2. Luma in-person events are not 'Online' because LOCATION holds a lin
     expect(normalizeEventRecord(result.records[0]!, READ_AT).place).toBeNull();
   });
 
+  it("calls an item Luma lists as online Online and keeps hidden-address wording", () => {
+    const item = (
+      id: string,
+      type: string,
+      geo: { mode: string; city_state: string } | null,
+    ) => ({
+      api_id: `calev-${id}`,
+      event: {
+        api_id: `evt-${id}`,
+        location_type: type,
+        geo_address_info: geo,
+      },
+    });
+    const locations = lumaLocations([
+      {
+        entries: [
+          item("webinar", "online", null),
+          item("zoom", "zoom", null),
+          item("hidden", "offline", {
+            mode: "obfuscated",
+            city_state: "Buffalo, NY",
+          }),
+        ],
+      },
+    ]);
+    expect(locations.get("evt-webinar")).toEqual({
+      online: true,
+      venue: "Online",
+    });
+    expect(locations.get("calev-zoom")).toEqual({
+      online: true,
+      venue: "Online",
+    });
+    expect(locations.get("evt-hidden")).toEqual({
+      online: false,
+      venue: "Buffalo, NY (address shared with registered participants)",
+    });
+  });
+
   it("reads the item list during collection and survives its failure", async () => {
     const lumaFeed = feed("luma-techbuffalo");
     const items = fixture("luma-techbuffalo-items.json");

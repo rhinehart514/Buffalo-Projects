@@ -118,16 +118,19 @@ export function mergeEventRecords(input: {
     );
     if (attempt.outcome.ok) {
       const { result } = attempt.outcome;
+      // Meetup and Luma drop an event from their export once it starts, so
+      // today's events are not counted as missing from a fresh read.
+      const expected = previousUpcoming.filter((record) =>
+        isUpcoming(record, nextDay(today)),
+      ).length;
       const suspiciousDrop =
-        previousUpcoming.length > 0 &&
-        result.records.length < previousUpcoming.length * 0.7;
+        expected > 0 && result.records.length < expected * 0.7;
       // A healthy read stamps its records; retained ones keep their last read.
-      records = suspiciousDrop
-        ? previousUpcoming
-        : result.records.map((record) => ({
-            ...record,
-            sourceCheckedAt: attempt.attemptedAt,
-          }));
+      const fresh = result.records.map((record) => ({
+        ...record,
+        sourceCheckedAt: attempt.attemptedAt,
+      }));
+      records = suspiciousDrop ? retainMissing(previousUpcoming, fresh) : fresh;
       runs.push({
         ...base,
         status: suspiciousDrop ? "retained" : "healthy",
@@ -208,6 +211,30 @@ export function mergeEventRecords(input: {
     ],
     runs,
   };
+}
+
+function nextDay(date: string): string {
+  const next = new Date(`${date}T12:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return next.toISOString().slice(0, 10);
+}
+
+/**
+ * A suspicious drop keeps the previous records the read no longer lists, but
+ * every event the read still lists comes from the read: a retained copy must
+ * not freeze a venue or time the source has since stated or corrected.
+ */
+function retainMissing(
+  previous: readonly EventSourceRecord[],
+  fresh: readonly EventSourceRecord[],
+): EventSourceRecord[] {
+  const key = (record: EventSourceRecord) =>
+    `${eventUrlKey(record.sourceUrl)}|${record.startDate}|${record.name.toLowerCase()}`;
+  const freshKeys = new Set(fresh.map(key));
+  return [
+    ...previous.filter((record) => !freshKeys.has(key(record))),
+    ...fresh,
+  ];
 }
 
 function isUpcoming(record: EventSourceRecord, today: string): boolean {
