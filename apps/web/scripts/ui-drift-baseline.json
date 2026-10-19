@@ -121,6 +121,13 @@
         "context": "--paper: #faf9f6;",
         "sample": "--paper: #faf9f6;",
         "count": 1
+      },
+      {
+        "file": "src/jobs/__fixtures__/audit-2026-10-19.ts",
+        "value": "#000000",
+        "context": "export const TOPS_FULL_TIME_TITLE_RSS_ITEM = `<item><title><![CDATA[Full-time Night Operations Mgr Buffalo North Dist. (Amherst, NY, US, 14228)]]></title><description><![CDATA[<p><span style=\"color:#000000\">Pay starts at $22.00. Pay is based on experience. </span></p><div><H2>SUMMARY</H2><p>The mission of all Tops associates is to adhere to the Tops vision of providing a friendly neighborhood store that saves the customer time and money. The Night Operations Manager is a well-rounded individual responsible for knowing all opening and closing procedures.</p></div>]]></description><pubDate>Mon, 12 Oct 2026 0:00:00 GMT</pubDate><link>https://careers.northeastgrocery.com/Tops/job/Amherst-Full-time-Night-Operations-Mgr-Buffalo-North-Dist_-NY-14228/1439202900/?feedId=null</link></item>`;",
+        "sample": "export const TOPS_FULL_TIME_TITLE_RSS_ITEM = `<item><title><![CDATA[Full-time Night Operations Mgr Buffalo North Dist. (Amherst, NY, US, 14228)]]></title><description><![CDATA[<p><span style=\"color:#000000\">Pay starts at $22.00. Pay is base",
+        "count": 1
       }
     ],
     "legacy React wrapper pattern": [

@@ -119,6 +119,7 @@ export function EmailAlertForm({
       />
       {/* Hidden from people and assistive tech; bots fill it in. */}
       <input
+        data-native-control="honeypot"
         type="text"
         name="website"
         tabIndex={-1}
@@ -133,15 +134,17 @@ export function EmailAlertForm({
           ? state.message
           : "We email a link to confirm first. No account needed."}
       </p>
-      <button
+      <Button
         type="button"
+        variant="link"
+        size="sm"
         onClick={onSignIn}
-        className="self-start text-xs font-medium text-primary underline underline-offset-2"
+        className="self-start text-xs text-primary underline"
       >
         {state.status === "error" && state.off
           ? "Sign in to save this search"
           : "Have an account? Sign in instead"}
-      </button>
+      </Button>
     </form>
   );
 }
