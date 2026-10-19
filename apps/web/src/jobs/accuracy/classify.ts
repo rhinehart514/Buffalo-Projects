@@ -9,7 +9,11 @@ import type {
 import { employerStatedPay } from "../trust";
 
 import type { AccuracyField, FieldError, JobAuditResult } from "./schema";
-import { calendarDay, type SourceObservation } from "./sourceRead";
+import {
+  calendarDay,
+  type PayBand,
+  type SourceObservation,
+} from "./sourceRead";
 
 /** What a published job shows, as the audit compares it. */
 export interface ShownJob {
@@ -123,6 +127,7 @@ function payErrors(
   shown: JobPay | null,
   shownText: string | null,
   amounts: readonly number[] | null,
+  bands: readonly PayBand[] = [],
 ): FieldError[] {
   // A rate no employer posts ($0, "$62–$353.20 a year") is wrong whatever
   // the source says, and Google would read it.
@@ -156,12 +161,32 @@ function payErrors(
       ? []
       : [{ type: "pay-wrong", shown: shownText, source: statedText }];
   }
+  const wrong: FieldError[] = [
+    { type: "pay-wrong", shown: payText(shown), source: statedText },
+  ];
+  if (
+    bands.length > 1 &&
+    shown.min !== null &&
+    shown.max !== null &&
+    shown.min !== shown.max
+  ) {
+    // A posting with a band per location: the shown range is right when it
+    // is one band, or the span from the lowest band to the highest.
+    const span = {
+      low: Math.min(...bands.map((band) => band.low)),
+      high: Math.max(...bands.map((band) => band.high)),
+    };
+    const { min, max } = shown;
+    return [...bands, span].some(
+      (band) => stated([band.low], min) && stated([band.high], max),
+    )
+      ? []
+      : wrong;
+  }
   const values = [shown.min, shown.max].filter(
     (value): value is number => value !== null,
   );
-  return values.every((value) => stated(amounts, value))
-    ? []
-    : [{ type: "pay-wrong", shown: payText(shown), source: statedText }];
+  return values.every((value) => stated(amounts, value)) ? [] : wrong;
 }
 
 /** Compares one published job with what its source says right now. */
@@ -255,7 +280,9 @@ export function classifyJob(
   }
   if (source.payAmounts !== null) {
     checked.push("pay");
-    errors.push(...payErrors(job.pay, job.payText, source.payAmounts));
+    errors.push(
+      ...payErrors(job.pay, job.payText, source.payAmounts, source.payBands),
+    );
   }
   if (source.descriptionChars !== null) {
     checked.push("description");

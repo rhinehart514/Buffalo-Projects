@@ -1,0 +1,95 @@
+{
+  "absolute_url": "https://job-boards.greenhouse.io/gomotive/jobs/8859354002",
+  "data_compliance": [
+    {
+      "type": "gdpr",
+      "requires_consent": false,
+      "requires_processing_consent": false,
+      "requires_retention_consent": false,
+      "retention_period": null,
+      "demographic_data_consent_applies": false
+    }
+  ],
+  "internal_job_id": 6546561002,
+  "location": {
+    "name": "United States - Remote"
+  },
+  "metadata": [
+    {
+      "id": 25632015002,
+      "name": "Job Posting Department",
+      "value": ["Business Operations"],
+      "value_type": "multi_select"
+    },
+    {
+      "id": 4555547002,
+      "name": "Employment Type",
+      "value": "Regular",
+      "value_type": "single_select"
+    }
+  ],
+  "id": 8859354002,
+  "updated_at": "2026-10-13T18:44:06-04:00",
+  "requisition_id": "P-502852",
+  "title": "Senior Manager, GTM Operations",
+  "pay_input_ranges": [
+    {
+      "min_cents": 20600000,
+      "max_cents": 25800000,
+      "currency_type": "USD",
+      "title": "San Francisco, California",
+      "blurb": "<em><span style=\"font-weight: 400;\"><strong>Pay Transparency</strong><br>Your compensation may be based on several factors, including education, work experience, and certifications. For certain roles, total compensation may include restricted stock units. Motive offers benefits including health, pharmacy, optical and dental care benefits, paid time off, sick time off, short term and long term disability coverage, life insurance as well as 401k contribution (all benefits are subject to eligibility requirements). Learn more about our benefits by visiting<a href=\"https://www.comparably.com/companies/motive/perks-and-benefits\"> Motive Perks &amp; Benefits</a>.<br><br>The compensation range for this position will depend on where you reside. Motive uses three geographic zones to determine pay range. For this role, the compensation ranges are: </span></em>"
+    },
+    {
+      "min_cents": 19800000,
+      "max_cents": 24700000,
+      "currency_type": "USD",
+      "title": "U.S. metropolitan areas: New York City Area and Seattle, WA",
+      "blurb": null
+    },
+    {
+      "min_cents": 17900000,
+      "max_cents": 22400000,
+      "currency_type": "USD",
+      "title": "Other locations in the United States",
+      "blurb": ""
+    }
+  ],
+  "company_name": "Motive",
+  "first_published": "2026-10-08T15:56:23-04:00",
+  "language": "en",
+  "application_deadline": null,
+  "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;&lt;strong&gt;Who we are:&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;Motive empowers the people who run physical operations with tools to make their work safer, more productive, and more profitable. For the first time ever, safety, operations and finance teams can manage their drivers, vehicles, equipment, and fleet related spend in a single system. Combined with industry leading AI, the Motive platform gives you complete visibility and control, and significantly reduces manual workloads by automating and simplifying tasks.&lt;/p&gt;\n&lt;p&gt;Motive serves nearly 100,000 customers – from Fortune 500 enterprises to small businesses – across a wide range of industries, including transportation and logistics, construction, energy, field service, manufacturing, agriculture, food and beverage, retail, and the public sector.&lt;/p&gt;\n&lt;p&gt;Visit &lt;a href=&quot;http://gomotive.com&quot;&gt;gomotive.com&lt;/a&gt; to learn more.&lt;/p&gt;&lt;/div&gt;&lt;h2&gt;&lt;strong&gt;About the Role:&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;Motive&#39;s GTM Intelligence &amp;amp; Operations team owns the systems, data, and governance behind how 2,000 sellers, managers, and marketers engage our customers worldwide. As Manager, GTM Intelligence &amp;amp; Operations, reporting to the Senior Director of GTM Intelligence &amp;amp; Operations, you&#39;ll lead a team of systems administrators and program owners responsible for our end to end GTM SaaS stack: Salesforce at the core, plus sales engagement, prospecting, enrichment, gifting, references, conversation intelligence, and the integrations that connect them. You&#39;ll own the stack&#39;s roadmap, architecture, budget, and licensing, and partner with Sales Operations, Sales leadership, Enterprise Systems, Marketing, Legal, Finance, Procurement, and other teams to deliver our biggest GTM initiatives.&lt;/p&gt;\n&lt;p&gt;You&#39;re a battle tested enterprise systems leader with a business owner&#39;s mindset. You&#39;ve run GTM platforms at scale, built and led admin teams, and seen enough implementations, migrations, and outages to know what good looks like. You know why every field, integration, and setting you own exists, and you use that to make better decisions, not just faster ones. You stay calm when a platform goes down and the field still needs to sell by lunch. You lead with data and translate technical and regulatory requirements into plain language that sellers and executives can act on. Above all, you grow your people into independent experts and keep the focus on the business.&lt;/p&gt;\n&lt;h2&gt;&lt;strong&gt;What You&#39;ll Do:&lt;/strong&gt;&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;Lead, coach, and grow a team of GTM systems administrators and program owners by setting clear priorities, delegating platform ownership, and developing each person into a trusted subject matter expert.&lt;/li&gt;\n&lt;li&gt;Own the end to end GTM platform ecosystem as a connected system, with Salesforce at its center, including architecture, data model, profiles and permissions, automation, integrations, and the downstream tools that depend on it. Serve as the final escalation point for complex platform issues.&lt;/li&gt;\n&lt;li&gt;Set the standard for Salesforce administration across the GTM org, including release management, change control, documentation, and the quoting and CPQ processes that connect pipeline to revenue, in partnership with Enterprise Systems.&lt;/li&gt;\n&lt;li&gt;Own the strategy, budget, renewals, and license governance for the broader GTM SaaS portfolio, including our sales engagement platform, and partner with Finance and Procurement on ROI, seat forecasting, and investment decisions.&lt;/li&gt;\n&lt;li&gt;Lead vendor evaluations and major tool migrations from requirements and diligence through build, launch, change management, and retirement of the legacy tool, so that multi-million dollar decisions are grounded in data and the voice of the user.&lt;/li&gt;\n&lt;li&gt;Partner with Legal, Security, and Marketing to design and enforce GTM compliance and governance across markets, covering consent management, Do Not Contact, call recording, texting, and email deliverability. Provide data and audit support to Legal and leadership when needed.&lt;/li&gt;\n&lt;li&gt;Act as the systems lead for major cross-functional initiatives such as new market launches, rebrands, and new sales motions, and partner with Enablement to deliver onboarding, training, and documentation that drive lasting adoption.&lt;/li&gt;\n&lt;li&gt;Keep the revenue engine running when things break by leading incident response with vendors and ESYS, engineering workarounds, protecting data integrity, and keeping field and executive leaders informed.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h2&gt;&lt;strong&gt;What We&#39;re Looking For:&lt;/strong&gt;&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;10+ years of experience in GTM operations, sales or revenue operations, or GTM systems within an enterprise or high-growth B2B SaaS organization, including 5+ years of direct people management experience leading systems administrators or GTM operations teams.&lt;/li&gt;\n&lt;li&gt;Deep, hands-on Salesforce administration experience at an enterprise scale of 1,000+ users, including objects, security and sharing, profiles and permission sets, automation, reporting, and integrations. Salesforce Administrator, Advanced Administrator, Platform App Builder, CPQ Specialist, or other Salesforce certifications are a plus.&lt;/li&gt;\n&lt;li&gt;CPQ experience is strongly preferred, ideally Salesforce CPQ or Revenue Cloud, including product and pricing configuration, discount approvals, and quote to cash handoffs.&lt;/li&gt;\n&lt;li&gt;A proven track record of managing an entire end to end GTM platform within an enterprise org, spanning CRM, sales engagement (Outreach, Salesloft, or a comparable platform), data and enrichment (such as ZoomInfo and LinkedIn Sales Navigator), conversation intelligence, gifting, and customer reference platforms. Experience with AI features in GTM tools is a plus.&lt;/li&gt;\n&lt;li&gt;A proven track record of leading a major GTM tool evaluation, implementation, or migration from start to finish, including vendor diligence, the business case, contract negotiation, and change management.&lt;/li&gt;\n&lt;li&gt;Working knowledge of outbound compliance and deliverability requirements (GDPR, TCPA, CAN-SPAM, CCPA, and Do Not Contact) and experience partnering with Legal to put them into practice in your systems.&lt;/li&gt;\n&lt;li&gt;Experience owning a software budget and license governance, and presenting clear, data-backed recommendations to executive leadership.&lt;/li&gt;\n&lt;li&gt;Remote position (must already be located in North America).&lt;/li&gt;\n&lt;/ul&gt;&lt;div class=&quot;content-pay-transparency&quot;&gt;&lt;div class=&quot;pay-input&quot;&gt;&lt;div class=&quot;description&quot;&gt;&lt;em&gt;&lt;span style=&quot;font-weight: 400;&quot;&gt;&lt;strong&gt;Pay Transparency&lt;/strong&gt;&lt;br&gt;Your compensation may be based on several factors, including education, work experience, and certifications. For certain roles, total compensation may include restricted stock units. Motive offers benefits including health, pharmacy, optical and dental care benefits, paid time off, sick time off, short term and long term disability coverage, life insurance as well as 401k contribution (all benefits are subject to eligibility requirements). Learn more about our benefits by visiting&lt;a href=&quot;https://www.comparably.com/companies/motive/perks-and-benefits&quot;&gt; Motive Perks &amp;amp; Benefits&lt;/a&gt;.&lt;br&gt;&lt;br&gt;The compensation range for this position will depend on where you reside. Motive uses three geographic zones to determine pay range. For this role, the compensation ranges are: &lt;/span&gt;&lt;/em&gt;&lt;/div&gt;&lt;div class=&quot;title&quot;&gt;San Francisco, California&lt;/div&gt;&lt;div class=&quot;pay-range&quot;&gt;&lt;span&gt;$206,000&lt;/span&gt;&lt;span class=&quot;divider&quot;&gt;&amp;mdash;&lt;/span&gt;&lt;span&gt;$258,000 USD&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;pay-input&quot;&gt;&lt;div class=&quot;title&quot;&gt;U.S. metropolitan areas: New York City Area and Seattle, WA&lt;/div&gt;&lt;div class=&quot;pay-range&quot;&gt;&lt;span&gt;$198,000&lt;/span&gt;&lt;span class=&quot;divider&quot;&gt;&amp;mdash;&lt;/span&gt;&lt;span&gt;$247,000 USD&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;pay-input&quot;&gt;&lt;div class=&quot;title&quot;&gt;Other locations in the United States&lt;/div&gt;&lt;div class=&quot;pay-range&quot;&gt;&lt;span&gt;$179,000&lt;/span&gt;&lt;span class=&quot;divider&quot;&gt;&amp;mdash;&lt;/span&gt;&lt;span&gt;$224,000 USD&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;content-conclusion&quot;&gt;&lt;p data-pm-slice=&quot;1 1 []&quot;&gt;&lt;em&gt;Creating a diverse and inclusive workplace is one of Motive&#39;s core values. We are an equal opportunity employer and welcome people of different backgrounds, experiences, abilities and perspectives.&amp;nbsp;&lt;/em&gt;&lt;/p&gt;\n&lt;p&gt;&lt;em&gt;Please review our Candidate Privacy Notice&amp;nbsp;&lt;a class=&quot;ProsemirrorEditor-link&quot; href=&quot;https://drive.google.com/file/d/1X9AbvQHki8zZCyjDjip1g0NtdZHcykJc/view?usp=drive_link&quot; target=&quot;_blank&quot;&gt;here&lt;/a&gt;.&lt;/em&gt;&lt;/p&gt;\n&lt;p&gt;&lt;em&gt;UK Candidate Privacy Notice &lt;a href=&quot;https://drive.google.com/file/d/1nqdWTJ7WJJikhj1Yhlo4jxDRA_6yXZbd/view&quot;&gt;here&lt;/a&gt;.&lt;/em&gt;&lt;/p&gt;\n&lt;p&gt;&lt;em&gt;&lt;span id=&quot;m_-8012333603671085849gmail-docs-internal-guid-8821a356-7fff-42cb-93df-e4c910033371&quot;&gt;The applicant must be authorized to receive and access those commodities and technologies controlled under U.S. Export Administration Regulations.&amp;nbsp;&lt;/span&gt;It is Motive&#39;s policy to require that employees be authorized to receive access to Motive products and technology.&amp;nbsp;&lt;/em&gt;&lt;/p&gt;\n&lt;p&gt;&lt;em&gt;Regarding US-based roles, depending on your role and primary work location, Motive Technologies, Inc. (“Employer”) discloses candidates may be required to execute a non-compete covenant with the Employer. This requirement does not apply to lawyers, interns, or employees working in CA, MN, MT, ND, OK, or where otherwise prohibited by law.&lt;/em&gt;&lt;/p&gt;\n&lt;p&gt;&lt;em&gt;Non-compete covenant terms in all other jurisdictions will be subject to the applicable statutory requirements, including but not limited to, procedures, industry related prohibitions, or salary and compensation thresholds.&lt;/em&gt;&lt;/p&gt;\n&lt;p&gt;&lt;em&gt;All job postings are for existing vacancies. Please note; some interviews or new-hire training sessions may be held in person at one of our global offices.&lt;/em&gt;&lt;/p&gt;&lt;/div&gt;",
+  "departments": [
+    {
+      "id": 4035763002,
+      "name": "GTM Strategy and Sales Operations",
+      "child_ids": [],
+      "parent_id": 4058998002
+    }
+  ],
+  "offices": [
+    {
+      "id": 4018916002,
+      "name": "United States",
+      "location": null,
+      "child_ids": [
+        4084532002, 4139583002, 4018905002, 4018906002, 4018904002, 4038748002,
+        4058149002, 4052709002, 4052710002, 4052711002, 4052712002, 4052713002,
+        4118898002, 4102719002, 4102718002, 4102720002, 4052583002, 4052608002,
+        4052568002, 4052569002, 4052580002, 4052581002, 4052570002, 4052571002,
+        4052586002, 4052572002, 4052573002, 4052574002, 4052575002, 4052613002,
+        4052576002, 4052577002, 4052578002, 4052579002, 4052582002, 4052584002,
+        4052585002, 4052587002, 4052588002, 4052589002, 4052590002, 4052591002,
+        4052606002, 4052610002, 4052592002, 4052593002, 4052594002, 4052595002,
+        4052596002, 4052598002, 4052599002, 4052600002, 4052601002, 4052611002,
+        4052602002, 4052603002, 4052604002, 4052614002, 4052605002, 4052607002,
+        4052609002, 4052612002, 4052615002
+      ],
+      "parent_id": null
+    }
+  ],
+  "ai_disclaimer": null,
+  "include_ai_disclaimer": null,
+  "ai_opt_out_request_url": null
+}

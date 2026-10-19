@@ -57,8 +57,18 @@ export interface ObservedPosting {
   postedOn: string | null;
   /** Pay amounts the source states; empty when it states none, null when unreadable. */
   payAmounts: number[] | null;
+  /**
+   * The ranges the source states when it states more than one, as Motive's
+   * Greenhouse posting does with a band per location; empty or absent otherwise.
+   */
+  payBands?: PayBand[];
   /** Length of the source's description text; null when unreadable. */
   descriptionChars: number | null;
+}
+
+export interface PayBand {
+  low: number;
+  high: number;
 }
 
 export type SourceObservation =
@@ -88,37 +98,88 @@ const NOT_PAY_WORDS =
 
 const SHORT_CONTEXT = 300;
 
+/** A field label: "Base Wage:", "Potential Compensation with bonus and/or commission:". */
+const FIELD_LABEL = /\b[A-Z][A-Za-z/&' -]{1,60}:/gu;
+const NEXT_FIELD_LABEL = new RegExp(FIELD_LABEL.source, "u");
+
 /**
- * The words around an amount, within its line and, after it, its sentence:
+ * The words around an amount: before it, back to its own field label on its
+ * line; after it, up to the next field label or the end of its sentence.
  * West Herr's "Base Wage: $16.00 – $20.00/hr. Potential Compensation with
- * bonus …" is base pay, whatever the next sentence says.
+ * bonus …" and "Base Wage: $62,353.20- $62,400.00 Potential Compensation
+ * with bonus …" (no period between the fields) are both base pay, and the
+ * bonus range after them is not.
  */
 function surroundings(text: string, start: number, end: number): string {
-  const before = text.slice(Math.max(0, start - 80), start);
-  const line = text.slice(end, end + 40).split("\n")[0] ?? "";
-  const sentenceEnd = /[.;!?](?:\s|$)/u.exec(line);
-  const after = sentenceEnd ? line.slice(0, sentenceEnd.index + 1) : line;
-  return `${before.slice(before.lastIndexOf("\n") + 1)}${text.slice(start, end)}${after}`;
+  const window = text.slice(Math.max(0, start - 80), start);
+  const lineBefore = window.slice(window.lastIndexOf("\n") + 1);
+  const ownLabel = [...lineBefore.matchAll(FIELD_LABEL)].at(-1)?.index;
+  const before =
+    ownLabel === undefined ? lineBefore : lineBefore.slice(ownLabel);
+  const line = text.slice(end, end + 120).split("\n")[0] ?? "";
+  const nextLabel = NEXT_FIELD_LABEL.exec(line)?.index;
+  const field = (
+    nextLabel === undefined ? line : line.slice(0, nextLabel)
+  ).slice(0, 40);
+  const sentenceEnd = /[.;!?](?:\s|$)/u.exec(field);
+  const after = sentenceEnd ? field.slice(0, sentenceEnd.index + 1) : field;
+  return `${before}${text.slice(start, end)}${after}`;
+}
+
+/** How far apart a list of pay bands' ranges may sit (a location line between). */
+const MAX_BAND_GAP = 160;
+
+/**
+ * Amounts and ranges a posting states as pay: dollar figures next to words
+ * about pay, and the ranges listed right after a pay range ("the
+ * compensation ranges are: San Francisco $206,000—$258,000; New York
+ * $198,000—$247,000; …"), which carry no pay words of their own.
+ */
+function statedPay(text: string): { low: number; high: number | null }[] {
+  const kept: ReturnType<typeof payCandidates> = [];
+  for (const candidate of payCandidates(text)) {
+    const near = surroundings(text, candidate.start, candidate.end);
+    // A short line's context carries the heading above it ("Salary:").
+    const heading =
+      candidate.context.length <= SHORT_CONTEXT ? candidate.context : "";
+    const previous = kept.at(-1);
+    const between = previous ? text.slice(previous.end, candidate.start) : null;
+    const nextBand =
+      previous !== undefined &&
+      between !== null &&
+      previous.high !== null &&
+      candidate.high !== null &&
+      between.length <= MAX_BAND_GAP &&
+      !/\$/u.test(between) &&
+      !NOT_PAY_WORDS.test(between) &&
+      candidate.low >= previous.low / 2 &&
+      candidate.low <= previous.low * 2;
+    if (
+      nextBand ||
+      ((PAY_WORDS.test(near) || PAY_WORDS.test(heading)) &&
+        !NOT_PAY_WORDS.test(near))
+    ) {
+      kept.push(candidate);
+    }
+  }
+  return kept;
 }
 
 /** Amounts a posting states as pay: dollar figures next to words about pay. */
 export function statedPayAmounts(text: string): number[] {
-  return payCandidates(text)
-    .filter((candidate) => {
-      const near = surroundings(text, candidate.start, candidate.end);
-      // A short line's context carries the heading above it ("Salary:").
-      const heading =
-        candidate.context.length <= SHORT_CONTEXT ? candidate.context : "";
-      return (
-        (PAY_WORDS.test(near) || PAY_WORDS.test(heading)) &&
-        !NOT_PAY_WORDS.test(near)
-      );
-    })
-    .flatMap((candidate) =>
-      candidate.high === null
-        ? [candidate.low]
-        : [candidate.low, candidate.high],
-    );
+  return statedPay(text).flatMap((candidate) =>
+    candidate.high === null ? [candidate.low] : [candidate.low, candidate.high],
+  );
+}
+
+/** The pay ranges a posting states, when it states more than one. */
+export function statedPayBands(text: string): PayBand[] {
+  const bands = statedPay(text).flatMap((candidate) =>
+    candidate.high === null
+      ? []
+      : [{ low: candidate.low, high: candidate.high }],
+  );
+  return bands.length > 1 ? bands : [];
 }
 
 /** "2026-09-17" from a date or timestamp; null when unparseable. */
@@ -156,6 +217,10 @@ function observed(posting: JobPosting, via: ReadVia): ObservedPosting {
   const markdown = posting.description
     ? factsMarkdown(posting.description)
     : null;
+  // A posting with a band per location states every band, not only the
+  // first one its structured pay holds.
+  const bands = markdown === null ? [] : statedPayBands(markdown);
+  const banded = bands.flatMap((band) => [band.low, band.high]);
   return {
     via,
     titles: posting.title ? [posting.title] : [],
@@ -167,11 +232,14 @@ function observed(posting: JobPosting, via: ReadVia): ObservedPosting {
       posting.employmentType === "unknown" ? null : posting.employmentType,
     postedOn: calendarDay(posting.postedAt),
     payAmounts:
-      stated.length > 0
-        ? stated
-        : markdown === null
-          ? null
-          : statedPayAmounts(markdown),
+      banded.length > 0
+        ? [...new Set([...stated, ...banded])]
+        : stated.length > 0
+          ? stated
+          : markdown === null
+            ? null
+            : statedPayAmounts(markdown),
+    payBands: bands,
     descriptionChars: markdown === null ? null : markdown.length,
   };
 }
@@ -392,6 +460,7 @@ function readPage(html: string, pageUrl: string): SourceObservation {
       `The page serves ${text.length} characters of text and no structured posting.`,
     );
   }
+  const bands = statedPayBands(text);
   return posting({
     via: "page-text",
     titles: [],
@@ -399,6 +468,7 @@ function readPage(html: string, pageUrl: string): SourceObservation {
     employmentType: statedEmploymentType(title, text)?.value ?? null,
     postedOn: null,
     payAmounts: statedPayAmounts(text),
+    payBands: bands,
     descriptionChars: text.length,
   });
 }
