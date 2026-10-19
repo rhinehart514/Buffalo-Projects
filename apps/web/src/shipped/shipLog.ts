@@ -19,6 +19,15 @@ export const NAME_MAX = 60;
 export const LINK_MAX = 300;
 export const FEEDBACK_MAX = 280;
 
+/**
+ * The signed-in Builder who put a ship on their profile. Only the public
+ * handle and name leave the server; the uid stays in storage.
+ */
+export interface ShipAuthor {
+  readonly handle: string;
+  readonly name: string;
+}
+
 /** One reply to a ship. Shipping deserves feedback. */
 export interface Feedback {
   readonly id: string;
@@ -35,6 +44,8 @@ export interface Ship {
   readonly ask: string | null;
   readonly name: string | null;
   readonly link: string | null;
+  /** Set only when the shipper asked for it to show on their profile. */
+  readonly author: ShipAuthor | null;
   /** The Tuesday this ship is shown on, YYYY-MM-DD. */
   readonly week: string;
   readonly createdAt: string;
@@ -96,6 +107,8 @@ export const shipSubmissionSchema = z
     ask: oneLine(ASK_MAX).optional().default(""),
     name: oneLine(NAME_MAX).optional().default(""),
     link: z.string().max(LINK_MAX).optional().default(""),
+    // Opt-in only: a ship never lands on a profile unless the shipper asks.
+    onProfile: z.boolean().optional().default(false),
     // Honeypot: people never see it, so anything here is a bot.
     website: z.string().max(500).optional().default(""),
   })
@@ -148,6 +161,9 @@ export const storedShipSchema = z.object({
   week: z.string(),
   createdAt: z.string(),
   hidden: z.boolean().optional(),
+  ownerId: z.string().nullable().optional(),
+  authorHandle: z.string().nullable().optional(),
+  authorName: z.string().nullable().optional(),
 });
 
 export type StoredShip = z.output<typeof storedShipSchema>;
@@ -158,12 +174,17 @@ export function toShip(id: string, stored: StoredShip): Ship | null {
     return null;
   }
   const { what, ask, name, link, week, createdAt } = stored;
+  const author =
+    stored.ownerId && stored.authorHandle && stored.authorName
+      ? { handle: stored.authorHandle, name: stored.authorName }
+      : null;
   return {
     id,
     what,
     ask: ask ?? null,
-    name: name ?? null,
+    name: author ? author.name : (name ?? null),
     link: link ?? null,
+    author,
     week,
     createdAt,
     feedback: [],
@@ -207,4 +228,47 @@ export function groupByWeek(ships: readonly Ship[]): ShipWeek[] {
   return [...weeks.entries()]
     .sort(([a], [b]) => b.localeCompare(a))
     .map(([week, list]) => ({ week, ships: list }));
+}
+
+/** A ship as its author's profile shows it: no names, no reply text. */
+export interface ProfileShip {
+  readonly id: string;
+  readonly what: string;
+  readonly ask: string | null;
+  readonly link: string | null;
+  readonly week: string;
+  readonly feedbackCount: number;
+}
+
+export function toProfileShip(ship: Ship): ProfileShip {
+  return {
+    id: ship.id,
+    what: ship.what,
+    ask: ship.ask,
+    link: ship.link,
+    week: ship.week,
+    feedbackCount: ship.feedback.length,
+  };
+}
+
+/**
+ * Rechecks every profile ship's author at read time. A ship keeps its author
+ * only while that Builder's profile is still public, and shows their current
+ * handle and name, so a stale handle never links to someone else's page.
+ * When the owner went private, left, or can't be checked, the ship stays up
+ * but loses the name and link that would point back at them.
+ */
+export function withCurrentAuthors(
+  ships: readonly Ship[],
+  ownerOf: ReadonlyMap<string, string>,
+  publicAuthors: ReadonlyMap<string, ShipAuthor>,
+): Ship[] {
+  return ships.map((ship) => {
+    const ownerId = ownerOf.get(ship.id);
+    if (!ownerId) {
+      return ship;
+    }
+    const author = publicAuthors.get(ownerId) ?? null;
+    return { ...ship, author, name: author ? author.name : null };
+  });
 }

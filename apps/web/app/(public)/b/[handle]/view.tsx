@@ -213,6 +213,7 @@ export function createBuilderProofPage(
               githubStats={builder.githubStats}
               nowMs={now.getTime()}
               organizationCredits={projection.organizationCredits}
+              ships={projection.ships}
             />
           </div>
 

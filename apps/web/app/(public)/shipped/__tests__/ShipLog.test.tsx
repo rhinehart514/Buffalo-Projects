@@ -11,6 +11,7 @@ const ship: Ship = {
   ask: "Would you trust these reviews?",
   name: "Jacob",
   link: "https://collegeclassreviews.com/",
+  author: null,
   week: "2026-10-13",
   createdAt: "2026-10-13T22:40:00.000Z",
   feedback: [
@@ -39,5 +40,20 @@ describe("ShipLog", () => {
         name: "Your feedback on A class review site",
       }),
     ).toBeInTheDocument();
+  });
+
+  it("links a profile ship to its author's profile", () => {
+    render(
+      <ShipLog
+        initialShips={[
+          { ...ship, id: "b", author: { handle: "jacob", name: "Jacob R" } },
+        ]}
+        currentWeek="2026-10-13"
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Jacob R" })).toHaveAttribute(
+      "href",
+      "/b/jacob",
+    );
   });
 });

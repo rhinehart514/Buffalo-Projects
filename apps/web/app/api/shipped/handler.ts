@@ -10,6 +10,19 @@ import {
   type ShipSubmission,
 } from "@/shipped/shipLog";
 
+/** Who is asking to put a ship on a profile, as the server verified it. */
+export type ShipIdentity =
+  | { readonly status: "signed-out" }
+  | { readonly status: "not-public" }
+  | {
+      readonly status: "builder";
+      readonly owner: {
+        readonly uid: string;
+        readonly handle: string;
+        readonly name: string;
+      };
+    };
+
 type Body =
   | { readonly ships: readonly Ship[] }
   | { readonly ship: Ship | null }
@@ -25,7 +38,12 @@ export interface ShippedDependencies {
     kind: "ship" | "feedback",
   ) => Promise<Response | null>;
   readonly listShips: () => Promise<readonly Ship[]>;
-  readonly addShip: (submission: ShipSubmission) => Promise<Ship>;
+  /** Resolves the Bearer token; called only for a profile ship. */
+  readonly identify: (request: Request) => Promise<ShipIdentity>;
+  readonly addShip: (
+    submission: ShipSubmission,
+    owner: Extract<ShipIdentity, { status: "builder" }>["owner"] | null,
+  ) => Promise<Ship>;
   /** Null when the ship is missing or hidden. */
   readonly addFeedback: (
     submission: FeedbackSubmission,
@@ -111,8 +129,23 @@ export async function handleShippedPost(
     return capped;
   }
 
+  let owner = null;
+  if (parsed.data.onProfile) {
+    const identity = await deps.identify(request);
+    if (identity.status === "signed-out") {
+      return json({ error: "Sign in to put this on your profile." }, 401);
+    }
+    if (identity.status === "not-public") {
+      return json(
+        { error: "Make your profile public to show ships on it." },
+        409,
+      );
+    }
+    owner = identity.owner;
+  }
+
   try {
-    return json({ ship: await deps.addShip(parsed.data) }, 201);
+    return json({ ship: await deps.addShip(parsed.data, owner) }, 201);
   } catch (cause) {
     deps.reportError(
       "Failed to save a ship",

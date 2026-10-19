@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import { z } from "zod";
@@ -86,7 +87,16 @@ export function ShipRow({
       <div className={styles["rowHead"]}>
         <p className={styles["thing"]}>{ship.what}</p>
         <p className={styles["meta"]}>
-          <span>{ship.name ?? "Anonymous"}</span>
+          {ship.author ? (
+            <Link
+              className={styles["link"]}
+              href={`/b/${encodeURIComponent(ship.author.handle)}`}
+            >
+              {ship.author.name}
+            </Link>
+          ) : (
+            <span>{ship.name ?? "Anonymous"}</span>
+          )}
           {ship.link ? (
             <a
               className={styles["link"]}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { z } from "zod";
@@ -12,6 +13,7 @@ import { ShipRow, feedbackSchema } from "./ShipRow";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { flapDate, longDate } from "@/incubator/night";
+import { getIdToken } from "@/lib/getIdToken";
 import {
   ASK_MAX,
   LINK_MAX,
@@ -21,6 +23,7 @@ import {
   type Feedback,
   type Ship,
 } from "@/shipped/shipLog";
+import { useAuthStore } from "@/stores/authStore";
 
 // Often enough that a projected page feels live; the edge cache absorbs it.
 const REFRESH_MS = 8000;
@@ -31,6 +34,7 @@ const shipSchema = z.object({
   ask: z.string().nullable(),
   name: z.string().nullable(),
   link: z.string().nullable(),
+  author: z.object({ handle: z.string(), name: z.string() }).nullable(),
   week: z.string(),
   createdAt: z.string(),
   feedback: z.array(feedbackSchema),
@@ -87,9 +91,25 @@ export function ShipLog({
   const [link, setLink] = useState("");
   const [name, setName] = useState("");
   const [website, setWebsite] = useState("");
+  const user = useAuthStore((state) => state.user);
+  const initialize = useAuthStore((state) => state.initialize);
+  // Opt-in: a ship lands on a profile only when the shipper ticks this.
+  const [onProfile, setOnProfile] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
-  const ids = { what: useId(), ask: useId(), link: useId(), name: useId() };
+  const ids = {
+    what: useId(),
+    ask: useId(),
+    link: useId(),
+    name: useId(),
+    profile: useId(),
+  };
+  const signedIn = Boolean(user);
+  const toProfile = signedIn && onProfile;
+
+  useEffect(() => {
+    void initialize();
+  }, [initialize]);
 
   const take = useCallback((incoming: readonly Ship[]) => {
     const arrived = incoming.filter((ship) => !known.current.has(ship.id));
@@ -154,10 +174,27 @@ export function ShipLog({
     setStatus("sending");
     setError(null);
     try {
+      const token = toProfile ? await getIdToken() : null;
+      if (toProfile && !token) {
+        throw new Error("Your session expired. Sign in again.");
+      }
+      const headers: Record<string, string> = token
+        ? {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          }
+        : { "Content-Type": "application/json" };
       const response = await fetch("/api/shipped", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ what, ask, link, name, website }),
+        headers,
+        body: JSON.stringify({
+          what,
+          ask,
+          link,
+          name: toProfile ? "" : name,
+          onProfile: toProfile,
+          website,
+        }),
       });
       const parsed = postSchema.safeParse(await response.json());
       if (!response.ok || !parsed.success) {
@@ -281,17 +318,19 @@ export function ShipLog({
                   placeholder="example.com"
                 />
               </label>
-              <label className={styles["detail"]} htmlFor={ids.name}>
-                <span>Your name, if you want</span>
-                <Input
-                  id={ids.name}
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  maxLength={NAME_MAX}
-                  autoComplete="name"
-                  placeholder="Anonymous"
-                />
-              </label>
+              {toProfile ? null : (
+                <label className={styles["detail"]} htmlFor={ids.name}>
+                  <span>Your name, if you want</span>
+                  <Input
+                    id={ids.name}
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    maxLength={NAME_MAX}
+                    autoComplete="name"
+                    placeholder="Anonymous"
+                  />
+                </label>
+              )}
               <label className={styles["trap"]} aria-hidden="true">
                 Website
                 <Input
@@ -310,10 +349,28 @@ export function ShipLog({
                 {status === "sending" ? "Shipping…" : "Ship it"}
               </Button>
             </div>
+            {signedIn ? (
+              <label className={styles["profileToggle"]} htmlFor={ids.profile}>
+                <input
+                  id={ids.profile}
+                  type="checkbox"
+                  checked={onProfile}
+                  onChange={(event) => setOnProfile(event.target.checked)}
+                />
+                <span>Show it on my Buffalo Projects profile</span>
+              </label>
+            ) : (
+              <p className={styles["profileHint"]}>
+                <Link href="/signin?redirect=/shipped">Sign in</Link> to keep
+                your ships on your profile.
+              </p>
+            )}
             <p className={styles["status"]} role="status" aria-live="polite">
               {error ??
                 (status === "sent"
-                  ? "It's on the board. Feedback lands under it."
+                  ? toProfile
+                    ? "It's on the board and on your profile."
+                    : "It's on the board. Feedback lands under it."
                   : "")}
             </p>
           </form>

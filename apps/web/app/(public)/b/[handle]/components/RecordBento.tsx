@@ -20,6 +20,7 @@ import {
   type RecordCardStatus,
   type RecordEvidenceEntry,
 } from "./RecordCard";
+import { ShippedTile } from "./ShippedTile";
 import { ShownSkillsTile } from "./ShownSkillsTile";
 import { StatCard } from "./StatCard";
 
@@ -42,6 +43,7 @@ import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import type { ShownSkill } from "@/projects/skills";
+import type { ProfileShip } from "@/shipped/shipLog";
 interface RecordBentoProps {
   builder: PublicBuilderClient;
   shownSkills?: readonly ShownSkill[];
@@ -62,6 +64,8 @@ interface RecordBentoProps {
   nowMs: number;
   /** Organization credits both sides agreed to show. */
   organizationCredits?: readonly PublicEngagementCredit[];
+  /** Ship-log posts the person chose to show here. */
+  ships?: readonly ProfileShip[];
 }
 
 export function RecordBento({
@@ -79,6 +83,7 @@ export function RecordBento({
   githubStats,
   nowMs,
   organizationCredits = [],
+  ships = [],
 }: RecordBentoProps) {
   const reduce = useReducedMotion() ?? false;
   const aboutLine = strongLine(builder.bio, 24);
@@ -167,6 +172,7 @@ export function RecordBento({
           headingLevel={3}
         />
         <div className="grid min-w-0 gap-8 sm:grid-cols-2">
+          <ShippedTile ships={ships} headingLevel={3} />
           <OrganizationCreditsTile
             credits={organizationCredits}
             token={token}

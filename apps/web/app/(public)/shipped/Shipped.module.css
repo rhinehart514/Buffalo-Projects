@@ -168,6 +168,37 @@
   font-size: 1rem;
 }
 
+/* A profile ship is opt-out once signed in, and always visible. */
+.profileToggle {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  color: var(--board-muted);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.form .profileToggle input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--on-ink-signal);
+}
+
+.profileHint {
+  margin: 0;
+  color: var(--board-muted);
+  font-size: 0.9375rem;
+}
+
+.profileHint a {
+  color: var(--on-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 /* Off-screen for people, still in the form for bots. */
 .trap {
   position: absolute;

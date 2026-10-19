@@ -5,6 +5,7 @@ import {
   handleFeedbackPost,
   handleShippedGet,
   handleShippedPost,
+  type ShipIdentity,
   type ShippedDependencies,
 } from "./handler";
 
@@ -20,6 +21,7 @@ interface PostBody {
   name?: string;
   website?: string;
   hidden?: boolean;
+  onProfile?: boolean;
 }
 
 function request(body: PostBody, origin = SITE, path = "/api/shipped") {
@@ -30,13 +32,19 @@ function request(body: PostBody, origin = SITE, path = "/api/shipped") {
   });
 }
 
-function fakes(limited: Response | null = null) {
+const OWNER = { uid: "uid-1", handle: "ada", name: "Ada Lovelace" };
+
+function fakes(
+  limited: Response | null = null,
+  identity: ShipIdentity = { status: "builder", owner: OWNER },
+) {
   const saved: Ship = {
     id: "ship-1",
     what: "a class review site",
     ask: null,
     name: null,
     link: null,
+    author: null,
     week: "2026-10-13",
     createdAt: "2026-10-13T22:00:00.000Z",
     feedback: [],
@@ -49,6 +57,7 @@ function fakes(limited: Response | null = null) {
     createdAt: "2026-10-13T22:10:00.000Z",
   };
   const addShip = vi.fn(async () => saved);
+  const identify = vi.fn(async () => identity);
   const addFeedback = vi.fn(
     async (submission: { shipId: string }): Promise<Feedback | null> =>
       submission.shipId === "ship-1" ? reply : null,
@@ -61,11 +70,12 @@ function fakes(limited: Response | null = null) {
     enforceRateLimit: async () => limited,
     enforceWeeklyCap,
     listShips: async () => [saved],
+    identify,
     addShip,
     addFeedback,
     reportError: vi.fn(),
   };
-  return { deps, addShip, addFeedback, enforceWeeklyCap };
+  return { deps, addShip, addFeedback, enforceWeeklyCap, identify };
 }
 
 describe("The ship log weekly cap", () => {
@@ -133,8 +143,52 @@ describe("The ship log API", () => {
     expect(response.status).toBe(201);
     expect(addShip).toHaveBeenCalledWith(
       expect.objectContaining({ what: "a class review site" }),
+      null,
     );
     expect(await response.json()).toMatchObject({ ship: { id: "ship-1" } });
+  });
+
+  it("posts anonymously without reading who is asking", async () => {
+    const { deps, addShip, identify } = fakes();
+    await handleShippedPost(request({ what: "a thing", name: "Ada" }), deps);
+    expect(identify).not.toHaveBeenCalled();
+    expect(addShip).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Ada", onProfile: false }),
+      null,
+    );
+  });
+
+  it("puts a ship on a public profile only for its verified owner", async () => {
+    const { deps, addShip } = fakes();
+    const response = await handleShippedPost(
+      request({ what: "a thing", name: "Someone Else", onProfile: true }),
+      deps,
+    );
+    expect(response.status).toBe(201);
+    expect(addShip).toHaveBeenCalledWith(
+      expect.objectContaining({ what: "a thing" }),
+      OWNER,
+    );
+  });
+
+  it("asks a signed-out shipper to sign in before a profile ship", async () => {
+    const { deps, addShip } = fakes(null, { status: "signed-out" });
+    const response = await handleShippedPost(
+      request({ what: "a thing", onProfile: true }),
+      deps,
+    );
+    expect(response.status).toBe(401);
+    expect(addShip).not.toHaveBeenCalled();
+  });
+
+  it("refuses a profile ship when the profile is not public", async () => {
+    const { deps, addShip } = fakes(null, { status: "not-public" });
+    const response = await handleShippedPost(
+      request({ what: "a thing", onProfile: true }),
+      deps,
+    );
+    expect(response.status).toBe(409);
+    expect(addShip).not.toHaveBeenCalled();
   });
 
   it("rejects cross-origin posts before writing", async () => {

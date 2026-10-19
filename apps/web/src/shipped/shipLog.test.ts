@@ -9,6 +9,7 @@ import {
   shipSubmissionSchema,
   shipWeek,
   toShip,
+  withCurrentAuthors,
   type Ship,
 } from "./shipLog";
 
@@ -18,6 +19,7 @@ const ship = (id: string, week: string, createdAt: string): Ship => ({
   ask: null,
   name: null,
   link: null,
+  author: null,
   week,
   createdAt,
   feedback: [],
@@ -63,6 +65,7 @@ describe("shipSubmissionSchema", () => {
       ask: "",
       name: "",
       link: "",
+      onProfile: false,
       website: "",
     });
     expect(shipSubmissionSchema.safeParse({ what: " " }).success).toBe(false);
@@ -90,6 +93,32 @@ describe("toShip", () => {
       link: null,
       feedback: [],
     });
+  });
+
+  it("shows the author only when the stored ship has a verified owner", () => {
+    const base = {
+      what: "x",
+      week: "2026-10-13",
+      createdAt: "2026-10-13T22:00:00.000Z",
+    };
+    expect(
+      toShip("a", {
+        ...base,
+        name: "typed name",
+        ownerId: "uid-1",
+        authorHandle: "ada",
+        authorName: "Ada Lovelace",
+      }),
+    ).toMatchObject({
+      name: "Ada Lovelace",
+      author: { handle: "ada", name: "Ada Lovelace" },
+    });
+    expect(
+      toShip("a", { ...base, authorHandle: "ada", authorName: "Ada" }),
+    ).toMatchObject({ author: null });
+    expect(
+      JSON.stringify(toShip("a", { ...base, ownerId: "uid-1" })),
+    ).not.toContain("uid-1");
   });
 
   it("drops hidden ships", () => {
@@ -156,5 +185,42 @@ describe("feedback", () => {
       feedbackSubmissionSchema.safeParse({ shipId: "abc123", text: " " })
         .success,
     ).toBe(false);
+  });
+});
+
+describe("withCurrentAuthors", () => {
+  const owned: Ship = {
+    ...ship("a", "2026-10-13", "2026-10-13T22:00:00.000Z"),
+    name: "Ada",
+    author: { handle: "old-handle", name: "Ada" },
+  };
+  const anonymous: Ship = {
+    ...ship("b", "2026-10-13", "2026-10-13T23:00:00.000Z"),
+    name: "typed name",
+  };
+  const ownerOf = new Map([["a", "uid-1"]]);
+
+  it("shows the author's current handle while their profile is public", () => {
+    const [result] = withCurrentAuthors(
+      [owned],
+      ownerOf,
+      new Map([["uid-1", { handle: "ada", name: "Ada L" }]]),
+    );
+    expect(result).toMatchObject({
+      name: "Ada L",
+      author: { handle: "ada", name: "Ada L" },
+    });
+  });
+
+  it("strips the name and link once the author is no longer public", () => {
+    const [result] = withCurrentAuthors([owned], ownerOf, new Map());
+    expect(result).toMatchObject({ name: null, author: null });
+    expect(JSON.stringify(result)).not.toContain("old-handle");
+  });
+
+  it("leaves ships without an owner alone", () => {
+    expect(withCurrentAuthors([anonymous], ownerOf, new Map())).toEqual([
+      anonymous,
+    ]);
   });
 });

@@ -40,6 +40,8 @@ import {
 } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/services/vouchService";
 import { getPublicWorkLog, getWorkEntries } from "@/services/workEntryService";
+import { listShipsByOwner } from "@/shipped/repository";
+import { toProfileShip, type ProfileShip } from "@/shipped/shipLog";
 import type { BuilderReadModel, GitHubStats, Project } from "@/types/domain";
 
 export type PublicReadCacheScope = "public" | "private";
@@ -89,6 +91,8 @@ export interface PublicBuilderRecordProjection extends PublicBuilderIdentityProj
   readonly shownSkills?: readonly ShownSkill[];
   /** Organization credits on visible public Projects, rechecked at read time. */
   readonly organizationCredits: readonly PublicEngagementCredit[];
+  /** Ship-log posts this person chose to put on their profile. */
+  readonly ships?: readonly ProfileShip[];
 }
 
 export interface PublicProjectRecordProjection {
@@ -114,6 +118,7 @@ export interface PublicBuilderReadDependencies {
   getShownSkills?: (uid: string, reader: SkillReader) => Promise<ShownSkill[]>;
   shareRoom?: (builderId: string, readerId: string) => Promise<boolean>;
   getOrganizationCredits: typeof listProfileCredits;
+  getShips?: typeof listShipsByOwner;
 }
 
 const DEFAULT_DEPENDENCIES: PublicBuilderReadDependencies = {
@@ -127,6 +132,7 @@ const DEFAULT_DEPENDENCIES: PublicBuilderReadDependencies = {
   getShownSkills: skillsService.readShownSkills,
   shareRoom: shareSkillsRoom,
   getOrganizationCredits: listProfileCredits,
+  getShips: listShipsByOwner,
 };
 
 function publicProfileToken(
@@ -304,6 +310,18 @@ async function fullBuilderRecordProjection(
     } catch (error) {
       console.error("[profile] organization credits unavailable", error);
     }
+    // Ships are additive too: an outage drops the section, never the profile.
+    // They show only on a public profile, never through a share link.
+    let ships: readonly ProfileShip[] = [];
+    try {
+      if (resolveBuilderPrivacy(builder.privacy) === "public") {
+        ships = ((await dependencies.getShips?.(builder.uid)) ?? []).map(
+          toProfileShip,
+        );
+      }
+    } catch (error) {
+      console.error("[profile] ships unavailable", error);
+    }
     const identity = identityProjection(
       builder,
       input,
@@ -320,6 +338,7 @@ async function fullBuilderRecordProjection(
         credits.filter(([, owners]) => owners.length > 0),
       ),
       organizationCredits,
+      ships,
     };
     // Only the owner's preview or a valid share-token holder learns that
     // hidden Projects exist; anonymous readers get no count at all.
