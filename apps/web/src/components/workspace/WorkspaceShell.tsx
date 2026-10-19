@@ -48,6 +48,7 @@ import { useAuthStore } from "@/stores/authStore";
 const icons = {
   profile: UserRound,
   projects: FolderOpen,
+  team: Users,
   work: Home,
   overview: Home,
   organization: Buildings,
@@ -188,6 +189,7 @@ function SidebarContents({ onNavigate }: { onNavigate?: () => void }) {
               <>
                 {navLink("work")}
                 {navLink("projects")}
+                {navLink("team")}
                 {navLink("profile")}
                 {navLink("settings")}
                 <Link href="/" className={styles["link"]} onClick={navigate}>

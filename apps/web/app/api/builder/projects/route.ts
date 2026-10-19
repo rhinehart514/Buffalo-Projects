@@ -11,7 +11,7 @@ import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { enforce } from "@/lib/rateLimit";
-import { getBuilderProjects } from "@/projects/repository";
+import { getMemberProjects } from "@/projects/repository";
 import {
   createProject,
   createProjectIdempotent,
@@ -28,10 +28,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    // The authenticated workspace includes Projects the caller co-owns, not
-    // only Projects stored under their own Builder document. Public page
-    // presence remains a separate projection concern.
-    const projects = await getBuilderProjects(decoded.uid);
+    // The authenticated workspace includes every Project the caller is a
+    // member of: owned, co-owned and collaborated. Collaborators read these
+    // without edit authority. Public page presence uses getBuilderProjects.
+    const projects = await getMemberProjects(decoded.uid);
     return NextResponse.json(projectsResponseSchema.parse({ projects }));
   } catch (err) {
     logger.error("Error fetching projects:", err);

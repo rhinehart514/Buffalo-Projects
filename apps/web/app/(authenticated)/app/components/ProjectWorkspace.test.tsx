@@ -44,7 +44,9 @@ const httpSpy = vi
 // count only the record and Project-detail requests they exercise.
 function workspaceCalls() {
   return fetchSpy.mock.calls.filter(
-    ([input]) => !String(input).startsWith("/api/project-model/brief"),
+    ([input]) =>
+      !String(input).startsWith("/api/project-model/brief") &&
+      !String(input).startsWith("/api/projects/"),
   );
 }
 
@@ -107,7 +109,8 @@ function appData(
 describe("ProjectWorkspace authored Work surface", () => {
   beforeEach(() => {
     navigation.push.mockClear();
-    navigation.searchParams = new URLSearchParams();
+    // Most cases exercise the Project Log; Status has its own cases below.
+    navigation.searchParams = new URLSearchParams("section=record");
     mockedUseAppData.mockReset();
     fetchSpy.mockReset();
     mockAuth.currentUser = {
@@ -172,7 +175,10 @@ describe("ProjectWorkspace authored Work surface", () => {
     ).toBeVisible();
     expect(screen.queryByRole("button", { name: "Edit project" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Publish" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Add to record" })).toBeNull();
+    // Collaborators log members-only updates; they never publish.
+    expect(screen.getByLabelText("Who can see this update")).toHaveValue(
+      "project",
+    );
     expect(
       screen.queryByRole("button", { name: "Ask for a vouch" }),
     ).toBeNull();
@@ -239,7 +245,7 @@ describe("ProjectWorkspace authored Work surface", () => {
     );
     navigation.searchParams = new URLSearchParams("section=unknown");
     rerender(<ProjectWorkspace projectId="project-1" />);
-    expect(screen.getByRole("tab", { name: "Project Log" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "Status" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -468,6 +474,7 @@ describe("ProjectWorkspace authored Work surface", () => {
           projectId: "project-1",
           source: "manual",
           title: "Published the onboarding flow",
+          visibility: "private",
         }),
       }),
     );
@@ -570,6 +577,7 @@ describe("ProjectWorkspace authored Work surface", () => {
     await waitFor(() => expect(fetchSpy).toHaveBeenCalledOnce());
     expect(screen.queryByRole("tab", { name: "Goals" })).toBeNull();
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Status",
       "Project Log",
       "Asks",
       "Organizations",
@@ -578,6 +586,45 @@ describe("ProjectWorkspace authored Work surface", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Project Log" }),
     ).toBeVisible();
+  });
+
+  it("opens on Status, the first section, and reads the Project's status", async () => {
+    mockedUseAppData.mockReturnValue(appData("owner-1"));
+    navigation.searchParams = new URLSearchParams();
+    fetchSpy.mockResolvedValue(
+      Response.json({ error: "Project not found" }, { status: 404 }),
+    );
+    render(<ProjectWorkspace projectId="project-1" />);
+    expect(screen.getAllByRole("tab")[0]).toHaveTextContent("Status");
+    expect(screen.getByRole("tab", { name: "Status" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await waitFor(() =>
+      expect(fetchSpy).toHaveBeenCalledWith(
+        "/api/projects/project-1/status",
+        expect.anything(),
+      ),
+    );
+  });
+
+  it("logs a collaborator's update for Project members only", async () => {
+    mockedUseAppData.mockReturnValue(appData("collaborator-1", true));
+    fetchSpy.mockResolvedValue(new Response(null, { status: 201 }));
+    const user = userEvent.setup();
+    render(<ProjectWorkspace projectId="project-1" />);
+    await user.type(
+      screen.getByRole("textbox", { name: "Add to record" }),
+      "Called the venue",
+    );
+    await user.click(screen.getByRole("button", { name: "Add to record" }));
+    await waitFor(() => expect(workspaceCalls()).toHaveLength(1));
+    expect(JSON.parse(String(workspaceCalls()[0]?.[1]?.body))).toEqual({
+      projectId: "project-1",
+      source: "manual",
+      title: "Called the venue",
+      visibility: "project",
+    });
   });
 
   it("shows a missing Project after an authorized read completes", () => {

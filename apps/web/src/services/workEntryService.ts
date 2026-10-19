@@ -38,7 +38,11 @@ import {
   resolveEditableProject as defaultResolveEditableProject,
   resolveReadableProject as defaultResolveReadableProject,
 } from "@/services/projectService";
-import type { WorkEntry, WorkEntryVisibility } from "@/types/domain";
+import type {
+  Project as WorkEntryProjectMembers,
+  WorkEntry,
+  WorkEntryVisibility,
+} from "@/types/domain";
 
 export class WorkEntryAccessError extends Error {
   constructor(
@@ -647,12 +651,31 @@ export function createWorkEntryService(
     projectId: string,
     opts?: { limit?: number },
   ): Promise<WorkEntry[]> {
-    const limit = boundedHistoryLimit(opts?.limit);
     const resolution = await resolveReadableProject(projectId, viewerUid);
     if (!resolution) {
       throw new Error("Project not found or caller lacks view authority");
     }
+    return getMemberProjectWorkEntries(viewerUid, resolution, opts);
+  }
 
+  /**
+   * The shared history for a Project the caller already resolved through
+   * `resolveReadableProject`. Callers must pass that resolution, never a
+   * Project the viewer was not authorized for.
+   */
+  async function getMemberProjectWorkEntries(
+    viewerUid: string,
+    resolution: {
+      readonly storageOwnerId: string;
+      readonly project: Pick<
+        WorkEntryProjectMembers,
+        "id" | "coOwnerIds" | "collaboratorIds"
+      >;
+    },
+    opts?: { limit?: number },
+  ): Promise<WorkEntry[]> {
+    const limit = boundedHistoryLimit(opts?.limit);
+    const projectId = resolution.project.id;
     const contributorIds = Array.from(
       new Set([
         resolution.storageOwnerId,
@@ -923,6 +946,7 @@ export function createWorkEntryService(
     getWorkEntries,
     getOwnWorkEntriesPage,
     getAuthorizedProjectWorkEntries,
+    getMemberProjectWorkEntries,
     updateWorkEntry,
     deleteWorkEntry,
     createManualWorkEntry,
@@ -938,6 +962,8 @@ export const getOwnWorkEntriesPage =
   defaultWorkEntryService.getOwnWorkEntriesPage;
 export const getAuthorizedProjectWorkEntries =
   defaultWorkEntryService.getAuthorizedProjectWorkEntries;
+export const getMemberProjectWorkEntries =
+  defaultWorkEntryService.getMemberProjectWorkEntries;
 export const updateWorkEntry = defaultWorkEntryService.updateWorkEntry;
 export const deleteWorkEntry = defaultWorkEntryService.deleteWorkEntry;
 export const createManualWorkEntry =

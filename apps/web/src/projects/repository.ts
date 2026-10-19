@@ -232,9 +232,16 @@ export async function resolveProjectReference(
 export async function getBuilderProjects(
   builderId: string,
 ): Promise<Project[]> {
+  return editableProjects(builderId, adminDb);
+}
+
+async function editableProjects(
+  builderId: string,
+  database: Firestore,
+): Promise<Project[]> {
   const [ownSnapshot, coOwnedSnapshot] = await Promise.all([
-    projectCollection(builderId).orderBy("order", "asc").get(),
-    adminDb
+    projectCollection(builderId, database).orderBy("order", "asc").get(),
+    database
       .collectionGroup("projects")
       .where("coOwnerIds", "array-contains", builderId)
       .get(),
@@ -260,6 +267,43 @@ export async function getBuilderProjects(
     );
 
   return [...own, ...coOwned];
+}
+
+/**
+ * Every Project one builder is a member of, for authenticated reads only:
+ * owned and co-owned Projects (as `getBuilderProjects`), then Projects they
+ * collaborate on by recent activity. Public paths must keep using
+ * `getBuilderProjects`, which never includes collaborations.
+ */
+export async function getMemberProjects(
+  uid: string,
+  database: Firestore = adminDb,
+): Promise<Project[]> {
+  const [editable, collaboratedSnapshot] = await Promise.all([
+    editableProjects(uid, database),
+    database
+      .collectionGroup("projects")
+      .where("collaboratorIds", "array-contains", uid)
+      .get(),
+  ]);
+  const seen = new Set(
+    editable.map((project) => `${project.builderId}/${project.id}`),
+  );
+  const collaborated = collaboratedSnapshot.docs
+    .flatMap((doc) => {
+      const storageOwnerId = doc.ref.parent.parent?.id;
+      if (!storageOwnerId || seen.has(`${storageOwnerId}/${doc.id}`)) {
+        return [];
+      }
+      seen.add(`${storageOwnerId}/${doc.id}`);
+      const project = safeProjectFromSnapshot(doc, storageOwnerId);
+      return project ? [project] : [];
+    })
+    .sort(
+      (left, right) =>
+        right.lastActiveAt.getTime() - left.lastActiveAt.getTime(),
+    );
+  return [...editable, ...collaborated];
 }
 
 type ProjectPagePresence = Pick<

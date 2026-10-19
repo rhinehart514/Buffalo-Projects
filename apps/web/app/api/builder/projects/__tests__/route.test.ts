@@ -39,7 +39,7 @@ import {
   createProjectIdempotent,
 } from "@/services/projectService";
 
-const getBuilderProjects = vi.spyOn(projectRepository, "getBuilderProjects");
+const getBuilderProjects = vi.spyOn(projectRepository, "getMemberProjects");
 const { GET, POST } = await import("../route");
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
@@ -120,6 +120,38 @@ describe("GET /api/builder/projects", () => {
       "shared-project",
     ]);
     expect(getBuilderProjects).toHaveBeenCalledWith("builder-1");
+  });
+
+  it("includes projects the caller collaborates on, read through the server", async () => {
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({
+      ...mockUser,
+      emailVerified: true,
+      isAdmin: false,
+    });
+    const collaborated = [
+      projectFixture({ id: "owned-project" }),
+      projectFixture({
+        id: "collaborated-project",
+        builderId: "someone-else",
+        collaboratorIds: ["builder-1"],
+        shareToken: "owner-only-credential",
+      }),
+    ];
+    // SAFETY: the route serializes only Project fields present in these fixtures.
+    vi.mocked(getBuilderProjects).mockResolvedValue(collaborated as never);
+
+    const res = await GET(makeGetRequest());
+    const data: unknown = await res.json();
+
+    expect(data).toEqual({
+      projects: [
+        expect.objectContaining({ id: "owned-project" }),
+        expect.not.objectContaining({ shareToken: expect.anything() }),
+      ],
+    });
+    expect(data).toMatchObject({
+      projects: [{}, { id: "collaborated-project" }],
+    });
   });
 
   it("does not expose project share credentials in owner adapter responses", async () => {

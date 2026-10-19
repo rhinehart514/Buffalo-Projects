@@ -8,7 +8,11 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { useAppData } from "../hooks/useAppData";
-import { describeActor, type LogActorKind } from "../lib/workLog";
+import {
+  describeActor,
+  workVisibilityLabel,
+  type LogActorKind,
+} from "../lib/workLog";
 
 import styles from "./ProjectWorkspace.module.css";
 
@@ -39,6 +43,7 @@ import { NextStepsSummary } from "@/next-steps/NextSteps";
 import { ProjectOrganizations } from "@/projectEngagements/ui/ProjectOrganizations";
 import { ProjectGoals } from "@/projectModel/ui/ProjectGoals";
 import { useProjectBrief } from "@/projectModel/ui/useProjectBrief";
+import { ProjectStatus } from "@/projectStatus/ui/ProjectStatus";
 import type { ProjectWorkEntry, ProjectWorkProject } from "@/queries/yourWork";
 import { AskForVouch } from "@/vouches/AskForVouch";
 
@@ -161,17 +166,26 @@ function deriveEvidence(
 
 const projectLinkResponseSchema = z.object({ shareToken: z.string().min(1) });
 
-type ProjectSection = "record" | "asks" | "goals" | "organizations" | "vouches";
+type ProjectSection =
+  | "status"
+  | "record"
+  | "asks"
+  | "goals"
+  | "organizations"
+  | "vouches";
 
 function projectSection(value: string | null): ProjectSection {
   switch (value) {
+    case "record":
     case "asks":
     case "goals":
     case "organizations":
     case "vouches":
       return value;
-    default:
+    case "log":
       return "record";
+    default:
+      return "status";
   }
 }
 
@@ -184,6 +198,10 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     useAppData(projectId);
 
   const [draft, setDraft] = useState("");
+  // null follows the default: private for owners, members-only for collaborators.
+  const [draftVisibility, setDraftVisibility] = useState<
+    "private" | "project" | null
+  >(null);
   const [adding, setAdding] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [editingDetails, setEditingDetails] = useState(false);
@@ -354,6 +372,11 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     if (!text || adding) {
       return;
     }
+    const visibility =
+      draftVisibility ??
+      (compiledWork?.ok && !compiledWork.view.project.canEdit
+        ? "project"
+        : "private");
     setAdding(true);
     try {
       const token = await getIdToken();
@@ -367,7 +390,12 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ projectId, source: "manual", title: text }),
+        body: JSON.stringify({
+          projectId,
+          source: "manual",
+          title: text,
+          visibility,
+        }),
       });
       if (!res.ok) {
         toast.error("Could not add to record");
@@ -380,7 +408,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     } finally {
       setAdding(false);
     }
-  }, [draft, adding, projectId, fetchData]);
+  }, [draft, adding, projectId, fetchData, draftVisibility, compiledWork]);
 
   const handlePublish = useCallback(async () => {
     if (!project || publishing) {
@@ -508,40 +536,52 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
               {entries.length} {entries.length === 1 ? "update" : "updates"}
             </span>
           </div>
-          {projectView.canEdit ? (
-            <div className={styles["composer"]}>
-              <label htmlFor="project-update">What changed?</label>
-              <Textarea
-                id="project-update"
-                aria-label="Add to record"
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={(event) => {
-                  if (
-                    (event.metaKey || event.ctrlKey) &&
-                    event.key === "Enter"
-                  ) {
-                    event.preventDefault();
-                    void handleAdd();
-                  }
-                }}
-                rows={3}
-                placeholder="A decision, something you tried, or what you need to do next…"
-              />
-              <div className={styles["composerFooter"]}>
-                <span>⌘ / Ctrl + Enter to add</span>
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={!draft.trim() || adding}
-                  status={adding ? "pending" : undefined}
-                  onClick={() => void handleAdd()}
-                >
-                  {adding ? "Adding…" : "Add to record"}
-                </Button>
-              </div>
+          <div className={styles["composer"]}>
+            <label htmlFor="project-update">What changed?</label>
+            <Textarea
+              id="project-update"
+              aria-label="Add to record"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+                  event.preventDefault();
+                  void handleAdd();
+                }
+              }}
+              rows={3}
+              placeholder="A decision, something you tried, or what you need to do next…"
+            />
+            <div className={styles["composerFooter"]}>
+              <span>⌘ / Ctrl + Enter to add</span>
+              <NativeSelect
+                aria-label="Who can see this update"
+                className={styles["composerVisibility"]}
+                value={
+                  draftVisibility ??
+                  (projectView.canEdit ? "private" : "project")
+                }
+                onChange={(event) =>
+                  setDraftVisibility(
+                    event.target.value === "project" ? "project" : "private",
+                  )
+                }
+              >
+                <option value="private">Only me</option>
+                <option value="project">Project members</option>
+              </NativeSelect>
+              <Button
+                type="button"
+                size="sm"
+                disabled={!draft.trim() || adding}
+                status={adding ? "pending" : undefined}
+                onClick={() => void handleAdd()}
+              >
+                {adding ? "Adding…" : "Add to record"}
+              </Button>
             </div>
-          ) : (
+          </div>
+          {projectView.canEdit ? null : (
             <p className={styles["readOnly"]}>
               You can read this Project. A Project Owner or co-owner controls
               changes and publication.
@@ -569,9 +609,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                       <div className={styles["entryMeta"]}>
                         <span>{actor.label}</span>
                         <span>{timeAgo(entry.occurredAt)}</span>
-                        <span>
-                          {entry.visibility === "public" ? "Public" : "Private"}
-                        </span>
+                        <span>{workVisibilityLabel(entry.visibility)}</span>
                       </div>
                       <p>{entry.title || entry.githubMessage || "Update"}</p>
                     </div>
@@ -930,6 +968,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
           value={view === "goals" && !goals.available ? "record" : view}
           onValueChange={(next: string | number | null) => {
             if (
+              next === "status" ||
               next === "record" ||
               next === "asks" ||
               next === "goals" ||
@@ -944,6 +983,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             aria-label="Project sections"
             className={styles["viewTabs"]}
           >
+            <TabsTrigger value="status">Status</TabsTrigger>
             <TabsTrigger value="record">Project Log</TabsTrigger>
             <TabsTrigger value="asks">Asks</TabsTrigger>
             {goals.available && builder ? (
@@ -952,6 +992,9 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             <TabsTrigger value="organizations">Organizations</TabsTrigger>
             <TabsTrigger value="vouches">Vouches</TabsTrigger>
           </TabsList>
+          <TabsContent value="status" className={styles["viewPanel"]}>
+            <ProjectStatus projectId={projectView.id} />
+          </TabsContent>
           <TabsContent value="record" keepMounted>
             {workRecord}
           </TabsContent>

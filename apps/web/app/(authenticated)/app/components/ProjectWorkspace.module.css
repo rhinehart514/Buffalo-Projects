@@ -553,3 +553,8 @@
     transition: none;
   }
 }
+.composerVisibility {
+  width: auto;
+  min-width: 160px;
+  margin-left: auto;
+}

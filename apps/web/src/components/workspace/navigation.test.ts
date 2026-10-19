@@ -11,6 +11,7 @@ describe("shared workspace destinations", () => {
     ["/app/profile", "profile"],
     ["/app/profile-preview", "profile"],
     ["/app/settings", "settings"],
+    ["/app/team", "team"],
     ["/manage", "overview"],
     ["/manage/organizations", "organization"],
     ["/manage/organizations/organization%3Ademo", "organization"],
