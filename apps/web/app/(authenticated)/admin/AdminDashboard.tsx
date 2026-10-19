@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { AccessBoundariesTab } from "./tabs/AccessBoundariesTab";
+import { ClicksTab } from "./tabs/ClicksTab";
 import { CohortsTab } from "./tabs/CohortsTab";
 import { DemandTab } from "./tabs/DemandTab";
 import { DiscoveryOrgsTab } from "./tabs/DiscoveryOrgsTab";
@@ -40,6 +41,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "discovery", label: "Discovery" },
   { key: "events", label: "Events" },
   { key: "demand", label: "Demand" },
+  { key: "clicks", label: "Clicks" },
   { key: "job-reports", label: "Job reports" },
   { key: "vouches", label: "Vouches" },
   { key: "logs", label: "Logs" },
@@ -334,6 +336,7 @@ export function AdminDashboard() {
           {tab === "events" && <EventsTab />}
 
           {tab === "demand" && <DemandTab />}
+          {tab === "clicks" && <ClicksTab />}
 
           {tab === "job-reports" && <JobReportsTab />}
 

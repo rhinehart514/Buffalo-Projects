@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { recordSearchDemand } from "@/demand/record";
+import { recordSearchDemand, type RecordSearchDemand } from "@/demand/record";
 import { searchPublicMap, type PublicSearchJev } from "@/map/publicSearchJev";
 import { PublicSearchRequestSchema } from "@/map/searchContract";
 import type { PublicMapItem } from "@/map/types";
@@ -20,12 +20,14 @@ interface PublicMapSearchDependencies {
   getItems: () => readonly PublicMapItem[] | Promise<readonly PublicMapItem[]>;
   /** Jev access charged to the requesting visitor's daily budget. */
   jev: (request: Request) => PublicSearchJev;
+  record?: RecordSearchDemand;
 }
 
 export function createPublicMapSearchHandler({
   enforceRateLimit,
   getItems,
   jev,
+  record = recordSearchDemand,
 }: PublicMapSearchDependencies) {
   return async function handlePublicMapSearch(request: Request) {
     const contentLength = Number(request.headers.get("content-length") ?? 0);
@@ -56,7 +58,7 @@ export function createPublicMapSearchHandler({
     }
     const items = await getItems();
     const response = await searchPublicMap(parsed.data, items, jev(request));
-    recordSearchDemand(request, { response, items });
+    record(request, { response, items, surface: "ask" });
     const headers = new Headers({
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",

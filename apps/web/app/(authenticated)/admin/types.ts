@@ -8,6 +8,7 @@ export type Tab =
   | "discovery"
   | "events"
   | "demand"
+  | "clicks"
   | "job-reports"
   | "logs";
 

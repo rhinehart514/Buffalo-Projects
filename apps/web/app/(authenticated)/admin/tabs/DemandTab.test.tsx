@@ -52,6 +52,10 @@ const report: DemandReport = {
       maxResults: 1,
     },
   ],
+  surfaces: { ask: 6, filter: 14 },
+  zeroResultQueries: [
+    { text: "welding apprenticeship", searches: 4, visitors: 3 },
+  ],
 };
 
 afterEach(() => mockAuthSignedOut());
@@ -72,6 +76,11 @@ it("shows unmet demand with counts from the latest report", async () => {
   ).toBeVisible();
   expect(
     screen.getByRole("cell", { name: "Maker and fabrication events" }),
+  ).toBeVisible();
+  expect(screen.getByText("welding apprenticeship")).toBeVisible();
+  expect(screen.getByText("4 searches, 3 visitors")).toBeVisible();
+  expect(
+    screen.getByText(/14 searches typed into the board, 6 searches asked/u),
   ).toBeVisible();
 });
 

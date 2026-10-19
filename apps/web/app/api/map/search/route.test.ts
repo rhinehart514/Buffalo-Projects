@@ -31,10 +31,12 @@ const getItems = () => [
     geometry: null,
   },
 ];
+const record = vi.fn();
 const POST = createPublicMapSearchHandler({
   enforceRateLimit,
   getItems,
   jev,
+  record,
 });
 
 describe("POST /api/map/search", () => {
@@ -88,6 +90,14 @@ describe("POST /api/map/search", () => {
     expect(spendBudget).toHaveBeenCalledTimes(1);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
     expect(response.headers.get("X-RateLimit-Remaining")).toBe("9");
+    // An answered Ask is search demand.
+    expect(record).toHaveBeenCalledWith(
+      expect.any(Request),
+      expect.objectContaining({
+        surface: "ask",
+        response: expect.objectContaining({ query: "beginner build event" }),
+      }),
+    );
   });
 
   it("passes bounded conversation history to interpretation", async () => {

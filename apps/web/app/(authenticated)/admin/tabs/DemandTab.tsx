@@ -111,8 +111,35 @@ export function DemandTab() {
           {report.classifier === "none"
             ? " Intents were not classified on this run."
             : ""}
+          {report.surfaces
+            ? ` ${searches(report.surfaces.filter)} typed into the board, ${searches(report.surfaces.ask)} asked.`
+            : ""}
         </p>
       </div>
+
+      <h3 className="mb-2 text-sm font-semibold text-foreground">
+        Searched, found nothing
+      </h3>
+      {report.zeroResultQueries.length ? (
+        <ul className="mb-8 flex flex-col gap-1">
+          {report.zeroResultQueries.map((miss) => (
+            <li
+              key={miss.text}
+              className="flex justify-between gap-4 border-b border-border pb-1 text-sm last:border-b-0"
+            >
+              <span className="text-foreground">{miss.text}</span>
+              <span className="shrink-0 tabular-nums text-foreground-secondary">
+                {searches(miss.searches)}, {miss.visitors}{" "}
+                {miss.visitors === 1 ? "visitor" : "visitors"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mb-8 text-sm text-foreground-secondary">
+          No search came back empty in this window.
+        </p>
+      )}
 
       <h3 className="mb-2 text-sm font-semibold text-foreground">
         Asked for, barely answered
