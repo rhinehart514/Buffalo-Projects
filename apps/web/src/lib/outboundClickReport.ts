@@ -28,7 +28,6 @@ export const OutboundClickDocSchema = z.object({
     })
     .optional(),
 });
-export type OutboundClickDoc = z.infer<typeof OutboundClickDocSchema>;
 
 const DaySchema = z.object({
   date: z.iso.date(),

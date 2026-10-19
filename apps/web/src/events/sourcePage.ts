@@ -67,16 +67,6 @@ export interface SourcePageCache {
   set(url: string, read: SourcePageRead): void;
 }
 
-export function memorySourcePageCache(): SourcePageCache {
-  const entries = new Map<string, SourcePageRead>();
-  return {
-    get: (url) => entries.get(url),
-    set: (url, read) => {
-      entries.set(url, read);
-    },
-  };
-}
-
 /** One request at a time per host, 1.5 seconds apart: the jobs audit's pace. */
 export const SOURCE_PAGE_LIMIT: HostLimit = {
   concurrency: 1,
