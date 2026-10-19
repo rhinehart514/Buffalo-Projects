@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AccuracySection } from "./AccuracySection";
 
 import reading from "@/components/public/PublicReading.module.css";
+import { COVERAGE_LOG } from "@/jobs/coverageLog";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { JOBS_ACCURACY_HISTORY } from "@/reports/editions";
 
@@ -29,7 +30,7 @@ const steps = [
   ],
   [
     "Check freshness",
-    "The jobs snapshot records when each opening was checked and whether it was observed directly, checked at its source, or temporarily retained after a source failure.",
+    "The jobs snapshot records when each opening was checked and whether it was observed directly, checked at its source, or temporarily retained after a source failure. Job pages show the day Buffalo Projects first saw a listing, never as the employer's post date. Employer pages show how long closed postings stayed listed once at least ten have come down. Event pages show the last time Buffalo Projects successfully read the event's source (the organizer's feed, or the organizer's page for a hand-entered event), and say so when that is not recorded.",
   ],
   [
     "Control indexing",
@@ -47,7 +48,7 @@ export default function MethodologyPage() {
     "@type": "WebPage",
     name: "Buffalo Projects jobs and events publishing methodology",
     url: `${SITE_URL}/methodology/jobs-and-events`,
-    dateModified: "2026-09-03",
+    dateModified: "2026-10-19",
     isPartOf: { "@id": `${SITE_URL}/#organization` },
   };
 
@@ -58,7 +59,7 @@ export default function MethodologyPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <header className="border-t-4 border-[var(--bp-signal-active)] pt-8">
-        <p className="eyebrow">Methodology / Reviewed August 14, 2026</p>
+        <p className="eyebrow">Methodology / Updated October 19, 2026</p>
         <h1 className={reading["title"]}>
           How Buffalo Projects publishes jobs and events
         </h1>
@@ -86,6 +87,83 @@ export default function MethodologyPage() {
           </li>
         ))}
       </ol>
+
+      <section
+        id="coverage"
+        className="mt-12 max-w-[68ch] text-[15px] leading-7 text-[var(--bp-text-muted)]"
+      >
+        <h2 className="text-[24px] font-semibold text-[var(--bp-text)]">
+          Which jobs we cover
+        </h2>
+        <p className="mt-4">
+          Our coverage universe is our employer source list: every company on
+          the 43North portfolio jobs board (43North requires the companies it
+          invests in to operate in Buffalo), plus the employers and public
+          bodies in our source registry, each checked to hire in Western New
+          York. A company counts as a Western New York company only if it is on
+          that list. We log every change to the list and to these rules below.
+        </p>
+        <h3 className="mt-6 text-[16px] font-semibold text-[var(--bp-text)]">
+          Included
+        </h3>
+        <ul className="mt-2 list-disc space-y-2 pl-5">
+          <li>
+            Openings at a place in Western New York (the eight counties: Erie,
+            Niagara, Chautauqua, Cattaraugus, Allegany, Genesee, Orleans, and
+            Wyoming), including hybrid roles and remote roles tied to a local
+            office.
+          </li>
+          <li>
+            Fully remote openings that US residents can apply for, at a Western
+            New York company, even when the posting names no local place.
+          </li>
+        </ul>
+        <h3 className="mt-6 text-[16px] font-semibold text-[var(--bp-text)]">
+          Excluded
+        </h3>
+        <ul className="mt-2 list-disc space-y-2 pl-5">
+          <li>
+            On-site or hybrid openings located outside Western New York, even at
+            a local company.
+          </li>
+          <li>
+            Remote openings limited to other countries, or that never say who
+            can apply.
+          </li>
+          <li>
+            43North board listings posted more than 90 days ago, or more than 30
+            days ago when we cannot confirm the employer&apos;s own posting.
+          </li>
+        </ul>
+        <h3 className="mt-6 text-[16px] font-semibold text-[var(--bp-text)]">
+          How remote jobs are labeled and counted
+        </h3>
+        <p className="mt-2">
+          A remote opening with no local office shows{" "}
+          <strong className="text-[var(--bp-text)]">Remote (US)</strong> as its
+          location on every card and job page. It never appears on a town page,
+          and it is left out of the counts in the monthly jobs report and the
+          Tech Hiring Pulse, which describe jobs located in Western New York.
+          For search engines, these jobs are marked as remote and open to US
+          applicants.
+        </p>
+        <h3 className="mt-6 text-[16px] font-semibold text-[var(--bp-text)]">
+          Changes to coverage
+        </h3>
+        <ul className="mt-2 space-y-3">
+          {COVERAGE_LOG.map((entry) => (
+            <li key={`${entry.date}:${entry.change}`}>
+              <time
+                dateTime={entry.date}
+                className="font-mono text-[13px] text-[var(--bp-text)]"
+              >
+                {entry.date}
+              </time>{" "}
+              {entry.change}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <AccuracySection history={JOBS_ACCURACY_HISTORY} />
 

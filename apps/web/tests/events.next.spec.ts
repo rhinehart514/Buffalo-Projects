@@ -26,7 +26,9 @@ test.describe("Public Pages — Events", () => {
     ).toBeVisible();
 
     const result = page
-      .locator('#map-results button[data-map-item-id^="event:"]')
+      // Rows with a detail page render as links for crawlers; a click still
+      // opens the inspector on the Map.
+      .locator('#map-results [data-map-item-id^="event:"]')
       .first();
     await expect(result).toBeVisible();
     await result.click();

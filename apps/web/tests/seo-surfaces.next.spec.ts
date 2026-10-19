@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { WEEKLY_MEETING_TIME } from "../src/incubator/weeklyNight";
+
 test.describe("Searchable public inventory", () => {
   test(
     "starts public analytics only after consent",
@@ -51,10 +53,9 @@ test.describe("Searchable public inventory", () => {
     await page.goto("/jobs", {
       waitUntil: "networkidle",
     });
-    await expect(page.locator("[data-bp-map-shell]")).toHaveAttribute(
-      "data-hydrated",
-      "true",
-    );
+    await expect(
+      page.locator('[data-bp-map-shell][data-hydrated="true"]').first(),
+    ).toBeVisible();
     const result = page.locator('[data-map-item-id^="organization:"]').first();
     await expect(result).toBeVisible();
     await result.click();
@@ -103,7 +104,9 @@ test.describe("Searchable public inventory", () => {
       "true",
     );
     const result = page
-      .locator('#map-results button[data-map-item-id^="event:"]')
+      // Rows with a detail page render as links for crawlers; a click still
+      // opens the inspector on the Map.
+      .locator('#map-results [data-map-item-id^="event:"]')
       .first();
     await expect(result).toBeVisible();
     const eventId = await result.getAttribute("data-map-item-id");
@@ -146,7 +149,7 @@ test.describe("Searchable public inventory", () => {
       "beginners",
     );
     await expect(
-      page.getByText(/Cohorts start October 13, 2026/i).first(),
+      page.getByText(`Cohorts meet ${WEEKLY_MEETING_TIME}`).first(),
     ).toBeVisible();
     expect(
       await page.locator('script[type="application/ld+json"]').textContent(),

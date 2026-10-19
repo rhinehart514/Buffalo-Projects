@@ -53,6 +53,9 @@ const POSTED_DATE_FIELDS = ["Posted", "Posting Date"];
 const SALARY_PATTERN =
   /^\$\s?[\d,]+(?:\.\d{2})?(?:\s*(?:-|–|to)\s*\$?\s?[\d,]+(?:\.\d{2})?)?(?:\s*(?:per|\/|an?)\s*(?:hour|hr|year|yr|annum))?\.?$/iu;
 
+/** A salary field with a nonzero dollar amount, whatever else it says. */
+const NON_RATE_PAY = /\$\s?(?!0+(?:\.0+)?(?!\d))\d/u;
+
 /** A posting page's labeled fields: `<th>Job Type</th><td>Full-Time</td>`. */
 export function postingFields(html: string): Map<string, string> {
   const fields = new Map<string, string>();
@@ -113,6 +116,11 @@ export function postingPageFacts(html: string): PostingPageFacts {
   if (salary && SALARY_PATTERN.test(salary)) {
     // The label stays in the text: "salary" is what states an annual period.
     facts.pay = `Salary Range: ${salary}`;
+  } else if (salary && NON_RATE_PAY.test(salary)) {
+    // Posted pay that is not a rate ("$4,500 per 3 credit hour course") is
+    // kept in the employer's words, with no amounts: it is shown as written
+    // and never becomes structured pay.
+    facts.pay = { original: `Salary Range: ${salary}` };
   }
   return facts;
 }

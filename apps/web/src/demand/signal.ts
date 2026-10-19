@@ -3,7 +3,9 @@ import { createHash } from "node:crypto";
 import {
   MAX_TERMS,
   MAX_LOCATIONS,
+  MAX_ZERO_RESULT_TEXT,
   type DemandSignature,
+  type DemandSurface,
   type SearchDemandSignal,
 } from "./contracts";
 import { TAXONOMY_WORDS } from "./taxonomy";
@@ -24,7 +26,10 @@ import type { PublicMapItem, PublicMapLayer } from "@/map/types";
 // Never stored: the raw query, an IP address, a user agent, a cookie, or an
 // account. Free-text parts (terms, places) keep only words the site itself
 // publishes or the taxonomy names, so a name or an address typed into search
-// cannot land in the log. The visitor bucket is 16 bits of a hash of the day,
+// cannot land in the log. A search that found nothing also keeps a redacted
+// copy of its words (`redactSearchText`: no numbers, links, emails or
+// handles), because the typed reading of a miss is often empty and the miss
+// is the signal. The visitor bucket is 16 bits of a hash of the day,
 // the connection, and the search's typed signature: it counts repeat searches
 // without linking one person's different searches or days.
 // Firestore: searchDemand/{autoId}, server-owned, deleted after 30 days.
@@ -41,9 +46,69 @@ export function demandSignature(signal: SearchDemandSignal): DemandSignature {
     layers: _layers,
     resultCount: _resultCount,
     visitorBucket: _visitorBucket,
+    surface: _surface,
+    zeroResultText: _zeroResultText,
     ...signature
   } = signal;
   return signature;
+}
+
+const MAX_REDACTED_WORDS = 8;
+const MAX_REDACTED_WORD_LENGTH = 24;
+
+/**
+ * The words of a search that found nothing, with anything that identifies a
+ * person or a place to reach them removed: lowercased; links, email
+ * addresses, @handles, and every word containing a digit dropped (phone
+ * numbers, street numbers, zip codes, ids); a capitalized word after the
+ * first that the site never publishes dropped too (most often a person's
+ * name); punctuation trimmed; at most eight words. What remains is what the
+ * visitor asked for in their own words, so a gap the typed reading cannot
+ * name ("welding", "vet tech") is still visible. Returns null when nothing is
+ * left.
+ */
+export function redactSearchText(
+  query: string,
+  vocabulary: ReadonlySet<string> = new Set(),
+): string | null {
+  const kept: string[] = [];
+  const tokens = query.normalize("NFKC").split(/\s+/u).filter(Boolean);
+  for (const [index, original] of tokens.entries()) {
+    const raw = original.toLowerCase();
+    const parts = words(original);
+    if (
+      index > 0 &&
+      /^[^\p{L}]*\p{Lu}/u.test(original) &&
+      !(parts.length && parts.every((part) => vocabulary.has(part)))
+    ) {
+      continue;
+    }
+    if (
+      !raw ||
+      raw.includes("@") ||
+      raw.includes("/") ||
+      raw.includes(":") ||
+      /^www\./u.test(raw) ||
+      /\p{N}/u.test(raw)
+    ) {
+      continue;
+    }
+    const word = raw.replace(/^[^\p{L}]+|[^\p{L}+#]+$/gu, "");
+    if (
+      word.length < 2 ||
+      word.length > MAX_REDACTED_WORD_LENGTH ||
+      // Internal dots are domains or file names; other symbols are noise.
+      !/^[\p{L}][\p{L}+#'&-]*$/u.test(word)
+    ) {
+      continue;
+    }
+    kept.push(word);
+    if (kept.length === MAX_REDACTED_WORDS) {
+      break;
+    }
+  }
+  const text = kept.join(" ").slice(0, MAX_ZERO_RESULT_TEXT).trim();
+  return text || null;
 }
 
 /** Stable key for a signature: sorted lists, fixed key order. */
@@ -141,6 +206,9 @@ export function demandSignal(input: {
   /** Hashed with the day and signature, then truncated; never stored. */
   connection: string;
   day: string;
+  surface: DemandSurface;
+  /** The visitor's text; only its redacted form, only on a miss, is kept. */
+  query: string;
 }): SearchDemandSignal {
   const { filters, vocabulary } = input;
   const terms = [
@@ -175,6 +243,11 @@ export function demandSignal(input: {
     .update(`${input.day}|${input.connection}|${demandSignatureKey(signature)}`)
     .digest("hex")
     .slice(0, 4);
+  // Firestore is configured to drop undefined fields, so a hit stores none.
+  const zeroResultText =
+    input.resultCount === 0
+      ? (redactSearchText(input.query, input.vocabulary) ?? undefined)
+      : undefined;
   return {
     day: input.day,
     mode: input.mode,
@@ -182,5 +255,7 @@ export function demandSignal(input: {
     ...signature,
     resultCount: input.resultCount,
     visitorBucket,
+    surface: input.surface,
+    zeroResultText,
   };
 }

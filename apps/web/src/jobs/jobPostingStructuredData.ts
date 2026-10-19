@@ -1,5 +1,7 @@
 import { jobDeadline } from "./facts";
-import { trailingWnyPlace, usStateCode } from "./geography";
+import { isWnyLocationText, trailingWnyPlace, usStateCode } from "./geography";
+import { isUsEligible } from "./jobScope";
+import { isPlausibleJobPay } from "./payPlausibility";
 import type { EmploymentType, PublishedJob } from "./schema";
 
 /** Google's JobPosting employmentType values; unlisted types are omitted. */
@@ -72,12 +74,51 @@ function place(job: PublishedJob) {
 }
 
 /**
+ * Google: a 100% remote posting needs at least one country applicants may
+ * live in (`applicantLocationRequirements`), or a `jobLocation` country.
+ * Only a country the posting states or names; remote is never assumed to
+ * mean the US. https://developers.google.com/search/docs/appearance/structured-data/job-posting
+ * (checked 2026-10-19; page updated 2026-09-08).
+ */
+function applicantCountry(job: PublishedJob) {
+  if (isUsEligible(job.location)) {
+    return { "@type": "Country", name: "USA" } as const;
+  }
+  const country = job.location.country?.trim();
+  return country ? ({ "@type": "Country", name: country } as const) : undefined;
+}
+
+/**
+ * With an applicant country, `jobLocation` is optional. It is kept only for a
+ * WNY office the posting names; a remote role listing other cities ("New
+ * York; Chicago; Boston") is not tied to any of them. Without an applicant
+ * country, a named city is the only country source Google has.
+ */
+function remotePlace(
+  job: PublishedJob,
+  applicants: ReturnType<typeof applicantCountry>,
+) {
+  if (!locality(job)) {
+    return undefined;
+  }
+  const { original, display, city, region } = job.location;
+  const inWny = isWnyLocationText(
+    [original, display, [city, region].filter(Boolean).join(", ")]
+      .filter(Boolean)
+      .join("; "),
+  );
+  return !applicants || inWny ? place(job) : undefined;
+}
+
+/**
  * A range stays a range; a single stated bound stays a bound ("from $X" is a
  * minValue, "up to $X" a maxValue). Only min equal to max is an exact value.
  */
 function baseSalary(job: PublishedJob) {
   const pay = job.facts.pay?.value;
-  if (!pay) {
+  // Google reads baseSalary as the employer's offer; a value no rate could
+  // be ($0, a misparsed "$62–$353.20 a year") is omitted, never sent.
+  if (!pay || !isPlausibleJobPay(pay)) {
     return undefined;
   }
   const exact = pay.min !== null && pay.min === pay.max;
@@ -111,6 +152,7 @@ export function jobPostingStructuredData(
   const employer = job.employer ?? job.source.organization;
   const workMode = job.facts.workMode?.value ?? job.workMode;
   const remote = workMode === "remote";
+  const applicants = remote ? applicantCountry(job) : undefined;
   return {
     "@context": "https://schema.org",
     "@type": "JobPosting",
@@ -129,15 +171,9 @@ export function jobPostingStructuredData(
           value: job.externalId,
         }
       : undefined,
-    // A remote posting with no named city is anywhere; one with a city is
-    // tied to that place as well.
-    jobLocation: remote && !locality(job) ? undefined : place(job),
+    jobLocation: remote ? remotePlace(job, applicants) : place(job),
     jobLocationType: remote ? "TELECOMMUTE" : undefined,
-    // Only a country the posting states; remote is not assumed to mean US.
-    applicantLocationRequirements:
-      remote && job.location.country
-        ? { "@type": "Country", name: job.location.country }
-        : undefined,
+    applicantLocationRequirements: remote ? applicants : undefined,
     baseSalary: baseSalary(job),
     // Applications continue on the employer's own listing.
     directApply: false,

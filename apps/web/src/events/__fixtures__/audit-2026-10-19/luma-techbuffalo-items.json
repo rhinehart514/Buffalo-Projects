@@ -1,0 +1,68 @@
+{
+  "entries": [
+    {
+      "api_id": "calev-jI8YGgk5yxwME53",
+      "event": {
+        "api_id": "evt-WI1jnaBc3iZF4rc",
+        "name": "Buffalo Build Day",
+        "url": "8keimn1y",
+        "start_at": "2026-11-10T13:30:00.000Z",
+        "end_at": "2026-11-10T22:00:00.000Z",
+        "timezone": "America/New_York",
+        "location_type": "offline",
+        "geo_address_info": {
+          "mode": "obfuscated",
+          "city": "Buffalo",
+          "city_state": "Buffalo, NY",
+          "sublocality": "Downtown",
+          "country": "United States",
+          "country_code": "US",
+          "region": "New York",
+          "region_short": "NY"
+        },
+        "geo_address_visibility": "guests-only",
+        "coordinate": {
+          "latitude": 42.87832957969444,
+          "longitude": -78.87717778868767
+        }
+      },
+      "start_at": "2026-11-10T13:30:00.000Z"
+    },
+    {
+      "api_id": "calev-mctllpOb8Wwdfao",
+      "event": {
+        "name": "Women in Tech Meetup",
+        "url": "https://mms.thewitnetwork.com/Calendar/moreinfo.php?org_id=WITN&eventid=225576",
+        "start_at": "2026-11-12T22:30:00.000Z",
+        "timezone": "America/New_York",
+        "geo_address_info": {
+          "city": "Buffalo",
+          "type": "google",
+          "region": "New York",
+          "address": "Delaware North, Global Headquarters",
+          "country": "United States",
+          "place_id": "ChIJUW9rRE8S04kRRnDoO5bQsEE",
+          "city_state": "Buffalo, NY",
+          "description": "",
+          "sublocality": "Downtown",
+          "country_code": "US",
+          "full_address": "Delaware North, Global Headquarters, 250 Delaware Ave, Buffalo, NY 14202, USA",
+          "region_short": "NY",
+          "short_address": "250 Delaware Avenue, 250 Delaware Ave, Buffalo",
+          "place_coordinate": {
+            "latitude": 42.8911391,
+            "longitude": -78.8769609
+          },
+          "apple_maps_place_id": "I458280282335C85B",
+          "mode": "shown"
+        },
+        "coordinate": {
+          "longitude": -78.8769609,
+          "latitude": 42.8911391
+        }
+      },
+      "start_at": null
+    }
+  ],
+  "has_more": false
+}

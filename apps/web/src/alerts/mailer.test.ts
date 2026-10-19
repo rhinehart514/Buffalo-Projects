@@ -1,0 +1,61 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { configuredMailer, mailProvider, resendMailer } from "./mailer";
+
+const email = {
+  to: "reader@example.com",
+  subject: "Subject",
+  text: "Text",
+  html: "<p>Text</p>",
+  headers: { "List-Unsubscribe": "<https://example.com/u>" },
+};
+
+describe("mailProvider", () => {
+  it("prefers Resend whenever its key is set, then SMTP, then nothing", () => {
+    expect(
+      mailProvider({ RESEND_API_KEY: "re_1", SMTP_USER: "u", SMTP_PASS: "p" }),
+    ).toBe("resend");
+    expect(mailProvider({ SMTP_USER: "u", SMTP_PASS: "p" })).toBe("smtp");
+    expect(mailProvider({ SMTP_USER: "u" })).toBeNull();
+    expect(mailProvider({ RESEND_API_KEY: " " })).toBeNull();
+  });
+
+  it("has no mailer without a provider", async () => {
+    await expect(configuredMailer({})).resolves.toBeNull();
+  });
+});
+
+describe("resendMailer", () => {
+  it("posts the message and its headers to Resend's API", async () => {
+    const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+    const fetcher: typeof fetch = async (url, init) => {
+      calls.push({ url: String(url), init });
+      return new Response("{}", { status: 200 });
+    };
+    await resendMailer(
+      "re_key",
+      "Buffalo Projects <alerts@buffaloprojects.com>",
+      fetcher,
+    ).send(email);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.url).toBe("https://api.resend.com/emails");
+    expect(calls[0]?.init?.headers).toMatchObject({
+      Authorization: "Bearer re_key",
+    });
+    expect(JSON.parse(String(calls[0]?.init?.body))).toEqual({
+      from: "Buffalo Projects <alerts@buffaloprojects.com>",
+      to: ["reader@example.com"],
+      subject: "Subject",
+      text: "Text",
+      html: "<p>Text</p>",
+      headers: email.headers,
+    });
+  });
+
+  it("fails the send on an error status", async () => {
+    const fetcher = vi.fn(async () => new Response("{}", { status: 422 }));
+    await expect(resendMailer("k", "f", fetcher).send(email)).rejects.toThrow(
+      "Resend returned 422",
+    );
+  });
+});

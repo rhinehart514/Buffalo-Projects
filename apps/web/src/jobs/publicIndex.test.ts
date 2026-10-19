@@ -14,6 +14,8 @@ import {
   jobSlug,
   employerName,
   publicCityName,
+  publicLocationName,
+  REMOTE_US_LABEL,
 } from "./publicIndex";
 import type { PublishedJob } from "./publishedSnapshot";
 import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
@@ -145,6 +147,44 @@ describe("public jobs index", () => {
             display: "Austin, TX",
             city: "Austin",
             region: "TX",
+          },
+        },
+        SNAPSHOT_READ_AT,
+      ),
+    ).toBe(false);
+  });
+
+  it("lists a US-remote opening at a WNY company as Remote (US), outside every town", () => {
+    const sample = SNAPSHOT_JOBS.at(0);
+    if (!sample) {
+      throw new Error("Expected a current snapshot job");
+    }
+    const remote: PublishedJob = {
+      ...sample,
+      sourceId: "43north-jobs-43north-org-jobs",
+      workMode: "remote",
+      location: {
+        ...sample.location,
+        original: "United States - Remote",
+        display: "United States - Remote",
+        city: null,
+        region: null,
+        country: "US",
+      },
+    };
+
+    expect(isKnownPublicJob(remote, SNAPSHOT_READ_AT)).toBe(true);
+    expect(publicLocationName(remote)).toBe(REMOTE_US_LABEL);
+    expect(publicCityName(remote)).toBeNull();
+    expect(
+      isKnownPublicJob(
+        {
+          ...remote,
+          location: {
+            ...remote.location,
+            original: "Pakistan - Remote",
+            display: "Pakistan - Remote",
+            country: "PK",
           },
         },
         SNAPSHOT_READ_AT,

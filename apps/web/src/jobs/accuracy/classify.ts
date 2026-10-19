@@ -1,10 +1,12 @@
 import { canonicalTitle } from "../normalize";
+import { isPlausibleJobPay } from "../payPlausibility";
 import type {
   EmploymentType,
   JobPay,
   NormalizedLocation,
   PublishedJob,
 } from "../schema";
+import { employerStatedPay } from "../trust";
 
 import type { AccuracyField, FieldError, JobAuditResult } from "./schema";
 import { calendarDay, type SourceObservation } from "./sourceRead";
@@ -19,8 +21,13 @@ export interface ShownJob {
   location: NormalizedLocation;
   employmentType: EmploymentType;
   postedAt: string | null;
-  /** The pay the job page shows. */
+  /** The structured pay the listing holds (the page and Google read it). */
   pay: JobPay | null;
+  /**
+   * The pay text the job page shows, which may be the employer's own words
+   * when the posted pay is not a rate; null for "Pay not posted by employer".
+   */
+  payText: string | null;
   hasDescription: boolean;
 }
 
@@ -39,6 +46,7 @@ export function shownJob(
     employmentType: job.employmentType,
     postedAt: job.postedAt,
     pay: job.facts.pay?.value ?? null,
+    payText: employerStatedPay(job),
     hasDescription:
       publishedDescriptionIds.has(jobId) || Boolean(job.description?.trim()),
   };
@@ -104,19 +112,49 @@ function stated(amounts: readonly number[], value: number): boolean {
   );
 }
 
+/** Dollar amounts in pay text as shown: "$4,500 per 3 credit hour course" is 4500. */
+function shownAmounts(text: string): number[] {
+  return [...text.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/gu)].map((match) =>
+    Number((match[1] ?? "").replaceAll(",", "")),
+  );
+}
+
 function payErrors(
   shown: JobPay | null,
+  shownText: string | null,
   amounts: readonly number[] | null,
 ): FieldError[] {
+  // A rate no employer posts ($0, "$62–$353.20 a year") is wrong whatever
+  // the source says, and Google would read it.
+  if (shown !== null && !isPlausibleJobPay(shown)) {
+    return [
+      {
+        type: "pay-wrong",
+        shown: payText(shown),
+        source: "not a plausible rate",
+      },
+    ];
+  }
   if (amounts === null) {
     return [];
   }
   const statedText =
     amounts.length > 0 ? amounts.map(money).join(", ") : "no pay stated";
   if (shown === null) {
-    return amounts.length > 0
-      ? [{ type: "pay-missing", shown: "no pay shown", source: statedText }]
-      : [];
+    if (amounts.length === 0) {
+      return [];
+    }
+    if (shownText === null) {
+      return [
+        { type: "pay-missing", shown: "no pay shown", source: statedText },
+      ];
+    }
+    // Pay shown in the employer's words: every amount the source states
+    // must be in it.
+    const words = shownAmounts(shownText);
+    return amounts.every((amount) => stated(words, amount))
+      ? []
+      : [{ type: "pay-wrong", shown: shownText, source: statedText }];
   }
   const values = [shown.min, shown.max].filter(
     (value): value is number => value !== null,
@@ -217,7 +255,7 @@ export function classifyJob(
   }
   if (source.payAmounts !== null) {
     checked.push("pay");
-    errors.push(...payErrors(job.pay, source.payAmounts));
+    errors.push(...payErrors(job.pay, job.payText, source.payAmounts));
   }
   if (source.descriptionChars !== null) {
     checked.push("description");

@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { z } from "zod";
 
 import { GET } from "./route";
 
 import { DEMAND_REPORT_PATH } from "@/demand/aggregate";
-import type { DemandReport } from "@/demand/contracts";
+import type { DemandReportSchema } from "@/demand/contracts";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 
 const url = "https://buffaloprojects.com/api/admin/search-demand";
@@ -12,7 +13,7 @@ const request = (authenticated = false) =>
     headers: authenticated ? { Authorization: "Bearer admin-token" } : {},
   });
 
-const report: DemandReport = {
+const report: z.input<typeof DemandReportSchema> = {
   generatedAt: "2026-09-25T12:00:00.000Z",
   since: "2026-09-24",
   until: "2026-09-25",
@@ -30,7 +31,7 @@ function admin() {
   });
 }
 
-function reportSnapshot(data: () => DemandReport | null) {
+function reportSnapshot(data: () => z.input<typeof DemandReportSchema> | null) {
   const doc = vi.fn(() => ({ get: async () => ({ data }) }));
   Object.defineProperty(adminDb, "doc", { configurable: true, value: doc });
   return doc;
@@ -55,7 +56,11 @@ describe("GET /api/admin/search-demand", () => {
     const response = await GET(request(true));
     expect(response.status).toBe(200);
     expect(doc).toHaveBeenCalledWith(DEMAND_REPORT_PATH);
-    await expect(response.json()).resolves.toEqual({ ok: true, data: report });
+    // A report written before zero-result text existed still reads, with none.
+    await expect(response.json()).resolves.toEqual({
+      ok: true,
+      data: { ...report, zeroResultQueries: [] },
+    });
   });
 
   it("treats an invalid report as unavailable data", async () => {

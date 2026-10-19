@@ -1,4 +1,5 @@
 import { isTechOccupation, majorGroup, socCode } from "./occupations";
+import { isPlausiblePay } from "./payPlausibility";
 import {
   PAY_PERIODS,
   UNSTATED,
@@ -32,7 +33,10 @@ function isPayPeriod(value: string): value is JobPay["period"] {
   return (PAY_PERIODS as readonly string[]).includes(value);
 }
 
-/** Disclosed structured pay; an estimate or a period without a scale is not pay. */
+/**
+ * Disclosed structured pay. An estimate, a period without a scale, and an
+ * amount no rate could be ($0, "$62–$353.20 a year") are not pay.
+ */
 export function sourceFieldPay(
   compensation: Pick<
     Compensation,
@@ -44,7 +48,8 @@ export function sourceFieldPay(
     compensation.provenance === "estimated" ||
     (compensation.min === null && compensation.max === null) ||
     compensation.currency === null ||
-    !isPayPeriod(compensation.period)
+    !isPayPeriod(compensation.period) ||
+    !isPlausiblePay(compensation.min, compensation.max, compensation.period)
   ) {
     return null;
   }

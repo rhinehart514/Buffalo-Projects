@@ -97,10 +97,10 @@ const records = [
 
 /** Jev's same-event probability for each pair of names. */
 const SAME: { names: [string, string]; probability: number }[] = [
+  // Never asked: same date, start time, and street, so code merges them.
   { names: [curatedClinic.name, wnylc.name], probability: 0.97 },
-  { names: [curatedClinic.name, pageClinic.name], probability: 0.95 },
   // In the band: listed for a person, not merged.
-  { names: [pageClinic.name, wnylc.name], probability: 0.7 },
+  { names: [curatedClinic.name, pageClinic.name], probability: 0.7 },
   { names: [curatedIbm.name, ubIbm.name], probability: 0.94 },
   { names: [curatedIbm.name, ubHospital.name], probability: 0.03 },
 ];
@@ -128,12 +128,11 @@ describe("duplicate candidates", () => {
       expect.arrayContaining([
         [curatedClinic.id, wnylc.id],
         [curatedClinic.id, pageClinic.id],
-        [pageClinic.id, wnylc.id],
         [curatedIbm.id, ubIbm.id],
         [curatedIbm.id, ubHospital.id],
       ]),
     );
-    expect(pairs).toHaveLength(5);
+    expect(pairs).toHaveLength(4);
   });
 
   it("never proposes events whose start times disagree", () => {
@@ -155,13 +154,14 @@ describe("duplicate judge", () => {
     expect(merged.map((event) => event.id)).toEqual([
       curatedClinic.id,
       curatedIbm.id,
+      pageClinic.id,
       ubHospital.id,
     ]);
     // The host's own calendar owns the facts; the curated row lends its id
     // (public URLs stay put) and its reviewed host.
     expect(merged[0]).toMatchObject({
       name: "Small Business Legal Clinic",
-      venue: "WEDI",
+      venue: "WEDI, 1432 Niagara Street, Buffalo, NY 14213",
       feedId: "squarespace-wnylc",
       host: "Western New York Law Center and WEDI",
     });
@@ -170,21 +170,20 @@ describe("duplicate judge", () => {
       feedId: "ub-calendar",
     });
     expect(
-      report.merges.map(({ winner, loser, publishedAs }) => [
+      report.merges.map(({ winner, loser, publishedAs, basis }) => [
         winner.id,
         loser.id,
         publishedAs,
+        basis,
       ]),
     ).toEqual([
-      [ubIbm.id, curatedIbm.id, curatedIbm.id],
-      [wnylc.id, curatedClinic.id, curatedClinic.id],
-      // The page record joins the cluster through the curated row's pair.
-      [curatedClinic.id, pageClinic.id, curatedClinic.id],
+      [wnylc.id, curatedClinic.id, curatedClinic.id, "same-time-and-place"],
+      [ubIbm.id, curatedIbm.id, curatedIbm.id, "jev"],
     ]);
     expect(report.unsure).toEqual([
       {
-        left: pageClinic.id,
-        right: wnylc.id,
+        left: curatedClinic.id,
+        right: pageClinic.id,
         score: expect.any(Number),
         probability: 0.7,
       },
@@ -192,7 +191,7 @@ describe("duplicate judge", () => {
     expect(report.judgedDifferent).toBe(1);
   });
 
-  it("leaves every pair unmerged and pending when Jev is unavailable", async () => {
+  it("leaves judged pairs pending when Jev is unavailable, but still merges same time and place", async () => {
     const { records: kept, report } = await dedupeEvents({
       records,
       feeds: EVENT_FEEDS,
@@ -201,8 +200,17 @@ describe("duplicate judge", () => {
       run: null,
     });
 
-    expect(kept).toEqual(records);
-    expect(report).toMatchObject({ candidatePairs: 5, pending: 5, merges: [] });
+    expect(kept.map((event) => event.id)).toEqual(
+      records.filter((event) => event !== wnylc).map((event) => event.id),
+    );
+    expect(report).toMatchObject({ candidatePairs: 3, pending: 3 });
+    expect(report.merges).toEqual([
+      expect.objectContaining({
+        winner: { id: wnylc.id, feedId: "squarespace-wnylc" },
+        loser: { id: curatedClinic.id, feedId: null },
+        basis: "same-time-and-place",
+      }),
+    ]);
   });
 
   it("compares typed identity fields, never ids or sources", () => {

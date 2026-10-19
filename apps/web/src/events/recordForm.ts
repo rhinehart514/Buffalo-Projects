@@ -18,8 +18,8 @@ export const ADMIN_EVENT_FIXED = {
 
 type FixedField = keyof typeof ADMIN_EVENT_FIXED;
 
-/** Set only by the refresh from Jev decisions, never by a person. */
-const SYSTEM_FIELDS = ["relevance", "builderFit"] as const;
+/** Set only by the refresh (Jev decisions, source reads), never by a person. */
+const SYSTEM_FIELDS = ["relevance", "builderFit", "sourceCheckedAt"] as const;
 
 /** Validation for admin events, shared by the browser form and the API. */
 export const AdminEventRecordSchema = EventSourceRecordSchema.refine(

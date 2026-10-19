@@ -5,7 +5,7 @@ import { jobKey } from "./jobs";
 import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
 import { mayCarryEstimatedPay, samePay } from "@/jobs/estimatedPay";
 import { sourceFieldPay } from "@/jobs/facts";
-import { hasRegionalEvidence } from "@/jobs/geography";
+import { countsInWnyLaborMarket } from "@/jobs/jobScope";
 import {
   CompensationSchema,
   JobPaySchema,
@@ -32,7 +32,10 @@ const JobHistoryRecordSchema = z.object({
   /** The normalized employer name postings are grouped by. */
   canonicalEmployer: z.string().nullable(),
   title: z.string().nullable(),
-  /** Placed in Western New York by the public index's rule (`hasRegionalEvidence`). */
+  /**
+   * Counted in WNY labor-market figures (`countsInWnyLaborMarket`): false for
+   * US-remote openings at WNY companies, which are listed but reported apart.
+   */
   regional: z.boolean(),
   sector: z.string(),
   workMode: z.string(),
@@ -79,6 +82,7 @@ export const JobHistorySnapshotSchema = z.object({
         display: z.string().nullable(),
         city: z.string().nullable(),
         region: z.string().nullable(),
+        country: z.string().nullable().optional(),
       }),
       sector: z.string(),
       workMode: z.string(),
@@ -133,7 +137,7 @@ function observe(
     employer: job.employer,
     canonicalEmployer: job.canonicalEmployer,
     title: job.title,
-    regional: hasRegionalEvidence(job.sourceId, job.location),
+    regional: countsInWnyLaborMarket(job),
     sector: job.sector,
     workMode:
       job.workMode === "unknown"

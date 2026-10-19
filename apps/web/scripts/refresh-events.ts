@@ -13,6 +13,13 @@
  * registry needs FIREBASE_SERVICE_ACCOUNT_BASE64; without it (or if the read
  * fails) the run keeps every previously published registry record.
  *
+ * Past the calendar exports, the run reads each Meetup event page for its
+ * venue, each Luma calendar's item list for location type and address, and
+ * every upcoming or recurring hand-curated row's cited page (see
+ * src/events/curatedCheck.ts). Page reads go one at a time per host, 1.5s
+ * apart, and are cached in .cache/event-source-pages.json for 20 hours.
+ * EVENTS_SOURCE_PAGES=off skips all three.
+ *
  *   pnpm events:refresh            write the artifact and report
  *   pnpm events:refresh --dry-run  write only the report
  */
@@ -22,6 +29,14 @@ import { fileURLToPath } from "node:url";
 
 import { scoreBuilderFit } from "../src/events/builderFit";
 import { parseCuratedEvents } from "../src/events/curated";
+import {
+  applyCuratedChecks,
+  checkCuratedRecord,
+  curatedRowsToCheck,
+  decideCuratedActions,
+  groupListings,
+  type CuratedCheck,
+} from "../src/events/curatedCheck";
 import { dedupeEvents } from "../src/events/dedupe";
 import {
   EVENT_FEEDS,
@@ -43,6 +58,12 @@ import {
   classifyFeedRelevance,
   type AwaitingReview,
 } from "../src/events/relevance";
+import {
+  emptyMeetupVenueStats,
+  type MeetupVenueStats,
+} from "../src/events/meetupVenues";
+import { sourcePageReader } from "../src/events/sourcePage";
+import { fileSourcePageCache } from "../src/events/sourcePageFileCache";
 import { readEventFeed } from "../src/events/sourceReader";
 import { createEventSourceStore } from "../src/events/sourceStore";
 import {
@@ -54,6 +75,7 @@ import {
   addJevStats,
   emptyJevStats,
   jevRunner,
+  mapLimited,
   type JevRunner,
   type JevStats,
 } from "../src/services/jev";
@@ -67,6 +89,18 @@ const reportPath = join(appRoot, "artifacts", "events-refresh-report.json");
 const extractionCache = fileExtractionCache(
   join(appRoot, ".cache", "extractions"),
 );
+const sourcePagesEnabled = process.env.EVENTS_SOURCE_PAGES !== "off";
+const sourcePageCache = fileSourcePageCache(
+  join(appRoot, ".cache", "event-source-pages.json"),
+);
+/** Network page reads per run; the rest wait for the next run's cache misses. */
+const MAX_SOURCE_PAGE_READS = 250;
+const sourcePages = sourcePageReader({
+  userAgent:
+    "BuffaloProjectsEventsCollector/1.0 (+https://buffaloprojects.com/methodology/jobs-and-events)",
+  cache: sourcePageCache,
+  maxReads: MAX_SOURCE_PAGE_READS,
+});
 
 /** TypeSafe's list price for Jev, input and output alike. */
 const JEV_USD_PER_MILLION_TOKENS = 0.04;
@@ -136,6 +170,8 @@ interface Stats {
   pageEvents: JevStats;
   relevance: JevStats;
   quotes: JevStats;
+  meetupVenues: MeetupVenueStats;
+  lumaFailures: string[];
 }
 
 async function attemptFeed(
@@ -151,6 +187,13 @@ async function attemptFeed(
       run: jev,
       cache: extractionCache,
       stats: stats.pageEvents,
+      enrich: sourcePagesEnabled
+        ? {
+            pages: sourcePages,
+            meetup: stats.meetupVenues,
+            lumaFailures: stats.lumaFailures,
+          }
+        : undefined,
     });
     // Publishing the decided blocks alone would silently drop the rest.
     if (page && page.pending > 0) {
@@ -195,6 +238,68 @@ async function attemptFeed(
   }
 }
 
+interface CuratedRecheck {
+  records: EventSourceRecord[];
+  status: "read" | "skipped";
+  checked: number;
+  read: number;
+  gone: number;
+  failed: number;
+  hidden: number;
+  /** Every row with a flag, for the triage output. */
+  flagged: CuratedCheck[];
+}
+
+/**
+ * Re-reads the cited page of every upcoming or recurring curated row still
+ * unclaimed by a feed, hides confirmed removals, and returns the flags.
+ */
+async function recheckCurated(input: {
+  records: EventSourceRecord[];
+  previous: readonly EventSourceRecord[];
+  feeds: readonly EventFeed[];
+  runs: Parameters<typeof groupListings>[1];
+  attempts: readonly FeedAttempt[];
+  today: string;
+}): Promise<CuratedRecheck> {
+  const empty = {
+    checked: 0,
+    read: 0,
+    gone: 0,
+    failed: 0,
+    hidden: 0,
+    flagged: [],
+  };
+  if (!sourcePagesEnabled) {
+    return { records: input.records, status: "skipped", ...empty };
+  }
+  const recordsByFeed = new Map(
+    input.attempts.flatMap((attempt) =>
+      attempt.outcome.ok
+        ? [[attempt.feed.id, attempt.outcome.result.records] as const]
+        : [],
+    ),
+  );
+  const groups = groupListings(input.feeds, input.runs, recordsByFeed);
+  const rows = curatedRowsToCheck(input.records, input.today);
+  const reads = await mapLimited(rows, 6, (row) => sourcePages(row.sourceUrl));
+  const checks = decideCuratedActions(
+    rows.map((row, index) =>
+      checkCuratedRecord(row, reads[index]!, { today: input.today, groups }),
+    ),
+  );
+  return {
+    records: applyCuratedChecks(input.records, checks, input.previous),
+    status: "read",
+    checked: checks.length,
+    read: checks.filter((check) => check.outcome === "read").length,
+    gone: checks.filter((check) => check.outcome === "gone").length,
+    failed: checks.filter((check) => check.outcome === "failed").length,
+    hidden: checks.filter((check) => check.action === "hidden").length,
+    flagged: checks.filter((check) => check.flags.length > 0),
+  };
+}
+
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
   const now = new Date();
@@ -222,6 +327,8 @@ async function main(): Promise<void> {
     pageEvents: emptyJevStats(),
     relevance: emptyJevStats(),
     quotes: emptyJevStats(),
+    meetupVenues: emptyMeetupVenueStats(),
+    lumaFailures: [],
   };
   const dedupeStats = emptyJevStats();
   const builderFitStats = emptyJevStats();
@@ -231,6 +338,15 @@ async function main(): Promise<void> {
   );
   const merged = mergeEventRecords({ curated, attempts, previous });
   const { runs } = merged;
+  const curatedChecks = await recheckCurated({
+    records: merged.records,
+    previous,
+    feeds,
+    runs,
+    attempts,
+    today: localDate(now),
+  });
+  merged.records = curatedChecks.records;
   const retained =
     registry.status === "read"
       ? []
@@ -310,8 +426,26 @@ async function main(): Promise<void> {
     awaitingReview: Object.fromEntries(awaitingReview),
     builderFitUnscored: unscored,
     dedupe,
+    sourcePages: {
+      enabled: sourcePagesEnabled,
+      networkReads: sourcePages.reads(),
+      meetupVenues: stats.meetupVenues,
+      lumaFailures: stats.lumaFailures,
+    },
+    curatedChecks: {
+      status: curatedChecks.status,
+      checked: curatedChecks.checked,
+      read: curatedChecks.read,
+      gone: curatedChecks.gone,
+      failed: curatedChecks.failed,
+      hidden: curatedChecks.hidden,
+      flagged: curatedChecks.flagged,
+    },
     feedRuns: runs,
   });
+  if (sourcePagesEnabled) {
+    sourcePageCache.save(now);
+  }
   if (!dryRun) {
     atomicJsonWrite(artifactPath, artifact);
   }
@@ -327,7 +461,14 @@ async function main(): Promise<void> {
     );
   }
   console.log(
-    `dedupe: ${dedupe.candidatePairs} candidate pairs, ${dedupe.merges.length} merged, ${dedupe.unsure.length} unsure, ${dedupe.judgedDifferent} different, ${dedupe.pending} undecided`,
+    `dedupe: ${dedupe.merges.filter((merge) => merge.basis === "same-time-and-place").length} merged by same time and place; ${dedupe.candidatePairs} candidate pairs, ${dedupe.merges.filter((merge) => merge.basis === "jev").length} merged by Jev, ${dedupe.unsure.length} unsure, ${dedupe.judgedDifferent} different, ${dedupe.pending} undecided`,
+  );
+  const venues = stats.meetupVenues;
+  console.log(
+    `source pages: ${sourcePages.reads()} fetched; Meetup venues ${venues.filled} filled, ${venues.unavailable} "Venue on Meetup", ${venues.cancelled} cancelled; Luma item lists ${stats.lumaFailures.length ? `failed for ${stats.lumaFailures.join("; ")}` : "read"}`,
+  );
+  console.log(
+    `curated re-check ${curatedChecks.status}: ${curatedChecks.checked} rows, ${curatedChecks.read} read, ${curatedChecks.gone} gone, ${curatedChecks.failed} unreadable, ${curatedChecks.hidden} hidden, ${curatedChecks.flagged.length} flagged`,
   );
   console.log(
     `jev: ${jevTotal.calls} calls, ${jevTotal.cacheHits} cache hits, ${jevTotal.inputTokens + jevTotal.outputTokens} tokens, p50 ${percentile(jevLatenciesMs, 0.5) ?? "-"}ms p95 ${percentile(jevLatenciesMs, 0.95) ?? "-"}ms, ~$${jevCost(jevTotal).toFixed(4)}; ${unscored} records without a builder-fit score`,

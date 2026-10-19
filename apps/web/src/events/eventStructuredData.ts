@@ -17,7 +17,8 @@ const CITY_LINE = /^(?!(?:suite|room|floor|unit)\b)[A-Za-z][A-Za-z .'-]*$/iu;
 const RESTRICTED_ACCESS =
   /\b(?:invite[- ]only|invitation[- ]only|by invitation|members?[- ]only|member networking|private|closed to the public|accepted (?:founders|teams|participants|startups))\b/iu;
 /** A place the host keeps undisclosed is not a location a searcher can use. */
-const UNDISCLOSED_VENUE = /shared with registered participants|\bTB[AD]\b/iu;
+const UNDISCLOSED_VENUE =
+  /shared with registered participants|\bTB[AD]\b|^Venue on (?:Meetup|Luma)$/iu;
 
 export interface EventStructuredDataInput {
   readonly pageUrl: string;

@@ -14,7 +14,7 @@ const SECTIONS = [
   },
   {
     heading: "How we use it",
-    body: "We use cohort form answers only to plan sessions and send session updates. Map search text may be processed to interpret what you want to find or make. To learn what people look for and cannot find, we keep a typed reading of each Map search (its categories plus any of your words that already appear on the site; never the full text you typed, your IP address, or a cookie) for 30 days; a Global Privacy Control or Do Not Track signal turns this off. If you save a search or turn on alerts, we store the search and your alert choices with your account and email you new matches; every alert email has a one-click unsubscribe link. Existing account data continues to support the account features its owner chose to use.",
+    body: "We use cohort form answers only to plan sessions and send session updates. Map search text may be processed to interpret what you want to find or make. To learn what people look for and cannot find, we keep a typed reading of each Map search, whether you press Enter or just type and pause (its categories plus any of your words that already appear on the site; never your IP address or a cookie), for 30 days. When a search finds nothing, we also keep its words with every number, email address, link, and @handle removed, so we can see what is missing; we never keep the full text of a search that found results. A Global Privacy Control or Do Not Track signal, or declining analytics on this site, turns this off. When you follow a listing's apply or source link, we add one to that listing's daily click total; to count each visitor once, our rate limiter briefly keeps a one-way keyed hash of your connection, never the address itself. If you save a search or turn on alerts, we store the search and your alert choices with your account and email you new matches; every alert email has a one-click unsubscribe link. Existing account data continues to support the account features its owner chose to use.",
   },
   {
     heading: "What is public",
@@ -38,8 +38,8 @@ export default function PrivacyPage() {
   return (
     <PublicLegalPage
       title="Privacy Policy"
-      updatedAt="2026-08-30"
-      updatedLabel="August 30, 2026"
+      updatedAt="2026-10-19"
+      updatedLabel="October 19, 2026"
       sections={SECTIONS}
     />
   );

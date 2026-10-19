@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
 
+import { OPEN_COHORT_INTEREST } from "../src/incubator/openCohort";
+
 const cohortInterestSubmissionSchema = z
   .object({ exploration: z.string().optional() })
   .passthrough();
@@ -28,8 +30,10 @@ test.describe("Buffalo Projects public journey", () => {
     await expect(
       page.getByText("469 Franklin Makerspace", { exact: false }).first(),
     ).toBeVisible();
+    // The meeting fact comes from the same source the page renders, so a
+    // schedule change updates both instead of stranding a hardcoded date.
     await expect(
-      page.getByText(/Cohorts start October 13, 2026/).first(),
+      page.getByText(OPEN_COHORT_INTEREST.planningWindow).first(),
     ).toBeVisible();
     await expect(
       page.getByText("No selling.", { exact: false }).first(),
@@ -46,7 +50,7 @@ test.describe("Buffalo Projects public journey", () => {
         name: "About the planned cohorts.",
       }),
     ).toBeVisible();
-    await expect(page.getByText("Are meetings scheduled yet?")).toBeVisible();
+    await expect(page.getByText("When do cohorts meet?")).toBeVisible();
     expect(
       await page.locator('script[type="application/ld+json"]').textContent(),
     ).toContain("FAQPage");
@@ -202,7 +206,7 @@ test.describe("Buffalo Projects public journey", () => {
       .filter({ hasText: "What are the cohorts?" });
     await disclosure.locator("summary").click();
     await expect(
-      disclosure.getByText(/Planned in-person groups/),
+      disclosure.getByText(/Weekly in-person groups at 469 Franklin/),
     ).toBeVisible();
   });
 });

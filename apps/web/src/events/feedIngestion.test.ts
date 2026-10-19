@@ -109,7 +109,7 @@ describe("calendar feed ingestion", () => {
     ]);
   });
 
-  it("reads Meetup's TZID times and treats a missing location as unknown", () => {
+  it("reads Meetup's TZID times and says where an unstated venue is stated", () => {
     const result = parseIcsFeed(
       fixture("meetup.ics"),
       feed("meetup-buffalo-code-coffee"),
@@ -119,7 +119,7 @@ describe("calendar feed ingestion", () => {
     expect(result.records).toEqual([
       expect.objectContaining({
         dateOrCadence: "2026-10-04 12:00 PM to 3:00 PM",
-        venue: "",
+        venue: "Venue on Meetup",
         sourceUrl:
           "https://www.meetup.com/buffalo-code-coffee/events/316186788/",
       }),
@@ -191,7 +191,7 @@ describe("broad calendar readers", () => {
     expect(result.records[2]).toMatchObject({
       id: "small-business-legal-clinic-2026-10-06",
       dateOrCadence: "2026-10-06 12:00 PM to 2:00 PM",
-      venue: "WEDI",
+      venue: "WEDI, 1432 Niagara Street, Buffalo, NY 14213",
       host: "Western New York Law Center",
       sourceUrl: expect.stringMatching(
         /^https:\/\/www\.wnylc\.com\/news-events\//,

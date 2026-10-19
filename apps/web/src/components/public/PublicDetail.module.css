@@ -275,6 +275,44 @@
   color: var(--bp-signal-ink);
   text-decoration: underline;
 }
+.skillsLead {
+  margin: 0 0 16px;
+  color: var(--bp-text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.skillGroup + .skillGroup {
+  margin-top: 24px;
+}
+.skillGroup h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.skillGroup ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skillGroup li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bp-border-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.skillGroup blockquote {
+  margin: 0;
+  color: var(--bp-text-muted);
+}
+.attribution {
+  margin-top: 24px;
+  color: var(--bp-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
 .back:focus-visible,
 .primary:focus-visible,
 .secondary:focus-visible,

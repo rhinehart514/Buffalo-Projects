@@ -1,3 +1,5 @@
+import { isEmployerWording } from "@/queries/jobListingPresentation";
+
 const AMOUNT = /\$\s?(\d[\d,]*(?:\.\d+)?)(\s?[kK])?/g;
 
 function amount(value: number, thousands: boolean): string {
@@ -14,6 +16,10 @@ function amount(value: number, thousands: boolean): string {
  * Anything it can't read confidently is returned as published.
  */
 export function compactPay(pay: string): string {
+  // Not a rate: "$4,500 per 3 credit hour course" must not become "$4.5K/hr".
+  if (isEmployerWording(pay)) {
+    return pay;
+  }
   const values = [...pay.matchAll(AMOUNT)].map((match) => {
     const number = Number((match[1] ?? "").replaceAll(",", ""));
     return match[2] ? number * 1000 : number;

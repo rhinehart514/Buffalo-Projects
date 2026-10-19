@@ -54,6 +54,7 @@ import { useMapSearch } from "./useMapSearch";
 import { usePublicMapUrl } from "./usePublicMapUrl";
 import { useRecentSearches } from "./useRecentSearches";
 import { useSavedMapItems } from "./useSavedMapItems";
+import { useSearchDemandBeacon } from "./useSearchDemandBeacon";
 import { publicMapItemLayers, readPublicMapView } from "./view";
 
 import { SaveSearchButton } from "@/alerts/SaveSearchButton";
@@ -1273,6 +1274,9 @@ export function PublicMapShell({
   );
   const askedThis =
     search.state.status !== "idle" && search.state.query === query.trim();
+  // Typing filters the board without asking; report what settles in the box
+  // so search demand sees it. An Ask records itself.
+  useSearchDemandBeacon(query, layers, askedThis || savedOnly);
   const suggestionsOpen =
     composerFocused &&
     !suggestionsDismissed &&

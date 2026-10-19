@@ -1,7 +1,9 @@
 import ICAL from "ical.js";
+import { z } from "zod";
 
 import type { EventFeed } from "./feeds";
 import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
+import { isVenueUnknown, VENUE_ON_LUMA, VENUE_ON_MEETUP } from "./venues";
 
 import { isWnyLocationText } from "@/jobs/geography";
 
@@ -63,21 +65,90 @@ export function localDate(date: Date): string {
   return dateFormat.format(date);
 }
 
-/** Matches the curated CSV phrasing: "2026-09-29 4:30 PM to 6:00 PM". */
+const DAY_MS = 86_400_000;
+
+/** Minutes past midnight on the Buffalo wall clock. */
+export function localWallMinutes(date: Date): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: EVENT_TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const value = (type: string) =>
+    Number(parts.find((part) => part.type === type)?.value ?? "0");
+  return value("hour") * 60 + value("minute");
+}
+
+/**
+ * True when an end on a later calendar day is a separate day of the event,
+ * not a late night: "7 PM to 1 AM" stays one evening, while a 48-hour game
+ * jam or a 9 AM to 5 PM two-day summit is a date range.
+ */
+function spansDays(
+  startDate: string,
+  endDate: string,
+  durationMs: number,
+  startMinutes: number,
+  endMinutes: number,
+): boolean {
+  if (endDate <= startDate) {
+    return false;
+  }
+  return durationMs >= DAY_MS || endMinutes > startMinutes;
+}
+
+/**
+ * Matches the curated CSV phrasing: "2026-09-29 4:30 PM to 6:00 PM", or
+ * "2026-10-23 7:00 PM to 2026-10-25 7:00 PM" when the event runs for days.
+ */
 export function localDateTimeRange(start: Date, end: Date | null): string {
-  const range = end
-    ? `${timeFormat.format(start)} to ${timeFormat.format(end)}`
-    : timeFormat.format(start);
-  return `${localDate(start)} ${range}`;
+  if (!end) {
+    return `${localDate(start)} ${timeFormat.format(start)}`;
+  }
+  const startDate = localDate(start);
+  const endDate = localDate(end);
+  if (
+    spansDays(
+      startDate,
+      endDate,
+      end.getTime() - start.getTime(),
+      localWallMinutes(start),
+      localWallMinutes(end),
+    )
+  ) {
+    return `${startDate} ${timeFormat.format(start)} to ${endDate} ${timeFormat.format(end)}`;
+  }
+  return `${startDate} ${timeFormat.format(start)} to ${timeFormat.format(end)}`;
 }
 
 function dateOrCadence(start: ICAL.Time, end: ICAL.Time | null): string {
   if (start.isDate) {
+    // DTEND of an all-day event is exclusive: 20261023/20261026 is the 23rd-25th.
+    if (end?.isDate) {
+      const last = end.clone();
+      last.adjust(-1, 0, 0, 0);
+      const startDate = icalWallDate(start);
+      const lastDate = icalWallDate(last);
+      return lastDate > startDate ? `${startDate} to ${lastDate}` : startDate;
+    }
     return icalWallDate(start);
   }
   if (start.zone?.tzid === "floating") {
     const startLabel = `${icalWallDate(start)} ${icalWallTime(start)}`;
-    return end ? `${startLabel} to ${icalWallTime(end)}` : startLabel;
+    if (!end) {
+      return startLabel;
+    }
+    const multiDay = spansDays(
+      icalWallDate(start),
+      icalWallDate(end),
+      (end.toUnixTime() - start.toUnixTime()) * 1000,
+      start.hour * 60 + start.minute,
+      end.hour * 60 + end.minute,
+    );
+    return multiDay
+      ? `${startLabel} to ${icalWallDate(end)} ${icalWallTime(end)}`
+      : `${startLabel} to ${icalWallTime(end)}`;
   }
   return localDateTimeRange(start.toJSDate(), end?.toJSDate() ?? null);
 }
@@ -152,10 +223,85 @@ export function isOnline(location: string): boolean {
   );
 }
 
+/** A location the platform itself stated, read from outside the ICS file. */
+export interface StatedLocation {
+  online: boolean;
+  /** "Online", a place, or a placeholder naming where the venue is stated. */
+  venue: string;
+}
+
+export interface IcsParseOptions {
+  /** Luma's own location type and address, by event id (the UID before "@"). */
+  locations?: ReadonlyMap<string, StatedLocation>;
+}
+
+export function isMeetupFeed(feed: EventFeed): boolean {
+  return feed.allowedHosts.some((host) => /(^|\.)meetup\.com$/.test(host));
+}
+
+export function isLumaFeed(feed: EventFeed): boolean {
+  return feed.allowedHosts.some((host) =>
+    /(^|\.)(lu\.ma|luma\.com)$/.test(host),
+  );
+}
+
+/** Western New York, generously: Erie, Niagara, and the surrounding counties. */
+export function isWnyCoordinate(latitude: number, longitude: number): boolean {
+  return (
+    latitude >= 41.95 &&
+    latitude <= 43.45 &&
+    longitude >= -79.8 &&
+    longitude <= -77.6
+  );
+}
+
+const GeoSchema = z.union([
+  z.array(z.coerce.number()),
+  z.string().transform((text) => text.split(/[;,]/).map(Number)),
+]);
+
+function geoOf(component: ICAL.Component): [number, number] | null {
+  // ical.js returns GEO as [lat, lon]; a raw value is "lat;lon".
+  const parsed = GeoSchema.safeParse(component.getFirstPropertyValue("geo"));
+  const pair = parsed.success ? parsed.data : [];
+  const [latitude, longitude] = pair;
+  return pair.length === 2 &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude)
+    ? [latitude!, longitude!]
+    : null;
+}
+
+/**
+ * Where an ICS event happens. A link in LOCATION means online only when the
+ * entry has no coordinates: Luma writes its own event URL into LOCATION for
+ * in-person events whose address is hidden, and still sends GEO.
+ */
+function icsLocation(
+  component: ICAL.Component,
+  location: string,
+  feed: EventFeed,
+  stated: StatedLocation | undefined,
+): StatedLocation & { geo: [number, number] | null } {
+  const geo = geoOf(component);
+  if (stated) {
+    return { ...stated, geo };
+  }
+  if (/^https?:\/\//i.test(location) && geo) {
+    return { online: false, venue: isLumaFeed(feed) ? VENUE_ON_LUMA : "", geo };
+  }
+  if (!location && isMeetupFeed(feed)) {
+    return { online: false, venue: VENUE_ON_MEETUP, geo };
+  }
+  const online = isOnline(location);
+  return { online, venue: online ? "Online" : location, geo };
+}
+
 export function parseIcsFeed(
   text: string,
   feed: EventFeed,
   now: Date,
+  options: IcsParseOptions = {},
 ): FeedParseResult {
   const calendar = ICAL.Component.fromString(text);
   for (const zone of calendar.getAllSubcomponents("vtimezone")) {
@@ -195,13 +341,18 @@ export function parseIcsFeed(
       continue;
     }
     const location = (event.location ?? "").trim();
-    const online = isOnline(location);
-    if (
-      feed.scope === "wny-or-online" &&
-      location &&
-      !online &&
-      !isWnyLocationText(location)
-    ) {
+    const uid = (event.uid ?? "").split("@")[0] ?? "";
+    const place = icsLocation(
+      component,
+      location,
+      feed,
+      options.locations?.get(uid),
+    );
+    const outOfScope = isVenueUnknown(place.venue)
+      ? Boolean(place.geo && !isWnyCoordinate(...place.geo))
+      : !isWnyLocationText(place.venue) &&
+        !(place.geo && isWnyCoordinate(...place.geo));
+    if (feed.scope === "wny-or-online" && !place.online && outOfScope) {
       result.outOfScopeCount += 1;
       continue;
     }
@@ -225,7 +376,7 @@ export function parseIcsFeed(
       status: "upcoming",
       dateOrCadence: dateOrCadence(start, event.endDate ?? null),
       host: feed.organization,
-      venue: online ? "Online" : location,
+      venue: place.venue,
       audience: feed.defaults.audience,
       sourceUrl,
       imagePath: null,

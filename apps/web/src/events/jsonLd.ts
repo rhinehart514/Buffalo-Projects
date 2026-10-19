@@ -11,6 +11,7 @@ import {
   type FeedParseResult,
 } from "./ics";
 import { EventSourceRecordSchema } from "./schema";
+import { cleanVenueText } from "./venues";
 
 import { parseJsonScriptPayloads } from "@/jobs/collectors/jsonld";
 import { isWnyLocationText } from "@/jobs/geography";
@@ -30,9 +31,11 @@ const Address = z
         addressRegion: Text,
       })
       .transform((address) =>
-        [address.streetAddress, address.addressLocality, address.addressRegion]
-          .filter(Boolean)
-          .join(", "),
+        cleanVenueText([
+          address.streetAddress,
+          address.addressLocality,
+          address.addressRegion,
+        ]),
       ),
   ])
   .optional()
@@ -49,7 +52,7 @@ const Location = z.union([
     .looseObject({ "@type": Text, name: Text, address: Address })
     .transform((place) => ({
       virtual: place["@type"] === "VirtualLocation",
-      text: [place.name, place.address].filter(Boolean).join(", "),
+      text: cleanVenueText([place.name, place.address]),
     })),
 ]);
 
@@ -222,7 +225,9 @@ export function parseJsonLdEvents(
       type: feed.defaults.type,
       status: "upcoming",
       dateOrCadence: dateOnly
-        ? startDate
+        ? endText && /^\d{4}-\d{2}-\d{2}$/.test(endText) && endText > startDate
+          ? `${startDate} to ${endText}`
+          : startDate
         : floating
           ? `${startDate} ${wallTime(startText)}${endFloating && endText ? ` to ${wallTime(endText)}` : ""}`
           : localDateTimeRange(
@@ -247,6 +252,91 @@ export function parseJsonLdEvents(
     }
   }
   return result;
+}
+
+/** What one event page's own structured data states about an event. */
+export interface PageEventFacts {
+  name: string | null;
+  url: string | null;
+  /** The raw schema.org startDate and endDate text. */
+  startDate: string | null;
+  endDate: string | null;
+  status: "scheduled" | "cancelled" | "postponed" | "moved-online" | "other";
+  attendance: "online" | "offline" | "mixed" | null;
+  /** The in-person place, cleaned; null when the page names none. */
+  place: string | null;
+}
+
+function statusOf(value: string | undefined): PageEventFacts["status"] {
+  if (!value || /EventScheduled$|EventRescheduled$/.test(value)) {
+    return "scheduled";
+  }
+  if (/EventCancelled$/.test(value)) {
+    return "cancelled";
+  }
+  if (/EventPostponed$/.test(value)) {
+    return "postponed";
+  }
+  return /EventMovedOnline$/.test(value) ? "moved-online" : "other";
+}
+
+function attendanceOf(node: EventNode): PageEventFacts["attendance"] {
+  const mode = node.eventAttendanceMode ?? "";
+  if (/MixedEventAttendanceMode$/.test(mode)) {
+    return "mixed";
+  }
+  if (/OnlineEventAttendanceMode$/.test(mode)) {
+    return "online";
+  }
+  if (/OfflineEventAttendanceMode$/.test(mode)) {
+    return "offline";
+  }
+  const locations = [node.location ?? []].flat();
+  if (locations.length === 0) {
+    return null;
+  }
+  const virtual = locations.filter((location) => location.virtual).length;
+  if (virtual === locations.length) {
+    return "online";
+  }
+  return virtual > 0 ? "mixed" : "offline";
+}
+
+/**
+ * Every schema.org Event on one page with the facts an event check needs.
+ * Meetup and Luma event pages publish exactly one; calendar pages may
+ * publish many.
+ */
+export function readPageEventFacts(html: string): PageEventFacts[] {
+  return eventNodes(html).map((node) => {
+    const place =
+      [node.location ?? []]
+        .flat()
+        .find((location) => !location.virtual && location.text)?.text ?? null;
+    return {
+      name: node.name ?? null,
+      url: node.url ?? node["@id"] ?? null,
+      startDate: node.startDate ?? null,
+      endDate: node.endDate ?? null,
+      status: statusOf(node.eventStatus),
+      attendance: attendanceOf(node),
+      place,
+    };
+  });
+}
+
+/**
+ * The venue line the facts support: "Online", the place, or "Online and" the
+ * place for a hybrid event. Null when the page states no location.
+ */
+export function pageFactsVenue(facts: PageEventFacts): string | null {
+  if (facts.attendance === "online" || facts.status === "moved-online") {
+    return "Online";
+  }
+  if (facts.attendance === "mixed") {
+    return facts.place ? `Online and ${facts.place}` : "Online";
+  }
+  return facts.place;
 }
 
 /** True when the page carries at least one schema.org Event. */

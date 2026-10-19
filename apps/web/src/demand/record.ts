@@ -1,13 +1,19 @@
 import { after } from "next/server";
 
-import { type SearchDemandSignal } from "./contracts";
-import { countRecords, demandSignal, mayRecordDemand, publicVocabulary, SEARCH_DEMAND_COLLECTION } from "./signal";
+import { type DemandSurface, type SearchDemandSignal } from "./contracts";
+import {
+  countRecords,
+  demandSignal,
+  mayRecordDemand,
+  publicVocabulary,
+  SEARCH_DEMAND_COLLECTION,
+} from "./signal";
 
+import { isLikelyBot } from "@/lib/botTraffic";
 import { ipIdentifier } from "@/lib/rateLimit";
 import type { PublicSearchResponse } from "@/map/searchContract";
 import type { PublicMapItem } from "@/map/types";
 import { adminDb, isFirebaseAdminConfigured } from "@/services/firebaseAdmin";
-import { logger } from "@/utils/logger";
 
 interface RecorderDependencies {
   configured: () => boolean;
@@ -15,6 +21,18 @@ interface RecorderDependencies {
   write: (signal: SearchDemandSignal) => Promise<void>;
   warn: (message: string) => void;
 }
+
+export interface SearchDemandInput {
+  response: PublicSearchResponse;
+  items: readonly PublicMapItem[];
+  /** An explicit Ask, or the board's type-to-filter box. */
+  surface: DemandSurface;
+}
+
+export type RecordSearchDemand = (
+  request: Request,
+  search: SearchDemandInput,
+) => void;
 
 /**
  * Logs one public search's typed interpretation and result count after the
@@ -25,16 +43,15 @@ export function createDemandRecorder({
   schedule,
   write,
   warn,
-}: RecorderDependencies) {
-  return function recordSearchDemand(
-    request: Request,
-    search: {
-      response: PublicSearchResponse;
-      items: readonly PublicMapItem[];
-    },
-  ): void {
+}: RecorderDependencies): RecordSearchDemand {
+  return function recordSearchDemand(request, search) {
     const { response } = search;
-    if (!response.query || !mayRecordDemand(request.headers) || !configured()) {
+    if (
+      !response.query ||
+      !mayRecordDemand(request.headers) ||
+      isLikelyBot(request.headers.get("user-agent")) ||
+      !configured()
+    ) {
       return;
     }
     try {
@@ -46,6 +63,8 @@ export function createDemandRecorder({
         vocabulary: publicVocabulary(search.items),
         connection: `${ipIdentifier(request)}|${request.headers.get("user-agent") ?? ""}`,
         day: new Date().toISOString().slice(0, 10),
+        surface: search.surface,
+        query: response.query,
       });
       schedule(async () => {
         try {
@@ -66,6 +85,6 @@ export const recordSearchDemand = createDemandRecorder({
   write: async (signal) => {
     await adminDb.collection(SEARCH_DEMAND_COLLECTION).add(signal);
   },
-  warn: (message) =>
-    logger.warn("Search demand was not recorded", { error: message }),
+  // logger.warn is silent in production; a lost record must reach the logs.
+  warn: (message) => console.warn(`[search-demand] not recorded: ${message}`),
 });

@@ -1,12 +1,14 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { after } from "next/server";
 
+import { isBrowserNavigation, isLikelyBot } from "./botTraffic";
 import {
   parseOutboundRequest,
   type OutboundKind,
   type OutboundRequest,
   type OutboundTarget,
 } from "./outboundLinks";
+import { checkRateLimit, ipIdentifier } from "./rateLimit";
 
 import { findPublicEvent } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
@@ -15,7 +17,6 @@ import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { normalizeSafeUrl } from "@/jobs/urlSafety";
 import { adminDb, isFirebaseAdminConfigured } from "@/services/firebaseAdmin";
 import { todayIso } from "@/time/buffaloDate";
-import { logger } from "@/utils/logger";
 
 /** One aggregate document per listing per Buffalo calendar day. No personal data. */
 export const OUTBOUND_CLICKS_COLLECTION = "outboundClicks";
@@ -90,12 +91,18 @@ export function resolveOutboundDestination(
     : null;
 }
 
-const BOT_USER_AGENT =
-  /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|headless|lighthouse|monitor|curl|wget|python-requests|httpclient/i;
+export { isLikelyBot };
 
-/** Crawlers and link unfurlers are redirected but not counted. */
-export function isLikelyBot(userAgent: string | null): boolean {
-  return !userAgent || BOT_USER_AGENT.test(userAgent);
+/**
+ * Whether one redirect request counts as a person's click. HEAD requests,
+ * prefetches and prerenders, subresource or `fetch()` loads, and crawlers are
+ * redirected like anyone else but never counted.
+ */
+export function isCountableClick(request: Request): boolean {
+  return (
+    isBrowserNavigation(request) &&
+    !isLikelyBot(request.headers.get("user-agent"))
+  );
 }
 
 export function outboundClickDocId(
@@ -115,30 +122,50 @@ export interface OutboundClickIncrement {
   readonly date: string;
 }
 
+/**
+ * Decides whether a click may count. `visitor` is the connection's rate-limit
+ * identifier; the limiter stores it only as a keyed hash.
+ */
+export type OutboundClickAdmission = (
+  increment: OutboundClickIncrement,
+  visitor: string,
+) => Promise<boolean>;
+
 interface RecorderDependencies {
   configured: () => boolean;
   schedule: (task: () => Promise<void>) => void;
+  /** The connection's identifier, read before the response is sent. */
+  identify: (request: Request) => string;
+  admit: OutboundClickAdmission;
   write: (increment: OutboundClickIncrement) => Promise<void>;
   warn: (message: string) => void;
   today: () => string;
 }
 
 /**
- * Counts one outbound click after the redirect is sent. Never blocks or
- * fails the redirect, and never sees a cookie, IP address or user agent.
+ * Counts one outbound click after the redirect is sent, at most once per
+ * connection, listing and link per day, and only within a connection's daily
+ * budget of listings. Never blocks or fails the redirect, and never stores a
+ * cookie, IP address or user agent.
  */
 export function createOutboundClickRecorder({
   configured,
   schedule,
+  identify,
+  admit,
   write,
   warn,
   today,
 }: RecorderDependencies) {
-  return function recordOutboundClick(destination: OutboundDestination): void {
+  return function recordOutboundClick(
+    destination: OutboundDestination,
+    request: Request,
+  ): void {
     if (!configured()) {
       return;
     }
     try {
+      const visitor = identify(request);
       const date = today();
       const increment: OutboundClickIncrement = {
         docId: outboundClickDocId(destination, date),
@@ -151,6 +178,9 @@ export function createOutboundClickRecorder({
       };
       schedule(async () => {
         try {
+          if (!(await admit(increment, visitor))) {
+            return;
+          }
           await write(increment);
         } catch (error) {
           warn(error instanceof Error ? error.message : "Unknown error");
@@ -183,12 +213,35 @@ export async function writeOutboundClick(
     );
 }
 
+/**
+ * One count per connection, listing and link per day, then a daily budget of
+ * counted clicks per connection: a person compares a handful of listings; a
+ * sweep through hundreds is not demand. Both run on the shared limiter, which
+ * stores only keyed hashes of the identifier and expires them.
+ */
+export async function admitOutboundClick(
+  increment: OutboundClickIncrement,
+  visitor: string,
+  check: typeof checkRateLimit = checkRateLimit,
+): Promise<boolean> {
+  const first = await check(
+    "api.outbound-click-listing",
+    `${visitor}|${increment.docId}|${increment.to}`,
+  );
+  if (!first.allowed) {
+    return false;
+  }
+  return (await check("api.outbound-click-visitor-day", visitor)).allowed;
+}
+
 export const recordOutboundClick = createOutboundClickRecorder({
   configured: isFirebaseAdminConfigured,
   schedule: after,
+  identify: ipIdentifier,
+  admit: admitOutboundClick,
   write: writeOutboundClick,
-  warn: (message) =>
-    logger.warn("Outbound click was not counted", { error: message }),
+  // logger.warn is silent in production; a lost count must reach the logs.
+  warn: (message) => console.warn(`[outbound-click] not counted: ${message}`),
   today: () => todayIso(),
 });
 
@@ -200,7 +253,7 @@ const REDIRECT_HEADERS = {
 
 interface RedirectDependencies {
   resolve: (request: OutboundRequest) => OutboundDestination | null;
-  record: (destination: OutboundDestination) => void;
+  record: (destination: OutboundDestination, request: Request) => void;
 }
 
 /**
@@ -232,8 +285,8 @@ export function createOutboundRedirect({
         },
       });
     }
-    if (!isLikelyBot(request.headers.get("user-agent"))) {
-      record(destination);
+    if (isCountableClick(request)) {
+      record(destination, request);
     }
     return new Response(null, {
       status: 302,

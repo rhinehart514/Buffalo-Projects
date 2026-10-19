@@ -18,7 +18,7 @@ import {
   collectConsiderJobsResult,
   considerScanCompleteness,
   isGoneHttpError,
-  linkedPostingDescription,
+  linkedPosting,
 } from "../src/jobs/collectors";
 import { collectConfiguredSource } from "../src/jobs/acquisition";
 import {
@@ -47,6 +47,7 @@ import { isEmployerOptedOut } from "../src/jobs/employerOptOuts";
 import { publishedJob } from "../src/jobs/facts";
 import { refreshJobFacts, type JobFactsReport } from "../src/jobs/factsRefresh";
 import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";
+import { isRemoteUsAtWnyCompany } from "../src/jobs/jobScope";
 import {
   advanceLivenessStrikes,
   checkJobLiveness,
@@ -61,6 +62,7 @@ import {
   dedupePublishedJobs,
   FORTY_THREE_NORTH_SOURCE_ID,
   noteRemovals,
+  SUSPICIOUS_DROP_REASON,
   pruneExpiredUnattemptedJobs,
   summarizeRemovals,
   validatePublishedSnapshot,
@@ -127,6 +129,8 @@ interface CliOptions {
   dryRun: boolean;
   validateOnly: boolean;
   acceptGrowth: boolean;
+  /** A person reviewed the flagged source drops; publish them. */
+  acceptDrop: boolean;
 }
 
 interface RefreshReport {
@@ -141,6 +145,11 @@ interface RefreshReport {
   removals: JobRemovalReport;
   validationErrors: string[];
   published: boolean;
+  /**
+   * Sources whose postings or employers fell past `SOURCE_DROP_LIMITS`; their
+   * previous postings stay published until a person reruns with --accept-drop.
+   */
+  sourceDropFlags: string[];
   sourceRuns: JobSourceRun[];
   /** Sources that waited out HTTP 429s, with the waits and total wait. */
   rateLimitWaits: Record<string, { waits: number; waitMs: number }>;
@@ -170,6 +179,7 @@ function parseArgs(argv: readonly string[]): CliOptions {
     dryRun: argv.includes("--dry-run"),
     validateOnly: argv.includes("--validate-only"),
     acceptGrowth: argv.includes("--accept-growth"),
+    acceptDrop: argv.includes("--accept-drop"),
   };
 }
 
@@ -225,10 +235,15 @@ function isWnyPosting(
     return true;
   }
   const { original, display, city, region } = posting.location;
-  return isWnyLocationText(
-    [original, display, [city, region].filter(Boolean).join(", ")]
-      .filter(Boolean)
-      .join("; "),
+  return (
+    isWnyLocationText(
+      [original, display, [city, region].filter(Boolean).join(", ")]
+        .filter(Boolean)
+        .join("; "),
+    ) ||
+    // Every registry employer hires in WNY; its US-remote roles are listed
+    // and labeled Remote (jobScope.ts).
+    isRemoteUsAtWnyCompany({ ...posting, sourceId: sourceIdFor(config) })
   );
 }
 
@@ -270,6 +285,7 @@ async function configuredPartition(
   config: RuntimeCollectorConfig,
   attemptedAt: string,
   acceptGrowth: boolean,
+  acceptDrop: boolean,
 ): Promise<CollectedSourcePartition> {
   const sourceId = sourceIdFor(config);
   const organization = organizationFor(config);
@@ -303,6 +319,7 @@ async function configuredPartition(
         .map((failure) => stableJobId(sourceId, failure.externalId))
         .filter((id): id is string => id !== null),
       allowLargeIncrease: acceptGrowth,
+      allowLargeDrop: acceptDrop,
       unparsedDeadlineCount: result.jobs.filter((job) =>
         hasUnparsedDeadline(job.deadline),
       ).length,
@@ -329,6 +346,7 @@ async function configuredPartition(
 async function fortyThreeNorthPartition(
   attemptedAt: string,
   acceptGrowth: boolean,
+  acceptDrop: boolean,
 ): Promise<{
   partition: CollectedSourcePartition;
   descriptionGone: Set<string>;
@@ -356,36 +374,37 @@ async function fortyThreeNorthPartition(
       { timeoutMs: SOURCE_TIMEOUT_MS, maxResponseBytes: 8_000_000 },
     );
     const { complete, reason } = considerScanCompleteness(result);
-    // The board lists roles without their text; each employer's own hiring
-    // system has it. A posting that can't be read keeps whatever text the
-    // board supplied, if any.
+    // The board lists roles without their text, and often without their
+    // employment type; each employer's own hiring system has both. A posting
+    // that can't be read keeps whatever the board supplied, if any.
     const described = await mapConcurrent(
       result.jobs,
       MAX_CONCURRENCY,
-      async (raw) => ({
-        ...raw,
-        description:
-          (raw.applicationUrl
-            ? await linkedPostingDescription(raw.applicationUrl, {
-                timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS,
-              }).catch((error) => {
-                const id = stableJobId(
-                  FORTY_THREE_NORTH_SOURCE_ID,
-                  raw.externalId,
-                );
-                if (
-                  id &&
-                  error instanceof CollectorError &&
-                  isGoneHttpError(error)
-                ) {
-                  descriptionGone.add(id);
-                }
-                return null;
-              })
-            : null) ??
-          raw.description ??
-          null,
-      }),
+      async (raw) => {
+        const linked = raw.applicationUrl
+          ? await linkedPosting(raw.applicationUrl, {
+              timeoutMs: LINKED_DESCRIPTION_TIMEOUT_MS,
+            }).catch((error) => {
+              const id = stableJobId(
+                FORTY_THREE_NORTH_SOURCE_ID,
+                raw.externalId,
+              );
+              if (
+                id &&
+                error instanceof CollectorError &&
+                isGoneHttpError(error)
+              ) {
+                descriptionGone.add(id);
+              }
+              return null;
+            })
+          : null;
+        return {
+          ...raw,
+          description: linked?.description ?? raw.description ?? null,
+          employmentType: raw.employmentType ?? linked?.employmentType ?? null,
+        };
+      },
     );
     // A listing the board shows as accepting is current until its posting
     // says otherwise; one with a closed window stays expired.
@@ -411,6 +430,7 @@ async function fortyThreeNorthPartition(
       // The board republishes employers' postings on its own schedule.
       authoritative: false,
       allowLargeIncrease: acceptGrowth,
+      allowLargeDrop: acceptDrop,
       unparsedDeadlineCount: result.jobs.filter((job) =>
         hasUnparsedDeadline(job.deadline),
       ).length,
@@ -563,6 +583,7 @@ async function main(): Promise<void> {
       removals: { byReason: {}, jobs: [] },
       validationErrors,
       published: false,
+      sourceDropFlags: [],
       sourceRuns: existing.sourceRuns,
       rateLimitWaits: {},
       facts: null,
@@ -604,6 +625,7 @@ async function main(): Promise<void> {
               config,
               attemptedAt,
               options.acceptGrowth,
+              options.acceptDrop,
             ),
           );
         }
@@ -612,7 +634,11 @@ async function main(): Promise<void> {
     )
   ).flat();
   const fortyThreeNorth = includeFortyThreeNorth
-    ? await fortyThreeNorthPartition(attemptedAt, options.acceptGrowth)
+    ? await fortyThreeNorthPartition(
+        attemptedAt,
+        options.acceptGrowth,
+        options.acceptDrop,
+      )
     : null;
   const partitions = [
     ...(fortyThreeNorth ? [fortyThreeNorth.partition] : []),
@@ -746,6 +772,13 @@ async function main(): Promise<void> {
     validationErrors.push(dropError);
   }
 
+  const sourceDropFlags = [...attemptedRuns.values()]
+    .filter((run) => run.reason?.startsWith(SUSPICIOUS_DROP_REASON))
+    .map((run) => `${run.organization} (${run.sourceId}): ${run.reason}`);
+  for (const flag of sourceDropFlags) {
+    console.warn(`REVIEW: ${flag}`);
+  }
+
   const previousIds = identities(baseline.jobs);
   const candidateIds = identities(candidate.jobs);
   const report: RefreshReport = {
@@ -759,6 +792,7 @@ async function main(): Promise<void> {
     removals: summarizeRemovals(baseline.jobs, candidate.jobs, removals),
     validationErrors,
     published: !options.dryRun && validationErrors.length === 0,
+    sourceDropFlags,
     sourceRuns,
     rateLimitWaits,
     facts: withFacts.report,

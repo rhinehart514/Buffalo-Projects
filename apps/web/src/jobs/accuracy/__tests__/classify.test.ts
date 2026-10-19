@@ -37,6 +37,7 @@ const shown: ShownJob = {
   employmentType: "full_time",
   postedAt: "2026-10-01",
   pay: { min: 24, max: 30, period: "hour", currency: "USD" },
+  payText: "$24.00–$30.00 an hour",
   hasDescription: true,
 };
 
@@ -95,7 +96,7 @@ describe("classifyJob", () => {
     expect(errorTypes(at({ payAmounts: [31.6, 42.82] }))).toEqual([
       "pay-wrong",
     ]);
-    expect(errorTypes(at({}), { ...shown, pay: null })).toEqual([
+    expect(errorTypes(at({}), { ...shown, pay: null, payText: null })).toEqual([
       "pay-missing",
     ]);
     expect(errorTypes(at({}), { ...shown, hasDescription: false })).toEqual([
@@ -105,14 +106,24 @@ describe("classifyJob", () => {
 
   it("flags pay the source does not state at all", () => {
     expect(errorTypes(at({ payAmounts: [] }))).toEqual(["pay-wrong"]);
-    expect(errorTypes(at({ payAmounts: [] }), { ...shown, pay: null })).toEqual(
-      [],
-    );
+    expect(
+      errorTypes(at({ payAmounts: [] }), {
+        ...shown,
+        pay: null,
+        payText: null,
+      }),
+    ).toEqual([]);
   });
 
   it("leaves fields the source does not state unchecked, never wrong", () => {
     const result = classifyJob(
-      { ...shown, employmentType: "unknown", postedAt: null, pay: null },
+      {
+        ...shown,
+        employmentType: "unknown",
+        postedAt: null,
+        pay: null,
+        payText: null,
+      },
       at({
         titles: [],
         location: null,

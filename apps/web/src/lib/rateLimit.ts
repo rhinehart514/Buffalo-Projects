@@ -35,6 +35,7 @@ export type RateLimitClass =
   | "api.early-access-public" // 20/hour per IP (organization testing requests)
   | "api.shipped-public" // 60/hour per IP (ship log posts)
   | "api.job-report-public" // 20/hour per IP (wrong-listing reports)
+  | "api.alerts-email-public" // 10/hour per IP (email-only alert sign-ups)
   | "api.cli-exchange" // 10/min per IP (one-time browser-to-CLI exchange)
   | "api.webhook-inbound" // 60/min per IP (inbound work writes)
   | "api.admin" //         60/min per uid
@@ -43,11 +44,16 @@ export type RateLimitClass =
   | "api.project-field-global-day" // paid Project Field requests, all visitors
   | "api.shipped-global-week" // ship log posts, all visitors
   | "api.shipped-feedback-global-week" // ship log replies, all visitors
+  | "api.alerts-email-global-day" // alert confirmation emails, all visitors
   // Per-identity creation and click budgets.
   | "api.vouch-issue" // 20/day per Builder
   | "api.cohort-create" // 10/day per subject
   | "api.offering-click" // 60/hour per IP
-  | "api.mcp-ip"; // 120/min per IP, before any key lookup
+  | "api.mcp-ip" // 120/min per IP, before any key lookup
+  // Measurement admission: whether a request is counted, never whether it is served.
+  | "api.outbound-click-listing" // 1/day per IP + listing + link
+  | "api.outbound-click-visitor-day" // counted outbound clicks per IP per day
+  | "api.search-demand-public"; // 60/hour per IP (typed-search demand beacons)
 
 /** The identifier for classes that meter everyone together. */
 export const GLOBAL_RATE_LIMIT_KEY = "global";
@@ -74,6 +80,11 @@ export const SHIP_LOG_GLOBAL_WEEKLY_LIMIT = envLimit(
   "SHIP_LOG_GLOBAL_WEEKLY_LIMIT",
   150,
 );
+/** Confirmation emails to unproven addresses protect the sender's reputation. */
+export const ALERT_EMAIL_GLOBAL_DAILY_LIMIT = envLimit(
+  "ALERT_EMAIL_GLOBAL_DAILY_LIMIT",
+  300,
+);
 export const SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT = envLimit(
   "SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT",
   600,
@@ -82,6 +93,15 @@ export const SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT = envLimit(
 export const MCP_IP_RATE_LIMIT_PER_MINUTE = envLimit(
   "MCP_IP_RATE_LIMIT_PER_MINUTE",
   120,
+);
+/**
+ * Counted outbound clicks per connection per day. Organic traffic is about
+ * 15–25 clicks a day site-wide; one person comparing listings stays well
+ * under this, while a sweep through hundreds of listings stops counting.
+ */
+export const OUTBOUND_CLICKS_PER_VISITOR_DAY = envLimit(
+  "OUTBOUND_CLICKS_PER_VISITOR_DAY",
+  20,
 );
 
 interface ClassConfig {
@@ -148,6 +168,13 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "3600 s",
     windowSeconds: 3600,
   },
+  // Each sign-up mails an unproven address; a household saving a few
+  // searches stays well under it.
+  "api.alerts-email-public": {
+    limit: 10,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
   "api.cli-exchange": { limit: 10, window: "60 s", windowSeconds: 60 },
   "api.webhook-inbound": { limit: 60, window: "60 s", windowSeconds: 60 },
   "api.admin": { limit: 60, window: "60 s", windowSeconds: 60 },
@@ -171,6 +198,11 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "604800 s",
     windowSeconds: 604800,
   },
+  "api.alerts-email-global-day": {
+    limit: ALERT_EMAIL_GLOBAL_DAILY_LIMIT,
+    window: "86400 s",
+    windowSeconds: 86400,
+  },
   "api.vouch-issue": { limit: 20, window: "86400 s", windowSeconds: 86400 },
   "api.cohort-create": { limit: 10, window: "86400 s", windowSeconds: 86400 },
   "api.offering-click": { limit: 60, window: "3600 s", windowSeconds: 3600 },
@@ -178,6 +210,21 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     limit: MCP_IP_RATE_LIMIT_PER_MINUTE,
     window: "60 s",
     windowSeconds: 60,
+  },
+  "api.outbound-click-listing": {
+    limit: 1,
+    window: "86400 s",
+    windowSeconds: 86400,
+  },
+  "api.outbound-click-visitor-day": {
+    limit: OUTBOUND_CLICKS_PER_VISITOR_DAY,
+    window: "86400 s",
+    windowSeconds: 86400,
+  },
+  "api.search-demand-public": {
+    limit: 60,
+    window: "3600 s",
+    windowSeconds: 3600,
   },
 };
 
@@ -212,11 +259,16 @@ const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
   "api.early-access-public",
   "api.shipped-public",
   "api.job-report-public",
+  "api.alerts-email-public",
+  "api.alerts-email-global-day",
   "api.cli-exchange",
   "api.webhook-inbound",
   "api.agent",
   "api.map-search-ai-global-day",
   "api.project-field-global-day",
+  "api.outbound-click-listing",
+  "api.outbound-click-visitor-day",
+  "api.search-demand-public",
 ]);
 
 /**

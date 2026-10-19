@@ -19,6 +19,7 @@
     "scripts/jobs-accuracy-audit.ts",
     "scripts/alerts-digest.ts",
     "scripts/search-demand.ts",
-    "scripts/notify-search-engines.ts"
+    "scripts/notify-search-engines.ts",
+    "scripts/refresh-run.ts"
   ]
 }

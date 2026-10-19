@@ -899,6 +899,58 @@ describe("PublicMapShell", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("records a typed board search once it settles, honoring a declined analytics choice", async () => {
+    const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        calls.push({ url: String(input), init });
+        return new Response(null, { status: 204 });
+      }),
+    );
+    const beacons = () =>
+      calls.filter(({ url }) => url === "/api/map/search/demand");
+    const user = userEvent.setup();
+    render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
+    const search = screen.getByRole("searchbox", {
+      name: "Search the Buffalo map",
+    });
+
+    // Typing filters the board locally; no Ask is sent. Search demand must
+    // still hear about it, or the board's real searches go unrecorded.
+    await user.type(search, "Civic");
+    expect(calls.some(({ url }) => url === "/api/map/search")).toBe(false);
+    await waitFor(() => expect(beacons()).toHaveLength(1), { timeout: 4_000 });
+    const [first] = beacons();
+    expect(first?.init?.method).toBe("POST");
+    expect(JSON.parse(String(first?.init?.body))).toEqual({
+      query: "Civic",
+      layers: expect.arrayContaining(["job"]),
+    });
+    expect(
+      new Headers(first?.init?.headers).get("x-analytics-consent"),
+    ).toBeNull();
+
+    // The same text is reported once per visit.
+    await user.clear(search);
+    await user.type(search, "Civic");
+    await new Promise((resolve) => setTimeout(resolve, 1_800));
+    expect(beacons()).toHaveLength(1);
+
+    localStorage.setItem("buffalo-analytics-consent", "denied");
+    try {
+      await user.type(search, " studio");
+      await waitFor(() => expect(beacons()).toHaveLength(2), {
+        timeout: 4_000,
+      });
+      expect(
+        new Headers(beacons()[1]?.init?.headers).get("x-analytics-consent"),
+      ).toBe("denied");
+    } finally {
+      localStorage.removeItem("buffalo-analytics-consent");
+    }
+  }, 15_000);
+
   it("asks the map, groups postings, removes a filter, and answers a clarification", async () => {
     const user = userEvent.setup();
     const answer = (clarified: boolean): PublicSearchResponse => ({

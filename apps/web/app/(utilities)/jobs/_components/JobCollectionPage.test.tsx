@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { JobCollectionPage } from "./JobCollectionPage";
 
+import type { DaysListed } from "@/changes/listingTenure";
 import type { BuffaloNowJob, BuffaloNowProjection } from "@/queries/buffaloNow";
 import { getJobCollectionProjection } from "@/queries/jobCollections";
 
@@ -278,5 +279,42 @@ describe("JobCollectionPage", () => {
       "https://buffaloprojects.com/jobs/nurse-2",
       "https://buffaloprojects.com/jobs/pool",
     ]);
+  });
+
+  it("shows an employer's median days listed with its sample, and hides it without one", () => {
+    const projection = getJobCollectionProjection(
+      "employer",
+      "acme-robotics",
+      BUFFALO_NOW,
+    );
+    if (!projection) {
+      throw new Error("Expected the Acme collection projection");
+    }
+    const page = (daysListed: DaysListed | null) => (
+      <JobCollectionPage
+        eyebrow="Buffalo Projects / Jobs / Employer"
+        title="Jobs at Acme Robotics"
+        description="Current openings attributed to Acme Robotics."
+        projection={projection}
+        canonicalPath="/jobs/employer/acme-robotics"
+        daysListed={daysListed}
+      />
+    );
+
+    const { rerender } = render(
+      page({ days: 12, postings: 31, since: "2026-08-10" }),
+    );
+    const section = screen.getByRole("region", {
+      name: "How long postings stay up",
+    });
+    expect(section).toHaveTextContent("Median days listed12");
+    expect(section).toHaveTextContent(
+      /Across 31 postings that came down since August 10, 2026/,
+    );
+
+    rerender(page(null));
+    expect(
+      screen.queryByRole("region", { name: "How long postings stay up" }),
+    ).not.toBeInTheDocument();
   });
 });

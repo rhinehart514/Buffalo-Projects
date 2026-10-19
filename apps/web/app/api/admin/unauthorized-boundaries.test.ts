@@ -12,6 +12,7 @@ import { GET as listInbox } from "./inbox/route";
 import { GET as listEvents, POST as saveEvent } from "./events/route";
 import { GET as listJobReports } from "./job-reports/route";
 import { GET as listLogs } from "./logs/route";
+import { GET as readOutboundClicks } from "./outbound-clicks/route";
 import { GET as readSearchDemand } from "./search-demand/route";
 import { GET as verifyAdmin } from "./verify/route";
 import { GET as listVouches } from "./vouches/route";
@@ -52,6 +53,7 @@ describe("Admin authentication boundary", () => {
     await expectUnauthorized(listInterests(request("GET")));
     await expectUnauthorized(listLogs(request("GET")));
     await expectUnauthorized(readSearchDemand(request("GET")));
+    await expectUnauthorized(readOutboundClicks(request("GET")));
     await expectUnauthorized(listJobReports(request("GET")));
     await expectUnauthorized(listEventSources(request("GET")));
     await expectUnauthorized(

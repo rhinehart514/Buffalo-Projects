@@ -1,4 +1,9 @@
-import { formatPay, type JobSourceConfirmation } from "./listingTrust";
+import {
+  formatPay,
+  inEmployerWording,
+  type JobSourceConfirmation,
+} from "./listingTrust";
+import { isPlausibleJobPay, isPlausiblePay } from "./payPlausibility";
 import { formatCompensation } from "./publicIndex";
 import type { JobSourceRun, PublishedJob } from "./schema";
 
@@ -65,12 +70,28 @@ function normalizeName(value: string): string {
 export function employerStatedPay(
   job: Pick<PublishedJob, "compensation" | "facts">,
 ): string | null {
-  const structured = formatCompensation(job as PublishedJob);
-  if (structured !== "Not listed") {
-    return structured;
+  const compensation = job.compensation;
+  if (compensation) {
+    const { min, max, period, original } = compensation;
+    const hasAmounts = min !== null || max !== null;
+    // A rate this site read, or plain amounts with no stated period.
+    const readAsRate =
+      hasAmounts && (period === "unknown" || isPlausiblePay(min, max, period));
+    const zeroOnly =
+      hasAmounts && [min, max].every((value) => value === null || value <= 0);
+    if (!zeroOnly && (readAsRate || original)) {
+      const structured = formatCompensation(job as PublishedJob);
+      if (structured !== "Not listed") {
+        // Pay the employer posted that is not a rate ("$4,500 per 3 credit
+        // hour course") is shown as written, and said to be.
+        return readAsRate ? structured : inEmployerWording(structured);
+      }
+    }
   }
   const stated = job.facts.pay;
-  return stated && (stated.origin === "source-field" || stated.quote)
+  return stated &&
+    (stated.origin === "source-field" || stated.quote) &&
+    isPlausibleJobPay(stated.value)
     ? formatPay(stated.value)
     : null;
 }

@@ -2,6 +2,7 @@ import { eventDateRange, eventOccurrenceDates } from "./eventTiming";
 import type { EventFeed } from "./feeds";
 import type { FeedParseResult } from "./ics";
 import type { EventSourceRecord } from "./schema";
+import { isVenueUnknown } from "./venues";
 
 import { todayIso } from "@/time/buffaloDate";
 
@@ -52,7 +53,8 @@ export function eventUrlKey(value: string): string {
  * Feed records are the source of truth for name, date, venue, and status. A
  * curated row for the same event keeps its id (so public URLs stay stable) and
  * its reviewed host, family, type, audience, and image. An empty feed venue
- * means the feed is silent (Meetup omits LOCATION), so the curated venue stays.
+ * or placeholder venue means the feed is silent (Meetup omits LOCATION and the
+ * event page was unreadable), so the curated venue stays.
  */
 export function overlay(
   feedRecord: EventSourceRecord,
@@ -60,7 +62,10 @@ export function overlay(
 ): EventSourceRecord {
   return {
     ...feedRecord,
-    venue: feedRecord.venue || curated.venue,
+    venue:
+      isVenueUnknown(feedRecord.venue) && curated.venue
+        ? curated.venue
+        : feedRecord.venue,
     id: curated.id,
     host: curated.host,
     eventFamily: curated.eventFamily,
@@ -116,7 +121,13 @@ export function mergeEventRecords(input: {
       const suspiciousDrop =
         previousUpcoming.length > 0 &&
         result.records.length < previousUpcoming.length * 0.7;
-      records = suspiciousDrop ? previousUpcoming : result.records;
+      // A healthy read stamps its records; retained ones keep their last read.
+      records = suspiciousDrop
+        ? previousUpcoming
+        : result.records.map((record) => ({
+            ...record,
+            sourceCheckedAt: attempt.attemptedAt,
+          }));
       runs.push({
         ...base,
         status: suspiciousDrop ? "retained" : "healthy",

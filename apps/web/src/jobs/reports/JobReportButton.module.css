@@ -41,18 +41,8 @@
   line-height: 20px;
   font-weight: 500;
 }
-.reason {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  color: var(--bp-text);
-  font-size: 14px;
-  line-height: 20px;
-  cursor: pointer;
-}
-.reason input {
-  accent-color: var(--bp-signal-active);
+.reasonList {
+  gap: 4px;
 }
 .noteLabel {
   margin-top: 8px;
@@ -130,8 +120,7 @@
 }
 .toggle:focus-visible,
 .send:focus-visible,
-.note:focus-visible,
-.reason input:focus-visible {
+.note:focus-visible {
   outline: 2px solid var(--bp-focus);
   outline-offset: 2px;
 }

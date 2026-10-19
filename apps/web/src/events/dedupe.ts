@@ -2,6 +2,7 @@ import { parseLocalEventTiming } from "./eventTiming";
 import type { EventFeed } from "./feeds";
 import { overlay } from "./merge";
 import type { EventSourceRecord } from "./schema";
+import { isVenueUnknown, streetKey } from "./venues";
 
 import { candidatePairs, tokenSet } from "@/services/candidatePairs";
 import type { ExtractionCache } from "@/services/groundedExtraction";
@@ -56,7 +57,10 @@ export function eventCandidatePairs(
         : null,
     source: (record) => record.feedId ?? "curated",
     tokens: (record) =>
-      tokenSet(`${record.name} ${record.venue}`, EVENT_STOPWORDS),
+      tokenSet(
+        `${record.name} ${isVenueUnknown(record.venue) ? "" : record.venue}`,
+        EVENT_STOPWORDS,
+      ),
     minScore: 0.4,
     minShared: 2,
     compatible: startsClose,
@@ -68,7 +72,7 @@ function identity(record: EventSourceRecord) {
   return {
     name: record.name,
     when: record.dateOrCadence,
-    venue: record.venue || "(not stated)",
+    venue: isVenueUnknown(record.venue) ? "(not stated)" : record.venue,
     host: record.host,
   };
 }
@@ -122,6 +126,12 @@ export interface DuplicateMerge {
   publishedAs: string;
   score: number;
   probability: number;
+  /**
+   * "same-time-and-place": same date, same stated start time, and the same
+   * street address (or the same host at the same named venue), merged by
+   * code without asking Jev. "jev": Jev's probability cleared DUPLICATE_GATE.
+   */
+  basis: "same-time-and-place" | "jev";
 }
 
 export interface UnsurePair {
@@ -141,6 +151,79 @@ export interface DedupeReport {
   unsure: UnsurePair[];
 }
 
+function normalizedWords(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/**
+ * Keys under which two listings are one event without any judgment: the same
+ * date and stated start time at the same street address, or from the same
+ * host at the same named venue. Records without a stated start time or a
+ * known place get no key; Jev decides those.
+ */
+function exactKeys(record: EventSourceRecord, today: string): string[] {
+  if (
+    record.startDate === null ||
+    record.startDate < today ||
+    /\b(?:archive|past|stale|inactive|closed)\b/i.test(record.status)
+  ) {
+    return [];
+  }
+  const timing = parseLocalEventTiming(record.dateOrCadence, record.startDate);
+  if (timing?.startMinutes == null || isVenueUnknown(record.venue)) {
+    return [];
+  }
+  const when = `${record.startDate}|${timing.startMinutes}`;
+  const keys: string[] = [];
+  const street = streetKey(record.venue);
+  if (street) {
+    keys.push(`${when}|street:${street}`);
+  }
+  const host = normalizedWords(record.host);
+  const venue = normalizedWords(record.venue);
+  if (host && venue && !/\b(?:online|virtual|zoom)\b/.test(venue)) {
+    keys.push(`${when}|host:${host}|venue:${venue}`);
+  }
+  return keys;
+}
+
+/** Pairs of records from different sources that share an exact key. */
+export function exactDuplicatePairs(
+  records: readonly EventSourceRecord[],
+  today: string,
+): { left: EventSourceRecord; right: EventSourceRecord }[] {
+  const groups = new Map<string, EventSourceRecord[]>();
+  for (const record of records) {
+    for (const key of exactKeys(record, today)) {
+      groups.set(key, [...(groups.get(key) ?? []), record]);
+    }
+  }
+  const seen = new Set<string>();
+  const pairs: { left: EventSourceRecord; right: EventSourceRecord }[] = [];
+  for (const group of groups.values()) {
+    for (let i = 0; i < group.length; i += 1) {
+      for (let j = i + 1; j < group.length; j += 1) {
+        const left = group[i]!;
+        const right = group[j]!;
+        const pairKey = [left.id, right.id].sort().join("|");
+        if (
+          left.id === right.id ||
+          (left.feedId ?? "curated") === (right.feedId ?? "curated") ||
+          seen.has(pairKey)
+        ) {
+          continue;
+        }
+        seen.add(pairKey);
+        pairs.push({ left, right });
+      }
+    }
+  }
+  return pairs;
+}
+
 export async function dedupeEvents(input: {
   records: readonly EventSourceRecord[];
   feeds: readonly EventFeed[];
@@ -150,17 +233,8 @@ export async function dedupeEvents(input: {
   cache?: ExtractionCache;
   stats?: JevStats;
 }): Promise<{ records: EventSourceRecord[]; report: DedupeReport }> {
-  const pairs = eventCandidatePairs(input.records, input.today);
-  const answers = await mapLimited(pairs, 6, (pair) =>
-    decide(sameEventRequest(pair.left, pair.right), {
-      run: input.run,
-      cache: input.cache,
-      stats: input.stats,
-    }),
-  );
-
   const report: DedupeReport = {
-    candidatePairs: pairs.length,
+    candidatePairs: 0,
     pending: 0,
     judgedDifferent: 0,
     merges: [],
@@ -177,6 +251,59 @@ export async function dedupeEvents(input: {
     }
     return current;
   };
+  const merge = (
+    left: EventSourceRecord,
+    right: EventSourceRecord,
+    decision: Pick<DuplicateMerge, "score" | "probability" | "basis">,
+  ) => {
+    const leftRoot = byId.get(root(left.id));
+    const rightRoot = byId.get(root(right.id));
+    if (!leftRoot || !rightRoot || leftRoot.id === rightRoot.id) {
+      return;
+    }
+    const leftWins = authority(leftRoot) >= authority(rightRoot);
+    const winner = leftWins ? leftRoot : rightRoot;
+    const loser = leftWins ? rightRoot : leftRoot;
+    // A loser that is, or already carries, a curated row lends its id, so the
+    // public address stays stable.
+    const kept =
+      (loser.feedId === null || input.curatedIds.has(loser.id)) &&
+      !input.curatedIds.has(winner.id)
+        ? overlay(winner, loser)
+        : winner;
+    byId.delete(winner.id);
+    byId.delete(loser.id);
+    byId.set(kept.id, kept);
+    movedTo.set(winner.id, kept.id);
+    movedTo.set(loser.id, kept.id);
+    report.merges.push({
+      winner: { id: winner.id, feedId: winner.feedId },
+      loser: { id: loser.id, feedId: loser.feedId },
+      publishedAs: kept.id,
+      ...decision,
+    });
+  };
+
+  for (const pair of exactDuplicatePairs(input.records, input.today)) {
+    merge(pair.left, pair.right, {
+      score: 1,
+      probability: 1,
+      basis: "same-time-and-place",
+    });
+  }
+
+  // Pairs code already merged never wait on Jev.
+  const pairs = eventCandidatePairs(input.records, input.today).filter(
+    (pair) => root(pair.left.id) !== root(pair.right.id),
+  );
+  report.candidatePairs = pairs.length;
+  const answers = await mapLimited(pairs, 6, (pair) =>
+    decide(sameEventRequest(pair.left, pair.right), {
+      run: input.run,
+      cache: input.cache,
+      stats: input.stats,
+    }),
+  );
 
   pairs.forEach((pair, index) => {
     const answer = answers[index];
@@ -200,30 +327,7 @@ export async function dedupeEvents(input: {
       });
       return;
     }
-    const leftRoot = byId.get(root(pair.left.id));
-    const rightRoot = byId.get(root(pair.right.id));
-    if (!leftRoot || !rightRoot || leftRoot.id === rightRoot.id) {
-      return;
-    }
-    const leftWins = authority(leftRoot) >= authority(rightRoot);
-    const winner = leftWins ? leftRoot : rightRoot;
-    const loser = leftWins ? rightRoot : leftRoot;
-    const kept =
-      loser.feedId === null && !input.curatedIds.has(winner.id)
-        ? overlay(winner, loser)
-        : winner;
-    byId.delete(winner.id);
-    byId.delete(loser.id);
-    byId.set(kept.id, kept);
-    movedTo.set(winner.id, kept.id);
-    movedTo.set(loser.id, kept.id);
-    report.merges.push({
-      winner: { id: winner.id, feedId: winner.feedId },
-      loser: { id: loser.id, feedId: loser.feedId },
-      publishedAs: kept.id,
-      score,
-      probability,
-    });
+    merge(pair.left, pair.right, { score, probability, basis: "jev" });
   });
 
   const seen = new Set<string>();

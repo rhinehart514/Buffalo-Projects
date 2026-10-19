@@ -86,6 +86,46 @@ function greenhouseLocation(
   return officeName ?? locationInput(job["location"]);
 }
 
+/**
+ * Custom fields a board publishes that name the employment type. The board
+ * API has no employment-type field; employers add one as metadata
+ * (TEGNA: "Employee Type: Full-time = 80-100hrs/bi-weekly").
+ */
+const EMPLOYMENT_TYPE_METADATA =
+  /^(?:employee|employment|job|position|time)\s+type$/iu;
+
+/** A single-value custom field a Greenhouse board publishes on a posting. */
+export interface GreenhouseMetadataField {
+  readonly name: string;
+  readonly value: string;
+}
+
+/** The posting's single-value custom fields; list-valued ones are skipped. */
+export function greenhouseMetadata(
+  job: ReturnType<typeof recordValue>,
+): GreenhouseMetadataField[] {
+  return arrayValue(job?.["metadata"]).flatMap((entry) => {
+    const field = recordValue(entry);
+    const name = stringField(field, "name");
+    const value = stringField(field, "value");
+    return name && value ? [{ name: name.trim(), value }] : [];
+  });
+}
+
+export function greenhouseMetadataEmploymentType(
+  metadata: readonly GreenhouseMetadataField[],
+): ReturnType<typeof employmentTypeFromText> {
+  for (const field of metadata) {
+    const type = EMPLOYMENT_TYPE_METADATA.test(field.name)
+      ? employmentTypeFromText(field.value)
+      : null;
+    if (type) {
+      return type;
+    }
+  }
+  return null;
+}
+
 function greenhouseRawPosting(
   config: GreenhouseCollectorConfig,
   source: ReturnType<typeof buildSource>,
@@ -106,13 +146,10 @@ function greenhouseRawPosting(
     url ?? source.sourceUrl ?? undefined,
     source.sourceUrl,
   );
-  const typeText = stringField(
-    job,
-    "employment_type",
-    "employmentType",
-    "commitment",
-  );
-  const employmentType = employmentTypeFromText(typeText);
+  const employmentType =
+    employmentTypeFromText(
+      stringField(job, "employment_type", "employmentType", "commitment"),
+    ) ?? greenhouseMetadataEmploymentType(greenhouseMetadata(job));
 
   return {
     source,
@@ -158,14 +195,18 @@ const GREENHOUSE_POSTING_URL =
   /^https:\/\/(?:job-)?boards\.greenhouse\.io\/([^/?#]+)\/jobs\/(\d+)/u;
 
 /**
- * One posting read through the board API, mapped as the collector maps it.
- * Null when the URL is not a Greenhouse posting; a removed posting throws the
- * API's HTTP 404.
+ * One posting read through the board API, mapped as the collector maps it,
+ * with every custom field the API returned so a reader can check fields the
+ * mapping does not use. Null when the URL is not a Greenhouse posting; a
+ * removed posting throws the API's HTTP 404.
  */
-export async function fetchGreenhousePosting(
+export async function fetchGreenhousePostingWithMetadata(
   url: string,
   options: CollectorFetchOptions = {},
-): Promise<RawJobPosting | null> {
+): Promise<{
+  posting: RawJobPosting;
+  metadata: GreenhouseMetadataField[];
+} | null> {
   const match = GREENHOUSE_POSTING_URL.exec(url);
   if (!match?.[1] || !match[2]) {
     return null;
@@ -177,8 +218,11 @@ export async function fetchGreenhousePosting(
     greenhouseJobsEndpoint(config),
     "Greenhouse",
   );
-  const detail = await fetchGreenhouseDetail(config, match[2], options);
-  return greenhouseRawPosting(config, source, detail ?? {});
+  const record = (await fetchGreenhouseDetail(config, match[2], options)) ?? {};
+  return {
+    posting: greenhouseRawPosting(config, source, record),
+    metadata: greenhouseMetadata(record),
+  };
 }
 
 export async function collectGreenhouseJobsResult(

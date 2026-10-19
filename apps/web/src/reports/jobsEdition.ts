@@ -4,7 +4,7 @@ import { payReadAfterFix, type JobHistory } from "@/changes/jobHistory";
 import { jobKey } from "@/changes/jobs";
 import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
 import { mayCarryEstimatedPay, samePay } from "@/jobs/estimatedPay";
-import { isWnyLocationText } from "@/jobs/geography";
+import { countsInWnyLaborMarket } from "@/jobs/jobScope";
 import {
   EmploymentTypeSchema,
   SectorSchema,
@@ -37,6 +37,7 @@ const EditionJobSchema = z.object({
     display: z.string().nullable(),
     city: z.string().nullable(),
     region: z.string().nullable(),
+    country: z.string().nullable().optional(),
   }),
   compensation: z
     .object({
@@ -124,9 +125,10 @@ function applicationUrl(job: EditionJob): string | null {
 
 /**
  * The publication rule: a current, attributable listing with a way to apply,
- * from an employer that has not asked to be left out. The 43North board also
- * lists portfolio roles elsewhere, so its openings must name a Western New
- * York place.
+ * from an employer that has not asked to be left out, counted in the WNY
+ * labor market (`countsInWnyLaborMarket`). US-remote openings at WNY
+ * companies are listed on the site but are not WNY openings, so no edition
+ * counts them.
  */
 export function isEditionOpening(job: EditionJob): boolean {
   if (job.freshness !== "current" || isEmployerOptedOut(job)) {
@@ -135,19 +137,7 @@ export function isEditionOpening(job: EditionJob): boolean {
   if (!job.title?.trim() || !employerName(job) || !applicationUrl(job)) {
     return false;
   }
-  if (!job.sourceId.startsWith("43north-jobs-")) {
-    return true;
-  }
-  return isWnyLocationText(
-    [
-      job.location.original,
-      job.location.display,
-      job.location.city,
-      job.location.region,
-    ]
-      .filter(Boolean)
-      .join(" "),
-  );
+  return countsInWnyLaborMarket(job);
 }
 
 export function editionOpenings(snapshot: EditionSnapshot): EditionJob[] {

@@ -198,7 +198,49 @@ describe("JobPosting structured data", () => {
     );
     expect(structured?.applicantLocationRequirements).toEqual({
       "@type": "Country",
-      name: "US",
+      name: "USA",
+    });
+  });
+
+  it("opens a US-remote role to US applicants without pinning it to listed cities", () => {
+    const remote = job({
+      location: "New York, New York, United States; Chicago, Illinois",
+    });
+    const structured = jobPostingStructuredData(
+      {
+        ...remote,
+        workMode: "remote",
+        location: { ...remote.location, city: "New York", region: "NY" },
+      },
+      PAGE_URL,
+      "<p>Fully remote.</p>",
+      null,
+    );
+    expect(structured).toMatchObject({
+      jobLocationType: "TELECOMMUTE",
+      applicantLocationRequirements: { "@type": "Country", name: "USA" },
+    });
+    expect(structured?.jobLocation).toBeUndefined();
+  });
+
+  it("keeps a named WNY office on a remote role", () => {
+    const remote = job({ location: "Buffalo, NY" });
+    const structured = jobPostingStructuredData(
+      {
+        ...remote,
+        workMode: "remote",
+        location: { ...remote.location, country: "US" },
+      },
+      PAGE_URL,
+      "<p>Fully remote.</p>",
+      null,
+    );
+    expect(structured?.jobLocation?.address).toMatchObject({
+      addressLocality: "Buffalo",
+    });
+    expect(structured?.applicantLocationRequirements).toEqual({
+      "@type": "Country",
+      name: "USA",
     });
   });
 

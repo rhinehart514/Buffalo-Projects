@@ -1,9 +1,6 @@
 import { jobDeadline } from "./facts";
-import {
-  hasRegionalEvidence,
-  isStandaloneWnyPlace,
-  usStateCode,
-} from "./geography";
+import { isStandaloneWnyPlace, usStateCode } from "./geography";
+import { isInCoverage, jobScope } from "./jobScope";
 import { findWnyMunicipality } from "./wnyMunicipalities";
 
 import {
@@ -71,8 +68,8 @@ export function collectionSlug(value: string): string {
  *
  * A job must have current source evidence, remain inside its published
  * deadline, and expose enough source identity for a person to continue at the
- * authoritative listing. Regional evidence keeps the 43North board scoped to
- * openings it actually identifies as Buffalo or WNY.
+ * authoritative listing. Coverage (`isInCoverage`) keeps the corpus to WNY
+ * openings plus US-remote openings at WNY companies.
  */
 export function isPublicJobActive(
   job: PublishedJob,
@@ -94,7 +91,7 @@ export function isKnownPublicJob(
     job.title?.trim() &&
     (job.employer ?? job.source.organization)?.trim() &&
     (job.applicationUrl ?? job.url ?? job.source.sourceUrl)?.trim() &&
-    hasRegionalEvidence(job.sourceId, job.location),
+    isInCoverage(job),
   );
 }
 
@@ -247,11 +244,17 @@ export function locationName(job: PublishedJob): string {
   return job.location.display ?? job.location.original ?? "Location not listed";
 }
 
+/** How every surface labels a US-remote opening at a WNY company. */
+export const REMOTE_US_LABEL = "Remote (US)";
+
 /**
  * Public-safe location label for shared surfaces and distribution adapters.
  * Street addresses and postal codes remain outside compiled public payloads.
  */
 export function publicLocationName(job: PublishedJob): string {
+  if (jobScope(job) === "remote-us") {
+    return REMOTE_US_LABEL;
+  }
   const parts = [publicCityName(job), job.location.region, job.location.country]
     .filter((part): part is string => Boolean(part))
     .filter((part, index, values) => values.indexOf(part) === index);
@@ -275,6 +278,13 @@ export function formatJobValue(value: string): string {
 export function formatCompensation(job: PublishedJob): string {
   const compensation = job.compensation;
   if (!compensation) {
+    return "Not listed";
+  }
+  // "Salary Range: $0.00" is an empty hiring-system field, not pay.
+  const amounts = [compensation.min, compensation.max].filter(
+    (value) => value !== null,
+  );
+  if (amounts.length > 0 && amounts.every((value) => value <= 0)) {
     return "Not listed";
   }
   if (compensation.original) {
@@ -347,9 +357,14 @@ const US_COUNTRY = /^(?:us|usa|united states(?: of america)?)$/iu;
  * be a listed municipality of the eight WNY counties (not "Remote", a state,
  * or New York City), in the US, and stated as New York. A posting without a
  * state still counts for the towns admission already reads as WNY on their
- * own; any other region must name New York.
+ * own; any other region must name New York. US-remote openings never count
+ * toward a town.
  */
 export function publicCityName(job: PublishedJob): string | null {
+  // A remote opening is not counted on any town's page.
+  if (jobScope(job) === "remote-us") {
+    return null;
+  }
   const { city, region, country } = job.location;
   const place = city ? findWnyMunicipality(city) : null;
   if (!place || (country && !US_COUNTRY.test(country.trim()))) {
