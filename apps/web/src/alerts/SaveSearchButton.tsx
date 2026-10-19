@@ -12,8 +12,10 @@ import {
   MAX_SAVED_SEARCHES,
   type AlertLayer,
 } from "./contracts";
+import { EmailAlertForm } from "./EmailAlertForm";
 
 import { Button } from "@/components/ui/Button";
+import { Popover } from "@/components/ui/Popover";
 import { BellSimple } from "@/icons";
 import type { PublicMapLayer } from "@/map/types";
 import { authService } from "@/services/firebaseAuth";
@@ -38,6 +40,8 @@ const searchKey = (query: string) =>
 export interface SaveSearchDependencies {
   /** Null while signed out or before sign-in has resolved. */
   viewer: { email: string | null; emailVerified: boolean } | null;
+  /** Sign-in has resolved to nobody: offer email-only alerts. */
+  signedOut: boolean;
   /** The current page, so sign-in returns to the same search. */
   returnPath: () => string;
   navigate: (path: string) => void;
@@ -47,8 +51,9 @@ export interface SaveSearchDependencies {
 }
 
 /**
- * Saves a search's words as an email alert. Signed-out visitors go to sign
- * in and the save finishes when they return to the same search.
+ * Saves a search's words as an email alert for a signed-in Builder. The
+ * sign-in route stays available to signed-out visitors, who can also use
+ * `EmailAlertForm`; the save finishes when they return to the same search.
  */
 export function useSaveSearchState(
   query: string,
@@ -116,6 +121,9 @@ export function useSaveSearchDependencies(): SaveSearchDependencies {
   const viewer = useAuthStore((state) =>
     state.initialized && !state.loading ? state.user : null,
   );
+  const signedOut = useAuthStore(
+    (state) => state.initialized && !state.loading && !state.user,
+  );
   const router = useRouter();
   const manage = {
     label: "Manage",
@@ -123,6 +131,7 @@ export function useSaveSearchDependencies(): SaveSearchDependencies {
   };
   return {
     viewer,
+    signedOut,
     returnPath: () => `${window.location.pathname}${window.location.search}`,
     navigate: (path) => router.push(path),
     request: alertsRequest,
@@ -180,6 +189,43 @@ export function SaveSearchButtonContent({
 } & SaveSearchDependencies) {
   const { outcome, save } = useSaveSearchState(query, layers, dependencies);
   const label = saveSearchLabel(outcome);
+  if (dependencies.signedOut) {
+    // Account outcomes never apply to a visitor; the bell only opens the form.
+    const idle = saveSearchLabel(IDLE);
+    return (
+      <Popover.Root>
+        <Popover.Trigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={idle}
+              title={idle}
+            />
+          }
+        >
+          <BellSimple aria-hidden />
+        </Popover.Trigger>
+        <Popover.Content
+          align="end"
+          className="flex w-80 max-w-[calc(100vw-32px)] flex-col gap-2 p-4"
+        >
+          <Popover.Title className="text-sm font-semibold">
+            Email me new matches
+          </Popover.Title>
+          <Popover.Description className="text-xs text-foreground-secondary">
+            {`New jobs and events for “${query.trim()}”, sent to your inbox.`}
+          </Popover.Description>
+          <EmailAlertForm
+            query={query}
+            layers={layers}
+            onSignIn={() => void save({ toasts: true })}
+          />
+        </Popover.Content>
+      </Popover.Root>
+    );
+  }
   return (
     <>
       <Button

@@ -1,4 +1,3 @@
-import { MANAGE_ALERTS_PATH } from "./contracts";
 import type { Digest, DigestEntry } from "./digest";
 
 import type { SavedEventAlert, SavedEventAlertKind } from "@/changes/alerts";
@@ -17,6 +16,8 @@ export interface DigestLinks {
   site: string;
   /** Absolute one-click unsubscribe URL for this recipient. */
   unsubscribe: string;
+  /** Absolute URL where this recipient changes what they get. */
+  manage: string;
 }
 
 function escapeHtml(value: string): string {
@@ -83,7 +84,7 @@ export function renderDigestEmail(
 ): RenderedEmail {
   const searches = digest.searches.filter((search) => search.entries.length);
   const alerts = digest.eventAlerts;
-  const manage = `${links.site}${MANAGE_ALERTS_PATH}`;
+  const manage = links.manage;
 
   const text = [
     "Buffalo Projects",
@@ -144,6 +145,60 @@ ${sections}
 
   return {
     subject: subjectFor(searches.length > 0, alerts.length > 0),
+    text,
+    html,
+  };
+}
+
+export interface ConfirmationLinks {
+  /** Absolute confirmation link; expires with the token. */
+  confirm: string;
+  unsubscribe: string;
+  manage: string;
+}
+
+/**
+ * The only email an unconfirmed address ever gets. It says what was asked
+ * for, that nothing more arrives without a click, and how to stop it.
+ */
+export function renderConfirmationEmail(
+  request: { query: string; frequency: "daily" | "weekly" },
+  links: ConfirmationLinks,
+): RenderedEmail {
+  const cadence = request.frequency === "daily" ? "a daily" : "a weekly";
+  const asked = `Someone, probably you, asked Buffalo Projects to send this address ${cadence} email of new jobs and events matching “${request.query}”.`;
+  const ignore =
+    "If you did not ask for this, ignore this email. Nothing else is sent unless the link is clicked. The link works for 7 days.";
+  const text = [
+    "Buffalo Projects",
+    "",
+    asked,
+    "",
+    `Confirm to start: ${links.confirm}`,
+    "",
+    ignore,
+    "",
+    `See what this address is signed up for: ${links.manage}`,
+    `Never email this address about alerts: ${links.unsubscribe}`,
+  ].join("\n");
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light"><title>Confirm your Buffalo Projects alert</title></head>
+<body style="margin:0;padding:0;background:${EMAIL.background};color:${EMAIL.text.primary};font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:24px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:40px 24px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px"><tr><td>
+<p style="margin:0 0 28px;font-weight:600;border-bottom:1px solid ${EMAIL.border};padding-bottom:16px">Buffalo Projects</p>
+<p style="margin:0 0 24px">${escapeHtml(asked)}</p>
+<p style="margin:0 0 24px"><a href="${escapeHtml(links.confirm)}" style="color:${EMAIL.text.primary};font-weight:600">Confirm and start alerts</a></p>
+<p style="margin:0 0 28px;color:${EMAIL.text.secondary};font-size:14px;line-height:20px">${ignore}</p>
+<p style="margin:0;padding-top:16px;border-top:1px solid ${EMAIL.border};color:${EMAIL.text.secondary};font-size:14px;line-height:20px"><a href="${escapeHtml(links.manage)}" style="color:${EMAIL.text.secondary}">See what this address is signed up for</a> or <a href="${escapeHtml(links.unsubscribe)}" style="color:${EMAIL.text.secondary}">never email this address about alerts</a>.</p>
+</td></tr></table>
+</td></tr></table>
+</body>
+</html>`;
+  return {
+    // Fixed subject: a stranger's words never headline someone's inbox.
+    subject: "Confirm your Buffalo Projects alert",
     text,
     html,
   };

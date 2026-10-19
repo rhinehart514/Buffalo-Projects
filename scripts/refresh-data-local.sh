@@ -7,8 +7,8 @@
 #
 # Secrets come from ~/.config/buffalo-projects/refresh.env (chmod 600):
 #   TYPESAFE_API_KEY, FIREBASE_SERVICE_ACCOUNT_BASE64       (refresh)
-#   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM,
-#   UNSUBSCRIBE_SECRET                                      (alert emails)
+#   UNSUBSCRIBE_SECRET, RESEND_API_KEY, RESEND_FROM          (alert emails;
+#   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM     SMTP is the fallback)
 #   GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64, INDEXNOW_KEY    (search engines)
 # Without the mail variables the digest renders but nothing is sent; without a
 # search-engine variable that engine is skipped.
@@ -155,7 +155,8 @@ if [[ "$CHANGED" == 1 && "$PUSH" == 1 ]]; then
 
   step "Send saved-search digests"
   export NEXT_PUBLIC_SITE_URL="$SITE"
-  if [[ -n "${SMTP_USER:-}" && -n "${UNSUBSCRIBE_SECRET:-}" ]]; then
+  if [[ -n "${UNSUBSCRIBE_SECRET:-}" ]] &&
+    [[ -n "${RESEND_API_KEY:-}" || (-n "${SMTP_USER:-}" && -n "${SMTP_PASS:-}") ]]; then
     pnpm --filter @buffalo/web alerts:digest || true
   else
     echo "No mail credentials in $ENV_FILE; rendering the digest without sending."

@@ -35,6 +35,7 @@ export type RateLimitClass =
   | "api.early-access-public" // 20/hour per IP (organization testing requests)
   | "api.shipped-public" // 60/hour per IP (ship log posts)
   | "api.job-report-public" // 20/hour per IP (wrong-listing reports)
+  | "api.alerts-email-public" // 10/hour per IP (email-only alert sign-ups)
   | "api.cli-exchange" // 10/min per IP (one-time browser-to-CLI exchange)
   | "api.webhook-inbound" // 60/min per IP (inbound work writes)
   | "api.admin" //         60/min per uid
@@ -43,6 +44,7 @@ export type RateLimitClass =
   | "api.project-field-global-day" // paid Project Field requests, all visitors
   | "api.shipped-global-week" // ship log posts, all visitors
   | "api.shipped-feedback-global-week" // ship log replies, all visitors
+  | "api.alerts-email-global-day" // alert confirmation emails, all visitors
   // Per-identity creation and click budgets.
   | "api.vouch-issue" // 20/day per Builder
   | "api.cohort-create" // 10/day per subject
@@ -73,6 +75,11 @@ export const PROJECT_FIELD_GLOBAL_DAILY_LIMIT = envLimit(
 export const SHIP_LOG_GLOBAL_WEEKLY_LIMIT = envLimit(
   "SHIP_LOG_GLOBAL_WEEKLY_LIMIT",
   150,
+);
+/** Confirmation emails to unproven addresses protect the sender's reputation. */
+export const ALERT_EMAIL_GLOBAL_DAILY_LIMIT = envLimit(
+  "ALERT_EMAIL_GLOBAL_DAILY_LIMIT",
+  300,
 );
 export const SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT = envLimit(
   "SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT",
@@ -148,6 +155,13 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "3600 s",
     windowSeconds: 3600,
   },
+  // Each sign-up mails an unproven address; a household saving a few
+  // searches stays well under it.
+  "api.alerts-email-public": {
+    limit: 10,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
   "api.cli-exchange": { limit: 10, window: "60 s", windowSeconds: 60 },
   "api.webhook-inbound": { limit: 60, window: "60 s", windowSeconds: 60 },
   "api.admin": { limit: 60, window: "60 s", windowSeconds: 60 },
@@ -170,6 +184,11 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     limit: SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT,
     window: "604800 s",
     windowSeconds: 604800,
+  },
+  "api.alerts-email-global-day": {
+    limit: ALERT_EMAIL_GLOBAL_DAILY_LIMIT,
+    window: "86400 s",
+    windowSeconds: 86400,
   },
   "api.vouch-issue": { limit: 20, window: "86400 s", windowSeconds: 86400 },
   "api.cohort-create": { limit: 10, window: "86400 s", windowSeconds: 86400 },
@@ -212,6 +231,8 @@ const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
   "api.early-access-public",
   "api.shipped-public",
   "api.job-report-public",
+  "api.alerts-email-public",
+  "api.alerts-email-global-day",
   "api.cli-exchange",
   "api.webhook-inbound",
   "api.agent",
