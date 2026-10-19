@@ -29,7 +29,7 @@ const steps = [
   ],
   [
     "Check freshness",
-    "The jobs snapshot records when each opening was checked and whether it was observed directly, checked at its source, or temporarily retained after a source failure.",
+    "The jobs snapshot records when each opening was checked and whether it was observed directly, checked at its source, or temporarily retained after a source failure. Job pages show the day Buffalo Projects first saw a listing, never as the employer's post date. Employer pages show how long closed postings stayed listed once at least ten have come down. Event pages show when the organizer's feed was last read, and say so when that is not recorded.",
   ],
   [
     "Control indexing",
@@ -47,7 +47,7 @@ export default function MethodologyPage() {
     "@type": "WebPage",
     name: "Buffalo Projects jobs and events publishing methodology",
     url: `${SITE_URL}/methodology/jobs-and-events`,
-    dateModified: "2026-09-03",
+    dateModified: "2026-10-19",
     isPartOf: { "@id": `${SITE_URL}/#organization` },
   };
 
