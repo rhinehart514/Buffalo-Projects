@@ -168,6 +168,15 @@ describe("buildAccuracyReport", () => {
     const [issue] = sourceIssueBodies(report);
     expect(issue?.title).toBe("Jobs accuracy 2026-W43: flaky at 50% errors");
     expect(issue?.body).toContain("| Machinist | pay-missing |");
+    // An alert whose errors no longer stand gets no issue.
+    expect(
+      sourceIssueBodies({
+        ...report,
+        results: report.results.map((result) =>
+          result.jobId === "w1" ? exact("w1", "flaky") : result,
+        ),
+      }),
+    ).toEqual([]);
   });
 
   it("rejects counts that do not add up", () => {

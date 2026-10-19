@@ -400,6 +400,11 @@ export function sourceIssueBodies(
           )
         : [],
     );
+    // An issue lists the errors the final classification still holds; a
+    // source with none left gets no issue.
+    if (rows.length === 0) {
+      return [];
+    }
     return [
       {
         sourceId: alert.sourceId,
