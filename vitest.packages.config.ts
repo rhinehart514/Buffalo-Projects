@@ -28,6 +28,7 @@ export default defineConfig({
       "apps/cli/src/**/*.{test,spec}.ts",
       "apps/mcp/src/**/*.{test,spec}.ts",
       "packages/*/src/**/*.{test,spec}.ts",
+      "scripts/status/**/*.test.mjs",
     ],
     exclude: [
       "**/node_modules/**",
