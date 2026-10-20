@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { AuthProviders } from "../auth-providers";
 
@@ -29,7 +29,11 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
               </span>
             </Link>
             <div className="flex shrink-0 items-center gap-3">
-              <AuthNavActions />
+              {/* AuthNavActions reads search params; without a boundary every
+                  statically rendered auth page fails the production build. */}
+              <Suspense fallback={null}>
+                <AuthNavActions />
+              </Suspense>
             </div>
           </nav>
         </header>
