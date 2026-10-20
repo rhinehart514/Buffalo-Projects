@@ -63,7 +63,7 @@ const STDIN_WAIT_MS = 300;
 
 // ── Shared plumbing ────────────────────────────────────────────────────
 
-interface ApiSession {
+export interface ApiSession {
   baseUrl: string;
   token: string;
 }
@@ -143,7 +143,7 @@ function failureError(
   });
 }
 
-async function mustRequest<T>(
+export async function mustRequest<T>(
   api: ApiSession,
   action: string,
   method: "GET" | "POST" | "DELETE",
@@ -166,7 +166,9 @@ async function connect(options: CliOptions): Promise<ApiSession | null> {
   return { baseUrl: loginBaseUrl(options, config), token };
 }
 
-async function requireConnection(options: CliOptions): Promise<ApiSession> {
+export async function requireConnection(
+  options: CliOptions,
+): Promise<ApiSession> {
   const api = await connect(options);
   if (!api) {
     const config = await readConfig();

@@ -262,6 +262,10 @@ export const projectModelReadInputSchema = hostedReadInputSchema.extend({
   projectId: recordIdSchema,
 });
 
+export const projectStatusInputSchema = hostedReadInputSchema.extend({
+  projectId: recordIdSchema,
+});
+
 export const projectModelChangeInputSchema = hostedReadInputSchema.extend({
   projectId: recordIdSchema,
   changes: z.array(projectModelChangeSchema).min(1).max(40),

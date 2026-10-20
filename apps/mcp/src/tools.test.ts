@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { z } from "zod";
 import { withHostedRequestContext } from "./context";
-import { projectModelChangeInputSchema } from "./schemas";
+import { projectModelChangeInputSchema, saveWorkInputSchema } from "./schemas";
+import {
+  projectStatusSchema,
+  renderProjectStatus,
+  renderTeamStatus,
+} from "./status";
 import { buffaloTools } from "./tools";
 
 afterEach(() => {
@@ -481,5 +487,234 @@ describe("Agent task tools", () => {
         }),
       ),
     ).rejects.toThrow("needs artifactUrl");
+  });
+});
+
+function sharedStatus(
+  overrides: Partial<z.input<typeof projectStatusSchema>> = {},
+) {
+  return {
+    project: {
+      id: "project-1",
+      ownerId: "owner-1",
+      title: "Buffalo",
+      href: "/app/project-1",
+    },
+    viewer: { builderId: "noah", role: "collaborator", canEditModel: false },
+    modelEnabled: true,
+    modelRevision: 7,
+    shipped: [
+      {
+        kind: "entry",
+        id: "e-1",
+        title: "Shipped the status tab",
+        builderId: "owner-1",
+        at: "2026-10-18T15:00:00.000Z",
+      },
+    ],
+    inProgress: [
+      {
+        kind: "move",
+        moveId: "m-copy",
+        text: "Rewrite the landing copy",
+        assigneeId: "owner-1",
+        tasked: false,
+        agent: null,
+      },
+      {
+        kind: "agent",
+        sessionId: "s-1",
+        builderId: "noah",
+        agent: "claude",
+        summary: "Wiring the CLI",
+        reportedAt: "2026-10-19T12:00:00.000Z",
+      },
+    ],
+    blocked: [
+      {
+        moveId: "m-dns",
+        text: "Point the domain",
+        blockedOn: "Registrar lockout",
+        assigneeId: "noah",
+      },
+    ],
+    waitingOn: [
+      {
+        kind: "move",
+        moveId: "m-venue",
+        text: "Book the venue",
+        waitingOn: { kind: "outside", label: "469 Franklin" },
+        reason: null,
+        assigneeId: "owner-1",
+      },
+      {
+        kind: "move",
+        moveId: "m-review",
+        text: "Review pricing",
+        waitingOn: { kind: "member", builderId: "noah" },
+        reason: "Second read",
+        assigneeId: "owner-1",
+      },
+    ],
+    members: [
+      { builderId: "owner-1", name: "Jacob", role: "owner", profileHref: null, lastActivity: null },
+      { builderId: "noah", name: "Noah", role: "collaborator", profileHref: null, lastActivity: null },
+    ],
+    needsViewer: 1,
+    assignedToViewer: 1,
+    lastActivityAt: "2026-10-19T12:00:00.000Z",
+    generatedAt: "2026-10-19T12:30:00.000Z",
+    ...overrides,
+  };
+}
+
+describe("Project status tools", () => {
+  it("reads one Project's status by encoded projectId", async () => {
+    const calls = stubHosted({
+      "GET /api/projects/project_1/status": () =>
+        Response.json({ status: sharedStatus() }),
+    });
+    const status = await withHostedRequestContext(hosted, () =>
+      buffaloTools["buffalo.project_status"].handler({ projectId: "project_1" }),
+    );
+    expect(calls).toHaveLength(1);
+    expect(status.needsViewer).toBe(1);
+    expect(status.blocked[0]?.blockedOn).toBe("Registrar lockout");
+    // Fields the renderer does not read still reach the agent.
+    expect(status).toMatchObject({ generatedAt: "2026-10-19T12:30:00.000Z" });
+  });
+
+  it("surfaces the server's refusal for a Project the key cannot read", async () => {
+    stubHosted({
+      "GET /api/projects/project-9/status": () =>
+        Response.json({ error: "Project not found" }, { status: 404 }),
+    });
+    await expect(
+      withHostedRequestContext(hosted, () =>
+        buffaloTools["buffalo.project_status"].handler({ projectId: "project-9" }),
+      ),
+    ).rejects.toThrow(/Project not found/u);
+  });
+
+  it("reads every member Project in server order", async () => {
+    stubHosted({
+      "GET /api/projects/status": () =>
+        Response.json({
+          projects: [
+            sharedStatus(),
+            sharedStatus({
+              project: { id: "p-2", ownerId: "noah", title: "Side", href: "/app/p-2" },
+              needsViewer: 0,
+            }),
+          ],
+          omitted: 3,
+        }),
+    });
+    const team = await withHostedRequestContext(hosted, () =>
+      buffaloTools["buffalo.projects_status"].handler({}),
+    );
+    expect(team.projects.map((item) => item.project.id)).toEqual([
+      "project-1",
+      "p-2",
+    ]);
+    expect(team.omitted).toBe(3);
+  });
+
+  it("sends members-only visibility and leaves the default to the server", async () => {
+    const calls = stubHosted({
+      "POST /api/builder/work-entries": () =>
+        Response.json({ entry: { id: "e-1" }, handle: null }, { status: 201 }),
+    });
+    await withHostedRequestContext(hosted, async () => {
+      await buffaloTools["buffalo.log_work"].handler({
+        title: "Unblocked DNS",
+        projectId: "project-1",
+        visibility: "project",
+      });
+      await buffaloTools["buffalo.log_work"].handler({ title: "Private note" });
+    });
+    expect(JSON.parse(calls[0]?.body ?? "{}")).toMatchObject({
+      visibility: "project",
+      projectId: "project-1",
+    });
+    expect(JSON.parse(calls[1]?.body ?? "{}")).not.toHaveProperty("visibility");
+  });
+
+  it("accepts move assignment, blocking and members-only work", () => {
+    expect(
+      projectModelChangeInputSchema.safeParse({
+        projectId: "project-1",
+        changes: [
+          { kind: "assignMove", moveId: "m-dns", assigneeId: "noah" },
+          {
+            kind: "setMoveBlocked",
+            moveId: "m-dns",
+            blockedOn: "Registrar lockout",
+            waitingOn: { label: "Registrar" },
+          },
+          { kind: "setMoveBlocked", moveId: "m-dns", blockedOn: null, waitingOn: null },
+        ],
+      }).success,
+    ).toBe(true);
+    expect(
+      saveWorkInputSchema.safeParse({ title: "Shipped", visibility: "project" })
+        .success,
+    ).toBe(true);
+    expect(
+      saveWorkInputSchema.safeParse({ title: "Shipped", visibility: "team" })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe("Project status text", () => {
+  it("puts what waits on the reader first, then blocked, then everything else", () => {
+    const text = renderProjectStatus(projectStatusSchema.parse(sharedStatus()));
+    const order = [
+      "Buffalo (project-1; you are collaborator) — 1 waiting on you, 1 blocked, 1 assigned to you",
+      "Waiting on you:",
+      '- "Review pricing" (move m-review, assigned to Jacob) — waiting on you: Second read',
+      "Blocked:",
+      '- "Point the domain" (move m-dns, assigned to you) — Registrar lockout',
+      "Waiting on others:",
+      "469 Franklin (outside the Project)",
+      "In progress:",
+      "your claude session: Wiring the CLI",
+      "Shipped in the last 14 days:",
+      "- Shipped the status tab — Jacob, 2026-10-18",
+      "Project model: revision 7",
+    ].map((part) => text.indexOf(part));
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("says when the Project model is off and lists Projects one per line", () => {
+    const off = projectStatusSchema.parse(
+      sharedStatus({
+        modelEnabled: false,
+        modelRevision: null,
+        blocked: [],
+        waitingOn: [],
+        inProgress: [],
+        needsViewer: 0,
+        assignedToViewer: 0,
+      }),
+    );
+    expect(renderProjectStatus(off)).toContain(
+      "Project model: not enabled for this Project",
+    );
+    const team = renderTeamStatus({
+      projects: [projectStatusSchema.parse(sharedStatus()), off],
+      omitted: 1,
+    });
+    expect(team.split("\n")).toEqual([
+      "- Buffalo (project-1; you are collaborator) — 1 waiting on you, 1 blocked, 1 assigned to you",
+      '  next for you: "Review pricing" (move m-review, assigned to Jacob) — waiting on you: Second read',
+      "- Buffalo (project-1; you are collaborator) — 0 waiting on you, 0 blocked, 0 assigned to you",
+      "…1 more Project(s) not read; ask for one by projectId with buffalo.project_status.",
+    ]);
+    expect(renderTeamStatus({ projects: [], omitted: 0 })).toMatch(
+      /not a member/u,
+    );
   });
 });

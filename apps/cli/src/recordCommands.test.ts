@@ -20,6 +20,10 @@ describe.sequential("logSessionCommand marker ownership", () => {
   let root = "";
   let baseSha = "";
   let commitShas: string[] = [];
+  // Git hooks (the pre-push gate) export GIT_DIR, GIT_INDEX_FILE and friends.
+  // Inherited, they point every git call here at the real repository, so the
+  // fixture's init/config/commit would rewrite the branch being pushed.
+  let savedGitEnv: Array<[string, string | undefined]> = [];
 
   function git(...args: string[]): string {
     return execFileSync("git", args, {
@@ -52,6 +56,10 @@ describe.sequential("logSessionCommand marker ownership", () => {
   }
 
   beforeEach(async () => {
+    savedGitEnv = Object.keys(process.env)
+      .filter((key) => key.startsWith("GIT_"))
+      .map((key) => [key, process.env[key]]);
+    for (const [key] of savedGitEnv) delete process.env[key];
     root = await mkdtemp(join(tmpdir(), "buffalo-cli-session-"));
     process.chdir(root);
     process.env["BUFFALO_TOKEN"] = "bp_test";
@@ -88,6 +96,7 @@ describe.sequential("logSessionCommand marker ownership", () => {
     } else {
       process.env["BUFFALO_CONFIG_HOME"] = originalConfigHome;
     }
+    for (const [key, value] of savedGitEnv) process.env[key] = value;
     await rm(root, { recursive: true, force: true });
   });
 

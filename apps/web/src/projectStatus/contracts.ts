@@ -123,7 +123,7 @@ export const projectStatusSchema = z
         canEditModel: z.boolean(),
       })
       .strict(),
-    /** False when the viewer is outside the Project model allowlist. */
+    /** False unless an owner or co-owner is on the Project model allowlist. */
     modelEnabled: z.boolean(),
     modelRevision: z.number().int().min(0).nullable(),
     shipped: z.array(shippedItemSchema),

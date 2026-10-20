@@ -90,7 +90,7 @@ function deps(
           }),
         ),
     ),
-    modelEnabledFor: vi.fn(async () => false),
+    modelEnabledBuilders: vi.fn(async () => new Set<string>()),
     readModel: vi.fn(async () => emptyModel("jacob", "bp")),
     readPresence: vi.fn(async () => []),
     readTasks: vi.fn(async () => []),
@@ -146,7 +146,9 @@ describe("project status service", () => {
   });
 
   it("adds model parts for an allowlisted viewer and degrades when the model is unreadable", async () => {
-    const enabled = deps({ modelEnabledFor: vi.fn(async () => true) });
+    const enabled = deps({
+      modelEnabledBuilders: vi.fn(async () => new Set(["jacob"])),
+    });
     const status = await createProjectStatusService(enabled).readProjectStatus(
       "jacob",
       "bp",
@@ -159,7 +161,7 @@ describe("project status service", () => {
     });
 
     const unreadable = deps({
-      modelEnabledFor: vi.fn(async () => true),
+      modelEnabledBuilders: vi.fn(async () => new Set(["jacob"])),
       readTasks: vi.fn(async () => {
         throw new BuildForbidden("Project access is required");
       }),
@@ -173,7 +175,7 @@ describe("project status service", () => {
 
   it("propagates infrastructure failures instead of hiding them", async () => {
     const failing = deps({
-      modelEnabledFor: vi.fn(async () => true),
+      modelEnabledBuilders: vi.fn(async () => new Set(["jacob"])),
       readModel: vi.fn(async () => {
         throw new Error("Firestore unavailable");
       }),
@@ -202,10 +204,44 @@ describe("project status service", () => {
     expect(team.projects).toHaveLength(30);
     expect(team.omitted).toBe(2);
     expect(dependencies.readBuilders).toHaveBeenCalledOnce();
-    expect(dependencies.modelEnabledFor).toHaveBeenCalledOnce();
+    expect(dependencies.modelEnabledBuilders).toHaveBeenCalledOnce();
     expect(
       team.projects.find((item) => item.project.id === "p0")?.project.ownerId,
     ).toBe("marshall");
+  });
+
+  it("follows Project enrollment, not the viewer, for model parts", async () => {
+    const enrolled = deps({
+      modelEnabledBuilders: vi.fn(async (ids: readonly string[]) => {
+        expect(ids).toEqual(["jacob", "marshall"]);
+        return new Set(["jacob"]);
+      }),
+    });
+    const status = await createProjectStatusService(enrolled).readProjectStatus(
+      "noah",
+      "bp",
+    );
+    expect(status?.modelEnabled).toBe(true);
+    expect(status?.viewer.canEditModel).toBe(false);
+    expect(enrolled.readModel).toHaveBeenCalledWith("noah", {
+      ownerId: "jacob",
+      projectId: "bp",
+    });
+
+    const team = await createProjectStatusService(
+      deps({
+        getMemberProjects: vi.fn(async () => [
+          project(),
+          project({ id: "other", builderId: "dana", coOwnerIds: [] }),
+        ]),
+        readEntries: vi.fn(async () => []),
+        modelEnabledBuilders: vi.fn(async () => new Set(["jacob"])),
+      }),
+    ).readTeamStatus("noah");
+    const enabledById = Object.fromEntries(
+      team.projects.map((item) => [item.project.id, item.modelEnabled]),
+    );
+    expect(enabledById).toEqual({ bp: true, other: false });
   });
 });
 

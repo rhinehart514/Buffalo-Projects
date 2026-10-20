@@ -44,29 +44,62 @@ const githubUsernameSchema = z.object({
  * v1 is limited to an allowlist in PROJECT_MODEL_BUILDER_IDS. Entries are
  * builder uids or "github:<login>", matched against the GitHub account the
  * builder connected. Unset means nobody.
+ *
+ * Returns the subset of `builderIds` on the allowlist, reading builder
+ * documents only when a github entry needs matching.
  */
-export async function projectModelEnabledFor(
-  builderId: string,
+export async function projectModelEnabledBuilders(
+  builderIds: readonly string[],
   database: Firestore = adminDb,
-): Promise<boolean> {
+): Promise<ReadonlySet<string>> {
   const entries = (process.env["PROJECT_MODEL_BUILDER_IDS"] ?? "")
     .split(",")
     .map((entry) => entry.trim())
     .filter(Boolean);
-  if (entries.includes(builderId)) {
-    return true;
-  }
+  const unique = [...new Set(builderIds)];
+  const enabled = new Set(unique.filter((id) => entries.includes(id)));
   const logins = entries
     .filter((entry) => entry.toLowerCase().startsWith("github:"))
     .map((entry) => entry.slice("github:".length).toLowerCase());
-  if (logins.length === 0) {
-    return false;
+  const unresolved = unique.filter((id) => !enabled.has(id));
+  if (logins.length === 0 || unresolved.length === 0) {
+    return enabled;
   }
-  const builder = await database.collection("builders").doc(builderId).get();
-  const parsed = githubUsernameSchema.safeParse(builder.data());
-  return (
-    parsed.success && logins.includes(parsed.data.githubUsername.toLowerCase())
+  const builders = await database.getAll(
+    ...unresolved.map((id) => database.collection("builders").doc(id)),
   );
+  for (const builder of builders) {
+    const parsed = githubUsernameSchema.safeParse(builder.data());
+    if (
+      parsed.success &&
+      logins.includes(parsed.data.githubUsername.toLowerCase())
+    ) {
+      enabled.add(builder.id);
+    }
+  }
+  return enabled;
+}
+
+/** Whether this one account is on the allowlist (agent connections). */
+export async function projectModelEnabledFor(
+  builderId: string,
+  database: Firestore = adminDb,
+): Promise<boolean> {
+  return (await projectModelEnabledBuilders([builderId], database)).has(
+    builderId,
+  );
+}
+
+/**
+ * A Project is enrolled when any owner or co-owner is on the allowlist.
+ * Every member of an enrolled Project can then read its model and make the
+ * changes their role allows, whether or not they are on the list themselves.
+ */
+export async function projectModelEnabledForProject(
+  ownerIds: readonly string[],
+  database: Firestore = adminDb,
+): Promise<boolean> {
+  return (await projectModelEnabledBuilders(ownerIds, database)).size > 0;
 }
 
 export async function requireProjectModelEnabled(
@@ -124,14 +157,16 @@ function contextFrom(
   };
 }
 
-/** Grants and account state are read inside the transaction that uses them. */
+/**
+ * Grants and account state are read inside the transaction that uses them.
+ * Membership comes first, so a non-member learns nothing about enrollment.
+ */
 export async function requireProjectContext(
   transaction: Transaction,
   reference: ProjectReference,
   actorId: string,
   database: Firestore = adminDb,
 ): Promise<ProjectContext> {
-  await requireProjectModelEnabled(actorId, database);
   const authority = await requireProjectAccess(
     transaction,
     reference,
@@ -139,7 +174,11 @@ export async function requireProjectContext(
     "read",
     database,
   );
-  return contextFrom(reference, authority, actorId);
+  const context = contextFrom(reference, authority, actorId);
+  if (!(await projectModelEnabledForProject(context.ownerIds, database))) {
+    throw new BuildForbidden("Project model is not enabled for this Project");
+  }
+  return context;
 }
 
 function parseModel(

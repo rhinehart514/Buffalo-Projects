@@ -1,6 +1,6 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { profileCardResourceUri } from "./constants.js";
 import { createBuffaloMcpServer } from "./server.js";
@@ -43,6 +43,8 @@ describe("MCP tools/list contract", () => {
       "buffalo.add_projects",
       "buffalo.update_project",
       "buffalo.project_brief",
+      "buffalo.project_status",
+      "buffalo.projects_status",
       "buffalo.project_model_read",
       "buffalo.project_model_change",
       "buffalo.project_focus",
@@ -65,7 +67,12 @@ describe("MCP tools/list contract", () => {
       readOnlyHint: false,
       destructiveHint: false,
     });
+    for (const name of ["buffalo.project_status", "buffalo.projects_status"]) {
+      expect(tools.find((tool) => tool.name === name)?.annotations).toMatchObject({ readOnlyHint: true });
+    }
     for (const name of [
+      "buffalo.project_status",
+      "buffalo.projects_status",
       "buffalo.project_brief",
       "buffalo.project_model_read",
       "buffalo.project_model_change",
@@ -92,5 +99,61 @@ describe("MCP tools/list contract", () => {
     expect(names).toContain("buffalo.get_work_summary");
     expect(names).toContain("buffalo.log_work");
     expect(names).toContain("buffalo.project_model_change");
+    expect(names).toContain("buffalo.project_status");
+    expect(names).toContain("buffalo.projects_status");
+  });
+});
+
+describe("Project status tool results", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("returns readable text first plus the status as structured content", async () => {
+    vi.stubEnv("BUFFALO_TOKEN", "bp_test");
+    vi.stubEnv("BUFFALO_BASE_URL", "https://buffalo.test");
+    const status = {
+      project: { id: "p-1", ownerId: "jacob", title: "Buffalo", href: "/app/p-1" },
+      viewer: { builderId: "noah", role: "collaborator", canEditModel: false },
+      modelEnabled: false,
+      modelRevision: null,
+      shipped: [],
+      inProgress: [],
+      blocked: [],
+      waitingOn: [],
+      members: [{ builderId: "jacob", name: "Jacob", role: "owner" }],
+      needsViewer: 0,
+      assignedToViewer: 0,
+      lastActivityAt: null,
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL | Request) => {
+        expect(new URL(String(input)).pathname).toBe("/api/projects/p-1/status");
+        return Response.json({ status });
+      }),
+    );
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const server = createBuffaloMcpServer({ localTools: false });
+    const client = new Client({ name: "status-test", version: "0.0.0" });
+    try {
+      await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+      const result = await client.callTool({
+        name: "buffalo.project_status",
+        arguments: { projectId: "p-1" },
+      });
+      expect(result.isError).toBeFalsy();
+      expect(result.structuredContent).toMatchObject({ project: { id: "p-1" } });
+      expect(result.content).toEqual([
+        expect.objectContaining({
+          type: "text",
+          text: expect.stringContaining("Buffalo (p-1; you are collaborator)"),
+        }),
+        expect.objectContaining({ type: "text" }),
+      ]);
+    } finally {
+      await Promise.all([client.close(), server.close()]);
+    }
   });
 });

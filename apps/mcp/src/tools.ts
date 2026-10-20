@@ -37,6 +37,7 @@ import {
   projectModelChangeInputSchema,
   projectModelReadInputSchema,
   projectReferenceSchema,
+  projectStatusInputSchema,
   refreshProjectsInputSchema,
   requestVouchInputSchema,
   saveWorkInputSchema,
@@ -52,6 +53,10 @@ import {
 import { buildResumeBrief } from "./discoveryBrief.js";
 import { buildEvidenceGraph } from "./discoveryEvidence.js";
 import { refreshProjectSuggestions } from "./discoveryRefresh.js";
+import {
+  projectStatusResponseSchema,
+  teamStatusResponseSchema,
+} from "./status.js";
 import {
   fetchVelocityBuilder,
   stableWorkOperationId,
@@ -564,6 +569,26 @@ export const buffaloTools = {
         `/api/project-model/brief?${projectQuery(input.projectId, input.sessionId)}`,
         "read the Project brief",
         projectBriefResponseSchema,
+      ),
+  },
+  "buffalo.project_status": {
+    description: `Read where one shared Project is at, by projectId: what is waiting on you, what is blocked and on what, what others are waiting on, work in progress (moves, their assignees, agent sessions), what shipped in the last 14 days, and each member's role. Works for owners, co-owners and collaborators with their own Buffalo key. Read-only. Keep it current with buffalo.project_model_change (assignMove, setMoveBlocked) and buffalo.log_work (visibility "project"). ${OWNER_RULE}`,
+    handler: async (input: z.infer<typeof projectStatusInputSchema>) =>
+      (
+        await hostedJson(
+          `/api/projects/${encodeURIComponent(input.projectId)}/status`,
+          "read the Project status",
+          projectStatusResponseSchema,
+        )
+      ).status,
+  },
+  "buffalo.projects_status": {
+    description: `Read the status of every Project the connected Builder is a member of (owner, co-owner or collaborator), ordered by what waits on them first, then blocked work, then moves assigned to them. Each Project carries the same fields as buffalo.project_status. Read-only; at most 30 Projects, with a count of any left out. ${OWNER_RULE}`,
+    handler: (_input: z.infer<typeof hostedReadInputSchema>) =>
+      hostedJson(
+        "/api/projects/status",
+        "read your Projects' status",
+        teamStatusResponseSchema,
       ),
   },
   "buffalo.project_model_read": {

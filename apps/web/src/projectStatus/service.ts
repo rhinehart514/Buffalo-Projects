@@ -42,7 +42,10 @@ export interface ProjectStatusDependencies {
   readonly readBuilders: (
     ids: readonly string[],
   ) => Promise<Map<string, StoredMember>>;
-  readonly modelEnabledFor: (viewerId: string) => Promise<boolean>;
+  /** Which of these builders are on the Project model allowlist. */
+  readonly modelEnabledBuilders: (
+    ids: readonly string[],
+  ) => Promise<ReadonlySet<string>>;
   readonly readModel: (
     viewerId: string,
     reference: ProjectReference,
@@ -107,6 +110,13 @@ export async function readStoredMembers(
   );
 }
 
+/** Owner and co-owners: the people whose allowlisting enrolls a Project. */
+function projectOwnerIds(project: Project): string[] {
+  return projectMembers(project)
+    .filter((member) => member.role !== "collaborator")
+    .map((member) => member.builderId);
+}
+
 /** Storage owner first, then co-owners, then collaborators; each once. */
 export function projectMembers(
   project: Project,
@@ -164,9 +174,9 @@ const NO_MODEL: ModelParts = { model: null, presence: [], tasks: [] };
 
 export function createProjectStatusService(deps: ProjectStatusDependencies) {
   /**
-   * Model-derived parts for one viewer. Off when the viewer is outside the
-   * allowlist; a model the viewer cannot read degrades to off rather than
-   * failing the whole status.
+   * Model-derived parts for one viewer. On when an owner or co-owner is on
+   * the allowlist (the Project is enrolled), whoever the viewer is. A model
+   * the viewer cannot read degrades to off rather than failing the status.
    */
   async function modelParts(
     viewerId: string,
@@ -241,8 +251,8 @@ export function createProjectStatusService(deps: ProjectStatusDependencies) {
     if (!resolution) {
       return null;
     }
-    const [enabled, builders] = await Promise.all([
-      deps.modelEnabledFor(viewerId),
+    const [enabledBuilders, builders] = await Promise.all([
+      deps.modelEnabledBuilders(projectOwnerIds(resolution.project)),
       deps.readBuilders(
         projectMembers(resolution.project).map((item) => item.builderId),
       ),
@@ -251,7 +261,7 @@ export function createProjectStatusService(deps: ProjectStatusDependencies) {
       viewerId,
       resolution.project,
       resolution.storageOwnerId,
-      enabled,
+      enabledBuilders.size > 0,
       builders,
     );
   }
@@ -263,8 +273,8 @@ export function createProjectStatusService(deps: ProjectStatusDependencies) {
       projectMembers(project).some((item) => item.builderId === viewerId),
     );
     const projects = all.slice(0, MAX_TEAM_PROJECTS);
-    const [enabled, builders] = await Promise.all([
-      deps.modelEnabledFor(viewerId),
+    const [enabledBuilders, builders] = await Promise.all([
+      deps.modelEnabledBuilders(projects.flatMap(projectOwnerIds)),
       deps.readBuilders(
         projects.flatMap((project) =>
           projectMembers(project).map((item) => item.builderId),
@@ -273,7 +283,13 @@ export function createProjectStatusService(deps: ProjectStatusDependencies) {
     ]);
     const statuses = await Promise.all(
       projects.map((project) =>
-        statusFor(viewerId, project, project.builderId, enabled, builders),
+        statusFor(
+          viewerId,
+          project,
+          project.builderId,
+          projectOwnerIds(project).some((id) => enabledBuilders.has(id)),
+          builders,
+        ),
       ),
     );
     return {
@@ -297,7 +313,7 @@ export async function projectStatusService(): Promise<ProjectStatusService> {
     const [
       { adminDb },
       { getMemberProjectWorkEntries },
-      { projectModelEnabledFor, readProjectModel, readPresence },
+      { projectModelEnabledBuilders, readProjectModel, readPresence },
       { delegation },
     ] = await Promise.all([
       import("@/services/firebaseAdmin"),
@@ -311,7 +327,7 @@ export async function projectStatusService(): Promise<ProjectStatusService> {
       readEntries: (viewerId, resolution) =>
         getMemberProjectWorkEntries(viewerId, resolution, { limit: 100 }),
       readBuilders: (ids) => readStoredMembers(adminDb, ids),
-      modelEnabledFor: (viewerId) => projectModelEnabledFor(viewerId),
+      modelEnabledBuilders: (ids) => projectModelEnabledBuilders(ids),
       readModel: async (viewerId, reference) =>
         (await readProjectModel(viewerId, reference)).model,
       readPresence: async (viewerId, reference) =>

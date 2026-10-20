@@ -27,6 +27,7 @@ import {
   taskCommand,
 } from "./projectModelCommands.js";
 import { exportCommand, recordCommand, scanCommand } from "./scanCommands.js";
+import { statusCommand } from "./statusCommands.js";
 import {
   captureProject,
   ciProject,
@@ -99,6 +100,10 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
     }
 
     if (command === "status") {
+      return await statusCommand(subcommand, options);
+    }
+
+    if (command === "sync-status") {
       return await statusProject(options);
     }
 
