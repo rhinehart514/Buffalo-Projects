@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-19T20:37:32.723Z",
+  "generatedAt": "2026-10-20T11:27:27.973Z",
   "records": [
     {
       "id": "ub-hacking-fall-2025",
@@ -1152,7 +1152,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
-      "sourceCheckedAt": "2026-10-19T20:38:11.003Z",
+      "sourceCheckedAt": "2026-10-19T20:38:12.563Z",
       "builderFit": 3
     },
     {
@@ -1172,7 +1172,7 @@
       "startDate": null,
       "isRecurring": true,
       "feedId": null,
-      "sourceCheckedAt": "2026-10-19T20:38:12.531Z",
+      "sourceCheckedAt": "2026-10-19T20:38:12.563Z",
       "builderFit": 3
     },
     {
@@ -2566,7 +2566,7 @@
       "startDate": "2026-10-20",
       "isRecurring": false,
       "feedId": null,
-      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
+      "sourceCheckedAt": "2026-10-19T20:38:19.194Z",
       "builderFit": 2.99
     },
     {
@@ -2586,7 +2586,7 @@
       "startDate": "2026-10-27",
       "isRecurring": false,
       "feedId": null,
-      "sourceCheckedAt": "2026-10-19T20:38:19.037Z",
+      "sourceCheckedAt": "2026-10-19T20:38:19.194Z",
       "builderFit": 2.99
     },
     {
@@ -2626,7 +2626,7 @@
       "startDate": "2026-11-10",
       "isRecurring": false,
       "feedId": null,
-      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
+      "sourceCheckedAt": "2026-10-19T20:38:19.194Z",
       "builderFit": 2.99
     },
     {
@@ -2646,7 +2646,7 @@
       "startDate": "2026-11-17",
       "isRecurring": false,
       "feedId": null,
-      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
+      "sourceCheckedAt": "2026-10-19T20:38:19.194Z",
       "builderFit": 2.99
     },
     {
@@ -2666,7 +2666,7 @@
       "startDate": "2026-11-24",
       "isRecurring": false,
       "feedId": null,
-      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
+      "sourceCheckedAt": "2026-10-19T20:38:19.194Z",
       "builderFit": 2.99
     },
     {
@@ -2686,7 +2686,7 @@
       "startDate": "2026-12-01",
       "isRecurring": false,
       "feedId": null,
-      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
+      "sourceCheckedAt": "2026-10-19T20:38:19.194Z",
       "builderFit": 2.99
     },
     {
@@ -2706,7 +2706,7 @@
       "startDate": "2026-12-08",
       "isRecurring": false,
       "feedId": null,
-      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
+      "sourceCheckedAt": "2026-10-19T20:38:19.194Z",
       "builderFit": 2.99
     },
     {
@@ -2726,7 +2726,7 @@
       "startDate": "2026-12-15",
       "isRecurring": false,
       "feedId": null,
-      "sourceCheckedAt": "2026-10-19T20:38:19.011Z",
+      "sourceCheckedAt": "2026-10-19T20:38:19.194Z",
       "builderFit": 2.99
     },
     {
@@ -3584,7 +3584,7 @@
       "startDate": "2026-11-10",
       "isRecurring": false,
       "feedId": "luma-techbuffalo",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.88
     },
     {
@@ -3604,7 +3604,7 @@
       "startDate": "2026-11-12",
       "isRecurring": false,
       "feedId": "luma-techbuffalo",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.21
     },
     {
@@ -3624,7 +3624,7 @@
       "startDate": "2026-10-21",
       "isRecurring": false,
       "feedId": "luma-launch-ny",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 3
     },
     {
@@ -3644,7 +3644,7 @@
       "startDate": "2026-10-27",
       "isRecurring": false,
       "feedId": "luma-launch-ny",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 3
     },
     {
@@ -3664,7 +3664,7 @@
       "startDate": "2026-10-27",
       "isRecurring": false,
       "feedId": "luma-launch-ny",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.98
     },
     {
@@ -3684,8 +3684,8 @@
       "startDate": "2026-10-22",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
-      "builderFit": 2.22
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
+      "builderFit": 2.26
     },
     {
       "id": "villa-maria-college-presents-bgsjamxxii-2026-10-23",
@@ -3704,7 +3704,7 @@
       "startDate": "2026-10-23",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.38
     },
     {
@@ -3724,7 +3724,7 @@
       "startDate": "2026-11-05",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.17
     },
     {
@@ -3744,8 +3744,8 @@
       "startDate": "2026-11-19",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
-      "builderFit": 2.25
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
+      "builderFit": 2.26
     },
     {
       "id": "bgs-virtual-hangout-20261203",
@@ -3764,7 +3764,7 @@
       "startDate": "2026-12-03",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.17
     },
     {
@@ -3784,7 +3784,7 @@
       "startDate": "2026-12-17",
       "isRecurring": false,
       "feedId": "meetup-buffalogamespace",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.26
     },
     {
@@ -3804,7 +3804,7 @@
       "startDate": "2026-11-18",
       "isRecurring": false,
       "feedId": "meetup-infosec-716",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.98
     },
     {
@@ -3824,27 +3824,8 @@
       "startDate": "2026-11-14",
       "isRecurring": false,
       "feedId": "meetup-buffalo-code-coffee",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.13
-    },
-    {
-      "id": "building-a-unicorn-with-ai-agents-from-idea-to-first-check-2026-10-19",
-      "name": "Building a Unicorn with AI Agents: From Idea to First Check",
-      "eventFamily": "Founder Institute / Meetup",
-      "type": "founder education meetup",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-19 1:00 PM to 3:00 PM",
-      "host": "Founder Institute / Startup Founder 101",
-      "venue": "",
-      "audience": "aspiring and early-stage founders",
-      "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316997982/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-19",
-      "isRecurring": false,
-      "feedId": "meetup-buffalo-startup-founder-101",
-      "builderFit": 3
     },
     {
       "id": "how-to-use-ai-to-position-your-startup-to-buyers-2026-10-20",
@@ -3854,7 +3835,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-10-20 12:00 PM to 2:00 PM",
       "host": "Founder Institute / Startup Founder 101",
-      "venue": "",
+      "venue": "Online",
       "audience": "aspiring and early-stage founders",
       "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316871857/",
       "imagePath": null,
@@ -3863,7 +3844,8 @@
       "startDate": "2026-10-20",
       "isRecurring": false,
       "feedId": "meetup-buffalo-startup-founder-101",
-      "builderFit": 3
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
+      "builderFit": 2.99
     },
     {
       "id": "ip-for-ai-startups-how-founders-can-create-a-defensible-moat-2026-10-26",
@@ -3873,7 +3855,7 @@
       "status": "upcoming",
       "dateOrCadence": "2026-10-26 8:30 PM to 10:30 PM",
       "host": "Founder Institute / Startup Founder 101",
-      "venue": "",
+      "venue": "Online",
       "audience": "aspiring and early-stage founders",
       "sourceUrl": "https://www.meetup.com/buffalo-startup-founder-101/events/316992398/",
       "imagePath": null,
@@ -3882,7 +3864,8 @@
       "startDate": "2026-10-26",
       "isRecurring": false,
       "feedId": "meetup-buffalo-startup-founder-101",
-      "builderFit": 3
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
+      "builderFit": 2.99
     },
     {
       "id": "wp-buffalo-morning-coffee-meetup-at-platter-s-chocolate-fact-2026-10-28",
@@ -3901,7 +3884,7 @@
       "startDate": "2026-10-28",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.11
     },
     {
@@ -3921,7 +3904,7 @@
       "startDate": "2026-11-05",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.1
     },
     {
@@ -3941,7 +3924,7 @@
       "startDate": "2026-12-03",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.1
     },
     {
@@ -3961,7 +3944,7 @@
       "startDate": "2027-01-07",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.1
     },
     {
@@ -3981,7 +3964,7 @@
       "startDate": "2027-02-04",
       "isRecurring": false,
       "feedId": "meetup-buffalo-wordpress",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.1
     },
     {
@@ -4006,7 +3989,7 @@
         "probability": 0.93,
         "quote": "Small Business Legal Clinic"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.94
     },
     {
@@ -4031,7 +4014,7 @@
         "probability": 0.93,
         "quote": "Small Business Legal Clinic"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.94
     },
     {
@@ -4056,7 +4039,7 @@
         "probability": 0.93,
         "quote": "Small Business Legal Clinic"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.94
     },
     {
@@ -4076,7 +4059,7 @@
       "startDate": "2026-11-11",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.93
     },
     {
@@ -4096,7 +4079,7 @@
       "startDate": "2026-12-09",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.93
     },
     {
@@ -4116,7 +4099,7 @@
       "startDate": "2027-01-13",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.93
     },
     {
@@ -4141,7 +4124,7 @@
         "probability": 0.93,
         "quote": "Small Business Legal Clinic"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.92
     },
     {
@@ -4166,7 +4149,7 @@
         "probability": 0.93,
         "quote": "Small Business Legal Clinic"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.92
     },
     {
@@ -4186,7 +4169,7 @@
       "startDate": "2027-01-05",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.94
     },
     {
@@ -4206,7 +4189,7 @@
       "startDate": "2026-11-04",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.97
     },
     {
@@ -4226,7 +4209,7 @@
       "startDate": "2026-12-02",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.97
     },
     {
@@ -4246,33 +4229,8 @@
       "startDate": "2027-01-06",
       "isRecurring": true,
       "feedId": "page-erie-county-business-events",
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.97
-    },
-    {
-      "id": "cse-python-in-practice-tips-tools-techniques-2026-10-19",
-      "name": "CSE — Python In Practice: Tips, Tools & Techniques",
-      "eventFamily": "University at Buffalo events",
-      "type": "university event",
-      "status": "upcoming",
-      "dateOrCadence": "2026-10-19 5:00 PM to 7:30 PM",
-      "host": "University at Buffalo",
-      "venue": "Davis Hall",
-      "audience": "UB students, researchers, and the Buffalo community",
-      "sourceUrl": "https://calendar.buffalo.edu/event/cse--python-in-practice-tips-tools--techniques/",
-      "imagePath": null,
-      "imageAlt": null,
-      "imageSourceUrl": null,
-      "startDate": "2026-10-19",
-      "isRecurring": false,
-      "feedId": "ub-calendar",
-      "relevance": {
-        "category": "technology",
-        "probability": 0.93,
-        "quote": null
-      },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
-      "builderFit": 2.02
     },
     {
       "id": "wise-and-shine-finding-and-preparing-for-conferences-2026-10-20",
@@ -4296,7 +4254,7 @@
         "probability": 0.87,
         "quote": "Come learn how to find conferences, how to manage your time at a conference, and presentation best practices."
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.81
     },
     {
@@ -4321,7 +4279,7 @@
         "probability": 0.76,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.5
     },
     {
@@ -4346,7 +4304,7 @@
         "probability": 0.94,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.18
     },
     {
@@ -4371,7 +4329,7 @@
         "probability": 0.77,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.18
     },
     {
@@ -4396,7 +4354,7 @@
         "probability": 0.77,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.78
     },
     {
@@ -4421,7 +4379,7 @@
         "probability": 0.76,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.44
     },
     {
@@ -4446,7 +4404,7 @@
         "probability": 0.76,
         "quote": "Scientific Communication Workshop 3: Communicating Scientific Findings with AI"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.58
     },
     {
@@ -4471,7 +4429,7 @@
         "probability": 0.96,
         "quote": "Explore careers in manufacturing by connecting with employers from companies across Western New York!"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.94
     },
     {
@@ -4496,7 +4454,7 @@
         "probability": 0.82,
         "quote": "NYC Career Trek 2027 - info session"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 0.96
     },
     {
@@ -4521,7 +4479,7 @@
         "probability": 0.9,
         "quote": "Engineering and Applied Sciences,  Personal and Professional Development,  Science and Technology"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.58
     },
     {
@@ -4546,7 +4504,7 @@
         "probability": 0.79,
         "quote": "Personal and Professional Development,  Entrepreneurship and Commercialization"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.92
     },
     {
@@ -4571,7 +4529,7 @@
         "probability": 0.95,
         "quote": "Entrepreneurship and Commercialization"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.97
     },
     {
@@ -4596,7 +4554,7 @@
         "probability": 0.81,
         "quote": "Learn how to turn your academic research into strong resume bullets that resonate with employers."
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.82
     },
     {
@@ -4621,7 +4579,7 @@
         "probability": 0.77,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.69
     },
     {
@@ -4646,7 +4604,7 @@
         "probability": 0.88,
         "quote": "Engineering and Applied Sciences,  Personal and Professional Development,  Science and Technology"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.91
     },
     {
@@ -4671,7 +4629,7 @@
         "probability": 0.93,
         "quote": "Entrepreneurship and Commercialization"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.94
     },
     {
@@ -4696,7 +4654,7 @@
         "probability": 0.8,
         "quote": "A UB alumnus working as a designer visits meet with current Art students."
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 0.96
     },
     {
@@ -4721,7 +4679,7 @@
         "probability": 0.93,
         "quote": "Entrepreneurship and Commercialization"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.94
     },
     {
@@ -4746,7 +4704,7 @@
         "probability": 0.88,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.68
     },
     {
@@ -4771,7 +4729,7 @@
         "probability": 0.92,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.99
     },
     {
@@ -4796,7 +4754,7 @@
         "probability": 0.95,
         "quote": "Entrepreneurship and Commercialization"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.97
     },
     {
@@ -4821,7 +4779,7 @@
         "probability": 0.89,
         "quote": "AI Unleashed: Build a Custom AI Interview Simulator"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.92
     },
     {
@@ -4846,7 +4804,7 @@
         "probability": 0.93,
         "quote": "Entrepreneurship and Commercialization"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.94
     },
     {
@@ -4871,7 +4829,7 @@
         "probability": 0.77,
         "quote": "BME Speaker Series — Wearable Ultrasound Technology"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.88
     },
     {
@@ -4896,7 +4854,7 @@
         "probability": 0.78,
         "quote": "UB Alumni Webinar: Get to Know the UB School of Management’s Center for Entrepreneurial Leadership"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.76
     },
     {
@@ -4921,7 +4879,7 @@
         "probability": 0.91,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.93
     },
     {
@@ -4946,7 +4904,7 @@
         "probability": 0.86,
         "quote": "Computers & the Internet,  Craft/Maker Event,  Workshop"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2
     },
     {
@@ -4971,7 +4929,7 @@
         "probability": 0.91,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.93
     },
     {
@@ -4996,7 +4954,7 @@
         "probability": 0.91,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.93
     },
     {
@@ -5021,7 +4979,7 @@
         "probability": 0.91,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.93
     },
     {
@@ -5046,7 +5004,7 @@
         "probability": 0.91,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.93
     },
     {
@@ -5071,7 +5029,7 @@
         "probability": 0.91,
         "quote": null
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 2.93
     },
     {
@@ -5096,7 +5054,7 @@
         "probability": 0.75,
         "quote": "Job Fair"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.91
     },
     {
@@ -5121,7 +5079,7 @@
         "probability": 0.75,
         "quote": "Job Fair"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.91
     },
     {
@@ -5146,7 +5104,7 @@
         "probability": 0.75,
         "quote": "Job Fair"
       },
-      "sourceCheckedAt": "2026-10-19T20:37:32.723Z",
+      "sourceCheckedAt": "2026-10-20T11:27:27.973Z",
       "builderFit": 1.91
     }
   ]

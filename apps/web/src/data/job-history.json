@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-19T20:15:26.468Z",
+  "updatedAt": "2026-10-20T11:17:13.806Z",
   "snapshots": [
     "2026-08-10T22:48:14.666Z",
     "2026-08-11T12:00:29.786Z",
@@ -46,7 +46,8 @@
     "2026-10-17T11:17:12.747Z",
     "2026-10-18T11:17:16.925Z",
     "2026-10-19T11:17:10.495Z",
-    "2026-10-19T20:15:26.468Z"
+    "2026-10-19T20:15:26.468Z",
+    "2026-10-20T11:17:13.806Z"
   ],
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
@@ -1813,6 +1814,30 @@
         }
       ]
     },
+    "43north-jobs-43north-org-jobs:1f7af129-e048-43cd-bf33-4dfa2ffc6d05": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Product Manager (2x YC founder mentorship)",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 130000,
+        "max": 160000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
     "43north-jobs-43north-org-jobs:200040c5-2cf7-4e87-9488-8dff62c8a789": {
       "sourceId": "43north-jobs-43north-org-jobs",
       "employer": "Jerry",
@@ -2946,7 +2971,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -4888,7 +4913,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -6026,7 +6051,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -6173,6 +6198,30 @@
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
           "removedAt": "2026-08-26T17:17:15.756Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:5d397260-4fee-4150-932f-f91facee5b76": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Founder's Associate Program (2x YC founder)",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 120000,
+        "max": 160000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
         }
       ]
     },
@@ -6940,6 +6989,30 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": "2026-10-20T11:17:13.806Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:7221809": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Greenlight Networks",
+      "canonicalEmployer": "greenlight networks",
+      "title": "Direct Sales Associate - Hiring In All Locations",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 20,
+        "max": 20,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
           "removedAt": null
         }
       ]
@@ -7528,7 +7601,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -7597,7 +7670,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -10346,7 +10419,7 @@
       "occupation": null,
       "pay": {
         "min": 93000,
-        "max": 148000,
+        "max": 128000,
         "period": "year",
         "currency": "USD"
       },
@@ -10775,7 +10848,7 @@
       "sourceId": "43north-jobs-43north-org-jobs",
       "employer": "Motive",
       "canonicalEmployer": "motive",
-      "title": "Sales Operations Manager",
+      "title": "Sales Operations Manager- SMB",
       "regional": false,
       "sector": "technology",
       "workMode": "remote",
@@ -11438,6 +11511,33 @@
         }
       ]
     },
+    "43north-jobs-43north-org-jobs:8900270002": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Motive",
+      "canonicalEmployer": "motive",
+      "title": "Senior Analytics Engineer - GTM",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": null,
+      "occupation": {
+        "code": "15-1243.01",
+        "title": "Data Warehousing Specialists"
+      },
+      "pay": {
+        "min": 149000,
+        "max": 205000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
     "43north-jobs-43north-org-jobs:8a421220-ec0c-40e5-89c8-688e3d5b1b5d": {
       "sourceId": "43north-jobs-43north-org-jobs",
       "employer": "E Source",
@@ -11583,6 +11683,30 @@
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
           "removedAt": "2026-10-14T15:30:53.908Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:8ef6fafc-3527-42ff-86f8-5f087b4edc64": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Product Manager-in-Training (YC cofounder/CEO-led)",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": "entry",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 130000,
+        "max": 160000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
         }
       ]
     },
@@ -12412,7 +12536,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -12890,6 +13014,33 @@
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
           "removedAt": "2026-09-25T16:59:39.720Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:b20fc259-4946-4415-a7c8-8c0865e68d1f": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "GM-in-Training (YC cofounder/CEO-led)",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "required",
+      "occupation": {
+        "code": "11-1021.00",
+        "title": "General and Operations Managers"
+      },
+      "pay": {
+        "min": 160000,
+        "max": 200000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
         }
       ]
     },
@@ -13445,7 +13596,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -13503,6 +13654,30 @@
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
           "removedAt": "2026-10-02T16:41:17.263Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:c9e0b79a-98ac-4a55-913d-38f8e641fb0c": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Senior Product Manager, Emerging Products (0-1)",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": "senior",
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 160000,
+        "max": 210000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
         }
       ]
     },
@@ -24555,6 +24730,33 @@
         }
       ]
     },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-116962": {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "canonicalEmployer": "ingram micro",
+      "title": "Event Planner",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-1121.00",
+        "title": "Meeting, Convention, and Event Planners"
+      },
+      "pay": {
+        "min": 78000,
+        "max": 124800,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
     "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-116993": {
       "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
       "employer": "Ingram Micro",
@@ -27141,7 +27343,12 @@
       "seniority": "entry",
       "degree": "not_required",
       "occupation": null,
-      "pay": null,
+      "pay": {
+        "min": 17,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
       "intervals": [
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
@@ -27169,6 +27376,318 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36961": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36962": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36963": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36964": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I - 2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36965": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I - 2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36970": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I - 2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36972": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36996": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I - 2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36997": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I - 2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36998": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I- 2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36999": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I 2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37006": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I - 2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37007": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I - 2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
           "removedAt": null
         }
       ]
@@ -29349,7 +29868,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -29488,6 +30007,33 @@
         }
       ]
     },
+    "keybank-www-key-com-about-careers-html:r-42651": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Lead Accountant - Reconciliations",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-2011.00",
+        "title": "Accountants and Auditors"
+      },
+      "pay": {
+        "min": 57000,
+        "max": 87000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
     "keybank-www-key-com-about-careers-html:r-42655": {
       "sourceId": "keybank-www-key-com-about-careers-html",
       "employer": "KeyBank",
@@ -29592,6 +30138,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-42741": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Personal Banker",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "onsite",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "41-3031.00",
+        "title": "Securities, Commodities, and Financial Services Sales Agents"
+      },
+      "pay": {
+        "min": 20.67,
+        "max": 31.25,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-20T11:17:13.806Z",
           "removedAt": null
         }
       ]
@@ -30112,7 +30685,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -40174,7 +40747,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -40296,7 +40869,7 @@
         },
         {
           "listedAt": "2026-10-09T17:28:08.577Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -40430,7 +41003,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -48523,7 +49096,7 @@
         },
         {
           "listedAt": "2026-10-14T20:15:25.174Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -59655,7 +60228,7 @@
         },
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -82087,7 +82660,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -83748,7 +84321,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-19T11:17:10.495Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -84269,7 +84842,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -84320,7 +84893,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -84455,7 +85028,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-18T11:17:16.925Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -84482,7 +85055,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -84635,7 +85208,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -84845,7 +85418,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-18T11:17:16.925Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -84948,7 +85521,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-19T11:17:10.495Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
@@ -84975,7 +85548,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-20T11:17:13.806Z"
         }
       ]
     },
