@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   PUBLIC_FOOTER_LINKS,
   PUBLIC_UTILITY_LINKS,
 } from "@/components/public/publicNavigation";
+import * as builderDirectory from "@/composition/publicBuilderDirectory";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
@@ -45,6 +46,7 @@ const machineManifest = (await getPublicFacts().json()) as {
 
 afterEach(() => {
   Reflect.deleteProperty(adminDb, "collection");
+  vi.restoreAllMocks();
 });
 
 describe("public discovery metadata", () => {
@@ -110,7 +112,12 @@ describe("public discovery metadata", () => {
     expect(entries.some((entry) => entry.lastModified !== undefined)).toBe(
       true,
     );
+    // No Builder has opted in under this fixture, so no profile or empty
+    // directory page is listed.
     expect(entries.some((entry) => entry.url.includes("/b/"))).toBe(false);
+    expect(entries.some((entry) => entry.url.endsWith("/builders"))).toBe(
+      false,
+    );
 
     // ADR 0012 permits the personal profile entry in navigation. Private
     // account routes still do not belong in the public discovery sitemap.
@@ -125,6 +132,53 @@ describe("public discovery metadata", () => {
     expect(
       entries.some((entry) => inheritedRoute.test(new URL(entry.url).pathname)),
     ).toBe(false);
+  });
+
+  it("lists only the Builder records the directory publishes", async () => {
+    const listing = vi
+      .spyOn(builderDirectory, "listPublicBuilderDirectory")
+      .mockResolvedValue([
+        {
+          handle: "mara",
+          name: "Mara",
+          oneLiner: null,
+          track: "builder",
+          tags: [],
+          avatarUrl: null,
+          mode: "solo",
+          projects: [],
+          visibleProjectCount: 1,
+          publicWorkEntryCount: 0,
+          proofVisibility: {
+            handle: "mara",
+            name: "Mara",
+            projectCount: 1,
+            updateCount: 0,
+            vouchCount: 0,
+            readinessLabel: "",
+            featuredReason: "",
+          },
+          lastActiveAt: new Date("2026-10-10T00:00:00Z"),
+        },
+      ]);
+    const entries = await sitemap();
+    expect(listing).toHaveBeenCalled();
+    const builderPaths = entries
+      .map(({ url }) => new URL(url).pathname)
+      .filter((path) => path === "/builders" || path.startsWith("/b/"));
+    expect(builderPaths).toEqual(["/builders", "/b/mara"]);
+    expect(
+      entries.find(({ url }) => url.endsWith("/b/mara"))?.lastModified,
+    ).toBe("2026-10-10T00:00:00.000Z");
+  });
+
+  it("keeps the sitemap when the Builder directory read fails", async () => {
+    vi.spyOn(builderDirectory, "listPublicBuilderDirectory").mockRejectedValue(
+      new Error("down"),
+    );
+    const entries = await sitemap();
+    expect(entries.some((entry) => entry.url.endsWith("/jobs"))).toBe(true);
+    expect(entries.some((entry) => entry.url.includes("/b/"))).toBe(false);
   });
 
   it("discovers only published cohort URLs and avoids duplicate static pages", async () => {

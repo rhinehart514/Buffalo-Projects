@@ -23,6 +23,7 @@ export function isPublicNavigationCurrent(
 export const PUBLIC_FOOTER_LINKS = [
   { href: "/app/profile", label: "Your profile" },
   { href: "/spaces", label: "Spaces" },
+  { href: "/builders", label: "Builders" },
   { href: WEEKLY_COHORT_NIGHT.path, label: "Cohorts" },
   { href: "/open-cohort", label: "Open cohort" },
   { href: "/events", label: "Buffalo calendar" },

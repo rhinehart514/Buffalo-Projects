@@ -18,6 +18,7 @@ import {
   PasswordStrengthIndicator,
 } from "@/components/auth/PasswordStrengthIndicator";
 import { authContext } from "@/lib/authContext";
+import { builderProfileStartPath } from "@/lib/builderProfileGuard";
 import { useAuthStore } from "@/stores/authStore";
 
 export function ManagementSignUpScreen({
@@ -154,6 +155,12 @@ export function ManagementSignUpScreen({
           href={`/signin?redirect=${encodeURIComponent(destination)}`}
         >
           Sign in
+        </AuthTextLink>
+      </p>
+      <p className="mt-2 text-center text-[12px] text-foreground-secondary">
+        Building something yourself?{" "}
+        <AuthTextLink href={builderProfileStartPath("/app")}>
+          Start a builder profile
         </AuthTextLink>
       </p>
     </FocusShell>

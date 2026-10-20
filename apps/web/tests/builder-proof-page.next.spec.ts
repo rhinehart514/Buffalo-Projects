@@ -10,7 +10,9 @@ test.describe(
       const response = await page.goto("/b/nonexistent-handle-xyz-999", {
         waitUntil: "domcontentloaded",
       });
-      expect(response?.status()).toBeLessThan(500);
+      // No loading boundary streams ahead of the record, so the miss is a
+      // real HTTP 404 rather than a 200 with a not-found body.
+      expect(response?.status()).toBe(404);
       expect(page.url()).not.toContain("/signin");
       await page.waitForLoadState("networkidle");
       await expect(page.getByText("404")).toBeVisible();

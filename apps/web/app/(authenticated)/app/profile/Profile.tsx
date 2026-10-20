@@ -37,6 +37,7 @@ import {
   briefMatchesResponseSchema,
   type BriefMatch,
 } from "@/organizations/briefMatchContract";
+import { PublishPrompt } from "@/profile/PublishPrompt";
 import {
   engagementRoleLabels,
   engagementSchema,
@@ -58,12 +59,18 @@ const introductionSchema = z.object({
   oneLiner: z.string().nullish(),
   bio: z.string().nullish(),
   avatarUrl: z.string().nullish(),
+  privacy: z.enum(["private", "link", "public"]).optional(),
 });
 const builderResponseSchema = z.object({
   builder: introductionSchema.nullable(),
 });
 export type Introduction = z.infer<typeof introductionSchema>;
 type Project = z.infer<typeof projectsResponseSchema>["projects"][number];
+
+/** Only visibility is read; the publish prompt counts public updates. */
+const workEntriesResponseSchema = z.object({
+  entries: z.array(z.object({ visibility: z.string().optional() })),
+});
 
 const engagementsResponseSchema = z.object({
   engagements: z.array(engagementSchema),
@@ -78,6 +85,8 @@ export interface ProfileData {
   skills: OwnSkillsView | null;
   /** Organization engagements on Projects you own or co-own. */
   engagements?: ProjectEngagement[];
+  /** Public work entries among your recent ones; null when unread. */
+  publicWorkEntryCount?: number | null;
 }
 
 /**
@@ -137,14 +146,22 @@ async function loadProfile(uid: string): Promise<ProfileData> {
   if (!builder) {
     return { builder: null, projects: [], opportunities: null, skills: null };
   }
-  const [{ projects }, opportunities, briefs] = await Promise.all([
-    read("/api/builder/projects", projectsResponseSchema),
-    // Opportunities and skills are extra: the page stands without them.
-    readOpportunities(true).catch(() => null),
-    read("/api/builder/briefs", briefMatchesResponseSchema)
-      .then((body) => body.matches)
-      .catch(() => null),
-  ]);
+  const [{ projects }, opportunities, briefs, publicWorkEntryCount] =
+    await Promise.all([
+      read("/api/builder/projects", projectsResponseSchema),
+      // Opportunities and skills are extra: the page stands without them.
+      readOpportunities(true).catch(() => null),
+      read("/api/builder/briefs", briefMatchesResponseSchema)
+        .then((body) => body.matches)
+        .catch(() => null),
+      // Only the publish prompt reads this; the page stands without it.
+      read("/api/builder/work-entries?limit=50", workEntriesResponseSchema)
+        .then(
+          ({ entries }) =>
+            entries.filter((entry) => entry.visibility === "public").length,
+        )
+        .catch(() => null),
+    ]);
   const engagements = await loadEngagements(uid, projects);
   return {
     engagements,
@@ -153,6 +170,7 @@ async function loadProfile(uid: string): Promise<ProfileData> {
     opportunities,
     briefs,
     skills: opportunities?.skills ?? null,
+    publicWorkEntryCount,
   };
 }
 
@@ -335,6 +353,7 @@ export function ProfileView({
     skills,
     briefs,
     engagements = [],
+    publicWorkEntryCount = null,
   } = state.data;
   if (!builder) {
     return (
@@ -352,6 +371,12 @@ export function ProfileView({
       <header className={styles["hero"]}>
         <Identity builder={builder} editButton={editButton} onEdit={onEdit} />
       </header>
+      <PublishPrompt
+        handle={builder.handle}
+        privacy={builder.privacy}
+        projectCount={projects.length}
+        publicWorkEntryCount={publicWorkEntryCount}
+      />
       <section className={styles["section"]} aria-labelledby="proof-heading">
         <div className={styles["sectionHead"]}>
           <h2 id="proof-heading">Proof</h2>
