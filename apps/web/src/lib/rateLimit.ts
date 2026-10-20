@@ -21,6 +21,7 @@ import { logger } from "@/utils/logger";
 export type RateLimitClass =
   | "api.read" //   GET       → 120/min per uid
   | "api.organization-invite" // 10/hour per owner + organization
+  | "api.project-invite" // 20/hour per inviter + Project
   | "api.write" //  POST/PATCH/PUT/DELETE → 30/min per uid
   | "api.agent" //  agent invocations     → 10/min per uid
   | "api.oauth-callback" // 5/hour per uid
@@ -114,6 +115,11 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   "api.read": { limit: 120, window: "60 s", windowSeconds: 60 },
   "api.organization-invite": {
     limit: 10,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
+  "api.project-invite": {
+    limit: 20,
     window: "3600 s",
     windowSeconds: 3600,
   },
@@ -251,6 +257,7 @@ const limiterCache = new Map<RateLimitClass, Ratelimit | null>();
  */
 const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
   "api.organization-invite",
+  "api.project-invite",
   "api.vouch-public",
   "api.extract-public",
   "api.map-search-public",

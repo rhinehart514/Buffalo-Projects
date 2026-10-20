@@ -14,7 +14,6 @@ interface RouteContext {
   params: Promise<{ token: string }>;
 }
 
-
 const inviteActionSchema = z.object({
   action: z.enum(["accept", "decline"]),
 });
@@ -29,6 +28,18 @@ const inviteActionSchema = z.object({
 export async function POST(request: Request, context: RouteContext) {
   const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
+    // A valid, enabled sign-in with no Builder record yet: the screen sends
+    // them through account setup and back to this invite instead of failing.
+    const signedIn = await verifyBuilderSubject(request);
+    if (signedIn) {
+      return noStoreJson(
+        {
+          error: "Create your Buffalo Projects profile to accept this invite.",
+          code: "profile_required",
+        },
+        409,
+      );
+    }
     return noStoreJson({ error: "Unauthorized" }, 401);
   }
 

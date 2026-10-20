@@ -3,10 +3,18 @@
 // Resolve and honor legacy Project collaboration invites
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+import { createHash, randomBytes } from "crypto";
+
 import { projectRoleSchema } from "@buffalo/schema";
-import { FieldValue, type DocumentSnapshot } from "firebase-admin/firestore";
+import {
+  FieldValue,
+  type DocumentReference,
+  type DocumentSnapshot,
+  type Transaction,
+} from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { readLegacyBuilderWebUrl } from "@/domain/builderUrlSafety";
 import {
@@ -14,6 +22,7 @@ import {
   requirePersistedDate,
 } from "@/projects/persistence";
 import { getProject, projectFromSnapshot } from "@/projects/repository";
+import { getBuilder } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import type {
   Project,
@@ -35,7 +44,7 @@ const persistedInviteSchema = z.object({
   inviteToken: z.string().min(1).optional(),
   role: projectRoleSchema,
   kind: z.enum(["collaborator", "co_owner"]).default("collaborator"),
-  status: z.enum(["pending", "accepted", "declined", "expired"]),
+  status: z.enum(["pending", "accepted", "declined", "expired", "revoked"]),
   createdAt: z.date(),
   respondedAt: z.date().optional(),
 });
@@ -84,6 +93,11 @@ function toInvite(doc: DocumentSnapshot): ProjectInvite | null {
     respondedAt,
   });
   return parsed.success ? parsed.data : null;
+}
+
+/** Digest stored in place of the bearer token. */
+export function hashInviteToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
 }
 
 function isExpired(invite: ProjectInvite): boolean {
@@ -211,10 +225,19 @@ async function refreshInviteExpiry(
 export async function getInviteByToken(
   token: string,
 ): Promise<ProjectInvite | null> {
-  const snap = await invitesRef()
-    .where("inviteToken", "==", token)
+  if (!token || token.length > 256) {
+    return null;
+  }
+  // Invites created here store only a SHA-256 digest of the bearer token, so a
+  // database read never yields a usable link. Hand-written legacy records
+  // stored the plaintext token; they keep resolving through the fallback.
+  let snap = await invitesRef()
+    .where("inviteTokenHash", "==", hashInviteToken(token))
     .limit(1)
     .get();
+  if (snap.empty) {
+    snap = await invitesRef().where("inviteToken", "==", token).limit(1).get();
+  }
 
   if (snap.empty) {
     return null;
@@ -353,11 +376,29 @@ export async function acceptInvite(
           error: "Already a co-owner of this project",
         };
       }
-      transaction.update(projectRef, {
+      // A collaborator accepting a co-owner invite is an upgrade: drop the
+      // read-only membership in the same write so they hold exactly one tier.
+      const existingCollaborators = project.collaborators ?? [];
+      const wasCollaborator = existingCollaborators.some(
+        (c) => c.builderId === builderId,
+      );
+      const coOwnerGrant = {
         coOwnerIds: FieldValue.arrayUnion(builderId),
         ownerPageVisible: FieldValue.arrayRemove(builderId),
         ownerPageHidden: FieldValue.arrayUnion(builderId),
-      });
+      };
+      transaction.update(
+        projectRef,
+        wasCollaborator
+          ? {
+              ...coOwnerGrant,
+              collaborators: existingCollaborators.filter(
+                (c) => c.builderId !== builderId,
+              ),
+              collaboratorIds: FieldValue.arrayRemove(builderId),
+            }
+          : coOwnerGrant,
+      );
     } else {
       const collaborator: ProjectCollaborator = {
         builderId,
@@ -365,6 +406,12 @@ export async function acceptInvite(
         joinedAt: new Date(),
         invitedBy: invite.inviterId,
       };
+      if (currentCoOwnerIds.includes(builderId)) {
+        return {
+          success: false as const,
+          error: "Already a co-owner of this project",
+        };
+      }
       const existingCollaborators = project.collaborators ?? [];
       if (existingCollaborators.some((c) => c.builderId === builderId)) {
         return {
@@ -482,4 +529,340 @@ export async function declineInvite(
   }
 
   return { success: true };
+}
+
+// ── Invite management (owner / co-owner) ─────────────────────────────
+
+/** Authority or state failure a route can map straight to an HTTP status. */
+export class ProjectInviteError extends Error {
+  constructor(
+    message: string,
+    readonly status: 400 | 403 | 404 | 409,
+  ) {
+    super(message);
+    this.name = "ProjectInviteError";
+  }
+}
+
+/** Pending invite as shown to the Project's owners. Never carries the token. */
+export interface PendingInviteSummary {
+  id: string;
+  kind: ProjectInviteKind;
+  role: ProjectInvite["role"];
+  inviteeEmail: string | null;
+  inviterId: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+const MAX_PENDING_INVITES_PER_PROJECT = 50;
+
+function expiresAtFor(createdAt: Date): Date {
+  return new Date(
+    createdAt.getTime() + INVITE_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
+  );
+}
+
+function readInviteeEmail(doc: DocumentSnapshot): string | null {
+  const parsed = z.string().min(1).safeParse(doc.get("inviteeEmail"));
+  return parsed.success ? parsed.data : null;
+}
+
+function toSummary(
+  invite: ProjectInvite,
+  inviteeEmail: string | null,
+): PendingInviteSummary {
+  return {
+    id: invite.id,
+    kind: invite.kind ?? "collaborator",
+    role: invite.role,
+    inviteeEmail,
+    inviterId: invite.inviterId,
+    createdAt: invite.createdAt.toISOString(),
+    expiresAt: expiresAtFor(invite.createdAt).toISOString(),
+  };
+}
+
+/**
+ * Read the actor and Project inside a transaction and require that the actor
+ * is the storage owner or a current co-owner with an enabled account.
+ */
+async function requireProjectManager(
+  transaction: Transaction,
+  storageOwnerId: string,
+  projectId: string,
+  actorUid: string,
+): Promise<{ project: Project; projectRef: DocumentReference }> {
+  const actorSnap = await transaction.get(
+    adminDb.collection("builders").doc(actorUid),
+  );
+  if (!actorSnap.exists || isBuilderAccountDisabled(actorSnap.data() ?? {})) {
+    throw new ProjectInviteError("Project not found", 404);
+  }
+  const projectRef = projectsRef(storageOwnerId).doc(projectId);
+  const projectSnap = await transaction.get(projectRef);
+  if (!projectSnap.exists) {
+    throw new ProjectInviteError("Project not found", 404);
+  }
+  let project: Project;
+  try {
+    project = projectFromSnapshot(projectSnap, storageOwnerId);
+  } catch (error) {
+    if (error instanceof PersistedRecordError) {
+      throw new ProjectInviteError("Project not found", 404);
+    }
+    throw error;
+  }
+  const isManager =
+    actorUid === storageOwnerId ||
+    (project.coOwnerIds ?? []).includes(actorUid);
+  if (!isManager) {
+    throw new ProjectInviteError(
+      "Only the project's owners can manage people",
+      403,
+    );
+  }
+  return { project, projectRef };
+}
+
+export interface CreateInviteInput {
+  storageOwnerId: string;
+  projectId: string;
+  actorUid: string;
+  kind: ProjectInviteKind;
+  role: ProjectInvite["role"] | null;
+  email: string | null;
+}
+
+/**
+ * Create a pending invite. The returned `token` is the only copy of the bearer
+ * credential: Firestore keeps its SHA-256 digest, so the link must be shown or
+ * emailed now and cannot be recovered later (revoke and re-invite instead).
+ */
+export async function createInvite(input: CreateInviteInput): Promise<{
+  invite: PendingInviteSummary;
+  token: string;
+  projectTitle: string;
+}> {
+  const token = randomBytes(32).toString("base64url");
+  const inviteRef = invitesRef().doc();
+  const createdAt = new Date();
+  const role = input.role ?? "other";
+  const inviteeEmail = input.email?.trim().toLowerCase() || null;
+
+  const pending = await invitesRef()
+    .where("projectId", "==", input.projectId)
+    .where("status", "==", "pending")
+    .get();
+  const pendingForProject = pending.docs.filter(
+    (doc) => doc.get("ownerId") === input.storageOwnerId,
+  );
+  if (pendingForProject.length >= MAX_PENDING_INVITES_PER_PROJECT) {
+    throw new ProjectInviteError(
+      "Too many pending invites. Revoke some before sending more.",
+      409,
+    );
+  }
+
+  const projectTitle = await adminDb.runTransaction(async (transaction) => {
+    const { project } = await requireProjectManager(
+      transaction,
+      input.storageOwnerId,
+      input.projectId,
+      input.actorUid,
+    );
+    transaction.set(inviteRef, {
+      projectId: input.projectId,
+      ownerId: input.storageOwnerId,
+      inviterId: input.actorUid,
+      inviteTokenHash: hashInviteToken(token),
+      role,
+      kind: input.kind,
+      status: "pending",
+      createdAt,
+      expiresAt: expiresAtFor(createdAt),
+      inviteeEmail,
+    });
+    return project.title;
+  });
+
+  return {
+    token,
+    projectTitle,
+    invite: toSummary(
+      {
+        id: inviteRef.id,
+        projectId: input.projectId,
+        ownerId: input.storageOwnerId,
+        inviterId: input.actorUid,
+        role,
+        kind: input.kind,
+        status: "pending",
+        createdAt,
+      },
+      inviteeEmail,
+    ),
+  };
+}
+
+/** Pending, unexpired invites for one Project, newest first. */
+export async function listInvites(
+  storageOwnerId: string,
+  projectId: string,
+): Promise<PendingInviteSummary[]> {
+  const snap = await invitesRef()
+    .where("projectId", "==", projectId)
+    .where("status", "==", "pending")
+    .orderBy("createdAt", "desc")
+    .get();
+  return snap.docs.flatMap((doc) => {
+    const invite = toInvite(doc);
+    if (
+      !invite ||
+      invite.ownerId !== storageOwnerId ||
+      invite.projectId !== projectId ||
+      isExpired(invite)
+    ) {
+      return [];
+    }
+    return [toSummary(invite, readInviteeEmail(doc))];
+  });
+}
+
+/** Withdraw a pending invite so its link stops working. */
+export async function revokeInvite(
+  storageOwnerId: string,
+  projectId: string,
+  inviteId: string,
+  actorUid: string,
+): Promise<void> {
+  const inviteRef = invitesRef().doc(inviteId);
+  await adminDb.runTransaction(async (transaction) => {
+    const inviteSnap = await transaction.get(inviteRef);
+    const invite = inviteSnap.exists ? toInvite(inviteSnap) : null;
+    if (
+      !invite ||
+      invite.ownerId !== storageOwnerId ||
+      invite.projectId !== projectId
+    ) {
+      throw new ProjectInviteError("Invite not found", 404);
+    }
+    await requireProjectManager(
+      transaction,
+      storageOwnerId,
+      projectId,
+      actorUid,
+    );
+    if (invite.status !== "pending") {
+      throw new ProjectInviteError(`Invite already ${invite.status}`, 409);
+    }
+    transaction.update(inviteRef, {
+      status: "revoked",
+      respondedAt: FieldValue.serverTimestamp(),
+      revokedBy: actorUid,
+    });
+  });
+}
+
+/**
+ * Remove a collaborator. Owners and co-owners may remove anyone with
+ * collaborator access; a collaborator may remove only themselves (leave).
+ */
+export async function removeCollaborator(
+  storageOwnerId: string,
+  projectId: string,
+  actorUid: string,
+  targetUid: string,
+): Promise<void> {
+  const projectRef = projectsRef(storageOwnerId).doc(projectId);
+  await adminDb.runTransaction(async (transaction) => {
+    let project: Project;
+    if (actorUid === targetUid) {
+      const projectSnap = await transaction.get(projectRef);
+      if (!projectSnap.exists) {
+        throw new ProjectInviteError("Project not found", 404);
+      }
+      project = projectFromSnapshot(projectSnap, storageOwnerId);
+    } else {
+      ({ project } = await requireProjectManager(
+        transaction,
+        storageOwnerId,
+        projectId,
+        actorUid,
+      ));
+    }
+    const collaborators = project.collaborators ?? [];
+    if (!collaborators.some((c) => c.builderId === targetUid)) {
+      throw new ProjectInviteError("Not a collaborator on this project", 404);
+    }
+    transaction.update(projectRef, {
+      collaborators: collaborators.filter((c) => c.builderId !== targetUid),
+      collaboratorIds: FieldValue.arrayRemove(targetUid),
+    });
+  });
+}
+
+export type ProjectMemberTier = "owner" | "co_owner" | "collaborator";
+
+export interface ProjectMember {
+  uid: string;
+  name: string;
+  avatarUrl: string | null;
+  tier: ProjectMemberTier;
+  /** Collaborator role label source; null for owners. */
+  role: ProjectInvite["role"] | null;
+  /** `/b/handle` only when that member's profile is public. */
+  profileHref: string | null;
+}
+
+/**
+ * Everyone with access to a Project, for its owners' People panel. Names are
+ * shown to fellow members; the profile link follows the public-credit rule in
+ * getProjectOwnerCredits (enabled account with a public profile).
+ */
+export async function listProjectMembers(
+  project: Pick<Project, "builderId" | "coOwnerIds" | "collaborators">,
+): Promise<ProjectMember[]> {
+  const entries: {
+    uid: string;
+    tier: ProjectMemberTier;
+    role: ProjectInvite["role"] | null;
+  }[] = [
+    { uid: project.builderId, tier: "owner", role: null },
+    ...(project.coOwnerIds ?? []).map((uid) => ({
+      uid,
+      tier: "co_owner" as const,
+      role: null,
+    })),
+    ...(project.collaborators ?? [])
+      .filter((c) => !(project.coOwnerIds ?? []).includes(c.builderId))
+      .map((c) => ({
+        uid: c.builderId,
+        tier: "collaborator" as const,
+        role: c.role,
+      })),
+  ];
+  const builders = await Promise.all(
+    entries.map(({ uid }) => getBuilder(uid).catch(() => null)),
+  );
+  return entries.flatMap((entry, index) => {
+    const builder = builders[index];
+    if (!builder || isBuilderAccountDisabled(builder)) {
+      return [];
+    }
+    const isPublic =
+      resolveBuilderPrivacy(builder.privacy) === "public" && !!builder.handle;
+    return [
+      {
+        uid: entry.uid,
+        name: builder.name || builder.handle || "Builder",
+        avatarUrl: builder.avatarUrl || null,
+        tier: entry.tier,
+        role: entry.role,
+        profileHref: isPublic
+          ? `/b/${encodeURIComponent(builder.handle)}`
+          : null,
+      },
+    ];
+  });
 }
