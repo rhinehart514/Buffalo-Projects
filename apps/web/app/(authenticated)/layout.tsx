@@ -1,10 +1,12 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 
 import { Providers } from "../providers";
+
+import WorkspaceLoading from "./loading";
 
 import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
 import { Button } from "@/components/ui/Button";
@@ -35,7 +37,11 @@ export default function AuthenticatedLayout({
   return (
     <Providers>
       <div className="bp-system min-h-dvh font-sans" data-material="workspace">
-        <AuthenticatedSurface>{children}</AuthenticatedSurface>
+        {/* The surface reads search params; without a boundary every
+            statically rendered workspace page fails the production build. */}
+        <Suspense fallback={<WorkspaceLoading />}>
+          <AuthenticatedSurface>{children}</AuthenticatedSurface>
+        </Suspense>
       </div>
     </Providers>
   );
