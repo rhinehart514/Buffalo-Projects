@@ -1,5 +1,7 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
+import { LakeContours } from "./LakeContours";
 import styles from "./OrganizationRecord.module.css";
 
 import { managedResourceHref } from "@/lib/managedResourceRoutes";
@@ -16,6 +18,7 @@ import {
   organizationDescription,
 } from "@/organizations/summary";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
+import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
 export interface OrganizationSpaceLink {
   readonly displayName: string;
@@ -81,6 +84,83 @@ function sourceSites(
     .sort((left, right) => left.host.localeCompare(right.host));
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** When the newest source was last read, and whether that is within a day. */
+export function lastChecked(
+  sources: OrganizationPublicProjectionV1["sources"],
+  now: Date = new Date(),
+): { readonly label: string; readonly fresh: boolean } | null {
+  const newest = Math.max(
+    ...sources
+      .filter((source) => source.status !== "failed")
+      .map((source) => Date.parse(source.observedAt)),
+  );
+  if (!Number.isFinite(newest)) {
+    return null;
+  }
+  const at = new Date(newest);
+  const label =
+    todayIso(at) === todayIso(now)
+      ? `today at ${new Intl.DateTimeFormat("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          timeZone: BUFFALO_TIME_ZONE,
+        }).format(at)}`
+      : new Intl.DateTimeFormat("en-US", {
+          month: "short",
+          day: "numeric",
+          timeZone: BUFFALO_TIME_ZONE,
+        }).format(at);
+  return { label, fresh: now.getTime() - newest < DAY_MS };
+}
+
+/** A count as split-flap tiles; the plain number stays for assistive tech. */
+function FlapCount({ value }: { readonly value: number }) {
+  const text = value.toLocaleString("en-US");
+  return (
+    <strong className={styles["flapCount"]}>
+      <span className="sr-only">{text}</span>
+      <span className={styles["flaps"]} aria-hidden="true">
+        {[...text].map((digit, index) => (
+          <span
+            className={styles["flap"]}
+            key={index}
+            style={{ "--flap-index": index } as CSSProperties}
+          >
+            {digit}
+          </span>
+        ))}
+      </span>
+    </strong>
+  );
+}
+
+function ShareBars({
+  share,
+  othersShare,
+}: {
+  readonly share: number;
+  readonly othersShare: number;
+}) {
+  return (
+    <span className={styles["shareBars"]} aria-hidden="true">
+      <span
+        className={styles["shareBar"]}
+        style={{ "--share": share } as CSSProperties}
+      />
+      <span
+        className={`${styles["shareBar"]} ${styles["shareBarOthers"]}`}
+        style={{ "--share": othersShare } as CSSProperties}
+      />
+    </span>
+  );
+}
+
+function rowStyle(index: number): CSSProperties {
+  return { "--row-index": Math.min(index, 12) } as CSSProperties;
+}
+
 function percent(share: number): string {
   return `${Math.round(share * 100)}%`;
 }
@@ -116,6 +196,10 @@ function BenchmarkSection({
             <dt>Pay listed</dt>
             <dd>
               <strong>{percent(pay.listed / pay.total)}</strong>
+              <ShareBars
+                share={pay.listed / pay.total}
+                othersShare={pay.othersShare}
+              />
               <span>
                 {pay.listed.toLocaleString("en-US")} of{" "}
                 {countLabel(pay.total, "open role")} state pay. Across other
@@ -129,6 +213,10 @@ function BenchmarkSection({
             <dt>Shared event nights</dt>
             <dd>
               <strong>{percent(clashes.shared / clashes.total)}</strong>
+              <ShareBars
+                share={clashes.shared / clashes.total}
+                othersShare={clashes.othersShare}
+              />
               <span>
                 {clashes.shared.toLocaleString("en-US")} of{" "}
                 {countLabel(clashes.total, "upcoming in-person night")} overlap
@@ -230,74 +318,98 @@ export function OrganizationPublicView({
   ].filter((item) => item.count > 0);
   const prompt = stewardshipPrompt(organization);
   const sites = sourceSites(sources);
+  const checked = lastChecked(sources);
 
   return (
     <article className={`${styles["recordPage"]} bp-system`}>
-      <div className={styles["recordFrame"]}>
-        <nav className={styles["breadcrumb"]} aria-label="Breadcrumb">
-          <Link href="/organizations">Organizations</Link>
-          <span aria-hidden="true">/</span>
-          <span>{organization.displayName}</span>
-        </nav>
-        <div className={styles["identityLayout"]}>
-          <header className={styles["recordHeader"]}>
-            <p className={styles["eyebrow"]}>Organization</p>
-            <h1 className={styles["title"]}>{organization.displayName}</h1>
-            <p className={styles["lede"]}>{description}</p>
-            {officialWebsite || additionalLinks.length > 0 ? (
-              <div className={styles["actions"]}>
-                {officialWebsite ? (
-                  <a
-                    className={styles["action"]}
-                    href={officialWebsite}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Visit the official site ↗
-                  </a>
+      <div className={styles["hero"]}>
+        <LakeContours className={styles["heroContours"]} />
+        <div className={`${styles["recordFrame"]} ${styles["heroFrame"]}`}>
+          <nav className={styles["breadcrumb"]} aria-label="Breadcrumb">
+            <Link href="/organizations">Organizations</Link>
+            <span aria-hidden="true">/</span>
+            <span>{organization.displayName}</span>
+          </nav>
+          <div className={styles["identityLayout"]}>
+            <header className={styles["recordHeader"]}>
+              <p className={styles["eyebrow"]}>
+                {checked ? (
+                  <span
+                    className={styles["liveDot"]}
+                    data-fresh={checked.fresh}
+                    aria-hidden="true"
+                  />
                 ) : null}
-                {additionalLinks.map((link) => (
-                  <a
-                    className={styles["action"]}
-                    href={link.url}
-                    key={link.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {link.label} ↗
-                  </a>
-                ))}
+                Organization
+                {checked ? ` · Checked ${checked.label}` : ""}
+              </p>
+              <h1 className={styles["title"]}>{organization.displayName}</h1>
+              <p className={styles["lede"]}>{description}</p>
+              {officialWebsite || additionalLinks.length > 0 ? (
+                <div className={styles["actions"]}>
+                  {officialWebsite ? (
+                    <a
+                      className={styles["action"]}
+                      href={officialWebsite}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Visit the official site ↗
+                    </a>
+                  ) : null}
+                  {additionalLinks.map((link) => (
+                    <a
+                      className={styles["action"]}
+                      href={link.url}
+                      key={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {link.label} ↗
+                    </a>
+                  ))}
+                </div>
+              ) : null}
+            </header>
+            <aside
+              className={styles["participation"]}
+              aria-label="Organization actions"
+            >
+              {activity.length > 0 ? (
+                <nav
+                  className={styles["activityNav"]}
+                  aria-label="On this page"
+                >
+                  {activity.map((item) => (
+                    <a href={item.href} key={item.href}>
+                      <span>{item.label}</span>
+                      <FlapCount value={item.count} />
+                    </a>
+                  ))}
+                </nav>
+              ) : null}
+              {checked ? (
+                <p className={styles["checkLine"]}>
+                  <span className={styles["checkSweep"]} aria-hidden="true" />
+                  Every listing read from its source, {checked.label}.
+                </p>
+              ) : null}
+              <div className={styles["representative"]}>
+                <h2>{prompt.heading}</h2>
+                <p>{prompt.body}</p>
+                <Link
+                  className={styles["stewardshipLink"]}
+                  href={stewardshipHref(organization)}
+                >
+                  {stewardshipLabel(organization)}{" "}
+                  <span aria-hidden="true">→</span>
+                </Link>
               </div>
-            ) : null}
-          </header>
-          <aside
-            className={styles["participation"]}
-            aria-label="Organization actions"
-          >
-            {activity.length > 0 ? (
-              <nav className={styles["activityNav"]} aria-label="On this page">
-                {activity.map((item) => (
-                  <a href={item.href} key={item.href}>
-                    <span>{item.label}</span>
-                    <strong>{item.count.toLocaleString("en-US")}</strong>
-                  </a>
-                ))}
-              </nav>
-            ) : null}
-            <div className={styles["representative"]}>
-              <h2>{prompt.heading}</h2>
-              <p>{prompt.body}</p>
-              <Link
-                className={styles["stewardshipLink"]}
-                href={stewardshipHref(organization)}
-              >
-                {stewardshipLabel(organization)}{" "}
-                <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </aside>
+            </aside>
+          </div>
         </div>
-
+      </div>
+      <div className={styles["recordFrame"]}>
         {benchmarks ? (
           <BenchmarkSection
             name={organization.displayName}
@@ -418,10 +530,11 @@ export function OrganizationPublicView({
               ) : null}
             </div>
             <ul className={styles["relationList"]}>
-              {jobs.map((job) => (
+              {jobs.map((job, index) => (
                 <li
                   key={`${job.sourceId}:${job.recordId}`}
                   className={styles["relationRow"]}
+                  style={rowStyle(index)}
                 >
                   <Link className={styles["relationLink"]} href={job.href}>
                     {job.title}
@@ -444,12 +557,13 @@ export function OrganizationPublicView({
               </h2>
             </div>
             <ul className={styles["relationList"]}>
-              {events.map((event) => {
+              {events.map((event, index) => {
                 const venue = venueLabel(event.venueLabel);
                 return (
                   <li
                     key={`${event.sourceId}:${event.recordId}`}
                     className={styles["relationRow"]}
+                    style={rowStyle(index)}
                   >
                     <Link className={styles["relationLink"]} href={event.href}>
                       {event.name}
