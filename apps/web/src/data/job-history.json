@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-20T11:17:13.806Z",
+  "updatedAt": "2026-10-21T11:17:14.679Z",
   "snapshots": [
     "2026-08-10T22:48:14.666Z",
     "2026-08-11T12:00:29.786Z",
@@ -47,7 +47,8 @@
     "2026-10-18T11:17:16.925Z",
     "2026-10-19T11:17:10.495Z",
     "2026-10-19T20:15:26.468Z",
-    "2026-10-20T11:17:13.806Z"
+    "2026-10-20T11:17:13.806Z",
+    "2026-10-21T11:17:14.679Z"
   ],
   "jobs": {
     "43north-jobs-43north-org-jobs:01c0f386-80d5-4198-b0fa-ae955b8a2c18": {
@@ -205,7 +206,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -293,7 +294,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -1628,6 +1629,30 @@
         }
       ]
     },
+    "43north-jobs-43north-org-jobs:17cb87ad-6af0-4a02-a4ae-6be301bb34ca": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "HR Generalist",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 80000,
+        "max": 100000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "43north-jobs-43north-org-jobs:17cc7f8c-4a91-4360-a1ea-69b33457b406": {
       "sourceId": "43north-jobs-43north-org-jobs",
       "employer": "Jerry",
@@ -1693,7 +1718,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -2331,7 +2356,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -2370,6 +2395,33 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-09-26T18:35:45.942Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:30285861-ba7e-41ed-86d3-61b5af4c869b": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Senior Associate, Business Operations & Analytics",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": "senior",
+      "degree": null,
+      "occupation": {
+        "code": "15-2051.00",
+        "title": "Data Scientists"
+      },
+      "pay": {
+        "min": 140000,
+        "max": 160000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
         }
       ]
     },
@@ -2566,7 +2618,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -3516,7 +3568,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -4050,7 +4102,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -4478,7 +4530,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -4500,6 +4552,85 @@
       "intervals": [
         {
           "listedAt": "2026-10-19T11:17:10.495Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:40493": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "ACV Auctions",
+      "canonicalEmployer": "acv auctions",
+      "title": "Vehicle Condition Inspector",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "13-1032.00",
+        "title": "Insurance Appraisers, Auto Damage"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:40498": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "ACV Auctions",
+      "canonicalEmployer": "acv auctions",
+      "title": "Bilingual, Account Manager (Base Pay + Uncapped Commission)",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:40502": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "ACV Auctions",
+      "canonicalEmployer": "acv auctions",
+      "title": "Dealmaker (Base Pay + Uncapped Commission)",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:40511": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "ACV Auctions",
+      "canonicalEmployer": "acv auctions",
+      "title": "Dealmaker (Base Pay + Uncapped Commission)",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -4955,6 +5086,30 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-09T17:28:08.577Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:4480284283": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Viridi",
+      "canonicalEmployer": "viridi",
+      "title": "Senior Accountant",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 70000,
+        "max": 80000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
         }
       ]
     },
@@ -5544,7 +5699,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -5894,6 +6049,25 @@
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
           "removedAt": "2026-08-26T17:17:15.756Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:54a511a4-e883-4b8a-bcd1-405390bf6263": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Strategic Finance Manager",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
         }
       ]
     },
@@ -6356,7 +6530,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -6588,6 +6762,33 @@
         {
           "listedAt": "2026-09-11T15:54:59.188Z",
           "removedAt": "2026-10-02T16:41:17.263Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:6706f1d1-dcaa-4740-947a-5b63a7c1f32f": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Data Scientist",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "15-2051.00",
+        "title": "Data Scientists"
+      },
+      "pay": {
+        "min": 140000,
+        "max": 160000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
         }
       ]
     },
@@ -8587,7 +8788,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -11383,7 +11584,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -12159,7 +12360,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -12305,7 +12506,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -12357,6 +12558,30 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:a635c519-29a0-4f77-9f77-a451cae77ba2": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "People Operations Generalist",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "required",
+      "occupation": null,
+      "pay": {
+        "min": 80000,
+        "max": 100000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -12470,7 +12695,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -13082,6 +13307,33 @@
         }
       ]
     },
+    "43north-jobs-43north-org-jobs:b59a2e6a-6c03-4054-8f74-8262e02f572f": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Customer Experience Advocate (Remote, Insurance Tech Startup)",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "43-4051.00",
+        "title": "Customer Service Representatives"
+      },
+      "pay": {
+        "min": 19,
+        "max": 21,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "43north-jobs-43north-org-jobs:b6006627-a45b-4921-bd0b-85e874cbaeb3": {
       "sourceId": "43north-jobs-43north-org-jobs",
       "employer": "Jerry",
@@ -13215,6 +13467,33 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-02T16:41:17.263Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:b8d32384-0b15-40ee-b48c-4269c32335af": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Senior Creative Strategist, Growth",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": "senior",
+      "degree": null,
+      "occupation": {
+        "code": "27-1011.00",
+        "title": "Art Directors"
+      },
+      "pay": {
+        "min": 130000,
+        "max": 160000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
         }
       ]
     },
@@ -13572,6 +13851,57 @@
         }
       ]
     },
+    "43north-jobs-43north-org-jobs:c52dc2d8-6c41-4386-9b29-de15be9cf4c7": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Customer Care Associate - Retail & Hospitality Backgrounds Welcome (Remote)",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "43-4051.00",
+        "title": "Customer Service Representatives"
+      },
+      "pay": {
+        "min": 19,
+        "max": 21,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:c64d86c5-fa6b-4282-878e-5d8199771b65": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Insurance Compliance & Regulatory Senior Lead",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 70000,
+        "max": 100000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "43north-jobs-43north-org-jobs:c7cfb593-c24e-4234-bddb-31b4173b1cdf": {
       "sourceId": "43north-jobs-43north-org-jobs",
       "employer": "Jerry",
@@ -13716,6 +14046,33 @@
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
           "removedAt": "2026-10-10T16:15:45.626Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:ce7a8378-bb08-4600-ae0e-4fee9e11dc43": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Associate Data Scientist",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "15-2051.00",
+        "title": "Data Scientists"
+      },
+      "pay": {
+        "min": 110000,
+        "max": 140000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
         }
       ]
     },
@@ -13923,7 +14280,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -14692,7 +15049,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -14913,7 +15270,7 @@
         },
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -15073,6 +15430,30 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-14T20:15:25.174Z"
+        }
+      ]
+    },
+    "43north-jobs-43north-org-jobs:fb74262d-1b0a-4d52-8ac4-79d1cca5ec36": {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "Jerry",
+      "canonicalEmployer": "jerry",
+      "title": "Manager, Business Development and Partnerships",
+      "regional": false,
+      "sector": "technology",
+      "workMode": "remote",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 140000,
+        "max": 180000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
         }
       ]
     },
@@ -17174,6 +17555,10 @@
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
           "removedAt": "2026-10-17T11:17:12.747Z"
+        },
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
         }
       ]
     },
@@ -18305,6 +18690,33 @@
         }
       ]
     },
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55515": {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "canonicalEmployer": "delaware north patina group",
+      "title": "Business Insight and Analytics Analyst, Parks",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "required",
+      "occupation": {
+        "code": "15-2051.01",
+        "title": "Business Intelligence Analysts"
+      },
+      "pay": {
+        "min": 62354,
+        "max": 76800,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "erie-1-boces-e1boces-recruitfront-com-jobopportunities:ats-jid-86805": {
       "sourceId": "erie-1-boces-e1boces-recruitfront-com-jobopportunities",
       "employer": "Erie 1 BOCES",
@@ -18673,7 +19085,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -19132,6 +19544,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "erie-county-medical-center-ecmc-www-ecmc-edu-careers:3472dfae-2928-4da4-ba58-b250e058d2fc": {
+      "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+      "employer": "Erie County Medical Center (ECMC)",
+      "canonicalEmployer": "erie county medical center ecmc",
+      "title": "Intern Pharmacy - PT - Varied Shift",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": "intern",
+      "degree": null,
+      "occupation": {
+        "code": "29-2052.00",
+        "title": "Pharmacy Technicians"
+      },
+      "pay": {
+        "min": 19,
+        "max": 19,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -21942,7 +22381,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -22213,6 +22652,10 @@
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
           "removedAt": "2026-10-14T20:15:25.174Z"
+        },
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
         }
       ]
     },
@@ -22546,6 +22989,33 @@
         }
       ]
     },
+    "geico-geico-wd1-myworkdayjobs-com-external:r0064735": {
+      "sourceId": "geico-geico-wd1-myworkdayjobs-com-external",
+      "employer": "GEICO",
+      "canonicalEmployer": "geico",
+      "title": "Corporate Safety & Security Training, Communications, and Contract Manager",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": {
+        "code": "11-3131.00",
+        "title": "Training and Development Managers"
+      },
+      "pay": {
+        "min": 91225,
+        "max": 172200,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "geico-geico-wd1-myworkdayjobs-com-external:r0064833": {
       "sourceId": "geico-geico-wd1-myworkdayjobs-com-external",
       "employer": "GEICO",
@@ -22744,6 +23214,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "geico-geico-wd1-myworkdayjobs-com-external:r0066436": {
+      "sourceId": "geico-geico-wd1-myworkdayjobs-com-external",
+      "employer": "GEICO",
+      "canonicalEmployer": "geico",
+      "title": "Specialty Requirements Analyst",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 73800,
+        "max": 141450,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -23119,13 +23613,22 @@
       "sector": "manufacturing",
       "workMode": "onsite",
       "seniority": null,
-      "degree": null,
+      "degree": "preferred",
       "occupation": null,
-      "pay": null,
+      "pay": {
+        "min": 43500,
+        "max": 59900,
+        "period": "year",
+        "currency": "USD"
+      },
       "intervals": [
         {
           "listedAt": "2026-08-26T17:17:15.756Z",
           "removedAt": "2026-09-11T15:54:59.188Z"
+        },
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
         }
       ]
     },
@@ -23254,7 +23757,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -24454,6 +24957,30 @@
         }
       ]
     },
+    "independent-health-www-independenthealth-com-about-careers:r0012638": {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "canonicalEmployer": "independent health",
+      "title": "Claims Adjudicator",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 19,
+        "max": 19,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "independent-health-www-independenthealth-com-about-careers:r0012646": {
       "sourceId": "independent-health-www-independenthealth-com-about-careers",
       "employer": "Independent Health",
@@ -24672,7 +25199,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -24753,7 +25280,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-20T11:17:13.806Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -24925,6 +25452,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117538": {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "canonicalEmployer": "ingram micro",
+      "title": "Business Development Representative F5",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 49500,
+        "max": 79200,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -25234,6 +25785,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-117899": {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "canonicalEmployer": "ingram micro",
+      "title": "Business Development Representative Palo Alto Networks",
+      "regional": true,
+      "sector": "technology",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 49500,
+        "max": 79200,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -26110,7 +26685,7 @@
         },
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -26524,7 +27099,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-17T15:34:26.759Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -27313,6 +27888,30 @@
         }
       ]
     },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36870": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II - 3rd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36873": {
       "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
       "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
@@ -27500,6 +28099,102 @@
         }
       ]
     },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36966": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36967": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36968": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36969": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36970": {
       "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
       "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
@@ -27524,6 +28219,30 @@
         }
       ]
     },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36971": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36972": {
       "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
       "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
@@ -27544,6 +28263,102 @@
       "intervals": [
         {
           "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36973": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I-3rd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36974": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I-3rd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36975": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-3rd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36976": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-3rd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -27644,6 +28459,150 @@
         }
       ]
     },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37000": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37001": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37002": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37003": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37004": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I- 3rd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 19.55,
+        "max": 19.55,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37005": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II- 3rd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37006": {
       "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
       "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
@@ -27688,6 +28647,140 @@
       "intervals": [
         {
           "listedAt": "2026-10-20T11:17:13.806Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37008": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37009": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37025": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Production Technician - 2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 20.91,
+        "max": 30.67,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37035": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 23,
+        "max": 23,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37036": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I-1",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": "entry",
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37037": {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "canonicalEmployer": "integer holdings greatbatch clarence alden",
+      "title": "Manufacturing Team Member I-2",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -27982,7 +29075,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -28627,6 +29720,33 @@
         }
       ]
     },
+    "keybank-www-key-com-about-careers-html:r-41528": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Ops Department Manager, Commercial Payments Servicing",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": {
+        "code": "11-1021.00",
+        "title": "General and Operations Managers"
+      },
+      "pay": {
+        "min": 80000,
+        "max": 150000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "keybank-www-key-com-about-careers-html:r-41542": {
       "sourceId": "keybank-www-key-com-about-careers-html",
       "employer": "KeyBank",
@@ -28896,7 +30016,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -29042,6 +30162,30 @@
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
           "removedAt": "2026-10-13T18:21:50.493Z"
+        }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-41856": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Commercial Transaction Manager",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 96000,
+        "max": 181000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
         }
       ]
     },
@@ -29580,7 +30724,7 @@
         },
         {
           "listedAt": "2026-10-19T11:17:10.495Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -29922,6 +31066,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "keybank-www-key-com-about-careers-html:r-42607": {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "canonicalEmployer": "keybank",
+      "title": "Senior Technical Product Management OR Technical Product Management",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 80000,
+        "max": 150000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -30815,7 +31983,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -31475,7 +32643,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -31899,7 +33067,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -32043,7 +33211,7 @@
       "sourceId": "m-and-t-bank-www-mtb-com-careers",
       "employer": "M&T Bank",
       "canonicalEmployer": "m and t bank",
-      "title": "Director – Contact Center Customer Service",
+      "title": "Director – Contact Center Customer Service/Experience",
       "regional": true,
       "sector": "finance_insurance",
       "workMode": "hybrid",
@@ -32436,7 +33604,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -35383,7 +36551,7 @@
         },
         {
           "listedAt": "2026-09-25T16:59:39.720Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -37280,7 +38448,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-09T17:28:08.577Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -38252,7 +39420,7 @@
       "intervals": [
         {
           "listedAt": "2026-09-25T19:53:03.995Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -38759,7 +39927,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -39122,6 +40290,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-07T17:51:30.196Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r90736": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Product Manager III - TM Onboarding",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "mid",
+      "degree": "preferred",
+      "occupation": {
+        "code": "11-2021.00",
+        "title": "Marketing Managers"
+      },
+      "pay": {
+        "min": 107500,
+        "max": 179100,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -39818,7 +41013,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -40587,6 +41782,33 @@
         }
       ]
     },
+    "m-and-t-bank-www-mtb-com-careers:r91304": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Cloud & Infrastructure Solution Architect",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": {
+        "code": "15-1299.08",
+        "title": "Computer Systems Engineers/Architects"
+      },
+      "pay": {
+        "min": 116400,
+        "max": 194000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "m-and-t-bank-www-mtb-com-careers:r91309": {
       "sourceId": "m-and-t-bank-www-mtb-com-careers",
       "employer": "M&T Bank",
@@ -40631,6 +41853,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "m-and-t-bank-www-mtb-com-careers:r91399": {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "canonicalEmployer": "m and t bank",
+      "title": "Business Banking Senior Underwriter I",
+      "regional": true,
+      "sector": "finance_insurance",
+      "workMode": "hybrid",
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": {
+        "code": "13-2072.00",
+        "title": "Loan Officers"
+      },
+      "pay": {
+        "min": 74600,
+        "max": 124400,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -41356,14 +42605,26 @@
       "regional": true,
       "sector": "manufacturing",
       "workMode": "hybrid",
-      "seniority": null,
-      "degree": null,
-      "occupation": null,
-      "pay": null,
+      "seniority": "senior",
+      "degree": "preferred",
+      "occupation": {
+        "code": "15-1252.00",
+        "title": "Software Developers"
+      },
+      "pay": {
+        "min": 110000,
+        "max": 140000,
+        "period": "year",
+        "currency": "USD"
+      },
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
           "removedAt": "2026-09-22T15:32:39.817Z"
+        },
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
         }
       ]
     },
@@ -43887,7 +45148,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -44209,7 +45470,7 @@
       "intervals": [
         {
           "listedAt": "2026-08-10T22:48:14.666Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -49682,6 +50943,33 @@
         }
       ]
     },
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20602": {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "canonicalEmployer": "moog",
+      "title": "Sr Planner/Buyer - Development Programs",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "onsite",
+      "seniority": "senior",
+      "degree": null,
+      "occupation": {
+        "code": "13-1023.00",
+        "title": "Purchasing Agents, Except Wholesale, Retail, and Farm Products"
+      },
+      "pay": {
+        "min": 75000,
+        "max": 95000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20606": {
       "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
       "employer": "Moog",
@@ -49705,7 +50993,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-09T17:28:08.577Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -51971,6 +53259,30 @@
         }
       ]
     },
+    "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst:r10256903": {
+      "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+      "employer": "Northrop Grumman (Amherst)",
+      "canonicalEmployer": "northrop grumman amherst",
+      "title": "Manager Programs 2",
+      "regional": true,
+      "sector": "manufacturing",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 146500,
+        "max": 219700,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-101272": {
       "sourceId": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
       "employer": "Northwest Bank",
@@ -53515,7 +54827,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -53542,6 +54854,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-13T18:21:50.493Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "people-inc-www-people-inc-org-careers:893249bd-f737-4901-989c-e370f5b7096c": {
+      "sourceId": "people-inc-www-people-inc-org-careers",
+      "employer": "People Inc.",
+      "canonicalEmployer": "people inc",
+      "title": "TEAM LEADER & MEDICAL LIAISON, DAY SERVICES",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": "not_required",
+      "occupation": null,
+      "pay": {
+        "min": 21,
+        "max": 22.29,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -54389,8 +55725,8 @@
       "degree": "preferred",
       "occupation": null,
       "pay": {
-        "min": 20,
-        "max": 22,
+        "min": 21,
+        "max": 21,
         "period": "hour",
         "currency": "USD"
       },
@@ -54937,7 +56273,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-14T20:15:25.174Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -59865,7 +61201,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-02T16:41:17.263Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -60197,7 +61533,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-06T17:14:45.931Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -60335,6 +61671,33 @@
         }
       ]
     },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21557": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Financial Clearance Representative I/II",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": "not_required",
+      "occupation": {
+        "code": "29-2099.08",
+        "title": "Patient Representatives"
+      },
+      "pay": {
+        "min": 44560,
+        "max": null,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21565": {
       "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
       "employer": "Roswell Park Comprehensive Cancer Center",
@@ -60385,6 +61748,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-08T17:54:22.623Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21578": {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "canonicalEmployer": "roswell park comprehensive cancer center",
+      "title": "Senior Medical Biller - Denials",
+      "regional": true,
+      "sector": "healthcare",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": "not_required",
+      "occupation": {
+        "code": "43-3021.00",
+        "title": "Billing and Posting Clerks"
+      },
+      "pay": {
+        "min": 44560,
+        "max": null,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -66896,6 +68286,30 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1441942500": {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "canonicalEmployer": "tops friendly markets",
+      "title": "Warehouse Safety Supervisor",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": "lead",
+      "degree": "preferred",
+      "occupation": null,
+      "pay": {
+        "min": 65000,
+        "max": 70000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
@@ -77442,7 +78856,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -80754,7 +82168,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -81381,7 +82795,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -82839,7 +84253,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-16T11:17:14.277Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -83984,6 +85398,235 @@
         }
       ]
     },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65395": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Academic Scholar, Clinical Assistant/Associate Professor, Division of Pulmonology and Sleep Medicine",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65396": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Academic Scholar, Clinical Assistant or Associate Professor, Division of Adolescent Medicine, Department of Pediatrics",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65400": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Associate or Full Professor of Empire Innovation, Experimental Condensed Matter Physics",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": null,
+      "occupation": {
+        "code": "19-2012.00",
+        "title": "Physicists"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65402": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Senior Research Support Specialist, CRESE",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": "senior",
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 40000,
+        "max": 55000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65403": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Business Analyst, Financial Management",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 52000,
+        "max": 55000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65404": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Project Staff Assistant",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 48000,
+        "max": 52000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65405": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Lending Services Coordinator",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 54090,
+        "max": 57000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65411": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Research Technician II",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": "mid",
+      "degree": null,
+      "occupation": null,
+      "pay": {
+        "min": 39000,
+        "max": 45000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65415": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Assistant Director for Graduate Recruitment, School of Management",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "11-9033.00",
+        "title": "Education Administrators, Postsecondary"
+      },
+      "pay": {
+        "min": 62000,
+        "max": 65000,
+        "period": "year",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:65420": {
+      "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      "employer": "University at Buffalo",
+      "canonicalEmployer": "university at buffalo",
+      "title": "Vice President for Community and Government Relations",
+      "regional": true,
+      "sector": "education",
+      "workMode": "unknown",
+      "seniority": "executive",
+      "degree": null,
+      "occupation": {
+        "code": "11-2032.00",
+        "title": "Public Relations Managers"
+      },
+      "pay": null,
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
+          "removedAt": null
+        }
+      ]
+    },
     "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search:ats-path-63377": {
       "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
       "employer": "University at Buffalo",
@@ -84267,7 +85910,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -84369,7 +86012,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -84635,7 +86278,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -84662,7 +86305,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -85106,7 +86749,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -85313,7 +86956,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -85364,7 +87007,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -85602,7 +87245,7 @@
       "intervals": [
         {
           "listedAt": "2026-10-17T11:17:12.747Z",
-          "removedAt": null
+          "removedAt": "2026-10-21T11:17:14.679Z"
         }
       ]
     },
@@ -86187,6 +87830,33 @@
       "intervals": [
         {
           "listedAt": "2026-10-19T20:15:26.468Z",
+          "removedAt": null
+        }
+      ]
+    },
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0300497": {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "canonicalEmployer": "wegmans food markets",
+      "title": "Overnight Stocker",
+      "regional": true,
+      "sector": "retail_hospitality_food",
+      "workMode": "unknown",
+      "seniority": null,
+      "degree": null,
+      "occupation": {
+        "code": "53-7065.00",
+        "title": "Stockers and Order Fillers"
+      },
+      "pay": {
+        "min": 18,
+        "max": 18.5,
+        "period": "hour",
+        "currency": "USD"
+      },
+      "intervals": [
+        {
+          "listedAt": "2026-10-21T11:17:14.679Z",
           "removedAt": null
         }
       ]
