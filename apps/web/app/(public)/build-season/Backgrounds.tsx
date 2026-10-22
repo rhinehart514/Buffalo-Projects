@@ -21,6 +21,24 @@ const MASK_MIPPED = { src: "/build-season/rocket-mask.png", mipmap: true };
 /** The film loops every 20.5 s; FilmHero times the HTML end card to it. */
 export const FILM_LOOP_SECONDS = 20.5;
 
+/** Film time when the end card has faded: the first play is done. */
+export const FILM_DONE_SECONDS = 16.3;
+
+/**
+ * The first play gets to the point sooner. The still pile (0 to 3 s) passes
+ * in one second, the flips (3 to 7.5 s) run at 1.5x, then the film keeps
+ * real time. The end card arrives at 9 s instead of 12.5 s.
+ */
+function introClock(seconds: number) {
+  if (seconds < 1) {
+    return 0.5 + seconds * 2.5;
+  }
+  if (seconds < 4) {
+    return 3 + (seconds - 1) * 1.5;
+  }
+  return seconds + 3.5;
+}
+
 /** The film: the pile, the flip, the burn, the launch. The end card is HTML. */
 export function FilmBackground({
   onFrame,
@@ -33,6 +51,7 @@ export function FilmBackground({
     <ShaderCanvas
       onFrame={onFrame}
       holdAt={holdAt}
+      clock={introClock}
       load={async () => (await import("./shaders")).FILM_SHADER}
       textures={{
         u_mask: MASK,

@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
-import { FILM_LOOP_SECONDS, FilmBackground } from "./Backgrounds";
+import {
+  FILM_DONE_SECONDS,
+  FILM_LOOP_SECONDS,
+  FilmBackground,
+} from "./Backgrounds";
 import styles from "./BuildSeason.module.css";
 import { RocketMark } from "./RocketMark";
 
@@ -67,8 +71,73 @@ function useHeldMoment() {
   return held;
 }
 
+const GLIDE_MS = 1600;
+const INTERRUPTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+
+/** Eases the page down to `top`; any wheel, touch, key or click takes over. */
+function glideTo(top: number) {
+  const from = window.scrollY;
+  const start = performance.now();
+  let stopped = false;
+  const stop = () => {
+    stopped = true;
+  };
+  INTERRUPTS.forEach((type) =>
+    window.addEventListener(type, stop, { passive: true, once: true }),
+  );
+  const step = (now: number) => {
+    if (stopped) {
+      return;
+    }
+    const progress = ease(0, GLIDE_MS, now - start);
+    window.scrollTo({
+      top: from + (top - from) * progress,
+      behavior: "instant",
+    });
+    if (progress < 1) {
+      window.requestAnimationFrame(step);
+    } else {
+      INTERRUPTS.forEach((type) => window.removeEventListener(type, stop));
+    }
+  };
+  window.requestAnimationFrame(step);
+}
+
+/**
+ * When the first play ends, carry a visitor who is still watching down to
+ * the next section. Anyone who has scrolled, typed, touched or clicked is
+ * left where they are; so is anyone holding a frame with `?t=`.
+ */
+function useCarryOn(holdAt: number | null) {
+  const state = useRef({ armed: true, touched: false });
+  useEffect(() => {
+    const touched = () => {
+      state.current.touched = true;
+    };
+    INTERRUPTS.forEach((type) =>
+      window.addEventListener(type, touched, { passive: true, once: true }),
+    );
+    return () =>
+      INTERRUPTS.forEach((type) => window.removeEventListener(type, touched));
+  }, []);
+
+  return (seconds: number, film: HTMLElement | null) => {
+    const current = state.current;
+    if (!current.armed || holdAt !== null || seconds < FILM_DONE_SECONDS) {
+      return;
+    }
+    current.armed = false;
+    const next = film?.closest("section")?.nextElementSibling;
+    if (current.touched || window.scrollY > 40 || !next) {
+      return;
+    }
+    glideTo(next.getBoundingClientRect().top + window.scrollY);
+  };
+}
+
 export function FilmHero() {
   const holdAt = useHeldMoment();
+  const carryOn = useCarryOn(holdAt);
   const cardRef = useRef<HTMLDivElement>(null);
   const lineRefs = useRef(new Map<LineName, HTMLElement>());
   const tileRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -78,6 +147,7 @@ export function FilmHero() {
     if (!card) {
       return;
     }
+    carryOn(seconds, card);
     const t = seconds % FILM_LOOP_SECONDS;
     if (t < SHOW_FROM || t > SHOW_UNTIL) {
       card.style.visibility = "hidden";
