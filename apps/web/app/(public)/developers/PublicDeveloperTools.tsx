@@ -1,6 +1,10 @@
 const repositoryUrl = "https://github.com/rhinehart514/Buffalo-Projects";
 const jobsRequest = `curl --fail --silent --show-error \\
   'https://buffaloprojects.com/api/jobs?limit=5'`;
+const matchRequest = `curl --fail --silent --show-error \\
+  -X POST 'https://buffaloprojects.com/api/internships/match' \\
+  -H 'Content-Type: application/json' \\
+  -d '{"year":"junior","skills":["python","excel"],"limit":5}'`;
 
 export function PublicDeveloperTools() {
   return (
@@ -42,6 +46,46 @@ export function PublicDeveloperTools() {
             href={`${repositoryUrl}/blob/main/docs/jobs-mcp.md`}
           >
             Connect through Jobs MCP
+          </a>
+        </div>
+        <h2
+          id="internships"
+          className="mt-12 scroll-mt-24 text-[28px] font-semibold leading-[1.12] sm:text-[36px]"
+        >
+          Match students to internships.
+        </h2>
+        <p className="mt-5 max-w-[66ch] text-[15px] leading-[1.65] text-foreground-secondary">
+          Send a school year and, if you like, skills, fields, and work modes.
+          Get back ranked internships and early-career openings, each with the
+          posting&apos;s own words for why it matched. Every field is a fixed
+          option, so there is no room for a name, school, or resume, and nothing
+          is stored.
+        </p>
+        <pre
+          tabIndex={0}
+          aria-label="Internship match request"
+          className="mt-6 overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-border p-6 text-sm leading-relaxed"
+        >
+          <code>{matchRequest}</code>
+        </pre>
+        <div className="mt-6 flex flex-wrap gap-6 text-sm">
+          <a
+            className="underline underline-offset-4"
+            href="/api/internships?limit=5"
+          >
+            Open the internships list
+          </a>
+          <a
+            className="underline underline-offset-4"
+            href="/api/internships/match"
+          >
+            See the profile options
+          </a>
+          <a
+            className="underline underline-offset-4"
+            href={`${repositoryUrl}/blob/main/docs/internships-api.md`}
+          >
+            Read how matching works
           </a>
         </div>
         <h2 className="mt-12 text-[28px] font-semibold leading-[1.12] sm:text-[36px]">

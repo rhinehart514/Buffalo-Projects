@@ -8,7 +8,7 @@ const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
 const DESCRIPTION =
-  "Public Jobs data, open-source software, and CLI and MCP references for Buffalo Projects.";
+  "Public Jobs data, internship matching, open-source software, and CLI and MCP references for Buffalo Projects.";
 
 export const metadata: Metadata = {
   title: "Developers",

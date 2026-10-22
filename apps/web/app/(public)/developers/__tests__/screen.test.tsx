@@ -25,6 +25,15 @@ describe("DevelopersScreen", () => {
       screen.getByRole("link", { name: "Open the JSON response" }),
     ).toHaveAttribute("href", "/api/jobs?limit=5");
     expect(
+      screen.getByRole("heading", { name: "Match students to internships." }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Open the internships list" }),
+    ).toHaveAttribute("href", "/api/internships?limit=5");
+    expect(
+      screen.getByRole("link", { name: "See the profile options" }),
+    ).toHaveAttribute("href", "/api/internships/match");
+    expect(
       screen.getByRole("link", { name: "Explore the source" }),
     ).toHaveAttribute(
       "href",
@@ -36,7 +45,7 @@ describe("DevelopersScreen", () => {
     ).toBeInTheDocument();
 
     const examples = document.querySelectorAll("pre[tabindex='0']");
-    expect(examples).toHaveLength(4);
+    expect(examples).toHaveLength(5);
     for (const example of examples) {
       expect(example).toHaveAttribute("tabindex", "0");
     }
