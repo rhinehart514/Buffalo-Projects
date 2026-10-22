@@ -36,6 +36,7 @@ export type RateLimitClass =
   | "api.early-access-public" // 20/hour per IP (organization testing requests)
   | "api.shipped-public" // 60/hour per IP (ship log posts)
   | "api.job-report-public" // 20/hour per IP (wrong-listing reports)
+  | "api.internship-offer-public" // 10/hour per IP (company internship offers)
   | "api.alerts-email-public" // 10/hour per IP (email-only alert sign-ups)
   | "api.cli-exchange" // 10/min per IP (one-time browser-to-CLI exchange)
   | "api.webhook-inbound" // 60/min per IP (inbound work writes)
@@ -174,6 +175,12 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "3600 s",
     windowSeconds: 3600,
   },
+  // A recruiter posting a season's internships stays well under it.
+  "api.internship-offer-public": {
+    limit: 10,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
   // Each sign-up mails an unproven address; a household saving a few
   // searches stays well under it.
   "api.alerts-email-public": {
@@ -266,6 +273,7 @@ const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
   "api.early-access-public",
   "api.shipped-public",
   "api.job-report-public",
+  "api.internship-offer-public",
   "api.alerts-email-public",
   "api.alerts-email-global-day",
   "api.cli-exchange",

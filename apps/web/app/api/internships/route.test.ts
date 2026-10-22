@@ -8,6 +8,7 @@ interface Item {
   track: string;
   basis: string;
   evidence: string;
+  area: string | null;
   job: { title: string; sector: string; applicationUrl: string };
 }
 
@@ -58,6 +59,17 @@ describe("GET /api/internships", () => {
     for (const item of tech.opportunities as Item[]) {
       expect(item.job.sector).toBe("technology");
     }
+  });
+
+  it("filters by study area", async () => {
+    const response = get("?area=software-data&limit=50");
+    const body = await response.json();
+    expect(response.status).toBe(200);
+    expect(body.opportunities.length).toBeGreaterThan(0);
+    expect(
+      body.opportunities.every((item: Item) => item.area === "software-data"),
+    ).toBe(true);
+    expect(get("?area=astronomy").status).toBe(400);
   });
 
   it("pages with a cursor and never repeats an opening", async () => {

@@ -10,6 +10,7 @@ import { CohortsTab } from "./tabs/CohortsTab";
 import { DemandTab } from "./tabs/DemandTab";
 import { DiscoveryOrgsTab } from "./tabs/DiscoveryOrgsTab";
 import { EventsTab } from "./tabs/EventsTab";
+import { InternshipOffersTab } from "./tabs/InternshipOffersTab";
 import { JobReportsTab } from "./tabs/JobReportsTab";
 import { LogsTab } from "./tabs/LogsTab";
 import { OrganizationClaimsTab } from "./tabs/OrganizationClaimsTab";
@@ -43,6 +44,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "demand", label: "Demand" },
   { key: "clicks", label: "Clicks" },
   { key: "job-reports", label: "Job reports" },
+  { key: "internship-offers", label: "Internship offers" },
   { key: "vouches", label: "Vouches" },
   { key: "logs", label: "Logs" },
 ];
@@ -339,6 +341,8 @@ export function AdminDashboard() {
           {tab === "clicks" && <ClicksTab />}
 
           {tab === "job-reports" && <JobReportsTab />}
+
+          {tab === "internship-offers" && <InternshipOffersTab />}
 
           {tab === "logs" && <LogsTab />}
         </m.div>

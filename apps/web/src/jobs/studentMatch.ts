@@ -8,12 +8,19 @@ import {
   type PublishedJob,
   type Sector,
 } from "./schema";
+import { SCHOOL_YEARS, type SchoolYear } from "./schoolYears";
 import {
   STUDENT_TRACKS,
   studentOpportunity,
   type StudentOpportunity,
   type StudentTrack,
 } from "./studentTracks";
+import {
+  STUDY_AREA_SLUGS,
+  studyAreaOf,
+  type StudyAreaSlug,
+  STUDY_AREAS,
+} from "./studyAreas";
 
 import {
   SKILL_TAGS,
@@ -27,15 +34,7 @@ import {
  * has no place for a name, school, contact detail, resume, or free text.
  * The profile is read once to rank openings and never stored.
  */
-export const SCHOOL_YEARS = [
-  "freshman",
-  "sophomore",
-  "junior",
-  "senior",
-  "grad-student",
-  "recent-grad",
-] as const;
-export type SchoolYear = (typeof SCHOOL_YEARS)[number];
+export { SCHOOL_YEARS, type SchoolYear };
 
 /** Sectors a student can pick: every board sector that names a field. */
 export const STUDENT_FIELDS = SECTORS.filter(
@@ -64,6 +63,13 @@ export const studentProfileSchema = z
       .max(8)
       .default([])
       .describe("Fields the student wants to work in, as board sectors."),
+    areas: z
+      .array(z.enum(STUDY_AREA_SLUGS))
+      .max(STUDY_AREA_SLUGS.length)
+      .default([])
+      .describe(
+        "Study areas to show, such as software-data or business. Empty means every area.",
+      ),
     workModes: z
       .array(z.enum(FACT_WORK_MODES))
       .max(3)
@@ -121,6 +127,8 @@ export interface StudentMatch {
   skills: SkillReason[];
   /** Set when the opening is in a field the student picked. */
   field: Sector | null;
+  /** The study area the work falls in, or null when neither code nor title says. */
+  area: StudyAreaSlug | null;
   /** Required or preferred skills the student did not pick. */
   missing: SkillReason[];
 }
@@ -186,6 +194,7 @@ export function matchStudent(
   const skills = new Set(profile.skills);
   const fields = new Set<Sector>(profile.fields);
   const modes = new Set<string>(profile.workModes);
+  const areas = new Set<string>(profile.areas);
 
   const scored = jobs.flatMap((job) => {
     const opportunity = studentOpportunity(job);
@@ -194,6 +203,11 @@ export function matchStudent(
     }
     const mode = factWorkMode(job);
     if (modes.size > 0 && mode !== "unknown" && !modes.has(mode)) {
+      return [];
+    }
+
+    const area = studyAreaOf(job);
+    if (areas.size > 0 && (area === null || !areas.has(area))) {
       return [];
     }
 
@@ -214,6 +228,7 @@ export function matchStudent(
       score,
       skills: hits.map(reason).sort(byStrength),
       field,
+      area,
       missing: missing.map(reason).sort(byStrength),
     };
     return [match];
@@ -239,6 +254,7 @@ export function studentProfileOptions() {
     years: SCHOOL_YEARS,
     tracks: STUDENT_TRACKS,
     fields: STUDENT_FIELDS,
+    areas: STUDY_AREAS.map(({ slug, label }) => ({ slug, label })),
     workModes: FACT_WORK_MODES,
     skills: SKILL_TAGS.map((tag) => ({ tag, label: skillLabel(tag) })),
   };

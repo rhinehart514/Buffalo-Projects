@@ -10,6 +10,7 @@ export type Tab =
   | "demand"
   | "clicks"
   | "job-reports"
+  | "internship-offers"
   | "logs";
 
 export interface BuilderItem {

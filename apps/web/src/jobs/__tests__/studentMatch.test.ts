@@ -20,6 +20,7 @@ const unclassified: PublishedJob["classified"] = {
   seniority: null,
   workMode: null,
   degree: null,
+  occupation: null,
 };
 
 function seniority(value: string, confidence = 0.95) {
@@ -174,6 +175,7 @@ describe("studentProfileSchema", () => {
       year: "senior",
       skills: ["python"],
       fields: [],
+      areas: [],
       workModes: [],
       limit: 20,
     });
@@ -184,6 +186,10 @@ describe("studentProfileSchema", () => {
     expect(options.years).toContain("recent-grad");
     expect(options.fields).not.toContain("unknown");
     expect(options.skills).toContainEqual({ tag: "python", label: "Python" });
+    expect(options.areas).toContainEqual({
+      slug: "software-data",
+      label: "Software, data and IT",
+    });
   });
 });
 
@@ -224,6 +230,22 @@ describe("matchStudent", () => {
       "Marketing Intern",
       "Software Engineering Intern",
     ]);
+  });
+
+  it("keeps only the study areas a student picks, and names each match's area", () => {
+    const result = matchStudent(
+      profile({ year: "freshman", areas: ["software-data"] }),
+      supply,
+    );
+    expect(result.matches.map((m) => [m.job.title, m.area])).toEqual([
+      ["Software Engineering Intern", "software-data"],
+    ]);
+    expect(
+      matchStudent(
+        profile({ year: "freshman", areas: ["business"] }),
+        supply,
+      ).matches.map((m) => m.job.title),
+    ).toEqual(["Marketing Intern"]);
   });
 
   it("adds early career for seniors and up, preferring it after graduation", () => {

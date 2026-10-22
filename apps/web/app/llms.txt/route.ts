@@ -30,7 +30,8 @@ Do not infer dates, schedules, selection criteria, room sizes, attendance, opera
 - [Buffalo and Western New York jobs](${SITE_URL}/jobs): Published job openings from credited employer sources, each with a detail page.
 - [Buffalo and Western New York events](${SITE_URL}/events): Independently organized events; organizers remain the authority.
 - [Jobs MCP server](${SITE_URL}/api/jobs/mcp): Read-only MCP tools search_jobs, get_job, list_job_sources, and match_internships.
-- [Internships API](${SITE_URL}/api/internships): Free internships and early-career openings; POST a student profile of fixed options to /api/internships/match for ranked matches. Profiles are not stored.
+- [Internships API](${SITE_URL}/api/internships): Free internships and early-career openings, filterable by study area; POST a student profile of fixed options to /api/internships/match for ranked matches. Profiles are not stored. Approved company offers are at /api/internships/offers.
+- [Internships](${SITE_URL}/internships): Buffalo internships sorted by what students study, with a no-account matcher; companies offer internships at /internships/offer.
 - [Events MCP server](${SITE_URL}/api/events/mcp): Read-only MCP tools search_events, get_event, and list_event_sources.
 - [Jobs and events publishing methodology](${SITE_URL}/methodology/jobs-and-events): How sources are collected, checked, and credited.
 - [August 2026 Buffalo and WNY jobs report](${SITE_URL}/reports/buffalo-jobs-august-2026): Monthly jobs report with a downloadable CSV.

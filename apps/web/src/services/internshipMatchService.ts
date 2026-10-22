@@ -25,6 +25,7 @@ import {
   type StudentOpportunity,
   type StudentTrack,
 } from "@/jobs/studentTracks";
+import { studyAreaOf, type StudyAreaSlug } from "@/jobs/studyAreas";
 
 interface SnapshotOptions {
   snapshot?: PublishedJobsSnapshot;
@@ -35,6 +36,7 @@ interface SnapshotOptions {
 export interface StudentOpportunityQuery {
   track: StudentTrack | null;
   sector: Sector | null;
+  area: StudyAreaSlug | null;
   workMode: WorkMode | null;
   skill: string | null;
   cursor: string | null;
@@ -46,6 +48,8 @@ export interface PublicStudentOpportunity {
   /** "posting" when the posting says it; "classified" for a Jev decision. */
   basis: StudentOpportunity["basis"];
   evidence: string;
+  /** Study area of the work, or null when neither occupation nor title says. */
+  area: StudyAreaSlug | null;
 }
 
 /** What every student response says about authority and privacy. */
@@ -71,11 +75,13 @@ function activeJobs(options: SnapshotOptions) {
 
 function publicOpportunity(
   opportunity: StudentOpportunity,
+  area: StudyAreaSlug | null,
 ): PublicStudentOpportunity {
   return {
     track: opportunity.track,
     basis: opportunity.basis,
     evidence: opportunity.evidence,
+    area,
   };
 }
 
@@ -94,8 +100,10 @@ export function listStudentOpportunities(
   const matching = jobs
     .flatMap((posting) => {
       const opportunity = studentOpportunity(posting);
+      const area = opportunity ? studyAreaOf(posting) : null;
       if (
         !opportunity ||
+        (query.area !== null && area !== query.area) ||
         (query.track !== null && opportunity.track !== query.track) ||
         (query.sector !== null && posting.sector !== query.sector) ||
         (query.workMode !== null && factWorkMode(posting) !== query.workMode) ||
@@ -107,7 +115,7 @@ export function listStudentOpportunities(
         posting,
         jobFirstSeenAt(posting, snapshot.generatedAt, ledger),
       );
-      return [{ posting, opportunity, key }];
+      return [{ posting, opportunity, area, key }];
     })
     .sort((left, right) => compareCursorKeys(left.key, right.key, "newest"));
 
@@ -123,8 +131,8 @@ export function listStudentOpportunities(
   }
 
   return {
-    opportunities: page.map(({ posting, opportunity, key }) => ({
-      ...publicOpportunity(opportunity),
+    opportunities: page.map(({ posting, opportunity, area, key }) => ({
+      ...publicOpportunity(opportunity, area),
       job: toPublicJob(posting, key.firstSeenAt),
     })),
     pagination: {
@@ -162,7 +170,7 @@ export function matchStudentOpportunities(
   const { snapshot, ledger, jobs } = activeJobs(options);
   const result = matchStudent(profile, jobs);
   const matches: PublicStudentMatch[] = result.matches.map((match) => ({
-    opportunity: publicOpportunity(match.opportunity),
+    opportunity: publicOpportunity(match.opportunity, match.area),
     score: match.score,
     why: { skills: match.skills, field: match.field },
     missing: match.missing,

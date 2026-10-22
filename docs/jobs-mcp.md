@@ -56,7 +56,7 @@ List the sources represented in the current published snapshot, including source
 
 ### `match_internships`
 
-Rank current internships and early-career openings for one student. The student is described only with fixed options: `year`, skill tags, fields, and work modes. Unknown keys are rejected, so the tool cannot receive a name, school, contact detail, resume, or free text, and nothing is stored. Each match gives the posting words that make it an internship or early-career opening, the skills it asks for that the student picked (with the posting's own quote), and the required or preferred skills the student did not pick. See [Internships API](internships-api.md).
+Rank current internships and early-career openings for one student. The student is described only with fixed options: `year`, skill tags, fields, study areas, and work modes. Unknown keys are rejected, so the tool cannot receive a name, school, contact detail, resume, or free text, and nothing is stored. Each match gives the posting words that make it an internship or early-career opening, its study area, the skills it asks for that the student picked (with the posting's own quote), and the required or preferred skills the student did not pick. See [Internships API](internships-api.md).
 
 Every job result includes its check time, source attribution, compensation provenance, and canonical application link. The credited employer or source remains authoritative.
 

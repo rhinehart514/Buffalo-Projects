@@ -4,6 +4,7 @@ import { z } from "zod";
 import { FACT_WORK_MODES, SECTORS } from "@/jobs/schema";
 import { InvalidCursorError } from "@/jobs/searchHelpers";
 import { STUDENT_TRACKS } from "@/jobs/studentTracks";
+import { STUDY_AREA_SLUGS } from "@/jobs/studyAreas";
 import { listStudentOpportunities } from "@/services/internshipMatchService";
 
 export const dynamic = "force-dynamic";
@@ -79,6 +80,7 @@ export function GET(request: Request) {
     query = {
       track: oneOf(single(params, "track"), "track", STUDENT_TRACKS),
       sector: oneOf(single(params, "sector"), "sector", SECTORS),
+      area: oneOf(single(params, "area"), "area", STUDY_AREA_SLUGS),
       workMode: oneOf(single(params, "workMode"), "workMode", FACT_WORK_MODES),
       skill: parseSkill(single(params, "skill")),
       cursor: single(params, "cursor"),

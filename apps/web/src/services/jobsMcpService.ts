@@ -14,6 +14,7 @@ import {
 } from "@/jobs/schema";
 import { studentProfileSchema } from "@/jobs/studentMatch";
 import { STUDENT_TRACKS } from "@/jobs/studentTracks";
+import { STUDY_AREA_SLUGS } from "@/jobs/studyAreas";
 import { describeIntent, type PublicSearchIntent } from "@/map/publicSearch";
 import {
   interpretPublicSearchQuery,
@@ -302,6 +303,12 @@ export const matchInternshipsMcpOutputSchema = z.object({
           .string()
           .describe(
             "The posting words that make it this track, or the classification it rests on.",
+          ),
+        area: z
+          .enum(STUDY_AREA_SLUGS)
+          .nullable()
+          .describe(
+            "The study area the work falls in, from its occupation or title; null when neither says.",
           ),
       }),
       score: z.number().int().min(0),
