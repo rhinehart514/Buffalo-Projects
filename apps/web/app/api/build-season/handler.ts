@@ -1,0 +1,94 @@
+import { z } from "zod";
+
+const inputSchema = z
+  .object({
+    email: z
+      .string()
+      .trim()
+      .email()
+      .max(254)
+      .transform((email) => email.toLowerCase()),
+    role: z.enum(["builder", "organization"]),
+    consent: z.literal(true),
+    website: z.string().max(500),
+  })
+  .strict();
+
+export type BuildSeasonRole = z.infer<typeof inputSchema>["role"];
+
+export interface BuildSeasonSignup {
+  email: string;
+  role: BuildSeasonRole;
+}
+
+export interface BuildSeasonSignupDeps {
+  /** The public site origin, e.g. https://buffaloprojects.com. */
+  siteOrigin: string;
+  /** Also accept the request's own origin (development and tests). */
+  allowRequestOrigin: boolean;
+  /** Returns a 429 response when the caller is over the limit. */
+  limit: (request: Request) => Promise<Response | null>;
+  /** Stores a sign-up once; a repeat never reveals or overwrites the first. */
+  save: (signup: BuildSeasonSignup) => Promise<void>;
+}
+
+type Reply = { error: string } | { status: "received" };
+
+function reply(body: Reply, status: number) {
+  return Response.json(body, {
+    status,
+    headers: { "Cache-Control": "no-store" },
+  });
+}
+
+function parseJson(raw: string): { ok: true; value: unknown } | { ok: false } {
+  try {
+    return { ok: true, value: JSON.parse(raw) };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/** POST /api/build-season: one email and role for the Build Season list. */
+export function createBuildSeasonSignupHandler(deps: BuildSeasonSignupDeps) {
+  return async function handle(request: Request): Promise<Response> {
+    try {
+      const origin = request.headers.get("origin");
+      const allowed = new Set([deps.siteOrigin]);
+      if (deps.allowRequestOrigin) {
+        allowed.add(new URL(request.url).origin);
+      }
+      if (!origin || !allowed.has(origin)) {
+        return reply({ error: "Forbidden" }, 403);
+      }
+
+      const limited = await deps.limit(request);
+      if (limited) {
+        return limited;
+      }
+      const raw = await request.text();
+      if (raw.length > 4000) {
+        return reply({ error: "Request is too long." }, 413);
+      }
+      const json = parseJson(raw);
+      if (!json.ok) {
+        return reply({ error: "Enter your email." }, 400);
+      }
+      const parsed = inputSchema.safeParse(json.value);
+      if (!parsed.success) {
+        return reply({ error: "Enter a valid email." }, 400);
+      }
+      // Bots fill the hidden field; they get the same answer and nothing is saved.
+      if (parsed.data.website) {
+        return reply({ status: "received" }, 201);
+      }
+      await deps.save({ email: parsed.data.email, role: parsed.data.role });
+      return reply({ status: "received" }, 201);
+    } catch {
+      return reply(
+        { error: "Your sign-up could not be saved. Please try again." },
+        503,
+      );
+    }
+  };
+}

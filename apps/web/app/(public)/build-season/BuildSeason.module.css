@@ -1,0 +1,630 @@
+/* Build Season: a dark page in four parts, each over its own moving shader.
+   Space does the grouping; there are no separator lines. */
+.page {
+  --night: #0a0c0c;
+  --paper: #f4f1ea;
+  --ink: #0e0e0c;
+  --blue: #2196f3;
+  --muted: #a9a69e;
+  --faint: #6b6963;
+  --field: #1a1f1d;
+  --mono: var(--font-bs-mono), ui-monospace, monospace;
+
+  position: relative;
+  margin-top: -3.5rem;
+  background: var(--night);
+  color: var(--paper);
+  font-family: var(--font-inter), sans-serif;
+}
+
+.page :where(h1, h2, h3, h4, a) {
+  color: inherit;
+}
+
+.label {
+  color: #8a918e;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Hero: the film fills the screen; the waitlist bar sits on its bottom edge. */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--night);
+}
+
+.heroCopy {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: 72px max(24px, 3.3vw) 24px;
+  background: linear-gradient(
+    to top,
+    rgb(10 12 12 / 96%) 50%,
+    rgb(10 12 12 / 0%)
+  );
+}
+
+.opens {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.page .flapsSmall {
+  --leaf: #2b302e;
+  --ink: var(--paper);
+  font-size: 15px;
+}
+
+.barForm {
+  display: flex;
+  flex: 0 1 460px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.barForm .input {
+  flex: 1 1 220px;
+}
+
+.barDone {
+  color: var(--paper);
+  font-size: 15px;
+}
+
+/* Controls */
+.input {
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--paper);
+  font-size: 15px;
+}
+
+.input::placeholder {
+  color: #6b726f;
+}
+
+.input:focus-visible,
+.button:focus-visible,
+.role:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.button {
+  height: 44px;
+  flex: none;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition-property: scale, opacity;
+  transition-duration: 150ms;
+}
+
+.button:active {
+  scale: 0.96;
+}
+
+.button[aria-busy="true"] {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.error {
+  flex-basis: 100%;
+  color: #ff9e7a;
+  font-size: 13px;
+}
+
+/* Every section background fades into the shared night at its edges, so the
+   page reads as one field with no seams. */
+.seamless {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 160px,
+    black calc(100% - 160px),
+    transparent
+  );
+}
+
+/* The pile */
+.pile,
+.flip,
+.list {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.pileInner {
+  position: relative;
+  display: flex;
+  max-width: 1440px;
+  align-items: center;
+  gap: 64px;
+  margin: 0 auto;
+  padding: 160px 96px 120px;
+}
+
+.pileCopy {
+  display: flex;
+  max-width: 540px;
+  flex: none;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.page .flapsCount {
+  --leaf: #2b302e;
+  --ink: var(--paper);
+  font-family: var(--mono);
+  font-size: 80px;
+  font-weight: 700;
+}
+
+.pileCopy h2 {
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.pileCopy p {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.pileCopy .source {
+  color: #6f746f;
+  font-size: 13px;
+}
+
+.source a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pileCards {
+  position: relative;
+  height: 640px;
+  flex: 1;
+}
+
+.pileCard {
+  position: absolute;
+  top: var(--y);
+  left: calc((100% - 250px) * var(--x));
+  transform: rotate(var(--r));
+}
+
+/* Cards: the application and the project on its back. */
+.application,
+.project {
+  display: flex;
+  width: 220px;
+  height: 286px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px;
+  border-radius: 4px;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 30%),
+    0 10px 24px rgb(0 0 0 / 35%);
+  text-align: start;
+}
+
+.application {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.appBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.appHead h3 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.appHead p {
+  margin-top: 3px;
+  color: #6f6b63;
+  font-size: 9.5px;
+}
+
+.appGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.appGroup h4 {
+  color: #8e8a80;
+  font-family: var(--mono);
+  font-size: 7px;
+  font-weight: 400;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.appEntry p:first-child {
+  font-size: 8.5px;
+  font-weight: 500;
+}
+
+.appEntry p:last-child {
+  margin-top: 2px;
+  color: #6f6b63;
+  font-size: 8px;
+  line-height: 1.35;
+}
+
+.appGroup .appSkills {
+  margin-top: -4px;
+  font-size: 8.5px;
+}
+
+.appStatus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #8e8a80;
+  font-size: 8px;
+}
+
+.tag {
+  padding: 3px 6px;
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.project {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.projectTop {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.projectOrg,
+.projectMeta {
+  color: rgb(244 241 234 / 72%);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+}
+
+.projectTop h3 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.18;
+}
+
+.projectBottom {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.projectPrice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.chip {
+  padding: 3px 8px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1.5px var(--paper);
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* The flip */
+.flipInner {
+  position: relative;
+  display: flex;
+  max-width: 1440px;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  margin: 0 auto;
+  padding: 120px 24px 150px;
+  text-align: center;
+}
+
+.flipInner h2 {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.flipSub {
+  max-width: 720px;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+  margin-top: 24px;
+}
+
+.note {
+  color: #5e6461;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* The list */
+.listInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: 160px 24px;
+  text-align: center;
+}
+
+.page .flapsDate {
+  --leaf: #2b302e;
+  --ink: var(--paper);
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: clamp(30px, 6.4vw, 92px);
+  font-weight: 700;
+}
+
+.listLine {
+  max-width: 620px;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.listForm {
+  display: flex;
+  width: min(520px, 100%);
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.roles {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.role {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--field);
+  color: #c9c6be;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.role[aria-checked="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.listRow {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.listRow .input {
+  height: 52px;
+  flex: 1 1 240px;
+  font-size: 16px;
+}
+
+.listRow .button {
+  height: 52px;
+  padding: 0 22px;
+  font-size: 16px;
+}
+
+.fine {
+  color: var(--faint);
+  font-size: 13px;
+}
+
+/* After joining: the builder's card flips in. */
+.joined {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  margin-top: 28px;
+  perspective: 900px;
+}
+
+.memberCard {
+  display: flex;
+  width: 300px;
+  height: 390px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px;
+  border-radius: 6px;
+  background: var(--blue);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 50%);
+  color: var(--paper);
+  text-align: start;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .memberCard {
+    animation: card-flip 700ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+}
+
+@keyframes card-flip {
+  from {
+    opacity: 0;
+    transform: rotateY(-100deg);
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+.memberTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.memberRocket {
+  width: 26px;
+  height: 28px;
+}
+
+.memberTitle {
+  font-size: 40px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.memberMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: rgb(244 241 234 / 82%);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.joinedLine {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+@media (width < 1040px) {
+  .pileInner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 120px 24px 80px;
+  }
+
+  .pileCards {
+    width: 100%;
+    height: 460px;
+  }
+
+  .pileCard {
+    left: calc((100% - 190px) * var(--x));
+    transform: scale(0.72) rotate(var(--r));
+    transform-origin: top left;
+  }
+}
+
+@media (width < 640px) {
+  .bar {
+    padding: 16px;
+  }
+
+  .page .flapsCount {
+    font-size: 60px;
+  }
+
+  .pileCopy h2 {
+    font-size: 30px;
+  }
+
+  .pileCards {
+    height: 360px;
+  }
+
+  .pileCard {
+    top: calc(var(--y) * 0.55);
+    left: calc((100% - 150px) * var(--x));
+    transform: scale(0.56) rotate(var(--r));
+  }
+
+  .flipSub,
+  .listLine {
+    font-size: 17px;
+  }
+}
