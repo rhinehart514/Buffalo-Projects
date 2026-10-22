@@ -3,6 +3,7 @@
 import styles from "./BuildSeason.module.css";
 import { ShaderCanvas, hex } from "./ShaderCanvas";
 
+import { cn } from "@/lib/utils";
 import { BUILD_SEASON_COLORS as C } from "@/tokens/buildSeason";
 
 /* The four moving backgrounds, ported from the Build Season canvas. Every
@@ -96,7 +97,7 @@ export function FieldBackground() {
   return (
     <ShaderCanvas
       load={async () => (await import("./shaders")).FIELD_SHADER}
-      className={styles["seamless"]}
+      className={cn(styles["seamless"], styles["bleedDown"])}
       textures={{ u_mask: MASK_MIPPED, u_atlas: ATLAS }}
       uniforms={{
         u_cell: 72,
@@ -119,7 +120,7 @@ export function TrailsBackground() {
   return (
     <ShaderCanvas
       load={async () => (await import("./shaders")).TRAILS_SHADER}
-      className={styles["seamless"]}
+      className={cn(styles["seamless"], styles["bleedUp"])}
       textures={{ u_mask: MASK_MIPPED, u_atlas: ATLAS }}
       uniforms={{
         u_size: 30,
