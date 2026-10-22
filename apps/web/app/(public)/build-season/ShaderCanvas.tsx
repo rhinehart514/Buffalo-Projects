@@ -82,6 +82,7 @@ export function ShaderCanvas({
   minDpr = 1,
   onFrame,
   holdAt = null,
+  clock,
   className,
 }: {
   /** Lazily imports the shader source so it stays out of the first bundle. */
@@ -99,11 +100,20 @@ export function ShaderCanvas({
   onFrame?: (seconds: number, width: number, height: number) => void;
   /** Draw this moment (seconds) instead of the running clock. */
   holdAt?: number | null;
+  /** Maps real seconds since the first frame to the shader's seconds. */
+  clock?: (seconds: number) => number;
   className?: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const settings = useRef({ uniforms, respond, stillTime, onFrame, holdAt });
-  settings.current = { uniforms, respond, stillTime, onFrame, holdAt };
+  const settings = useRef({
+    uniforms,
+    respond,
+    stillTime,
+    onFrame,
+    holdAt,
+    clock,
+  });
+  settings.current = { uniforms, respond, stillTime, onFrame, holdAt, clock };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -182,9 +192,12 @@ export function ShaderCanvas({
         gl.uniform2f(at, pixelWidth / dpr, pixelHeight / dpr);
       }
       setUniform("u_dpr", pixelWidth / width || dpr);
+      const elapsed = (now - started) / 1000;
       const seconds =
         current.holdAt ??
-        (motion.matches ? current.stillTime : (now - started) / 1000);
+        (motion.matches
+          ? current.stillTime
+          : (current.clock?.(elapsed) ?? elapsed));
       setUniform("u_time", seconds);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       current.onFrame?.(seconds, width, height);

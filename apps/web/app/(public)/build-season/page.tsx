@@ -25,7 +25,7 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: { absolute: "Build Season 2027 · Buffalo Projects" },
   description:
-    "Paid projects for Western New York builders. Your work is the application. Get on the list; details come in spring.",
+    "Real projects for Western New York builders. Your work is the application. Get on the list; details come in spring.",
   // Quiet until the November 1 announcement: no indexing, no links in.
   robots: { index: false, follow: false },
   openGraph: {
@@ -197,7 +197,7 @@ export default function BuildSeasonPage() {
         <div className={styles["heroCopy"]}>
           <h1>AI broke the internship. Your work is the application.</h1>
           <p>
-            Build Season 2027: paid projects for Western New York builders. The
+            Build Season 2027: real projects for Western New York builders. The
             waitlist opens November 1.
           </p>
         </div>
@@ -280,7 +280,7 @@ export default function BuildSeasonPage() {
             data-reveal
             style={{ "--i": 1 } as CSSProperties}
           >
-            Turn it over: a paid project from a Western New York organization.
+            Turn it over: a real project from a Western New York organization.
             You claim it with something you&rsquo;ve built.
           </p>
           {/* Side by side by default; where scroll timelines run, one card
