@@ -10,9 +10,14 @@ export type Uniforms = Record<string, UniformValue>;
 
 export interface ShaderTexture {
   src: string;
+  /** A sharper copy, loaded when the canvas is drawn wider than 1800px. */
+  hiDpiSrc?: string;
   /** Mipmapped textures must be power-of-two sized. */
   mipmap?: boolean;
 }
+
+/** Below this average frame time (ms) the canvas keeps its resolution. */
+const FRAME_BUDGET = 24;
 
 const VERTEX = "attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}";
 
@@ -73,7 +78,10 @@ export function ShaderCanvas({
   textures,
   respond,
   stillTime = 0,
-  maxDpr = 1.5,
+  maxDpr = 2,
+  minDpr = 1,
+  onFrame,
+  holdAt = null,
   className,
 }: {
   /** Lazily imports the shader source so it stays out of the first bundle. */
@@ -84,12 +92,18 @@ export function ShaderCanvas({
   respond?: (width: number, height: number) => Uniforms;
   /** The time drawn when motion is reduced. */
   stillTime?: number;
+  /** Pixel density ceiling; a slow device steps down toward minDpr. */
   maxDpr?: number;
+  minDpr?: number;
+  /** Called after every draw with the shader's clock and the drawn size. */
+  onFrame?: (seconds: number, width: number, height: number) => void;
+  /** Draw this moment (seconds) instead of the running clock. */
+  holdAt?: number | null;
   className?: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const settings = useRef({ uniforms, respond, stillTime });
-  settings.current = { uniforms, respond, stillTime };
+  const settings = useRef({ uniforms, respond, stillTime, onFrame, holdAt });
+  settings.current = { uniforms, respond, stillTime, onFrame, holdAt };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -110,6 +124,10 @@ export function ShaderCanvas({
     let visible = false;
     let ready = false;
     let started = 0;
+    let quality = maxDpr;
+    let lastFrame = 0;
+    let frameCost = 0;
+    let frames = 0;
     let program: WebGLProgram | null = null;
     const locations = new Map<string, WebGLUniformLocation | null>();
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -140,7 +158,7 @@ export function ShaderCanvas({
       if (!ready || !program) {
         return;
       }
-      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      const dpr = Math.min(window.devicePixelRatio || 1, quality);
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       const pixelWidth = Math.max(1, Math.round(width * dpr));
@@ -164,14 +182,32 @@ export function ShaderCanvas({
         gl.uniform2f(at, pixelWidth / dpr, pixelHeight / dpr);
       }
       setUniform("u_dpr", pixelWidth / width || dpr);
-      setUniform(
-        "u_time",
-        motion.matches ? current.stillTime : (now - started) / 1000,
-      );
+      const seconds =
+        current.holdAt ??
+        (motion.matches ? current.stillTime : (now - started) / 1000);
+      setUniform("u_time", seconds);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      current.onFrame?.(seconds, width, height);
+    };
+
+    /* Average the frame time; if this device can't keep up, draw fewer
+       pixels rather than drop frames. */
+    const measure = (now: number) => {
+      const delta = now - lastFrame;
+      lastFrame = now;
+      if (delta <= 0 || delta > 250) {
+        return;
+      }
+      frameCost = frames === 0 ? delta : frameCost * 0.95 + delta * 0.05;
+      frames += 1;
+      if (frames > 90 && frameCost > FRAME_BUDGET && quality > minDpr) {
+        quality = Math.max(minDpr, quality - 0.25);
+        frames = 0;
+      }
     };
 
     const loop = (now: number) => {
+      measure(now);
       draw(now);
       if (visible && !motion.matches && !disposed) {
         frame = window.requestAnimationFrame(loop);
@@ -229,7 +265,18 @@ export function ShaderCanvas({
 
         const entries = Object.entries(textures);
         const images = await Promise.all(
-          entries.map(([, texture]) => loadImage(texture.src)),
+          entries.map(([, texture]) => {
+            const drawnWidth =
+              canvas.clientWidth *
+              Math.min(window.devicePixelRatio || 1, maxDpr);
+            const sharp =
+              texture.hiDpiSrc &&
+              drawnWidth > 1800 &&
+              Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) >= 4096;
+            return loadImage(
+              sharp ? (texture.hiDpiSrc ?? texture.src) : texture.src,
+            );
+          }),
         );
         if (disposed) {
           return;

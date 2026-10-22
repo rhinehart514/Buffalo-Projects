@@ -4,11 +4,11 @@ import type { CSSProperties } from "react";
 
 import {
   FieldBackground,
-  FilmBackground,
   PileBackground,
   TrailsBackground,
 } from "./Backgrounds";
 import styles from "./BuildSeason.module.css";
+import { FilmHero } from "./FilmHero";
 import { BarSignup, ListSignup } from "./Waitlist";
 
 import { SplitFlap } from "@/components/public/cohort/SplitFlap";
@@ -187,7 +187,7 @@ export default function BuildSeasonPage() {
   return (
     <div className={cn(styles["page"], mono.variable)}>
       <section className={styles["hero"]}>
-        <FilmBackground />
+        <FilmHero />
         <div className={styles["heroCopy"]}>
           <h1>Build Season 2027: your work is the application.</h1>
           <p>

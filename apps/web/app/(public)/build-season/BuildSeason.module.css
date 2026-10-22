@@ -628,3 +628,121 @@
     font-size: 17px;
   }
 }
+
+/* The film's end card in HTML. One unit (--u) is one pixel of the shader's
+   2048 x 1024 end-card grid; FilmHero sets it and the card size per frame. */
+.endCard {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  visibility: hidden;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.endCard > p {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--u) * var(--top));
+  font-size: calc(var(--u) * var(--size));
+  color: var(--paper);
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.endKicker,
+.endOpens {
+  font-family: var(--mono);
+}
+
+.endCard > .endKicker {
+  color: var(--blue);
+  font-weight: 700;
+  letter-spacing: 0.235em;
+}
+
+.endHeadline {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.endCard > .endOpens,
+.endCard > .endDetail {
+  color: rgb(244 241 234 / 59%);
+}
+
+.endOpens {
+  letter-spacing: 0.2em;
+}
+
+.endLockup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 16);
+  font-weight: 600;
+}
+
+.endRocket {
+  width: calc(var(--u) * 76);
+  height: calc(var(--u) * 76);
+  color: var(--blue);
+  margin-top: calc(var(--u) * -14);
+}
+
+.endTiles {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--u) * 420);
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--u) * 12);
+}
+
+.endGap {
+  width: calc(var(--u) * 138);
+}
+
+.endTile {
+  position: relative;
+  width: calc(var(--u) * 138);
+  height: calc(var(--u) * 196);
+  opacity: 0;
+  perspective: calc(var(--u) * 900);
+}
+
+.endTileBlank,
+.endTileChar {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--u) * 10);
+  background: #2b302e;
+  backface-visibility: hidden;
+}
+
+.endTileBlank {
+  transform: rotateX(var(--flip, 0deg));
+}
+
+.endTileChar {
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: calc(var(--u) * 128);
+  font-weight: 700;
+  line-height: 1;
+  transform: rotateX(calc(var(--flip, 0deg) - 180deg));
+}
+
+/* The hinge through each tile. */
+.endTileChar::after {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - var(--u) * 2);
+  height: calc(var(--u) * 4);
+  background: rgb(0 0 0 / 55%);
+  content: "";
+}

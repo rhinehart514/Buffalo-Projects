@@ -17,15 +17,25 @@ const ATLAS = { src: "/build-season/card-atlas.png", mipmap: true };
 const MASK = { src: "/build-season/rocket-mask.png" };
 const MASK_MIPPED = { src: "/build-season/rocket-mask.png", mipmap: true };
 
-/** The 20-second film: the pile, the flip, the burn, the launch, the date. */
-export function FilmBackground() {
+/** The film loops every 20.5 s; FilmHero times the HTML end card to it. */
+export const FILM_LOOP_SECONDS = 20.5;
+
+/** The film: the pile, the flip, the burn, the launch. The end card is HTML. */
+export function FilmBackground({
+  onFrame,
+  holdAt,
+}: {
+  onFrame?: (seconds: number, width: number, height: number) => void;
+  holdAt?: number | null;
+}) {
   return (
     <ShaderCanvas
+      onFrame={onFrame}
+      holdAt={holdAt}
       load={async () => (await import("./shaders")).FILM_SHADER}
       textures={{
         u_mask: MASK,
-        u_atlas: ATLAS,
-        u_endTex: { src: "/build-season/end-card.png", mipmap: true },
+        u_atlas: { ...ATLAS, hiDpiSrc: "/build-season/card-atlas@2x.png" },
       }}
       uniforms={{
         u_gap: 7,
@@ -38,9 +48,7 @@ export function FilmBackground() {
         u_accent: BLUE,
         u_mark: BLUE,
         u_markInk: PAPER,
-        u_endCard: 1,
-        u_endText: PAPER,
-        u_flap: hex(C.flap),
+        u_endCard: 0,
       }}
       respond={(width, height) => {
         const portrait = height > width;
@@ -59,7 +67,6 @@ export function FilmBackground() {
       }}
       // Under reduced motion, hold on the finished rocket.
       stillTime={8}
-      maxDpr={1.25}
     />
   );
 }
