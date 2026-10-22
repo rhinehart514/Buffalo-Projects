@@ -212,7 +212,7 @@ describe("ChatGPT discovery plugin HTTP acceptance", () => {
     const { client, methods } = await connect();
     const receipt = await runPluginAcceptance(client);
     expect(receipt).toMatchObject({
-      toolCount: 21,
+      toolCount: 22,
       resourceUri: discoveryAppResourceUri,
       protocolAcceptance: "passed",
       hostInstallation: "not observed",
@@ -231,16 +231,16 @@ describe("ChatGPT discovery plugin HTTP acceptance", () => {
     ).toBeGreaterThan(10);
   });
 
-  it("preserves standalone three-tool aliases including descriptions and schemas", async () => {
+  it("preserves standalone tool aliases including descriptions and schemas", async () => {
     const { client } = await connect();
     const combined = await client.listTools();
-    for (const factory of [
-      () => createJobsMcpServer(),
-      () => createEventsMcpServer(events),
-    ]) {
+    for (const [factory, count] of [
+      [() => createJobsMcpServer(), 4],
+      [() => createEventsMcpServer(events), 3],
+    ] as const) {
       const legacy = await connect(factory);
       const list = await legacy.client.listTools();
-      expect(list.tools).toHaveLength(3);
+      expect(list.tools).toHaveLength(count);
       for (const tool of list.tools) {
         expect(
           combined.tools.find((candidate) => candidate.name === tool.name),

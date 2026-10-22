@@ -145,10 +145,10 @@ describe("decoupled discovery MCP App", () => {
     expect(legacyContent.text).toBe(currentContent.text);
     expect(legacyContent.uri).toBe("ui://buffalo-projects/discovery/v1.html");
   });
-  it("links only the renderer, preserving the six existing search/detail/source tools", async () => {
+  it("links only the renderer, preserving the existing search, detail, source and match tools", async () => {
     const client = await connected();
     const { tools } = await client.listTools();
-    expect(tools).toHaveLength(7);
+    expect(tools).toHaveLength(8);
     expect(tools.filter((tool) => tool._meta?.["ui"])).toHaveLength(1);
     const renderer = tools.find(
       (tool) => tool.name === "show_buffalo_opportunities",

@@ -16,7 +16,7 @@
 | [Buffalo Inbox](operations/buffalo-inbox.md) | How do forwarded newsletters reach the events review queue, and what must be set up before it is live? |
 | [September 21 verification](releases/2026-09-21/verification.md) | What was inspected or executed during this change? |
 
-Existing technical records remain useful: [Jobs MCP](jobs-mcp.md) documents the compatible Jobs-only endpoint; [cohort integration](cohort-integration.md) records earlier integration behavior and checks. Treat dated test counts as evidence for that date and commit, not the present release.
+Existing technical records remain useful: [Jobs MCP](jobs-mcp.md) documents the compatible Jobs-only endpoint; [Internships API](internships-api.md) documents student matching; [cohort integration](cohort-integration.md) records earlier integration behavior and checks. Treat dated test counts as evidence for that date and commit, not the present release.
 
 ## History and maintenance
 

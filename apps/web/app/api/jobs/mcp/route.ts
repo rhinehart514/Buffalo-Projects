@@ -12,7 +12,7 @@ const route = createPublicDataMcpRoute({
     "Free, read-only agent access to source-backed Buffalo and Western New York openings.",
   privacy:
     "Send non-identifying search criteria only. Buffalo Jobs does not accept resumes, candidate identities, contact details, or case notes.",
-  tools: ["search_jobs", "get_job", "list_job_sources"],
+  tools: ["search_jobs", "get_job", "list_job_sources", "match_internships"],
   createServer: () => createJobsMcpServer(),
 });
 

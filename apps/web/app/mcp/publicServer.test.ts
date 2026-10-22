@@ -111,6 +111,7 @@ const expectedTools = [
   "search_jobs",
   "get_job",
   "list_job_sources",
+  "match_internships",
   "search_events",
   "get_event",
   "list_event_sources",
@@ -124,7 +125,7 @@ const expectedTools = [
 ].sort();
 
 describe("public MCP domain composition", () => {
-  it("exposes twenty-one read tools without authentication or private mutation", async () => {
+  it("exposes twenty-two read tools without authentication or private mutation", async () => {
     const response = await post("tools/list");
     const body = await response.json();
     expect(response.status).toBe(200);

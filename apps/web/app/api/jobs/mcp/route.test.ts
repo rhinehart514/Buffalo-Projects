@@ -206,7 +206,12 @@ describe("/api/jobs/mcp", () => {
     expect(response.status).toBe(200);
     expect(
       body.result.tools.map((tool: { name: string }) => tool.name),
-    ).toEqual(["search_jobs", "get_job", "list_job_sources"]);
+    ).toEqual([
+      "search_jobs",
+      "get_job",
+      "list_job_sources",
+      "match_internships",
+    ]);
     expect(
       body.result.tools.every(
         (tool: {
@@ -269,6 +274,55 @@ describe("/api/jobs/mcp", () => {
       applicationAuthority: expect.stringContaining("decides whether to apply"),
       privacy: expect.stringContaining("Do not send names"),
     });
+  });
+
+  it("matches a student from fixed options and keeps nothing about them", async () => {
+    const response = await POST(
+      mcpRequest({
+        id: 30,
+        method: "tools/call",
+        params: {
+          name: "match_internships",
+          arguments: {
+            year: "junior",
+            skills: ["python", "excel"],
+            fields: ["technology"],
+            limit: 5,
+          },
+        },
+      }),
+    );
+    const body = await response.json();
+    const result = body.result.structuredContent;
+
+    expect(response.status).toBe(200);
+    expect(body.result.isError).toBeFalsy();
+    expect(result.tracks).toEqual(["internship"]);
+    expect(result.guidance.profileStored).toBe(false);
+    expect(result.coverage.returnedCount).toBe(result.matches.length);
+    expect(result.matches.length).toBeLessThanOrEqual(5);
+    for (const match of result.matches) {
+      expect(match.opportunity.track).toBe("internship");
+      expect(match.job.applicationUrl).toEqual(expect.any(String));
+      expect(match.job).not.toHaveProperty("image");
+    }
+    expect(mockSearchPublishedJobs).not.toHaveBeenCalled();
+  });
+
+  it("rejects a student profile that carries identifying details", async () => {
+    const response = await POST(
+      mcpRequest({
+        id: 31,
+        method: "tools/call",
+        params: {
+          name: "match_internships",
+          arguments: { year: "junior", name: "Private Person" },
+        },
+      }),
+    );
+    const body = await response.json();
+
+    expect(body.result.isError).toBe(true);
   });
 
   it("rejects candidate records that are outside the tool contract", async () => {
@@ -383,6 +437,11 @@ describe("/api/jobs/mcp", () => {
 
     expect(body.authentication.required).toBe(false);
     expect(body.privacy).toContain("does not accept resumes");
-    expect(body.tools).toEqual(["search_jobs", "get_job", "list_job_sources"]);
+    expect(body.tools).toEqual([
+      "search_jobs",
+      "get_job",
+      "list_job_sources",
+      "match_internships",
+    ]);
   });
 });

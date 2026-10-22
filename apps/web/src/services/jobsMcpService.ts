@@ -7,7 +7,13 @@ import {
   PublicJobSourceSchema,
   type PublicJob,
 } from "@/jobs/publicJobSchema";
-import { JobsSnapshotCoverageSchema } from "@/jobs/schema";
+import {
+  JobsSnapshotCoverageSchema,
+  SECTORS,
+  SKILL_REQUIREMENTS,
+} from "@/jobs/schema";
+import { studentProfileSchema } from "@/jobs/studentMatch";
+import { STUDENT_TRACKS } from "@/jobs/studentTracks";
 import { describeIntent, type PublicSearchIntent } from "@/map/publicSearch";
 import {
   interpretPublicSearchQuery,
@@ -16,6 +22,7 @@ import {
 } from "@/map/publicSearchJev";
 import { PublicSearchModeSchema } from "@/map/searchContract";
 import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
+import { matchStudentOpportunities } from "@/services/internshipMatchService";
 import {
   JOB_COMPENSATION_PERIODS,
   JOB_OPPORTUNITY_KINDS,
@@ -275,6 +282,70 @@ export const listJobSourcesMcpOutputSchema = z.object({
   ),
 });
 
+const skillReasonSchema = z.object({
+  skill: z.string(),
+  label: z.string(),
+  requirement: z.enum(SKILL_REQUIREMENTS),
+  postingQuote: z
+    .string()
+    .describe("The exact posting text that asks for this skill."),
+});
+
+export const matchInternshipsMcpOutputSchema = z.object({
+  tracks: z.array(z.enum(STUDENT_TRACKS)),
+  matches: z.array(
+    z.object({
+      opportunity: z.object({
+        track: z.enum(STUDENT_TRACKS),
+        basis: z.enum(["posting", "classified"]),
+        evidence: z
+          .string()
+          .describe(
+            "The posting words that make it this track, or the classification it rests on.",
+          ),
+      }),
+      score: z.number().int().min(0),
+      why: z.object({
+        skills: z.array(skillReasonSchema),
+        field: z.enum(SECTORS).nullable(),
+      }),
+      missing: z
+        .array(skillReasonSchema)
+        .describe(
+          "Skills the posting requires or prefers that the student did not pick.",
+        ),
+      job: AgentJobSchema,
+    }),
+  ),
+  coverage: z.object({
+    checkedAt: z.string(),
+    activePostingCount: count,
+    consideredCount: count,
+    returnedCount: count,
+  }),
+  guidance: z.object({
+    profileStored: z.literal(false),
+    privacy: z.string(),
+    applicationAuthority: z.string(),
+    sourceAuthority: z.string(),
+  }),
+});
+
+/** Stateless: the profile is read once to rank openings, then dropped. */
+export function matchInternshipsForMcp(
+  input: z.infer<typeof studentProfileSchema>,
+  options?: Parameters<typeof matchStudentOpportunities>[1],
+) {
+  const result = matchStudentOpportunities(input, options);
+  return {
+    ...result,
+    matches: result.matches.map((match) => ({
+      ...match,
+      job: toAgentJob(match.job),
+    })),
+  };
+}
+
 interface JobsMcpServerOptions {
   /** Jev access for interpreting plain-language queries. */
   jev?: PublicSearchJev;
@@ -459,6 +530,7 @@ export function createJobsMcpServer(
         "facts (pay, experience, workMode, deadline, skills) are read from the posting; each carries the exact posting text it was read from. Each skill says whether the posting requires it, prefers it, or only mentions it. A null fact means the posting does not say, not no.",
         "Every job field has the type given by the JSON Schema at https://buffaloprojects.com/schemas/job.json; tools return the decision facts from it, without imagery.",
         'attributes (workMode, degree, seniority) give the value filters use, with basis "posting" (stated in the posting or its hiring system) or "classified" (a model classification with its confidence, not a quote). Say "classified" when you rely on one. attributes.builderFit (0-1) is a classification of relevance to builders.',
+        "For a student, use match_internships with only its fixed options (school year, skill tags, fields, work modes). It ranks openings for the student and stores nothing.",
         "Never imply that Buffalo Projects confirmed eligibility, ranked a candidate, contacted an employer, or submitted an application.",
       ].join("\n"),
     },
@@ -466,6 +538,33 @@ export function createJobsMcpServer(
 
   registerJobsMcpTools(server, options);
   return server;
+}
+
+/** Internship matching for a student, on both the Jobs and public servers. */
+function registerStudentMatchTool(server: McpServer): void {
+  server.registerTool(
+    "match_internships",
+    {
+      title: "Match a student to Buffalo internships",
+      description:
+        "Rank current Western New York internships and early-career openings for one student. Describe the student only with the fixed options: school year, skill tags, fields, and work modes. No name, school, contact detail, resume, or free text is accepted, and nothing is stored. Each match says why, with the posting's own words, and lists required skills the student did not pick.",
+      inputSchema: studentProfileSchema,
+      outputSchema: matchInternshipsMcpOutputSchema,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    (input) => {
+      const result = matchInternshipsForMcp(input);
+      return {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        structuredContent: result,
+      };
+    },
+  );
 }
 
 /** Register the same read tools on either the public or Jobs-only server. */
@@ -560,4 +659,5 @@ export function registerJobsMcpTools(
       };
     },
   );
+  registerStudentMatchTool(server);
 }
