@@ -231,7 +231,7 @@ export function FilmHero() {
           buffaloprojects.com/build-season
         </p>
         <p className={styles["endDetail"]} {...line("detail")}>
-          Paid projects for Western New York builders. Details in spring.
+          Real projects for Western New York builders. Details in spring.
         </p>
         <p className={styles["endLockup"]} {...line("lockup")}>
           <RocketMark className={styles["endRocket"]} />

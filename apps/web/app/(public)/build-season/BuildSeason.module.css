@@ -912,7 +912,7 @@
       animation-timeline: --pile;
     }
 
-    /* One card, turned over by the scroll: application up front, the paid
+    /* One card, turned over by the scroll: application up front, the real
        project on its back. It lifts a little at the halfway point. */
     .turn {
       display: grid;
