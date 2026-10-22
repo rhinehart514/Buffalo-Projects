@@ -154,6 +154,14 @@ const nextConfig = {
         source: "/((?!embed/).*)",
         headers: securityHeaders,
       },
+      {
+        // buffaloprojects.vercel.app serves the same production pages as
+        // buffaloprojects.com. Keep that copy out of search so Google does
+        // not weigh it against the canonical host.
+        source: "/:path*",
+        has: [{ type: "host", value: ".*\\.vercel\\.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
     ];
   },
 };

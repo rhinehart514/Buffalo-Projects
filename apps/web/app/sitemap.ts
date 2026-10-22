@@ -77,7 +77,7 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/reports", LATEST_REPORT.publishedOn],
   ["/reports/buffalo-jobs-august-2026", AUGUST_2026_JOBS_EDITION.rebuiltOn],
   ["/legal/terms", "2026-04-01"],
-  ["/legal/privacy", "2026-08-19"],
+  ["/legal/privacy", "2026-10-22"],
 ]);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

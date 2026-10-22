@@ -14,6 +14,7 @@ import {
   eventVenueLabel,
 } from "@/events/eventStructuredData";
 import { eventDateRange } from "@/events/eventTiming";
+import { isIndexableEvent } from "@/events/publicIndex";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
@@ -105,7 +106,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots: { index: false, follow: false },
     };
   }
-  const { view } = composed;
+  const { record, view } = composed;
   const title = `${view.name} — Buffalo and WNY events`;
   const description = eventDescription(view);
   const url = `${SITE_URL}${view.detailPath}`;
@@ -113,17 +114,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    robots: {
-      index: view.occurrenceDates.some(
-        (date) =>
-          date >= todayIso() ||
-          Boolean(
-            eventDateRange(view.dateOrCadence)?.endDate &&
-            eventDateRange(view.dateOrCadence)!.endDate >= todayIso(),
-          ),
-      ),
-      follow: true,
-    },
+    // The sitemap lists exactly the events this rule indexes.
+    robots: { index: isIndexableEvent(record), follow: true },
     openGraph: {
       title,
       description,
