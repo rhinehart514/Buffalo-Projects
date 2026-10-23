@@ -1,8 +1,16 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Edge Cases — 404 and Error Pages", () => {
-  test("the retired design surface is absent", async ({ request }) => {
-    for (const path of ["/design", "/design/example"]) {
+  test("the retired design and datatest surfaces are absent", async ({
+    request,
+  }) => {
+    for (const path of [
+      "/design",
+      "/design/example",
+      "/design/frontier-lab",
+      "/datatest",
+      "/datatest/api/people",
+    ]) {
       const response = await request.get(path, { maxRedirects: 0 });
       expect(response.status()).toBe(404);
     }

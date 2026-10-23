@@ -25,11 +25,25 @@ const withBundleAnalyzer = bundleAnalyzer({
 /**
  * Content Security Policy
  *
- * Production-hardened CSP that removes unsafe-eval where possible.
- * 'unsafe-inline' is required for styled-jsx and inline styles in Next.js.
+ * script-src keeps 'unsafe-inline' on purpose. Every App Router page streams
+ * its RSC payload through inline `self.__next_f.push(...)` scripts whose
+ * contents differ per page, so they cannot be hashed. Nonces would cover
+ * them, but Next only injects a nonce while rendering a request, which turns
+ * every static and ISR page (jobs, events, guides, sitemap) into a dynamic
+ * render. Adding a hash or nonce next to 'unsafe-inline' would make browsers
+ * ignore 'unsafe-inline' and block those payload scripts.
  *
- * In production, consider using nonce-based CSP for even tighter security.
- * See: https://nextjs.org/docs/app/building-your-application/configuring/content-security-policy
+ * What the policy enforces instead:
+ * - script-src-attr 'none': inline event handlers (onerror=, onclick=), the
+ *   usual HTML-injection payload, never run. React never emits them.
+ * - script-src lists only origins the browser loads code from: gtag.js
+ *   (googletagmanager) and PostHog's lazily loaded extensions.
+ * - connect-src lists only origins the browser calls. Upstash, Resend,
+ *   Gemini, and GitHub are reached from the server only.
+ * - frame-src 'self': the only iframe is the 469 Franklin model.
+ *
+ * JSON-LD blocks (type="application/ld+json") are data, not script, and are
+ * unaffected by script-src.
  */
 const isDev = process.env.NODE_ENV === "development";
 const useFirebaseEmulator =
@@ -43,13 +57,14 @@ const upgradeInsecureRequests =
 
 const CONTENT_SECURITY_POLICY = `
   default-src 'self';
-  script-src 'self' ${isDev ? "'unsafe-eval'" : ""} 'unsafe-inline' https://www.gstatic.com https://www.google-analytics.com https://www.googletagmanager.com https://app.posthog.com https://*.firebaseapp.com;
+  script-src 'self' ${isDev ? "'unsafe-eval'" : ""} 'unsafe-inline' https://www.googletagmanager.com https://app.posthog.com;
+  script-src-attr 'none';
   style-src 'self' 'unsafe-inline' https://api.fontshare.com;
   img-src 'self' data: blob: https://lh3.googleusercontent.com https://firebasestorage.googleapis.com https://images.unsplash.com https://*.githubusercontent.com https://www.google.com https://*.licdn.com https://*.google-analytics.com https://www.googletagmanager.com;
   font-src 'self' data: https://cdn.fontshare.com;
-  connect-src 'self'${emulatorConnectSrc} https://tiles.openfreemap.org https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://app.posthog.com https://api.resend.com https://*.upstash.io https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://api.github.com https://generativelanguage.googleapis.com;
+  connect-src 'self'${emulatorConnectSrc} https://tiles.openfreemap.org https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://app.posthog.com https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com;
   worker-src 'self' blob:;
-  frame-src 'self' https://www.youtube.com https://player.vimeo.com;
+  frame-src 'self';
   media-src 'self' blob:;
   object-src 'none';
   base-uri 'self';

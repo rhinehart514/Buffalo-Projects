@@ -4,11 +4,13 @@ import type { CSSProperties } from "react";
 
 import {
   FieldBackground,
-  FilmBackground,
   PileBackground,
   TrailsBackground,
 } from "./Backgrounds";
 import styles from "./BuildSeason.module.css";
+import { FilmHero } from "./FilmHero";
+import { buildSeasonMetadata } from "./metadata";
+import { Dock, FlapsOnView, ScrollReveal } from "./Motion";
 import { BarSignup, ListSignup } from "./Waitlist";
 
 import { SplitFlap } from "@/components/public/cohort/SplitFlap";
@@ -21,18 +23,7 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: { absolute: "Build Season 2027 · Buffalo Projects" },
-  description:
-    "Paid projects for Western New York builders. Your work is the application. Get on the list; details come in spring.",
-  // Quiet until the November 1 announcement: no indexing, no links in.
-  robots: { index: false, follow: false },
-  openGraph: {
-    title: "Build Season 2027",
-    description: "Your work is the application.",
-    images: [{ url: "/build-season/og.png", width: 1200, height: 630 }],
-  },
-};
+export const metadata: Metadata = buildSeasonMetadata;
 
 interface Applicant {
   name: string;
@@ -121,14 +112,15 @@ const APPLICANTS: readonly Applicant[] = [
   },
 ];
 
-/** Where each card in the pile lands: share of the free width, y (px), rotation (deg). */
-const PILE: readonly (readonly [number, number, number])[] = [
-  [0.06, 40, -9],
-  [0.45, 10, 4],
-  [0.85, 60, -3],
-  [0.23, 250, 7],
-  [0.64, 230, -6],
-  [1, 300, 10],
+/** Where each card in the pile lands: share of the free width, y (px),
+    rotation (deg), and its depth, which sets how far it drifts on scroll. */
+const PILE: readonly (readonly [number, number, number, number])[] = [
+  [0.06, 40, -9, 1.2],
+  [0.45, 10, 4, 0.6],
+  [0.85, 60, -3, 1.4],
+  [0.23, 250, 7, 0.8],
+  [0.64, 230, -6, 1.1],
+  [1, 300, 10, 0.7],
 ];
 
 function ApplicationCard({ applicant }: { applicant: Applicant }) {
@@ -176,7 +168,7 @@ function ProjectCard() {
           <span>$400</span>
           <span className={styles["chip"]}>EXAMPLE</span>
         </div>
-        <p className={styles["projectMeta"]}>1 WEEK · PAID IN 7 DAYS</p>
+        <p className={styles["projectMeta"]}>ABOUT A WEEK OF WORK</p>
       </div>
     </article>
   );
@@ -185,20 +177,23 @@ function ProjectCard() {
 export default function BuildSeasonPage() {
   const front = APPLICANTS[1];
   return (
-    <div className={cn(styles["page"], mono.variable)}>
+    <div data-bs-page className={cn(styles["page"], mono.variable)}>
+      {/* The site nav steps aside here; the floating rocket is the only way out. */}
+      <style>{"[data-public-shell-nav]{display:none}"}</style>
+      <Dock />
+      <ScrollReveal />
       <section className={styles["hero"]}>
-        <FilmBackground />
+        <FilmHero />
         <div className={styles["heroCopy"]}>
-          <h1>Build Season 2027: your work is the application.</h1>
+          <h1>AI broke the internship. Your work is the application.</h1>
           <p>
-            A pile of 109 applications flips over into paid projects, the rest
-            burn, and a rocket made of real work launches. The waitlist opens
-            November 1.
+            Build Season 2027: real projects for Western New York builders. Get
+            on the list now. More on November 1.
           </p>
         </div>
         <div className={styles["bar"]}>
           <div className={styles["opens"]}>
-            <span className={styles["label"]}>Waitlist opens</span>
+            <span className={styles["label"]}>More on</span>
             <span className="sr-only">November 1</span>
             <SplitFlap text="NOV 01" className={styles["flapsSmall"]} />
           </div>
@@ -211,16 +206,19 @@ export default function BuildSeasonPage() {
         <div className={styles["pileInner"]}>
           <div className={styles["pileCopy"]}>
             <span className="sr-only">109</span>
-            <SplitFlap text="109" className={styles["flapsCount"]} />
-            <h2 id="pile-heading">
+            <FlapsOnView text="109" className={styles["flapsCount"]} />
+            <h2 id="pile-heading" data-reveal>
               applicants for the average internship on Handshake in 2025.
             </h2>
-            <p>
-              Up from 62 the year before. You tailor the résumé, write the cover
-              letter, then type your work history into a portal that already has
-              your résumé.
+            <p data-reveal style={{ "--i": 1 } as CSSProperties}>
+              Up from 62. AI writes the applications and AI screens them, so
+              nobody trusts them anymore.
             </p>
-            <p className={styles["source"]}>
+            <p
+              className={styles["source"]}
+              data-reveal
+              style={{ "--i": 2 } as CSSProperties}
+            >
               Source: Handshake data, reported in{" "}
               <a
                 href="https://washingtonmonthly.com/2026/08/27/internship-apocalypse-ai-summer-jobs/"
@@ -235,9 +233,11 @@ export default function BuildSeasonPage() {
           <div
             className={styles["pileCards"]}
             aria-label="Six example applications"
+            data-reveal
+            style={{ "--i": 2 } as CSSProperties}
           >
             {APPLICANTS.map((applicant, index) => {
-              const [x, y, r] = PILE[index] ?? [0, 0, 0];
+              const [x, y, r, depth] = PILE[index] ?? [0, 0, 0, 1];
               return (
                 <div
                   key={applicant.name}
@@ -247,6 +247,7 @@ export default function BuildSeasonPage() {
                       "--x": x,
                       "--y": `${y}px`,
                       "--r": `${r}deg`,
+                      "--p": depth,
                     } as CSSProperties
                   }
                 >
@@ -261,18 +262,30 @@ export default function BuildSeasonPage() {
       <section className={styles["flip"]} aria-labelledby="flip-heading">
         <FieldBackground />
         <div className={styles["flipInner"]}>
-          <h2 id="flip-heading">Your work is the application.</h2>
-          <p className={styles["flipSub"]}>
-            Turn the application over. On the back is a real project from a
-            Western New York organization, with a price and a deadline.
+          <h2 id="flip-heading" data-reveal>
+            Your work is the application.
+          </h2>
+          <p
+            className={styles["flipSub"]}
+            data-reveal
+            style={{ "--i": 1 } as CSSProperties}
+          >
+            Turn it over: a real project from a Western New York organization.
+            You claim it with something you&rsquo;ve built.
           </p>
+          {/* Side by side by default; where scroll timelines run, one card
+              that turns over as it crosses the screen. */}
           <div className={styles["pair"]}>
-            {front ? <ApplicationCard applicant={front} /> : null}
-            <ProjectCard />
+            <div className={styles["turn"]}>
+              <div className={styles["face"]}>
+                {front ? <ApplicationCard applicant={front} /> : null}
+              </div>
+              <div className={cn(styles["face"], styles["back"])}>
+                <ProjectCard />
+              </div>
+            </div>
           </div>
-          <p className={styles["note"]}>
-            Example cards. Real projects, pay and dates come in spring.
-          </p>
+          <p className={styles["note"]}>Example cards.</p>
         </div>
       </section>
 
@@ -283,13 +296,17 @@ export default function BuildSeasonPage() {
       >
         <TrailsBackground />
         <div className={styles["listInner"]}>
-          <h2 id="list-heading" className={styles["label"]}>
-            Waitlist opens
+          <h2 id="list-heading" className={styles["label"]} data-reveal>
+            More on
           </h2>
           <span className="sr-only">November 1</span>
-          <SplitFlap text="NOVEMBER 01" className={styles["flapsDate"]} />
-          <p className={styles["listLine"]}>
-            Projects, pay and dates come in spring. Join now and you hear first.
+          <FlapsOnView
+            text="NOVEMBER 01"
+            className={styles["flapsDate"]}
+            wrapClassName={styles["flapsWrapCenter"]}
+          />
+          <p className={styles["listLine"]} data-reveal>
+            Projects, pay and dates come in spring. Hear first.
           </p>
           <ListSignup />
         </div>

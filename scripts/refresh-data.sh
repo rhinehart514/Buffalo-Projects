@@ -4,10 +4,17 @@
 #   sandbox  /api/cron/refresh starts a Vercel Sandbox on main and runs this
 #
 # Run it from the root of a checkout it may reset: it moves to the latest main,
-# refreshes the snapshots, validates them, commits the six published files,
-# rebases and pushes to main (Vercel deploys main), waits until the public API
-# serves the new snapshot, sends saved-search digests, notifies search engines
-# and summarizes search demand.
+# refreshes the snapshots, validates them, publishes the six files, waits
+# until the public API serves the new snapshot, sends saved-search digests,
+# notifies search engines and summarizes search demand.
+#
+# Publishing depends on SNAPSHOT_SOURCE (apps/web/src/data/snapshotStore.ts):
+#   bundled (default)  commit the six files, rebase and push to main; Vercel
+#                      deploys main.
+#   storage            pull the live store version first (the first-seen
+#                      ledger and job history are state the refresh advances),
+#                      publish a new store version, then call the Vercel
+#                      deploy hook; the build pulls that version. No commit.
 #
 # Guards (apps/web/src/ops/refreshRunner.ts): REFRESH_RUNNER must name this
 # runner, a Firestore lease stops overlapping runs, and a runner that the
@@ -19,7 +26,9 @@
 # ADMIN_EMAILS (mail); GOOGLE_INDEXING_SERVICE_
 # ACCOUNT_BASE64, INDEXNOW_KEY (search engines); REFRESH_GITHUB_TOKEN (push
 # from a machine without git credentials); REFRESH_CALLBACK_URL and
-# REFRESH_CALLBACK_TOKEN (sandbox only: ask production to stop the VM).
+# REFRESH_CALLBACK_TOKEN (sandbox only: ask production to stop the VM);
+# SNAPSHOT_SOURCE=storage with VERCEL_DEPLOY_HOOK_URL (and optionally
+# SNAPSHOT_BUCKET, SNAPSHOT_PREFIX) to publish through the snapshot store.
 #
 # Usage: scripts/refresh-data.sh --runner=mac|sandbox [--accept-growth] [--accept-drop] [--no-push] [--force]
 # --accept-drop publishes source drops a person reviewed (see SOURCE_DROP_LIMITS).
@@ -62,6 +71,10 @@ refresh_main() {
   EVENTS=skipped
   PUBLIC=skipped
   CHANGED=0
+  FAILED_SOURCES=""
+  SOURCE_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/refresh-sources-XXXXXX")"
+  SNAPSHOT_MODE=bundled
+  BASE_DIR="$REPO_ROOT/apps/web/.cache/snapshot-base"
   trap on_exit EXIT
 
   if [[ "$RUNNER" == sandbox ]]; then
@@ -93,6 +106,13 @@ refresh_main() {
   corepack enable >/dev/null 2>&1 || true
   pnpm install --frozen-lockfile --silent
   pnpm -r --filter "./packages/**" build
+  SNAPSHOT_MODE="$(snapshots mode)"
+  echo "Snapshot source: $SNAPSHOT_MODE"
+  if [[ "$SNAPSHOT_MODE" == storage && "$PUSH" == 1 && -z "${VERCEL_DEPLOY_HOOK_URL:-}" ]]; then
+    echo "SNAPSHOT_SOURCE=storage publishes through VERCEL_DEPLOY_HOOK_URL, which is not set."
+    SUMMARY="missing VERCEL_DEPLOY_HOOK_URL"
+    exit 1
+  fi
 
   step "Take the refresh lease ($RUN_ID)"
   local acquire_status=0
@@ -106,15 +126,31 @@ refresh_main() {
   fi
   ACQUIRED=1
 
-  JOBS=success
-  EVENTS=success
+  # Jobs and events are independent sources in separate files, and a failed
+  # refresh writes nothing (atomic writes after validation), so one failure
+  # doesn't hold back the other: the healthy source is published, the failed
+  # one keeps its last published snapshot, and the run still ends as a failure
+  # with the failed step's output in refreshRuns/<id> and the alert email.
+  if [[ "$SNAPSHOT_MODE" == storage ]]; then
+    step "Pull the published snapshots"
+    rm -rf "$BASE_DIR"
+    snapshots pull "--base-dir=$BASE_DIR"
+  fi
+
   step "Refresh jobs"
-  pnpm --filter @buffalo/web jobs:refresh $ACCEPT_GROWTH $ACCEPT_DROP || JOBS=failure
+  JOBS=success
+  # shellcheck disable=SC2086
+  run_source jobs pnpm --filter @buffalo/web jobs:refresh $ACCEPT_GROWTH $ACCEPT_DROP || JOBS=failure
   step "Refresh events"
-  pnpm --filter @buffalo/web events:refresh || EVENTS=failure
+  EVENTS=success
+  run_source events pnpm --filter @buffalo/web events:refresh || EVENTS=failure
 
   step "Record changes and validate"
-  pnpm --filter @buffalo/web data:changes
+  if [[ "$SNAPSHOT_MODE" == storage ]]; then
+    pnpm --filter @buffalo/web data:changes "--base-dir=$BASE_DIR"
+  else
+    pnpm --filter @buffalo/web data:changes
+  fi
   pnpm --filter @buffalo/web jobs:redirects
   pnpm --filter @buffalo/web exec vitest run job events changes
   pnpm --filter @buffalo/web jobs:eval
@@ -139,6 +175,87 @@ refresh_main() {
     cp apps/web/artifacts/*.json apps/web/artifacts/*.md "$REFRESH_ARTIFACT_DIR/" 2>/dev/null || true
   fi
 
+  if [[ "$SNAPSHOT_MODE" == storage ]]; then
+    publish_to_store
+  else
+    commit_snapshots
+  fi
+
+  if [[ "$CHANGED" == 1 && "$PUSH" == 1 ]]; then
+    step "Wait for Vercel to serve the new snapshot"
+    local expected api=""
+    expected="$(jq -r '.generatedAt' apps/web/src/data/jobs-snapshot.json)"
+    PUBLIC=failure
+    # Up to 30 minutes: Vercel builds through scripts/vercel-build.mjs, and a
+    # build that can't skip the tests takes ~15. Never served means the build
+    # failed and production kept the previous deployment.
+    for _ in $(seq 1 90); do
+      api="$(curl -fsS --max-time 15 "$SITE/api/jobs?limit=1" | jq -r '.coverage.snapshotGeneratedAt // empty' || true)"
+      if [[ "$api" == "$expected" ]]; then
+        PUBLIC=success
+        break
+      fi
+      sleep 20
+    done
+    echo "Expected $expected; public API serves ${api:-nothing}"
+
+    step "Send saved-search digests"
+    export NEXT_PUBLIC_SITE_URL="$SITE"
+    if [[ -n "${UNSUBSCRIBE_SECRET:-}" ]] &&
+      [[ -n "${RESEND_API_KEY:-}" || (-n "${SMTP_USER:-}" && -n "${SMTP_PASS:-}") ]]; then
+      pnpm --filter @buffalo/web alerts:digest || true
+    else
+      echo "No mail credentials; rendering the digest without sending."
+      pnpm --filter @buffalo/web alerts:digest --dry-run || true
+    fi
+  fi
+
+  if [[ "$PUBLIC" == success ]]; then
+    # Only once the new pages are live, or crawlers fetch the old ones. The
+    # base is what production served before: HEAD~1 before this data commit,
+    # or the store version this run replaced. Never fails the refresh.
+    step "Notify search engines"
+    local notify_base="--base=HEAD~1"
+    [[ "$SNAPSHOT_MODE" == storage ]] && notify_base="--base-dir=$BASE_DIR"
+    pnpm --filter @buffalo/web search:notify "$notify_base" ||
+      echo "Search engine notification failed; the sitemap still lists every page."
+  fi
+
+  step "Summarize search demand"
+  pnpm --filter @buffalo/web data:demand || true
+
+  SUMMARY="jobs $JOBS, events $EVENTS, changed $CHANGED, live $PUBLIC"
+  step "Done: $SUMMARY"
+  if [[ "$JOBS" == failure || "$EVENTS" == failure || "$PUBLIC" == failure ]]; then
+    exit 1
+  fi
+}
+
+# Runs one source's refresh, keeping its own output for the failure record.
+run_source() {
+  local name="$1"
+  shift
+  if "$@" 2>&1 | tee "$SOURCE_LOG_DIR/$name.log"; then
+    return 0
+  fi
+  FAILED_SOURCES="${FAILED_SOURCES:+$FAILED_SOURCES,}$name"
+  return 1
+}
+
+# Writes the last lines of each failed source's output to a file; prints its path.
+failure_detail() {
+  local name file="$SOURCE_LOG_DIR/failure-detail.txt"
+  : > "$file"
+  for name in ${FAILED_SOURCES//,/ }; do
+    printf '== %s refresh output (last lines)\n' "$name" >> "$file"
+    tail -c 3000 "$SOURCE_LOG_DIR/$name.log" >> "$file" 2>/dev/null || true
+    printf '\n' >> "$file"
+  done
+  echo "$file"
+}
+
+# Bundled mode: commit the six files and push them; the push deploys them.
+commit_snapshots() {
   step "Commit validated snapshots"
   local published=(
     apps/web/src/data/jobs-snapshot.json
@@ -172,49 +289,30 @@ refresh_main() {
       git push --quiet --no-verify origin HEAD:main
     fi
   fi
+}
 
-  if [[ "$CHANGED" == 1 && "$PUSH" == 1 ]]; then
-    step "Wait for Vercel to serve the new snapshot"
-    local expected api=""
-    expected="$(jq -r '.generatedAt' apps/web/src/data/jobs-snapshot.json)"
-    PUBLIC=failure
-    for _ in $(seq 1 60); do
-      api="$(curl -fsS --max-time 15 "$SITE/api/jobs?limit=1" | jq -r '.coverage.snapshotGeneratedAt // empty' || true)"
-      if [[ "$api" == "$expected" ]]; then
-        PUBLIC=success
-        break
-      fi
-      sleep 20
-    done
-    echo "Expected $expected; public API serves ${api:-nothing}"
-
-    step "Send saved-search digests"
-    export NEXT_PUBLIC_SITE_URL="$SITE"
-    if [[ -n "${UNSUBSCRIBE_SECRET:-}" ]] &&
-      [[ -n "${RESEND_API_KEY:-}" || (-n "${SMTP_USER:-}" && -n "${SMTP_PASS:-}") ]]; then
-      pnpm --filter @buffalo/web alerts:digest || true
-    else
-      echo "No mail credentials; rendering the digest without sending."
-      pnpm --filter @buffalo/web alerts:digest --dry-run || true
-    fi
+# Storage mode: publish a store version (schema, rollback and checksum gates
+# in snapshotStore.ts), then ask Vercel to build main, which pulls it.
+publish_to_store() {
+  if [[ "$PUSH" != 1 ]]; then
+    echo "--no-push: validated, not published to the snapshot store."
+    return 0
   fi
-
-  if [[ "$PUBLIC" == success ]]; then
-    # Only once the new pages are live, or crawlers fetch the old ones. HEAD~1
-    # is what main served before this data commit. Never fails the refresh.
-    step "Notify search engines"
-    pnpm --filter @buffalo/web search:notify --base=HEAD~1 ||
-      echo "Search engine notification failed; the sitemap still lists every page."
+  step "Publish validated snapshots to the store"
+  local output
+  output="$(snapshots publish "--run-id=$RUN_ID")"
+  echo "$output"
+  if [[ "$output" == Published* ]]; then
+    CHANGED=1
+    step "Deploy the new snapshot"
+    # The hook URL is a secret; never echo it.
+    curl -fsS --max-time 30 -X POST "$VERCEL_DEPLOY_HOOK_URL" >/dev/null
   fi
+}
 
-  step "Summarize search demand"
-  pnpm --filter @buffalo/web data:demand || true
-
-  SUMMARY="jobs $JOBS, events $EVENTS, changed $CHANGED, live $PUBLIC"
-  step "Done: $SUMMARY"
-  if [[ "$JOBS" == failure || "$EVENTS" == failure || "$PUBLIC" == failure ]]; then
-    exit 1
-  fi
+# The snapshot store CLI (apps/web/scripts/snapshots.ts).
+snapshots() {
+  (cd "$REPO_ROOT/apps/web" && ./node_modules/.bin/tsx scripts/snapshots.ts "$@")
 }
 
 step() { printf '\n== %s (%s)\n' "$1" "$(date +%H:%M:%S)"; }
@@ -257,10 +355,16 @@ on_exit() {
     [[ "$code" != 0 ]] && status=failure
     local unpublished=""
     [[ "$PUSH" == 0 ]] && unpublished="--unpublished"
+    local failed=()
+    if [[ -n "$FAILED_SOURCES" ]]; then
+      failed=("--failed-sources=$FAILED_SOURCES" "--failure-detail=$(failure_detail)")
+      [[ "$CHANGED" == 1 && "$PUSH" == 1 ]] && failed+=("--published-others")
+    fi
     run_bookkeeping finish "--runner=$RUNNER" "--run-id=$RUN_ID" "--status=$status" \
-      "--summary=$SUMMARY" "--log=$REFRESH_LOG_FILE" $unpublished ||
+      "--summary=$SUMMARY" "--log=$REFRESH_LOG_FILE" $unpublished ${failed[@]+"${failed[@]}"} ||
       echo "Could not record the run; the lease expires on its own."
   fi
+  [[ -n "${SOURCE_LOG_DIR:-}" ]] && rm -rf "$SOURCE_LOG_DIR"
   if [[ "$code" != 0 ]]; then
     notify "Refresh needs attention: $SUMMARY. Log: $REFRESH_LOG_FILE"
   elif [[ "$SUMMARY" != "stood down" ]]; then
@@ -276,4 +380,6 @@ on_exit() {
   exit "$code"
 }
 
+# Tests source the helpers without running a refresh.
+if [[ "${REFRESH_DATA_LIBRARY_ONLY:-}" == 1 ]]; then return 0 2>/dev/null || exit 0; fi
 refresh_main "$@"; exit $?

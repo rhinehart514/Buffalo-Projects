@@ -2,6 +2,8 @@
 #   pre-commit: staged files only, a few seconds.
 #   pre-push:   typecheck + lint + tests related to the change (scripts/pre-push.mjs).
 #   merge:      run `pnpm verify` before merging to main; Vercel deploys main.
+#   deploy:     the Vercel build (scripts/vercel-build.mjs) reruns typecheck,
+#               lint and the unit tests and refuses to deploy on a failure.
 # LEFTHOOK=0 skips hooks in an emergency; `pnpm verify` is still required.
 pre-commit:
   parallel: true

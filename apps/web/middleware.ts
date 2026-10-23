@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
+import { legacyBuildAreaRedirect } from "@/building/buildArea";
 
 // ============================================
 // SECURITY HEADERS
@@ -11,8 +12,8 @@ const SECURITY_HEADERS = {
   "X-Frame-Options": "DENY",
   // Prevent MIME type sniffing
   "X-Content-Type-Options": "nosniff",
-  // Enable XSS protection (legacy browsers)
-  "X-XSS-Protection": "1; mode=block",
+  // No X-XSS-Protection: browsers removed the XSS auditor, and the header
+  // could itself be abused for cross-site leaks. CSP covers script injection.
   // Referrer policy for privacy
   "Referrer-Policy": "strict-origin-when-cross-origin",
   // Permissions policy
@@ -97,6 +98,14 @@ export function middleware(request: NextRequest) {
     if (retired) {
       return applySecurityHeaders(NextResponse.redirect(retired, 301));
     }
+  }
+
+  // Asks, exhibits, the science fair and the production record are sections
+  // of the Build area now. Their old index URLs land on the matching section,
+  // with search and page cursors carried over. Detail pages are unchanged.
+  const buildArea = legacyBuildAreaRedirect(request.nextUrl);
+  if (buildArea) {
+    return applySecurityHeaders(NextResponse.redirect(buildArea, 308));
   }
 
   if (pathname === "/cohorts") {

@@ -233,5 +233,27 @@ describe("refreshFailureAlertText", () => {
     expect(text).toContain("refresh-a on sandbox ended with failure");
     expect(text).toContain("refreshRuns/refresh-a");
     expect(text).toContain("error: boom");
+    expect(text).toContain("Production keeps serving the last published");
+  });
+
+  it("names a failed source and says the other one was still published", () => {
+    const text = refreshFailureAlertText({
+      runId: "mac-1",
+      runner: "mac",
+      status: "failure",
+      summary: "jobs failure, events success, changed 1, live success",
+      failedSources: ["jobs"],
+      publishedOthers: true,
+      failureDetail: "== jobs refresh output\nError: Greenhouse 503",
+      logTail: "== Done",
+    });
+    expect(text).toContain("Failed sources: jobs");
+    expect(text).toContain(
+      "the other source's new snapshot was published, and jobs keeps serving its last published snapshot",
+    );
+    expect(text).not.toContain("Production keeps serving the last published");
+    expect(text.indexOf("Greenhouse 503")).toBeLessThan(
+      text.indexOf("Last log lines"),
+    );
   });
 });

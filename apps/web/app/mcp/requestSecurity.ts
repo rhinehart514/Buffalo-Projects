@@ -1,3 +1,5 @@
+import { PRODUCTION_SITE_ORIGINS } from "@/lib/productionOrigins";
+
 export const PUBLIC_MCP_BODY_LIMIT = 65_536;
 
 export class PublicMcpRequestError extends Error {
@@ -10,7 +12,7 @@ export class PublicMcpRequestError extends Error {
 }
 
 export function publicMcpOrigins(): readonly string[] {
-  const origins = ["https://buffaloprojects.com", "https://www.buffaloprojects.com"];
+  const origins: string[] = [...PRODUCTION_SITE_ORIGINS];
   const configured = process.env["BUFFALO_MCP_ALLOWED_ORIGINS"];
   if (configured) {
     for (const value of configured.split(",").map((item) => item.trim()).filter(Boolean)) {

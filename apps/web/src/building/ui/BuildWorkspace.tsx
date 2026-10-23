@@ -11,6 +11,7 @@ import { ProductionPanel } from "./ProductionPanel";
 import { ResponsesPanel } from "./ResponsesPanel";
 import "./building.css";
 
+import { buildAreaHref } from "@/building/buildArea";
 import { Button } from "@/components/ui/Button";
 
 type Section = "build" | "ask" | "exhibit" | "responses" | "production";
@@ -46,8 +47,8 @@ export function BuildWorkspaceView({
         </div>
         <div className="build-links">
           <a href="/app">All work</a>
-          <a href="/asks">Public asks</a>
-          <a href="/science-fair">Science fair</a>
+          <a href={buildAreaHref("asks")}>Public asks</a>
+          <a href={buildAreaHref("science-fair")}>Science fair</a>
         </div>
       </header>
       {controller.error ? (

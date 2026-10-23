@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
@@ -33,7 +39,11 @@ test("the Mac wrapper does nothing when the sandbox owns the refresh", () => {
   assert.equal(status, 0, stdout);
   assert.match(stdout, /Vercel Sandbox runs the refresh\. Nothing to do\./);
   assert.equal(existsSync(workdir), false, "no checkout was made");
-  assert.equal(existsSync(`${workdir}.lock`), false, "the local lock was released");
+  assert.equal(
+    existsSync(`${workdir}.lock`),
+    false,
+    "the local lock was released",
+  );
 });
 
 test("the Mac wrapper skips while another local refresh holds the lock", () => {
@@ -48,6 +58,32 @@ test("the Mac wrapper skips while another local refresh holds the lock", () => {
   } finally {
     rmSync(lock, { recursive: true, force: true });
   }
+});
+
+test("a failed source is recorded with its own output while the other runs on", () => {
+  const script = `
+    set -euo pipefail
+    REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
+    FAILED_SOURCES=""
+    SOURCE_LOG_DIR="$(mktemp -d "$TMPDIR/sources-XXXXXX")"
+    JOBS=success; EVENTS=success
+    run_source jobs bash -c 'echo "fetching boards"; echo "Error: Greenhouse 503" >&2; exit 1' || JOBS=failure
+    run_source events bash -c 'echo "events ok"' || EVENTS=failure
+    echo "jobs=$JOBS events=$EVENTS failed=$FAILED_SOURCES"
+    cat "$(failure_detail)"
+  `;
+  const result = spawnSync(
+    "bash",
+    ["-c", script, "test", join(scripts, "refresh-data.sh")],
+    { encoding: "utf8", env: { PATH: process.env.PATH, TMPDIR: home } },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /jobs=failure events=success failed=jobs\n/);
+  assert.match(
+    result.stdout,
+    /== jobs refresh output \(last lines\)\nfetching boards\nError: Greenhouse 503/,
+  );
+  assert.doesNotMatch(result.stdout, /== events refresh output/);
 });
 
 test("the shared entry refuses to run without naming its runner", () => {

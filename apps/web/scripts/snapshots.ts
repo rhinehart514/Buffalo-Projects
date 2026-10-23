@@ -1,0 +1,141 @@
+#!/usr/bin/env tsx
+/**
+ * Moves the five published snapshots between src/data and the snapshot store.
+ * See src/data/snapshotStore.ts for the two sources (SNAPSHOT_SOURCE).
+ *
+ *   pnpm snapshots mode                 print "bundled" or "storage"
+ *   pnpm snapshots prepare-build        before next build: pull the live
+ *                                       version (storage) or check the files
+ *                                       exist (bundled; copies src/data/seed)
+ *   pnpm snapshots ensure               bundled check only; never the network
+ *   pnpm snapshots pull [--base-dir=d]  write the live version into src/data
+ *                                       (and an untouched copy into d)
+ *   pnpm snapshots publish --run-id=id  validate src/data and publish it as
+ *                                       the live version; the backfill too
+ *   pnpm snapshots status               print the live pointer
+ *
+ * --store-dir=<path> uses a local directory as the store instead of Cloud
+ * Storage, for dry runs. Exit codes: 0 done, 1 failed, 2 bad usage.
+ */
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  directoryBackend,
+  ensureBundledSnapshots,
+  publishSnapshots,
+  pullSnapshots,
+  readPointer,
+  snapshotSource,
+  type SnapshotBackend,
+} from "../src/data/snapshotStore";
+import { firebaseSnapshotBackend } from "../src/data/snapshotStoreFirebase";
+
+const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const dataDir = join(appRoot, "src", "data");
+const seedDir = join(dataDir, "seed");
+
+function option(args: string[], name: string): string | undefined {
+  return args
+    .find((argument) => argument.startsWith(`--${name}=`))
+    ?.slice(name.length + 3);
+}
+
+async function backendFor(args: string[]): Promise<SnapshotBackend> {
+  const storeDir = option(args, "store-dir");
+  if (storeDir) {
+    return directoryBackend(resolve(storeDir));
+  }
+  const source = snapshotSource();
+  if (source.kind !== "storage") {
+    throw new Error(
+      "This command needs SNAPSHOT_SOURCE=storage (or --store-dir=<path>)",
+    );
+  }
+  return firebaseSnapshotBackend(source);
+}
+
+async function main(): Promise<number> {
+  const [command, ...args] = process.argv.slice(2);
+  switch (command) {
+    case "mode": {
+      console.log(snapshotSource().kind);
+      return 0;
+    }
+    case "ensure": {
+      const copied = ensureBundledSnapshots({ dataDir, seedDir });
+      if (copied.length > 0) {
+        console.log(`Copied seed snapshots: ${copied.join(", ")}`);
+      }
+      return 0;
+    }
+    case "prepare-build": {
+      if (snapshotSource().kind === "bundled" && !option(args, "store-dir")) {
+        const copied = ensureBundledSnapshots({ dataDir, seedDir });
+        console.log(
+          copied.length > 0
+            ? `Snapshots: bundled, copied seed ${copied.join(", ")}`
+            : "Snapshots: bundled files from the checkout",
+        );
+        return 0;
+      }
+      const pointer = await pullSnapshots({
+        backend: await backendFor(args),
+        dataDir,
+      });
+      console.log(
+        `Snapshots: storage version ${pointer.version} (jobs ${pointer.jobsGeneratedAt}, events ${pointer.eventsGeneratedAt})`,
+      );
+      return 0;
+    }
+    case "pull": {
+      const baseDir = option(args, "base-dir");
+      const pointer = await pullSnapshots({
+        backend: await backendFor(args),
+        dataDir,
+        baseDir: baseDir === undefined ? undefined : resolve(baseDir),
+      });
+      console.log(`Pulled snapshot version ${pointer.version}`);
+      return 0;
+    }
+    case "publish": {
+      const runId = option(args, "run-id");
+      if (!runId) {
+        console.error("publish needs --run-id=<id>");
+        return 2;
+      }
+      const result = await publishSnapshots({
+        backend: await backendFor(args),
+        dataDir,
+        runId,
+      });
+      console.log(
+        result.changed
+          ? `Published snapshot version ${result.pointer.version}${result.pruned.length > 0 ? `; pruned ${result.pruned.length} old versions` : ""}`
+          : `Unchanged; the live version stays ${result.pointer.version}`,
+      );
+      return 0;
+    }
+    case "status": {
+      const pointer = await readPointer(await backendFor(args));
+      console.log(
+        pointer ? JSON.stringify(pointer, null, 2) : "No live version yet",
+      );
+      return 0;
+    }
+    default: {
+      console.error(
+        "Usage: snapshots mode|prepare-build|ensure|pull|publish|status",
+      );
+      return 2;
+    }
+  }
+}
+
+main().then(
+  (code) => process.exit(code),
+  (error: Error) => {
+    console.error(error.message);
+    process.exit(1);
+  },
+);
