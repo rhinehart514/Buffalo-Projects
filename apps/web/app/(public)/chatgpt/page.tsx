@@ -4,6 +4,8 @@ import Image from "next/image";
 import styles from "./ChatGPT.module.css";
 import { CopyUrl } from "./CopyUrl";
 
+import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
+
 const SITE_URL = "https://buffaloprojects.com";
 const SERVER_URL = `${SITE_URL}/mcp`;
 const DESCRIPTION =
@@ -22,8 +24,17 @@ const PROMPTS = [
 ];
 
 export default function ChatGPTPage() {
+  const structuredData = webPageJsonLd({
+    url: `${SITE_URL}/chatgpt`,
+    name: "Add Buffalo Projects to ChatGPT",
+    description: DESCRIPTION,
+  });
   return (
     <article className={`bp-system ${styles["page"]}`}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
       <header className={styles["header"]}>
         <Image
           src="/brand/buffalo-projects-rocket.svg"

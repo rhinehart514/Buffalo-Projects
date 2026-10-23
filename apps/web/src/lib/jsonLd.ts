@@ -91,3 +91,24 @@ export function collectionPageJsonLd(page: {
     },
   };
 }
+
+/** A schema.org WebPage for a page that is neither a list nor an article. */
+export function webPageJsonLd(page: {
+  readonly url: string;
+  readonly name: string;
+  readonly description: string;
+  readonly dateModified?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${page.url}#webpage`,
+    url: page.url,
+    name: page.name,
+    description: page.description,
+    inLanguage: "en-US",
+    isPartOf: { "@id": "https://buffaloprojects.com/#website" },
+    publisher: BUFFALO_PROJECTS_ORGANIZATION,
+    ...(page.dateModified ? { dateModified: page.dateModified } : undefined),
+  };
+}

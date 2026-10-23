@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 
 import { PublicLegalPage } from "@/components/public/PublicLegalPage";
 
+const DESCRIPTION = "Terms of Service for Buffalo Projects.";
+
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "Terms of Service for Buffalo Projects.",
+  description: DESCRIPTION,
+  alternates: { canonical: "https://buffaloprojects.com/legal/terms" },
 };
 
 const SECTIONS = [
@@ -46,6 +49,8 @@ export default function TermsPage() {
   return (
     <PublicLegalPage
       title="Terms of Service"
+      path="/legal/terms"
+      description={DESCRIPTION}
       updatedAt="2026-08-30"
       updatedLabel="August 30, 2026"
       sections={SECTIONS}
