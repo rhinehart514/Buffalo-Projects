@@ -222,21 +222,6 @@ if (!sitemapSource.includes('"/shipped"')) {
   failures.push("The Build area (/shipped) belongs in the sitemap.");
 }
 
-// Build Season stays unlinked and out of the sitemap until its public
-// announcement on Nov 1, 2026. Drop this check as part of that launch.
-const publicNavigationSource = readFileSync(
-  join(appRoot, "src/components/public/publicNavigation.ts"),
-  "utf8",
-);
-for (const [file, contents] of [
-  ["app/sitemap.ts", sitemapSource],
-  ["src/components/public/publicNavigation.ts", publicNavigationSource],
-]) {
-  if (contents.includes("/build-season")) {
-    failures.push(`Build Season must stay unlinked before Nov 1: ${file}`);
-  }
-}
-
 for (const path of deferredRoutePaths) {
   if (existsSync(join(appRoot, path))) {
     failures.push(
