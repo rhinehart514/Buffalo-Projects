@@ -13,18 +13,6 @@ const cohortInterestEnabled = process.env.COHORT_INTEREST_ENABLED !== "false";
 
 const checks = [
   {
-    name: "Community Commons alpha access",
-    path: "/datatest",
-    status: 200,
-    includes: ["Community Commons", 'id="commons-password"'],
-  },
-  {
-    name: "Community Commons data requires its private session",
-    path: "/datatest/api/people",
-    status: 401,
-    includes: ["Enter the password to continue."],
-  },
-  {
     name: "home",
     path: "/",
     status: 200,

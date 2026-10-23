@@ -276,44 +276,6 @@ test.describe("Public Pages — Organizations", () => {
   });
 });
 
-test.describe("Public Pages — Frontier study", () => {
-  test("keeps one selected record stable across its three lenses", async ({
-    page,
-  }) => {
-    await page.goto("/design/frontier-lab", {
-      waitUntil: "domcontentloaded",
-    });
-
-    const tabs = page.getByRole("tab");
-    await expect(tabs).toHaveCount(3);
-    await page.getByRole("button", { name: /Confirm the room/i }).click();
-    await expect(
-      page.getByRole("heading", { name: "469 Franklin" }),
-    ).toBeVisible();
-
-    await page.getByRole("tab", { name: "Intelligence" }).click();
-    await expect(
-      page.getByRole("button", { name: /Owner-submitted record/i }),
-    ).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("tab", { name: "Map" }).click();
-    await expect(
-      page.getByRole("button", { name: "Space: 469 Franklin" }),
-    ).toHaveAttribute("aria-pressed", "true");
-
-    await expect(page.getByRole("button", { name: /Command/i })).toHaveCount(0);
-    await expect(page.getByRole("textbox")).toHaveCount(0);
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.reload({ waitUntil: "domcontentloaded" });
-    const overflow = await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
-});
-
 test.describe("Public Pages — Events", () => {
   test("opens Events as one Map view without duplicate route chrome", async ({
     page,

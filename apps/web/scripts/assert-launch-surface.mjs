@@ -10,6 +10,8 @@ const forbiddenRouteRoots = [
   "app/(employer)",
   "app/(operator)",
   "app/(university)",
+  "app/(public)/design",
+  "app/datatest",
   "app/(public)/opportunities",
   "app/api/access-requests",
   "app/api/chapters",
@@ -166,7 +168,10 @@ const workspaceProviders = readFileSync(
   "utf8",
 );
 
-if (middleware.includes("LEGACY_EXACT_REDIRECTS") || middleware.includes("LEGACY_AUTH_COOKIES")) {
+if (
+  middleware.includes("LEGACY_EXACT_REDIRECTS") ||
+  middleware.includes("LEGACY_AUTH_COOKIES")
+) {
   failures.push("Retired redirects and auth cookies must not be restored.");
 }
 
@@ -175,7 +180,9 @@ if (nextConfig.includes("async redirects()")) {
 }
 
 if (middleware.includes('pathname.startsWith("/programs/")')) {
-  failures.push("Retired Programs routes must not redirect into the current product.");
+  failures.push(
+    "Retired Programs routes must not redirect into the current product.",
+  );
 }
 
 for (const deferredSitemapRoute of [
