@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { jobKey } from "./jobs";
+import { mergeReissuedPostings } from "./reissuedPostings";
 
 import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
 import { mayCarryEstimatedPay, samePay } from "@/jobs/estimatedPay";
@@ -190,8 +191,9 @@ export function payReadAfterFix(
 
 /**
  * Applies corrections the history must always carry, whenever it was written:
- * opted-out employers are dropped, and pay read where it may have been a
- * Consider estimate is cleared. `verified` is a later history; a cleared pay
+ * opted-out employers are dropped, postings a board re-issued under a new ID
+ * are merged back into one (`mergeReissuedPostings`), and pay read where it
+ * may have been a Consider estimate is cleared. `verified` is a later history; a cleared pay
  * is kept when that history read the same range for the posting after the
  * fix. Frozen editions pass the current history here.
  */
@@ -215,7 +217,7 @@ export function correctJobHistory(
       verified !== null && samePay(payReadAfterFix(verified, key), record.pay);
     jobs[key] = confirmed ? record : { ...record, pay: null };
   }
-  return { ...history, jobs };
+  return mergeReissuedPostings({ ...history, jobs });
 }
 
 export const EMPTY_JOB_HISTORY: JobHistory = {

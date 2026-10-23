@@ -61,6 +61,10 @@ export default function ReportsPage() {
         >
           method
         </Link>
+        . For every posting since August, updated daily, see{" "}
+        <Link className="underline underline-offset-4" href="/data/jobs">
+          Buffalo Jobs Data
+        </Link>
         .
       </p>
       <ol className="mt-12 border-t border-[var(--bp-border)]">

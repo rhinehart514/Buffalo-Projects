@@ -8,6 +8,8 @@ export interface PublishedReport {
   readonly title: string;
   readonly publishedOn: string;
   readonly summary: string;
+  /** The frozen edition's open data. */
+  readonly csvPath: string;
 }
 
 export const PUBLISHED_REPORTS: readonly PublishedReport[] = [
@@ -17,6 +19,7 @@ export const PUBLISHED_REPORTS: readonly PublishedReport[] = [
     publishedOn: "2026-10-11",
     summary:
       "Tech job postings across Buffalo and Western New York employers, with occupations, seniority, pay disclosure, and work arrangement.",
+    csvPath: "/reports/tech-hiring-pulse-2026-09.csv",
   },
   {
     path: "/reports/buffalo-jobs-august-2026",
@@ -24,6 +27,7 @@ export const PUBLISHED_REPORTS: readonly PublishedReport[] = [
     publishedOn: "2026-08-14",
     summary:
       "Current openings across Buffalo and Western New York employers: employer concentration, sectors, listing age, and published pay.",
+    csvPath: "/reports/buffalo-jobs-august-2026.csv",
   },
 ];
 

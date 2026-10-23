@@ -35,6 +35,7 @@ export const PUBLIC_FOOTER_LINKS = [
   { href: "/guides/learn-ai-buffalo", label: "Buffalo AI guide" },
   { href: "/guides/ai-events-buffalo", label: "AI events guide" },
   { href: "/guides/wny-ai-resources", label: "WNY AI resources" },
+  { href: "/data/jobs", label: "Jobs data" },
   { href: LATEST_REPORT.path, label: "Jobs report" },
   { href: "/reports", label: "All reports" },
   { href: "/chatgpt", label: "Use in ChatGPT" },

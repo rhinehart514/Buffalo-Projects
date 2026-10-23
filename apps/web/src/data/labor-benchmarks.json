@@ -1,0 +1,52 @@
+{
+  "retrievedAt": "2026-10-22T17:26:36.966Z",
+  "employment": {
+    "source": "BLS Quarterly Census of Employment and Wages",
+    "period": "2026-Q1",
+    "counties": [
+      "Erie",
+      "Niagara",
+      "Chautauqua",
+      "Cattaraugus",
+      "Allegany",
+      "Wyoming",
+      "Genesee",
+      "Orleans"
+    ],
+    "byIndustry": {
+      "total": 662512,
+      "government": 124267,
+      "utilities": 1888,
+      "construction": 24689,
+      "manufacturing": 66854,
+      "retail": 69623,
+      "transportation": 25639,
+      "information": 6142,
+      "finance": 26229,
+      "professional": 27786,
+      "educationPrivate": 15929,
+      "healthCare": 97406,
+      "arts": 9454,
+      "accommodationFood": 55690,
+      "membershipOrgs": 9335
+    }
+  },
+  "openings": {
+    "source": "BLS Job Openings and Labor Turnover Survey, via FRED",
+    "period": "2026-08",
+    "ratePercent": {
+      "JTSJOR": 4.3,
+      "JTS1000JOR": 4.5,
+      "JTS2300JOR": 2.9,
+      "JTS3000JOR": 4,
+      "JTS4000JOR": 4.3,
+      "JTS4400JOR": 4.7,
+      "JTS540099JOR": 5,
+      "JTS6000JOR": 5,
+      "JTS6200JOR": 5.4,
+      "JTS7000JOR": 4.7,
+      "JTS7200JOR": 4.7,
+      "JTS9000JOR": 3
+    }
+  }
+}

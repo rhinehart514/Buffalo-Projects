@@ -7,15 +7,19 @@ import {
   medianDaysListed,
   type DaysListed,
 } from "./listingTenure";
+import { mergeReissuedPostings } from "./reissuedPostings";
 
 import historyJson from "@/data/job-history.json";
 import { collectionSlug } from "@/jobs/publicIndex";
 
 let parsed: JobHistory | null = null;
 
-/** The committed job history, parsed on first use. Server-only: it is large. */
-function jobHistory(): JobHistory {
-  parsed ??= JobHistorySchema.parse(historyJson);
+/**
+ * The committed job history, parsed on first use, with re-issued postings
+ * merged. Server-only: it is large.
+ */
+export function jobHistory(): JobHistory {
+  parsed ??= mergeReissuedPostings(JobHistorySchema.parse(historyJson));
   return parsed;
 }
 
