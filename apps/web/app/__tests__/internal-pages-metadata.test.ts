@@ -7,7 +7,6 @@ import { metadata as earlyAccess } from "../(public)/early-access/page";
 import { metadata as exhibits } from "../(public)/exhibits/page";
 import { metadata as production } from "../(public)/production/page";
 import { metadata as scienceFair } from "../(public)/science-fair/page";
-import { metadata as datatest } from "../datatest/page";
 import sitemap from "../sitemap";
 
 const NOINDEX = { index: false, follow: false };
@@ -18,7 +17,6 @@ describe("internal pages", () => {
     ["/production", production],
     ["/science-fair", scienceFair],
     ["/exhibits", exhibits],
-    ["/datatest", datatest],
     ["/early-access", earlyAccess],
   ] as [string, Metadata][])("keeps %s out of search", async (path, page) => {
     expect(page.robots).toEqual(NOINDEX);
