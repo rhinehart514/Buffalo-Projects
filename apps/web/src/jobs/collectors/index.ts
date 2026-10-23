@@ -3,6 +3,7 @@ export * from "./findly";
 export * from "./greenhouse";
 export * from "./http";
 export * from "./icims";
+export * from "./infor";
 export * from "./jsonld";
 export * from "./linkedDescription";
 export * from "./lever";

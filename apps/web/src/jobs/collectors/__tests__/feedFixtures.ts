@@ -448,3 +448,93 @@ export const findlySearchResults = [
     },
   },
 ];
+
+/** One Infor Landmark `JobSearchList` row (Kaleida Health, fields trimmed). */
+export function inforListRow(
+  requisition: number,
+  posting: number,
+  title: string,
+  location: string,
+  workType: string,
+  postedOn: string,
+) {
+  return {
+    resourceId: `JobPosting[JobPostingSet](1000,${requisition},${posting})`,
+    busClassName: "JobPosting",
+    navigations: ["JobPostingDisplayNav"],
+    fields: {
+      Description: { size: 100, mutable: true, value: title, required: true },
+      _op_Description_spc_translation_cp_: { size: 100, value: title },
+      HROrganization: {
+        size: 4,
+        stateValues: [{ label: "Kaleida Health", value: "1000" }],
+        value: "1000",
+      },
+      JobRequisition: { size: 9, value: requisition, required: true },
+      JobPosting: { symbolicKey: true, size: 4, value: posting },
+      LocationOfJob: {
+        size: 1,
+        delimiter: ":",
+        type: "array",
+        value: location,
+      },
+      _op_WorkType_prd_Description_spc_translation_cp_: {
+        size: 100,
+        value: workType,
+      },
+      PostingDateRange_prd_Begin: { size: 8, value: postedOn },
+      IsHotJob: { size: -1, value: false },
+    },
+    representativeText: "Job Posting",
+  };
+}
+
+/** An Infor Landmark `JobSearchList?pageop=load&output=json` page. */
+export function inforListPage(
+  rows: readonly unknown[],
+  recordCount: number,
+  nextPageUrl: string | null = null,
+): string {
+  return JSON.stringify({
+    dataViewSet: {
+      pagingInfo: {
+        sortOrderName: "JobPosting.ByPostDateBeginSet",
+        pageSize: rows.length,
+        hasNext: nextPageUrl !== null,
+        isAscending: false,
+      },
+      rangeViewKey: "JobPosting[JobPostingSet](1000,_niu_,_niu_)",
+      data: rows,
+      recordCount,
+      listUrl:
+        "https://css-tenant-prd.inforcloudsuite.com/hcm/Jobs/list/JobPosting.JobSearchList?csk.JobBoard=KH-EXTERNAL&csk.HROrganization=1000&pagesize=20",
+      pagingUrls: nextPageUrl === null ? {} : { nextPageUrl },
+    },
+  });
+}
+
+/** An Infor Landmark `JobPostingDisplay?pageop=load` form (fields trimmed). */
+export function inforPostingForm(
+  description: string,
+  salary = "0 - 0  per hour",
+): string {
+  return JSON.stringify({
+    resourceId: "JobPosting[JobPostingSet](1000,25544,1)",
+    busClassName: "JobPosting",
+    navigations: ["ViewJobApplicationFormNav", "JobSearchNav"],
+    fields: {
+      _op_PositionDescription_spc_translation_cp_: {
+        size: 2048000,
+        value: description,
+      },
+      _op_FormattedSalaryRangeAmountWithCurrencyCodeAndPayRate_spc_translation_cp_:
+        { size: 2048000, value: salary },
+      PostingDateRange_prd_End: { size: 8, value: "00000000" },
+      _op_ApplyButtonLabel_spc_translation_cp_: {
+        size: 2048000,
+        value: "Apply",
+      },
+    },
+    status: "COMPLETED",
+  });
+}

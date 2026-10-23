@@ -1,5 +1,6 @@
 import type { CollectorFetcher } from "../types";
 import { collectFindlyJobsResult } from "../findly";
+import { collectInforLandmarkJobsResult } from "../infor";
 import {
   collectIcimsCareerSiteJobsResult,
   collectIcimsPortalJobsResult,
@@ -22,6 +23,9 @@ import {
   icimsCareerSiteJobs,
   icimsJobPage,
   icimsSitemap,
+  inforListPage,
+  inforListRow,
+  inforPostingForm,
   peopleAdminAtom,
   peopleAdminSearchPage,
   successFactorsRss,
@@ -907,5 +911,272 @@ describe("Findly search collector", () => {
     const result = await collectFindlyJobsResult(config, { fetcher });
 
     expect(result.jobs[0]?.externalId).toBe("777");
+  });
+});
+
+describe("Infor Landmark collector", () => {
+  const appUrl = "https://css-tenant-prd.inforcloudsuite.com/hcm/Jobs";
+  const config = {
+    appUrl,
+    hrOrganization: "1000",
+    jobBoards: ["KH-EXTERNAL"],
+    sourceId: "kaleida",
+    organization: "Kaleida Health",
+  };
+  const description =
+    "<h3>Radiologic Technologist</h3><p>Department: GCH Radiology</p>";
+  const radTech = inforListRow(
+    25544,
+    1,
+    "Radiologic Technologist",
+    "US:NY:Buffalo",
+    "Part-Time Benefit Eligible",
+    "20261023",
+  );
+  const cyber = inforListRow(
+    26439,
+    1,
+    "Cyber Security Engineer",
+    "US:NY:Buffalo",
+    "Full-Time",
+    "20261021",
+  );
+  const oleanNurse = inforListRow(
+    26443,
+    1,
+    "Registered Nurse",
+    "US:NY:Olean",
+    "Per-Diem",
+    "20261021",
+  );
+
+  interface InforRequest {
+    url: string;
+    cookie: string | null;
+    redirect: RequestRedirect | undefined;
+  }
+
+  function redirectResponse(location: string, setCookie: string) {
+    return {
+      ok: false,
+      status: 302,
+      headers: {
+        get: (name: string) =>
+          ({ location, "set-cookie": setCookie, "content-length": "0" })[
+            name.toLowerCase()
+          ] ?? null,
+      },
+      text: async () => "",
+    };
+  }
+
+  /**
+   * A board that, like the live one, sends a cookieless read through its
+   * anonymous SSO servlet and back before answering.
+   */
+  function inforFetcher(
+    lists: Readonly<Record<string, string>>,
+    form: (url: string) => string = () => inforPostingForm(description),
+  ): {
+    fetcher: CollectorFetcher;
+    requests: InforRequest[];
+    userAgents: (string | null)[];
+  } {
+    const requests: InforRequest[] = [];
+    const userAgents: (string | null)[] = [];
+    const fetcher: CollectorFetcher = async (url, init) => {
+      const headers = new Headers(init?.headers);
+      const cookie = headers.get("cookie");
+      userAgents.push(headers.get("user-agent"));
+      requests.push({ url, cookie, redirect: init?.redirect });
+      const parsed = new URL(url);
+      if (parsed.pathname === "/sso/SSOServlet") {
+        return redirectResponse(
+          parsed.searchParams.get("_ssoOrigUrl") ?? "",
+          "C.LWSN=anon-session; Path=/; Secure; HttpOnly, SSO.CSRF=csrf; Path=/",
+        );
+      }
+      if (!cookie?.includes("C.LWSN=anon-session")) {
+        return redirectResponse(
+          `https://CSS-TENANT-PRD.INFORCLOUDSUITE.COM:443/sso/SSOServlet?_action=LOGINASSERT&_ssoOrigUrl=${encodeURIComponent(url)}`,
+          "AWSALB=lb1; Path=/",
+        );
+      }
+      if (parsed.pathname.includes("/form/")) {
+        return textResponse(form(url));
+      }
+      const board = parsed.searchParams.get("csk.JobBoard") ?? "";
+      const page = parsed.searchParams.get("pageop") ?? "";
+      return textResponse(
+        lists[`${board}:${page}`] ?? "<html>Candidate Experience</html>",
+      );
+    };
+    return { fetcher, requests, userAgents };
+  }
+
+  it("rides the anonymous SSO redirect and maps postings with descriptions", async () => {
+    const { fetcher, requests, userAgents } = inforFetcher(
+      {
+        "KH-EXTERNAL:load": inforListPage([radTech, cyber], 2),
+      },
+      (url) =>
+        url.includes("26439")
+          ? inforPostingForm(
+              "<p>Protect clinical systems.</p>",
+              "106,587 - 159,900 USD per year",
+            )
+          : inforPostingForm(description),
+    );
+
+    const result = await collectInforLandmarkJobsResult(config, { fetcher });
+
+    expect(requests[0]).toMatchObject({ cookie: null, redirect: "manual" });
+    expect(userAgents[0]).toBe(
+      "Mozilla/5.0 (compatible; BuffaloProjectsJobsCollector/1.0; +https://buffaloprojects.com)",
+    );
+    expect(requests[1]?.url).toContain("/sso/SSOServlet?_action=LOGINASSERT");
+    expect(requests[2]?.url).toBe(
+      `${appUrl}/list/JobPosting.JobSearchList?pageop=load&pagesize=100&output=json&csk.JobBoard=KH-EXTERNAL&csk.HROrganization=1000`,
+    );
+    // Cookies from both hops ride every later read; none is invented.
+    expect(requests[2]?.cookie).toBe(
+      "AWSALB=lb1; C.LWSN=anon-session; SSO.CSRF=csrf",
+    );
+    expect(requests.at(-1)?.url).toBe(
+      `${appUrl}/form/JobPosting%281000%2C26439%2C1%29.JobPostingDisplay?pageop=load&pagesize=1&csk.JobBoard=KH-EXTERNAL&csk.HROrganization=1000`,
+    );
+    expect(result.status).toBe("complete");
+    expect(result.evidence).toEqual({
+      sourceTotal: 2,
+      notes: ["KH-EXTERNAL: 2 postings"],
+    });
+    const postingPage = `${appUrl}/form/JobPosting%281000%2C25544%2C1%29.JobPostingDisplay?navigation=JobPosting%281000%2C25544%2C1%29.JobPostingDisplayNav&csk.JobBoard=KH-EXTERNAL&csk.HROrganization=1000`;
+    expect(result.jobs[0]).toMatchObject({
+      externalId: "1000-25544",
+      title: "Radiologic Technologist",
+      employer: "Kaleida Health",
+      url: postingPage,
+      applicationUrl: postingPage,
+      description,
+      location: { city: "Buffalo", region: "NY", country: "US" },
+      employmentType: "part_time",
+      postedAt: "2026-10-23",
+      opportunityKind: "job",
+    });
+    // The board's empty `0 - 0 per hour` is no pay; a posted range is.
+    expect(result.jobs[0]?.pay).toBeNull();
+    expect(result.jobs[1]).toMatchObject({
+      employmentType: "full_time",
+      pay: "106,587 - 159,900 USD per year",
+    });
+    expect(result.jobs[1]?.deadline).toBeUndefined();
+  });
+
+  it("keeps a requisition posted to several boards once, from the first", async () => {
+    const oleanCopy = inforListRow(
+      25544,
+      4,
+      "Radiologic Technologist",
+      "US:NY:Buffalo",
+      "Part-Time Benefit Eligible",
+      "20261023",
+    );
+    const { fetcher } = inforFetcher({
+      "KH-EXTERNAL:load": inforListPage([radTech], 1),
+      "OLEAN-EXTERNAL:load": inforListPage([oleanCopy, oleanNurse], 2),
+    });
+
+    const result = await collectInforLandmarkJobsResult(
+      { ...config, jobBoards: ["KH-EXTERNAL", "OLEAN-EXTERNAL"] },
+      { fetcher },
+    );
+
+    expect(result.status).toBe("complete");
+    expect(result.jobs.map((job) => job.externalId)).toEqual([
+      "1000-25544",
+      "1000-26443",
+    ]);
+    expect(result.jobs[0]?.url).toContain("csk.JobBoard=KH-EXTERNAL");
+    expect(result.jobs[1]).toMatchObject({
+      url: expect.stringContaining("csk.JobBoard=OLEAN-EXTERNAL"),
+      location: { city: "Olean", region: "NY" },
+      employmentType: "per_diem",
+    });
+    expect(result.evidence?.notes).toEqual([
+      "KH-EXTERNAL: 1 postings",
+      "OLEAN-EXTERNAL: 2 postings",
+    ]);
+  });
+
+  it("follows nextPageUrl as JSON until the board has no next page", async () => {
+    const next = `${appUrl}/list/JobPosting.JobSearchList?sortOrderName=JobPosting.ByPostDateBeginSet&fk=a&pageop=next&pagesize=1&lk=b&csk.JobBoard=KH-EXTERNAL&csk.HROrganization=1000`;
+    const { fetcher, requests } = inforFetcher({
+      "KH-EXTERNAL:load": inforListPage([radTech], 2, next),
+      "KH-EXTERNAL:next": inforListPage([cyber], 2),
+    });
+
+    const result = await collectInforLandmarkJobsResult(
+      { ...config, pageSize: 1, includeDetails: false },
+      { fetcher },
+    );
+
+    expect(requests.map((request) => request.url)).toContain(
+      `${next}&output=json`,
+    );
+    expect(result.status).toBe("complete");
+    expect(result.pagesFetched).toBe(2);
+    expect(result.jobs).toHaveLength(2);
+    expect(result.jobs[0]?.description).toBeNull();
+  });
+
+  it("stays partial when a board holds more than it returned", async () => {
+    const { fetcher } = inforFetcher({
+      "KH-EXTERNAL:load": inforListPage([radTech, cyber], 3),
+    });
+
+    const result = await collectInforLandmarkJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("partial");
+    expect(result.truncated).toBe(true);
+    expect(result.failures[0]?.message).toContain("2 of 3");
+  });
+
+  it("fails rather than reading an empty board when the session never takes", async () => {
+    const { fetcher } = inforFetcher({});
+
+    const result = await collectInforLandmarkJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("failed");
+    expect(result.jobs).toEqual([]);
+    expect(result.failures[0]).toMatchObject({
+      kind: "listing",
+      code: "invalid_json",
+    });
+  });
+
+  it("refuses a redirect off the board's host", async () => {
+    const fetcher: CollectorFetcher = async () =>
+      redirectResponse("https://login.example.com/sso", "x=1; Path=/");
+
+    const result = await collectInforLandmarkJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("failed");
+    expect(result.failures[0]?.code).toBe("unapproved_host");
+  });
+
+  it("records a detail failure when the posting form has no description", async () => {
+    const { fetcher } = inforFetcher(
+      { "KH-EXTERNAL:load": inforListPage([radTech], 1) },
+      () => inforPostingForm(""),
+    );
+
+    const result = await collectInforLandmarkJobsResult(config, { fetcher });
+
+    expect(result.status).toBe("partial");
+    expect(result.detailFailures[0]).toMatchObject({
+      code: "invalid_response",
+      externalId: "1000-25544",
+    });
+    expect(result.jobs[0]?.title).toBe("Radiologic Technologist");
   });
 });

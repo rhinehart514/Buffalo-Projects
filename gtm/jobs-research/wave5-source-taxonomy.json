@@ -1549,11 +1549,12 @@
         "job"
       ],
       "geographyScope": [
-        "Niagara County",
-        "New York State / multi-region"
+        "Buffalo",
+        "Erie County",
+        "Niagara County"
       ],
       "automationReadiness": "automatic",
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "sourceId": "ciminelli-real-estate-www-ciminelli-com-about-us-careers",
@@ -1830,10 +1831,13 @@
       ],
       "geographyScope": [
         "Buffalo",
+        "Erie County",
+        "Cattaraugus County",
+        "Chautauqua County",
         "New York State / multi-region"
       ],
       "automationReadiness": "automatic",
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "sourceId": "keybank-www-key-com-about-careers-html",

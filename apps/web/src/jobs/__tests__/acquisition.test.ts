@@ -34,6 +34,7 @@ describe("collectConfiguredSource", () => {
       "greenhouse-board-api",
       "icims-career-site",
       "icims-portal",
+      "infor-landmark-jobs",
       "jsonld",
       "lever-postings-api",
       "peopleadmin-atom",

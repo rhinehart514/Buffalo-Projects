@@ -90,6 +90,11 @@ export interface CollectorRequestOptions extends CollectorFetchOptions {
   method?: string;
   body?: BodyInit | null;
   headers?: HeadersInit;
+  /**
+   * `"manual"` hands a 3xx back to the adapter with its headers instead of
+   * following it, for boards that set session cookies on a redirect.
+   */
+  redirect?: RequestRedirect;
 }
 
 /** Structured source evidence retained alongside a collector result. */
@@ -273,6 +278,24 @@ export interface FindlyCollectorConfig extends CollectorSourceOptions {
   regions?: readonly string[];
   pageSize?: number;
   maxPages?: number;
+  opportunityKind?: OpportunityKind;
+}
+
+export interface InforLandmarkCollectorConfig extends CollectorSourceOptions {
+  /** The board's Jobs web app root, e.g. `https://css-….inforcloudsuite.com/hcm/Jobs`. */
+  appUrl: string;
+  /** Landmark HROrganization context key, e.g. `1000` or `CHS`. */
+  hrOrganization: string;
+  /**
+   * External boards to read, canonical first: a requisition posted to
+   * several keeps the first board's page.
+   */
+  jobBoards: readonly string[];
+  /** Rows per list page; boards answer up to a few hundred. */
+  pageSize?: number;
+  maxJobs?: number;
+  /** Read each posting form for its description and posted salary. */
+  includeDetails?: boolean;
   opportunityKind?: OpportunityKind;
 }
 

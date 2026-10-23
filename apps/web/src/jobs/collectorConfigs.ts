@@ -7,6 +7,7 @@ import type {
   GreenhouseCollectorConfig,
   IcimsCareerSiteCollectorConfig,
   IcimsPortalCollectorConfig,
+  InforLandmarkCollectorConfig,
   JsonLdCollectorConfig,
   LeverCollectorConfig,
   PeopleAdminAtomCollectorConfig,
@@ -76,6 +77,11 @@ export type RuntimeCollectorConfig =
     })
   | (RecruitFrontCollectorConfig & {
       adapter: "recruitfront-board";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (InforLandmarkCollectorConfig & {
+      adapter: "infor-landmark-jobs";
       canonicalSourceId: string;
       pagination: { type: string; parameters: readonly string[] };
     })
@@ -204,6 +210,40 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "sitemap",
       parameters: [],
+    },
+  },
+  {
+    adapter: "infor-landmark-jobs",
+    canonicalSourceId: "catholic-health-www-chsbuffalo-org-careers",
+    sourceId: "catholic-health-www-chsbuffalo-org-careers",
+    source: {
+      sourceId: "catholic-health-www-chsbuffalo-org-careers",
+      organization: "Catholic Health",
+      sourceUrl: "https://www.chsbuffalo.org/careers/",
+      sourceTier: "canonical-employer",
+      sector: "healthcare",
+      geography: "Buffalo, Erie County, Niagara County",
+      platform:
+        "Infor Lawson Landmark GHR job board (chsblawsonprd-lm01.cloud.infor.com:1444/lmghr, HROrganization CHS, board EXTERNAL)",
+      verifiedAt: "2026-10-23",
+    },
+    organization: "Catholic Health",
+    sourceUrl: "https://www.chsbuffalo.org/careers/",
+    sourceTier: "canonical-employer",
+    sector: "healthcare",
+    geography: "Buffalo, Erie County, Niagara County",
+    platform:
+      "Infor Lawson Landmark GHR job board (chsblawsonprd-lm01.cloud.infor.com:1444/lmghr, HROrganization CHS, board EXTERNAL)",
+    opportunityKind: "job",
+    appUrl: "https://chsblawsonprd-lm01.cloud.infor.com:1444/lmghr/Jobs",
+    hrOrganization: "CHS",
+    jobBoards: ["EXTERNAL"],
+    pageSize: 100,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "next-page-url",
+      parameters: ["pageop", "pagesize", "fk", "lk"],
     },
   },
   {
@@ -641,6 +681,42 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "offset-limit",
       parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "infor-landmark-jobs",
+    canonicalSourceId: "kaleida-health-www-kaleidahealth-org-careers",
+    sourceId: "kaleida-health-www-kaleidahealth-org-careers",
+    source: {
+      sourceId: "kaleida-health-www-kaleidahealth-org-careers",
+      organization: "Kaleida Health",
+      sourceUrl: "https://www.kaleidahealth.org/careers/",
+      sourceTier: "canonical-employer",
+      sector: "healthcare",
+      geography:
+        "Buffalo, Erie County, Cattaraugus County, Chautauqua County, New York State / multi-region",
+      platform:
+        "Infor CloudSuite HCM job board (css-y9x4ku9mqsygapwx-prd.inforcloudsuite.com, HROrganization 1000; boards KH-EXTERNAL, OLEAN-EXTERNAL, BTLC-EXTERNAL)",
+      verifiedAt: "2026-10-23",
+    },
+    organization: "Kaleida Health",
+    sourceUrl: "https://www.kaleidahealth.org/careers/",
+    sourceTier: "canonical-employer",
+    sector: "healthcare",
+    geography:
+      "Buffalo, Erie County, Cattaraugus County, Chautauqua County, New York State / multi-region",
+    platform:
+      "Infor CloudSuite HCM job board (css-y9x4ku9mqsygapwx-prd.inforcloudsuite.com, HROrganization 1000; boards KH-EXTERNAL, OLEAN-EXTERNAL, BTLC-EXTERNAL)",
+    opportunityKind: "job",
+    appUrl: "https://css-y9x4ku9mqsygapwx-prd.inforcloudsuite.com/hcm/Jobs",
+    hrOrganization: "1000",
+    jobBoards: ["KH-EXTERNAL", "OLEAN-EXTERNAL", "BTLC-EXTERNAL"],
+    pageSize: 100,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "next-page-url",
+      parameters: ["pageop", "pagesize", "fk", "lk"],
     },
   },
   {

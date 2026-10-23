@@ -57,6 +57,7 @@ const SUPPORTED_P0_ADAPTERS = new Set([
   "findly-search-api",
   "statejobsny-vacancy-table",
   "recruitfront-board",
+  "infor-landmark-jobs",
   "talentbrew-jsonld",
   "icims-jsonld",
   "paylocity-detail-jsonld",
@@ -619,6 +620,40 @@ const recruitFrontParts = (record, url, label) => {
   return { boardUrl: parsed.origin, tenants };
 };
 
+const inforLandmarkParts = (record, url, label) => {
+  const parsed = new URL(url);
+  const match = parsed.pathname.match(
+    /^(\/[^/]+\/Jobs)\/list\/JobPosting\.JobSearchList$/,
+  );
+  if (!match) {
+    fail(`${label} is not an Infor Landmark Jobs list endpoint: ${url}`);
+  }
+  const query = record.listingEndpoint.query ?? {};
+  const board = requireString(
+    query["csk.JobBoard"],
+    `${label}.query.csk.JobBoard`,
+  );
+  const hrOrganization = requireString(
+    query["csk.HROrganization"],
+    `${label}.query.csk.HROrganization`,
+  );
+  const jobBoards =
+    record.inforJobBoards === undefined
+      ? [board]
+      : assertArray(record.inforJobBoards, `${label} inforJobBoards`).map(
+          (value) => requireString(value, `${label} inforJobBoards[]`),
+        );
+  if (jobBoards[0] !== board) {
+    fail(`${label} inforJobBoards must start with the listing board ${board}`);
+  }
+  assertUnique(jobBoards, `${label} Infor job board`);
+  return {
+    appUrl: `${parsed.origin}${match[1]}`,
+    hrOrganization,
+    jobBoards,
+  };
+};
+
 /**
  * Tenants that name locations after their own buildings or stores: the
  * address each name stands for, so WNY scope and JobPosting addresses hold.
@@ -890,6 +925,22 @@ const supportedConfig = (record, canonicalSource, mapping) => {
     };
   }
 
+  if (adapter === "infor-landmark-jobs") {
+    return {
+      adapter,
+      ...base,
+      ...inforLandmarkParts(
+        record,
+        listing.url,
+        `P0 ${record.sourceId} listingEndpoint`,
+      ),
+      pageSize: 100,
+      maxJobs: MAX_JOBS,
+      includeDetails: true,
+      pagination,
+    };
+  }
+
   if (adapter === "lever-postings-api") {
     const parts = leverParts(
       listing.url,
@@ -1064,6 +1115,7 @@ import type {
   GreenhouseCollectorConfig,
   IcimsCareerSiteCollectorConfig,
   IcimsPortalCollectorConfig,
+  InforLandmarkCollectorConfig,
   JsonLdCollectorConfig,
   LeverCollectorConfig,
   PeopleAdminAtomCollectorConfig,
@@ -1133,6 +1185,11 @@ export type RuntimeCollectorConfig =
     })
   | (RecruitFrontCollectorConfig & {
       adapter: "recruitfront-board";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (InforLandmarkCollectorConfig & {
+      adapter: "infor-landmark-jobs";
       canonicalSourceId: string;
       pagination: { type: string; parameters: readonly string[] };
     })

@@ -2818,21 +2818,21 @@
       "geography": [
         "Erie and Niagara counties / Western New York"
       ],
-      "platform": "Infor Lawson career portal",
-      "activeListingCount": null,
+      "platform": "Infor Lawson Landmark GHR job board (chsblawsonprd-lm01.cloud.infor.com:1444/lmghr, HROrganization CHS, board EXTERNAL)",
+      "activeListingCount": 333,
       "representativeOpenings": [
         {
-          "title": "Interim Registered Nurse staffing",
-          "url": "https://www.chsbuffalo.org/careers/ch-interim-staffing/",
-          "pay": null,
-          "location": "Catholic Health facilities, WNY",
+          "title": "Nurse Manager Trinity Float Pool North",
+          "url": "https://chsblawsonprd-lm01.cloud.infor.com:1444/lmghr/Jobs/form/JobPosting%28CHS%2C48558%2C2%29.JobPostingDisplay?navigation=JobPosting%28CHS%2C48558%2C2%29.JobPostingDisplayNav&csk.JobBoard=EXTERNAL&csk.HROrganization=CHS",
+          "pay": "106,587 - 159,900 USD per year",
+          "location": "Buffalo, NY",
           "deadline": null
         },
         {
-          "title": "Registered Nurse and LPN opportunities",
-          "url": "https://www.chsbuffalo.org/careers/",
+          "title": "Speech Language Pathologist Niagara County HC",
+          "url": "https://chsblawsonprd-lm01.cloud.infor.com:1444/lmghr/Jobs/form/JobPosting%28CHS%2C48409%2C2%29.JobPostingDisplay?navigation=JobPosting%28CHS%2C48409%2C2%29.JobPostingDisplayNav&csk.JobBoard=EXTERNAL&csk.HROrganization=CHS",
           "pay": null,
-          "location": "WNY",
+          "location": "North Tonawanda, NY",
           "deadline": null
         }
       ],
@@ -2840,9 +2840,9 @@
         "url": "https://www.chsbuffalo.org/wp-content/uploads/2025/04/ch-meta-2.jpg",
         "sourceUrl": "https://www.chsbuffalo.org/careers/"
       },
-      "verifiedAt": "2026-08-10",
-      "automationApproach": "HTML discovery of official Infor Lawson board link; use the board's rendered HTML or any disclosed endpoint for individual postings.",
-      "robotsTermsUncertainty": "The page exposed an Infor Lawson board but not a stable count, numeric pay, or deadlines in fetched HTML. Robots/terms were not independently adjudicated; dynamic ATS availability can change.",
+      "verifiedAt": "2026-10-23",
+      "automationApproach": "Same Infor Landmark JSON reads as Kaleida: list/JobPosting.JobSearchList?pageop=load&output=json with nextPageUrl paging proven against recordCount, then each posting's JobPostingDisplay form JSON for the description and posted salary range.",
+      "robotsTermsUncertainty": "The Infor host has no robots.txt (404); chsbuffalo.org's robots.txt does not cover it and the careers page links no terms of use. Reads ride the anonymous session the board's own SSO redirect issues (no credentials). jobs.chsbuffalo.org now 404s.",
       "sourceTier": "canonical-employer",
       "feedRelation": "Standalone canonical feed."
     },
@@ -3380,23 +3380,24 @@
         "hospital/health-system"
       ],
       "geography": [
-        "Buffalo and Western New York, NY"
+        "Buffalo and Western New York, NY",
+        "Olean (Cattaraugus County) and Dunkirk (Chautauqua County) affiliates"
       ],
-      "platform": "BrassRing (partner 16018, site 5544)",
-      "activeListingCount": null,
+      "platform": "Infor CloudSuite HCM job board (css-y9x4ku9mqsygapwx-prd.inforcloudsuite.com, HROrganization 1000; boards KH-EXTERNAL, OLEAN-EXTERNAL, BTLC-EXTERNAL)",
+      "activeListingCount": 514,
       "representativeOpenings": [
         {
-          "title": "Nursing openings",
-          "url": "https://sjobs.brassring.com/TGnewUI/Search/home/HomeWithPreLoad?partnerid=16018&siteid=5544&PageType=searchResults&SearchType=linkquery&LinkID=4393756",
+          "title": "Radiologic Technologist",
+          "url": "https://css-y9x4ku9mqsygapwx-prd.inforcloudsuite.com/hcm/Jobs/form/JobPosting%281000%2C25544%2C1%29.JobPostingDisplay?navigation=JobPosting%281000%2C25544%2C1%29.JobPostingDisplayNav&csk.JobBoard=KH-EXTERNAL&csk.HROrganization=1000",
           "pay": null,
-          "location": "Buffalo/WNY",
+          "location": "Buffalo, NY",
           "deadline": null
         },
         {
-          "title": "Clinical Support Staff openings",
-          "url": "https://sjobs.brassring.com/TGnewUI/Search/home/HomeWithPreLoad?partnerid=16018&siteid=5544&PageType=searchResults&SearchType=linkquery&LinkID=4393755",
+          "title": "Cyber Security Engineer",
+          "url": "https://css-y9x4ku9mqsygapwx-prd.inforcloudsuite.com/hcm/Jobs/form/JobPosting%281000%2C26439%2C1%29.JobPostingDisplay?navigation=JobPosting%281000%2C26439%2C1%29.JobPostingDisplayNav&csk.JobBoard=KH-EXTERNAL&csk.HROrganization=1000",
           "pay": null,
-          "location": "Buffalo/WNY",
+          "location": "Buffalo, NY",
           "deadline": null
         }
       ],
@@ -3404,9 +3405,9 @@
         "url": "https://www.kaleidahealth.org/img/KH-logo-brassring-head.jpg",
         "sourceUrl": "https://www.kaleidahealth.org/careers/"
       },
-      "verifiedAt": "2026-08-10",
-      "automationApproach": "HTML discovery of official BrassRing category links; follow the BrassRing search/results pages and any session-backed job detail links.",
-      "robotsTermsUncertainty": "The official page exposed category searches but not a stable count in fetched HTML. Robots/terms were not independently adjudicated; honor published robots/terms, rate limits, and third-party ATS controls.",
+      "verifiedAt": "2026-10-23",
+      "automationApproach": "Read the Infor Landmark board's own JSON: list/JobPosting.JobSearchList?pageop=load&output=json per board (nextPageUrl paging, recordCount proves completeness), then form/JobPosting(org,req,seq).JobPostingDisplay?pageop=load for each description. Requisitions shared across KH/Olean/Brooks-TLC boards are kept once.",
+      "robotsTermsUncertainty": "The Infor host has no robots.txt (404) and the careers page links no terms of use. Reads ride the anonymous session the board's own SSO redirect issues to every visitor (no credentials). The board page sets meta robots noindex. Old BrassRing links (partner 16018) survive only in commented-out markup.",
       "sourceTier": "canonical-employer",
       "feedRelation": "Standalone canonical feed."
     },
