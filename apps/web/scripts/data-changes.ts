@@ -5,6 +5,11 @@
  *
  *   pnpm data:changes               compare with HEAD, advance the first-seen ledger and job history
  *   pnpm data:changes --base=<ref>  compare with any commit; the ledger and history are left alone
+ *   pnpm data:changes --base-dir=<dir>
+ *                                   compare with the published files in a
+ *                                   directory (the snapshot store's live
+ *                                   version, pulled by the refresh); the
+ *                                   ledger and history advance as with HEAD
  *
  * The first-seen ledger (src/data/first-seen.json) records when each record
  * first appeared in a committed snapshot. The job history
@@ -17,7 +22,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { atomicJsonWrite } from "./atomic-write";
@@ -189,15 +194,30 @@ function main(): void {
   const baseArgument = process.argv.find((argument) =>
     argument.startsWith("--base="),
   );
+  const baseDir = process.argv
+    .find((argument) => argument.startsWith("--base-dir="))
+    ?.slice("--base-dir=".length);
+  if (baseArgument && baseDir) {
+    throw new Error("Pass --base or --base-dir, not both");
+  }
   const base = baseArgument?.slice("--base=".length) || "HEAD";
+  // A pulled store version is the published state, like HEAD in bundled mode.
+  const advancesLedger = baseDir !== undefined || base === "HEAD";
+  const before = (path: string): JsonValue =>
+    baseDir === undefined
+      ? committedJson(base, path)
+      : JsonValueSchema.parse(
+          JSON.parse(readFileSync(join(baseDir, basename(path)), "utf8")),
+        );
 
-  const jobsBefore = parseJobsSnapshot(committedJson(base, JOBS_PATH));
+  const jobsBefore = parseJobsSnapshot(before(JOBS_PATH));
   const jobsAfter = parseJobsSnapshot(workingJson(JOBS_PATH));
-  const eventsBefore = EventsArtifactSchema.parse(
-    committedJson(base, EVENTS_PATH),
-  );
+  const eventsBefore = EventsArtifactSchema.parse(before(EVENTS_PATH));
   const eventsAfter = EventsArtifactSchema.parse(workingJson(EVENTS_PATH));
 
+  if (baseDir !== undefined && !existsSync(LEDGER_PATH)) {
+    throw new Error(`${LEDGER_PATH} is missing; pull the store version first`);
+  }
   const ledger = existsSync(LEDGER_PATH)
     ? FirstSeenLedgerSchema.parse(JSON.parse(readFileSync(LEDGER_PATH, "utf8")))
     : rebuildLedger(base);
@@ -212,9 +232,17 @@ function main(): void {
     jobRemovalReasons: jobRemovalReasons(jobsAfter.generatedAt),
   });
 
-  atomicJsonWrite(OUTPUT_PATH, { base, ...result.changes });
-  if (base === "HEAD") {
+  atomicJsonWrite(OUTPUT_PATH, {
+    base: baseDir === undefined ? base : `store:${jobsBefore.generatedAt}`,
+    ...result.changes,
+  });
+  if (advancesLedger) {
     atomicJsonWrite(LEDGER_PATH, result.ledger);
+    if (baseDir !== undefined && !existsSync(HISTORY_PATH)) {
+      throw new Error(
+        `${HISTORY_PATH} is missing; pull the store version first`,
+      );
+    }
     const history = existsSync(HISTORY_PATH)
       ? JobHistorySchema.parse(JSON.parse(readFileSync(HISTORY_PATH, "utf8")))
       : rebuildHistory(base);

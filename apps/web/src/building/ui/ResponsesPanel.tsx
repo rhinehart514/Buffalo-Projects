@@ -3,6 +3,7 @@
 import type { BuildWorkspaceController } from "./client";
 import { TextField, valueOf } from "./Fields";
 
+import { buildAreaHref } from "@/building/buildArea";
 import { Button } from "@/components/ui/Button";
 
 export function ResponsesPanel({
@@ -98,7 +99,7 @@ export function ResponsesPanel({
       {!data.responses.sent.length ? (
         <p className="build-empty">
           You have not responded to an ask.{" "}
-          <a href="/asks">Browse public asks</a>.
+          <a href={buildAreaHref("asks")}>Browse public asks</a>.
         </p>
       ) : null}
       <div className="build-records">

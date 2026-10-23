@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { isPublicNavigationCurrent } from "./publicNavigation";
+import {
+  isPublicNavigationCurrent,
+  PUBLIC_FOOTER_LINKS,
+  PUBLIC_UTILITY_LINKS,
+} from "./publicNavigation";
 
 describe("connected public navigation", () => {
   it("keeps Jobs and Events inside Explore while recognizing resource detail pages", () => {
@@ -27,5 +31,32 @@ describe("connected public navigation", () => {
         "/manage/organizations/example",
       ),
     ).toBe(false);
+  });
+
+  it("puts the ship log and ask, exhibit and output pages under Build", () => {
+    for (const path of [
+      "/shipped",
+      "/asks/abc123",
+      "/exhibits/abc123",
+      "/production/abc123",
+    ]) {
+      expect(isPublicNavigationCurrent("/shipped", path)).toBe(true);
+    }
+    for (const path of ["/", "/jobs", "/build-season", "/app/build"]) {
+      expect(isPublicNavigationCurrent("/shipped", path)).toBe(false);
+    }
+  });
+
+  it("links Build from the primary nav and never Build Season", () => {
+    expect(PUBLIC_UTILITY_LINKS).toContainEqual({
+      href: "/shipped",
+      label: "Build",
+    });
+    const hrefs = [...PUBLIC_UTILITY_LINKS, ...PUBLIC_FOOTER_LINKS].map(
+      ({ href }) => href,
+    );
+    expect(hrefs.filter((href) => href.startsWith("/build-season"))).toEqual(
+      [],
+    );
   });
 });

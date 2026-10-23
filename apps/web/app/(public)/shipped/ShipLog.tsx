@@ -187,7 +187,7 @@ export function ShipLog({
 
   return (
     <>
-      <section className={styles["log"]} aria-label="Ship log">
+      <section id="ship-log" className={styles["log"]} aria-label="Ship log">
         <div className={o13["frame"]}>
           {weeks.map(({ week, ships: list }) => (
             <section

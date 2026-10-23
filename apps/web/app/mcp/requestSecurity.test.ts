@@ -1,8 +1,11 @@
 // @vitest-environment node
 
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
-import { assertPublicMcpOrigin, boundedPublicMcpRequest, PUBLIC_MCP_BODY_LIMIT } from "./requestSecurity";
+import { PRODUCTION_SITE_ORIGINS } from "@/lib/productionOrigins";
+import { assertPublicMcpOrigin, publicMcpOrigins, boundedPublicMcpRequest, PUBLIC_MCP_BODY_LIMIT } from "./requestSecurity";
 import { deletePublicMcpResponse, getPublicMcpResponse, optionsPublicMcpResponse } from "./handler";
 
 function request(body = "{}", headers: HeadersInit = {}) {
@@ -12,6 +15,12 @@ function request(body = "{}", headers: HeadersInit = {}) {
 }
 
 describe("public MCP request boundaries", () => {
+  it("admits the same production origins the Storage bucket CORS lists", () => {
+    // SAFETY: cors.json is the checked-in gsutil CORS array; toEqual checks its shape.
+    const cors = JSON.parse(readFileSync(new URL("../../../../cors.json", import.meta.url), "utf8")) as { origin: string[] }[];
+    expect(cors.map((rule) => rule.origin)).toEqual([[...PRODUCTION_SITE_ORIGINS]]);
+    expect(publicMcpOrigins()).toEqual(expect.arrayContaining([...PRODUCTION_SITE_ORIGINS]));
+  });
   it("admits server clients without Origin and the exact public site origin", () => {
     expect(() => assertPublicMcpOrigin(request())).not.toThrow();
     expect(() => assertPublicMcpOrigin(request("{}", { Origin: "https://buffaloprojects.com" }))).not.toThrow();

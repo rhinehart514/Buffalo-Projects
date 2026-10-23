@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { PrintExhibit } from "./PrintExhibit";
 import "./building.css";
 
+import { BUILD_AREA_PATH, buildAreaHref } from "@/building/buildArea";
 import type { publicExhibit } from "@/exhibits/core";
 import type { publicOutput } from "@/weeklyProduction/core";
 
@@ -26,9 +27,10 @@ export function PublicBuildFrame({
           <p>{description}</p>
         </div>
         <div className="build-links build-no-print">
-          <a href="/production">Weekly production</a>
-          <a href="/asks">Asks and offers</a>
-          <a href="/science-fair">Science fair</a>
+          <a href={BUILD_AREA_PATH}>Build</a>
+          <a href={buildAreaHref("asks")}>Asks and offers</a>
+          <a href={buildAreaHref("exhibits")}>Exhibits</a>
+          <a href={buildAreaHref("production")}>Production</a>
           <a href="/app/build">Your build</a>
         </div>
       </header>

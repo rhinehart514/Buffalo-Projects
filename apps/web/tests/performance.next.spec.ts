@@ -105,9 +105,8 @@ test.describe("Performance — security headers", () => {
     expect(xContentType).toBeTruthy();
     expect(xContentType).toBe("nosniff");
 
-    const xXss = res.headers()["x-xss-protection"];
-    expect(xXss).toBeTruthy();
-    expect(xXss).toBe("1; mode=block");
+    // The legacy XSS auditor header is gone on purpose; CSP covers it.
+    expect(res.headers()["x-xss-protection"]).toBeUndefined();
   });
 });
 

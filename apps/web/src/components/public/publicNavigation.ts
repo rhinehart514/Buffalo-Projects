@@ -1,19 +1,28 @@
+import { BUILD_AREA_PATH, isBuildAreaPath } from "@/building/buildArea";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { LATEST_REPORT } from "@/reports/published";
 
 // The space lives inside the next-night chip; the bar stays brand, Explore
-// Buffalo, the night, and You.
+// Buffalo, Build, the night, and You. Build is the one way into the building
+// side: the ship log, asks, exhibits, the science fair and production.
 export const PUBLIC_UTILITY_LINKS = [
   { href: "/", label: "Explore Buffalo" },
+  { href: BUILD_AREA_PATH, label: "Build" },
 ] as const;
 
-/** Jobs and Events are views of discovery, including their detail routes. */
+/**
+ * Jobs and Events are views of discovery, including their detail routes.
+ * Ask, exhibit and output detail pages sit inside Build.
+ */
 export function isPublicNavigationCurrent(
   href: string,
   pathname: string,
 ): boolean {
   if (href === "/") {
     return pathname === "/" || /^\/(?:jobs|events)(?:\/|$)/u.test(pathname);
+  }
+  if (href === BUILD_AREA_PATH) {
+    return isBuildAreaPath(pathname);
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }

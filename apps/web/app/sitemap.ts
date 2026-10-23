@@ -41,6 +41,7 @@ const STATIC_ROUTES = [
   "/organizations",
   "/spaces",
   "/open-cohort",
+  "/shipped",
   "/cohorts/october-13",
   "/cohorts/october-13/why",
   "/guides/learn-ai-buffalo",
@@ -66,6 +67,7 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/organizations", "2026-09-03"],
   ["/spaces", "2026-09-02"],
   ["/open-cohort", "2026-09-26"],
+  ["/shipped", "2026-10-23"],
   ["/cohorts/october-13", "2026-09-26"],
   ["/guides/learn-ai-buffalo", "2026-08-24"],
   ["/guides/ai-events-buffalo", "2026-08-24"],
@@ -106,7 +108,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       path === "/jobs" ||
       path === "/new-this-week"
         ? "daily"
-        : "monthly",
+        : path === "/shipped"
+          ? "weekly"
+          : "monthly",
     priority:
       path === "/"
         ? 1

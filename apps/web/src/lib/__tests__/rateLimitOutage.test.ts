@@ -71,7 +71,7 @@ describe("checkRateLimit during a distributed limiter outage", () => {
     vi.unstubAllEnvs();
   });
 
-  it.each(["api.extract-public", "api.webhook-inbound"] as const)(
+  it.each(["api.artifact-extract", "api.webhook-inbound"] as const)(
     "fails closed for %s in production instead of multiplying a public budget per instance",
     async (rateLimitClass) => {
       vi.stubEnv("NODE_ENV", "production");
@@ -96,11 +96,11 @@ describe("checkRateLimit during a distributed limiter outage", () => {
 
     for (let request = 0; request < 10; request += 1) {
       await expect(
-        checkRateLimit("api.extract-public", identifier),
+        checkRateLimit("api.artifact-extract", identifier),
       ).resolves.toMatchObject({ allowed: true, limit: 10 });
     }
     await expect(
-      checkRateLimit("api.extract-public", identifier),
+      checkRateLimit("api.artifact-extract", identifier),
     ).resolves.toMatchObject({ allowed: false, remaining: 0 });
     expect(remoteLimit).toHaveBeenCalledTimes(11);
     expect(consoleWarn).toHaveBeenCalled();

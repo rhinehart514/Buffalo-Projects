@@ -3416,19 +3416,19 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/api/artifacts/extract/route.ts",
+        "file": "apps/web/app/api/artifacts/extract/handler.ts",
         "context": "const data = typeof obj[\"data\"] === \"string\" ? obj[\"data\"] : \"\";",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/app/api/artifacts/extract/route.ts",
+        "file": "apps/web/app/api/artifacts/extract/handler.ts",
         "context": "const mimeType = typeof obj[\"mimeType\"] === \"string\" ? obj[\"mimeType\"] : \"\";",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/app/api/artifacts/extract/route.ts",
+        "file": "apps/web/app/api/artifacts/extract/handler.ts",
         "context": "typeof obj[\"filename\"] === \"string\" ? obj[\"filename\"] : undefined;",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
@@ -7342,7 +7342,7 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/api/artifacts/extract/route.ts",
+        "file": "apps/web/app/api/artifacts/extract/handler.ts",
         "context": "const obj = (body ?? {}) as Record<string, unknown>;",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1

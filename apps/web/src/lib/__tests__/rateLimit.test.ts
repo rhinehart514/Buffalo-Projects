@@ -116,11 +116,11 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
 
     for (let request = 0; request < 10; request += 1) {
       await expect(
-        checkRateLimit("api.extract-public", identifier),
+        checkRateLimit("api.artifact-extract", identifier),
       ).resolves.toMatchObject({ allowed: true, limit: 10 });
     }
     await expect(
-      checkRateLimit("api.extract-public", identifier),
+      checkRateLimit("api.artifact-extract", identifier),
     ).resolves.toMatchObject({ allowed: false, limit: 10, remaining: 0 });
   });
 
@@ -147,7 +147,7 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
     vi.stubEnv("NODE_ENV", "production");
 
     await expect(
-      checkRateLimit("api.extract-public", "ip:production-unconfigured"),
+      checkRateLimit("api.artifact-extract", "uid:production-unconfigured"),
     ).resolves.toMatchObject({
       allowed: false,
       remaining: 0,
@@ -205,7 +205,7 @@ describe("enforce", () => {
 
     const response = await enforce(
       "api.cohort-interest-public",
-      "ip:production-unconfigured-response",
+      "uid:production-unconfigured-response",
     );
 
     expect(response?.status).toBe(503);
