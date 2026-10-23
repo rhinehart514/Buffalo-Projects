@@ -110,6 +110,12 @@ function RequisitionCard({
   );
 }
 
+// Full rows carry pay, the source check, and an apply link. Past this many,
+// openings are listed as plain links: a large town or employer otherwise
+// sends megabytes of HTML for rows nobody scrolls to, and every opening keeps
+// its link either way.
+const FULL_ROWS = 50;
+
 function JobList({
   jobs,
   label,
@@ -117,16 +123,34 @@ function JobList({
   jobs: readonly BuffaloNowJob[];
   label: string;
 }) {
+  const groups = groupRequisitions(jobs);
+  const full = groups.slice(0, FULL_ROWS);
+  const rest = groups.slice(FULL_ROWS).flatMap((group) => group.jobs);
   return (
-    <ol className={styles["jobs"]} aria-label={label}>
-      {groupRequisitions(jobs).map((group) =>
-        group.jobs.length === 1 ? (
-          <SingleJob key={group.key} job={group.jobs[0]!} />
-        ) : (
-          <RequisitionCard key={group.key} group={group} />
-        ),
-      )}
-    </ol>
+    <>
+      <ol className={styles["jobs"]} aria-label={label}>
+        {full.map((group) =>
+          group.jobs.length === 1 ? (
+            <SingleJob key={group.key} job={group.jobs[0]!} />
+          ) : (
+            <RequisitionCard key={group.key} group={group} />
+          ),
+        )}
+      </ol>
+      {rest.length ? (
+        <ol
+          className={styles["compactJobs"]}
+          aria-label={`${label}: ${rest.length.toLocaleString("en-US")} more`}
+        >
+          {rest.map((job) => (
+            <li key={job.detailPath}>
+              <Link href={job.detailPath}>{job.title}</Link>
+              <span>{job.employer}</span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </>
   );
 }
 

@@ -3,6 +3,8 @@ import "server-only";
 import type { Metadata } from "next";
 import { cache } from "react";
 
+import { collectionHoldsIndex } from "@/changes/jobHistoryLedger";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicIndex";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -26,11 +28,19 @@ export function jobCollectionMetadata(
   const description = metaDescription(fullDescription);
   const { kind, slug, indexable } = projection.data.collection;
   const url = `https://buffaloprojects.com/jobs/${kind}/${slug}`;
+  const index =
+    indexable ||
+    collectionHoldsIndex(
+      kind,
+      slug,
+      projection.data.jobs.length,
+      MIN_INDEXABLE_COLLECTION_JOBS,
+    );
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    robots: { index: indexable, follow: true },
+    robots: { index, follow: true },
     openGraph: {
       images: [SITE_SHARE_IMAGE],
       title,

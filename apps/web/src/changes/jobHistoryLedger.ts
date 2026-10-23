@@ -38,3 +38,69 @@ export function employerDaysListed(slug: string): DaysListed | null {
 export function jobListedAtSourceStart(job: JobIdentity): string | null {
   return listedAtSourceStart(jobHistory(), jobKey(job));
 }
+
+const HOLD_INDEX_DAYS = 14;
+let recentPeaks: Map<string, number> | null = null;
+
+/**
+ * The most openings an employer or field page showed at any refresh in the
+ * last two weeks, keyed `employer:<slug>` or `sector:<slug>`.
+ */
+function recentPeakOpenings(): Map<string, number> {
+  if (recentPeaks) {
+    return recentPeaks;
+  }
+  const history = jobHistory();
+  const since = new Date(
+    Date.parse(history.updatedAt) - HOLD_INDEX_DAYS * 864e5,
+  ).toISOString();
+  const snapshots = history.snapshots.filter((at) => at >= since);
+  const counts = new Map<string, number[]>();
+  const add = (key: string, index: number) => {
+    const row = counts.get(key) ?? new Array<number>(snapshots.length).fill(0);
+    row[index] = (row[index] ?? 0) + 1;
+    counts.set(key, row);
+  };
+  for (const record of Object.values(history.jobs)) {
+    snapshots.forEach((at, index) => {
+      const open = record.intervals.some(
+        (span) =>
+          span.listedAt <= at &&
+          (span.removedAt === null || span.removedAt > at),
+      );
+      if (!open) {
+        return;
+      }
+      if (record.employer) {
+        add(`employer:${collectionSlug(record.employer)}`, index);
+      }
+      add(`sector:${collectionSlug(record.sector)}`, index);
+    });
+  }
+  recentPeaks = new Map(
+    [...counts].map(([key, row]) => [key, Math.max(...row)]),
+  );
+  return recentPeaks;
+}
+
+/**
+ * Whether an employer or field page keeps its place in search while it dips
+ * below the indexing minimum. A page that flips to noindex when one opening
+ * closes, then back when one opens, teaches Google not to bother. It holds
+ * while it still lists an opening and reached the minimum in the last two
+ * weeks.
+ */
+export function collectionHoldsIndex(
+  kind: "employer" | "location" | "sector",
+  slug: string,
+  currentJobs: number,
+  minimum: number,
+): boolean {
+  if (currentJobs >= minimum) {
+    return true;
+  }
+  if (currentJobs < 1 || kind === "location") {
+    return false;
+  }
+  return (recentPeakOpenings().get(`${kind}:${slug}`) ?? 0) >= minimum;
+}

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
-import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import { FIRST_SEEN_LEDGER, jobFirstSeenAt } from "@/changes/firstSeenLedger";
+import { collectionHoldsIndex } from "@/changes/jobHistoryLedger";
 import { listPublicCohortProjections } from "@/cohorts/capabilities";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublicBuilderDirectory } from "@/composition/publicBuilderDirectory";
@@ -8,9 +9,9 @@ import { listPublicSpaceProjections } from "@/composition/publicSpaces";
 import { eventPath, getIndexableEvents } from "@/events/publicIndex";
 import {
   INDEXABLE_CITY_COLLECTIONS,
-  INDEXABLE_EMPLOYER_COLLECTIONS,
-  INDEXABLE_SECTOR_COLLECTIONS,
+  EMPLOYER_COLLECTIONS,
   MIN_INDEXABLE_COLLECTION_JOBS,
+  SECTOR_COLLECTIONS,
   getPublicJobs,
   jobPath,
 } from "@/jobs/publicIndex";
@@ -123,17 +124,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter(isIndexableJobPage)
     .map((job) => ({
       url: `${baseUrl}${jobPath(job)}`,
-      lastModified: job.checkedAt,
+      // The listing itself, not the daily source check: a lastmod that moves
+      // every refresh teaches Google to ignore it.
+      lastModified: jobFirstSeenAt(job, PUBLISHED_JOBS_SNAPSHOT.generatedAt),
       changeFrequency: "weekly",
       priority: 0.65,
     }));
-  const employerPages: MetadataRoute.Sitemap =
-    INDEXABLE_EMPLOYER_COLLECTIONS.map((collection) => ({
-      url: `${baseUrl}/jobs/employer/${collection.slug}`,
-      lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
-      changeFrequency: "daily",
-      priority: 0.65,
-    }));
+  const employerPages: MetadataRoute.Sitemap = EMPLOYER_COLLECTIONS.filter(
+    (collection) =>
+      collectionHoldsIndex(
+        "employer",
+        collection.slug,
+        collection.jobs.length,
+        MIN_INDEXABLE_COLLECTION_JOBS,
+      ),
+  ).map((collection) => ({
+    url: `${baseUrl}/jobs/employer/${collection.slug}`,
+    lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    changeFrequency: "daily",
+    priority: 0.65,
+  }));
   const locationPages: MetadataRoute.Sitemap = INDEXABLE_CITY_COLLECTIONS.map(
     (collection) => ({
       url: `${baseUrl}/jobs/location/${collection.slug}`,
@@ -142,14 +152,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }),
   );
-  const sectorPages: MetadataRoute.Sitemap = INDEXABLE_SECTOR_COLLECTIONS.map(
-    (collection) => ({
-      url: `${baseUrl}/jobs/sector/${collection.slug}`,
-      lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
-      changeFrequency: "daily",
-      priority: 0.65,
-    }),
-  );
+  const sectorPages: MetadataRoute.Sitemap = SECTOR_COLLECTIONS.filter(
+    (collection) =>
+      collectionHoldsIndex(
+        "sector",
+        collection.slug,
+        collection.jobs.length,
+        MIN_INDEXABLE_COLLECTION_JOBS,
+      ),
+  ).map((collection) => ({
+    url: `${baseUrl}/jobs/sector/${collection.slug}`,
+    lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    changeFrequency: "daily",
+    priority: 0.65,
+  }));
   // Listed only while enough openings qualify, like the collection pages.
   const entryLevelIt: MetadataRoute.Sitemap =
     getEntryLevelItJobs(getPublicJobs(), FIRST_SEEN_LEDGER.jobs).total >=

@@ -4,7 +4,7 @@
 #   sandbox  /api/cron/refresh starts a Vercel Sandbox on main and runs this
 #
 # Run it from the root of a checkout it may reset: it moves to the latest main,
-# refreshes the snapshots, validates them, commits the five published files,
+# refreshes the snapshots, validates them, commits the six published files,
 # rebases and pushes to main (Vercel deploys main), waits until the public API
 # serves the new snapshot, sends saved-search digests, notifies search engines
 # and summarizes search demand.
@@ -115,6 +115,7 @@ refresh_main() {
 
   step "Record changes and validate"
   pnpm --filter @buffalo/web data:changes
+  pnpm --filter @buffalo/web jobs:redirects
   pnpm --filter @buffalo/web exec vitest run job events changes
   pnpm --filter @buffalo/web jobs:eval
   pnpm --filter @buffalo/web typecheck
@@ -145,6 +146,7 @@ refresh_main() {
     apps/web/src/data/buffalo-events.json
     apps/web/src/data/first-seen.json
     apps/web/src/data/job-history.json
+    apps/web/src/data/job-redirects.json
   )
   git add -- "${published[@]}"
   if git diff --cached --quiet; then

@@ -1,6 +1,9 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
+import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
+import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
+
 // ============================================
 // SECURITY HEADERS
 // ============================================
@@ -81,6 +84,19 @@ export function middleware(request: NextRequest) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/cohorts/october-13", request.url), 308),
     );
+  }
+
+  // A closed posting's page is not rebuilt, so its URL would 404. Send it,
+  // permanently, to the closest page that still exists (its role, employer,
+  // or field). Live postings and the static jobs routes pass through.
+  if (pathname.startsWith("/jobs/")) {
+    const retired = retiredJobRedirectUrl(
+      request.nextUrl,
+      retiredJobRedirectTable(),
+    );
+    if (retired) {
+      return applySecurityHeaders(NextResponse.redirect(retired, 301));
+    }
   }
 
   if (pathname === "/cohorts") {
