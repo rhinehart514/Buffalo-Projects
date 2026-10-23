@@ -44,8 +44,19 @@ export function getPublicMapFieldProjection(
     generatedAt,
     additionalEvents,
   );
-  const items = renderBuffaloNowMap(buffaloNow, spacesByPlaceId).map(
-    projectPublicMapFieldItem,
+  const mapItems = renderBuffaloNowMap(buffaloNow, spacesByPlaceId);
+  const items = mapItems.map(projectPublicMapFieldItem);
+  // The map shows one item per event series, so it cites only the sources of
+  // the occurrences it shows; every job source stays cited as before.
+  const jobSources = new Set(buffaloNow.data.jobs.map((job) => job.sourceId));
+  const shownSources = new Set(
+    mapItems
+      .filter((item) => item.kind === "event")
+      .flatMap((item) => (item.sources ?? []).map((source) => source.id)),
+  );
+  const evidence = buffaloNow.evidence.filter(
+    (entry) =>
+      jobSources.has(entry.sourceId) || shownSources.has(entry.sourceId),
   );
   return defineQueryProjection({
     contractVersion: "1.0.0",
@@ -54,7 +65,7 @@ export function getPublicMapFieldProjection(
     version: "1.0.0",
     generatedAt,
     scope: { kind: "public" },
-    evidence: buffaloNow.evidence,
+    evidence,
     data: {
       asOf: today,
       counts: {

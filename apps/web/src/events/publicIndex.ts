@@ -10,13 +10,26 @@ import {
 } from "@/data/buffalo-events";
 import { todayIso } from "@/time/buffaloDate";
 
+/**
+ * The records are fixed at build time, so the snapshot depends only on the
+ * day. Building it resolves every identity; with a couple thousand events a
+ * page or test that looks events up one by one must not rebuild it each time.
+ */
+let cached: {
+  today: string;
+  snapshot: ReturnType<typeof buildPublishedEventsSnapshot>;
+} | null = null;
 
 export function getEventsSnapshot(today = todayIso()) {
+  if (cached?.today === today) {
+    return cached.snapshot;
+  }
   const snapshot = buildPublishedEventsSnapshot(EVENT_SOURCE_RECORDS, {
     generatedAt: EVENTS_SOURCE_GENERATED_AT,
     today,
   });
   assertValidPublishedEventsSnapshot(snapshot);
+  cached = { today, snapshot };
   return snapshot;
 }
 

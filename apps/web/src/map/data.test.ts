@@ -59,6 +59,20 @@ describe("public map data freshness", () => {
     expect(field.data.items[0]).not.toHaveProperty("summary");
     expect(fieldBytes).toBeLessThan(160_000);
     expect(fieldBytes / fullBytes).toBeLessThan(0.45);
+    // One event series is one map item, so the field cites only the sources
+    // of the occurrences it shows, not every dated occurrence.
+    const shown = new Set(
+      getPublicMapItems(today).flatMap((item) =>
+        (item.sources ?? []).map((source) => source.id),
+      ),
+    );
+    const jobSources = new Set(getPublicJobs().map((job) => job.sourceId));
+    expect(
+      field.evidence.filter(
+        (entry) =>
+          !shown.has(entry.sourceId) && !jobSources.has(entry.sourceId),
+      ),
+    ).toEqual([]);
   });
 
   it("loads one evidence-backed public Object Inspector projection by identity", () => {
