@@ -57,10 +57,6 @@ export const RELEVANCE_CATEGORY_LABELS: Record<RelevanceCategory, string> = {
   "talks-learning": "Talks, classes, and learning",
 };
 
-export function isBuilderCategory(category: RelevanceCategory): boolean {
-  return (BUILDER_RELEVANCE_CATEGORIES as readonly string[]).includes(category);
-}
-
 export const EventRelevanceSchema = z.strictObject({
   category: z.enum(RELEVANCE_CATEGORIES),
   /** Jev's probability that the event is public; it passed RELEVANCE_GATE. */
