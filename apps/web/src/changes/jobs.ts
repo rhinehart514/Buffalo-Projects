@@ -40,8 +40,8 @@ export const jobKey = (job: JobIdentity) =>
 /**
  * Why a job left the published snapshot. The first five are evidence the
  * posting closed; a republisher dropping it ("absent-from-listing"), a merge
- * into the employer's copy, a posting placed outside WNY, and "unexplained"
- * are not.
+ * into the employer's copy, an opt-out or paused source, a posting placed
+ * outside WNY, and "unexplained" are not.
  */
 export const JobRemovalReasonSchema = z.enum([
   "absent-from-authoritative-source",
@@ -52,6 +52,7 @@ export const JobRemovalReasonSchema = z.enum([
   "absent-from-listing",
   "merged-duplicate",
   "employer-opt-out",
+  "source-paused",
   "outside-region",
   "unexplained",
 ]);

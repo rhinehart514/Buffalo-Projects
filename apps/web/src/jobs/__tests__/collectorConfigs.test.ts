@@ -7,6 +7,7 @@ import {
 } from "../collectorConfigs";
 import { isWnyLocationText, mayBeWnyListing } from "../geography";
 import { normalizeLocation } from "../normalize";
+import { PAUSED_SOURCES } from "../pausedSources";
 
 function automatedConfig(sourceId: string): RuntimeCollectorConfig {
   const config = AUTOMATED_COLLECTOR_CONFIGS.find(
@@ -101,16 +102,14 @@ describe("runtime job collector selection", () => {
     expect(roswell.siteLocations?.["Hospital"]).toBe(
       "Elm & Carlton Streets, Buffalo, NY 14263",
     );
+  });
 
-    for (const sourceId of [
-      "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
-      "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
-    ]) {
-      const portal = automatedConfig(sourceId);
-      expect(portal.adapter).toBe("peopleadmin-atom");
-      expect(portal.adapter === "peopleadmin-atom" && portal.location).toMatch(
-        /^Buffalo, NY/u,
-      );
+  it("emits no collector for a paused source", () => {
+    const configured = new Set(
+      JOB_COLLECTOR_CONFIGS.map((config) => config.canonicalSourceId),
+    );
+    for (const { sourceId } of PAUSED_SOURCES) {
+      expect(configured.has(sourceId)).toBe(false);
     }
   });
 

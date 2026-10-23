@@ -16,8 +16,8 @@
   ],
   "selection": {
     "p0Target": 35,
-    "p0Count": 49,
-    "sectorCounts": {"trades-manufacturing": 14, "private-services": 17, "education-nonprofit": 6, "healthcare": 9, "public-sector": 2},
+    "p0Count": 45,
+    "sectorCounts": {"trades-manufacturing": 14, "private-services": 17, "education-nonprofit": 4, "healthcare": 7, "public-sector": 2},
     "selectionRule": "Prefer a tested HTTP 200 listing or detail feed, an observable active inventory, a stable external identifier, and a canonical application route. Static apprenticeship/training sources are included only when their official page has dated/open enrollment evidence and are typed separately from ordinary jobs.",
     "excludedRule": "403/WAF, browser/session-only shells, untested hidden APIs, PDF/contact-only notices, and standing program pages without a current intake are listed under excludedFromP0 rather than represented as automated P0 feeds."
   },
@@ -475,46 +475,6 @@
       "testResult": "HTTP 200 CXS listing/detail; Buffalo restaurant manager detail and JR103142-style requisition observed."
     },
     {
-      "sourceId": "education-ub-jobs",
-      "sourceFile": "gtm/jobs-research/wave1-education-nonprofit.json",
-      "sector": "education-nonprofit",
-      "organization": "University at Buffalo",
-      "priorityReason": "Official UB Jobs HTML has 267 postings, 30-row pages, nine page links, Atom fallback, and numeric IDs.",
-      "sourceUrl": "https://www.ubjobs.buffalo.edu/postings/search",
-      "platformAdapter": "peopleadmin-atom",
-      "listingEndpoint": {"url": "https://www.ubjobs.buffalo.edu/postings/search.atom", "method": "GET", "headers": {"Accept": "application/atom+xml"}, "query": {}, "body": null},
-      "detailEndpoint": {"method": "GET", "urlTemplate": "https://www.ubjobs.buffalo.edu/postings/{numericPostingId}", "headers": {"Accept": "text/html"}},
-      "location": "Buffalo, NY",
-      "locationNote": "UB's North, South, and Downtown campuses all have Buffalo, NY addresses.",
-      "pagination": {"type": "atom-next-link", "parameters": ["rel=next"], "stop": "no rel=next; entry count equals 'View Results (N)' on /postings/search"},
-      "stableExternalIdField": "numeric URL posting ID; Posting Number secondary",
-      "fieldMappings": {"title": "Position Title", "employer": "constant University at Buffalo", "location": "Campus", "pay": "Salary Range and Additional Salary Information", "date": "Posted", "deadline": "Deadline for applicants", "applicationUrl": "https://www.ubjobs.buffalo.edu/postings/{id}"},
-      "imageCandidateStrategy": {"order": ["og:image", "UB logo/branding"], "fallbackUrl": "https://www.buffalo.edu/etc/designs/ubcms/clientlibs-main/images/ub-social.png.img.512.auto.png/1615975612658.png", "imageSourceUrl": "https://www.buffalo.edu/home/careers-at-ub.html", "uncertainty": "Official UB branding asset is not necessarily a job-board logo."},
-      "expectedCountOrRange": "286 open postings; Atom returns all 286 in one feed and ignores page",
-      "testedAt": "2026-09-25",
-      "testResult": "HTTP 200 index/page 2/detail; rows, pagination, 63812-style numeric IDs, salary/deadline fields observed."
-    },
-    {
-      "sourceId": "education-buffalo-state",
-      "sourceFile": "gtm/jobs-research/wave1-education-nonprofit.json",
-      "sector": "education-nonprofit",
-      "organization": "Buffalo State University",
-      "priorityReason": "Official portal has 65 observed postings, numeric IDs, page links, salary and deadline detail fields.",
-      "sourceUrl": "https://jobs.buffalostate.edu/postings/search",
-      "platformAdapter": "peopleadmin-atom",
-      "listingEndpoint": {"url": "https://jobs.buffalostate.edu/postings/search.atom", "method": "GET", "headers": {"Accept": "application/atom+xml"}, "query": {}, "body": null},
-      "detailEndpoint": {"method": "GET", "urlTemplate": "https://jobs.buffalostate.edu/postings/{numericPostingId}", "headers": {"Accept": "text/html"}},
-      "location": "Buffalo, NY 14222",
-      "locationNote": "Buffalo State has one campus, at 1300 Elmwood Ave.",
-      "pagination": {"type": "atom-next-link", "parameters": ["rel=next"], "stop": "no rel=next; entry count equals 'View Results (N)' on /postings/search"},
-      "stableExternalIdField": "numeric posting ID; budget title + department secondary",
-      "fieldMappings": {"title": "Budget Title and Local Title", "employer": "constant Buffalo State University", "location": "Campus/location detail", "pay": "Salary Range", "date": "Date Posted", "deadline": "Application Deadline Date", "applicationUrl": "detail URL"},
-      "imageCandidateStrategy": {"order": ["og:image", "official HR logo"], "fallbackUrl": "https://suny.buffalostate.edu/sites/default/files/social/logo-sm.png", "imageSourceUrl": "https://jobs.buffalostate.edu/postings/search", "uncertainty": "Institutional branding may change independently of postings."},
-      "expectedCountOrRange": "63 open postings; Atom returns all 63 in one feed",
-      "testedAt": "2026-09-25",
-      "testResult": "HTTP 200 index/page 2/detail; numeric IDs, salary, posted date, and deadline fields observed."
-    },
-    {
       "sourceId": "education-suny-erie",
       "sourceFile": "gtm/jobs-research/wave1-education-nonprofit.json",
       "sector": "education-nonprofit",
@@ -791,40 +751,6 @@
       "expectedCountOrRange": "333 postings (Buffalo, Kenmore, North Tonawanda, Lockport and other WNY sites)",
       "testedAt": "2026-10-23",
       "testResult": "HTTP 302 to /sso/SSOServlet?_action=LOGINASSERT (anonymous) then 200 JSON; recordCount=333; detail form JSON carries description and a posted salary range. robots.txt on the host is 404."
-    },
-    {
-      "sourceId": "healthcare-ecmc",
-      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
-      "sector": "healthcare",
-      "organization": "Erie County Medical Center (ECMC)",
-      "priorityReason": "Public Buffalo hospital (~3,500 staff) with a public UKG Pro Recruiting board; posts clinical, clerical, and IT (Technical Assistant Info Systems) roles.",
-      "sourceUrl": "https://www.ecmc.edu/careers/",
-      "platformAdapter": "ukg-pro-recruiting",
-      "listingEndpoint": {"url": "https://ecmc462.rec.pro.ukg.net/ERI1003ECMC/JobBoard/4d1858fb-5b2a-499b-a320-4f1f4e5bcb06/JobBoardView/LoadSearchResults", "method": "POST", "headers": {"Accept": "application/json", "Content-Type": "application/json"}, "query": null, "body": {"opportunitySearch": {"Top": 50, "Skip": 0, "QueryString": "", "OrderBy": [{"Value": "postedDateDesc", "PropertyName": "PostedDate", "Ascending": false}], "Filters": []}}},
-      "detailEndpoint": {"method": "GET", "urlTemplate": "https://ecmc462.rec.pro.ukg.net/ERI1003ECMC/JobBoard/4d1858fb-5b2a-499b-a320-4f1f4e5bcb06/OpportunityDetail?opportunityId={Id}", "headers": {"Accept": "text/html"}},
-      "pagination": {"type": "top-skip", "parameters": ["Top", "Skip"], "stop": "Skip + Top >= totalCount"},
-      "stableExternalIdField": "opportunities[].Id (GUID); RequisitionNumber secondary",
-      "fieldMappings": {"title": "opportunities[].Title", "employer": "constant Erie County Medical Center (ECMC)", "location": "opportunities[].Locations[].Address (City, State.Code, PostalCode)", "pay": "description text only (PayRangeVisible=false)", "date": "opportunities[].PostedDate", "deadline": "not exposed", "applicationUrl": "OpportunityDetail?opportunityId={Id}", "description": "detail page CandidateOpportunityDetail({...}).Description"},
-      "expectedCountOrRange": "141 opportunities, all Buffalo, NY 14215",
-      "testedAt": "2026-09-29",
-      "testResult": "HTTP 200 JSON POST; totalCount=141 across Top=100/Skip pages; detail page embeds CandidateOpportunityDetail JSON with Description."
-    },
-    {
-      "sourceId": "healthcare-people-inc",
-      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
-      "sector": "healthcare",
-      "organization": "People Inc.",
-      "priorityReason": "One of WNY's largest human-services employers (4,000+ staff) on a public UKG Pro Recruiting board with WNY site addresses.",
-      "sourceUrl": "https://www.people-inc.org/careers/",
-      "platformAdapter": "ukg-pro-recruiting",
-      "listingEndpoint": {"url": "https://recruiting.ultipro.com/PEO1000PEOP/JobBoard/7d743a67-21fb-49fb-a863-fce2b9a51f38/JobBoardView/LoadSearchResults", "method": "POST", "headers": {"Accept": "application/json", "Content-Type": "application/json"}, "query": null, "body": {"opportunitySearch": {"Top": 50, "Skip": 0, "QueryString": "", "OrderBy": [{"Value": "postedDateDesc", "PropertyName": "PostedDate", "Ascending": false}], "Filters": []}}},
-      "detailEndpoint": {"method": "GET", "urlTemplate": "https://recruiting.ultipro.com/PEO1000PEOP/JobBoard/7d743a67-21fb-49fb-a863-fce2b9a51f38/OpportunityDetail?opportunityId={Id}", "headers": {"Accept": "text/html"}},
-      "pagination": {"type": "top-skip", "parameters": ["Top", "Skip"], "stop": "Skip + Top >= totalCount"},
-      "stableExternalIdField": "opportunities[].Id (GUID); RequisitionNumber secondary",
-      "fieldMappings": {"title": "opportunities[].Title", "employer": "constant People Inc.", "location": "opportunities[].Locations[].Address (City, State.Code, PostalCode)", "pay": "description text only (PayRangeVisible=false)", "date": "opportunities[].PostedDate", "deadline": "not exposed", "applicationUrl": "OpportunityDetail?opportunityId={Id}", "description": "detail page CandidateOpportunityDetail({...}).Description"},
-      "expectedCountOrRange": "88 opportunities; Erie/Niagara County sites plus some Rochester sites",
-      "testedAt": "2026-09-29",
-      "testResult": "HTTP 200 JSON POST; totalCount=88; addresses in Williamsville, Buffalo, Hamburg, Amherst, Depew, Niagara Falls, Rochester."
     },
     {
       "sourceId": "private-northwest-bank",
@@ -1121,6 +1047,10 @@
     {"sourceId": "public-niagara-falls-neogov", "organization": "City of Niagara Falls", "reason": "NEOGOV shell had no populated rows or current ID in accessible response.", "wave2Evidence": "HTTP 200 shell; client pagination/API unverified.", "fallback": "Browser/network inspection."},
     {"sourceId": "public-usa-jobs", "organization": "USAJOBS / VA Western New York", "reason": "Search returned HTTP 403 and API requires an authorized key.", "wave2Evidence": "Browser access observed but plain read-only client was blocked; no API call made.", "fallback": "Authorized USAJOBS API or browser/manual review."},
     {"sourceId": "public-pdf-notices", "organization": "Buffalo Sewer Authority / Buffalo & Erie County Public Library", "reason": "Current openings are individual PDF notices with no structured list API.", "wave2Evidence": "HTTP 200 PDFs; URL/hash can detect changes but extraction is document/manual workflow.", "fallback": "PDF-specific manual or bounded document collector."
-    }
+    },
+    {"sourceId": "education-ub-jobs", "organization": "University at Buffalo", "reason": "Paused 2026-10-23: robots.txt on www.ubjobs.buffalo.edu disallows the listing path for all crawlers (User-agent: * Disallow: /), so the collector does not read it.", "wave2Evidence": "2026-10-23: robots.txt rechecked before pausing; only named social and search bots are allowed.", "fallback": "Restore pausedRecord to p0 once the employer grants permission or publishes a feed we may read.", "pausedRecord": {"sourceId": "education-ub-jobs", "sourceFile": "gtm/jobs-research/wave1-education-nonprofit.json", "sector": "education-nonprofit", "organization": "University at Buffalo", "priorityReason": "Official UB Jobs HTML has 267 postings, 30-row pages, nine page links, Atom fallback, and numeric IDs.", "sourceUrl": "https://www.ubjobs.buffalo.edu/postings/search", "platformAdapter": "peopleadmin-atom", "listingEndpoint": {"url": "https://www.ubjobs.buffalo.edu/postings/search.atom", "method": "GET", "headers": {"Accept": "application/atom+xml"}, "query": {}, "body": null}, "detailEndpoint": {"method": "GET", "urlTemplate": "https://www.ubjobs.buffalo.edu/postings/{numericPostingId}", "headers": {"Accept": "text/html"}}, "location": "Buffalo, NY", "locationNote": "UB's North, South, and Downtown campuses all have Buffalo, NY addresses.", "pagination": {"type": "atom-next-link", "parameters": ["rel=next"], "stop": "no rel=next; entry count equals 'View Results (N)' on /postings/search"}, "stableExternalIdField": "numeric URL posting ID; Posting Number secondary", "fieldMappings": {"title": "Position Title", "employer": "constant University at Buffalo", "location": "Campus", "pay": "Salary Range and Additional Salary Information", "date": "Posted", "deadline": "Deadline for applicants", "applicationUrl": "https://www.ubjobs.buffalo.edu/postings/{id}"}, "imageCandidateStrategy": {"order": ["og:image", "UB logo/branding"], "fallbackUrl": "https://www.buffalo.edu/etc/designs/ubcms/clientlibs-main/images/ub-social.png.img.512.auto.png/1615975612658.png", "imageSourceUrl": "https://www.buffalo.edu/home/careers-at-ub.html", "uncertainty": "Official UB branding asset is not necessarily a job-board logo."}, "expectedCountOrRange": "286 open postings; Atom returns all 286 in one feed and ignores page", "testedAt": "2026-09-25", "testResult": "HTTP 200 index/page 2/detail; rows, pagination, 63812-style numeric IDs, salary/deadline fields observed."}},
+    {"sourceId": "education-buffalo-state", "organization": "Buffalo State University", "reason": "Paused 2026-10-23: robots.txt on jobs.buffalostate.edu disallows the listing path for all crawlers (User-agent: * Disallow: /), so the collector does not read it.", "wave2Evidence": "2026-10-23: robots.txt rechecked before pausing; only named social and search bots are allowed.", "fallback": "Restore pausedRecord to p0 once the employer grants permission or publishes a feed we may read.", "pausedRecord": {"sourceId": "education-buffalo-state", "sourceFile": "gtm/jobs-research/wave1-education-nonprofit.json", "sector": "education-nonprofit", "organization": "Buffalo State University", "priorityReason": "Official portal has 65 observed postings, numeric IDs, page links, salary and deadline detail fields.", "sourceUrl": "https://jobs.buffalostate.edu/postings/search", "platformAdapter": "peopleadmin-atom", "listingEndpoint": {"url": "https://jobs.buffalostate.edu/postings/search.atom", "method": "GET", "headers": {"Accept": "application/atom+xml"}, "query": {}, "body": null}, "detailEndpoint": {"method": "GET", "urlTemplate": "https://jobs.buffalostate.edu/postings/{numericPostingId}", "headers": {"Accept": "text/html"}}, "location": "Buffalo, NY 14222", "locationNote": "Buffalo State has one campus, at 1300 Elmwood Ave.", "pagination": {"type": "atom-next-link", "parameters": ["rel=next"], "stop": "no rel=next; entry count equals 'View Results (N)' on /postings/search"}, "stableExternalIdField": "numeric posting ID; budget title + department secondary", "fieldMappings": {"title": "Budget Title and Local Title", "employer": "constant Buffalo State University", "location": "Campus/location detail", "pay": "Salary Range", "date": "Date Posted", "deadline": "Application Deadline Date", "applicationUrl": "detail URL"}, "imageCandidateStrategy": {"order": ["og:image", "official HR logo"], "fallbackUrl": "https://suny.buffalostate.edu/sites/default/files/social/logo-sm.png", "imageSourceUrl": "https://jobs.buffalostate.edu/postings/search", "uncertainty": "Institutional branding may change independently of postings."}, "expectedCountOrRange": "63 open postings; Atom returns all 63 in one feed", "testedAt": "2026-09-25", "testResult": "HTTP 200 index/page 2/detail; numeric IDs, salary, posted date, and deadline fields observed."}},
+    {"sourceId": "healthcare-ecmc", "organization": "Erie County Medical Center (ECMC)", "reason": "Paused 2026-10-23: robots.txt on ecmc462.rec.pro.ukg.net disallows the listing path for all crawlers (User-agent: * Disallow: /), so the collector does not read it.", "wave2Evidence": "2026-10-23: robots.txt rechecked before pausing; only named social and search bots are allowed.", "fallback": "Restore pausedRecord to p0 once the employer grants permission or publishes a feed we may read.", "pausedRecord": {"sourceId": "healthcare-ecmc", "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json", "sector": "healthcare", "organization": "Erie County Medical Center (ECMC)", "priorityReason": "Public Buffalo hospital (~3,500 staff) with a public UKG Pro Recruiting board; posts clinical, clerical, and IT (Technical Assistant Info Systems) roles.", "sourceUrl": "https://www.ecmc.edu/careers/", "platformAdapter": "ukg-pro-recruiting", "listingEndpoint": {"url": "https://ecmc462.rec.pro.ukg.net/ERI1003ECMC/JobBoard/4d1858fb-5b2a-499b-a320-4f1f4e5bcb06/JobBoardView/LoadSearchResults", "method": "POST", "headers": {"Accept": "application/json", "Content-Type": "application/json"}, "query": null, "body": {"opportunitySearch": {"Top": 50, "Skip": 0, "QueryString": "", "OrderBy": [{"Value": "postedDateDesc", "PropertyName": "PostedDate", "Ascending": false}], "Filters": []}}}, "detailEndpoint": {"method": "GET", "urlTemplate": "https://ecmc462.rec.pro.ukg.net/ERI1003ECMC/JobBoard/4d1858fb-5b2a-499b-a320-4f1f4e5bcb06/OpportunityDetail?opportunityId={Id}", "headers": {"Accept": "text/html"}}, "pagination": {"type": "top-skip", "parameters": ["Top", "Skip"], "stop": "Skip + Top >= totalCount"}, "stableExternalIdField": "opportunities[].Id (GUID); RequisitionNumber secondary", "fieldMappings": {"title": "opportunities[].Title", "employer": "constant Erie County Medical Center (ECMC)", "location": "opportunities[].Locations[].Address (City, State.Code, PostalCode)", "pay": "description text only (PayRangeVisible=false)", "date": "opportunities[].PostedDate", "deadline": "not exposed", "applicationUrl": "OpportunityDetail?opportunityId={Id}", "description": "detail page CandidateOpportunityDetail({...}).Description"}, "expectedCountOrRange": "141 opportunities, all Buffalo, NY 14215", "testedAt": "2026-09-29", "testResult": "HTTP 200 JSON POST; totalCount=141 across Top=100/Skip pages; detail page embeds CandidateOpportunityDetail JSON with Description."}},
+    {"sourceId": "healthcare-people-inc", "organization": "People Inc.", "reason": "Paused 2026-10-23: robots.txt on recruiting.ultipro.com disallows the listing path for all crawlers (User-agent: * Disallow: /), so the collector does not read it.", "wave2Evidence": "2026-10-23: robots.txt rechecked before pausing; only named social and search bots are allowed.", "fallback": "Restore pausedRecord to p0 once the employer grants permission or publishes a feed we may read.", "pausedRecord": {"sourceId": "healthcare-people-inc", "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json", "sector": "healthcare", "organization": "People Inc.", "priorityReason": "One of WNY's largest human-services employers (4,000+ staff) on a public UKG Pro Recruiting board with WNY site addresses.", "sourceUrl": "https://www.people-inc.org/careers/", "platformAdapter": "ukg-pro-recruiting", "listingEndpoint": {"url": "https://recruiting.ultipro.com/PEO1000PEOP/JobBoard/7d743a67-21fb-49fb-a863-fce2b9a51f38/JobBoardView/LoadSearchResults", "method": "POST", "headers": {"Accept": "application/json", "Content-Type": "application/json"}, "query": null, "body": {"opportunitySearch": {"Top": 50, "Skip": 0, "QueryString": "", "OrderBy": [{"Value": "postedDateDesc", "PropertyName": "PostedDate", "Ascending": false}], "Filters": []}}}, "detailEndpoint": {"method": "GET", "urlTemplate": "https://recruiting.ultipro.com/PEO1000PEOP/JobBoard/7d743a67-21fb-49fb-a863-fce2b9a51f38/OpportunityDetail?opportunityId={Id}", "headers": {"Accept": "text/html"}}, "pagination": {"type": "top-skip", "parameters": ["Top", "Skip"], "stop": "Skip + Top >= totalCount"}, "stableExternalIdField": "opportunities[].Id (GUID); RequisitionNumber secondary", "fieldMappings": {"title": "opportunities[].Title", "employer": "constant People Inc.", "location": "opportunities[].Locations[].Address (City, State.Code, PostalCode)", "pay": "description text only (PayRangeVisible=false)", "date": "opportunities[].PostedDate", "deadline": "not exposed", "applicationUrl": "OpportunityDetail?opportunityId={Id}", "description": "detail page CandidateOpportunityDetail({...}).Description"}, "expectedCountOrRange": "88 opportunities; Erie/Niagara County sites plus some Rochester sites", "testedAt": "2026-09-29", "testResult": "HTTP 200 JSON POST; totalCount=88; addresses in Williamsville, Buffalo, Hamburg, Amherst, Depew, Niagara Falls, Rochester."}}
   ]
 }

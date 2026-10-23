@@ -44,6 +44,7 @@ import {
   type JobDescriptions,
 } from "../src/jobs/descriptionsSchema";
 import { isEmployerOptedOut } from "../src/jobs/employerOptOuts";
+import { isFromPausedSource } from "../src/jobs/pausedSources";
 import { publishedJob } from "../src/jobs/facts";
 import { refreshJobFacts, type JobFactsReport } from "../src/jobs/factsRefresh";
 import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";
@@ -672,8 +673,10 @@ async function main(): Promise<void> {
     now,
   );
   noteRemovals(removals, droppedBy(jobs, unexpired), "evidence-too-old");
-  const listable = unexpired.filter((job) => !isEmployerOptedOut(job));
-  noteRemovals(removals, droppedBy(unexpired, listable), "employer-opt-out");
+  const optedIn = unexpired.filter((job) => !isEmployerOptedOut(job));
+  noteRemovals(removals, droppedBy(unexpired, optedIn), "employer-opt-out");
+  const listable = optedIn.filter((job) => !isFromPausedSource(job));
+  noteRemovals(removals, droppedBy(optedIn, listable), "source-paused");
   const unique = dedupePublishedJobs(listable);
   const activeJobs = unique.filter((job) => isPostingActiveAtRead(job, now));
   noteRemovals(removals, droppedBy(unique, activeJobs), "deadline-passed");

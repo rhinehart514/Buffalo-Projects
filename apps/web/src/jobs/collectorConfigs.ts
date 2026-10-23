@@ -350,37 +350,6 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
-    adapter: "ukg-pro-recruiting",
-    canonicalSourceId: "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
-    sourceId: "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
-    source: {
-      sourceId: "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
-      organization: "Erie County Medical Center (ECMC)",
-      sourceUrl: "https://www.ecmc.edu/careers/",
-      sourceTier: "official-public",
-      sector: "healthcare",
-      geography: "Buffalo, Erie County",
-      platform: "UKG Pro Recruiting (ecmc462.rec.pro.ukg.net, ERI1003ECMC)",
-      verifiedAt: "2026-09-29",
-    },
-    organization: "Erie County Medical Center (ECMC)",
-    sourceUrl: "https://www.ecmc.edu/careers/",
-    sourceTier: "official-public",
-    sector: "healthcare",
-    geography: "Buffalo, Erie County",
-    platform: "UKG Pro Recruiting (ecmc462.rec.pro.ukg.net, ERI1003ECMC)",
-    opportunityKind: "job",
-    boardUrl:
-      "https://ecmc462.rec.pro.ukg.net/ERI1003ECMC/JobBoard/4d1858fb-5b2a-499b-a320-4f1f4e5bcb06",
-    pageSize: 50,
-    maxJobs: 1000,
-    includeDetails: true,
-    pagination: {
-      type: "top-skip",
-      parameters: ["Top", "Skip"],
-    },
-  },
-  {
     adapter: "jsonld",
     canonicalSourceId:
       "fedex-careers-fedex-com-career-areas-package-handler-jobs",
@@ -1076,37 +1045,6 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
-    adapter: "ukg-pro-recruiting",
-    canonicalSourceId: "people-inc-www-people-inc-org-careers",
-    sourceId: "people-inc-www-people-inc-org-careers",
-    source: {
-      sourceId: "people-inc-www-people-inc-org-careers",
-      organization: "People Inc.",
-      sourceUrl: "https://www.people-inc.org/careers/",
-      sourceTier: "canonical-employer",
-      sector: "healthcare",
-      geography: "Buffalo, Erie County, New York State / multi-region",
-      platform: "UKG Pro Recruiting (recruiting.ultipro.com, PEO1000PEOP)",
-      verifiedAt: "2026-09-29",
-    },
-    organization: "People Inc.",
-    sourceUrl: "https://www.people-inc.org/careers/",
-    sourceTier: "canonical-employer",
-    sector: "healthcare",
-    geography: "Buffalo, Erie County, New York State / multi-region",
-    platform: "UKG Pro Recruiting (recruiting.ultipro.com, PEO1000PEOP)",
-    opportunityKind: "job",
-    boardUrl:
-      "https://recruiting.ultipro.com/PEO1000PEOP/JobBoard/7d743a67-21fb-49fb-a863-fce2b9a51f38",
-    pageSize: 50,
-    maxJobs: 1000,
-    includeDetails: true,
-    pagination: {
-      type: "top-skip",
-      parameters: ["Top", "Skip"],
-    },
-  },
-  {
     adapter: "jsonld",
     canonicalSourceId:
       "planned-parenthood-of-central-and-western-new-york-recruiting-paylocity-com-recruiting-jobs-list-3291-planned-parenthood-of-central-and-western-new-york",
@@ -1265,40 +1203,6 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
-    adapter: "peopleadmin-atom",
-    canonicalSourceId:
-      "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
-    sourceId:
-      "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
-    source: {
-      sourceId:
-        "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
-      organization: "SUNY Buffalo State University",
-      sourceUrl: "https://jobs.buffalostate.edu/postings/search",
-      sourceTier: "official-public",
-      sector: "education",
-      geography: "Buffalo, Erie County, New York State / multi-region",
-      platform:
-        "Buffalo State applicant portal (custom public ATS) | Buffalo State applicant portal; implementation not exposed",
-      verifiedAt: "2026-08-10",
-    },
-    organization: "SUNY Buffalo State University",
-    sourceUrl: "https://jobs.buffalostate.edu/postings/search",
-    sourceTier: "official-public",
-    sector: "education",
-    geography: "Buffalo, Erie County, New York State / multi-region",
-    platform:
-      "Buffalo State applicant portal (custom public ATS) | Buffalo State applicant portal; implementation not exposed",
-    opportunityKind: "job",
-    siteUrl: "https://jobs.buffalostate.edu",
-    location: "Buffalo, NY 14222",
-    maxJobs: 1000,
-    pagination: {
-      type: "atom-next-link",
-      parameters: ["rel=next"],
-    },
-  },
-  {
     adapter: "workday-cxs",
     canonicalSourceId:
       "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities",
@@ -1400,38 +1304,6 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "single-feed-rows",
       parameters: ["rows", "locale"],
-    },
-  },
-  {
-    adapter: "peopleadmin-atom",
-    canonicalSourceId:
-      "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
-    sourceId: "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
-    source: {
-      sourceId: "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
-      organization: "University at Buffalo",
-      sourceUrl: "https://www.ubjobs.buffalo.edu/postings/search",
-      sourceTier: "official-public",
-      sector: "education",
-      geography: "Buffalo, Erie County, New York State / multi-region",
-      platform:
-        "UB Jobs applicant portal (custom public ATS) | UB Jobs portal (official HTML job board) | UBJobs portal; ATS implementation not exposed",
-      verifiedAt: "2026-08-10",
-    },
-    organization: "University at Buffalo",
-    sourceUrl: "https://www.ubjobs.buffalo.edu/postings/search",
-    sourceTier: "official-public",
-    sector: "education",
-    geography: "Buffalo, Erie County, New York State / multi-region",
-    platform:
-      "UB Jobs applicant portal (custom public ATS) | UB Jobs portal (official HTML job board) | UBJobs portal; ATS implementation not exposed",
-    opportunityKind: "job",
-    siteUrl: "https://www.ubjobs.buffalo.edu",
-    location: "Buffalo, NY",
-    maxJobs: 1000,
-    pagination: {
-      type: "atom-next-link",
-      parameters: ["rel=next"],
     },
   },
   {
