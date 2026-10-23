@@ -8,6 +8,8 @@ import {
   readPublicJobPublication,
   type PublicJobCollectionSummary,
 } from "@/composition/publicJobReads";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { listJobRoles } from "@/queries/jobRoles";
 
 const TITLE = "How to find current jobs across Buffalo and Western New York";
 const DESCRIPTION =
@@ -28,7 +30,7 @@ function CollectionLinks({
   formatLabel = (label: string) => label,
 }: {
   title: string;
-  route: "employer" | "location" | "sector";
+  route: "employer" | "location" | "sector" | "role";
   collections: readonly PublicJobCollectionSummary[];
   formatLabel?: (label: string) => string;
 }) {
@@ -58,6 +60,13 @@ function CollectionLinks({
 
 export default function BuffaloJobsGuide() {
   const publication = readPublicJobPublication();
+  const roles = listJobRoles(getBuffaloNowProjection())
+    .filter((role) => role.indexable)
+    .map((role) => ({
+      slug: role.slug,
+      label: role.title,
+      count: role.openings,
+    }));
   const reviewedAt = publication.generatedAt.slice(0, 10);
   const checked = new Intl.DateTimeFormat("en-US", {
     month: "long",
@@ -142,7 +151,16 @@ export default function BuffaloJobsGuide() {
             collections={publication.indexableSectorCollections}
             formatLabel={formatPublicJobValue}
           />
+          <CollectionLinks title="By role" route="role" collections={roles} />
         </div>
+        <p className="mt-8">
+          <Link
+            href="/jobs/pay"
+            className="focus-blue underline decoration-[var(--bp-border-strong)] underline-offset-4"
+          >
+            See the pay Buffalo employers posted, by role
+          </Link>
+        </p>
       </section>
     </GuidePage>
   );

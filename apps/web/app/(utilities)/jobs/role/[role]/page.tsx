@@ -1,0 +1,97 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { JobCollectionPage } from "../../_components/JobCollectionPage";
+import { RoleFindings } from "../../_components/RoleFindings";
+import {
+  getJobCollection,
+  jobCollectionMetadata,
+} from "../../_lib/collections";
+import { getJobRoles, roleTitle } from "../../_lib/roles";
+
+import { roleDaysListed } from "@/changes/jobHistoryLedger";
+import {
+  formatPostedAmount,
+  relatedRoleLinks,
+  type JobRoleSummary,
+} from "@/queries/jobRoles";
+
+interface Props {
+  params: Promise<{ role: string }>;
+}
+
+export const revalidate = 3600;
+// Roles come only from the deployed snapshot, so every page is prebuilt and
+// an unknown slug answers a real 404 (a streamed notFound() answers 200).
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getJobRoles().roles.map(({ slug }) => ({ role: slug }));
+}
+
+function findRole(slug: string): JobRoleSummary | null {
+  return getJobRoles().roles.find((role) => role.slug === slug) ?? null;
+}
+
+/** "Employers post $39.00–$59.58 an hour.", from the largest pay sample. */
+function payClause(role: JobRoleSummary): string {
+  const pay = [...role.pay].sort(
+    (left, right) => right.postings - left.postings,
+  )[0];
+  if (!pay) {
+    return "";
+  }
+  const unit = pay.period === "hour" ? "an hour" : "a year";
+  return ` Employers post ${formatPostedAmount(pay.low, pay.period)}–${formatPostedAmount(pay.high, pay.period)} ${unit}.`;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { role: slug } = await params;
+  const role = findRole(slug);
+  const projection = getJobCollection("role", slug);
+  if (!role || !projection) {
+    return { title: "Role not found", robots: { index: false, follow: true } };
+  }
+  const description = `${role.openings} current ${role.name.toLowerCase()} opening${role.openings === 1 ? "" : "s"} at ${role.employers} Buffalo and WNY employer${role.employers === 1 ? "" : "s"}.${payClause(role)} Apply through each original listing.`;
+  return jobCollectionMetadata(projection, roleTitle(role), description);
+}
+
+export default async function RoleJobsPage({ params }: Props) {
+  const { role: slug } = await params;
+  const role = findRole(slug);
+  const projection = getJobCollection("role", slug);
+  if (!role || !projection) {
+    notFound();
+  }
+  const { roles, checkedAt } = getJobRoles();
+  const related = relatedRoleLinks(role, roles);
+  const withRelated = related.length
+    ? {
+        ...projection,
+        data: {
+          ...projection.data,
+          relatedGroups: [
+            ...projection.data.relatedGroups,
+            {
+              title: `Related ${role.majorGroupLabel.toLowerCase()} roles`,
+              links: related,
+            },
+          ],
+        },
+      }
+    : projection;
+  return (
+    <JobCollectionPage
+      eyebrow="Buffalo Projects / Jobs / Role"
+      title={`${role.name} jobs in Buffalo and WNY`}
+      description={`Current openings coded as ${role.title} (SOC ${role.socCode}), from credited employer, public, and local sources.`}
+      projection={withRelated}
+      canonicalPath={role.path}
+      trail={[
+        { name: "Jobs by role", url: "https://buffaloprojects.com/jobs/role" },
+      ]}
+      daysListed={roleDaysListed(role.code)}
+      intro={<RoleFindings role={role} checkedAt={checkedAt} />}
+    />
+  );
+}

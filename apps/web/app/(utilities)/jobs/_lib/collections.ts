@@ -23,11 +23,13 @@ export function jobCollectionMetadata(
   projection: JobCollectionProjection,
   titleCore: string,
   fullDescription: string,
+  /** Defaults to the collection's own page, `/jobs/{kind}/{slug}`. */
+  canonicalPath?: string,
 ): Metadata {
   const title = pageTitle(titleCore);
   const description = metaDescription(fullDescription);
   const { kind, slug, indexable } = projection.data.collection;
-  const url = `https://buffaloprojects.com/jobs/${kind}/${slug}`;
+  const url = `https://buffaloprojects.com${canonicalPath ?? `/jobs/${kind}/${slug}`}`;
   const index =
     indexable ||
     collectionHoldsIndex(

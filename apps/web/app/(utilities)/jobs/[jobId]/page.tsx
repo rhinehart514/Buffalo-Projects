@@ -37,6 +37,7 @@ import {
 } from "@/jobs/publishedDescriptions";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { JobReportButton } from "@/jobs/reports/JobReportButton";
+import { rolePath } from "@/jobs/roles";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
@@ -431,6 +432,11 @@ export default async function JobDetailPage({ params }: Props) {
             <Link href={compiledJob.sectorPath} className="focus-blue">
               {compiledJob.sector} jobs
             </Link>
+            {occupation ? (
+              <Link href={rolePath(occupation.title)} className="focus-blue">
+                {occupation.title} jobs
+              </Link>
+            ) : null}
             {compiledJob.locationPath && compiledJob.city ? (
               <Link href={compiledJob.locationPath} className="focus-blue">
                 Jobs in {compiledJob.city}

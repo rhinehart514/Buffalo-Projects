@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { GuidePage } from "../_components/GuidePage";
 
+import { EVENT_TOPICS, eventTopicPath } from "@/events/topics";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 
@@ -60,6 +62,33 @@ export default function AiEventsBuffaloGuide() {
         },
       ]}
     >
+      <section>
+        <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
+          Browse upcoming events by topic
+        </h2>
+        <p className="mt-4">
+          Each topic page lists upcoming Buffalo events grouped by week, with
+          the time, venue, and host, and a calendar feed you can subscribe to.
+          Start with{" "}
+          <Link className="underline" href="/events/topic/tech">
+            tech and AI events
+          </Link>{" "}
+          or see{" "}
+          <Link className="underline" href="/events/this-week">
+            everything on this week
+          </Link>
+          .
+        </p>
+        <ul className="mt-4 list-disc pl-6">
+          {EVENT_TOPICS.map((topic) => (
+            <li key={topic.slug}>
+              <Link className="underline" href={eventTopicPath(topic.slug)}>
+                {topic.heading}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section>
         <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
           A calendar is a map, not an ownership claim

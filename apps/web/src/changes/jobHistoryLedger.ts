@@ -34,6 +34,18 @@ export function employerDaysListed(slug: string): DaysListed | null {
   );
 }
 
+/**
+ * Median days listed for the role behind `/jobs/role/<slug>`: Western New
+ * York postings Jev coded to the same O*NET-SOC occupation. Null below the
+ * minimum sample.
+ */
+export function roleDaysListed(onetCode: string): DaysListed | null {
+  return medianDaysListed(
+    jobHistory(),
+    (record) => record.regional && record.occupation?.code === onetCode,
+  );
+}
+
 /** See `listedAtSourceStart`, for a published job. */
 export function jobListedAtSourceStart(job: JobIdentity): string | null {
   return listedAtSourceStart(jobHistory(), jobKey(job));
@@ -88,10 +100,10 @@ function recentPeakOpenings(): Map<string, number> {
  * below the indexing minimum. A page that flips to noindex when one opening
  * closes, then back when one opens, teaches Google not to bother. It holds
  * while it still lists an opening and reached the minimum in the last two
- * weeks.
+ * weeks. Town and role pages hold only at the minimum.
  */
 export function collectionHoldsIndex(
-  kind: "employer" | "location" | "sector",
+  kind: "employer" | "location" | "role" | "sector",
   slug: string,
   currentJobs: number,
   minimum: number,
@@ -99,7 +111,8 @@ export function collectionHoldsIndex(
   if (currentJobs >= minimum) {
     return true;
   }
-  if (currentJobs < 1 || kind === "location") {
+  // The history records employer and field, not town or role page slugs.
+  if (currentJobs < 1 || (kind !== "employer" && kind !== "sector")) {
     return false;
   }
   return (recentPeakOpenings().get(`${kind}:${slug}`) ?? 0) >= minimum;

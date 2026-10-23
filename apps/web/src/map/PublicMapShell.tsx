@@ -1002,10 +1002,15 @@ export function PublicMapShell({
   field,
   nowIso = new Date().toISOString(),
   liveClock = false,
+  browseLinks = [],
+  browseLabel = "Browse",
 }: {
   field: PublicMapFieldProjection;
   nowIso?: string;
   liveClock?: boolean;
+  /** Crawlable links listed after the results, such as event topic pages. */
+  browseLinks?: readonly { href: string; label: string }[];
+  browseLabel?: string;
 }) {
   const items = field.data.items;
   const pathname = usePathname();
@@ -2142,6 +2147,18 @@ export function PublicMapShell({
                   ) : (
                     <ol>{visibleResults.map(renderResultRow)}</ol>
                   )}
+                  {browseLinks.length > 0 ? (
+                    <nav
+                      aria-label={browseLabel}
+                      className={styles["siteLinks"]}
+                    >
+                      {browseLinks.map((link) => (
+                        <Link key={link.href} href={link.href}>
+                          {link.label}
+                        </Link>
+                      ))}
+                    </nav>
+                  ) : null}
                   <nav
                     aria-label="About Buffalo Projects"
                     className={styles["siteLinks"]}

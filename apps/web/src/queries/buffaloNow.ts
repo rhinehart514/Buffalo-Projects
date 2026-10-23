@@ -7,10 +7,12 @@ import {
 import {
   readPublishedBuffalo,
   type PublishedJobsEvidenceRead,
+  type PublishedOccupationRead,
 } from "@/composition/publicReads";
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import type { LocalEventTiming } from "@/events/eventTiming";
 import type { JobSourceConfirmation } from "@/jobs/listingTrust";
+import type { JobPay } from "@/jobs/schema";
 import { createDerivedPublicOrganizationLookup } from "@/organizations/publicIndex";
 import type { PublicOpeningAttributes } from "@/queries/publicJobProjectionContract";
 import { todayIso } from "@/time/buffaloDate";
@@ -54,6 +56,10 @@ export interface BuffaloNowJob {
   readonly alwaysHiring?: boolean;
   /** What the snapshot's source run proves about the job still being listed. */
   readonly sourceConfirmation?: JobSourceConfirmation;
+  /** Jev's O*NET-SOC pick; shown only with `ONET_ATTRIBUTION`. */
+  readonly occupation?: PublishedOccupationRead | null;
+  /** The employer's posted pay as amounts; null when none is a posted rate. */
+  readonly postedPay?: JobPay | null;
 }
 
 export interface BuffaloNowEvent {
@@ -244,6 +250,8 @@ export function getBuffaloNowProjection(
       postedAt: job.postedAt ?? null,
       alwaysHiring: job.alwaysHiring ?? false,
       sourceConfirmation: job.sourceConfirmation,
+      occupation: job.occupation ?? null,
+      postedPay: job.postedPay ?? null,
     });
     evidence.push({
       sourceId: job.sourceId,

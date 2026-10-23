@@ -5,7 +5,9 @@ import {
 
 import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
 
-export type JobCollectionKind = "employer" | "location" | "sector";
+import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
+
+export type JobCollectionKind = "employer" | "location" | "sector" | "role";
 
 export interface JobCollectionLink {
   readonly href: string;
@@ -47,12 +49,22 @@ export type JobCollectionProjection = QueryProjection<
 
 const MIN_INDEXABLE_COLLECTION_JOBS = 3;
 
+/** Role pages need more openings: one occupation code is a narrow sample. */
+function minimumIndexableJobs(kind: JobCollectionKind): number {
+  return kind === "role"
+    ? MIN_INDEXABLE_ROLE_JOBS
+    : MIN_INDEXABLE_COLLECTION_JOBS;
+}
+
 function pathFor(kind: JobCollectionKind, job: BuffaloNowJob): string | null {
   if (kind === "employer") {
     return job.employerPath;
   }
   if (kind === "location") {
     return job.locationPath;
+  }
+  if (kind === "role") {
+    return job.occupation ? rolePath(job.occupation.title) : null;
   }
   return job.sectorPath;
 }
@@ -63,6 +75,9 @@ function labelFor(kind: JobCollectionKind, job: BuffaloNowJob): string | null {
   }
   if (kind === "location") {
     return job.city;
+  }
+  if (kind === "role") {
+    return job.occupation?.title ?? null;
   }
   if (!job.sector) {
     return null;
@@ -142,18 +157,25 @@ function relatedLinks(
   selectedIds: ReadonlySet<string>,
   jobs: readonly BuffaloNowJob[],
 ): readonly JobCollectionLink[] {
-  return groupsFor(kind, jobs)
-    .map((group) => ({
-      href: pathFor(kind, group.jobs[0]!) ?? "/jobs",
-      label: group.label,
-      count: group.jobs.filter((job) => selectedIds.has(job.id)).length,
-    }))
-    .filter((link) => link.count > 0)
-    .sort(
-      (left, right) =>
-        right.count - left.count || left.label.localeCompare(right.label),
-    )
-    .slice(0, 8);
+  return (
+    groupsFor(kind, jobs)
+      // A role link leads only to a role page search engines may list.
+      .filter(
+        (group) =>
+          kind !== "role" || group.jobs.length >= MIN_INDEXABLE_ROLE_JOBS,
+      )
+      .map((group) => ({
+        href: pathFor(kind, group.jobs[0]!) ?? "/jobs",
+        label: group.label,
+        count: group.jobs.filter((job) => selectedIds.has(job.id)).length,
+      }))
+      .filter((link) => link.count > 0)
+      .sort(
+        (left, right) =>
+          right.count - left.count || left.label.localeCompare(right.label),
+      )
+      .slice(0, 8)
+  );
 }
 
 function relatedGroups(
@@ -172,11 +194,18 @@ function relatedGroups(
         ? [
             ["Employers hiring here", "employer"],
             ["Fields represented", "sector"],
+            ["Roles", "role"],
           ]
-        : [
-            ["Employers hiring", "employer"],
-            ["Places represented", "location"],
-          ];
+        : kind === "sector"
+          ? [
+              ["Employers hiring", "employer"],
+              ["Places represented", "location"],
+              ["Roles", "role"],
+            ]
+          : [
+              ["Employers hiring", "employer"],
+              ["Places represented", "location"],
+            ];
   return groups
     .map(([title, relatedKind]) => ({
       title,
@@ -245,7 +274,7 @@ export function getJobCollectionProjection(
         kind,
         slug: group.slug,
         label: group.label,
-        indexable: group.jobs.length >= MIN_INDEXABLE_COLLECTION_JOBS,
+        indexable: group.jobs.length >= minimumIndexableJobs(kind),
       },
       jobs: group.jobs,
       facts: {

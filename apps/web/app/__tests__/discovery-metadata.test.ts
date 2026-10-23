@@ -12,6 +12,9 @@ import { adminDb } from "@/services/firebaseAdmin";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 import { INDEXABLE_CITY_COLLECTIONS } from "@/jobs/publicIndex";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { listJobRoles } from "@/queries/jobRoles";
+import { listEmployerLocationPages } from "@/queries/employerCareers";
 
 import { GET as getPublicFacts } from "../.well-known/buffalo.json/route";
 import { GET as getAgentsGuide } from "../agents.md/route";
@@ -102,12 +105,36 @@ describe("public discovery metadata", () => {
           !Number.isNaN(new Date(entry.lastModified).getTime()),
       ),
     ).toBe(true);
+    // Role pages are listed only once they have five openings.
+    const rolePaths = entries
+      .map((entry) => new URL(entry.url).pathname)
+      .filter((path) => path.startsWith("/jobs/role/"));
+    expect(rolePaths.length).toBeGreaterThan(0);
+    expect(rolePaths).toEqual(
+      listJobRoles(getBuffaloNowProjection())
+        .filter((role) => role.indexable)
+        .map((role) => role.path),
+    );
+    expect(entries.some((entry) => entry.url.endsWith("/jobs/pay"))).toBe(true);
     // Every WNY town with enough current openings, not a fixed list.
     const locationSlugs = entries
       .map((entry) => /\/jobs\/location\/([a-z0-9-]+)$/.exec(entry.url)?.[1])
       .filter((slug): slug is string => Boolean(slug));
     expect(locationSlugs).toEqual(
       INDEXABLE_CITY_COLLECTIONS.map((collection) => collection.slug),
+    );
+    // Each employer's towns with enough openings of their own.
+    const employerTowns = entries
+      .map(
+        (entry) =>
+          /\/jobs\/employer\/([a-z0-9-]+\/[a-z0-9-]+)$/.exec(entry.url)?.[1],
+      )
+      .filter((path): path is string => Boolean(path));
+    expect(employerTowns.length).toBeGreaterThan(0);
+    expect(employerTowns).toEqual(
+      listEmployerLocationPages(getBuffaloNowProjection())
+        .filter((page) => page.indexable)
+        .map((page) => `${page.employer}/${page.location}`),
     );
     expect(entries.some((entry) => entry.lastModified !== undefined)).toBe(
       true,

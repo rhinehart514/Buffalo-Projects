@@ -27,6 +27,8 @@ export const PUBLIC_FOOTER_LINKS = [
   { href: WEEKLY_COHORT_NIGHT.path, label: "Cohorts" },
   { href: "/open-cohort", label: "Open cohort" },
   { href: "/events", label: "Buffalo calendar" },
+  { href: "/events/this-week", label: "This week in Buffalo" },
+  { href: "/events/topic/tech", label: "Tech & AI events" },
   { href: "/jobs", label: "Buffalo jobs" },
   { href: "/new-this-week", label: "New this week" },
   { href: "/guides/buffalo-jobs", label: "Buffalo jobs guide" },

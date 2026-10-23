@@ -1,5 +1,6 @@
 import type { BuffaloNowProjection } from "./buffaloNow";
 import { listJobCollectionSlugs } from "./jobCollections";
+import { listJobRoles } from "./jobRoles";
 
 import type { JobHistory } from "@/changes/jobHistory";
 import type {
@@ -36,9 +37,11 @@ export function retiredJobRedirectInputs({
     snapshotGeneratedAt,
     liveSlugs,
     postings: retiredPostings(history),
-    // Role pages are not live yet; retired postings fall through to their
-    // employer or field page until they are.
-    rolePaths: new Map(),
+    rolePaths: new Map(
+      listJobRoles(projection)
+        .filter((role) => role.indexable)
+        .map((role) => [role.code, role.path]),
+    ),
     employerSlugs: listJobCollectionSlugs("employer", projection),
     sectorSlugs: listJobCollectionSlugs("sector", projection),
   };

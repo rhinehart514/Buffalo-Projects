@@ -67,6 +67,17 @@ describe("event detail page", () => {
     ).toBeInTheDocument();
   });
 
+  it("links to the topic pages the event belongs to", async () => {
+    relevance = {
+      category: "technology",
+      quote: "AI for Good Challenge is a three-day hackathon",
+    };
+    await renderPage();
+    expect(
+      screen.getByRole("link", { name: "Tech & AI events →" }),
+    ).toHaveAttribute("href", "/events/topic/tech");
+  });
+
   it("omits the reason for events from reviewed community calendars", async () => {
     relevance = undefined;
     await renderPage();

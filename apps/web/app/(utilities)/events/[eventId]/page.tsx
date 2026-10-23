@@ -15,6 +15,7 @@ import {
 } from "@/events/eventStructuredData";
 import { eventDateRange } from "@/events/eventTiming";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
+import { eventTopicPath, eventTopicsFor } from "@/events/topics";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { metaDescription } from "@/lib/searchSnippet";
@@ -154,6 +155,7 @@ export default async function EventDetailPage({ params }: Props) {
   }
   const { record, view } = composed;
   const venue = eventVenueLabel(view.venue, view.name);
+  const topics = eventTopicsFor(record);
   const space = getPublicSpaceForEvent(record);
   const hostOrganization = await findComposedOrganization(
     record.organization.id,
@@ -270,6 +272,15 @@ export default async function EventDetailPage({ params }: Props) {
           <Link href="/events" className={styles["secondary"]}>
             Browse all events
           </Link>
+          {topics.map((topic) => (
+            <Link
+              key={topic.slug}
+              href={eventTopicPath(topic.slug)}
+              className={styles["secondary"]}
+            >
+              {topic.heading} →
+            </Link>
+          ))}
           {space ? (
             <Link href={space.links.detail} className={styles["secondary"]}>
               {space.displayName} · {space.statusLabel}

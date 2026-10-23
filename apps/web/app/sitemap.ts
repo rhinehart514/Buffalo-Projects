@@ -7,6 +7,7 @@ import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublicBuilderDirectory } from "@/composition/publicBuilderDirectory";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
 import { eventPath, getIndexableEvents } from "@/events/publicIndex";
+import { indexableEventListPages } from "@/events/topicPages";
 import {
   INDEXABLE_CITY_COLLECTIONS,
   EMPLOYER_COLLECTIONS,
@@ -22,7 +23,10 @@ import {
   isIndexableOrganization,
   organizationLastModified,
 } from "@/organizations/search";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
+import { listJobRoles, payByRole } from "@/queries/jobRoles";
 import {
   AUGUST_2026_JOBS_EDITION,
   TECH_PULSE_EDITIONS,
@@ -144,6 +148,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "daily",
     priority: 0.65,
   }));
+  const employerLocationPages: MetadataRoute.Sitemap =
+    listEmployerLocationPages(getBuffaloNowProjection())
+      .filter((page) => page.indexable)
+      .map((page) => ({
+        url: `${baseUrl}/jobs/employer/${page.employer}/${page.location}`,
+        lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+        changeFrequency: "daily",
+        priority: 0.6,
+      }));
   const locationPages: MetadataRoute.Sitemap = INDEXABLE_CITY_COLLECTIONS.map(
     (collection) => ({
       url: `${baseUrl}/jobs/location/${collection.slug}`,
@@ -179,6 +192,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           },
         ]
       : [];
+  // Role pages, their index, and the pay table, each only while indexable.
+  const roles = listJobRoles(getBuffaloNowProjection()).filter(
+    (role) => role.indexable,
+  );
+  const rolePages: MetadataRoute.Sitemap = [
+    ...(roles.length ? ["/jobs/role"] : []),
+    ...(payByRole(roles).length ? ["/jobs/pay"] : []),
+    ...roles.map((role) => role.path),
+  ].map((path) => ({
+    url: `${baseUrl}${path}`,
+    lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    changeFrequency: "daily",
+    priority: 0.6,
+  }));
   const events: MetadataRoute.Sitemap = getIndexableEvents().map((event) => ({
     url: `${baseUrl}${eventPath(event)}`,
     // When Buffalo Projects last read the source; every record carries it.
@@ -186,6 +213,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: event.isRecurring ? "weekly" : "monthly",
     priority: event.startDate ? 0.65 : 0.55,
   }));
+  // Topic and this-week pages, listed only while they have enough events.
+  const eventListPages: MetadataRoute.Sitemap = indexableEventListPages().map(
+    (page) => ({
+      url: `${baseUrl}${page.path}`,
+      lastModified: page.lastModified,
+      changeFrequency: "daily",
+      priority: 0.7,
+    }),
+  );
   const organizations: MetadataRoute.Sitemap = publicOrganizations
     .filter(isIndexableOrganization)
     .map((projection) => ({
@@ -248,10 +284,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...builderDirectory,
     ...builders,
     ...employerPages,
+    ...employerLocationPages,
     ...locationPages,
     ...sectorPages,
     ...entryLevelIt,
+    ...rolePages,
     ...jobs,
+    ...eventListPages,
     ...events,
   ];
 }

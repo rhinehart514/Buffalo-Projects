@@ -14,6 +14,7 @@ import {
   factWorkMode,
   jobDeadline,
   jobDegree,
+  jobOccupation,
   jobSeniority,
   jobWorkMode,
   skillTags,
@@ -33,7 +34,12 @@ import {
   publicLocationName,
 } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
+import type { JobPay } from "@/jobs/schema";
+import {
+  employerPostedPayRange,
+  employerStatedPay,
+  jobSourceConfirmation,
+} from "@/jobs/trust";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
 import type { PublicOpeningAttributes } from "@/queries/publicJobProjectionContract";
 
@@ -74,6 +80,18 @@ export interface PublishedOpeningRead {
   readonly alwaysHiring?: boolean;
   /** What the snapshot's source run proves about the job still being listed. */
   readonly sourceConfirmation?: JobSourceConfirmation;
+  /** Jev's O*NET-SOC pick; shown only with `ONET_ATTRIBUTION`. */
+  readonly occupation?: PublishedOccupationRead | null;
+  /** `pay` as comparable amounts; null when it is not a posted rate. */
+  readonly postedPay?: JobPay | null;
+}
+
+export interface PublishedOccupationRead {
+  /** O*NET-SOC 2019 code, e.g. "29-1141.00". */
+  readonly code: string;
+  /** The 2018 SOC detailed occupation, e.g. "29-1141". */
+  readonly socCode: string;
+  readonly title: string;
 }
 
 export interface PublishedEventRead {
@@ -111,6 +129,19 @@ export interface PublishedBuffaloRead {
   readonly jobs: readonly PublishedOpeningRead[];
   readonly events: readonly PublishedEventRead[];
   readonly jobsEvidence: PublishedJobsEvidenceRead;
+}
+
+function occupationRead(
+  job: Parameters<typeof jobOccupation>[0],
+): PublishedOccupationRead | null {
+  const occupation = jobOccupation(job);
+  return occupation
+    ? {
+        code: occupation.code,
+        socCode: occupation.socCode,
+        title: occupation.title,
+      }
+    : null;
 }
 
 /**
@@ -160,6 +191,8 @@ export function readPublishedBuffalo(today: string): PublishedBuffaloRead {
         PUBLISHED_JOBS_SNAPSHOT.generatedAt,
       ),
       sourceConfirmation: jobSourceConfirmation(job, PUBLISHED_JOBS_SNAPSHOT),
+      occupation: occupationRead(job),
+      postedPay: employerPostedPayRange(job),
     };
   });
   const events = getPublicEvents(today).map((event): PublishedEventRead => {

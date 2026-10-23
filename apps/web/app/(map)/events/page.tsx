@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
 import { EVENTS_SOURCE_GENERATED_AT } from "@/data/buffalo-events";
+import { getPublicEvents } from "@/events/publicIndex";
+import { summarizeTopics } from "@/events/topicPages";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   serializeJsonLd,
@@ -10,6 +12,7 @@ import {
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { PublicMapPage } from "@/map/PublicMapPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { todayIso } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
 
@@ -81,6 +84,16 @@ function itemListJsonLd() {
   return { "@context": "https://schema.org", "@graph": [itemList, dataset] };
 }
 
+/** This week first, then each topic that has upcoming events. */
+function eventBrowseLinks() {
+  return [
+    { href: "/events/this-week", label: "This week in Buffalo" },
+    ...summarizeTopics(getPublicEvents(), todayIso())
+      .filter((topic) => topic.count > 0)
+      .map((topic) => ({ href: topic.path, label: topic.heading })),
+  ];
+}
+
 export default async function EventsMapPage() {
   return (
     <>
@@ -92,6 +105,8 @@ export default async function EventsMapPage() {
       />
       <PublicMapPage
         field={await getPublicMapFieldProjectionWithPublishedSpaces()}
+        browseLabel="Browse Buffalo events by topic"
+        browseLinks={eventBrowseLinks()}
       />
     </>
   );

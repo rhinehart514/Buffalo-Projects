@@ -94,4 +94,30 @@ describe("public Job collection projections", () => {
       ),
     ).toBe(true);
   });
+
+  it("links town and field pages to indexable role pages", () => {
+    const now = getBuffaloNowProjection(SNAPSHOT_READ_DATE, SNAPSHOT_READ_ISO);
+    const roleCounts = new Map(
+      listJobCollectionSlugs("role", now).map((slug) => [
+        `/jobs/role/${slug}`,
+        getJobCollectionProjection("role", slug, now)!.data.jobs.length,
+      ]),
+    );
+    for (const [kind, slug] of [
+      ["location", "buffalo"],
+      ["sector", "healthcare"],
+    ] as const) {
+      const roles = getJobCollectionProjection(
+        kind,
+        slug,
+        now,
+      )?.data.relatedGroups.find((group) => group.title === "Roles");
+      expect(roles?.links.length).toBeGreaterThan(0);
+      expect(
+        roles?.links.every(
+          (link) => (roleCounts.get(link.href) ?? 0) >= 5 && link.count > 0,
+        ),
+      ).toBe(true);
+    }
+  });
 });

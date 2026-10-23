@@ -1,0 +1,375 @@
+import { parseLocalEventTiming, statesEndTime } from "./eventTiming";
+import type { EventRelevance, PublishedEvent } from "./schema";
+
+/**
+ * A small, curated set of event topics with real search demand ("tech events
+ * buffalo", "buffalo meetups", "career fair buffalo ny"). Source `type`
+ * strings are free text and too fragmented to page on, so each topic is a
+ * deterministic rule over the fields the source already gave us: Jev's
+ * relevance category first, then the type, then the host, and only then a few
+ * unambiguous title words. An event can belong to several topics.
+ *
+ * There is deliberately no "free events" topic: no event source publishes a
+ * price, and calling something free that is not is worse than leaving it out.
+ */
+export const EVENT_TOPIC_SLUGS = [
+  "tech",
+  "startups",
+  "networking",
+  "meetups",
+  "workshops",
+  "maker",
+  "careers",
+  "small-business",
+  "university-at-buffalo",
+] as const;
+
+export type EventTopicSlug = (typeof EVENT_TOPIC_SLUGS)[number];
+
+/** The fields a topic rule may read: what the organizer's source said. */
+export type EventTopicInput = Pick<
+  PublishedEvent,
+  "name" | "type" | "host" | "audience"
+> & { relevance?: Pick<EventRelevance, "category"> | undefined };
+
+export interface EventTopic {
+  readonly slug: EventTopicSlug;
+  /** Short chip label. */
+  readonly label: string;
+  /** Plural noun phrase for headings: "Tech & AI events". */
+  readonly heading: string;
+  /** Search-result title before the count: "Tech & AI Events in Buffalo". */
+  readonly searchTitle: string;
+  /** One sentence on what the page lists, shown under the heading. */
+  readonly summary: string;
+  readonly matches: (event: EventTopicInput) => boolean;
+}
+
+const has = (pattern: RegExp, value: string) => pattern.test(value);
+
+const TECH_TYPE =
+  /\b(?:developers?|dev|devops|tech|technology|technical|security|infosec|cyber\w*|hackathons?|hacking|coding|code|software|data|computing|game jam|ai)\b/iu;
+// Case-sensitive: "AI" the acronym, never the letters inside a word.
+const TECH_NAME_ACRONYM = /\b(?:AI|LLMs?|ML)\b/u;
+const TECH_NAME =
+  /\b(?:artificial intelligence|machine learning|python|javascript|rust|wordpress|hackathon|cybersecurity|infosec)\b/iu;
+
+const STARTUP_TYPE =
+  /\b(?:founders?|startups?|entrepreneur\w*|investors?|pitch|venture|incubat\w*|accelerator|demo day|innovation)\b/iu;
+
+const NETWORKING_TYPE =
+  /\b(?:networking|coffee meetup|happy hour|reception|mixer)\b/iu;
+const NETWORKING_NAME =
+  /\b(?:networking|mixer|happy hour|reception|open coffee)\b/iu;
+
+const MEETUP_TYPE = /\b(?:meetups?|meet-ups?|meetings?|hangouts?)\b/iu;
+const MEETUP_NAME = /\b(?:meetups?|hangouts?)\b/iu;
+
+const WORKSHOP_WORDS =
+  /\b(?:workshops?|class(?:es)?|certification|skillshop|bootcamp|training|course|webinar)\b/iu;
+
+// A source typed "startup support workshop" also lists its receptions and
+// investor matching sessions; the title wins when it says otherwise.
+const NOT_A_CLASS =
+  /\b(?:reception|celebration|connect|awards?|gala|party|forum)\b/iu;
+
+const MAKER_WORDS =
+  /\b(?:maker\w*|fabrication|3d print\w*|laser cut\w*|cricut|soldering|woodworking)\b/iu;
+
+const CAREER_TYPE =
+  /\b(?:careers?|hiring|job fair|recruit\w*|internships?|employer)\b/iu;
+const CAREER_NAME =
+  /\b(?:career fair|job fair|opportunity fair|industry day|career trek|careers?)\b/iu;
+
+const SMALL_BUSINESS_TYPE = /\bsmall business\b/iu;
+
+const UB_HOST = /^(?:university at buffalo|ub\b|ubhacking|suny buffalo)/iu;
+
+export const EVENT_TOPICS: readonly EventTopic[] = [
+  {
+    slug: "tech",
+    label: "Tech & AI",
+    heading: "Tech & AI events",
+    searchTitle: "Tech & AI Events in Buffalo",
+    summary:
+      "Developer meetups, AI talks and workshops, security groups, game development nights, and other technology events.",
+    matches: (event) =>
+      event.relevance?.category === "technology" ||
+      has(TECH_TYPE, event.type) ||
+      has(TECH_NAME_ACRONYM, event.name) ||
+      has(TECH_NAME, event.name),
+  },
+  {
+    slug: "startups",
+    label: "Startups",
+    heading: "Startup & founder events",
+    searchTitle: "Startup & Founder Events in Buffalo",
+    summary:
+      "Founder meetups, pitch competitions, investor forums, and programs for people starting companies.",
+    matches: (event) =>
+      event.relevance?.category === "startups" || has(STARTUP_TYPE, event.type),
+  },
+  {
+    slug: "networking",
+    label: "Networking",
+    heading: "Networking events",
+    searchTitle: "Networking Events in Buffalo, NY",
+    summary:
+      "Coffee meetups, receptions, and networking nights where Buffalo founders, builders, and professionals meet.",
+    matches: (event) =>
+      has(NETWORKING_TYPE, event.type) || has(NETWORKING_NAME, event.name),
+  },
+  {
+    slug: "meetups",
+    label: "Meetups",
+    heading: "Meetups",
+    searchTitle: "Buffalo Meetups",
+    summary:
+      "Recurring community meetups for developers, founders, game makers, and security practitioners.",
+    matches: (event) =>
+      has(MEETUP_TYPE, event.type) || has(MEETUP_NAME, event.name),
+  },
+  {
+    slug: "workshops",
+    label: "Workshops & classes",
+    heading: "Workshops & classes",
+    searchTitle: "Workshops & Classes in Buffalo",
+    summary:
+      "Hands-on classes, certification sessions, skill workshops, and webinars you can sign up for.",
+    matches: (event) =>
+      has(WORKSHOP_WORDS, event.name) ||
+      (has(WORKSHOP_WORDS, event.type) && !has(NOT_A_CLASS, event.name)),
+  },
+  {
+    slug: "maker",
+    label: "Maker",
+    heading: "Maker events",
+    searchTitle: "Maker Events & Classes in Buffalo",
+    summary:
+      "3D printer certifications, Cricut and fabrication classes, and other making events, many at public libraries.",
+    matches: (event) =>
+      event.relevance?.category === "making" ||
+      has(MAKER_WORDS, event.type) ||
+      has(MAKER_WORDS, event.name),
+  },
+  {
+    slug: "careers",
+    label: "Careers & job fairs",
+    heading: "Career fairs & career events",
+    searchTitle: "Career Fairs & Career Events in Buffalo",
+    summary:
+      "Job fairs, research and industry fairs, and career workshops for students and job seekers.",
+    matches: (event) =>
+      event.relevance?.category === "careers" ||
+      has(CAREER_TYPE, event.type) ||
+      has(CAREER_NAME, event.name),
+  },
+  {
+    slug: "small-business",
+    label: "Small business",
+    heading: "Small business events",
+    searchTitle: "Small Business Events in Buffalo",
+    summary:
+      "Legal clinics, advising sessions, and workshops for small business owners and entrepreneurs.",
+    matches: (event) =>
+      event.relevance?.category === "small-business" ||
+      has(SMALL_BUSINESS_TYPE, event.type),
+  },
+  {
+    slug: "university-at-buffalo",
+    label: "UB events",
+    heading: "University at Buffalo events",
+    searchTitle: "University at Buffalo (UB) Events",
+    summary:
+      "Public talks, workshops, fairs, and startup programs hosted by the University at Buffalo and its schools.",
+    matches: (event) => has(UB_HOST, event.host.trim()),
+  },
+];
+
+export function findEventTopic(slug: string): EventTopic | null {
+  return EVENT_TOPICS.find((topic) => topic.slug === slug) ?? null;
+}
+
+/** Every topic an event belongs to, in taxonomy order. */
+export function eventTopicsFor(event: EventTopicInput): EventTopic[] {
+  return EVENT_TOPICS.filter((topic) => topic.matches(event));
+}
+
+export function eventTopicPath(slug: EventTopicSlug): string {
+  return `/events/topic/${slug}`;
+}
+
+/** A topic or week page is worth indexing only with this many events. */
+export const MIN_INDEXABLE_TOPIC_EVENTS = 3;
+
+function addDays(isoDate: string, days: number): string {
+  const date = new Date(`${isoDate}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * The Monday-to-Sunday week containing `today`, a Buffalo calendar day
+ * (todayIso already resolves America/New_York).
+ */
+export function buffaloWeek(today: string): { start: string; end: string } {
+  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
+  const start = addDays(today, -((weekday + 6) % 7));
+  return { start, end: addDays(start, 6) };
+}
+
+/**
+ * Today and the six days after it. The "this week" page uses a rolling window
+ * so it never empties out on a Friday, when people search for the weekend.
+ */
+export function nextSevenDays(today: string): { start: string; end: string } {
+  return { start: today, end: addDays(today, 6) };
+}
+
+export type WeekBucket = "this-week" | "next-week" | "later";
+
+export const WEEK_BUCKET_LABELS: Record<WeekBucket, string> = {
+  "this-week": "This week",
+  "next-week": "Next week",
+  later: "Later",
+};
+
+export function weekBucket(date: string, today: string): WeekBucket {
+  const { end } = buffaloWeek(today);
+  if (date <= end) {
+    return "this-week";
+  }
+  return date <= addDays(end, 7) ? "next-week" : "later";
+}
+
+function clock(minutes: number): string {
+  const hour = Math.floor(minutes / 60) % 24;
+  const minute = minutes % 60;
+  const suffix = hour >= 12 ? "PM" : "AM";
+  return `${hour % 12 || 12}:${String(minute).padStart(2, "0")} ${suffix}`;
+}
+
+/**
+ * The published start time, with the end only when the host stated one;
+ * null when the source gave no time.
+ */
+export function eventTimeLabel(
+  dateOrCadence: string,
+  date: string,
+): string | null {
+  const timing = parseLocalEventTiming(dateOrCadence, date);
+  if (!timing || timing.startMinutes === null) {
+    return null;
+  }
+  const start = clock(timing.startMinutes);
+  return statesEndTime(dateOrCadence) && timing.endMinutes !== null
+    ? `${start} to ${clock(timing.endMinutes)}`
+    : start;
+}
+
+export interface DatedTopicEvent {
+  readonly event: PublishedEvent;
+  /** The occurrence this row lists. */
+  readonly date: string;
+}
+
+function occurrenceOnOrAfter(
+  event: PublishedEvent,
+  from: string,
+): string | null {
+  return (
+    event.occurrenceDates.find(
+      (date) =>
+        date >= from ||
+        (event.rangeEndDate !== null && event.rangeEndDate >= from),
+    ) ?? null
+  );
+}
+
+function byDateThenName(a: DatedTopicEvent, b: DatedTopicEvent): number {
+  return (
+    a.date.localeCompare(b.date) ||
+    a.event.name.localeCompare(b.event.name) ||
+    a.event.id.localeCompare(b.event.id)
+  );
+}
+
+/** Upcoming events in a topic, one row per event at its next occurrence. */
+export function upcomingTopicEvents(
+  topic: EventTopic,
+  events: readonly PublishedEvent[],
+  today: string,
+): DatedTopicEvent[] {
+  return events
+    .filter((event) => topic.matches(event))
+    .flatMap((event) => {
+      const date = occurrenceOnOrAfter(event, today);
+      return date ? [{ event, date }] : [];
+    })
+    .sort(byDateThenName);
+}
+
+/** Every public event with an occurrence from today through Sunday. */
+export function thisWeekEvents(
+  events: readonly PublishedEvent[],
+  today: string,
+): DatedTopicEvent[] {
+  const { end } = nextSevenDays(today);
+  return events
+    .flatMap((event) => {
+      const date = occurrenceOnOrAfter(event, today);
+      return date && date <= end ? [{ event, date }] : [];
+    })
+    .sort(byDateThenName);
+}
+
+export function groupByWeek(
+  rows: readonly DatedTopicEvent[],
+  today: string,
+): { bucket: WeekBucket; label: string; rows: DatedTopicEvent[] }[] {
+  const buckets: WeekBucket[] = ["this-week", "next-week", "later"];
+  return buckets
+    .map((bucket) => ({
+      bucket,
+      label: WEEK_BUCKET_LABELS[bucket],
+      rows: rows.filter((row) => weekBucket(row.date, today) === bucket),
+    }))
+    .filter((group) => group.rows.length > 0);
+}
+
+export interface TopicHost {
+  readonly organizationId: string;
+  readonly name: string;
+  readonly eventCount: number;
+}
+
+/** Hosts that post this kind of event, most listings first. */
+export function topicHosts(rows: readonly DatedTopicEvent[]): TopicHost[] {
+  const hosts = new Map<string, { name: string; eventCount: number }>();
+  for (const { event } of rows) {
+    const current = hosts.get(event.organization.id);
+    if (current) {
+      current.eventCount += 1;
+    } else {
+      hosts.set(event.organization.id, {
+        name: event.organization.name,
+        eventCount: 1,
+      });
+    }
+  }
+  return [...hosts.entries()]
+    .map(([organizationId, host]) => ({ organizationId, ...host }))
+    .sort(
+      (a, b) => b.eventCount - a.eventCount || a.name.localeCompare(b.name),
+    );
+}
+
+/** The newest source read among the listed events, for sitemap lastModified. */
+export function newestCheckedAt(
+  rows: readonly DatedTopicEvent[],
+): string | undefined {
+  return rows
+    .map((row) => row.event.checkedAt)
+    .sort()
+    .at(-1);
+}
