@@ -7,6 +7,7 @@ import styles from "./Spaces.module.css";
 
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
+import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
 const OPERATOR_SITE = OPEN_COHORT_INTEREST.operatorSite;
@@ -25,9 +26,22 @@ export const runtime = "nodejs";
 
 export default async function SpacesPage() {
   const spaces = await listPublicSpaceProjections();
+  const structuredData = collectionPageJsonLd({
+    url: `${SITE_URL}/spaces`,
+    name: "Spaces in Buffalo",
+    description: DESCRIPTION,
+    entries: spaces.map((space) => ({
+      name: space.displayName,
+      url: space.links.detail,
+    })),
+  });
 
   return (
     <article className={`${styles["page"]} bp-system`}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
       <header className={`${styles["frame"]} ${styles["hero"]}`}>
         <p className={styles["eyebrow"]}>Spaces · Beta</p>
         <h1 className={styles["title"]}>Spaces in Buffalo</h1>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
+import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { PUBLISHED_REPORTS } from "@/reports/published";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
@@ -13,7 +15,14 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/reports` },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [SITE_SHARE_IMAGE.url],
+  },
   openGraph: {
+    images: [SITE_SHARE_IMAGE],
     title: TITLE,
     description: DESCRIPTION,
     url: `${SITE_URL}/reports`,
@@ -24,8 +33,21 @@ export const metadata: Metadata = {
 };
 
 export default function ReportsPage() {
+  const structuredData = collectionPageJsonLd({
+    url: `${SITE_URL}/reports`,
+    name: "Buffalo jobs reports",
+    description: DESCRIPTION,
+    entries: PUBLISHED_REPORTS.map((report) => ({
+      name: report.title,
+      url: report.path,
+    })),
+  });
   return (
     <article className="bp-system mx-auto w-full max-w-[860px] px-5 py-16 sm:px-8 sm:py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
       <p className="text-sm text-[var(--bp-signal-ink)]">Reports</p>
       <h1 className="mt-4 text-[40px] font-semibold leading-[1] tracking-[-0.04em] text-[var(--bp-text)] sm:text-[54px]">
         Buffalo jobs reports

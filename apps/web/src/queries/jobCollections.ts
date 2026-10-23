@@ -64,13 +64,32 @@ function labelFor(kind: JobCollectionKind, job: BuffaloNowJob): string | null {
   if (kind === "location") {
     return job.city;
   }
-  return job.sector
-    ? job.sector
-        .split("_")
-        .map((part) => `${part.slice(0, 1).toUpperCase()}${part.slice(1)}`)
-        .join(" ")
-    : null;
+  if (!job.sector) {
+    return null;
+  }
+  const sector = job.sector;
+  return (
+    Object.entries(SECTOR_LABELS).find(([key]) => key === sector)?.[1] ??
+    sector
+      .split("_")
+      .map((part) => `${part.slice(0, 1).toUpperCase()}${part.slice(1)}`)
+      .join(" ")
+  );
 }
+
+// Page names for sector collections; the enum values read as two nouns
+// ("Finance Insurance") without them.
+const SECTOR_LABELS = {
+  public_service: "Government & Public Service",
+  arts_culture: "Arts & Culture",
+  nonprofit_community: "Nonprofit & Community",
+  finance_insurance: "Finance & Insurance",
+  construction_trades: "Construction & Skilled Trades",
+  energy_utilities: "Energy & Utilities",
+  logistics_transportation: "Logistics & Transportation",
+  retail_hospitality_food: "Retail, Hospitality & Food",
+  training_apprenticeship: "Training & Apprenticeships",
+} as const;
 
 function slugFromPath(path: string): string {
   return path.split("/").at(-1) ?? path;

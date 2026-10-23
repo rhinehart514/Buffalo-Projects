@@ -55,3 +55,39 @@ export const WESTERN_NEW_YORK = {
     addressCountry: "US",
   },
 } as const;
+
+export interface CollectionEntry {
+  readonly name: string;
+  /** Absolute URL, or a site path such as "/reports/x". */
+  readonly url: string;
+}
+
+/** A schema.org CollectionPage listing what the page links to, in page order. */
+export function collectionPageJsonLd(page: {
+  readonly url: string;
+  readonly name: string;
+  readonly description: string;
+  readonly entries: readonly CollectionEntry[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${page.url}#webpage`,
+    url: page.url,
+    name: page.name,
+    description: page.description,
+    inLanguage: "en-US",
+    isPartOf: { "@id": "https://buffaloprojects.com/#website" },
+    publisher: BUFFALO_PROJECTS_ORGANIZATION,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: page.entries.length,
+      itemListElement: page.entries.slice(0, 100).map((entry, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: entry.name,
+        url: new URL(entry.url, "https://buffaloprojects.com").href,
+      })),
+    },
+  };
+}

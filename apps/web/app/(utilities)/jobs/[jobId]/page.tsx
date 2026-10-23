@@ -41,6 +41,7 @@ import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { metaDescription } from "@/lib/searchSnippet";
+import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
 import {
   organizationEntityId,
@@ -164,6 +165,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: url },
     robots: { index: isIndexableJobPage(composed.record), follow: true },
     openGraph: {
+      images: [SITE_SHARE_IMAGE],
       title,
       description,
       url,
@@ -171,7 +173,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "website",
       locale: "en_US",
     },
-    twitter: { card: "summary", title, description },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [SITE_SHARE_IMAGE.url],
+    },
   };
 }
 

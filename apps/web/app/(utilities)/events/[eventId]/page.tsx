@@ -17,6 +17,8 @@ import { eventDateRange } from "@/events/eventTiming";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
+import { metaDescription } from "@/lib/searchSnippet";
+import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   organizationEntityId,
   organizationPageUrl,
@@ -38,7 +40,9 @@ function eventDescription(
   view: NonNullable<ReturnType<typeof findComposedEvent>>["view"],
 ) {
   const venue = eventVenueLabel(view.venue, view.name);
-  return `${view.name}, hosted by ${view.host}. ${view.dateOrCadence}.${venue ? ` ${venue}.` : ""} Check the credited organizer source for final details.`;
+  return metaDescription(
+    `${view.name}, hosted by ${view.host}. ${readableSchedule(view.dateOrCadence)}.${venue ? ` ${venue}.` : ""} Details and registration at the organizer's source.`,
+  );
 }
 
 /** "Hosted at X." for a place, "Online." for virtual, nothing when unknown. */
@@ -131,13 +135,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "Buffalo Projects",
       type: "website",
       locale: "en_US",
-      images: view.imagePath ? [view.imagePath] : undefined,
+      images: view.imagePath ? [view.imagePath] : [SITE_SHARE_IMAGE],
     },
     twitter: {
-      card: view.imagePath ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title,
       description,
-      images: view.imagePath ? [view.imagePath] : undefined,
+      images: view.imagePath ? [view.imagePath] : [SITE_SHARE_IMAGE.url],
     },
   };
 }

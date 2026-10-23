@@ -17,6 +17,7 @@ import {
 import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
 import { curateProjects } from "@/lib/curation";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { metaDescription } from "@/lib/searchSnippet";
 import { resolveRetiredHandle } from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 
@@ -58,7 +59,11 @@ export function createBuilderProofPage(
     const { builder } = projection;
 
     const displayName = formatDisplayName(builder.name);
-    const description = builder.oneLiner || undefined;
+    const description = metaDescription(
+      builder.oneLiner ||
+        builder.bio ||
+        `${displayName}'s projects and work, published on Buffalo Projects.`,
+    );
 
     const siteUrl = getSiteUrl();
     const profileUrl = projection.profileUrl;
@@ -77,6 +82,9 @@ export function createBuilderProofPage(
       title: displayName,
       description,
       alternates: {
+        ...(projection.cacheScope === "private"
+          ? undefined
+          : { canonical: profileUrl }),
         types: {
           "application/json": projection.jsonUrl,
         },

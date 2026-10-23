@@ -5,6 +5,7 @@ import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
   getJobCollection,
   jobCollectionMetadata,
+  topEmployers,
 } from "../../_lib/collections";
 
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -34,19 +35,6 @@ function placeName(projection: JobCollectionProjection): string {
   return jobs.length > 0 && inNewYork / jobs.length >= 0.9
     ? `${collection.label}, NY`
     : collection.label;
-}
-
-function topEmployers(projection: JobCollectionProjection): string[] {
-  const counts = new Map<string, number>();
-  for (const job of projection.data.jobs) {
-    counts.set(job.employer, (counts.get(job.employer) ?? 0) + 1);
-  }
-  return [...counts.entries()]
-    .sort(
-      (left, right) => right[1] - left[1] || left[0].localeCompare(right[0]),
-    )
-    .slice(0, 3)
-    .map(([employer]) => employer);
 }
 
 /** States the schedule split from each source's employment type, never a guess. */

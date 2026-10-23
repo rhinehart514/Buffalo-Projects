@@ -5,6 +5,7 @@ import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
   getJobCollection,
   jobCollectionMetadata,
+  topEmployers,
 } from "../../_lib/collections";
 
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -31,7 +32,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const collection = projection.data.collection;
   const label = collection.label;
   const title = `${label === "Technology" ? "Tech" : label} Jobs in Buffalo & WNY`;
-  const description = `Browse ${projection.data.jobs.length} current ${label.toLowerCase()} opening${projection.data.jobs.length === 1 ? "" : "s"} across Buffalo and WNY.`;
+  const count = projection.data.jobs.length;
+  const employers = topEmployers(projection);
+  const description = `${count.toLocaleString("en-US")} current ${label.toLowerCase()} opening${count === 1 ? "" : "s"} across Buffalo and WNY${
+    employers.length === 1
+      ? `, all from ${employers[0]}`
+      : employers.length > 1
+        ? ` from ${projection.data.facts.employers} employers, including ${employers.join(", ")}`
+        : ""
+  }. Apply through each original listing.`;
   return jobCollectionMetadata(projection, title, description);
 }
 
