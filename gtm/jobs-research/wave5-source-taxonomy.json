@@ -1161,7 +1161,11 @@
         "civil-service-job"
       ],
       "geographyScope": [
+        "Erie County",
         "Niagara County",
+        "Chautauqua County",
+        "Cattaraugus County",
+        "Orleans County",
         "New York State / multi-region"
       ],
       "automationReadiness": "automatic",
@@ -2396,6 +2400,63 @@
       ],
       "automationReadiness": "automatic",
       "priority": "P0"
+    },
+    {
+      "sourceId": "western-new-york-school-districts-recruitfront-job-board",
+      "organization": "Western New York school districts (RecruitFront)",
+      "sourceTier": "official-public",
+      "sectors": [
+        "education"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County",
+        "Niagara County",
+        "Chautauqua County",
+        "Cattaraugus County",
+        "Orleans County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P0"
+    },
+    {
+      "sourceId": "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm",
+      "organization": "General Motors (Tonawanda Propulsion and Lockport)",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "Niagara County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "calspan-careers-calspan-icims-com",
+      "organization": "Calspan",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "Niagara County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
     }
   ],
   "coverage": {

@@ -55,6 +55,8 @@ const SUPPORTED_P0_ADAPTERS = new Set([
   "icims-portal",
   "icims-career-site",
   "findly-search-api",
+  "statejobsny-vacancy-table",
+  "recruitfront-board",
   "talentbrew-jsonld",
   "icims-jsonld",
   "paylocity-detail-jsonld",
@@ -575,6 +577,48 @@ const findlyParts = (record, url, label) => {
   return parts;
 };
 
+const stateJobsNyParts = (record, url, label) => {
+  const parsed = new URL(url);
+  if (
+    parsed.hostname !== "statejobs.ny.gov" ||
+    parsed.pathname !== "/public/vacancyTable.cfm"
+  ) {
+    fail(`${label} is not the StateJobsNY public vacancy table: ${url}`);
+  }
+  const regions = Object.keys(record.listingEndpoint.query ?? {})
+    .map((key) => /^region(\d+)$/.exec(key)?.[1])
+    .filter(Boolean);
+  if (regions.length === 0) fail(`${label} query names no region`);
+  const counties = assertArray(record.counties, `${label} counties`).map(
+    (county) => requireString(county, `${label} counties[]`),
+  );
+  if (counties.length === 0) fail(`${label} counties is empty`);
+  return { regions, counties };
+};
+
+const recruitFrontParts = (record, url, label) => {
+  const parsed = new URL(url);
+  if (
+    !parsed.hostname.endsWith(".recruitfront.com") ||
+    parsed.pathname !== "/JobBoard"
+  ) {
+    fail(`${label} is not a RecruitFront /JobBoard page: ${url}`);
+  }
+  const tenants = assertArray(
+    record.recruitFrontTenants,
+    `${label} recruitFrontTenants`,
+  ).map((tenant) => {
+    const value = requireString(tenant, `${label} recruitFrontTenants[]`);
+    if (!/^[a-z0-9-]+$/.test(value)) {
+      fail(`${label} recruitFrontTenants has an invalid subdomain: ${value}`);
+    }
+    return value;
+  });
+  if (tenants.length === 0) fail(`${label} recruitFrontTenants is empty`);
+  assertUnique(tenants, `${label} RecruitFront tenant`);
+  return { boardUrl: parsed.origin, tenants };
+};
+
 /**
  * Tenants that name locations after their own buildings or stores: the
  * address each name stands for, so WNY scope and JobPosting addresses hold.
@@ -630,6 +674,21 @@ const sourceMetadata = (canonicalSource, mapping) => {
   };
 };
 
+/** Names an employer's own pages use for it ("Calspan LLC" for Calspan). */
+const organizationAliasesFor = (canonicalSource) => {
+  if (canonicalSource.organizationAliases === undefined) return {};
+  const aliases = assertArray(
+    canonicalSource.organizationAliases,
+    `canonical source ${canonicalSource.id} organizationAliases`,
+  ).map((alias) =>
+    requireString(
+      alias,
+      `canonical source ${canonicalSource.id} organizationAliases[]`,
+    ),
+  );
+  return aliases.length > 0 ? { organizationAliases: aliases } : {};
+};
+
 const baseConfig = (canonicalSource, mapping) => {
   const metadata = sourceMetadata(canonicalSource, mapping);
   return {
@@ -646,6 +705,7 @@ const baseConfig = (canonicalSource, mapping) => {
       verifiedAt: metadata.verifiedAt,
     },
     organization: metadata.organization,
+    ...organizationAliasesFor(canonicalSource),
     sourceUrl: metadata.sourceUrl,
     sourceTier: metadata.sourceTier,
     sector: metadata.sector,
@@ -806,6 +866,26 @@ const supportedConfig = (record, canonicalSource, mapping) => {
       ...findlyParts(record, listing.url, `P0 ${record.sourceId}`),
       pageSize: 100,
       maxPages: MAX_PAGES,
+      pagination,
+    };
+  }
+
+  if (adapter === "statejobsny-vacancy-table") {
+    return {
+      adapter,
+      ...base,
+      ...stateJobsNyParts(record, listing.url, `P0 ${record.sourceId}`),
+      maxJobs: MAX_JOBS,
+      pagination,
+    };
+  }
+
+  if (adapter === "recruitfront-board") {
+    return {
+      adapter,
+      ...base,
+      ...recruitFrontParts(record, listing.url, `P0 ${record.sourceId}`),
+      maxJobs: MAX_JOBS,
       pagination,
     };
   }
@@ -987,6 +1067,8 @@ import type {
   JsonLdCollectorConfig,
   LeverCollectorConfig,
   PeopleAdminAtomCollectorConfig,
+  RecruitFrontCollectorConfig,
+  StateJobsNyCollectorConfig,
   SuccessFactorsRssCollectorConfig,
   UkgRecruitingCollectorConfig,
   WordPressRestCollectorConfig,
@@ -1041,6 +1123,16 @@ export type RuntimeCollectorConfig =
     })
   | (FindlyCollectorConfig & {
       adapter: "findly-search-api";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (StateJobsNyCollectorConfig & {
+      adapter: "statejobsny-vacancy-table";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (RecruitFrontCollectorConfig & {
+      adapter: "recruitfront-board";
       canonicalSourceId: string;
       pagination: { type: string; parameters: readonly string[] };
     })

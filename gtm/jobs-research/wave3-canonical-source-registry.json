@@ -2030,17 +2030,17 @@
     {
       "id": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
       "organization": "New York State civil-service employers — Region 5",
-      "sourceUrl": "https://statejobs.ny.gov/employees/vacancyTable.cfm?AgID=&JurisClassID=&Keywords=&SalMin=&employmentType=&grade=&maxDate=&minDate=&region5=5&searchResults=Yes&title=",
+      "sourceUrl": "https://statejobs.ny.gov/public/vacancyTable.cfm?searchResults=Yes&region5=5",
       "sourceType": "state_civil_service_jobs",
       "category": [
         "public-sector",
         "state_civil_service_jobs"
       ],
       "geography": [
-        "NYS Region 5 / Western New York counties, including Erie and Niagara"
+        "NYS Region 5 / Western New York: Erie, Niagara, Chautauqua, Cattaraugus, Allegany, Wyoming, Genesee and Orleans counties"
       ],
-      "platform": "StateJobsNY HTML vacancy table and vacancyDetailsView pages",
-      "activeListingCount": null,
+      "platform": "StateJobsNY public vacancy table (statejobs.ny.gov/public) and vacancyDetailsView pages",
+      "activeListingCount": 142,
       "representativeOpenings": [
         {
           "title": "Dental Hygienist (NY HELPS), Buffalo Psychiatric Center, P27593",
@@ -2065,11 +2065,14 @@
         }
       ],
       "imageCandidate": null,
-      "verifiedAt": "2026-08-10",
-      "automationApproach": "Parse StateJobsNY vacancy table rows and follow vacancyDetailsView.cfm?id={id} pages; retain item ID, agency, county, grade, and deadline.",
-      "robotsTermsUncertainty": "The table does not expose a single reliable current-count field and its crawl can include past-deadline rows. The examples have future deadlines on verification date; check the detail page immediately before display.",
+      "verifiedAt": "2026-10-23",
+      "automationApproach": "Read the public vacancy table filtered to region 5 (Western New York; every row in one HTML page, paging is client-side), keep rows whose County is one of the eight WNY counties, then read each vacancyDetailsView.cfm?id={id} page for agency, title, salary range, employment/appointment type, jurisdictional class, address, duties and qualifications. The contact tab is not read.",
+      "robotsTermsUncertainty": "statejobs.ny.gov serves no robots.txt (HTTP 404) and its accuracy/privacy pages state no restriction on automated reading; read sequentially with the collector User-Agent. 142 region-5 vacancies on 2026-10-23 across 23 agencies and all eight counties.",
       "sourceTier": "official-public",
-      "feedRelation": "Standalone canonical feed."
+      "feedRelation": "Standalone canonical feed.",
+      "mergedSourceUrls": [
+        "https://statejobs.ny.gov/employees/vacancyTable.cfm?AgID=&JurisClassID=&Keywords=&SalMin=&employmentType=&grade=&maxDate=&minDate=&region5=5&searchResults=Yes&title="
+      ]
     },
     {
       "id": "buffalo-psychiatric-center-nys-office-of-mental-health-statejobs-ny-gov-public-vacancytable-cfm",
@@ -4659,6 +4662,89 @@
       "robotsTermsUncertainty": "careers.ctg.com robots.txt allows all with crawl-delay 5; a run makes one request. The iCIMS portal usjobs-ctg.icims.com disallows all crawling and is never read. Most roles are W2 contract placements at CTG clients.",
       "sourceTier": "canonical-employer",
       "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "western-new-york-school-districts-recruitfront-job-board",
+      "organization": "Western New York school districts (RecruitFront)",
+      "sourceUrl": "https://e1boces.recruitfront.com/JobBoard",
+      "sourceType": "public school district and BOCES applicant system",
+      "category": [
+        "public-sector",
+        "education-nonprofit"
+      ],
+      "geography": [
+        "Western New York school districts and BOCES in Erie, Niagara, Chautauqua, Cattaraugus, Allegany, Wyoming, Genesee and Orleans counties"
+      ],
+      "platform": "RecruitFront shared JobBoard (all New York RecruitFront tenants) plus per-posting JobPosting JSON-LD",
+      "activeListingCount": null,
+      "representativeOpenings": [
+        {
+          "title": "Cook FT - Kenmore West High School",
+          "url": "https://ktufsd.recruitfront.com/JobPosting?JID=92075",
+          "pay": "Starting $16.50/hr-commensurate with experience",
+          "location": "Buffalo, NY 14223",
+          "deadline": "2026-11-05"
+        }
+      ],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-23",
+      "automationApproach": "Read one tenant's /JobBoard (a single server-rendered table of every RecruitFront posting in New York: district, JobPosting?JID link, job number, pay scale, zip), keep the configured WNY tenant subdomains, and read each posting page's schema.org JobPosting JSON-LD (title, district, address, datePosted, validThrough). Postings a multi-county BOCES places outside WNY are dropped.",
+      "robotsTermsUncertainty": "RecruitFront robots.txt disallows only LinkedInBot, IndeedJobBot and two named crawlers; the board and posting pages are public. WNY tenants verified 2026-10-23: Albion, Alfred-Almond, Amherst, Batavia, Cleveland Hill, Erie 1 BOCES, Erie 2-Chautauqua-Cattaraugus BOCES, Genesee Valley BOCES (Genesee/Wyoming sites only), Kendall, Kenmore-Tonawanda, Le Roy, Pavilion, Perry, Pine Valley, Springville-Griffith, Sweet Home, West Seneca, West Valley.",
+      "sourceTier": "official-public",
+      "feedRelation": "Supersedes the per-district RecruitFront registry entries for collection; those remain as research records."
+    },
+    {
+      "id": "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm",
+      "organization": "General Motors (Tonawanda Propulsion and Lockport)",
+      "sourceUrl": "https://generalmotors.wd5.myworkdayjobs.com/Careers_GM",
+      "sourceType": "automotive manufacturing",
+      "category": [
+        "trades-manufacturing"
+      ],
+      "geography": [
+        "Tonawanda (Buffalo) and Lockport, Erie and Niagara counties"
+      ],
+      "platform": "Workday (generalmotors.wd5.myworkdayjobs.com, board Careers_GM)",
+      "activeListingCount": 11,
+      "representativeOpenings": [
+        {
+          "title": "Mechanical Journeyperson (Pipefitter) - Tonawanda",
+          "url": "https://generalmotors.wd5.myworkdayjobs.com/Careers_GM",
+          "pay": null,
+          "location": "Buffalo, New York, United States of America",
+          "deadline": null
+        }
+      ],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-23",
+      "automationApproach": "Workday CXS search on the Careers_GM board with the location facets 'Buffalo, New York' (Tonawanda Propulsion) and 'Lockport, New York'; 11 postings on 2026-10-23 including skilled-trades journeyperson roles.",
+      "robotsTermsUncertainty": "robots.txt allows /Careers_GM/ and disallows only /refreshFacet/. search-careers.gm.com is behind a Cloudflare challenge and is not read.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "calspan-careers-calspan-icims-com",
+      "organization": "Calspan",
+      "sourceUrl": "https://careers-calspan.icims.com/",
+      "sourceType": "aerospace and transportation testing",
+      "category": [
+        "trades-manufacturing"
+      ],
+      "geography": [
+        "Buffalo/Cheektowaga and Niagara Falls, Erie and Niagara counties"
+      ],
+      "platform": "iCIMS (careers-calspan.icims.com)",
+      "activeListingCount": 28,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-23",
+      "automationApproach": "Read the portal's /sitemap.xml (every open /jobs/{id}/{slug}/job page), then each page's JobPosting JSON-LD via ?in_iframe=1. Postings at Calspan sites outside WNY are dropped by the coverage rule.",
+      "robotsTermsUncertainty": "robots.txt publishes the sitemap and disallows only referral/login/candidate paths.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed.",
+      "organizationAliases": [
+        "Calspan LLC"
+      ]
     }
   ]
 }

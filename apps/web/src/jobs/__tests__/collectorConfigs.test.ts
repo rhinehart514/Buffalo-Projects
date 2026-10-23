@@ -113,4 +113,63 @@ describe("runtime job collector selection", () => {
       );
     }
   });
+
+  it("reads StateJobsNY's Western New York region and keeps its eight counties", () => {
+    const state = automatedConfig(
+      "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+    );
+    expect(state).toMatchObject({
+      adapter: "statejobsny-vacancy-table",
+      regions: ["5"],
+      sector: "public_service",
+      opportunityKind: "civil_service_job",
+    });
+    expect(
+      state.adapter === "statejobsny-vacancy-table" && state.counties,
+    ).toEqual([
+      "Erie",
+      "Niagara",
+      "Chautauqua",
+      "Cattaraugus",
+      "Allegany",
+      "Wyoming",
+      "Genesee",
+      "Orleans",
+    ]);
+  });
+
+  it("reads the shared RecruitFront board for Western New York districts only", () => {
+    const schools = automatedConfig(
+      "western-new-york-school-districts-recruitfront-job-board",
+    );
+    expect(schools).toMatchObject({
+      adapter: "recruitfront-board",
+      boardUrl: "https://e1boces.recruitfront.com",
+      sector: "education",
+    });
+    const tenants =
+      schools.adapter === "recruitfront-board" ? schools.tenants : [];
+    expect(tenants).toContain("ktufsd");
+    expect(tenants).toContain("e2ccb");
+    // Capital Region and Rochester-area districts share the board.
+    expect(tenants).not.toContain("shenschools");
+    expect(tenants).not.toContain("geneseocsd");
+  });
+
+  it("reads GM's board through its Buffalo and Lockport facets", () => {
+    const gm = workdayConfig(
+      "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm",
+    );
+    expect(gm).toMatchObject({
+      host: "https://generalmotors.wd5.myworkdayjobs.com",
+      tenant: "generalmotors",
+      board: "Careers_GM",
+      appliedFacets: {
+        locations: [
+          "5e70e1905c63013cbc667506b71f6914",
+          "899fdb5109a8014dc08020afb61fd238",
+        ],
+      },
+    });
+  });
 });

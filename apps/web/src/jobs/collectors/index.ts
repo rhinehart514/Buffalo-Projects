@@ -7,6 +7,8 @@ export * from "./jsonld";
 export * from "./linkedDescription";
 export * from "./lever";
 export * from "./peopleadmin";
+export * from "./recruitfront";
+export * from "./statejobsny";
 export * from "./successfactors";
 export * from "./types";
 export * from "./ukg";

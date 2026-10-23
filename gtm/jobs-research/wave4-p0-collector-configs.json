@@ -16,7 +16,7 @@
   ],
   "selection": {
     "p0Target": 35,
-    "p0Count": 46,
+    "p0Count": 47,
     "sectorCounts": {"trades-manufacturing": 14, "private-services": 17, "education-nonprofit": 6, "healthcare": 7, "public-sector": 2},
     "selectionRule": "Prefer a tested HTTP 200 listing or detail feed, an observable active inventory, a stable external identifier, and a canonical application route. Static apprenticeship/training sources are included only when their official page has dated/open enrollment evidence and are typed separately from ordinary jobs.",
     "excludedRule": "403/WAF, browser/session-only shells, untested hidden APIs, PDF/contact-only notices, and standing program pages without a current intake are listed under excludedFromP0 rather than represented as automated P0 feeds."
@@ -532,40 +532,68 @@
       "testResult": "HTTP 200 general/adjunct POSTs and detail; J0002960-style requisition, pay, locations, and 2026-08-16 closing date observed."
     },
     {
-      "sourceId": "education-erie1-boces",
-      "sourceFile": "gtm/jobs-research/wave1-education-nonprofit.json",
+      "sourceId": "education-recruitfront-wny",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
       "sector": "education-nonprofit",
-      "organization": "Erie 1 BOCES",
-      "priorityReason": "RecruitFront index/category/detail all tested HTTP 200 with 28 active-looking roles, numeric JIDs, and pay scales.",
-      "sourceUrl": "https://e1boces.recruitfront.com/JobOpportunities",
-      "platformAdapter": "recruitfront-html",
-      "listingEndpoint": {"url": "https://e1boces.recruitfront.com/JobOpportunities", "method": "GET", "headers": {"Accept": "text/html"}, "query": {}, "body": null},
-      "detailEndpoint": {"method": "GET", "urlTemplate": "https://e1boces.recruitfront.com/JobPosting.aspx?JID={numericJobId}", "headers": {"Accept": "text/html"}},
-      "pagination": {"type": "category-enumeration", "parameters": ["CID category links"], "stop": "all server-rendered category rows"},
-      "stableExternalIdField": "numeric JID; employer job number secondary",
-      "fieldMappings": {"title": "category table/detail title", "employer": "constant Erie 1 BOCES", "location": "Location/education center", "pay": "Pay Scale", "date": "Posting date when displayed", "deadline": "closing/application date", "applicationUrl": "JobPosting.aspx?JID={jid}"},
-      "imageCandidateStrategy": {"order": ["og:image", "E1 BOCES logo/favicon"], "fallbackUrl": "https://resources.finalsite.net/images/v1736173378/e1borg/lv3bhys6pbbwkur0254o/favicon.ico", "imageSourceUrl": "https://e1boces.recruitfront.com/JobOpportunities", "uncertainty": "Favicon is an employer mark rather than facility photography."},
-      "expectedCountOrRange": "28 observed opportunities",
-      "testedAt": "2026-08-10",
-      "testResult": "HTTP 200 index, CID=15215 category, and JID=86805 detail; JID, job code, title, location, and $17.50/hour scale observed."
-    },
-    {
-      "sourceId": "education-erie2-boces",
-      "sourceFile": "gtm/jobs-research/wave1-education-nonprofit.json",
-      "sector": "education-nonprofit",
-      "organization": "Erie 2-Chautauqua-Cattaraugus BOCES",
-      "priorityReason": "RecruitFront index/category/detail all tested HTTP 200 with 43 roles, stable JIDs, Fredonia location and pay fields.",
-      "sourceUrl": "https://e2ccb.recruitfront.com/JobOpportunities",
-      "platformAdapter": "recruitfront-html",
-      "listingEndpoint": {"url": "https://e2ccb.recruitfront.com/JobOpportunities", "method": "GET", "headers": {"Accept": "text/html"}, "query": {}, "body": null},
-      "detailEndpoint": {"method": "GET", "urlTemplate": "https://e2ccb.recruitfront.com/JobPosting.aspx?JID={numericJobId}", "headers": {"Accept": "text/html"}},
-      "pagination": {"type": "category-enumeration", "parameters": ["CID category links"], "stop": "all server-rendered category rows"},
-      "stableExternalIdField": "numeric JID; employer job code secondary",
-      "fieldMappings": {"title": "category row/detail title", "employer": "constant Erie 2-Chautauqua-Cattaraugus BOCES", "location": "Site/location", "pay": "Pay Scale", "date": "Posting date", "deadline": "application review/closing date with type preserved", "applicationUrl": "JobPosting.aspx?JID={jid}"},
-      "imageCandidateStrategy": {"order": ["og:image", "E2CCB official logo"], "fallbackUrl": "https://www.e2ccb.org/wp-content/uploads/2024/09/cropped-E2CCB-Flat-Social-Logo-192x192.png", "imageSourceUrl": "https://e2ccb.recruitfront.com/JobOpportunities", "uncertainty": "Branding does not identify individual education centers; use posting location."},
-      "expectedCountOrRange": "43 observed opportunities",
-      "testedAt": "2026-08-10",
-      "testResult": "HTTP 200 index, CID=27518 category, and JID=88184 detail; title, Fredonia location, $20.49/hour scale, and review date observed."
+      "organization": "Western New York school districts (RecruitFront)",
+      "priorityReason": "One RecruitFront board read covers 18 WNY public school districts and BOCES (Erie 1 BOCES/WNYRIC, Erie 2-Chautauqua-Cattaraugus BOCES, Ken-Ton, West Seneca, Sweet Home, Batavia and others): teachers, aides, cooks, bus drivers, custodians and IT.",
+      "sourceUrl": "https://e1boces.recruitfront.com/JobBoard",
+      "platformAdapter": "recruitfront-board",
+      "listingEndpoint": {
+        "url": "https://e1boces.recruitfront.com/JobBoard",
+        "method": "GET",
+        "headers": {
+          "Accept": "text/html"
+        },
+        "query": null,
+        "body": null
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://{tenant}.recruitfront.com/JobPosting?JID={jid}",
+        "headers": {
+          "Accept": "text/html"
+        }
+      },
+      "pagination": {
+        "type": "single-page-table",
+        "parameters": [],
+        "stop": "every New York RecruitFront posting is in one HTML table"
+      },
+      "recruitFrontTenants": [
+        "albioncsd",
+        "aacsapps",
+        "amherstschools",
+        "bataviacsd",
+        "clevehill",
+        "e1boces",
+        "e2ccb",
+        "gvboces",
+        "kendallcsd",
+        "ktufsd",
+        "leroy",
+        "pavilioncsd",
+        "perrycsd",
+        "pval",
+        "springvillegi",
+        "sweethomeschools",
+        "wscschools",
+        "wvalley"
+      ],
+      "stableExternalIdField": "numeric JID",
+      "fieldMappings": {
+        "title": "JSON-LD title",
+        "employer": "JSON-LD hiringOrganization.name (the district)",
+        "location": "JSON-LD jobLocation.address",
+        "pay": "JSON-LD baseSalary, else the board's Pay Scale cell when it states a dollar amount",
+        "date": "JSON-LD datePosted",
+        "deadline": "JSON-LD validThrough (the page's Application Deadline)",
+        "applicationUrl": "https://{tenant}.recruitfront.com/JobPosting?JID={jid}",
+        "description": "JSON-LD description (HTML)"
+      },
+      "expectedCountOrRange": "About 150 WNY postings among 1,957 statewide on 2026-10-23",
+      "testedAt": "2026-10-23",
+      "testResult": "HTTP 200 663 KB board table (#MainContent_g); posting pages carry one JobPosting JSON-LD with address and validThrough."
     },
     {
       "sourceId": "healthcare-roswell-park",
@@ -834,19 +862,58 @@
       "sourceId": "public-nys-statejobs-region5",
       "sourceFile": "gtm/jobs-research/wave1-public-sector.json",
       "sector": "public-sector",
-      "organization": "New York State civil-service employers - Region 5",
-      "priorityReason": "Official StateJobsNY region query is a tested static vacancy table with numeric IDs, deadlines, agencies, counties, grades, and titles.",
-      "sourceUrl": "https://statejobs.ny.gov/employees/vacancyTable.cfm?AgID=&JurisClassID=&Keywords=&SalMin=&employmentType=&grade=&maxDate=&minDate=&region5=5&searchResults=Yes&title=",
-      "platformAdapter": "statejobs-html",
-      "listingEndpoint": {"url": "https://statejobs.ny.gov/employees/vacancyTable.cfm", "method": "GET", "headers": {"Accept": "text/html"}, "query": {"AgID": "", "JurisClassID": "", "Keywords": "", "SalMin": "", "employmentType": "", "grade": "", "maxDate": "", "minDate": "", "region5": 5, "searchResults": "Yes", "title": ""}, "body": null},
-      "detailEndpoint": {"method": "GET", "urlTemplate": "https://statejobs.ny.gov/employees/vacancyDetailsView.cfm?id={vacancyId}", "headers": {"Accept": "text/html"}},
-      "pagination": {"type": "query-filter-table", "parameters": ["AgID", "JurisClassID", "Keywords", "SalMin", "employmentType", "grade", "maxDate", "minDate", "region5", "title"], "stop": "all visible rows; no stable total exposed"},
-      "stableExternalIdField": "vacancy ID/item number",
-      "fieldMappings": {"title": "table/detail Title", "employer": "Agency", "location": "County and detail location", "pay": "Grade/detail salary schedule", "date": "Posted", "deadline": "Deadline and fixed/continuous wording", "applicationUrl": "vacancyDetailsView.cfm?id={vacancyId}"},
-      "imageCandidateStrategy": {"order": ["og:image", "NY.gov logo"], "fallbackUrl": null, "imageSourceUrl": "https://statejobs.ny.gov/employees/vacancyTable.cfm", "uncertainty": "Wave2 observed no stable image URL for the table; leave candidate null until official page extraction yields one."},
-      "expectedCountOrRange": "Region 5 table count volatile; visible rows enumerated each run",
-      "testedAt": "2026-08-10",
-      "testResult": "HTTP 200 table/detail; 220469/220139-style IDs and Posted, Deadline, Agency, County, Grade, Title fields observed."
+      "organization": "New York State civil-service employers — Region 5",
+      "priorityReason": "One official StateJobsNY read covers every New York State agency and state-operated SUNY campus hiring in the eight WNY counties (142 vacancies across 23 agencies on 2026-10-23: OPWDD, DOT, OMH, UB, OASAS, OGS, the Batavia Veterans Home, DOCCS, Parks and others), with stated salary ranges and civil-service details.",
+      "sourceUrl": "https://statejobs.ny.gov/public/vacancyTable.cfm?searchResults=Yes&region5=5",
+      "platformAdapter": "statejobsny-vacancy-table",
+      "listingEndpoint": {
+        "url": "https://statejobs.ny.gov/public/vacancyTable.cfm",
+        "method": "GET",
+        "headers": {
+          "Accept": "text/html"
+        },
+        "query": {
+          "searchResults": "Yes",
+          "region5": "5"
+        },
+        "body": null
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://statejobs.ny.gov/public/vacancyDetailsView.cfm?id={vacancyId}",
+        "headers": {
+          "Accept": "text/html"
+        }
+      },
+      "pagination": {
+        "type": "single-page-table",
+        "parameters": [],
+        "stop": "every row is in one HTML page; DataTables pages client-side"
+      },
+      "counties": [
+        "Erie",
+        "Niagara",
+        "Chautauqua",
+        "Cattaraugus",
+        "Allegany",
+        "Wyoming",
+        "Genesee",
+        "Orleans"
+      ],
+      "stableExternalIdField": "numeric vacancy ID",
+      "fieldMappings": {
+        "title": "detail Title",
+        "employer": "detail Agency, reworded ('Mental Health, Office of' -> 'NYS Office of Mental Health')",
+        "location": "detail Street Address/City/State/Zip; County when City is TBD",
+        "pay": "detail Salary Range ('From $X to $Y Annually|Hourly')",
+        "date": "Date Posted",
+        "deadline": "Applications Due",
+        "applicationUrl": "vacancyDetailsView.cfm?id={vacancyId}",
+        "description": "Duties, minimum/preferred qualifications, additional comments, jurisdictional class, appointment type, grade, bargaining unit"
+      },
+      "expectedCountOrRange": "142 region-5 vacancies on 2026-10-23 (Erie 84, Genesee 22, Wyoming 9, Niagara 7, Cattaraugus 6, Chautauqua 6, Orleans 5, Allegany 3)",
+      "testedAt": "2026-10-23",
+      "testResult": "HTTP 200 public vacancy table with 142 rows in #vacancyTable; detail pages carry labeled Basics/Schedule/Location/Job Specifics tabs. No robots.txt (404)."
     },
     {
       "sourceId": "education-canisius",
@@ -881,6 +948,107 @@
       "expectedCountOrRange": "38 New York postings of 168 on 2026-09-29; 17 Buffalo and 2 Amherst",
       "testedAt": "2026-09-29",
       "testResult": "HTTP 200 JSON; state=New York gives totalCount=38 in one page. The unfiltered board spans 30+ states plus 70 location-less rows; the state filter keeps place names like Buffalo Grove, IL out. robots.txt allows / with crawl-delay 5; one request per run. usjobs-ctg.icims.com disallows all crawling."
+    },
+    {
+      "sourceId": "trades-general-motors-wny",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "trades-manufacturing",
+      "organization": "General Motors (Tonawanda Propulsion and Lockport)",
+      "priorityReason": "GM Tonawanda Propulsion and the Lockport components plant are among WNY's largest manufacturing employers; their public Workday postings include skilled-trades journeyperson roles (pipefitter, toolmaker, electrician).",
+      "sourceUrl": "https://generalmotors.wd5.myworkdayjobs.com/Careers_GM",
+      "platformAdapter": "workday-cxs",
+      "listingEndpoint": {
+        "url": "https://generalmotors.wd5.myworkdayjobs.com/wday/cxs/generalmotors/Careers_GM/jobs",
+        "method": "POST",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "query": null,
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "5e70e1905c63013cbc667506b71f6914",
+              "899fdb5109a8014dc08020afb61fd238"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://generalmotors.wd5.myworkdayjobs.com/wday/cxs/generalmotors/Careers_GM{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "offset",
+          "limit"
+        ],
+        "stop": "offset >= total"
+      },
+      "stableExternalIdField": "requisition in externalPath",
+      "fieldMappings": {
+        "title": "jobPostingInfo.title",
+        "employer": "constant",
+        "location": "jobPostingInfo.location/additionalLocations",
+        "pay": "detail description",
+        "date": "jobPostingInfo.startDate",
+        "deadline": "jobPostingInfo.endDate when present",
+        "applicationUrl": "jobPostingInfo.externalUrl"
+      },
+      "expectedCountOrRange": "11 postings on the Buffalo and Lockport location facets (806 board-wide) on 2026-10-23",
+      "testedAt": "2026-10-23",
+      "testResult": "HTTP 200 CXS; facets 'Buffalo, New York, United States of America' (8) and 'Lockport, New York, United States of America' (3); multi-location co-op postings resolve on the detail page."
+    },
+    {
+      "sourceId": "trades-calspan",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "trades-manufacturing",
+      "organization": "Calspan",
+      "priorityReason": "Calspan's Buffalo flight-research and wind-tunnel operations and Niagara Falls site hire engineers, technicians and machinists on a classic iCIMS portal whose sitemap lists every open requisition.",
+      "sourceUrl": "https://careers-calspan.icims.com/",
+      "platformAdapter": "icims-portal",
+      "listingEndpoint": {
+        "url": "https://careers-calspan.icims.com/sitemap.xml",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/xml"
+        },
+        "query": null,
+        "body": null
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://careers-calspan.icims.com/jobs/{id}/{slug}/job?in_iframe=1",
+        "headers": {
+          "Accept": "text/html"
+        }
+      },
+      "pagination": {
+        "type": "sitemap",
+        "parameters": [],
+        "stop": "single urlset"
+      },
+      "stableExternalIdField": "numeric iCIMS job ID in /jobs/{id}/{slug}/job",
+      "fieldMappings": {
+        "title": "JSON-LD title",
+        "employer": "JSON-LD hiringOrganization.name",
+        "location": "JSON-LD jobLocation.address",
+        "pay": "JSON-LD baseSalary",
+        "date": "JSON-LD datePosted",
+        "deadline": "not taken",
+        "applicationUrl": "canonical /jobs/{id}/{slug}/job",
+        "description": "JSON-LD description (HTML)"
+      },
+      "expectedCountOrRange": "28 open requisitions in the sitemap on 2026-10-23, about 14 in Buffalo/Niagara Falls",
+      "testedAt": "2026-10-23",
+      "testResult": "HTTP 200 sitemap.xml; robots.txt publishes it."
     }
   ],
   "excludedFromP0": [
@@ -890,7 +1058,6 @@
     {"sourceId": "education-dyouville", "organization": "D'Youville University", "reason": "PrismHR Hire board exposes /api/rss.xml with full descriptions and locations; no runtime PrismHR adapter.", "wave2Evidence": "2026-09-29: dyouville-university.prismhr-hire.com/api/rss.xml HTTP 200.", "fallback": "RSS adapter for PrismHR Hire."},
     {"sourceId": "education-buffalo-public-schools", "organization": "Buffalo Public Schools", "reason": "ApplicantStack server-rendered openings table; no JSON feed or adapter.", "wave2Evidence": "2026-09-29: buffaloschools.applicantstack.com/x/openings HTTP 200 HTML.", "fallback": "Bounded HTML adapter."},
     {"sourceId": "education-williamsville-csd", "organization": "Williamsville Central School District", "reason": "SchoolSpring (williamsville.schoolspring.com); no adapter.", "wave2Evidence": "2026-09-29: district current-openings page links SchoolSpring jobids.", "fallback": "SchoolSpring adapter."},
-    {"sourceId": "education-recruitfront-districts", "organization": "Erie 1 BOCES (incl. WNYRIC), Amherst CSD, Ken-Ton UFSD, West Seneca CSD, Sweet Home CSD, Erie 2-Chautauqua-Cattaraugus BOCES", "reason": "RecruitFront is an ASP.NET WebForms site (JobBoard/JobOpportunities) with no JSON API; Erie 1 BOCES' WNYRIC posts Microcomputer Technical Support Specialist roles here.", "wave2Evidence": "2026-09-29: e1boces.recruitfront.com/JobBoard HTTP 200, 637 KB server-rendered HTML.", "fallback": "One bounded RecruitFront HTML adapter would cover six WNY public-education employers."},
     {"sourceId": "trades-tesla", "organization": "Tesla Gigafactory New York", "reason": "HTTP 403/WAF blocked listing and detail clients; browser/manual fallback only.", "wave2Evidence": "Official Buffalo search/detail curl returned 403; no safe zero inference.", "fallback": "Browser-visible Tesla search; recheck numeric detail IDs manually."},
     {"sourceId": "trades-national-grid", "organization": "National Grid", "reason": "jobs.nationalgrid.com (SAP SuccessFactors) serves a Cloudflare JavaScript challenge to both the career site and /services/rss/job/.", "wave2Evidence": "2026-09-29: /usa/jobs HTTP 403; RSS returns the 'Just a moment...' challenge page.", "fallback": "Browser/manual review; do not substitute NESO."},
     {"sourceId": "trades-pcb", "organization": "PCB Piezotronics", "reason": "ADP client-rendered shell exposed no public list JSON or detail IDs.", "wave2Evidence": "HTTP 200 shell only; browser/network trace required.", "fallback": "Manual browser extraction after observing ADP requests."},

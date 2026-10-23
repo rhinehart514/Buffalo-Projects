@@ -37,6 +37,8 @@ describe("collectConfiguredSource", () => {
       "jsonld",
       "lever-postings-api",
       "peopleadmin-atom",
+      "recruitfront-board",
+      "statejobsny-vacancy-table",
       "successfactors-rss",
       "ukg-pro-recruiting",
       "wordpress-rest",
