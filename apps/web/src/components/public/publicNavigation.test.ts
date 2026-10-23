@@ -47,16 +47,18 @@ describe("connected public navigation", () => {
     }
   });
 
-  it("links Build from the primary nav and never Build Season", () => {
+  it("links Build from the primary nav and Build Season only from the footer", () => {
     expect(PUBLIC_UTILITY_LINKS).toContainEqual({
       href: "/shipped",
       label: "Build",
     });
-    const hrefs = [...PUBLIC_UTILITY_LINKS, ...PUBLIC_FOOTER_LINKS].map(
-      ({ href }) => href,
-    );
-    expect(hrefs.filter((href) => href.startsWith("/build-season"))).toEqual(
-      [],
-    );
+    expect(
+      PUBLIC_UTILITY_LINKS.filter(({ href }) =>
+        href.startsWith("/build-season"),
+      ),
+    ).toEqual([]);
+    expect(
+      PUBLIC_FOOTER_LINKS.filter(({ href }) => href === "/build-season"),
+    ).toHaveLength(1);
   });
 });

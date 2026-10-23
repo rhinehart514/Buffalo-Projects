@@ -9,6 +9,7 @@ import {
 } from "./Backgrounds";
 import styles from "./BuildSeason.module.css";
 import { FilmHero } from "./FilmHero";
+import { buildSeasonMetadata } from "./metadata";
 import { Dock, FlapsOnView, ScrollReveal } from "./Motion";
 import { BarSignup, ListSignup } from "./Waitlist";
 
@@ -22,18 +23,7 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: { absolute: "Build Season 2027 · Buffalo Projects" },
-  description:
-    "Real projects for Western New York builders. Your work is the application. Get on the list; details come in spring.",
-  // Quiet until the November 1 announcement: no indexing, no links in.
-  robots: { index: false, follow: false },
-  openGraph: {
-    title: "Build Season 2027",
-    description: "Your work is the application.",
-    images: [{ url: "/build-season/og.png", width: 1200, height: 630 }],
-  },
-};
+export const metadata: Metadata = buildSeasonMetadata;
 
 interface Applicant {
   name: string;
@@ -197,13 +187,13 @@ export default function BuildSeasonPage() {
         <div className={styles["heroCopy"]}>
           <h1>AI broke the internship. Your work is the application.</h1>
           <p>
-            Build Season 2027: real projects for Western New York builders. The
-            waitlist opens November 1.
+            Build Season 2027: real projects for Western New York builders. Get
+            on the list now. More on November 1.
           </p>
         </div>
         <div className={styles["bar"]}>
           <div className={styles["opens"]}>
-            <span className={styles["label"]}>Waitlist opens</span>
+            <span className={styles["label"]}>More on</span>
             <span className="sr-only">November 1</span>
             <SplitFlap text="NOV 01" className={styles["flapsSmall"]} />
           </div>
@@ -307,7 +297,7 @@ export default function BuildSeasonPage() {
         <TrailsBackground />
         <div className={styles["listInner"]}>
           <h2 id="list-heading" className={styles["label"]} data-reveal>
-            Waitlist opens
+            More on
           </h2>
           <span className="sr-only">November 1</span>
           <FlapsOnView

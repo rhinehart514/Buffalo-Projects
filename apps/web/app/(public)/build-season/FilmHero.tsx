@@ -207,7 +207,7 @@ export function FilmHero() {
           Your work is the application.
         </p>
         <p className={styles["endOpens"]} {...line("opens")}>
-          WAITLIST OPENS
+          MORE ON
         </p>
         <div className={styles["endTiles"]}>
           {[...WORD].map((char, index) =>
