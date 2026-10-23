@@ -208,9 +208,9 @@ export interface Store {
   readonly label: string;
 }
 
-/** "Store #32", "Store Associate #224 Maple Road", "Fuel Associate #057 Aurora St. Xpress". */
+/** "Store #32", "Store Associate #31 Maple Road", "Fuel Associate #7 Aurora St. Xpress". */
 const STORE_NUMBER = /\b(?:Store|Associate)\s*#\s*0*(\d{1,4})\b/iu;
-/** "Store Associate #224 Maple Road": the one title form that names the store. */
+/** "Store Associate #31 Maple Road": the one title form that names the store. */
 const NAMED_STORE = /^(?:Store|Fuel) Associate\s*#\s*0*(\d{1,4})\s+(.+)$/iu;
 /** "Teller - Fountain Plaza Branch". */
 const NAMED_BRANCH = /[-–—]\s*([A-Z][\w .'’/&]*?)\s+Branch\s*$/u;
