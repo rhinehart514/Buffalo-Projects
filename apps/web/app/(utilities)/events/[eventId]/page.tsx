@@ -184,6 +184,7 @@ export default async function EventDetailPage({ params }: Props) {
     upcomingDate,
     registrationUrl: sourceContinuationUrl,
     imageUrl: view.imagePath ? `${SITE_URL}${view.imagePath}` : null,
+    admission: record.admission,
     organizer: host
       ? {
           "@id": organizationEntityId(host.slug),
@@ -217,6 +218,16 @@ export default async function EventDetailPage({ params }: Props) {
     ...(venue ? ([["Venue", venue]] as const) : []),
     ["Audience", view.audience],
     ["Type", view.type],
+    ...(record.admission
+      ? ([
+          [
+            "Admission",
+            record.admission === "free"
+              ? "Free, according to the organizer"
+              : "Paid, according to the organizer",
+          ],
+        ] as const)
+      : []),
     ["Status", view.status],
     ["Last checked", lastCheckedLabel(record)],
     // Jev decides whether a broad-calendar event is listed; the reason is

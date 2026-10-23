@@ -22,7 +22,6 @@ import {
   RELEVANCE_GATE,
   relevanceDecision,
 } from "./relevance";
-import { RELEVANCE_CATEGORIES } from "./schema";
 
 const NOW = new Date("2026-09-25T12:00:00Z");
 const feed = EVENT_FEEDS.find((candidate) => candidate.id === "ub-calendar")!;
@@ -54,7 +53,7 @@ const ANSWERS = new Map<
 >([
   ["AI Hackathon", [0.95, "technology", 2.8]],
   ["SEAS DREAM Lab — Laser Cut Your Own Coaster!", [0.9, "making", 2.4]],
-  ["Innovate &  Caffeinate", [0.6, "startups", 2.1]],
+  ["Innovate &  Caffeinate", [0.5, "startups", 2.1]],
   // Relevant, but Jev files it under none: held for review, not published.
   ["OpXpo | Meet-up: AI, Software, Digital Systems", [0.8, "none", 1.9]],
 ]);
@@ -88,7 +87,7 @@ function relevanceJev() {
     ) ?? [0.05, "none", 0.2];
     return {
       category: choiceAnswer(RELEVANCE_CHOICES, category),
-      relevant: noulAnswer(relevant),
+      public: noulAnswer(relevant),
       builderFit: scoreAnswer(fit),
     };
   });
@@ -120,7 +119,7 @@ describe("relevance decisions", () => {
       },
     });
     expect(awaitingReview).toEqual([
-      { name: "Innovate &  Caffeinate", probability: 0.6 },
+      { name: "Innovate &  Caffeinate", probability: 0.5 },
       {
         name: "OpXpo | Meet-up: AI, Software, Digital Systems",
         probability: 0.8,
@@ -247,10 +246,26 @@ describe("relevance decisions", () => {
           confidence: 1,
           probabilities: {},
         },
-        relevant: noulAnswer(0.99),
+        public: noulAnswer(0.99),
         builderFit: scoreAnswer(3),
       }),
     ).toThrow();
+  });
+
+  it("publishes public events in every category, not only builder ones", () => {
+    const decision = relevanceDecision({
+      category: choiceAnswer(RELEVANCE_CHOICES, "music"),
+      public: noulAnswer(0.77),
+      builderFit: scoreAnswer(0.1),
+    });
+    expect(decision).toMatchObject({ outcome: "accept", category: "music" });
+    expect(
+      relevanceDecision({
+        category: choiceAnswer(RELEVANCE_CHOICES, "none"),
+        public: noulAnswer(0.9),
+        builderFit: scoreAnswer(0),
+      }).outcome,
+    ).toBe("unsure");
   });
 });
 
@@ -258,11 +273,9 @@ const LabeledSchema = z.object({
   events: z.array(
     z.object({
       name: z.string(),
+      feedId: z.string(),
       stratum: z.string(),
-      label: z.object({
-        relevant: z.boolean(),
-        category: z.enum(RELEVANCE_CATEGORIES).nullable(),
-      }),
+      label: z.object({ public: z.boolean() }),
       jev: z.unknown(),
     }),
   ),
@@ -271,7 +284,10 @@ const LabeledSchema = z.object({
 const labeled = LabeledSchema.parse(
   JSON.parse(
     readFileSync(
-      resolve(process.cwd(), "src/events/__fixtures__/relevance-labels.json"),
+      resolve(
+        process.cwd(),
+        "src/events/__fixtures__/public-event-labels.json",
+      ),
       "utf8",
     ),
   ),
@@ -280,16 +296,23 @@ const labeled = LabeledSchema.parse(
 describe("RELEVANCE_GATE on the hand-labeled live sample", () => {
   const random = labeled.filter((event) => event.stratum.startsWith("random"));
 
-  it("was calibrated on at least 60 randomly drawn live events", () => {
-    expect(random.length).toBeGreaterThanOrEqual(60);
+  it("was calibrated on at least 150 randomly drawn live events from every broad calendar", () => {
+    expect(random.length).toBeGreaterThanOrEqual(150);
+    expect(new Set(random.map((event) => event.feedId))).toEqual(
+      new Set(
+        EVENT_FEEDS.filter((candidate) => candidate.relevance === "classify")
+          .map((candidate) => candidate.id)
+          .filter((id) => id !== "squarespace-wnylc"),
+      ),
+    );
   });
 
   it("publishes with precision >= 0.9 and recall >= 0.75", () => {
     const published = random.filter(
       (event) => event.decision.outcome === "accept",
     );
-    const truePositives = published.filter((event) => event.label.relevant);
-    const positives = random.filter((event) => event.label.relevant);
+    const truePositives = published.filter((event) => event.label.public);
+    const positives = random.filter((event) => event.label.public);
 
     expect(truePositives.length / published.length).toBeGreaterThanOrEqual(0.9);
     expect(truePositives.length / positives.length).toBeGreaterThanOrEqual(
@@ -297,33 +320,26 @@ describe("RELEVANCE_GATE on the hand-labeled live sample", () => {
     );
   });
 
-  it("never drops a labeled builder event outright; misses go to review", () => {
+  it("never drops a labeled public event outright; misses go to review", () => {
     const lost = labeled.filter(
-      (event) => event.label.relevant && event.decision.outcome === "reject",
+      (event) => event.label.public && event.decision.outcome === "reject",
     );
     expect(lost).toEqual([]);
-    expect(RELEVANCE_GATE.relevant.reject).toBeLessThan(
+    expect(RELEVANCE_GATE.public.reject).toBeLessThan(
       Math.min(
         ...labeled
-          .filter((event) => event.label.relevant)
+          .filter((event) => event.label.public)
           .map((event) => event.decision.probability),
       ),
     );
   });
 
-  it("recovers builder events the old keyword pre-filter dropped", () => {
-    const recovered = labeled.filter(
-      (event) =>
-        event.stratum.startsWith("pre-filter dropped") &&
-        event.label.relevant &&
-        event.decision.outcome === "accept",
+  it("keeps members-only recreation and registrar deadlines off the site", () => {
+    const published = labeled.filter(
+      (event) => event.decision.outcome === "accept",
     );
-    expect(recovered.map((event) => event.name).sort()).toEqual([
-      "Engaging Industry: NDAs and MCTAs",
-      "OpXpo | Ask Me Anything: BioTech",
-      "OpXpo | Demo @ the Dreamlab",
-      "OpXpo | Meet-up: Healthcare, Biotech + Advanced Materials",
-      "OpXpo | Meet-up: Infrastructure, Energy + Sustainability",
-    ]);
+    expect(
+      published.filter((event) => /^REC:|Semester/.test(event.name)),
+    ).toEqual([]);
   });
 });

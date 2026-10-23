@@ -96,7 +96,7 @@ describe("event topic page", () => {
   });
 
   it("does not resolve topics outside the taxonomy", async () => {
-    const metadata = await generateMetadata(params("free"));
+    const metadata = await generateMetadata(params("kids-and-family"));
     expect(metadata.robots).toEqual({ index: false, follow: false });
   });
 });

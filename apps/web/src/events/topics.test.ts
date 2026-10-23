@@ -38,7 +38,7 @@ describe("event topic rules", () => {
       ...EVENT_TOPIC_SLUGS,
     ]);
     expect(findEventTopic("tech")?.label).toBe("Tech & AI");
-    expect(findEventTopic("free")).toBeNull();
+    expect(findEventTopic("kids-and-family")).toBeNull();
   });
 
   it("uses the relevance category the classifier already assigned", () => {
@@ -76,7 +76,7 @@ describe("event topic rules", () => {
 
   it("reads the AI acronym case-sensitively from titles", () => {
     expect(slugs({ name: "IP for AI Startups" })).toContain("tech");
-    expect(slugs({ name: "Fair trade bazaar" })).toEqual([]);
+    expect(slugs({ name: "Fair trade bazaar" })).toEqual(["festivals"]);
     expect(slugs({ name: "Said and done" })).toEqual([]);
   });
 
@@ -119,10 +119,39 @@ describe("event topic rules", () => {
     ).toEqual(["careers"]);
   });
 
-  it("never invents a free or family topic from wording like 'free-form'", () => {
-    expect(findEventTopic("free")).toBeNull();
-    expect(findEventTopic("kids-and-family")).toBeNull();
-    expect(slugs({ name: "Free-form jam", type: "kids program" })).toEqual([]);
+  it("lists an event as free only when its source or its title says so", () => {
+    expect(slugs({ name: "Free-form jam", type: "kids program" })).toEqual([
+      "family",
+    ]);
+    expect(slugs({ name: "Gluten free baking" })).not.toContain("free");
+    expect(slugs({ name: "Free Family Day" })).toContain("free");
+    expect(slugs({ name: "Fall concert", admission: "free" })).toEqual([
+      "music",
+      "free",
+    ]);
+    expect(slugs({ name: "Fall concert", admission: "paid" })).toEqual([
+      "music",
+    ]);
+  });
+
+  it("files public events beyond builder topics by category, type, and title", () => {
+    expect(slugs({ relevance: { category: "music" } })).toEqual(["music"]);
+    expect(slugs({ type: "orchestra concert" })).toEqual(["music"]);
+    expect(slugs({ type: "Broadway musical" })).toEqual(["arts-culture"]);
+    expect(slugs({ type: "library storytime", audience: "toddlers" })).toEqual([
+      "family",
+    ]);
+    expect(slugs({ name: "Holiday Market at Canalside" })).toEqual([
+      "festivals",
+    ]);
+    expect(slugs({ name: "Spring Career Fair" })).toEqual(["careers"]);
+    expect(slugs({ name: "Men's Hockey vs. Oswego" })).toEqual(["sports"]);
+    expect(slugs({ name: "Author talk: Buffalo's grain elevators" })).toEqual([
+      "talks",
+    ]);
+    expect(slugs({ host: "Buffalo & Erie County Public Library" })).toEqual([
+      "library",
+    ]);
   });
 });
 

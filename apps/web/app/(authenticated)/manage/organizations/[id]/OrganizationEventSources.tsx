@@ -31,6 +31,9 @@ const READER_LABEL: Record<EventSourcePreview["format"], string> = {
   ics: "Calendar feed",
   squarespace: "Squarespace events page",
   jsonld: "Event data on the page",
+  tribe: "The Events Calendar on WordPress",
+  libcal: "LibCal calendar",
+  sheas: "Shea's performances list",
   page: "AI reading of the page",
 };
 
