@@ -1,5 +1,3 @@
-import type { JobHistory, JobHistoryRecord } from "./jobHistory";
-
 import { canonicalTitle } from "@/jobs/normalize";
 
 /**
@@ -17,8 +15,10 @@ import { canonicalTitle } from "@/jobs/normalize";
  * share a title, they pair in key order; which pairs with which changes no
  * count, only which key holds each span.
  */
-export function mergeReissuedPostings(history: JobHistory): JobHistory {
-  const groupOf = (record: JobHistoryRecord) => {
+export function mergeReissuedPostings<
+  History extends { jobs: Record<string, ReissuableRecord> },
+>(history: History): History {
+  const groupOf = (record: ReissuableRecord) => {
     const title = canonicalTitle(record.title);
     return title === null ? null : `${record.sourceId}\u0000${title}`;
   };
@@ -71,6 +71,16 @@ export function mergeReissuedPostings(history: JobHistory): JobHistory {
     });
   }
   return { ...history, jobs };
+}
+
+/**
+ * The fields the merge reads. Kept structural so this module needs nothing
+ * from jobHistory.ts, which imports it.
+ */
+interface ReissuableRecord {
+  sourceId: string;
+  title: string | null;
+  intervals: Array<{ listedAt: string; removedAt: string | null }>;
 }
 
 function push(map: Map<string, string[]>, key: string, value: string): void {
