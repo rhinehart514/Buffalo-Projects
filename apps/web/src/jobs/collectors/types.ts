@@ -314,3 +314,25 @@ export interface JsonLdExtractionOptions {
   maxDepth?: number;
   maxNodes?: number;
 }
+
+export interface StateJobsNyCollectorConfig extends CollectorSourceOptions {
+  /** StateJobsNY region checkboxes, e.g. `["5"]` for Western New York. */
+  regions: readonly string[];
+  /** Vacancies outside these counties are skipped before any detail read. */
+  counties: readonly string[];
+  maxJobs?: number;
+  opportunityKind?: OpportunityKind;
+}
+
+export interface RecruitFrontCollectorConfig extends CollectorSourceOptions {
+  /**
+   * Any RecruitFront tenant origin, e.g. `https://ktufsd.recruitfront.com`.
+   * Every tenant's `/JobBoard` lists the openings of all RecruitFront
+   * districts in New York.
+   */
+  boardUrl: string;
+  /** Tenant subdomains (districts and BOCES) whose openings are kept. */
+  tenants: readonly string[];
+  maxJobs?: number;
+  opportunityKind?: OpportunityKind;
+}

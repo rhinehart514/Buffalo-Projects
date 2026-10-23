@@ -13,6 +13,11 @@ export interface CoverageChange {
 
 export const COVERAGE_LOG: readonly CoverageChange[] = [
   {
+    date: "2026-10-23",
+    change:
+      "Added public-sector and manufacturing sources: New York State agency vacancies in the eight Western New York counties (StateJobsNY), 18 Western New York school districts and BOCES that post on RecruitFront, General Motors' Tonawanda and Lockport plants, and Calspan.",
+  },
+  {
     date: "2026-10-19",
     change:
       "Fully remote openings open to US applicants at Western New York companies (43North portfolio companies and employers in our source list) are listed again, labeled Remote (US), and left out of every Western New York count. On-site and hybrid roles elsewhere, and remote roles limited to other countries, stay out.",

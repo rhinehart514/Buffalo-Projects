@@ -121,6 +121,13 @@ const LOCAL_SOURCE_IDS = new Set([
   "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
   "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities",
   "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+  // Multi-employer public boards whose adapters keep only WNY postings: the
+  // StateJobsNY collector keeps the eight WNY counties' vacancies, and the
+  // RecruitFront collector keeps configured WNY districts and drops any
+  // posting a district places in a town outside WNY. Their towns (Batavia,
+  // Albion, Warsaw, Jamestown) are WNY places free-text matching misses.
+  "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+  "western-new-york-school-districts-recruitfront-job-board",
 ]);
 
 interface CliOptions {

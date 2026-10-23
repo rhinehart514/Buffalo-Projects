@@ -62,6 +62,28 @@ function sitemapJobUrls(
 }
 
 /**
+ * Some portals stamp every page with a `datePosted` of the moment the page
+ * was read, minus whole years (Calspan, read 2026-10-23T21:11:28Z, said
+ * 2024-10-23T21:11:28.968Z). Such a date is not when the job was posted.
+ */
+export function isStampedPostingDate(
+  postedAt: string | null | undefined,
+  readAt: Date,
+): boolean {
+  const posted = postedAt ? new Date(postedAt) : null;
+  if (!posted || Number.isNaN(posted.valueOf())) {
+    return false;
+  }
+  const years = readAt.getUTCFullYear() - posted.getUTCFullYear();
+  if (years < 1) {
+    return false;
+  }
+  const shifted = new Date(posted);
+  shifted.setUTCFullYear(posted.getUTCFullYear() + years);
+  return Math.abs(shifted.getTime() - readAt.getTime()) < 60 * 60 * 1000;
+}
+
+/**
  * Classic iCIMS portal (`*.icims.com`). Portals disallow `/jobs/search` in
  * robots.txt but publish every open job in `/sitemap.xml`, so the sitemap is
  * the inventory and each job page's JobPosting JSON-LD is the posting. A job
@@ -131,6 +153,9 @@ export async function collectIcimsPortalJobsResult(
         externalId: entry.externalId,
         url: entry.url,
         applicationUrl: entry.url,
+        postedAt: isStampedPostingDate(posting.postedAt, new Date())
+          ? null
+          : posting.postedAt,
         deadline: null,
       });
     } catch (error) {
