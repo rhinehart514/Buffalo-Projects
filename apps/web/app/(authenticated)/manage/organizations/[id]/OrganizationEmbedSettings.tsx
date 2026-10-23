@@ -19,6 +19,14 @@ const settingsSchema = z.object({
 });
 const errorSchema = z.object({ error: z.string().optional() });
 
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 interface Settings {
   readonly organizationId: string;
   readonly revision: number;
@@ -27,9 +35,13 @@ interface Settings {
 
 export function OrganizationEmbedSettings({
   organizationId,
+  organizationSlug,
+  organizationName,
   organizationRevision,
 }: {
   readonly organizationId: string;
+  readonly organizationSlug: string;
+  readonly organizationName: string;
   readonly organizationRevision: number;
 }) {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -158,7 +170,10 @@ export function OrganizationEmbedSettings({
     settings?.configuration !== null &&
     settings?.configuration !== undefined &&
     settings.configuration.revokedAt === null;
-  const snippet = `<iframe src="${siteOrigin}/embed/organizations/${encodeURIComponent(organizationId)}" title="Organization information" loading="lazy" style="width:100%;min-height:480px;border:0"></iframe>`;
+  // The plain link under the frame is what search engines credit; a link
+  // inside an iframe counts for nothing.
+  const snippet = `<iframe src="${siteOrigin}/embed/organizations/${encodeURIComponent(organizationId)}" title="Organization information" loading="lazy" style="width:100%;min-height:480px;border:0"></iframe>
+<p style="margin:8px 0 0;font:13px/1.4 system-ui,sans-serif"><a href="${siteOrigin}/organizations/${encodeURIComponent(organizationSlug)}">${escapeHtml(organizationName)} jobs and events on Buffalo Projects</a></p>`;
 
   return (
     <section

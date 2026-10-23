@@ -452,6 +452,8 @@ export function OrganizationManagementScreen({
               <div id="organization-embedding" className="scroll-mt-28">
                 <OrganizationEmbedSettings
                   organizationId={managed.organization.id}
+                  organizationSlug={managed.organization.slug}
+                  organizationName={managed.organization.displayName}
                   organizationRevision={managed.organization.revision}
                 />
               </div>
