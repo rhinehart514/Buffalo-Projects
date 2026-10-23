@@ -8,7 +8,7 @@
  * (Bing, Yandex and others) takes every indexable page that changed.
  */
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
-import { eventPath, isIndexableEvent } from "@/events/publicIndex";
+import { eventPath, isSearchIndexedEvent } from "@/events/publicIndex";
 import type { EventSourceRecord } from "@/events/schema";
 import { jobDeadline } from "@/jobs/facts";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
@@ -178,7 +178,7 @@ function eventPages(
   });
   return new Map(
     snapshot.events
-      .filter((event) => isIndexableEvent(event, today))
+      .filter((event) => isSearchIndexedEvent(event, today))
       .map((event) => [`${siteUrl}${eventPath(event)}`, JSON.stringify(event)]),
   );
 }

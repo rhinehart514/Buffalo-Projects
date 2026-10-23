@@ -10,9 +10,9 @@ export const EventFeedSchema = z.object({
   id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
   organization: z.string().min(1),
   format: z
-    .enum(["ics", "squarespace", "jsonld", "page"])
+    .enum(["ics", "squarespace", "jsonld", "tribe", "libcal", "sheas", "page"])
     .describe(
-      '"ics", "squarespace", and "jsonld" (schema.org Event markup) are read by code. "page" has none of these, so code proposes quoted spans of the page and Jev picks among them.',
+      '"ics", "squarespace", "jsonld" (schema.org Event markup), "tribe" (the WordPress The Events Calendar REST API), "libcal" (Springshare LibCal\'s public calendar list), and "sheas" (Shea\'s performances API) are read by code. "page" has none of these, so code proposes quoted spans of the page and Jev picks among them.',
     ),
   url: z.url({ protocol: /^https$/ }),
   relevance: z
@@ -27,6 +27,34 @@ export const EventFeedSchema = z.object({
     .optional()
     .describe(
       "The feed's own hard cap; reaching it means the list may be truncated.",
+    ),
+  horizonDays: z
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .describe(
+      "Read only events starting within this many days. A capped feed that still reaches past the horizon is complete for it.",
+    ),
+  crawlDelaySeconds: z
+    .number()
+    .positive()
+    .optional()
+    .describe(
+      "The site's robots.txt Crawl-delay, kept between requests when a source takes several (pages, days).",
+    ),
+  firstPageOnly: z
+    .boolean()
+    .optional()
+    .describe(
+      "Read the bare endpoint's first page only: the site's robots.txt disallows query strings.",
+    ),
+  defaultVenue: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "The organizer's own building, used when its own calendar names no venue for an event. Only for single-venue organizers such as a museum.",
     ),
   /** Hosts the feed and its event URLs may use. */
   allowedHosts: z.array(z.string().min(1)).min(1).readonly(),
@@ -75,6 +103,31 @@ function meetupGroup(
     allowedHosts: MEETUP_HOSTS,
     scope: "all",
     relevance: "all",
+    defaults,
+  };
+}
+
+/** A WordPress site running The Events Calendar's public REST API. */
+function tribeCalendar(
+  id: string,
+  organization: string,
+  host: string,
+  defaults: EventFeed["defaults"],
+  options: Pick<
+    EventFeed,
+    "crawlDelaySeconds" | "defaultVenue" | "firstPageOnly"
+  > = {},
+): EventFeed {
+  return {
+    id: `tribe-${id}`,
+    organization,
+    format: "tribe",
+    url: `https://${host}/wp-json/tribe/events/v1/events`,
+    allowedHosts: [host],
+    scope: "wny-or-online",
+    relevance: "all",
+    horizonDays: 60,
+    ...options,
     defaults,
   };
 }
@@ -162,17 +215,17 @@ export const EVENT_FEEDS: readonly EventFeed[] = [
   {
     id: "libcal-buffalo-erie-library",
     organization: "Buffalo & Erie County Public Library",
-    format: "ics",
-    // LibCal returns at most 500 events, oldest first from about a month ago,
-    // so the unfiltered feed never reaches next week. Filtering to these
-    // categories (Small Business, TechKnow Lab, Computers & the Internet,
-    // Professional Development, Job Fair, Money & Finances, Launch Pad,
-    // Training Event) keeps it near 300.
-    url: "https://buffalolib.libcal.com/ical_subscribe.php?src=p&cid=12898&cat=43587,47509,41629,42916,42015,48880,48653,41652",
+    format: "libcal",
+    // The day list the library's own calendar page loads. The ICS export
+    // stops at 500 events counted from about a month back, so it never
+    // reached next week; this reads every program, one day at a time, at
+    // the 10-second Crawl-delay in buffalolib.libcal.com/robots.txt.
+    url: "https://buffalolib.libcal.com/ajax/calendar/list?c=12898",
     allowedHosts: ["buffalolib.libcal.com"],
     scope: "all",
     relevance: "classify",
-    maxEvents: 500,
+    horizonDays: 30,
+    crawlDelaySeconds: 10,
     defaults: {
       eventFamily: "Buffalo & Erie County Public Library programs",
       type: "library program",
@@ -194,6 +247,93 @@ export const EVENT_FEEDS: readonly EventFeed[] = [
       audience: "Buffalo residents and small business owners",
     },
   },
+  {
+    id: "25live-buffalo-state",
+    organization: "Buffalo State University",
+    format: "ics",
+    // 25Live Publisher (formerly Trumba). The export holds 500 events
+    // running years ahead, so the next 60 days are complete; each event's
+    // page on suny.buffalostate.edu is its X-TRUMBA-LINK.
+    url: "https://25livepub.collegenet.com/calendars/buffalo-state-events.ics",
+    allowedHosts: ["25livepub.collegenet.com", "suny.buffalostate.edu"],
+    scope: "all",
+    relevance: "classify",
+    maxEvents: 500,
+    horizonDays: 60,
+    defaults: {
+      eventFamily: "Buffalo State events",
+      type: "campus event",
+      audience: "Buffalo State students and the Buffalo community",
+    },
+  },
+  {
+    id: "sheas-performing-arts",
+    organization: "Shea's Performing Arts Center",
+    format: "sheas",
+    // The WordPress REST list sheas.org itself uses; _fields keeps it small.
+    url: "https://www.sheas.org/wp-json/wp/v2/performances?per_page=100&_fields=link,title,class_list,theatre,performances",
+    allowedHosts: ["www.sheas.org"],
+    scope: "all",
+    relevance: "all",
+    defaults: {
+      eventFamily: "Shea's Performing Arts Center",
+      type: "stage performance",
+      audience: "theatergoers",
+    },
+  },
+  tribeCalendar("bpo", "Buffalo Philharmonic Orchestra", "bpo.org", {
+    eventFamily: "Buffalo Philharmonic Orchestra",
+    type: "orchestra concert",
+    audience: "concertgoers",
+  }),
+  tribeCalendar("kleinhans", "Kleinhans Music Hall", "kleinhansbuffalo.org", {
+    eventFamily: "Kleinhans Music Hall",
+    type: "concert",
+    audience: "concertgoers",
+  }),
+  tribeCalendar(
+    "buffalo-iron-works",
+    "Buffalo Iron Works",
+    "buffaloironworks.com",
+    {
+      eventFamily: "Buffalo Iron Works",
+      type: "live music show",
+      audience: "live music fans",
+    },
+  ),
+  tribeCalendar("buffalo-zoo", "Buffalo Zoo", "buffalozoo.org", {
+    eventFamily: "Buffalo Zoo",
+    type: "zoo event",
+    audience: "families and zoo visitors",
+  }),
+  tribeCalendar(
+    "explore-and-more",
+    "Explore & More Children's Museum",
+    "exploreandmore.org",
+    {
+      eventFamily: "Explore & More Children's Museum",
+      type: "children's museum program",
+      audience: "kids and families",
+    },
+    {
+      crawlDelaySeconds: 10,
+      defaultVenue:
+        "Explore & More Children's Museum, 130 Main Street, Buffalo, NY 14202",
+    },
+  ),
+  tribeCalendar(
+    "buffalo-history-museum",
+    "Buffalo History Museum",
+    "buffalohistory.org",
+    {
+      eventFamily: "Buffalo History Museum",
+      type: "history museum program",
+      audience: "history lovers and museum visitors",
+    },
+    // robots.txt disallows every URL with a query string ("Disallow: /*?"),
+    // so only the bare endpoint's first page: the next ten events.
+    { crawlDelaySeconds: 3, firstPageOnly: true },
+  ),
 ];
 
 /**

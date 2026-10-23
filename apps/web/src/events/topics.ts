@@ -3,14 +3,15 @@ import type { EventRelevance, PublishedEvent } from "./schema";
 
 /**
  * A small, curated set of event topics with real search demand ("tech events
- * buffalo", "buffalo meetups", "career fair buffalo ny"). Source `type`
- * strings are free text and too fragmented to page on, so each topic is a
- * deterministic rule over the fields the source already gave us: Jev's
- * relevance category first, then the type, then the host, and only then a few
- * unambiguous title words. An event can belong to several topics.
+ * buffalo", "concerts in buffalo", "things to do with kids in buffalo").
+ * Source `type` strings are free text and too fragmented to page on, so each
+ * topic is a deterministic rule over the fields the source already gave us:
+ * Jev's relevance category first, then the type, then the host, and only then
+ * a few unambiguous title words. An event can belong to several topics.
  *
- * There is deliberately no "free events" topic: no event source publishes a
- * price, and calling something free that is not is worse than leaving it out.
+ * "Free events" lists only events whose own source states they are free (the
+ * record's `admission`) or whose title says so; calling something free that
+ * is not is worse than leaving it out.
  */
 export const EVENT_TOPIC_SLUGS = [
   "tech",
@@ -22,6 +23,16 @@ export const EVENT_TOPIC_SLUGS = [
   "careers",
   "small-business",
   "university-at-buffalo",
+  "music",
+  "arts-culture",
+  "family",
+  "festivals",
+  "food-drink",
+  "sports",
+  "community",
+  "talks",
+  "library",
+  "free",
 ] as const;
 
 export type EventTopicSlug = (typeof EVENT_TOPIC_SLUGS)[number];
@@ -30,7 +41,10 @@ export type EventTopicSlug = (typeof EVENT_TOPIC_SLUGS)[number];
 export type EventTopicInput = Pick<
   PublishedEvent,
   "name" | "type" | "host" | "audience"
-> & { relevance?: Pick<EventRelevance, "category"> | undefined };
+> & {
+  relevance?: Pick<EventRelevance, "category"> | undefined;
+  admission?: PublishedEvent["admission"];
+};
 
 export interface EventTopic {
   readonly slug: EventTopicSlug;
@@ -84,6 +98,42 @@ const CAREER_NAME =
 const SMALL_BUSINESS_TYPE = /\bsmall business\b/iu;
 
 const UB_HOST = /^(?:university at buffalo|ub\b|ubhacking|suny buffalo)/iu;
+
+const MUSIC_WORDS =
+  /\b(?:concerts?|music|musical performance|orchestras?|symphon\w*|philharmonic|recitals?|jazz|choirs?|choral|opera|open mic|bluegrass|singer-songwriter|live band)\b/iu;
+
+const ARTS_TYPE =
+  /\b(?:theat(?:er|re)\w*|musicals?|plays?|broadway|comedy|dance|film|screenings?|museum|gallery|art|arts|exhibit\w*|history|drag|stage|poetry|writers?)\b/iu;
+const ARTS_NAME =
+  /\b(?:exhibit(?:ion)?s?|galler(?:y|ies)|film screening|art walk|theat(?:er|re)|ballet|poetry|art show|gallery talk)\b/iu;
+
+const FAMILY_WORDS =
+  /\b(?:famil(?:y|ies)|children'?s|kids?|storytimes?|story time|toddlers?|preschool\w*|babies|baby|lego|zoo|teens?|tweens?)\b/iu;
+
+const FESTIVAL_NAME =
+  /\b(?:\w*fest|festivals?|fairs?|parades?|(?:holiday|craft|farmers'?|night|flea|christmas|artisan|makers'?) markets?|bazaars?|trunk or treat|tree lighting)\b/iu;
+const FESTIVAL_TYPE = /\b(?:festivals?|fairs?)\b/iu;
+
+const FOOD_WORDS =
+  /\b(?:tastings?|beer|brew\w*|wines?|winery|cocktails?|food trucks?|cooking|baking|culinary|brunch|chili cook-?off|fish fry|farmers'? markets?)\b/iu;
+
+const SPORTS_TYPE =
+  /\b(?:sports?|athletics?|hockey|basketball|football|soccer|skating|hik(?:e|es|ing)|nature|outdoors?|races?|fitness|yoga)\b/iu;
+const SPORTS_NAME =
+  /\b(?:hockey|basketball|football|soccer|volleyball|lacrosse|baseball|softball|wrestling|swim\w*|skating|hik(?:e|es|ing)|5k|10k|marathon|fun run|yoga|bike ride|nature walk|birding)\b/iu;
+
+const COMMUNITY_WORDS =
+  /\b(?:community meetings?|town halls?|public hearings?|volunteer\w*|fundraisers?|food drive|blood drive|clean[- ]?ups?|civic|heritage)\b/iu;
+const COMMUNITY_TYPE = /\b(?:community|civic|fundraiser)\b/iu;
+
+const TALK_WORDS =
+  /\b(?:lectures?|talks?|panels?|book clubs?|author|symposium|colloquium|speaker series|discussion)\b/iu;
+
+const LIBRARY_HOST = /\blibrar(?:y|ies)\b/iu;
+
+/** A title that says so: "Free Family Day", "Free admission", "(Free)". */
+const FREE_NAME =
+  /^free\s|\bfree (?:admission|entry|event|day|night|concert|show|workshop|class|screening|community|movie|film)\b|\(free\)/iu;
 
 export const EVENT_TOPICS: readonly EventTopic[] = [
   {
@@ -183,6 +233,123 @@ export const EVENT_TOPICS: readonly EventTopic[] = [
     summary:
       "Public talks, workshops, fairs, and startup programs hosted by the University at Buffalo and its schools.",
     matches: (event) => has(UB_HOST, event.host.trim()),
+  },
+  {
+    slug: "music",
+    label: "Music",
+    heading: "Concerts & live music",
+    searchTitle: "Concerts & Live Music in Buffalo",
+    summary:
+      "Orchestra concerts, club shows, recitals, and open mics at Kleinhans, Buffalo Iron Works, campus halls, and other venues.",
+    matches: (event) =>
+      event.relevance?.category === "music" ||
+      has(MUSIC_WORDS, event.type) ||
+      has(MUSIC_WORDS, event.name),
+  },
+  {
+    slug: "arts-culture",
+    label: "Arts & culture",
+    heading: "Arts, theater & museum events",
+    searchTitle: "Arts, Theater & Museum Events in Buffalo",
+    summary:
+      "Theater, Broadway tours, comedy, dance, film, and museum and gallery programs across Buffalo and Western New York.",
+    matches: (event) =>
+      event.relevance?.category === "arts-culture" ||
+      has(ARTS_TYPE, event.type) ||
+      has(ARTS_NAME, event.name),
+  },
+  {
+    slug: "family",
+    label: "Family & kids",
+    heading: "Family & kids events",
+    searchTitle: "Family & Kids Events in Buffalo",
+    summary:
+      "Storytimes, children's museum and zoo programs, LEGO clubs, teen nights, and other things to do with kids.",
+    matches: (event) =>
+      event.relevance?.category === "family" ||
+      has(FAMILY_WORDS, event.type) ||
+      has(FAMILY_WORDS, event.audience) ||
+      has(FAMILY_WORDS, event.name),
+  },
+  {
+    slug: "festivals",
+    label: "Festivals & fairs",
+    heading: "Festivals, fairs & celebrations",
+    searchTitle: "Festivals, Fairs & Celebrations in Buffalo",
+    summary:
+      "Festivals, markets, parades, and seasonal celebrations around Buffalo and Western New York.",
+    matches: (event) =>
+      event.relevance?.category === "festivals" ||
+      ((has(FESTIVAL_TYPE, event.type) || has(FESTIVAL_NAME, event.name)) &&
+        !has(CAREER_TYPE, event.type) &&
+        !has(CAREER_NAME, event.name)),
+  },
+  {
+    slug: "food-drink",
+    label: "Food & drink",
+    heading: "Food & drink events",
+    searchTitle: "Food & Drink Events in Buffalo",
+    summary:
+      "Tastings, cooking classes and demos, farmers markets, fish fries, and brewery events.",
+    matches: (event) =>
+      event.relevance?.category === "food-drink" ||
+      has(FOOD_WORDS, event.type) ||
+      has(FOOD_WORDS, event.name),
+  },
+  {
+    slug: "sports",
+    label: "Sports & outdoors",
+    heading: "Sports & outdoor events",
+    searchTitle: "Sports & Outdoor Events in Buffalo",
+    summary:
+      "College games, public skating, races, hikes, and nature programs.",
+    matches: (event) =>
+      event.relevance?.category === "sports-outdoors" ||
+      has(SPORTS_TYPE, event.type) ||
+      has(SPORTS_NAME, event.name),
+  },
+  {
+    slug: "community",
+    label: "Community",
+    heading: "Community events",
+    searchTitle: "Community Events in Buffalo",
+    summary:
+      "Town halls, volunteer days, fundraisers, drives, and neighborhood gatherings.",
+    matches: (event) =>
+      event.relevance?.category === "community" ||
+      has(COMMUNITY_TYPE, event.type) ||
+      has(COMMUNITY_WORDS, event.name),
+  },
+  {
+    slug: "talks",
+    label: "Talks & lectures",
+    heading: "Talks, lectures & book clubs",
+    searchTitle: "Talks, Lectures & Book Clubs in Buffalo",
+    summary:
+      "Public lectures, author talks, panels, and book clubs at libraries, campuses, and museums.",
+    matches: (event) =>
+      event.relevance?.category === "talks-learning" ||
+      has(TALK_WORDS, event.type) ||
+      has(TALK_WORDS, event.name),
+  },
+  {
+    slug: "library",
+    label: "Library programs",
+    heading: "Library programs",
+    searchTitle: "Library Events in Buffalo & Erie County",
+    summary:
+      "Storytimes, maker and tech classes, book clubs, and talks at Buffalo & Erie County Public Library branches.",
+    matches: (event) => has(LIBRARY_HOST, event.host),
+  },
+  {
+    slug: "free",
+    label: "Free",
+    heading: "Free events",
+    searchTitle: "Free Events in Buffalo",
+    summary:
+      "Events whose organizer says they are free. Others may be free too; the organizer's page has the price.",
+    matches: (event) =>
+      event.admission === "free" || has(FREE_NAME, event.name),
   },
 ];
 

@@ -31,6 +31,8 @@ export interface EventStructuredDataInput {
   /** Where people register: the organizer's own page. */
   readonly registrationUrl: string;
   readonly imageUrl: string | null;
+  /** Only what the source stated; absent when it was silent on cost. */
+  readonly admission?: "free" | "paid" | undefined;
   /** The listing's own type and audience wording, read for access limits. */
   readonly type: string;
   readonly audience: string;
@@ -163,6 +165,29 @@ function hasPhysicalVenue(venue: string): boolean {
 }
 
 /**
+ * Price facts the source stated. A free event gets a $0 Offer, which Google
+ * reads as free; a paid one only says so, since no source here states the
+ * amount. Silence states nothing.
+ */
+function admissionFields(
+  admission: EventStructuredDataInput["admission"],
+  url: string,
+) {
+  if (admission === "free") {
+    return {
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer",
+        price: 0,
+        priceCurrency: "USD",
+        url,
+      },
+    };
+  }
+  return admission === "paid" ? { isAccessibleForFree: false } : {};
+}
+
+/**
  * Google's Event rich result reads this. Since June 2025 it covers only
  * in-person events open to the public, at a dated occurrence. Undated,
  * online-only, undisclosed-venue, and invite- or member-only listings get no
@@ -196,6 +221,7 @@ export function eventStructuredData(input: EventStructuredDataInput) {
     eventStatus: "https://schema.org/EventScheduled",
     ...eventLocation(input.venue, input.registrationUrl),
     organizer: { "@type": "Organization", ...input.organizer },
+    ...admissionFields(input.admission, input.registrationUrl),
     url: input.registrationUrl,
     image: input.imageUrl ? [input.imageUrl] : undefined,
   };

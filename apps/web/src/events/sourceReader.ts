@@ -17,6 +17,14 @@ import {
 } from "./ics";
 import { hasJsonLdEvents, parseJsonLdEvents } from "./jsonLd";
 import {
+  libCalDays,
+  libCalDayUrl,
+  libCalPageCount,
+  parseLibCalEvents,
+  readLibCalPage,
+  type LibCalPage,
+} from "./libcal";
+import {
   LUMA_MAX_PAGES,
   lumaCalendarId,
   LumaItemsPageSchema,
@@ -25,9 +33,17 @@ import {
 } from "./luma";
 import { fillMeetupVenues, type MeetupVenueStats } from "./meetupVenues";
 import { readPageEvents } from "./pageEvents";
+import { parseSheasPerformances } from "./sheas";
 import type { EventSourcePreview } from "./sourceContracts";
 import type { SourcePageReader } from "./sourcePage";
 import { parseSquarespaceEvents } from "./squarespace";
+import {
+  parseTribeEvents,
+  readTribePage,
+  TRIBE_MAX_PAGES,
+  tribeFirstPageUrl,
+  type TribePage,
+} from "./tribe";
 
 import { fetchTextWithStatus } from "@/jobs/collectors/http";
 import type { CollectorFetcher } from "@/jobs/collectors/types";
@@ -53,6 +69,8 @@ export interface EventReaderOptions {
    * event's location type and address, and each Meetup event page for its
    * venue. Absent (previews, tests of the parser alone) skips both.
    */
+  /** Waits between a source's requests; tests pass a no-op. */
+  sleep?: (ms: number) => Promise<void>;
   enrich?: {
     pages: SourcePageReader;
     meetup?: MeetupVenueStats;
@@ -144,7 +162,69 @@ async function readLumaLocations(
 }
 
 function acceptFor(format: EventFeed["format"]): string {
-  return format === "ics" ? "text/calendar, */*;q=0.1" : "text/html";
+  if (format === "ics") {
+    return "text/calendar, */*;q=0.1";
+  }
+  return format === "tribe" || format === "libcal" || format === "sheas"
+    ? "application/json"
+    : "text/html";
+}
+
+const realSleep = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Fetches several JSON pages of one source in order, keeping the site's
+ * robots.txt Crawl-delay (or a polite second) between requests.
+ */
+function pacedReader(feed: EventFeed, options: EventReaderOptions) {
+  const sleep = options.sleep ?? realSleep;
+  const delayMs = (feed.crawlDelaySeconds ?? 1) * 1000;
+  let requests = 0;
+  return async (url: string): Promise<string> => {
+    if (requests > 0) {
+      await sleep(delayMs);
+    }
+    requests += 1;
+    return fetchText(url, feed.allowedHosts, "application/json", options);
+  };
+}
+
+async function readTribePages(
+  feed: EventFeed,
+  options: EventReaderOptions,
+  prefetched?: string,
+): Promise<TribePage[]> {
+  const read = pacedReader(feed, options);
+  const pages = [
+    readTribePage(
+      prefetched ?? (await read(tribeFirstPageUrl(feed, options.now))),
+    ),
+  ];
+  while (!feed.firstPageOnly && pages.length < TRIBE_MAX_PAGES) {
+    const next = pages.at(-1)?.next_rest_url;
+    if (!next) {
+      break;
+    }
+    pages.push(readTribePage(await read(next)));
+  }
+  return pages;
+}
+
+async function readLibCalPages(
+  feed: EventFeed,
+  options: EventReaderOptions,
+): Promise<LibCalPage[]> {
+  const read = pacedReader(feed, options);
+  const pages: LibCalPage[] = [];
+  for (const day of libCalDays(feed, options.now)) {
+    const first = readLibCalPage(await read(libCalDayUrl(feed, day, 1)));
+    pages.push(first);
+    for (let page = 2; page <= libCalPageCount(first); page += 1) {
+      pages.push(readLibCalPage(await read(libCalDayUrl(feed, day, page))));
+    }
+  }
+  return pages;
 }
 
 /** Reads one source. `prefetched` reuses a body detection already fetched. */
@@ -153,6 +233,26 @@ export async function readEventFeed(
   options: EventReaderOptions,
   prefetched?: string,
 ): Promise<FeedReadResult> {
+  if (feed.format === "tribe") {
+    return {
+      result: parseTribeEvents(
+        await readTribePages(feed, options, prefetched),
+        feed,
+        options.now,
+      ),
+      page: null,
+    };
+  }
+  if (feed.format === "libcal") {
+    return {
+      result: parseLibCalEvents(
+        await readLibCalPages(feed, options),
+        feed,
+        options.now,
+      ),
+      page: null,
+    };
+  }
   const text =
     prefetched ??
     (await fetchText(
@@ -161,6 +261,12 @@ export async function readEventFeed(
       acceptFor(feed.format),
       options,
     ));
+  if (feed.format === "sheas") {
+    return {
+      result: parseSheasPerformances(text, feed, options.now),
+      page: null,
+    };
+  }
   if (feed.format === "ics") {
     const locations = options.enrich
       ? await readLumaLocations(feed, options)
@@ -272,6 +378,45 @@ export function calendarCandidates(html: string, pageUrl: URL): string[] {
   return [...new Set(candidates)];
 }
 
+/** Markup The Events Calendar (WordPress) leaves on every page it renders. */
+const TRIBE_MARKER = /\btribe-events\b|\/wp-json\/tribe\/events\/v1/;
+
+/**
+ * A WordPress site running The Events Calendar publishes every event through
+ * its public REST API, with venues and stated costs; that beats its ICS.
+ */
+async function detectTribeCalendar(
+  html: string,
+  pageUrl: URL,
+  options: EventReaderOptions,
+): Promise<DetectedSource | null> {
+  if (!TRIBE_MARKER.test(html)) {
+    return null;
+  }
+  const url = `${pageUrl.origin}/wp-json/tribe/events/v1/events`;
+  const firstPage = tribeFirstPageUrl({ url }, options.now);
+  try {
+    const text = await fetchText(
+      firstPage,
+      [pageUrl.hostname],
+      "application/json",
+      options,
+    );
+    readTribePage(text);
+    return {
+      format: "tribe",
+      url,
+      allowedHosts: [pageUrl.hostname],
+      detectedVia:
+        "The site runs The Events Calendar, which publishes its events through a public API.",
+      text,
+    };
+  } catch {
+    // No readable API: fall through to the next reader.
+    return null;
+  }
+}
+
 /**
  * Picks the most structured reader a URL supports: a calendar feed (the URL
  * itself, a platform feed, or one the page links), then schema.org Event
@@ -296,6 +441,10 @@ export async function detectEventSource(
       detectedVia: "The link is a calendar feed (.ics).",
       text,
     };
+  }
+  const tribe = await detectTribeCalendar(text, pageUrl, options);
+  if (tribe) {
+    return tribe;
   }
   for (const candidate of calendarCandidates(text, pageUrl).slice(0, 3)) {
     const feedUrl = new URL(candidate);

@@ -211,8 +211,8 @@ export function buildThisWeekPage(
     heading,
     description: metaDescription(
       dated.length > 0
-        ? `${dated.length} public events in Buffalo and WNY this week: tech meetups, startup and networking events, workshops, and more, with times, venues, and hosts.`
-        : "Public events in Buffalo and WNY this week: tech meetups, startup and networking events, workshops, and more, with times, venues, and hosts.",
+        ? `${dated.length} public events in Buffalo and WNY this week: concerts, shows, museum and library programs, family events, meetups, and more, with times, venues, and hosts.`
+        : "Public events in Buffalo and WNY this week: concerts, shows, museum and library programs, family events, meetups, and more, with times, venues, and hosts.",
     ),
     count: dated.length,
     indexable: dated.length >= MIN_INDEXABLE_TOPIC_EVENTS,

@@ -49,7 +49,9 @@ describe("GET /events/calendar.ics?topic=", () => {
 
   it("returns 404 for a topic that does not exist", async () => {
     const response = await createCalendarFeedRoute(async () => [])(
-      new Request("https://buffaloprojects.com/events/calendar.ics?topic=free"),
+      new Request(
+        "https://buffaloprojects.com/events/calendar.ics?topic=kids-and-family",
+      ),
     );
     expect(response.status).toBe(404);
   });

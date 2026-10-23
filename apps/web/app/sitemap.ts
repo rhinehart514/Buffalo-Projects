@@ -6,7 +6,7 @@ import { listPublicCohortProjections } from "@/cohorts/capabilities";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublicBuilderDirectory } from "@/composition/publicBuilderDirectory";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
-import { eventPath, getIndexableEvents } from "@/events/publicIndex";
+import { eventPath, getSearchIndexedEvents } from "@/events/publicIndex";
 import { indexableEventListPages } from "@/events/topicPages";
 import {
   INDEXABLE_CITY_COLLECTIONS,
@@ -208,13 +208,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "daily",
     priority: 0.6,
   }));
-  const events: MetadataRoute.Sitemap = getIndexableEvents().map((event) => ({
-    url: `${baseUrl}${eventPath(event)}`,
-    // When Buffalo Projects last read the source; every record carries it.
-    lastModified: event.checkedAt,
-    changeFrequency: event.isRecurring ? "weekly" : "monthly",
-    priority: event.startDate ? 0.65 : 0.55,
-  }));
+  const events: MetadataRoute.Sitemap = getSearchIndexedEvents().map(
+    (event) => ({
+      url: `${baseUrl}${eventPath(event)}`,
+      // When Buffalo Projects last read the source; every record carries it.
+      lastModified: event.checkedAt,
+      changeFrequency: event.isRecurring ? "weekly" : "monthly",
+      priority: event.startDate ? 0.65 : 0.55,
+    }),
+  );
   // Topic and this-week pages, listed only while they have enough events.
   const eventListPages: MetadataRoute.Sitemap = indexableEventListPages().map(
     (page) => ({

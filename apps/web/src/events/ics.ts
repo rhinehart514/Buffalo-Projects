@@ -122,7 +122,10 @@ export function localDateTimeRange(start: Date, end: Date | null): string {
   return `${startDate} ${timeFormat.format(start)} to ${timeFormat.format(end)}`;
 }
 
-function dateOrCadence(start: ICAL.Time, end: ICAL.Time | null): string {
+function dateOrCadence(start: ICAL.Time, stated: ICAL.Time | null): string {
+  // ical.js reports the start as the end when DTEND is absent; that states
+  // no end at all.
+  const end = stated && stated.compare(start) === 0 ? null : stated;
   if (start.isDate) {
     // DTEND of an all-day event is exclusive: 20261023/20261026 is the 23rd-25th.
     if (end?.isDate) {
@@ -162,6 +165,34 @@ function icalWallTime(value: ICAL.Time): string {
   return `${hour}:${String(value.minute).padStart(2, "0")} ${value.hour < 12 ? "AM" : "PM"}`;
 }
 
+const NAMED_ENTITIES = new Map([
+  ["amp", "&"],
+  ["lt", "<"],
+  ["gt", ">"],
+  ["quot", '"'],
+  ["apos", "'"],
+  ["nbsp", " "],
+]);
+
+/**
+ * Some exports (Trumba, 25Live) HTML-escape SUMMARY and LOCATION:
+ * "Women&#39;s Hockey", "Science &amp; Math Complex".
+ */
+export function decodeEntities(value: string): string {
+  return value.replace(
+    /&(#\d+|#x[0-9a-f]+|[a-z]+);/gi,
+    (entity, code: string) => {
+      if (code.startsWith("#x") || code.startsWith("#X")) {
+        return String.fromCodePoint(parseInt(code.slice(2), 16));
+      }
+      if (code.startsWith("#")) {
+        return String.fromCodePoint(Number(code.slice(1)));
+      }
+      return NAMED_ENTITIES.get(code.toLowerCase()) ?? entity;
+    },
+  );
+}
+
 export function slug(value: string): string {
   return value
     .normalize("NFKD")
@@ -185,11 +216,16 @@ export function hostAllowed(url: string, feed: EventFeed): boolean {
   }
 }
 
-/** Luma omits URL and states it in the description instead. */
+/**
+ * Luma omits URL and states it in the description instead; Trumba (25Live
+ * Publisher) states the event's own page in X-TRUMBA-LINK.
+ */
 function eventUrl(event: ICAL.Event, feed: EventFeed): string | null {
   const direct = event.component.getFirstPropertyValue("url");
+  const trumba = event.component.getFirstPropertyValue("x-trumba-link");
   const candidates = [
     direct === null || direct === undefined ? null : String(direct),
+    trumba === null || trumba === undefined ? null : String(trumba),
     ...(event.description?.match(/https:\/\/[^\s\\]+/g) ?? []),
   ];
   return (
@@ -297,6 +333,19 @@ function icsLocation(
   return { online, venue: online ? "Online" : location, geo };
 }
 
+function startDateOf(event: ICAL.Event): string {
+  const start = event.startDate;
+  return start.isDate || start.zone?.tzid === "floating"
+    ? icalWallDate(start)
+    : localDate(start.toJSDate());
+}
+
+function addDays(isoDate: string, days: number): string {
+  const date = new Date(`${isoDate}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
 export function parseIcsFeed(
   text: string,
   feed: EventFeed,
@@ -311,15 +360,26 @@ export function parseIcsFeed(
   const result = emptyFeedResult();
   const ids = new Set<string>();
   const components = calendar.getAllSubcomponents("vevent");
+  const horizon =
+    feed.horizonDays === undefined ? null : addDays(today, feed.horizonDays);
   if (feed.maxEvents !== undefined && components.length >= feed.maxEvents) {
-    throw new Error(
-      `feed returned ${components.length} events, its ${feed.maxEvents}-event cap; the list may be truncated`,
-    );
+    // A capped feed that still reaches past the horizon lost only events the
+    // read would skip anyway; one that stops short may be missing some.
+    const last = components
+      .map((component) => startDateOf(new ICAL.Event(component)))
+      .sort()
+      .at(-1);
+    if (horizon === null || last === undefined || last <= horizon) {
+      throw new Error(
+        `feed returned ${components.length} events, its ${feed.maxEvents}-event cap; the list may be truncated`,
+      );
+    }
   }
 
   for (const component of components) {
     const event = new ICAL.Event(component);
-    const label = event.summary || event.uid || "untitled event";
+    const summary = decodeEntities(event.summary ?? "").trim();
+    const label = summary || event.uid || "untitled event";
     if (
       String(component.getFirstPropertyValue("status")).toUpperCase() ===
       "CANCELLED"
@@ -332,15 +392,15 @@ export function parseIcsFeed(
       continue;
     }
     const start = event.startDate;
-    const startDate =
-      start.isDate || start.zone?.tzid === "floating"
-        ? icalWallDate(start)
-        : localDate(start.toJSDate());
+    const startDate = startDateOf(event);
     if (startDate < today) {
       result.pastCount += 1;
       continue;
     }
-    const location = (event.location ?? "").trim();
+    if (horizon !== null && startDate > horizon) {
+      continue;
+    }
+    const location = decodeEntities(event.location ?? "").trim();
     const uid = (event.uid ?? "").split("@")[0] ?? "";
     const place = icsLocation(
       component,
@@ -362,7 +422,7 @@ export function parseIcsFeed(
       continue;
     }
 
-    const baseId = `${slug(event.summary) || feed.id}-${startDate}`;
+    const baseId = `${slug(summary) || feed.id}-${startDate}`;
     const id = ids.has(baseId)
       ? `${baseId}-${slug(event.uid).slice(-8)}`
       : baseId;
@@ -370,7 +430,7 @@ export function parseIcsFeed(
 
     const parsed = EventSourceRecordSchema.safeParse({
       id,
-      name: event.summary.trim(),
+      name: summary,
       eventFamily: feed.defaults.eventFamily,
       type: feed.defaults.type,
       status: "upcoming",

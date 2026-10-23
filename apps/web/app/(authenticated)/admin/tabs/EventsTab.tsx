@@ -28,6 +28,9 @@ const READER_LABEL: Record<EventSourceSubmission["feed"]["format"], string> = {
   ics: "Calendar feed",
   squarespace: "Squarespace events page",
   jsonld: "schema.org Event data",
+  tribe: "The Events Calendar (WordPress) API",
+  libcal: "LibCal calendar list",
+  sheas: "Shea's performances API",
   page: "AI page reading (quote-checked)",
 };
 
