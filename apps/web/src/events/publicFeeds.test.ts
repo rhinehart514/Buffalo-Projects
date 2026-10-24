@@ -300,6 +300,86 @@ describe("Shea's performances reader", () => {
     ]);
     expect(result.pastCount).toBe(1);
   });
+
+  it("rejects what it cannot read and falls back for untyped shows", () => {
+    interface ShowFixture {
+      link?: string;
+      title?: { rendered: string };
+      class_list?: string[];
+      theatre?: { label: string } | null;
+      performances?: Array<{
+        performance_date: string;
+        performance_times: Array<{ performance_time: string }>;
+      }> | null;
+    }
+    const show = (overrides: ShowFixture) => ({
+      link: "https://www.sheas.org/performances/show/",
+      title: { rendered: "Show" },
+      class_list: [],
+      theatre: { label: "Shea's 710 Theatre" },
+      performances: [
+        {
+          performance_date: "11/05/2026",
+          performance_times: [{ performance_time: "8 pm" }],
+        },
+      ],
+      ...overrides,
+    });
+    const result = parseSheasPerformances(
+      JSON.stringify([
+        { title: "no link" },
+        show({
+          link: "https://elsewhere.example/show/",
+          title: { rendered: "Away" },
+        }),
+        show({
+          title: { rendered: "Bad Date" },
+          performances: [{ performance_date: "soon", performance_times: [] }],
+        }),
+        show({
+          title: { rendered: "Free Film" },
+          class_list: ["post-1", "performance_type-free-film-series"],
+          theatre: null,
+          performances: [
+            {
+              performance_date: "11/06/2026",
+              performance_times: [{ performance_time: "TBA" }],
+            },
+          ],
+        }),
+        show({
+          title: { rendered: "Mystery" },
+          class_list: ["performance_type-other"],
+        }),
+        show({ title: { rendered: "No Dates" }, performances: null }),
+      ]),
+      sheas,
+      NOW,
+    );
+    expect(result.rejected).toHaveLength(3);
+    expect(
+      result.records.map((record) => [
+        record.name,
+        record.dateOrCadence,
+        record.type,
+        record.venue,
+      ]),
+    ).toEqual([
+      ["Free Film", "2026-11-06", "film screening", ""],
+      [
+        "Mystery",
+        "2026-11-05 8:00 PM",
+        sheas.defaults.type,
+        "Shea's 710 Theatre, Buffalo, NY",
+      ],
+    ]);
+  });
+
+  it("refuses a response that is not a list", () => {
+    expect(() => parseSheasPerformances("{}", sheas, NOW)).toThrow(
+      "not a list of performances",
+    );
+  });
 });
 
 describe("25Live (Trumba) calendar", () => {

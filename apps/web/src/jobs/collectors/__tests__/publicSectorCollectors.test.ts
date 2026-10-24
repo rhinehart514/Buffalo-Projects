@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { normalizeJobPosting } from "../../normalize";
 import { isStampedPostingDate } from "../icims";
-import { collectRecruitFrontJobsResult } from "../recruitfront";
+import {
+  collectRecruitFrontJobsResult,
+  recruitFrontBoardRows,
+} from "../recruitfront";
 import {
   collectStateJobsNyJobsResult,
   stateAgencyName,
@@ -312,6 +315,61 @@ describe("RecruitFront board collector", () => {
     });
     expect(result.status).toBe("failed");
     expect(result.detailFailures).toHaveLength(3);
+  });
+
+  it("fails the listing when the board has no posting table", async () => {
+    const fetcher: CollectorFetcher = async () =>
+      textResponse("<html><body>maintenance</body></html>");
+    const result = await collectRecruitFrontJobsResult(config, {
+      fetcher,
+      retries: 0,
+    });
+    expect(result.jobs).toEqual([]);
+    expect(result.failures[0]?.kind).toBe("listing");
+  });
+
+  it("records a posting page without JSON-LD and stops at maxJobs", async () => {
+    const fetcher: CollectorFetcher = async (url) => {
+      if (url.endsWith("/JobBoard")) {
+        return textResponse(recruitFrontBoard);
+      }
+      return url.endsWith("JID=92075")
+        ? textResponse("<html><body>No structured data</body></html>")
+        : textResponse(pages.get(url) ?? "not found");
+    };
+    const result = await collectRecruitFrontJobsResult(
+      { ...config, maxJobs: 1 },
+      { fetcher, retries: 0 },
+    );
+    expect(result.detailFailures.map((failure) => failure.externalId)).toEqual([
+      "92075",
+    ]);
+    expect(result.jobs).toHaveLength(1);
+    expect(result.failures.map((failure) => failure.code)).toContain(
+      "truncated",
+    );
+  });
+});
+
+describe("RecruitFront board rows", () => {
+  it("skips rows without a posting link and keeps one row per posting", () => {
+    const row = (cells: string) => `<tr>${cells}</tr>`;
+    const rows = recruitFrontBoardRows(`
+      <table id="MainContent_g"><tbody>
+        ${row("<td>Kenmore Tonawanda UFSD</td><td>Cook</td><td>1</td><td>$15</td>")}
+        ${row('<td>Kenmore</td><td><a href="https://ktufsd.recruitfront.com/JobPosting.aspx?JID=1">Cook</a></td>')}
+        ${row('<td>Kenmore</td><td><a href="https://KTUFSD.recruitfront.com/JobPosting.aspx?JID=2"> Aide </a></td><td>2</td><td> </td>')}
+      </tbody></table>`);
+    expect(rows).toEqual([
+      {
+        tenant: "ktufsd",
+        externalId: "2",
+        url: "https://ktufsd.recruitfront.com/JobPosting?JID=2",
+        district: "Kenmore",
+        title: "Aide",
+        payScale: null,
+      },
+    ]);
   });
 });
 
