@@ -67,7 +67,7 @@ test.describe("Buffalo jobs programmatic search pages", () => {
       "/jobs/employer/moog",
     );
     await expect(
-      page.getByRole("link", { name: /^Manufacturing/ }),
+      page.getByRole("link", { name: "Manufacturing", exact: true }),
     ).toHaveAttribute("href", "/jobs/sector/manufacturing");
     await expect(page.getByText(/free ledger/i)).toHaveCount(0);
   });
@@ -76,7 +76,7 @@ test.describe("Buffalo jobs programmatic search pages", () => {
     page,
   }) => {
     const thin = publishedJobCollections("employer").find(
-      (collection) => !collection.indexable,
+      (collection) => !collection.indexed,
     );
     expect(
       thin,
@@ -88,7 +88,7 @@ test.describe("Buffalo jobs programmatic search pages", () => {
     });
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      `Jobs at ${thin!.label}`,
+      thin!.label,
     );
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",

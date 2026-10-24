@@ -6,10 +6,18 @@ import {
   getJobCollection,
   jobCollectionMetadata,
 } from "../../_lib/collections";
+import { EmployerHiring, OpeningsByStore } from "../_components/EmployerHiring";
 
 import { employerDaysListed } from "@/changes/jobHistoryLedger";
-import { TITLE_LIMIT } from "@/lib/searchSnippet";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import {
+  employerCareersDescription,
+  employerCareersTitle,
+  employerHiringFacts,
+  hiringAnswers,
+  hiringFaqPage,
+  storeBreakdown,
+} from "@/queries/employerCareers";
 import { listJobCollectionSlugs } from "@/queries/jobCollections";
 
 interface Props {
@@ -30,12 +38,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!projection) {
     return { title: "Employer jobs not found" };
   }
-  const collection = projection.data.collection;
-  const careers = `${collection.label} Jobs & Careers`;
-  const title =
-    careers.length <= TITLE_LIMIT ? careers : `${collection.label} Jobs`;
-  const description = `Browse ${projection.data.jobs.length} current ${collection.label} opening${projection.data.jobs.length === 1 ? "" : "s"}. Review role locations and requirements, then apply through the original job listing.`;
-  return jobCollectionMetadata(projection, title, description);
+  const facts = employerHiringFacts(employer, projection);
+  return jobCollectionMetadata(
+    projection,
+    employerCareersTitle(facts.employer, facts.count),
+    employerCareersDescription(facts),
+  );
 }
 
 export default async function EmployerJobsPage({ params }: Props) {
@@ -45,14 +53,34 @@ export default async function EmployerJobsPage({ params }: Props) {
     notFound();
   }
   const collection = projection.data.collection;
+  const canonicalPath = `/jobs/employer/${collection.slug}`;
+  const facts = employerHiringFacts(collection.slug, projection);
+  const answers = hiringAnswers(facts);
+  const stores = storeBreakdown(projection.data.jobs);
   return (
     <JobCollectionPage
       eyebrow="Buffalo Projects / Jobs / Employer"
-      title={`Jobs at ${collection.label}`}
-      description={`Current openings attributed to ${collection.label}. Buffalo Projects sends every application to the credited listing source.`}
+      title={`${collection.label} careers`}
+      description={`${facts.count.toLocaleString("en-US")} current ${collection.label} opening${facts.count === 1 ? "" : "s"} in Buffalo and Western New York. Each one links straight to the employer's own application.`}
       projection={projection}
-      canonicalPath={`/jobs/employer/${collection.slug}`}
+      canonicalPath={canonicalPath}
       daysListed={employerDaysListed(collection.slug)}
+      intro={
+        <EmployerHiring
+          facts={facts}
+          answers={answers}
+          towns={facts.towns.length > 1 ? facts.towns : []}
+          townsTitle={`${collection.label} jobs by town`}
+        />
+      }
+      after={
+        stores ? (
+          <OpeningsByStore employer={collection.label} breakdown={stores} />
+        ) : null
+      }
+      structuredData={[
+        hiringFaqPage(answers, `https://buffaloprojects.com${canonicalPath}`),
+      ]}
     />
   );
 }

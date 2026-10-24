@@ -242,6 +242,12 @@ export interface RefreshRunRecord {
   summary?: string;
   reason?: string;
   logTail?: string;
+  /** Sources whose refresh failed while the run went on (jobs, events). */
+  failedSources?: string[];
+  /** The failed sources' own last output lines. */
+  failureDetail?: string;
+  /** The other source's refresh was still pushed to main. */
+  publishedOthers?: boolean;
   sandboxName?: string;
   commandId?: string;
   callbackTokenHash?: string;
@@ -256,13 +262,22 @@ export function tail(text: string, max = LOG_TAIL_CHARS): string {
 }
 
 export function refreshFailureAlertText(record: RefreshRunRecord): string {
+  const failed = record.failedSources ?? [];
+  const serving =
+    failed.length > 0 && record.publishedOthers
+      ? `The ${failed.join(" and ")} refresh failed; the other source's new snapshot was published, and ${failed.join(" and ")} keeps serving its last published snapshot.`
+      : "Production keeps serving the last published snapshots.";
   return [
     `The daily data refresh ${record.runId} on ${record.runner} ended with ${record.status}.`,
+    failed.length > 0 ? `Failed sources: ${failed.join(", ")}` : null,
     record.summary ? `Summary: ${record.summary}` : null,
     record.reason ? `Reason: ${record.reason}` : null,
     "",
-    "Production keeps serving the last published snapshots. The 15:00 UTC data-freshness check alerts again if they go stale.",
+    `${serving} The 15:00 UTC data-freshness check alerts again if they go stale.`,
     `Run record: Firestore ${RUNS_COLLECTION}/${record.runId}.`,
+    record.failureDetail
+      ? `\nFailed source output:\n${tail(record.failureDetail, 6_000)}`
+      : null,
     record.logTail ? `\nLast log lines:\n${tail(record.logTail, 4_000)}` : null,
   ]
     .filter((line): line is string => line !== null)

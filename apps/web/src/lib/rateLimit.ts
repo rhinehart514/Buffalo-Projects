@@ -29,11 +29,12 @@ export type RateLimitClass =
   | "api.vouch-public" //   5/hour per IP (vouch submit)
   | "api.handle-check-public" // 90/min per IP
   | "api.artifact-parse" // 60/min per authenticated Builder uid
-  | "api.extract-public" // 10/hour per IP (paid LLM file extraction)
+  | "api.artifact-extract" // 10/hour per Builder uid (paid LLM file extraction)
   | "api.map-search-public" // 60/hour per IP (AI interpretation)
   | "api.map-search-ai-day" // 5/day per IP AI budget
   | "api.cohort-interest-public" // 60/hour per IP (public cohort interest)
   | "api.early-access-public" // 20/hour per IP (organization testing requests)
+  | "api.build-season-public" // 20/hour per IP (Build Season drop sign-ups)
   | "api.shipped-public" // 60/hour per IP (ship log posts)
   | "api.job-report-public" // 20/hour per IP (wrong-listing reports)
   | "api.alerts-email-public" // 10/hour per IP (email-only alert sign-ups)
@@ -138,7 +139,7 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     window: "60 s",
     windowSeconds: 60,
   },
-  "api.extract-public": { limit: 10, window: "3600 s", windowSeconds: 3600 },
+  "api.artifact-extract": { limit: 10, window: "3600 s", windowSeconds: 3600 },
   "api.map-search-public": {
     limit: 60,
     window: "3600 s",
@@ -158,6 +159,11 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
     windowSeconds: 3600,
   },
   "api.early-access-public": {
+    limit: 20,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
+  "api.build-season-public": {
     limit: 20,
     window: "3600 s",
     windowSeconds: 3600,
@@ -259,11 +265,12 @@ const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
   "api.organization-invite",
   "api.project-invite",
   "api.vouch-public",
-  "api.extract-public",
+  "api.artifact-extract",
   "api.map-search-public",
   "api.map-search-ai-day",
   "api.cohort-interest-public",
   "api.early-access-public",
+  "api.build-season-public",
   "api.shipped-public",
   "api.job-report-public",
   "api.alerts-email-public",

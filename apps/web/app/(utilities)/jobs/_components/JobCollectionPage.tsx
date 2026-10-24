@@ -1,11 +1,16 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import styles from "./JobCollectionPage.module.css";
 import { SourceConfirmationBadge } from "./JobTrust";
 
 import type { DaysListed } from "@/changes/listingTenure";
 import { OutboundLink } from "@/components/common/OutboundLink";
-import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
+import {
+  type BreadcrumbStep,
+  breadcrumbList,
+  serializeJsonLd,
+} from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { organizationEntityId } from "@/organizations/search";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
@@ -110,6 +115,12 @@ function RequisitionCard({
   );
 }
 
+// Full rows carry pay, the source check, and an apply link. Past this many,
+// openings are listed as plain links: a large town or employer otherwise
+// sends megabytes of HTML for rows nobody scrolls to, and every opening keeps
+// its link either way.
+const FULL_ROWS = 50;
+
 function JobList({
   jobs,
   label,
@@ -117,16 +128,34 @@ function JobList({
   jobs: readonly BuffaloNowJob[];
   label: string;
 }) {
+  const groups = groupRequisitions(jobs);
+  const full = groups.slice(0, FULL_ROWS);
+  const rest = groups.slice(FULL_ROWS).flatMap((group) => group.jobs);
   return (
-    <ol className={styles["jobs"]} aria-label={label}>
-      {groupRequisitions(jobs).map((group) =>
-        group.jobs.length === 1 ? (
-          <SingleJob key={group.key} job={group.jobs[0]!} />
-        ) : (
-          <RequisitionCard key={group.key} group={group} />
-        ),
-      )}
-    </ol>
+    <>
+      <ol className={styles["jobs"]} aria-label={label}>
+        {full.map((group) =>
+          group.jobs.length === 1 ? (
+            <SingleJob key={group.key} job={group.jobs[0]!} />
+          ) : (
+            <RequisitionCard key={group.key} group={group} />
+          ),
+        )}
+      </ol>
+      {rest.length ? (
+        <ol
+          className={styles["compactJobs"]}
+          aria-label={`${label}: ${rest.length.toLocaleString("en-US")} more`}
+        >
+          {rest.map((job) => (
+            <li key={job.detailPath}>
+              <Link href={job.detailPath}>{job.title}</Link>
+              <span>{job.employer}</span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </>
   );
 }
 
@@ -138,6 +167,10 @@ export function JobCollectionPage({
   canonicalPath,
   organization = null,
   daysListed = null,
+  intro = null,
+  after = null,
+  trail = [],
+  structuredData: extraStructuredData = [],
 }: {
   eyebrow: string;
   title: string;
@@ -148,6 +181,14 @@ export function JobCollectionPage({
   organization?: { readonly slug: string; readonly displayName: string } | null;
   /** How long this employer's closed postings stayed listed; null hides it. */
   daysListed?: DaysListed | null;
+  /** Answers shown between the heading and the list, such as hiring facts. */
+  intro?: ReactNode;
+  /** Sections after the list and its context. */
+  after?: ReactNode;
+  /** Breadcrumb steps between "/jobs" and this page. */
+  trail?: readonly BreadcrumbStep[];
+  /** More schema.org nodes for the page graph, describing visible content. */
+  structuredData?: readonly object[];
 }) {
   const { jobs, facts, relatedGroups: groups } = projection.data;
   const sortedJobs = [...jobs].sort(
@@ -183,6 +224,7 @@ export function JobCollectionPage({
     "@graph": [
       breadcrumbList([
         { name: "Buffalo and WNY jobs", url: `${SITE_URL}/jobs` },
+        ...trail,
         { name: title, url: pageUrl },
       ]),
       {
@@ -202,6 +244,7 @@ export function JobCollectionPage({
           url: `${SITE_URL}${job.detailPath}`,
         })),
       },
+      ...extraStructuredData,
     ],
   };
 
@@ -228,6 +271,7 @@ export function JobCollectionPage({
             </Link>
           ) : null}
         </header>
+        {intro}
         <div className={styles["layout"]}>
           <section aria-label="Current openings">
             <div className={styles["listHeading"]}>
@@ -334,6 +378,7 @@ export function JobCollectionPage({
             ) : null}
           </aside>
         </div>
+        {after}
       </div>
     </main>
   );

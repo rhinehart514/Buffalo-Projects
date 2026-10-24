@@ -43,6 +43,14 @@ const EVENT_LABELS: Record<EventCategory, string> = {
   technology: "Technology events and meetups",
   making: "Maker and fabrication events",
   careers: "Career and skills events",
+  music: "Concerts and live music",
+  "arts-culture": "Arts, theater, and museum events",
+  family: "Family and kids events",
+  festivals: "Festivals and fairs",
+  "food-drink": "Food and drink events",
+  "sports-outdoors": "Sports and outdoor events",
+  community: "Community and civic events",
+  "talks-learning": "Talks, classes, and library programs",
 };
 
 /** Label shown in reports, and the meaning Jev reads for each option. */

@@ -2,25 +2,31 @@ import type { Metadata } from "next";
 
 import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
 import { EVENTS_SOURCE_GENERATED_AT } from "@/data/buffalo-events";
+import { getPublicEvents } from "@/events/publicIndex";
+import { summarizeTopics } from "@/events/topicPages";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
+import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { PublicMapPage } from "@/map/PublicMapPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { todayIso } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
 
 const SITE_URL = "https://buffaloprojects.com";
-const TITLE = "Buffalo Events, Meetups & Networking | Buffalo Projects";
+const TITLE =
+  "Buffalo Events: Things to Do in Buffalo & WNY | Buffalo Projects";
 const DESCRIPTION =
-  "Find upcoming Buffalo and Western New York events, including startup meetups, networking, talks, and workshops. Check dates and register with the organizer.";
+  "Upcoming public events in Buffalo and Western New York: concerts, theater, museum and library programs, family events, games, tech meetups, and startup nights. Dates, venues, and a link to each organizer.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   openGraph: {
+    images: [SITE_SHARE_IMAGE],
     title: TITLE,
     description: DESCRIPTION,
     url: `${SITE_URL}/events`,
@@ -30,6 +36,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    images: [SITE_SHARE_IMAGE.url],
     title: TITLE,
     description: DESCRIPTION,
   },
@@ -59,11 +66,16 @@ function itemListJsonLd() {
   const dataset = {
     "@type": "Dataset",
     "@id": `${SITE_URL}/events#dataset`,
-    name: "Buffalo and Western New York startup and builder events",
+    name: "Buffalo and Western New York public events",
     description:
-      "Independently hosted events for founders, makers, and builders in Buffalo and Western New York, collected from organizer calendars and pages. Every record names its host, date, venue, and the organizer page to register at.",
+      "Public events in Buffalo and Western New York, from concerts and museum programs to library classes and startup meetups, collected from organizer calendars and pages. Every record names its host, date, venue, and the organizer page to register at.",
     url: `${SITE_URL}/events`,
-    keywords: ["Buffalo events", "startup events", "Western New York events"],
+    keywords: [
+      "Buffalo events",
+      "things to do in Buffalo",
+      "Western New York events",
+      "startup events",
+    ],
     isAccessibleForFree: true,
     spatialCoverage: WESTERN_NEW_YORK,
     dateModified: EVENTS_SOURCE_GENERATED_AT,
@@ -78,6 +90,16 @@ function itemListJsonLd() {
   return { "@context": "https://schema.org", "@graph": [itemList, dataset] };
 }
 
+/** This week first, then each topic that has upcoming events. */
+function eventBrowseLinks() {
+  return [
+    { href: "/events/this-week", label: "This week in Buffalo" },
+    ...summarizeTopics(getPublicEvents(), todayIso())
+      .filter((topic) => topic.count > 0)
+      .map((topic) => ({ href: topic.path, label: topic.heading })),
+  ];
+}
+
 export default async function EventsMapPage() {
   return (
     <>
@@ -89,6 +111,8 @@ export default async function EventsMapPage() {
       />
       <PublicMapPage
         field={await getPublicMapFieldProjectionWithPublishedSpaces()}
+        browseLabel="Browse Buffalo events by topic"
+        browseLinks={eventBrowseLinks()}
       />
     </>
   );

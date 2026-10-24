@@ -45,16 +45,32 @@ export const RELEVANCE_QUESTIONS = {
       making:
         "Making and fabrication: makerspaces, 3D printing, laser cutting, robotics, electronics, hands-on design.",
       careers:
-        "Careers in business, technology, or making: job fairs, resume and interview help, professional networking.",
-      none: "None of these: recreation, fitness, worship, performances, lectures on other subjects, health or social services, children's programs, basic consumer computer help.",
+        "Careers: job fairs, resume and interview help, professional networking.",
+      music:
+        "Music: concerts, recitals, orchestras, bands, open mics, live music nights.",
+      "arts-culture":
+        "Arts and culture: theater, dance, comedy, film screenings, museum and gallery programs, exhibitions, author events, history tours.",
+      family:
+        "Family and kids: storytimes, children's and teen programs, family days, kid-friendly crafts, games, and LEGO clubs.",
+      festivals:
+        "Festivals and celebrations: festivals, fairs, parades, markets, holiday and seasonal celebrations.",
+      "food-drink":
+        "Food and drink: tastings, cooking demos and classes, food festivals, farmers markets, brewery and winery events.",
+      "sports-outdoors":
+        "Sports and outdoors: games and matches, races, public skating or fitness events, hikes, nature and garden programs.",
+      community:
+        "Community and civic life: town halls, public meetings, volunteer and donation drives, fundraisers, heritage celebrations, support groups open to all.",
+      "talks-learning":
+        "Talks and learning: lectures, panels, book clubs, language, life-skill, health, and consumer technology classes.",
+      none: "None of these, or not something the public can attend: internal meetings, class sessions, deadlines, closures, displays.",
     },
   ),
-  relevant: noul(
-    "Does `listing` describe an event that helps someone start or run a business, build or use technology professionally, make or fabricate things, or build a career in those fields?",
+  public: noul(
+    "Is `listing` a dated event that people in Buffalo or Western New York can attend or register for, free or ticketed?",
     {
-      true: "The event itself teaches, connects, funds, or hires people for business, technology, or making work.",
+      true: "A program, performance, game, talk, class, tour, festival, meetup, or gathering open to the public, including library programs and campus events open to visitors.",
       false:
-        "Recreation, fitness, worship, performances, lectures on unrelated subjects, health or social services, children's programs, one-on-one consumer tech help, or a cancelled event.",
+        "Internal or restricted: staff, board, or committee meetings; class sessions, exams, deadlines, office hours, or advising for enrolled students; events only for students, employees, or members; events held outside Western New York, such as away games; passive displays, take-home kits, or self-guided activities with no gathering; closures, cancellations, or announcements.",
     },
   ),
   builderFit: builderFitQuestion,
@@ -62,18 +78,18 @@ export const RELEVANCE_QUESTIONS = {
 
 const RelevanceAnswersSchema = z.object({
   category: choiceAnswerSchema(RELEVANCE_CHOICES),
-  relevant: NoulAnswerSchema,
+  public: NoulAnswerSchema,
   builderFit: ScoreAnswerSchema,
 });
 
 /**
- * The reviewed thresholds on Jev's `relevant` probability, calibrated on the
- * hand-labeled live sample in __fixtures__/relevance-labels.json. Between
+ * The reviewed thresholds on Jev's `public` probability, calibrated on the
+ * hand-labeled live sample in __fixtures__/public-event-labels.json. Between
  * `reject` and `accept` an event is held for review, never published.
  */
 export const RELEVANCE_GATE = {
-  relevant: { accept: 0.75, reject: 0.4 },
-} as const satisfies { relevant: ConfidenceGate };
+  public: { accept: 0.6, reject: 0.3 },
+} as const satisfies { public: ConfidenceGate };
 
 export interface RelevanceDecision {
   outcome: GateOutcome;
@@ -86,13 +102,13 @@ export interface RelevanceDecision {
 /** Code decides from Jev's probabilities; answers are parsed, not trusted. */
 export function relevanceDecision(
   answers: JevAnswers | null,
-  thresholds: ConfidenceGate = RELEVANCE_GATE.relevant,
+  thresholds: ConfidenceGate = RELEVANCE_GATE.public,
 ): RelevanceDecision {
   const parsed = RelevanceAnswersSchema.parse(answers);
-  const probability = parsed.relevant.noul;
+  const probability = parsed.public.noul;
   const outcome = gate(probability, thresholds);
   return {
-    // A relevant verdict without a category cannot be published as one.
+    // A public verdict without a category cannot be published as one.
     outcome:
       outcome === "accept" && parsed.category.choice === "none"
         ? "unsure"
@@ -156,7 +172,7 @@ export interface RelevanceOutcome {
 }
 
 /**
- * Filters a broad feed down to relevant events: one cached Jev decision per
+ * Filters a broad feed down to public events: one cached Jev decision per
  * event, gated by RELEVANCE_GATE. Each accepted event also gets a reason
  * quote: Jev picks one of the listing's own sentences, or none. Without Jev
  * and a cached pick the quote is null; the decision stands either way.

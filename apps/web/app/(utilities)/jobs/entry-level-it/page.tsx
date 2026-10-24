@@ -9,6 +9,7 @@ import {
   getPublicJobs,
 } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 
 interface Props {
@@ -36,6 +37,7 @@ export function generateMetadata(): Metadata {
     alternates: { canonical: url },
     robots: { index: total >= MIN_INDEXABLE_COLLECTION_JOBS, follow: true },
     openGraph: {
+      images: [SITE_SHARE_IMAGE],
       title: TITLE,
       description: META_DESCRIPTION,
       url,
@@ -43,7 +45,12 @@ export function generateMetadata(): Metadata {
       type: "website",
       locale: "en_US",
     },
-    twitter: { card: "summary", title: TITLE, description: META_DESCRIPTION },
+    twitter: {
+      card: "summary_large_image",
+      title: TITLE,
+      description: META_DESCRIPTION,
+      images: [SITE_SHARE_IMAGE.url],
+    },
   };
 }
 

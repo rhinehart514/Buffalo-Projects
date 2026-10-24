@@ -7,6 +7,9 @@
  *   pnpm search:notify                 compare the working tree with the
  *                                      previous committed jobs snapshot
  *   pnpm search:notify --base=<ref>    compare with the data at any commit
+ *   pnpm search:notify --base-dir=<d>  compare with the files in a directory
+ *                                      (the store version the refresh
+ *                                      replaced, in storage mode)
  *   pnpm search:notify --backfill      announce every current page once
  *   pnpm search:notify --dry-run       print what would be sent; send nothing
  *
@@ -19,7 +22,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { z } from "zod";
@@ -54,6 +57,13 @@ const readWorking: Read = (path) => {
   const file = join(appRoot, path);
   return existsSync(file) ? readFileSync(file, "utf8") : null;
 };
+
+function readDirectory(dir: string): Read {
+  return (path) => {
+    const file = join(dir, basename(path));
+    return existsSync(file) ? readFileSync(file, "utf8") : null;
+  };
+}
 
 function readCommitted(ref: string): Read {
   return (path) =>
@@ -112,11 +122,15 @@ async function main(): Promise<void> {
   const baseArgument = args
     .find((argument) => argument.startsWith("--base="))
     ?.slice("--base=".length);
+  const baseDir = args
+    .find((argument) => argument.startsWith("--base-dir="))
+    ?.slice("--base-dir=".length);
   const unknown = args.filter(
     (argument) =>
       argument !== "--dry-run" &&
       argument !== "--backfill" &&
-      !argument.startsWith("--base="),
+      !argument.startsWith("--base=") &&
+      !argument.startsWith("--base-dir="),
   );
   if (unknown.length > 0) {
     console.error(`Unknown argument: ${unknown.join(" ")}`);
@@ -124,8 +138,22 @@ async function main(): Promise<void> {
     return;
   }
 
-  const base = backfill ? null : (baseArgument ?? defaultBase());
-  const before = base ? siteState(readCommitted(base)) : EMPTY_SITE_STATE;
+  if (baseDir !== undefined && (baseArgument !== undefined || backfill)) {
+    console.error("--base-dir cannot be combined with --base or --backfill");
+    process.exitCode = 2;
+    return;
+  }
+  const base = backfill
+    ? null
+    : baseDir !== undefined
+      ? `dir:${baseDir}`
+      : (baseArgument ?? defaultBase());
+  const before =
+    baseDir !== undefined
+      ? siteState(readDirectory(baseDir))
+      : base
+        ? siteState(readCommitted(base))
+        : EMPTY_SITE_STATE;
   const after = siteState(readWorking);
   const plan = planSearchNotifications(before, after);
 

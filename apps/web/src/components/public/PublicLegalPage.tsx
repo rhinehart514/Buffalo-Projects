@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
+
 type LegalSection = {
   heading: string;
   body: string;
@@ -7,20 +9,34 @@ type LegalSection = {
 
 export function PublicLegalPage({
   title,
+  path,
+  description,
   updatedAt,
   updatedLabel,
   sections,
 }: {
   title: string;
+  path: string;
+  description: string;
   updatedAt: string;
   updatedLabel: string;
   sections: readonly LegalSection[];
 }) {
+  const structuredData = webPageJsonLd({
+    url: `https://buffaloprojects.com${path}`,
+    name: title,
+    description,
+    dateModified: updatedAt,
+  });
   return (
     <article
       data-slot="public-legal-page"
       className="bp-system mx-auto min-h-[calc(100dvh-3.5rem)] w-full max-w-[900px] bg-[var(--bp-field)] px-6 pb-6 pt-6 text-[var(--bp-text)] [box-shadow:0_0_0_100vmax_var(--bp-field)] [clip-path:inset(0_-100vmax)] sm:px-6 sm:pb-6 sm:pt-6"
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
       <header className="pt-6">
         <Link
           href="/"

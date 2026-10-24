@@ -1,12 +1,15 @@
 import { describe, it, expect } from "vitest";
 import { NextRequest } from "next/server";
 import { middleware } from "../middleware";
+import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 
 function request(path: string, cookie?: string) {
   const incoming = new NextRequest(
     new URL(path, "https://buffaloprojects.com"),
   );
-  if (cookie) {incoming.headers.set("cookie", cookie);}
+  if (cookie) {
+    incoming.headers.set("cookie", cookie);
+  }
   return cookie
     ? new NextRequest(incoming.url, { headers: { cookie } })
     : incoming;
@@ -89,6 +92,69 @@ describe("middleware", () => {
     expect(response.headers.get("location")).toBe(
       "https://buffaloprojects.com/cohorts/october-13",
     );
+  });
+  it("sends closed job URLs to a page that still exists, with a 301", () => {
+    const table = retiredJobRedirectTable();
+    const live = table.live[0]!;
+    expect(middleware(request(`/jobs/${live}`)).headers.has("location")).toBe(
+      false,
+    );
+    for (const path of [
+      "/jobs",
+      "/jobs/role",
+      "/jobs/pay",
+      "/jobs/entry-level-it",
+    ]) {
+      expect(middleware(request(path)).headers.has("location")).toBe(false);
+    }
+    const employer = table.employers.at(-1)!;
+    const response = middleware(
+      request(
+        `/jobs/${employer}-a-posting-no-one-saw-zzzzzzz?utm_campaign=google_jobs_apply`,
+      ),
+    );
+    expect(response.status).toBe(301);
+    expect(response.headers.get("location")).toBe(
+      `https://buffaloprojects.com/jobs/employer/${employer}`,
+    );
+    expect(response.headers.get("x-frame-options")).toBe("DENY");
+  });
+  it.each([
+    ["/asks", "https://buffaloprojects.com/shipped#asks"],
+    [
+      "/asks?query=design&cursor=abc123",
+      "https://buffaloprojects.com/shipped?askQuery=design&askCursor=abc123#asks",
+    ],
+    ["/exhibits", "https://buffaloprojects.com/shipped#exhibits"],
+    [
+      "/exhibits?cursor=abc123",
+      "https://buffaloprojects.com/shipped?exhibitCursor=abc123#exhibits",
+    ],
+    ["/science-fair", "https://buffaloprojects.com/shipped#science-fair"],
+    [
+      "/science-fair?cursor=abc123",
+      "https://buffaloprojects.com/shipped?exhibitCursor=abc123#science-fair",
+    ],
+    ["/production", "https://buffaloprojects.com/shipped#production"],
+    [
+      "/production?cursor=abc123",
+      "https://buffaloprojects.com/shipped?outputCursor=abc123#production",
+    ],
+  ])("permanently moves %s into the Build area", (path, location) => {
+    const response = middleware(request(path));
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe(location);
+    expect(response.headers.get("x-frame-options")).toBe("DENY");
+  });
+  it.each([
+    "/asks/abc123",
+    "/exhibits/abc123",
+    "/production/abc123",
+    "/shipped",
+    "/asks-and-offers",
+    "/build-season",
+  ])("leaves %s where it is", (path) => {
+    expect(middleware(request(path)).headers.has("location")).toBe(false);
   });
   it("opens the current project creation dialog", () => {
     expect(

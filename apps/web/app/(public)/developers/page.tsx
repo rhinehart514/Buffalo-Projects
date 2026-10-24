@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { DevelopersScreen } from "./screen";
 
+import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+
 export const revalidate = 300;
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -14,6 +16,7 @@ export const metadata: Metadata = {
   title: "Developers",
   description: DESCRIPTION,
   openGraph: {
+    images: [SITE_SHARE_IMAGE],
     title: "Developers",
     description: DESCRIPTION,
     url: `${SITE_URL}/developers`,
@@ -23,6 +26,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    images: [SITE_SHARE_IMAGE.url],
     title: "Developers",
     description: DESCRIPTION,
   },

@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { AUGUST_2026_JOBS_EDITION, TECH_PULSE_EDITIONS } from "./editions";
@@ -25,5 +28,13 @@ describe("published reports", () => {
     const dates = PUBLISHED_REPORTS.map(({ publishedOn }) => publishedOn);
     expect(dates).toEqual([...dates].sort().reverse());
     expect(LATEST_REPORT).toBe(PUBLISHED_REPORTS[0]);
+  });
+
+  it("links each report's frozen CSV", () => {
+    for (const report of PUBLISHED_REPORTS) {
+      expect(existsSync(join(process.cwd(), "public", report.csvPath))).toBe(
+        true,
+      );
+    }
   });
 });

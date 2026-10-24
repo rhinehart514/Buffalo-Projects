@@ -19,6 +19,30 @@ const base = {
 };
 
 describe("eventStructuredData", () => {
+  it("states price only when the source did: free as a $0 offer, paid as not free", () => {
+    const at = {
+      ...base,
+      venue: "Kleinhans Music Hall, 3 Symphony Circle, Buffalo, NY 14201",
+      dateOrCadence: "2026-10-24 7:30 PM",
+      upcomingDate: "2026-10-24",
+    };
+    expect(eventStructuredData({ ...at, admission: "free" })).toMatchObject({
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer",
+        price: 0,
+        priceCurrency: "USD",
+        url: "https://example.com/pitch-night",
+      },
+    });
+    const paid = eventStructuredData({ ...at, admission: "paid" });
+    expect(paid).toMatchObject({ isAccessibleForFree: false });
+    expect(paid).not.toHaveProperty("offers");
+    const silent = eventStructuredData(at);
+    expect(silent).not.toHaveProperty("offers");
+    expect(silent).not.toHaveProperty("isAccessibleForFree");
+  });
+
   it("publishes a local start and stated end with Buffalo's offset", () => {
     const event = eventStructuredData({
       ...base,

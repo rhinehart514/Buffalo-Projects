@@ -20,10 +20,35 @@ const lever: RuntimeCollectorConfig = {
   companySlug: "fixture",
 };
 
-/** One approved config per adapter, plus Lever, which has none approved yet. */
+/**
+ * Adapters whose every source is paused for robots.txt: PeopleAdmin (UB,
+ * Buffalo State) and UKG (ECMC, People Inc.).
+ */
+const peopleAdmin: RuntimeCollectorConfig = {
+  adapter: "peopleadmin-atom",
+  canonicalSourceId: "peopleadmin-fixture",
+  pagination: { type: "none", parameters: [] },
+  sourceId: "peopleadmin-fixture",
+  organization: "PeopleAdmin Fixture",
+  siteUrl: "https://jobs.example.edu",
+};
+
+const ukg: RuntimeCollectorConfig = {
+  adapter: "ukg-pro-recruiting",
+  canonicalSourceId: "ukg-fixture",
+  pagination: { type: "none", parameters: [] },
+  sourceId: "ukg-fixture",
+  organization: "UKG Fixture",
+  boardUrl: "https://recruiting.ultipro.com/FIX1000FIXT/JobBoard/fixture",
+};
+
+/** One approved config per adapter, plus fixtures for adapters with none. */
 const ONE_PER_ADAPTER = [
   ...new Map(
-    [...JOB_COLLECTOR_CONFIGS, lever].map((config) => [config.adapter, config]),
+    [...JOB_COLLECTOR_CONFIGS, lever, peopleAdmin, ukg].map((config) => [
+      config.adapter,
+      config,
+    ]),
   ).values(),
 ];
 
@@ -34,9 +59,12 @@ describe("collectConfiguredSource", () => {
       "greenhouse-board-api",
       "icims-career-site",
       "icims-portal",
+      "infor-landmark-jobs",
       "jsonld",
       "lever-postings-api",
       "peopleadmin-atom",
+      "recruitfront-board",
+      "statejobsny-vacancy-table",
       "successfactors-rss",
       "ukg-pro-recruiting",
       "wordpress-rest",

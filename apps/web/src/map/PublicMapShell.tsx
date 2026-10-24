@@ -50,6 +50,7 @@ import type {
   PublicMapLayer,
 } from "./types";
 import { useMapIntroduction } from "./useMapIntroduction";
+import { useMapMountWhenIdle } from "./useMapMountWhenIdle";
 import { useMapSearch } from "./useMapSearch";
 import { usePublicMapUrl } from "./usePublicMapUrl";
 import { useRecentSearches } from "./useRecentSearches";
@@ -1001,10 +1002,15 @@ export function PublicMapShell({
   field,
   nowIso = new Date().toISOString(),
   liveClock = false,
+  browseLinks = [],
+  browseLabel = "Browse",
 }: {
   field: PublicMapFieldProjection;
   nowIso?: string;
   liveClock?: boolean;
+  /** Crawlable links listed after the results, such as event topic pages. */
+  browseLinks?: readonly { href: string; label: string }[];
+  browseLabel?: string;
 }) {
   const items = field.data.items;
   const pathname = usePathname();
@@ -1074,6 +1080,7 @@ export function PublicMapShell({
   const [mapState, setMapState] = useState<"loading" | "ready" | "unavailable">(
     "loading",
   );
+  const mountMap = useMapMountWhenIdle();
   const [randomOrder, setRandomOrder] = useState<ReadonlyMap<string, number>>(
     new Map(),
   );
@@ -2140,6 +2147,18 @@ export function PublicMapShell({
                   ) : (
                     <ol>{visibleResults.map(renderResultRow)}</ol>
                   )}
+                  {browseLinks.length > 0 ? (
+                    <nav
+                      aria-label={browseLabel}
+                      className={styles["siteLinks"]}
+                    >
+                      {browseLinks.map((link) => (
+                        <Link key={link.href} href={link.href}>
+                          {link.label}
+                        </Link>
+                      ))}
+                    </nav>
+                  ) : null}
                   <nav
                     aria-label="About Buffalo Projects"
                     className={styles["siteLinks"]}
@@ -2191,51 +2210,53 @@ export function PublicMapShell({
         aria-label="Buffalo area map"
       >
         <div className={styles["mapCanvas"]} data-bp-map-canvas>
-          <PublicMapCanvas
-            items={
-              introduction.open
-                ? items.filter(
-                    (item) =>
-                      item.kind !== "venue" ||
-                      item.objectType === "organization",
-                  )
-                : selected && !visibleItems.includes(selected)
-                  ? [...visibleItems, selected]
-                  : visibleItems
-            }
-            temporalFocus={
-              temporalFocus?.presentation?.markerLabel &&
-              (temporalFocus.presentation.state === "happening" ||
-                temporalFocus.presentation.state === "soon")
-                ? {
-                    id: temporalFocus.item.id,
-                    state: temporalFocus.presentation.state,
-                    label: temporalFocus.presentation.markerLabel,
-                    progress: temporalFocus.presentation.countdownProgress,
-                  }
-                : null
-            }
-            featured={
-              openingNight
-                ? {
-                    id: OPENING_NIGHT.mapItemId,
-                    date: boardDate(OPENING_NIGHT.date),
-                    label: "Opening night",
-                  }
-                : null
-            }
-            selectedId={introduction.open ? null : selectedId}
-            detailsOpen={detailsOpen}
-            hoveredId={hoveredId}
-            onSelect={selectItem}
-            onOpenDetails={openDetails}
-            onClearSelection={clearSelection}
-            onHover={setHoveredId}
-            onReady={handleMapReady}
-            onUnavailable={handleMapUnavailable}
-            onViewportChange={setViewportBounds}
-            occludedLeft={occludedLeft}
-          />
+          {mountMap ? (
+            <PublicMapCanvas
+              items={
+                introduction.open
+                  ? items.filter(
+                      (item) =>
+                        item.kind !== "venue" ||
+                        item.objectType === "organization",
+                    )
+                  : selected && !visibleItems.includes(selected)
+                    ? [...visibleItems, selected]
+                    : visibleItems
+              }
+              temporalFocus={
+                temporalFocus?.presentation?.markerLabel &&
+                (temporalFocus.presentation.state === "happening" ||
+                  temporalFocus.presentation.state === "soon")
+                  ? {
+                      id: temporalFocus.item.id,
+                      state: temporalFocus.presentation.state,
+                      label: temporalFocus.presentation.markerLabel,
+                      progress: temporalFocus.presentation.countdownProgress,
+                    }
+                  : null
+              }
+              featured={
+                openingNight
+                  ? {
+                      id: OPENING_NIGHT.mapItemId,
+                      date: boardDate(OPENING_NIGHT.date),
+                      label: "Opening night",
+                    }
+                  : null
+              }
+              selectedId={introduction.open ? null : selectedId}
+              detailsOpen={detailsOpen}
+              hoveredId={hoveredId}
+              onSelect={selectItem}
+              onOpenDetails={openDetails}
+              onClearSelection={clearSelection}
+              onHover={setHoveredId}
+              onReady={handleMapReady}
+              onUnavailable={handleMapUnavailable}
+              onViewportChange={setViewportBounds}
+              occludedLeft={occludedLeft}
+            />
+          ) : null}
         </div>
         <div className={styles["mapAtmosphere"]} aria-hidden />
         {!introduction.open ? (

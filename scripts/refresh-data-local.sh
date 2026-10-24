@@ -12,6 +12,8 @@
 #   ADMIN_EMAILS                                            (failure alerts)
 #   GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64, INDEXNOW_KEY    (search engines)
 #   REFRESH_RUNNER=sandbox                                  (Mac stands down)
+#   SNAPSHOT_SOURCE=storage, SNAPSHOT_BUCKET,                (publish through the
+#   VERCEL_DEPLOY_HOOK_URL                                    snapshot store)
 # Without the mail variables the digest renders but nothing is sent; without a
 # search-engine variable that engine is skipped.
 #

@@ -49,7 +49,7 @@ export function askJsonFeed(
   return {
     version: "https://jsonfeed.org/version/1.1",
     title: "Buffalo Projects asks and offers",
-    home_page_url: "https://buffaloprojects.com/asks",
+    home_page_url: "https://buffaloprojects.com/shipped#asks",
     feed_url: "https://buffaloprojects.com/feeds/asks.json",
     items: asks
       .filter((ask) => ask.status === "open")

@@ -1,6 +1,7 @@
 import { jobDeadline } from "./facts";
 import { isStandaloneWnyPlace, usStateCode } from "./geography";
 import { isInCoverage, jobScope } from "./jobScope";
+import { readableJobSlug, slugify, stableHash } from "./jobSlugs";
 import { findWnyMunicipality } from "./wnyMunicipalities";
 
 import {
@@ -12,29 +13,6 @@ import {
   type PublishedJob,
   type PublishedJobsSnapshot,
 } from "@/jobs/publishedSnapshot";
-
-const SLUG_LIMIT = 72;
-
-function slugify(value: string): string {
-  return value
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, SLUG_LIMIT)
-    .replace(/-+$/g, "");
-}
-
-function stableHash(value: string): string {
-  let hash = 2166136261;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0).toString(36);
-}
 
 function stableIdentity(job: PublishedJob): string {
   return [
@@ -51,8 +29,7 @@ function stableIdentity(job: PublishedJob): string {
 export function jobSlug(job: PublishedJob): string {
   const employer = job.employer ?? job.source.organization ?? "buffalo";
   const title = job.title ?? "opening";
-  const readable = slugify(`${employer}-${title}`) || "opening";
-  return `${readable}-${stableHash(stableIdentity(job))}`;
+  return `${readableJobSlug(employer, title)}-${stableHash(stableIdentity(job))}`;
 }
 
 export function jobPath(job: PublishedJob): string {

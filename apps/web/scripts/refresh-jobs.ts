@@ -44,6 +44,7 @@ import {
   type JobDescriptions,
 } from "../src/jobs/descriptionsSchema";
 import { isEmployerOptedOut } from "../src/jobs/employerOptOuts";
+import { isFromPausedSource } from "../src/jobs/pausedSources";
 import { publishedJob } from "../src/jobs/facts";
 import { refreshJobFacts, type JobFactsReport } from "../src/jobs/factsRefresh";
 import { isWnyLocationText, mayBeWnyListing } from "../src/jobs/geography";
@@ -121,6 +122,13 @@ const LOCAL_SOURCE_IDS = new Set([
   "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
   "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities",
   "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+  // Multi-employer public boards whose adapters keep only WNY postings: the
+  // StateJobsNY collector keeps the eight WNY counties' vacancies, and the
+  // RecruitFront collector keeps configured WNY districts and drops any
+  // posting a district places in a town outside WNY. Their towns (Batavia,
+  // Albion, Warsaw, Jamestown) are WNY places free-text matching misses.
+  "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+  "western-new-york-school-districts-recruitfront-job-board",
 ]);
 
 interface CliOptions {
@@ -665,8 +673,10 @@ async function main(): Promise<void> {
     now,
   );
   noteRemovals(removals, droppedBy(jobs, unexpired), "evidence-too-old");
-  const listable = unexpired.filter((job) => !isEmployerOptedOut(job));
-  noteRemovals(removals, droppedBy(unexpired, listable), "employer-opt-out");
+  const optedIn = unexpired.filter((job) => !isEmployerOptedOut(job));
+  noteRemovals(removals, droppedBy(unexpired, optedIn), "employer-opt-out");
+  const listable = optedIn.filter((job) => !isFromPausedSource(job));
+  noteRemovals(removals, droppedBy(optedIn, listable), "source-paused");
   const unique = dedupePublishedJobs(listable);
   const activeJobs = unique.filter((job) => isPostingActiveAtRead(job, now));
   noteRemovals(removals, droppedBy(unique, activeJobs), "deadline-passed");

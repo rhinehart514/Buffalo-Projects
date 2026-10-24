@@ -474,6 +474,9 @@ async function fetchTextOnce(
   if (options.body !== undefined) {
     init.body = options.body;
   }
+  if (options.redirect !== undefined) {
+    init.redirect = options.redirect;
+  }
 
   const fetchPromise = Promise.resolve().then(() =>
     fetcher(safeRequestUrl, init),
@@ -526,7 +529,11 @@ async function fetchTextOnce(
         response.status,
       );
     }
-    if (!response.ok) {
+    const handedBackRedirect =
+      options.redirect === "manual" &&
+      response.status >= 300 &&
+      response.status < 400;
+    if (!response.ok && !handedBackRedirect) {
       throw new CollectorError(
         `Collector request failed with HTTP ${response.status}`,
         "http",

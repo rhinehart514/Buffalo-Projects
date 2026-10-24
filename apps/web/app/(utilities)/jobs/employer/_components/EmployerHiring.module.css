@@ -1,0 +1,130 @@
+.hiring {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 288px;
+  gap: 64px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--bp-border-soft);
+}
+.hiring h2 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.answers {
+  display: grid;
+  gap: 24px;
+  margin-top: 16px;
+}
+.answers dt {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.answers dd {
+  margin-top: 4px;
+  max-width: 65ch;
+  color: var(--bp-text-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+.careers,
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--bp-signal-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.careers {
+  margin-top: 16px;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 8px;
+}
+.towns ul,
+.stores ol {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.towns li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bp-border-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.towns li > span:last-child,
+.storeMeta {
+  color: var(--bp-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.stores {
+  padding: 32px 0;
+  border-bottom: 1px solid var(--bp-border-soft);
+}
+.stores > p {
+  margin-top: 8px;
+  max-width: 65ch;
+  color: var(--bp-text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.storeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0 32px;
+}
+.storeGrid > li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bp-border-soft);
+}
+.storeName {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.storeMeta {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+.storeJobs {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+.storeJobs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--bp-signal-ink);
+  font-size: 14px;
+  line-height: 20px;
+}
+@media (max-width: 1023px) {
+  .hiring {
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 32px;
+  }
+}
+@media (max-width: 767px) {
+  .hiring {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}

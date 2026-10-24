@@ -7,6 +7,7 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
+import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { PublicMapPage } from "@/map/PublicMapPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/jobs` },
   openGraph: {
+    images: [SITE_SHARE_IMAGE],
     title: TITLE,
     description: DESCRIPTION,
     url: `${SITE_URL}/jobs`,
@@ -29,7 +31,12 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
   },
-  twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [SITE_SHARE_IMAGE.url],
+  },
   robots: { index: true, follow: true },
 };
 

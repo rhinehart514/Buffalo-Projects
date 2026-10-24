@@ -1,13 +1,9 @@
 [
   {
     "origin": [
-      "http://localhost:3000",
-      "http://localhost:3001",
-      "https://buffaloproject.us",
-      "https://www.buffaloproject.us",
-      "https://buffaloprojects.vercel.app",
-      "https://buffalo-projects-4ca32.web.app",
-      "https://buffalo-projects-4ca32.firebaseapp.com"
+      "https://buffaloprojects.com",
+      "https://www.buffaloprojects.com",
+      "https://buffaloprojects.vercel.app"
     ],
     "method": ["GET", "POST", "PUT", "DELETE", "HEAD", "OPTIONS"],
     "maxAgeSeconds": 3600,

@@ -8,7 +8,11 @@ import {
 } from "../listingTrust";
 import { PUBLISHED_JOBS_SNAPSHOT } from "../publishedSnapshot";
 import type { JobSourceRun, PublishedJob } from "../schema";
-import { employerStatedPay, jobSourceConfirmation } from "../trust";
+import {
+  employerPostedPayRange,
+  employerStatedPay,
+  jobSourceConfirmation,
+} from "../trust";
 
 import { groupRequisitions } from "@/queries/jobListingPresentation";
 
@@ -168,6 +172,65 @@ describe("employerStatedPay", () => {
 
   it("returns null when the employer posted no pay", () => {
     expect(employerStatedPay(job())).toBeNull();
+  });
+});
+
+describe("employerPostedPayRange", () => {
+  const disclosed = {
+    original: "$22 - $25 per hour",
+    currency: "USD",
+    min: 22,
+    max: 25,
+    period: "hour",
+    provenance: "disclosed",
+    annualMin: null,
+    annualMax: null,
+    annualization: "not_available",
+  } as const;
+
+  it("returns the amounts behind the posted pay", () => {
+    expect(employerPostedPayRange(job({ compensation: disclosed }))).toEqual({
+      min: 22,
+      max: 25,
+      period: "hour",
+      currency: "USD",
+    });
+    expect(
+      employerPostedPayRange(
+        job({
+          facts: {
+            ...base.facts,
+            pay: {
+              value: { min: 19, max: 21, period: "hour", currency: "USD" },
+              quote: "Hourly wage of $19.00 - 21.00",
+              origin: "description",
+            },
+          },
+        }),
+      ),
+    ).toEqual({ min: 19, max: 21, period: "hour", currency: "USD" });
+  });
+
+  it("never returns an estimate or pay that is not a rate", () => {
+    expect(
+      employerPostedPayRange(
+        job({ compensation: { ...disclosed, provenance: "estimated" } }),
+      ),
+    ).toBeNull();
+    expect(
+      employerPostedPayRange(
+        job({
+          compensation: {
+            ...disclosed,
+            original: "$4,500 per 3 credit hour course",
+            min: 4_500,
+            max: 4_500,
+            period: "unknown",
+          },
+        }),
+      ),
+    ).toBeNull();
+    expect(employerPostedPayRange(job())).toBeNull();
   });
 });
 

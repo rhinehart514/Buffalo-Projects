@@ -114,6 +114,45 @@ describe("event source detection", () => {
     ]);
   });
 
+  it("reads a WordPress site's Events Calendar API ahead of its other feeds", async () => {
+    const url = "https://museum.example.org/events/";
+    const api =
+      "https://museum.example.org/wp-json/tribe/events/v1/events?start_date=2026-09-25&end_date=2026-11-24+23%3A59%3A59&per_page=50";
+    const { detected, feed, preview } = await detectAndPreview(url, {
+      [url]:
+        '<html><body><div class="tribe-events-calendar-list"><a href="/events/list/?ical=1">Export</a></div></body></html>',
+      [api]: JSON.stringify({
+        events: [
+          {
+            id: 7,
+            url: "https://museum.example.org/event/night-at-the-museum/",
+            title: "Night at the Museum",
+            start_date: "2026-10-30 18:00:00",
+            end_date: "2026-10-30 21:00:00",
+            all_day: false,
+            timezone: "America/New_York",
+            cost: "Free",
+            venue: {
+              venue: "The Museum",
+              address: "1 Museum Ct",
+              city: "Buffalo",
+              state: "NY",
+              zip: "14216",
+            },
+          },
+        ],
+      }),
+    });
+
+    expect(detected.format).toBe("tribe");
+    expect(feed.url).toBe(
+      "https://museum.example.org/wp-json/tribe/events/v1/events",
+    );
+    expect(preview.events.map(({ record }) => record.admission)).toEqual([
+      "free",
+    ]);
+  });
+
   it("uses schema.org Event markup when there is no feed", async () => {
     const url = "https://hardware.example.org/events";
     const { detected, preview } = await detectAndPreview(url, {
@@ -132,7 +171,12 @@ describe("event source detection", () => {
 
     const { detected, preview } = await detectAndPreview(
       feedUrl,
-      { [feedUrl]: readFileSync(resolve(PAGE_FIXTURE_DIR, "erie-county.html"), "utf8") },
+      {
+        [feedUrl]: readFileSync(
+          resolve(PAGE_FIXTURE_DIR, "erie-county.html"),
+          "utf8",
+        ),
+      },
       jev.run,
     );
 

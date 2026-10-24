@@ -1,28 +1,28 @@
 import { describe, expect, it } from "vitest";
 
-import { employerDaysListed } from "./jobHistoryLedger";
-import { MIN_DAYS_LISTED_SAMPLE } from "./listingTenure";
+import { collectionHoldsIndex } from "./jobHistoryLedger";
 
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
-import { listJobCollectionSlugs } from "@/queries/jobCollections";
-
-describe("employerDaysListed on the committed history", () => {
-  it("reports only employers with enough closed postings, and some have them", () => {
-    const results = listJobCollectionSlugs(
-      "employer",
-      getBuffaloNowProjection(),
-    ).map(employerDaysListed);
-
-    expect(results.some((result) => result !== null)).toBe(true);
-    for (const result of results) {
-      if (result) {
-        expect(result.postings).toBeGreaterThanOrEqual(MIN_DAYS_LISTED_SAMPLE);
-        expect(Number.isInteger(result.days)).toBe(true);
-      }
-    }
+describe("collectionHoldsIndex", () => {
+  it("keeps any page at or above the minimum", () => {
+    expect(collectionHoldsIndex("location", "buffalo", 3, 3)).toBe(true);
   });
 
-  it("finds nothing for an employer the history never listed", () => {
-    expect(employerDaysListed("no-such-employer")).toBeNull();
+  it("never holds a page with no openings", () => {
+    expect(collectionHoldsIndex("employer", "m-and-t-bank", 0, 3)).toBe(false);
+  });
+
+  it("does not hold town pages, which the history cannot place", () => {
+    expect(collectionHoldsIndex("location", "buffalo", 2, 3)).toBe(false);
+  });
+
+  it("holds an employer that reached the minimum in the last two weeks", () => {
+    // M&T lists hundreds of openings in the committed history.
+    expect(collectionHoldsIndex("employer", "m-and-t-bank", 1, 3)).toBe(true);
+  });
+
+  it("does not hold an employer the history never saw", () => {
+    expect(collectionHoldsIndex("employer", "no-such-employer", 1, 3)).toBe(
+      false,
+    );
   });
 });

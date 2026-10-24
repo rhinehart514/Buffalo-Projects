@@ -10,8 +10,6 @@ import * as chrono from "chrono-node";
 import { isDateOrTimeLine } from "./pageCandidates";
 import type { PageBlock } from "./pageEventContracts";
 
-
-
 const HEADING = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
 const LIST_ITEM = /^(?:[*+-]|\d+\.)\s+/;
 const TABLE_ROW = /^\|/;

@@ -1,0 +1,157 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import {
+  BUILD_STEP,
+  DATA_FILES,
+  gateSteps,
+  isDataOnly,
+  planGate,
+  scrubbedEnv,
+  testWorkers,
+} from "./vercel-build.mjs";
+
+const PREVIOUS = "a".repeat(40);
+const CURRENT = "b".repeat(40);
+const ENV = {
+  VERCEL_GIT_PREVIOUS_SHA: PREVIOUS,
+  VERCEL_GIT_COMMIT_SHA: CURRENT,
+};
+
+test("a build with no previous deployment runs the full gate", () => {
+  const plan = planGate({ VERCEL_GIT_COMMIT_SHA: CURRENT }, () => {
+    throw new Error("must not diff");
+  });
+  assert.equal(plan.mode, "full");
+});
+
+test("a previous deployment missing from the shallow clone runs the full gate", () => {
+  const plan = planGate(ENV, () => null);
+  assert.equal(plan.mode, "full");
+  assert.match(plan.reason, /not in this clone/);
+});
+
+test("only the refresh's snapshot files skip the tests", () => {
+  const calls = [];
+  const plan = planGate(ENV, (from, to) => {
+    calls.push([from, to]);
+    return DATA_FILES.slice(0, 2);
+  });
+  assert.equal(plan.mode, "data");
+  assert.deepEqual(calls, [[PREVIOUS, CURRENT]]);
+});
+
+test("any code change since the last good deployment runs the full gate", () => {
+  // A data commit on top of a merge whose build failed must still test it.
+  const plan = planGate(ENV, () => [
+    "apps/web/src/data/jobs-snapshot.json",
+    "apps/web/app/page.tsx",
+  ]);
+  assert.equal(plan.mode, "full");
+});
+
+test("production runs every test; a preview runs the related ones", () => {
+  const code = () => ["apps/web/app/page.tsx"];
+  const production = planGate({ ...ENV, VERCEL_ENV: "production" }, code);
+  assert.equal(production.relatedTo, null);
+  assert.ok(!gateSteps(3)[3].run[1].includes("--changed"));
+
+  const preview = planGate({ ...ENV, VERCEL_ENV: "preview" }, code);
+  assert.equal(preview.mode, "full");
+  assert.equal(preview.relatedTo, PREVIOUS);
+  const web = gateSteps(3, PREVIOUS)[3].run[1];
+  assert.deepEqual(web.slice(-3), ["--changed", PREVIOUS, "--passWithNoTests"]);
+});
+
+test("an empty diff (a redeploy) runs the full gate", () => {
+  assert.equal(planGate(ENV, () => []).mode, "full");
+  assert.equal(isDataOnly([]), false);
+});
+
+test("a malformed previous SHA is ignored rather than passed to git", () => {
+  const plan = planGate(
+    { ...ENV, VERCEL_GIT_PREVIOUS_SHA: "--output=x" },
+    () => {
+      throw new Error("must not diff");
+    },
+  );
+  assert.equal(plan.mode, "full");
+});
+
+test("BUFFALO_DEPLOY_GATE=off is the only way to skip the gate", () => {
+  assert.equal(
+    planGate({ BUFFALO_DEPLOY_GATE: "off" }, () => null).mode,
+    "off",
+  );
+  assert.equal(planGate({ BUFFALO_DEPLOY_GATE: "0" }, () => null).mode, "full");
+});
+
+test("the data files match what the refresh commits", () => {
+  const refresh = readFileSync(
+    new URL("./refresh-data.sh", import.meta.url),
+    "utf8",
+  );
+  const published = refresh
+    .match(/local published=\(([^)]*)\)/u)?.[1]
+    .split(/\s+/u)
+    .filter(Boolean);
+  assert.deepEqual(published, DATA_FILES);
+});
+
+test("tests never see production secrets or Vercel's environment", () => {
+  const env = scrubbedEnv({
+    PATH: "/usr/bin",
+    HOME: "/home/x",
+    npm_config_user_agent: "pnpm",
+    RESEND_API_KEY: "re_live",
+    FIREBASE_SERVICE_ACCOUNT_BASE64: "secret",
+    UPSTASH_REDIS_REST_URL: "https://live.upstash.io",
+    VERCEL_ENV: "production",
+    NODE_ENV: "production",
+    ORGANIZATION_EMULATOR_JOURNEY: "1",
+  });
+  assert.deepEqual(env, {
+    PATH: "/usr/bin",
+    HOME: "/home/x",
+    npm_config_user_agent: "pnpm",
+    CI: "1",
+    TZ: "UTC",
+  });
+});
+
+test("the gate runs typecheck, lint and every unit suite before the build", () => {
+  const names = gateSteps(3).map((step) => step.name);
+  assert.deepEqual(names, [
+    "typecheck",
+    "lint",
+    "script tests",
+    "web unit tests",
+    "package unit tests",
+  ]);
+  for (const step of gateSteps(3).filter((s) => s.name.includes("tests"))) {
+    assert.equal(step.isolated, true, `${step.name} runs with a scrubbed env`);
+  }
+  assert.ok(gateSteps(3)[3].run[1].includes("--maxWorkers=3"));
+  assert.deepEqual(BUILD_STEP.run, [
+    "pnpm",
+    ["--filter", "@buffalo/web", "build"],
+  ]);
+});
+
+test("test workers are capped by memory as well as cores", () => {
+  const GB = 1024 ** 3;
+  assert.equal(testWorkers(4, 8 * GB), 3);
+  assert.equal(testWorkers(32, 8 * GB), 4);
+  assert.equal(testWorkers(1, 64 * GB), 1);
+  assert.equal(testWorkers(8, 1 * GB), 1);
+});
+
+test("vercel.json builds through this script and exposes the previous SHA", () => {
+  const config = JSON.parse(
+    readFileSync(new URL("../apps/web/vercel.json", import.meta.url), "utf8"),
+  );
+  assert.equal(config.buildCommand, "node ../../scripts/vercel-build.mjs");
+  // Any ignoreCommand exposes VERCEL_GIT_PREVIOUS_SHA; exit 1 always builds.
+  assert.equal(config.ignoreCommand, "exit 1");
+});

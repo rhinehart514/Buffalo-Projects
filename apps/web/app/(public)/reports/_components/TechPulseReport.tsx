@@ -19,6 +19,7 @@ import {
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
 import { metaDescription } from "@/lib/searchSnippet";
+import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   PULSE_COMPARABLE_FROM,
   type PulseGroup,
@@ -124,6 +125,7 @@ export function techPulseMetadata(edition: TechPulseEdition): Metadata {
     description,
     alternates: { canonical: url },
     openGraph: {
+      images: [SITE_SHARE_IMAGE],
       title,
       description,
       url,
@@ -131,7 +133,12 @@ export function techPulseMetadata(edition: TechPulseEdition): Metadata {
       publishedTime: edition.publishedOn,
       modifiedTime: edition.rebuiltOn,
     },
-    twitter: { card: "summary", title, description },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [SITE_SHARE_IMAGE.url],
+    },
   };
 }
 

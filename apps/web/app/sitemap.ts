@@ -1,16 +1,18 @@
 import type { MetadataRoute } from "next";
 
-import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import { FIRST_SEEN_LEDGER, jobFirstSeenAt } from "@/changes/firstSeenLedger";
+import { collectionHoldsIndex } from "@/changes/jobHistoryLedger";
 import { listPublicCohortProjections } from "@/cohorts/capabilities";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublicBuilderDirectory } from "@/composition/publicBuilderDirectory";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
-import { eventPath, getIndexableEvents } from "@/events/publicIndex";
+import { eventPath, getSearchIndexedEvents } from "@/events/publicIndex";
+import { indexableEventListPages } from "@/events/topicPages";
 import {
   INDEXABLE_CITY_COLLECTIONS,
-  INDEXABLE_EMPLOYER_COLLECTIONS,
-  INDEXABLE_SECTOR_COLLECTIONS,
+  EMPLOYER_COLLECTIONS,
   MIN_INDEXABLE_COLLECTION_JOBS,
+  SECTOR_COLLECTIONS,
   getPublicJobs,
   jobPath,
 } from "@/jobs/publicIndex";
@@ -21,7 +23,10 @@ import {
   isIndexableOrganization,
   organizationLastModified,
 } from "@/organizations/search";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
+import { listJobRoles, payByRole } from "@/queries/jobRoles";
 import {
   AUGUST_2026_JOBS_EDITION,
   TECH_PULSE_EDITIONS,
@@ -41,6 +46,8 @@ const STATIC_ROUTES = [
   "/organizations",
   "/spaces",
   "/open-cohort",
+  "/shipped",
+  "/build-season",
   "/cohorts/october-13",
   "/cohorts/october-13/why",
   "/guides/learn-ai-buffalo",
@@ -50,6 +57,7 @@ const STATIC_ROUTES = [
   "/about",
   "/chatgpt",
   "/methodology/jobs-and-events",
+  "/data/jobs",
   "/reports",
   "/reports/buffalo-jobs-august-2026",
   "/legal/terms",
@@ -66,6 +74,8 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/organizations", "2026-09-03"],
   ["/spaces", "2026-09-02"],
   ["/open-cohort", "2026-09-26"],
+  ["/shipped", "2026-10-23"],
+  ["/build-season", "2026-10-23"],
   ["/cohorts/october-13", "2026-09-26"],
   ["/guides/learn-ai-buffalo", "2026-08-24"],
   ["/guides/ai-events-buffalo", "2026-08-24"],
@@ -74,10 +84,11 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/about", "2026-08-24"],
   ["/chatgpt", "2026-10-06"],
   ["/methodology/jobs-and-events", "2026-08-14"],
+  ["/data/jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
   ["/reports", LATEST_REPORT.publishedOn],
   ["/reports/buffalo-jobs-august-2026", AUGUST_2026_JOBS_EDITION.rebuiltOn],
   ["/legal/terms", "2026-04-01"],
-  ["/legal/privacy", "2026-10-22"],
+  ["/legal/privacy", "2026-10-24"],
 ]);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -106,7 +117,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       path === "/jobs" ||
       path === "/new-this-week"
         ? "daily"
-        : "monthly",
+        : path === "/shipped"
+          ? "weekly"
+          : "monthly",
     priority:
       path === "/"
         ? 1
@@ -123,17 +136,35 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter(isIndexableJobPage)
     .map((job) => ({
       url: `${baseUrl}${jobPath(job)}`,
-      lastModified: job.checkedAt,
+      // The listing itself, not the daily source check: a lastmod that moves
+      // every refresh teaches Google to ignore it.
+      lastModified: jobFirstSeenAt(job, PUBLISHED_JOBS_SNAPSHOT.generatedAt),
       changeFrequency: "weekly",
       priority: 0.65,
     }));
-  const employerPages: MetadataRoute.Sitemap =
-    INDEXABLE_EMPLOYER_COLLECTIONS.map((collection) => ({
-      url: `${baseUrl}/jobs/employer/${collection.slug}`,
-      lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
-      changeFrequency: "daily",
-      priority: 0.65,
-    }));
+  const employerPages: MetadataRoute.Sitemap = EMPLOYER_COLLECTIONS.filter(
+    (collection) =>
+      collectionHoldsIndex(
+        "employer",
+        collection.slug,
+        collection.jobs.length,
+        MIN_INDEXABLE_COLLECTION_JOBS,
+      ),
+  ).map((collection) => ({
+    url: `${baseUrl}/jobs/employer/${collection.slug}`,
+    lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    changeFrequency: "daily",
+    priority: 0.65,
+  }));
+  const employerLocationPages: MetadataRoute.Sitemap =
+    listEmployerLocationPages(getBuffaloNowProjection())
+      .filter((page) => page.indexable)
+      .map((page) => ({
+        url: `${baseUrl}/jobs/employer/${page.employer}/${page.location}`,
+        lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+        changeFrequency: "daily",
+        priority: 0.6,
+      }));
   const locationPages: MetadataRoute.Sitemap = INDEXABLE_CITY_COLLECTIONS.map(
     (collection) => ({
       url: `${baseUrl}/jobs/location/${collection.slug}`,
@@ -142,14 +173,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }),
   );
-  const sectorPages: MetadataRoute.Sitemap = INDEXABLE_SECTOR_COLLECTIONS.map(
-    (collection) => ({
-      url: `${baseUrl}/jobs/sector/${collection.slug}`,
-      lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
-      changeFrequency: "daily",
-      priority: 0.65,
-    }),
-  );
+  const sectorPages: MetadataRoute.Sitemap = SECTOR_COLLECTIONS.filter(
+    (collection) =>
+      collectionHoldsIndex(
+        "sector",
+        collection.slug,
+        collection.jobs.length,
+        MIN_INDEXABLE_COLLECTION_JOBS,
+      ),
+  ).map((collection) => ({
+    url: `${baseUrl}/jobs/sector/${collection.slug}`,
+    lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    changeFrequency: "daily",
+    priority: 0.65,
+  }));
   // Listed only while enough openings qualify, like the collection pages.
   const entryLevelIt: MetadataRoute.Sitemap =
     getEntryLevelItJobs(getPublicJobs(), FIRST_SEEN_LEDGER.jobs).total >=
@@ -163,13 +200,38 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           },
         ]
       : [];
-  const events: MetadataRoute.Sitemap = getIndexableEvents().map((event) => ({
-    url: `${baseUrl}${eventPath(event)}`,
-    // When Buffalo Projects last read the source; every record carries it.
-    lastModified: event.checkedAt,
-    changeFrequency: event.isRecurring ? "weekly" : "monthly",
-    priority: event.startDate ? 0.65 : 0.55,
+  // Role pages, their index, and the pay table, each only while indexable.
+  const roles = listJobRoles(getBuffaloNowProjection()).filter(
+    (role) => role.indexable,
+  );
+  const rolePages: MetadataRoute.Sitemap = [
+    ...(roles.length ? ["/jobs/role"] : []),
+    ...(payByRole(roles).length ? ["/jobs/pay"] : []),
+    ...roles.map((role) => role.path),
+  ].map((path) => ({
+    url: `${baseUrl}${path}`,
+    lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+    changeFrequency: "daily",
+    priority: 0.6,
   }));
+  const events: MetadataRoute.Sitemap = getSearchIndexedEvents().map(
+    (event) => ({
+      url: `${baseUrl}${eventPath(event)}`,
+      // When Buffalo Projects last read the source; every record carries it.
+      lastModified: event.checkedAt,
+      changeFrequency: event.isRecurring ? "weekly" : "monthly",
+      priority: event.startDate ? 0.65 : 0.55,
+    }),
+  );
+  // Topic and this-week pages, listed only while they have enough events.
+  const eventListPages: MetadataRoute.Sitemap = indexableEventListPages().map(
+    (page) => ({
+      url: `${baseUrl}${page.path}`,
+      lastModified: page.lastModified,
+      changeFrequency: "daily",
+      priority: 0.7,
+    }),
+  );
   const organizations: MetadataRoute.Sitemap = publicOrganizations
     .filter(isIndexableOrganization)
     .map((projection) => ({
@@ -232,10 +294,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...builderDirectory,
     ...builders,
     ...employerPages,
+    ...employerLocationPages,
     ...locationPages,
     ...sectorPages,
     ...entryLevelIt,
+    ...rolePages,
     ...jobs,
+    ...eventListPages,
     ...events,
   ];
 }

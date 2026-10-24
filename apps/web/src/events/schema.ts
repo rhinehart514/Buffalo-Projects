@@ -13,8 +13,13 @@ const httpsUrl = z.url({
   error: "Use a full https:// link",
 });
 
-/** Why a broad-calendar event belongs in a directory for Buffalo builders. */
-export const RELEVANCE_CATEGORIES = [
+/**
+ * What kind of public event a broad-calendar listing is. Buffalo Projects
+ * lists every public event in Buffalo and Western New York; the first five
+ * categories are the builder events it started with, and still rank first
+ * for builders through builderFit.
+ */
+export const BUILDER_RELEVANCE_CATEGORIES = [
   "startups",
   "small-business",
   "technology",
@@ -22,20 +27,39 @@ export const RELEVANCE_CATEGORIES = [
   "careers",
 ] as const;
 
-export const RELEVANCE_CATEGORY_LABELS: Record<
-  (typeof RELEVANCE_CATEGORIES)[number],
-  string
-> = {
+export const RELEVANCE_CATEGORIES = [
+  ...BUILDER_RELEVANCE_CATEGORIES,
+  "music",
+  "arts-culture",
+  "family",
+  "festivals",
+  "food-drink",
+  "sports-outdoors",
+  "community",
+  "talks-learning",
+] as const;
+
+export type RelevanceCategory = (typeof RELEVANCE_CATEGORIES)[number];
+
+export const RELEVANCE_CATEGORY_LABELS: Record<RelevanceCategory, string> = {
   startups: "Founders and startups",
   "small-business": "Small business",
   technology: "Technology",
   making: "Making and fabrication",
   careers: "Careers and skills",
+  music: "Music and concerts",
+  "arts-culture": "Arts, theater, and museums",
+  family: "Family and kids",
+  festivals: "Festivals and fairs",
+  "food-drink": "Food and drink",
+  "sports-outdoors": "Sports and outdoors",
+  community: "Community and civic life",
+  "talks-learning": "Talks, classes, and learning",
 };
 
 export const EventRelevanceSchema = z.strictObject({
   category: z.enum(RELEVANCE_CATEGORIES),
-  /** Jev's probability that the event is relevant; it passed RELEVANCE_GATE. */
+  /** Jev's probability that the event is public; it passed RELEVANCE_GATE. */
   probability: z.number().min(0).max(1),
   /**
    * A sentence of the event's own listing that Jev picked as the reason;
@@ -126,6 +150,11 @@ export const EventSourceRecordSchema = z
       title: "Source checked at",
       description:
         "The last time a refresh successfully read this event's source: its organizer's feed, or for a hand-curated row its cited page. A failed read never sets it; a row kept after a failed read keeps its last successful time. Empty when no successful read has been recorded.",
+    }),
+    admission: z.enum(["free", "paid"]).optional().meta({
+      title: "Admission",
+      description:
+        'Set only when the source itself states the cost: "free" for a stated free or $0 event, "paid" for a stated price. Empty when the source is silent.',
     }),
     builderFit: BuilderFitSchema.optional().meta({
       title: "Builder fit",

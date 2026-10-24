@@ -1,42 +1,81 @@
+import type { DocumentReference } from "firebase-admin/firestore";
+
 import { buildJson } from "@/building/http";
 import { EVENTS_SOURCE_GENERATED_AT } from "@/data/buffalo-events";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { checkDataFreshness, sendFreshnessAlert } from "@/ops/dataFreshness";
+import {
+  checkDeployLag,
+  fetchMainFromGitHub,
+  sendDeployLagAlert,
+  type DeployLagResult,
+} from "@/ops/deployLag";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
 const ALERT_DOC = "systemState/dataFreshnessAlert";
+const DEPLOY_ALERT_DOC = "systemState/deployLagAlert";
+
+/** Each alert keeps its own last-sent time, so one can't silence the other. */
+function throttle(doc: DocumentReference) {
+  return {
+    lastAlertAt: async () => {
+      const snapshot = await doc.get();
+      // SAFETY: recordAlert below is the only writer of lastSentAt (an ISO string).
+      const value = snapshot.get("lastSentAt") as string | undefined;
+      return value ? new Date(value) : null;
+    },
+    recordAlert: async (at: Date) => {
+      await doc.set({ lastSentAt: at.toISOString() }, { merge: true });
+    },
+  };
+}
 
 // Vercel Cron calls this daily. The response holds only public snapshot
-// timestamps, and alerts are throttled, so it needs no secret.
+// timestamps and deployed commit hashes, and alerts are throttled, so it
+// needs no secret.
 export async function GET(): Promise<Response> {
   const { adminDb } = await import("@/services/firebaseAdmin");
-  const doc = adminDb.doc(ALERT_DOC);
+  const now = new Date();
+  let deploy: DeployLagResult | { status: "error" };
+  try {
+    deploy = await checkDeployLag({
+      now,
+      env: process.env,
+      fetchMain: (deployedSha, token) =>
+        fetchMainFromGitHub(deployedSha, token),
+      ...throttle(adminDb.doc(DEPLOY_ALERT_DOC)),
+      sendAlert: (lag) => sendDeployLagAlert(lag),
+    });
+    if (deploy.status === "lagging") {
+      console.error("Deploy lag: production is not serving main", deploy);
+    } else if (deploy.status === "unchecked") {
+      console.warn(`Deploy lag unchecked: ${deploy.reason}`);
+    }
+  } catch (error) {
+    // The freshness check still runs; the error stays in the function logs.
+    console.error("Deploy lag check failed", error);
+    deploy = { status: "error" };
+  }
   try {
     const result = await checkDataFreshness({
-      now: new Date(),
+      now,
       snapshots: [
         { name: "jobs", generatedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt },
         { name: "events", generatedAt: EVENTS_SOURCE_GENERATED_AT },
       ],
-      lastAlertAt: async () => {
-        const snapshot = await doc.get();
-        const value = snapshot.get("lastSentAt") as string | undefined;
-        return value ? new Date(value) : null;
-      },
-      recordAlert: async (at) => {
-        await doc.set({ lastSentAt: at.toISOString() }, { merge: true });
-      },
+      ...throttle(adminDb.doc(ALERT_DOC)),
       sendAlert: (stale) => sendFreshnessAlert(stale),
     });
     if (result.stale) {
       console.error("Data freshness: serving stale snapshots", result);
     }
-    return buildJson(result, result.stale ? 503 : 200);
+    const unhealthy = result.stale || deploy.status === "lagging";
+    return buildJson({ ...result, deploy }, unhealthy ? 503 : 200);
   } catch (error) {
     console.error("Data freshness check failed", error);
-    return buildJson({ error: "Freshness check unavailable" }, 500);
+    return buildJson({ error: "Freshness check unavailable", deploy }, 500);
   }
 }

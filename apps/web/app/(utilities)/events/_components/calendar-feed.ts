@@ -75,7 +75,9 @@ function eventLines(
     room.timing?.startDate === date
       ? room.timing
       : parseLocalEventTiming(room.dateOrCadence, date);
-  if (!timing) {return [];}
+  if (!timing) {
+    return [];
+  }
   const dates =
     timing.startMinutes === null || timing.endMinutes === null
       ? [
@@ -104,6 +106,7 @@ export function buildCalendarFeed(
   rooms: readonly CalendarRecord[],
   today: string,
   generatedAt: string,
+  calendarName = "Events in Buffalo",
 ): string {
   const stamp = feedTimestamp(generatedAt);
   const upcoming = rooms
@@ -126,7 +129,7 @@ export function buildCalendarFeed(
     "PRODID:-//Events in Buffalo//Calendar//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:Events in Buffalo",
+    `X-WR-CALNAME:${escapeText(calendarName)}`,
     `X-WR-TIMEZONE:${CALENDAR_TIME_ZONE}`,
     "BEGIN:VTIMEZONE",
     `TZID:${CALENDAR_TIME_ZONE}`,

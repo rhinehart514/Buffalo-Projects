@@ -9,6 +9,7 @@ import { JoinCohort } from "@/cohorts/JoinCohort";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublishedCohortSessions } from "@/composition/publicCohortSessions";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 
 const SITE_URL = "https://buffaloprojects.com";
 
@@ -52,13 +53,19 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     alternates: { canonical: url },
     robots: { index: true, follow: true },
     openGraph: {
+      images: [SITE_SHARE_IMAGE],
       title,
       description,
       url,
       siteName: "Buffalo Projects",
       type: "website",
     },
-    twitter: { card: "summary", title, description },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [SITE_SHARE_IMAGE.url],
+    },
   };
 }
 

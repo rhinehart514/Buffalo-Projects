@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 const steps = [
   [
     "Collect",
-    "Jobs come from credited employer career pages, official public sources, programs, staffing agencies, and local boards. Events come from the named organizer or a public organizer listing.",
+    "Jobs come from credited employer career pages, official public sources, programs, staffing agencies, and local boards. Events come from the named organizer or a public organizer listing: any public event in Buffalo and Western New York with a date, a place, and the organizer's own page. Large calendars such as universities and the public library also carry internal meetings and class sessions, so AI keeps only the events the public can attend, and uncertain ones wait for a person.",
   ],
   [
     "Normalize without guessing",

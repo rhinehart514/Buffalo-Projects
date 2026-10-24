@@ -416,6 +416,32 @@ describe("PublicMapShell", () => {
     expect(fireEvent.click(jobRow!, { button: 0, metaKey: true })).toBe(true);
   });
 
+  it("lists crawlable browse links, such as event topics, after the results", () => {
+    render(
+      <PublicMapShell
+        field={fieldProjection(items)}
+        nowIso={nowIso}
+        browseLabel="Browse Buffalo events by topic"
+        browseLinks={[
+          { href: "/events/this-week", label: "This week in Buffalo" },
+          { href: "/events/topic/tech", label: "Tech & AI events" },
+        ]}
+      />,
+    );
+
+    const browse = screen.getByRole("navigation", {
+      name: "Browse Buffalo events by topic",
+    });
+    expect(
+      within(browse)
+        .getAllByRole("link")
+        .map((link) => [link.tagName, link.getAttribute("href")]),
+    ).toEqual([
+      ["A", "/events/this-week"],
+      ["A", "/events/topic/tech"],
+    ]);
+  });
+
   it("ends the results with links to About, the guides, and the legal pages", () => {
     render(<PublicMapShell field={fieldProjection(items)} nowIso={nowIso} />);
 

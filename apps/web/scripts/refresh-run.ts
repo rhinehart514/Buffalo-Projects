@@ -8,8 +8,11 @@
  *     another runner owns the schedule, or today's refresh already succeeded)
  *   pnpm refresh:run finish --runner=... --run-id=<id> --status=success|failure
  *       [--summary=<text>] [--log=<file>] [--unpublished]
+ *       [--failed-sources=jobs,events --failure-detail=<file> [--published-others]]
  *     releases the lease, writes refreshRuns/<id>, and emails ADMIN_EMAILS on
- *     failure; --unpublished (a --no-push run) doesn't count as today's success
+ *     failure; --unpublished (a --no-push run) doesn't count as today's
+ *     success; the failed-source flags name a source that failed while the
+ *     other one was still refreshed (and, with --published-others, pushed)
  *
  * Without FIREBASE_SERVICE_ACCOUNT_BASE64 both commands only check the
  * switch, so a Mac without Firestore credentials keeps working as before.
@@ -147,6 +150,17 @@ async function finish(): Promise<number> {
   if (summary) record.summary = summary;
   if (logFile && existsSync(logFile))
     record.logTail = tail(readFileSync(logFile, "utf8"));
+  const failedSources = (flag("failed-sources") ?? "")
+    .split(",")
+    .map((source) => source.trim())
+    .filter(Boolean);
+  if (failedSources.length > 0) {
+    record.failedSources = failedSources;
+    record.publishedOthers = process.argv.includes("--published-others");
+    const detailFile = flag("failure-detail");
+    if (detailFile && existsSync(detailFile))
+      record.failureDetail = tail(readFileSync(detailFile, "utf8"), 8_000);
+  }
   const released = await releaseLease(s.lease, {
     runId,
     status,

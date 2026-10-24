@@ -10,6 +10,8 @@ const forbiddenRouteRoots = [
   "app/(employer)",
   "app/(operator)",
   "app/(university)",
+  "app/(public)/design",
+  "app/datatest",
   "app/(public)/opportunities",
   "app/api/access-requests",
   "app/api/chapters",
@@ -166,7 +168,10 @@ const workspaceProviders = readFileSync(
   "utf8",
 );
 
-if (middleware.includes("LEGACY_EXACT_REDIRECTS") || middleware.includes("LEGACY_AUTH_COOKIES")) {
+if (
+  middleware.includes("LEGACY_EXACT_REDIRECTS") ||
+  middleware.includes("LEGACY_AUTH_COOKIES")
+) {
   failures.push("Retired redirects and auth cookies must not be restored.");
 }
 
@@ -175,7 +180,9 @@ if (nextConfig.includes("async redirects()")) {
 }
 
 if (middleware.includes('pathname.startsWith("/programs/")')) {
-  failures.push("Retired Programs routes must not redirect into the current product.");
+  failures.push(
+    "Retired Programs routes must not redirect into the current product.",
+  );
 }
 
 for (const deferredSitemapRoute of [
@@ -189,6 +196,30 @@ for (const deferredSitemapRoute of [
       `Deferred route must stay out of the sitemap: ${deferredSitemapRoute}`,
     );
   }
+}
+
+// The building side is one Build area at /shipped. The old index pages are
+// sections of it now and their URLs 308 there from middleware; a restored
+// index page would be unreachable and split the area again.
+for (const path of [
+  "app/(public)/asks/page.tsx",
+  "app/(public)/exhibits/page.tsx",
+  "app/(public)/production/page.tsx",
+  "app/(public)/science-fair/page.tsx",
+]) {
+  if (existsSync(join(appRoot, path))) {
+    failures.push(
+      `Build index pages are sections of /shipped now; remove ${path}`,
+    );
+  }
+}
+if (!middleware.includes("legacyBuildAreaRedirect(request.nextUrl)")) {
+  failures.push(
+    "Middleware must redirect the old Build index URLs into /shipped sections.",
+  );
+}
+if (!sitemapSource.includes('"/shipped"')) {
+  failures.push("The Build area (/shipped) belongs in the sitemap.");
 }
 
 for (const path of deferredRoutePaths) {

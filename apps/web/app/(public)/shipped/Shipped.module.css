@@ -192,6 +192,7 @@
 /* Log */
 .log {
   padding-block: clamp(3rem, 7cqi, 5rem);
+  scroll-margin-top: 3.5rem;
 }
 
 .week + .week {

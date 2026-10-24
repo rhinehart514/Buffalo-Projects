@@ -14,10 +14,13 @@ import {
   eventVenueLabel,
 } from "@/events/eventStructuredData";
 import { eventDateRange } from "@/events/eventTiming";
-import { isIndexableEvent } from "@/events/publicIndex";
+import { isSearchIndexedEvent } from "@/events/publicIndex";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
+import { eventTopicPath, eventTopicsFor } from "@/events/topics";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
+import { metaDescription } from "@/lib/searchSnippet";
+import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   organizationEntityId,
   organizationPageUrl,
@@ -39,7 +42,9 @@ function eventDescription(
   view: NonNullable<ReturnType<typeof findComposedEvent>>["view"],
 ) {
   const venue = eventVenueLabel(view.venue, view.name);
-  return `${view.name}, hosted by ${view.host}. ${view.dateOrCadence}.${venue ? ` ${venue}.` : ""} Check the credited organizer source for final details.`;
+  return metaDescription(
+    `${view.name}, hosted by ${view.host}. ${readableSchedule(view.dateOrCadence)}.${venue ? ` ${venue}.` : ""} Details and registration at the organizer's source.`,
+  );
 }
 
 /** "Hosted at X." for a place, "Online." for virtual, nothing when unknown. */
@@ -106,7 +111,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots: { index: false, follow: false },
     };
   }
-  const { record, view } = composed;
+  const { view } = composed;
   const title = `${view.name} — Buffalo and WNY events`;
   const description = eventDescription(view);
   const url = `${SITE_URL}${view.detailPath}`;
@@ -114,8 +119,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    // The sitemap lists exactly the events this rule indexes.
-    robots: { index: isIndexableEvent(record), follow: true },
+    // The sitemap lists exactly the events this rule indexes: the earliest
+    // upcoming occurrence of each program.
+    robots: { index: isSearchIndexedEvent(composed.record), follow: true },
     openGraph: {
       title,
       description,
@@ -123,13 +129,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: "Buffalo Projects",
       type: "website",
       locale: "en_US",
-      images: view.imagePath ? [view.imagePath] : undefined,
+      images: view.imagePath ? [view.imagePath] : [SITE_SHARE_IMAGE],
     },
     twitter: {
-      card: view.imagePath ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title,
       description,
-      images: view.imagePath ? [view.imagePath] : undefined,
+      images: view.imagePath ? [view.imagePath] : [SITE_SHARE_IMAGE.url],
     },
   };
 }
@@ -142,6 +148,7 @@ export default async function EventDetailPage({ params }: Props) {
   }
   const { record, view } = composed;
   const venue = eventVenueLabel(view.venue, view.name);
+  const topics = eventTopicsFor(record);
   const space = getPublicSpaceForEvent(record);
   const hostOrganization = await findComposedOrganization(
     record.organization.id,
@@ -170,6 +177,7 @@ export default async function EventDetailPage({ params }: Props) {
     upcomingDate,
     registrationUrl: sourceContinuationUrl,
     imageUrl: view.imagePath ? `${SITE_URL}${view.imagePath}` : null,
+    admission: record.admission,
     organizer: host
       ? {
           "@id": organizationEntityId(host.slug),
@@ -203,6 +211,16 @@ export default async function EventDetailPage({ params }: Props) {
     ...(venue ? ([["Venue", venue]] as const) : []),
     ["Audience", view.audience],
     ["Type", view.type],
+    ...(record.admission
+      ? ([
+          [
+            "Admission",
+            record.admission === "free"
+              ? "Free, according to the organizer"
+              : "Paid, according to the organizer",
+          ],
+        ] as const)
+      : []),
     ["Status", view.status],
     ["Last checked", lastCheckedLabel(record)],
     // Jev decides whether a broad-calendar event is listed; the reason is
@@ -258,6 +276,15 @@ export default async function EventDetailPage({ params }: Props) {
           <Link href="/events" className={styles["secondary"]}>
             Browse all events
           </Link>
+          {topics.map((topic) => (
+            <Link
+              key={topic.slug}
+              href={eventTopicPath(topic.slug)}
+              className={styles["secondary"]}
+            >
+              {topic.heading} →
+            </Link>
+          ))}
           {space ? (
             <Link href={space.links.detail} className={styles["secondary"]}>
               {space.displayName} · {space.statusLabel}

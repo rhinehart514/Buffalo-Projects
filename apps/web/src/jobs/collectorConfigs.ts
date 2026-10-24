@@ -7,9 +7,12 @@ import type {
   GreenhouseCollectorConfig,
   IcimsCareerSiteCollectorConfig,
   IcimsPortalCollectorConfig,
+  InforLandmarkCollectorConfig,
   JsonLdCollectorConfig,
   LeverCollectorConfig,
   PeopleAdminAtomCollectorConfig,
+  RecruitFrontCollectorConfig,
+  StateJobsNyCollectorConfig,
   SuccessFactorsRssCollectorConfig,
   UkgRecruitingCollectorConfig,
   WordPressRestCollectorConfig,
@@ -64,6 +67,21 @@ export type RuntimeCollectorConfig =
     })
   | (FindlyCollectorConfig & {
       adapter: "findly-search-api";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (StateJobsNyCollectorConfig & {
+      adapter: "statejobsny-vacancy-table";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (RecruitFrontCollectorConfig & {
+      adapter: "recruitfront-board";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (InforLandmarkCollectorConfig & {
+      adapter: "infor-landmark-jobs";
       canonicalSourceId: string;
       pagination: { type: string; parameters: readonly string[] };
     })
@@ -138,6 +156,35 @@ export const JOB_COLLECTOR_CONFIGS = [
   },
   {
     adapter: "icims-portal",
+    canonicalSourceId: "calspan-careers-calspan-icims-com",
+    sourceId: "calspan-careers-calspan-icims-com",
+    source: {
+      sourceId: "calspan-careers-calspan-icims-com",
+      organization: "Calspan",
+      sourceUrl: "https://careers-calspan.icims.com/",
+      sourceTier: "canonical-employer",
+      sector: "manufacturing",
+      geography: "Buffalo, Erie County, Niagara County",
+      platform: "iCIMS (careers-calspan.icims.com)",
+      verifiedAt: "2026-10-23",
+    },
+    organization: "Calspan",
+    organizationAliases: ["Calspan LLC"],
+    sourceUrl: "https://careers-calspan.icims.com/",
+    sourceTier: "canonical-employer",
+    sector: "manufacturing",
+    geography: "Buffalo, Erie County, Niagara County",
+    platform: "iCIMS (careers-calspan.icims.com)",
+    opportunityKind: "job",
+    portalUrl: "https://careers-calspan.icims.com",
+    maxJobs: 1000,
+    pagination: {
+      type: "sitemap",
+      parameters: [],
+    },
+  },
+  {
+    adapter: "icims-portal",
     canonicalSourceId:
       "canisius-university-canisiusuniversity-puzzlehr-icims-com",
     sourceId: "canisius-university-canisiusuniversity-puzzlehr-icims-com",
@@ -163,6 +210,40 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "sitemap",
       parameters: [],
+    },
+  },
+  {
+    adapter: "infor-landmark-jobs",
+    canonicalSourceId: "catholic-health-www-chsbuffalo-org-careers",
+    sourceId: "catholic-health-www-chsbuffalo-org-careers",
+    source: {
+      sourceId: "catholic-health-www-chsbuffalo-org-careers",
+      organization: "Catholic Health",
+      sourceUrl: "https://www.chsbuffalo.org/careers/",
+      sourceTier: "canonical-employer",
+      sector: "healthcare",
+      geography: "Buffalo, Erie County, Niagara County",
+      platform:
+        "Infor Lawson Landmark GHR job board (chsblawsonprd-lm01.cloud.infor.com:1444/lmghr, HROrganization CHS, board EXTERNAL)",
+      verifiedAt: "2026-10-23",
+    },
+    organization: "Catholic Health",
+    sourceUrl: "https://www.chsbuffalo.org/careers/",
+    sourceTier: "canonical-employer",
+    sector: "healthcare",
+    geography: "Buffalo, Erie County, Niagara County",
+    platform:
+      "Infor Lawson Landmark GHR job board (chsblawsonprd-lm01.cloud.infor.com:1444/lmghr, HROrganization CHS, board EXTERNAL)",
+    opportunityKind: "job",
+    appUrl: "https://chsblawsonprd-lm01.cloud.infor.com:1444/lmghr/Jobs",
+    hrOrganization: "CHS",
+    jobBoards: ["EXTERNAL"],
+    pageSize: 100,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "next-page-url",
+      parameters: ["pageop", "pagesize", "fk", "lk"],
     },
   },
   {
@@ -269,37 +350,6 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
-    adapter: "ukg-pro-recruiting",
-    canonicalSourceId: "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
-    sourceId: "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
-    source: {
-      sourceId: "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
-      organization: "Erie County Medical Center (ECMC)",
-      sourceUrl: "https://www.ecmc.edu/careers/",
-      sourceTier: "official-public",
-      sector: "healthcare",
-      geography: "Buffalo, Erie County",
-      platform: "UKG Pro Recruiting (ecmc462.rec.pro.ukg.net, ERI1003ECMC)",
-      verifiedAt: "2026-09-29",
-    },
-    organization: "Erie County Medical Center (ECMC)",
-    sourceUrl: "https://www.ecmc.edu/careers/",
-    sourceTier: "official-public",
-    sector: "healthcare",
-    geography: "Buffalo, Erie County",
-    platform: "UKG Pro Recruiting (ecmc462.rec.pro.ukg.net, ERI1003ECMC)",
-    opportunityKind: "job",
-    boardUrl:
-      "https://ecmc462.rec.pro.ukg.net/ERI1003ECMC/JobBoard/4d1858fb-5b2a-499b-a320-4f1f4e5bcb06",
-    pageSize: 50,
-    maxJobs: 1000,
-    includeDetails: true,
-    pagination: {
-      type: "top-skip",
-      parameters: ["Top", "Skip"],
-    },
-  },
-  {
     adapter: "jsonld",
     canonicalSourceId:
       "fedex-careers-fedex-com-career-areas-package-handler-jobs",
@@ -393,6 +443,50 @@ export const JOB_COLLECTOR_CONFIGS = [
     board: "GMI_External_Careers",
     searchText: "Buffalo",
     appliedFacets: {},
+    pageSize: 20,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "workday-cxs",
+    canonicalSourceId:
+      "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm",
+    sourceId:
+      "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm",
+    source: {
+      sourceId:
+        "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm",
+      organization: "General Motors (Tonawanda Propulsion and Lockport)",
+      sourceUrl: "https://generalmotors.wd5.myworkdayjobs.com/Careers_GM",
+      sourceTier: "canonical-employer",
+      sector: "manufacturing",
+      geography: "Buffalo, Erie County, Niagara County",
+      platform:
+        "Workday (generalmotors.wd5.myworkdayjobs.com, board Careers_GM)",
+      verifiedAt: "2026-10-23",
+    },
+    organization: "General Motors (Tonawanda Propulsion and Lockport)",
+    sourceUrl: "https://generalmotors.wd5.myworkdayjobs.com/Careers_GM",
+    sourceTier: "canonical-employer",
+    sector: "manufacturing",
+    geography: "Buffalo, Erie County, Niagara County",
+    platform: "Workday (generalmotors.wd5.myworkdayjobs.com, board Careers_GM)",
+    opportunityKind: "job",
+    host: "https://generalmotors.wd5.myworkdayjobs.com",
+    tenant: "generalmotors",
+    board: "Careers_GM",
+    searchText: "",
+    appliedFacets: {
+      locations: [
+        "5e70e1905c63013cbc667506b71f6914",
+        "899fdb5109a8014dc08020afb61fd238",
+      ],
+    },
     pageSize: 20,
     maxPages: 50,
     maxJobs: 1000,
@@ -556,6 +650,42 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "offset-limit",
       parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "infor-landmark-jobs",
+    canonicalSourceId: "kaleida-health-www-kaleidahealth-org-careers",
+    sourceId: "kaleida-health-www-kaleidahealth-org-careers",
+    source: {
+      sourceId: "kaleida-health-www-kaleidahealth-org-careers",
+      organization: "Kaleida Health",
+      sourceUrl: "https://www.kaleidahealth.org/careers/",
+      sourceTier: "canonical-employer",
+      sector: "healthcare",
+      geography:
+        "Buffalo, Erie County, Cattaraugus County, Chautauqua County, New York State / multi-region",
+      platform:
+        "Infor CloudSuite HCM job board (css-y9x4ku9mqsygapwx-prd.inforcloudsuite.com, HROrganization 1000; boards KH-EXTERNAL, OLEAN-EXTERNAL, BTLC-EXTERNAL)",
+      verifiedAt: "2026-10-23",
+    },
+    organization: "Kaleida Health",
+    sourceUrl: "https://www.kaleidahealth.org/careers/",
+    sourceTier: "canonical-employer",
+    sector: "healthcare",
+    geography:
+      "Buffalo, Erie County, Cattaraugus County, Chautauqua County, New York State / multi-region",
+    platform:
+      "Infor CloudSuite HCM job board (css-y9x4ku9mqsygapwx-prd.inforcloudsuite.com, HROrganization 1000; boards KH-EXTERNAL, OLEAN-EXTERNAL, BTLC-EXTERNAL)",
+    opportunityKind: "job",
+    appUrl: "https://css-y9x4ku9mqsygapwx-prd.inforcloudsuite.com/hcm/Jobs",
+    hrOrganization: "1000",
+    jobBoards: ["KH-EXTERNAL", "OLEAN-EXTERNAL", "BTLC-EXTERNAL"],
+    pageSize: 100,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "next-page-url",
+      parameters: ["pageop", "pagesize", "fk", "lk"],
     },
   },
   {
@@ -790,6 +920,53 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
+    adapter: "statejobsny-vacancy-table",
+    canonicalSourceId:
+      "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+    sourceId:
+      "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+    source: {
+      sourceId:
+        "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+      organization: "New York State civil-service employers — Region 5",
+      sourceUrl:
+        "https://statejobs.ny.gov/public/vacancyTable.cfm?searchResults=Yes&region5=5",
+      sourceTier: "official-public",
+      sector: "public_service",
+      geography:
+        "Erie County, Niagara County, Chautauqua County, Cattaraugus County, Orleans County, New York State / multi-region",
+      platform:
+        "StateJobsNY public vacancy table (statejobs.ny.gov/public) and vacancyDetailsView pages",
+      verifiedAt: "2026-10-23",
+    },
+    organization: "New York State civil-service employers — Region 5",
+    sourceUrl:
+      "https://statejobs.ny.gov/public/vacancyTable.cfm?searchResults=Yes&region5=5",
+    sourceTier: "official-public",
+    sector: "public_service",
+    geography:
+      "Erie County, Niagara County, Chautauqua County, Cattaraugus County, Orleans County, New York State / multi-region",
+    platform:
+      "StateJobsNY public vacancy table (statejobs.ny.gov/public) and vacancyDetailsView pages",
+    opportunityKind: "civil_service_job",
+    regions: ["5"],
+    counties: [
+      "Erie",
+      "Niagara",
+      "Chautauqua",
+      "Cattaraugus",
+      "Allegany",
+      "Wyoming",
+      "Genesee",
+      "Orleans",
+    ],
+    maxJobs: 1000,
+    pagination: {
+      type: "single-page-table",
+      parameters: [],
+    },
+  },
+  {
     adapter: "workday-cxs",
     canonicalSourceId:
       "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
@@ -865,37 +1042,6 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "offset-limit",
       parameters: ["offset", "limit"],
-    },
-  },
-  {
-    adapter: "ukg-pro-recruiting",
-    canonicalSourceId: "people-inc-www-people-inc-org-careers",
-    sourceId: "people-inc-www-people-inc-org-careers",
-    source: {
-      sourceId: "people-inc-www-people-inc-org-careers",
-      organization: "People Inc.",
-      sourceUrl: "https://www.people-inc.org/careers/",
-      sourceTier: "canonical-employer",
-      sector: "healthcare",
-      geography: "Buffalo, Erie County, New York State / multi-region",
-      platform: "UKG Pro Recruiting (recruiting.ultipro.com, PEO1000PEOP)",
-      verifiedAt: "2026-09-29",
-    },
-    organization: "People Inc.",
-    sourceUrl: "https://www.people-inc.org/careers/",
-    sourceTier: "canonical-employer",
-    sector: "healthcare",
-    geography: "Buffalo, Erie County, New York State / multi-region",
-    platform: "UKG Pro Recruiting (recruiting.ultipro.com, PEO1000PEOP)",
-    opportunityKind: "job",
-    boardUrl:
-      "https://recruiting.ultipro.com/PEO1000PEOP/JobBoard/7d743a67-21fb-49fb-a863-fce2b9a51f38",
-    pageSize: 50,
-    maxJobs: 1000,
-    includeDetails: true,
-    pagination: {
-      type: "top-skip",
-      parameters: ["Top", "Skip"],
     },
   },
   {
@@ -1057,40 +1203,6 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
-    adapter: "peopleadmin-atom",
-    canonicalSourceId:
-      "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
-    sourceId:
-      "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
-    source: {
-      sourceId:
-        "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
-      organization: "SUNY Buffalo State University",
-      sourceUrl: "https://jobs.buffalostate.edu/postings/search",
-      sourceTier: "official-public",
-      sector: "education",
-      geography: "Buffalo, Erie County, New York State / multi-region",
-      platform:
-        "Buffalo State applicant portal (custom public ATS) | Buffalo State applicant portal; implementation not exposed",
-      verifiedAt: "2026-08-10",
-    },
-    organization: "SUNY Buffalo State University",
-    sourceUrl: "https://jobs.buffalostate.edu/postings/search",
-    sourceTier: "official-public",
-    sector: "education",
-    geography: "Buffalo, Erie County, New York State / multi-region",
-    platform:
-      "Buffalo State applicant portal (custom public ATS) | Buffalo State applicant portal; implementation not exposed",
-    opportunityKind: "job",
-    siteUrl: "https://jobs.buffalostate.edu",
-    location: "Buffalo, NY 14222",
-    maxJobs: 1000,
-    pagination: {
-      type: "atom-next-link",
-      parameters: ["rel=next"],
-    },
-  },
-  {
     adapter: "workday-cxs",
     canonicalSourceId:
       "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities",
@@ -1195,38 +1307,6 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
-    adapter: "peopleadmin-atom",
-    canonicalSourceId:
-      "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
-    sourceId: "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
-    source: {
-      sourceId: "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
-      organization: "University at Buffalo",
-      sourceUrl: "https://www.ubjobs.buffalo.edu/postings/search",
-      sourceTier: "official-public",
-      sector: "education",
-      geography: "Buffalo, Erie County, New York State / multi-region",
-      platform:
-        "UB Jobs applicant portal (custom public ATS) | UB Jobs portal (official HTML job board) | UBJobs portal; ATS implementation not exposed",
-      verifiedAt: "2026-08-10",
-    },
-    organization: "University at Buffalo",
-    sourceUrl: "https://www.ubjobs.buffalo.edu/postings/search",
-    sourceTier: "official-public",
-    sector: "education",
-    geography: "Buffalo, Erie County, New York State / multi-region",
-    platform:
-      "UB Jobs applicant portal (custom public ATS) | UB Jobs portal (official HTML job board) | UBJobs portal; ATS implementation not exposed",
-    opportunityKind: "job",
-    siteUrl: "https://www.ubjobs.buffalo.edu",
-    location: "Buffalo, NY",
-    maxJobs: 1000,
-    pagination: {
-      type: "atom-next-link",
-      parameters: ["rel=next"],
-    },
-  },
-  {
     adapter: "workday-cxs",
     canonicalSourceId: "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
     sourceId: "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
@@ -1305,10 +1385,62 @@ export const JOB_COLLECTOR_CONFIGS = [
     pageSize: 100,
     maxPages: 50,
     maxJobs: 1000,
-    includeDetails: true,
     pagination: {
       type: "page",
       parameters: ["per_page", "page"],
+    },
+  },
+  {
+    adapter: "recruitfront-board",
+    canonicalSourceId:
+      "western-new-york-school-districts-recruitfront-job-board",
+    sourceId: "western-new-york-school-districts-recruitfront-job-board",
+    source: {
+      sourceId: "western-new-york-school-districts-recruitfront-job-board",
+      organization: "Western New York school districts (RecruitFront)",
+      sourceUrl: "https://e1boces.recruitfront.com/JobBoard",
+      sourceTier: "official-public",
+      sector: "education",
+      geography:
+        "Erie County, Niagara County, Chautauqua County, Cattaraugus County, Orleans County, New York State / multi-region",
+      platform:
+        "RecruitFront shared JobBoard (all New York RecruitFront tenants) plus per-posting JobPosting JSON-LD",
+      verifiedAt: "2026-10-23",
+    },
+    organization: "Western New York school districts (RecruitFront)",
+    sourceUrl: "https://e1boces.recruitfront.com/JobBoard",
+    sourceTier: "official-public",
+    sector: "education",
+    geography:
+      "Erie County, Niagara County, Chautauqua County, Cattaraugus County, Orleans County, New York State / multi-region",
+    platform:
+      "RecruitFront shared JobBoard (all New York RecruitFront tenants) plus per-posting JobPosting JSON-LD",
+    opportunityKind: "job",
+    boardUrl: "https://e1boces.recruitfront.com",
+    tenants: [
+      "albioncsd",
+      "aacsapps",
+      "amherstschools",
+      "bataviacsd",
+      "clevehill",
+      "e1boces",
+      "e2ccb",
+      "gvboces",
+      "kendallcsd",
+      "ktufsd",
+      "leroy",
+      "pavilioncsd",
+      "perrycsd",
+      "pval",
+      "springvillegi",
+      "sweethomeschools",
+      "wscschools",
+      "wvalley",
+    ],
+    maxJobs: 1000,
+    pagination: {
+      type: "single-page-table",
+      parameters: [],
     },
   },
   {

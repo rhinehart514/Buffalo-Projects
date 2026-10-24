@@ -90,6 +90,11 @@ export interface CollectorRequestOptions extends CollectorFetchOptions {
   method?: string;
   body?: BodyInit | null;
   headers?: HeadersInit;
+  /**
+   * `"manual"` hands a 3xx back to the adapter with its headers instead of
+   * following it, for boards that set session cookies on a redirect.
+   */
+  redirect?: RequestRedirect;
 }
 
 /** Structured source evidence retained alongside a collector result. */
@@ -276,6 +281,24 @@ export interface FindlyCollectorConfig extends CollectorSourceOptions {
   opportunityKind?: OpportunityKind;
 }
 
+export interface InforLandmarkCollectorConfig extends CollectorSourceOptions {
+  /** The board's Jobs web app root, e.g. `https://css-….inforcloudsuite.com/hcm/Jobs`. */
+  appUrl: string;
+  /** Landmark HROrganization context key, e.g. `1000` or `CHS`. */
+  hrOrganization: string;
+  /**
+   * External boards to read, canonical first: a requisition posted to
+   * several keeps the first board's page.
+   */
+  jobBoards: readonly string[];
+  /** Rows per list page; boards answer up to a few hundred. */
+  pageSize?: number;
+  maxJobs?: number;
+  /** Read each posting form for its description and posted salary. */
+  includeDetails?: boolean;
+  opportunityKind?: OpportunityKind;
+}
+
 export interface JsonLdCollectorConfig extends CollectorSourceOptions {
   url: string;
   opportunityKind?: OpportunityKind;
@@ -313,4 +336,26 @@ export interface JsonLdExtractionOptions {
   freshness?: Freshness;
   maxDepth?: number;
   maxNodes?: number;
+}
+
+export interface StateJobsNyCollectorConfig extends CollectorSourceOptions {
+  /** StateJobsNY region checkboxes, e.g. `["5"]` for Western New York. */
+  regions: readonly string[];
+  /** Vacancies outside these counties are skipped before any detail read. */
+  counties: readonly string[];
+  maxJobs?: number;
+  opportunityKind?: OpportunityKind;
+}
+
+export interface RecruitFrontCollectorConfig extends CollectorSourceOptions {
+  /**
+   * Any RecruitFront tenant origin, e.g. `https://ktufsd.recruitfront.com`.
+   * Every tenant's `/JobBoard` lists the openings of all RecruitFront
+   * districts in New York.
+   */
+  boardUrl: string;
+  /** Tenant subdomains (districts and BOCES) whose openings are kept. */
+  tenants: readonly string[];
+  maxJobs?: number;
+  opportunityKind?: OpportunityKind;
 }

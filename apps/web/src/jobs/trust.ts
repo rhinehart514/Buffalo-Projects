@@ -1,3 +1,4 @@
+import { sourceFieldPay } from "./facts";
 import {
   formatPay,
   inEmployerWording,
@@ -5,7 +6,7 @@ import {
 } from "./listingTrust";
 import { isPlausibleJobPay, isPlausiblePay } from "./payPlausibility";
 import { formatCompensation } from "./publicIndex";
-import type { JobSourceRun, PublishedJob } from "./schema";
+import type { JobPay, JobSourceRun, PublishedJob } from "./schema";
 
 /**
  * Proof a job seeker can check before applying. Every claim here is limited to
@@ -93,5 +94,29 @@ export function employerStatedPay(
     (stated.origin === "source-field" || stated.quote) &&
     isPlausibleJobPay(stated.value)
     ? formatPay(stated.value)
+    : null;
+}
+
+/**
+ * The same employer-posted pay as `employerStatedPay`, as amounts a reader
+ * can compare: the hiring system's pay field when it is a rate, else the
+ * range quoted from the employer's description. Null when the employer posted
+ * no pay, or posted it in a form that is not a rate. Never an estimate.
+ */
+export function employerPostedPayRange(
+  job: Pick<PublishedJob, "compensation" | "facts">,
+): JobPay | null {
+  if (employerStatedPay(job) === null) {
+    return null;
+  }
+  const field = sourceFieldPay(job.compensation);
+  if (field) {
+    return field.value;
+  }
+  const stated = job.facts.pay;
+  return stated &&
+    (stated.origin === "source-field" || stated.quote) &&
+    isPlausibleJobPay(stated.value)
+    ? stated.value
     : null;
 }

@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 
 import { PublicLegalPage } from "@/components/public/PublicLegalPage";
 
+const DESCRIPTION = "Privacy Policy for Buffalo Projects.";
+
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Privacy Policy for Buffalo Projects.",
+  description: DESCRIPTION,
+  alternates: { canonical: "https://buffaloprojects.com/legal/privacy" },
 };
 
 const SECTIONS = [
@@ -38,8 +41,10 @@ export default function PrivacyPage() {
   return (
     <PublicLegalPage
       title="Privacy Policy"
-      updatedAt="2026-10-22"
-      updatedLabel="October 22, 2026"
+      path="/legal/privacy"
+      description={DESCRIPTION}
+      updatedAt="2026-10-24"
+      updatedLabel="October 24, 2026"
       sections={SECTIONS}
     />
   );

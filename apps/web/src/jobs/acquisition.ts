@@ -4,9 +4,12 @@ import {
   collectGreenhouseJobsResult,
   collectIcimsCareerSiteJobsResult,
   collectIcimsPortalJobsResult,
+  collectInforLandmarkJobsResult,
   collectJsonLdJobsResult,
   collectLeverJobsResult,
   collectPeopleAdminAtomJobsResult,
+  collectRecruitFrontJobsResult,
+  collectStateJobsNyJobsResult,
   collectSuccessFactorsRssJobsResult,
   collectUkgRecruitingJobsResult,
   collectWordPressRestJobsResult,
@@ -61,8 +64,14 @@ async function collectWithAdapter(
       return await collectIcimsPortalJobsResult(config, options);
     case "icims-career-site":
       return await collectIcimsCareerSiteJobsResult(config, options);
+    case "infor-landmark-jobs":
+      return await collectInforLandmarkJobsResult(config, options);
     case "findly-search-api":
       return await collectFindlyJobsResult(config, options);
+    case "statejobsny-vacancy-table":
+      return await collectStateJobsNyJobsResult(config, options);
+    case "recruitfront-board":
+      return await collectRecruitFrontJobsResult(config, options);
     case "jsonld":
       return await collectJsonLdJobsResult(config, options);
   }

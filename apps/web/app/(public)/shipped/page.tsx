@@ -4,26 +4,37 @@ import type { CSSProperties } from "react";
 
 import o13 from "../cohorts/october-13/October13.module.css";
 
+import { BuildAreaJump, BuildSections, loadSection } from "./BuildSections";
 import { ShipLog } from "./ShipLog";
 import styles from "./Shipped.module.css";
 
+import {
+  readBuildAreaParams,
+  type BuildAreaSearchParams,
+} from "@/building/buildAreaParams";
+import { listPublicExhibits } from "@/exhibits/service";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
+import { listPublicAsks } from "@/projectAsks/service";
 import { listShips } from "@/shipped/repository";
 import { shipWeek, type Ship } from "@/shipped/shipLog";
 import { logger } from "@/utils/logger";
+import { listPublicOutputs } from "@/weeklyProduction/service";
 
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE =
   "Shipped: one thing a week, and feedback on it | Buffalo Projects";
 const DESCRIPTION =
-  "Ship one thing a week and get feedback on it. Post it here, and on Tuesday night at 469 Franklin anyone can get up and show theirs.";
+  "Ship one thing a week and get feedback on it. See what Buffalo is building and what it needs help with, and show yours on Tuesday nights at 469 Franklin.";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  alternates: { canonical: `${SITE_URL}/shipped` },
+  alternates: {
+    canonical: `${SITE_URL}/shipped`,
+    types: { "application/feed+json": "/feeds/asks.json" },
+  },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
@@ -46,8 +57,21 @@ async function readShips(): Promise<Ship[]> {
   }
 }
 
-export default async function ShippedPage() {
-  const ships = await readShips();
+export default async function ShippedPage({
+  searchParams,
+}: {
+  searchParams: Promise<BuildAreaSearchParams>;
+}) {
+  const { askQuery, askCursor, exhibitCursor, outputCursor } =
+    readBuildAreaParams(await searchParams);
+
+  const [ships, asks, exhibits, outputs] = await Promise.all([
+    readShips(),
+    loadSection("asks", () => listPublicAsks(askCursor, askQuery)),
+    loadSection("exhibits", () => listPublicExhibits(exhibitCursor)),
+    loadSection("outputs", () => listPublicOutputs(outputCursor)),
+  ]);
+  const build = { asks, askQuery, exhibits, outputs };
 
   return (
     <article className={`${o13["page"]} ${styles["shipped"]}`}>
@@ -85,7 +109,11 @@ export default async function ShippedPage() {
         </div>
       </header>
 
+      <BuildAreaJump data={build} />
+
       <ShipLog initialShips={ships} currentWeek={shipWeek()} />
+
+      <BuildSections data={build} />
 
       <footer className={styles["foot"]}>
         <div className={`${o13["frame"]} ${styles["footRow"]}`}>

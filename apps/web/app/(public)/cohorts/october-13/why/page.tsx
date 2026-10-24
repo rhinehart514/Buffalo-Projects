@@ -17,6 +17,7 @@ import {
   buffaloToday,
   upcomingTuesdays,
 } from "@/incubator/weeklyNight";
+import { BUFFALO_PROJECTS_ORGANIZATION, serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
 const TITLE = `${ESSAY.title} | Buffalo Projects`;
@@ -51,12 +52,24 @@ export default function EssayPage() {
     ({ holiday }) => !holiday,
   );
   const lastIndex = ESSAY.paragraphs.length - 1;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: ESSAY.title,
+    description: ESSAY.dek,
+    url: `${SITE_URL}${ESSAY.path}`,
+    mainEntityOfPage: `${SITE_URL}${ESSAY.path}`,
+    inLanguage: "en-US",
+    author: { "@type": "Person", name: ESSAY.author },
+    publisher: BUFFALO_PROJECTS_ORGANIZATION,
+  };
 
   return (
-    <article
-      id="essay"
-      className={`${o13["page"]} ${styles["essay"]}`}
-    >
+    <article id="essay" className={`${o13["page"]} ${styles["essay"]}`}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
       <October13Motion rootId="essay" lerp={0.07} />
       <div className={styles["progress"]} aria-hidden="true" />
 

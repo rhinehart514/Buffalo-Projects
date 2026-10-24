@@ -34,6 +34,12 @@ export const OPTIONAL_ENV = [
   "ADMIN_EMAILS",
   "GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64",
   "INDEXNOW_KEY",
+  // Publish through the snapshot store instead of a commit to main.
+  "SNAPSHOT_SOURCE",
+  "SNAPSHOT_BUCKET",
+  "SNAPSHOT_PREFIX",
+  "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET",
+  "VERCEL_DEPLOY_HOOK_URL",
 ] as const;
 
 export interface SandboxPlan {

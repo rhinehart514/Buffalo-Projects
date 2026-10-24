@@ -15,6 +15,7 @@
     "design-system:export": "pnpm --filter @buffalo/web cosmos:export",
     "dev:emulator": "pnpm --filter @buffalo/web dev:emulator",
     "build": "pnpm --filter @buffalo/web build",
+    "build:vercel": "node scripts/vercel-build.mjs",
     "build:skip-verify": "pnpm --filter @buffalo/web build:skip-verify",
     "build:packages": "pnpm --filter \"./packages/**\" -r --if-present build",
     "start": "pnpm --filter @buffalo/web start",
@@ -105,7 +106,8 @@
       "ip-address@<10.7.3": "10.7.3",
       "hono@<4.13.12": "4.13.12",
       "@grpc/grpc-js@<1.14.5": "1.14.5",
-      "dompurify@<3.4.16": "3.4.16"
+      "dompurify@<3.4.17": "3.4.17",
+      "ip-address@<10.7.4": "10.7.4"
     }
   }
 }

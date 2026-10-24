@@ -10,6 +10,7 @@ import {
   listPublicBuilderDirectory,
 } from "@/composition/publicBuilderDirectory";
 import { builderProfileStartPath } from "@/lib/builderProfileGuard";
+import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
 import { logger } from "@/utils/logger";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -147,9 +148,22 @@ function EmptyDirectory({ unavailable }: { unavailable: boolean }) {
 export default async function BuildersPage() {
   const directory = await readDirectory();
   const entries = directory.status === "ready" ? directory.entries : [];
+  const structuredData = collectionPageJsonLd({
+    url: `${SITE_URL}/builders`,
+    name: "Builders in Buffalo",
+    description: DESCRIPTION,
+    entries: entries.map((entry) => ({
+      name: entry.name,
+      url: `/b/${encodeURIComponent(entry.handle)}`,
+    })),
+  });
 
   return (
     <article className={`${styles["page"]} bp-system`}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
       <header className={`${styles["frame"]} ${styles["hero"]}`}>
         <p className={styles["eyebrow"]}>Builders</p>
         <h1 className={styles["title"]}>Builders in Buffalo</h1>
