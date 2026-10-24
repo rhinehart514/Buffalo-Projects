@@ -100,9 +100,9 @@ describe("retired job redirects", () => {
     expect(retiredJobDestination("acme-welder-q1w2e3", TABLE)).toBe(
       "/jobs/employer/acme",
     );
-    expect(retiredJobDestination("someone-else-welder-q1w2e3", TABLE)).toBe(
-      "/jobs",
-    );
+    expect(
+      retiredJobDestination("someone-else-welder-q1w2e3", TABLE),
+    ).toBeNull();
   });
 
   it("drops campaign tags and keeps other query parameters", () => {

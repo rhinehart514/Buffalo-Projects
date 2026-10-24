@@ -9,6 +9,8 @@ const collectionsSchema = z.array(
     label: z.string().min(1),
     jobCount: z.number().int().positive(),
     indexable: z.boolean(),
+    /** What the page's robots tag says: indexable, or holding its index. */
+    indexed: z.boolean(),
   }),
 );
 
@@ -26,7 +28,9 @@ export function publishedJobCollections(
 ): readonly PublishedJobCollection[] {
   const output = execFileSync(
     "node_modules/.bin/tsx",
-    ["tests/support/printJobCollections.ts", kind],
+    // The history ledger is server-only; this condition resolves that guard
+    // to the empty module the server build uses.
+    ["--conditions=react-server", "tests/support/printJobCollections.ts", kind],
     { cwd: webRoot, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
   );
   return collectionsSchema.parse(JSON.parse(output));

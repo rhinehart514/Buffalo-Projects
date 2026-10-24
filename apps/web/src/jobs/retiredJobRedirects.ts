@@ -156,7 +156,8 @@ function indexFor(table: RetiredJobRedirectTable): TableIndex {
 
 /**
  * The path a `/jobs/<slug>` request should be sent to, or null to serve it
- * as is (a live posting, a static jobs route, or not a job slug at all).
+ * as is (a live posting, a static jobs route, a slug no posting or employer
+ * matches, or not a job slug at all).
  */
 export function retiredJobDestination(
   slug: string,
@@ -182,10 +183,11 @@ export function retiredJobDestination(
   if (target !== undefined && table.targets[target]) {
     return table.targets[target];
   }
+  // A slug no posting ever had and no employer prefixes stays a 404.
   const employer = table.employers.find((candidate) =>
     parsed.readable.startsWith(`${candidate}-`),
   );
-  return employer ? `/jobs/employer/${employer}` : "/jobs";
+  return employer ? `/jobs/employer/${employer}` : null;
 }
 
 /** Campaign tags describe the old visit, not the page a redirect lands on. */

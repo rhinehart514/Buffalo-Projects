@@ -1,3 +1,5 @@
+import { collectionHoldsIndex } from "../../src/changes/jobHistoryLedger";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "../../src/jobs/publicIndex";
 import { getBuffaloNowProjection } from "../../src/queries/buffaloNow";
 import {
   getJobCollectionProjection,
@@ -18,7 +20,12 @@ function collections(kind: JobCollectionKind) {
       return [];
     }
     const { label, indexable } = projection.data.collection;
-    return [{ slug, label, indexable, jobCount: projection.data.jobs.length }];
+    const jobCount = projection.data.jobs.length;
+    // A page that dipped below the floor keeps its index for a while.
+    const indexed =
+      indexable ||
+      collectionHoldsIndex(kind, slug, jobCount, MIN_INDEXABLE_COLLECTION_JOBS);
+    return [{ slug, label, indexable, indexed, jobCount }];
   });
 }
 
