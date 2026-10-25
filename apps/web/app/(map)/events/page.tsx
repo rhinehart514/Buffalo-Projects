@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 
 import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
-import { EVENTS_SOURCE_GENERATED_AT } from "@/data/buffalo-events";
+import { currentEventRecords } from "@/events/liveRecords";
 import { getPublicEvents } from "@/events/publicIndex";
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { summarizeTopics } from "@/events/topicPages";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -78,7 +79,7 @@ function itemListJsonLd() {
     ],
     isAccessibleForFree: true,
     spatialCoverage: WESTERN_NEW_YORK,
-    dateModified: EVENTS_SOURCE_GENERATED_AT,
+    dateModified: currentEventRecords().generatedAt,
     creator: BUFFALO_PROJECTS_ORGANIZATION,
     measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
     distribution: {
@@ -101,6 +102,7 @@ function eventBrowseLinks() {
 }
 
 export default async function EventsMapPage() {
+  await syncLiveEvents();
   return (
     <>
       <script

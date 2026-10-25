@@ -7,6 +7,7 @@ import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublicBuilderDirectory } from "@/composition/publicBuilderDirectory";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
 import { eventPath, getSearchIndexedEvents } from "@/events/publicIndex";
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { indexableEventListPages } from "@/events/topicPages";
 import {
   INDEXABLE_CITY_COLLECTIONS,
@@ -92,6 +93,7 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
 ]);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await syncLiveEvents();
   const baseUrl = getSiteUrl();
   const [publicSpaces, publicOrganizations, publicCohorts, publicBuilders] =
     await Promise.all([

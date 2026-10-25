@@ -1,35 +1,35 @@
+import { currentEventRecords } from "./liveRecords";
 import {
   assertValidPublishedEventsSnapshot,
   buildPublishedEventsSnapshot,
 } from "./pipeline";
 import type { PublishedEvent } from "./schema";
 
-import {
-  EVENTS_SOURCE_GENERATED_AT,
-  EVENT_SOURCE_RECORDS,
-} from "@/data/buffalo-events";
 import { todayIso } from "@/time/buffaloDate";
 
 /**
- * The records are fixed at build time, so the snapshot depends only on the
- * day. Building it resolves every identity; with a couple thousand events a
- * page or test that looks events up one by one must not rebuild it each time.
+ * The snapshot depends only on the day and the records version (bundled, or
+ * a published store version adopted by syncLiveEvents). Building it resolves
+ * every identity; with a couple thousand events a page or test that looks
+ * events up one by one must not rebuild it each time.
  */
 let cached: {
   today: string;
+  version: string;
   snapshot: ReturnType<typeof buildPublishedEventsSnapshot>;
 } | null = null;
 
 export function getEventsSnapshot(today = todayIso()) {
-  if (cached?.today === today) {
+  const source = currentEventRecords();
+  if (cached?.today === today && cached.version === source.version) {
     return cached.snapshot;
   }
-  const snapshot = buildPublishedEventsSnapshot(EVENT_SOURCE_RECORDS, {
-    generatedAt: EVENTS_SOURCE_GENERATED_AT,
+  const snapshot = buildPublishedEventsSnapshot(source.records, {
+    generatedAt: source.generatedAt,
     today,
   });
   assertValidPublishedEventsSnapshot(snapshot);
-  cached = { today, snapshot };
+  cached = { today, version: source.version, snapshot };
   return snapshot;
 }
 
@@ -43,7 +43,11 @@ export function getIndexableEvents(today = todayIso()): PublishedEvent[] {
   );
 }
 
-let searchPages: { today: string; ids: ReadonlySet<string> } | null = null;
+let searchPages: {
+  today: string;
+  version: string;
+  ids: ReadonlySet<string>;
+} | null = null;
 
 /**
  * Upcoming events that get their own place in search. Programs that repeat
@@ -56,7 +60,8 @@ export function isSearchIndexedEvent(
   event: PublishedEvent,
   today = todayIso(),
 ): boolean {
-  if (searchPages?.today !== today) {
+  const version = currentEventRecords().version;
+  if (searchPages?.today !== today || searchPages.version !== version) {
     const earliest = new Map<string, { id: string; date: string }>();
     for (const candidate of getPublicEvents(today)) {
       const date = eventUpcomingDate(candidate, today);
@@ -75,6 +80,7 @@ export function isSearchIndexedEvent(
     }
     searchPages = {
       today,
+      version,
       ids: new Set([...earliest.values()].map((entry) => entry.id)),
     };
   }

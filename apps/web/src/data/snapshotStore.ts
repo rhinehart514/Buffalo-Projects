@@ -12,11 +12,14 @@
  *                      committing, and the build hydrates src/data from the
  *                      current version before `next build`.
  *
- * App code never reads the store. Every page, route and MCP service keeps its
- * static import of src/data/*.json through the five owning modules
- * (jobs/publishedSnapshot, jobs/publishedDescriptions, changes/firstSeenLedger,
+ * Every page, route and MCP service keeps its static import of src/data/*.json
+ * through the five owning modules (jobs/publishedSnapshot,
+ * jobs/publishedDescriptions, changes/firstSeenLedger,
  * changes/jobHistoryLedger, data/buffalo-events), so the bundled build is
- * byte-for-byte what it was, and client bundles gain nothing.
+ * byte-for-byte what it was, and client bundles gain nothing. The one reader
+ * at request time is events/syncLiveEvents: in storage mode it adopts a newer
+ * published events file, so events go live without a deploy. Jobs (7-8 MB,
+ * over the data cache's 2 MB item limit) still ship with the build.
  *
  * This module is Node-only (scripts and the build). The storage backend is
  * injected, so tests run against a directory.

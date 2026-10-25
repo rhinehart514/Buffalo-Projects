@@ -8,6 +8,7 @@ import {
 } from "../_components/topicData";
 
 import { getPublicEvents } from "@/events/publicIndex";
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { buildThisWeekPage } from "@/events/topicPages";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
@@ -20,7 +21,8 @@ function loadPage() {
   return buildThisWeekPage(getPublicEvents(), todayIso(), hostSlugLookup());
 }
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
+  await syncLiveEvents();
   const page = loadPage();
   return listMetadata({
     title: page.title,
@@ -30,7 +32,8 @@ export function generateMetadata(): Metadata {
   });
 }
 
-export default function ThisWeekPage() {
+export default async function ThisWeekPage() {
+  await syncLiveEvents();
   const page = loadPage();
   const range = `${formatBuffaloDate(page.range.start, { weekday: "long", month: "long", day: "numeric", year: undefined })} to ${formatBuffaloDate(page.range.end, { weekday: "long", month: "long", day: "numeric", year: undefined })}`;
   return (

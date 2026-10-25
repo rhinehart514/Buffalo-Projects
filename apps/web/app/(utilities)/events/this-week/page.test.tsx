@@ -18,8 +18,8 @@ afterEach(() => {
 });
 
 describe("this week page", () => {
-  it("titles the page with the Buffalo week and indexes it with three events", () => {
-    const metadata = generateMetadata();
+  it("titles the page with the Buffalo week and indexes it with three events", async () => {
+    const metadata = await generateMetadata();
     const count = thisWeekEvents(getPublicEvents(), todayIso()).length;
     expect(metadata.title).toEqual({
       absolute: "Things to Do in Buffalo This Week: Oct 19–25",
@@ -27,8 +27,8 @@ describe("this week page", () => {
     expect(metadata.robots).toEqual({ index: count >= 3, follow: true });
   });
 
-  it("links every topic page from its chips", () => {
-    render(<ThisWeekPage />);
+  it("links every topic page from its chips", async () => {
+    render(await ThisWeekPage());
     expect(
       screen.getByRole("heading", {
         level: 1,

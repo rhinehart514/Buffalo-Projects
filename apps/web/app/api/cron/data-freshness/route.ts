@@ -1,7 +1,8 @@
 import type { DocumentReference } from "firebase-admin/firestore";
 
 import { buildJson } from "@/building/http";
-import { EVENTS_SOURCE_GENERATED_AT } from "@/data/buffalo-events";
+import { currentEventRecords } from "@/events/liveRecords";
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { checkDataFreshness, sendFreshnessAlert } from "@/ops/dataFreshness";
 import {
@@ -37,6 +38,7 @@ function throttle(doc: DocumentReference) {
 // timestamps and deployed commit hashes, and alerts are throttled, so it
 // needs no secret.
 export async function GET(): Promise<Response> {
+  await syncLiveEvents();
   const { adminDb } = await import("@/services/firebaseAdmin");
   const now = new Date();
   let deploy: DeployLagResult | { status: "error" };
@@ -64,7 +66,7 @@ export async function GET(): Promise<Response> {
       now,
       snapshots: [
         { name: "jobs", generatedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt },
-        { name: "events", generatedAt: EVENTS_SOURCE_GENERATED_AT },
+        { name: "events", generatedAt: currentEventRecords().generatedAt },
       ],
       ...throttle(adminDb.doc(ALERT_DOC)),
       sendAlert: (stale) => sendFreshnessAlert(stale),

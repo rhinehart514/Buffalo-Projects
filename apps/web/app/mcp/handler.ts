@@ -8,6 +8,7 @@ import {
   PublicMcpRequestError,
 } from "./requestSecurity";
 
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 
 const RESPONSE_HEADERS = {
@@ -40,6 +41,7 @@ export async function handlePublicMcpRequest(
   request: Request,
   dependencies: PublicMcpRouteDependencies = defaultDependencies,
 ): Promise<Response> {
+  await syncLiveEvents();
   let admitted: Request;
   try {
     assertPublicMcpOrigin(request);

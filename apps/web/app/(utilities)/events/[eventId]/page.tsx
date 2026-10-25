@@ -16,6 +16,7 @@ import {
 import { eventDateRange } from "@/events/eventTiming";
 import { isSearchIndexedEvent } from "@/events/publicIndex";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { eventTopicPath, eventTopicsFor } from "@/events/topics";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
@@ -31,7 +32,9 @@ import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
 
-export const dynamicParams = false;
+// Events published since the build render on first visit (syncLiveEvents);
+// an id nobody published is still a 404.
+export const dynamicParams = true;
 export const revalidate = 3600;
 
 interface Props {
@@ -104,6 +107,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { eventId } = await params;
+  await syncLiveEvents();
   const composed = findComposedEvent(eventId);
   if (!composed) {
     return {
@@ -153,6 +157,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EventDetailPage({ params }: Props) {
   const { eventId } = await params;
+  await syncLiveEvents();
   const composed = findComposedEvent(eventId);
   if (!composed) {
     notFound();

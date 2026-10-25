@@ -10,6 +10,7 @@ import {
 } from "../../_components/topicData";
 
 import { getPublicEvents } from "@/events/publicIndex";
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { buildTopicPage, topicLink } from "@/events/topicPages";
 import {
   EVENT_TOPICS,
@@ -39,6 +40,7 @@ function loadPage(slug: string) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await syncLiveEvents();
   const page = loadPage((await params).topic);
   if (!page) {
     return {
@@ -55,6 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EventTopicPage({ params }: Props) {
+  await syncLiveEvents();
   const page = loadPage((await params).topic);
   if (!page) {
     notFound();

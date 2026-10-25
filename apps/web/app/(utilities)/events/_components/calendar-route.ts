@@ -2,6 +2,7 @@ import { buildCalendarFeed } from "./calendar-feed";
 
 import type { listPublishedCohortSessions } from "@/composition/publicCohortSessions";
 import { getEventsSnapshot, getPublicEvents } from "@/events/publicIndex";
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { findEventTopic } from "@/events/topics";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -9,6 +10,7 @@ export function createCalendarFeedRoute(
   listSessions: typeof listPublishedCohortSessions,
 ) {
   return async function GET(request?: Request) {
+    await syncLiveEvents();
     // ?topic=tech narrows the feed to one event topic. Cohort sessions are
     // Buffalo Projects' own and belong only to the full calendar.
     const topicSlug = request

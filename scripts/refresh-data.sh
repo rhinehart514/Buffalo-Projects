@@ -304,10 +304,27 @@ publish_to_store() {
   echo "$output"
   if [[ "$output" == Published* ]]; then
     CHANGED=1
+    revalidate_live_events
     step "Deploy the new snapshot"
     # The hook URL is a secret; never echo it.
     curl -fsS --max-time 30 -X POST "$VERCEL_DEPLOY_HOOK_URL" >/dev/null
   fi
+}
+
+# Events read the store at request time (src/events/syncLiveEvents.ts), so
+# they go live as soon as the cache tag drops, before the deploy finishes.
+# Without CRON_SECRET the hourly cache window still picks them up.
+revalidate_live_events() {
+  if [[ -z "${CRON_SECRET:-}" ]]; then
+    echo "CRON_SECRET not set: events go live within the hour, not now."
+    return 0
+  fi
+  step "Put the new events live"
+  # The secret goes through a file descriptor, never the process list.
+  curl -fsS --max-time 30 -X POST \
+    -H @<(printf 'Authorization: Bearer %s\n' "$CRON_SECRET") \
+    "$SITE/api/snapshots/revalidate" >/dev/null ||
+    echo "Revalidate failed; events go live within the hour."
 }
 
 # The snapshot store CLI (apps/web/scripts/snapshots.ts).
