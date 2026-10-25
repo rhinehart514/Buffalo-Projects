@@ -4,7 +4,7 @@ import { parseSpaceRecord } from "./contracts";
 import { compileSpaceManagementPreview } from "./projections";
 
 const previewResponseSchema = z.object({
-  space: z.unknown().transform(parseSpaceRecord),
+  space: z.unknown().optional().transform(parseSpaceRecord),
   place: z.object({
     id: z.string().min(1),
     label: z.string().min(1),

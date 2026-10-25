@@ -95,7 +95,7 @@ export async function getBuilder(
 
 /** A handleIndex entry its owner has moved away from (see changeBuilderHandle). */
 const retiredHandleIndexSchema = z
-  .object({ uid: z.string().min(1), retiredAt: z.unknown() })
+  .object({ uid: z.string().min(1), retiredAt: z.unknown().optional() })
   .refine((entry) => entry.retiredAt !== undefined && entry.retiredAt !== null);
 
 const currentHandleSchema = z.object({ handle: z.string().min(1) });

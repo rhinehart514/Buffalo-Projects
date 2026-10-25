@@ -65,7 +65,7 @@ const EventNodeSchema = z.looseObject({
   endDate: Text,
   eventStatus: Text,
   eventAttendanceMode: Text,
-  eventSchedule: z.unknown(),
+  eventSchedule: z.unknown().optional(),
   location: z
     .union([Location, z.array(Location)])
     .optional()

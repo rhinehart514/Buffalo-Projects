@@ -44,12 +44,12 @@ const previewResponseSchema = z.object({
   projection: organizationPublicProjectionSchema,
 });
 const publishResponseSchema = z.object({
-  organization: z.unknown(),
+  organization: z.unknown().optional(),
   projection: organizationPublicProjectionSchema,
 });
-const saveResponseSchema = z.object({ organization: z.unknown() });
+const saveResponseSchema = z.object({ organization: z.unknown().optional() });
 const lifecycleResponseSchema = z.object({
-  organization: z.unknown(),
+  organization: z.unknown().optional(),
   projection: organizationPublicProjectionSchema.optional(),
 });
 

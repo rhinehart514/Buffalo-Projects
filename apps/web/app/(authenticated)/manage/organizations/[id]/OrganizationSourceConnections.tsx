@@ -60,8 +60,8 @@ interface Props {
 }
 
 const sourceMutationResponseSchema = z.object({
-  organization: z.unknown(),
-  source: z.unknown(),
+  organization: z.unknown().optional(),
+  source: z.unknown().optional(),
 });
 const errorResponseSchema = z.object({ error: z.string().optional() });
 

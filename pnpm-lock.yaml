@@ -53,7 +53,6 @@ overrides:
   ip-address@<10.7.4: 10.7.4
   undici@>=7.29.1 <7.30.1: 7.30.1
   body-parser@>=2.0.0 <2.4.0: 2.4.0
-  zod@>=4.0.0 <4.6.6: 4.6.6
 
 importers:
 
@@ -121,7 +120,7 @@ importers:
         specifier: ^1.32.1
         version: 1.32.1(zod@4.6.6)
       zod:
-        specifier: 4.6.6
+        specifier: ^4.6.6
         version: 4.6.6
     devDependencies:
       '@buffalo/core':
@@ -278,7 +277,7 @@ importers:
         specifier: ^11.0.5
         version: 11.0.5
       zod:
-        specifier: 4.6.6
+        specifier: ^4.1.12
         version: 4.6.6
       zustand:
         specifier: ^5.0.8
@@ -578,7 +577,7 @@ importers:
   packages/schema:
     dependencies:
       zod:
-        specifier: 4.6.6
+        specifier: ^4.1.12
         version: 4.6.6
     devDependencies:
       '@types/node':
@@ -2508,7 +2507,7 @@ packages:
       '@modelcontextprotocol/sdk': ^1.29.0
       react: ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
-      zod: 4.6.6
+      zod: ^3.25.0 || ^4.0.0
     peerDependenciesMeta:
       react:
         optional: true
@@ -2520,7 +2519,7 @@ packages:
     engines: {node: '>=18'}
     peerDependencies:
       '@cfworker/json-schema': ^4.1.1
-      zod: 4.6.6
+      zod: ^3.25 || ^4.0
     peerDependenciesMeta:
       '@cfworker/json-schema':
         optional: true
@@ -10395,13 +10394,16 @@ packages:
   zod-to-json-schema@3.25.1:
     resolution: {integrity: sha512-pM/SU9d3YAggzi6MtR4h7ruuQlqKtad8e9S0fmxcMi+ueAK5Korys/aWcV9LIIHTVbj01NdzxcnXSN+O74ZIVA==}
     peerDependencies:
-      zod: 4.6.6
+      zod: ^3.25 || ^4
 
   zod@3.22.4:
     resolution: {integrity: sha512-iC+8Io04lddc+mVqQ9AZ7OQ2MrUKGN+oIQyq1vemgt46jwCwLfhq7/pwnBnNXXXZb8VTVLKwp9EDkx+ryxIWmg==}
 
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
+
+  zod@4.1.11:
+    resolution: {integrity: sha512-WPsqwxITS2tzx1bzhIKsEs19ABD5vmCVa4xBo2tq/SrV4RNZtfws1EnCWQXM6yh8bD08a1idvkB5MZSBiZsjwg==}
 
   zod@4.6.6:
     resolution: {integrity: sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==}
@@ -13556,12 +13558,12 @@ snapshots:
       '@vercel/cli-config': 0.2.4
       async-listen: 3.0.0
       open: 8.4.0
-      zod: 4.6.6
+      zod: 4.1.11
 
   '@vercel/cli-config@0.2.4':
     dependencies:
       xdg-app-paths: 5.1.0
-      zod: 4.6.6
+      zod: 4.1.11
 
   '@vercel/cli-exec@1.0.1':
     dependencies:
@@ -21123,7 +21125,7 @@ snapshots:
       smol-toml: 1.6.1
       undici: 5.29.0
       uuid: 14.0.1
-      zod: 4.6.6
+      zod: 4.1.11
     optionalDependencies:
       '@vercel/vc-native-darwin-arm64': 59.5.0
       '@vercel/vc-native-darwin-x64': 59.5.0
@@ -21734,6 +21736,8 @@ snapshots:
   zod@3.22.4: {}
 
   zod@3.25.76: {}
+
+  zod@4.1.11: {}
 
   zod@4.6.6: {}
 

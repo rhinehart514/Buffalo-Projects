@@ -27,7 +27,7 @@ import { requiresVerifiedResourceAccess } from "@/lib/resourceAccessRedirect";
 import { useAuthStore } from "@/stores/authStore";
 
 /** Only presence is read; the workspace loads the Builder itself. */
-const builderReadSchema = z.object({ builder: z.unknown() });
+const builderReadSchema = z.object({ builder: z.unknown().optional() });
 
 export default function AuthenticatedLayout({
   children,
