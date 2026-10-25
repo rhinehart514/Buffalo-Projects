@@ -59,8 +59,15 @@ export function jobSourceConfirmation(
   };
 }
 
+/** "Calspan LLC" and "Calspan" are the same employer: legal suffixes drop. */
 function normalizeName(value: string): string {
-  return value.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "");
+  return value
+    .toLocaleLowerCase()
+    .replace(
+      /[,.]?\s+(?:inc|llc|l\.l\.c|corp|corporation|co|company|ltd|lp|llp|pllc|pc)\.?$/u,
+      "",
+    )
+    .replace(/[^a-z0-9]+/g, "");
 }
 
 /**

@@ -20,7 +20,7 @@ export const getJobRoles = cache(() => {
 
 /**
  * "Registered Nurse Jobs in Buffalo, NY: 44 openings", shortened until it
- * fits a search result: the count goes first, then the state.
+ * fits a search result: the count goes first, then the state, then "Jobs".
  */
 export function roleTitle(role: Pick<JobRoleSummary, "name" | "openings">) {
   const count = `${role.openings} opening${role.openings === 1 ? "" : "s"}`;
@@ -29,11 +29,28 @@ export function roleTitle(role: Pick<JobRoleSummary, "name" | "openings">) {
     `${role.name} Jobs in Buffalo, NY`,
     `${role.name} Jobs in Buffalo`,
     `${role.name} Jobs`,
+    role.name,
   ];
   return (
     candidates.find((candidate) => candidate.length <= TITLE_LIMIT) ??
-    candidates.at(-1)!
+    shortenToWord(role.name, TITLE_LIMIT)
   );
+}
+
+/** Cuts at the last whole word that fits, with an ellipsis. */
+function shortenToWord(text: string, limit: number): string {
+  let kept = "";
+  for (const word of text.split(" ")) {
+    const next = kept ? `${kept} ${word}` : word;
+    if (next.length + 1 > limit) {
+      break;
+    }
+    kept = next;
+  }
+  const trimmed = (kept || text.slice(0, limit - 1))
+    .replace(/(?:\s+(?:and|or|of|the|for|in|to))+$/iu, "")
+    .replace(/[,;:]$/u, "");
+  return `${trimmed}…`;
 }
 
 export const PAY_CSV_PATH = "/jobs/pay/pay-by-role.csv";

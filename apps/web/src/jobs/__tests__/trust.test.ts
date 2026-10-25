@@ -121,6 +121,17 @@ describe("jobSourceConfirmation", () => {
     expect(confirmationPlace(confirmation)).toBe("43North’s job board");
   });
 
+  it("treats a legal suffix as the same employer", () => {
+    const confirmation = jobSourceConfirmation(
+      job({
+        employer: "Calspan LLC",
+        source: { ...base.source, organization: "Calspan" },
+      }),
+      { generatedAt: GENERATED_AT, sourceRuns: [run()] },
+    );
+    expect(confirmation.sourceIsEmployer).toBe(true);
+  });
+
   it("reads every published job without throwing", () => {
     for (const published of PUBLISHED_JOBS_SNAPSHOT.jobs) {
       const confirmation = jobSourceConfirmation(

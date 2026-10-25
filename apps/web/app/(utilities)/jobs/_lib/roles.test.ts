@@ -17,7 +17,13 @@ describe("role page titles", () => {
         name: "Securities, Commodities, and Financial Services Sales Agents",
         openings: 5,
       }),
-    ).toBe("Securities, Commodities, and Financial Services Sales Agents Jobs");
+    ).toBe("Securities, Commodities, and Financial Services Sales Agents");
+    expect(
+      roleTitle({
+        name: "First-Line Supervisors of Non-Retail Sales Workers and Their Teams",
+        openings: 2,
+      }),
+    ).toBe("First-Line Supervisors of Non-Retail Sales Workers…");
     for (const role of getJobRoles().roles.filter((entry) => entry.indexable)) {
       expect(pageTitle(roleTitle(role)).length).toBeLessThanOrEqual(
         TITLE_LIMIT,
