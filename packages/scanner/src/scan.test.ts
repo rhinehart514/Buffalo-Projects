@@ -40,6 +40,14 @@ function writeText(path: string, text: string): void {
   writeFileSync(path, text);
 }
 
+// A git hook (pre-push runs these tests) exports GIT_DIR and friends, which
+// would point the scanner and these throwaway repos at the repo being pushed.
+for (const key of Object.keys(process.env)) {
+  if (key.startsWith("GIT_")) {
+    Reflect.deleteProperty(process.env, key);
+  }
+}
+
 function git(root: string, args: string[]): void {
   execFileSync("git", args, { cwd: root, stdio: "ignore" });
 }
