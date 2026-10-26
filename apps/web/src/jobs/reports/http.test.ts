@@ -3,9 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createJobReportHandler,
   isTrustedReportOrigin,
+  reportRequestChannel,
+  submitJobReport,
   type JobReportHandlerDependencies,
 } from "./http";
-import type { JobReportRecord } from "./schema";
+import { JobReportInputSchema, type JobReportRecord } from "./schema";
 import { hashReporter } from "./store";
 
 const SITE = "https://buffaloprojects.com";
@@ -13,12 +15,13 @@ const SITE = "https://buffaloprojects.com";
 function setup(overrides: Partial<JobReportHandlerDependencies> = {}) {
   const saved: JobReportRecord[] = [];
   const deps: JobReportHandlerDependencies = {
-    isTrustedOrigin: () => true,
+    channel: () => "web",
     identify: () => "ip:203.0.113.9",
     limit: vi.fn(async () => null),
     findJob: (jobId) =>
-      jobId === "known-job"
+      jobId === "known-job" || jobId === "source-1:42"
         ? {
+            slug: "known-job",
             recordId: "source-1:42",
             employer: "ACV Auctions",
             sourceId: "source-1",
@@ -72,6 +75,7 @@ describe("POST /api/jobs/reports", () => {
         note: "Pay is $18",
         createdAt: "2026-10-16T14:00:00.000Z",
         ipHash: hashReporter("ip:203.0.113.9", "test-salt"),
+        channel: "web",
       },
     ]);
     expect(JSON.stringify(saved)).not.toContain("203.0.113.9");
@@ -123,8 +127,23 @@ describe("POST /api/jobs/reports", () => {
     expect(saved).toHaveLength(0);
   });
 
+  it("accepts a script's JSON post by record id and stores the page slug", async () => {
+    const { POST, saved } = setup({ channel: () => "api" });
+    const response = await POST(
+      new Request(`${SITE}/api/jobs/reports`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jobId: "source-1:42", reason: "closed" }),
+      }),
+    );
+    expect(response.status).toBe(201);
+    expect(saved).toMatchObject([
+      { jobId: "known-job", jobRecordId: "source-1:42", channel: "api" },
+    ]);
+  });
+
   it("refuses cross-site posts", async () => {
-    const { POST, saved } = setup({ isTrustedOrigin: () => false });
+    const { POST, saved } = setup({ channel: () => null });
     expect(
       (await POST(post({ jobId: "known-job", reason: "closed" }))).status,
     ).toBe(403);
@@ -143,24 +162,93 @@ describe("POST /api/jobs/reports", () => {
   });
 });
 
-describe("isTrustedReportOrigin", () => {
+describe("reportRequestChannel", () => {
   const request = (origin: string | null, url = `${SITE}/api/jobs/reports`) =>
     new Request(url, {
       method: "POST",
       headers: origin ? { origin } : {},
     });
 
-  it("accepts the site origin and rejects others or a missing origin", () => {
-    expect(isTrustedReportOrigin(request(SITE), SITE, true)).toBe(true);
+  it("treats the site origin as web, no origin as an API client, and refuses others", () => {
+    expect(reportRequestChannel(request(SITE), SITE, true)).toBe("web");
+    expect(reportRequestChannel(request(null), SITE, true)).toBe("api");
     expect(
-      isTrustedReportOrigin(request("https://evil.example"), SITE, true),
-    ).toBe(false);
-    expect(isTrustedReportOrigin(request(null), SITE, true)).toBe(false);
+      reportRequestChannel(request("https://evil.example"), SITE, true),
+    ).toBeNull();
+    expect(reportRequestChannel(request("null"), SITE, true)).toBeNull();
   });
 
   it("accepts the request's own origin only outside production", () => {
     const local = request("http://localhost:3000", "http://localhost:3000/x");
-    expect(isTrustedReportOrigin(local, SITE, false)).toBe(true);
-    expect(isTrustedReportOrigin(local, SITE, true)).toBe(false);
+    expect(reportRequestChannel(local, SITE, false)).toBe("web");
+    expect(reportRequestChannel(local, SITE, true)).toBeNull();
+  });
+});
+
+describe("isTrustedReportOrigin", () => {
+  it("still refuses a missing origin for browser-only endpoints", () => {
+    const request = (origin: string | null) =>
+      new Request(`${SITE}/api/alerts/email`, {
+        method: "POST",
+        headers: origin ? { origin } : {},
+      });
+    expect(isTrustedReportOrigin(request(SITE), SITE, true)).toBe(true);
+    expect(isTrustedReportOrigin(request(null), SITE, true)).toBe(false);
+  });
+});
+
+describe("submitJobReport", () => {
+  const deps = () => {
+    const saved: JobReportRecord[] = [];
+    return {
+      saved,
+      deps: {
+        findJob: (jobId: string) =>
+          jobId === "known-job"
+            ? {
+                slug: "known-job",
+                recordId: null,
+                employer: "ACV Auctions",
+                sourceId: "source-1",
+                sourceOrganization: null,
+              }
+            : null,
+        save: async (record: JobReportRecord) => {
+          saved.push(record);
+        },
+        salt: () => "salt",
+        now: () => new Date("2026-10-26T12:00:00.000Z"),
+      },
+    };
+  };
+  const reporter = { identifier: "ip:198.51.100.1", channel: "mcp" as const };
+
+  const input = (jobId: string) =>
+    JobReportInputSchema.parse({ jobId, reason: "not-real" });
+
+  it("records the channel it was given", async () => {
+    const { deps: d, saved } = deps();
+    await expect(
+      submitJobReport(input("known-job"), reporter, d),
+    ).resolves.toEqual({ kind: "received", jobId: "known-job" });
+    expect(saved[0]).toMatchObject({ channel: "mcp", reason: "not-real" });
+  });
+
+  it("names each failure without storing anything", async () => {
+    const { deps: d, saved } = deps();
+    expect((await submitJobReport(input("gone"), reporter, d)).kind).toBe(
+      "not-found",
+    );
+    expect(
+      (
+        await submitJobReport(input("known-job"), reporter, {
+          ...d,
+          save: async () => {
+            throw new Error("down");
+          },
+        })
+      ).kind,
+    ).toBe("unavailable");
+    expect(saved).toHaveLength(0);
   });
 });

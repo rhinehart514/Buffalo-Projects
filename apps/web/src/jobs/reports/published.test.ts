@@ -14,11 +14,21 @@ describe("findReportedJob", () => {
     expect(slug).toBeTruthy();
     expect(job).toBeTruthy();
     expect(findReportedJob(slug ?? "")).toEqual({
+      slug,
       recordId: job?.id ?? null,
       employer: job ? employerName(job) : "",
       sourceId: job?.sourceId,
       sourceOrganization: job?.source.organization ?? null,
     });
+  });
+
+  it("resolves the record id that the API and MCP return to the same job", () => {
+    const [slug] = getKnownJobSlugs();
+    const job = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+      (candidate) => jobSlug(candidate) === slug,
+    );
+    expect(job?.id).toBeTruthy();
+    expect(findReportedJob(job?.id ?? "")).toEqual(findReportedJob(slug ?? ""));
   });
 
   it("returns null for a slug that is not published", () => {

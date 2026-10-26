@@ -17,9 +17,9 @@ import {
 } from "@/services/discoveryOrgService";
 
 /**
- * Shared HTTP handling for the free, read-only public-data MCP servers
- * (Jobs, Events): CORS, optional organization keys with fair-use quotas,
- * rate limiting, and stateless Streamable HTTP.
+ * Shared HTTP handling for the free public-data MCP servers (Jobs, Events):
+ * CORS, optional organization keys with fair-use quotas, rate limiting, and
+ * stateless Streamable HTTP.
  */
 export interface PublicDataMcpRouteOptions {
   path: string;
@@ -29,7 +29,8 @@ export interface PublicDataMcpRouteOptions {
   description: string;
   privacy: string;
   tools: readonly string[];
-  createServer: () => McpServer;
+  /** Receives the bounded request, for tools that need the caller's rate-limit bucket. */
+  createServer: (request: Request) => McpServer;
 }
 
 export interface PublicDataMcpRouteDependencies {
@@ -213,7 +214,7 @@ export function createPublicDataMcpRoute(
       }
     }
 
-    const server = options.createServer();
+    const server = options.createServer(request);
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,

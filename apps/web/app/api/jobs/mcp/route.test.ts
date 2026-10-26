@@ -182,18 +182,19 @@ describe("/api/jobs/mcp", () => {
     expect(body.result.capabilities.tools).toBeDefined();
   });
 
-  it("lists the read-only jobs tools with output schemas", async () => {
+  it("lists the jobs tools with output schemas, read-only except the report tool", async () => {
     const response = await POST(
       mcpRequest({ id: 2, method: "tools/list", params: {} }),
     );
     const body = await response.json();
-    const [search, get, sources] = body.result.tools as {
+    const [search, get, sources, report] = body.result.tools as {
       outputSchema: {
         properties: Record<
           string,
           { items?: { properties: Record<string, unknown> } }
         >;
       };
+      annotations: Record<string, boolean>;
     }[];
     expect(
       Object.keys(search!.outputSchema.properties["jobs"]!.items!.properties),
@@ -206,15 +207,43 @@ describe("/api/jobs/mcp", () => {
     expect(response.status).toBe(200);
     expect(
       body.result.tools.map((tool: { name: string }) => tool.name),
-    ).toEqual(["search_jobs", "get_job", "list_job_sources"]);
-    expect(
-      body.result.tools.every(
-        (tool: {
-          annotations: { readOnlyHint: boolean; destructiveHint: boolean };
-        }) =>
-          tool.annotations.readOnlyHint && !tool.annotations.destructiveHint,
-      ),
-    ).toBe(true);
+    ).toEqual([
+      "search_jobs",
+      "get_job",
+      "list_job_sources",
+      "report_job_issue",
+    ]);
+    for (const tool of [search, get, sources]) {
+      expect(tool!.annotations).toMatchObject({
+        readOnlyHint: true,
+        destructiveHint: false,
+      });
+    }
+    expect(report!.annotations).toEqual({
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    });
+    expect(report!.outputSchema.properties).toHaveProperty("status");
+  });
+
+  it("rejects report_job_issue arguments outside the tool contract before storing", async () => {
+    for (const args of [
+      { jobId: "job-1", reason: "spam" },
+      { jobId: "job-1", reason: "other", resume: "private resume text" },
+    ]) {
+      const body = await (
+        await POST(
+          mcpRequest({
+            id: 9,
+            method: "tools/call",
+            params: { name: "report_job_issue", arguments: args },
+          }),
+        )
+      ).json();
+      expect(body.result.isError).toBe(true);
+    }
   });
 
   it("searches with non-identifying criteria and returns source authority", async () => {
@@ -383,6 +412,11 @@ describe("/api/jobs/mcp", () => {
 
     expect(body.authentication.required).toBe(false);
     expect(body.privacy).toContain("does not accept resumes");
-    expect(body.tools).toEqual(["search_jobs", "get_job", "list_job_sources"]);
+    expect(body.tools).toEqual([
+      "search_jobs",
+      "get_job",
+      "list_job_sources",
+      "report_job_issue",
+    ]);
   });
 });

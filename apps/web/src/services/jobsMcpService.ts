@@ -7,6 +7,16 @@ import {
   PublicJobSourceSchema,
   type PublicJob,
 } from "@/jobs/publicJobSchema";
+import {
+  JOB_REPORT_INVALID_MESSAGE,
+  submitJobReport,
+  type JobReportSubmitDependencies,
+} from "@/jobs/reports/http";
+import {
+  JOB_REPORT_NOTE_MAX,
+  JobReportInputSchema,
+  JobReportReasonSchema,
+} from "@/jobs/reports/schema";
 import { JobsSnapshotCoverageSchema } from "@/jobs/schema";
 import { describeIntent, type PublicSearchIntent } from "@/map/publicSearch";
 import {
@@ -275,9 +285,47 @@ export const listJobSourcesMcpOutputSchema = z.object({
   ),
 });
 
+export const reportJobIssueMcpInputSchema = z
+  .object({
+    jobId: z
+      .string()
+      .trim()
+      .min(1)
+      .max(300)
+      .describe("The job's `id` from search_jobs or get_job."),
+    reason: JobReportReasonSchema.describe(
+      '"closed": the posting is gone or its link fails. "wrong-pay", "wrong-location", "wrong-date": Buffalo Projects shows a different value than the posting. "not-real": not a real opening. "other": explain in note.',
+    ),
+    note: z
+      .string()
+      .max(JOB_REPORT_NOTE_MAX)
+      .optional()
+      .describe(
+        "What the posting actually says, such as its stated pay. Describe the listing only: no names, contact details, or anything about the job seeker.",
+      ),
+  })
+  .strict();
+
+export const reportJobIssueMcpOutputSchema = z.object({
+  status: z.literal("received"),
+  jobId: z.string().describe("The job page slug the report was filed against."),
+  reason: JobReportReasonSchema,
+  next: z.string(),
+});
+
+/** Storage and abuse control for `report_job_issue`, bound to one HTTP request. */
+export interface JobsMcpReporting extends JobReportSubmitDependencies {
+  /** The caller's rate-limit bucket, shared with POST /api/jobs/reports. */
+  identifier: string;
+  /** Returns a 429/503 response when the caller is over budget, else null. */
+  limit: (identifier: string) => Promise<Response | null>;
+}
+
 interface JobsMcpServerOptions {
   /** Jev access for interpreting plain-language queries. */
   jev?: PublicSearchJev;
+  /** Registers `report_job_issue`. Without it the tools are read-only. */
+  reports?: JobsMcpReporting;
   onSearchCompleted?: (result: {
     matchingCount: number;
     returnedCount: number;
@@ -460,6 +508,11 @@ export function createJobsMcpServer(
         "Every job field has the type given by the JSON Schema at https://buffaloprojects.com/schemas/job.json; tools return the decision facts from it, without imagery.",
         'attributes (workMode, degree, seniority) give the value filters use, with basis "posting" (stated in the posting or its hiring system) or "classified" (a model classification with its confidence, not a quote). Say "classified" when you rely on one. attributes.builderFit (0-1) is a classification of relevance to builders.',
         "Never imply that Buffalo Projects confirmed eligibility, ranked a candidate, contacted an employer, or submitted an application.",
+        ...(options.reports
+          ? [
+              "When a listing is closed or shows the wrong pay, location, or date compared with its posting, call report_job_issue with the job id. Describe the listing, never the job seeker.",
+            ]
+          : []),
       ].join("\n"),
     },
   );
@@ -468,7 +521,76 @@ export function createJobsMcpServer(
   return server;
 }
 
-/** Register the same read tools on either the public or Jobs-only server. */
+function toolError(text: string) {
+  return { content: [{ type: "text" as const, text }], isError: true };
+}
+
+/**
+ * Same validation, budget, and store as POST /api/jobs/reports. A report is
+ * a note for maintainers; it never changes the listing by itself.
+ */
+function registerReportJobIssue(
+  server: McpServer,
+  reports: JobsMcpReporting,
+): void {
+  server.registerTool(
+    "report_job_issue",
+    {
+      title: "Report a wrong Buffalo job listing",
+      description:
+        "Tell Buffalo Projects that a listing from search_jobs or get_job looks wrong: closed, wrong pay, location, or date, or not a real job. Stores one report for maintainers to review; it does not change the listing. Limited to 20 reports an hour per network address.",
+      inputSchema: reportJobIssueMcpInputSchema,
+      outputSchema: reportJobIssueMcpOutputSchema,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    async (input) => {
+      const limited = await reports.limit(reports.identifier);
+      if (limited) {
+        return toolError(
+          limited.status === 429
+            ? "Too many reports from this address. Try again in an hour."
+            : "Reports are temporarily unavailable. Try again later.",
+        );
+      }
+      const parsed = JobReportInputSchema.safeParse(input);
+      if (!parsed.success) {
+        return toolError(JOB_REPORT_INVALID_MESSAGE);
+      }
+      const outcome = await submitJobReport(
+        parsed.data,
+        { identifier: reports.identifier, channel: "mcp" },
+        reports,
+      );
+      if (outcome.kind !== "received") {
+        return toolError(
+          outcome.kind === "not-found"
+            ? "No published job matched that id. Use an id from search_jobs or get_job."
+            : outcome.error,
+        );
+      }
+      const result = {
+        status: "received" as const,
+        jobId: outcome.jobId,
+        reason: input.reason,
+        next: "Buffalo Projects maintainers review reports and correct the listing or its source when the posting confirms the problem. The listing stays as it is until then.",
+      };
+      return {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+        structuredContent: result,
+      };
+    },
+  );
+}
+
+/**
+ * Register the Jobs tools on either the public or Jobs-only server. The read
+ * tools always; `report_job_issue` only when `options.reports` is given.
+ */
 export function registerJobsMcpTools(
   server: McpServer,
   options: JobsMcpServerOptions = {},
@@ -560,4 +682,8 @@ export function registerJobsMcpTools(
       };
     },
   );
+
+  if (options.reports) {
+    registerReportJobIssue(server, options.reports);
+  }
 }

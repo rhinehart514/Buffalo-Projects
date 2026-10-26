@@ -28,6 +28,13 @@ export const JOB_REPORT_REASON_LABELS: Record<JobReportReason, string> = {
 export const JOB_REPORT_REASONS = JobReportReasonSchema.options;
 
 /**
+ * Where a report came from: the job page's form, a script calling the JSON
+ * endpoint, or an agent using the Jobs MCP `report_job_issue` tool.
+ */
+export const JobReportChannelSchema = z.enum(["web", "api", "mcp"]);
+export type JobReportChannel = z.infer<typeof JobReportChannelSchema>;
+
+/**
  * What a browser may send. Employer and source are never accepted from the
  * client; the server resolves them from the published snapshot.
  * `website` is a honeypot: people never see it, so any value marks a bot.
@@ -47,6 +54,7 @@ export const JobReportInputSchema = z
     website: z.string().max(500).optional().default(""),
   })
   .strict();
+export type JobReportInput = z.output<typeof JobReportInputSchema>;
 
 /** One stored report. `ipHash` is a keyed hash for abuse control, never the address. */
 export const JobReportRecordSchema = z.object({
@@ -59,6 +67,8 @@ export const JobReportRecordSchema = z.object({
   note: z.string().max(JOB_REPORT_NOTE_MAX).nullable(),
   createdAt: z.string().min(1),
   ipHash: z.string().min(1),
+  /** Absent on reports stored before 2026-10-26, which all came from the web form. */
+  channel: JobReportChannelSchema.optional(),
 });
 export type JobReportRecord = z.infer<typeof JobReportRecordSchema>;
 

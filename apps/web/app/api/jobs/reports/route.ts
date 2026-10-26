@@ -1,7 +1,7 @@
 import { jobReportStore } from "@/jobs/reports/firestore";
 import {
   createJobReportHandler,
-  isTrustedReportOrigin,
+  reportRequestChannel,
 } from "@/jobs/reports/http";
 import { findReportedJob } from "@/jobs/reports/published";
 import { jobReportSalt } from "@/jobs/reports/store";
@@ -11,8 +11,8 @@ import { getSiteUrl } from "@/utils/env";
 export const runtime = "nodejs";
 
 export const POST = createJobReportHandler({
-  isTrustedOrigin: (request) =>
-    isTrustedReportOrigin(
+  channel: (request) =>
+    reportRequestChannel(
       request,
       getSiteUrl(),
       process.env.NODE_ENV === "production",

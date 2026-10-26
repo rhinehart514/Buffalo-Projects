@@ -29,7 +29,8 @@ Do not infer dates, schedules, selection criteria, room sizes, attendance, opera
 
 - [Buffalo and Western New York jobs](${SITE_URL}/jobs): Published job openings from credited employer sources, each with a detail page.
 - [Buffalo and Western New York events](${SITE_URL}/events): Independently organized events; organizers remain the authority.
-- [Jobs MCP server](${SITE_URL}/api/jobs/mcp): Read-only MCP tools search_jobs, get_job, and list_job_sources.
+- [Jobs MCP server](${SITE_URL}/api/jobs/mcp): Read-only MCP tools search_jobs, get_job, and list_job_sources, plus report_job_issue, which files a report that a listing looks wrong for maintainers to review.
+- [Report a wrong job listing](${SITE_URL}/api/jobs/reports): POST JSON {jobId, reason, note?} with no key; reason is closed, wrong-pay, wrong-location, wrong-date, not-real, or other. Returns 201 {"status":"received"}; 20 reports an hour per address.
 - [Events MCP server](${SITE_URL}/api/events/mcp): Read-only MCP tools search_events, get_event, and list_event_sources.
 - [Jobs and events publishing methodology](${SITE_URL}/methodology/jobs-and-events): How sources are collected, checked, and credited.
 - [Buffalo Jobs Data](${SITE_URL}/data/jobs): Open data (CC BY 4.0), updated daily: today's jobs as CSV, every posting since August 10, 2026 with listed and removed dates, and the jobs API.

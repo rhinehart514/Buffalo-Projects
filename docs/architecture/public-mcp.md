@@ -21,7 +21,7 @@ Use the remote Streamable HTTP URL `https://buffaloprojects.com/mcp` in a compat
 
 The eight existing public tools are preserved: `find_what_matters`, `network_find_organization`, `network_get_organization`, `network_list_organization_activity`, `network_get_space`, `network_list_public_cohorts`, `network_get_public_cohort`, and `network_resolve_canonical_identity`.
 
-The same three Jobs tool registrations now also compose into `/mcp`: `search_jobs`, `get_job`, `list_job_sources`. Their argument schemas and output shapes remain compatible with the [Jobs-only endpoint](../jobs-mcp.md).
+The same three Jobs tool registrations now also compose into `/mcp`: `search_jobs`, `get_job`, `list_job_sources`. Their argument schemas and output shapes remain compatible with the [Jobs-only endpoint](../jobs-mcp.md). The Jobs-only endpoint also registers `report_job_issue`, which stores a listing report through the `jobReports` store and budget that `POST /api/jobs/reports` uses; `/mcp` stays read-only and does not register it.
 
 The three Events tools, `search_events`, `get_event` and `list_event_sources`, are the same registrations served by the Events-only endpoint `/api/events/mcp` (`src/services/eventsMcpService.ts`). Build tools (`list_project_asks`, `get_project_ask`, `list_weekly_outputs`, `get_weekly_output`, `list_project_exhibits`, `get_project_exhibit`) add public build records, so the combined server advertises twenty read tools. Intelligence tools are registered only when `BUFFALO_INTELLIGENCE_ENABLED=1`. Existing network resource templates remain with the public network reader.
 

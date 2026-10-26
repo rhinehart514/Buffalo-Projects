@@ -1,6 +1,6 @@
 # Buffalo Jobs MCP
 
-Buffalo Jobs MCP gives agents free, read-only access to current, source-backed openings in Buffalo and Western New York. It uses the same published snapshot as the [Jobs board](https://buffaloprojects.com/jobs) and public Jobs API.
+Buffalo Jobs MCP gives agents free access to current, source-backed openings in Buffalo and Western New York. Every tool is read-only except `report_job_issue`, which files a report about a listing that looks wrong. It uses the same published snapshot as the [Jobs board](https://buffaloprojects.com/jobs) and public Jobs API.
 
 ## Connect
 
@@ -55,6 +55,38 @@ Load one active opening by the ID returned from `search_jobs`.
 List the sources represented in the current published snapshot, including source health and posting counts.
 
 Every job result includes its check time, source attribution, compensation provenance, and canonical application link. The credited employer or source remains authoritative.
+
+### `report_job_issue`
+
+Report a listing that looks wrong. Arguments: `jobId` (the `id` from `search_jobs` or `get_job`), `reason` (`closed`, `wrong-pay`, `wrong-location`, `wrong-date`, `not-real`, or `other`), and an optional `note` of up to 500 characters saying what the posting actually shows. The note describes the listing only; never send anything about the job seeker.
+
+The report goes to maintainers for review. It does not change or hide the listing. The tool is not idempotent: each call stores one report. It shares a budget of 20 reports an hour per network address with the HTTP endpoint below, and stores only a keyed hash of the address.
+
+```json
+{ "status": "received", "jobId": "acv-auctions-account-support-abc123", "reason": "wrong-pay", "next": "Buffalo Projects maintainers review reports ..." }
+```
+
+An unknown `jobId`, an unknown `reason`, or an exhausted budget returns a tool error and stores nothing.
+
+## Reporting without MCP
+
+`POST https://buffaloprojects.com/api/jobs/reports` accepts the same fields as JSON. No key or cookie is needed. Send no `Origin` header (scripts and servers don't); a browser request from another site is refused.
+
+```bash
+curl -X POST https://buffaloprojects.com/api/jobs/reports \
+  -H 'Content-Type: application/json' \
+  -d '{"jobId":"43north-jobs-43north-org-jobs:40335","reason":"closed"}'
+```
+
+| Status | Body | Meaning |
+|---|---|---|
+| 201 | `{"status":"received"}` | Stored for review. |
+| 400 | `{"error":"..."}` | Malformed JSON, unknown reason, unknown field, or a note over 500 characters. |
+| 403 | `{"error":"Forbidden"}` | A browser on another site sent it. |
+| 404 | `{"error":"We could not find that listing."}` | No published job has that id or job page slug. |
+| 413 | `{"error":"Report is too long."}` | Body over 4,000 bytes. |
+| 429 | `{"code":"RATE_LIMITED",...}` | Over 20 reports an hour from this address. |
+| 503 | `{"error":"..."}` | Storage or abuse protection is unavailable; retry later. |
 
 ## Privacy and authority
 
