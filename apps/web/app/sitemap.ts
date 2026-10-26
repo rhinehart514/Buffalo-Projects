@@ -60,6 +60,7 @@ const STATIC_ROUTES = [
   "/chatgpt",
   "/methodology/jobs-and-events",
   "/data/jobs",
+  "/developers",
   "/reports",
   "/reports/buffalo-jobs-august-2026",
   "/reports/buffalo-jobs-september-2026",
@@ -88,6 +89,7 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/chatgpt", "2026-10-06"],
   ["/methodology/jobs-and-events", "2026-08-14"],
   ["/data/jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
+  ["/developers", "2026-10-26"],
   ["/reports", LATEST_REPORT.publishedOn],
   ["/reports/buffalo-jobs-august-2026", AUGUST_2026_JOBS_EDITION.rebuiltOn],
   [

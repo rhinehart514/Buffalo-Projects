@@ -157,13 +157,17 @@ describe("public discovery metadata", () => {
       ({ href }) => href,
     );
     const inheritedRoute =
-      /^\/(?:app|join|b(?:\/|$)|api(?:\/|$)|mcp(?:\/|$)|developers(?:\/|$)|targets(?:\/|$)|opportunities(?:\/|$))/;
+      /^\/(?:app|join|b(?:\/|$)|api(?:\/|$)|mcp(?:\/|$)|targets(?:\/|$)|opportunities(?:\/|$))/;
     expect(publicHrefs.filter((href) => inheritedRoute.test(href))).toEqual([
       "/app/profile",
     ]);
     expect(
       entries.some((entry) => inheritedRoute.test(new URL(entry.url).pathname)),
     ).toBe(false);
+    // The public API documentation is a discovery page, not an account route.
+    expect(
+      entries.some((entry) => new URL(entry.url).pathname === "/developers"),
+    ).toBe(true);
   });
 
   it("lists only the Builder records the directory publishes", async () => {
@@ -430,6 +434,9 @@ describe("public discovery metadata", () => {
     );
     expect(llmsText).toContain("https://buffaloprojects.com/api/events/mcp");
     expect(llmsText).toContain("https://buffaloprojects.com/api/jobs/mcp");
+    expect(llmsText).toContain(
+      "- [Developer documentation](https://buffaloprojects.com/developers):",
+    );
   });
 
   it("follows the llmstxt.org structure", () => {

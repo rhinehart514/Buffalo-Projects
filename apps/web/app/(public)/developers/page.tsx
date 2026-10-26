@@ -9,15 +9,16 @@ export const revalidate = 300;
 const SITE_URL = "https://buffaloprojects.com";
 const SITE_NAME = "Buffalo Projects";
 
+const TITLE = "Buffalo jobs and events API and MCP for developers";
 const DESCRIPTION =
-  "Public Jobs data, open-source software, and CLI and MCP references for Buffalo Projects.";
+  "Free Buffalo and Western New York jobs and events data: a JSON API, MCP servers for Claude and ChatGPT, and open CSV files. No key needed.";
 
 export const metadata: Metadata = {
-  title: "Developers",
+  title: { absolute: `${TITLE} | ${SITE_NAME}` },
   description: DESCRIPTION,
   openGraph: {
     images: [SITE_SHARE_IMAGE],
-    title: "Developers",
+    title: TITLE,
     description: DESCRIPTION,
     url: `${SITE_URL}/developers`,
     siteName: SITE_NAME,
@@ -27,15 +28,11 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     images: [SITE_SHARE_IMAGE.url],
-    title: "Developers",
+    title: TITLE,
     description: DESCRIPTION,
   },
   alternates: {
     canonical: `${SITE_URL}/developers`,
-  },
-  robots: {
-    index: false,
-    follow: false,
   },
 };
 

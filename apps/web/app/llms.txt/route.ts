@@ -27,6 +27,8 @@ Do not infer dates, schedules, selection criteria, room sizes, attendance, opera
 
 ## Jobs and events
 
+- [Developer documentation](${SITE_URL}/developers): Canonical docs for the free Jobs API, the Jobs, Events, and public MCP servers, Buffalo Jobs Data, and the Organization API, with data quality limits.
+- [Jobs API](${SITE_URL}/api/jobs): Free JSON, no key. Filters, cursor pagination (limit up to 50), and a coverage block; parameters are documented at /developers.
 - [Buffalo and Western New York jobs](${SITE_URL}/jobs): Published job openings from credited employer sources, each with a detail page.
 - [Buffalo and Western New York events](${SITE_URL}/events): Independently organized events; organizers remain the authority.
 - [Jobs MCP server](${SITE_URL}/api/jobs/mcp): Read-only MCP tools search_jobs, get_job, and list_job_sources.
