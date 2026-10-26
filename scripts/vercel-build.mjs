@@ -63,7 +63,21 @@ export function planGate(env, diff) {
       reason: "no previous successful deployment to compare with",
     };
   }
+  // The refresh publishes snapshots to the store and redeploys the same
+  // commit through the deploy hook: that code already passed this gate.
+  if (current === previous) {
+    return {
+      mode: "data",
+      reason: `a redeploy of ${previous.slice(0, 9)}, which already passed the gate`,
+    };
+  }
   const files = diff(previous, current);
+  if (files !== null && files.length === 0) {
+    return {
+      mode: "data",
+      reason: `nothing changed since ${previous.slice(0, 9)}, which already passed the gate`,
+    };
+  }
   if (files === null) {
     return {
       mode: "full",

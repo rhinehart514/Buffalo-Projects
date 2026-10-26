@@ -454,8 +454,9 @@ function DataQuality() {
           </a>
           : credit Buffalo Projects. The API has no separate license; credit
           Buffalo Projects the same way and keep each opening&apos;s source and
-          application link. Use the API or files rather than scraping pages, as
-          the{" "}
+          application link. Job description text belongs to the employer and is
+          not covered by the license; quote it with a link to the posting. Use
+          the API or files rather than scraping pages, as the{" "}
           <Link className={inlineLink} href="/legal/terms">
             terms
           </Link>{" "}

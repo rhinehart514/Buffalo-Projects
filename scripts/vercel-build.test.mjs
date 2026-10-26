@@ -42,6 +42,22 @@ test("only the refresh's snapshot files skip the tests", () => {
   assert.deepEqual(calls, [[PREVIOUS, CURRENT]]);
 });
 
+test("a deploy-hook redeploy of the last good commit skips the tests", () => {
+  const plan = planGate(
+    { VERCEL_GIT_PREVIOUS_SHA: PREVIOUS, VERCEL_GIT_COMMIT_SHA: PREVIOUS },
+    () => {
+      throw new Error("must not diff");
+    },
+  );
+  assert.equal(plan.mode, "data");
+  assert.match(plan.reason, /redeploy/);
+});
+
+test("no changed files since the last good deployment skips the tests", () => {
+  const plan = planGate(ENV, () => []);
+  assert.equal(plan.mode, "data");
+});
+
 test("any code change since the last good deployment runs the full gate", () => {
   // A data commit on top of a merge whose build failed must still test it.
   const plan = planGate(ENV, () => [
@@ -64,8 +80,10 @@ test("production runs every test; a preview runs the related ones", () => {
   assert.deepEqual(web.slice(-3), ["--changed", PREVIOUS, "--passWithNoTests"]);
 });
 
-test("an empty diff (a redeploy) runs the full gate", () => {
-  assert.equal(planGate(ENV, () => []).mode, "full");
+test("an empty file list is not a data-only change set", () => {
+  // planGate treats an empty diff as a redeploy of code that already passed
+  // (its unit tests run with a scrubbed environment, so they cannot change);
+  // isDataOnly itself still needs at least one snapshot file.
   assert.equal(isDataOnly([]), false);
 });
 
