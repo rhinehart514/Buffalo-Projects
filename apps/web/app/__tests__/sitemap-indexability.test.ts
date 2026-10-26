@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import { describe, expect, it } from "vitest";
+
+import { eventPath, getPublicEvents } from "@/events/publicIndex";
+import { getPublicJobs, jobPath } from "@/jobs/publicIndex";
+
+import { generateMetadata as eventMetadata } from "../(utilities)/events/[eventId]/page";
+import { generateMetadata as jobMetadata } from "../(utilities)/jobs/[jobId]/page";
+import sitemap from "../sitemap";
+
+// Detail pages are picked from the published jobs and events, so hub pages
+// such as /jobs/pay or /events/this-week are not mistaken for a listing.
+const JOB_PATHS = new Set(getPublicJobs().map(jobPath));
+const EVENT_PATHS = new Set(getPublicEvents().map(eventPath));
+
+function lastSegment(path: string): string {
+  return path.slice(path.lastIndexOf("/") + 1);
+}
+
+function robotsIndex(metadata: Metadata): boolean | undefined {
+  const robots = metadata.robots;
+  return robots instanceof Object ? robots.index : undefined;
+}
+
+// Search Console reports a sitemap URL that answers noindex, 404 or another
+// canonical as an indexing error, so every listed detail page must agree with
+// the sitemap at the same moment.
+describe("sitemap detail pages", async () => {
+  const entries = await sitemap();
+  const paths = entries.map((entry) => new URL(entry.url).pathname);
+
+  it("lists only job pages that are indexable and self-canonical", async () => {
+    const jobPaths = paths.filter((path) => JOB_PATHS.has(path));
+    expect(jobPaths.length).toBeGreaterThan(0);
+    const mismatches: string[] = [];
+    for (const path of jobPaths) {
+      const jobId = lastSegment(path);
+      const metadata = await jobMetadata({
+        params: Promise.resolve({ jobId }),
+      });
+      const canonical = metadata.alternates?.canonical;
+      if (robotsIndex(metadata) !== true || !String(canonical).endsWith(path)) {
+        mismatches.push(
+          `${path} index=${robotsIndex(metadata)} canonical=${String(canonical)}`,
+        );
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
+
+  it("lists only event pages that are indexable and self-canonical", async () => {
+    const eventPaths = paths.filter((path) => EVENT_PATHS.has(path));
+    expect(eventPaths.length).toBeGreaterThan(0);
+    const mismatches: string[] = [];
+    for (const path of eventPaths) {
+      const eventId = lastSegment(path);
+      const metadata = await eventMetadata({
+        params: Promise.resolve({ eventId }),
+      });
+      const canonical = metadata.alternates?.canonical;
+      if (robotsIndex(metadata) !== true || !String(canonical).endsWith(path)) {
+        mismatches.push(
+          `${path} index=${robotsIndex(metadata)} canonical=${String(canonical)}`,
+        );
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
+});

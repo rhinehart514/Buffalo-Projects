@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { SurfaceProviders } from "./surface-providers";
 
 import ConsentBanner from "@/components/common/ConsentBanner";
+import { VercelWebAnalytics } from "@/components/common/VercelWebAnalytics";
 import { useAuthStore } from "@/stores/authStore";
 
 interface ProvidersProps {
@@ -25,6 +26,7 @@ export function Providers({ children }: ProvidersProps) {
     <NuqsAdapter>
       <SurfaceProviders>
         <ConsentBanner />
+        <VercelWebAnalytics />
         {children}
       </SurfaceProviders>
     </NuqsAdapter>

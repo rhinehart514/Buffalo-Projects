@@ -123,20 +123,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    robots: {
-      index:
-        // A repeat of a program already indexed under its earliest date stays out.
-        isSearchIndexedEvent(composed.record) &&
-        view.occurrenceDates.some(
-          (date) =>
-            date >= todayIso() ||
-            Boolean(
-              eventDateRange(view.dateOrCadence)?.endDate &&
-              eventDateRange(view.dateOrCadence)!.endDate >= todayIso(),
-            ),
-        ),
-      follow: true,
-    },
+    // The sitemap lists exactly the events this rule indexes: the earliest
+    // upcoming occurrence of each program.
+    robots: { index: isSearchIndexedEvent(composed.record), follow: true },
     openGraph: {
       title,
       description,

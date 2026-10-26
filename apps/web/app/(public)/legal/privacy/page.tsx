@@ -25,7 +25,7 @@ const SECTIONS = [
   },
   {
     heading: "Third parties",
-    body: "TypeSafe processes ordinary-language Map searches and requests to the Project Field API. Google Gemini processes files a person explicitly uploads for extraction. GitHub supports an owner-authorized, one-time profile and repository metadata import. The configured SMTP provider delivers email, Vercel hosts the site, and Firebase provides authentication and data storage. We do not send these providers data for advertising.",
+    body: "TypeSafe processes ordinary-language Map searches and requests to the Project Field API. Google Gemini processes files a person explicitly uploads for extraction. GitHub supports an owner-authorized, one-time profile and repository metadata import. The configured SMTP provider delivers email, Vercel hosts the site, and Firebase provides authentication and data storage. Vercel Web Analytics counts page views without cookies; it receives only the page path and campaign tags, and it is off for anyone who declines analytics or sends a Global Privacy Control or Do Not Track signal. We do not send these providers data for advertising.",
   },
   {
     heading: "Unsubscribing and deletion",
@@ -43,8 +43,8 @@ export default function PrivacyPage() {
       title="Privacy Policy"
       path="/legal/privacy"
       description={DESCRIPTION}
-      updatedAt="2026-10-19"
-      updatedLabel="October 19, 2026"
+      updatedAt="2026-10-24"
+      updatedLabel="October 24, 2026"
       sections={SECTIONS}
     />
   );
