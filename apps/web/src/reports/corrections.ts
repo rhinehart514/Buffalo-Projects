@@ -36,7 +36,16 @@ export interface DataCorrection {
   text: string;
 }
 
-export const DATA_CORRECTIONS: readonly DataCorrection[] = [];
+export const DATA_CORRECTIONS: readonly DataCorrection[] = [
+  {
+    on: "2026-10-26",
+    text: 'We misread pay on a few dozen school district and Catholic Health listings: a daily rate shown as hourly, a word stored as the currency, and "$50-55,000" read as $50 to $55,000. We fixed how pay is read, and we now show pay amounts only when the posting states a period and the amount is plausible for it.',
+  },
+  {
+    on: "2026-10-26",
+    text: "West Herr listings stopped showing the base wage their postings state after a change on October 23. We restored it.",
+  },
+];
 
 export interface CorrectionLogEntry {
   on: string;

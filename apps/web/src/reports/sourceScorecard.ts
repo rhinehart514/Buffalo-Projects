@@ -71,13 +71,11 @@ export const SourceQualitySchema = z.strictObject({
   stated: StatedSharesSchema,
   audit: SourceAuditSchema,
 });
-export type SourceQuality = z.infer<typeof SourceQualitySchema>;
 
 export const SourceScorecardRowSchema = SourceQualitySchema.extend({
   sourceId: z.string(),
   organization: z.string().nullable(),
 });
-export type SourceScorecardRow = z.infer<typeof SourceScorecardRowSchema>;
 
 export const CorpusQualitySchema = z.strictObject({
   postings: z.number().int().nonnegative(),
@@ -96,7 +94,6 @@ export const CorpusQualitySchema = z.strictObject({
     .nullable(),
   scorecard: z.string().describe("URL of the per-source scorecard."),
 });
-export type CorpusQuality = z.infer<typeof CorpusQualitySchema>;
 
 export const SourceScorecardSchema = z.strictObject({
   snapshotGeneratedAt: z.string(),

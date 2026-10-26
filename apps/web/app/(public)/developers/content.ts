@@ -4,7 +4,6 @@
  */
 
 export const SITE_URL = "https://buffaloprojects.com";
-export const JOBS_API_URL = `${SITE_URL}/api/jobs`;
 export const JOBS_MCP_URL = `${SITE_URL}/api/jobs/mcp`;
 export const EVENTS_MCP_URL = `${SITE_URL}/api/events/mcp`;
 export const PUBLIC_MCP_URL = `${SITE_URL}/mcp`;
