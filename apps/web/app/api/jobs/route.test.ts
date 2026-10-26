@@ -40,6 +40,8 @@ vi.mock("@/jobs/publishedSnapshot", () => ({
       retainedSourceCount: 2,
       failedSourceCount: 0,
     },
+    jobs: [],
+    sourceRuns: [],
   },
 }));
 
@@ -234,6 +236,17 @@ describe("GET /api/jobs", () => {
       activePostingCount: 3,
       matchingPostingCount: 1,
       returnedPostingCount: 1,
+      quality: {
+        postings: 0,
+        stated: {
+          pay: null,
+          workMode: null,
+          employmentType: null,
+          postedDate: null,
+        },
+        sourcesNotYetAudited: 0,
+        scorecard: "https://buffaloprojects.com/api/jobs/sources",
+      },
     });
     expect(mockGetPublicJobs).toHaveBeenCalledWith(expect.any(Date));
   });

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import type { AccuracyErrorType } from "@/jobs/accuracy/schema";
 import {
   latestPublishedWeek,
@@ -157,6 +159,17 @@ export function AccuracySection({ history }: { history: JobsAccuracyHistory }) {
         collector reads. A field the source does not state, or that the check
         cannot read, is not counted either way. If more than a quarter of the
         sample cannot be read, that week publishes no rate.
+      </p>
+      <p className="mt-3">
+        Each source’s last result, and how completely its postings state pay,
+        work mode, employment type, and a posted date, is in the{" "}
+        <Link
+          className="focus-blue text-foreground underline underline-offset-4"
+          href="/data/jobs#source-quality"
+        >
+          quality-by-source table
+        </Link>
+        . Sources added since the last check are marked not yet audited.
       </p>
     </section>
   );

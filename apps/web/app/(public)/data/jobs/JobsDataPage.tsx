@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { SourceQualityTable } from "./SourceQualityTable";
+
 import { formatPay } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { Sector } from "@/jobs/schema";
@@ -15,6 +17,7 @@ import {
   type PreviewRow,
 } from "@/reports/openJobsData";
 import type { PublishedReport } from "@/reports/published";
+import type { SourceScorecard } from "@/reports/sourceScorecard";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -486,11 +489,13 @@ export function JobsDataPage({
   preview,
   reports,
   accuracy,
+  scorecard,
 }: {
   summary: OpenJobsSummary;
   preview: readonly PreviewRow[];
   reports: readonly PublishedReport[];
   accuracy: JobsAccuracyWeek | null;
+  scorecard: SourceScorecard;
 }) {
   const { live, history } = summary;
   return (
@@ -538,6 +543,7 @@ export function JobsDataPage({
               columns={JOB_HISTORY_COLUMNS}
             />
           </section>
+          <SourceQualityTable scorecard={scorecard} />
           <Notes summary={summary} accuracy={accuracy} />
         </div>
       </div>

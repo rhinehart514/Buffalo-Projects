@@ -52,7 +52,7 @@ Load one active opening by the ID returned from `search_jobs`.
 
 ### `list_job_sources`
 
-List the sources represented in the current published snapshot, including source health and posting counts.
+List the sources represented in the current published snapshot, including source health, posting counts, and each source's `quality` (see [Data quality](#data-quality)).
 
 Every job result includes its check time, source attribution, compensation provenance, and canonical application link. The credited employer or source remains authoritative.
 
@@ -87,6 +87,10 @@ curl -X POST https://buffaloprojects.com/api/jobs/reports \
 | 413 | `{"error":"Report is too long."}` | Body over 4,000 bytes. |
 | 429 | `{"code":"RATE_LIMITED",...}` | Over 20 reports an hour from this address. |
 | 503 | `{"error":"..."}` | Storage or abuse protection is unavailable; retry later. |
+
+## Data quality
+
+`GET https://buffaloprojects.com/api/jobs/sources` returns a quality scorecard for each source in the current snapshot: how many postings it has, the share that state pay, work mode, employment type, and a posted date, and the latest weekly accuracy audit that sampled the source. Sources added since the last audit say `not-yet-audited`; sources sampled only in the 2026-10-16 hand-checked baseline, which recorded totals, say `sampled-totals-only`. An audited source's `errorRate` comes from one or two sampled postings, so treat it as a flag. `list_job_sources` returns the same `quality` object on each source, and `GET /api/jobs` carries corpus-wide shares in `coverage.quality`.
 
 ## Privacy and authority
 

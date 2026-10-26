@@ -32,6 +32,7 @@ import {
   type JobSort,
 } from "@/jobs/searchHelpers";
 import { matchesWords } from "@/lib/wordMatch";
+import { publishedSourceScorecard } from "@/reports/sourceScorecardLive";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -359,6 +360,8 @@ function publicCoverage(
     activePostingCount: activeCount,
     matchingPostingCount: matchingCount,
     returnedPostingCount: returnedCount,
+    // Corpus-wide completeness and audit status; per source at /api/jobs/sources.
+    quality: publishedSourceScorecard().corpus,
   };
 }
 

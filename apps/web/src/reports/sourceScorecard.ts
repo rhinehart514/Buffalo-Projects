@@ -1,0 +1,206 @@
+import { z } from "zod";
+
+import type { JobsAccuracyHistory } from "./jobsAccuracy";
+
+import {
+  completenessBySource,
+  share,
+  totalCompleteness,
+  type FieldCounts,
+} from "@/jobs/completeness";
+import type { PublishedJobsSnapshot } from "@/jobs/schema";
+
+/**
+ * The per-source quality scorecard: for each source in the published
+ * snapshot, how completely its postings state the facts people filter on,
+ * and what the weekly accuracy audit last found for it. Sources added since
+ * the last audit say so instead of borrowing the corpus rate.
+ */
+
+export const SOURCE_SCORECARD_PATH = "/api/jobs/sources";
+
+const ShareSchema = z
+  .number()
+  .min(0)
+  .max(1)
+  .nullable()
+  .describe("Fraction from 0 to 1; null when the source has no postings.");
+
+export const StatedSharesSchema = z
+  .strictObject({
+    pay: ShareSchema.describe(
+      "Postings with quote-backed pay (what payDisclosed=true matches).",
+    ),
+    workMode: ShareSchema.describe("Postings whose workMode is not unknown."),
+    employmentType: ShareSchema.describe(
+      "Postings whose employmentType is not unknown.",
+    ),
+    postedDate: ShareSchema.describe("Postings with the source's postedAt."),
+  })
+  .describe("Share of postings that state each fact.");
+export type StatedShares = z.infer<typeof StatedSharesSchema>;
+
+export const SourceAuditSchema = z.discriminatedUnion("status", [
+  z.strictObject({
+    status: z.literal("audited"),
+    week: z.string(),
+    checkedOn: z.iso.date(),
+    sampled: z.number().int().nonnegative(),
+    verified: z.number().int().nonnegative(),
+    withError: z.number().int().nonnegative(),
+    errorRate: ShareSchema.describe(
+      "Sampled jobs with any error, of those verified. A few jobs per source: a flag, not a measurement.",
+    ),
+  }),
+  z.strictObject({
+    status: z
+      .literal("sampled-totals-only")
+      .describe(
+        "Sampled in a week that recorded totals only, so there is no per-source result.",
+      ),
+    week: z.string(),
+    checkedOn: z.iso.date(),
+    sampled: z.number().int().nonnegative(),
+  }),
+  z.strictObject({ status: z.literal("not-yet-audited") }),
+]);
+export type SourceAudit = z.infer<typeof SourceAuditSchema>;
+
+export const SourceQualitySchema = z.strictObject({
+  postings: z.number().int().nonnegative(),
+  stated: StatedSharesSchema,
+  audit: SourceAuditSchema,
+});
+export type SourceQuality = z.infer<typeof SourceQualitySchema>;
+
+export const SourceScorecardRowSchema = SourceQualitySchema.extend({
+  sourceId: z.string(),
+  organization: z.string().nullable(),
+});
+export type SourceScorecardRow = z.infer<typeof SourceScorecardRowSchema>;
+
+export const CorpusQualitySchema = z.strictObject({
+  postings: z.number().int().nonnegative(),
+  stated: StatedSharesSchema,
+  sources: z.number().int().nonnegative(),
+  sourcesNotYetAudited: z.number().int().nonnegative(),
+  postingsFromSourcesNotYetAudited: ShareSchema.describe(
+    "Share of postings from sources no accuracy audit has sampled yet.",
+  ),
+  latestAudit: z
+    .strictObject({
+      week: z.string(),
+      checkedOn: z.iso.date(),
+      errorRate: ShareSchema,
+    })
+    .nullable(),
+  scorecard: z.string().describe("URL of the per-source scorecard."),
+});
+export type CorpusQuality = z.infer<typeof CorpusQualitySchema>;
+
+export const SourceScorecardSchema = z.strictObject({
+  snapshotGeneratedAt: z.string(),
+  definitions: z.record(z.string(), z.string()),
+  corpus: CorpusQualitySchema,
+  sources: z.array(SourceScorecardRowSchema),
+});
+export type SourceScorecard = z.infer<typeof SourceScorecardSchema>;
+
+const DEFINITIONS = {
+  pay: "The posting states pay, read from the hiring system or quoted from the posting text. Estimates never count.",
+  workMode:
+    "On-site, hybrid, or remote is stated in the posting, or classified from it with high confidence.",
+  employmentType:
+    "Full-time, part-time, temporary, contract, or another type is stated.",
+  postedDate: "The source gives its own posting date.",
+  audit:
+    "The newest weekly accuracy audit that sampled this source, comparing sampled postings with the live source.",
+} as const;
+
+function statedShares(postings: number, stated: FieldCounts): StatedShares {
+  return {
+    pay: share(stated.pay, postings),
+    workMode: share(stated.workMode, postings),
+    employmentType: share(stated.employmentType, postings),
+    postedDate: share(stated.postedDate, postings),
+  };
+}
+
+/** The newest week whose sample included this source. */
+export function sourceAudit(
+  sourceId: string,
+  history: JobsAccuracyHistory,
+): SourceAudit {
+  for (const week of history.weeks) {
+    const source = week.sources.find(
+      (candidate) => candidate.sourceId === sourceId,
+    );
+    if (!source) {
+      continue;
+    }
+    if (source.verified === null || source.withError === null) {
+      return {
+        status: "sampled-totals-only",
+        week: week.week,
+        checkedOn: week.checkedOn,
+        sampled: source.sampled,
+      };
+    }
+    return {
+      status: "audited",
+      week: week.week,
+      checkedOn: week.checkedOn,
+      sampled: source.sampled,
+      verified: source.verified,
+      withError: source.withError,
+      errorRate: source.errorRate,
+    };
+  }
+  return { status: "not-yet-audited" };
+}
+
+export function buildSourceScorecard(
+  snapshot: Pick<PublishedJobsSnapshot, "generatedAt" | "jobs" | "sourceRuns">,
+  history: JobsAccuracyHistory,
+  siteUrl = "https://buffaloprojects.com",
+): SourceScorecard {
+  const organizations = new Map(
+    snapshot.sourceRuns.map((run) => [run.sourceId, run.organization]),
+  );
+  const completeness = completenessBySource(snapshot.jobs);
+  const total = totalCompleteness(completeness);
+  const sources = completeness.map((source) => ({
+    sourceId: source.sourceId,
+    organization: organizations.get(source.sourceId) ?? source.organization,
+    postings: source.postings,
+    stated: statedShares(source.postings, source.stated),
+    audit: sourceAudit(source.sourceId, history),
+  }));
+  const unaudited = sources.filter(
+    (source) => source.audit.status === "not-yet-audited",
+  );
+  const latest = history.weeks.find((week) => week.status === "published");
+  return {
+    snapshotGeneratedAt: snapshot.generatedAt,
+    definitions: DEFINITIONS,
+    corpus: {
+      postings: total.postings,
+      stated: statedShares(total.postings, total.stated),
+      sources: sources.length,
+      sourcesNotYetAudited: unaudited.length,
+      postingsFromSourcesNotYetAudited: share(
+        unaudited.reduce((sum, source) => sum + source.postings, 0),
+        total.postings,
+      ),
+      latestAudit: latest
+        ? {
+            week: latest.week,
+            checkedOn: latest.checkedOn,
+            errorRate: latest.errorRate,
+          }
+        : null,
+      scorecard: `${siteUrl}${SOURCE_SCORECARD_PATH}`,
+    },
+    sources,
+  };
+}

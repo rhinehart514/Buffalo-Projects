@@ -26,6 +26,7 @@ import {
 } from "@/map/publicSearchJev";
 import { PublicSearchModeSchema } from "@/map/searchContract";
 import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
+import { SourceQualitySchema } from "@/reports/sourceScorecard";
 import {
   JOB_COMPENSATION_PERIODS,
   JOB_OPPORTUNITY_KINDS,
@@ -281,7 +282,12 @@ export const listJobSourcesMcpOutputSchema = z.object({
       attemptedAt: true,
       lastSuccessfulAt: true,
       reason: true,
-    }).extend({ publishedPostingCount: SourceLedgerRunSchema.shape.published }),
+    }).extend({
+      publishedPostingCount: SourceLedgerRunSchema.shape.published,
+      quality: SourceQualitySchema.nullable().describe(
+        "Completeness of this source's published postings and its latest accuracy audit; null when it has none published.",
+      ),
+    }),
   ),
 });
 
@@ -664,7 +670,7 @@ export function registerJobsMcpTools(
     {
       title: "List Buffalo Jobs sources",
       description:
-        "List source health, check times, and published posting counts for the current Jobs snapshot.",
+        "List source health, check times, published posting counts, and each source's quality: the share of its postings that state pay, work mode, employment type, and a posted date, and its latest accuracy audit (or not-yet-audited).",
       inputSchema: z.object({}).strict(),
       outputSchema: listJobSourcesMcpOutputSchema,
       annotations: {

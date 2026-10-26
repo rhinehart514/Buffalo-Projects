@@ -190,6 +190,27 @@ describe("buildAccuracyReport", () => {
   });
 });
 
+describe("accuracyHistory", () => {
+  it("carries each automated week's per-source results", () => {
+    const report = buildAccuracyReport(
+      input([exact("e1"), wrong("w1", "posted-date"), unread("u1")]),
+    );
+    const [week] = accuracyHistory([report]).weeks;
+    expect(week?.sources).toEqual(
+      report.sources.map(
+        ({ sourceId, sampled, verified, withError, errorRate }) => ({
+          sourceId,
+          sampled,
+          verified,
+          withError,
+          errorRate,
+        }),
+      ),
+    );
+    expect(week?.sources.length).toBeGreaterThan(0);
+  });
+});
+
 describe("committed accuracy reports", () => {
   const directory = join(
     dirname(fileURLToPath(import.meta.url)),
@@ -218,6 +239,25 @@ describe("committed accuracy reports", () => {
       counts: { sampled: 45, exact: 29, withError: 16 },
     });
     expect(baseline?.sampleIds).toHaveLength(45);
+    // The baseline recorded totals only: its sources carry sample sizes, no results.
+    const week = JOBS_ACCURACY_HISTORY.weeks.find(
+      (entry) => entry.week === "2026-W42",
+    );
+    expect(week?.sources.reduce((sum, source) => sum + source.sampled, 0)).toBe(
+      45,
+    );
+    expect(
+      week?.sources.every(
+        (source) => source.verified === null && source.errorRate === null,
+      ),
+    ).toBe(true);
+    expect(week?.sources).toContainEqual({
+      sourceId: "43north-jobs-43north-org-jobs",
+      sampled: 7,
+      verified: null,
+      withError: null,
+      errorRate: null,
+    });
     expect(latestPublishedWeek(JOBS_ACCURACY_HISTORY)).not.toBeNull();
   });
 });
