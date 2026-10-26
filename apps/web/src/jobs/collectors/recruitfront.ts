@@ -72,8 +72,11 @@ export function recruitFrontBoardRows(html: string): RecruitFrontBoardRow[] {
   return rows;
 }
 
-/** A pay-scale cell with a dollar amount, in the district's own words. */
-function statedPay(payScale: string | null): string | null {
+/**
+ * A pay-scale cell with a dollar amount, in the district's own words. The
+ * posting page's "Salary/Pay Scale" field holds the same words.
+ */
+export function recruitFrontStatedPay(payScale: string | null): string | null {
   return payScale && /\$\s?\d/u.test(payScale) ? payScale : null;
 }
 
@@ -168,7 +171,7 @@ export async function collectRecruitFrontJobsResult(
       employer: posting.employer ?? row.district,
       url: row.url,
       applicationUrl: row.url,
-      pay: posting.pay ?? statedPay(row.payScale),
+      pay: posting.pay ?? recruitFrontStatedPay(row.payScale),
       sector: source.sector,
       sourceTier: source.sourceTier,
     });

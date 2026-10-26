@@ -1,0 +1,44 @@
+{
+  "resourceId": "JobPosting[JobPostingSet](1000,22549,1)",
+  "busClassName": "JobPosting",
+  "fields": {
+    "_op_Description_spc_translation_cp_": {
+      "value": "Physical Therapist"
+    },
+    "_op_PositionDescription_spc_translation_cp_": {
+      "value": "<h3><span style=\"font-weight:800\">Physical Therapist</span><br /></h3><p></p><h4><p><span style=\"font-weight:800\">Location: </span>Home Care-VNA Erie County<br /><span style=\"font-weight:800\">Location of Job</span>: US:NY:Cheektowaga<br /><span style=\"font-weight:800\">Work Type</span>: Full-Time<br /><span style=\"font-weight:800;font-size:1.6rem\">Shift 1</span></p><p></p><p></p><p></p></h4><h4><p><span style=\"font-weight:800;font-size:2.4rem\">Job Description</span></p><p><span style=\"font-weight:400\">Plans, implements, renders and evaluates physical therapy services in the home care setting using professionally approved assessment and therapeutic skills and modalities in accordance with the scope of practice for a Licensed Physical Therapist in New York State.</span></p><p></p><p></p></h4><h4></h4><h4><span style=\"font-weight:800\">Education And Credentials</span></h4><h4><p><span style=\"font-weight:400\">Bachelor Degree in Physical Therapy. Licensure to practice as a Physical Therapist in NYS.  Valid NYS drivers license.</span></p></h4><h4></h4><h4></h4><h4><p></p></h4><h4><p></p></h4><h4></h4><h4><p><span style=\"font-size:2.4rem\"><span style=\"font-weight:800\">Experience</span></span></p><p><span style=\"font-weight:400\">One (1) year experience in Physical Therapy.</span></p></h4><h4></h4><h4><p><span style=\"font-weight:800;font-size:2.4rem\">Working Conditions</span></p><p><span style=\"font-weight:400\"><br /></span></p><span style=\"font-weight:800\">Job Details</span></h4><p><span style=\"font-weight:800\">Department</span><span style=\"font-weight:400\">: VNA Erie Rehab - Team D</span><br /><span style=\"font-weight:800\">Standard Hours Bi-Weekly</span><span style=\"font-weight:400\">: 80.25</span><br /><span style=\"font-weight:800\">Weekend/Holiday Requirement: </span><span style=\"font-weight:400\">Yes</span><br /><span style=\"font-weight:800\">On Call Required</span><span style=\"font-weight:400\">: </span><span style=\"font-weight:400\">No</span><br /><span style=\"font-weight:800\">With Rotation:</span><span style=\"font-weight:400\"></span><br /><span style=\"font-weight:800;font-size:1.6rem\">Scheduled Work Hours: </span><span style=\"font-weight:400;font-size:1.6rem\">8:30a-5p M-F; 8a-4:30p weekends<br /></span><span style=\"font-weight:800;font-size:1.6rem\">Work Arrangement</span><span style=\"font-weight:400;font-size:1.6rem\">: Onsite<br /></span><span style=\"font-weight:800;font-size:1.6rem\">Union Code</span><span style=\"font-weight:400;font-size:1.6rem\">: U20 - CWA 1122 VNA RN &amp; Clerical<br /></span><span style=\"font-weight:800;font-size:1.6rem\">Requisition ID#</span><span style=\"font-weight:400;font-size:1.6rem\">: 22549<br /></span><span style=\"font-weight:800;font-size:1.6rem\">Recruiter</span><span style=\"font-weight:400;font-size:1.6rem\">: Adrian G. Mudd<br /></span><span style=\"font-weight:800;font-size:1.6rem\">Grade</span><span style=\"font-weight:400;font-size:1.6rem\">: 10<br /></span><span style=\"font-weight:800;font-size:1.6rem\">Pay Frequency</span><span style=\"font-weight:400;font-size:1.6rem\">: Bi-Weekly<br /></span></p><span style=\"font-size:1.6rem\"><b>Salary Range:</b></span><span style=\"font-weight:400;font-size:1.6rem\"> $</span><span style=\"font-size:16px;font-weight:400\">43.49</span><span style=\"font-weight:400;font-size:1.6rem\"> -</span><span style=\"font-weight:800;font-size:1.6rem\"></span><span style=\"font-weight:400;font-size:1.6rem\">$54.26</span><p>*Wage will be determined based on factors such as candidate&#39;s experience, qualifications, internal equity, and any applicable collective bargaining agreement. </p><p><i>The VNA&#39;s mission is to advance the health of our community, and we believe our diversity, equity, and inclusion (DEI) strategic work is mission- critical for the good of our workforce and the community who need and depend on our care and services. We understand that racism and health inequities stand firmly in the way of advancing the health of our community, and the VNA envisions DEI as the pursuit of equity and restorative justice for every person. We will exemplify courage and accountability through both the professing and practice of our core values for our friends, colleagues, and community. The VNA is committed to creating a culture of equity and inclusion where diversity is valued and celebrated! </i></p>"
+    },
+    "_op_FormattedSalaryRangeAmountWithCurrencyCodeAndPayRate_spc_translation_cp_": {
+      "value": "0 - 0  per hour"
+    },
+    "_op_JobRequisitionLocationCategoryWorkType_spc_translation_cp_": {
+      "value": "US:NY:Cheektowaga | Rehab & Therapy | Full-Time"
+    },
+    "PostingDateRange": {
+      "value": "20260729-00000000"
+    },
+    "PostingDateRange_prd_Begin": {
+      "value": "20260729"
+    },
+    "PostingDateRange_prd_End": {
+      "value": "00000000"
+    },
+    "HROrganization": {
+      "value": "1000"
+    },
+    "JobRequisition": {
+      "value": 22549
+    },
+    "JobPosting": {
+      "value": 1
+    },
+    "JobBoard": {
+      "value": "KH-EXTERNAL"
+    },
+    "SalaryAmountEntered": {
+      "value": false
+    }
+  },
+  "representativeText": "Job Posting",
+  "status": "COMPLETED"
+}

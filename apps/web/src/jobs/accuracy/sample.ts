@@ -124,3 +124,19 @@ export function stratifiedSample<T extends SampleCandidate>(
   }
   return sample;
 }
+
+/**
+ * A spot check, not the weekly sample: up to `count` jobs from each named
+ * source, drawn with the same seeded shuffle.
+ */
+export function sourceSample<T extends SampleCandidate>(
+  jobs: readonly T[],
+  sourceIds: readonly string[],
+  count: number,
+  seed: string,
+): T[] {
+  const random = seededRandom(seed);
+  return strata(jobs)
+    .filter((stratum) => sourceIds.includes(stratum.sourceId))
+    .flatMap((stratum) => shuffled(stratum.jobs, random).slice(0, count));
+}

@@ -8,6 +8,8 @@ import {
   postingFields,
   postingPageFacts,
   postingPageStatedFacts,
+  readInforPosting,
+  recruitFrontStatedPay,
   ukgPostingFromHtml,
   type CollectorFetchOptions,
   type GreenhouseMetadataField,
@@ -15,7 +17,12 @@ import {
 import { factsMarkdown, payCandidates } from "../descriptionFacts";
 import { redirectedToListing } from "../liveness";
 import { normalizeJobPosting } from "../normalize";
-import type { EmploymentType, JobPosting, NormalizedLocation } from "../schema";
+import type {
+  EmploymentType,
+  JobPay,
+  JobPosting,
+  NormalizedLocation,
+} from "../schema";
 import { statedEmploymentType } from "../statedEmploymentType";
 import type { RawJobPosting } from "../types";
 
@@ -25,9 +32,10 @@ import { htmlToText } from "@/services/pageText";
 import { moneyCandidates } from "@/services/propose";
 
 /**
- * Reads one job's live source the way the collectors read it: the Workday
- * and Greenhouse APIs, the posting UKG embeds, JSON-LD, PeopleAdmin's
- * labeled fields, and, failing those, the page's visible text. A field the
+ * Reads one job's live source the way the collectors read it: the Workday,
+ * Greenhouse and Infor Landmark APIs, the posting UKG embeds, JSON-LD,
+ * PeopleAdmin's and RecruitFront's labeled fields, and, failing those, the
+ * page's visible text. A field the
  * source does not state, or this reader cannot see, is null and goes
  * unchecked; it is never an error.
  */
@@ -42,9 +50,11 @@ export type ClosedEvidence =
 export type ReadVia =
   | "workday-api"
   | "greenhouse-api"
+  | "infor-api"
   | "ukg-page"
   | "json-ld"
   | "peopleadmin-page"
+  | "recruitfront-page"
   | "page-text";
 
 export interface ObservedPosting {
@@ -62,9 +72,17 @@ export interface ObservedPosting {
    * Greenhouse posting does with a band per location; empty or absent otherwise.
    */
   payBands?: PayBand[];
+  /**
+   * The period a labeled pay field states ("$19.00 p/hr.", "$140 - $230 per
+   * 6 hr day"); absent when the source states none or the reader does not
+   * read one.
+   */
+  payPeriod?: PayPeriod | null;
   /** Length of the source's description text; null when unreadable. */
   descriptionChars: number | null;
 }
+
+export type PayPeriod = JobPay["period"];
 
 export interface PayBand {
   low: number;
@@ -91,8 +109,9 @@ export const MIN_PAGE_TEXT = 200;
 const CLOSED_NOTICE =
   /\b(?<!until )(no longer accepting applications|(?:this|the) (?:job|position|posting|requisition|opportunity) (?:is no longer available|is closed|has (?:been filled|been closed|been removed|expired))|(?:job|position|posting) (?:is )?no longer (?:available|open|active)|this job has expired|the job you are (?:looking for|trying to apply for) (?:is no longer|has been|does not exist|no longer exists))/iu;
 
+/** "/hr" also covers "p/hr." (West Seneca's "$19.00 p/hr."); "p/h" is its short form. */
 const PAY_WORDS =
-  /\b(pay|salary|salaries|wages?|compensation|hourly|rate|range|stipend|annual(?:ly)?|per hour|per year|an hour|a year)\b|\/\s?(?:hr|hour|yr|year)\b/iu;
+  /\b(pay|salary|salaries|wages?|compensation|hourly|rate|range|stipend|annual(?:ly)?|per (?:hour|hr|year|yr)|an hour|a year|p\/h)\b|\/\s?(?:hr|hour|yr|year)\b/iu;
 const NOT_PAY_WORDS =
   /\b(bonus|sign[- ]on|signing|tuition|reimburse\w*|401\s?\(?k|referral|relocation|billion|million|revenue|funding|raised|valuation|discount)\b/iu;
 
@@ -180,6 +199,47 @@ export function statedPayBands(text: string): PayBand[] {
       : [{ low: candidate.low, high: candidate.high }],
   );
   return bands.length > 1 ? bands : [];
+}
+
+/**
+ * The one period a labeled pay field names: "per 6 hr day" is a day, "p/hr."
+ * an hour. Null when it names none or more than one.
+ */
+export function statedPayPeriod(text: string): PayPeriod | null {
+  const periods = new Set<PayPeriod>();
+  const words = text.toLowerCase();
+  if (
+    /\bper\s+(?:\d+(?:\.\d+)?\s*(?:-\s*)?(?:hr|hour)s?\s+)?day\b|\/\s?day\b|\bdaily\b|\ba day\b/u.test(
+      words,
+    )
+  ) {
+    periods.add("day");
+  }
+  const withoutDay = words.replace(
+    /\bper\s+\d+(?:\.\d+)?\s*(?:-\s*)?(?:hr|hour)s?\s+day\b/gu,
+    "",
+  );
+  if (
+    /\b(?:per|an|a)\s+(?:hour|hr)\b|\/\s?(?:hr|hour|h)\b|\bhourly\b/u.test(
+      withoutDay,
+    )
+  ) {
+    periods.add("hour");
+  }
+  if (/\b(?:per|a)\s+week\b|\/\s?(?:wk|week)\b|\bweekly\b/u.test(words)) {
+    periods.add("week");
+  }
+  if (/\b(?:per|a)\s+month\b|\/\s?(?:mo|month)\b|\bmonthly\b/u.test(words)) {
+    periods.add("month");
+  }
+  if (
+    /\b(?:per|a)\s+(?:year|yr|annum)\b|\/\s?(?:yr|year)\b|\bannual(?:ly)?\b/u.test(
+      words,
+    )
+  ) {
+    periods.add("year");
+  }
+  return periods.size === 1 ? ([...periods][0] ?? null) : null;
 }
 
 /** "2026-09-17" from a date or timestamp; null when unparseable. */
@@ -352,6 +412,10 @@ async function readApi(
   url: string,
   options: CollectorFetchOptions,
 ): Promise<SourceObservation | "blocked" | null> {
+  const infor = await readInfor(url, options);
+  if (infor !== null) {
+    return infor;
+  }
   const readers = [
     {
       via: "workday-api" as const,
@@ -399,6 +463,39 @@ async function readApi(
   return null;
 }
 
+/**
+ * Kaleida Health's and Catholic Health's Infor Landmark boards render in the
+ * browser; the posting form's JSON read is the source. A board that answers
+ * the record does not exist has taken the posting down.
+ */
+async function readInfor(
+  url: string,
+  options: CollectorFetchOptions,
+): Promise<SourceObservation | null> {
+  try {
+    const read = await readInforPosting(url, options);
+    if (read === null) {
+      return null;
+    }
+    if (read.status === "missing") {
+      return closed(
+        "source-marked-closed",
+        `The Infor board answered: ${read.message}`,
+      );
+    }
+    return posting(
+      withRawStatedType(
+        fromRaw(read.posting, "infor-api"),
+        read.posting.title ?? null,
+        read.posting.description ?? null,
+      ),
+    );
+  } catch (error) {
+    // The page is an Angular client: there is nothing else to read.
+    return caught(error instanceof Error ? error : String(error));
+  }
+}
+
 function peopleAdminPosting(html: string, text: string): ObservedPosting {
   const fields = postingFields(html);
   const stated = postingPageStatedFacts(html);
@@ -425,8 +522,116 @@ function peopleAdminPosting(html: string, text: string): ObservedPosting {
   };
 }
 
-function readPage(html: string, pageUrl: string): SourceObservation {
+/** A page's definition-list fields: `<dt>Salary/Pay Scale</dt><dd>$21.50 per hour</dd>`. */
+function definitionFields(html: string): Map<string, string> {
+  const fields = new Map<string, string>();
+  for (const match of html.matchAll(
+    /<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/gu,
+  )) {
+    const label = htmlToText(match[1] ?? "")
+      .replace(/\s+/gu, " ")
+      .trim();
+    const value = htmlToText(match[2] ?? "")
+      .replace(/\s+/gu, " ")
+      .trim();
+    if (label && value && !fields.has(label)) {
+      fields.set(label, value);
+    }
+  }
+  return fields;
+}
+
+const RECRUITFRONT_POSTING =
+  /^https:\/\/[a-z0-9-]+\.recruitfront\.com\/JobPosting(?:\.aspx)?\?/iu;
+
+/**
+ * A RecruitFront posting page: its JSON-LD carries the title, district,
+ * place and posted date but not the pay, which the page states in a labeled
+ * "Salary/Pay Scale" field (the board's pay-scale column, in the same words).
+ * When that field is missing or has no dollar amount (Cleveland Hill's bare
+ * "16.80"), the description may still state pay ("RATE OF PAY: $16.80",
+ * "Hourly Rate: $21.36").
+ */
+function recruitFrontPosting(
+  html: string,
+  text: string,
+  jsonLd: ObservedPosting | null,
+): ObservedPosting {
+  const fields = definitionFields(html);
+  const pay = recruitFrontStatedPay(fields.get("Salary/Pay Scale") ?? null);
+  const base = {
+    via: "recruitfront-page" as const,
+    titles: [
+      ...new Set([
+        ...["Position Title", "Civil Service Title"].flatMap(
+          (label) => fields.get(label) ?? [],
+        ),
+        ...(jsonLd?.titles ?? []),
+      ]),
+    ],
+    location: jsonLd?.location ?? null,
+    employmentType: jsonLd?.employmentType ?? null,
+    postedOn: jsonLd?.postedOn ?? null,
+    descriptionChars: jsonLd?.descriptionChars ?? text.length,
+  };
+  if (pay === null) {
+    return {
+      ...base,
+      payAmounts: jsonLd?.payAmounts?.length
+        ? jsonLd.payAmounts
+        : statedPayAmounts(text),
+      payBands: jsonLd?.payBands ?? [],
+      payPeriod: null,
+    };
+  }
+  // The field may be the span of the bands the description lists (Sweet
+  // Home's "$18,828.80 - $46,483.60" over a master's and a bachelor's
+  // schedule); a shown band is as right as the span.
+  const candidates = moneyCandidates(pay).filter(
+    (candidate) => candidate.low > 0,
+  );
+  const fieldBands = candidates.flatMap((candidate) =>
+    candidate.high === null
+      ? []
+      : [{ low: candidate.low, high: candidate.high }],
+  );
+  const bands = [...fieldBands, ...(jsonLd?.payBands ?? [])].filter(
+    (band, index, all) =>
+      all.findIndex(
+        (other) => other.low === band.low && other.high === band.high,
+      ) === index,
+  );
+  return {
+    ...base,
+    payAmounts: [
+      ...new Set([
+        ...candidates.flatMap((candidate) =>
+          candidate.high === null
+            ? [candidate.low]
+            : [candidate.low, candidate.high],
+        ),
+        ...(jsonLd?.payAmounts ?? []),
+      ]),
+    ],
+    payBands: bands.length > 1 ? bands : [],
+    payPeriod: statedPayPeriod(pay),
+  };
+}
+
+/**
+ * The page's visible text. ASP.NET WebForms pages (RecruitFront) wrap the
+ * whole page in one `<form>`, which the shared reader drops as noise; when
+ * that leaves next to nothing, the form's contents are the page.
+ */
+export function visiblePageText(html: string): string {
   const text = htmlToText(html);
+  return text.length >= MIN_PAGE_TEXT
+    ? text
+    : htmlToText(html.replace(/<\/?form\b[^>]*>/giu, ""));
+}
+
+function readPage(html: string, pageUrl: string): SourceObservation {
+  const text = visiblePageText(html);
   const title = pageTitle(html);
   const ukg = ukgPostingFromHtml(html, pageUrl);
   if (ukg) {
@@ -446,6 +651,22 @@ function readPage(html: string, pageUrl: string): SourceObservation {
     );
   }
   const [jsonLd] = extractJsonLdJobPostingsWithEvidence(html, pageUrl).jobs;
+  if (
+    RECRUITFRONT_POSTING.test(pageUrl) &&
+    /<dt[^>]*>\s*Position Title/u.test(html)
+  ) {
+    return posting(
+      withRawStatedType(
+        recruitFrontPosting(
+          html,
+          text,
+          jsonLd ? fromRaw(jsonLd, "json-ld") : null,
+        ),
+        title,
+        text,
+      ),
+    );
+  }
   if (jsonLd) {
     return posting(withRawStatedType(fromRaw(jsonLd, "json-ld"), title, text));
   }
