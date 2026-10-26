@@ -92,15 +92,12 @@ test.describe("Public Pages — Developers", () => {
     await page.goto("/developers", { waitUntil: "domcontentloaded" });
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Build with Buffalo Projects.",
+      "Build with Buffalo jobs and events.",
     );
     await expect(
       page.getByRole("heading", { name: "Tools for existing accounts." }),
     ).toBeVisible();
     await expect(page.locator("#mcp-tools")).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Explore Buffalo Projects" }),
-    ).toHaveAttribute("href", "/");
     await expect(
       page.getByRole("link", { name: "Design library" }),
     ).toHaveCount(0);
@@ -110,10 +107,10 @@ test.describe("Public Pages — Developers", () => {
       }),
     ).toBeVisible();
     await expect(page.getByText(/every public page/i)).toHaveCount(0);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-      "content",
-      /noindex/,
-    );
+    // The API docs are public and indexable since 2026-10-26.
+    await expect(
+      page.locator('meta[name="robots"][content*="noindex"]'),
+    ).toHaveCount(0);
   });
 });
 
