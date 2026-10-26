@@ -216,6 +216,25 @@ describe("auditEvent", () => {
     it("has nothing to compare when the source names no place", () => {
       expect(venueErrors("Anywhere", { place: null })).toEqual([]);
     });
+
+    // family-story-time-2026-11-13: LibCal's JSON-LD names only the room.
+    it("has nothing to compare when the source names only a room", () => {
+      for (const room of [
+        "Community Room",
+        "Meeting Room",
+        "Auditorium",
+        "Meeting Room B",
+      ]) {
+        expect(
+          venueErrors("Aurora Town Public Library", { place: room }),
+        ).toEqual([]);
+      }
+      expect(
+        venueErrors("Aurora Town Public Library", {
+          place: "Kleinhans Music Hall",
+        }),
+      ).toHaveLength(1);
+    });
   });
 });
 

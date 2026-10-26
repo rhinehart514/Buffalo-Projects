@@ -90,6 +90,14 @@ function words(text: string): Set<string> {
   );
 }
 
+/**
+ * A room with no building ("Community Room", "Meeting Room B", "Auditorium"):
+ * LibCal states only the room in its JSON-LD, so it cannot contradict a
+ * branch name.
+ */
+const ROOM_ONLY =
+  /^(?:the\s+)?(?:[a-z]+\s+)?(?:room|auditorium|lobby|classroom|lounge)(?:\s+[a-z0-9]{1,3})?$/i;
+
 function venueErrors(ours: string, facts: PageEventFacts): EventAuditError[] {
   const stated = pageFactsVenue(facts);
   if (!stated) {
@@ -147,7 +155,7 @@ function venueErrors(ours: string, facts: PageEventFacts): EventAuditError[] {
       },
     ];
   }
-  if (statedPlace && oursPlace) {
+  if (statedPlace && oursPlace && !ROOM_ONLY.test(statedPlace.trim())) {
     const theirs = words(statedPlace);
     // "Buffalo, NY (address shared with registered participants)" states the
     // same city as a source that hides the street: both reduce to no words.
