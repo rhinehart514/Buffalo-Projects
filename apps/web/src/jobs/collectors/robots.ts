@@ -16,13 +16,20 @@
  */
 
 import { readResponseText } from "./responseBody";
+import type {
+  RobotsCheckContext,
+  RobotsGuard,
+  RobotsRule,
+  RobotsVerdict,
+} from "./robotsTypes";
 import type { CollectorFetcher, CollectorResponse } from "./types";
 
-export interface RobotsRule {
-  directive: "allow" | "disallow";
-  /** The rule's path pattern as the file wrote it. */
-  pattern: string;
-}
+export type {
+  RobotsCheckContext,
+  RobotsGuard,
+  RobotsRule,
+  RobotsVerdict,
+} from "./robotsTypes";
 
 export interface RobotsGroup {
   /** Lower-cased product tokens from the group's User-agent lines. */
@@ -30,44 +37,11 @@ export interface RobotsGroup {
   rules: RobotsRule[];
 }
 
-export type RobotsVerdict =
-  | { allowed: true; rule: RobotsRule | null }
-  | {
-      allowed: false;
-      reason: "disallowed";
-      robotsUrl: string;
-      rule: RobotsRule;
-      /** The User-agent the applied group was written for. */
-      agent: string;
-    }
-  | {
-      allowed: false;
-      reason: "unavailable";
-      robotsUrl: string;
-      detail: string;
-    };
-
 /** What one origin's robots.txt says, once read. */
 type RobotsFile =
   | { kind: "rules"; groups: RobotsGroup[] }
   | { kind: "allow-all" }
   | { kind: "unavailable"; detail: string };
-
-export interface RobotsCheckContext {
-  /**
-   * Runs the robots.txt request under the caller's per-host throttle, so the
-   * extra request counts against the same budget as the collector's own.
-   */
-  schedule?: <T>(hostname: string, task: () => Promise<T>) => Promise<T>;
-}
-
-export interface RobotsGuard {
-  check(
-    url: string,
-    userAgent: string,
-    context?: RobotsCheckContext,
-  ): Promise<RobotsVerdict>;
-}
 
 /** RFC 9309 asks parsers to read at least 500 KiB. */
 export const MAX_ROBOTS_BYTES = 512 * 1024;

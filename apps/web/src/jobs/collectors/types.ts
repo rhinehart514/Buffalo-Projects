@@ -2,7 +2,7 @@ import type { Freshness, OpportunityKind, Sector, SourceTier } from "../schema";
 import type { RawJobPosting, RawJobSource } from "../types";
 
 import type { HostThrottle } from "./hostThrottle";
-import type { RobotsGuard } from "./robots";
+import type { RobotsGuard } from "./robotsTypes";
 
 export const DEFAULT_USER_AGENT = "BuffaloProjectsJobsCollector/1.0";
 export const DEFAULT_TIMEOUT_MS = 10_000;
