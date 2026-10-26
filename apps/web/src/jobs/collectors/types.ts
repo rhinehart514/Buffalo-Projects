@@ -205,13 +205,18 @@ export interface LeverCollectorConfig extends CollectorSourceOptions {
 export interface SuccessFactorsRssCollectorConfig extends CollectorSourceOptions {
   /**
    * Career-site root, including a brand path when the site hosts several
-   * brands (e.g. `https://careers.northeastgrocery.com/Tops`). The RSS feed
-   * lives at the origin and covers every brand; the brand path scopes items.
+   * brands (e.g. `https://careers.northeastgrocery.com/Tops`). The brand
+   * path's `/search/` pages list only that brand's jobs.
    */
   siteUrl: string;
   locale?: string;
-  /** Requested as the feed's `rows` parameter; the feed has no offset paging. */
+  /** Bounds the listing; search pages hold 25 rows each. */
   maxJobs?: number;
+  /**
+   * Listing rows whose stated location fails this check are skipped before
+   * their posting page is read. Rows without a state are always read.
+   */
+  listingInScope?: (locationsText: string | null) => boolean;
   opportunityKind?: OpportunityKind;
 }
 

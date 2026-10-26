@@ -10,7 +10,10 @@ import {
   collectPeopleAdminAtomJobsResult,
   postingPageFacts,
 } from "../peopleadmin";
-import { collectSuccessFactorsRssJobsResult } from "../successfactors";
+import {
+  collectSuccessFactorsRssJobsResult,
+  successFactorsPostingPage as successFactorsPostingPageFacts,
+} from "../successfactors";
 import { collectUkgRecruitingJobsResult } from "../ukg";
 import {
   collectWordPressRestJobsResult,
@@ -28,8 +31,9 @@ import {
   inforPostingForm,
   peopleAdminAtom,
   peopleAdminSearchPage,
-  successFactorsRss,
+  successFactorsPostingPage,
   successFactorsSearchPage,
+  successFactorsTableRow,
   successFactorsTileSearchPage,
   ubPostingPage,
   ukgDetailPage,
@@ -53,50 +57,211 @@ function textResponse(body: string, headers: Record<string, string> = {}) {
   };
 }
 
-describe("SuccessFactors RSS collector", () => {
+describe("SuccessFactors career-site collector", () => {
   const config = {
     siteUrl: "https://careers.northeastgrocery.com/Tops",
     sourceId: "tops",
     organization: "Tops Friendly Markets",
   };
+  const origin = "https://careers.northeastgrocery.com";
+  const search = `${origin}/Tops/search/?q=&locale=en_US`;
+  const depewPath =
+    "/Tops/job/Depew-Buffalo-Area-Pharmacist-Floater-NY-14043/1423609500/";
+  const auburnPath = "/Tops/job/Auburn-Pharmacist-Manager-NY-13021/1404667100/";
+  const depewRow = successFactorsTableRow(
+    depewPath,
+    "Buffalo Area Pharmacist Floater",
+    "Depew, NY, US, 14043",
+    "Sep 24, 2026",
+  );
+  const auburnRow = successFactorsTableRow(
+    auburnPath,
+    "Pharmacist Manager",
+    "Auburn, NY, US, 13021",
+    "Sep 25, 2026",
+  );
+  // Another brand's job on the shared host is not this brand's.
+  const priceChopperRow = successFactorsTableRow(
+    "/PriceChopper/job/W_-Lebanon-Cashier-NH-03784/1354066800/",
+    "Cashier",
+    "W. Lebanon, NH, US, 03784",
+    "Sep 25, 2026",
+  );
+  const depewPage = successFactorsPostingPage({
+    title: "Buffalo Area Pharmacist Floater",
+    description:
+      "<p>Fill pharmacist shifts across Buffalo-area Tops stores.</p>",
+    listed: ["Depew, NY, US, 14043"],
+    address: ["Depew", "NY", "14043"],
+    datePosted: "Thu Sep 24 07:00:00 UTC 2026",
+  });
 
-  it("scopes the shared feed to the brand path and proves the total", async () => {
+  function site(pages: Record<string, string>): {
+    fetcher: CollectorFetcher;
+    calls: string[];
+  } {
     const calls: string[] = [];
     const fetcher: CollectorFetcher = async (url) => {
       calls.push(url);
-      return url.includes("/services/rss/job/")
-        ? textResponse(successFactorsRss)
-        : textResponse(successFactorsSearchPage(2));
+      const body = pages[url];
+      return body === undefined
+        ? { ...textResponse(""), ok: false, status: 404 }
+        : textResponse(body);
     };
+    return { fetcher, calls };
+  }
+
+  it("lists the brand's search pages and reads each posting page", async () => {
+    const { fetcher, calls } = site({
+      [search]: successFactorsSearchPage(2, [
+        depewRow,
+        priceChopperRow,
+        auburnRow,
+      ]),
+      [`${origin}${depewPath}`]: depewPage,
+      [`${origin}${auburnPath}`]: successFactorsPostingPage({
+        title: "Pharmacist Manager",
+        description: "<p>Lead the Auburn pharmacy.</p>",
+        listed: ["Auburn, NY, US, 13021"],
+        address: ["Auburn", "NY", "13021"],
+        datePosted: "Fri Sep 25 07:00:00 UTC 2026",
+      }),
+    });
 
     const result = await collectSuccessFactorsRssJobsResult(config, {
       fetcher,
     });
 
     expect(calls).toEqual([
-      "https://careers.northeastgrocery.com/services/rss/job/?locale=en_US&rows=1000",
-      "https://careers.northeastgrocery.com/Tops/search/?q=&locale=en_US",
+      search,
+      `${origin}${depewPath}`,
+      `${origin}${auburnPath}`,
     ]);
+    expect(calls.some((url) => url.includes("/services/"))).toBe(false);
     expect(result.status).toBe("complete");
-    expect(result.evidence).toEqual({ sourceTotal: 2, outOfScopeCount: 1 });
+    expect(result.evidence).toEqual({ sourceTotal: 2, outOfScopeCount: 0 });
     expect(result.jobs).toHaveLength(2);
     expect(result.jobs[0]).toMatchObject({
       externalId: "1423609500",
       title: "Buffalo Area Pharmacist Floater",
       location: "Depew, NY, US, 14043",
       employer: "Tops Friendly Markets",
-      url: "https://careers.northeastgrocery.com/Tops/job/Depew-Buffalo-Area-Pharmacist-Floater-NY-14043/1423609500/",
+      url: `${origin}${depewPath}`,
+      description:
+        '<span class="jobdescription"><p>Fill pharmacist shifts across Buffalo-area Tops stores.</p></span>',
       postedAt: "2026-09-24T07:00:00.000Z",
     });
     expect(result.jobs[0]?.applicationUrl).toBe(result.jobs[0]?.url);
-    expect(result.jobs[0]?.pay).toBeUndefined();
   });
 
-  it("stays partial when the feed holds fewer jobs than the site states", async () => {
-    const fetcher: CollectorFetcher = async (url) =>
-      url.includes("/services/rss/job/")
-        ? textResponse(successFactorsRss)
-        : textResponse(successFactorsSearchPage(3));
+  it("skips posting pages for rows that state an out-of-scope place", async () => {
+    const { fetcher, calls } = site({
+      [search]: successFactorsSearchPage(2, [depewRow, auburnRow]),
+      [`${origin}${depewPath}`]: depewPage,
+    });
+
+    const result = await collectSuccessFactorsRssJobsResult(
+      {
+        ...config,
+        listingInScope: (text) => text === null || text.startsWith("Depew"),
+      },
+      { fetcher },
+    );
+
+    expect(calls).toEqual([search, `${origin}${depewPath}`]);
+    expect(result.status).toBe("complete");
+    expect(result.evidence).toEqual({ sourceTotal: 2, outOfScopeCount: 1 });
+  });
+
+  it("keeps the first listed place of a multi-site posting, and the address when the listing names no state", async () => {
+    const { fetcher } = site({
+      [search]: successFactorsSearchPage(1, [depewRow]),
+      [`${origin}${depewPath}`]: successFactorsPostingPage({
+        title: "Senior Engineering Manager - Automation",
+        description: "<p>Lead automation.</p>",
+        listed: ["Buffalo, NY, US, 14213", "Brockton, MA, US, 02302"],
+        address: ["Brockton", "MA", "02302"],
+        datePosted: "Tue Oct 06 00:00:00 UTC 2026",
+      }),
+    });
+    const multi = await collectSuccessFactorsRssJobsResult(config, {
+      fetcher,
+    });
+    expect(multi.jobs[0]?.location).toBe("Buffalo, NY, US, 14213");
+
+    const nypa = successFactorsPostingPage({
+      title: "Protection & Control Engineer I",
+      description: "<p>Engineering.</p>",
+      listed: ["White Plains, US"],
+      address: ["White Plains", "NY", "10601"],
+      datePosted: "Mon Oct 26 07:00:00 UTC 2026",
+    });
+    expect(successFactorsPostingPageFacts(nypa)).toMatchObject({
+      title: "Protection & Control Engineer I",
+      location: "White Plains, NY, US, 10601",
+      postedAt: "2026-10-26T07:00:00.000Z",
+    });
+    expect(successFactorsPostingPageFacts("<p>Not a posting</p>")).toBeNull();
+  });
+
+  it("keeps the listing row when its posting page cannot be read", async () => {
+    const { fetcher } = site({
+      [search]: successFactorsSearchPage(1, [depewRow]),
+      [`${origin}${depewPath}`]: "<html><body>Maintenance</body></html>",
+    });
+
+    const result = await collectSuccessFactorsRssJobsResult(config, {
+      fetcher,
+    });
+
+    expect(result.status).toBe("partial");
+    expect(result.detailFailures[0]).toMatchObject({
+      code: "invalid_response",
+      externalId: "1423609500",
+    });
+    expect(result.jobs[0]).toMatchObject({
+      title: "Buffalo Area Pharmacist Floater",
+      location: "Depew, NY, US, 14043",
+      description: null,
+    });
+  });
+
+  it("reads the tile layout's rows", async () => {
+    const richSearch = "https://careers.rich.com/search/?q=&locale=en_US";
+    const { fetcher, calls } = site({
+      [richSearch]: successFactorsTileSearchPage,
+    });
+
+    const result = await collectSuccessFactorsRssJobsResult(
+      {
+        siteUrl: "https://careers.rich.com",
+        sourceId: "rich",
+        organization: "Rich Products",
+        listingInScope: (text) => text === "Buffalo, NY, US",
+      },
+      { fetcher },
+    );
+
+    expect(calls).toEqual([
+      richSearch,
+      `${richSearch}&startrow=25`,
+      "https://careers.rich.com/job/Buffalo-Captain-Atrium-Banquet-NY-14213/1418716100/",
+    ]);
+    expect(result.evidence).toEqual({ sourceTotal: 152, outOfScopeCount: 1 });
+    expect(result.jobs[0]).toMatchObject({
+      externalId: "1418716100",
+      title: "Captain - Atrium Banquet",
+      location: "Buffalo, NY, US",
+    });
+    expect(result.status).toBe("partial");
+  });
+
+  it("stays partial when the search lists fewer jobs than it states", async () => {
+    const { fetcher } = site({
+      [search]: successFactorsSearchPage(3, [depewRow]),
+      [`${search}&startrow=25`]: successFactorsSearchPage(3, []),
+      [`${origin}${depewPath}`]: depewPage,
+    });
 
     const result = await collectSuccessFactorsRssJobsResult(config, {
       fetcher,
@@ -104,20 +269,21 @@ describe("SuccessFactors RSS collector", () => {
 
     expect(result.status).toBe("partial");
     expect(result.truncated).toBe(true);
-    expect(result.failures[0]?.message).toContain("returned 2 of 3");
+    expect(result.failures[0]?.message).toBe(
+      "SuccessFactors search listed 1 of 3 jobs",
+    );
   });
 
-  it("stays partial when the search page states no total", async () => {
-    const fetcher: CollectorFetcher = async (url) =>
-      url.includes("/services/rss/job/")
-        ? textResponse(successFactorsRss)
-        : textResponse("<html><body>Maintenance</body></html>");
+  it("fails when the search page states no total", async () => {
+    const { fetcher } = site({
+      [search]: "<html><body>Maintenance</body></html>",
+    });
 
     const result = await collectSuccessFactorsRssJobsResult(config, {
       fetcher,
     });
 
-    expect(result.status).toBe("partial");
+    expect(result.status).toBe("failed");
     expect(result.failures[0]?.code).toBe("invalid_response");
   });
 

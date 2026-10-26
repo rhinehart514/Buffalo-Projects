@@ -1,3 +1,8 @@
+import {
+  successFactorsPostingPage,
+  successFactorsTableRow,
+} from "../collectors/__tests__/feedFixtures";
+
 /**
  * Source records behind the errors the 2026-10-19 trust audit found
  * (founder/trust/audit-2026-10-19.md), trimmed to the fields that matter.
@@ -16,8 +21,36 @@ export const TOPS_FULL_TIME_TITLE_RSS_ITEM = `<item><title><![CDATA[Full-time Ni
 /** Tops SuccessFactors RSS, 1433628100 (audit row 16): no type stated; posted Sep 24. */
 export const TOPS_NO_TYPE_RSS_ITEM = `<item><title><![CDATA[Representiative Dist Shipping DAYS (Lancaster, NY, US, 14086)]]></title><description><![CDATA[<p><strong>Salary:</strong> $17.00 - $18.00</p><div><H2>SUMMARY</H2><p>The mission of all Tops associates is to adhere to the Tops vision of providing a friendly neighborhood store that saves the customer time and money. A Shipping Clerk works with management during the order selection shift.</p></div>]]></description><pubDate>Thu, 24 Sep 2026 0:00:00 GMT</pubDate><link>https://careers.northeastgrocery.com/Tops/job/Lancaster-Representiative-Dist-Shipping-DAYS-NY-14086/1433628100/?feedId=null</link></item>`;
 
-export function topsRss(...items: string[]): string {
-  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Tops</title>${items.join("")}</channel></rss>`;
+/**
+ * The career-site pages the collector now reads for an RSS item captured on
+ * 2026-10-19: its search-table row and its posting page. Title, place,
+ * description, date, and URL are the item's own.
+ */
+export function topsPostingFromRssItem(item: string): {
+  url: string;
+  row: string;
+  page: string;
+} {
+  const field = (name: string) =>
+    new RegExp(
+      `<${name}>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${name}>`,
+    ).exec(item)?.[1] ?? "";
+  const [, title = "", place = ""] =
+    /^(.*\S)\s*\(([^()]+)\)\s*$/.exec(field("title")) ?? [];
+  const url = field("link").replace(/\?.*$/, "");
+  const [locality = "", region = "", , postalCode = ""] = place.split(", ");
+  const posted = new Date(field("pubDate"));
+  return {
+    url,
+    row: successFactorsTableRow(new URL(url).pathname, title, place, ""),
+    page: successFactorsPostingPage({
+      title,
+      description: field("description"),
+      listed: [place],
+      address: [locality, region, postalCode],
+      datePosted: posted.toUTCString(),
+    }),
+  };
 }
 
 /** boards-api.greenhouse.io/v1/boards/tegnainc/jobs/5152224007 (audit row 25). */

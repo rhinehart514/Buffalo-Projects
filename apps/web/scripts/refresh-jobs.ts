@@ -293,7 +293,8 @@ function normalizedPublishedJobs(
 /** Skip detail fetches for listings that are plainly outside WNY. */
 function scopedConfig(config: RuntimeCollectorConfig): RuntimeCollectorConfig {
   if (
-    config.adapter !== "workday-cxs" ||
+    (config.adapter !== "workday-cxs" &&
+      config.adapter !== "successfactors-rss") ||
     LOCAL_SOURCE_IDS.has(sourceIdFor(config))
   ) {
     return config;

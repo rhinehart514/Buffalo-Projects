@@ -13,7 +13,7 @@ import {
   TOPS_FULL_TIME_TITLE_RSS_ITEM,
   TOPS_NO_TYPE_RSS_ITEM,
   TOPS_STORE_ASSOCIATE_RSS_ITEM,
-  topsRss,
+  topsPostingFromRssItem,
   UB_65071_SALARY,
   UB_DECIMAL_SALARY,
   WEST_HERR_ACCOUNTANT_PAY,
@@ -84,15 +84,21 @@ function published(
 
 describe("employment type the source states (audit rows 10, 19, 25, 29, 30, 47, 53, 59)", () => {
   it("reads Tops' part-time openings, a Full-time title, and leaves an unstated one unknown", async () => {
+    const postings = [
+      TOPS_STORE_ASSOCIATE_RSS_ITEM,
+      TOPS_FULL_TIME_TITLE_RSS_ITEM,
+      TOPS_NO_TYPE_RSS_ITEM,
+    ].map(topsPostingFromRssItem);
+    const pages = new Map(
+      postings.map((posting) => [posting.url, posting.page]),
+    );
     const fetcher: CollectorFetcher = async (url) =>
       textResponse(
-        url.includes("/services/rss/job/")
-          ? topsRss(
-              TOPS_STORE_ASSOCIATE_RSS_ITEM,
-              TOPS_FULL_TIME_TITLE_RSS_ITEM,
-              TOPS_NO_TYPE_RSS_ITEM,
-            )
-          : successFactorsSearchPage(3),
+        pages.get(url) ??
+          successFactorsSearchPage(
+            3,
+            postings.map((posting) => posting.row),
+          ),
       );
     const result = await collectSuccessFactorsRssJobsResult(
       {

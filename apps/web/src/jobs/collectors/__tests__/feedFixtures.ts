@@ -1,16 +1,56 @@
 // Trimmed from live responses captured 2026-09-25. Descriptions are shortened;
 // structure, URLs, IDs, titles, and dates are verbatim.
 
-/** careers.northeastgrocery.com/services/rss/job/ — one feed for every brand. */
-export const successFactorsRss = `<?xml version="1.0" encoding="UTF-8" ?><rss version='2.0' xmlns:atom='http://www.w3.org/2005/Atom'><channel><atom:link href='https://careers.northeastgrocery.com/feeds//?locale=en_US' rel='self' type='application/rss+xml' /><title>Northeast Grocery - Custom Search </title><link>https://careers.northeastgrocery.com/feeds//?locale=en_US</link><description>Custom RSS Feed for Northeast Grocery</description><lastBuildDate>Fri, 25 Sep 2026 13:59:37 GMT</lastBuildDate><language>en-us</language><image><url></url><title><![CDATA[Northeast Grocery - Custom Search ]]></title><link>https://careers.northeastgrocery.com/feeds//?locale=en_US</link></image><ttl>720</ttl> <item><title><![CDATA[Buffalo Area Pharmacist Floater (Depew, NY, US, 14043)]]></title><description><![CDATA[<p>Fill pharmacist shifts across Buffalo-area Tops stores.</p>]]></description><pubDate>Thu, 24 Sep 2026 7:00:00 GMT</pubDate><link>https://careers.northeastgrocery.com/Tops/job/Depew-Buffalo-Area-Pharmacist-Floater-NY-14043/1423609500/?feedId=null&amp;utm_source=J2WRSS&amp;utm_medium=rss&amp;utm_campaign=J2W_RSS</link><guid>https://careers.northeastgrocery.com/Tops/job/Depew-Buffalo-Area-Pharmacist-Floater-NY-14043/1423609500/?feedId=null&amp;utm_source=J2WRSS&amp;utm_medium=rss&amp;utm_campaign=J2W_RSS</guid></item><item><title><![CDATA[Now Hiring! Part-Time Cashiers Afternoon/Evening Shifts (W. Lebanon, NH, US, 03784)]]></title><description><![CDATA[<p>Price Chopper cashier.</p>]]></description><pubDate>Fri, 25 Sep 2026 7:00:00 GMT</pubDate><link>https://careers.northeastgrocery.com/PriceChopper/job/W_-Lebanon-Now-Hiring%21-Part-Time-Cashiers-AfternoonEvening-Shifts-NH-03784/1354066800/?feedId=null&amp;utm_source=J2WRSS&amp;utm_medium=rss&amp;utm_campaign=J2W_RSS</link><guid>https://careers.northeastgrocery.com/PriceChopper/job/W_-Lebanon-Now-Hiring%21-Part-Time-Cashiers-AfternoonEvening-Shifts-NH-03784/1354066800/?feedId=null&amp;utm_source=J2WRSS&amp;utm_medium=rss&amp;utm_campaign=J2W_RSS</guid></item><item><title><![CDATA[Pharmacist Manager (Auburn, NY, US, 13021)]]></title><description><![CDATA[<p>Lead the Auburn pharmacy.</p>]]></description><pubDate>Fri, 25 Sep 2026 7:00:00 GMT</pubDate><link>https://careers.northeastgrocery.com/Tops/job/Auburn-Pharmacist-Manager-NY-13021/1404667100/?feedId=null&amp;utm_source=J2WRSS&amp;utm_medium=rss&amp;utm_campaign=J2W_RSS</link><guid>https://careers.northeastgrocery.com/Tops/job/Auburn-Pharmacist-Manager-NY-13021/1404667100/?feedId=null&amp;utm_source=J2WRSS&amp;utm_medium=rss&amp;utm_campaign=J2W_RSS</guid></item></channel></rss>`;
-
-/** careers.northeastgrocery.com/Tops/search/ — only the total label matters. */
-export function successFactorsSearchPage(total: number): string {
-  return `<!DOCTYPE html><html><body><div class="pagination-well"><span class="paginationLabel" aria-label="Results 1 – 25">Results <b>1 – 25</b> of <b>${total}</b></span></div></body></html>`;
+/**
+ * One row of the RMK table layout (careers.northeastgrocery.com/Tops/search/,
+ * careers.nypa.gov/search/), trimmed from the live page on 2026-10-26.
+ */
+export function successFactorsTableRow(
+  path: string,
+  title: string,
+  location: string,
+  date: string,
+): string {
+  return `<tr class="data-row"><td class="colTitle" headers="hdrTitle"><span class="jobTitle hidden-phone"><a href="${path}" class="jobTitle-link">${title}</a></span><div class="jobdetail-phone visible-phone"><span class="jobTitle visible-phone"><a class="jobTitle-link" href="${path}">${title}</a></span><span class="jobLocation visible-phone"><span class="jobLocation"> ${location} </span></span><span class="jobDate visible-phone">${date} </span></div></td><td class="colLocation hidden-phone" headers="hdrLocation"><span class="jobLocation"> ${location} </span></td><td class="colDate hidden-phone" nowrap="nowrap" headers="hdrDate"><span class="jobDate">${date} </span></td><td class="hidden-phone"></td></tr>`;
 }
 
-/** careers.rich.com tile layout states its total differently. */
-export const successFactorsTileSearchPage = `<!DOCTYPE html><html><body><span id="tile-search-results-label">Showing 1 to 25 of 152 Jobs</span></body></html>`;
+/** An RMK table-layout search page: its total label and these rows. */
+export function successFactorsSearchPage(
+  total: number,
+  rows: readonly string[] = [],
+): string {
+  return `<!DOCTYPE html><html><body><div class="pagination-well"><span class="paginationLabel" aria-label="Results 1 – 25">Results <b>1 – 25</b> of <b>${total}</b></span></div><table id="searchresults"><tbody>${rows.join("")}</tbody></table></body></html>`;
+}
+
+/** careers.rich.com tile layout: one tile, trimmed from the live page on 2026-10-26. */
+export const successFactorsTileSearchPage = `<!DOCTYPE html><html><body><span id="tile-search-results-label">Showing 1 to 25 of 152 Jobs</span><ul id="job-tile-list" class="container job-list" data-per-page="25"><li class="job-tile job-id-1418716100 job-row-index-1" data-url="/job/Buffalo-Captain-Atrium-Banquet-NY-14213/1418716100/" data-row-index="1"><div class="job-tile-cell"><div class="row job job-row"><div class="col-md-12 sub-section sub-section-desktop hidden-xs hidden-sm"><div class="oneline"><div class="tiletitle"><span class="sr-only">Title</span><span class="col-md-12 section-title title" role="heading" aria-level="2"><a class="jobTitle-link" href="/job/Buffalo-Captain-Atrium-Banquet-NY-14213/1418716100/"> Captain - Atrium Banquet </a></span></div></div><div class="oneline"><div id="job-1418716100-desktop-section-city" class="section-field city"><span class="section-label"> City </span><div id="job-1418716100-desktop-section-city-value">Buffalo </div></div><div id="job-1418716100-desktop-section-state" class="section-field state"><span class="section-label"> State </span><div id="job-1418716100-desktop-section-state-value"> NY </div></div><div id="job-1418716100-desktop-section-country" class="section-field country"><span class="section-label"> Country/Region </span><div id="job-1418716100-desktop-section-country-value">US </div></div></div></div></div></div></li><li class="job-tile job-id-1443496200 job-row-index-2" data-url="/job/Lodi-Forklit-Operator-Material-Handler-%28ShippingWarehouse%29-Shift-1-CA-95240/1443496200/" data-row-index="2"><div class="job-tile-cell"><div class="row job job-row"><div class="col-md-12 sub-section sub-section-desktop hidden-xs hidden-sm"><div class="oneline"><div class="tiletitle"><span class="col-md-12 section-title title"><a class="jobTitle-link" href="/job/Lodi-Forklit-Operator-Material-Handler-%28ShippingWarehouse%29-Shift-1-CA-95240/1443496200/"> Forklit Operator [Material Handler (Shipping/Warehouse)] - Shift 1 </a></span></div></div><div class="oneline"><div id="job-1443496200-desktop-section-city" class="section-field city"><div id="job-1443496200-desktop-section-city-value">Lodi </div></div><div id="job-1443496200-desktop-section-state" class="section-field state"><div id="job-1443496200-desktop-section-state-value"> CA </div></div><div id="job-1443496200-desktop-section-country" class="section-field country"><div id="job-1443496200-desktop-section-country-value">US </div></div></div></div></div></div></li></ul></body></html>`;
+
+export interface SuccessFactorsPostingFixture {
+  title: string;
+  description: string;
+  /** The places the page lists, first one first ("Depew, NY, US, 14043"). */
+  listed: readonly string[];
+  /** The microdata address: locality, region, postal code. */
+  address: readonly [string, string, string];
+  datePosted: string;
+}
+
+/**
+ * An RMK posting page (/job/…/<id>/), trimmed from the live pages on
+ * 2026-10-26: schema.org microdata, the listed places, and the description.
+ */
+export function successFactorsPostingPage(
+  posting: SuccessFactorsPostingFixture,
+): string {
+  const [locality, region, postalCode] = posting.address;
+  const places = posting.listed
+    .map(
+      (place, index) =>
+        `<span class="jobGeoLocation">${index > 0 ? '<span class="jobGeoLocationPin glyphicon glyphicon-map-marker" aria-hidden="true"></span>' : ""}${place} </span>`,
+    )
+    .join(" ");
+  return `<!DOCTYPE html><html><head><title>${posting.title} Job Details | Northeast Grocery</title></head><body><div class="jobDisplayShell" itemscope="itemscope" itemtype="http://schema.org/JobPosting"><span itemprop="jobLocation" itemscope itemtype="http://schema.org/Place"><span itemprop="address" itemscope itemtype="http://schema.org/PostalAddress"><meta itemprop="addressLocality" content="${locality}"><meta itemprop="addressRegion" content="${region}"><meta itemprop="postalCode" content="${postalCode}"><meta itemprop="addressCountry" content="US"></span></span><meta itemprop="datePosted" content="${posting.datePosted}"><meta itemprop="validThrough" content="Sun Nov 01 04:00:00 UTC 2026"><meta itemprop="hiringOrganization" content="Northeast Grocery"><h1><span xml:lang="en-US" lang="en-US" itemprop="title" data-careersite-propertyid="title" class="rtltextaligneligible">${posting.title} </span></h1><div class="joblayouttoken"><span class="joblayouttoken-label">Location: </span><span data-careersite-propertyid="location"><p id="job-location" class="jobLocation job-location-inline">${places}</p></span></div><span xml:lang="en-US" lang="en-US" itemprop="description" data-careersite-propertyid="description" class="rtltextaligneligible"><span class="jobdescription">${posting.description}</span></span></div></body></html>`;
+}
 
 /** www.ubjobs.buffalo.edu/postings/search.atom */
 export const peopleAdminAtom = `<?xml version="1.0" encoding="UTF-8"?>
