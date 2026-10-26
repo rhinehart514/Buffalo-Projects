@@ -370,6 +370,12 @@ function failure(error: CollectorError): SourceObservation {
   if (error.code === "unapproved_host") {
     return unverifiable("redirected-off-host", error.message);
   }
+  if (
+    error.code === "robots_disallowed" ||
+    error.code === "robots_unavailable"
+  ) {
+    return unverifiable("robots-disallowed", error.message);
+  }
   return unverifiable("unreachable", error.message);
 }
 

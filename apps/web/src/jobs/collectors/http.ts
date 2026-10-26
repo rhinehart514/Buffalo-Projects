@@ -8,6 +8,7 @@ import { normalizeSafeUrl, type UrlSafetyOptions } from "../urlSafety";
 
 import { HostThrottle, retryAfterMs } from "./hostThrottle";
 import { readResponseText as readBoundedResponseText } from "./responseBody";
+import { defaultRobotsGuard, robotsRefusalMessage } from "./robots";
 import {
   DEFAULT_MAX_RESPONSE_BYTES,
   DEFAULT_TIMEOUT_MS,
@@ -359,7 +360,54 @@ function hostnameOf(url: string): string | null {
 }
 
 /**
- * Fetches through the per-host throttle. A 429 pauses the host's whole
+ * Asks the host's robots.txt before the first request to `url`; a refusal
+ * throws `robots_disallowed` (a rule forbids it) or `robots_unavailable`
+ * (robots.txt could not be read, so the rules are unknown). Redirect hops a
+ * fetch follows on its own are not re-checked; adapters that follow them
+ * by hand (`redirect: "manual"`) check every hop.
+ */
+async function assertRobotsAllow(
+  url: string,
+  options: CollectorRequestOptions,
+  throttle: HostThrottle,
+): Promise<void> {
+  // A URL the host policy refuses fails with that error, and never costs
+  // the unapproved host a robots.txt request.
+  let safeRequestUrl: string | null;
+  try {
+    const policy = requiredHostPolicy(options);
+    safeRequestUrl = safeUrl(
+      url,
+      undefined,
+      policy.allowedHosts,
+      policy.allowedHostRelation,
+    );
+  } catch {
+    return;
+  }
+  if (!safeRequestUrl) {
+    return;
+  }
+  const userAgent = options.userAgent ?? DEFAULT_USER_AGENT;
+  const target = new URL(safeRequestUrl);
+  const verdict = await (
+    options.robots ?? defaultRobotsGuard(options.fetcher)
+  ).check(target.href, userAgent, {
+    schedule: (hostname, task) => throttle.run(hostname, task),
+  });
+  if (!verdict.allowed) {
+    throw new CollectorError(
+      robotsRefusalMessage(target.href, userAgent, verdict),
+      verdict.reason === "disallowed"
+        ? "robots_disallowed"
+        : "robots_unavailable",
+    );
+  }
+}
+
+/**
+ * Fetches through the per-host throttle, after the host's robots.txt allows
+ * the URL (see `assertRobotsAllow`). A 429 pauses the host's whole
  * throttle group for Retry-After (or a doubling back-off), then retries, at
  * most three times; other transient failures (5xx, timeout, network) retry
  * `retries` times.
@@ -372,6 +420,7 @@ export async function fetchTextWithStatus(
   const retryDelayMs = options.retryDelayMs ?? 750;
   const throttle = options.throttle ?? sharedHostThrottle;
   const hostname = hostnameOf(url);
+  await assertRobotsAllow(url, options, throttle);
   let transientRetries = 0;
   let rateLimitWaits = 0;
   for (;;) {

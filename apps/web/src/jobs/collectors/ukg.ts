@@ -247,6 +247,16 @@ async function fetchDetail(
  * `totalCount`; each opportunity page supplies the full description and the
  * original posting date. Pay and
  * deadlines are left to the description text.
+ *
+ * Unusable where robots.txt forbids the search: UKG's recruiting hosts
+ * (recruiting.ultipro.com, *.rec.pro.ukg.net) all serve `Disallow: /`,
+ * `Allow: *\/JobBoard/`, `Disallow: *\/JobBoardView` as of 2026-10-26, and
+ * the board page loads its listings only from `JobBoardView/LoadSearchResults`
+ * (no sitemap or feed under `JobBoard/` answers). The robots guard in
+ * http.ts refuses that request, so on those hosts this collector fails with
+ * `robots_disallowed` before reading anything; ECMC and People Inc. are
+ * paused in pausedSources.ts for that reason. Opportunity pages stay
+ * allowed, so `ukgPostingFromHtml` still serves single-posting reads.
  */
 export async function collectUkgRecruitingJobsResult(
   config: UkgRecruitingCollectorConfig,

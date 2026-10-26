@@ -14,7 +14,12 @@ import {
   selectTriageCases,
   type TriageCase,
 } from "./reports";
-import { FAILURE_CAUSES, RUNBOOK, type FailureCause } from "./runbook";
+import {
+  FAILURE_CAUSES,
+  RUNBOOK,
+  ruleCause,
+  type FailureCause,
+} from "./runbook";
 import { triageCase, triageCases } from "./triage";
 
 import { emptyJevStats, type JevRunner } from "@/services/jev";
@@ -45,7 +50,9 @@ function fakeJev(choice: string, confidence: number, severity = 2) {
         probabilities: Object.fromEntries(
           FAILURE_CAUSES.map((label) => [
             label,
-            label === choice ? confidence : (1 - confidence) / 9,
+            label === choice
+              ? confidence
+              : (1 - confidence) / (FAILURE_CAUSES.length - 1),
           ]),
         ),
       },
@@ -73,6 +80,29 @@ describe("selectTriageCases", () => {
       "jobs/retained/43north-jobs-43north-org-jobs",
     ]);
     expect(selectTriageCases(JOBS_REPORT, EVENTS_REPORT)).toEqual(cases);
+  });
+});
+
+describe("robots.txt refusals", () => {
+  it("are named as robots-txt ahead of generic network causes", () => {
+    expect(
+      ruleCause([
+        "robots.txt on ecmc462.rec.pro.ukg.net disallows /ERI1003ECMC/JobBoard/x/JobBoardView/LoadSearchResults for BuffaloProjectsJobsCollector (User-agent: *, Disallow: */JobBoardView)",
+      ]),
+    ).toEqual({
+      cause: "robots-txt",
+      evidence: [
+        "robots.txt on ecmc462.rec.pro.ukg.net disallows /ERI1003ECMC/JobBoard/x/JobBoardView/LoadSearchResults for BuffaloProjectsJobsCollector (User-agent: *, Disallow: */JobBoardView)",
+      ],
+    });
+    expect(
+      ruleCause([
+        "robots.txt on a.example could not be read (HTTP 503); not fetching /jobs until it answers; Collector request failed: HTTP 503",
+      ]),
+    ).toEqual({
+      cause: "robots-txt",
+      evidence: ["robots.txt on a.example could not be read (HTTP 503)"],
+    });
   });
 });
 

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 /** Every failure cause triage can name. Jev chooses among exactly these. */
 export const FAILURE_CAUSES = [
+  "robots-txt",
   "missing-credentials",
   "host-policy",
   "pagination-mismatch",
@@ -36,6 +37,15 @@ export interface RunbookStep {
  * (a timeout) when a report shows both.
  */
 export const RUNBOOK: Record<FailureCause, RunbookStep> = {
+  "robots-txt": {
+    summary:
+      "The source's robots.txt disallows a URL the collector needs, or could not be read, so nothing was fetched.",
+    step: "Disallowed: do not change the adapter or user agent to get around it. Add the source to src/jobs/pausedSources.ts and its collector record to excludedFromP0, or find an endpoint robots.txt allows or ask the owner for permission or a feed. Unreadable (5xx or no answer): wait for the next run; previous records are kept meanwhile.",
+    evidence: [
+      /robots\.txt on \S+ disallows [^;—]+/,
+      /robots\.txt on \S+ could not be read[^;—]*/,
+    ],
+  },
   "missing-credentials": {
     summary: "A step needs a key or credential that was not configured.",
     step: "Set the named secret for the refresh workflow; previous records are kept meanwhile.",

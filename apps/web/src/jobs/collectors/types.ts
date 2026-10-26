@@ -2,6 +2,7 @@ import type { Freshness, OpportunityKind, Sector, SourceTier } from "../schema";
 import type { RawJobPosting, RawJobSource } from "../types";
 
 import type { HostThrottle } from "./hostThrottle";
+import type { RobotsGuard } from "./robots";
 
 export const DEFAULT_USER_AGENT = "BuffaloProjectsJobsCollector/1.0";
 export const DEFAULT_TIMEOUT_MS = 10_000;
@@ -17,6 +18,10 @@ export type CollectorFailureCode =
   | "invalid_response"
   | "invalid_url"
   | "unapproved_host"
+  /** The source's robots.txt disallows the URL for our user agent. */
+  | "robots_disallowed"
+  /** The source's robots.txt answered 5xx/429 or not at all: rules unknown. */
+  | "robots_unavailable"
   | "organization_mismatch"
   | "truncated"
   | "fetch";
@@ -79,6 +84,11 @@ export interface CollectorFetchOptions {
   throttle?: HostThrottle;
   /** Counts HTTP 429 back-offs taken on this source's behalf. */
   rateLimit?: RateLimitWaits;
+  /**
+   * Decides each URL against the host's robots.txt before it is fetched;
+   * defaults to the process-wide guard (see robots.ts).
+   */
+  robots?: RobotsGuard;
 }
 
 export interface RateLimitWaits {

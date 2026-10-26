@@ -52,6 +52,8 @@ const CAUSE_QUESTION = choiceFromEnum(
   "Which cause best explains why this data source did not publish a complete read? Judge from the failure text; the facts give context.",
   FAILURE_CAUSES,
   {
+    "robots-txt":
+      "The source's robots.txt disallows the URL the collector needs, or robots.txt could not be read.",
     "missing-credentials":
       "A required API key or credential was not configured, so the step was skipped.",
     "host-policy":

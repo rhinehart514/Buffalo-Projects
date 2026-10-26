@@ -50,6 +50,8 @@ export const UNVERIFIABLE_REASONS = [
   /** The page renders in the browser and serves no readable posting. */
   "js-only",
   "redirected-off-host",
+  /** The source's robots.txt disallows, or would not say whether it allows, the read. */
+  "robots-disallowed",
 ] as const;
 export const UnverifiableReasonSchema = z.enum(UNVERIFIABLE_REASONS);
 export type UnverifiableReason = z.infer<typeof UnverifiableReasonSchema>;

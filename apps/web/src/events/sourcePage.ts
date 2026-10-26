@@ -8,6 +8,7 @@ import {
   fetchTextWithStatus,
   isGoneHttpError,
 } from "@/jobs/collectors/http";
+import type { RobotsGuard } from "@/jobs/collectors/robots";
 import type { CollectorFetcher } from "@/jobs/collectors/types";
 import { htmlToMarkdown } from "@/services/pageText";
 
@@ -82,6 +83,8 @@ const MAX_BYTES = 3_000_000;
 export interface SourcePageReaderOptions {
   userAgent: string;
   fetcher?: CollectorFetcher;
+  /** Defaults to the process-wide robots.txt guard. */
+  robots?: RobotsGuard;
   throttle?: HostThrottle;
   cache?: SourcePageCache;
   ttlMs?: number;
@@ -147,6 +150,7 @@ export function sourcePageReader(
         timeoutMs: 20_000,
         maxResponseBytes: MAX_BYTES,
         fetcher: options.fetcher,
+        robots: options.robots,
         throttle,
       });
       read = {

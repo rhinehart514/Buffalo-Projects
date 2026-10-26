@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CollectorFetchOptions } from "../../collectors";
+import { createRobotsGuard } from "../../collectors/robots";
 import type { NormalizedLocation } from "../../schema";
 import { classifyJob, type ShownJob } from "../classify";
 import {
@@ -302,6 +303,28 @@ describe("readSource", () => {
       fetchOptions(new Map()),
     );
     expect(observation).toMatchObject({ kind: "closed", evidence: "http-404" });
+  });
+
+  it("leaves a posting robots.txt disallows unverifiable, without reading it", async () => {
+    const options = fetchOptions(
+      new Map([
+        [
+          "https://moog.wd5.myworkdayjobs.com/robots.txt",
+          { status: 200, body: "User-agent: *\nDisallow: /" },
+        ],
+      ]),
+    );
+    const observation = await readSource(
+      { url: WORKDAY_URL, applicationUrl: WORKDAY_URL },
+      { ...options, robots: createRobotsGuard({ fetcher: options.fetcher }) },
+    );
+    expect(observation).toMatchObject({
+      kind: "unverifiable",
+      reason: "robots-disallowed",
+      detail: expect.stringContaining(
+        "robots.txt on moog.wd5.myworkdayjobs.com disallows /wday/cxs/",
+      ),
+    });
   });
 
   it("calls a source blocked when its API refuses and its page is empty", async () => {

@@ -46,6 +46,7 @@ import {
 } from "./tribe";
 
 import { fetchTextWithStatus } from "@/jobs/collectors/http";
+import type { RobotsGuard } from "@/jobs/collectors/robots";
 import type { CollectorFetcher } from "@/jobs/collectors/types";
 import { fetchPublic } from "@/lib/publicFetch";
 import type { ExtractionCache } from "@/services/groundedExtraction";
@@ -60,6 +61,8 @@ export interface EventReaderOptions {
   now: Date;
   /** Defaults to global fetch; server routes pass publicFetcher. */
   fetcher?: CollectorFetcher;
+  /** Defaults to the process-wide robots.txt guard. */
+  robots?: RobotsGuard;
   /** Jev reads "page" sources; null or absent means cached decisions only. */
   run?: JevRunner | null;
   cache?: ExtractionCache;
@@ -117,6 +120,7 @@ async function fetchText(
     timeoutMs: 30_000,
     maxResponseBytes: MAX_BYTES,
     fetcher: options.fetcher,
+    robots: options.robots,
   });
   return response.text;
 }
