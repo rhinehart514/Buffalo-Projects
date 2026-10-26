@@ -87,7 +87,7 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/guides/wny-ai-resources", "2026-08-24"],
   ["/about", "2026-08-24"],
   ["/chatgpt", "2026-10-06"],
-  ["/methodology/jobs-and-events", "2026-08-14"],
+  ["/methodology/jobs-and-events", "2026-10-26"],
   ["/data/jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
   ["/developers", "2026-10-26"],
   ["/reports", LATEST_REPORT.publishedOn],
