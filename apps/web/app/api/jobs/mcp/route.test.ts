@@ -228,6 +228,29 @@ describe("/api/jobs/mcp", () => {
     expect(report!.outputSchema.properties).toHaveProperty("status");
   });
 
+  it("resolves report_job_issue against the published job and says when it cannot store", async () => {
+    vi.stubEnv("JOB_REPORT_IP_SALT", "test-salt");
+    const body = await (
+      await POST(
+        mcpRequest({
+          id: 8,
+          method: "tools/call",
+          params: {
+            name: "report_job_issue",
+            arguments: {
+              jobId: "43north-jobs-43north-org-jobs:40335",
+              reason: "closed",
+            },
+          },
+        }),
+      )
+    ).json();
+
+    // Unit tests carry no admin credentials, so the save itself fails.
+    expect(body.result.isError).toBe(true);
+    expect(JSON.stringify(body.result.content)).toMatch(/could not be saved/i);
+  });
+
   it("rejects report_job_issue arguments outside the tool contract before storing", async () => {
     for (const args of [
       { jobId: "job-1", reason: "spam" },
