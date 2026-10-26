@@ -9,7 +9,11 @@ import {
   WORKDAY_429_REPORT,
 } from "./__fixtures__/reports";
 import { renderTriageMarkdown } from "./markdown";
-import { selectTriageCases, type TriageCase } from "./reports";
+import {
+  JobsRefreshReportSchema,
+  selectTriageCases,
+  type TriageCase,
+} from "./reports";
 import { FAILURE_CAUSES, RUNBOOK, type FailureCause } from "./runbook";
 import { triageCase, triageCases } from "./triage";
 
@@ -250,6 +254,39 @@ describe("Jev triage", () => {
 });
 
 describe("renderTriageMarkdown", () => {
+  it("lists completeness drops without counting them as failed reads", () => {
+    const markdown = renderTriageMarkdown({
+      generatedAt: JOBS_REPORT.generatedAt,
+      entries: [],
+      validationErrors: [],
+      completenessDrift: [
+        {
+          sourceId: "ats",
+          organization: "Example Health",
+          field: "workMode",
+          previousShare: 0.9,
+          currentShare: 0.1,
+          previousPostings: 40,
+          currentPostings: 42,
+        },
+      ],
+      jevConfigured: false,
+    });
+    expect(markdown).toContain(
+      "Every source published a complete read. Some state fields less often than before; see below.",
+    );
+    expect(markdown).toContain("## Completeness drops");
+    expect(markdown).toContain(
+      "- Example Health (ats): work mode stated on 10% of 42 postings, down from 90% of 40",
+    );
+  });
+
+  it("reads refresh reports written before completeness drift existed", () => {
+    expect(JobsRefreshReportSchema.parse(JOBS_REPORT).completenessDrift).toBe(
+      undefined,
+    );
+  });
+
   it("writes an issue body with a table and one section per source", async () => {
     const markdown = renderTriageMarkdown({
       generatedAt: JOBS_REPORT.generatedAt,

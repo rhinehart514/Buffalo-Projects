@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { COMPLETENESS_FIELDS } from "@/jobs/completeness";
+
 /** The parts of artifacts/jobs-refresh-report.json that triage reads. */
 export const JobsRefreshReportSchema = z.object({
   generatedAt: z.string(),
@@ -17,6 +19,20 @@ export const JobsRefreshReportSchema = z.object({
       reason: z.string().nullable(),
     }),
   ),
+  /** Absent in reports from before 2026-10-26. */
+  completenessDrift: z
+    .array(
+      z.object({
+        sourceId: z.string(),
+        organization: z.string().nullable(),
+        field: z.enum(COMPLETENESS_FIELDS),
+        previousShare: z.number(),
+        currentShare: z.number(),
+        previousPostings: z.number(),
+        currentPostings: z.number(),
+      }),
+    )
+    .optional(),
 });
 
 /** The parts of artifacts/events-refresh-report.json that triage reads. */

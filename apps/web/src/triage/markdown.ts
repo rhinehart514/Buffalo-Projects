@@ -1,5 +1,10 @@
 import type { TriageEntry } from "./triage";
 
+import {
+  describeCompletenessDrift,
+  type CompletenessDrift,
+} from "@/jobs/completeness";
+
 const BASIS_NOTE: Record<TriageEntry["analysis"]["basis"], string> = {
   jev: "Cause chosen by Jev and backed by report text.",
   rules: "Matched a known failure pattern.",
@@ -20,14 +25,17 @@ export function renderTriageMarkdown(input: {
   generatedAt: string;
   entries: readonly TriageEntry[];
   validationErrors: readonly string[];
+  /** Fields a source stopped stating; published anyway, listed for review. */
+  completenessDrift?: readonly CompletenessDrift[];
   jevConfigured: boolean;
 }): string {
   const { entries, validationErrors } = input;
+  const drift = input.completenessDrift ?? [];
   const lines = [
     `# Data refresh triage (${input.generatedAt.slice(0, 10)})`,
     "",
     entries.length === 0 && validationErrors.length === 0
-      ? "Every source published a complete read."
+      ? `Every source published a complete read.${drift.length > 0 ? " Some state fields less often than before; see below." : ""}`
       : `${entries.length} source${entries.length === 1 ? "" : "s"} need${entries.length === 1 ? "s" : ""} attention.${input.jevConfigured ? "" : " No Jev key was set, so causes come from known failure patterns only."}`,
   ];
   if (validationErrors.length > 0) {
@@ -36,6 +44,16 @@ export function renderTriageMarkdown(input: {
       "## Snapshot validation errors",
       "",
       ...validationErrors.map((error) => `- ${codeSpan(error)}`),
+    );
+  }
+  if (drift.length > 0) {
+    lines.push(
+      "",
+      "## Completeness drops",
+      "",
+      "Published, but these sources state a field much less often than in the previous snapshot. Check whether the collector stopped reading it.",
+      "",
+      ...drift.map((entry) => `- ${describeCompletenessDrift(entry)}`),
     );
   }
   if (entries.length > 0) {

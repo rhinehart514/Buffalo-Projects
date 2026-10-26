@@ -33,6 +33,11 @@ import {
   dedupeCrossSourceJobs,
   type JobDedupeReport,
 } from "../src/jobs/crossSourceDedupe";
+import {
+  completenessDrift,
+  describeCompletenessDrift,
+  type CompletenessDrift,
+} from "../src/jobs/completeness";
 import { publishedDescriptions } from "../src/jobs/descriptions";
 import {
   refreshJobOccupations,
@@ -158,6 +163,13 @@ interface RefreshReport {
    * previous postings stay published until a person reruns with --accept-drop.
    */
   sourceDropFlags: string[];
+  /**
+   * Sources whose share of postings stating pay, work mode, employment type,
+   * or a posted date fell more than 20 points since the previous snapshot.
+   * A warning for data triage; unlike a count drop it never blocks
+   * publishing, because the postings themselves are still real.
+   */
+  completenessDrift: CompletenessDrift[];
   sourceRuns: JobSourceRun[];
   /** Sources that waited out HTTP 429s, with the waits and total wait. */
   rateLimitWaits: Record<string, { waits: number; waitMs: number }>;
@@ -592,6 +604,7 @@ async function main(): Promise<void> {
       validationErrors,
       published: false,
       sourceDropFlags: [],
+      completenessDrift: [],
       sourceRuns: existing.sourceRuns,
       rateLimitWaits: {},
       facts: null,
@@ -788,6 +801,10 @@ async function main(): Promise<void> {
   for (const flag of sourceDropFlags) {
     console.warn(`REVIEW: ${flag}`);
   }
+  const drift = completenessDrift(baseline.jobs, candidate.jobs);
+  for (const entry of drift) {
+    console.warn(`REVIEW completeness: ${describeCompletenessDrift(entry)}`);
+  }
 
   const previousIds = identities(baseline.jobs);
   const candidateIds = identities(candidate.jobs);
@@ -803,6 +820,7 @@ async function main(): Promise<void> {
     validationErrors,
     published: !options.dryRun && validationErrors.length === 0,
     sourceDropFlags,
+    completenessDrift: drift,
     sourceRuns,
     rateLimitWaits,
     facts: withFacts.report,
