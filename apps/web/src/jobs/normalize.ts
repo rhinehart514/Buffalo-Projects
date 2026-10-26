@@ -441,7 +441,12 @@ function normalizeCompensationPeriod(value: unknown): CompensationPeriod {
   }
 }
 
-function detectCompensationPeriod(value: string): CompensationPeriod {
+function detectCompensationPeriod(text: string): CompensationPeriod {
+  // "$140 - $230 per 6 hr day" is a day rate; the shift length is no period.
+  const value = text.replace(
+    /\b\d+(?:\.\d+)?\s*-?\s*(?:hrs?|hours?)\.?\s+(?=(?:day|shift)\b)/gi,
+    "",
+  );
   if (/\bsemester\b/i.test(value)) {
     return "semester";
   }
@@ -489,19 +494,122 @@ function finiteNumber(value: unknown): number | null {
 function parseAmountText(value: string): number[] {
   const matches =
     value.match(
-      /(?<![\d.])(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\d.])/g,
+      /(?<![\d.])(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?!\d|\.\d)/g,
     ) ?? [];
   return matches
     .map((match) => Number(match.replace(/,/g, "")))
     .filter((amount) => Number.isFinite(amount));
 }
 
+/** Currencies a WNY posting plausibly states. A word ("per", "LPN") is none. */
+const CURRENCY_CODES = new Set(["USD", "CAD", "EUR", "GBP"]);
+
+function currencyCode(value: string | null | undefined): string | null {
+  const code = value?.trim().toUpperCase() ?? "";
+  return CURRENCY_CODES.has(code) ? code : null;
+}
+
 function detectCurrency(value: string): string | null {
-  const code = value.match(/\b([A-Z]{3})\b/i)?.[1];
-  if (code) {
-    return code.toUpperCase();
+  for (const match of value.matchAll(/\b([A-Z]{3})\b/g)) {
+    const code = currencyCode(match[1]);
+    if (code) {
+      return code;
+    }
   }
   return value.includes("$") ? "USD" : null;
+}
+
+const AMOUNT = String.raw`\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?`;
+const DOLLAR_BAND = new RegExp(
+  String.raw`\$\s?(${AMOUNT})(?!\d|\.\d)\.?(?:\s*(?:-|–|—|to)\s*\$?\s?(${AMOUNT})(?!\d|\.\d))?`,
+  "gi",
+);
+
+function amount(text: string): number {
+  return Number(text.replace(/,/g, ""));
+}
+
+/**
+ * Dollar amounts as stated: one band is its bound or range; several bands
+ * ("LPN: $19.95-$23; RN: $25.52-$28") span lowest to highest. Numbers
+ * without a dollar sign ("per 6 hr day") are not amounts when any have one.
+ * "$50-55,000" is shorthand for 50,000–55,000.
+ */
+function parseDollarAmounts(value: string): number[] | null {
+  const bands = [...value.matchAll(DOLLAR_BAND)].map((match) => {
+    let low = amount(match[1] ?? "");
+    const high = match[2] === undefined ? null : amount(match[2]);
+    if (high !== null && low < 1_000 && high >= 1_000) {
+      const scaled = low * 1_000;
+      if (scaled <= high && scaled * 2 >= high) {
+        low = scaled;
+      }
+    }
+    return high === null ? [low] : [low, high];
+  });
+  if (bands.length === 0) {
+    return null;
+  }
+  if (bands.length === 1) {
+    return bands[0] ?? null;
+  }
+  const all = bands.flat();
+  return [Math.min(...all), Math.max(...all)];
+}
+
+/**
+ * A rate with no stated period: cents-scale amounts are hourly and
+ * salary-scale amounts yearly. Anything between (a day rate, a stipend) is
+ * not guessed.
+ */
+function inferredPeriod(
+  min: number | null,
+  max: number | null,
+): CompensationPeriod {
+  const amounts = [min, max].filter((value): value is number => value !== null);
+  if (amounts.length === 0) {
+    return "unknown";
+  }
+  if (amounts.every((value) => value >= 7 && value <= 100)) {
+    return "hour";
+  }
+  if (amounts.every((value) => value >= 20_000)) {
+    return "year";
+  }
+  return "unknown";
+}
+
+const ANNUAL_FACTOR: Partial<Record<CompensationPeriod, number>> = {
+  hour: 2080,
+  day: 260,
+  week: 52,
+  month: 12,
+  semester: 2,
+  year: 1,
+};
+
+/** Periods whose plausible band, scaled to a year, is the yearly band. */
+const ANNUAL_CHECKED = new Set<CompensationPeriod>(["hour", "day", "week"]);
+
+function isPublishableRate(
+  min: number | null,
+  max: number | null,
+  period: CompensationPeriod,
+  currency: string | null,
+): boolean {
+  if (currency === null || !isPlausiblePay(min, max, period)) {
+    return false;
+  }
+  const factor = ANNUAL_FACTOR[period];
+  return (
+    !ANNUAL_CHECKED.has(period) ||
+    factor === undefined ||
+    isPlausiblePay(
+      min === null ? null : min * factor,
+      max === null ? null : max * factor,
+      "year",
+    )
+  );
 }
 
 function compensationAnnualization(
@@ -510,15 +618,7 @@ function compensationAnnualization(
   max: number | null,
   provenance: CompensationProvenance,
 ): Pick<Compensation, "annualMin" | "annualMax" | "annualization"> {
-  const factors: Partial<Record<CompensationPeriod, number>> = {
-    hour: 2080,
-    day: 260,
-    week: 52,
-    month: 12,
-    semester: 2,
-    year: 1,
-  };
-  const factor = factors[period];
+  const factor = ANNUAL_FACTOR[period];
 
   if (factor === undefined || (min === null && max === null)) {
     return { annualMin: null, annualMax: null, annualization: "not_available" };
@@ -574,11 +674,13 @@ export function normalizeCompensation(
     suppliedMin !== null || suppliedMax !== null || suppliedAmount !== null;
   // A supplied record without amounts is the employer's wording only
   // ("$4,500 per 3 credit hour course"); its words name no rate period.
-  const period =
+  let period =
     explicitPeriod !== "unknown" || (record && !suppliesAmounts)
       ? explicitPeriod
       : detectCompensationPeriod(sourceText);
-  const numbers = record ? [] : parseAmountText(sourceText);
+  const numbers = record
+    ? []
+    : (parseDollarAmounts(sourceText) ?? parseAmountText(sourceText));
   const upTo = /\b(?:up\s+to|max(?:imum)?|no\s+more\s+than)\b/i.test(
     sourceText,
   );
@@ -610,18 +712,23 @@ export function normalizeCompensation(
     [min, max] = [max, min];
   }
 
+  if (period === "unknown") {
+    period = inferredPeriod(min, max);
+  }
+
   // "$0.00" is a hiring system's empty salary field, not pay.
   const amounts = [min, max].filter((value) => value !== null);
   if (amounts.length > 0 && amounts.every((value) => value <= 0)) {
     return null;
   }
+  const currency = record
+    ? (currencyCode(readString(record, "currency")) ??
+      detectCurrency(sourceText))
+    : detectCurrency(sourceText);
   // An amount no rate could be (a misread, a placeholder, per-course pay
-  // read as hourly) is not structured pay. The employer's words stay.
-  if (
-    amounts.length > 0 &&
-    period !== "unknown" &&
-    !isPlausiblePay(min, max, period)
-  ) {
+  // read as hourly), or one with no period or currency to read it by, is not
+  // structured pay. The employer's words stay.
+  if (amounts.length > 0 && !isPublishableRate(min, max, period, currency)) {
     if (original === null) {
       return null;
     }
@@ -648,10 +755,6 @@ export function normalizeCompensation(
     min = null;
     max = null;
   }
-  const currency = record
-    ? (readString(record, "currency")?.toUpperCase() ??
-      detectCurrency(sourceText))
-    : detectCurrency(sourceText);
   const annualized = compensationAnnualization(period, min, max, provenance);
 
   return {

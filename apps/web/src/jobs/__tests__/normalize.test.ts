@@ -133,6 +133,7 @@ describe("job normalization", () => {
         min: 50000,
         max: 60000,
         period: "year",
+        currency: "USD",
         provenance: "estimated",
       }),
     ).toMatchObject({
@@ -250,6 +251,89 @@ describe("job normalization", () => {
       annualMin: 51188.8,
     });
     expect(normalizeCompensation("$21.333/hour")?.annualMin).toBe(44372.64);
+  });
+
+  it("reads the pay strings the 2026-10-26 audit found misparsed", () => {
+    const read = (text: string) => {
+      const pay = normalizeCompensation(text);
+      return pay && pick(pay);
+    };
+    const pick = ({
+      min,
+      max,
+      period,
+      currency,
+    }: NonNullable<ReturnType<typeof normalizeCompensation>>) => ({
+      min,
+      max,
+      period,
+      currency,
+    });
+    // Erie 1 BOCES substitute: the shift length is not the period.
+    expect(read("$140 - $230 per 6 hr day")).toEqual({
+      min: 140,
+      max: 230,
+      period: "day",
+      currency: "USD",
+    });
+    // A word after the amount is never a currency.
+    expect(read("$21.50 per hour")).toEqual({
+      min: 21.5,
+      max: 21.5,
+      period: "hour",
+      currency: "USD",
+    });
+    expect(read("$180/ day")).toMatchObject({ period: "day", currency: "USD" });
+    expect(read("Certified $135 daily and Non-Certified $125 daily")).toEqual({
+      min: 125,
+      max: 135,
+      period: "day",
+      currency: "USD",
+    });
+    // Le Roy head bus driver: "$50-55,000" is 50,000–55,000 a year.
+    expect(read("$50-55,000")).toEqual({
+      min: 50_000,
+      max: 55_000,
+      period: "year",
+      currency: "USD",
+    });
+    // Cleveland Hill nurse: two bands span lowest to highest, hourly.
+    expect(read("LPN: $19.95-$23; RN: $25.52-$28")).toEqual({
+      min: 19.95,
+      max: 28,
+      period: "hour",
+      currency: "USD",
+    });
+    expect(read("$47,368 - $53,944")).toMatchObject({ period: "year" });
+    expect(read("$42,426. - $54,014. prorated")).toEqual({
+      min: 42_426,
+      max: 54_014,
+      period: "year",
+      currency: "USD",
+    });
+  });
+
+  it("publishes no numbers without a period and an ISO currency", () => {
+    // Neither hourly nor yearly scale: a period is not guessed.
+    expect(normalizeCompensation("$140 - $230")).toMatchObject({
+      original: "$140 - $230",
+      min: null,
+      max: null,
+    });
+    // No currency anywhere: the words stay, the numbers do not.
+    expect(normalizeCompensation("49 - 73 per hour")).toMatchObject({
+      min: null,
+      max: null,
+      currency: null,
+    });
+    expect(
+      normalizeCompensation({
+        min: 20,
+        max: 25,
+        period: "hour",
+        currency: "PER",
+      }),
+    ).toBeNull();
   });
 
   it("canonicalizes title/employer and clusters copies deterministically", () => {
