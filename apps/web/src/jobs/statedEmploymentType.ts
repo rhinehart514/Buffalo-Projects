@@ -25,10 +25,13 @@ const ROLE_NOUN = String.raw`(?:position|role|job|opportunity|opening|appointmen
 /**
  * Field labels whose value is the employment type. The value must begin with
  * a type word: "Position Type: Faculty" or "Job Type: Varies" states nothing,
- * and "International Sales" is not an internship.
+ * "International Sales" is not an internship, and "FLSA Status: Exempt" or
+ * "Appointment: Probationary" is not a type. A school district's
+ * "Appointment: Temporary - July 1, 2026 - June 30, 2027" and Catholic
+ * Health's "Status: Per Diem" are.
  */
 const LABELED = new RegExp(
-  String.raw`\b(?:job|employment|employee|position|work|appointment|time)\s+type\s*[:\-–]\s*(${SCHEDULE}|temporary|seasonal|contract(?:or)?|internship|per[\s-]diem|fellowship)\b[^\n.;|]{0,40}`,
+  String.raw`\b(?:(?:job|employment|employee|position|work|appointment|time)\s+type|(?:employment|position|job)\s+status|appointment|status)\s*[:\-–]\s*(${SCHEDULE}|temporary|seasonal|contract(?:or)?|internship|per[\s-]diem|fellowship)\b[^\n.;|]{0,40}`,
   "giu",
 );
 
@@ -73,6 +76,25 @@ const STATEMENTS = [
   ),
 ];
 
+/** Sentences naming another type: "This is a per diem position", "this temporary role". */
+const OTHER_STATEMENT = new RegExp(
+  String.raw`\b(?:this|the)\s+(?:(?:is|will\s+be|is\s+considered)\s+(?:a|an)\s+)?(temporary|seasonal|per[\s-]diem)\s+(?:[a-z/-]+\s+){0,2}?${ROLE_NOUN}\b`,
+  "giu",
+);
+
+/**
+ * A line that is the schedule: "Full Time - 10-month work year", or a
+ * heading that ends in it: "ANTICIPATED REGISTERED PROFESSIONAL NURSE
+ * (School) -FULL TIME".
+ */
+const SCHEDULE_LINES = [
+  new RegExp(
+    String.raw`^[\s>•-]*${SCHEDULE}(?:\s*[-–—(][^\n]{0,60})?\s*$`,
+    "gimu",
+  ),
+  new RegExp(String.raw`^[^\n]{3,80}?\s[-–—]\s*${SCHEDULE}\s*$`, "gimu"),
+];
+
 /** A title naming its schedule: "Full Time Asst Grocery Mgr", "Pharmacist- Part Time", "Tech - FT - Nights". */
 const TITLE_SCHEDULE = new RegExp(
   String.raw`(?:^|[\s(\[\-–—/,|])${SCHEDULE}(?=$|[\s)\]\-–—/,|:])`,
@@ -82,7 +104,8 @@ const TITLE_ABBREVIATION = /(?:^|\s[-–(]\s?)(FT|PT)(?=\s?[-–)]|$)/gu;
 const TITLE_OTHER_TYPE =
   /\b(?:per[\s-]?diem|temporary|seasonal|intern(?:ship)?|contract)\b/iu;
 
-function plainText(value: string): string {
+/** Posting HTML or Markdown as plain lines, for the statement readers. */
+export function plainText(value: string): string {
   return value
     .replace(/<\/(?:p|div|li|h\d|tr|br)>|<br\s*\/?>/giu, "\n")
     .replace(/<[^>]+>/gu, " ")
@@ -136,9 +159,10 @@ function titleType(title: string): StatedEmploymentType | null {
 
 function sentenceTypes(text: string): Map<EmploymentType, string> {
   const found = new Map<EmploymentType, string>();
-  for (const pattern of STATEMENTS) {
+  for (const pattern of [...STATEMENTS, OTHER_STATEMENT, ...SCHEDULE_LINES]) {
     for (const match of text.matchAll(pattern)) {
-      const value = schedule(match[1]);
+      const word = (match[1] ?? "").toLowerCase().replace(/[\s-]+/gu, " ");
+      const value = schedule(match[2] ?? match[1]) ?? labelValue(word);
       if (value && !found.has(value)) {
         found.set(value, match[0].replace(/\s+/gu, " ").trim());
       }

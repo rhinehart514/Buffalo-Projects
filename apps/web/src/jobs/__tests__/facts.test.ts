@@ -311,6 +311,52 @@ describe("source-field facts", () => {
   });
 });
 
+describe("stated work mode", () => {
+  const now = new Date("2026-09-25T12:00:00Z");
+  const STATED = `${DESCRIPTION}<p>Work Arrangement: Onsite</p>`;
+
+  it("publishes a mode the posting states, with its words, under a hiring-system field", () => {
+    expect(sourceFieldFacts(job({ description: STATED })).workMode).toEqual({
+      value: "onsite",
+      quote: "Work Arrangement: Onsite",
+      origin: "description",
+    });
+    // A hiring-system field still wins.
+    expect(
+      sourceFieldFacts(job({ description: STATED, workMode: "remote" }))
+        .workMode,
+    ).toEqual({ value: "remote", quote: null, origin: "source-field" });
+    // An address is not a statement.
+    expect(
+      sourceFieldFacts(job({ location: "250 Delaware Ave, Buffalo, NY 14202" }))
+        .workMode,
+    ).toBeNull();
+  });
+
+  it("keeps the statement for a job kept without its text, and drops it when new text stops stating it", async () => {
+    const previous = (
+      await refreshJobFacts([job({ description: STATED })], [], {
+        run: null,
+        now,
+      })
+    ).jobs;
+    expect(previous[0]!.facts.workMode?.value).toBe("onsite");
+
+    const kept = await refreshJobFacts(
+      [{ ...previous[0]!, description: null }],
+      previous,
+      { run: null, now },
+    );
+    expect(kept.jobs[0]!.facts.workMode).toEqual(previous[0]!.facts.workMode);
+
+    const rewritten = await refreshJobFacts([job()], previous, {
+      run: null,
+      now,
+    });
+    expect(rewritten.jobs[0]!.facts.workMode).toBeNull();
+  });
+});
+
 describe("refreshing job facts", () => {
   const now = new Date("2026-09-25T12:00:00Z");
 

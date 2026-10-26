@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { sourceFieldFacts } from "../../facts";
 import { normalizeJobPosting } from "../../normalize";
 import { isStampedPostingDate } from "../icims";
 import {
@@ -117,6 +118,18 @@ describe("StateJobsNY collector", () => {
     expect(mechanic?.description).toContain(
       "<li>Jurisdictional class: Non-competitive Class</li>",
     );
+    // "Telecommuting allowed? No" is the agency stating the work is on
+    // site; it reaches the posting text and becomes a quote-backed fact.
+    expect(mechanic?.description).toContain(
+      "<li>Telecommuting allowed?: No</li>",
+    );
+    expect(
+      sourceFieldFacts(normalizeJobPosting(mechanic ?? {})).workMode,
+    ).toEqual({
+      value: "onsite",
+      quote: "Telecommuting allowed?: No",
+      origin: "description",
+    });
     // The contact tab is never published.
     expect(mechanic?.description).not.toContain("Jane Example");
     expect(mechanic?.description).not.toContain("example.gov");
