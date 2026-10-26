@@ -59,6 +59,7 @@ Read-only embeds exist at /embed/organizations/{id}, /embed/spaces/{id}, and /em
 - Buffalo AI and technology events guide: ${SITE_URL}/guides/ai-events-buffalo
 - Buffalo and Western New York jobs guide: ${SITE_URL}/guides/buffalo-jobs
 - Western New York AI resources: ${SITE_URL}/guides/wny-ai-resources
+- September 2026 Buffalo and WNY jobs report and CSV: ${SITE_URL}/reports/buffalo-jobs-september-2026
 - August 2026 Buffalo and WNY jobs report and CSV: ${SITE_URL}/reports/buffalo-jobs-august-2026
 - Jobs and events publishing methodology: ${SITE_URL}/methodology/jobs-and-events
 - About Buffalo Projects and project history: ${SITE_URL}/about

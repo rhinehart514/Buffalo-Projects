@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { AUGUST_2026_JOBS_EDITION } from "./editions";
+import {
+  AUGUST_2026_JOBS_EDITION,
+  SEPTEMBER_2026_JOBS_EDITION,
+} from "./editions";
 import type { JobHistory } from "@/changes/jobHistory";
 
 import {
@@ -12,6 +15,7 @@ import {
   JOBS_EDITION_CSV_HEADINGS,
   jobsEditionCsv,
   listingAgeDays,
+  withoutPausedSources,
 } from "./jobsEdition";
 
 type Job = EditionSnapshot["jobs"][number];
@@ -170,6 +174,7 @@ describe("buildJobsEdition", () => {
     });
     expect(edition.pay).toEqual({
       listed: 3,
+      sources: 1,
       salaried: { count: 2, medianLow: 80000, medianHigh: 90000 },
       hourly: { count: 1, medianLow: 20, medianHigh: 24 },
     });
@@ -204,6 +209,68 @@ describe("August 2026 edition", () => {
     expect(AUGUST_2026_JOBS_EDITION.snapshotGeneratedAt).toBe(
       "2026-08-12T12:01:58.186Z",
     );
+  });
+});
+
+describe("September 2026 edition", () => {
+  const csv = readFileSync(
+    join(process.cwd(), "public", "reports", "buffalo-jobs-september-2026.csv"),
+    "utf8",
+  );
+
+  it("matches its frozen CSV row for row", () => {
+    const rows = csv.trim().split("\n").slice(1);
+    expect(rows).toHaveLength(SEPTEMBER_2026_JOBS_EDITION.openings);
+    expect(SEPTEMBER_2026_JOBS_EDITION.snapshotGeneratedAt).toBe(
+      "2026-09-28T18:37:45.032Z",
+    );
+  });
+
+  it("leaves out the sources paused before it was published", () => {
+    expect(SEPTEMBER_2026_JOBS_EDITION.excludedSources).toEqual([
+      expect.objectContaining({ organization: "University at Buffalo" }),
+      expect.objectContaining({
+        organization: "SUNY Buffalo State University",
+      }),
+    ]);
+    expect(csv).not.toMatch(/ubjobs\.buffalo\.edu|jobs\.buffalostate\.edu/u);
+  });
+});
+
+describe("withoutPausedSources", () => {
+  const ub = (overrides: Partial<Job> = {}) =>
+    job({
+      sourceId: "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+      employer: "University at Buffalo",
+      ...overrides,
+    });
+  const snapshot: EditionSnapshot = {
+    generatedAt: "2026-09-28T12:00:00Z",
+    jobs: [job(), ub(), ub(), ub({ freshness: "stale" })],
+  };
+
+  it("drops a paused source from editions published after the pause", () => {
+    const { snapshot: kept, excludedSources } = withoutPausedSources(
+      snapshot,
+      "2026-10-26",
+    );
+    expect(kept.jobs).toHaveLength(1);
+    expect(excludedSources).toEqual([
+      {
+        organization: "University at Buffalo",
+        pausedOn: "2026-10-23",
+        openings: 2,
+      },
+    ]);
+  });
+
+  it("keeps it in editions published before the pause", () => {
+    const { snapshot: kept, excludedSources } = withoutPausedSources(
+      snapshot,
+      "2026-08-14",
+    );
+    expect(kept.jobs).toHaveLength(4);
+    expect(excludedSources).toEqual([]);
   });
 });
 

@@ -30,6 +30,7 @@ import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 import { listJobRoles, payByRole } from "@/queries/jobRoles";
 import {
   AUGUST_2026_JOBS_EDITION,
+  SEPTEMBER_2026_JOBS_EDITION,
   TECH_PULSE_EDITIONS,
 } from "@/reports/editions";
 import { LATEST_REPORT } from "@/reports/published";
@@ -61,6 +62,7 @@ const STATIC_ROUTES = [
   "/data/jobs",
   "/reports",
   "/reports/buffalo-jobs-august-2026",
+  "/reports/buffalo-jobs-september-2026",
   "/legal/terms",
   "/legal/privacy",
 ] as const;
@@ -88,6 +90,10 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/data/jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
   ["/reports", LATEST_REPORT.publishedOn],
   ["/reports/buffalo-jobs-august-2026", AUGUST_2026_JOBS_EDITION.rebuiltOn],
+  [
+    "/reports/buffalo-jobs-september-2026",
+    SEPTEMBER_2026_JOBS_EDITION.rebuiltOn,
+  ],
   ["/legal/terms", "2026-04-01"],
   ["/legal/privacy", "2026-08-19"],
 ]);

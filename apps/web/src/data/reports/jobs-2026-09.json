@@ -1,0 +1,177 @@
+{
+  "edition": "2026-09",
+  "slug": "buffalo-jobs-september-2026",
+  "monthLabel": "September 2026",
+  "publishedOn": "2026-10-26",
+  "rebuiltOn": "2026-10-26",
+  "sourceCommit": "a49764af1c8b9f3643efe94d999c19b86a44fad0",
+  "snapshotGeneratedAt": "2026-09-28T18:37:45.032Z",
+  "checkedFrom": "2026-09-28",
+  "checkedThrough": "2026-09-28",
+  "openings": 1004,
+  "employerCount": 47,
+  "sourceCount": 17,
+  "carriedForward": 0,
+  "excludedSources": [
+    {
+      "organization": "University at Buffalo",
+      "pausedOn": "2026-10-23",
+      "openings": 286
+    },
+    {
+      "organization": "SUNY Buffalo State University",
+      "pausedOn": "2026-10-23",
+      "openings": 63
+    }
+  ],
+  "employers": [
+    {
+      "key": "M&T Bank",
+      "count": 250
+    },
+    {
+      "key": "Moog",
+      "count": 188
+    },
+    {
+      "key": "Roswell Park Comprehensive Cancer Center",
+      "count": 135
+    },
+    {
+      "key": "Tops Friendly Markets",
+      "count": 69
+    },
+    {
+      "key": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "count": 46
+    },
+    {
+      "key": "West Herr Automotive Group",
+      "count": 42
+    },
+    {
+      "key": "KeyBank",
+      "count": 39
+    },
+    {
+      "key": "ACV Auctions",
+      "count": 35
+    },
+    {
+      "key": "Independent Health",
+      "count": 23
+    },
+    {
+      "key": "Northrop Grumman (Amherst)",
+      "count": 20
+    }
+  ],
+  "sectors": [
+    {
+      "key": "finance_insurance",
+      "count": 312
+    },
+    {
+      "key": "manufacturing",
+      "count": 275
+    },
+    {
+      "key": "healthcare",
+      "count": 135
+    },
+    {
+      "key": "retail_hospitality_food",
+      "count": 129
+    },
+    {
+      "key": "technology",
+      "count": 124
+    },
+    {
+      "key": "professional_services",
+      "count": 10
+    },
+    {
+      "key": "education",
+      "count": 7
+    },
+    {
+      "key": "energy_utilities",
+      "count": 6
+    },
+    {
+      "key": "media",
+      "count": 6
+    }
+  ],
+  "sourceTiers": [
+    {
+      "key": "canonical-employer",
+      "count": 732
+    },
+    {
+      "key": "official-public",
+      "count": 148
+    },
+    {
+      "key": "local-board",
+      "count": 124
+    }
+  ],
+  "workModes": [
+    {
+      "key": "unknown",
+      "count": 489
+    },
+    {
+      "key": "hybrid",
+      "count": 250
+    },
+    {
+      "key": "onsite",
+      "count": 213
+    },
+    {
+      "key": "remote",
+      "count": 52
+    }
+  ],
+  "employmentTypes": [
+    {
+      "key": "full_time",
+      "count": 712
+    },
+    {
+      "key": "unknown",
+      "count": 252
+    },
+    {
+      "key": "part_time",
+      "count": 35
+    },
+    {
+      "key": "internship",
+      "count": 5
+    }
+  ],
+  "listingAge": {
+    "withinWeek": 182,
+    "withinMonth": 365,
+    "overMonth": 457,
+    "unknown": 0
+  },
+  "pay": {
+    "listed": 27,
+    "sources": 1,
+    "salaried": {
+      "count": 21,
+      "medianLow": 91000,
+      "medianHigh": 120000
+    },
+    "hourly": {
+      "count": 6,
+      "medianLow": 19.5,
+      "medianHigh": 22.314999999999998
+    }
+  }
+}

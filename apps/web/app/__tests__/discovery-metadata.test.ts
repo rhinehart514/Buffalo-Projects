@@ -81,6 +81,11 @@ describe("public discovery metadata", () => {
     ).toBe(true);
     expect(
       entries.some((entry) =>
+        entry.url.endsWith("/reports/buffalo-jobs-september-2026"),
+      ),
+    ).toBe(true);
+    expect(
+      entries.some((entry) =>
         entry.url.endsWith("/methodology/jobs-and-events"),
       ),
     ).toBe(true);
@@ -308,7 +313,7 @@ describe("public discovery metadata", () => {
     expect(body).not.toContain("https://buffaloprojects.com/jobs/hiring-beta");
     expect(body).toContain("https://buffaloprojects.com/open-cohort");
     expect(body).toContain(
-      "https://buffaloprojects.com/reports/buffalo-jobs-august-2026",
+      "https://buffaloprojects.com/reports/buffalo-jobs-september-2026",
     );
     expect(body).toContain("No cohort is active");
     expect(body).toContain("planned free, in-person working room");
