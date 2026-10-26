@@ -54,6 +54,14 @@ describe("runtime job collector selection", () => {
     });
   });
 
+  it("reads West Herr's posting pages, where the base wage is stated", () => {
+    // Position records carry empty content; without the page, every West
+    // Herr job published without pay (audit 2026-10-26).
+    expect(
+      automatedConfig("west-herr-automotive-group-westherrjobs-com"),
+    ).toMatchObject({ adapter: "wordpress-rest", includeDetails: true });
+  });
+
   it("reads Wegmans' New York stores and keeps only its WNY ones", () => {
     const wegmans = workdayConfig(
       "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",

@@ -1385,6 +1385,9 @@ export const JOB_COLLECTOR_CONFIGS = [
     pageSize: 100,
     maxPages: 50,
     maxJobs: 1000,
+    // Position records have empty content; the page states description and
+    // base wage (b0f37105d). Lost in 7e8cbfcb5, so pay went missing.
+    includeDetails: true,
     pagination: {
       type: "page",
       parameters: ["per_page", "page"],

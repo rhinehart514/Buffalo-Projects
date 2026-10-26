@@ -3,7 +3,7 @@ import {
   normalizeImageProvenance,
   normalizeImageReviewState,
 } from "./imageMetadata";
-import { isPlausiblePay } from "./payPlausibility";
+import { isPlausiblePay, roundToCents } from "./payPlausibility";
 import type {
   Compensation,
   CompensationPeriod,
@@ -469,27 +469,13 @@ function normalizeCompensationProvenance(
   return value === "disclosed" || value === "estimated" ? value : "unknown";
 }
 
-function detectCompensationTextProvenance(
-  value: string,
-): CompensationProvenance {
-  if (
+/** Pay wording that calls itself an estimate rather than the offer. */
+function describesEstimate(value: string): boolean {
+  return (
     /\b(?:anticipated|anticipate|estimated|estimate|projected|projection|target|targeted|expected)\b/i.test(
       value,
-    ) ||
-    /\bstarting\s+range\b/i.test(value)
-  ) {
-    return "estimated";
-  }
-
-  if (
-    /\b(?:guaranteed|disclosed)\b/i.test(value) ||
-    /\bemployer[-\s]+(?:disclosed|provided|reported|range)\b/i.test(value) ||
-    /\b(?:salary|pay)\s+range\s+(?:provided|published|disclosed)\b/i.test(value)
-  ) {
-    return "disclosed";
-  }
-
-  return "unknown";
+    ) || /\bstarting\s+range\b/i.test(value)
+  );
 }
 
 function finiteNumber(value: unknown): number | null {
@@ -539,8 +525,8 @@ function compensationAnnualization(
   }
 
   return {
-    annualMin: min === null ? null : min * factor,
-    annualMax: max === null ? null : max * factor,
+    annualMin: min === null ? null : roundToCents(min * factor),
+    annualMax: max === null ? null : roundToCents(max * factor),
     annualization:
       period === "year"
         ? provenance === "unknown"
@@ -551,8 +537,22 @@ function compensationAnnualization(
 }
 
 /**
- * Normalize disclosed or estimated pay. Annualized values are estimates when
- * a standard work-year factor (2080 hours, 260 days, etc.) is applied.
+ * Normalize pay a source states in its own pay field. Every caller passes a
+ * collector's `pay`: the hiring system's salary field, the employer's
+ * structured JSON-LD, or a labeled pay line on the employer's posting page.
+ * Pay read out of free description text never arrives here; it lives only in
+ * `facts.pay` with `origin: "description"` and the quote that states it.
+ *
+ * Provenance:
+ * - `disclosed`: the source states the pay as the employer's. The default for
+ *   a pay field, unless a collector says otherwise.
+ * - `estimated`: a collector marks it estimated, or the wording calls it one
+ *   ("anticipated", "target"). Never shown as the employer's pay.
+ * - `unknown`: a collector cannot attribute it. Its numbers are dropped and
+ *   only the source's words stay, so unattributed pay is never numeric.
+ *
+ * Annualized values are estimates when a standard work-year factor (2080
+ * hours, 260 days, etc.) is applied, and are rounded to cents.
  */
 export function normalizeCompensation(
   input: RawCompensationInput,
@@ -629,16 +629,25 @@ export function normalizeCompensation(
     max = null;
   }
 
-  const explicitProvenance = record
-    ? normalizeCompensationProvenance(record["provenance"])
-    : "unknown";
-  const textProvenance = detectCompensationTextProvenance(sourceText);
-  const provenance =
-    explicitProvenance !== "unknown"
-      ? explicitProvenance
-      : min !== null || max !== null
-        ? textProvenance
-        : "unknown";
+  const statedProvenance = record ? record["provenance"] : undefined;
+  const provenance: CompensationProvenance =
+    min === null && max === null
+      ? normalizeCompensationProvenance(statedProvenance)
+      : statedProvenance === "unknown"
+        ? "unknown"
+        : statedProvenance === "disclosed" || statedProvenance === "estimated"
+          ? statedProvenance
+          : describesEstimate(sourceText)
+            ? "estimated"
+            : "disclosed";
+  // Pay a collector cannot attribute is never published as numbers.
+  if (provenance === "unknown" && (min !== null || max !== null)) {
+    if (original === null) {
+      return null;
+    }
+    min = null;
+    max = null;
+  }
   const currency = record
     ? (readString(record, "currency")?.toUpperCase() ??
       detectCurrency(sourceText))

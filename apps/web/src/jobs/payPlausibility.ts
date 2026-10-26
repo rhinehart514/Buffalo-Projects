@@ -59,3 +59,8 @@ export function isPlausiblePay(
 export function isPlausibleJobPay(pay: JobPay): boolean {
   return isPlausiblePay(pay.min, pay.max, pay.period);
 }
+
+/** 18.92 × 2080 is 39353.600000000006 in floating point; publish 39353.6. */
+export function roundToCents(value: number): number {
+  return Math.round(value * 100) / 100;
+}

@@ -33,10 +33,29 @@ export const PublicJobLocationSchema = z.object({
   workMode: WorkModeSchema,
 });
 
+const compensation = CompensationSchema.shape;
+
 export const PublicCompensationSchema = z
-  .object(CompensationSchema.shape)
+  .object({
+    ...compensation,
+    original: compensation.original.describe(
+      "The source's own pay wording, when it has any.",
+    ),
+    provenance: compensation.provenance.describe(
+      "disclosed: the source's pay field or the employer's posting states it as the employer's pay. estimated: the source or its wording calls it an estimate; it is not the offer. unknown: no pay, or pay that cannot be attributed, so min and max are null and only `original` remains. Estimates made by job boards are never published.",
+    ),
+    annualMin: compensation.annualMin.describe(
+      "min as a yearly figure, rounded to cents (2080 hours, 260 days, 52 weeks, 12 months or 2 semesters a year).",
+    ),
+    annualMax: compensation.annualMax.describe(
+      "max as a yearly figure, rounded to cents.",
+    ),
+    annualization: compensation.annualization.describe(
+      "disclosed when the source states yearly pay; estimated when a standard work year converted it; not_available otherwise.",
+    ),
+  })
   .describe(
-    "Pay as the source states it. Numbers are trustworthy only when provenance is disclosed.",
+    "Pay from the source's structured pay field. Pay found only in the description text is in facts.pay with origin description and the quote that states it.",
   );
 
 const { pay, experience, workMode, deadline } = JobFactsSchema.shape;
@@ -114,10 +133,14 @@ export const PublicJobSchema = z
     workMode: WorkModeSchema,
     employmentType: EmploymentTypeSchema,
     sourceTier: SourceTierSchema,
-    freshness: FreshnessSchema,
+    freshness: FreshnessSchema.describe(
+      "Always current in published records: stale and expired openings, and any job whose checkedAt is more than 14 days old, are removed rather than labeled. Use checkedAt for how recently the job was confirmed.",
+    ),
     checkedAt: z
       .string()
-      .describe("When Buffalo Projects last confirmed the source."),
+      .describe(
+        "When Buffalo Projects last read this job from its source: the time of the source scan that listed it. A job kept after its source's scan failed keeps its last successful scan time.",
+      ),
     firstSeenAt: z
       .string()
       .describe(

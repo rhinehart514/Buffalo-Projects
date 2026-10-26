@@ -347,6 +347,7 @@ describe("WordPress REST collector", () => {
       min: 59228,
       max: 59228,
       period: "year",
+      provenance: "disclosed",
     });
     expect(normalizeCompensation(assistant?.pay)).toMatchObject({
       min: 16,
@@ -365,6 +366,25 @@ describe("WordPress REST collector", () => {
     ]) {
       expect(manager?.description).not.toContain(excluded);
     }
+  });
+
+  it("reads a base wage with cents and never the bonus potential", () => {
+    // westherrjobs.com/position/accounting-manager/, read 2026-10-26.
+    const { pay } = postingPageDetail(
+      westHerrPositionPage(
+        "Accounting Manager",
+        "$66,405.80- $76,400/yr.",
+        "$66,405.80- $80,000.00/yr.",
+      ),
+    );
+    expect(pay).toBe("Base Wage: $66,405.80- $76,400/yr.");
+    expect(normalizeCompensation(pay)).toMatchObject({
+      min: 66405.8,
+      max: 76400,
+      period: "year",
+      provenance: "disclosed",
+      annualization: "disclosed",
+    });
   });
 
   it("publishes no pay when the page states none", () => {
