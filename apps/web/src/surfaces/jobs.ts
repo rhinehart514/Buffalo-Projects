@@ -15,7 +15,6 @@ import {
 } from "@/jobs/facts";
 import {
   collectionSlug,
-  formatCompensation,
   formatJobValue,
   isIndexableJob,
   jobPath,
@@ -23,6 +22,7 @@ import {
   publicLocationName,
 } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import { employerStatedPay } from "@/jobs/trust";
 
 interface JobOpeningViewFields {
   readonly title: string;
@@ -177,7 +177,7 @@ export function projectJobOpening(
       city,
       region: job.location.region,
       country: job.location.country,
-      compensation: formatCompensation(job),
+      compensation: employerStatedPay(job) ?? "Not listed",
       employmentType: formatJobValue(job.employmentType),
       workMode: attributeLabel(jobWorkMode(job), formatJobValue),
       education: attributeLabel(

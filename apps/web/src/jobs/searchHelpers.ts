@@ -9,6 +9,7 @@ import {
   jobSeniority,
   jobWorkMode,
 } from "./facts";
+import { normalizeCompensation } from "./normalize";
 import { roundToCents } from "./payPlausibility";
 import type { PublicJob } from "./publicJobSchema";
 import type {
@@ -170,11 +171,26 @@ export function isPublishableActive(
 /**
  * Pay as published. A record written before normalize enforced it (a source
  * retained after a failed scan) can still carry unattributed numbers; those
- * are withheld here too, and annual figures are rounded to cents.
+ * are withheld here too, and annual figures are rounded to cents. When the
+ * hiring system states no attributed amount, the quote-backed pay the
+ * description states fills in; without it a client reading `compensation`
+ * saw no pay on postings whose range lives only in the text.
  */
 function publicCompensation(
-  compensation: NormalizedJobPosting["compensation"],
+  stated: NormalizedJobPosting["compensation"],
+  pay: JobFacts["pay"],
 ) {
+  const statesAmounts =
+    (stated?.provenance ?? "unknown") !== "unknown" &&
+    (stated?.min != null || stated?.max != null);
+  const compensation =
+    !statesAmounts && pay?.origin === "description"
+      ? normalizeCompensation({
+          original: stated?.original ?? null,
+          ...pay.value,
+          provenance: "disclosed",
+        })
+      : stated;
   const provenance: CompensationProvenance =
     compensation?.provenance ?? "unknown";
   const attributed = provenance !== "unknown";
@@ -279,7 +295,7 @@ export function toPublicJob(
     sourceUrl: isPublicUrl(source.sourceUrl) ? source.sourceUrl : null,
     applicationUrl: posting.applicationUrl,
     location,
-    compensation: publicCompensation(posting.compensation),
+    compensation: publicCompensation(posting.compensation, posting.facts.pay),
     facts: publicFacts(posting.facts),
     attributes: publicAttributes(posting),
     image: publicImage(posting),

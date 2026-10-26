@@ -404,4 +404,60 @@ describe("published Jobs search", () => {
       source: { sourceUrl: null, careersUrl: "https://example.com/careers" },
     });
   });
+
+  it("fills compensation from the description's stated pay when the hiring system has none", () => {
+    const quote = "Salary Range Transparency: Buffalo, NY $25.00–$32.00 Hourly";
+    const projected = toPublicJob(
+      fixturePosting(
+        "description-pay",
+        {},
+        {
+          pay: {
+            value: { min: 25, max: 32, period: "hour", currency: "USD" },
+            quote,
+            origin: "description",
+          },
+        },
+      ),
+      "2026-08-20T00:00:00.000Z",
+    );
+
+    expect(projected.compensation).toMatchObject({
+      min: 25,
+      max: 32,
+      period: "hour",
+      currency: "USD",
+      provenance: "disclosed",
+      annualMin: 52_000,
+      annualMax: 66_560,
+      annualization: "estimated",
+    });
+  });
+
+  it("keeps the hiring system's pay over the description's", () => {
+    const projected = toPublicJob(
+      fixturePosting(
+        "field-pay",
+        {
+          compensation: {
+            min: 80_000,
+            max: 90_000,
+            period: "year",
+            currency: "USD",
+            provenance: "disclosed",
+          },
+        },
+        {
+          pay: {
+            value: { min: 1, max: 2, period: "hour", currency: "USD" },
+            quote: "$1–$2",
+            origin: "description",
+          },
+        },
+      ),
+      "2026-08-20T00:00:00.000Z",
+    );
+
+    expect(projected.compensation).toMatchObject({ min: 80_000, max: 90_000 });
+  });
 });

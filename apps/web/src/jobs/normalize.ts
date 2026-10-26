@@ -784,6 +784,32 @@ function normalizeOpportunityKind(value: unknown): OpportunityKind {
   }
 }
 
+/**
+ * A title that names an internship ("Internship - Supply Chain", "Intern,
+ * Electrical Engineering") is one, even when the source files every opening
+ * as a job. "Internal Audit" is not, and a staff role that runs interns
+ * ("Internship Program Coordinator") stays what the source says.
+ */
+const INTERNSHIP_TITLE = /\bintern(?:ship)?s?\b/iu;
+const INTERN_STAFF_TITLE =
+  /\bintern(?:ship)?s?\s+(?:program|coordinator|manager|recruit\w*|supervisor|director|lead|specialist|advisor|liaison)\b/iu;
+
+function postingOpportunityKind(
+  raw: RawJobPosting,
+  title: string | null,
+): OpportunityKind {
+  const kind = normalizeOpportunityKind(raw.opportunityKind ?? raw.kind);
+  if (
+    (kind === "job" || kind === "unknown") &&
+    title !== null &&
+    INTERNSHIP_TITLE.test(title) &&
+    !INTERN_STAFF_TITLE.test(title)
+  ) {
+    return "internship";
+  }
+  return kind;
+}
+
 function normalizeSector(value: unknown): Sector {
   switch (value) {
     case "education":
@@ -1021,7 +1047,7 @@ export function normalizeJobPosting(raw: RawJobPosting): JobPosting {
     description: trimOrNull(raw.description),
     location,
     compensation: normalizeCompensation(raw.compensation ?? raw.pay),
-    opportunityKind: normalizeOpportunityKind(raw.opportunityKind ?? raw.kind),
+    opportunityKind: postingOpportunityKind(raw, title),
     sector: normalizeSector(raw.sector ?? source.sector),
     sourceTier: normalizeSourceTier(raw.sourceTier ?? source.sourceTier),
     workMode,

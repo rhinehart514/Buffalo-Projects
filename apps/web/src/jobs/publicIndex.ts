@@ -166,7 +166,7 @@ export function jobIndexQuality(job: PublishedJob): number {
     Boolean(job.location.display ?? job.location.original),
     Boolean(applicationUrl(job)),
     Boolean(job.checkedAt),
-    Boolean(job.compensation),
+    Boolean(job.compensation || job.facts.pay),
     job.employmentType !== "unknown",
     job.workMode !== "unknown",
     Boolean(job.postedAt),

@@ -414,4 +414,31 @@ describe("job normalization", () => {
       }).title,
     ).toBe("Store Associate");
   });
+
+  it.each([
+    ["Internship - Supply Chain Logistics Associate", "internship"],
+    ["Intern, Electrical Engineering", "internship"],
+    ["Summer Engineering Interns", "internship"],
+    ["Internal Audit Manager", "job"],
+    ["International Sales Lead", "job"],
+    ["Internship Program Coordinator", "job"],
+  ])("reads the opportunity kind a title names (%s)", (title, kind) => {
+    expect(
+      normalizeJobPosting({
+        sourceId: "test-source",
+        title,
+        opportunityKind: "job",
+      }).opportunityKind,
+    ).toBe(kind);
+  });
+
+  it("keeps a source's specific kind over the title", () => {
+    expect(
+      normalizeJobPosting({
+        sourceId: "test-source",
+        title: "Electrical Apprentice (Intern Track)",
+        opportunityKind: "apprenticeship",
+      }).opportunityKind,
+    ).toBe("apprenticeship");
+  });
 });
