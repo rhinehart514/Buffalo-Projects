@@ -219,6 +219,7 @@ export function stateJobsDetail(html: string): StateJobsDetail {
   const info = tabFields(document.querySelector("#information"));
   const place = tabFields(document.querySelector("#location"));
   const specifics = tabFields(document.querySelector("#jobspecifics"));
+  const schedule = tabFields(document.querySelector("#schedule"));
   const header = tabFields(document.querySelector("#content"));
   const text = (map: Map<string, Element>, label: string) =>
     cellText(map.get(label)) || null;
@@ -266,6 +267,9 @@ export function stateJobsDetail(html: string): StateJobsDetail {
     ["Salary grade", text(info, "Salary Grade")],
     ["Bargaining unit", text(info, "Bargaining Unit")],
     ["NY HELPS", text(info, "NY HELPS")],
+    // "If checked, this agency allows telecommuting for this position." A
+    // "No" is the agency stating the work is done on site.
+    ["Telecommuting allowed?", text(schedule, "Telecommuting allowed?")],
   ]
     .filter((pair): pair is [string, string] => Boolean(pair[1]))
     .map(([label, value]) => `<li>${label}: ${escapeHtml(value)}</li>`)

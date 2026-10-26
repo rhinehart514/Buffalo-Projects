@@ -14,12 +14,18 @@ import {
   type SENIORITY_LEVELS,
   type WorkMode,
 } from "./schema";
+import { statedWorkMode } from "./statedWorkMode";
 
-/** Facts read from the description text; hiring-system fields are layered on top. */
+/**
+ * Facts read from the description text; hiring-system fields are layered on
+ * top. Work mode is read by code, not Jev (`statedWorkMode.ts`), so a
+ * description pass may leave it out.
+ */
 export type DescriptionFacts = Pick<
   JobFacts,
   "pay" | "experience" | "deadline" | "skills"
->;
+> &
+  Partial<Pick<JobFacts, "workMode">>;
 
 export const NO_CLASSIFICATIONS: JobClassifications = {
   degree: null,
@@ -72,18 +78,28 @@ function sourceFieldDeadline(deadline: string | null): JobFacts["deadline"] {
 }
 
 /**
+ * The work mode the hiring system states, else the one the posting states in
+ * its own words, with those words. Never inferred from an address.
+ */
+function postingWorkMode(posting: JobPosting): JobFacts["workMode"] {
+  if (posting.workMode !== "unknown") {
+    return { value: posting.workMode, quote: null, origin: "source-field" };
+  }
+  const stated = statedWorkMode(posting.title, posting.description);
+  return stated ? { ...stated, origin: "description" } : null;
+}
+
+/**
  * Facts the hiring system states in its own fields. These never need a model:
- * a Workday or Consider pay range is structured data, not prose.
+ * a Workday or Consider pay range is structured data, not prose. Work mode
+ * also takes the posting's own explicit statement, read by code.
  */
 export function sourceFieldFacts(posting: JobPosting): JobFacts {
   return {
     descriptionHash: null,
     pay: sourceFieldPay(posting.compensation),
     experience: null,
-    workMode:
-      posting.workMode === "unknown"
-        ? null
-        : { value: posting.workMode, quote: null, origin: "source-field" },
+    workMode: postingWorkMode(posting),
     deadline: sourceFieldDeadline(posting.deadline),
     skills: [],
   };
@@ -96,6 +112,7 @@ export function descriptionFactsOf(facts: JobFacts): DescriptionFacts {
   return {
     pay: fromDescription(facts.pay),
     experience: facts.experience,
+    workMode: fromDescription(facts.workMode),
     deadline: fromDescription(facts.deadline),
     skills: facts.skills,
   };
@@ -112,7 +129,11 @@ export function combineFacts(
     descriptionHash,
     pay: fields.pay ?? description.pay,
     experience: description.experience,
-    workMode: fields.workMode,
+    // Code reads this run's text when there is one; a job kept without its
+    // text keeps the statement it was published with.
+    workMode:
+      fields.workMode ??
+      (posting.description ? null : (description.workMode ?? null)),
     deadline: fields.deadline ?? description.deadline,
     skills: description.skills,
   };
