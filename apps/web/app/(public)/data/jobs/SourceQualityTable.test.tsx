@@ -63,16 +63,16 @@ describe("SourceQualityTable", () => {
     ).toBeVisible();
     const table = screen.getByRole("table");
     const big = within(table).getByRole("row", { name: /Big Hospital/ });
-    expect(within(big).getByText("2026-W43: 1 of 2 wrong")).toBeVisible();
+    expect(within(big).getByText("Oct 23: 1 of 2 wrong")).toBeVisible();
     expect(
       within(table).getByRole("row", { name: /New Grocer/ }),
     ).toHaveTextContent("Not yet audited");
     expect(within(table).getByRole("row", { name: /^base/ })).toHaveTextContent(
-      "sampled, no per-source result",
+      "Oct 16: totals only",
     );
     expect(
       within(table).getByRole("row", { name: /All sources/ }),
-    ).toHaveTextContent("2026-W43: 25% with an error");
+    ).toHaveTextContent("Oct 23: 25% had an error");
     expect(
       screen.getByRole("link", { name: "/api/jobs/sources" }),
     ).toHaveAttribute("href", "/api/jobs/sources");

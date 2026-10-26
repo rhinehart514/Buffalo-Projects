@@ -18,14 +18,22 @@ function percent(value: number | null): string {
   return value === null ? "—" : `${Math.round(value * 100)}%`;
 }
 
+function shortDay(isoDate: string): string {
+  return new Date(`${isoDate}T12:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
 function auditText(audit: SourceAudit): string {
   switch (audit.status) {
     case "audited":
       return audit.verified === 0
-        ? `${audit.week}: could not be read`
-        : `${audit.week}: ${audit.withError} of ${audit.verified} wrong`;
+        ? `${shortDay(audit.checkedOn)}: could not be read`
+        : `${shortDay(audit.checkedOn)}: ${audit.withError} of ${audit.verified} wrong`;
     case "sampled-totals-only":
-      return `${audit.week}: sampled, no per-source result`;
+      return `${shortDay(audit.checkedOn)}: totals only`;
     case "not-yet-audited":
       return "Not yet audited";
   }
@@ -53,7 +61,8 @@ export function SourceQualityTable({
         The share of each career site’s postings that state pay, work mode,
         employment type, and a posted date, and what the weekly accuracy check
         last found. A check samples one or two postings per source, so a
-        source’s result is a flag, not a rate.{" "}
+        source’s result is a flag, not a rate. The first check, by hand, kept
+        totals only, not results by source.{" "}
         {corpus.sourcesNotYetAudited > 0
           ? `${corpus.sourcesNotYetAudited} of ${corpus.sources} sources, with ${percent(corpus.postingsFromSourcesNotYetAudited)} of postings, were added after the last check and are not yet audited.`
           : "Every source has been sampled at least once."}
@@ -100,7 +109,7 @@ export function SourceQualityTable({
               ))}
               <td className="whitespace-nowrap px-3 py-2">
                 {corpus.latestAudit
-                  ? `${corpus.latestAudit.week}: ${percent(corpus.latestAudit.errorRate)} with an error`
+                  ? `${shortDay(corpus.latestAudit.checkedOn)}: ${percent(corpus.latestAudit.errorRate)} had an error`
                   : "No check yet"}
               </td>
             </tr>
