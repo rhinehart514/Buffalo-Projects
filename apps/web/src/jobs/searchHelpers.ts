@@ -9,6 +9,7 @@ import {
   jobSeniority,
   jobWorkMode,
 } from "./facts";
+import { roundToCents } from "./payPlausibility";
 import type { PublicJob } from "./publicJobSchema";
 import type {
   CompensationPeriod,
@@ -166,20 +167,31 @@ export function isPublishableActive(
   );
 }
 
+/**
+ * Pay as published. A record written before normalize enforced it (a source
+ * retained after a failed scan) can still carry unattributed numbers; those
+ * are withheld here too, and annual figures are rounded to cents.
+ */
 function publicCompensation(
   compensation: NormalizedJobPosting["compensation"],
 ) {
+  const provenance: CompensationProvenance =
+    compensation?.provenance ?? "unknown";
+  const attributed = provenance !== "unknown";
+  const cents = (value: number | null | undefined) =>
+    attributed && value != null ? roundToCents(value) : null;
   return {
     original: compensation?.original ?? null,
     currency: compensation?.currency ?? null,
-    min: compensation?.min ?? null,
-    max: compensation?.max ?? null,
+    min: attributed ? (compensation?.min ?? null) : null,
+    max: attributed ? (compensation?.max ?? null) : null,
     period: compensation?.period ?? ("unknown" as CompensationPeriod),
-    provenance:
-      compensation?.provenance ?? ("unknown" as CompensationProvenance),
-    annualMin: compensation?.annualMin ?? null,
-    annualMax: compensation?.annualMax ?? null,
-    annualization: compensation?.annualization ?? "not_available",
+    provenance,
+    annualMin: cents(compensation?.annualMin),
+    annualMax: cents(compensation?.annualMax),
+    annualization: attributed
+      ? (compensation?.annualization ?? "not_available")
+      : "not_available",
   };
 }
 

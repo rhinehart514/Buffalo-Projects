@@ -121,7 +121,7 @@ describe("job normalization", () => {
       min: 20,
       max: 25,
       period: "hour",
-      provenance: "unknown",
+      provenance: "disclosed",
       annualMin: 41600,
       annualMax: 52000,
       annualization: "estimated",
@@ -177,6 +177,79 @@ describe("job normalization", () => {
       annualMax: 95000,
       annualization: "disclosed",
     });
+  });
+
+  it("marks each collector's pay field as employer-disclosed", () => {
+    // One case per shape a collector hands normalize, using live wording.
+    const cases: [string, Parameters<typeof normalizeCompensation>[0]][] = [
+      // Infor Landmark salary field (Catholic Health, Kaleida Health)
+      ["infor", "18.73 - 24.61 USD per hour"],
+      // RecruitFront pay scale (school districts)
+      ["recruitfront", "$18.92/hour"],
+      // West Herr's labeled base wage on the employer's posting page
+      ["wordpress", "Base Wage: $66,405.80- $76,400/yr."],
+      // Workday, Greenhouse, Lever salary fields
+      ["ats-field", "$80,000 - $95,000 per year"],
+      // StateJobsNY and JSON-LD baseSalary records
+      [
+        "structured",
+        { min: 86031, max: 108921, period: "year", currency: "USD" },
+      ],
+      // Consider (43North) range flagged isOriginal=true
+      [
+        "consider",
+        {
+          min: 160000,
+          max: 205000,
+          period: "year",
+          currency: "USD",
+          provenance: "disclosed",
+        },
+      ],
+    ];
+    for (const [label, input] of cases) {
+      expect(normalizeCompensation(input)?.provenance, label).toBe("disclosed");
+    }
+  });
+
+  it("never publishes unattributed pay as numbers", () => {
+    expect(
+      normalizeCompensation({
+        min: 160000,
+        max: 205000,
+        period: "year",
+        currency: "USD",
+        provenance: "unknown",
+      }),
+    ).toBeNull();
+    expect(
+      normalizeCompensation({
+        original: "$70,000 - $82,000 annual",
+        min: 70000,
+        max: 82000,
+        period: "year",
+        provenance: "unknown",
+      }),
+    ).toMatchObject({
+      original: "$70,000 - $82,000 annual",
+      min: null,
+      max: null,
+      provenance: "unknown",
+      annualMin: null,
+      annualMax: null,
+      annualization: "not_available",
+    });
+  });
+
+  it("rounds annualized pay to cents", () => {
+    expect(normalizeCompensation("$18.92/hour")).toMatchObject({
+      annualMin: 39353.6,
+      annualMax: 39353.6,
+    });
+    expect(normalizeCompensation("24.61 USD per hour")).toMatchObject({
+      annualMin: 51188.8,
+    });
+    expect(normalizeCompensation("$21.333/hour")?.annualMin).toBe(44372.64);
   });
 
   it("canonicalizes title/employer and clusters copies deterministically", () => {

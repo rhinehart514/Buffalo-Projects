@@ -269,6 +269,34 @@ describe("JobPosting structured data", () => {
     expect(building?.jobLocation?.address.addressCountry).toBeUndefined();
   });
 
+  it("sends description pay only with the posting's quote", () => {
+    const base = job();
+    const salary = (quote: string | null) =>
+      jobPostingStructuredData(
+        {
+          ...base,
+          facts: {
+            ...base.facts,
+            pay: {
+              value: {
+                min: 60_000,
+                max: 80_000,
+                period: "year",
+                currency: "USD",
+              },
+              quote,
+              origin: "description",
+            },
+          },
+        },
+        PAGE_URL,
+        "<p>Run the line.</p>",
+        null,
+      )?.baseSalary;
+    expect(salary("Salary: $60,000 - $80,000")).toBeDefined();
+    expect(salary(null)).toBeUndefined();
+  });
+
   it("sends a range, a lone bound, or an exact amount as the posting states it", () => {
     const salaryOf = (pay: { min: number | null; max: number | null }) => {
       const base = job();

@@ -309,6 +309,45 @@ describe("published Jobs search", () => {
     },
   );
 
+  it("withholds unattributed pay numbers and rounds annual pay to cents", () => {
+    const seed = seedPosting();
+    const project = (compensation: NonNullable<PublishedJob["compensation"]>) =>
+      toPublicJob({ ...seed, compensation }, seed.checkedAt).compensation;
+    // A record written before normalize enforced attribution.
+    expect(
+      project({
+        original: null,
+        currency: "USD",
+        min: 160_000,
+        max: 205_000,
+        period: "year",
+        provenance: "unknown",
+        annualMin: 160_000,
+        annualMax: 205_000,
+        annualization: "not_available",
+      }),
+    ).toMatchObject({
+      min: null,
+      max: null,
+      provenance: "unknown",
+      annualMin: null,
+      annualMax: null,
+    });
+    expect(
+      project({
+        original: "$18.92/hour",
+        currency: "USD",
+        min: 18.92,
+        max: 18.92,
+        period: "hour",
+        provenance: "disclosed",
+        annualMin: 39353.600000000006,
+        annualMax: 39353.600000000006,
+        annualization: "estimated",
+      }),
+    ).toMatchObject({ min: 18.92, annualMin: 39353.6, annualMax: 39353.6 });
+  });
+
   it("projects source-backed fields while hiding unreviewed images and unsafe links", () => {
     const seed = seedPosting();
     const projected = toPublicJob(

@@ -723,11 +723,11 @@ describe("public jobs collectors", () => {
     });
   });
 
-  it("drops a Consider salary the board marks as estimated", async () => {
+  it("keeps only Consider salaries the board flags as employer-posted", async () => {
     const salary = (
       minValue: number,
       maxValue: number,
-      isOriginal: boolean,
+      isOriginal: boolean | undefined,
     ) => ({
       period: { label: "Year", value: "year" },
       minValue,
@@ -761,12 +761,13 @@ describe("public jobs collectors", () => {
         };
       }
       return jsonResponse({
-        total: 2,
+        total: 3,
         jobs: [
           row("estimated", salary(90000, 220000, false)),
           row("posted", salary(90000, 130000, true)),
+          row("unflagged", salary(95000, 140000, undefined)),
         ],
-        meta: { size: 2 },
+        meta: { size: 3 },
       });
     };
 
@@ -776,8 +777,14 @@ describe("public jobs collectors", () => {
       ["estimated", null],
       [
         "posted",
-        expect.objectContaining({ min: 90000, max: 130000, period: "year" }),
+        expect.objectContaining({
+          min: 90000,
+          max: 130000,
+          period: "year",
+          provenance: "disclosed",
+        }),
       ],
+      ["unflagged", null],
     ]);
   });
 

@@ -322,10 +322,11 @@ function considerPeriod(value: unknown): RawCompensationPeriod | null {
 
 function considerSalary(value: unknown): RawCompensation | null {
   const salary = recordValue(value);
-  // isOriginal=false marks a range Consider estimated, not one the employer
-  // posted. The 43North board never shows these; publishing one as pay
-  // misstated Floe's band (2026-10-13), and none of 64 matched a posting.
-  if (!salary || salary["isOriginal"] === false) {
+  // isOriginal=true marks a range the employer posted; false marks one
+  // Consider estimated. The 43North board never shows estimates; publishing
+  // one as pay misstated Floe's band (2026-10-13), and none of 64 matched a
+  // posting. A range without the flag cannot be attributed, so it is not pay.
+  if (!salary || salary["isOriginal"] !== true) {
     return null;
   }
 
@@ -344,9 +345,8 @@ function considerSalary(value: unknown): RawCompensation | null {
     max: finiteNumber(salary["maxValue"]),
     period,
     currency,
-    // Consider supplies values, but the API can disagree with canonical ATS
-    // detail pages. Do not claim disclosed/estimated provenance here.
-    provenance: "unknown",
+    // The board flags this range as the employer's own (isOriginal=true).
+    provenance: "disclosed",
   };
 }
 
@@ -892,7 +892,7 @@ export async function collectConsiderJobsResult(
     partialReasons: [],
     notes: [
       "Consider applicationWindow.status=accepting is retained as source evidence but is not sufficient to mark a posting current.",
-      "Salary values are preserved from the Consider response with provenance unknown; canonical ATS salary is not merged automatically.",
+      "Salary is published only when Consider flags it isOriginal=true (employer-posted, provenance disclosed); estimated or unflagged ranges are dropped. Canonical ATS salary is not merged automatically.",
       `Listings older than ${STALE_TIMESTAMP_MS / DAY_MS} days, or older than ${UNVERIFIED_STALE_MS / DAY_MS} days with a failed detail check, are not published; a repost keeps only its newest copy.`,
     ],
   };
