@@ -13,6 +13,7 @@
 | [Ship or open](runbooks/ship-or-open.md) | What qualifies for the weekly obligation without exposing others' work? |
 | [Release](runbooks/release.md) | What must pass before a change is live? |
 | [Jobs accuracy audit](runbooks/jobs-accuracy-audit.md) | How often is a published job right, and how is that checked each week? |
+| [robots.txt](runbooks/robots.md) | How does every collector obey robots.txt, and what happens when a source is blocked? |
 | [Buffalo Inbox](operations/buffalo-inbox.md) | How do forwarded newsletters reach the events review queue, and what must be set up before it is live? |
 | [September 21 verification](releases/2026-09-21/verification.md) | What was inspected or executed during this change? |
 
