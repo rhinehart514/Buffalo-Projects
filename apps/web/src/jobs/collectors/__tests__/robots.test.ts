@@ -258,12 +258,14 @@ describe("createRobotsGuard", () => {
       robotsUrl: "https://a.example/robots.txt",
       detail: "HTTP 503",
     });
+    // Asked twice, then not again for ten minutes.
+    expect(urls).toHaveLength(2);
     now = 9 * 60 * 1000;
     await guard.check("https://a.example/x", AGENT);
-    expect(urls).toHaveLength(1);
+    expect(urls).toHaveLength(2);
     now = 11 * 60 * 1000;
     await guard.check("https://a.example/x", AGENT);
-    expect(urls).toHaveLength(2);
+    expect(urls).toHaveLength(4);
 
     const offline = createRobotsGuard({
       fetcher: siteFetcher(new Error("ECONNRESET")).fetcher,
@@ -278,6 +280,23 @@ describe("createRobotsGuard", () => {
     await expect(
       huge.check("https://a.example/x", AGENT),
     ).resolves.toMatchObject({ allowed: false, reason: "unavailable" });
+  });
+
+  it("asks once more before calling robots.txt unavailable", async () => {
+    let calls = 0;
+    const fetcher: CollectorFetcher = async () => {
+      calls += 1;
+      if (calls === 1) {
+        throw new Error("ETIMEDOUT");
+      }
+      return textResponse("User-agent: *\nDisallow: /no");
+    };
+    const guard = createRobotsGuard({ fetcher });
+    await expect(guard.check("https://a.example/yes", AGENT)).resolves.toEqual({
+      allowed: true,
+      rule: null,
+    });
+    expect(calls).toBe(2);
   });
 
   it("times out a robots.txt that never answers", async () => {
@@ -400,7 +419,7 @@ describe("fetchTextWithStatus robots enforcement", () => {
     expect(urls).toEqual(["https://a.example/robots.txt"]);
   });
 
-  it("fails loudly, without retrying, when robots.txt is unavailable", async () => {
+  it("fails loudly, without fetching the page, when robots.txt is unavailable", async () => {
     const { fetcher, urls } = siteFetcher("", 500);
     await expect(
       fetchTextWithStatus("https://a.example/jobs", {
@@ -415,7 +434,10 @@ describe("fetchTextWithStatus robots enforcement", () => {
       message:
         "robots.txt on a.example could not be read (HTTP 500); not fetching /jobs until it answers",
     });
-    expect(urls).toEqual(["https://a.example/robots.txt"]);
+    expect(urls).toEqual([
+      "https://a.example/robots.txt",
+      "https://a.example/robots.txt",
+    ]);
   });
 
   it("matches the request's own user agent", async () => {

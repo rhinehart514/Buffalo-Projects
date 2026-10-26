@@ -16,7 +16,7 @@ Redirects a fetch follows on its own are not rechecked; adapters that follow red
 
 ## When a source is blocked
 
-Do not change the collector, its URL or the user agent to get around a rule. Either find an endpoint the same robots.txt allows (iCIMS portals read `/sitemap.xml` because `/jobs/search` is disallowed), ask the employer for permission or a feed, or pause the source: add it to `apps/web/src/jobs/pausedSources.ts` (which takes its postings down at once) and move its record to `excludedFromP0` in `gtm/jobs-research/wave4-p0-collector-configs.json`.
+Do not change the collector, its URL or the user agent to get around a rule. Either find an endpoint the same robots.txt allows (iCIMS portals read `/sitemap.xml` because `/jobs/search` is disallowed; SuccessFactors sites read `/search/` and each `/job/` page because the `/services/` RSS feed is disallowed), ask the employer for permission or a feed, or pause the source: add it to `apps/web/src/jobs/pausedSources.ts` (which takes its postings down at once) and move its record to `excludedFromP0` in `gtm/jobs-research/wave4-p0-collector-configs.json`.
 
 ## Check every active source
 

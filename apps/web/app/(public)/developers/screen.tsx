@@ -419,9 +419,10 @@ function DataQuality() {
           and treat the employer as the authority.
         </Limit>
         <Limit title="We respect robots.txt">
-          When a site&apos;s robots.txt disallows us, we stop reading it and
-          take down what it already published. Four sources were paused this way
-          on October 23, 2026.
+          Every request we make is checked against the site&apos;s robots.txt
+          automatically, before it is sent. When a site&apos;s robots.txt
+          disallows us, we stop reading it and take down what it already
+          published. Four sources were paused this way on October 23, 2026.
         </Limit>
         <Limit title="Accuracy is checked every week">
           Each week we compare a sample of postings with the employer&apos;s

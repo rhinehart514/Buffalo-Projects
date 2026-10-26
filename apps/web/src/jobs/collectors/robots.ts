@@ -9,8 +9,8 @@
  *
  * Unreachable robots.txt, as RFC 9309 section 2.3.1.3 and 2.3.1.4 describe:
  * - 4xx (other than 429): the site has no robots.txt; everything is allowed.
- * - 5xx, 429, a timeout, a network failure, or an oversized file: the rules
- *   are unknown. RFC 9309 says to assume a complete disallow; the guard does
+ * - 5xx, 429, a timeout, a network failure, or an oversized file (each but
+ *   429 tried twice): the rules are unknown. RFC 9309 says to assume a complete disallow; the guard does
  *   that, and names it (`unavailable`) so the refresh records the source as
  *   failed with a reason a person can act on, instead of an empty read.
  */
@@ -364,7 +364,19 @@ export function createRobotsGuard(
     if (cached && cached.expiresAt > now()) {
       return cached.file;
     }
-    const read = () => readRobotsFile(robotsUrl, userAgent, fetcher, timeoutMs);
+    // One more try before a host is shut out for ten minutes: a single
+    // slow or dropped robots.txt read should not fail a whole source.
+    const read = async () => {
+      const first = await readRobotsFile(
+        robotsUrl,
+        userAgent,
+        fetcher,
+        timeoutMs,
+      );
+      return first.kind === "unavailable" && first.detail !== "HTTP 429"
+        ? readRobotsFile(robotsUrl, userAgent, fetcher, timeoutMs)
+        : first;
+    };
     const file = context.schedule
       ? context.schedule(target.hostname, read)
       : read();
