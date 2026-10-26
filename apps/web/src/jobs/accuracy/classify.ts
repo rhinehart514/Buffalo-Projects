@@ -12,8 +12,11 @@ import type { AccuracyField, FieldError, JobAuditResult } from "./schema";
 import {
   calendarDay,
   type PayBand,
+  type PayPeriod,
   type SourceObservation,
 } from "./sourceRead";
+
+import { moneyCandidates } from "@/services/propose";
 
 /** What a published job shows, as the audit compares it. */
 export interface ShownJob {
@@ -116,10 +119,13 @@ function stated(amounts: readonly number[], value: number): boolean {
   );
 }
 
-/** Dollar amounts in pay text as shown: "$4,500 per 3 credit hour course" is 4500. */
+/**
+ * Dollar amounts in pay text as shown: "$4,500 per 3 credit hour course" is
+ * 4500, and Le Roy's "$50-55,000" is 50 and 55,000, as the source reads it.
+ */
 function shownAmounts(text: string): number[] {
-  return [...text.matchAll(/\$\s?(\d[\d,]*(?:\.\d+)?)/gu)].map((match) =>
-    Number((match[1] ?? "").replaceAll(",", "")),
+  return moneyCandidates(text).flatMap((candidate) =>
+    candidate.high === null ? [candidate.low] : [candidate.low, candidate.high],
   );
 }
 
@@ -128,6 +134,7 @@ function payErrors(
   shownText: string | null,
   amounts: readonly number[] | null,
   bands: readonly PayBand[] = [],
+  period: PayPeriod | null = null,
 ): FieldError[] {
   // A rate no employer posts ($0, "$62–$353.20 a year") is wrong whatever
   // the source says, and Google would read it.
@@ -164,6 +171,17 @@ function payErrors(
   const wrong: FieldError[] = [
     { type: "pay-wrong", shown: payText(shown), source: statedText },
   ];
+  // "$140 - $230 per 6 hr day" shown as $140-$230 an hour is wrong even
+  // though every amount matches.
+  if (period !== null && shown.period !== period) {
+    return [
+      {
+        type: "pay-wrong",
+        shown: payText(shown),
+        source: `${statedText} per ${period}`,
+      },
+    ];
+  }
   if (
     bands.length > 1 &&
     shown.min !== null &&
@@ -281,7 +299,13 @@ export function classifyJob(
   if (source.payAmounts !== null) {
     checked.push("pay");
     errors.push(
-      ...payErrors(job.pay, job.payText, source.payAmounts, source.payBands),
+      ...payErrors(
+        job.pay,
+        job.payText,
+        source.payAmounts,
+        source.payBands,
+        source.payPeriod ?? null,
+      ),
     );
   }
   if (source.descriptionChars !== null) {

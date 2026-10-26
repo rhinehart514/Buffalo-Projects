@@ -315,6 +315,142 @@ async function fetchDetail(
   return parsed.data.fields;
 }
 
+/** `…/Jobs/form/JobPosting(1000,19821,1).JobPostingDisplay`, decoded. */
+const POSTING_PATH =
+  /^(\/.*\/Jobs)\/form\/JobPosting\(([^,()]+),([^,()]+),([^,()]+)\)\.JobPostingDisplay$/u;
+
+/** The board app, posting key and board a posting page's URL names. */
+function inforPostingTarget(url: string): {
+  config: InforLandmarkCollectorConfig;
+  listing: Pick<InforListing, "key" | "board">;
+} | null {
+  let parsed: URL;
+  let path: string;
+  try {
+    parsed = new URL(url);
+    path = decodeURIComponent(parsed.pathname);
+  } catch {
+    return null;
+  }
+  const match = POSTING_PATH.exec(path);
+  const board = parsed.searchParams.get("csk.JobBoard");
+  if (!match?.[1] || !match[2] || !match[3] || !match[4] || !board) {
+    return null;
+  }
+  const key = {
+    organization: match[2],
+    requisition: match[3],
+    posting: match[4],
+  };
+  return {
+    config: {
+      appUrl: `${parsed.origin}${match[1]}`,
+      hrOrganization:
+        parsed.searchParams.get("csk.HROrganization") ?? key.organization,
+      jobBoards: [board],
+    },
+    listing: { key, board },
+  };
+}
+
+/**
+ * The posting form has no `LocationOfJob` or work-type field; it states both
+ * in one line, `US:NY:Buffalo | Corporate Administration | Full-Time`.
+ */
+const LOCATION_CATEGORY_WORK_TYPE_FIELD =
+  "_op_JobRequisitionLocationCategoryWorkType_spc_translation_cp_";
+
+function formAsListingFields(detail: InforFields): InforFields {
+  const parts = (fieldText(detail, LOCATION_CATEGORY_WORK_TYPE_FIELD) ?? "")
+    .split("|")
+    .map((part) => part.trim());
+  const location = parts.length >= 2 ? parts[0] : undefined;
+  const workType = parts.length >= 3 ? parts.at(-1) : undefined;
+  const fields: InforFields = {};
+  if (location) {
+    fields["LocationOfJob"] = { value: location };
+  }
+  if (workType) {
+    fields[WORK_TYPE_FIELD] = { value: workType };
+  }
+  return { ...fields, ...detail };
+}
+
+/** The SSO servlet's `Mozilla/…` rule, keeping the caller's own agent name. */
+function inforCompatibleUserAgent(userAgent: string | undefined): string {
+  if (!userAgent) {
+    return INFOR_USER_AGENT;
+  }
+  return userAgent.startsWith("Mozilla/")
+    ? userAgent
+    : `Mozilla/5.0 (compatible; ${userAgent})`;
+}
+
+export type InforPostingRead =
+  | { status: "open"; posting: RawJobPosting }
+  /** The board answered that the posting record does not exist. */
+  | { status: "missing"; message: string };
+
+/**
+ * Reads one posting from its board page's URL the way the collector reads
+ * it: the anonymous-session JSON form read, parsed by the collector's own
+ * field mapping. Null when the URL is not an Infor Landmark posting page.
+ * Fetch failures throw `CollectorError`, as the collector's reads do.
+ */
+export async function readInforPosting(
+  url: string,
+  options: CollectorFetchOptions = {},
+): Promise<InforPostingRead | null> {
+  const target = inforPostingTarget(url);
+  if (!target) {
+    return null;
+  }
+  const { config, listing } = target;
+  const response = await inforJson(
+    config,
+    detailUrl(config, listing),
+    new CookieJar(),
+    { ...options, userAgent: inforCompatibleUserAgent(options.userAgent) },
+  );
+  const parsed = detailSchema.safeParse(response.data);
+  if (!parsed.success) {
+    const missing = z
+      .object({
+        status: z.literal("DOES_NOT_EXIST"),
+        message: z.string().nullish(),
+      })
+      .safeParse(response.data);
+    if (missing.success) {
+      return {
+        status: "missing",
+        message: missing.data.message ?? "Job Posting does not exist.",
+      };
+    }
+    throw new CollectorError(
+      "Infor posting form omitted fields",
+      "invalid_response",
+      response.status,
+    );
+  }
+  const root = appRoot(config);
+  const source = buildSource(
+    config,
+    `infor:${new URL(root).host}:${config.hrOrganization}`,
+    root,
+    "Infor Landmark job board",
+  );
+  const fields = formAsListingFields(parsed.data.fields);
+  return {
+    status: "open",
+    posting: inforRawPosting(
+      config,
+      source,
+      { ...listing, fields },
+      parsed.data.fields,
+    ),
+  };
+}
+
 /**
  * Reads every board in `jobBoards` (one tenant can post one requisition to
  * several, e.g. Kaleida's system board and Olean General's), keeping each

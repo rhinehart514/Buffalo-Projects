@@ -1,0 +1,6 @@
+{
+  "statusText": "Record Does Not Exist",
+  "message": "Job Posting does not exist. HROrganization=1000, JobRequisition=99999, JobPosting=1",
+  "status": "DOES_NOT_EXIST",
+  "statusCode": 404
+}

@@ -11,6 +11,10 @@
  *                                    buffaloprojects.com (--site=URL to
  *                                    point elsewhere) and print where it
  *                                    differs from the source
+ *   pnpm jobs:audit --source=<id>[,<id>] [--count=10]
+ *                                    spot-check up to --count jobs from
+ *                                    each named source (read-only; not
+ *                                    the weekly sample, never written)
  *
  * `--dry-run` is accepted and changes nothing: it is the default.
  *
@@ -36,6 +40,7 @@ import {
 import {
   isoWeek,
   SAMPLE_RULE,
+  sourceSample,
   stratifiedSample,
 } from "../src/jobs/accuracy/sample";
 import type { JobAuditResult } from "../src/jobs/accuracy/schema";
@@ -115,6 +120,19 @@ async function main(): Promise<void> {
       `${reportPath(week)} exists. Pass --replace to overwrite it, or drop --write to look without writing.`,
     );
   }
+  const sources = option("source")
+    ?.split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+  if (sources && write) {
+    throw new Error(
+      "--source is a spot check, not the weekly sample; it cannot --write.",
+    );
+  }
+  const count = Number(option("count") ?? 10);
+  if (!Number.isInteger(count) || count < 1) {
+    throw new Error(`--count must be a positive whole number`);
+  }
   const rendered = flag("rendered");
   const site = (option("site") ?? "https://buffaloprojects.com").replace(
     /\/+$/u,
@@ -130,9 +148,14 @@ async function main(): Promise<void> {
     ).descriptions.map((description) => description.id),
   );
   const population = snapshot.jobs.filter((job) => !isEmployerOptedOut(job));
-  const sample = stratifiedSample(population, week);
+  const sample = sources
+    ? sourceSample(population, sources, count, week)
+    : stratifiedSample(population, week);
+  if (sources && sample.length === 0) {
+    throw new Error(`No published jobs from ${sources.join(", ")}.`);
+  }
   console.log(
-    `Sampled ${sample.length} of ${population.length} jobs for ${week}; reading sources one host at a time.`,
+    `Sampled ${sample.length} of ${population.length} jobs for ${week}${sources ? ` from ${sources.join(", ")}` : ""}; reading sources one host at a time.`,
   );
 
   const throttle = new HostThrottle(() => ({
@@ -221,7 +244,7 @@ async function main(): Promise<void> {
     checkedOn,
     method: "automated",
     methodNote:
-      "pnpm jobs:audit read each sampled job's apply link (and the Workday or Greenhouse API behind it) and compared the fields the source states with the published listing.",
+      "pnpm jobs:audit read each sampled job's apply link (and the Workday, Greenhouse or Infor Landmark API behind it) and compared the fields the source states with the published listing.",
     snapshotGeneratedAt: snapshot.generatedAt,
     seed: week,
     rule: SAMPLE_RULE,
