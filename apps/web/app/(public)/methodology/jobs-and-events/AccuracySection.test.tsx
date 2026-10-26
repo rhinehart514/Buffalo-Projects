@@ -14,16 +14,15 @@ describe("AccuracySection", () => {
     ).toBeVisible();
     expect(
       screen.getByText(
-        "Last check October 16, 2026: 29 of 45 jobs exactly right.",
+        "Last check October 26, 2026: 47 of 49 jobs exactly right.",
       ),
     ).toBeVisible();
     expect(
-      screen.getByText(/baseline later weeks are measured against/),
+      screen.getByText("Employer states pay; we showed none"),
     ).toBeVisible();
-    expect(screen.getByText("Wrong posted date")).toBeVisible();
-    expect(screen.getByText("7 of 45 (16%)")).toBeVisible();
     // Error types with no errors are not listed.
     expect(screen.queryByText("Different title")).not.toBeInTheDocument();
+    expect(screen.queryByText("Wrong posted date")).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "How the check works" }),
     ).toHaveAttribute("href", "#accuracy-method");
@@ -36,7 +35,9 @@ describe("AccuracySection", () => {
   });
 
   it("keeps the last published rate when the newest week was unverifiable", () => {
-    const [baseline] = JOBS_ACCURACY_HISTORY.weeks;
+    const baseline = JOBS_ACCURACY_HISTORY.weeks.find(
+      (week) => week.week === "2026-W42",
+    );
     if (!baseline) {
       throw new Error("the committed history has no weeks");
     }

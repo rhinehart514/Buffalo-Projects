@@ -111,7 +111,7 @@ const CLOSED_NOTICE =
 
 /** "/hr" also covers "p/hr." (West Seneca's "$19.00 p/hr."); "p/h" is its short form. */
 const PAY_WORDS =
-  /\b(pay|salary|salaries|wages?|compensation|hourly|rate|range|stipend|annual(?:ly)?|per (?:hour|hr|year|yr)|an hour|a year|p\/h)\b|\/\s?(?:hr|hour|yr|year)\b/iu;
+  /\b(pay|base|salary|salaries|wages?|compensation|hourly|rate|range|stipend|annual(?:ly)?|per (?:hour|hr|year|yr)|an hour|a year|p\/h)\b|\/\s?(?:hr|hour|yr|year)\b/iu;
 const NOT_PAY_WORDS =
   /\b(bonus|sign[- ]on|signing|tuition|reimburse\w*|401\s?\(?k|referral|relocation|billion|million|revenue|funding|raised|valuation|discount)\b/iu;
 

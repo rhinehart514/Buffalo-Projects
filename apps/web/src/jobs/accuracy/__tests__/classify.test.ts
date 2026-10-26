@@ -195,6 +195,15 @@ describe("classifyJob", () => {
 });
 
 describe("statedPayAmounts", () => {
+  // Kaleida's surgeon postings state pay as "Strong Base $350,000-425,000".
+  it("reads a base amount as pay", () => {
+    expect(
+      statedPayAmounts(
+        "#### **Package**\n\n*   Strong Base $350,000-425,000\n",
+      ),
+    ).toEqual([350000, 425000]);
+  });
+
   it("reads amounts next to pay words, including a heading above them", () => {
     expect(statedPayAmounts("HOURLY RANGE: $31.60 - $42.82")).toEqual([
       31.6, 42.82,

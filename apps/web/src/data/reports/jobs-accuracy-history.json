@@ -2,6 +2,293 @@
   "schemaVersion": 1,
   "weeks": [
     {
+      "week": "2026-W44",
+      "checkedOn": "2026-10-26",
+      "method": "automated",
+      "status": "published",
+      "counts": {
+        "sampled": 51,
+        "verified": 49,
+        "unverifiable": 2,
+        "exact": 47,
+        "withError": 2
+      },
+      "errorRate": 0.0408,
+      "errorTypes": [
+        {
+          "type": "closed",
+          "count": 0,
+          "rate": 0
+        },
+        {
+          "type": "title",
+          "count": 0,
+          "rate": 0
+        },
+        {
+          "type": "location",
+          "count": 0,
+          "rate": 0
+        },
+        {
+          "type": "pay-missing",
+          "count": 1,
+          "rate": 0.0204
+        },
+        {
+          "type": "pay-wrong",
+          "count": 0,
+          "rate": 0
+        },
+        {
+          "type": "employment-type",
+          "count": 1,
+          "rate": 0.0204
+        },
+        {
+          "type": "posted-date",
+          "count": 0,
+          "rate": 0
+        },
+        {
+          "type": "description-missing",
+          "count": 0,
+          "rate": 0
+        },
+        {
+          "type": "apply-link",
+          "count": 0,
+          "rate": 0
+        }
+      ],
+      "sources": [
+        {
+          "sourceId": "43north-jobs-43north-org-jobs",
+          "sampled": 2,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "calspan-careers-calspan-icims-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+          "sampled": 1,
+          "verified": 0,
+          "withError": 0,
+          "errorRate": null
+        },
+        {
+          "sourceId": "catholic-health-www-chsbuffalo-org-careers",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "computer-task-group-ctg-careers-ctg-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 1,
+          "errorRate": 0.5
+        },
+        {
+          "sourceId": "geico-geico-wd1-myworkdayjobs-com-external",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "general-mills-careers-generalmills-com-na",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "independent-health-www-independenthealth-com-about-careers",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 1,
+          "errorRate": 1
+        },
+        {
+          "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "kaleida-health-www-kaleidahealth-org-careers",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "keybank-www-key-com-about-careers-html",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "m-and-t-bank-www-mtb-com-careers",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "new-york-power-authority-nypa-www-nypa-gov-careers",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+          "sampled": 7,
+          "verified": 7,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "rich-products-careers-rich-com",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "the-bonadio-group-www-bonadio-com-careers",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "west-herr-automotive-group-westherrjobs-com",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "western-new-york-school-districts-recruitfront-job-board",
+          "sampled": 2,
+          "verified": 2,
+          "withError": 0,
+          "errorRate": 0
+        },
+        {
+          "sourceId": "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007",
+          "sampled": 1,
+          "verified": 1,
+          "withError": 0,
+          "errorRate": 0
+        }
+      ]
+    },
+    {
       "week": "2026-W42",
       "checkedOn": "2026-10-16",
       "method": "manual-agent baseline",

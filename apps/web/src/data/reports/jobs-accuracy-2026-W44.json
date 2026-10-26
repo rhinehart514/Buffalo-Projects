@@ -1,0 +1,1225 @@
+{
+  "schemaVersion": 1,
+  "week": "2026-W44",
+  "checkedOn": "2026-10-26",
+  "method": "automated",
+  "methodNote": "pnpm jobs:audit read each sampled job's apply link (and the Workday, Greenhouse or Infor Landmark API behind it) and compared the fields the source states with the published listing.",
+  "snapshotGeneratedAt": "2026-10-26T15:28:47.794Z",
+  "sampling": {
+    "seed": "2026-W44",
+    "rule": "One job per source under 40 listings, two per larger source, seven (one per employer) from a board listing over 20 employers; at most three per employer.",
+    "population": 2469
+  },
+  "sampleIds": [
+    "43north-jobs-43north-org-jobs:38189",
+    "43north-jobs-43north-org-jobs:90931e02-9834-4834-989d-4a06f29eeb8c",
+    "calspan-careers-calspan-icims-com:2652",
+    "canisius-university-canisiusuniversity-puzzlehr-icims-com:12350",
+    "catholic-health-www-chsbuffalo-org-careers:chs-47768",
+    "catholic-health-www-chsbuffalo-org-careers:chs-48133",
+    "computer-task-group-ctg-careers-ctg-com:17728",
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55040",
+    "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54445",
+    "geico-geico-wd1-myworkdayjobs-com-external:r0065341",
+    "general-mills-careers-generalmills-com-na:10128812",
+    "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm:jr-202521577",
+    "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc:j288339",
+    "independent-health-www-independenthealth-com-about-careers:r0012638",
+    "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-116993",
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36992",
+    "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37002",
+    "kaleida-health-www-kaleidahealth-org-careers:1000-18340",
+    "kaleida-health-www-kaleidahealth-org-careers:1000-26372",
+    "keybank-www-key-com-about-careers-html:r-41450",
+    "keybank-www-key-com-about-careers-html:r-41867",
+    "m-and-t-bank-www-mtb-com-careers:r89984",
+    "m-and-t-bank-www-mtb-com-careers:r90467",
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20601",
+    "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19974",
+    "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5149",
+    "new-york-power-authority-nypa-www-nypa-gov-careers:1416520100",
+    "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:207208",
+    "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:216591",
+    "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:215509",
+    "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:226304",
+    "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:227318",
+    "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:227525",
+    "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:221978",
+    "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst:r10246548",
+    "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-101816",
+    "rich-products-careers-rich-com:1395464800",
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-20963",
+    "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21578",
+    "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr104069",
+    "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0003027",
+    "the-bonadio-group-www-bonadio-com-careers:20260151",
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1439079100",
+    "tops-friendly-markets-www-topsmarkets-com-hiring:1337446400",
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0299283",
+    "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0297364",
+    "west-herr-automotive-group-westherrjobs-com:2440",
+    "west-herr-automotive-group-westherrjobs-com:5300",
+    "western-new-york-school-districts-recruitfront-job-board:84886",
+    "western-new-york-school-districts-recruitfront-job-board:85265",
+    "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007:4659471007"
+  ],
+  "status": "published",
+  "counts": {
+    "sampled": 51,
+    "verified": 49,
+    "unverifiable": 2,
+    "exact": 47,
+    "withError": 2
+  },
+  "errorRate": 0.0408,
+  "errorTypes": [
+    {
+      "type": "closed",
+      "count": 0,
+      "rate": 0
+    },
+    {
+      "type": "title",
+      "count": 0,
+      "rate": 0
+    },
+    {
+      "type": "location",
+      "count": 0,
+      "rate": 0
+    },
+    {
+      "type": "pay-missing",
+      "count": 1,
+      "rate": 0.0204
+    },
+    {
+      "type": "pay-wrong",
+      "count": 0,
+      "rate": 0
+    },
+    {
+      "type": "employment-type",
+      "count": 1,
+      "rate": 0.0204
+    },
+    {
+      "type": "posted-date",
+      "count": 0,
+      "rate": 0
+    },
+    {
+      "type": "description-missing",
+      "count": 0,
+      "rate": 0
+    },
+    {
+      "type": "apply-link",
+      "count": 0,
+      "rate": 0
+    }
+  ],
+  "fieldsChecked": [
+    {
+      "field": "open",
+      "count": 49
+    },
+    {
+      "field": "title",
+      "count": 34
+    },
+    {
+      "field": "location",
+      "count": 34
+    },
+    {
+      "field": "pay",
+      "count": 49
+    },
+    {
+      "field": "employment-type",
+      "count": 33
+    },
+    {
+      "field": "posted-date",
+      "count": 30
+    },
+    {
+      "field": "description",
+      "count": 49
+    },
+    {
+      "field": "apply-link",
+      "count": 49
+    }
+  ],
+  "sources": [
+    {
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "sampled": 2,
+      "verified": 1,
+      "unverifiable": 1,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "calspan-careers-calspan-icims-com",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+      "sampled": 1,
+      "verified": 0,
+      "unverifiable": 1,
+      "withError": 0,
+      "errorRate": null
+    },
+    {
+      "sourceId": "catholic-health-www-chsbuffalo-org-careers",
+      "sampled": 2,
+      "verified": 2,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "computer-task-group-ctg-careers-ctg-com",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "sampled": 2,
+      "verified": 2,
+      "unverifiable": 0,
+      "withError": 1,
+      "errorRate": 0.5
+    },
+    {
+      "sourceId": "geico-geico-wd1-myworkdayjobs-com-external",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "general-mills-careers-generalmills-com-na",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 1,
+      "errorRate": 1
+    },
+    {
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "sampled": 2,
+      "verified": 2,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "kaleida-health-www-kaleidahealth-org-careers",
+      "sampled": 2,
+      "verified": 2,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "sampled": 2,
+      "verified": 2,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "sampled": 2,
+      "verified": 2,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "sampled": 2,
+      "verified": 2,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "new-york-power-authority-nypa-www-nypa-gov-careers",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+      "sampled": 7,
+      "verified": 7,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "rich-products-careers-rich-com",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "sampled": 2,
+      "verified": 2,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "the-bonadio-group-www-bonadio-com-careers",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "sampled": 2,
+      "verified": 2,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "sampled": 2,
+      "verified": 2,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "west-herr-automotive-group-westherrjobs-com",
+      "sampled": 2,
+      "verified": 2,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "western-new-york-school-districts-recruitfront-job-board",
+      "sampled": 2,
+      "verified": 2,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    },
+    {
+      "sourceId": "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007",
+      "sampled": 1,
+      "verified": 1,
+      "unverifiable": 0,
+      "withError": 0,
+      "errorRate": 0
+    }
+  ],
+  "alerts": [
+    {
+      "kind": "source-error-rate",
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "withError": 1,
+      "verified": 2,
+      "errorRate": 0.5
+    },
+    {
+      "kind": "source-error-rate",
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "withError": 1,
+      "verified": 1,
+      "errorRate": 1
+    }
+  ],
+  "examples": [
+    {
+      "type": "pay-missing",
+      "jobId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-116993",
+      "employer": "Ingram Micro",
+      "title": "SMB Account Representative (Inside Sales)",
+      "shown": "no pay shown",
+      "source": "$44,500, $75,600"
+    },
+    {
+      "type": "employment-type",
+      "jobId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54445",
+      "employer": "Delaware North / Patina Group",
+      "title": "1970 Club Server, KeyBank Center",
+      "shown": "seasonal",
+      "source": "part_time"
+    }
+  ],
+  "results": [
+    {
+      "jobId": "43north-jobs-43north-org-jobs:38189",
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "ACV Auctions",
+      "title": "Lead Product Manager, Inspections",
+      "url": "https://jobs.dayforcehcm.com/en-US/acv/CANDIDATEPORTAL/jobs/38189",
+      "verdict": "unverifiable",
+      "reason": "js-only",
+      "detail": "The page serves 0 characters of text and no structured posting."
+    },
+    {
+      "jobId": "43north-jobs-43north-org-jobs:90931e02-9834-4834-989d-4a06f29eeb8c",
+      "sourceId": "43north-jobs-43north-org-jobs",
+      "employer": "E Source",
+      "title": "Data Scientist III, Utility Analytics",
+      "url": "https://jobs.ashbyhq.com/e-source/90931e02-9834-4834-989d-4a06f29eeb8c?utm_source=jobs.43north.org",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "calspan-careers-calspan-icims-com:2652",
+      "sourceId": "calspan-careers-calspan-icims-com",
+      "employer": "Calspan LLC",
+      "title": "Sr. Aircraft Mechanic",
+      "url": "https://careers-calspan.icims.com/jobs/2652/sr.-aircraft-mechanic/job",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "canisius-university-canisiusuniversity-puzzlehr-icims-com:12350",
+      "sourceId": "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+      "employer": "Canisius University",
+      "title": "Facilities Operations Coordinator",
+      "url": "https://canisiusuniversity-puzzlehr.icims.com/jobs/12350/facilities-operations-coordinator/job",
+      "verdict": "unverifiable",
+      "reason": "js-only",
+      "detail": "The page serves 0 characters of text and no structured posting."
+    },
+    {
+      "jobId": "catholic-health-www-chsbuffalo-org-careers:chs-47768",
+      "sourceId": "catholic-health-www-chsbuffalo-org-careers",
+      "employer": "Catholic Health",
+      "title": "Medical Sonographer Registered MSMH LMH",
+      "url": "https://chsblawsonprd-lm01.cloud.infor.com:1444/lmghr/Jobs/form/JobPosting%28CHS%2C47768%2C2%29.JobPostingDisplay?navigation=JobPosting%28CHS%2C47768%2C2%29.JobPostingDisplayNav&csk.JobBoard=EXTERNAL&csk.HROrganization=CHS",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "catholic-health-www-chsbuffalo-org-careers:chs-48133",
+      "sourceId": "catholic-health-www-chsbuffalo-org-careers",
+      "employer": "Catholic Health",
+      "title": "Chaplain Non-Certified MHB N",
+      "url": "https://chsblawsonprd-lm01.cloud.infor.com:1444/lmghr/Jobs/form/JobPosting%28CHS%2C48133%2C2%29.JobPostingDisplay?navigation=JobPosting%28CHS%2C48133%2C2%29.JobPostingDisplayNav&csk.JobBoard=EXTERNAL&csk.HROrganization=CHS",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "computer-task-group-ctg-careers-ctg-com:17728",
+      "sourceId": "computer-task-group-ctg-careers-ctg-com",
+      "employer": "Computer Task Group (CTG)",
+      "title": "Program Manager I",
+      "url": "https://careers.ctg.com/jobs/17728",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:55040",
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "title": "Director of Growth Analytics",
+      "url": "https://careers.delawarenorth.com/job/23932921/director-of-growth-analytics-buffalo-ny/",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs:54445",
+      "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+      "employer": "Delaware North / Patina Group",
+      "title": "1970 Club Server, KeyBank Center",
+      "url": "https://careers.delawarenorth.com/job/23778250/1970-club-server-keybank-center-buffalo-ny/",
+      "verdict": "error",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ],
+      "errors": [
+        {
+          "type": "employment-type",
+          "shown": "seasonal",
+          "source": "part_time"
+        }
+      ]
+    },
+    {
+      "jobId": "geico-geico-wd1-myworkdayjobs-com-external:r0065341",
+      "sourceId": "geico-geico-wd1-myworkdayjobs-com-external",
+      "employer": "GEICO",
+      "title": "Manager, Communications Strategy and Execution for Corporative Initiatives",
+      "url": "https://geico.wd1.myworkdayjobs.com/External/job/Bethesda-MD/Manager--Communications-Strategy-and-Execution-for-Corporative-Initiatives_R0065341-1",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "general-mills-careers-generalmills-com-na:10128812",
+      "sourceId": "general-mills-careers-generalmills-com-na",
+      "employer": "General Mills",
+      "title": "Packing Mechanic – Cereal",
+      "url": "https://genmills.wd1.myworkdayjobs.com/GMI_External_Careers/job/Buffalo-NY/Packing-Mechanic---Cereal_10128812",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm:jr-202521577",
+      "sourceId": "general-motors-tonawanda-and-lockport-generalmotors-wd5-myworkdayjobs-com-careers-gm",
+      "employer": "General Motors (Tonawanda Propulsion and Lockport)",
+      "title": "Manufacturing Group Leader - Maintenance - Tonawanda",
+      "url": "https://generalmotors.wd5.myworkdayjobs.com/Careers_GM/job/Buffalo-New-York-United-States-of-America/Manufacturing-Group-Leader---Maintenance---Tonawanda_JR-202521577",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc:j288339",
+      "sourceId": "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
+      "employer": "Highmark Health / Highmark Inc.",
+      "title": "Summer 2027 Community Affairs (Buffalo, NY) Undergraduate Intern (Open)",
+      "url": "https://highmarkhealth.wd1.myworkdayjobs.com/highmark/job/Buffalo-NY-1-Seneca-St-Ste-3400/Summer-2027-Community-Affairs--Buffalo--NY--Undergraduate-Intern--Open-_J288339",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "independent-health-www-independenthealth-com-about-careers:r0012638",
+      "sourceId": "independent-health-www-independenthealth-com-about-careers",
+      "employer": "Independent Health",
+      "title": "Claims Adjudicator",
+      "url": "https://ih.wd1.myworkdayjobs.com/IHA_Careers/job/Hybrid-Career/Claims-Adjudicator_R0012638",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro:r-116993",
+      "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+      "employer": "Ingram Micro",
+      "title": "SMB Account Representative (Inside Sales)",
+      "url": "https://ingrammicro.wd5.myworkdayjobs.com/IngramMicro/job/NY---Buffalo-HQ/SMB-Account-Representative--Inside-Sales-_R-116993",
+      "verdict": "error",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ],
+      "errors": [
+        {
+          "type": "pay-missing",
+          "shown": "no pay shown",
+          "source": "$44,500, $75,600"
+        }
+      ]
+    },
+    {
+      "jobId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r36992",
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "title": "Manufacturing Team Member II-3rd shift",
+      "url": "https://integer.wd1.myworkdayjobs.com/External/job/Alden-Plant-Alden-NY/Manufacturing-Team-Member-II-3rd-shift_R36992",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx:r37002",
+      "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+      "employer": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "title": "Manufacturing Team Member II-2nd shift",
+      "url": "https://integer.wd1.myworkdayjobs.com/External/job/Alden-Plant-Alden-NY/Manufacturing-Team-Member-II-2nd-shift_R37002",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "kaleida-health-www-kaleidahealth-org-careers:1000-18340",
+      "sourceId": "kaleida-health-www-kaleidahealth-org-careers",
+      "employer": "Kaleida Health",
+      "title": "Physician, General Surgery, OLEAN NY",
+      "url": "https://css-y9x4ku9mqsygapwx-prd.inforcloudsuite.com/hcm/Jobs/form/JobPosting%281000%2C18340%2C1%29.JobPostingDisplay?navigation=JobPosting%281000%2C18340%2C1%29.JobPostingDisplayNav&csk.JobBoard=KH-EXTERNAL&csk.HROrganization=1000",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "kaleida-health-www-kaleidahealth-org-careers:1000-26372",
+      "sourceId": "kaleida-health-www-kaleidahealth-org-careers",
+      "employer": "Kaleida Health",
+      "title": "Financial Specialist",
+      "url": "https://css-y9x4ku9mqsygapwx-prd.inforcloudsuite.com/hcm/Jobs/form/JobPosting%281000%2C26372%2C1%29.JobPostingDisplay?navigation=JobPosting%281000%2C26372%2C1%29.JobPostingDisplayNav&csk.JobBoard=KH-EXTERNAL&csk.HROrganization=1000",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "keybank-www-key-com-about-careers-html:r-41450",
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "title": "Private Client Banker - Grand Island",
+      "url": "https://keybank.wd5.myworkdayjobs.com/External_Career_Site/job/Grand-Island-NY/Private-Client-Banker---Grand-Island_R-41450",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "keybank-www-key-com-about-careers-html:r-41867",
+      "sourceId": "keybank-www-key-com-about-careers-html",
+      "employer": "KeyBank",
+      "title": "Quant Analytics Sr Assoc",
+      "url": "https://keybank.wd5.myworkdayjobs.com/External_Career_Site/job/Brooklyn-OH/Quant-Analytics-Sr-Assoc_R-41867",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "m-and-t-bank-www-mtb-com-careers:r89984",
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "title": "Senior Active Directory Engineer",
+      "url": "https://mtb.wd5.myworkdayjobs.com/MTB/job/Buffalo-NY/Senior-Active-Directory-Engineer_R89984",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "m-and-t-bank-www-mtb-com-careers:r90467",
+      "sourceId": "m-and-t-bank-www-mtb-com-careers",
+      "employer": "M&T Bank",
+      "title": "Teller - Sheridan Evans Branch",
+      "url": "https://mtb.wd5.myworkdayjobs.com/MTB/job/Williamsville-NY/Teller---Sheridan-Evans-Branch_R90467",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20601",
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "title": "Product Engineer",
+      "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/Product-Engineer_R-26-20601",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19974",
+      "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+      "employer": "Moog",
+      "title": "Sr. Quality Technician",
+      "url": "https://moog.wd5.myworkdayjobs.com/MOOG_External_Career_Site/job/Buffalo-NY/Sr-Quality-Technician_R-26-19974",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b:jr5149",
+      "sourceId": "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+      "employer": "NBT Bank (formerly Evans Bank)",
+      "title": "Retail Channel Specialist",
+      "url": "https://nbtbancorp.wd12.myworkdayjobs.com/NBT-B/job/Portland-Maine/Retail-Channel-Specialist_JR5149",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "new-york-power-authority-nypa-www-nypa-gov-careers:1416520100",
+      "sourceId": "new-york-power-authority-nypa-www-nypa-gov-careers",
+      "employer": "New York Power Authority (NYPA)",
+      "title": "Journeyperson Mechanic (welder specialty)",
+      "url": "https://careers.nypa.gov/job/Lewiston-Journeyperson-Mechanic-%28welder-specialty%29-NY-14092/1416520100/",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:207208",
+      "sourceId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+      "employer": "NYS Department of Transportation",
+      "title": "Service and Repair Mechanic (Motor Equipment) Region 4- Orleans County",
+      "url": "https://statejobs.ny.gov/public/vacancyDetailsView.cfm?id=207208",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:216591",
+      "sourceId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+      "employer": "NYS Office for People With Developmental Disabilities",
+      "title": "Medical Specialist 2",
+      "url": "https://statejobs.ny.gov/public/vacancyDetailsView.cfm?id=216591",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:215509",
+      "sourceId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+      "employer": "NYS Office of Addiction Services and Supports",
+      "title": "Peer Specialist (Hourly) (Stutzman ATC)",
+      "url": "https://statejobs.ny.gov/public/vacancyDetailsView.cfm?id=215509",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:226304",
+      "sourceId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+      "employer": "NYS Office of Temporary and Disability Assistance",
+      "title": "Hearing Officer or Assistant Attorney 1 or 2 or Assistant Hearing Officer (NY HELPS)",
+      "url": "https://statejobs.ny.gov/public/vacancyDetailsView.cfm?id=226304",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:227318",
+      "sourceId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+      "employer": "NYS Office of the Attorney General",
+      "title": "Attorney: Represent New York State in Court of Claims (3919)",
+      "url": "https://statejobs.ny.gov/public/vacancyDetailsView.cfm?id=227318",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:227525",
+      "sourceId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+      "employer": "NYS Department of Corrections and Community Supervision",
+      "title": "Clinical Physician 2",
+      "url": "https://statejobs.ny.gov/public/vacancyDetailsView.cfm?id=227525",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm:221978",
+      "sourceId": "new-york-state-civil-service-employers-region-5-statejobs-ny-gov-employees-vacancytable-cfm",
+      "employer": "NYS Office of General Services",
+      "title": "Assistant Engineer (Mechanical) - VID 221978",
+      "url": "https://statejobs.ny.gov/public/vacancyDetailsView.cfm?id=221978",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst:r10246548",
+      "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+      "employer": "Northrop Grumman (Amherst)",
+      "title": "Principal Program Planning and Scheduling Analyst",
+      "url": "https://ngc.wd1.myworkdayjobs.com/Northrop_Grumman_External_Site/job/United-States-New-York-Buffalo/Principal-Program-Planning-and-Scheduling-Analyst_R10246548",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers:r-101816",
+      "sourceId": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
+      "employer": "Northwest Bank",
+      "title": "Senior Contact Center Specialist",
+      "url": "https://northwest.wd1.myworkdayjobs.com/Northwest_Careers/job/Buffalo-NY/Senior-Contact-Center-Specialist_R-101816",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "rich-products-careers-rich-com:1395464800",
+      "sourceId": "rich-products-careers-rich-com",
+      "employer": "Rich Products",
+      "title": "Logistics Analyst",
+      "url": "https://careers.rich.com/job/Buffalo-Logistics-Analyst-NY-14213/1395464800/",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-20963",
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "title": "Senior Human Resources Information Systems Analyst (Temporary Non-Benefited)",
+      "url": "https://roswellpark.wd5.myworkdayjobs.com/ExternalCareers/job/Research-Studies-Center-RSC/Senior-Human-Resources-Information-Systems-Analyst_R-20963",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers:r-21578",
+      "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+      "employer": "Roswell Park Comprehensive Cancer Center",
+      "title": "Senior Medical Biller - Denials",
+      "url": "https://roswellpark.wd5.myworkdayjobs.com/ExternalCareers/job/901-Washington/Senior-Medical-Biller---Denials_R-21578-1",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities:jr104069",
+      "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+      "employer": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "title": "Cage Cashier - PT",
+      "url": "https://senecacasinos.wd12.myworkdayjobs.com/SGC/job/Buffalo-NY/Cage-Cashier---PT_JR104069",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities:j0003027",
+      "sourceId": "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities",
+      "employer": "SUNY Erie Community College",
+      "title": "Instructor - Nursing",
+      "url": "https://ecc.wd5.myworkdayjobs.com/CareerOpportunities/job/North-Campus---Williamsville/Instructor---Nursing_J0003027",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "the-bonadio-group-www-bonadio-com-careers:20260151",
+      "sourceId": "the-bonadio-group-www-bonadio-com-careers",
+      "employer": "The Bonadio Group",
+      "title": "Senior Accountant, Outsource Accounting and Finance",
+      "url": "https://bonadio.wd503.myworkdayjobs.com/Bonadio_Careers/job/East-Aurora-NY/Senior-Accountant--Outsource-Accounting-and-Finance_20260151",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "tops-friendly-markets-www-topsmarkets-com-hiring:1439079100",
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "title": "Full-Time Bakery Manager Store #76",
+      "url": "https://careers.northeastgrocery.com/Tops/job/Buffalo-Full-Time-Bakery-Manager-Store-76-NY-14210/1439079100/",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "employment-type", "pay", "description"]
+    },
+    {
+      "jobId": "tops-friendly-markets-www-topsmarkets-com-hiring:1337446400",
+      "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+      "employer": "Tops Friendly Markets",
+      "title": "Maintenance Class III 3rd Shift",
+      "url": "https://careers.northeastgrocery.com/Tops/job/Lancaster-Maintenance-Class-III-3rd-Shift-NY-14086/1337446400/",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0299283",
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "title": "Stocking",
+      "url": "https://wegmans.wd1.myworkdayjobs.com/Wegmans/job/Losson-Road/Stocking_R0299283",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs:r0297364",
+      "sourceId": "wegmans-food-markets-jobs-wegmans-com-en-buffalo-jobs",
+      "employer": "Wegmans Food Markets",
+      "title": "Deli Trainee",
+      "url": "https://wegmans.wd1.myworkdayjobs.com/Wegmans/job/West-Seneca/Deli-Team-Member_R0297364",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "west-herr-automotive-group-westherrjobs-com:2440",
+      "sourceId": "west-herr-automotive-group-westherrjobs-com",
+      "employer": "West Herr Automotive Group",
+      "title": "Title and Billing Clerk",
+      "url": "https://westherrjobs.com/position/title-and-billing-clerk/",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "west-herr-automotive-group-westherrjobs-com:5300",
+      "sourceId": "west-herr-automotive-group-westherrjobs-com",
+      "employer": "West Herr Automotive Group",
+      "title": "Assistant Controller",
+      "url": "https://westherrjobs.com/position/assistant-controller/",
+      "verdict": "exact",
+      "checked": ["open", "apply-link", "pay", "description"]
+    },
+    {
+      "jobId": "western-new-york-school-districts-recruitfront-job-board:84886",
+      "sourceId": "western-new-york-school-districts-recruitfront-job-board",
+      "employer": "Amherst Schools",
+      "title": "SPECIAL ED TEACHER AIDE & LUNCH MONITOR SUBSTITUTE-ACCEPTED CONTINUOUSLY",
+      "url": "https://amherstschools.recruitfront.com/JobPosting?JID=84886",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "western-new-york-school-districts-recruitfront-job-board:85265",
+      "sourceId": "western-new-york-school-districts-recruitfront-job-board",
+      "employer": "Erie 1 BOCES",
+      "title": "Substitute Teachers, Special Education",
+      "url": "https://e1boces.recruitfront.com/JobPosting?JID=85265",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    },
+    {
+      "jobId": "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007:4659471007",
+      "sourceId": "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007",
+      "employer": "WGRZ-TV / TEGNA",
+      "title": "Broadcast Director",
+      "url": "https://boards.greenhouse.io/tegnainc/jobs/4659471007?gh_jid=4659471007",
+      "verdict": "exact",
+      "checked": [
+        "open",
+        "apply-link",
+        "title",
+        "location",
+        "employment-type",
+        "posted-date",
+        "pay",
+        "description"
+      ]
+    }
+  ]
+}
