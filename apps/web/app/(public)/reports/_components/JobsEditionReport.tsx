@@ -120,7 +120,7 @@ function StatGrid({ edition }: { edition: JobsEdition }) {
     [edition.openings.toLocaleString("en-US"), "current openings"],
     [edition.employerCount, "employers"],
     [edition.sourceCount, "sources checked"],
-    [share(edition.pay.listed, edition.openings), "with published pay"],
+    [share(edition.pay.listed, edition.openings), "with pay in our data"],
   ] as const;
   return (
     <section
@@ -171,7 +171,72 @@ function ShareList({
   );
 }
 
-export function JobsEditionReport({ edition }: { edition: JobsEdition }) {
+function EditionScope({
+  edition,
+  notComparableWith,
+}: {
+  edition: JobsEdition;
+  notComparableWith?: JobsEdition | undefined;
+}) {
+  const excluded = edition.excludedSources ?? [];
+  if (excluded.length === 0 && !notComparableWith) {
+    return null;
+  }
+  const excludedTotal = excluded.reduce((sum, row) => sum + row.openings, 0);
+  const excludedNames = excluded.map(
+    (row) => `${row.openings} from ${row.organization}`,
+  );
+  return (
+    <section
+      className="mt-10 max-w-[72ch] space-y-4 border-l-4 border-[var(--bp-border-strong)] bg-[var(--bp-field-secondary)] px-5 py-4 text-[14px] leading-6 text-[var(--bp-text)]"
+      aria-label="Scope of this edition"
+    >
+      {notComparableWith ? (
+        <p>
+          <strong>
+            Not comparable with the {notComparableWith.monthLabel} edition.
+          </strong>{" "}
+          That edition counted{" "}
+          {notComparableWith.openings.toLocaleString("en-US")} openings from{" "}
+          {notComparableWith.sourceCount} sources; this one counts{" "}
+          {edition.openings.toLocaleString("en-US")} from {edition.sourceCount}.
+          The two editions read different sets of sources, so differences
+          between their figures reflect what we collected, not a change in
+          regional hiring.
+        </p>
+      ) : null}
+      {excluded.length > 0 ? (
+        <p>
+          <strong>
+            {excludedTotal.toLocaleString("en-US")} openings left out.
+          </strong>{" "}
+          The snapshot also held {listPhrase(excludedNames)}. Those job
+          boards&rsquo; robots.txt files disallow the pages we read, so we
+          stopped reading them on {formatDay(excluded[0]!.pausedOn)} and took
+          down what they had published. This edition leaves them out, and every
+          figure on this page and in the CSV excludes them. The same
+          employers&rsquo; openings from other sources stay in.
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+function listPhrase(items: readonly string[]): string {
+  if (items.length <= 2) {
+    return items.join(" and ");
+  }
+  return `${items.slice(0, -1).join(", ")}, and ${items.at(-1)}`;
+}
+
+export function JobsEditionReport({
+  edition,
+  notComparableWith,
+}: {
+  edition: JobsEdition;
+  /** An earlier edition whose figures must not be read as a trend. */
+  notComparableWith?: JobsEdition;
+}) {
   const url = reportUrl(edition);
   const [first, second] = edition.employers;
   const leadingPair = (first?.count ?? 0) + (second?.count ?? 0);
@@ -251,6 +316,8 @@ export function JobsEditionReport({ edition }: { edition: JobsEdition }) {
 
       <StatGrid edition={edition} />
 
+      <EditionScope edition={edition} notComparableWith={notComparableWith} />
+
       <div className="mt-14 max-w-[72ch] space-y-14 text-[15px] leading-7 text-[var(--bp-text-muted)]">
         <section>
           <h2 className="text-[26px] font-medium text-foreground">
@@ -315,14 +382,19 @@ export function JobsEditionReport({ edition }: { edition: JobsEdition }) {
           <p className="mt-4">
             {edition.pay.listed} listings (
             {share(edition.pay.listed, edition.openings)}) published pay.
+            {edition.pay.sources !== undefined &&
+            edition.pay.sources < edition.sourceCount
+              ? ` All of them came from ${edition.pay.sources} of the ${edition.sourceCount} sources; postings from the other sources were collected without pay, so this share reflects what we collected, not how many employers state pay.`
+              : null}
             {salaried.count > 0
               ? ` Across ${salaried.count} salaried ranges, the median low end was ${dollars(salaried.medianLow)} and the median high end was ${dollars(salaried.medianHigh)} a year.`
               : null}
             {hourly.count > 0
               ? ` Across ${hourly.count} hourly ranges, the medians were ${dollars(hourly.medianLow, true)} and ${dollars(hourly.medianHigh, true)} an hour.`
               : null}{" "}
-            These describe the listings that chose to publish pay, not wages
-            across the region.
+            Pay counts only ranges the employer stated; ranges a job board
+            estimated are left out. These describe the listings that chose to
+            publish pay, not wages across the region.
           </p>
         </section>
 
