@@ -60,6 +60,204 @@
           "count": 0,
           "rate": 0
         }
+      ],
+      "sources": [
+        {
+          "sourceId": "43north-jobs-43north-org-jobs",
+          "sampled": 7,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "canisius-university-canisiusuniversity-puzzlehr-icims-com",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "computer-task-group-ctg-careers-ctg-com",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
+          "sampled": 2,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "erie-county-medical-center-ecmc-www-ecmc-edu-careers",
+          "sampled": 2,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "general-mills-careers-generalmills-com-na",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "independent-health-www-independenthealth-com-about-careers",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "ingram-micro-ingrammicro-wd5-myworkdayjobs-com-ingrammicro",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "integer-holdings-greatbatch-clarence-alden-www-integer-net-company-careers-default-aspx",
+          "sampled": 2,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "keybank-www-key-com-about-careers-html",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "m-and-t-bank-www-mtb-com-careers",
+          "sampled": 2,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "moog-www-moog-com-content-sites-global-en-careers-html",
+          "sampled": 2,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "nbt-bank-evans-bank-nbtbancorp-wd12-myworkdayjobs-com-nbt-b",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "new-york-power-authority-nypa-www-nypa-gov-careers",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "northrop-grumman-amherst-www-northropgrumman-com-careers-amherst",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "northwest-bank-northwest-wd1-myworkdayjobs-com-northwest-careers",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "people-inc-www-people-inc-org-careers",
+          "sampled": 2,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "rich-products-careers-rich-com",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "roswell-park-comprehensive-cancer-center-roswellpark-wd5-myworkdayjobs-com-externalcareers",
+          "sampled": 2,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "suny-buffalo-state-university-jobs-buffalostate-edu-postings-search",
+          "sampled": 2,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "suny-erie-community-college-ecc-wd5-myworkdayjobs-com-careeropportunities",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "the-bonadio-group-www-bonadio-com-careers",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "tops-friendly-markets-www-topsmarkets-com-hiring",
+          "sampled": 2,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "university-at-buffalo-www-ubjobs-buffalo-edu-postings-search",
+          "sampled": 2,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "west-herr-automotive-group-westherrjobs-com",
+          "sampled": 2,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        },
+        {
+          "sourceId": "wgrz-tv-tegna-job-boards-greenhouse-io-tegnainc-jobs-4761903007",
+          "sampled": 1,
+          "verified": null,
+          "withError": null,
+          "errorRate": null
+        }
       ]
     }
   ]

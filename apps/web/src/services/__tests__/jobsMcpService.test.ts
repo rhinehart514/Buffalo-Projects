@@ -144,6 +144,11 @@ describe("jobs MCP output contract", () => {
     const sources = listPublishedJobSources(searchOptions);
     expect(sources.sources).toHaveLength(1);
     expect(listJobSourcesMcpOutputSchema.safeParse(sources).success).toBe(true);
+    // Each source carries its scorecard row; a fixture source no audit sampled says so.
+    expect(sources.sources[0]?.quality).toMatchObject({
+      postings: FIXTURE_SNAPSHOT.jobs.length,
+      audit: { status: "not-yet-audited" },
+    });
   });
 
   it("returns a valid empty result when a snapshot has no matching jobs", async () => {

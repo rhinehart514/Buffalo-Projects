@@ -36,6 +36,9 @@ import {
   type JobSort,
 } from "@/jobs/searchHelpers";
 import { matchesWords } from "@/lib/wordMatch";
+import { JOBS_ACCURACY_HISTORY } from "@/reports/editions";
+import { buildSourceScorecard } from "@/reports/sourceScorecard";
+import { publishedSourceScorecard } from "@/reports/sourceScorecardLive";
 
 export const JOB_SEARCH_DEFAULT_LIMIT = 20;
 export const JOB_SEARCH_MAX_LIMIT = 50;
@@ -263,6 +266,15 @@ export function listPublishedJobSources(
   options: { snapshot?: PublishedJobsSnapshot } = {},
 ) {
   const snapshot = options.snapshot ?? PUBLISHED_JOBS_SNAPSHOT;
+  const scorecard = options.snapshot
+    ? buildSourceScorecard(options.snapshot, JOBS_ACCURACY_HISTORY)
+    : publishedSourceScorecard();
+  const quality = new Map(
+    scorecard.sources.map(({ sourceId, postings, stated, audit }) => [
+      sourceId,
+      { postings, stated, audit },
+    ]),
+  );
   return {
     checkedAt: snapshot.generatedAt,
     coverage: snapshot.coverage,
@@ -274,6 +286,7 @@ export function listPublishedJobSources(
       lastSuccessfulAt: run.lastSuccessfulAt,
       publishedPostingCount: run.published,
       reason: run.reason,
+      quality: quality.get(run.sourceId) ?? null,
     })),
   };
 }

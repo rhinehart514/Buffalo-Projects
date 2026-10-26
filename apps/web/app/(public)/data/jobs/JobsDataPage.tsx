@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { SourceQualityTable } from "./SourceQualityTable";
+
 import { formatPay } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { Sector } from "@/jobs/schema";
@@ -15,6 +17,7 @@ import {
   type PreviewRow,
 } from "@/reports/openJobsData";
 import type { PublishedReport } from "@/reports/published";
+import type { SourceScorecard } from "@/reports/sourceScorecard";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -324,6 +327,16 @@ function Notes({
           </Link>
         </li>
         <li>Employers who ask to be left out are removed from every file.</li>
+        <li>
+          When we fix something already published, we date it in the{" "}
+          <Link
+            className="underline underline-offset-4"
+            href="/methodology/jobs-and-events#corrections"
+          >
+            corrections log
+          </Link>
+          .
+        </li>
       </ul>
       <p className={`mt-4 ${prose}`}>
         Full rules:{" "}
@@ -486,11 +499,13 @@ export function JobsDataPage({
   preview,
   reports,
   accuracy,
+  scorecard,
 }: {
   summary: OpenJobsSummary;
   preview: readonly PreviewRow[];
   reports: readonly PublishedReport[];
   accuracy: JobsAccuracyWeek | null;
+  scorecard: SourceScorecard;
 }) {
   const { live, history } = summary;
   return (
@@ -538,6 +553,7 @@ export function JobsDataPage({
               columns={JOB_HISTORY_COLUMNS}
             />
           </section>
+          <SourceQualityTable scorecard={scorecard} />
           <Notes summary={summary} accuracy={accuracy} />
         </div>
       </div>

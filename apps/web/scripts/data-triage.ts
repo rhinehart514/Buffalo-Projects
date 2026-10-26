@@ -62,6 +62,7 @@ async function main(): Promise<void> {
       .sort()
       .at(-1) ?? new Date().toISOString();
   const validationErrors = jobs?.validationErrors ?? [];
+  const completenessDrift = jobs?.completenessDrift ?? [];
 
   atomicWrite(
     join(artifacts, "data-triage.md"),
@@ -69,13 +70,16 @@ async function main(): Promise<void> {
       generatedAt,
       entries,
       validationErrors,
+      completenessDrift,
       jevConfigured,
     }),
   );
   atomicJsonWrite(join(artifacts, "data-triage.json"), {
     generatedAt,
-    attentionCount: entries.length + validationErrors.length,
+    attentionCount:
+      entries.length + validationErrors.length + completenessDrift.length,
     entries,
+    completenessDrift,
   });
   for (const entry of entries) {
     console.log(
@@ -83,7 +87,7 @@ async function main(): Promise<void> {
     );
   }
   console.log(
-    `${entries.length} sources, ${validationErrors.length} validation errors -> artifacts/data-triage.md (Jev calls ${stats.calls}, cache hits ${stats.cacheHits}, tokens ${stats.inputTokens}/${stats.outputTokens})`,
+    `${entries.length} sources, ${validationErrors.length} validation errors, ${completenessDrift.length} completeness drops -> artifacts/data-triage.md (Jev calls ${stats.calls}, cache hits ${stats.cacheHits}, tokens ${stats.inputTokens}/${stats.outputTokens})`,
   );
 }
 

@@ -425,6 +425,21 @@ export function sourceIssueBodies(
 
 // ━━━ History ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+/**
+ * One source's part of a week's sample. The manual baseline recorded totals
+ * only, so its sources carry how many jobs were sampled and null results.
+ */
+export const JobsAccuracyWeekSourceSchema = z.strictObject({
+  sourceId: z.string(),
+  sampled: CountSchema,
+  verified: CountSchema.nullable(),
+  withError: CountSchema.nullable(),
+  errorRate: RateSchema,
+});
+export type JobsAccuracyWeekSource = z.infer<
+  typeof JobsAccuracyWeekSourceSchema
+>;
+
 export const JobsAccuracyWeekSchema = z.strictObject({
   week: z.string(),
   checkedOn: z.iso.date(),
@@ -433,6 +448,7 @@ export const JobsAccuracyWeekSchema = z.strictObject({
   counts: CountsSchema,
   errorRate: RateSchema,
   errorTypes: z.array(ErrorTypeTotalSchema),
+  sources: z.array(JobsAccuracyWeekSourceSchema),
 });
 export type JobsAccuracyWeek = z.infer<typeof JobsAccuracyWeekSchema>;
 
@@ -442,6 +458,38 @@ export const JobsAccuracyHistorySchema = z.strictObject({
   weeks: z.array(JobsAccuracyWeekSchema),
 });
 export type JobsAccuracyHistory = z.infer<typeof JobsAccuracyHistorySchema>;
+
+/** A sampled job id is `${sourceId}:${externalId}`; source ids have no colon. */
+function sampledSourceId(jobId: string): string {
+  const colon = jobId.indexOf(":");
+  return colon === -1 ? jobId : jobId.slice(0, colon);
+}
+
+function weekSources(report: JobsAccuracyReport): JobsAccuracyWeekSource[] {
+  if (report.method === "automated") {
+    return report.sources.map((source) => ({
+      sourceId: source.sourceId,
+      sampled: source.sampled,
+      verified: source.verified,
+      withError: source.withError,
+      errorRate: source.errorRate,
+    }));
+  }
+  const sampled = new Map<string, number>();
+  for (const jobId of report.sampleIds) {
+    const sourceId = sampledSourceId(jobId);
+    sampled.set(sourceId, (sampled.get(sourceId) ?? 0) + 1);
+  }
+  return [...sampled]
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([sourceId, count]) => ({
+      sourceId,
+      sampled: count,
+      verified: null,
+      withError: null,
+      errorRate: null,
+    }));
+}
 
 export function accuracyHistory(
   reports: readonly JobsAccuracyReport[],
@@ -458,6 +506,7 @@ export function accuracyHistory(
         counts: report.counts,
         errorRate: report.errorRate,
         errorTypes: report.errorTypes,
+        sources: weekSources(report),
       })),
   };
 }

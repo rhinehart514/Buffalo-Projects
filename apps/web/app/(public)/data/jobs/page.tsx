@@ -19,6 +19,7 @@ import {
 } from "@/reports/openJobsData";
 import { liveOpenJobs, liveOpenJobsSummary } from "@/reports/openJobsDataLive";
 import { PUBLISHED_REPORTS } from "@/reports/published";
+import { publishedSourceScorecard } from "@/reports/sourceScorecardLive";
 
 /** Rebuilt with each deploy; the daily refresh deploys new data. */
 export const dynamic = "force-static";
@@ -119,6 +120,7 @@ export default function Page() {
         preview={previewRows(liveOpenJobs(), 10)}
         reports={PUBLISHED_REPORTS}
         accuracy={latestPublishedWeek(JOBS_ACCURACY_HISTORY)}
+        scorecard={publishedSourceScorecard()}
       />
     </>
   );
