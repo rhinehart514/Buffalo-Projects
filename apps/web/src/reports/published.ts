@@ -14,6 +14,14 @@ export interface PublishedReport {
 
 export const PUBLISHED_REPORTS: readonly PublishedReport[] = [
   {
+    path: "/reports/buffalo-jobs-september-2026",
+    title: "Buffalo and WNY jobs snapshot, September 2026",
+    publishedOn: "2026-10-26",
+    summary:
+      "Current openings across Buffalo and Western New York employers at the end of September: employer concentration, sectors, listing age, and published pay.",
+    csvPath: "/reports/buffalo-jobs-september-2026.csv",
+  },
+  {
     path: "/reports/tech-hiring-pulse/2026-09",
     title: "WNY Tech Hiring Pulse, September 2026 baseline",
     publishedOn: "2026-10-11",

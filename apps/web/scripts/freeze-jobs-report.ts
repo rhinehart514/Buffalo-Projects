@@ -10,6 +10,8 @@
  * corrections every edition carries: opted-out employers are left out, and
  * pay that may have been a Consider estimate is kept only when the working-tree
  * job history read the same range after the fix (`correctEditionSnapshot`).
+ * Sources paused on or before the published day are left out and listed in
+ * the edition (`withoutPausedSources`).
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -23,6 +25,7 @@ import {
   correctEditionSnapshot,
   EditionSnapshotSchema,
   jobsEditionCsv,
+  withoutPausedSources,
 } from "../src/reports/jobsEdition";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -63,7 +66,7 @@ const verified = JobHistorySchema.parse(
     readFileSync(join(appRoot, "src", "data", "job-history.json"), "utf8"),
   ),
 );
-const snapshot = correctEditionSnapshot(
+const corrected = correctEditionSnapshot(
   EditionSnapshotSchema.parse(
     JSON.parse(
       execFileSync("git", ["show", `${sourceCommit}:${SNAPSHOT_PATH}`], {
@@ -75,6 +78,10 @@ const snapshot = correctEditionSnapshot(
   ),
   verified,
 );
+const { snapshot, excludedSources } = withoutPausedSources(
+  corrected,
+  publishedOn,
+);
 
 const report = buildJobsEdition(snapshot, {
   edition,
@@ -83,6 +90,7 @@ const report = buildJobsEdition(snapshot, {
   publishedOn,
   rebuiltOn: new Date().toISOString().slice(0, 10),
   sourceCommit,
+  excludedSources,
 });
 
 atomicJsonWrite(

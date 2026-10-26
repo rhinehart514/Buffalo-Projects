@@ -5,6 +5,7 @@ import { jobKey } from "@/changes/jobs";
 import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
 import { mayCarryEstimatedPay, samePay } from "@/jobs/estimatedPay";
 import { countsInWnyLaborMarket } from "@/jobs/jobScope";
+import { PAUSED_SOURCES } from "@/jobs/pausedSources";
 import {
   EmploymentTypeSchema,
   SectorSchema,
@@ -67,6 +68,13 @@ export const EditionSnapshotSchema = z.object({
 export type EditionSnapshot = z.infer<typeof EditionSnapshotSchema>;
 
 const CountSchema = z.object({ key: z.string(), count: z.number().int() });
+const ExcludedSourceSchema = z.object({
+  organization: z.string(),
+  pausedOn: z.string(),
+  openings: z.number().int(),
+});
+export type ExcludedSource = z.infer<typeof ExcludedSourceSchema>;
+
 const PayRangeSchema = z.object({
   count: z.number().int(),
   medianLow: z.number().nullable(),
@@ -87,6 +95,12 @@ export const JobsEditionSchema = z.object({
   employerCount: z.number().int(),
   sourceCount: z.number().int(),
   carriedForward: z.number().int(),
+  /**
+   * Sources left out because we stopped reading them before the edition was
+   * published (`withoutPausedSources`), with the openings they would have
+   * added. Absent on editions published before any source was paused.
+   */
+  excludedSources: z.array(ExcludedSourceSchema).optional(),
   employers: z.array(CountSchema),
   sectors: z.array(CountSchema),
   sourceTiers: z.array(CountSchema),
@@ -100,6 +114,8 @@ export const JobsEditionSchema = z.object({
   }),
   pay: z.object({
     listed: z.number().int(),
+    /** Sources that supplied the listed pay. Absent on older editions. */
+    sources: z.number().int().optional(),
     salaried: PayRangeSchema,
     hourly: PayRangeSchema,
   }),
@@ -113,6 +129,7 @@ export interface JobsEditionIdentity {
   publishedOn: string;
   rebuiltOn: string;
   sourceCommit: string;
+  excludedSources?: ExcludedSource[];
 }
 
 function employerName(job: EditionJob): string {
@@ -172,6 +189,49 @@ export function correctEditionSnapshot(
         );
       return confirmed ? job : { ...job, compensation: null };
     }),
+  };
+}
+
+/**
+ * Drops postings from sources paused on or before `publishedOn`
+ * (`PAUSED_SOURCES`, e.g. a robots.txt that disallows us). The site takes
+ * those postings down, so an edition published after the pause leaves them
+ * out too, even when its snapshot predates the pause. Editions published
+ * earlier keep them, so rerunning an old edition reproduces it.
+ */
+export function withoutPausedSources(
+  snapshot: EditionSnapshot,
+  publishedOn: string,
+): { snapshot: EditionSnapshot; excludedSources: ExcludedSource[] } {
+  const paused = new Map(
+    PAUSED_SOURCES.filter((source) => source.pausedOn <= publishedOn).map(
+      (source) => [source.sourceId, source.pausedOn],
+    ),
+  );
+  const excluded = new Map<string, ExcludedSource>();
+  for (const job of snapshot.jobs) {
+    const pausedOn = paused.get(job.sourceId);
+    if (pausedOn === undefined || !isEditionOpening(job)) {
+      continue;
+    }
+    const entry = excluded.get(job.sourceId) ?? {
+      organization: employerName(job),
+      pausedOn,
+      openings: 0,
+    };
+    entry.openings += 1;
+    excluded.set(job.sourceId, entry);
+  }
+  return {
+    snapshot: {
+      ...snapshot,
+      jobs: snapshot.jobs.filter((job) => !paused.has(job.sourceId)),
+    },
+    excludedSources: [...excluded.values()].sort(
+      (left, right) =>
+        right.openings - left.openings ||
+        left.organization.localeCompare(right.organization),
+    ),
   };
 }
 
@@ -291,6 +351,9 @@ export function buildJobsEdition(
     listingAge: listingAge(jobs),
     pay: {
       listed: jobs.filter((job) => job.compensation).length,
+      sources: new Set(
+        jobs.filter((job) => job.compensation).map((job) => job.sourceId),
+      ).size,
       salaried: payRange(jobs, "year"),
       hourly: payRange(jobs, "hour"),
     },

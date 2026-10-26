@@ -33,6 +33,7 @@ Do not infer dates, schedules, selection criteria, room sizes, attendance, opera
 - [Events MCP server](${SITE_URL}/api/events/mcp): Read-only MCP tools search_events, get_event, and list_event_sources.
 - [Jobs and events publishing methodology](${SITE_URL}/methodology/jobs-and-events): How sources are collected, checked, and credited.
 - [Buffalo Jobs Data](${SITE_URL}/data/jobs): Open data (CC BY 4.0), updated daily: today's jobs as CSV, every posting since August 10, 2026 with listed and removed dates, and the jobs API.
+- [September 2026 Buffalo and WNY jobs report](${SITE_URL}/reports/buffalo-jobs-september-2026): Newest monthly jobs report with a downloadable CSV.
 - [August 2026 Buffalo and WNY jobs report](${SITE_URL}/reports/buffalo-jobs-august-2026): Monthly jobs report with a downloadable CSV.
 
 ## Organizations

@@ -103,6 +103,7 @@ const publicSurfaces = [
   "/organizations",
   "/organizations/add",
   "/reports/buffalo-jobs-august-2026",
+  "/reports/buffalo-jobs-september-2026",
   "/signin",
   "/signup",
   "/spaces",
@@ -140,9 +141,7 @@ const detailPatterns = [
 for (const { name, index, pattern } of detailPatterns) {
   test(`a11y: ${name}`, async ({ page, request }) => {
     const body = await (await request.get(index)).text();
-    const path = [
-      ...body.matchAll(/<loc>([^<]+)<\/loc>|href="(\/[^"]+)"/g),
-    ]
+    const path = [...body.matchAll(/<loc>([^<]+)<\/loc>|href="(\/[^"]+)"/g)]
       .map(([, loc, href]) => (loc ? new URL(loc).pathname : href!))
       .find((candidate) => pattern.test(candidate));
     expect(path, `${index} lists a ${name}`).toBeDefined();
