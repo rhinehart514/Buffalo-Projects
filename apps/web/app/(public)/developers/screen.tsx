@@ -4,7 +4,21 @@ import type { ReactNode } from "react";
 import cliPackage from "../../../../cli/package.json";
 import mcpPackage from "../../../../mcp/package.json";
 
-import { PublicDeveloperTools } from "./PublicDeveloperTools";
+import {
+  CLAUDE_CODE_COMMANDS,
+  EVENTS_MCP_URL,
+  GENERIC_MCP_CONFIG,
+  JOBS_CURL,
+  JOBS_MCP_URL,
+  JOBS_NEXT_PAGE_CURL,
+  JOBS_PARAMETERS,
+  MCP_CURL,
+  PUBLIC_MCP_URL,
+  SAMPLE_RESPONSE,
+  SURFACES,
+} from "./content";
+import { Code, CodeBlock, DocSection, inlineLink, prose } from "./parts";
+import { ReportListing } from "./ReportListing";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { Surface } from "@/components/ui/Surface";
@@ -31,28 +45,13 @@ const mcpConfig = `{
 const jsonTwin = `GET /b/{handle}/json
 Accept: application/json`;
 
-function CodeBlock({ children }: { children: string }) {
-  return (
-    <Surface
-      as="pre"
-      variant="panel"
-      radius="lg"
-      padding="lg"
-      tabIndex={0}
-      className="overflow-x-auto whitespace-pre-wrap break-words font-sans text-[12.5px] leading-[1.65] text-foreground-secondary"
-    >
-      {children}
-    </Surface>
-  );
-}
-
 function PackageLink({ name }: { name: string }) {
   return (
     <a
       href={`https://www.npmjs.com/package/${name}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="font-sans text-[13px] text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+      className={`font-sans text-[13px] ${inlineLink}`}
     >
       {name} on npm
     </a>
@@ -76,47 +75,412 @@ function ContractItem({
   );
 }
 
-export function DevelopersScreen() {
+function SetupStep({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="bg-background text-foreground">
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-[1040px] px-6 pb-14 pt-20 md:px-10 md:pb-16 md:pt-28">
-          <p className="eyebrow">Developers</p>
-          <h1 className="mt-6 max-w-[14ch] text-balance text-[44px] font-semibold leading-[1.02] tracking-normal sm:text-[64px] md:text-[76px]">
-            Build with Buffalo Projects.
-          </h1>
-          <p className="mt-7 max-w-[64ch] text-[16px] leading-[1.65] text-foreground-secondary md:text-[18px]">
-            Use public Jobs data in your own work, inspect the source, or
-            connect an existing account through the CLI and MCP adapters.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <ButtonLink render={<Link href="/" />} size="lg">
-              Explore Buffalo Projects
-            </ButtonLink>
-            <ButtonLink
-              render={<Link href="/app/settings" />}
-              size="lg"
-              variant="secondary"
-            >
-              Open account settings
-            </ButtonLink>
-          </div>
+    <article className="min-w-0">
+      <h3 className="text-[16px] font-semibold text-foreground">{title}</h3>
+      <div className="mt-3 space-y-3 text-[14px] leading-[1.6] text-foreground-secondary">
+        {children}
+      </div>
+    </article>
+  );
+}
+
+function Limit({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <li className="border-t border-border py-5 first:border-t-0 first:pt-0">
+      <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
+      <div className="mt-2 max-w-[70ch] text-[14px] leading-[1.65] text-foreground-secondary">
+        {children}
+      </div>
+    </li>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="border-b border-border">
+      <div className="mx-auto max-w-[1040px] px-6 pb-14 pt-20 md:px-10 md:pb-16 md:pt-28">
+        <p className="eyebrow">Developers</p>
+        <h1 className="mt-6 max-w-[16ch] text-balance text-[44px] font-semibold leading-[1.02] tracking-normal sm:text-[64px] md:text-[72px]">
+          Build with Buffalo jobs and events.
+        </h1>
+        <p className="mt-7 max-w-[64ch] text-[16px] leading-[1.65] text-foreground-secondary md:text-[18px]">
+          Current openings and events across Buffalo and Western New York, from
+          a JSON API, MCP servers for AI assistants, and open CSV files. Free,
+          and no account or API key is needed.
+        </p>
+        <div className="mt-9 flex flex-wrap gap-3">
+          <ButtonLink render={<a href="#quickstart" />} size="lg">
+            Quickstart
+          </ButtonLink>
+          <ButtonLink
+            render={<a href="#limits" />}
+            size="lg"
+            variant="secondary"
+          >
+            Data quality and limits
+          </ButtonLink>
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
 
-      <PublicDeveloperTools />
+function Surfaces() {
+  return (
+    <DocSection id="surfaces" eyebrow="What you can use" title="Seven ways in.">
+      <ul className="mt-9 grid gap-x-10 gap-y-7 md:grid-cols-2">
+        {SURFACES.map((surface) => (
+          <li
+            key={surface.name}
+            className="min-w-0 border-t border-border pt-5"
+          >
+            <h3 className="text-[16px] font-semibold text-foreground">
+              <a className="hover:underline" href={surface.href}>
+                {surface.name}
+              </a>
+            </h3>
+            <p className="mt-1 break-words font-mono text-[12.5px] text-foreground-secondary">
+              {surface.endpoint}
+            </p>
+            <p className="mt-2 text-[14px] leading-[1.6] text-foreground-secondary">
+              {surface.summary}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </DocSection>
+  );
+}
 
+function Quickstart() {
+  return (
+    <DocSection id="quickstart" eyebrow="Quickstart" title="Make a request.">
+      <p className={`mt-5 ${prose}`}>
+        Ten current nursing openings that state their pay:
+      </p>
+      <div className="mt-6">
+        <CodeBlock label="Jobs API request">{JOBS_CURL}</CodeBlock>
+      </div>
+      <p className={`mt-5 ${prose}`}>
+        When <Code>pagination.hasMore</Code> is true, pass{" "}
+        <Code>pagination.nextCursor</Code> to get the next page:
+      </p>
+      <div className="mt-4">
+        <CodeBlock label="Next page request">{JOBS_NEXT_PAGE_CURL}</CodeBlock>
+      </div>
+      <div className="mt-6 flex flex-wrap gap-6 text-[14px]">
+        <a className={inlineLink} href="/api/jobs?limit=5">
+          Open the JSON response
+        </a>
+        <a className={inlineLink} href="/schemas/job.json">
+          Job record JSON Schema
+        </a>
+      </div>
+    </DocSection>
+  );
+}
+
+function McpSetup() {
+  return (
+    <DocSection
+      id="mcp"
+      eyebrow="MCP"
+      title="Give your AI assistant Buffalo jobs and events."
+    >
+      <p className={`mt-5 ${prose}`}>
+        The MCP servers are read-only and use Streamable HTTP. There is no
+        sign-in: leave authentication off when your client asks.
+      </p>
+      <dl className="mt-7 grid gap-3 text-[14px] leading-[1.6] sm:grid-cols-[180px_minmax(0,1fr)]">
+        <dt className="font-semibold text-foreground">Jobs</dt>
+        <dd className="break-words font-mono text-[13px] text-foreground-secondary">
+          {JOBS_MCP_URL}
+        </dd>
+        <dt className="font-semibold text-foreground">Events</dt>
+        <dd className="break-words font-mono text-[13px] text-foreground-secondary">
+          {EVENTS_MCP_URL}
+        </dd>
+        <dt className="font-semibold text-foreground">Everything public</dt>
+        <dd className="break-words font-mono text-[13px] text-foreground-secondary">
+          {PUBLIC_MCP_URL}
+        </dd>
+      </dl>
+      <div className="mt-10 grid gap-10 md:grid-cols-2">
+        <SetupStep title="Claude Code">
+          <CodeBlock label="Claude Code commands">
+            {CLAUDE_CODE_COMMANDS}
+          </CodeBlock>
+        </SetupStep>
+        <SetupStep title="Claude">
+          <p>
+            In Claude, open Settings, then Connectors, and choose{" "}
+            <strong className="text-foreground">Add custom connector</strong>.
+            Name it Buffalo Jobs and paste the Jobs URL above. Do the same for
+            Events if you want both.
+          </p>
+        </SetupStep>
+        <SetupStep title="ChatGPT">
+          <p>
+            Open ChatGPT Plugins, select{" "}
+            <strong className="text-foreground">+</strong>, then{" "}
+            <strong className="text-foreground">Add custom MCP server</strong>,
+            and paste <Code>{PUBLIC_MCP_URL}</Code>. It carries the jobs and
+            events tools together.{" "}
+            <Link className={inlineLink} href="/chatgpt">
+              Step-by-step ChatGPT setup
+            </Link>
+          </p>
+        </SetupStep>
+        <SetupStep title="Other MCP clients">
+          <p>
+            Add a remote server with the Streamable HTTP URL. In a JSON
+            configuration it looks like this:
+          </p>
+          <CodeBlock label="Generic MCP configuration">
+            {GENERIC_MCP_CONFIG}
+          </CodeBlock>
+        </SetupStep>
+      </div>
+      <h3 className="mt-12 text-[16px] font-semibold text-foreground">Tools</h3>
+      <ul className="mt-3 max-w-[70ch] space-y-2 text-[14px] leading-[1.6] text-foreground-secondary">
+        <li>
+          <Code>search_jobs</Code>: describe what you want in plain language in{" "}
+          <Code>query</Code>, or use explicit filters. The result&apos;s{" "}
+          <Code>interpreted</Code> field shows how the query was read.
+        </li>
+        <li>
+          <Code>get_job</Code>: one opening by the ID from a search.
+        </li>
+        <li>
+          <Code>list_job_sources</Code>: each source, its health, when it was
+          checked, and how many postings it has.
+        </li>
+        <li>
+          <Code>search_events</Code>, <Code>get_event</Code>, and{" "}
+          <Code>list_event_sources</Code> do the same for events.
+        </li>
+        <li>
+          <Code>{PUBLIC_MCP_URL}</Code> adds Organization, Space, and public
+          cohort tools such as <Code>network_find_organization</Code>.
+        </li>
+      </ul>
+      <p className={`mt-6 ${prose}`}>
+        To test without a client, call a tool directly:
+      </p>
+      <div className="mt-4">
+        <CodeBlock label="MCP tool call with curl">{MCP_CURL}</CodeBlock>
+      </div>
+      <p className={`mt-5 ${prose}`}>
+        Send search criteria only. The servers don&apos;t accept resumes, names,
+        or contact details, and they never apply, register, or contact anyone.
+      </p>
+    </DocSection>
+  );
+}
+
+function JobsApiReference() {
+  return (
+    <DocSection id="jobs-api" eyebrow="Jobs API" title="GET /api/jobs">
+      <p className={`mt-5 ${prose}`}>
+        Returns active openings, newest first. Every parameter is optional. An
+        invalid value returns HTTP 400 with an <Code>error</Code> message that
+        lists the allowed values.
+      </p>
+      <div className="mt-8 overflow-x-auto">
+        <table className="w-full min-w-[560px] border-collapse text-left text-[14px] leading-[1.55]">
+          <caption className="sr-only">Jobs API query parameters</caption>
+          <thead>
+            <tr className="border-b border-border">
+              <th
+                scope="col"
+                className="w-[170px] py-3 pr-6 font-semibold text-foreground"
+              >
+                Parameter
+              </th>
+              <th scope="col" className="py-3 font-semibold text-foreground">
+                Values
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {JOBS_PARAMETERS.map((parameter) => (
+              <tr
+                key={parameter.name}
+                className="border-b border-border align-top"
+              >
+                <td className="py-3 pr-6 font-mono text-[13px] text-foreground">
+                  {parameter.name}
+                </td>
+                <td className="py-3 text-foreground-secondary">
+                  {parameter.values}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3 className="mt-12 text-[16px] font-semibold text-foreground">
+        Sample response
+      </h3>
+      <p className={`mt-3 ${prose}`}>
+        A real response from October 26, 2026, trimmed to one job and the main
+        coverage fields. <Code>jobs</Code>, <Code>pagination</Code>, and{" "}
+        <Code>coverage</Code> are always present.
+      </p>
+      <div className="mt-5">
+        <CodeBlock label="Sample Jobs API response">
+          {SAMPLE_RESPONSE}
+        </CodeBlock>
+      </div>
+      <p className={`mt-5 ${prose}`}>
+        In this example the employer&apos;s hiring system has no pay field, so{" "}
+        <Code>compensation</Code> is empty, while <Code>facts.pay</Code> holds
+        the pay stated in the description with the sentence it came from. Read
+        pay from <Code>facts.pay</Code>.
+      </p>
+    </DocSection>
+  );
+}
+
+function Organizations() {
+  return (
+    <DocSection
+      id="organizations"
+      eyebrow="Organizations"
+      title="GET /api/organizations/{idOrSlug}"
+    >
+      <p className={`mt-5 ${prose}`}>
+        The JSON form of an{" "}
+        <Link className={inlineLink} href="/organizations">
+          Organization page
+        </Link>
+        : its identity and the published jobs and events credited to it. Use the
+        slug from the page URL, as in{" "}
+        <a className={inlineLink} href="/api/organizations/43north">
+          /api/organizations/43north
+        </a>
+        . An Organization page is compiled from public sources. It does not mean
+        the organization works with Buffalo Projects.
+      </p>
+    </DocSection>
+  );
+}
+
+function DataQuality() {
+  return (
+    <DocSection
+      id="limits"
+      eyebrow="Data quality and limits"
+      title="What the data is, and isn't."
+    >
+      <ul className="mt-9 max-w-[820px]">
+        <Limit title="Coverage is partial">
+          We read a list of employer and public sources, not every employer in
+          the region, so this is a fraction of all Western New York openings.{" "}
+          <Code>coverage.sourceCount</Code> says how many sources today&apos;s
+          data came from.{" "}
+          <Link
+            className={inlineLink}
+            href="/methodology/jobs-and-events#coverage"
+          >
+            Which jobs we cover
+          </Link>{" "}
+          lists the rules and every change to them.
+        </Limit>
+        <Limit title="Pay appears only when the employer states it">
+          We don&apos;t estimate pay. <Code>facts.pay</Code> is set only when
+          the posting or hiring system states a figure, and it quotes the text.
+          Filter with <Code>payDisclosed=true</Code> to keep only those
+          openings.
+        </Limit>
+        <Limit title="Unstated fields stay unknown">
+          When an employer doesn&apos;t say, the field is <Code>unknown</Code>{" "}
+          or <Code>null</Code>. A null fact means the posting doesn&apos;t say,
+          never no. In <Code>attributes</Code>, a <Code>basis</Code> of{" "}
+          <Code>posting</Code> means the posting said it;{" "}
+          <Code>classified</Code> means a model read it from the text and passed
+          a confidence check, with that confidence.
+        </Limit>
+        <Limit title="Freshness">
+          The data is rebuilt once a day. <Code>checkedAt</Code> is when we last
+          confirmed the opening at its source. <Code>firstSeenAt</Code> is when
+          it first appeared in our data, which is not the employer&apos;s
+          posting date (<Code>postedAt</Code>, when the source gives one). An
+          opening leaves the data when the employer takes it down. Things can
+          change between checks, so send people to <Code>applicationUrl</Code>{" "}
+          and treat the employer as the authority.
+        </Limit>
+        <Limit title="We respect robots.txt">
+          When a site&apos;s robots.txt disallows us, we stop reading it and
+          take down what it already published. Four sources were paused this way
+          on October 23, 2026.
+        </Limit>
+        <Limit title="Accuracy is checked every week">
+          Each week we compare a sample of postings with the employer&apos;s
+          site and publish the result.{" "}
+          <Link
+            className={inlineLink}
+            href="/methodology/jobs-and-events#accuracy"
+          >
+            Accuracy log
+          </Link>
+        </Limit>
+        <Limit title="Rate limits">
+          <Code>/api/jobs</Code> returns at most 50 jobs a page and is cached
+          for up to a minute; follow cursors for more. The MCP servers are
+          rate-limited per IP address and answer HTTP 429 when you go over. The
+          data changes once a day, so polling faster gains nothing.
+        </Limit>
+        <Limit title="Free, with credit">
+          Everything here is free, with no key. The{" "}
+          <Link className={inlineLink} href="/data/jobs">
+            Buffalo Jobs Data
+          </Link>{" "}
+          files are licensed{" "}
+          <a
+            className={inlineLink}
+            href="https://creativecommons.org/licenses/by/4.0/"
+            rel="license"
+          >
+            CC BY 4.0
+          </a>
+          : credit Buffalo Projects. The API has no separate license; credit
+          Buffalo Projects the same way and keep each opening&apos;s source and
+          application link. Use the API or files rather than scraping pages, as
+          the{" "}
+          <Link className={inlineLink} href="/legal/terms">
+            terms
+          </Link>{" "}
+          ask.
+        </Limit>
+      </ul>
+    </DocSection>
+  );
+}
+
+function AccountTools() {
+  return (
+    <>
       <section id="install" className="border-b border-border">
         <div className="mx-auto max-w-[1040px] px-6 py-14 md:px-10 md:py-18">
           <span id="auth" aria-hidden="true" className="block scroll-mt-24" />
-          <p className="eyebrow">Install</p>
+          <p className="eyebrow">Existing accounts</p>
           <h2 className="mt-5 max-w-[24ch] text-[28px] font-semibold leading-[1.12] sm:text-[36px]">
             Tools for existing accounts.
           </h2>
-          <p className="mt-5 max-w-[66ch] text-[15px] leading-[1.65] text-foreground-secondary">
+          <p className={`mt-5 ${prose}`}>
             Both adapters use the same Buffalo Projects API token for hosted
             owner operations. Local inspection can remain local; authenticated
             reads and writes stay within the existing builder account contract.
+            None of the public data above needs them.
           </p>
 
           <div className="mt-9 grid gap-5 md:grid-cols-2">
@@ -125,10 +489,8 @@ export function DevelopersScreen() {
               <CodeBlock>{cliInstall}</CodeBlock>
               <p className="mt-4 text-[14px] leading-[1.6] text-foreground-secondary">
                 The installed binary owns the current command reference. Run{" "}
-                <code className="font-sans text-foreground">
-                  buffalo --help
-                </code>{" "}
-                instead of relying on a copied command catalog.
+                <Code>buffalo --help</Code> instead of relying on a copied
+                command catalog.
               </p>
               <div className="mt-4">
                 <PackageLink name={cliPackageName} />
@@ -146,7 +508,7 @@ export function DevelopersScreen() {
                 aria-hidden="true"
                 className="block scroll-mt-24"
               />
-              <p className="eyebrow mb-3">MCP</p>
+              <p className="eyebrow mb-3">Account MCP</p>
               <CodeBlock>{mcpConfig}</CodeBlock>
               <p className="mt-4 text-[14px] leading-[1.6] text-foreground-secondary">
                 A connected MCP client receives the current tools, resources,
@@ -198,7 +560,7 @@ export function DevelopersScreen() {
           <h2 className="mt-5 max-w-[28ch] text-[28px] font-semibold leading-[1.12] sm:text-[36px]">
             Structured JSON for shared builder records.
           </h2>
-          <p className="mt-5 max-w-[66ch] text-[15px] leading-[1.65] text-foreground-secondary">
+          <p className={`mt-5 ${prose}`}>
             An inherited public builder record may expose an alternate JSON
             representation. Private Projects, raw work events, credentials, and
             account identifiers are not part of that projection.
@@ -208,30 +570,22 @@ export function DevelopersScreen() {
           </div>
         </div>
       </section>
+    </>
+  );
+}
 
-      <section>
-        <div className="mx-auto max-w-[1040px] px-6 py-16 md:px-10 md:py-20">
-          <h2 className="max-w-[22ch] text-[28px] font-semibold leading-[1.12] sm:text-[36px]">
-            Looking for Buffalo Projects today?
-          </h2>
-          <p className="mt-5 max-w-[54ch] text-[15px] leading-[1.65] text-foreground-secondary">
-            Explore the public Map or see the possible free working room.
-            Neither requires these account adapters.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink render={<Link href="/" />} size="lg">
-              Explore the map
-            </ButtonLink>
-            <ButtonLink
-              render={<Link href="/open-cohort" />}
-              size="lg"
-              variant="secondary"
-            >
-              Working room
-            </ButtonLink>
-          </div>
-        </div>
-      </section>
+export function DevelopersScreen() {
+  return (
+    <div className="bg-background text-foreground">
+      <Hero />
+      <Surfaces />
+      <Quickstart />
+      <McpSetup />
+      <JobsApiReference />
+      <ReportListing />
+      <Organizations />
+      <DataQuality />
+      <AccountTools />
     </div>
   );
 }
