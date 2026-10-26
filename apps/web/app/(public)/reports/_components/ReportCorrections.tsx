@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { correctionsFor } from "@/reports/corrections";
 
 function formatDay(day: string): string {
@@ -26,6 +28,14 @@ export function ReportCorrections({ publishedOn }: { publishedOn: string }) {
           {correction.text}
         </p>
       ))}
+      <p className="mt-2">
+        <Link
+          className="underline underline-offset-4"
+          href="/methodology/jobs-and-events#corrections"
+        >
+          All corrections
+        </Link>
+      </p>
     </aside>
   );
 }

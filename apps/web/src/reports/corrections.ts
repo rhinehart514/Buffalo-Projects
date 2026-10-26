@@ -24,3 +24,36 @@ export function correctionsFor(publishedOn: string): ReportCorrection[] {
     (correction) => publishedOn < correction.appliesToPublishedBefore,
   );
 }
+
+/**
+ * Corrections to the published jobs data itself (the API, MCP, CSV files,
+ * and job pages) that are not tied to a report edition. Add an entry the
+ * day a fix changes data that was already public.
+ */
+export interface DataCorrection {
+  /** The day the corrected data was published. */
+  on: string;
+  text: string;
+}
+
+export const DATA_CORRECTIONS: readonly DataCorrection[] = [];
+
+export interface CorrectionLogEntry {
+  on: string;
+  scope: "report" | "data";
+  text: string;
+}
+
+/** Every correction, newest first: what /methodology/jobs-and-events#corrections lists. */
+export function correctionLog(
+  reports: readonly ReportCorrection[] = REPORT_CORRECTIONS,
+  data: readonly DataCorrection[] = DATA_CORRECTIONS,
+): CorrectionLogEntry[] {
+  return [
+    ...reports.map(({ on, text }) => ({ on, scope: "report" as const, text })),
+    ...data.map(({ on, text }) => ({ on, scope: "data" as const, text })),
+  ].sort(
+    (left, right) =>
+      right.on.localeCompare(left.on) || left.scope.localeCompare(right.scope),
+  );
+}

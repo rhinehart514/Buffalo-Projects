@@ -327,6 +327,16 @@ function Notes({
           </Link>
         </li>
         <li>Employers who ask to be left out are removed from every file.</li>
+        <li>
+          When we fix something already published, we date it in the{" "}
+          <Link
+            className="underline underline-offset-4"
+            href="/methodology/jobs-and-events#corrections"
+          >
+            corrections log
+          </Link>
+          .
+        </li>
       </ul>
       <p className={`mt-4 ${prose}`}>
         Full rules:{" "}

@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AccuracySection } from "./AccuracySection";
+import { CorrectionsSection } from "./CorrectionsSection";
 
 import reading from "@/components/public/PublicReading.module.css";
 import { COVERAGE_LOG } from "@/jobs/coverageLog";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { correctionLog } from "@/reports/corrections";
 import { JOBS_ACCURACY_HISTORY } from "@/reports/editions";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -48,7 +50,7 @@ export default function MethodologyPage() {
     "@type": "WebPage",
     name: "Buffalo Projects jobs and events publishing methodology",
     url: `${SITE_URL}/methodology/jobs-and-events`,
-    dateModified: "2026-10-19",
+    dateModified: "2026-10-26",
     isPartOf: { "@id": `${SITE_URL}/#organization` },
   };
 
@@ -59,7 +61,7 @@ export default function MethodologyPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <header className="border-t-4 border-[var(--bp-signal-active)] pt-8">
-        <p className="eyebrow">Methodology / Updated October 19, 2026</p>
+        <p className="eyebrow">Methodology / Updated October 26, 2026</p>
         <h1 className={reading["title"]}>
           How Buffalo Projects publishes jobs and events
         </h1>
@@ -166,6 +168,8 @@ export default function MethodologyPage() {
       </section>
 
       <AccuracySection history={JOBS_ACCURACY_HISTORY} />
+
+      <CorrectionsSection entries={correctionLog()} />
 
       <section className="mt-12 max-w-[68ch] text-[15px] leading-7 text-[var(--bp-text-muted)]">
         <h2 className="text-[24px] font-semibold text-[var(--bp-text)]">
