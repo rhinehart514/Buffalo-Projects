@@ -14,10 +14,9 @@ export interface PileJob {
 }
 
 export interface BuildSeasonLive {
+  /** Every live job the API serves: WNY, plus remote roles at WNY employers. */
   jobs: number;
   employers: number;
-  /** Whole percent of live WNY jobs whose posting states pay. */
-  payPostedPercent: number;
   pile: PileJob[];
 }
 
@@ -110,12 +109,9 @@ export function buildSeasonLive(now: Date = new Date()): BuildSeasonLive {
       break;
     }
   }
-  const { payPosted } = summary.live;
   return {
-    jobs: summary.live.wnyJobs,
+    jobs: summary.live.jobs,
     employers: summary.live.employers,
-    payPostedPercent:
-      payPosted.of > 0 ? Math.round((payPosted.count / payPosted.of) * 100) : 0,
     pile,
   };
 }

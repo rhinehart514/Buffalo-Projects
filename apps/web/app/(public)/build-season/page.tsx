@@ -79,12 +79,28 @@ interface Vision {
   link?: { href: string; text: string };
 }
 
+/** What comes after the three, teased: named loosely, no dates. */
+const TEASERS: readonly { title: string; body: string }[] = [
+  {
+    title: "Projects that pay.",
+    body: "Work from Western New York organizations, claimed with something you’ve built.",
+  },
+  {
+    title: "Events that count.",
+    body: "Show up, check in, and keep what you made there.",
+  },
+  {
+    title: "A home for Buffalo’s builders.",
+    body: "One place for the people building here to talk, team up and ship.",
+  },
+];
+
 function visions(live: ReturnType<typeof buildSeasonLive>): Vision[] {
   return [
     {
       stage: "Live now · growing",
       title: "Every job in Western New York.",
-      body: `${count.format(live.jobs)} open jobs from ${count.format(live.employers)} employers today, ${live.payPostedPercent}% with the pay the employer posted. Free as a spreadsheet and an API, no key. Next we go after the rest: every career site we can reach, from hospitals to machine shops, on the way to 25,000 jobs.`,
+      body: `${count.format(live.jobs)} open jobs from ${count.format(live.employers)} Western New York employers today, most with the pay the employer posted. Free as a spreadsheet and an API, no key. Next we go after the rest: every career site we can reach, from hospitals to machine shops, on the way to 25,000 jobs.`,
       link: { href: "/data/jobs", text: "Use the data" },
     },
     {
@@ -221,6 +237,24 @@ export default function BuildSeasonPage() {
               </li>
             ))}
           </ol>
+          <h3 className={styles["laterHeading"]} data-reveal>
+            And after that
+          </h3>
+          <ul className={styles["visions"]}>
+            {TEASERS.map((teaser, index) => (
+              <li
+                key={teaser.title}
+                className={cn(styles["vision"], styles["teaser"])}
+                data-reveal
+                style={{ "--i": index + 1 } as CSSProperties}
+              >
+                <span className={styles["chip"]}>Soon</span>
+                <h3>{teaser.title}</h3>
+                <p>{teaser.body}</p>
+              </li>
+            ))}
+          </ul>
+          <p className={styles["note"]}>More when each one is ready.</p>
         </div>
       </section>
 

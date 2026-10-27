@@ -444,6 +444,25 @@
   text-transform: uppercase;
 }
 
+.laterHeading {
+  margin-top: 72px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.page .teaser {
+  background: rgb(244 241 234 / 4%);
+  box-shadow: inset 0 0 0 1px rgb(244 241 234 / 16%);
+}
+
+.teaser h3 {
+  font-size: 24px;
+}
+
 .visionLink {
   margin-top: auto;
   font-weight: 600;
