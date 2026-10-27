@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
+import { Link } from "next-view-transitions";
 import type { CSSProperties } from "react";
 
 import {
@@ -9,6 +10,7 @@ import {
 } from "./Backgrounds";
 import styles from "./BuildSeason.module.css";
 import { FilmHero } from "./FilmHero";
+import { buildSeasonLive, type PileJob } from "./liveData";
 import { buildSeasonMetadata } from "./metadata";
 import { Dock, FlapsOnView, ScrollReveal } from "./Motion";
 import { BarSignup, ListSignup } from "./Waitlist";
@@ -25,92 +27,9 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = buildSeasonMetadata;
 
-interface Applicant {
-  name: string;
-  role: string;
-  experience: readonly [readonly [string, string], readonly [string, string]];
-  skills: string;
-  status: string;
-  applied: string;
-}
-
-const APPLICANTS: readonly Applicant[] = [
-  {
-    name: "Daniel Ruiz",
-    role: "Data Analyst Intern",
-    experience: [
-      [
-        "Research assistant · Buffalo State",
-        "Mapped 12 years of Lake Erie water data",
-      ],
-      ["Shift lead, Wegmans · 2024–now", "Trained 9 new hires on inventory"],
-    ],
-    skills: "Excel, R, Tableau, SQL",
-    status: "AUTO-REJECTED",
-    applied: "Applied 63 days ago",
-  },
-  {
-    name: "Maya Okafor",
-    role: "Software Engineering Intern",
-    experience: [
-      ["Teaching assistant, CSE 115 · UB", "Built a Q&A bot 300 students used"],
-      [
-        "Intern, Rich Products · Summer '26",
-        "Cleaned 40k product records in Python",
-      ],
-    ],
-    skills: "Python, SQL, React, Figma",
-    status: "NO RESPONSE",
-    applied: "Applied 41 days ago",
-  },
-  {
-    name: "Priya Natarajan",
-    role: "Product Design Intern",
-    experience: [
-      [
-        "Designer, UB Hacking · 2025",
-        "Rebuilt the sign-up flow, 2x completions",
-      ],
-      ["Freelance · 3 local restaurants", "Menus, sites and order pages"],
-    ],
-    skills: "Figma, Framer, HTML, CSS",
-    status: "UNDER REVIEW",
-    applied: "Applied 18 days ago",
-  },
-  {
-    name: "Tom Kowalski",
-    role: "IT Support Intern",
-    experience: [
-      ["Help desk, Canisius · 2024–now", "Closed 1,100 tickets last year"],
-      ["Volunteer, Buffalo library", "Set up 20 public laptops"],
-    ],
-    skills: "Windows, Jamf, networking",
-    status: "POSITION FILLED",
-    applied: "Applied 77 days ago",
-  },
-  {
-    name: "Aisha Bello",
-    role: "Marketing Intern",
-    experience: [
-      ["Social lead, BSU · 2025", "Grew the club account to 4k followers"],
-      ["Intern, Elmwood boutique", "Ran their first email list"],
-    ],
-    skills: "Canva, Mailchimp, copywriting",
-    status: "NO RESPONSE",
-    applied: "Applied 29 days ago",
-  },
-  {
-    name: "Kevin Tran",
-    role: "Machine Learning Intern",
-    experience: [
-      ["Capstone, RIT · 2026", "Trained a model to sort recycling photos"],
-      ["Intern, Buffalo startup", "Labeled 8k images for a vision model"],
-    ],
-    skills: "Python, PyTorch, Docker",
-    status: "NOT SELECTED",
-    applied: "Applied 52 days ago",
-  },
-];
+// The numbers and postings come from the published snapshot, which every
+// data refresh redeploys.
+export const dynamic = "force-static";
 
 /** Where each card in the pile lands: share of the free width, y (px),
     rotation (deg), and its depth, which sets how far it drifts on scroll. */
@@ -123,59 +42,68 @@ const PILE: readonly (readonly [number, number, number, number])[] = [
   [1, 300, 10, 0.7],
 ];
 
-function ApplicationCard({ applicant }: { applicant: Applicant }) {
+const count = new Intl.NumberFormat("en-US");
+
+function JobCard({ job }: { job: PileJob }) {
   return (
     <article
       className={styles["application"]}
-      aria-label={`${applicant.name}'s application`}
+      aria-label={`${job.title} at ${job.employer}`}
     >
       <div className={styles["appBody"]}>
         <header className={styles["appHead"]}>
-          <h3>{applicant.name}</h3>
-          <p>{applicant.role}</p>
+          <h3>{job.title}</h3>
+          <p>{job.employer}</p>
         </header>
         <section className={styles["appGroup"]}>
-          <h4>Experience</h4>
-          {applicant.experience.map(([title, detail]) => (
-            <div key={title} className={styles["appEntry"]}>
-              <p>{title}</p>
-              <p>{detail}</p>
-            </div>
-          ))}
+          <h4>Pay</h4>
+          <p className={styles["jobPay"]}>{job.pay}</p>
         </section>
         <section className={styles["appGroup"]}>
-          <h4>Skills</h4>
-          <p className={styles["appSkills"]}>{applicant.skills}</p>
+          <h4>Where</h4>
+          <p className={styles["appSkills"]}>{job.place}</p>
         </section>
       </div>
       <footer className={styles["appStatus"]}>
-        <span className={styles["tag"]}>{applicant.status}</span>
-        <span>{applicant.applied}</span>
+        <span className={styles["tag"]}>PAY POSTED</span>
+        <span>{job.listed}</span>
       </footer>
     </article>
   );
 }
 
-function ProjectCard() {
-  return (
-    <article className={styles["project"]} aria-label="Example project">
-      <div className={styles["projectTop"]}>
-        <p className={styles["projectOrg"]}>A BUFFALO FOOD PANTRY</p>
-        <h3>Volunteer sign-up that writes to their sheet</h3>
-      </div>
-      <div className={styles["projectBottom"]}>
-        <div className={styles["projectPrice"]}>
-          <span>$400</span>
-          <span className={styles["chip"]}>EXAMPLE</span>
-        </div>
-        <p className={styles["projectMeta"]}>ABOUT A WEEK OF WORK</p>
-      </div>
-    </article>
-  );
+interface Vision {
+  stage: string;
+  title: string;
+  body: string;
+  link?: { href: string; text: string };
+}
+
+function visions(live: ReturnType<typeof buildSeasonLive>): Vision[] {
+  return [
+    {
+      stage: "Live now · growing",
+      title: "Every job in Western New York.",
+      body: `${count.format(live.jobs)} open jobs from ${count.format(live.employers)} employers today, ${live.payPostedPercent}% with the pay the employer posted. Free as a spreadsheet and an API, no key. Next we go after the rest: every career site we can reach, from hospitals to machine shops, on the way to 25,000 jobs.`,
+      link: { href: "/data/jobs", text: "Use the data" },
+    },
+    {
+      stage: "Every month",
+      title: "A report on who’s hiring.",
+      body: "Who’s hiring in WNY, for what, and at what pay, with every row behind it free to download. August and September are out. October is next.",
+      link: { href: "/reports", text: "Read the reports" },
+    },
+    {
+      stage: "This winter",
+      title: "A profile that keeps what you built.",
+      body: "What you shipped and who you built it with, in one place you own. When you go for a job in Buffalo, your work goes with you.",
+    },
+  ];
 }
 
 export default function BuildSeasonPage() {
-  const front = APPLICANTS[1];
+  const live = buildSeasonLive();
+  const openJobs = `${count.format(live.jobs)} JOBS`;
   return (
     <div data-bs-page className={cn(styles["page"], mono.variable)}>
       {/* The site nav steps aside here; the floating rocket is the only way out. */}
@@ -183,19 +111,20 @@ export default function BuildSeasonPage() {
       <Dock />
       <ScrollReveal />
       <section className={styles["hero"]}>
-        <FilmHero />
+        <FilmHero openJobs={openJobs} />
         <div className={styles["heroCopy"]}>
-          <h1>AI broke the internship. Your work is the application.</h1>
+          <h1>Build Season 2027: Buffalo&rsquo;s work, in the open.</h1>
           <p>
-            Build Season 2027: real projects for Western New York builders. Get
-            on the list now. More on November 1.
+            What Buffalo Projects builds next: every job in Western New York as
+            open data, a monthly report on who&rsquo;s hiring, and a profile
+            that keeps what you&rsquo;ve built.
           </p>
         </div>
         <div className={styles["bar"]}>
           <div className={styles["opens"]}>
-            <span className={styles["label"]}>More on</span>
-            <span className="sr-only">November 1</span>
-            <SplitFlap text="NOV 01" className={styles["flapsSmall"]} />
+            <span className={styles["label"]}>Open right now</span>
+            <span className="sr-only">{openJobs}</span>
+            <SplitFlap text={openJobs} className={styles["flapsSmall"]} />
           </div>
           <BarSignup />
         </div>
@@ -205,42 +134,39 @@ export default function BuildSeasonPage() {
         <PileBackground />
         <div className={styles["pileInner"]}>
           <div className={styles["pileCopy"]}>
-            <span className="sr-only">109</span>
-            <FlapsOnView text="109" className={styles["flapsCount"]} />
+            <span className="sr-only">{live.employers}</span>
+            <FlapsOnView
+              text={String(live.employers)}
+              className={styles["flapsCount"]}
+            />
             <h2 id="pile-heading" data-reveal>
-              applicants for the average internship on Handshake in 2025.
+              employers&rsquo; hiring systems, checked every morning.
             </h2>
             <p data-reveal style={{ "--i": 1 } as CSSProperties}>
-              Up from 62. AI writes the applications and AI screens them, so
-              nobody trusts them anymore.
+              Western New York&rsquo;s jobs are spread across dozens of career
+              sites. We pull them into one list, with the pay each employer
+              posted, and publish it free for anyone to use.
             </p>
             <p
               className={styles["source"]}
               data-reveal
               style={{ "--i": 2 } as CSSProperties}
             >
-              Source: Handshake data, reported in{" "}
-              <a
-                href="https://washingtonmonthly.com/2026/08/27/internship-apocalypse-ai-summer-jobs/"
-                rel="noreferrer"
-                target="_blank"
-              >
-                Washington Monthly
-              </a>
-              , August 2026.
+              Live postings from the{" "}
+              <Link href="/data/jobs">Buffalo Projects jobs data</Link>.
             </p>
           </div>
           <div
             className={styles["pileCards"]}
-            aria-label="Six example applications"
+            aria-label="Six open jobs"
             data-reveal
             style={{ "--i": 2 } as CSSProperties}
           >
-            {APPLICANTS.map((applicant, index) => {
+            {live.pile.map((job, index) => {
               const [x, y, r, depth] = PILE[index] ?? [0, 0, 0, 1];
               return (
                 <div
-                  key={applicant.name}
+                  key={job.id}
                   className={styles["pileCard"]}
                   style={
                     {
@@ -251,7 +177,7 @@ export default function BuildSeasonPage() {
                     } as CSSProperties
                   }
                 >
-                  <ApplicationCard applicant={applicant} />
+                  <JobCard job={job} />
                 </div>
               );
             })}
@@ -263,29 +189,38 @@ export default function BuildSeasonPage() {
         <FieldBackground />
         <div className={styles["flipInner"]}>
           <h2 id="flip-heading" data-reveal>
-            Your work is the application.
+            What we&rsquo;re building.
           </h2>
           <p
             className={styles["flipSub"]}
             data-reveal
             style={{ "--i": 1 } as CSSProperties}
           >
-            Turn it over: a real project from a Western New York organization.
-            You claim it with something you&rsquo;ve built.
+            Three pieces this season. Each one is free for people, and each one
+            ships in public.
           </p>
-          {/* Side by side by default; where scroll timelines run, one card
-              that turns over as it crosses the screen. */}
-          <div className={styles["pair"]}>
-            <div className={styles["turn"]}>
-              <div className={styles["face"]}>
-                {front ? <ApplicationCard applicant={front} /> : null}
-              </div>
-              <div className={cn(styles["face"], styles["back"])}>
-                <ProjectCard />
-              </div>
-            </div>
-          </div>
-          <p className={styles["note"]}>Example cards.</p>
+          <ol className={styles["visions"]}>
+            {visions(live).map((vision, index) => (
+              <li
+                key={vision.title}
+                className={styles["vision"]}
+                data-reveal
+                style={{ "--i": index + 1 } as CSSProperties}
+              >
+                <span className={styles["chip"]}>{vision.stage}</span>
+                <h3>{vision.title}</h3>
+                <p>{vision.body}</p>
+                {vision.link ? (
+                  <Link
+                    href={vision.link.href}
+                    className={styles["visionLink"]}
+                  >
+                    {vision.link.text} &rarr;
+                  </Link>
+                ) : null}
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -297,16 +232,16 @@ export default function BuildSeasonPage() {
         <TrailsBackground />
         <div className={styles["listInner"]}>
           <h2 id="list-heading" className={styles["label"]} data-reveal>
-            More on
+            Hear first
           </h2>
-          <span className="sr-only">November 1</span>
+          <span className="sr-only">What ships next</span>
           <FlapsOnView
-            text="NOVEMBER 01"
+            text="WHAT SHIPS NEXT"
             className={styles["flapsDate"]}
             wrapClassName={styles["flapsWrapCenter"]}
           />
           <p className={styles["listLine"]} data-reveal>
-            Projects, pay and dates come in spring. Hear first.
+            One email when each piece ships. Nothing else.
           </p>
           <ListSignup />
         </div>

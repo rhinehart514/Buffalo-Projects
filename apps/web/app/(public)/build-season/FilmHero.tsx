@@ -13,14 +13,13 @@ import { RocketMark } from "./RocketMark";
 
 /* The film's end card, drawn as HTML so the words are as sharp as the rest of
    the page. It keeps the shader's layout: a 2048 x 1024 grid centred on the
-   film, its lines rising in top to bottom from 12.7 s, then each date tile
-   flipping over. Every frame of the film sets the styles below directly. */
+   film, its lines rising in top to bottom from 12.7 s, then each tile of the
+   live job count flipping over. Every frame of the film sets the styles below directly. */
 
 const GRID_WIDTH = 2048;
 const GRID_HEIGHT = 1024;
 const SHOW_FROM = 12.5;
 const SHOW_UNTIL = 16.6;
-const WORD = "NOVEMBER 01";
 const TILE_TOP = 420;
 
 /** Each line: its top on the grid (sets when it rises) and its font size. */
@@ -135,7 +134,7 @@ function useCarryOn(holdAt: number | null) {
   };
 }
 
-export function FilmHero() {
+export function FilmHero({ openJobs }: { openJobs: string }) {
   const holdAt = useHeldMoment();
   const carryOn = useCarryOn(holdAt);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -204,13 +203,13 @@ export function FilmHero() {
           BUILD SEASON 2027
         </p>
         <p className={styles["endHeadline"]} {...line("headline")}>
-          Your work is the application.
+          Buffalo&rsquo;s work, in the open.
         </p>
         <p className={styles["endOpens"]} {...line("opens")}>
-          MORE ON
+          OPEN RIGHT NOW
         </p>
         <div className={styles["endTiles"]}>
-          {[...WORD].map((char, index) =>
+          {[...openJobs].map((char, index) =>
             char === " " ? (
               <span key={index} className={styles["endGap"]} />
             ) : (
@@ -231,7 +230,7 @@ export function FilmHero() {
           buffaloprojects.com/build-season
         </p>
         <p className={styles["endDetail"]} {...line("detail")}>
-          Real projects for Western New York builders. Details in spring.
+          Every job, a monthly report, and a record of what you built.
         </p>
         <p className={styles["endLockup"]} {...line("lockup")}>
           <RocketMark className={styles["endRocket"]} />

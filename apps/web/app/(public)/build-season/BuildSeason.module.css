@@ -273,9 +273,8 @@
   transform: rotate(var(--r));
 }
 
-/* Cards: the application and the project on its back. */
-.application,
-.project {
+/* Cards: open jobs in the pile. */
+.application {
   display: flex;
   width: 220px;
   height: 286px;
@@ -363,47 +362,6 @@
   letter-spacing: 0.05em;
 }
 
-.project {
-  background: var(--blue);
-  color: var(--paper);
-}
-
-.projectTop {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.projectOrg,
-.projectMeta {
-  color: rgb(244 241 234 / 72%);
-  font-family: var(--mono);
-  font-size: 8.5px;
-  letter-spacing: 0.06em;
-}
-
-.projectTop h3 {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.18;
-}
-
-.projectBottom {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.projectPrice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 30px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
 .chip {
   padding: 3px 8px;
   border-radius: 10px;
@@ -443,16 +401,60 @@
   text-wrap: pretty;
 }
 
-.pair {
+.visions {
+  display: grid;
+  width: min(1180px, 100%);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
   margin-top: 24px;
-  perspective: 1400px;
+  list-style: none;
 }
 
-.turn {
+.vision {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 32px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 4px;
+  background: var(--blue);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 30%),
+    0 10px 24px rgb(0 0 0 / 35%);
+  color: var(--paper);
+  text-align: start;
+}
+
+.vision h3 {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.vision p {
+  color: rgb(244 241 234 / 82%);
+  font-size: 16px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.vision .chip {
+  text-transform: uppercase;
+}
+
+.visionLink {
+  margin-top: auto;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.jobPay {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .note {
@@ -635,6 +637,11 @@
 }
 
 @media (width < 1040px) {
+  .visions {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 560px;
+  }
+
   .pileInner {
     flex-direction: column;
     align-items: flex-start;
@@ -902,7 +909,7 @@
       animation-timeline: --hero;
     }
 
-    /* Each application drifts at its own depth, so the pile has layers. */
+    /* Each job drifts at its own depth, so the pile has layers. */
     .pile {
       view-timeline: --pile block;
     }
@@ -910,25 +917,6 @@
     .pileCard {
       animation: pile-drift linear both;
       animation-timeline: --pile;
-    }
-
-    /* One card, turned over by the scroll: application up front, the real
-       project on its back. It lifts a little at the halfway point. */
-    .turn {
-      display: grid;
-      transform-style: preserve-3d;
-      animation: turn-over linear both;
-      animation-range: cover 32% cover 58%;
-      animation-timeline: view();
-    }
-
-    .face {
-      grid-area: 1 / 1;
-      backface-visibility: hidden;
-    }
-
-    .back {
-      transform: rotateY(180deg);
     }
   }
 }
@@ -956,19 +944,5 @@
   to {
     rotate: calc(var(--p) * 3deg);
     translate: 0 calc(var(--p) * -90px);
-  }
-}
-
-@keyframes turn-over {
-  from {
-    transform: rotateY(0deg);
-  }
-
-  50% {
-    scale: 1.08;
-  }
-
-  to {
-    transform: rotateY(180deg);
   }
 }

@@ -66,7 +66,7 @@ function Honeypot() {
   );
 }
 
-/** The one-line form in the hero bar. Builders only; organizations scroll. */
+/** The one-line form in the hero bar, for people; organizations scroll. */
 export function BarSignup() {
   const id = useId();
   const { status, error, submit } = useSignup();
@@ -74,7 +74,7 @@ export function BarSignup() {
   if (status === "success") {
     return (
       <p className={styles["barDone"]} role="status">
-        You&rsquo;re on the list. Details in spring.
+        You&rsquo;re on the list. We&rsquo;ll email you when something ships.
       </p>
     );
   }
@@ -102,7 +102,7 @@ export function BarSignup() {
         className={styles["button"]}
         aria-busy={status === "pending"}
       >
-        {status === "pending" ? "Adding you…" : "Get on the list"}
+        {status === "pending" ? "Adding you…" : "Get updates"}
       </button>
       {error ? (
         <p role="alert" className={styles["error"]}>
@@ -113,7 +113,7 @@ export function BarSignup() {
   );
 }
 
-/** The full form at the end of the page; the builder's card flips in on success. */
+/** The full form at the end of the page; a member card flips in on success. */
 export function ListSignup() {
   const id = useId();
   const [role, setRole] = useState<Role>("builder");
@@ -124,19 +124,19 @@ export function ListSignup() {
       <div className={styles["joined"]} role="status">
         <div className={styles["memberCard"]}>
           <div className={styles["memberTop"]}>
-            <span>{role === "builder" ? "BUILDER" : "ORGANIZATION"}</span>
+            <span>{role === "builder" ? "MEMBER" : "ORGANIZATION"}</span>
             <RocketMark className={styles["memberRocket"]} />
           </div>
           <p className={styles["memberTitle"]}>You&rsquo;re on the list.</p>
           <div className={styles["memberMeta"]}>
             <span>BUILD SEASON 2027</span>
-            <span>DETAILS IN SPRING</span>
+            <span>YOU HEAR FIRST</span>
           </div>
         </div>
         <p className={styles["joinedLine"]}>
           {role === "builder"
-            ? "We'll email you when projects, pay and dates are out."
-            : "We'll be in touch about your list before the season starts."}
+            ? "We'll email you when the next piece ships."
+            : "We'll email you when the next report is out."}
         </p>
       </div>
     );
@@ -150,8 +150,8 @@ export function ListSignup() {
       <div className={styles["roles"]} role="radiogroup" aria-label="I am">
         {(
           [
-            ["builder", "I build things"],
-            ["organization", "We have work"],
+            ["builder", "For me"],
+            ["organization", "For my organization"],
           ] as const
         ).map(([value, text]) => (
           <button
@@ -185,15 +185,11 @@ export function ListSignup() {
           className={styles["button"]}
           aria-busy={status === "pending"}
         >
-          {status === "pending"
-            ? "Adding you…"
-            : role === "builder"
-              ? "Get on the list"
-              : "Send us your list"}
+          {status === "pending" ? "Adding you…" : "Get updates"}
         </button>
       </div>
       <p className={styles["fine"]}>
-        We&rsquo;ll only email you about Build Season.
+        We&rsquo;ll only email you about what Buffalo Projects ships next.
       </p>
       {error ? (
         <p role="alert" className={styles["error"]}>
