@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+import {
+  BUILD_SEASON_NOTIFY_WHEN,
+  BUILD_SEASON_PIECE_IDS,
+  type BuildSeasonNotifyWhen,
+  type BuildSeasonPieceId,
+} from "@/buildSeason/pieces";
+
 const inputSchema = z
   .object({
     email: z
@@ -11,6 +18,14 @@ const inputSchema = z
     role: z.enum(["builder", "organization"]),
     consent: z.literal(true),
     website: z.string().max(500),
+    /** Set when the sign-up came from one piece's "notify me". */
+    notify: z
+      .object({
+        piece: z.enum(BUILD_SEASON_PIECE_IDS),
+        when: z.enum(BUILD_SEASON_NOTIFY_WHEN),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -19,6 +34,7 @@ export type BuildSeasonRole = z.infer<typeof inputSchema>["role"];
 export interface BuildSeasonSignup {
   email: string;
   role: BuildSeasonRole;
+  notify?: { piece: BuildSeasonPieceId; when: BuildSeasonNotifyWhen };
 }
 
 export interface BuildSeasonSignupDeps {
@@ -82,7 +98,8 @@ export function createBuildSeasonSignupHandler(deps: BuildSeasonSignupDeps) {
       if (parsed.data.website) {
         return reply({ status: "received" }, 201);
       }
-      await deps.save({ email: parsed.data.email, role: parsed.data.role });
+      const { email, role, notify } = parsed.data;
+      await deps.save(notify ? { email, role, notify } : { email, role });
       return reply({ status: "received" }, 201);
     } catch {
       return reply(

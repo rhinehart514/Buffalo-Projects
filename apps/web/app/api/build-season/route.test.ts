@@ -11,6 +11,7 @@ interface Body {
   consent?: boolean;
   website?: string;
   extra?: string;
+  notify?: { piece?: string; when?: string };
 }
 
 const valid: Body = {
@@ -64,6 +65,33 @@ describe("Build Season list sign-up", () => {
     const response = await handle(post());
     expect(response.status).toBe(201);
     expect(saved).toEqual([{ email: "builder@example.com", role: "builder" }]);
+  });
+
+  it("saves which piece and stage a notify sign-up asked for", async () => {
+    const { handle, saved } = setup();
+    const response = await handle(
+      post({ ...valid, notify: { piece: "events", when: "testing" } }),
+    );
+    expect(response.status).toBe(201);
+    expect(saved).toEqual([
+      {
+        email: "builder@example.com",
+        role: "builder",
+        notify: { piece: "events", when: "testing" },
+      },
+    ]);
+  });
+
+  it("rejects an unknown piece or stage without saving", async () => {
+    const { handle, saved } = setup();
+    for (const notify of [
+      { piece: "slack", when: "live" },
+      { piece: "events", when: "someday" },
+    ]) {
+      const response = await handle(post({ ...valid, notify }));
+      expect(response.status).toBe(400);
+    }
+    expect(saved).toEqual([]);
   });
 
   it("accepts organizations", async () => {

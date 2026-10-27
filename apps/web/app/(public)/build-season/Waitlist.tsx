@@ -7,19 +7,28 @@ import { z } from "zod";
 import styles from "./BuildSeason.module.css";
 import { RocketMark } from "./RocketMark";
 
+import type {
+  BuildSeasonNotifyWhen,
+  BuildSeasonPieceId,
+} from "@/buildSeason/pieces";
+
 type Role = "builder" | "organization";
 
 const failureSchema = z.object({ error: z.string().optional() });
 type Status = "idle" | "pending" | "success";
 
-function useSignup() {
+export function useSignup() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
 
-  async function submit(event: FormEvent<HTMLFormElement>, role: Role) {
+  async function submit(
+    event: FormEvent<HTMLFormElement>,
+    role: Role,
+    notify?: { piece: BuildSeasonPieceId; when: BuildSeasonNotifyWhen },
+  ) {
     event.preventDefault();
     if (status === "pending") {
-      return;
+      return false;
     }
     setStatus("pending");
     setError("");
@@ -34,6 +43,8 @@ function useSignup() {
           role,
           consent: true,
           website: data.get("website") ?? "",
+          // Left out of the JSON when there is none.
+          notify,
         }),
       });
       if (!response.ok) {
@@ -43,18 +54,20 @@ function useSignup() {
         throw new Error(body.data?.error ?? "Something went wrong. Try again.");
       }
       setStatus("success");
+      return true;
     } catch (failure) {
       setStatus("idle");
       setError(
         failure instanceof Error ? failure.message : "Something went wrong.",
       );
+      return false;
     }
   }
 
   return { status, error, submit };
 }
 
-function Honeypot() {
+export function Honeypot() {
   return (
     <input
       className="sr-only"
