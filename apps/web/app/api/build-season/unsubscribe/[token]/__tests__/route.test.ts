@@ -30,7 +30,7 @@ it("only asks on GET, so link scanners can't unsubscribe anyone", async () => {
   const key = buildSeasonEmailKey("maya@example.com") ?? "";
   const response = await call(createBuildSeasonUnsubscribeToken(key), "GET");
   expect(response.status).toBe(200);
-  expect(await response.text()).toContain("Stop Build Season emails?");
+  expect(await response.text()).toContain("Stop these emails?");
   expect(removeAll).not.toHaveBeenCalled();
 });
 

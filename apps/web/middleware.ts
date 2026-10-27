@@ -108,6 +108,14 @@ export function middleware(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(buildArea, 308));
   }
 
+  // Build Season became the vision page; its address and each folder's
+  // address move with it, query intact.
+  if (pathname === "/build-season" || pathname.startsWith("/build-season/")) {
+    const vision = request.nextUrl.clone();
+    vision.pathname = pathname.replace(/^\/build-season/u, "/vision");
+    return applySecurityHeaders(NextResponse.redirect(vision, 308));
+  }
+
   if (pathname === "/cohorts") {
     return applySecurityHeaders(
       NextResponse.redirect(new URL("/?cohorts=1", request.url), 307),

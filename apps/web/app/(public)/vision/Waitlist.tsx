@@ -142,7 +142,7 @@ export function ListSignup() {
           </div>
           <p className={styles["memberTitle"]}>You&rsquo;re on the list.</p>
           <div className={styles["memberMeta"]}>
-            <span>BUILD SEASON 2027</span>
+            <span>BUFFALO PROJECTS</span>
             <span>YOU HEAR FIRST</span>
           </div>
         </div>

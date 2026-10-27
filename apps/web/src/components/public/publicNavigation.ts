@@ -35,7 +35,7 @@ export const PUBLIC_FOOTER_LINKS = [
   { href: "/builders", label: "Builders" },
   { href: WEEKLY_COHORT_NIGHT.path, label: "Cohorts" },
   { href: "/open-cohort", label: "Open cohort" },
-  { href: "/build-season", label: "Build Season 2027" },
+  { href: "/vision", label: "Vision" },
   { href: "/events", label: "Buffalo calendar" },
   { href: "/events/this-week", label: "This week in Buffalo" },
   { href: "/events/topic/tech", label: "Tech & AI events" },

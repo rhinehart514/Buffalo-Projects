@@ -302,11 +302,11 @@ function Sheet({
   );
 }
 
-const PAGE = "/build-season";
+const PAGE = "/vision";
 
 /**
  * Every piece as a glass folder. Open one, pick a file, and read more. An
- * open sheet has its own address, /build-season/<piece>, so it can be shared;
+ * open sheet has its own address, /vision/<piece>, so it can be shared;
  * arriving there opens it.
  */
 export function Pieces({

@@ -80,7 +80,7 @@ export function BuildSeasonView({ open }: { open?: BuildSeasonPieceId }) {
       <section className={styles["hero"]}>
         <FilmHero openJobs={openJobs} />
         <div className={styles["heroCopy"]}>
-          <h1>Build Season 2027: Buffalo&rsquo;s work, in the open.</h1>
+          <h1>Buffalo&rsquo;s work, in the open.</h1>
           <p>
             What Buffalo Projects builds next: every job in Western New York as
             open data, a monthly report on who&rsquo;s hiring, and a profile

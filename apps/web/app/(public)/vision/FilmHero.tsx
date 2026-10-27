@@ -200,7 +200,7 @@ export function FilmHero({ openJobs }: { openJobs: string }) {
       <FilmBackground onFrame={update} holdAt={holdAt} />
       <div ref={cardRef} aria-hidden className={styles["endCard"]}>
         <p className={styles["endKicker"]} {...line("kicker")}>
-          BUILD SEASON 2027
+          BUFFALO PROJECTS · VISION
         </p>
         <p className={styles["endHeadline"]} {...line("headline")}>
           Buffalo&rsquo;s work, in the open.
@@ -227,7 +227,7 @@ export function FilmHero({ openJobs }: { openJobs: string }) {
           )}
         </div>
         <p className={styles["endUrl"]} {...line("url")}>
-          buffaloprojects.com/build-season
+          buffaloprojects.com/vision
         </p>
         <p className={styles["endDetail"]} {...line("detail")}>
           Every job, a monthly report, and a record of what you built.

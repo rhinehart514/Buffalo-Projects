@@ -1,5 +1,5 @@
 /**
- * Build Season palette: the colors the /build-season shaders draw with.
+ * Build Season palette: the colors the /vision page shaders draw with.
  * The logo blue is the rocket tile's #2196F3, not the UI accent.
  */
 export const BUILD_SEASON_COLORS = {
@@ -10,6 +10,8 @@ export const BUILD_SEASON_COLORS = {
   trailBlue: "#51ABF6",
   flap: "#2B302E",
   idleRocket: "#171B1A",
+  /** Secondary text on paper, as in the confirmation email. */
+  faint: "#6B6963",
 } as const;
 
 /**

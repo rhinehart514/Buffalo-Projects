@@ -42,23 +42,21 @@ describe("connected public navigation", () => {
     ]) {
       expect(isPublicNavigationCurrent("/shipped", path)).toBe(true);
     }
-    for (const path of ["/", "/jobs", "/build-season", "/app/build"]) {
+    for (const path of ["/", "/jobs", "/vision", "/app/build"]) {
       expect(isPublicNavigationCurrent("/shipped", path)).toBe(false);
     }
   });
 
-  it("links Build from the primary nav and Build Season only from the footer", () => {
+  it("links Build from the primary nav and the vision page only from the footer", () => {
     expect(PUBLIC_UTILITY_LINKS).toContainEqual({
       href: "/shipped",
       label: "Build",
     });
     expect(
-      PUBLIC_UTILITY_LINKS.filter(({ href }) =>
-        href.startsWith("/build-season"),
-      ),
+      PUBLIC_UTILITY_LINKS.filter(({ href }) => href.startsWith("/vision")),
     ).toEqual([]);
     expect(
-      PUBLIC_FOOTER_LINKS.filter(({ href }) => href === "/build-season"),
+      PUBLIC_FOOTER_LINKS.filter(({ href }) => href === "/vision"),
     ).toHaveLength(1);
   });
 });

@@ -152,9 +152,21 @@ describe("middleware", () => {
     "/production/abc123",
     "/shipped",
     "/asks-and-offers",
-    "/build-season",
+    "/vision",
   ])("leaves %s where it is", (path) => {
     expect(middleware(request(path)).headers.has("location")).toBe(false);
+  });
+  it.each([
+    ["/build-season", "https://buffaloprojects.com/vision"],
+    ["/build-season/events", "https://buffaloprojects.com/vision/events"],
+    [
+      "/build-season?utm_source=x",
+      "https://buffaloprojects.com/vision?utm_source=x",
+    ],
+  ])("permanently moves %s to the vision page", (path, location) => {
+    const response = middleware(request(path));
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe(location);
   });
   it("opens the current project creation dialog", () => {
     expect(

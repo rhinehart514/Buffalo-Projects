@@ -30,11 +30,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = BUILD_SEASON_PIECE_TITLES[piece];
   return {
     ...buildSeasonMetadata,
-    title: { absolute: `${title} · Build Season 2027 · Buffalo Projects` },
-    // One page, six ways in: search sees only /build-season.
-    alternates: { canonical: "/build-season" },
+    title: { absolute: `${title} · Vision · Buffalo Projects` },
+    // One page, six ways in: search sees only /vision.
+    alternates: { canonical: "/vision" },
     openGraph: {
-      title: `${title} · Build Season 2027`,
+      title: `${title} · Buffalo Projects`,
       description:
         "What Buffalo Projects is building. Get told when it's ready.",
     },

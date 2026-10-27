@@ -12,7 +12,7 @@ export interface BuildSeasonUnsubscribeDependencies {
   removeAll: (emailKey: string) => Promise<void>;
 }
 
-const home = () => `<a href="${getSiteUrl()}/build-season">Build Season</a>`;
+const home = () => `<a href="${getSiteUrl()}/vision">What we're building</a>`;
 
 const invalid = () =>
   respondWithPage(
@@ -31,8 +31,8 @@ export async function handleBuildSeasonUnsubscribeGet(
   }
   return respondWithPage(
     alertPage(
-      "Stop Build Season emails?",
-      "This removes your address from every Build Season list, including anything you asked to hear about.",
+      "Stop these emails?",
+      "This removes your address from every list on the Buffalo Projects vision page, including anything you asked to hear about.",
       `<form method="post" action="/api/build-season/unsubscribe/${encodeURIComponent(token)}"><button type="submit">Unsubscribe</button></form>`,
     ),
     200,
@@ -66,7 +66,7 @@ export async function handleBuildSeasonUnsubscribePost(
   return respondWithPage(
     alertPage(
       "You are unsubscribed",
-      "We deleted your address from every Build Season list.",
+      "We deleted your address from every one of those lists.",
       home(),
     ),
     200,

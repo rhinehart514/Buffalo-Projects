@@ -145,7 +145,7 @@ describe("the Build area at /shipped", () => {
         name: "Course export",
       }),
     ).toHaveAttribute("href", "/production/out1");
-    expect(document.querySelector('a[href^="/build-season"]')).toBeNull();
+    expect(document.querySelector('a[href^="/vision"]')).toBeNull();
   });
 
   it("tells people how to get on an empty section instead of hiding it", () => {

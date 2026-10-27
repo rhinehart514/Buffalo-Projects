@@ -11,7 +11,7 @@ import {
 } from "@/buildSeason/pieces";
 import { BUILD_SEASON_COLORS } from "@/tokens/buildSeason";
 
-export const alt = "Build Season 2027 on Buffalo Projects";
+export const alt = "What Buffalo Projects is building";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const dynamic = "force-static";
@@ -74,13 +74,13 @@ export default async function Image({
             color: BUILD_SEASON_COLORS.trailBlue,
           }}
         >
-          BUILD SEASON 2027
+          BUFFALO PROJECTS · VISION
         </span>
         <span style={{ fontSize: 96, fontWeight: 700, lineHeight: 1.05 }}>
           {BUILD_SEASON_PIECE_TITLES[piece]}
         </span>
         <span style={{ fontSize: 28, marginTop: 16, opacity: 0.75 }}>
-          buffaloprojects.com/build-season/{piece}
+          buffaloprojects.com/vision/{piece}
         </span>
       </div>
     </div>,

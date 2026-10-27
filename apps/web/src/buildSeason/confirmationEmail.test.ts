@@ -5,7 +5,7 @@ import { renderBuildSeasonConfirmation } from "./confirmationEmail";
 const links = {
   to: "maya@example.com",
   unsubscribeUrl: "https://buffaloprojects.com/api/build-season/unsubscribe/t",
-  pageUrl: "https://buffaloprojects.com/build-season/events",
+  pageUrl: "https://buffaloprojects.com/vision/events",
 };
 
 describe("renderBuildSeasonConfirmation", () => {
@@ -21,7 +21,7 @@ describe("renderBuildSeasonConfirmation", () => {
 
   it("carries one-click unsubscribe headers", () => {
     const email = renderBuildSeasonConfirmation({ ...links });
-    expect(email.subject).toBe("You're on the Build Season list");
+    expect(email.subject).toBe("You're on the Buffalo Projects list");
     expect(email.headers).toEqual({
       "List-Unsubscribe": `<${links.unsubscribeUrl}>`,
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",

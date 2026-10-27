@@ -63,9 +63,7 @@ const handle = createBuildSeasonSignupHandler({
         to: email,
         notify,
         unsubscribeUrl: `${site}/api/build-season/unsubscribe/${token}`,
-        pageUrl: notify
-          ? `${site}/build-season/${notify.piece}`
-          : `${site}/build-season`,
+        pageUrl: notify ? `${site}/vision/${notify.piece}` : `${site}/vision`,
       });
     } catch (error) {
       logger.error("Build Season confirmation email failed", error);
