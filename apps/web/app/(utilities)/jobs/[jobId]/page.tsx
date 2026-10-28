@@ -30,12 +30,14 @@ import {
   findKnownJob,
   getKnownJobSlugs,
   INDEXABLE_EMPLOYER_COLLECTIONS,
+  jobPath,
 } from "@/jobs/publicIndex";
 import {
   isIndexableJobPage,
   jobDescriptionHtml,
 } from "@/jobs/publishedDescriptions";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { nextInRing } from "@/jobs/relatedJobs";
 import { JobReportButton } from "@/jobs/reports/JobReportButton";
 import { rolePath } from "@/jobs/roles";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
@@ -255,6 +257,14 @@ export default async function JobDetailPage({ params }: Props) {
     (collection) =>
       collection.slug === collectionSlug(employerName(composed.record)),
   );
+  const moreAtEmployer = employerCollection
+    ? nextInRing(
+        employerCollection.jobs.filter(isIndexableJobPage),
+        jobPath,
+        compiledJob.detailPath,
+        5,
+      )
+    : [];
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     ...breadcrumbList([
@@ -446,6 +456,23 @@ export default async function JobDetailPage({ params }: Props) {
               All Buffalo and WNY jobs
             </Link>
           </nav>
+          {moreAtEmployer.length > 0 ? (
+            <nav
+              className={styles["links"]}
+              aria-label={`More jobs at ${employer}`}
+            >
+              <h3 className={styles["asideTitle"]}>More at {employer}</h3>
+              {moreAtEmployer.map((job) => (
+                <Link
+                  key={jobPath(job)}
+                  href={jobPath(job)}
+                  className="focus-blue"
+                >
+                  {job.title}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
           <JobReportButton jobId={jobId} />
         </aside>
       }

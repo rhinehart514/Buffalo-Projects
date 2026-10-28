@@ -10,6 +10,7 @@ import {
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { PublicMapPage } from "@/map/PublicMapPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { listJobBrowseLinks } from "@/queries/jobCollections";
 
 export const revalidate = 3600;
 
@@ -94,6 +95,12 @@ export default async function JobsMapPage() {
       />
       <PublicMapPage
         field={await getPublicMapFieldProjectionWithPublishedSpaces()}
+        browseLabel="Browse Buffalo jobs by field, town, employer and role"
+        browseLinks={[
+          { href: "/new-this-week", label: "New jobs this week" },
+          { href: "/jobs/pay", label: "Pay by role" },
+          ...listJobBrowseLinks(jobsProjection),
+        ]}
       />
     </>
   );

@@ -152,6 +152,39 @@ export function listJobCollectionSlugs(
   return groupsFor(kind, projection.data.jobs).map(({ slug }) => slug);
 }
 
+/** How each hub kind reads in a browse list. */
+const BROWSE_LABELS: Record<JobCollectionKind, (label: string) => string> = {
+  sector: (label) => `${label} jobs`,
+  location: (label) => `Jobs in ${label}`,
+  employer: (label) => `${label} jobs`,
+  role: (label) => label,
+};
+
+/**
+ * Every job hub search engines may list (fields, towns, employers, roles),
+ * largest first within each kind, as plain links. The /jobs map renders them
+ * server-side so crawlers reach the hubs, and through them each job page,
+ * from the page they visit most.
+ */
+export function listJobBrowseLinks(
+  projection: BuffaloNowProjection,
+): readonly { href: string; label: string }[] {
+  const kinds: readonly JobCollectionKind[] = [
+    "sector",
+    "location",
+    "employer",
+    "role",
+  ];
+  return kinds.flatMap((kind) =>
+    groupsFor(kind, projection.data.jobs)
+      .filter((group) => group.jobs.length >= minimumIndexableJobs(kind))
+      .flatMap((group) => {
+        const href = pathFor(kind, group.jobs[0]!);
+        return href ? [{ href, label: BROWSE_LABELS[kind](group.label) }] : [];
+      }),
+  );
+}
+
 function relatedLinks(
   kind: JobCollectionKind,
   selectedIds: ReadonlySet<string>,
