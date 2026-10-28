@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { GoogleNotification } from "./plan";
 import {
   fileSentLog,
+  lockSentLog,
   scheduleGoogleBatch,
   urlHash,
   type SentEntry,
@@ -187,5 +188,27 @@ describe("fileSentLog", () => {
       sent("a"),
       { ...sent("b", "URL_DELETED"), reason: "gone" },
     ]);
+  });
+});
+
+describe("lockSentLog", () => {
+  it("creates the log's directory and lets one run hold the lock", () => {
+    const path = join(
+      mkdtempSync(join(tmpdir(), "sent-lock-")),
+      "state",
+      "sent.jsonl",
+    );
+    const release = lockSentLog(path);
+    expect(release).not.toBeNull();
+    expect(existsSync(`${path}.lock`)).toBe(true);
+    expect(lockSentLog(path)).toBeNull();
+    release?.();
+    expect(existsSync(`${path}.lock`)).toBe(false);
+  });
+
+  it("takes over a lock left by a run that died", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "sent-lock-")), "sent.jsonl");
+    expect(lockSentLog(path)).not.toBeNull();
+    expect(lockSentLog(path, Date.now() + 3 * 60 * 60 * 1000)).not.toBeNull();
   });
 });

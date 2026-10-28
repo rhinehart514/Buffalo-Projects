@@ -10,7 +10,16 @@
  * without the newest jobs all landing on one side.
  */
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import {
+  appendFileSync,
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -83,6 +92,37 @@ export function fileSentLog(path: string): SentLog {
       );
     },
   };
+}
+
+/** Older than this, a lock is from a run that died, not one in progress. */
+const STALE_LOCK_MS = 2 * 60 * 60 * 1000;
+
+/**
+ * One run at a time per sent log, so two runs never pick the same pages.
+ * Returns the release function, or null when another run holds the lock.
+ * Any other failure throws rather than passing for a held lock.
+ */
+export function lockSentLog(
+  logPath: string,
+  now: number = Date.now(),
+): (() => void) | null {
+  const lockPath = `${logPath}.lock`;
+  mkdirSync(dirname(lockPath), { recursive: true });
+  if (
+    existsSync(lockPath) &&
+    now - statSync(lockPath).mtimeMs > STALE_LOCK_MS
+  ) {
+    rmSync(lockPath, { force: true });
+  }
+  try {
+    closeSync(openSync(lockPath, "wx"));
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "EEXIST") {
+      return null;
+    }
+    throw error;
+  }
+  return () => rmSync(lockPath, { force: true });
 }
 
 /** The last type Google accepted for each URL. */

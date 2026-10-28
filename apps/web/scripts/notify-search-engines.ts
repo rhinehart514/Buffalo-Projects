@@ -30,14 +30,7 @@
  * not be read.
  */
 import { execFileSync } from "node:child_process";
-import {
-  closeSync,
-  existsSync,
-  openSync,
-  readFileSync,
-  rmSync,
-  statSync,
-} from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -52,6 +45,7 @@ import type { GoogleNotification } from "../src/searchNotifications/plan";
 import {
   defaultSentLogPath,
   fileSentLog,
+  lockSentLog,
   type SentEntry,
 } from "../src/searchNotifications/sentLog";
 import {
@@ -183,29 +177,6 @@ function printCohort(
         .join(","),
     );
   }
-}
-
-/** Older than this, a lock is from a run that died, not one in progress. */
-const STALE_LOCK_MS = 2 * 60 * 60 * 1000;
-
-/**
- * One run at a time per sent log, so two runs never pick the same pages.
- * Returns the release function, or null when another run holds the lock.
- */
-function lockSentLog(logPath: string): (() => void) | null {
-  const lockPath = `${logPath}.lock`;
-  if (
-    existsSync(lockPath) &&
-    Date.now() - statSync(lockPath).mtimeMs > STALE_LOCK_MS
-  ) {
-    rmSync(lockPath, { force: true });
-  }
-  try {
-    closeSync(openSync(lockPath, "wx"));
-  } catch {
-    return null;
-  }
-  return () => rmSync(lockPath, { force: true });
 }
 
 async function main(): Promise<void> {
