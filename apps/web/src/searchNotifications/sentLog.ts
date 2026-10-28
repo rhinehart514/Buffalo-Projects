@@ -17,6 +17,7 @@ import {
   mkdirSync,
   openSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
 } from "node:fs";
@@ -112,7 +113,20 @@ export function lockSentLog(
     existsSync(lockPath) &&
     now - statSync(lockPath).mtimeMs > STALE_LOCK_MS
   ) {
-    rmSync(lockPath, { force: true });
+    // Take the stale lock by renaming it, which only one run can do. If
+    // what was taken turns out to be fresh, another run just locked: put
+    // it back and stand down.
+    const taken = `${lockPath}.stale-${process.pid}-${now}`;
+    try {
+      renameSync(lockPath, taken);
+    } catch {
+      return null;
+    }
+    if (now - statSync(taken).mtimeMs <= STALE_LOCK_MS) {
+      renameSync(taken, lockPath);
+      return null;
+    }
+    rmSync(taken, { force: true });
   }
   try {
     closeSync(openSync(lockPath, "wx"));
