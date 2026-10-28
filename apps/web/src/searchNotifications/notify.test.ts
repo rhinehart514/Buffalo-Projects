@@ -55,6 +55,7 @@ const PLAN: SearchNotificationPlan = {
     ],
     deferred: [],
     eligible: [],
+    indexable: [],
   },
   indexNow: [`${SITE}/jobs/a`, `${SITE}/jobs/b`, `${SITE}/jobs/c`],
   counts: {
@@ -128,6 +129,33 @@ function memoryLog(
 }
 
 describe("notifySearchEngines", () => {
+  it("keeps what Google accepted when a request fails mid-run", async () => {
+    const network = recorder();
+    const failing: Fetch = async (url, init) => {
+      if (init.body.includes("/jobs/b")) {
+        throw new Error("timeout");
+      }
+      return network.fetch(url, init);
+    };
+    const sentLog = memoryLog();
+    const outcome = await notifySearchEngines(
+      PLAN,
+      { dryRun: false },
+      {
+        ...deps({ [GOOGLE_INDEXING_ENV]: ENCODED_ACCOUNT }, network),
+        fetch: failing,
+        sentLog,
+      },
+    );
+    expect(outcome.google).toBe("failed");
+    // Deletions go first; the request for /jobs/b threw, so only the two
+    // accepted before it are logged, and b stays never-sent.
+    expect(sentLog.entries.map((entry) => entry.url)).toEqual([
+      `${SITE}/jobs/c`,
+      `${SITE}/jobs/a`,
+    ]);
+  });
+
   it("logs what Google accepted and sends never-sent pages from the backlog", async () => {
     const network = recorder((call) =>
       call.body.includes("/jobs/b") ? 500 : 200,
@@ -148,6 +176,7 @@ describe("notifySearchEngines", () => {
           { ...notification("/jobs/a"), reason: "backlog" },
           { ...notification("/jobs/b"), reason: "backlog" },
         ],
+        indexable: [`${SITE}/jobs/a`, `${SITE}/jobs/b`],
       },
     };
     const context = {

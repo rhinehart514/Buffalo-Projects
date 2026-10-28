@@ -76,6 +76,8 @@ export interface SearchNotificationPlan {
     deferred: GoogleNotification[];
     /** Every current job page with JobPosting data, for the sent-log backlog. */
     eligible: GoogleNotification[];
+    /** Every current indexable job page URL, with or without JobPosting. */
+    indexable: string[];
   };
   /** Absolute URLs for one IndexNow batch, at most INDEXNOW_BATCH_LIMIT. */
   indexNow: string[];
@@ -281,6 +283,7 @@ export function planSearchNotifications(
           reason: "backlog",
           postedAt: page.postedAt,
         })),
+      indexable: [...jobsAfter.keys()],
     },
     indexNow: [
       ...new Set([...hubs, ...jobUrls, ...collectionUrls, ...eventUrls]),

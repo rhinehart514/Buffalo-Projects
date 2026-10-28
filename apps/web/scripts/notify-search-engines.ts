@@ -30,7 +30,14 @@
  * not be read.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -153,28 +160,52 @@ function printCohort(
   const employers = new Map(
     after.jobs.jobs.map((job) => [jobPath(job), employerName(job)]),
   );
-  const firstSent = new Map<string, string>();
+  const firstSent = new Map<string, SentEntry>();
   for (const entry of sent) {
     if (entry.type === "URL_UPDATED" && !firstSent.has(entry.url)) {
-      firstSent.set(entry.url, entry.sentAt);
+      firstSent.set(entry.url, entry);
     }
   }
-  console.log("url,employer,posted_week,sent,sent_at");
+  console.log("url,employer,posted_week,sent,sent_at,sent_reason");
   for (const page of eligible) {
     const path = new URL(page.url).pathname;
-    const sentAt = firstSent.get(page.url) ?? "";
+    const entry = firstSent.get(page.url);
     console.log(
       [
         page.url,
         employers.get(path) ?? "",
         postedWeek(page.postedAt),
-        sentAt ? "yes" : "no",
-        sentAt,
+        entry ? "yes" : "no",
+        entry?.sentAt ?? "",
+        entry?.reason ?? "",
       ]
         .map(csvField)
         .join(","),
     );
   }
+}
+
+/** Older than this, a lock is from a run that died, not one in progress. */
+const STALE_LOCK_MS = 2 * 60 * 60 * 1000;
+
+/**
+ * One run at a time per sent log, so two runs never pick the same pages.
+ * Returns the release function, or null when another run holds the lock.
+ */
+function lockSentLog(logPath: string): (() => void) | null {
+  const lockPath = `${logPath}.lock`;
+  if (
+    existsSync(lockPath) &&
+    Date.now() - statSync(lockPath).mtimeMs > STALE_LOCK_MS
+  ) {
+    rmSync(lockPath, { force: true });
+  }
+  try {
+    closeSync(openSync(lockPath, "wx"));
+  } catch {
+    return null;
+  }
+  return () => rmSync(lockPath, { force: true });
 }
 
 async function main(): Promise<void> {
@@ -219,8 +250,14 @@ async function main(): Promise<void> {
         ? siteState(readCommitted(base))
         : EMPTY_SITE_STATE;
   const after = siteState(readWorking);
-  const plan = planSearchNotifications(before, after);
-  const sentLog = fileSentLog(defaultSentLogPath(process.env));
+  const diff = planSearchNotifications(before, after);
+  // With the sent log, a backfill is the backlog alone, in URL-hash order;
+  // treating every page as new would send the newest ones first every time.
+  const plan = backfill
+    ? { ...diff, google: { ...diff.google, notifications: [], deferred: [] } }
+    : diff;
+  const sentLogPath = defaultSentLogPath(process.env);
+  const sentLog = fileSentLog(sentLogPath);
 
   if (cohort) {
     printCohort(plan.google.eligible, after, sentLog.read());
@@ -239,19 +276,33 @@ async function main(): Promise<void> {
     `google: ${byType("URL_UPDATED")} URL_UPDATED, ${byType("URL_DELETED")} URL_DELETED, ${plan.google.deferred.length} deferred; indexnow: ${plan.indexNow.length} URLs`,
   );
 
-  await notifySearchEngines(
-    plan,
-    { dryRun },
-    {
-      env: process.env,
-      fetch: (url, init) =>
-        fetch(url, { ...init, signal: AbortSignal.timeout(30_000) }),
-      fetchKeyFile: (url) =>
-        fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15_000) }),
-      log: (line) => console.log(line),
-      sentLog,
-    },
-  );
+  const release = dryRun ? () => {} : lockSentLog(sentLogPath);
+  if (!release) {
+    console.log(
+      `search notifications: another run holds ${sentLogPath}.lock; skipping`,
+    );
+    return;
+  }
+  try {
+    await notifySearchEngines(
+      plan,
+      { dryRun },
+      {
+        env: process.env,
+        fetch: (url, init) =>
+          fetch(url, { ...init, signal: AbortSignal.timeout(30_000) }),
+        fetchKeyFile: (url) =>
+          fetch(url, {
+            cache: "no-store",
+            signal: AbortSignal.timeout(15_000),
+          }),
+        log: (line) => console.log(line),
+        sentLog,
+      },
+    );
+  } finally {
+    release();
+  }
 }
 
 await main();

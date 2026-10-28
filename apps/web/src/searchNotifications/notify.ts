@@ -46,9 +46,13 @@ async function notifyGoogle(
   const sentLog = deps.sentLog;
   const batch = sentLog
     ? scheduleGoogleBatch(
-        [...plan.google.notifications, ...plan.google.deferred],
-        plan.google.eligible,
-        sentLog.read(),
+        {
+          changes: [...plan.google.notifications, ...plan.google.deferred],
+          eligible: plan.google.eligible,
+          indexable: new Set(plan.google.indexable),
+          sent: sentLog.read(),
+        },
+        { now: deps.now },
       )
     : null;
   const notifications = batch?.notifications ?? plan.google.notifications;
@@ -86,15 +90,16 @@ async function notifyGoogle(
       notifications,
       token,
       deps.fetch,
-    );
-    const sentAt = (deps.now ?? new Date()).toISOString();
-    sentLog?.append(
-      result.accepted.map(({ url, type, postedAt }) => ({
-        url,
-        type,
-        sentAt,
-        postedAt,
-      })),
+      ({ url, type, postedAt, reason }) =>
+        sentLog?.append([
+          {
+            url,
+            type,
+            sentAt: (deps.now ?? new Date()).toISOString(),
+            postedAt,
+            reason,
+          },
+        ]),
     );
     deps.log(
       `google: published ${result.sent}/${notifications.length}, ${result.failed.length} failed, ${deferred.length} over the daily limit`,

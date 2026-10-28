@@ -32,6 +32,8 @@ const SentEntrySchema = z.object({
   type: z.enum(["URL_UPDATED", "URL_DELETED"]),
   sentAt: z.string(),
   postedAt: z.string().nullable().optional(),
+  /** Why it was sent: "backlog" pages form the comparable cohort. */
+  reason: z.string().optional(),
 });
 export type SentEntry = z.infer<typeof SentEntrySchema>;
 
@@ -105,31 +107,57 @@ export interface GoogleBatch {
   backlogRemaining: number;
 }
 
+/** Google's quota day runs midnight to midnight Pacific time. */
+function quotaDay(iso: string | Date): string {
+  return new Date(iso).toLocaleDateString("en-CA", {
+    timeZone: "America/Los_Angeles",
+  });
+}
+
+export interface GoogleBatchInput {
+  /** The refresh's own changes: new, changed and removed job pages. */
+  changes: readonly GoogleNotification[];
+  /** Every current job page with JobPosting data. */
+  eligible: readonly GoogleNotification[];
+  /** Every current indexable job page URL, with or without JobPosting. */
+  indexable: ReadonlySet<string>;
+  sent: readonly SentEntry[];
+}
+
 /**
  * The batch to publish today.
  *
  * 1. Up to `reserve` of the refresh's changes and of pending deletions
- *    (pages Google was told exist that are now gone), deletions first.
+ *    (pages Google was told exist that are no longer indexable at all),
+ *    deletions first.
  * 2. Never-sent job pages in URL-hash order, up to the limit.
  * 3. Any quota left goes to the remaining changes.
  *
- * Deletions and never-sent pages are derived from the log, so whatever is
- * deferred comes back on the next run. A changed page that was already sent
- * is only re-sent while the change is in the day's diff.
+ * The limit is what is left of today's quota after earlier runs. Deletions
+ * and never-sent pages are derived from the log, so whatever is deferred
+ * comes back on the next run. A changed page that was already sent is only
+ * re-sent while the change is in the day's diff; the sitemap and IndexNow
+ * cover the rest.
  */
 export function scheduleGoogleBatch(
-  changes: readonly GoogleNotification[],
-  eligible: readonly GoogleNotification[],
-  sent: readonly SentEntry[],
-  options: { limit?: number; reserve?: number } = {},
+  { changes, eligible, indexable, sent }: GoogleBatchInput,
+  options: { limit?: number; reserve?: number; now?: Date } = {},
 ): GoogleBatch {
-  const limit = options.limit ?? GOOGLE_DAILY_PUBLISH_LIMIT;
+  const today = quotaDay(options.now ?? new Date());
+  const usedToday = sent.filter(
+    (entry) => quotaDay(entry.sentAt) === today,
+  ).length;
+  const limit = Math.max(
+    0,
+    (options.limit ?? GOOGLE_DAILY_PUBLISH_LIMIT) - usedToday,
+  );
   const reserve = Math.min(options.reserve ?? GOOGLE_CHANGE_RESERVE, limit);
   const last = lastSentTypes(sent);
-  const eligibleUrls = new Set(eligible.map((page) => page.url));
 
+  // A page that is still indexable without JobPosting data is not gone:
+  // Google only accepts a removal for a 404, 410 or noindex page.
   const pendingDeletions: GoogleNotification[] = [...last]
-    .filter(([url, type]) => type === "URL_UPDATED" && !eligibleUrls.has(url))
+    .filter(([url, type]) => type === "URL_UPDATED" && !indexable.has(url))
     .map(([url]) => ({
       url,
       type: "URL_DELETED",
@@ -145,10 +173,12 @@ export function scheduleGoogleBatch(
     ...changes.filter((item) => !isDeletion(item)),
   ].filter((item) => {
     const key = `${item.type} ${item.url}`;
-    // A deletion Google already has needs no repeat.
+    const previous = last.get(item.url);
+    // Google already has it: a repeat deletion, or a "new" page already sent.
     if (
       seen.has(key) ||
-      (isDeletion(item) && last.get(item.url) === "URL_DELETED")
+      (isDeletion(item) && previous === "URL_DELETED") ||
+      (item.reason === "new" && previous === "URL_UPDATED")
     ) {
       return false;
     }

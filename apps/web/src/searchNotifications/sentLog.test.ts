@@ -13,6 +13,8 @@ import {
 } from "./sentLog";
 
 const SITE = "https://buffaloprojects.com";
+const NOW = new Date("2026-10-28T15:00:00Z");
+const YESTERDAY = "2026-10-27T15:00:00Z";
 
 function page(
   slug: string,
@@ -25,18 +27,29 @@ function page(
 function sent(
   slug: string,
   type: SentEntry["type"] = "URL_UPDATED",
+  sentAt = YESTERDAY,
 ): SentEntry {
-  return { url: `${SITE}/jobs/${slug}`, type, sentAt: "2026-10-27T12:00:00Z" };
+  return { url: `${SITE}/jobs/${slug}`, type, sentAt };
 }
 
 const ELIGIBLE = Array.from({ length: 30 }, (_, index) => page(`job-${index}`));
 
+function schedule(
+  changes: readonly GoogleNotification[],
+  eligible: readonly GoogleNotification[],
+  log: readonly SentEntry[],
+  options: { limit: number; reserve: number },
+  indexable: readonly string[] = eligible.map((item) => item.url),
+) {
+  return scheduleGoogleBatch(
+    { changes, eligible, indexable: new Set(indexable), sent: log },
+    { ...options, now: NOW },
+  );
+}
+
 describe("scheduleGoogleBatch", () => {
   it("works through never-sent pages in URL-hash order", () => {
-    const batch = scheduleGoogleBatch([], ELIGIBLE, [], {
-      limit: 10,
-      reserve: 3,
-    });
+    const batch = schedule([], ELIGIBLE, [], { limit: 10, reserve: 3 });
     const hashes = batch.notifications.map((item) => urlHash(item.url));
     expect(batch.notifications).toHaveLength(10);
     expect(hashes).toEqual([...hashes].sort());
@@ -44,24 +57,37 @@ describe("scheduleGoogleBatch", () => {
   });
 
   it("advances through the backlog on the next run instead of repeating it", () => {
-    const first = scheduleGoogleBatch([], ELIGIBLE, [], {
-      limit: 10,
-      reserve: 3,
-    });
+    const first = schedule([], ELIGIBLE, [], { limit: 10, reserve: 3 });
     const log = first.notifications.map((item) => ({
       url: item.url,
       type: item.type,
-      sentAt: "2026-10-27T12:00:00Z",
+      sentAt: YESTERDAY,
     }));
-    const second = scheduleGoogleBatch([], ELIGIBLE, log, {
-      limit: 10,
-      reserve: 3,
-    });
+    const second = schedule([], ELIGIBLE, log, { limit: 10, reserve: 3 });
     const firstUrls = new Set(first.notifications.map((item) => item.url));
     expect(second.notifications.some((item) => firstUrls.has(item.url))).toBe(
       false,
     );
     expect(second.backlogRemaining).toBe(10);
+  });
+
+  it("counts earlier runs today against the daily quota", () => {
+    const today = ["a", "b", "c", "d"].map((slug) =>
+      sent(slug, "URL_UPDATED", "2026-10-28T14:00:00Z"),
+    );
+    const batch = schedule([], ELIGIBLE, today, { limit: 10, reserve: 3 });
+    expect(batch.notifications).toHaveLength(6);
+  });
+
+  it("does not resend a 'new' page Google already has", () => {
+    const changes = [page("job-1", "URL_UPDATED", "new")];
+    const batch = schedule(changes, ELIGIBLE, [sent("job-1")], {
+      limit: 50,
+      reserve: 3,
+    });
+    expect(batch.notifications.map((item) => item.url)).not.toContain(
+      `${SITE}/jobs/job-1`,
+    );
   });
 
   it("puts closed jobs and the day's new jobs ahead of the backlog, within the reserve", () => {
@@ -71,7 +97,7 @@ describe("scheduleGoogleBatch", () => {
       page("new-2", "URL_UPDATED", "new"),
     ];
     const eligible = [...ELIGIBLE, page("new-1"), page("new-2")];
-    const batch = scheduleGoogleBatch(changes, eligible, [sent("closed-1")], {
+    const batch = schedule(changes, eligible, [sent("closed-1")], {
       limit: 5,
       reserve: 2,
     });
@@ -88,8 +114,8 @@ describe("scheduleGoogleBatch", () => {
     );
   });
 
-  it("deletes pages Google was told about that are gone, once", () => {
-    const pending = scheduleGoogleBatch([], ELIGIBLE, [sent("gone-1")], {
+  it("deletes pages Google was told about that are no longer indexable, once", () => {
+    const pending = schedule([], ELIGIBLE, [sent("gone-1")], {
       limit: 5,
       reserve: 2,
     });
@@ -97,7 +123,7 @@ describe("scheduleGoogleBatch", () => {
       url: `${SITE}/jobs/gone-1`,
       type: "URL_DELETED",
     });
-    const done = scheduleGoogleBatch(
+    const done = schedule(
       [],
       ELIGIBLE,
       [sent("gone-1"), sent("gone-1", "URL_DELETED")],
@@ -108,8 +134,21 @@ describe("scheduleGoogleBatch", () => {
     );
   });
 
+  it("never deletes a page that is still indexable without JobPosting data", () => {
+    const batch = schedule(
+      [],
+      ELIGIBLE,
+      [sent("lost-posting")],
+      { limit: 5, reserve: 2 },
+      [...ELIGIBLE.map((item) => item.url), `${SITE}/jobs/lost-posting`],
+    );
+    expect(
+      batch.notifications.some((item) => item.type === "URL_DELETED"),
+    ).toBe(false);
+  });
+
   it("re-sends a page that came back after it was deleted", () => {
-    const batch = scheduleGoogleBatch(
+    const batch = schedule(
       [],
       [page("back")],
       [sent("back"), sent("back", "URL_DELETED")],
@@ -122,10 +161,7 @@ describe("scheduleGoogleBatch", () => {
     const changes = Array.from({ length: 20 }, (_, index) =>
       page(`closed-${index}`, "URL_DELETED", "gone"),
     );
-    const batch = scheduleGoogleBatch(changes, ELIGIBLE, [], {
-      limit: 8,
-      reserve: 3,
-    });
+    const batch = schedule(changes, ELIGIBLE, [], { limit: 8, reserve: 3 });
     expect(batch.notifications).toHaveLength(8);
     expect(
       batch.notifications.filter((item) => item.type === "URL_DELETED"),
@@ -146,7 +182,10 @@ describe("fileSentLog", () => {
     writeFileSync(path, `${JSON.stringify(sent("a"))}\nnot json\n`, {
       flag: "w",
     });
-    log.append([sent("b", "URL_DELETED")]);
-    expect(log.read()).toEqual([sent("a"), sent("b", "URL_DELETED")]);
+    log.append([{ ...sent("b", "URL_DELETED"), reason: "gone" }]);
+    expect(log.read()).toEqual([
+      sent("a"),
+      { ...sent("b", "URL_DELETED"), reason: "gone" },
+    ]);
   });
 });

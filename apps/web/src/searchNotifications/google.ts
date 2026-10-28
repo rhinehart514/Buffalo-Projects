@@ -121,12 +121,14 @@ export interface GooglePublishResult {
 /**
  * Publishes each notification in order. A 429 (quota) or 403 (the account is
  * not a Search Console owner, or the API is disabled) stops the run, since
- * every later request would fail the same way.
+ * every later request would fail the same way; so does a network error.
+ * `onAccepted` runs as each one is accepted, so progress survives a stop.
  */
 export async function publishGoogleNotifications(
   notifications: readonly GoogleNotification[],
   accessToken: string,
   fetchImpl: Fetch,
+  onAccepted?: (notification: GoogleNotification) => void,
 ): Promise<GooglePublishResult> {
   const result: GooglePublishResult = {
     sent: 0,
@@ -135,17 +137,32 @@ export async function publishGoogleNotifications(
     stoppedBy: null,
   };
   for (const notification of notifications) {
-    const response = await fetchImpl(INDEXING_PUBLISH_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ url: notification.url, type: notification.type }),
-    });
+    let response: Awaited<ReturnType<Fetch>>;
+    try {
+      response = await fetchImpl(INDEXING_PUBLISH_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          url: notification.url,
+          type: notification.type,
+        }),
+      });
+    } catch (error) {
+      result.failed.push({
+        url: notification.url,
+        status: 0,
+        message: String(error),
+      });
+      result.stoppedBy = `network error: ${String(error)}`;
+      break;
+    }
     if (response.ok) {
       result.sent += 1;
       result.accepted.push(notification);
+      onAccepted?.(notification);
       continue;
     }
     const message = (await response.text()).slice(0, 300);
