@@ -12,9 +12,18 @@
  *                                      replaced, in storage mode)
  *   pnpm search:notify --backfill      announce every current page once
  *   pnpm search:notify --dry-run       print what would be sent; send nothing
+ *   pnpm search:notify --cohort        print every current job page as CSV
+ *                                      (url, employer, posted week, sent,
+ *                                      sentAt) for comparing index rates of
+ *                                      sent and not-yet-sent pages; sends
+ *                                      nothing
  *
  * Google (Indexing API, job pages with JobPosting data only, at most 200 per
- * run) needs GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64. IndexNow (Bing, Yandex
+ * run) needs GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64. What Google accepts is
+ * logged to SEARCH_NOTIFY_SENT_LOG (default
+ * ~/.buffalo-projects/state/google-indexing-sent.jsonl), so each daily run
+ * keeps about 50 for the refresh's changes and closed jobs and spends the
+ * rest on job pages Google has never been sent, in URL-hash order. IndexNow (Bing, Yandex
  * and others) needs INDEXNOW_KEY, also set in the deployment so
  * /indexnow-key.txt serves it. Without either, that engine is skipped. A
  * failed notification is logged; the exit code is 0 unless the data could
@@ -29,8 +38,15 @@ import { z } from "zod";
 
 import { parseJobsSnapshot } from "../src/changes/jobs";
 import { EventsArtifactSchema } from "../src/events/schema";
+import { employerName, jobPath } from "../src/jobs/publicIndex";
 import { JobDescriptionsSchema } from "../src/jobs/descriptionsSchema";
 import { notifySearchEngines } from "../src/searchNotifications/notify";
+import type { GoogleNotification } from "../src/searchNotifications/plan";
+import {
+  defaultSentLogPath,
+  fileSentLog,
+  type SentEntry,
+} from "../src/searchNotifications/sentLog";
 import {
   EMPTY_SITE_STATE,
   planSearchNotifications,
@@ -115,9 +131,56 @@ function defaultBase(): string {
   return `${last}~1`;
 }
 
+/** Monday of the posting's week, so cohorts compare like with like. */
+function postedWeek(postedAt: string | null): string {
+  if (!postedAt) {
+    return "";
+  }
+  const day = new Date(`${postedAt.slice(0, 10)}T12:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+  return day.toISOString().slice(0, 10);
+}
+
+function csvField(value: string): string {
+  return /[",\n]/u.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+}
+
+function printCohort(
+  eligible: readonly GoogleNotification[],
+  after: PublishedSiteState,
+  sent: readonly SentEntry[],
+): void {
+  const employers = new Map(
+    after.jobs.jobs.map((job) => [jobPath(job), employerName(job)]),
+  );
+  const firstSent = new Map<string, string>();
+  for (const entry of sent) {
+    if (entry.type === "URL_UPDATED" && !firstSent.has(entry.url)) {
+      firstSent.set(entry.url, entry.sentAt);
+    }
+  }
+  console.log("url,employer,posted_week,sent,sent_at");
+  for (const page of eligible) {
+    const path = new URL(page.url).pathname;
+    const sentAt = firstSent.get(page.url) ?? "";
+    console.log(
+      [
+        page.url,
+        employers.get(path) ?? "",
+        postedWeek(page.postedAt),
+        sentAt ? "yes" : "no",
+        sentAt,
+      ]
+        .map(csvField)
+        .join(","),
+    );
+  }
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
+  const cohort = args.includes("--cohort");
   const backfill = args.includes("--backfill");
   const baseArgument = args
     .find((argument) => argument.startsWith("--base="))
@@ -128,6 +191,7 @@ async function main(): Promise<void> {
   const unknown = args.filter(
     (argument) =>
       argument !== "--dry-run" &&
+      argument !== "--cohort" &&
       argument !== "--backfill" &&
       !argument.startsWith("--base=") &&
       !argument.startsWith("--base-dir="),
@@ -156,6 +220,12 @@ async function main(): Promise<void> {
         : EMPTY_SITE_STATE;
   const after = siteState(readWorking);
   const plan = planSearchNotifications(before, after);
+  const sentLog = fileSentLog(defaultSentLogPath(process.env));
+
+  if (cohort) {
+    printCohort(plan.google.eligible, after, sentLog.read());
+    return;
+  }
 
   console.log(
     `search notifications: ${base ? `base ${base} (${before.jobs.generatedAt})` : "backfill"} -> working tree (${after.jobs.generatedAt})`,
@@ -179,6 +249,7 @@ async function main(): Promise<void> {
       fetchKeyFile: (url) =>
         fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15_000) }),
       log: (line) => console.log(line),
+      sentLog,
     },
   );
 }

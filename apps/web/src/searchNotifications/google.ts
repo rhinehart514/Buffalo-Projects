@@ -111,6 +111,8 @@ export async function fetchAccessToken(
 
 export interface GooglePublishResult {
   sent: number;
+  /** The notifications Google accepted, in order. */
+  accepted: GoogleNotification[];
   failed: Array<{ url: string; status: number; message: string }>;
   /** Set when a quota or permission error stopped the run early. */
   stoppedBy: string | null;
@@ -126,7 +128,12 @@ export async function publishGoogleNotifications(
   accessToken: string,
   fetchImpl: Fetch,
 ): Promise<GooglePublishResult> {
-  const result: GooglePublishResult = { sent: 0, failed: [], stoppedBy: null };
+  const result: GooglePublishResult = {
+    sent: 0,
+    accepted: [],
+    failed: [],
+    stoppedBy: null,
+  };
   for (const notification of notifications) {
     const response = await fetchImpl(INDEXING_PUBLISH_URL, {
       method: "POST",
@@ -138,6 +145,7 @@ export async function publishGoogleNotifications(
     });
     if (response.ok) {
       result.sent += 1;
+      result.accepted.push(notification);
       continue;
     }
     const message = (await response.text()).slice(0, 300);

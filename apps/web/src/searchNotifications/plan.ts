@@ -63,7 +63,7 @@ export interface GoogleNotification {
   url: string;
   type: GoogleNotificationType;
   /** Why the page is announced; for logs only. */
-  reason: "new" | "changed" | "gone" | "no-longer-indexable";
+  reason: "new" | "changed" | "gone" | "no-longer-indexable" | "backlog";
   /** The posting date, which orders updates newest first. */
   postedAt: string | null;
 }
@@ -74,6 +74,8 @@ export interface SearchNotificationPlan {
     notifications: GoogleNotification[];
     /** Over the limit. The next diff will not repeat them; --backfill can. */
     deferred: GoogleNotification[];
+    /** Every current job page with JobPosting data, for the sent-log backlog. */
+    eligible: GoogleNotification[];
   };
   /** Absolute URLs for one IndexNow batch, at most INDEXNOW_BATCH_LIMIT. */
   indexNow: string[];
@@ -271,6 +273,14 @@ export function planSearchNotifications(
     google: {
       notifications: google.slice(0, Math.max(0, googleLimit)),
       deferred: google.slice(Math.max(0, googleLimit)),
+      eligible: [...jobsAfter.values()]
+        .filter((page) => page.jobPosting !== null)
+        .map((page) => ({
+          url: page.url,
+          type: "URL_UPDATED",
+          reason: "backlog",
+          postedAt: page.postedAt,
+        })),
     },
     indexNow: [
       ...new Set([...hubs, ...jobUrls, ...collectionUrls, ...eventUrls]),

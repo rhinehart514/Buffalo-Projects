@@ -18,6 +18,7 @@ import {
   type KeyFileFetch,
 } from "./indexNow";
 import { SEARCH_SITE_URL, type SearchNotificationPlan } from "./plan";
+import { scheduleGoogleBatch, type SentLog } from "./sentLog";
 
 export interface NotifyDependencies {
   env: Readonly<Record<string, string | undefined>>;
@@ -25,6 +26,11 @@ export interface NotifyDependencies {
   fetchKeyFile: KeyFileFetch;
   log: (line: string) => void;
   now?: Date;
+  /**
+   * What Google has already accepted. With it, each run also works through
+   * never-sent job pages and pending deletions; without it, only the diff.
+   */
+  sentLog?: SentLog;
 }
 
 export interface NotifyOutcome {
@@ -37,7 +43,21 @@ async function notifyGoogle(
   dryRun: boolean,
   deps: NotifyDependencies,
 ): Promise<NotifyOutcome["google"]> {
-  const { notifications, deferred } = plan.google;
+  const sentLog = deps.sentLog;
+  const batch = sentLog
+    ? scheduleGoogleBatch(
+        [...plan.google.notifications, ...plan.google.deferred],
+        plan.google.eligible,
+        sentLog.read(),
+      )
+    : null;
+  const notifications = batch?.notifications ?? plan.google.notifications;
+  const deferred = batch?.deferred ?? plan.google.deferred;
+  if (batch) {
+    deps.log(
+      `google: sent log has ${batch.backlogRemaining + notifications.filter((item) => item.reason === "backlog").length} never-sent job pages; this run takes ${notifications.length}, ${batch.backlogRemaining} left after it`,
+    );
+  }
   if (dryRun) {
     deps.log(
       `google: would publish ${notifications.length} (${deferred.length} over the daily limit)`,
@@ -66,6 +86,15 @@ async function notifyGoogle(
       notifications,
       token,
       deps.fetch,
+    );
+    const sentAt = (deps.now ?? new Date()).toISOString();
+    sentLog?.append(
+      result.accepted.map(({ url, type, postedAt }) => ({
+        url,
+        type,
+        sentAt,
+        postedAt,
+      })),
     );
     deps.log(
       `google: published ${result.sent}/${notifications.length}, ${result.failed.length} failed, ${deferred.length} over the daily limit`,

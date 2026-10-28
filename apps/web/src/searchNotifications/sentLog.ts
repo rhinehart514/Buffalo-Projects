@@ -1,0 +1,181 @@
+/**
+ * A persisted log of what the Google Indexing API has accepted, so each daily
+ * run spends its quota on pages Google has never been told about instead of
+ * re-sending the same newest ones.
+ *
+ * Every run reserves part of the quota for the refresh's own changes
+ * (closed jobs first), then works through the backlog of never-sent job
+ * pages in URL-hash order. Hash order spreads the backlog across posting
+ * dates and employers, so sent and not-yet-sent pages can be compared
+ * without the newest jobs all landing on one side.
+ */
+import { createHash } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
+
+import { z } from "zod";
+
+import {
+  GOOGLE_DAILY_PUBLISH_LIMIT,
+  type GoogleNotification,
+  type GoogleNotificationType,
+} from "./plan";
+
+export const SENT_LOG_ENV = "SEARCH_NOTIFY_SENT_LOG";
+
+/** Of the daily quota, how much the refresh's own changes may claim first. */
+export const GOOGLE_CHANGE_RESERVE = 50;
+
+const SentEntrySchema = z.object({
+  url: z.string(),
+  type: z.enum(["URL_UPDATED", "URL_DELETED"]),
+  sentAt: z.string(),
+  postedAt: z.string().nullable().optional(),
+});
+export type SentEntry = z.infer<typeof SentEntrySchema>;
+
+export interface SentLog {
+  read(): SentEntry[];
+  append(entries: readonly SentEntry[]): void;
+}
+
+export function defaultSentLogPath(
+  env: Readonly<Record<string, string | undefined>>,
+): string {
+  return (
+    env[SENT_LOG_ENV]?.trim() ||
+    join(homedir(), ".buffalo-projects", "state", "google-indexing-sent.jsonl")
+  );
+}
+
+/** One JSON entry per line. Unreadable lines are skipped, not fatal. */
+export function fileSentLog(path: string): SentLog {
+  return {
+    read() {
+      if (!existsSync(path)) {
+        return [];
+      }
+      return readFileSync(path, "utf8")
+        .split("\n")
+        .flatMap((line) => {
+          if (!line.trim()) {
+            return [];
+          }
+          try {
+            const parsed = SentEntrySchema.safeParse(JSON.parse(line));
+            return parsed.success ? [parsed.data] : [];
+          } catch {
+            return [];
+          }
+        });
+    },
+    append(entries) {
+      if (entries.length === 0) {
+        return;
+      }
+      mkdirSync(dirname(path), { recursive: true });
+      appendFileSync(
+        path,
+        entries.map((entry) => `${JSON.stringify(entry)}\n`).join(""),
+      );
+    },
+  };
+}
+
+/** The last type Google accepted for each URL. */
+export function lastSentTypes(
+  entries: readonly SentEntry[],
+): Map<string, GoogleNotificationType> {
+  const last = new Map<string, GoogleNotificationType>();
+  for (const entry of entries) {
+    last.set(entry.url, entry.type);
+  }
+  return last;
+}
+
+export function urlHash(url: string): string {
+  return createHash("sha256").update(url).digest("hex");
+}
+
+export interface GoogleBatch {
+  notifications: GoogleNotification[];
+  deferred: GoogleNotification[];
+  /** Never-sent job pages left after this batch. */
+  backlogRemaining: number;
+}
+
+/**
+ * The batch to publish today.
+ *
+ * 1. Up to `reserve` of the refresh's changes and of pending deletions
+ *    (pages Google was told exist that are now gone), deletions first.
+ * 2. Never-sent job pages in URL-hash order, up to the limit.
+ * 3. Any quota left goes to the remaining changes.
+ *
+ * Deletions and never-sent pages are derived from the log, so whatever is
+ * deferred comes back on the next run. A changed page that was already sent
+ * is only re-sent while the change is in the day's diff.
+ */
+export function scheduleGoogleBatch(
+  changes: readonly GoogleNotification[],
+  eligible: readonly GoogleNotification[],
+  sent: readonly SentEntry[],
+  options: { limit?: number; reserve?: number } = {},
+): GoogleBatch {
+  const limit = options.limit ?? GOOGLE_DAILY_PUBLISH_LIMIT;
+  const reserve = Math.min(options.reserve ?? GOOGLE_CHANGE_RESERVE, limit);
+  const last = lastSentTypes(sent);
+  const eligibleUrls = new Set(eligible.map((page) => page.url));
+
+  const pendingDeletions: GoogleNotification[] = [...last]
+    .filter(([url, type]) => type === "URL_UPDATED" && !eligibleUrls.has(url))
+    .map(([url]) => ({
+      url,
+      type: "URL_DELETED",
+      reason: "gone",
+      postedAt: null,
+    }));
+
+  const seen = new Set<string>();
+  const isDeletion = (item: GoogleNotification) => item.type === "URL_DELETED";
+  const priority = [
+    ...changes.filter(isDeletion),
+    ...pendingDeletions,
+    ...changes.filter((item) => !isDeletion(item)),
+  ].filter((item) => {
+    const key = `${item.type} ${item.url}`;
+    // A deletion Google already has needs no repeat.
+    if (
+      seen.has(key) ||
+      (isDeletion(item) && last.get(item.url) === "URL_DELETED")
+    ) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+
+  // New pages in the day's diff go out with the changes; the backlog is
+  // every other job page Google has not been told about.
+  const backlog = eligible
+    .filter(
+      (page) =>
+        last.get(page.url) !== "URL_UPDATED" &&
+        !seen.has(`URL_UPDATED ${page.url}`),
+    )
+    .sort((left, right) => urlHash(left.url).localeCompare(urlHash(right.url)));
+
+  const first = priority.slice(0, reserve);
+  const fromBacklog = backlog.slice(0, limit - first.length);
+  const rest = priority
+    .slice(reserve)
+    .slice(0, limit - first.length - fromBacklog.length);
+  const notifications = [...first, ...fromBacklog, ...rest];
+  const chosen = new Set(notifications);
+  return {
+    notifications,
+    deferred: [...priority, ...backlog].filter((item) => !chosen.has(item)),
+    backlogRemaining: backlog.length - fromBacklog.length,
+  };
+}

@@ -17,6 +17,7 @@ import {
 } from "./indexNow";
 import { notifySearchEngines, type NotifyDependencies } from "./notify";
 import type { GoogleNotification, SearchNotificationPlan } from "./plan";
+import type { SentEntry, SentLog } from "./sentLog";
 
 const SITE = "https://buffaloprojects.com";
 const KEY = "0123456789abcdef0123456789abcdef";
@@ -53,6 +54,7 @@ const PLAN: SearchNotificationPlan = {
       notification("/jobs/c", "URL_DELETED"),
     ],
     deferred: [],
+    eligible: [],
   },
   indexNow: [`${SITE}/jobs/a`, `${SITE}/jobs/b`, `${SITE}/jobs/c`],
   counts: {
@@ -112,7 +114,75 @@ function deps(
   };
 }
 
+function memoryLog(
+  initial: SentEntry[] = [],
+): SentLog & { entries: SentEntry[] } {
+  const entries = [...initial];
+  return {
+    entries,
+    read: () => [...entries],
+    append: (more) => {
+      entries.push(...more);
+    },
+  };
+}
+
 describe("notifySearchEngines", () => {
+  it("logs what Google accepted and sends never-sent pages from the backlog", async () => {
+    const network = recorder((call) =>
+      call.body.includes("/jobs/b") ? 500 : 200,
+    );
+    const sentLog = memoryLog([
+      {
+        url: `${SITE}/jobs/c`,
+        type: "URL_UPDATED",
+        sentAt: "2026-10-14T07:30:00.000Z",
+      },
+    ]);
+    const plan: SearchNotificationPlan = {
+      ...PLAN,
+      google: {
+        notifications: [notification("/jobs/c", "URL_DELETED")],
+        deferred: [],
+        eligible: [
+          { ...notification("/jobs/a"), reason: "backlog" },
+          { ...notification("/jobs/b"), reason: "backlog" },
+        ],
+      },
+    };
+    const context = {
+      ...deps({ [GOOGLE_INDEXING_ENV]: ENCODED_ACCOUNT }, network),
+      sentLog,
+    };
+
+    await notifySearchEngines(plan, { dryRun: false }, context);
+
+    expect(sentLog.entries.slice(1)).toEqual([
+      expect.objectContaining({ url: `${SITE}/jobs/c`, type: "URL_DELETED" }),
+      expect.objectContaining({
+        url: `${SITE}/jobs/a`,
+        type: "URL_UPDATED",
+        sentAt: "2026-10-15T07:30:00.000Z",
+      }),
+    ]);
+    // The failed page stays in the backlog for the next run.
+    const next = memoryLog(sentLog.entries);
+    const retry = recorder();
+    await notifySearchEngines(
+      plan,
+      { dryRun: false },
+      {
+        ...deps({ [GOOGLE_INDEXING_ENV]: ENCODED_ACCOUNT }, retry),
+        sentLog: next,
+      },
+    );
+    expect(
+      retry.calls
+        .filter((call) => !call.url.includes("oauth2"))
+        .map((call) => call.body),
+    ).toEqual([JSON.stringify({ url: `${SITE}/jobs/b`, type: "URL_UPDATED" })]);
+  });
+
   it("logs one line per engine and sends nothing without credentials", async () => {
     const network = recorder();
     const context = deps({}, network);
