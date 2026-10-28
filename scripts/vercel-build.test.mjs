@@ -181,4 +181,7 @@ test("vercel.json builds through this script and exposes the previous SHA", () =
   assert.equal(config.buildCommand, "node ../../scripts/vercel-build.mjs");
   // Any ignoreCommand exposes VERCEL_GIT_PREVIOUS_SHA; exit 1 always builds.
   assert.equal(config.ignoreCommand, "exit 1");
+  // Only main deploys; branches get no preview builds (10/28: builds are
+  // most of the Vercel bill).
+  assert.deepEqual(config.git.deploymentEnabled, { "*": false, main: true });
 });

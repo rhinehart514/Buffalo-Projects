@@ -3,6 +3,12 @@
   "framework": "nextjs",
   "buildCommand": "node ../../scripts/vercel-build.mjs",
   "ignoreCommand": "exit 1",
+  "git": {
+    "deploymentEnabled": {
+      "*": false,
+      "main": true
+    }
+  },
   "installCommand": "pnpm install --frozen-lockfile",
   "devCommand": "pnpm dev",
   "outputDirectory": ".next",
