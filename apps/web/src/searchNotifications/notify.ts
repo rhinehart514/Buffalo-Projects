@@ -31,6 +31,8 @@ export interface NotifyDependencies {
    * never-sent job pages and pending deletions; without it, only the diff.
    */
   sentLog?: SentLog;
+  /** Google's publish quota per day, if raised above the default 200. */
+  googleDailyLimit?: number;
 }
 
 export interface NotifyOutcome {
@@ -52,7 +54,7 @@ async function notifyGoogle(
           indexable: new Set(plan.google.indexable),
           sent: sentLog.read(),
         },
-        { now: deps.now },
+        { now: deps.now, limit: deps.googleDailyLimit },
       )
     : null;
   const notifications = batch?.notifications ?? plan.google.notifications;

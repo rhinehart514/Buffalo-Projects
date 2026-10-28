@@ -23,7 +23,9 @@
  * logged to SEARCH_NOTIFY_SENT_LOG (default
  * ~/.buffalo-projects/state/google-indexing-sent.jsonl), so each daily run
  * keeps about 50 for the refresh's changes and closed jobs and spends the
- * rest on job pages Google has never been sent, in URL-hash order. IndexNow (Bing, Yandex
+ * rest on job pages Google has never been sent, in URL-hash order.
+ * GOOGLE_INDEXING_DAILY_LIMIT overrides the 200-a-day quota once Google
+ * raises it. IndexNow (Bing, Yandex
  * and others) needs INDEXNOW_KEY, also set in the deployment so
  * /indexnow-key.txt serves it. Without either, that engine is skipped. A
  * failed notification is logged; the exit code is 0 unless the data could
@@ -179,6 +181,12 @@ function printCohort(
   }
 }
 
+/** A raised Indexing API quota, or undefined for Google's default. */
+function dailyLimit(value: string | undefined): number | undefined {
+  const limit = Number(value);
+  return Number.isInteger(limit) && limit > 0 ? limit : undefined;
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
@@ -269,6 +277,9 @@ async function main(): Promise<void> {
           }),
         log: (line) => console.log(line),
         sentLog,
+        googleDailyLimit: dailyLimit(
+          process.env["GOOGLE_INDEXING_DAILY_LIMIT"],
+        ),
       },
     );
   } finally {
