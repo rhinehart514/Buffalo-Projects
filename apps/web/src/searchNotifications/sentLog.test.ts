@@ -1,4 +1,10 @@
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  mkdtempSync,
+  openSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -210,5 +216,12 @@ describe("lockSentLog", () => {
     const path = join(mkdtempSync(join(tmpdir(), "sent-lock-")), "sent.jsonl");
     expect(lockSentLog(path)).not.toBeNull();
     expect(lockSentLog(path, Date.now() + 3 * 60 * 60 * 1000)).not.toBeNull();
+  });
+
+  it("stands down while another run is taking over a stale lock", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "sent-lock-")), "sent.jsonl");
+    expect(lockSentLog(path)).not.toBeNull();
+    closeSync(openSync(`${path}.lock.reclaim`, "w"));
+    expect(lockSentLog(path, Date.now() + 3 * 60 * 60 * 1000)).toBeNull();
   });
 });

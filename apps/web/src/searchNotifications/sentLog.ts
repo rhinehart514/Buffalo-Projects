@@ -17,7 +17,6 @@ import {
   mkdirSync,
   openSync,
   readFileSync,
-  renameSync,
   rmSync,
   statSync,
 } from "node:fs";
@@ -98,10 +97,34 @@ export function fileSentLog(path: string): SentLog {
 /** Older than this, a lock is from a run that died, not one in progress. */
 const STALE_LOCK_MS = 2 * 60 * 60 * 1000;
 
+/** Creates `path` only if it does not exist; false when it already does. */
+function createExclusive(path: string): boolean {
+  try {
+    closeSync(openSync(path, "wx"));
+    return true;
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "EEXIST") {
+      return false;
+    }
+    throw error;
+  }
+}
+
+function isStale(path: string, now: number): boolean {
+  try {
+    return now - statSync(path).mtimeMs > STALE_LOCK_MS;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * One run at a time per sent log, so two runs never pick the same pages.
  * Returns the release function, or null when another run holds the lock.
- * Any other failure throws rather than passing for a held lock.
+ *
+ * A lock older than two hours is from a run that died. Taking it over goes
+ * through a second lock, held only while one run checks staleness again and
+ * replaces it, so no two runs can both take it over.
  */
 export function lockSentLog(
   logPath: string,
@@ -109,34 +132,23 @@ export function lockSentLog(
 ): (() => void) | null {
   const lockPath = `${logPath}.lock`;
   mkdirSync(dirname(lockPath), { recursive: true });
-  if (
-    existsSync(lockPath) &&
-    now - statSync(lockPath).mtimeMs > STALE_LOCK_MS
-  ) {
-    // Take the stale lock by renaming it, which only one run can do. If
-    // what was taken turns out to be fresh, another run just locked: put
-    // it back and stand down.
-    const taken = `${lockPath}.stale-${process.pid}-${now}`;
-    try {
-      renameSync(lockPath, taken);
-    } catch {
-      return null;
-    }
-    if (now - statSync(taken).mtimeMs <= STALE_LOCK_MS) {
-      renameSync(taken, lockPath);
-      return null;
-    }
-    rmSync(taken, { force: true });
+  const release = () => rmSync(lockPath, { force: true });
+  if (createExclusive(lockPath)) {
+    return release;
+  }
+  const reclaimPath = `${lockPath}.reclaim`;
+  if (!isStale(lockPath, now) || !createExclusive(reclaimPath)) {
+    return null;
   }
   try {
-    closeSync(openSync(lockPath, "wx"));
-  } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "EEXIST") {
+    if (!isStale(lockPath, now)) {
       return null;
     }
-    throw error;
+    rmSync(lockPath, { force: true });
+    return createExclusive(lockPath) ? release : null;
+  } finally {
+    rmSync(reclaimPath, { force: true });
   }
-  return () => rmSync(lockPath, { force: true });
 }
 
 /** The last type Google accepted for each URL. */
