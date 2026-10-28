@@ -2,6 +2,7 @@ import {
   cert,
   getApps,
   initializeApp,
+  type App,
   type ServiceAccount,
 } from "firebase-admin/app";
 import { getAuth, type Auth } from "firebase-admin/auth";
@@ -53,8 +54,8 @@ type AdminServices = {
 // rather than throwing "Cannot use undefined as a Firestore value". settings()
 // may only be applied once, before first use — on re-init (HMR / repeated
 // import) the instance is already configured, so swallow that error.
-function firestoreWithSettings(): Firestore {
-  const db = getFirestore();
+function firestoreWithSettings(app: App): Firestore {
+  const db = getFirestore(app);
   try {
     db.settings({ ignoreUndefinedProperties: true });
   } catch {
@@ -63,21 +64,35 @@ function firestoreWithSettings(): Firestore {
   return db;
 }
 
+const DEFAULT_APP_NAME = "[DEFAULT]";
+
+function services(app: App): AdminServices {
+  return { auth: getAuth(app), db: firestoreWithSettings(app) };
+}
+
+/**
+ * Services take the App handle explicitly. Production revalidations and
+ * after() callbacks threw "The default Firebase app does not exist" from
+ * no-argument getAuth()/getFirestore() lookups; holding the handle we found
+ * or created removes that second registry lookup.
+ */
 function initAdmin(): AdminServices {
-  if (getApps().length > 0) {
-    return { auth: getAuth(), db: firestoreWithSettings() };
+  const existing = getApps().find((app) => app.name === DEFAULT_APP_NAME);
+  if (existing) {
+    return services(existing);
   }
 
   const storageBucket =
     process.env["NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET"]?.trim() || undefined;
 
   if (isFirebaseEmulatorEnabled) {
-    initializeApp({
-      projectId:
-        process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ?? "demo-buffalo",
-      storageBucket,
-    });
-    return { auth: getAuth(), db: firestoreWithSettings() };
+    return services(
+      initializeApp({
+        projectId:
+          process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ?? "demo-buffalo",
+        storageBucket,
+      }),
+    );
   }
 
   const base64 = process.env["FIREBASE_SERVICE_ACCOUNT_BASE64"];
@@ -89,9 +104,9 @@ function initAdmin(): AdminServices {
     Buffer.from(base64, "base64").toString("utf-8"),
   ) as ServiceAccount;
 
-  initializeApp({ credential: cert(serviceAccount), storageBucket });
-
-  return { auth: getAuth(), db: firestoreWithSettings() };
+  return services(
+    initializeApp({ credential: cert(serviceAccount), storageBucket }),
+  );
 }
 
 let admin: AdminServices | undefined;

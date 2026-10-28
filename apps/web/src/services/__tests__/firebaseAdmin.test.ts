@@ -26,6 +26,8 @@ const {
   initializeAppMock: vi.fn(),
 }));
 
+const defaultApp = { name: "[DEFAULT]" };
+
 vi.mock("firebase-admin/app", () => ({
   cert: certMock,
   getApps: getAppsMock,
@@ -52,6 +54,7 @@ describe("credential-free Firebase Admin imports", () => {
     getAppsMock.mockReturnValue([]);
     getAuthMock.mockReturnValue(authService);
     getFirestoreMock.mockReturnValue(dbService);
+    initializeAppMock.mockReturnValue(defaultApp);
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -78,7 +81,7 @@ describe("credential-free Firebase Admin imports", () => {
   });
 
   it("returns service values and bound methods after lazy resolution", async () => {
-    getAppsMock.mockReturnValue([{}]);
+    getAppsMock.mockReturnValue([defaultApp]);
     getAuthMock.mockReturnValue(authService);
     getFirestoreMock.mockReturnValue(dbService);
 
@@ -144,7 +147,7 @@ describe("credential-free Firebase Admin imports", () => {
   });
 
   it("reuses an initialized app without changing its Storage authority", async () => {
-    getAppsMock.mockReturnValue([{}]);
+    getAppsMock.mockReturnValue([defaultApp]);
     vi.stubEnv(
       "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET",
       "other-configured-bucket.appspot.com",
@@ -152,5 +155,23 @@ describe("credential-free Firebase Admin imports", () => {
     const { adminDb } = await import("../firebaseAdmin");
     adminDb.collection("builders");
     expect(initializeAppMock).not.toHaveBeenCalled();
+  });
+
+  it("binds services to the app it found rather than a global lookup", async () => {
+    getAppsMock.mockReturnValue([defaultApp]);
+    const { adminAuth, adminDb } = await import("../firebaseAdmin");
+    adminDb.collection("builders");
+    void adminAuth.app;
+    expect(getAuthMock).toHaveBeenCalledWith(defaultApp);
+    expect(getFirestoreMock).toHaveBeenCalledWith(defaultApp);
+  });
+
+  it("initializes the default app when only a named app exists", async () => {
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_EMULATOR", "1");
+    getAppsMock.mockReturnValue([{ name: "secondary" }]);
+    const { adminDb } = await import("../firebaseAdmin");
+    adminDb.collection("builders");
+    expect(initializeAppMock).toHaveBeenCalledOnce();
+    expect(getFirestoreMock).toHaveBeenCalledWith(defaultApp);
   });
 });
