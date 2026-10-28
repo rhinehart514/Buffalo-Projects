@@ -15,12 +15,13 @@ import {
 const PREVIOUS = "a".repeat(40);
 const CURRENT = "b".repeat(40);
 const ENV = {
+  BUFFALO_DEPLOY_GATE: "full",
   VERCEL_GIT_PREVIOUS_SHA: PREVIOUS,
   VERCEL_GIT_COMMIT_SHA: CURRENT,
 };
 
 test("a build with no previous deployment runs the full gate", () => {
-  const plan = planGate({ VERCEL_GIT_COMMIT_SHA: CURRENT }, () => {
+  const plan = planGate({ ...ENV, VERCEL_GIT_PREVIOUS_SHA: undefined }, () => {
     throw new Error("must not diff");
   });
   assert.equal(plan.mode, "full");
@@ -44,7 +45,7 @@ test("only the refresh's snapshot files skip the tests", () => {
 
 test("a deploy-hook redeploy of the last good commit skips the tests", () => {
   const plan = planGate(
-    { VERCEL_GIT_PREVIOUS_SHA: PREVIOUS, VERCEL_GIT_COMMIT_SHA: PREVIOUS },
+    { ...ENV, VERCEL_GIT_COMMIT_SHA: PREVIOUS },
     () => {
       throw new Error("must not diff");
     },
@@ -97,12 +98,20 @@ test("a malformed previous SHA is ignored rather than passed to git", () => {
   assert.equal(plan.mode, "full");
 });
 
-test("BUFFALO_DEPLOY_GATE=off is the only way to skip the gate", () => {
+test("without BUFFALO_DEPLOY_GATE=full the deploy only builds", () => {
+  const mustNotDiff = () => {
+    throw new Error("must not diff");
+  };
+  for (const gate of [undefined, "", "0", "on"]) {
+    assert.equal(
+      planGate({ ...ENV, BUFFALO_DEPLOY_GATE: gate }, mustNotDiff).mode,
+      "build",
+    );
+  }
   assert.equal(
-    planGate({ BUFFALO_DEPLOY_GATE: "off" }, () => null).mode,
+    planGate({ BUFFALO_DEPLOY_GATE: "off" }, mustNotDiff).mode,
     "off",
   );
-  assert.equal(planGate({ BUFFALO_DEPLOY_GATE: "0" }, () => null).mode, "full");
 });
 
 test("the data files match what the refresh commits", () => {

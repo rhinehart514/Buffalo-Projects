@@ -1,23 +1,22 @@
-#!/usr/bin/env node
-// The Vercel build (apps/web/vercel.json buildCommand). GitHub Actions is
-// retired and the git hooks can be skipped, so the deploy itself is the last
-// gate: a failed step fails the build, and Vercel keeps serving the last good
-// deployment.
+// The Vercel build (apps/web/vercel.json buildCommand).
 //
-//   full gate   typecheck, lint, script tests, web and package unit tests,
+//   build only  the default: the pre-push hook already ran typecheck, lint
+//               and the unit suites, and `next build` still typechecks. Vercel
+//               bills build CPU minutes, and rerunning the suites here doubled
+//               every deploy (10/28: builds were ~79% of the Vercel bill).
+//   full gate   BUFFALO_DEPLOY_GATE=full (a Vercel environment variable):
+//               typecheck, lint, script tests, web and package unit tests,
 //               then the production build (previews with a previous good
 //               deployment run only the unit tests related to the change)
-//   data only   the production build alone, when everything since the last
-//               successful deployment is the refresh's six snapshot files
-//               (scripts/refresh-data.sh validated them before pushing)
+//   data only   under the full gate, the production build alone when
+//               everything since the last successful deployment is the
+//               refresh's snapshot files
 //
 // The data-only path needs VERCEL_GIT_PREVIOUS_SHA, which Vercel only exposes
 // when an Ignored Build Step is configured (vercel.json ignoreCommand
-// "exit 1": always build). Without it, or when that commit isn't in the
-// shallow clone, every build takes the full gate.
+// "exit 1": always build).
 //
-// BUFFALO_DEPLOY_GATE=off (a Vercel environment variable) skips the gate for
-// an emergency deploy; the build log says so.
+// BUFFALO_DEPLOY_GATE=off still skips the gate explicitly; the build log says so.
 //
 // Usage: node scripts/vercel-build.mjs [--gate-only] [--plan]
 
@@ -53,6 +52,13 @@ export function planGate(env, diff) {
     return {
       mode: "off",
       reason: "BUFFALO_DEPLOY_GATE=off: skipping the gate for this deploy",
+    };
+  }
+  if (env.BUFFALO_DEPLOY_GATE !== "full") {
+    return {
+      mode: "build",
+      reason:
+        "pre-push already ran the suites and next build typechecks; set BUFFALO_DEPLOY_GATE=full to rerun them here",
     };
   }
   const previous = env.VERCEL_GIT_PREVIOUS_SHA ?? "";
