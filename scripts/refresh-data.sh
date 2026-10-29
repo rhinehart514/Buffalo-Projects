@@ -75,6 +75,9 @@ refresh_main() {
   SOURCE_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/refresh-sources-XXXXXX")"
   SNAPSHOT_MODE=bundled
   BASE_DIR="$REPO_ROOT/apps/web/.cache/snapshot-base"
+  # Where a monthly jobs edition writes: its JSON, the generated registries,
+  # and its CSV (scripts/monthly-jobs-edition.ts).
+  EDITION_PATHS=(apps/web/src/data/reports apps/web/public/reports)
   trap on_exit EXIT
 
   if [[ "$RUNNER" == sandbox ]]; then
@@ -137,6 +140,21 @@ refresh_main() {
     snapshots pull "--base-dir=$BASE_DIR"
   fi
 
+  # Early each month, freeze last month's jobs report from the snapshot this
+  # run starts from (the last one published), before collection replaces it.
+  # It ships as its own commit (publish_edition). A failed freeze leaves no
+  # partial files and never fails the refresh; the freshness check reports
+  # the missing edition.
+  step "Freeze the monthly jobs edition"
+  pnpm --filter @buffalo/web jobs:edition:monthly || {
+    echo "Monthly jobs edition failed; the refresh goes on without it."
+    git checkout --quiet -- "${EDITION_PATHS[@]}" 2>/dev/null || true
+    git clean -fdq -- "${EDITION_PATHS[@]}"
+  }
+  step "Check page freshness"
+  pnpm --filter @buffalo/web run seo:freshness ||
+    echo "The freshness check found stale or missing pages (above); the refresh goes on."
+
   step "Refresh jobs"
   JOBS=success
   # shellcheck disable=SC2086
@@ -175,6 +193,7 @@ refresh_main() {
     cp apps/web/artifacts/*.json apps/web/artifacts/*.md "$REFRESH_ARTIFACT_DIR/" 2>/dev/null || true
   fi
 
+  publish_edition
   if [[ "$SNAPSHOT_MODE" == storage ]]; then
     publish_to_store
   else
@@ -252,6 +271,34 @@ failure_detail() {
     printf '\n' >> "$file"
   done
   echo "$file"
+}
+
+# A new monthly jobs edition is code the site builds from, not a snapshot, so
+# in either mode it ships as its own commit on main; Vercel deploys it. Runs
+# after validation, so the edition passed the typecheck and report tests.
+publish_edition() {
+  if [[ -z "$(git status --porcelain -- "${EDITION_PATHS[@]}")" ]]; then
+    return 0
+  fi
+  step "Publish the monthly jobs edition"
+  if [[ "$PUSH" != 1 ]]; then
+    echo "--no-push: the new edition stays in the working tree."
+    return 0
+  fi
+  git add -- "${EDITION_PATHS[@]}"
+  local unexpected
+  unexpected="$(git diff --cached --name-only | grep -vE '^apps/web/(src/data/reports/(jobs-[0-9]{4}-[0-9]{2}\.json|jobsEdition(Files|Index)\.ts)|public/reports/buffalo-jobs-[a-z]+-[0-9]{4}\.csv)$' || true)"
+  if [[ -n "$unexpected" ]]; then
+    echo "Not publishing the edition; unexpected paths are staged:"
+    echo "$unexpected"
+    git reset --quiet -- "${EDITION_PATHS[@]}"
+    return 0
+  fi
+  git commit --quiet --no-verify -m "feat(reports): publish the monthly Buffalo jobs edition"
+  # The refreshed snapshots are still uncommitted here; carry them across.
+  fetch_main
+  git rebase --quiet --autostash origin/main
+  git push --quiet --no-verify origin HEAD:main
 }
 
 # Bundled mode: commit the six files and push them; the push deploys them.

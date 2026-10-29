@@ -2,10 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import {
-  AUGUST_2026_JOBS_EDITION,
-  SEPTEMBER_2026_JOBS_EDITION,
-} from "./editions";
+import { findJobsEdition } from "./editions";
 import type { JobHistory } from "@/changes/jobHistory";
 
 import {
@@ -17,6 +14,9 @@ import {
   listingAgeDays,
   withoutPausedSources,
 } from "./jobsEdition";
+
+const AUGUST_2026_JOBS_EDITION = findJobsEdition("2026-08")!;
+const SEPTEMBER_2026_JOBS_EDITION = findJobsEdition("2026-09")!;
 
 type Job = EditionSnapshot["jobs"][number];
 

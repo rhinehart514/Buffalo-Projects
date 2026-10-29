@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import {
+  AI_GUIDE_TEXT_REVIEWED_AT,
+  formatGuideDate,
+  upcomingTechEvents,
+} from "../_components/guideDates";
 import { GuidePage } from "../_components/GuidePage";
+import { UpcomingTechEvents } from "../_components/UpcomingTechEvents";
 
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { EVENT_TOPICS, eventTopicPath } from "@/events/topics";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
@@ -10,6 +17,11 @@ import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 const TITLE = "AI and technology events in Buffalo and Western New York";
 const DESCRIPTION =
   "Find dated and recurring Buffalo-area AI, technology, startup, workshop, and project events with links to the actual organizers.";
+
+// Upcoming events come from the live calendar.
+export const revalidate = 3600;
+
+const PATH = "/guides/ai-events-buffalo";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -19,15 +31,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AiEventsBuffaloGuide() {
+export default async function AiEventsBuffaloGuide() {
+  await syncLiveEvents();
+  const upcoming = upcomingTechEvents();
+  const reviewedAt = AI_GUIDE_TEXT_REVIEWED_AT[PATH];
   return (
     <GuidePage
       eyebrow="Buffalo AI guide / Events"
       title={TITLE}
       answer="Use the Buffalo Projects events calendar to find dated and recurring AI, technical, startup, and project-building events, then confirm attendance details with the named organizer. Buffalo Projects does not operate external listings."
-      path="/guides/ai-events-buffalo"
-      reviewed="August 24, 2026"
-      reviewedAt="2026-08-24"
+      path={PATH}
+      reviewed={formatGuideDate(reviewedAt)}
+      reviewedAt={reviewedAt}
+      listingsCheckedAt={upcoming.checkedAt}
       faqs={[
         {
           question: "Where can I find upcoming AI events in Buffalo?",
@@ -62,6 +78,7 @@ export default function AiEventsBuffaloGuide() {
         },
       ]}
     >
+      <UpcomingTechEvents upcoming={upcoming} heading="Coming up in Buffalo" />
       <section>
         <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
           Browse upcoming events by topic

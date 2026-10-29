@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
 import { legacyBuildAreaRedirect } from "@/building/buildArea";
+import { legacyJobsEditionPath } from "@/reports/jobsEditionPaths";
 
 // ============================================
 // SECURITY HEADERS
@@ -106,6 +107,15 @@ export function middleware(request: NextRequest) {
   const buildArea = legacyBuildAreaRedirect(request.nextUrl);
   if (buildArea) {
     return applySecurityHeaders(NextResponse.redirect(buildArea, 308));
+  }
+
+  // Monthly jobs reports moved from /reports/buffalo-jobs-september-2026 to
+  // /reports/buffalo-jobs/2026-09. The CSVs keep their names.
+  const jobsEdition = legacyJobsEditionPath(pathname);
+  if (jobsEdition) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL(jobsEdition, request.url), 308),
+    );
   }
 
   // Build Season became the vision page; its address and each folder's

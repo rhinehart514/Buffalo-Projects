@@ -185,7 +185,7 @@ export default function MethodologyPage() {
           See the counts and known gaps in the{" "}
           <Link
             className="focus-blue text-foreground underline underline-offset-4"
-            href="/reports/buffalo-jobs-september-2026"
+            href="/reports/buffalo-jobs/2026-09"
           >
             September 2026 Buffalo jobs report
           </Link>

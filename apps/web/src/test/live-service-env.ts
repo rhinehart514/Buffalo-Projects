@@ -4,6 +4,11 @@
  * shared setup deletes these from process.env, so a developer's shell or
  * local env file cannot turn a unit test into a network call. Tests that need
  * one of these set it explicitly with vi.stubEnv.
+ *
+ * SNAPSHOT_SOURCE is no credential, but "storage" points public reads at the
+ * live snapshot store. The daily refresh runs the suite with it set, so a
+ * leaked value made every events page test log a misconfigured store and
+ * fall back to the bundled copy. Tests pass the env they mean explicitly.
  */
 export const LIVE_SERVICE_ENV_KEYS = [
   "AI_GATEWAY_API_KEY",
@@ -15,6 +20,7 @@ export const LIVE_SERVICE_ENV_KEYS = [
   "GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64",
   "NEXT_PUBLIC_GEMINI_API_KEY",
   "OPENAI_API_KEY",
+  "SNAPSHOT_SOURCE",
   "TYPESAFE_API_KEY",
   "VERCEL_OIDC_TOKEN",
 ] as const;

@@ -4,9 +4,12 @@ import { describe, expect, it } from "vitest";
 import { JobsEditionReport } from "./JobsEditionReport";
 
 import {
-  AUGUST_2026_JOBS_EDITION,
-  SEPTEMBER_2026_JOBS_EDITION,
+  findJobsEdition,
+  incomparablePreviousEdition,
 } from "@/reports/editions";
+
+const AUGUST_2026_JOBS_EDITION = findJobsEdition("2026-08")!;
+const SEPTEMBER_2026_JOBS_EDITION = findJobsEdition("2026-09")!;
 
 describe("JobsEditionReport", () => {
   it("states the September edition's exclusions and that it is not a trend", () => {
@@ -31,6 +34,26 @@ describe("JobsEditionReport", () => {
     expect(
       screen.getByRole("link", { name: /Download all 1004 rows/u }),
     ).toHaveAttribute("href", "/reports/buffalo-jobs-september-2026.csv");
+  });
+
+  it("warns against a trend whenever the earlier edition read other sources", () => {
+    expect(incomparablePreviousEdition(SEPTEMBER_2026_JOBS_EDITION)).toBe(
+      AUGUST_2026_JOBS_EDITION,
+    );
+    expect(incomparablePreviousEdition(AUGUST_2026_JOBS_EDITION)).toBeNull();
+  });
+
+  it("points the newest edition's address at itself", () => {
+    const { container } = render(
+      <JobsEditionReport edition={SEPTEMBER_2026_JOBS_EDITION} latest />,
+    );
+    const schema = container.querySelector(
+      'script[type="application/ld+json"]',
+    )?.textContent;
+    expect(schema).toContain(
+      'https://buffaloprojects.com/reports/buffalo-jobs"',
+    );
+    expect(schema).not.toContain("/reports/buffalo-jobs/2026-09");
   });
 
   it("adds no scope note to the August edition", () => {

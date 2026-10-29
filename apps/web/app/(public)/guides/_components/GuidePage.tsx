@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { formatGuideDate, guideModifiedAt } from "./guideDates";
+
 import reading from "@/components/public/PublicReading.module.css";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 
@@ -22,6 +24,7 @@ export function GuidePage({
   path,
   reviewed,
   reviewedAt,
+  listingsCheckedAt,
   children,
   faqs,
   sources,
@@ -32,6 +35,8 @@ export function GuidePage({
   path: `/guides/${string}`;
   reviewed: string;
   reviewedAt: string;
+  /** Newest source check of live listings the guide shows, if any. */
+  listingsCheckedAt?: string | undefined;
   children: ReactNode;
   faqs: readonly GuideFaq[];
   sources: readonly GuideSource[];
@@ -46,7 +51,7 @@ export function GuidePage({
         headline: title,
         description: answer,
         url: pageUrl,
-        dateModified: reviewedAt,
+        dateModified: guideModifiedAt(reviewedAt, listingsCheckedAt),
         author: { "@id": "https://buffaloprojects.com/#organization" },
         publisher: { "@id": "https://buffaloprojects.com/#organization" },
         inLanguage: "en-US",
@@ -83,6 +88,14 @@ export function GuidePage({
         <div className="border-t border-[var(--bp-border-strong)] pt-4 lg:border-t-0 lg:pt-0">
           <p className="eyebrow">Last reviewed</p>
           <p className="mt-3 text-[13px] text-[var(--bp-text)]">{reviewed}</p>
+          {listingsCheckedAt ? (
+            <>
+              <p className="eyebrow mt-4">Listings checked</p>
+              <p className="mt-3 text-[13px] text-[var(--bp-text)]">
+                {formatGuideDate(listingsCheckedAt)}
+              </p>
+            </>
+          ) : null}
           <p className="mt-4 text-[12px] leading-5 text-[var(--bp-text-muted)]">
             Published by Buffalo Projects. Source-linked guidance for Buffalo
             and Western New York.

@@ -74,16 +74,16 @@ describe("public discovery metadata", () => {
     expect(
       entries.some((entry) => entry.url.endsWith("/guides/learn-ai-buffalo")),
     ).toBe(true);
-    expect(
-      entries.some((entry) =>
-        entry.url.endsWith("/reports/buffalo-jobs-august-2026"),
-      ),
-    ).toBe(true);
-    expect(
-      entries.some((entry) =>
-        entry.url.endsWith("/reports/buffalo-jobs-september-2026"),
-      ),
-    ).toBe(true);
+    for (const path of [
+      "/reports/buffalo-jobs",
+      "/reports/buffalo-jobs/2026-08",
+      "/reports/buffalo-jobs/2026-09",
+    ]) {
+      expect(entries.some((entry) => entry.url.endsWith(path))).toBe(true);
+    }
+    expect(entries.some((entry) => entry.url.includes("buffalo-jobs-"))).toBe(
+      false,
+    );
     expect(
       entries.some((entry) =>
         entry.url.endsWith("/methodology/jobs-and-events"),
@@ -317,7 +317,7 @@ describe("public discovery metadata", () => {
     expect(body).not.toContain("https://buffaloprojects.com/jobs/hiring-beta");
     expect(body).toContain("https://buffaloprojects.com/open-cohort");
     expect(body).toContain(
-      "https://buffaloprojects.com/reports/buffalo-jobs-september-2026",
+      "https://buffaloprojects.com/reports/buffalo-jobs/2026-09",
     );
     expect(body).toContain("No cohort is active");
     expect(body).toContain("planned free, in-person working room");

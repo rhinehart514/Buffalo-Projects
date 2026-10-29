@@ -1,5 +1,12 @@
 import type { MetadataRoute } from "next";
 
+import {
+  AI_GUIDE_TEXT_REVIEWED_AT,
+  type AiGuidePath,
+  guideModifiedAt,
+  upcomingTechEvents,
+} from "./(public)/guides/_components/guideDates";
+
 import { FIRST_SEEN_LEDGER, jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { collectionHoldsIndex } from "@/changes/jobHistoryLedger";
 import { listPublicCohortProjections } from "@/cohorts/capabilities";
@@ -29,10 +36,14 @@ import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 import { listJobRoles, payByRole } from "@/queries/jobRoles";
 import {
-  AUGUST_2026_JOBS_EDITION,
-  SEPTEMBER_2026_JOBS_EDITION,
+  JOBS_EDITIONS,
+  LATEST_JOBS_EDITION,
   TECH_PULSE_EDITIONS,
 } from "@/reports/editions";
+import {
+  JOBS_EDITIONS_PATH,
+  jobsEditionPath,
+} from "@/reports/jobsEditionPaths";
 import { LATEST_REPORT } from "@/reports/published";
 import { getSiteUrl } from "@/utils/env";
 
@@ -62,8 +73,7 @@ const STATIC_ROUTES = [
   "/data/jobs",
   "/developers",
   "/reports",
-  "/reports/buffalo-jobs-august-2026",
-  "/reports/buffalo-jobs-september-2026",
+  "/reports/buffalo-jobs",
   "/legal/terms",
   "/legal/privacy",
 ] as const;
@@ -81,21 +91,14 @@ const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
   ["/shipped", "2026-10-23"],
   ["/vision", "2026-10-27"],
   ["/cohorts/october-13", "2026-09-26"],
-  ["/guides/learn-ai-buffalo", "2026-08-24"],
-  ["/guides/ai-events-buffalo", "2026-08-24"],
   ["/guides/buffalo-jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
-  ["/guides/wny-ai-resources", "2026-08-24"],
   ["/about", "2026-08-24"],
   ["/chatgpt", "2026-10-06"],
   ["/methodology/jobs-and-events", "2026-10-26"],
   ["/data/jobs", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
   ["/developers", "2026-10-26"],
   ["/reports", LATEST_REPORT.publishedOn],
-  ["/reports/buffalo-jobs-august-2026", AUGUST_2026_JOBS_EDITION.rebuiltOn],
-  [
-    "/reports/buffalo-jobs-september-2026",
-    SEPTEMBER_2026_JOBS_EDITION.rebuiltOn,
-  ],
+  [JOBS_EDITIONS_PATH, LATEST_JOBS_EDITION.rebuiltOn],
   ["/legal/terms", "2026-04-01"],
   ["/legal/privacy", "2026-10-24"],
 ]);
@@ -118,9 +121,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       listPublicBuilderDirectory().catch(() => []),
     ]);
 
+  // The AI guides list live tech events, so each one changes when those
+  // listings do, or when its text was last reviewed, whichever is later.
+  const techEventsCheckedAt = upcomingTechEvents().checkedAt;
   const staticRoutes: MetadataRoute.Sitemap = STATIC_ROUTES.map((path) => ({
     url: `${baseUrl}${path}`,
-    lastModified: STATIC_LAST_MODIFIED.get(path),
+    lastModified:
+      path in AI_GUIDE_TEXT_REVIEWED_AT
+        ? guideModifiedAt(
+            AI_GUIDE_TEXT_REVIEWED_AT[path as AiGuidePath],
+            techEventsCheckedAt,
+          )
+        : STATIC_LAST_MODIFIED.get(path),
     changeFrequency:
       path === "/" ||
       path === "/events" ||
@@ -257,6 +269,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.65,
   }));
 
+  // Each month's fixed page; /reports/buffalo-jobs, the newest, is static.
+  const jobsEditions: MetadataRoute.Sitemap = JOBS_EDITIONS.map((edition) => ({
+    url: `${baseUrl}${jobsEditionPath(edition.edition)}`,
+    lastModified: edition.rebuiltOn,
+    changeFrequency: "yearly",
+    priority: 0.6,
+  }));
+
   const techPulseEditions: MetadataRoute.Sitemap = TECH_PULSE_EDITIONS.map(
     (edition) => ({
       url: `${baseUrl}/reports/tech-hiring-pulse/${edition.edition}`,
@@ -297,6 +317,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticRoutes,
+    ...jobsEditions,
     ...techPulseEditions,
     ...cohorts,
     ...organizations,

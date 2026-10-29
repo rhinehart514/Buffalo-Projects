@@ -1,13 +1,25 @@
 import type { Metadata } from "next";
 
+import {
+  AI_GUIDE_TEXT_REVIEWED_AT,
+  formatGuideDate,
+  upcomingTechEvents,
+} from "../_components/guideDates";
 import { GuidePage } from "../_components/GuidePage";
+import { UpcomingTechEvents } from "../_components/UpcomingTechEvents";
 
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 
 const TITLE = "Western New York AI learning and community resources";
 const DESCRIPTION =
   "A source-linked starting point for Buffalo and Western New York AI learning, events, communities, jobs, and beginner participation.";
+
+// Upcoming events come from the live calendar.
+export const revalidate = 3600;
+
+const PATH = "/guides/wny-ai-resources";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -17,15 +29,19 @@ export const metadata: Metadata = {
   },
 };
 
-export default function WnyAiResourcesGuide() {
+export default async function WnyAiResourcesGuide() {
+  await syncLiveEvents();
+  const upcoming = upcomingTechEvents();
+  const reviewedAt = AI_GUIDE_TEXT_REVIEWED_AT[PATH];
   return (
     <GuidePage
       eyebrow="Buffalo AI guide / Regional resources"
       title={TITLE}
       answer="Western New York residents can combine university AI programming, independently hosted meetups, regional technology organizations, current events, and the planned Buffalo Projects cohorts. Check each source for its current audience, dates, and requirements."
-      path="/guides/wny-ai-resources"
-      reviewed="August 24, 2026"
-      reviewedAt="2026-08-24"
+      path={PATH}
+      reviewed={formatGuideDate(reviewedAt)}
+      reviewedAt={reviewedAt}
+      listingsCheckedAt={upcoming.checkedAt}
       faqs={[
         {
           question:
@@ -71,6 +87,10 @@ export default function WnyAiResourcesGuide() {
         },
       ]}
     >
+      <UpcomingTechEvents
+        upcoming={upcoming}
+        heading="Upcoming tech and AI events"
+      />
       <section>
         <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
           Choose from observed facts

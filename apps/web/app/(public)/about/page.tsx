@@ -209,9 +209,9 @@ export default function AboutPage() {
           </Link>
           <Link
             className="focus-blue underline underline-offset-4"
-            href="/reports/buffalo-jobs-september-2026"
+            href="/reports/buffalo-jobs"
           >
-            Read the September jobs report
+            Read the latest jobs report
           </Link>
         </nav>
       </div>

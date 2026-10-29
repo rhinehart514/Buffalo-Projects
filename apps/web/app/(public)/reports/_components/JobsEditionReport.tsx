@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { ReportCorrections } from "./ReportCorrections";
 
@@ -12,6 +13,10 @@ import {
 } from "@/lib/jsonLd";
 import { metaDescription } from "@/lib/searchSnippet";
 import type { JobsEdition } from "@/reports/jobsEdition";
+import {
+  JOBS_EDITIONS_PATH,
+  jobsEditionPath,
+} from "@/reports/jobsEditionPaths";
 
 const SITE_URL = "https://buffaloprojects.com";
 
@@ -51,8 +56,13 @@ function reportTitle(edition: JobsEdition): string {
   return `Buffalo and WNY jobs snapshot — ${edition.monthLabel}`;
 }
 
-function reportUrl(edition: JobsEdition): string {
-  return `${SITE_URL}/reports/${edition.slug}`;
+/** The newest edition, at the address that always shows the newest one. */
+function latestTitle(edition: JobsEdition): string {
+  return `Buffalo jobs report: ${edition.monthLabel} hiring snapshot`;
+}
+
+function reportUrl(edition: JobsEdition, latest = false): string {
+  return `${SITE_URL}${latest ? JOBS_EDITIONS_PATH : jobsEditionPath(edition.edition)}`;
 }
 
 function csvPath(edition: JobsEdition): string {
@@ -94,19 +104,23 @@ function countOf(counts: JobsEdition["workModes"], key: string): number {
   return counts.find((entry) => entry.key === key)?.count ?? 0;
 }
 
-export function jobsEditionMetadata(edition: JobsEdition): Metadata {
-  const title = reportTitle(edition);
+/** `latest` describes /reports/buffalo-jobs, which shows this edition. */
+export function jobsEditionMetadata(
+  edition: JobsEdition,
+  { latest = false }: { latest?: boolean } = {},
+): Metadata {
+  const title = latest ? latestTitle(edition) : reportTitle(edition);
   const description = metaDescription(
     `${edition.openings.toLocaleString("en-US")} current openings at ${edition.employerCount} Buffalo and WNY employers, checked at ${edition.sourceCount} sources. Sectors, listing age, and published pay.`,
   );
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: reportUrl(edition) },
+    alternates: { canonical: reportUrl(edition, latest) },
     openGraph: {
       title,
       description,
-      url: reportUrl(edition),
+      url: reportUrl(edition, latest),
       type: "article",
       publishedTime: edition.publishedOn,
       modifiedTime: edition.rebuiltOn,
@@ -232,12 +246,18 @@ function listPhrase(items: readonly string[]): string {
 export function JobsEditionReport({
   edition,
   notComparableWith,
+  latest = false,
+  after = null,
 }: {
   edition: JobsEdition;
   /** An earlier edition whose figures must not be read as a trend. */
-  notComparableWith?: JobsEdition;
+  notComparableWith?: JobsEdition | null | undefined;
+  /** Rendered at /reports/buffalo-jobs, the address of the newest edition. */
+  latest?: boolean;
+  /** Sections after the method, such as the list of past editions. */
+  after?: ReactNode;
 }) {
-  const url = reportUrl(edition);
+  const url = reportUrl(edition, latest);
   const [first, second] = edition.employers;
   const leadingPair = (first?.count ?? 0) + (second?.count ?? 0);
   const topTen = edition.employers.reduce((sum, row) => sum + row.count, 0);
@@ -254,7 +274,7 @@ export function JobsEditionReport({
     "@graph": [
       {
         "@type": "Article",
-        headline: reportTitle(edition),
+        headline: latest ? latestTitle(edition) : reportTitle(edition),
         datePublished: edition.publishedOn,
         dateModified: edition.rebuiltOn,
         url,
@@ -316,7 +336,10 @@ export function JobsEditionReport({
 
       <StatGrid edition={edition} />
 
-      <EditionScope edition={edition} notComparableWith={notComparableWith} />
+      <EditionScope
+        edition={edition}
+        notComparableWith={notComparableWith ?? undefined}
+      />
 
       <div className="mt-14 max-w-[72ch] space-y-14 text-[15px] leading-7 text-[var(--bp-text-muted)]">
         <section>
@@ -469,6 +492,7 @@ export function JobsEditionReport({
           </p>
         </section>
       </div>
+      {after}
     </article>
   );
 }

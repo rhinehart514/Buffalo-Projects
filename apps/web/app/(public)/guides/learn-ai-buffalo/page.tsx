@@ -1,13 +1,25 @@
 import type { Metadata } from "next";
 
+import {
+  AI_GUIDE_TEXT_REVIEWED_AT,
+  formatGuideDate,
+  upcomingTechEvents,
+} from "../_components/guideDates";
 import { GuidePage } from "../_components/GuidePage";
+import { UpcomingTechEvents } from "../_components/UpcomingTechEvents";
 
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 
 const TITLE = "Where beginners can learn AI with other people in Buffalo";
 const DESCRIPTION =
   "A dated guide to beginner-friendly, in-person AI learning options and independently hosted AI communities in Buffalo and Western New York.";
+
+// Upcoming events come from the live calendar.
+export const revalidate = 3600;
+
+const PATH = "/guides/learn-ai-buffalo";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -34,15 +46,19 @@ const faqs = [
   },
 ] as const;
 
-export default function LearnAiBuffaloGuide() {
+export default async function LearnAiBuffaloGuide() {
+  await syncLiveEvents();
+  const upcoming = upcomingTechEvents();
+  const reviewedAt = AI_GUIDE_TEXT_REVIEWED_AT[PATH];
   return (
     <GuidePage
       eyebrow="Buffalo AI guide / Beginner learning"
       title={TITLE}
       answer={`A beginner in Buffalo can follow independently hosted AI meetups and check University at Buffalo AI events. Check the organizer’s current audience, prerequisites, and dates. Buffalo Projects also has weekly cohorts for startup people and business leaders; they are not scheduled AI classes.`}
-      path="/guides/learn-ai-buffalo"
-      reviewed="August 24, 2026"
-      reviewedAt="2026-08-24"
+      path={PATH}
+      reviewed={formatGuideDate(reviewedAt)}
+      reviewedAt={reviewedAt}
+      listingsCheckedAt={upcoming.checkedAt}
       faqs={faqs}
       sources={[
         {
@@ -68,6 +84,10 @@ export default function LearnAiBuffaloGuide() {
         },
       ]}
     >
+      <UpcomingTechEvents
+        upcoming={upcoming}
+        heading="Upcoming tech and AI events"
+      />
       <section>
         <h2 className="text-[26px] font-medium tracking-[-0.02em] text-foreground">
           Start with the kind of room you want

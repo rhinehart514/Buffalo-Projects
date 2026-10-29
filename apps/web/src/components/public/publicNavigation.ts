@@ -1,6 +1,6 @@
 import { BUILD_AREA_PATH, isBuildAreaPath } from "@/building/buildArea";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
-import { LATEST_REPORT } from "@/reports/published";
+import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 
 // The space lives inside the next-night chip; the bar stays brand, Explore
 // Buffalo, Build, the night, and You. Build is the one way into the building
@@ -46,7 +46,7 @@ export const PUBLIC_FOOTER_LINKS = [
   { href: "/guides/ai-events-buffalo", label: "AI events guide" },
   { href: "/guides/wny-ai-resources", label: "WNY AI resources" },
   { href: "/data/jobs", label: "Jobs data" },
-  { href: LATEST_REPORT.path, label: "Jobs report" },
+  { href: JOBS_EDITIONS_PATH, label: "Jobs report" },
   { href: "/reports", label: "All reports" },
   { href: "/chatgpt", label: "Use in ChatGPT" },
   { href: "/methodology/jobs-and-events", label: "Methodology" },
@@ -61,7 +61,7 @@ const MAP_SITE_HREFS = new Set<string>([
   "/about",
   "/guides/buffalo-jobs",
   "/guides/learn-ai-buffalo",
-  LATEST_REPORT.path,
+  JOBS_EDITIONS_PATH,
   "/methodology/jobs-and-events",
   "/legal/privacy",
   "/legal/terms",

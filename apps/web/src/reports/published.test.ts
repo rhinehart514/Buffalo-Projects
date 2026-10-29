@@ -3,11 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  AUGUST_2026_JOBS_EDITION,
-  SEPTEMBER_2026_JOBS_EDITION,
-  TECH_PULSE_EDITIONS,
-} from "./editions";
+import { JOBS_EDITIONS, TECH_PULSE_EDITIONS } from "./editions";
 import { LATEST_REPORT, PUBLISHED_REPORTS } from "./published";
 
 describe("published reports", () => {
@@ -17,12 +13,10 @@ describe("published reports", () => {
         path: `/reports/tech-hiring-pulse/${edition.edition}`,
         publishedOn: edition.publishedOn,
       })),
-      ...[AUGUST_2026_JOBS_EDITION, SEPTEMBER_2026_JOBS_EDITION].map(
-        (edition) => ({
-          path: `/reports/${edition.slug}`,
-          publishedOn: edition.publishedOn,
-        }),
-      ),
+      ...JOBS_EDITIONS.map((edition) => ({
+        path: `/reports/buffalo-jobs/${edition.edition}`,
+        publishedOn: edition.publishedOn,
+      })),
     ];
     expect(
       PUBLISHED_REPORTS.map(({ path, publishedOn }) => ({ path, publishedOn })),
