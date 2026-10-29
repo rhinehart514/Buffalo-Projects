@@ -37,7 +37,10 @@ const jsonLd = {
         "@type": "Person",
         name: "Jacob Rhinehart",
       },
-      sameAs: ["https://x.com/buffaloprojects"],
+      sameAs: [
+        "https://x.com/buffaloprojects",
+        "https://www.linkedin.com/company/buffalo-projects/",
+      ],
       areaServed: {
         "@type": "City",
         name: "Buffalo",

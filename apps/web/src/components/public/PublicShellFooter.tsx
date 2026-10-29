@@ -46,6 +46,16 @@ export function PublicShellFooter() {
                 Updates on X ↗
               </a>
             </li>
+            <li>
+              <a
+                href="https://www.linkedin.com/company/buffalo-projects/"
+                target="_blank"
+                rel="noreferrer"
+                className={`${linkClass} inline-flex min-h-11 items-center`}
+              >
+                LinkedIn ↗
+              </a>
+            </li>
           </ul>
         </nav>
       </div>
