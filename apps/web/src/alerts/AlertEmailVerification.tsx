@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 
+import { sendVerificationEmail } from "./sendVerificationEmail";
+
 import { Button } from "@/components/ui/Button";
-import { authService } from "@/services/firebaseAuth";
 
 type SendState = "idle" | "sending" | "sent" | "error";
 
@@ -13,7 +14,7 @@ type SendState = "idle" | "sending" | "sent" | "error";
  */
 export function AlertEmailVerification({
   email,
-  send = () => authService.sendVerificationEmail(),
+  send = sendVerificationEmail,
 }: {
   email: string | null;
   send?: () => Promise<void>;

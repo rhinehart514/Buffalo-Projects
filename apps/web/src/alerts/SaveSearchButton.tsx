@@ -13,12 +13,12 @@ import {
   type AlertLayer,
 } from "./contracts";
 import { EmailAlertForm } from "./EmailAlertForm";
+import { sendVerificationEmail } from "./sendVerificationEmail";
 
 import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
 import { BellSimple } from "@/icons";
 import type { PublicMapLayer } from "@/map/types";
-import { authService } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
 export type SaveSearchOutcome =
@@ -153,7 +153,7 @@ export function useSaveSearchDependencies(): SaveSearchDependencies {
           action: {
             label: "Send verification email",
             onClick: () =>
-              void authService.sendVerificationEmail().then(
+              void sendVerificationEmail().then(
                 () => toast.success("Verification email sent."),
                 () => toast.error("Could not send the verification email."),
               ),
