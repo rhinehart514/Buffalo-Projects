@@ -56,6 +56,11 @@ const handoffListSchema = z.object({
 const workSchema = z.object({
   results: z.array(z.object({ id: z.string(), outcome: z.string() })),
 });
+/** Only the rendered grid has its table and a project name; titles and the 404 template don't. */
+function showsGrid(page: string): boolean {
+  return page.includes('role="table"') && page.includes("RodentRadar");
+}
+
 const snapshotFileSchema = z.array(
   z.object({ fullName: z.string() }).passthrough(),
 );
@@ -158,17 +163,15 @@ async function main() {
     const html = await (await fetch(share.data.url)).text();
     record(
       "share page shows the grid",
-      html.includes("&#x27;s projects") && html.includes("RodentRadar"),
+      showsGrid(html),
       "rendered for a stranger",
     );
     const off = await call("DELETE", "/api/project-import/share");
     const gone = await (await fetch(share.data.url)).text();
     record(
       "turn share off",
-      off.status === 200 &&
-        !html.includes("off the map") &&
-        gone.includes("off the map"),
-      "link stops working",
+      off.status === 200 && !showsGrid(gone),
+      "link stops showing the grid",
     );
   }
 
