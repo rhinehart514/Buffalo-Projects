@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     question: "Is there a free in-person AI group for beginners in Buffalo?",
-    answer: `Check independently hosted event listings for beginner requirements. Buffalo Projects is gathering interest for startup and business leader cohorts at ${OPEN_COHORT_INTEREST.place}. ${OPEN_COHORT_INTEREST.planningWindow}; these are not scheduled AI classes.`,
+    answer: `Check independently hosted event listings for beginner requirements. Buffalo Projects runs free startup and business leader cohorts at ${OPEN_COHORT_INTEREST.place}. ${OPEN_COHORT_INTEREST.planningWindow}; these are not scheduled AI classes.`,
   },
   {
     question: "Do I need coding experience to register interest?",
@@ -42,7 +42,7 @@ const faqs = [
   {
     question: "Are other Buffalo AI groups operated by Buffalo Projects?",
     answer:
-      "No. AI Office Hours, Buffalo Artificial Intelligence Meetup, university programs, and other listed events are independently operated. Their organizers are the final source for schedules and requirements.",
+      "No. AI Office Hours, university programs, and other listed events are independently operated. Their organizers are the final source for schedules and requirements.",
   },
 ] as const;
 

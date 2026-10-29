@@ -5,9 +5,9 @@
  * results. Change a date only after re-reading the guide and its sources.
  */
 export const AI_GUIDE_TEXT_REVIEWED_AT = {
-  "/guides/ai-events-buffalo": "2026-08-24",
-  "/guides/learn-ai-buffalo": "2026-08-24",
-  "/guides/wny-ai-resources": "2026-08-24",
+  "/guides/ai-events-buffalo": "2026-10-29",
+  "/guides/learn-ai-buffalo": "2026-10-29",
+  "/guides/wny-ai-resources": "2026-10-29",
 } as const satisfies Record<`/guides/${string}`, string>;
 
 export type AiGuidePath = keyof typeof AI_GUIDE_TEXT_REVIEWED_AT;

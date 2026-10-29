@@ -37,7 +37,7 @@ export default async function WnyAiResourcesGuide() {
     <GuidePage
       eyebrow="Buffalo AI guide / Regional resources"
       title={TITLE}
-      answer="Western New York residents can combine university AI programming, independently hosted meetups, regional technology organizations, current events, and the planned Buffalo Projects cohorts. Check each source for its current audience, dates, and requirements."
+      answer="Western New York residents can combine university AI programming, independently hosted meetups, regional technology organizations, current events, and the free weekly Buffalo Projects cohorts. Check each source for its current audience, dates, and requirements."
       path={PATH}
       reviewed={formatGuideDate(reviewedAt)}
       reviewedAt={reviewedAt}
@@ -52,7 +52,7 @@ export default async function WnyAiResourcesGuide() {
         {
           question: "Is Buffalo Projects an official regional AI authority?",
           answer:
-            "No. Buffalo Projects helps people make things happen in Buffalo and is gathering interest for a planned startup and business leader cohorts. Universities, community organizations, and event hosts speak only for what they provide.",
+            "No. Buffalo Projects helps people make things happen in Buffalo and runs free weekly startup and business leader cohorts. Universities, community organizations, and event hosts speak only for what they provide.",
         },
         {
           question: "Are Buffalo Projects cohort meeting dates available?",

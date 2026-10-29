@@ -3,7 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import AiEventsBuffaloGuide from "../ai-events-buffalo/page";
 
-import { guideModifiedAt, upcomingTechEvents } from "./guideDates";
+import {
+  AI_GUIDE_TEXT_REVIEWED_AT,
+  guideModifiedAt,
+  upcomingTechEvents,
+} from "./guideDates";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -36,7 +40,10 @@ describe("AI guide dates", () => {
     };
     const article = graph["@graph"].find((node) => node["@type"] === "Article");
     expect(article?.dateModified).toBe(
-      guideModifiedAt("2026-08-24", upcoming.checkedAt),
+      guideModifiedAt(
+        AI_GUIDE_TEXT_REVIEWED_AT["/guides/ai-events-buffalo"],
+        upcoming.checkedAt,
+      ),
     );
     for (const row of upcoming.rows) {
       expect(
