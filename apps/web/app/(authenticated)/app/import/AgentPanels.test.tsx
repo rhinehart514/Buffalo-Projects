@@ -43,7 +43,7 @@ describe("AgentsSection", () => {
       await screen.findByText(/handoffs\?status=queued/),
     ).toBeInTheDocument();
     expect(calls).toHaveLength(1);
-    expect(calls[0]?.path).toBe("/api/project-import/agents");
+    expect(calls[0]?.path).toBe("/api/project-import/personal-agents");
     expect(calls[0]?.init?.body).toBe(JSON.stringify({ agent: "claudia" }));
   });
 });

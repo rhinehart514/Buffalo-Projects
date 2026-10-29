@@ -265,7 +265,7 @@ export function AgentsSection(props: {
         body.webhookUrl = webhook.trim();
       }
       const result = await (props.request ?? call)<{ setupPrompt: string }>(
-        "/api/project-import/agents",
+        "/api/project-import/personal-agents",
         {
           method: "POST",
           body: JSON.stringify(body),
@@ -286,7 +286,7 @@ export function AgentsSection(props: {
   };
 
   const remove = async (id: string) => {
-    await call("/api/project-import/agents", {
+    await call("/api/project-import/personal-agents", {
       method: "DELETE",
       body: JSON.stringify({ id }),
     });

@@ -33,7 +33,15 @@ export async function readImportState(
   db: Firestore = adminDb,
 ): Promise<ImportState | null> {
   const snapshot = await stateDoc(uid, db).get();
-  return snapshot.exists ? (snapshot.data() as ImportState) : null;
+  if (!snapshot.exists) {
+    return null;
+  }
+  // SAFETY: only saveImport, setChoice and the share calls write this
+  // document, all from typed values. `choices` is absent until the owner
+  // makes a first choice, so it is defaulted here, once, for every reader.
+  const stored = snapshot.data() as Omit<ImportState, "choices"> &
+    Partial<Pick<ImportState, "choices">>;
+  return { ...stored, choices: stored.choices ?? {} };
 }
 
 export async function saveImport(
