@@ -26,8 +26,7 @@ export const dynamic = "force-static";
 
 const SITE_URL = "https://buffaloprojects.com";
 const URL = `${SITE_URL}${DATA_JOBS_PATH}`;
-const TITLE =
-  "Buffalo Jobs Data: every WNY job posting, open | Buffalo Projects";
+const TITLE = "Buffalo Jobs Data: every WNY job posting, open";
 
 function description(): string {
   const summary = liveOpenJobsSummary();

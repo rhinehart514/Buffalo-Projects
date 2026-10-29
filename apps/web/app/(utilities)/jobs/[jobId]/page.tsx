@@ -17,6 +17,7 @@ import {
 } from "@/composition/runtime";
 import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
 import { jobOccupation } from "@/jobs/facts";
+import { jobPageTitle } from "@/jobs/jobPageTitle";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
 import { isAlwaysHiring } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
@@ -159,8 +160,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
   const { view } = composed;
-  const title = `${view.title} at ${view.employer}`;
-  const description = descriptionFor(view, employerStatedPay(composed.record));
+  const pay = employerStatedPay(composed.record);
+  const title = jobPageTitle({ ...view, pay });
+  const description = descriptionFor(view, pay);
   const url = `${SITE_URL}${view.detailPath}`;
   return {
     title: { absolute: title },

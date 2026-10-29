@@ -18,10 +18,9 @@ import { todayIso } from "@/time/buffaloDate";
 export const revalidate = 3600;
 
 const SITE_URL = "https://buffaloprojects.com";
-const TITLE =
-  "Buffalo Events: Things to Do in Buffalo & WNY | Buffalo Projects";
+const TITLE = "Buffalo Events: Things to Do in Buffalo & WNY";
 const DESCRIPTION =
-  "Upcoming public events in Buffalo and Western New York: concerts, theater, museum and library programs, family events, games, tech meetups, and startup nights. Dates, venues, and a link to each organizer.";
+  "Upcoming Buffalo and WNY events: concerts, theater, museum and library programs, family events, tech meetups and startup nights, each linked to its organizer.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
