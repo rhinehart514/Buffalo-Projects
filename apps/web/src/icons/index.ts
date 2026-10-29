@@ -54,6 +54,7 @@ export {
   GitCommitIcon as GitCommitHorizontal,
   GithubLogoIcon as Github,
   GlobeIcon as Globe,
+  SquaresFourIcon as GridFour,
   HouseIcon as Home,
   ImageIcon as Image,
   TrayIcon as Inbox,

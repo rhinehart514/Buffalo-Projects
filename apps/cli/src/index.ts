@@ -26,6 +26,8 @@ import {
   partCommand,
   taskCommand,
 } from "./projectModelCommands.js";
+import { workCommand } from "./workCommand.js";
+import { checkCommand } from "./checkCommand.js";
 import { exportCommand, recordCommand, scanCommand } from "./scanCommands.js";
 import {
   captureProject,
@@ -196,6 +198,14 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
 
     if (command === "export") {
       return await exportCommand(subcommand, options);
+    }
+
+    if (command === "work") {
+      return await workCommand(argv, options);
+    }
+
+    if (command === "check") {
+      return await checkCommand(subcommand, options);
     }
 
     if (command === "scan") {

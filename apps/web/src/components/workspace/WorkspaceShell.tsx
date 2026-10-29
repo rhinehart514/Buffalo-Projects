@@ -33,6 +33,7 @@ import {
   Buildings,
   Home,
   FolderOpen,
+  GridFour,
   LogOut,
   Map,
   MapPin,
@@ -48,6 +49,7 @@ import { useAuthStore } from "@/stores/authStore";
 const icons = {
   profile: UserRound,
   projects: FolderOpen,
+  grid: GridFour,
   work: Home,
   overview: Home,
   organization: Buildings,
@@ -188,6 +190,7 @@ function SidebarContents({ onNavigate }: { onNavigate?: () => void }) {
               <>
                 {navLink("work")}
                 {navLink("projects")}
+                {navLink("grid")}
                 {navLink("profile")}
                 {navLink("settings")}
                 <Link href="/" className={styles["link"]} onClick={navigate}>

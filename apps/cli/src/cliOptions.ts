@@ -23,6 +23,8 @@ export interface CliOptions {
   global: boolean;
   git: boolean;
   quiet: boolean;
+  url?: string;
+  all?: boolean;
 }
 
 export interface BuffaloConfig {
@@ -92,6 +94,8 @@ export function parseOptions(argv: string[]): CliOptions {
     global: argv.includes("--global"),
     git: argv.includes("--git"),
     quiet: argv.includes("--quiet"),
+    url: optionValue(argv, "--url"),
+    all: argv.includes("--all"),
   };
 }
 
@@ -108,6 +112,8 @@ export function positional(argv: string[]): string[] {
     "--global",
     "--git",
     "--quiet",
+    "--all",
+    "--watch",
     "--help",
   ]);
 
