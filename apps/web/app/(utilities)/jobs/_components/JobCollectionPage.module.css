@@ -377,3 +377,22 @@
     gap: 8px;
   }
 }
+.unlisted {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--bp-border-soft);
+  font-size: 14px;
+  line-height: 20px;
+}
+.unlisted ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.unlisted a > span {
+  color: var(--bp-text-muted);
+  font-variant-numeric: tabular-nums;
+}

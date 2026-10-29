@@ -14,7 +14,10 @@ import {
 import { outboundPathForDetail } from "@/lib/outboundLinks";
 import { organizationEntityId } from "@/organizations/search";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
-import type { JobCollectionProjection } from "@/queries/jobCollections";
+import type {
+  JobCollectionProjection,
+  JobCollectionRelatedGroup,
+} from "@/queries/jobCollections";
 import {
   groupRequisitions,
   PAY_NOT_POSTED,
@@ -115,45 +118,106 @@ function RequisitionCard({
   );
 }
 
-// Full rows carry pay, the source check, and an apply link. Past this many,
-// openings are listed as plain links: a large town or employer otherwise
-// sends megabytes of HTML for rows nobody scrolls to, and every opening keeps
-// its link either way.
-const FULL_ROWS = 50;
+// Full rows carry pay, the source check, and an apply link. Past FULL_ROWS,
+// openings are listed as plain links, and past MORE_LINKS of those the list
+// stops: Next sends the rendered tree twice (HTML plus the RSC payload), so
+// Buffalo's town page, listing every opening, ran past a megabyte and Google
+// left the large hubs unindexed. Every opening keeps its own page in the
+// sitemap, and the tail links the narrower collections that list it.
+const FULL_ROWS = 25;
+const MORE_LINKS = 100;
+// Always-hiring postings are listed as plain links only.
+const ALWAYS_HIRING_LINKS = 40;
+// A role page links every opening it lists, so each classified posting keeps
+// one hub link however the town, field and employer pages are capped.
+const ROLE_LINKS = Number.POSITIVE_INFINITY;
+// Structured list entries; numberOfItems still counts every opening.
+const ITEM_LIST_ENTRIES = 50;
+
+/** Newest first, so the openings a hub still links are the ones just posted. */
+function newestFirst(
+  left: Pick<BuffaloNowJob, "postedAt" | "title">,
+  right: Pick<BuffaloNowJob, "postedAt" | "title">,
+): number {
+  return (
+    (right.postedAt ?? "").localeCompare(left.postedAt ?? "") ||
+    left.title.localeCompare(right.title)
+  );
+}
 
 function JobList({
   jobs,
   label,
+  fullRows = FULL_ROWS,
+  moreLinks = MORE_LINKS,
+  narrower = [],
 }: {
   jobs: readonly BuffaloNowJob[];
   label: string;
+  fullRows?: number;
+  moreLinks?: number;
+  /** Narrower collections that list the openings this page leaves out. */
+  narrower?: readonly JobCollectionRelatedGroup[];
 }) {
   const groups = groupRequisitions(jobs);
-  const full = groups.slice(0, FULL_ROWS);
-  const rest = groups.slice(FULL_ROWS).flatMap((group) => group.jobs);
+  const full = groups.slice(0, fullRows);
+  const rest = groups
+    .slice(fullRows)
+    .flatMap((group) => group.jobs)
+    .sort(newestFirst);
+  const linked = rest.slice(0, moreLinks);
+  const unlisted = rest.length - linked.length;
+  const narrowerLinks = narrower.flatMap((group) => group.links).slice(0, 12);
   return (
     <>
-      <ol className={styles["jobs"]} aria-label={label}>
-        {full.map((group) =>
-          group.jobs.length === 1 ? (
-            <SingleJob key={group.key} job={group.jobs[0]!} />
-          ) : (
-            <RequisitionCard key={group.key} group={group} />
-          ),
-        )}
-      </ol>
-      {rest.length ? (
+      {full.length ? (
+        <ol className={styles["jobs"]} aria-label={label}>
+          {full.map((group) =>
+            group.jobs.length === 1 ? (
+              <SingleJob key={group.key} job={group.jobs[0]!} />
+            ) : (
+              <RequisitionCard key={group.key} group={group} />
+            ),
+          )}
+        </ol>
+      ) : null}
+      {linked.length ? (
         <ol
           className={styles["compactJobs"]}
-          aria-label={`${label}: ${rest.length.toLocaleString("en-US")} more`}
+          aria-label={
+            full.length
+              ? `${label}: ${rest.length.toLocaleString("en-US")} more`
+              : label
+          }
         >
-          {rest.map((job) => (
+          {linked.map((job) => (
             <li key={job.detailPath}>
               <Link href={job.detailPath}>{job.title}</Link>
               <span>{job.employer}</span>
             </li>
           ))}
         </ol>
+      ) : null}
+      {unlisted > 0 ? (
+        <div className={styles["unlisted"]}>
+          <p>
+            {unlisted.toLocaleString("en-US")} more opening
+            {unlisted === 1 ? " is" : "s are"} not listed here.
+            {narrowerLinks.length ? " Narrow the list to find them:" : ""}
+          </p>
+          {narrowerLinks.length ? (
+            <ul>
+              {narrowerLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href}>
+                    {link.label}{" "}
+                    <span>{link.count.toLocaleString("en-US")}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       ) : null}
     </>
   );
@@ -237,12 +301,14 @@ export function JobCollectionPage({
           ? { "@id": organizationEntityId(organization.slug) }
           : undefined,
         dateModified: facts.latestCheck,
-        itemListElement: orderedJobs.slice(0, 100).map((job, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          name: `${job.title} at ${job.employer}`,
-          url: `${SITE_URL}${job.detailPath}`,
-        })),
+        itemListElement: orderedJobs
+          .slice(0, ITEM_LIST_ENTRIES)
+          .map((job, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: `${job.title} at ${job.employer}`,
+            url: `${SITE_URL}${job.detailPath}`,
+          })),
       },
       ...extraStructuredData,
     ],
@@ -281,7 +347,12 @@ export function JobCollectionPage({
               </h2>
               <span>By employer</span>
             </div>
-            <JobList jobs={fresh} label={title} />
+            <JobList
+              jobs={fresh}
+              label={title}
+              moreLinks={kind === "role" ? ROLE_LINKS : MORE_LINKS}
+              narrower={groups}
+            />
             {alwaysHiring.length ? (
               <section
                 className={styles["alwaysHiring"]}
@@ -301,6 +372,9 @@ export function JobCollectionPage({
                 <JobList
                   jobs={alwaysHiring}
                   label={`${title}: always hiring`}
+                  fullRows={0}
+                  moreLinks={kind === "role" ? ROLE_LINKS : ALWAYS_HIRING_LINKS}
+                  narrower={groups}
                 />
               </section>
             ) : null}

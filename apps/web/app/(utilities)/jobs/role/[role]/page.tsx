@@ -7,7 +7,7 @@ import {
   getJobCollection,
   jobCollectionMetadata,
 } from "../../_lib/collections";
-import { getJobRoles, roleTitle } from "../../_lib/roles";
+import { getJobRoles, roleSearchName, roleTitle } from "../../_lib/roles";
 
 import { roleDaysListed } from "@/changes/jobHistoryLedger";
 import {
@@ -52,7 +52,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!role || !projection) {
     return { title: "Role not found", robots: { index: false, follow: true } };
   }
-  const description = `${role.openings} current ${role.name.toLowerCase()} opening${role.openings === 1 ? "" : "s"} at ${role.employers} Buffalo and WNY employer${role.employers === 1 ? "" : "s"}.${payClause(role)} Apply through each original listing.`;
+  const searchName = roleSearchName(role);
+  const named = searchName
+    ? `${searchName} (${role.name.toLowerCase()})`
+    : role.name.toLowerCase();
+  const description = `${role.openings} current ${named} opening${role.openings === 1 ? "" : "s"} at ${role.employers} Buffalo and WNY employer${role.employers === 1 ? "" : "s"}.${payClause(role)} Apply through each original listing.`;
   return jobCollectionMetadata(projection, roleTitle(role), description);
 }
 
@@ -65,6 +69,7 @@ export default async function RoleJobsPage({ params }: Props) {
   }
   const { roles, checkedAt } = getJobRoles();
   const related = relatedRoleLinks(role, roles);
+  const searchName = roleSearchName(role);
   const withRelated = related.length
     ? {
         ...projection,
@@ -83,7 +88,11 @@ export default async function RoleJobsPage({ params }: Props) {
   return (
     <JobCollectionPage
       eyebrow="Buffalo Projects / Jobs / Role"
-      title={`${role.name} jobs in Buffalo and WNY`}
+      title={
+        searchName
+          ? `${searchName} (${role.name}) jobs in Buffalo and WNY`
+          : `${role.name} jobs in Buffalo and WNY`
+      }
       description={`Current openings coded as ${role.title} (SOC ${role.socCode}), from credited employer, public, and local sources.`}
       projection={withRelated}
       canonicalPath={role.path}

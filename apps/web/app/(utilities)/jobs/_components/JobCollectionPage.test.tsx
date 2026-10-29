@@ -317,4 +317,108 @@ describe("JobCollectionPage", () => {
       screen.queryByRole("region", { name: "How long postings stay up" }),
     ).not.toBeInTheDocument();
   });
+
+  it("caps a large hub's list, keeps every opening counted, and links narrower lists for the rest", () => {
+    const many: BuffaloNowJob[] = Array.from({ length: 400 }, (_, index) => ({
+      ...JOBS[0]!,
+      id: `opening-${index}`,
+      // Distinct titles, so no two openings share a requisition card.
+      title: `Role ${String(index).padStart(3, "0")}`,
+      detailPath: `/jobs/opening-${index}`,
+      postedAt: `2026-09-${String((index % 28) + 1).padStart(2, "0")}T12:00:00Z`,
+      alwaysHiring: false,
+    }));
+    const projection = getJobCollectionProjection("location", "buffalo", {
+      ...BUFFALO_NOW,
+      data: { ...BUFFALO_NOW.data, jobs: many },
+    });
+    if (!projection) {
+      throw new Error("Expected the Buffalo collection projection");
+    }
+    const { container } = render(
+      <JobCollectionPage
+        eyebrow="Jobs"
+        title="Jobs in Buffalo"
+        description="Openings."
+        projection={projection}
+        canonicalPath="/jobs/location/buffalo"
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: "400 current openings" }),
+    ).toBeInTheDocument();
+    const jobLinks = container.querySelectorAll(
+      'section a[href^="/jobs/opening-"]',
+    );
+    // 25 full rows link twice (title and "View role"); 100 compact rows once.
+    expect(
+      new Set([...jobLinks].map((link) => link.getAttribute("href"))).size,
+    ).toBe(125);
+    expect(container).toHaveTextContent(
+      "275 more openings are not listed here.",
+    );
+    // The compact rows are the newest of the rest.
+    const compact = screen.getByRole("list", {
+      name: "Jobs in Buffalo: 375 more",
+    });
+    expect(compact.querySelector("li a")?.textContent).toMatch(/^Role /);
+    expect(compact).toHaveTextContent("Role 391");
+
+    const structuredData = structuredDataSchema.parse(
+      JSON.parse(
+        container.querySelector('script[type="application/ld+json"]')
+          ?.textContent ?? "{}",
+      ),
+    );
+    expect(structuredData["@graph"][1]?.numberOfItems).toBe(400);
+    expect(
+      itemListSchema.parse(
+        JSON.parse(
+          container.querySelector('script[type="application/ld+json"]')
+            ?.textContent ?? "{}",
+        ),
+      )["@graph"][1].itemListElement,
+    ).toHaveLength(50);
+  });
+
+  it("links every opening on a role page, so each posting keeps one hub link", () => {
+    const many: BuffaloNowJob[] = Array.from({ length: 300 }, (_, index) => ({
+      ...JOBS[0]!,
+      id: `opening-${index}`,
+      title: `Role ${String(index).padStart(3, "0")}`,
+      detailPath: `/jobs/opening-${index}`,
+      alwaysHiring: false,
+    }));
+    const location = getJobCollectionProjection("location", "buffalo", {
+      ...BUFFALO_NOW,
+      data: { ...BUFFALO_NOW.data, jobs: many },
+    });
+    if (!location) {
+      throw new Error("Expected the Buffalo collection projection");
+    }
+    const projection = {
+      ...location,
+      data: {
+        ...location.data,
+        collection: { ...location.data.collection, kind: "role" as const },
+      },
+    };
+    const { container } = render(
+      <JobCollectionPage
+        eyebrow="Jobs"
+        title="Nurse jobs"
+        description="Openings."
+        projection={projection}
+        canonicalPath="/jobs/role/registered-nurses"
+      />,
+    );
+    const jobLinks = container.querySelectorAll(
+      'section a[href^="/jobs/opening-"]',
+    );
+    expect(
+      new Set([...jobLinks].map((link) => link.getAttribute("href"))).size,
+    ).toBe(300);
+    expect(container).not.toHaveTextContent("not listed here");
+  });
 });

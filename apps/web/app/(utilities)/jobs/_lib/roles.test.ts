@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getJobRoles, monthLabel, roleTitle } from "./roles";
+import { getJobRoles, monthLabel, roleSearchName, roleTitle } from "./roles";
 
 import { pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
 
@@ -29,6 +29,39 @@ describe("role page titles", () => {
         TITLE_LIMIT,
       );
     }
+  });
+
+  it("lead with the searched short form and keep the full name", () => {
+    const lpn = {
+      slug: "licensed-practical-and-licensed-vocational-nurses",
+      name: "Licensed Practical Nurse",
+    };
+    expect(roleTitle({ ...lpn, openings: 61 })).toBe(
+      "LPN (Licensed Practical Nurse) Jobs in Buffalo: 61 openings",
+    );
+    expect(roleTitle({ ...lpn, openings: 1 })).toBe(
+      "LPN (Licensed Practical Nurse) Jobs in Buffalo: 1 opening",
+    );
+    expect(
+      roleTitle({
+        slug: "registered-nurses",
+        name: "Registered Nurse",
+        openings: 145,
+      }),
+    ).toBe("RN (Registered Nurse) Jobs in Buffalo, NY: 145 openings");
+    // Too long with both names: the searched form and the count stay.
+    expect(
+      roleTitle({
+        slug: "medical-and-health-services-managers",
+        name: "Medical and Health Services Managers",
+        openings: 4,
+      }),
+    ).toBe("Healthcare Administrator Jobs in Buffalo, NY: 4 openings");
+    // A role without a short form, or whose name already is one, is unchanged.
+    expect(roleSearchName({ slug: "tellers", name: "Teller" })).toBeNull();
+    expect(roleTitle({ slug: "tellers", name: "Teller", openings: 24 })).toBe(
+      "Teller Jobs in Buffalo, NY: 24 openings",
+    );
   });
 
   it("dates the pay page by its month in Buffalo", () => {
