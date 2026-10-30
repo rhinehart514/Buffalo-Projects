@@ -10,6 +10,8 @@ import {
 } from "../../_components/topicData";
 import { HubLinks } from "../../series/_components/HubDetails";
 
+import { seasonalEvents } from "@/events/holidayPages";
+import { HOLIDAYS_PATH } from "@/events/holidays";
 import { getPublicEvents } from "@/events/publicIndex";
 import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { buildTopicPage, topicLink } from "@/events/topicPages";
@@ -67,6 +69,9 @@ export default async function EventTopicPage({ params }: Props) {
   const path = eventTopicPath(topic.slug);
   const heading = topic.searchTitle;
   const calendarPath = `/events/calendar.ics?topic=${topic.slug}`;
+  const holidays = seasonalEvents(getPublicEvents(), todayIso()).some(
+    (section) => section.rows.length > 0,
+  );
   return (
     <>
       <script
@@ -99,6 +104,19 @@ export default async function EventTopicPage({ params }: Props) {
               <Link href="/events/this-week">this week</Link> or{" "}
               <Link href="/events/this-weekend">this weekend</Link>.
             </p>
+            <HubLinks
+              label="Season"
+              links={
+                holidays
+                  ? [
+                      {
+                        href: HOLIDAYS_PATH,
+                        label: "Holiday events in Buffalo",
+                      },
+                    ]
+                  : []
+              }
+            />
             <HubLinks
               label="Recurring"
               links={page.series.map((series) => ({

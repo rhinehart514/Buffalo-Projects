@@ -1,0 +1,177 @@
+import { render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import HolidayThemePage, {
+  generateMetadata as themeMetadata,
+  generateStaticParams,
+} from "./[theme]/page";
+import HolidayEventsPage, { generateMetadata } from "./page";
+
+import {
+  EVENT_SOURCE_RECORDS,
+  type EventSourceRecord,
+} from "@/data/buffalo-events";
+import { HOLIDAY_THEME_SLUGS } from "@/events/holidays";
+import {
+  adoptEventRecords,
+  resetEventRecordsForTests,
+} from "@/events/liveRecords";
+
+const template = EVENT_SOURCE_RECORDS.find(
+  (record) => record.status === "upcoming",
+)!;
+
+function record(
+  id: string,
+  name: string,
+  date: string,
+  type = "concert",
+): EventSourceRecord {
+  return {
+    ...template,
+    id,
+    name,
+    type,
+    status: "upcoming",
+    dateOrCadence: `${date} 7:00 PM`,
+    startDate: date,
+    isRecurring: false,
+    venue: "Kleinhans Music Hall, 3 Symphony Circle, Buffalo, NY 14201",
+    sourceUrl: `https://example.org/${id}`,
+  };
+}
+
+const params = (theme: string) => ({ params: Promise.resolve({ theme }) });
+
+function structuredData() {
+  const script = document.querySelector('script[type="application/ld+json"]');
+  // SAFETY: the page serializes its own JSON-LD literal; the assertions below
+  // fail if the graph is missing.
+  return JSON.parse(script?.textContent ?? "{}") as {
+    "@graph": { "@type": string }[];
+  };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-10-30T16:00:00.000Z"));
+  adoptEventRecords({
+    version: "holiday-test",
+    generatedAt: "2030-01-01T00:00:00.000Z",
+    records: [
+      ...EVENT_SOURCE_RECORDS,
+      record(
+        "holiday-test-nutcracker-1",
+        "The Nutcracker",
+        "2026-12-04",
+        "dance performance",
+      ),
+      record(
+        "holiday-test-nutcracker-2",
+        "The Nutcracker",
+        "2026-12-05",
+        "dance performance",
+      ),
+      record(
+        "holiday-test-pops",
+        "Holiday Pops",
+        "2026-12-17",
+        "orchestra concert",
+      ),
+      record(
+        "holiday-test-storytime",
+        "Thanksgiving Story Time",
+        "2026-11-21",
+        "library storytime",
+      ),
+    ],
+  });
+});
+
+afterEach(() => {
+  resetEventRecordsForTests();
+  vi.useRealTimers();
+});
+
+describe("holiday events hub", () => {
+  it("prerenders every theme", () => {
+    expect(generateStaticParams().map(({ theme }) => theme)).toEqual([
+      ...HOLIDAY_THEME_SLUGS,
+    ]);
+  });
+
+  it("titles the hub with the season and count, and indexes it at three", async () => {
+    const metadata = await generateMetadata();
+    expect(metadata.title).toEqual({
+      absolute: "Holiday Events in Buffalo 2026: 4 upcoming",
+    });
+    expect(metadata.robots).toEqual({ index: true, follow: true });
+    expect(metadata.alternates?.canonical).toBe(
+      "https://buffaloprojects.com/events/holidays",
+    );
+  });
+
+  it("groups by holiday, links indexable themes, and marks up the events", async () => {
+    render(await HolidayEventsPage());
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Holiday Events in Buffalo 2026",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Nutcracker and holiday shows · 3",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Nutcracker & shows · 3" }),
+    ).toHaveAttribute("href", "/events/holidays/nutcracker-and-holiday-shows");
+    // One Thanksgiving event: listed, but its page is not linked.
+    expect(screen.queryByRole("link", { name: /^Thanksgiving ·/ })).toBeNull();
+    expect(screen.getByText(/Updated/)).toBeInTheDocument();
+    const types = structuredData()["@graph"].map((node) => node["@type"]);
+    expect(types.filter((type) => type === "Event")).toHaveLength(4);
+    expect(types).toContain("FAQPage");
+  });
+});
+
+describe("holiday theme page", () => {
+  it("indexes a theme with three events and not one with fewer", async () => {
+    expect(
+      (await themeMetadata(params("nutcracker-and-holiday-shows"))).robots,
+    ).toEqual({ index: true, follow: true });
+    expect((await themeMetadata(params("thanksgiving"))).robots).toEqual({
+      index: false,
+      follow: true,
+    });
+    expect((await themeMetadata(params("halloween"))).robots).toEqual({
+      index: false,
+      follow: false,
+    });
+  });
+
+  it("lists by day, answers from the data, and links back to the hub", async () => {
+    render(await HolidayThemePage(params("nutcracker-and-holiday-shows")));
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Nutcracker & Holiday Shows in Buffalo 2026",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Friday, December 4 · 1" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("When is The Nutcracker in Buffalo?"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Holiday events in Buffalo 2026" }),
+    ).toHaveAttribute("href", "/events/holidays");
+    expect(screen.getByRole("link", { name: "Holidays" })).toHaveAttribute(
+      "href",
+      "/events/holidays",
+    );
+  });
+});

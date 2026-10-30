@@ -131,7 +131,7 @@ const TOPIC_HUB_LINKS = 12;
  * venues, that hold this topic's events: the lasting pages a topic links to.
  */
 export function topicHubLinks(
-  topic: EventTopic,
+  topic: { readonly matches: (event: PublishedEvent) => boolean },
   events: readonly PublishedEvent[],
   today: string,
 ): { series: HubLink[]; venues: HubLink[] } {

@@ -1,0 +1,254 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  buildHolidayHubPage,
+  buildHolidayThemePage,
+  holidayHubTitle,
+  holidayThemeTitle,
+  indexableHolidayPages,
+  summarizeHolidayThemes,
+  thanksgivingDay,
+  venueAndTown,
+} from "./holidayPages";
+import { HOLIDAY_THEMES, findHolidayTheme } from "./holidays";
+import { getPublicEvents } from "./publicIndex";
+import type { PublishedEvent } from "./schema";
+
+import { TITLE_LIMIT } from "@/lib/searchSnippet";
+
+const TODAY = "2026-10-30";
+const UPDATED = "2026-10-30T11:28:38.042Z";
+const base = getPublicEvents()[0]!;
+
+function event(
+  id: string,
+  name: string,
+  date: string,
+  overrides: Partial<PublishedEvent> = {},
+): PublishedEvent {
+  return {
+    ...base,
+    id,
+    name,
+    type: "event",
+    description: null,
+    relevance: undefined,
+    admission: undefined,
+    dateOrCadence: `${date} 7:00 PM`,
+    occurrenceDates: [date],
+    rangeEndDate: null,
+    venue: "Kleinhans Music Hall, 3 Symphony Circle, Buffalo, NY 14201",
+    place: {
+      ...base.place!,
+      label: "Kleinhans Music Hall, 3 Symphony Circle, Buffalo, NY 14201",
+    },
+    host: "Example Host",
+    audience: "adults",
+    checkedAt: "2026-10-30T11:00:00.000Z",
+    ...overrides,
+  };
+}
+
+const noHost = () => null;
+
+const EVENTS: PublishedEvent[] = [
+  event("parade", "Buffalo Thanksgiving Day Parade", "2026-11-26", {
+    venue: "Delaware Ave, Buffalo, NY 14202",
+    place: { ...base.place!, label: "Delaware Ave, Buffalo, NY 14202" },
+    admission: "free",
+  }),
+  event("trot", "YMCA Turkey Trot", "2026-11-26"),
+  event("storytime", "Thanksgiving Story Time", "2026-11-21", {
+    type: "library storytime",
+  }),
+  event("nut-1", "The Nutcracker", "2026-12-04", { type: "dance performance" }),
+  event("nut-2", "The Nutcracker", "2026-12-05", { type: "dance performance" }),
+  event("pops", "Holiday Pops", "2026-12-17", { type: "orchestra concert" }),
+  event("santa", "Breakfast with Santa", "2026-12-12", { type: "zoo event" }),
+  // Outside every window or not a holiday event.
+  event("july", "Christmas in July", "2027-07-25"),
+  event("halloween", "Monster Mash", "2026-10-31", {
+    type: "library halloween and holiday",
+  }),
+  event("spring", "Thanksgiving Recipes Revisited", "2027-03-10"),
+];
+
+describe("holiday theme pages", () => {
+  it("indexes a theme only at three upcoming events", () => {
+    const counts = Object.fromEntries(
+      summarizeHolidayThemes(EVENTS, TODAY).map((theme) => [
+        theme.slug,
+        [theme.count, theme.indexable],
+      ]),
+    );
+    expect(counts).toEqual({
+      thanksgiving: [3, true],
+      christmas: [2, false],
+      "nutcracker-and-holiday-shows": [3, true],
+      "new-years-eve": [0, false],
+      hanukkah: [0, false],
+      kwanzaa: [0, false],
+    });
+  });
+
+  it("keeps every title within the search limit", () => {
+    for (const theme of HOLIDAY_THEMES) {
+      expect(holidayThemeTitle(theme, 2026, 999).length).toBeLessThanOrEqual(
+        TITLE_LIMIT,
+      );
+    }
+    expect(holidayHubTitle(2026, 999).length).toBeLessThanOrEqual(TITLE_LIMIT);
+    expect(holidayHubTitle(2026, 38)).toBe(
+      "Holiday Events in Buffalo 2026: 38 upcoming",
+    );
+  });
+
+  it("lists by day with venue and town, Event JSON-LD, and data answers", () => {
+    const page = buildHolidayThemePage(
+      findHolidayTheme("thanksgiving")!,
+      EVENTS,
+      TODAY,
+      UPDATED,
+      noHost,
+    );
+    expect(page.title).toBe("Thanksgiving Events in Buffalo 2026: 3 upcoming");
+    expect(page.indexable).toBe(true);
+    expect(page.groups.map((group) => group.label)).toEqual([
+      "Saturday, November 21",
+      "Thursday, November 26",
+    ]);
+    expect(
+      page.rows.find((row) => row.name === "YMCA Turkey Trot")?.venue,
+    ).toBe("Kleinhans Music Hall, Buffalo");
+    expect(page.events).toHaveLength(3);
+    expect(page.events[0]).toMatchObject({ "@type": "Event" });
+
+    const answers = Object.fromEntries(
+      page.answers.map((entry) => [entry.question, entry.answer]),
+    );
+    expect(answers["When is the Buffalo Thanksgiving parade?"]).toBe(
+      "Buffalo Thanksgiving Day Parade: Nov 26 at Delaware Ave, Buffalo (Example Host).",
+    );
+    expect(answers["When is the turkey trot in Buffalo?"]).toContain(
+      "YMCA Turkey Trot: Nov 26",
+    );
+    expect(answers["When is Thanksgiving 2026?"]).toBe(
+      "Thursday, November 26, 2026. 2 listed events fall within three days of it.",
+    );
+    expect(answers["Are there free Thanksgiving events in Buffalo?"]).toContain(
+      "Buffalo Thanksgiving Day Parade",
+    );
+  });
+
+  it("asks a named question only when an event answers it", () => {
+    const page = buildHolidayThemePage(
+      findHolidayTheme("nutcracker-and-holiday-shows")!,
+      EVENTS,
+      TODAY,
+      UPDATED,
+      noHost,
+    );
+    const questions = page.answers.map((entry) => entry.question);
+    expect(questions).toContain("When is The Nutcracker in Buffalo?");
+    expect(questions).not.toContain(
+      "Where is A Christmas Carol playing in Buffalo?",
+    );
+    expect(
+      page.answers.find((entry) => entry.question.includes("Nutcracker in"))
+        ?.answer,
+    ).toBe(
+      "The Nutcracker: Dec 4–5 at Kleinhans Music Hall, Buffalo (Example Host).",
+    );
+
+    const empty = buildHolidayThemePage(
+      findHolidayTheme("new-years-eve")!,
+      EVENTS,
+      TODAY,
+      UPDATED,
+      noHost,
+    );
+    expect(empty.answers).toEqual([]);
+    expect(empty.indexable).toBe(false);
+    expect(empty.title).toBe(
+      "New Year's Eve Events in Buffalo 2026 | Buffalo Projects",
+    );
+  });
+
+  it("links only indexable sibling themes", () => {
+    const page = buildHolidayThemePage(
+      findHolidayTheme("christmas")!,
+      EVENTS,
+      TODAY,
+      UPDATED,
+      noHost,
+    );
+    expect(page.siblings.map((link) => link.slug)).toEqual([
+      "thanksgiving",
+      "nutcracker-and-holiday-shows",
+    ]);
+  });
+});
+
+describe("holiday hub", () => {
+  it("lists each event once, under its most specific theme", () => {
+    const page = buildHolidayHubPage(EVENTS, TODAY, UPDATED, noHost);
+    expect(page.count).toBe(7);
+    expect(page.indexable).toBe(true);
+    expect(page.groups.map((group) => [group.id, group.rows.length])).toEqual([
+      ["thanksgiving", 3],
+      ["nutcracker-and-holiday-shows", 3],
+      ["christmas", 1],
+    ]);
+    expect(page.rows.map((row) => row.name)).not.toContain("Christmas in July");
+    expect(page.answers.map((entry) => entry.question)).toEqual([
+      "How many holiday events are in Buffalo in November 2026?",
+      "How many holiday events are in Buffalo this December?",
+      "Are there free holiday events in Buffalo?",
+    ]);
+  });
+
+  it("puts the hub and indexable themes in the sitemap, dated by first sight", () => {
+    const seen = (item: PublishedEvent) =>
+      item.id === "pops"
+        ? "2026-10-29T00:00:00.000Z"
+        : "2026-10-01T00:00:00.000Z";
+    expect(indexableHolidayPages(EVENTS, TODAY, seen)).toEqual([
+      { path: "/events/holidays", lastModified: "2026-10-29T00:00:00.000Z" },
+      {
+        path: "/events/holidays/thanksgiving",
+        lastModified: "2026-10-01T00:00:00.000Z",
+      },
+      {
+        path: "/events/holidays/nutcracker-and-holiday-shows",
+        lastModified: "2026-10-29T00:00:00.000Z",
+      },
+    ]);
+    expect(indexableHolidayPages(EVENTS.slice(0, 2), TODAY)).toEqual([]);
+  });
+
+  it("computes Thanksgiving as the fourth Thursday", () => {
+    expect(thanksgivingDay(2026)).toBe("2026-11-26");
+    expect(thanksgivingDay(2027)).toBe("2027-11-25");
+    expect(thanksgivingDay(2029)).toBe("2029-11-22");
+  });
+
+  it("names the town only when the venue name lacks it", () => {
+    expect(
+      venueAndTown(
+        event("zoo", "Breakfast with Santa", "2026-12-12", {
+          venue: "Buffalo Zoo, 300 Parkside Ave, NY 14214",
+          place: {
+            ...base.place!,
+            label: "Buffalo Zoo, 300 Parkside Ave, NY 14214",
+          },
+        }),
+      ),
+    ).toBe("Buffalo Zoo");
+  });
+
+  it("never shares an id with the holidays route", () => {
+    expect(getPublicEvents().some((item) => item.id === "holidays")).toBe(
+      false,
+    );
+  });
+});

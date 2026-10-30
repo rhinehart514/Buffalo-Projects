@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
+import { seasonalEvents } from "@/events/holidayPages";
+import { HOLIDAYS_PATH } from "@/events/holidays";
 import { currentEventRecords } from "@/events/liveRecords";
 import { getPublicEvents } from "@/events/publicIndex";
 import { syncLiveEvents } from "@/events/syncLiveEvents";
@@ -100,10 +102,18 @@ function itemListJsonLd(questions: readonly MapQuestion[]) {
 
 /** This week first, then each topic that has upcoming events. */
 function eventBrowseLinks() {
+  const events = getPublicEvents();
+  const today = todayIso();
+  const holidays = seasonalEvents(events, today).some(
+    (section) => section.rows.length > 0,
+  );
   return [
     { href: "/events/this-week", label: "This week in Buffalo" },
     { href: "/events/this-weekend", label: "This weekend in Buffalo" },
-    ...summarizeTopics(getPublicEvents(), todayIso())
+    ...(holidays
+      ? [{ href: HOLIDAYS_PATH, label: "Holiday events in Buffalo" }]
+      : []),
+    ...summarizeTopics(events, today)
       .filter((topic) => topic.count > 0)
       .map((topic) => ({ href: topic.path, label: topic.heading })),
   ];

@@ -1,0 +1,605 @@
+import { venueAddress } from "./eventStructuredData";
+import {
+  HOLIDAYS_PATH,
+  HOLIDAY_THEMES,
+  MIN_INDEXABLE_HOLIDAY_EVENTS,
+  holidaySeason,
+  holidayThemePath,
+  isSeasonalThemeEvent,
+  themeWindow,
+  upcomingHolidayEvents,
+  type DatedHolidayEvent,
+  type HolidayTheme,
+  type HolidayThemeSlug,
+} from "./holidays";
+import { dateRangeLabel, occurrenceJsonLd, type EventAnswer } from "./hubPages";
+import type { PublishedEvent } from "./schema";
+import {
+  toRow,
+  topicHubLinks,
+  type EventListGroup,
+  type EventListRow,
+  type HubLink,
+  type HostSlugLookup,
+} from "./topicPages";
+import { newestCheckedAt } from "./topics";
+import { eventVenue } from "./venuePages";
+
+import { metaDescription, pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
+import { formatBuffaloDate } from "@/time/buffaloDate";
+
+/** Event JSON-LD nodes per page: the soonest listings, each its own page's entity. */
+const MAX_EVENT_NODES = 30;
+
+export interface HolidayThemeLink {
+  readonly slug: HolidayThemeSlug;
+  readonly label: string;
+  readonly heading: string;
+  readonly path: string;
+  readonly count: number;
+  readonly indexable: boolean;
+}
+
+type EventNode = NonNullable<ReturnType<typeof occurrenceJsonLd>>;
+
+function plural(n: number, one: string, many = `${one}s`): string {
+  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+}
+
+function listOf(names: readonly string[]): string {
+  if (names.length < 2) {
+    return names.join("");
+  }
+  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
+function longDay(date: string): string {
+  return formatBuffaloDate(date, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: undefined,
+  });
+}
+
+function firstFitting(candidates: readonly string[]): string {
+  return (
+    candidates.find((candidate) => candidate.length <= TITLE_LIMIT) ??
+    candidates.at(-1)!
+  );
+}
+
+/** "Shea's Performing Arts Center, Buffalo": the place and its town. */
+export function venueAndTown(event: PublishedEvent): string | null {
+  const place = eventVenue(event);
+  if (!place) {
+    return event.venue.trim() || null;
+  }
+  const town = venueAddress(
+    event.place?.label ?? event.venue,
+    event.host,
+  ).addressLocality;
+  return town && !place.name.toLowerCase().includes(town.toLowerCase())
+    ? `${place.name}, ${town}`
+    : place.name;
+}
+
+function holidayRow(
+  entry: DatedHolidayEvent,
+  hostSlug: HostSlugLookup,
+): EventListRow {
+  const row = toRow(entry, hostSlug);
+  return {
+    ...row,
+    id: `${entry.event.id}:${entry.date}`,
+    venue: row.venue === "Online" ? row.venue : venueAndTown(entry.event),
+  };
+}
+
+function dayGroups(
+  rows: readonly DatedHolidayEvent[],
+  hostSlug: HostSlugLookup,
+): EventListGroup[] {
+  const days = [...new Set(rows.map((row) => row.date))];
+  return days.map((date) => ({
+    id: date,
+    label: longDay(date),
+    rows: rows
+      .filter((row) => row.date === date)
+      .map((row) => holidayRow(row, hostSlug)),
+  }));
+}
+
+function eventNodes(
+  rows: readonly DatedHolidayEvent[],
+  hostSlug: HostSlugLookup,
+): EventNode[] {
+  return rows
+    .slice(0, MAX_EVENT_NODES)
+    .map(({ event, date }) => occurrenceJsonLd(event, date, hostSlug))
+    .filter((node) => node !== null);
+}
+
+/** The listing's first appearance, so lastmod moves only when an event is new. */
+function newestFirstSeen(
+  rows: readonly DatedHolidayEvent[],
+  firstSeenAt?: (event: PublishedEvent) => string | undefined,
+): string | undefined {
+  if (!firstSeenAt) {
+    return newestCheckedAt(rows);
+  }
+  return rows
+    .map(({ event }) => firstSeenAt(event) ?? event.checkedAt)
+    .sort()
+    .at(-1);
+}
+
+/** Every theme with its upcoming count, in taxonomy order. */
+export function summarizeHolidayThemes(
+  events: readonly PublishedEvent[],
+  today: string,
+): HolidayThemeLink[] {
+  return HOLIDAY_THEMES.map((theme) => {
+    const count = upcomingHolidayEvents(theme, events, today).length;
+    return {
+      slug: theme.slug,
+      label: theme.label,
+      heading: theme.heading,
+      path: holidayThemePath(theme.slug),
+      count,
+      indexable: count >= MIN_INDEXABLE_HOLIDAY_EVENTS,
+    };
+  });
+}
+
+// ------------------------------------------------------------ answers
+
+/** Every date in the window for each event the pattern names, by title. */
+function whenAndWhere(
+  theme: HolidayTheme,
+  pattern: RegExp,
+  events: readonly PublishedEvent[],
+  today: string,
+): string | null {
+  const window = themeWindow(theme, today);
+  const from = today > window.start ? today : window.start;
+  const byName = new Map<
+    string,
+    { dates: Set<string>; places: Set<string>; host: string }
+  >();
+  for (const event of events) {
+    if (!theme.matches(event) || !pattern.test(event.name)) {
+      continue;
+    }
+    const dates = event.occurrenceDates.filter(
+      (date) => date >= from && date <= window.end,
+    );
+    if (dates.length === 0) {
+      continue;
+    }
+    const entry = byName.get(event.name) ?? {
+      dates: new Set<string>(),
+      places: new Set<string>(),
+      host: event.host,
+    };
+    dates.forEach((date) => entry.dates.add(date));
+    const place = venueAndTown(event);
+    if (place) {
+      entry.places.add(place);
+    }
+    byName.set(event.name, entry);
+  }
+  if (byName.size === 0) {
+    return null;
+  }
+  const parts = [...byName.entries()]
+    .map(([name, entry]) => {
+      const dates = [...entry.dates].sort();
+      const places = [...entry.places];
+      // "at Buffalo Zoo (Buffalo Zoo)" says the host twice.
+      const hostIsPlace = places.some((place) =>
+        place.toLowerCase().startsWith(entry.host.toLowerCase()),
+      );
+      return {
+        first: dates[0]!,
+        text: `${name}: ${dateRangeLabel(dates[0]!, dates.at(-1)!)}${
+          places.length === 1 ? ` at ${places[0]}` : ""
+        }${hostIsPlace ? "" : ` (${entry.host})`}`,
+      };
+    })
+    .sort(
+      (a, b) => a.first.localeCompare(b.first) || a.text.localeCompare(b.text),
+    )
+    .slice(0, 5)
+    .map((part) => part.text);
+  return `${parts.join("; ")}.`;
+}
+
+/** Fourth Thursday of November. */
+export function thanksgivingDay(year: number): string {
+  const first = new Date(Date.UTC(year, 10, 1)).getUTCDay();
+  const firstThursday = 1 + ((4 - first + 7) % 7);
+  return `${year}-11-${String(firstThursday + 21).padStart(2, "0")}`;
+}
+
+function countAnswer(
+  question: string,
+  rows: readonly DatedHolidayEvent[],
+): EventAnswer | null {
+  if (rows.length === 0) {
+    return null;
+  }
+  const names = [...new Set(rows.map(({ event }) => event.name))].slice(0, 3);
+  return {
+    question,
+    answer: `${plural(rows.length, "event is", "events are")} listed${
+      rows.length > 1
+        ? ` from ${longDay(rows[0]!.date)} to ${longDay(rows.at(-1)!.date)}`
+        : ` on ${longDay(rows[0]!.date)}`
+    }, including ${listOf(names)}. Each listing links to its host for times, tickets, and registration.`,
+  };
+}
+
+function freeAnswer(
+  question: string,
+  rows: readonly DatedHolidayEvent[],
+): EventAnswer | null {
+  const free = rows.filter(({ event }) => event.admission === "free");
+  if (free.length === 0) {
+    return null;
+  }
+  return {
+    question,
+    answer: `Yes. ${plural(free.length, "listing says", "listings say")} admission is free, including ${listOf(
+      [...new Set(free.map(({ event }) => event.name))].slice(0, 3),
+    )}.`,
+  };
+}
+
+function inMonth(
+  rows: readonly DatedHolidayEvent[],
+  yearMonth: string,
+): DatedHolidayEvent[] {
+  return rows.filter(({ date }) => date.startsWith(yearMonth));
+}
+
+interface NamedQuestion {
+  readonly question: string;
+  readonly pattern: RegExp;
+}
+
+const THEME_QUESTIONS: Record<HolidayThemeSlug, readonly NamedQuestion[]> = {
+  thanksgiving: [
+    {
+      question: "When is the Buffalo Thanksgiving parade?",
+      pattern: /\bparade\b/iu,
+    },
+    {
+      question: "When is the turkey trot in Buffalo?",
+      pattern: /\bturkey trot\b/iu,
+    },
+  ],
+  christmas: [
+    {
+      question: "When are the tree lightings in Buffalo?",
+      pattern: /\btree lighting/iu,
+    },
+    {
+      question: "Where can you see holiday lights in Buffalo?",
+      pattern: /\b(?:light shows?|festival of lights|holiday lights?)\b/iu,
+    },
+    {
+      question: "Where can kids see Santa in Buffalo?",
+      pattern: /\bsanta\b/iu,
+    },
+    {
+      question: "Are there holiday markets or craft fairs in Buffalo?",
+      pattern:
+        /\b(?:market|markt|bazaar|craft (?:fair|show)|christkindl\w*)\b/iu,
+    },
+  ],
+  "nutcracker-and-holiday-shows": [
+    {
+      question: "When is The Nutcracker in Buffalo?",
+      pattern: /\bnutcracker\b/iu,
+    },
+    {
+      question: "Where is A Christmas Carol playing in Buffalo?",
+      pattern: /\bchristmas carol\b/iu,
+    },
+  ],
+  "new-years-eve": [
+    {
+      question: "What is there to do on New Year's Eve in Buffalo?",
+      pattern: /./u,
+    },
+  ],
+  hanukkah: [
+    {
+      question: "Where are the Hanukkah events in Buffalo?",
+      pattern: /./u,
+    },
+  ],
+  kwanzaa: [
+    {
+      question: "Where are the Kwanzaa events in Buffalo?",
+      pattern: /./u,
+    },
+  ],
+};
+
+function themeAnswers(
+  theme: HolidayTheme,
+  rows: readonly DatedHolidayEvent[],
+  events: readonly PublishedEvent[],
+  today: string,
+  year: number,
+): EventAnswer[] {
+  const answers: (EventAnswer | null)[] = [];
+  for (const { question, pattern } of THEME_QUESTIONS[theme.slug]) {
+    const answer = whenAndWhere(theme, pattern, events, today);
+    if (answer) {
+      answers.push({ question, answer });
+    }
+  }
+  const many = `${theme.noun}s`;
+  if (theme.slug === "thanksgiving") {
+    const day = thanksgivingDay(year);
+    const weekOf = rows.filter(
+      ({ date }) => date >= addDays(day, -3) && date <= addDays(day, 3),
+    );
+    answers.push({
+      question: `When is Thanksgiving ${year}?`,
+      answer: `Thursday, ${formatBuffaloDate(day, { month: "long", day: "numeric", year: "numeric" })}.${
+        weekOf.length > 0
+          ? ` ${plural(weekOf.length, "listed event falls", "listed events fall")} within three days of it.`
+          : ""
+      }`,
+    });
+  }
+  answers.push(
+    theme.window.end.year === 1 && theme.window.start.month === 11
+      ? countAnswer(
+          `How many ${many} are in Buffalo this December?`,
+          inMonth(rows, `${year}-12`),
+        )
+      : countAnswer(`How many ${many} are in Buffalo in ${year}?`, rows),
+  );
+  answers.push(freeAnswer(`Are there free ${many} in Buffalo?`, rows));
+  return answers.filter((answer) => answer !== null);
+}
+
+function addDays(isoDate: string, days: number): string {
+  const date = new Date(`${isoDate}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+// --------------------------------------------------------------- theme
+
+export interface HolidayThemePageModel {
+  readonly theme: HolidayTheme;
+  readonly year: number;
+  readonly path: string;
+  readonly count: number;
+  readonly indexable: boolean;
+  readonly title: string;
+  readonly heading: string;
+  readonly description: string;
+  readonly groups: readonly EventListGroup[];
+  readonly rows: readonly EventListRow[];
+  readonly answers: readonly EventAnswer[];
+  readonly events: readonly EventNode[];
+  readonly series: readonly HubLink[];
+  readonly venues: readonly HubLink[];
+  /** Other themes with a page worth linking: indexable ones. */
+  readonly siblings: readonly HolidayThemeLink[];
+  readonly updatedAt: string;
+}
+
+export function holidayThemeTitle(
+  theme: HolidayTheme,
+  year: number,
+  count: number,
+): string {
+  const base = `${theme.searchTitle} ${year}`;
+  return pageTitle(
+    firstFitting([...(count > 0 ? [`${base}: ${count} upcoming`] : []), base]),
+  );
+}
+
+export function buildHolidayThemePage(
+  theme: HolidayTheme,
+  events: readonly PublishedEvent[],
+  today: string,
+  updatedAt: string,
+  hostSlug: HostSlugLookup,
+): HolidayThemePageModel {
+  const { year } = holidaySeason(today);
+  const dated = upcomingHolidayEvents(theme, events, today);
+  const window = themeWindow(theme, today);
+  const range =
+    dated.length > 0
+      ? dateRangeLabel(dated[0]!.date, dated.at(-1)!.date)
+      : dateRangeLabel(window.start, window.end);
+  const heading = `${theme.searchTitle} ${year}`;
+  return {
+    theme,
+    year,
+    path: holidayThemePath(theme.slug),
+    count: dated.length,
+    indexable: dated.length >= MIN_INDEXABLE_HOLIDAY_EVENTS,
+    title: holidayThemeTitle(theme, year, dated.length),
+    heading,
+    description: metaDescription(
+      `${dated.length > 0 ? `${plural(dated.length, `upcoming ${theme.noun}`)} in Buffalo and WNY, ${range}` : `${theme.heading} in Buffalo and WNY`}. ${theme.summary} Dates, venues, and hosts.`,
+    ),
+    groups: dayGroups(dated, hostSlug),
+    rows: dated.map((entry) => holidayRow(entry, hostSlug)),
+    answers: themeAnswers(theme, dated, events, today, year),
+    events: eventNodes(dated, hostSlug),
+    ...topicHubLinks(
+      { matches: (event) => isSeasonalThemeEvent(theme, event, today) },
+      events,
+      today,
+    ),
+    siblings: summarizeHolidayThemes(events, today).filter(
+      (link) => link.slug !== theme.slug && link.indexable,
+    ),
+    updatedAt,
+  };
+}
+
+// ----------------------------------------------------------------- hub
+
+/**
+ * Every seasonal event once, under the most specific theme it fits: a
+ * Nutcracker is a show before it is a Christmas event.
+ */
+const HUB_ORDER: readonly HolidayThemeSlug[] = [
+  "thanksgiving",
+  "new-years-eve",
+  "hanukkah",
+  "kwanzaa",
+  "nutcracker-and-holiday-shows",
+  "christmas",
+];
+
+export function seasonalEvents(
+  events: readonly PublishedEvent[],
+  today: string,
+): { theme: HolidayTheme; rows: DatedHolidayEvent[] }[] {
+  const seen = new Set<string>();
+  return HUB_ORDER.map((slug) => {
+    const theme = HOLIDAY_THEMES.find((candidate) => candidate.slug === slug)!;
+    const rows = upcomingHolidayEvents(theme, events, today).filter(
+      ({ event }) => {
+        if (seen.has(event.id)) {
+          return false;
+        }
+        seen.add(event.id);
+        return true;
+      },
+    );
+    return { theme, rows };
+  });
+}
+
+export interface HolidayHubPageModel {
+  readonly year: number;
+  readonly path: string;
+  readonly count: number;
+  readonly indexable: boolean;
+  readonly title: string;
+  readonly heading: string;
+  readonly description: string;
+  /** One group per theme with events, in season order. */
+  readonly groups: readonly EventListGroup[];
+  readonly rows: readonly EventListRow[];
+  readonly themes: readonly HolidayThemeLink[];
+  readonly answers: readonly EventAnswer[];
+  readonly events: readonly EventNode[];
+  readonly series: readonly HubLink[];
+  readonly venues: readonly HubLink[];
+  readonly updatedAt: string;
+}
+
+export function holidayHubTitle(year: number, count: number): string {
+  const base = `Holiday Events in Buffalo ${year}`;
+  return pageTitle(
+    firstFitting([...(count > 0 ? [`${base}: ${count} upcoming`] : []), base]),
+  );
+}
+
+export function buildHolidayHubPage(
+  events: readonly PublishedEvent[],
+  today: string,
+  updatedAt: string,
+  hostSlug: HostSlugLookup,
+): HolidayHubPageModel {
+  const { year } = holidaySeason(today);
+  const sections = seasonalEvents(events, today).filter(
+    (section) => section.rows.length > 0,
+  );
+  const all = sections
+    .flatMap((section) => section.rows)
+    .sort(
+      (a, b) =>
+        a.date.localeCompare(b.date) ||
+        a.event.name.localeCompare(b.event.name) ||
+        a.event.id.localeCompare(b.event.id),
+    );
+  const themes = summarizeHolidayThemes(events, today);
+  const counted = themes
+    .filter((theme) => theme.count > 0)
+    .map((theme) => `${theme.label} (${theme.count})`);
+  const answers = [
+    today <= `${year}-11-30`
+      ? countAnswer(
+          `How many holiday events are in Buffalo in November ${year}?`,
+          inMonth(all, `${year}-11`),
+        )
+      : null,
+    countAnswer(
+      `How many holiday events are in Buffalo this December?`,
+      inMonth(all, `${year}-12`),
+    ),
+    freeAnswer("Are there free holiday events in Buffalo?", all),
+  ].filter((answer) => answer !== null);
+  const ids = new Set(all.map(({ event }) => event.id));
+  return {
+    year,
+    path: HOLIDAYS_PATH,
+    count: all.length,
+    indexable: all.length >= MIN_INDEXABLE_HOLIDAY_EVENTS,
+    title: holidayHubTitle(year, all.length),
+    heading: `Holiday Events in Buffalo ${year}`,
+    description: metaDescription(
+      all.length > 0
+        ? `${plural(all.length, "upcoming holiday event")} in Buffalo and WNY: ${listOf(counted)}. Dates, venues, and hosts.`
+        : "Holiday events in Buffalo and WNY: Thanksgiving, Christmas and lights, the Nutcracker and holiday shows, and New Year's Eve.",
+    ),
+    groups: sections.map((section) => ({
+      id: section.theme.slug,
+      label: section.theme.heading,
+      rows: section.rows.map((entry) => holidayRow(entry, hostSlug)),
+    })),
+    rows: all.map((entry) => holidayRow(entry, hostSlug)),
+    themes,
+    answers,
+    events: eventNodes(all, hostSlug),
+    ...topicHubLinks({ matches: (event) => ids.has(event.id) }, events, today),
+    updatedAt,
+  };
+}
+
+// ------------------------------------------------------------- sitemap
+
+/** The hub and theme pages a sitemap should list: only indexable ones. */
+export function indexableHolidayPages(
+  events: readonly PublishedEvent[],
+  today: string,
+  firstSeenAt?: (event: PublishedEvent) => string | undefined,
+): { path: string; lastModified: string | undefined }[] {
+  const all = seasonalEvents(events, today).flatMap((section) => section.rows);
+  const themes = HOLIDAY_THEMES.map((theme) => ({
+    theme,
+    rows: upcomingHolidayEvents(theme, events, today),
+  }));
+  return [
+    ...(all.length >= MIN_INDEXABLE_HOLIDAY_EVENTS
+      ? [
+          {
+            path: HOLIDAYS_PATH,
+            lastModified: newestFirstSeen(all, firstSeenAt),
+          },
+        ]
+      : []),
+    ...themes
+      .filter(({ rows }) => rows.length >= MIN_INDEXABLE_HOLIDAY_EVENTS)
+      .map(({ theme, rows }) => ({
+        path: holidayThemePath(theme.slug),
+        lastModified: newestFirstSeen(rows, firstSeenAt),
+      })),
+  ];
+}

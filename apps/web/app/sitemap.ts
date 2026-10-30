@@ -14,6 +14,7 @@ import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublicBuilderDirectory } from "@/composition/publicBuilderDirectory";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
 import { eventFirstSeenAt, pastEventEntries } from "@/events/eventLedger";
+import { indexableHolidayPages } from "@/events/holidayPages";
 import { indexableEventHubPages } from "@/events/hubPages";
 import { currentEventRecords } from "@/events/liveRecords";
 import {
@@ -307,6 +308,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "daily",
     priority: 0.7,
   }));
+  // Holiday hub and theme pages, each only while it lists three or more
+  // events, dated by the newest listing's first appearance.
+  const holidayPages: MetadataRoute.Sitemap = indexableHolidayPages(
+    getPublicEvents(),
+    todayIso(),
+    (event) => eventFirstSeenAt(event),
+  ).map((page) => ({
+    url: `${baseUrl}${page.path}`,
+    lastModified: page.lastModified,
+    changeFrequency: "daily",
+    priority: 0.7,
+  }));
   const organizations: MetadataRoute.Sitemap = publicOrganizations
     .filter(isIndexableOrganization)
     .map((projection) => ({
@@ -387,6 +400,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...jobs,
     ...eventListPages,
     ...eventHubPages,
+    ...holidayPages,
     ...events,
   ];
 }
