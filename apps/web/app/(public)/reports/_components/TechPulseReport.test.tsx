@@ -14,6 +14,7 @@ const structuredDataSchema = z.object({
     z.looseObject({
       "@type": z.string(),
       distribution: z.object({ contentUrl: z.string() }).optional(),
+      license: z.string().optional(),
     }),
   ),
 });
@@ -111,6 +112,9 @@ describe("TechPulseReport", () => {
     ]);
     expect(graph[1]?.distribution?.contentUrl).toBe(
       "https://buffaloprojects.com/reports/tech-hiring-pulse-2026-09.csv",
+    );
+    expect(graph[1]?.license).toBe(
+      "https://creativecommons.org/licenses/by/4.0/",
     );
   });
 

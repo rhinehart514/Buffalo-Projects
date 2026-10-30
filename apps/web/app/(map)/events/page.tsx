@@ -9,6 +9,7 @@ import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { summarizeTopics } from "@/events/topicPages";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
+  EVENTS_DATA_LICENSE_URL,
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
@@ -87,6 +88,7 @@ function itemListJsonLd(questions: readonly MapQuestion[]) {
     spatialCoverage: WESTERN_NEW_YORK,
     dateModified: currentEventRecords().generatedAt,
     creator: BUFFALO_PROJECTS_ORGANIZATION,
+    license: EVENTS_DATA_LICENSE_URL,
     measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
     distribution: {
       "@type": "DataDownload",

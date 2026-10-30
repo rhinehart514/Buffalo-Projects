@@ -15,6 +15,7 @@ import {
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
   breadcrumbList,
+  JOBS_DATA_LICENSE_URL,
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
@@ -711,6 +712,7 @@ export function TechPulseReport({
         datePublished: edition.publishedOn,
         dateModified: edition.rebuiltOn,
         creator: BUFFALO_PROJECTS_ORGANIZATION,
+        license: JOBS_DATA_LICENSE_URL,
         measurementTechnique: url,
         distribution: {
           "@type": "DataDownload",

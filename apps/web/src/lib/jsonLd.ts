@@ -51,6 +51,9 @@ export const BUFFALO_PROJECTS_ORGANIZATION = {
 export const JOBS_DATA_LICENSE_URL =
   "https://creativecommons.org/licenses/by/4.0/";
 
+/** The events index is published under the same CC BY 4.0 license. */
+export const EVENTS_DATA_LICENSE_URL = JOBS_DATA_LICENSE_URL;
+
 /** Where the published jobs and events indexes are collected. */
 export const WESTERN_NEW_YORK = {
   "@type": "Place",
