@@ -58,6 +58,7 @@ const SUPPORTED_P0_ADAPTERS = new Set([
   "statejobsny-vacancy-table",
   "recruitfront-board",
   "infor-landmark-jobs",
+  "paylocity-board",
   "talentbrew-jsonld",
   "icims-jsonld",
   "paylocity-detail-jsonld",
@@ -654,6 +655,19 @@ const inforLandmarkParts = (record, url, label) => {
   };
 };
 
+const paylocityParts = (url, label) => {
+  const parsed = new URL(url);
+  if (
+    parsed.hostname !== "recruiting.paylocity.com" ||
+    !/^\/recruiting\/jobs\/All\/[0-9a-f-]{36}\/[^/]+$/i.test(parsed.pathname)
+  ) {
+    fail(
+      `${label} is not a Paylocity /recruiting/jobs/All/{guid} board: ${url}`,
+    );
+  }
+  return { boardUrl: `${parsed.origin}${parsed.pathname}` };
+};
+
 /**
  * Tenants that name locations after their own buildings or stores: the
  * address each name stands for, so WNY scope and JobPosting addresses hold.
@@ -853,6 +867,10 @@ const supportedConfig = (record, canonicalSource, mapping) => {
       pageSize: 100,
       maxPages: MAX_PAGES,
       maxJobs: MAX_JOBS,
+      // Sources whose records carry empty content and state the description
+      // and pay only on the posting page (West Herr).
+      // JSON output drops the key when undefined.
+      includeDetails: record.includeDetails === true ? true : undefined,
       pagination,
     };
   }
@@ -935,6 +953,17 @@ const supportedConfig = (record, canonicalSource, mapping) => {
         `P0 ${record.sourceId} listingEndpoint`,
       ),
       pageSize: 100,
+      maxJobs: MAX_JOBS,
+      includeDetails: true,
+      pagination,
+    };
+  }
+
+  if (adapter === "paylocity-board") {
+    return {
+      adapter,
+      ...base,
+      ...paylocityParts(listing.url, `P0 ${record.sourceId} listingEndpoint`),
       maxJobs: MAX_JOBS,
       includeDetails: true,
       pagination,
@@ -1118,6 +1147,7 @@ import type {
   InforLandmarkCollectorConfig,
   JsonLdCollectorConfig,
   LeverCollectorConfig,
+  PaylocityCollectorConfig,
   PeopleAdminAtomCollectorConfig,
   RecruitFrontCollectorConfig,
   StateJobsNyCollectorConfig,
@@ -1190,6 +1220,11 @@ export type RuntimeCollectorConfig =
     })
   | (InforLandmarkCollectorConfig & {
       adapter: "infor-landmark-jobs";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
+  | (PaylocityCollectorConfig & {
+      adapter: "paylocity-board";
       canonicalSourceId: string;
       pagination: { type: string; parameters: readonly string[] };
     })

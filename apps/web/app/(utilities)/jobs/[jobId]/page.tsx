@@ -3,6 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { SourceConfirmationLine } from "../_components/JobTrust";
+import { employerLogoUrl, employerSameAs } from "../_lib/employerProfile";
+import {
+  jobDistinctions,
+  jobStatedDistinctions,
+  titleDistinctions,
+} from "../_lib/jobDistinctions";
 import { sourceImageFor } from "../source-image";
 
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
@@ -17,10 +23,16 @@ import {
 } from "@/composition/runtime";
 import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
 import { jobOccupation } from "@/jobs/facts";
+import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import { jobPageTitle } from "@/jobs/jobPageTitle";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
 import { isAlwaysHiring } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
+import {
+  distinctionPhrase,
+  distinctionSentence,
+  type PostingDistinction,
+} from "@/jobs/postingDistinctions";
 import {
   postingSkillGroups,
   type SkillRequirement,
@@ -125,6 +137,7 @@ function hostname(url: string): string {
 function descriptionFor(
   view: NonNullable<ReturnType<typeof findComposedJob>>["view"],
   pay: string | null,
+  distinctions: readonly PostingDistinction[] = [],
 ) {
   // Searchers compare type and pay first, so those lead when the source has them.
   const facts = [
@@ -133,9 +146,12 @@ function descriptionFor(
       : `${view.employmentType.slice(0, 1)}${view.employmentType.slice(1).toLowerCase().replace(" ", "-")} role.`,
     pay ? `Pay: ${pay}.` : null,
   ].filter(Boolean);
+  // What sets this posting apart from others with its title leads the facts,
+  // so descriptions that would otherwise match differ early.
+  const distinct = distinctionSentence(distinctions);
   return metaDescription(
     // "Employer is hiring" matches how people search ("tops hiring").
-    `${view.employer} is hiring: ${view.title} in ${view.location.replace(/, US$/u, "")}. ${facts.join(" ")} Read the details, then apply through the original listing.`,
+    `${view.employer} is hiring: ${view.title} in ${view.location.replace(/, US$/u, "")}. ${[distinct, ...facts].filter(Boolean).join(" ")} Read the details, then apply through the original listing.`,
   );
 }
 
@@ -161,14 +177,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const { view } = composed;
   const pay = employerStatedPay(composed.record);
-  const title = jobPageTitle({ ...view, pay });
-  const description = descriptionFor(view, pay);
+  const distinctions = jobDistinctions(composed.record);
+  const title = jobPageTitle({
+    ...view,
+    pay,
+    distinctions: titleDistinctions(distinctions),
+  });
+  const description = descriptionFor(view, pay, distinctions.facts);
   const url = `${SITE_URL}${view.detailPath}`;
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    robots: { index: isIndexableJobPage(composed.record), follow: true },
+    // Without the posting's text the page is a list of facts Google for Jobs
+    // rejects; the sitemap leaves the same postings out.
+    robots: {
+      index:
+        isIndexableJobPage(composed.record) &&
+        hasJobDescription(composed.record),
+      follow: true,
+    },
     openGraph: {
       images: [SITE_SHARE_IMAGE],
       title,
@@ -283,8 +311,11 @@ export default async function JobDetailPage({ params }: Props) {
     ]),
   };
   const descriptionHtml = jobDescriptionHtml(composed.record.id);
+  const record = composed.record;
+  const generatedAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt;
+  const firstSeenAt = jobFirstSeenAt(record, generatedAt);
   const jobPostingSchema = jobPostingStructuredData(
-    composed.record,
+    record,
     pageUrl,
     descriptionHtml,
     organization
@@ -296,18 +327,26 @@ export default async function JobDetailPage({ params }: Props) {
             organizationPageUrl(organization.slug),
         }
       : null,
+    {
+      firstSeenAt,
+      sameAs: employerSameAs(record, organization?.canonicalWebsite),
+      logo: employerLogoUrl(employer),
+    },
   );
 
-  const record = composed.record;
-  const generatedAt = PUBLISHED_JOBS_SNAPSHOT.generatedAt;
   const confirmation = jobSourceConfirmation(record, PUBLISHED_JOBS_SNAPSHOT);
   const pay = employerStatedPay(record);
   const alwaysHiring = isAlwaysHiring(record.postedAt, generatedAt);
   const occupation = jobOccupation(record);
   const sourceStart = jobListedAtSourceStart(record);
+  const distinctions = jobDistinctions(record).facts;
   const facts = [
     ["Employer", employer],
     ["Location", compiledJob.location],
+    // Unit, site, shift and hours as the posting labels them.
+    ...jobStatedDistinctions(record).map(
+      (fact) => [fact.label, fact.value] as const,
+    ),
     ["Pay", pay ?? PAY_NOT_POSTED],
     [
       "Employment type",
@@ -327,10 +366,7 @@ export default async function JobDetailPage({ params }: Props) {
       ? ([["Occupation (O*NET)", `${occupation.title} (classified)`]] as const)
       : []),
     ["Posted by employer", formatDate(record.postedAt)],
-    [
-      "First seen on Buffalo Projects",
-      firstSeenLabel(jobFirstSeenAt(record, generatedAt)),
-    ],
+    ["First seen on Buffalo Projects", firstSeenLabel(firstSeenAt)],
     ["Deadline", formatDate(compiledJob.deadline)],
   ] as const;
   const missingFacts = facts
@@ -349,7 +385,11 @@ export default async function JobDetailPage({ params }: Props) {
       backLabel="All jobs"
       eyebrow="Job opening"
       title={compiledJob.title}
-      subtitle={`${employer} · ${compiledJob.location}`}
+      subtitle={[
+        employer,
+        compiledJob.location,
+        ...(distinctions.length ? [distinctionPhrase(distinctions)] : []),
+      ].join(" · ")}
       summary={
         <SourceConfirmationLine
           confirmation={confirmation}

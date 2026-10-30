@@ -15,6 +15,7 @@ import {
   relatedRoleLinks,
   type JobRoleSummary,
 } from "@/queries/jobRoles";
+import { roleTitleWithPay } from "@/queries/roleTitles";
 
 interface Props {
   params: Promise<{ role: string }>;
@@ -57,7 +58,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? `${searchName} (${role.name.toLowerCase()})`
     : role.name.toLowerCase();
   const description = `${role.openings} current ${named} opening${role.openings === 1 ? "" : "s"} at ${role.employers} Buffalo and WNY employer${role.employers === 1 ? "" : "s"}.${payClause(role)} Apply through each original listing.`;
-  return jobCollectionMetadata(projection, roleTitle(role), description);
+  // Robots follow role.indexable, as the sitemap does: the collection rule
+  // (3 openings) would index 3–4 opening roles the sitemap leaves out.
+  return {
+    ...jobCollectionMetadata(
+      projection,
+      roleTitleWithPay(role, searchName, roleTitle(role)),
+      description,
+    ),
+    robots: { index: role.indexable, follow: true },
+  };
 }
 
 export default async function RoleJobsPage({ params }: Props) {

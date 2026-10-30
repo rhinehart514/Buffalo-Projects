@@ -31,6 +31,19 @@ export interface JobPostingOrganization {
   readonly url: string;
 }
 
+/** What the page knows about the employer and posting beyond the record. */
+export interface JobPostingContext {
+  /**
+   * When Buffalo Projects first saw the posting: `datePosted` when the
+   * source states no posting date (Calspan's board states none).
+   */
+  readonly firstSeenAt?: string | null;
+  /** The employer's own site or careers page, as `hiringOrganization.sameAs`. */
+  readonly sameAs?: string | null;
+  /** An absolute URL to the employer's own logo, never a job board's. */
+  readonly logo?: string | null;
+}
+
 /** A street line such as "10 Main St"; parsed locations also put city lists here. */
 const STREET_ADDRESS = /^\d+[A-Za-z]?\s+\S/u;
 
@@ -39,38 +52,76 @@ function isoDate(value: string | null): string | undefined {
   return value && /^\d{4}-\d{2}-\d{2}/u.test(value) ? value : undefined;
 }
 
+/** "Buffalo NY" as one city field, as Highmark's board sends it. */
+const CITY_WITH_STATE = /^(.+?),?\s+(?:NY|New York)$/u;
+
 /** The city, when the posting names one rather than a building or campus. */
 function locality(job: PublishedJob): string | null {
-  const { city, region } = job.location;
+  const { city: rawCity, region } = job.location;
+  const joined = rawCity ? CITY_WITH_STATE.exec(rawCity) : null;
+  const city = joined?.[1] ?? rawCity;
   if (!city) {
     return null;
   }
-  return usStateCode(region ?? "") || trailingWnyPlace(city) === city
+  return joined || usStateCode(region ?? "") || trailingWnyPlace(city) === city
     ? city
     : null;
 }
 
+/** New York State, named in the listing's location or the source's coverage. */
+const NAMES_NEW_YORK = /\bNY\b|\bNew York\b/u;
+const COVERS_NEW_YORK_STATE = /\bNew York State\b/u;
+
 /**
- * The posting's address, from what the source states only. A stated US state
- * implies the US; nothing else is filled in, even though every published
- * posting is placed in Western New York.
+ * The state, as the posting or its source states it. A location naming NY
+ * ("Buffalo NY, 1 Seneca St") states it; so does a source whose stated
+ * coverage is New York State (Roswell Park's board lists sites such as
+ * "Power Plant" or "901 Washington" with no town). Nothing else implies it.
+ */
+function stateRegion(job: PublishedJob): string | undefined {
+  const { region, city, original, display } = job.location;
+  const stated = usStateCode(region ?? "");
+  if (stated) {
+    return stated;
+  }
+  const named = [city, original, display].some(
+    (text) => text && NAMES_NEW_YORK.test(text),
+  );
+  return named || COVERS_NEW_YORK_STATE.test(job.source.geography ?? "")
+    ? "NY"
+    : undefined;
+}
+
+/** A street line, wherever the source put it. */
+function streetAddress(job: PublishedJob): string | undefined {
+  const { address, region } = job.location;
+  return [address, usStateCode(region ?? "") ? null : region].find(
+    (line): line is string => Boolean(line && STREET_ADDRESS.test(line)),
+  );
+}
+
+/**
+ * The posting's address, from what the posting or its source states only
+ * (see stateRegion). A stated US state implies the US. Fields that are not
+ * known are left out, and an address with none is no address at all.
  */
 function place(job: PublishedJob) {
-  const region = usStateCode(job.location.region ?? "") ?? undefined;
-  return {
-    "@type": "Place",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress:
-        job.location.address && STREET_ADDRESS.test(job.location.address)
-          ? job.location.address
-          : undefined,
+  const region = stateRegion(job);
+  const address = Object.fromEntries(
+    Object.entries({
+      streetAddress: streetAddress(job),
       addressLocality: locality(job) ?? undefined,
       addressRegion: region,
       postalCode: job.location.postalCode ?? undefined,
       addressCountry: job.location.country ?? (region ? "US" : undefined),
-    },
-  };
+    }).filter(([, value]) => value !== undefined),
+  );
+  return Object.keys(address).length > 0
+    ? {
+        "@type": "Place",
+        address: { "@type": "PostalAddress", ...address },
+      }
+    : undefined;
 }
 
 /**
@@ -145,15 +196,19 @@ function baseSalary(job: PublishedJob) {
 
 /**
  * Google for Jobs reads this. It needs the posting's full text, so a job the
- * source sent no description for gets none.
+ * source sent no description for gets none. `datePosted` is the employer's
+ * date, else the day Buffalo Projects first saw the posting, which is no
+ * earlier than the real one.
  */
 export function jobPostingStructuredData(
   job: PublishedJob,
   pageUrl: string,
   descriptionHtml: string | null,
   organization: JobPostingOrganization | null,
+  context: JobPostingContext = {},
 ) {
-  const datePosted = isoDate(job.postedAt);
+  const datePosted =
+    isoDate(job.postedAt) ?? isoDate(context.firstSeenAt ?? null);
   if (!descriptionHtml || !job.title || !datePosted) {
     return null;
   }
@@ -169,9 +224,12 @@ export function jobPostingStructuredData(
     datePosted,
     validThrough: isoDate(jobDeadline(job)),
     employmentType: EMPLOYMENT_TYPES[job.employmentType],
-    hiringOrganization: organization
-      ? { "@type": "Organization", ...organization }
-      : { "@type": "Organization", name: employer ?? undefined },
+    hiringOrganization: {
+      "@type": "Organization",
+      ...(organization ?? { name: employer ?? undefined }),
+      sameAs: context.sameAs ?? undefined,
+      logo: context.logo ?? undefined,
+    },
     identifier: job.externalId
       ? {
           "@type": "PropertyValue",

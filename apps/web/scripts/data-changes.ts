@@ -10,6 +10,8 @@
  *                                   directory (the snapshot store's live
  *                                   version, pulled by the refresh); the
  *                                   ledger and history advance as with HEAD
+ *   --accept-ledger-moves           write the ledger even when the fold moves
+ *                                   more than 5% of its first-seen dates
  *
  * The first-seen ledger (src/data/first-seen.json) records when each record
  * first appeared in a committed snapshot. The job history
@@ -29,6 +31,7 @@ import { atomicJsonWrite } from "./atomic-write";
 
 import { EventIdentityArtifactSchema } from "../src/changes/events";
 import {
+  assertFirstSeenStable,
   FirstSeenLedgerSchema,
   type FirstSeenEntries,
   type FirstSeenLedger,
@@ -232,6 +235,10 @@ function main(): void {
     jobRemovalReasons: jobRemovalReasons(jobsAfter.generatedAt),
   });
 
+  // Nothing is written, not even the change set, when the guard trips.
+  if (advancesLedger && !process.argv.includes("--accept-ledger-moves")) {
+    assertFirstSeenStable(ledger, result.ledger);
+  }
   atomicJsonWrite(OUTPUT_PATH, {
     base: baseDir === undefined ? base : `store:${jobsBefore.generatedAt}`,
     ...result.changes,

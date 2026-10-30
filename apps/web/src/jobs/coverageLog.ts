@@ -13,6 +13,11 @@ export interface CoverageChange {
 
 export const COVERAGE_LOG: readonly CoverageChange[] = [
   {
+    date: "2026-10-30",
+    change:
+      "Added 11 employers: Target, Dick's Sporting Goods, BJ's Wholesale Club and Ryder at their Western New York stores and sites, WKBW-TV, Extra Space Storage, HP Hood's Batavia plant, Tronconi Segarra & Associates, Graham Corporation, CUBRC, and New View Alliance (Gateway-Longview). FeedMore WNY's openings are now read from its job board. Buffalo Pumps, Lactalis and Planned Parenthood of Central & Western New York are read in full from their job boards instead of one posting each.",
+  },
+  {
     date: "2026-10-23",
     change:
       "Added public-sector and manufacturing sources: New York State agency vacancies in the eight Western New York counties (StateJobsNY), 18 Western New York school districts and BOCES that post on RecruitFront, General Motors' Tonawanda and Lockport plants, and Calspan.",

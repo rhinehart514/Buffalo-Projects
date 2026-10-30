@@ -23,6 +23,7 @@ import {
 } from "./jobs";
 
 import type { EventSourceRecord } from "@/events/schema";
+import { canonicalTitle } from "@/jobs/normalize";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 
 export interface Snapshot<T> {
@@ -63,6 +64,18 @@ export function ledgerStep<T>(
   };
 }
 
+/**
+ * A job's identity across a re-issued ID (`mergeReissuedPostings`): when one
+ * posting leaves and one arrives in the same refresh with the same source and
+ * title, and no other posting shares that pair, it is the same posting under
+ * a new ID and keeps its first-seen date. Shared titles stay unpaired, so a
+ * second opening with the same title still reads as new.
+ */
+export const jobLedgerRekey = (job: JobIdentity): string | null => {
+  const title = canonicalTitle(job.title);
+  return title === null ? null : `${job.sourceId}\u0000${title}`;
+};
+
 export function advanceJobs(
   entries: FirstSeenEntries,
   before: Snapshot<JobIdentity>,
@@ -70,7 +83,7 @@ export function advanceJobs(
 ): FirstSeenEntries {
   return advanceLedger(
     entries,
-    ledgerStep(before.records, after.records, jobKey),
+    ledgerStep(before.records, after.records, jobKey, jobLedgerRekey),
     after.generatedAt,
   );
 }

@@ -1,0 +1,38 @@
+.links {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--bp-border-soft);
+}
+.links h2 {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  color: var(--bp-signal-ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.links a span {
+  color: var(--bp-text-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.attribution {
+  margin-top: 32px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--bp-text-faint);
+}

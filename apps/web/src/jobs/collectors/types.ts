@@ -314,6 +314,18 @@ export interface InforLandmarkCollectorConfig extends CollectorSourceOptions {
   opportunityKind?: OpportunityKind;
 }
 
+export interface PaylocityCollectorConfig extends CollectorSourceOptions {
+  /**
+   * Public board page, e.g.
+   * `https://recruiting.paylocity.com/recruiting/jobs/All/{companyGuid}/{name}`.
+   */
+  boardUrl: string;
+  maxJobs?: number;
+  /** Read each posting page for its full description and posted pay. */
+  includeDetails?: boolean;
+  opportunityKind?: OpportunityKind;
+}
+
 export interface JsonLdCollectorConfig extends CollectorSourceOptions {
   url: string;
   opportunityKind?: OpportunityKind;

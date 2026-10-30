@@ -31,3 +31,20 @@ describe("collection answers", () => {
     }
   });
 });
+
+describe("collection answers with roles", () => {
+  it("names the most common roles only when asked", () => {
+    const projection = getJobCollection("location", slug!)!;
+    const question = (entry: { question: string }) =>
+      entry.question.startsWith("What kinds of jobs");
+    expect(collectionAnswers(projection, "in Buffalo, NY").some(question)).toBe(
+      false,
+    );
+    const roles = collectionAnswers(projection, "in Buffalo, NY", {
+      roles: true,
+    }).find(question);
+    if (projection.data.jobs.filter((job) => job.occupation).length >= 2) {
+      expect(roles?.answer).toMatch(/^The most common roles are .+\(\d+\)/u);
+    }
+  });
+});

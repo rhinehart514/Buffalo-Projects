@@ -20,9 +20,20 @@ describe("new this week", () => {
   if (!newJob || !oldJob || !newEvent || !oldEvent) {
     throw new Error("expected published jobs and upcoming events");
   }
+  // Every source was read before the window, so its jobs count as new.
+  const sourcesReadBefore = Object.fromEntries(
+    projection.data.jobs.map((job) => [
+      `${job.sourceId}:earlier`,
+      {
+        firstSeenAt: "2026-08-01T12:00:00.000Z",
+        removedAt: "2026-08-15T12:00:00.000Z",
+      },
+    ]),
+  );
   const ledger = {
     updatedAt: "2026-09-25T12:00:00.000Z",
     jobs: {
+      ...sourcesReadBefore,
       [newJob.id]: { firstSeenAt: "2026-09-23T12:00:00.000Z", removedAt: null },
       [oldJob.id]: { firstSeenAt: "2026-09-01T12:00:00.000Z", removedAt: null },
     },
@@ -64,9 +75,39 @@ describe("new this week", () => {
     const seen = { firstSeenAt: "2026-09-24T12:00:00.000Z", removedAt: null };
     const update = selectNewThisWeek(withFit, {
       ...ledger,
-      jobs: { [a.id]: seen, [b.id]: seen, [c.id]: seen },
+      jobs: { ...sourcesReadBefore, [a.id]: seen, [b.id]: seen, [c.id]: seen },
     });
     expect(update.jobs.map((job) => job.id)).toEqual([c.id, b.id, a.id]);
+  });
+
+  it("groups a newly added board's first read by employer, not as new jobs", () => {
+    const [added, posted] = projection.data.jobs.filter(
+      (job) => job.sourceId === newJob.sourceId,
+    );
+    if (!added || !posted) {
+      throw new Error("expected two jobs from one source");
+    }
+    const firstRead = "2026-09-22T12:00:00.000Z";
+    const update = selectNewThisWeek(projection, {
+      ...ledger,
+      jobs: {
+        [added.id]: { firstSeenAt: firstRead, removedAt: null },
+        // A posting the board added after its first read is new.
+        [posted.id]: {
+          firstSeenAt: "2026-09-24T12:00:00.000Z",
+          removedAt: null,
+        },
+      },
+    });
+    expect(update.jobs.map((job) => job.id)).toEqual([posted.id]);
+    expect(update.addedEmployers).toEqual([
+      {
+        employer: added.employer,
+        employerPath: added.employerPath,
+        openings: 1,
+        firstSeenAt: firstRead,
+      },
+    ]);
   });
 
   it("keys the committed ledger by published job and event ids", () => {

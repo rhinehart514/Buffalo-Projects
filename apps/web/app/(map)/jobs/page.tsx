@@ -13,6 +13,10 @@ import { jobsQuestions, mapFaqPage } from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobBrowseLinks } from "@/queries/jobCollections";
+import {
+  jobFacetHeading,
+  listIndexableJobFacetPages,
+} from "@/queries/jobFacets";
 
 export const revalidate = 3600;
 
@@ -104,6 +108,10 @@ export default async function JobsMapPage() {
         browseLinks={[
           { href: "/new-this-week", label: "New jobs this week" },
           { href: "/jobs/pay", label: "Pay by role" },
+          ...listIndexableJobFacetPages(jobsProjection).map((page) => ({
+            href: page.path,
+            label: jobFacetHeading(page),
+          })),
           ...listJobBrowseLinks(jobsProjection),
         ]}
         questions={QUESTIONS}

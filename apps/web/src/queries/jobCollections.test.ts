@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { parseActiveDeadline } from "@/jobs/activeEvidence";
+import { jobPath, readPublicJobs } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { todayIso } from "@/time/buffaloDate";
 
 import { getBuffaloNowProjection } from "./buffaloNow";
 import {
@@ -118,6 +121,38 @@ describe("public Job collection projections", () => {
           (link) => (roleCounts.get(link.href) ?? 0) >= 5 && link.count > 0,
         ),
       ).toBe(true);
+    }
+  });
+
+  it("never lists a posting whose page closed earlier the same day", () => {
+    // Buffalo Now reads postings as of a calendar date; the job route and the
+    // redirect table read the clock. A deadline that passed overnight must
+    // drop from hubs as it drops from its own route.
+    const snapshotAt = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt).getTime();
+    const closing = PUBLISHED_JOBS_SNAPSHOT.jobs.find((job) => {
+      const deadline = parseActiveDeadline(job.deadline);
+      return deadline?.dateOnly && deadline.timestamp >= snapshotAt;
+    });
+    if (!closing) {
+      throw new Error("Expected a posting with a dated deadline");
+    }
+    // Noon in Buffalo the day after its deadline.
+    const readAt = new Date(
+      parseActiveDeadline(closing.deadline)!.timestamp + 16 * 60 * 60 * 1_000,
+    );
+    const now = getBuffaloNowProjection(todayIso(readAt), readAt.toISOString());
+    const live = new Set(readPublicJobs(readAt).jobs.map(jobPath));
+    expect(live.has(jobPath(closing))).toBe(false);
+    // The calendar-date read still holds it, which is what hubs must not show.
+    expect(
+      now.data.jobs.some((job) => job.detailPath === jobPath(closing)),
+    ).toBe(true);
+
+    for (const kind of ["employer", "location", "sector", "role"] as const) {
+      for (const slug of listJobCollectionSlugs(kind, now)) {
+        const jobs = getJobCollectionProjection(kind, slug, now)!.data.jobs;
+        expect(jobs.every((job) => live.has(job.detailPath))).toBe(true);
+      }
     }
   });
 });

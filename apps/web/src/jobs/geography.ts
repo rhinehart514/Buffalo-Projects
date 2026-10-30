@@ -1,3 +1,5 @@
+import { findWnyMunicipality } from "./wnyMunicipalities";
+
 /** Towns and cities that locate a posting in Western New York. */
 export const WNY_PLACES = [
   "Akron",
@@ -162,12 +164,21 @@ const UNRESOLVED_LOCATION_PATTERN = /^\s*\d+\s+locations?\s*$/i;
  */
 export function isWnyLocationText(text: string): boolean {
   return text.split(";").some((location) => {
-    if (!WNY_PLACE_PATTERN.test(location)) {
-      return false;
-    }
     const states = statesNamed(location);
+    if (!WNY_PLACE_PATTERN.test(location)) {
+      // "Jamestown, NY": any listed WNY municipality counts once the posting
+      // itself says New York, since the bare names are shared elsewhere.
+      return states.includes("NY") && namedWnyMunicipality(location);
+    }
     return states.length === 0 || states.includes("NY");
   });
+}
+
+function namedWnyMunicipality(location: string): boolean {
+  const town = /([A-Za-z][A-Za-z .'-]*?)\s*,\s*(?:NY|New York)\b/u.exec(
+    location,
+  )?.[1];
+  return Boolean(town && findWnyMunicipality(town.trim()));
 }
 
 /**

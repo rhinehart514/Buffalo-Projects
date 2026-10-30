@@ -10,6 +10,20 @@ import type {
   StoreBreakdown,
 } from "@/queries/employerCareers";
 
+/**
+ * The towns an employer page lists: all of them when there are several, and
+ * a lone town too when it has its own page. That page exists only while the
+ * town holds at most 90% of the employer's openings (the rest name no town),
+ * so it differs from the employer page and needs this link to be found.
+ */
+export function employerPageTowns(
+  towns: readonly EmployerTown[],
+): readonly EmployerTown[] {
+  return towns.length > 1 || towns.some((town) => town.employerTownPath)
+    ? towns
+    : [];
+}
+
 /** The searcher's questions about an employer, answered from current listings. */
 export function EmployerHiring({
   facts,

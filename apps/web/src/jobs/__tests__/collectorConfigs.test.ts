@@ -179,4 +179,43 @@ describe("runtime job collector selection", () => {
       },
     });
   });
+
+  it("maps every store-named WNY Workday location to a WNY town", () => {
+    for (const sourceId of [
+      "dick-s-sporting-goods-dickssportinggoods-wd1-myworkdayjobs-com-dsg",
+      "bj-s-wholesale-club-bjswholesaleclub-wd1-myworkdayjobs-com-bjscareers",
+      "ryder-system-ryder-wd5-myworkdayjobs-com-rydercareers",
+      "wkbw-tv-scripps-scripps-wd115-myworkdayjobs-com-scripps-careers",
+    ]) {
+      const config = workdayConfig(sourceId);
+      const places = Object.values(config.siteLocations ?? {});
+      expect(places.length).toBeGreaterThan(0);
+      for (const place of places) {
+        expect(isWnyLocationText(place ?? "")).toBe(true);
+        expect(normalizeLocation(place)).toMatchObject({ region: "NY" });
+      }
+      // Read through store facets, so a national board stays a WNY read.
+      expect(Object.keys(config.appliedFacets ?? {})).toEqual(["locations"]);
+    }
+  });
+
+  it("reads Paylocity boards whole, so their inventories are authoritative", () => {
+    const boards = AUTOMATED_COLLECTOR_CONFIGS.filter(
+      (config) => config.adapter === "paylocity-board",
+    );
+    expect(boards.map((config) => config.organization).sort()).toEqual([
+      "Buffalo Pumps (ITT)",
+      "CUBRC",
+      "FeedMore WNY",
+      "Graham Corporation",
+      "Lactalis USA (Buffalo plant)",
+      "New View Alliance",
+      "Planned Parenthood of Central & Western New York",
+    ]);
+    for (const board of boards) {
+      expect(board.adapter === "paylocity-board" && board.boardUrl).toMatch(
+        /^https:\/\/recruiting\.paylocity\.com\/recruiting\/jobs\/All\/[0-9a-f-]{36}\/[^/]+$/u,
+      );
+    }
+  });
 });

@@ -20,6 +20,20 @@ function topHiring(projection: JobCollectionProjection, limit = 3) {
     .slice(0, limit);
 }
 
+/** The occupations with the most openings, by O*NET title. */
+function topRoles(projection: JobCollectionProjection, limit = 3) {
+  const counts = new Map<string, number>();
+  for (const job of projection.data.jobs) {
+    const role = job.occupation?.title;
+    if (role) {
+      counts.set(role, (counts.get(role) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit);
+}
+
 function listOf(names: readonly string[]): string {
   if (names.length < 2) {
     return names.join("");
@@ -36,6 +50,10 @@ function listOf(names: readonly string[]): string {
 export function collectionAnswers(
   projection: JobCollectionProjection,
   scope: string,
+  options: {
+    /** Also answer which roles are open, by O*NET occupation title. */
+    readonly roles?: boolean;
+  } = {},
 ): readonly HiringAnswer[] {
   const { jobs, facts } = projection.data;
   if (!jobs.length) {
@@ -78,6 +96,13 @@ export function collectionAnswers(
         .join(
           ". ",
         )}. Pay shown is the employer's own posted range, never an estimate.`,
+    });
+  }
+  const roles = options.roles ? topRoles(projection) : [];
+  if (roles.length && (roles[0]?.[1] ?? 0) >= 2) {
+    answers.push({
+      question: `What kinds of jobs are open ${scope}?`,
+      answer: `The most common roles are ${listOf(roles.map(([role, openings]) => `${role} (${openings.toLocaleString("en-US")})`))}.`,
     });
   }
   answers.push({

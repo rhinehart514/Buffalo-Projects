@@ -4,9 +4,18 @@ import {
   inEmployerWording,
   type JobSourceConfirmation,
 } from "./listingTrust";
-import { isPlausibleJobPay, isPlausiblePay } from "./payPlausibility";
+import {
+  isPlausibleJobPay,
+  isPlausiblePay,
+  PLAUSIBLE_PAY,
+} from "./payPlausibility";
 import { formatCompensation } from "./publicIndex";
-import type { JobPay, JobSourceRun, PublishedJob } from "./schema";
+import type {
+  CompensationPeriod,
+  JobPay,
+  JobSourceRun,
+  PublishedJob,
+} from "./schema";
 
 /**
  * Proof a job seeker can check before applying. Every claim here is limited to
@@ -70,6 +79,56 @@ function normalizeName(value: string): string {
     .replace(/[^a-z0-9]+/g, "");
 }
 
+const STATED_PERIOD =
+  /\s*(?:(?<![A-Za-z])(?:per|an?)|\/)\s*(hour|hr|day|week|month|year|yr|annum)\b\.?/iu;
+const PERIOD_WORDS = new Map<string, CompensationPeriod>([
+  ["hour", "hour"],
+  ["hr", "hour"],
+  ["day", "day"],
+  ["week", "week"],
+  ["month", "month"],
+  ["year", "year"],
+  ["yr", "year"],
+  ["annum", "year"],
+]);
+
+/**
+ * Employer wording whose amounts no rate of its stated period could be.
+ * Catholic Health posts nurse anesthetist pay as "200,366 - 300,539 per
+ * hour": six-figure amounts are a year's salary, never an hour's, so the
+ * period is restated and the posted one named beside it. Amounts that fit no
+ * reading that clearly lose the period instead of misstating it.
+ */
+function inEmployerWordingChecked(text: string): string {
+  const stated = STATED_PERIOD.exec(text);
+  const period = stated
+    ? PERIOD_WORDS.get(stated[1]!.toLowerCase())
+    : undefined;
+  const amounts = [...text.matchAll(/\d[\d,]*(?:\.\d+)?/gu)].map((match) =>
+    Number(match[0].replaceAll(",", "")),
+  );
+  if (
+    !stated ||
+    !period ||
+    amounts.length === 0 ||
+    amounts.length > 2 ||
+    isPlausiblePay(amounts[0]!, amounts[1] ?? null, period)
+  ) {
+    return inEmployerWording(text);
+  }
+  const [low, high] = [Math.min(...amounts), Math.max(...amounts)];
+  const withoutPeriod = text.replace(STATED_PERIOD, "").replace(/\s+/gu, " ");
+  // Hourly pay tops out at $500 (PLAUSIBLE_PAY); a five- or six-figure
+  // "hourly" amount is out by a factor no misread rate reaches.
+  const clearlyYearly =
+    period === "hour" &&
+    low >= PLAUSIBLE_PAY.year[0] &&
+    isPlausiblePay(low, high, "year");
+  return clearlyYearly
+    ? `${withoutPeriod.trim()} a year (posted as “per ${stated[1]}”)`
+    : inEmployerWording(withoutPeriod.trim());
+}
+
 /**
  * Pay the employer published: the hiring system's pay field, else the range
  * quoted from the employer's own description. Null means the employer did not
@@ -92,7 +151,7 @@ export function employerStatedPay(
       if (structured !== "Not listed") {
         // Pay the employer posted that is not a rate ("$4,500 per 3 credit
         // hour course") is shown as written, and said to be.
-        return readAsRate ? structured : inEmployerWording(structured);
+        return readAsRate ? structured : inEmployerWordingChecked(structured);
       }
     }
   }

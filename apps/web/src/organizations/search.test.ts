@@ -80,6 +80,40 @@ describe("organization search helpers", () => {
     ).toBe("2026-09-20T12:00:00.000Z");
   });
 
+  it("dates the page by its newest listing's first appearance with the ledger", () => {
+    const page = projection({
+      jobs: [
+        job("Nurse", "2026-10-30T11:00:00.000Z"),
+        job("Engineer", "2026-10-30T11:00:00.000Z"),
+      ],
+      sources: [
+        {
+          sourceId: "source",
+          ownerName: "Acme",
+          canonicalUrl: "https://acme.example",
+          observedAt: "2026-10-30T11:00:00.000Z",
+          status: "observed",
+        },
+      ],
+    });
+    const ledger = {
+      jobs: {
+        Nurse: { firstSeenAt: "2026-10-02T12:00:00.000Z" },
+        Engineer: { firstSeenAt: "2026-10-12T12:00:00.000Z" },
+      },
+      events: {},
+    };
+    // The refresh's check time no longer dates the page.
+    expect(organizationLastModified(page, ledger)).toBe(
+      "2026-10-12T12:00:00.000Z",
+    );
+    // A listing the ledger has not folded in yet counts from its check.
+    expect(organizationLastModified(page, { jobs: {}, events: {} })).toBe(
+      "2026-10-30T11:00:00.000Z",
+    );
+    expect(organizationLastModified(projection(), ledger)).toBeUndefined();
+  });
+
   it("titles the page by what it lists", () => {
     expect(organizationTitle(projection())).toBe("Acme in Buffalo");
     expect(organizationTitle(projection({ jobs: [job("Nurse")] }))).toBe(

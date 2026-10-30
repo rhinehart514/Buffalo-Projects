@@ -16,7 +16,7 @@
   ],
   "selection": {
     "p0Target": 35,
-    "p0Count": 45,
+    "p0Count": 57,
     "sectorCounts": {"trades-manufacturing": 14, "private-services": 17, "education-nonprofit": 4, "healthcare": 7, "public-sector": 2},
     "selectionRule": "Prefer a tested HTTP 200 listing or detail feed, an observable active inventory, a stable external identifier, and a canonical application route. Static apprenticeship/training sources are included only when their official page has dated/open enrollment evidence and are typed separately from ordinary jobs.",
     "excludedRule": "403/WAF, browser/session-only shells, untested hidden APIs, PDF/contact-only notices, and standing program pages without a current intake are listed under excludedFromP0 rather than represented as automated P0 feeds."
@@ -25,6 +25,7 @@
     "workday-cxs": "Read-only Workday CXS JSON POST with offset/limit and externalPath detail GET.",
     "successfactors-rss": "SAP SuccessFactors RMK career-site RSS GET with rows=N (no offset paging); completeness proven against the search page's stated total.",
     "paylocity-page-data": "Paylocity public list pageData JSON plus numeric detail GET and JSON-LD fallback.",
+    "paylocity-board": "Paylocity Recruiting public board (/recruiting/jobs/All/{companyGuid}/{name}) GET; window.pageData.Jobs is the whole public inventory with street addresses; rows outside WNY municipalities are skipped; each /Recruiting/Jobs/Details/{JobId} page's JobPosting JSON-LD supplies the description and posted pay.",
     "static-html": "Bounded official server-rendered HTML index/detail extraction with no hidden API dependency.",
     "appone-html": "AppOne/myStaffingPro browse/search HTML plus requisition detail GET.",
     "amazon-search-json": "Amazon Jobs public search.json GET plus detail HTML.",
@@ -171,8 +172,8 @@
       "organization": "Lactalis USA (Buffalo plant)",
       "priorityReason": "Paylocity detail is directly testable and exposes complete JobPosting JSON-LD including salary and location.",
       "sourceUrl": "https://www.lactalisusa.com/",
-      "platformAdapter": "paylocity-detail-jsonld",
-      "listingEndpoint": {"url": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/{jobId}", "method": "GET", "headers": {"Accept": "text/html"}, "query": {}, "body": null},
+      "platformAdapter": "paylocity-board",
+      "listingEndpoint": {"url": "https://recruiting.paylocity.com/recruiting/jobs/All/6197b9db-7396-41d1-9bab-a64d738c1d73/Select-Division-Career-Page", "method": "GET", "headers": {"Accept": "text/html"}, "query": {}, "body": null},
       "detailEndpoint": {"method": "GET", "urlTemplate": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/{jobId}", "headers": {"Accept": "text/html"}},
       "pagination": {"type": "seed-and-rediscover", "parameters": [], "fallback": "Follow the official Lactalis careers page to discover current Paylocity detail IDs; do not invent a list endpoint."},
       "stableExternalIdField": "numeric Paylocity jobId; JSON-LD identifier if present",
@@ -180,7 +181,7 @@
       "imageCandidateStrategy": {"order": ["JSON-LD hiringOrganization.logo", "og:image", "official site logo"], "fallbackUrl": "https://images.ctfassets.net/iekdarc3ipsy/1g0m0q8M8maOs0Pw1BpoxW/a15d4aa21f5bb2a32123b93bff9d773d/LACTALIS_USA_FULL_COLOR_TRANSPARENT.png?w=208&h=74&fm=webp&q=100&fit=pad&f=center", "imageSourceUrl": "https://www.lactalisusa.com/", "uncertainty": "Paylocity may expose a separate recruiter-hosted logo."},
       "expectedCountOrRange": "1 seeded Buffalo detail; discoverable count unknown",
       "testedAt": "2026-08-10",
-      "testResult": "HTTP 200 detail 3902517; JSON-LD exposed $30.65-$32.71/hour and Buffalo address."
+      "testResult": "HTTP 200 detail 3902517; JSON-LD exposed $30.65-$32.71/hour and Buffalo address. 2026-10-30: moved to the paylocity-board adapter on the board lactalisusa.com/careers links; pageData.Jobs has 163 jobs nationwide, 39 in Buffalo, NY."
     },
     {
       "sourceId": "trades-buffalo-pumps",
@@ -189,7 +190,7 @@
       "organization": "Buffalo Pumps (ITT)",
       "priorityReason": "Paylocity pageData gives a tested all-jobs array, numeric JobId, title, location, publish date, and detail route.",
       "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/39024931-7f4c-4385-888c-69353e7de833/Buffalo-Pumps",
-      "platformAdapter": "paylocity-page-data",
+      "platformAdapter": "paylocity-board",
       "listingEndpoint": {"url": "https://recruiting.paylocity.com/recruiting/jobs/All/39024931-7f4c-4385-888c-69353e7de833/Buffalo-Pumps", "method": "GET", "headers": {"Accept": "text/html"}, "query": {}, "body": null},
       "detailEndpoint": {"method": "GET", "urlTemplate": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/{JobId}", "headers": {"Accept": "text/html"}},
       "pagination": {"type": "embedded-array", "parameters": [], "stop": "pageData.Jobs array exhausted; no public offset contract observed"},
@@ -198,7 +199,7 @@
       "imageCandidateStrategy": {"order": ["pageData.LogoUrl", "og:image", "official ITT/Buffalo Pumps logo"], "fallbackUrl": "https://cdn.paylocity.com/cdn/branding/paylocity-logo-left.svg", "imageSourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/All/39024931-7f4c-4385-888c-69353e7de833/Buffalo-Pumps", "uncertainty": "Generic Paylocity CDN fallback must be replaced if pageData exposes employer branding."},
       "expectedCountOrRange": "6 current pageData jobs in tested response",
       "testedAt": "2026-08-10",
-      "testResult": "HTTP 200; pageData Jobs[], JobId, JobTitle, LocationName, PublishedDate, JobLocation, and LogoUrl observed."
+      "testResult": "HTTP 200; pageData Jobs[], JobId, JobTitle, LocationName, PublishedDate, JobLocation, and LogoUrl observed. 2026-10-30: moved to the paylocity-board adapter; pageData.Jobs has 5 North Tonawanda jobs."
     },
     {
       "sourceId": "trades-national-fuel",
@@ -636,8 +637,8 @@
       "organization": "Planned Parenthood of Central & Western New York",
       "priorityReason": "Paylocity pageData has 26 current Jobs with stable JobId, location, published date, IsInternal=false, and JSON-LD detail.",
       "sourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/List/3291/Planned-Parenthood-of-Central-and-Western-New-York",
-      "platformAdapter": "paylocity-page-data",
-      "listingEndpoint": {"url": "https://recruiting.paylocity.com/recruiting/jobs/List/3291/Planned-Parenthood-of-Central-and-Western-New-York", "method": "GET", "headers": {"Accept": "text/html"}, "query": {}, "body": null},
+      "platformAdapter": "paylocity-board",
+      "listingEndpoint": {"url": "https://recruiting.paylocity.com/recruiting/jobs/All/100ddf0e-eef2-462a-946e-3b3129eb4d12/Planned-Parenthood-of-Central-and-Western-New-York", "method": "GET", "headers": {"Accept": "text/html"}, "query": {}, "body": null},
       "detailEndpoint": {"method": "GET", "urlTemplate": "https://recruiting.paylocity.com/recruiting/jobs/Details/{JobId}", "headers": {"Accept": "text/html"}},
       "pagination": {"type": "embedded-array", "parameters": [], "stop": "pageData.Jobs exhausted; no public offset observed"},
       "stableExternalIdField": "Jobs[].JobId + JobLocation.LocationId + ModuleId",
@@ -645,7 +646,7 @@
       "imageCandidateStrategy": {"order": ["pageData LogoUrl", "og:image", "official careers image"], "fallbackUrl": "https://recruiting.paylocity.com/Recruiting/Jobs/GetLogoFileById?logoFileStoreId=36059911&moduleId=3291", "imageSourceUrl": "https://recruiting.paylocity.com/recruiting/jobs/List/3291/Planned-Parenthood-of-Central-and-Western-New-York", "uncertainty": "Verify returned content type and branding before display."},
       "expectedCountOrRange": "26 Jobs in tested pageData response",
       "testedAt": "2026-08-10",
-      "testResult": "HTTP 200 list/detail; Jobs.length=26, IsInternal=false, JobId/locations, and $19.18-$22.30/hour detail JSON-LD observed."
+      "testResult": "HTTP 200 list/detail; Jobs.length=26, IsInternal=false, JobId/locations, and $19.18-$22.30/hour detail JSON-LD observed. 2026-10-30: the List/3291 URL now redirects (HTTP 302); moved to the paylocity-board adapter on the All/{guid} board it links; 12 jobs, 6 in WNY towns."
     },
     {
       "sourceId": "public-niagara-civil-service",
@@ -707,6 +708,7 @@
       "priorityReason": "Large Buffalo-area employer publishing positions as a public WordPress custom post type with exact X-WP-Total counts.",
       "sourceUrl": "https://westherrjobs.com/",
       "platformAdapter": "wordpress-rest",
+      "includeDetails": true,
       "listingEndpoint": {"url": "https://westherrjobs.com/wp-json/wp/v2/position", "method": "GET", "headers": {"Accept": "application/json"}, "query": {"per_page": 100, "page": 1, "_embed": "wp:term"}, "body": null},
       "detailEndpoint": {"method": "GET", "urlTemplate": "https://westherrjobs.com/position/{slug}/", "headers": {"Accept": "text/html"}},
       "pagination": {"type": "page", "parameters": ["per_page", "page"], "stop": "page >= X-WP-TotalPages and collected == X-WP-Total"},
@@ -1011,6 +1013,542 @@
       "expectedCountOrRange": "28 open requisitions in the sitemap on 2026-10-23, about 14 in Buffalo/Niagara Falls",
       "testedAt": "2026-10-23",
       "testResult": "HTTP 200 sitemap.xml; robots.txt publishes it."
+    },
+    {
+      "sourceId": "wave-e-target",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "private-services",
+      "organization": "Target",
+      "priorityReason": "Hourly store roles at Target's nine WNY stores; the national board is capped at 2,000 rows, so the store location facets are the only complete read.",
+      "sourceUrl": "https://target.wd5.myworkdayjobs.com/targetcareers",
+      "platformAdapter": "workday-cxs",
+      "listingEndpoint": {
+        "url": "https://target.wd5.myworkdayjobs.com/wday/cxs/target/targetcareers/jobs",
+        "method": "POST",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "query": null,
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "daccab9f1d2501dfe29a3cf33b57c32b",
+              "daccab9f1d25012dcc0eb8f33b57e62b",
+              "daccab9f1d2501af422b94f33b57dc2b",
+              "daccab9f1d25017c47bc14cd3b579c1b",
+              "daccab9f1d2501a8e53e24703c57ca41",
+              "daccab9f1d25019f78c011033c57e22f",
+              "daccab9f1d2501e59b5471f33b57d22b",
+              "daccab9f1d25011f99574ef33b57c82b",
+              "93c4bad38e6110093d61783dd21f0000"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://target.wd5.myworkdayjobs.com/wday/cxs/target/targetcareers{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "offset",
+          "limit"
+        ],
+        "stop": "offset >= total"
+      },
+      "stableExternalIdField": "requisition in bulletFields; externalPath",
+      "expectedCountOrRange": "59 postings across the nine WNY store facets on 2026-10-30 (2,000+ board-wide)",
+      "testedAt": "2026-10-30",
+      "testResult": "HTTP 200 CXS; store location facets (by street address) total=59. Location text is the store address, e.g. '2626 Delaware Ave, Buffalo,NY 14216-1737'. The Jamestown store (975 Fairmont Ave) is read but fails the WNY place check until Jamestown is a WNY place."
+    },
+    {
+      "sourceId": "wave-e-dick-s-sporting-goods",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "private-services",
+      "organization": "Dick's Sporting Goods",
+      "priorityReason": "Store roles at six WNY Dick's stores, including the Amherst House of Sport; posting pages state hourly pay.",
+      "sourceUrl": "https://dickssportinggoods.wd1.myworkdayjobs.com/DSG",
+      "platformAdapter": "workday-cxs",
+      "listingEndpoint": {
+        "url": "https://dickssportinggoods.wd1.myworkdayjobs.com/wday/cxs/dickssportinggoods/DSG/jobs",
+        "method": "POST",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "query": null,
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "451b0d7174c41003d335da5ece9f0000",
+              "451b0d7174c41003d337527ca9cf0000",
+              "451b0d7174c41003d332763126250000",
+              "5d5e33e5d7641001fe674bb5b7fe0000",
+              "451b0d7174c41003d3361f8fb5970000",
+              "e0ed624346821000cadd00667a3f0000"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://dickssportinggoods.wd1.myworkdayjobs.com/wday/cxs/dickssportinggoods/DSG{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "offset",
+          "limit"
+        ],
+        "stop": "offset >= total"
+      },
+      "stableExternalIdField": "requisition in bulletFields; externalPath",
+      "siteLocations": {
+        "Store0422 Walden Galleria NY": "Buffalo, NY",
+        "Store0689 Orchard Park NY": "Orchard Park, NY",
+        "Store1137 Batavia NY": "Batavia, NY",
+        "Store1565 Amherst NY": "Amherst, NY",
+        "Store3043 Buffalo NY": "Buffalo, NY",
+        "Store4449 Niagara NY": "Niagara Falls, NY"
+      },
+      "siteLocationsNote": "Workday names each store by number and short place. Store 422 (Walden Galleria) and 4449 (2034 Military Rd) are listed under Buffalo and Niagara Falls on stores.dickssportinggoods.com (checked 2026-10-30); the others name their town. Only towns are mapped, no street addresses.",
+      "expectedCountOrRange": "32 postings across six WNY store facets on 2026-10-30",
+      "testedAt": "2026-10-30",
+      "testResult": "HTTP 200 CXS; WNY store location facets total=32; detail jobDescription states pay ('$16.00 - $23...'). Workday names locations by store number ('Store4449 Niagara NY')."
+    },
+    {
+      "sourceId": "wave-e-bj-s-wholesale-club",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "private-services",
+      "organization": "BJ's Wholesale Club",
+      "priorityReason": "Hourly club roles at BJ's four WNY clubs.",
+      "sourceUrl": "https://bjswholesaleclub.wd1.myworkdayjobs.com/BJsCareers",
+      "platformAdapter": "workday-cxs",
+      "listingEndpoint": {
+        "url": "https://bjswholesaleclub.wd1.myworkdayjobs.com/wday/cxs/bjswholesaleclub/BJsCareers/jobs",
+        "method": "POST",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "query": null,
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "734f809a3afe01308717140e0a038d1d",
+              "734f809a3afe01fbb95e030a0a03ad10",
+              "734f809a3afe01460bae090f0a03e220",
+              "734f809a3afe01f921c2a9080a03fa09"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://bjswholesaleclub.wd1.myworkdayjobs.com/wday/cxs/bjswholesaleclub/BJsCareers{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "offset",
+          "limit"
+        ],
+        "stop": "offset >= total"
+      },
+      "stableExternalIdField": "requisition in bulletFields; externalPath",
+      "siteLocations": {
+        "Amherst, NY #0213": "Amherst, NY",
+        "Batavia, NY #0311": "Batavia, NY",
+        "Clarence, NY #0142": "Clarence, NY",
+        "Hamburg, NY #0035": "Hamburg, NY"
+      },
+      "siteLocationsNote": "Workday names each club by town and club number; the number is dropped.",
+      "expectedCountOrRange": "15 postings across four WNY club facets on 2026-10-30",
+      "testedAt": "2026-10-30",
+      "testResult": "HTTP 200 CXS; WNY club location facets total=15 (Batavia 4, Clarence 4, Hamburg 4, Amherst 3)."
+    },
+    {
+      "sourceId": "wave-e-ryder-system",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "private-services",
+      "organization": "Ryder System",
+      "priorityReason": "Logistics and fleet-maintenance roles at Ryder's Buffalo and Tonawanda sites.",
+      "sourceUrl": "https://ryder.wd5.myworkdayjobs.com/RyderCareers",
+      "platformAdapter": "workday-cxs",
+      "listingEndpoint": {
+        "url": "https://ryder.wd5.myworkdayjobs.com/wday/cxs/ryder/RyderCareers/jobs",
+        "method": "POST",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "query": null,
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "df3203d32e1b01325f203a5da179a217",
+              "df3203d32e1b0109d9d64a5da179fc17"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://ryder.wd5.myworkdayjobs.com/wday/cxs/ryder/RyderCareers{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "offset",
+          "limit"
+        ],
+        "stop": "offset >= total"
+      },
+      "stableExternalIdField": "requisition in bulletFields; externalPath",
+      "siteLocations": {
+        "USA - Buffalo NY 14207": "Buffalo, NY 14207",
+        "USA - Tonawanda NY 14150": "Tonawanda, NY 14150"
+      },
+      "siteLocationsNote": "Workday names sites 'USA - {town} NY {zip}'; mapped to town and ZIP only.",
+      "expectedCountOrRange": "4 postings on the Buffalo and Tonawanda facets on 2026-10-30",
+      "testedAt": "2026-10-30",
+      "testResult": "HTTP 200 CXS; facets 'USA - Buffalo NY 14207' (1) and 'USA - Tonawanda NY 14150' (3)."
+    },
+    {
+      "sourceId": "wave-e-wkbw-tv-scripps",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "private-services",
+      "organization": "WKBW-TV / Scripps",
+      "priorityReason": "WKBW-TV (7 News Buffalo) newsroom and sales openings, posted on The E.W. Scripps Company's Workday board.",
+      "sourceUrl": "https://scripps.wd115.myworkdayjobs.com/Scripps_Careers",
+      "platformAdapter": "workday-cxs",
+      "listingEndpoint": {
+        "url": "https://scripps.wd115.myworkdayjobs.com/wday/cxs/scripps/Scripps_Careers/jobs",
+        "method": "POST",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "query": null,
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "5f4afe7b92ae0155c1dff7e3c3001701"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://scripps.wd115.myworkdayjobs.com/wday/cxs/scripps/Scripps_Careers{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "offset",
+          "limit"
+        ],
+        "stop": "offset >= total"
+      },
+      "stableExternalIdField": "requisition in bulletFields; externalPath",
+      "siteLocations": {
+        "Buffalo, NY - WKBW": "Buffalo, NY"
+      },
+      "siteLocationsNote": "The station facet is named 'Buffalo, NY - WKBW'.",
+      "expectedCountOrRange": "3 postings on the 'Buffalo, NY - WKBW' facet on 2026-10-30",
+      "testedAt": "2026-10-30",
+      "testResult": "HTTP 200 CXS; location facet 'Buffalo, NY - WKBW' total=3 (multimedia journalist, account executive, community connections manager)."
+    },
+    {
+      "sourceId": "wave-e-extra-space-storage",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "private-services",
+      "organization": "Extra Space Storage",
+      "priorityReason": "Extra Space absorbed Buffalo-based Life Storage in 2023; its board posts Buffalo office and store roles.",
+      "sourceUrl": "https://extraspace.wd5.myworkdayjobs.com/ESS_External",
+      "platformAdapter": "workday-cxs",
+      "listingEndpoint": {
+        "url": "https://extraspace.wd5.myworkdayjobs.com/wday/cxs/extraspace/ESS_External/jobs",
+        "method": "POST",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "query": null,
+        "body": {
+          "appliedFacets": {
+            "Location_Region_State_Province": [
+              "9819bf0148e54f89adb255aa7bead635"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://extraspace.wd5.myworkdayjobs.com/wday/cxs/extraspace/ESS_External{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "offset",
+          "limit"
+        ],
+        "stop": "offset >= total"
+      },
+      "stableExternalIdField": "requisition in bulletFields; externalPath",
+      "expectedCountOrRange": "2 WNY postings of 28 New York postings on 2026-10-30",
+      "testedAt": "2026-10-30",
+      "testResult": "HTTP 200 CXS; State facet New York total=28; two in Buffalo (IT Service Desk Technician I; Store Manager, 14203). Rows outside WNY fail the listing check and are not fetched."
+    },
+    {
+      "sourceId": "wave-e-hp-hood",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "trades-manufacturing",
+      "organization": "HP Hood",
+      "priorityReason": "HP Hood's Batavia dairy plant is one of Genesee County's largest employers; its public Greenhouse board lists plant roles alongside other Hood sites.",
+      "sourceUrl": "https://job-boards.greenhouse.io/hoodhp",
+      "platformAdapter": "greenhouse-board-api",
+      "listingEndpoint": {
+        "url": "https://boards-api.greenhouse.io/v1/boards/hoodhp/jobs",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        },
+        "body": null
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://boards-api.greenhouse.io/v1/boards/hoodhp/jobs/{id}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": [
+          "content"
+        ],
+        "stop": "jobs.length equals meta.total"
+      },
+      "stableExternalIdField": "Greenhouse job id",
+      "expectedCountOrRange": "92 HP Hood jobs; 15 in Batavia, NY on 2026-10-30",
+      "testedAt": "2026-10-30",
+      "testResult": "HTTP 200; boards-api returns all 92 jobs with content=true; location names 'Batavia, NY' (14), 'Batavia, New York' (1). Other plants (Oneida, Vernon, Arkport NY) are outside WNY and fail the WNY place check."
+    },
+    {
+      "sourceId": "wave-e-tronconi-segarra-associates",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "private-services",
+      "organization": "Tronconi Segarra & Associates",
+      "priorityReason": "WNY accounting firm hiring for its Williamsville and Lockport offices through a public Greenhouse board.",
+      "sourceUrl": "https://job-boards.greenhouse.io/tronconisegarra",
+      "platformAdapter": "greenhouse-board-api",
+      "listingEndpoint": {
+        "url": "https://boards-api.greenhouse.io/v1/boards/tronconisegarra/jobs",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        },
+        "body": null
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://boards-api.greenhouse.io/v1/boards/tronconisegarra/jobs/{id}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": [
+          "content"
+        ],
+        "stop": "jobs.length equals meta.total"
+      },
+      "stableExternalIdField": "Greenhouse job id",
+      "expectedCountOrRange": "6 jobs on 2026-10-30, all Williamsville or Lockport",
+      "testedAt": "2026-10-30",
+      "testResult": "HTTP 200; boards-api returns 6 jobs; locations 'Williamsville, NY' (5) and 'Williamsville, NY, Lockport, NY' (1)."
+    },
+    {
+      "sourceId": "wave-e-graham-corporation",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "trades-manufacturing",
+      "organization": "Graham Corporation",
+      "priorityReason": "Batavia vacuum and heat-transfer equipment maker; its careers page links a public Paylocity board with 30+ Batavia openings.",
+      "sourceUrl": "https://www.graham-mfg.com/careers",
+      "platformAdapter": "paylocity-board",
+      "listingEndpoint": {
+        "url": "https://recruiting.paylocity.com/recruiting/jobs/All/35bf6e5d-14c5-4b8c-8dbb-72e588bd4e6a/Graham-Corporation-and-Subsidiaries",
+        "method": "GET",
+        "headers": {
+          "Accept": "text/html"
+        },
+        "query": null,
+        "body": null
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/{JobId}",
+        "headers": {
+          "Accept": "text/html"
+        }
+      },
+      "pagination": {
+        "type": "embedded-array",
+        "parameters": [],
+        "stop": "pageData.Jobs is the whole public inventory"
+      },
+      "stableExternalIdField": "pageData.Jobs[].JobId",
+      "expectedCountOrRange": "33 jobs on 2026-10-30; 31 in Batavia, NY",
+      "testedAt": "2026-10-30",
+      "testResult": "HTTP 200; pageData.Jobs has 33 public jobs (Batavia NY 31, Houston TX 1, one with no location). Posting pages carry JobPosting JSON-LD."
+    },
+    {
+      "sourceId": "wave-e-cubrc",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "private-services",
+      "organization": "CUBRC",
+      "priorityReason": "Buffalo research and engineering nonprofit (aerospace, defense, data science); careers page links a public Paylocity board.",
+      "sourceUrl": "https://www.cubrc.org/careers",
+      "platformAdapter": "paylocity-board",
+      "listingEndpoint": {
+        "url": "https://recruiting.paylocity.com/recruiting/jobs/All/34145251-41dd-4b75-af5f-6e15971a4c43/CUBRC-INC",
+        "method": "GET",
+        "headers": {
+          "Accept": "text/html"
+        },
+        "query": null,
+        "body": null
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/{JobId}",
+        "headers": {
+          "Accept": "text/html"
+        }
+      },
+      "pagination": {
+        "type": "embedded-array",
+        "parameters": [],
+        "stop": "pageData.Jobs is the whole public inventory"
+      },
+      "stableExternalIdField": "pageData.Jobs[].JobId",
+      "expectedCountOrRange": "8 jobs on 2026-10-30; 5 in Buffalo, NY",
+      "testedAt": "2026-10-30",
+      "testResult": "HTTP 200; pageData.Jobs has 8 jobs (Buffalo NY 5, Oakwood OH 2, one with no location)."
+    },
+    {
+      "sourceId": "wave-e-new-view-alliance",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "healthcare",
+      "organization": "New View Alliance",
+      "priorityReason": "Parent organization of Gateway-Longview and New Directions Youth & Family Services (per gateway-longview.org); one public Paylocity board covers both agencies' WNY programs.",
+      "sourceUrl": "https://www.gateway-longview.org/careers",
+      "platformAdapter": "paylocity-board",
+      "listingEndpoint": {
+        "url": "https://recruiting.paylocity.com/recruiting/jobs/All/5952a680-414f-4167-8d91-68fa48b37d9e/New-View-Alliance-Inc",
+        "method": "GET",
+        "headers": {
+          "Accept": "text/html"
+        },
+        "query": null,
+        "body": null
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/{JobId}",
+        "headers": {
+          "Accept": "text/html"
+        }
+      },
+      "pagination": {
+        "type": "embedded-array",
+        "parameters": [],
+        "stop": "pageData.Jobs is the whole public inventory"
+      },
+      "stableExternalIdField": "pageData.Jobs[].JobId",
+      "expectedCountOrRange": "55 jobs on 2026-10-30, all in New York; about 45 in WNY towns the place check recognizes",
+      "testedAt": "2026-10-30",
+      "testResult": "HTTP 200; pageData.Jobs has 55 jobs (Williamsville 13, Buffalo 11, Lockport 11, Randolph 5, Amherst 4, Salamanca 3, other Southern Tier 8). Gateway-Longview's own board (f605e92a-...) lists a 24-job subset, so only this board is read."
+    },
+    {
+      "sourceId": "wave-e-feedmore-wny",
+      "sourceFile": "gtm/jobs-research/wave3-canonical-source-registry.json",
+      "sector": "education-nonprofit",
+      "organization": "FeedMore WNY",
+      "priorityReason": "WNY's food bank and Meals on Wheels operator; its careers page links a public Paylocity board.",
+      "sourceUrl": "https://www.feedmorewny.org/careers/",
+      "platformAdapter": "paylocity-board",
+      "listingEndpoint": {
+        "url": "https://recruiting.paylocity.com/recruiting/jobs/All/c6eace34-5d56-4348-b2e6-7e9b0911ea69/FeedMore-Western-New-York-Inc",
+        "method": "GET",
+        "headers": {
+          "Accept": "text/html"
+        },
+        "query": null,
+        "body": null
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://recruiting.paylocity.com/Recruiting/Jobs/Details/{JobId}",
+        "headers": {
+          "Accept": "text/html"
+        }
+      },
+      "pagination": {
+        "type": "embedded-array",
+        "parameters": [],
+        "stop": "pageData.Jobs is the whole public inventory"
+      },
+      "stableExternalIdField": "pageData.Jobs[].JobId",
+      "expectedCountOrRange": "12 jobs on 2026-10-30 (Hamburg 10, Depew 1, Youngstown 1)",
+      "testedAt": "2026-10-30",
+      "testResult": "HTTP 200; pageData.Jobs has 12 public jobs with street addresses; posting pages carry JobPosting JSON-LD."
     }
   ],
   "excludedFromP0": [

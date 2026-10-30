@@ -4746,6 +4746,271 @@
       "organizationAliases": [
         "Calspan LLC"
       ]
+    },
+    {
+      "id": "target-target-wd5-myworkdayjobs-com-targetcareers",
+      "organization": "Target",
+      "sourceUrl": "https://target.wd5.myworkdayjobs.com/targetcareers",
+      "sourceType": "national retailer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Amherst, Buffalo, Cheektowaga, Depew, Orchard Park, Williamsville, Niagara Falls, Batavia and Jamestown stores"
+      ],
+      "platform": "Workday (target.wd5.myworkdayjobs.com, targetcareers board)",
+      "activeListingCount": 59,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-30",
+      "automationApproach": "Workday CXS JSON POST filtered to the nine WNY store location facets, then per-posting detail GET. A new WNY store is skipped until its facet id is added.",
+      "robotsTermsUncertainty": "Workday tenant robots.txt allows the board path and disallows only /refreshFacet/; the CXS jobs and detail endpoints are not disallowed (checked 2026-10-30 with the collector's user agent).",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "dick-s-sporting-goods-dickssportinggoods-wd1-myworkdayjobs-com-dsg",
+      "organization": "Dick's Sporting Goods",
+      "sourceUrl": "https://dickssportinggoods.wd1.myworkdayjobs.com/DSG",
+      "sourceType": "national retailer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Amherst, Buffalo, Walden Galleria, Orchard Park, Niagara Falls and Batavia stores"
+      ],
+      "platform": "Workday (dickssportinggoods.wd1.myworkdayjobs.com, DSG board)",
+      "activeListingCount": 32,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-30",
+      "automationApproach": "Workday CXS JSON POST filtered to six WNY store facets, then detail GET; store names map to towns via siteLocations.",
+      "robotsTermsUncertainty": "Workday tenant robots.txt allows the board path and disallows only /refreshFacet/; the CXS jobs and detail endpoints are not disallowed (checked 2026-10-30 with the collector's user agent). /DSG/ is allowed; /DSG_DC_Referrals/ and /C-DSG/ are disallowed and never requested.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "bj-s-wholesale-club-bjswholesaleclub-wd1-myworkdayjobs-com-bjscareers",
+      "organization": "BJ's Wholesale Club",
+      "sourceUrl": "https://bjswholesaleclub.wd1.myworkdayjobs.com/BJsCareers",
+      "sourceType": "national retailer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Amherst, Batavia, Clarence and Hamburg clubs"
+      ],
+      "platform": "Workday (bjswholesaleclub.wd1.myworkdayjobs.com, BJsCareers board)",
+      "activeListingCount": 15,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-30",
+      "automationApproach": "Workday CXS JSON POST filtered to four WNY club facets, then detail GET.",
+      "robotsTermsUncertainty": "Workday tenant robots.txt allows the board path and disallows only /refreshFacet/; the CXS jobs and detail endpoints are not disallowed (checked 2026-10-30 with the collector's user agent).",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "ryder-system-ryder-wd5-myworkdayjobs-com-rydercareers",
+      "organization": "Ryder System",
+      "sourceUrl": "https://ryder.wd5.myworkdayjobs.com/RyderCareers",
+      "sourceType": "national logistics employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Buffalo and Tonawanda sites"
+      ],
+      "platform": "Workday (ryder.wd5.myworkdayjobs.com, RyderCareers board)",
+      "activeListingCount": 4,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-30",
+      "automationApproach": "Workday CXS JSON POST filtered to the two WNY site facets, then detail GET.",
+      "robotsTermsUncertainty": "Workday tenant robots.txt allows the board path and disallows only /refreshFacet/; the CXS jobs and detail endpoints are not disallowed (checked 2026-10-30 with the collector's user agent).",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "wkbw-tv-scripps-scripps-wd115-myworkdayjobs-com-scripps-careers",
+      "organization": "WKBW-TV / Scripps",
+      "sourceUrl": "https://scripps.wd115.myworkdayjobs.com/Scripps_Careers",
+      "sourceType": "broadcast station",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "WKBW-TV, Buffalo"
+      ],
+      "platform": "Workday (scripps.wd115.myworkdayjobs.com, Scripps_Careers board)",
+      "activeListingCount": 3,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-30",
+      "automationApproach": "Workday CXS JSON POST filtered to the WKBW location facet, then detail GET.",
+      "robotsTermsUncertainty": "Workday tenant robots.txt allows the board path and disallows only /refreshFacet/; the CXS jobs and detail endpoints are not disallowed (checked 2026-10-30 with the collector's user agent).",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "extra-space-storage-extraspace-wd5-myworkdayjobs-com-ess-external",
+      "organization": "Extra Space Storage",
+      "sourceUrl": "https://extraspace.wd5.myworkdayjobs.com/ESS_External",
+      "sourceType": "self-storage operator",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Buffalo office (former Life Storage headquarters) and WNY stores"
+      ],
+      "platform": "Workday (extraspace.wd5.myworkdayjobs.com, ESS_External board)",
+      "activeListingCount": 2,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-30",
+      "automationApproach": "Workday CXS JSON POST filtered to the New York State facet; the refresh's WNY listing check keeps WNY rows, then detail GET.",
+      "robotsTermsUncertainty": "Workday tenant robots.txt allows the board path and disallows only /refreshFacet/; the CXS jobs and detail endpoints are not disallowed (checked 2026-10-30 with the collector's user agent). /ESS_External/ is allowed.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "hp-hood-job-boards-greenhouse-io-hoodhp",
+      "organization": "HP Hood",
+      "sourceUrl": "https://job-boards.greenhouse.io/hoodhp",
+      "sourceType": "dairy manufacturer",
+      "category": [
+        "direct-employer",
+        "trades-manufacturing"
+      ],
+      "geography": [
+        "Batavia plant, Genesee County"
+      ],
+      "platform": "Greenhouse (hoodhp board)",
+      "activeListingCount": 15,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-30",
+      "automationApproach": "Greenhouse board API GET with content=true; only postings naming a WNY place publish.",
+      "robotsTermsUncertainty": "boards-api.greenhouse.io robots.txt disallows only /embed/ (checked 2026-10-30).",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed.",
+      "organizationAliases": [
+        "HP Hood LLC",
+        "Hood"
+      ]
+    },
+    {
+      "id": "tronconi-segarra-associates-job-boards-greenhouse-io-tronconisegarra",
+      "organization": "Tronconi Segarra & Associates",
+      "sourceUrl": "https://job-boards.greenhouse.io/tronconisegarra",
+      "sourceType": "accounting firm",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Williamsville and Lockport offices"
+      ],
+      "platform": "Greenhouse (tronconisegarra board)",
+      "activeListingCount": 6,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-30",
+      "automationApproach": "Greenhouse board API GET with content=true.",
+      "robotsTermsUncertainty": "boards-api.greenhouse.io robots.txt disallows only /embed/ (checked 2026-10-30).",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "graham-corporation-recruiting-paylocity-com-graham-corporation-and-subsidiaries",
+      "organization": "Graham Corporation",
+      "sourceUrl": "https://www.graham-mfg.com/careers",
+      "sourceType": "manufacturer",
+      "category": [
+        "direct-employer",
+        "trades-manufacturing"
+      ],
+      "geography": [
+        "Batavia, Genesee County"
+      ],
+      "platform": "Paylocity Recruiting",
+      "activeListingCount": 31,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-30",
+      "automationApproach": "Paylocity board pageData (whole inventory) filtered to WNY municipalities, then each posting page's JSON-LD.",
+      "robotsTermsUncertainty": "recruiting.paylocity.com serves no robots.txt (HTTP 404, allow-all under RFC 9309); the public board and posting pages need no login (checked 2026-10-30).",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed.",
+      "mergedSourceUrls": [
+        "https://recruiting.paylocity.com/recruiting/jobs/All/35bf6e5d-14c5-4b8c-8dbb-72e588bd4e6a/Graham-Corporation-and-Subsidiaries"
+      ]
+    },
+    {
+      "id": "cubrc-recruiting-paylocity-com-cubrc-inc",
+      "organization": "CUBRC",
+      "sourceUrl": "https://www.cubrc.org/careers",
+      "sourceType": "research nonprofit",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Buffalo headquarters"
+      ],
+      "platform": "Paylocity Recruiting",
+      "activeListingCount": 5,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-30",
+      "automationApproach": "Paylocity board pageData filtered to WNY municipalities, then each posting page's JSON-LD.",
+      "robotsTermsUncertainty": "recruiting.paylocity.com serves no robots.txt (HTTP 404, allow-all under RFC 9309); the public board and posting pages need no login (checked 2026-10-30).",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed.",
+      "mergedSourceUrls": [
+        "https://recruiting.paylocity.com/recruiting/jobs/All/34145251-41dd-4b75-af5f-6e15971a4c43/CUBRC-INC"
+      ],
+      "organizationAliases": [
+        "CUBRC, Inc.",
+        "CUBRC Inc"
+      ]
+    },
+    {
+      "id": "new-view-alliance-recruiting-paylocity-com-new-view-alliance-inc",
+      "organization": "New View Alliance",
+      "sourceUrl": "https://www.gateway-longview.org/careers",
+      "sourceType": "human-services nonprofit",
+      "category": [
+        "direct-employer",
+        "healthcare"
+      ],
+      "geography": [
+        "Williamsville, Buffalo, Amherst, Lockport, Niagara Falls and Southern Tier programs"
+      ],
+      "platform": "Paylocity Recruiting",
+      "activeListingCount": 55,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-10-30",
+      "automationApproach": "Paylocity board pageData filtered to WNY municipalities, then each posting page's JSON-LD.",
+      "robotsTermsUncertainty": "recruiting.paylocity.com serves no robots.txt (HTTP 404, allow-all under RFC 9309); the public board and posting pages need no login (checked 2026-10-30).",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed.",
+      "mergedSourceUrls": [
+        "https://recruiting.paylocity.com/recruiting/jobs/All/5952a680-414f-4167-8d91-68fa48b37d9e/New-View-Alliance-Inc"
+      ],
+      "organizationAliases": [
+        "New View Alliance, Inc.",
+        "Gateway-Longview",
+        "Gateway-Longview, Inc.",
+        "New Directions Youth & Family Services"
+      ]
     }
   ]
 }

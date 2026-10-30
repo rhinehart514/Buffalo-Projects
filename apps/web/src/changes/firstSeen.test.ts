@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import {
   advanceLedger,
+  assertFirstSeenStable,
+  firstSeenMoves,
   firstSeenSince,
   REMOVED_RETENTION_DAYS,
   removedKeys,
+  type FirstSeenEntries,
 } from "./firstSeen";
+import { advanceJobs } from "./snapshotChanges";
 
 const MON = "2026-09-21T12:00:00.000Z";
 const TUE = "2026-09-22T12:00:00.000Z";
@@ -87,5 +91,123 @@ describe("first-seen ledger", () => {
       TUE,
     );
     expect([...recent]).toEqual([["fresh", WED]]);
+  });
+
+  it("keeps the earlier date when a key change lands on a key it knew", () => {
+    const ledger = advanceLedger(
+      {
+        old: { firstSeenAt: MON, removedAt: null },
+        returning: { firstSeenAt: TUE, removedAt: TUE },
+      },
+      { added: [], removed: [], rekeyed: [{ from: "old", to: "returning" }] },
+      WED,
+    );
+    expect(ledger).toEqual({
+      returning: { firstSeenAt: MON, removedAt: null },
+    });
+  });
+
+  it("never moves a first-seen date later, whatever the step", () => {
+    const start: FirstSeenEntries = {
+      a: { firstSeenAt: MON, removedAt: null },
+      b: { firstSeenAt: MON, removedAt: TUE },
+      c: { firstSeenAt: TUE, removedAt: null },
+    };
+    const steps = [
+      { added: ["a", "b", "c", "d"], removed: [], rekeyed: [] },
+      { added: [], removed: ["a", "c"], rekeyed: [] },
+      { added: [], removed: [], rekeyed: [{ from: "a", to: "c" }] },
+      { added: ["b"], removed: [], rekeyed: [{ from: "c", to: "b" }] },
+    ];
+    for (const step of steps) {
+      const next = advanceLedger(start, step, WED);
+      expect(firstSeenMoves(start, next).later).toBe(0);
+    }
+  });
+
+  it("carries a re-issued job ID's first-seen date to the new ID", () => {
+    const job = (id: string, title: string) => ({
+      id: `ub:${id}`,
+      sourceId: "ub",
+      title,
+    });
+    const ledger = advanceJobs(
+      {
+        "ub:1": { firstSeenAt: MON, removedAt: null },
+        "ub:2": { firstSeenAt: MON, removedAt: null },
+        "ub:3": { firstSeenAt: MON, removedAt: null },
+      },
+      {
+        generatedAt: TUE,
+        records: [
+          job("1", "Lab Technician"),
+          job("2", "Nurse"),
+          job("3", "Nurse"),
+        ],
+      },
+      {
+        generatedAt: WED,
+        records: [
+          job("11", "Lab  technician"),
+          job("12", "Nurse"),
+          job("13", "Nurse"),
+        ],
+      },
+    );
+    expect(ledger).toEqual({
+      // One posting left and one arrived with the same title: same posting.
+      "ub:11": { firstSeenAt: MON, removedAt: null },
+      // Two shared a title, so neither pairing is certain; both read as new.
+      "ub:2": { firstSeenAt: MON, removedAt: WED },
+      "ub:3": { firstSeenAt: MON, removedAt: WED },
+      "ub:12": { firstSeenAt: WED, removedAt: null },
+      "ub:13": { firstSeenAt: WED, removedAt: null },
+    });
+  });
+});
+
+describe("first-seen guard", () => {
+  const entries = (count: number, at: string): FirstSeenEntries =>
+    Object.fromEntries(
+      Array.from({ length: count }, (_, index) => [
+        `job-${index}`,
+        { firstSeenAt: at, removedAt: null },
+      ]),
+    );
+  const ledger = (jobs: FirstSeenEntries) => ({ jobs, events: {} });
+
+  it("lets a normal fold through: new keys, removals, a few carried dates", () => {
+    const before = entries(100, MON);
+    const after = advanceLedger(
+      before,
+      { added: ["fresh"], removed: ["job-1"], rekeyed: [] },
+      WED,
+    );
+    expect(() =>
+      assertFirstSeenStable(ledger(before), ledger(after)),
+    ).not.toThrow();
+    const fewEarlier = {
+      ...before,
+      ...entries(5, "2026-09-01T00:00:00.000Z"),
+    };
+    expect(() =>
+      assertFirstSeenStable(ledger(before), ledger(fewEarlier)),
+    ).not.toThrow();
+  });
+
+  it("refuses a fold that rewrites more than 5% of the dates", () => {
+    const before = entries(100, MON);
+    const reset = { ...before, ...entries(6, "2026-09-01T00:00:00.000Z") };
+    expect(() => assertFirstSeenStable(ledger(before), ledger(reset))).toThrow(
+      /6 of 100 first-seen dates moved \(6\.0%, limit 5%\)/u,
+    );
+  });
+
+  it("refuses any date moved later, the shape of a ledger reset", () => {
+    const before = entries(100, MON);
+    const later = { ...before, "job-0": { firstSeenAt: WED, removedAt: null } };
+    expect(() => assertFirstSeenStable(ledger(before), ledger(later))).toThrow(
+      /1 of them later/u,
+    );
   });
 });

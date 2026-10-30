@@ -5,6 +5,8 @@ import {
 
 import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
 
+import { jobPath, readPublicJobs } from "@/jobs/publicIndex";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
 
 export type JobCollectionKind = "employer" | "location" | "sector" | "role";
@@ -106,6 +108,35 @@ const SECTOR_LABELS = {
   training_apprenticeship: "Training & Apprenticeships",
 } as const;
 
+const LIVE_JOBS = new WeakMap<BuffaloNowProjection, readonly BuffaloNowJob[]>();
+
+/**
+ * The projection's jobs less those whose own page has closed by the moment
+ * the projection was read. Buffalo Now reads postings as of the start of a
+ * calendar day, which in Buffalo is the evening before, so a posting whose
+ * deadline passed overnight stays in it while its page already redirects.
+ * Hubs apply the job route's read-time check (`isKnownPublicJob` plus
+ * current evidence) so they never link a redirect.
+ */
+function liveJobs(projection: BuffaloNowProjection): readonly BuffaloNowJob[] {
+  const cached = LIVE_JOBS.get(projection);
+  if (cached) {
+    return cached;
+  }
+  const readAt = new Date(projection.generatedAt);
+  const open = new Set(readPublicJobs(readAt).jobs);
+  const closed = new Set(
+    PUBLISHED_JOBS_SNAPSHOT.jobs
+      .filter((job) => !open.has(job))
+      .map((job) => jobPath(job)),
+  );
+  const jobs = projection.data.jobs.filter(
+    (job) => !closed.has(job.detailPath),
+  );
+  LIVE_JOBS.set(projection, jobs);
+  return jobs;
+}
+
 function slugFromPath(path: string): string {
   return path.split("/").at(-1) ?? path;
 }
@@ -149,7 +180,7 @@ export function listJobCollectionSlugs(
   kind: JobCollectionKind,
   projection: BuffaloNowProjection,
 ): readonly string[] {
-  return groupsFor(kind, projection.data.jobs).map(({ slug }) => slug);
+  return groupsFor(kind, liveJobs(projection)).map(({ slug }) => slug);
 }
 
 /** How each hub kind reads in a browse list. */
@@ -176,7 +207,7 @@ export function listJobBrowseLinks(
     "role",
   ];
   return kinds.flatMap((kind) =>
-    groupsFor(kind, projection.data.jobs)
+    groupsFor(kind, liveJobs(projection))
       .filter((group) => group.jobs.length >= minimumIndexableJobs(kind))
       .flatMap((group) => {
         const href = pathFor(kind, group.jobs[0]!);
@@ -276,7 +307,8 @@ export function getJobCollectionProjection(
   slug: string,
   buffaloNow: BuffaloNowProjection,
 ): JobCollectionProjection | null {
-  const group = groupsFor(kind, buffaloNow.data.jobs).find(
+  const jobs = liveJobs(buffaloNow);
+  const group = groupsFor(kind, jobs).find(
     (candidate) => candidate.slug === slug,
   );
   if (!group) {
@@ -323,10 +355,8 @@ export function getJobCollectionProjection(
         latestCheck: checks.at(-1) ?? null,
       },
       relatedGroups: [
-        ...relatedGroups(kind, group.jobs, buffaloNow.data.jobs),
-        ...(kind === "location"
-          ? otherLocationsGroup(group.slug, buffaloNow.data.jobs)
-          : []),
+        ...relatedGroups(kind, group.jobs, jobs),
+        ...(kind === "location" ? otherLocationsGroup(group.slug, jobs) : []),
       ],
     },
   });

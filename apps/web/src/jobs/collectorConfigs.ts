@@ -10,6 +10,7 @@ import type {
   InforLandmarkCollectorConfig,
   JsonLdCollectorConfig,
   LeverCollectorConfig,
+  PaylocityCollectorConfig,
   PeopleAdminAtomCollectorConfig,
   RecruitFrontCollectorConfig,
   StateJobsNyCollectorConfig,
@@ -85,6 +86,11 @@ export type RuntimeCollectorConfig =
       canonicalSourceId: string;
       pagination: { type: string; parameters: readonly string[] };
     })
+  | (PaylocityCollectorConfig & {
+      adapter: "paylocity-board";
+      canonicalSourceId: string;
+      pagination: { type: string; parameters: readonly string[] };
+    })
   | (JsonLdCollectorConfig & {
       adapter: "jsonld";
       canonicalSourceId: string;
@@ -92,6 +98,59 @@ export type RuntimeCollectorConfig =
     });
 
 export const JOB_COLLECTOR_CONFIGS = [
+  {
+    adapter: "workday-cxs",
+    canonicalSourceId:
+      "bj-s-wholesale-club-bjswholesaleclub-wd1-myworkdayjobs-com-bjscareers",
+    sourceId:
+      "bj-s-wholesale-club-bjswholesaleclub-wd1-myworkdayjobs-com-bjscareers",
+    source: {
+      sourceId:
+        "bj-s-wholesale-club-bjswholesaleclub-wd1-myworkdayjobs-com-bjscareers",
+      organization: "BJ's Wholesale Club",
+      sourceUrl: "https://bjswholesaleclub.wd1.myworkdayjobs.com/BJsCareers",
+      sourceTier: "canonical-employer",
+      sector: "retail_hospitality_food",
+      geography: "Erie County, New York State / multi-region",
+      platform:
+        "Workday (bjswholesaleclub.wd1.myworkdayjobs.com, BJsCareers board)",
+      verifiedAt: "2026-10-30",
+    },
+    organization: "BJ's Wholesale Club",
+    sourceUrl: "https://bjswholesaleclub.wd1.myworkdayjobs.com/BJsCareers",
+    sourceTier: "canonical-employer",
+    sector: "retail_hospitality_food",
+    geography: "Erie County, New York State / multi-region",
+    platform:
+      "Workday (bjswholesaleclub.wd1.myworkdayjobs.com, BJsCareers board)",
+    opportunityKind: "job",
+    host: "https://bjswholesaleclub.wd1.myworkdayjobs.com",
+    tenant: "bjswholesaleclub",
+    board: "BJsCareers",
+    siteLocations: {
+      "Amherst, NY #0213": "Amherst, NY",
+      "Batavia, NY #0311": "Batavia, NY",
+      "Clarence, NY #0142": "Clarence, NY",
+      "Hamburg, NY #0035": "Hamburg, NY",
+    },
+    searchText: "",
+    appliedFacets: {
+      locations: [
+        "734f809a3afe01308717140e0a038d1d",
+        "734f809a3afe01fbb95e030a0a03ad10",
+        "734f809a3afe01460bae090f0a03e220",
+        "734f809a3afe01f921c2a9080a03fa09",
+      ],
+    },
+    pageSize: 20,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
+    },
+  },
   {
     adapter: "jsonld",
     canonicalSourceId:
@@ -122,7 +181,7 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
-    adapter: "jsonld",
+    adapter: "paylocity-board",
     canonicalSourceId:
       "buffalo-pumps-itt-recruiting-paylocity-com-recruiting-jobs-all-39024931-7f4c-4385-888c-69353e7de833-buffalo-pumps",
     sourceId:
@@ -147,8 +206,10 @@ export const JOB_COLLECTOR_CONFIGS = [
     geography: "Buffalo, Erie County, New York State / multi-region",
     platform: "Paylocity",
     opportunityKind: "job",
-    url: "https://recruiting.paylocity.com/recruiting/jobs/All/39024931-7f4c-4385-888c-69353e7de833/Buffalo-Pumps",
-    freshness: "current",
+    boardUrl:
+      "https://recruiting.paylocity.com/recruiting/jobs/All/39024931-7f4c-4385-888c-69353e7de833/Buffalo-Pumps",
+    maxJobs: 1000,
+    includeDetails: true,
     pagination: {
       type: "embedded-array",
       parameters: [],
@@ -279,6 +340,37 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
+    adapter: "paylocity-board",
+    canonicalSourceId: "cubrc-recruiting-paylocity-com-cubrc-inc",
+    sourceId: "cubrc-recruiting-paylocity-com-cubrc-inc",
+    source: {
+      sourceId: "cubrc-recruiting-paylocity-com-cubrc-inc",
+      organization: "CUBRC",
+      sourceUrl: "https://www.cubrc.org/careers",
+      sourceTier: "canonical-employer",
+      sector: "technology",
+      geography: "Buffalo",
+      platform: "Paylocity Recruiting",
+      verifiedAt: "2026-10-30",
+    },
+    organization: "CUBRC",
+    organizationAliases: ["CUBRC, Inc.", "CUBRC Inc"],
+    sourceUrl: "https://www.cubrc.org/careers",
+    sourceTier: "canonical-employer",
+    sector: "technology",
+    geography: "Buffalo",
+    platform: "Paylocity Recruiting",
+    opportunityKind: "job",
+    boardUrl:
+      "https://recruiting.paylocity.com/recruiting/jobs/All/34145251-41dd-4b75-af5f-6e15971a4c43/CUBRC-INC",
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "embedded-array",
+      parameters: [],
+    },
+  },
+  {
     adapter: "findly-search-api",
     canonicalSourceId:
       "delaware-north-patina-group-careers-delawarenorth-com-buffalo-jobs",
@@ -322,6 +414,61 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
+    adapter: "workday-cxs",
+    canonicalSourceId:
+      "dick-s-sporting-goods-dickssportinggoods-wd1-myworkdayjobs-com-dsg",
+    sourceId:
+      "dick-s-sporting-goods-dickssportinggoods-wd1-myworkdayjobs-com-dsg",
+    source: {
+      sourceId:
+        "dick-s-sporting-goods-dickssportinggoods-wd1-myworkdayjobs-com-dsg",
+      organization: "Dick's Sporting Goods",
+      sourceUrl: "https://dickssportinggoods.wd1.myworkdayjobs.com/DSG",
+      sourceTier: "canonical-employer",
+      sector: "retail_hospitality_food",
+      geography: "Buffalo, Erie County, Niagara County",
+      platform: "Workday (dickssportinggoods.wd1.myworkdayjobs.com, DSG board)",
+      verifiedAt: "2026-10-30",
+    },
+    organization: "Dick's Sporting Goods",
+    sourceUrl: "https://dickssportinggoods.wd1.myworkdayjobs.com/DSG",
+    sourceTier: "canonical-employer",
+    sector: "retail_hospitality_food",
+    geography: "Buffalo, Erie County, Niagara County",
+    platform: "Workday (dickssportinggoods.wd1.myworkdayjobs.com, DSG board)",
+    opportunityKind: "job",
+    host: "https://dickssportinggoods.wd1.myworkdayjobs.com",
+    tenant: "dickssportinggoods",
+    board: "DSG",
+    siteLocations: {
+      "Store0422 Walden Galleria NY": "Buffalo, NY",
+      "Store0689 Orchard Park NY": "Orchard Park, NY",
+      "Store1137 Batavia NY": "Batavia, NY",
+      "Store1565 Amherst NY": "Amherst, NY",
+      "Store3043 Buffalo NY": "Buffalo, NY",
+      "Store4449 Niagara NY": "Niagara Falls, NY",
+    },
+    searchText: "",
+    appliedFacets: {
+      locations: [
+        "451b0d7174c41003d335da5ece9f0000",
+        "451b0d7174c41003d337527ca9cf0000",
+        "451b0d7174c41003d332763126250000",
+        "5d5e33e5d7641001fe674bb5b7fe0000",
+        "451b0d7174c41003d3361f8fb5970000",
+        "e0ed624346821000cadd00667a3f0000",
+      ],
+    },
+    pageSize: 20,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
+    },
+  },
+  {
     adapter: "jsonld",
     canonicalSourceId: "elderwood-www-elderwoodcareers-com-wny",
     sourceId: "elderwood-www-elderwoodcareers-com-wny",
@@ -347,6 +494,47 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "pr-page",
       parameters: ["pr", "schemaId", "o"],
+    },
+  },
+  {
+    adapter: "workday-cxs",
+    canonicalSourceId:
+      "extra-space-storage-extraspace-wd5-myworkdayjobs-com-ess-external",
+    sourceId:
+      "extra-space-storage-extraspace-wd5-myworkdayjobs-com-ess-external",
+    source: {
+      sourceId:
+        "extra-space-storage-extraspace-wd5-myworkdayjobs-com-ess-external",
+      organization: "Extra Space Storage",
+      sourceUrl: "https://extraspace.wd5.myworkdayjobs.com/ESS_External",
+      sourceTier: "canonical-employer",
+      sector: "professional_services",
+      geography: "Buffalo, New York State / multi-region",
+      platform:
+        "Workday (extraspace.wd5.myworkdayjobs.com, ESS_External board)",
+      verifiedAt: "2026-10-30",
+    },
+    organization: "Extra Space Storage",
+    sourceUrl: "https://extraspace.wd5.myworkdayjobs.com/ESS_External",
+    sourceTier: "canonical-employer",
+    sector: "professional_services",
+    geography: "Buffalo, New York State / multi-region",
+    platform: "Workday (extraspace.wd5.myworkdayjobs.com, ESS_External board)",
+    opportunityKind: "job",
+    host: "https://extraspace.wd5.myworkdayjobs.com",
+    tenant: "extraspace",
+    board: "ESS_External",
+    searchText: "",
+    appliedFacets: {
+      Location_Region_State_Province: ["9819bf0148e54f89adb255aa7bead635"],
+    },
+    pageSize: 20,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
     },
   },
   {
@@ -378,6 +566,36 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "rendered-links",
       parameters: ["filter", "page when exposed"],
+    },
+  },
+  {
+    adapter: "paylocity-board",
+    canonicalSourceId: "feedmore-wny-www-feedmorewny-org-careers",
+    sourceId: "feedmore-wny-www-feedmorewny-org-careers",
+    source: {
+      sourceId: "feedmore-wny-www-feedmorewny-org-careers",
+      organization: "FeedMore WNY",
+      sourceUrl: "https://www.feedmorewny.org/careers/",
+      sourceTier: "canonical-employer",
+      sector: "nonprofit_community",
+      geography: "Buffalo, New York State / multi-region",
+      platform: "Paylocity recruiting board",
+      verifiedAt: "2026-08-10",
+    },
+    organization: "FeedMore WNY",
+    sourceUrl: "https://www.feedmorewny.org/careers/",
+    sourceTier: "canonical-employer",
+    sector: "nonprofit_community",
+    geography: "Buffalo, New York State / multi-region",
+    platform: "Paylocity recruiting board",
+    opportunityKind: "job",
+    boardUrl:
+      "https://recruiting.paylocity.com/recruiting/jobs/All/c6eace34-5d56-4348-b2e6-7e9b0911ea69/FeedMore-Western-New-York-Inc",
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "embedded-array",
+      parameters: [],
     },
   },
   {
@@ -497,6 +715,39 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
+    adapter: "paylocity-board",
+    canonicalSourceId:
+      "graham-corporation-recruiting-paylocity-com-graham-corporation-and-subsidiaries",
+    sourceId:
+      "graham-corporation-recruiting-paylocity-com-graham-corporation-and-subsidiaries",
+    source: {
+      sourceId:
+        "graham-corporation-recruiting-paylocity-com-graham-corporation-and-subsidiaries",
+      organization: "Graham Corporation",
+      sourceUrl: "https://www.graham-mfg.com/careers",
+      sourceTier: "canonical-employer",
+      sector: "manufacturing",
+      geography: "New York State / multi-region",
+      platform: "Paylocity Recruiting",
+      verifiedAt: "2026-10-30",
+    },
+    organization: "Graham Corporation",
+    sourceUrl: "https://www.graham-mfg.com/careers",
+    sourceTier: "canonical-employer",
+    sector: "manufacturing",
+    geography: "New York State / multi-region",
+    platform: "Paylocity Recruiting",
+    opportunityKind: "job",
+    boardUrl:
+      "https://recruiting.paylocity.com/recruiting/jobs/All/35bf6e5d-14c5-4b8c-8dbb-72e588bd4e6a/Graham-Corporation-and-Subsidiaries",
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "embedded-array",
+      parameters: [],
+    },
+  },
+  {
     adapter: "workday-cxs",
     canonicalSourceId:
       "highmark-health-highmark-inc-careers-highmarkhealth-org-brands-highmark-inc",
@@ -535,6 +786,37 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "offset-limit",
       parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "greenhouse-board-api",
+    canonicalSourceId: "hp-hood-job-boards-greenhouse-io-hoodhp",
+    sourceId: "hp-hood-job-boards-greenhouse-io-hoodhp",
+    source: {
+      sourceId: "hp-hood-job-boards-greenhouse-io-hoodhp",
+      organization: "HP Hood",
+      sourceUrl: "https://job-boards.greenhouse.io/hoodhp",
+      sourceTier: "canonical-employer",
+      sector: "manufacturing",
+      geography: "New York State / multi-region",
+      platform: "Greenhouse (hoodhp board)",
+      verifiedAt: "2026-10-30",
+    },
+    organization: "HP Hood",
+    organizationAliases: ["HP Hood LLC", "Hood"],
+    sourceUrl: "https://job-boards.greenhouse.io/hoodhp",
+    sourceTier: "canonical-employer",
+    sector: "manufacturing",
+    geography: "New York State / multi-region",
+    platform: "Greenhouse (hoodhp board)",
+    opportunityKind: "job",
+    apiBaseUrl: "https://boards-api.greenhouse.io/v1/boards",
+    boardToken: "hoodhp",
+    maxJobs: 1000,
+    includeDetails: false,
+    pagination: {
+      type: "single-response",
+      parameters: ["content"],
     },
   },
   {
@@ -724,7 +1006,7 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
-    adapter: "jsonld",
+    adapter: "paylocity-board",
     canonicalSourceId: "lactalis-usa-buffalo-plant-www-lactalisusa-com",
     sourceId: "lactalis-usa-buffalo-plant-www-lactalisusa-com",
     source: {
@@ -744,8 +1026,10 @@ export const JOB_COLLECTOR_CONFIGS = [
     geography: "Buffalo, New York State / multi-region",
     platform: "Paylocity",
     opportunityKind: "job",
-    url: "https://recruiting.paylocity.com/Recruiting/Jobs/Details/3902517",
-    freshness: "current",
+    boardUrl:
+      "https://recruiting.paylocity.com/recruiting/jobs/All/6197b9db-7396-41d1-9bab-a64d738c1d73/Select-Division-Career-Page",
+    maxJobs: 1000,
+    includeDetails: true,
     pagination: {
       type: "seed-and-rediscover",
       parameters: [],
@@ -888,6 +1172,45 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "offset-limit",
       parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "paylocity-board",
+    canonicalSourceId:
+      "new-view-alliance-recruiting-paylocity-com-new-view-alliance-inc",
+    sourceId:
+      "new-view-alliance-recruiting-paylocity-com-new-view-alliance-inc",
+    source: {
+      sourceId:
+        "new-view-alliance-recruiting-paylocity-com-new-view-alliance-inc",
+      organization: "New View Alliance",
+      sourceUrl: "https://www.gateway-longview.org/careers",
+      sourceTier: "canonical-employer",
+      sector: "nonprofit_community",
+      geography: "Erie County, Niagara County, Cattaraugus County",
+      platform: "Paylocity Recruiting",
+      verifiedAt: "2026-10-30",
+    },
+    organization: "New View Alliance",
+    organizationAliases: [
+      "New View Alliance, Inc.",
+      "Gateway-Longview",
+      "Gateway-Longview, Inc.",
+      "New Directions Youth & Family Services",
+    ],
+    sourceUrl: "https://www.gateway-longview.org/careers",
+    sourceTier: "canonical-employer",
+    sector: "nonprofit_community",
+    geography: "Erie County, Niagara County, Cattaraugus County",
+    platform: "Paylocity Recruiting",
+    opportunityKind: "job",
+    boardUrl:
+      "https://recruiting.paylocity.com/recruiting/jobs/All/5952a680-414f-4167-8d91-68fa48b37d9e/New-View-Alliance-Inc",
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "embedded-array",
+      parameters: [],
     },
   },
   {
@@ -1045,7 +1368,7 @@ export const JOB_COLLECTOR_CONFIGS = [
     },
   },
   {
-    adapter: "jsonld",
+    adapter: "paylocity-board",
     canonicalSourceId:
       "planned-parenthood-of-central-and-western-new-york-recruiting-paylocity-com-recruiting-jobs-list-3291-planned-parenthood-of-central-and-western-new-york",
     sourceId:
@@ -1070,8 +1393,10 @@ export const JOB_COLLECTOR_CONFIGS = [
     geography: "Buffalo, Niagara County, New York State / multi-region",
     platform: "Paylocity Recruiting",
     opportunityKind: "job",
-    url: "https://recruiting.paylocity.com/recruiting/jobs/Details/4263613",
-    freshness: "current",
+    boardUrl:
+      "https://recruiting.paylocity.com/recruiting/jobs/All/100ddf0e-eef2-462a-946e-3b3129eb4d12/Planned-Parenthood-of-Central-and-Western-New-York",
+    maxJobs: 1000,
+    includeDetails: true,
     pagination: {
       type: "embedded-array",
       parameters: [],
@@ -1166,6 +1491,50 @@ export const JOB_COLLECTOR_CONFIGS = [
   },
   {
     adapter: "workday-cxs",
+    canonicalSourceId: "ryder-system-ryder-wd5-myworkdayjobs-com-rydercareers",
+    sourceId: "ryder-system-ryder-wd5-myworkdayjobs-com-rydercareers",
+    source: {
+      sourceId: "ryder-system-ryder-wd5-myworkdayjobs-com-rydercareers",
+      organization: "Ryder System",
+      sourceUrl: "https://ryder.wd5.myworkdayjobs.com/RyderCareers",
+      sourceTier: "canonical-employer",
+      sector: "logistics_transportation",
+      geography: "Buffalo, Erie County",
+      platform: "Workday (ryder.wd5.myworkdayjobs.com, RyderCareers board)",
+      verifiedAt: "2026-10-30",
+    },
+    organization: "Ryder System",
+    sourceUrl: "https://ryder.wd5.myworkdayjobs.com/RyderCareers",
+    sourceTier: "canonical-employer",
+    sector: "logistics_transportation",
+    geography: "Buffalo, Erie County",
+    platform: "Workday (ryder.wd5.myworkdayjobs.com, RyderCareers board)",
+    opportunityKind: "job",
+    host: "https://ryder.wd5.myworkdayjobs.com",
+    tenant: "ryder",
+    board: "RyderCareers",
+    siteLocations: {
+      "USA - Buffalo NY 14207": "Buffalo, NY 14207",
+      "USA - Tonawanda NY 14150": "Tonawanda, NY 14150",
+    },
+    searchText: "",
+    appliedFacets: {
+      locations: [
+        "df3203d32e1b01325f203a5da179a217",
+        "df3203d32e1b0109d9d64a5da179fc17",
+      ],
+    },
+    pageSize: 20,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "workday-cxs",
     canonicalSourceId:
       "seneca-buffalo-creek-casino-seneca-gaming-corporation-thebest8hours-com-were-serving-up-opportunities",
     sourceId:
@@ -1242,6 +1611,53 @@ export const JOB_COLLECTOR_CONFIGS = [
   },
   {
     adapter: "workday-cxs",
+    canonicalSourceId: "target-target-wd5-myworkdayjobs-com-targetcareers",
+    sourceId: "target-target-wd5-myworkdayjobs-com-targetcareers",
+    source: {
+      sourceId: "target-target-wd5-myworkdayjobs-com-targetcareers",
+      organization: "Target",
+      sourceUrl: "https://target.wd5.myworkdayjobs.com/targetcareers",
+      sourceTier: "canonical-employer",
+      sector: "retail_hospitality_food",
+      geography: "Buffalo, Erie County, Niagara County, Chautauqua County",
+      platform: "Workday (target.wd5.myworkdayjobs.com, targetcareers board)",
+      verifiedAt: "2026-10-30",
+    },
+    organization: "Target",
+    sourceUrl: "https://target.wd5.myworkdayjobs.com/targetcareers",
+    sourceTier: "canonical-employer",
+    sector: "retail_hospitality_food",
+    geography: "Buffalo, Erie County, Niagara County, Chautauqua County",
+    platform: "Workday (target.wd5.myworkdayjobs.com, targetcareers board)",
+    opportunityKind: "job",
+    host: "https://target.wd5.myworkdayjobs.com",
+    tenant: "target",
+    board: "targetcareers",
+    searchText: "",
+    appliedFacets: {
+      locations: [
+        "daccab9f1d2501dfe29a3cf33b57c32b",
+        "daccab9f1d25012dcc0eb8f33b57e62b",
+        "daccab9f1d2501af422b94f33b57dc2b",
+        "daccab9f1d25017c47bc14cd3b579c1b",
+        "daccab9f1d2501a8e53e24703c57ca41",
+        "daccab9f1d25019f78c011033c57e22f",
+        "daccab9f1d2501e59b5471f33b57d22b",
+        "daccab9f1d25011f99574ef33b57c82b",
+        "93c4bad38e6110093d61783dd21f0000",
+      ],
+    },
+    pageSize: 20,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
+    },
+  },
+  {
+    adapter: "workday-cxs",
     canonicalSourceId: "the-bonadio-group-www-bonadio-com-careers",
     sourceId: "the-bonadio-group-www-bonadio-com-careers",
     source: {
@@ -1304,6 +1720,39 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "single-feed-rows",
       parameters: ["rows", "locale"],
+    },
+  },
+  {
+    adapter: "greenhouse-board-api",
+    canonicalSourceId:
+      "tronconi-segarra-associates-job-boards-greenhouse-io-tronconisegarra",
+    sourceId:
+      "tronconi-segarra-associates-job-boards-greenhouse-io-tronconisegarra",
+    source: {
+      sourceId:
+        "tronconi-segarra-associates-job-boards-greenhouse-io-tronconisegarra",
+      organization: "Tronconi Segarra & Associates",
+      sourceUrl: "https://job-boards.greenhouse.io/tronconisegarra",
+      sourceTier: "canonical-employer",
+      sector: "professional_services",
+      geography: "Erie County, Niagara County",
+      platform: "Greenhouse (tronconisegarra board)",
+      verifiedAt: "2026-10-30",
+    },
+    organization: "Tronconi Segarra & Associates",
+    sourceUrl: "https://job-boards.greenhouse.io/tronconisegarra",
+    sourceTier: "canonical-employer",
+    sector: "professional_services",
+    geography: "Erie County, Niagara County",
+    platform: "Greenhouse (tronconisegarra board)",
+    opportunityKind: "job",
+    apiBaseUrl: "https://boards-api.greenhouse.io/v1/boards",
+    boardToken: "tronconisegarra",
+    maxJobs: 1000,
+    includeDetails: false,
+    pagination: {
+      type: "single-response",
+      parameters: ["content"],
     },
   },
   {
@@ -1385,8 +1834,6 @@ export const JOB_COLLECTOR_CONFIGS = [
     pageSize: 100,
     maxPages: 50,
     maxJobs: 1000,
-    // Position records have empty content; the page states description and
-    // base wage (b0f37105d). Lost in 7e8cbfcb5, so pay went missing.
     includeDetails: true,
     pagination: {
       type: "page",
@@ -1476,6 +1923,50 @@ export const JOB_COLLECTOR_CONFIGS = [
     pagination: {
       type: "single-response",
       parameters: ["content"],
+    },
+  },
+  {
+    adapter: "workday-cxs",
+    canonicalSourceId:
+      "wkbw-tv-scripps-scripps-wd115-myworkdayjobs-com-scripps-careers",
+    sourceId: "wkbw-tv-scripps-scripps-wd115-myworkdayjobs-com-scripps-careers",
+    source: {
+      sourceId:
+        "wkbw-tv-scripps-scripps-wd115-myworkdayjobs-com-scripps-careers",
+      organization: "WKBW-TV / Scripps",
+      sourceUrl: "https://scripps.wd115.myworkdayjobs.com/Scripps_Careers",
+      sourceTier: "canonical-employer",
+      sector: "media",
+      geography: "Buffalo",
+      platform:
+        "Workday (scripps.wd115.myworkdayjobs.com, Scripps_Careers board)",
+      verifiedAt: "2026-10-30",
+    },
+    organization: "WKBW-TV / Scripps",
+    sourceUrl: "https://scripps.wd115.myworkdayjobs.com/Scripps_Careers",
+    sourceTier: "canonical-employer",
+    sector: "media",
+    geography: "Buffalo",
+    platform:
+      "Workday (scripps.wd115.myworkdayjobs.com, Scripps_Careers board)",
+    opportunityKind: "job",
+    host: "https://scripps.wd115.myworkdayjobs.com",
+    tenant: "scripps",
+    board: "Scripps_Careers",
+    siteLocations: {
+      "Buffalo, NY - WKBW": "Buffalo, NY",
+    },
+    searchText: "",
+    appliedFacets: {
+      locations: ["5f4afe7b92ae0155c1dff7e3c3001701"],
+    },
+    pageSize: 20,
+    maxPages: 50,
+    maxJobs: 1000,
+    includeDetails: true,
+    pagination: {
+      type: "offset-limit",
+      parameters: ["offset", "limit"],
     },
   },
 ] satisfies readonly RuntimeCollectorConfig[];

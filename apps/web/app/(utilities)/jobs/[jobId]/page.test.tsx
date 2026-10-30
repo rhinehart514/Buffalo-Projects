@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import JobDetailPage, { generateMetadata, generateStaticParams } from "./page";
 
@@ -8,8 +9,17 @@ import { jobKey } from "@/changes/jobs";
 import { listedAtSourceStart } from "@/changes/listingTenure";
 import historyJson from "@/data/job-history.json";
 import { MAX_JOB_EVIDENCE_AGE_MS } from "@/jobs/activeEvidence";
-import { findKnownJob, getKnownJobSlugs, jobSlug } from "@/jobs/publicIndex";
+import { hasJobDescription } from "@/jobs/jobDescriptionText";
+import {
+  employerName,
+  findKnownJob,
+  getKnownJobSlugs,
+  jobSlug,
+} from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+
+/** Job pages state their whole title, not a template. */
+const AbsoluteTitleSchema = z.object({ absolute: z.string() });
 
 const SNAPSHOT_AT = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
 const EXPIRED_AT = new Date(
@@ -252,5 +262,59 @@ describe("Job detail evidence", () => {
     expect(
       screen.queryByText("Pay not posted by employer"),
     ).not.toBeInTheDocument();
+  });
+
+  it("keeps a posting without its text out of search", async () => {
+    const job = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+      (candidate) =>
+        !hasJobDescription(candidate) &&
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+    );
+    if (!job) {
+      throw new Error("Expected an opening without a description");
+    }
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(SNAPSHOT_AT);
+
+    await expect(
+      generateMetadata({ params: Promise.resolve({ jobId: jobSlug(job) }) }),
+    ).resolves.toMatchObject({ robots: { index: false, follow: true } });
+  });
+
+  it("gives postings that share a title and employer different titles", async () => {
+    const live = PUBLISHED_JOBS_SNAPSHOT.jobs.filter(
+      (candidate) =>
+        hasJobDescription(candidate) &&
+        findKnownJob(jobSlug(candidate), SNAPSHOT_AT),
+    );
+    const groups = new Map<string, typeof live>();
+    for (const job of live) {
+      const key = `${job.title}|${employerName(job)}`;
+      groups.set(key, [...(groups.get(key) ?? []), job]);
+    }
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(SNAPSHOT_AT);
+
+    let distinct = 0;
+    for (const group of [...groups.values()].filter(
+      (jobs) => jobs.length > 1,
+    )) {
+      const titles = await Promise.all(
+        group.map(async (job) => {
+          const metadata = await generateMetadata({
+            params: Promise.resolve({ jobId: jobSlug(job) }),
+          });
+          return AbsoluteTitleSchema.parse(metadata.title).absolute;
+        }),
+      );
+      expect(titles.every((title) => title.startsWith(group[0]!.title!))).toBe(
+        true,
+      );
+      if (new Set(titles).size === titles.length) {
+        distinct += 1;
+      }
+    }
+    // Most same-titled groups part on a stated unit, site, shift or town.
+    expect(distinct).toBeGreaterThan(0);
   });
 });

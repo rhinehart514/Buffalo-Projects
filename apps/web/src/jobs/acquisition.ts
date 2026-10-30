@@ -7,6 +7,7 @@ import {
   collectInforLandmarkJobsResult,
   collectJsonLdJobsResult,
   collectLeverJobsResult,
+  collectPaylocityJobsResult,
   collectPeopleAdminAtomJobsResult,
   collectRecruitFrontJobsResult,
   collectStateJobsNyJobsResult,
@@ -72,6 +73,8 @@ async function collectWithAdapter(
       return await collectStateJobsNyJobsResult(config, options);
     case "recruitfront-board":
       return await collectRecruitFrontJobsResult(config, options);
+    case "paylocity-board":
+      return await collectPaylocityJobsResult(config, options);
     case "jsonld":
       return await collectJsonLdJobsResult(config, options);
   }

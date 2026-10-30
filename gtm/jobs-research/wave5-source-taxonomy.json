@@ -2461,6 +2461,194 @@
       ],
       "automationReadiness": "automatic",
       "priority": "P1"
+    },
+    {
+      "sourceId": "target-target-wd5-myworkdayjobs-com-targetcareers",
+      "organization": "Target",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "Niagara County",
+        "Chautauqua County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "dick-s-sporting-goods-dickssportinggoods-wd1-myworkdayjobs-com-dsg",
+      "organization": "Dick's Sporting Goods",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County",
+        "Niagara County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "bj-s-wholesale-club-bjswholesaleclub-wd1-myworkdayjobs-com-bjscareers",
+      "organization": "BJ's Wholesale Club",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "ryder-system-ryder-wd5-myworkdayjobs-com-rydercareers",
+      "organization": "Ryder System",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "logistics-transportation"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "Erie County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "wkbw-tv-scripps-scripps-wd115-myworkdayjobs-com-scripps-careers",
+      "organization": "WKBW-TV / Scripps",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "media"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "extra-space-storage-extraspace-wd5-myworkdayjobs-com-ess-external",
+      "organization": "Extra Space Storage",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "professional-services"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo",
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "hp-hood-job-boards-greenhouse-io-hoodhp",
+      "organization": "HP Hood",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "tronconi-segarra-associates-job-boards-greenhouse-io-tronconisegarra",
+      "organization": "Tronconi Segarra & Associates",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "professional-services"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County",
+        "Niagara County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "graham-corporation-recruiting-paylocity-com-graham-corporation-and-subsidiaries",
+      "organization": "Graham Corporation",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "New York State / multi-region"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "cubrc-recruiting-paylocity-com-cubrc-inc",
+      "organization": "CUBRC",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "technology"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Buffalo"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "new-view-alliance-recruiting-paylocity-com-new-view-alliance-inc",
+      "organization": "New View Alliance",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "nonprofit-community",
+        "healthcare"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Erie County",
+        "Niagara County",
+        "Cattaraugus County"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
     }
   ],
   "coverage": {

@@ -184,6 +184,41 @@ describe("employerStatedPay", () => {
   it("returns null when the employer posted no pay", () => {
     expect(employerStatedPay(job())).toBeNull();
   });
+
+  function worded(original: string) {
+    return job({
+      compensation: {
+        original,
+        currency: null,
+        min: null,
+        max: null,
+        period: "hour",
+        provenance: "unknown",
+        annualMin: null,
+        annualMax: null,
+        annualization: "not_available",
+      },
+    });
+  }
+
+  it("never calls a year's salary an hourly rate", () => {
+    // Catholic Health's nurse anesthetist postings, as published 10/30.
+    expect(employerStatedPay(worded("200,366 - 300,539  per hour"))).toBe(
+      "200,366 - 300,539 a year (posted as “per hour”)",
+    );
+  });
+
+  it("drops a period no reading of the amounts fits", () => {
+    expect(employerStatedPay(worded("$900 - $1,200 per hour"))).toBe(
+      "$900 - $1,200 (employer’s wording)",
+    );
+  });
+
+  it("keeps employer wording that is not a rate as written", () => {
+    expect(employerStatedPay(worded("$4,500 per 3 credit hour course"))).toBe(
+      "$4,500 per 3 credit hour course (employer’s wording)",
+    );
+  });
 });
 
 describe("employerPostedPayRange", () => {

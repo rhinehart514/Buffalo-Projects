@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import styles from "./NewThisWeekView.module.css";
 
-import type { NewThisWeek } from "@/changes/newThisWeek";
+import { NEW_THIS_WEEK_LIMITS, type NewThisWeek } from "@/changes/newThisWeek";
 
 function formatDay(value: string): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -20,6 +20,11 @@ export function NewThisWeekView({
   update: NewThisWeek;
 }) {
   const { jobs, events } = update;
+  const addedEmployers = update.addedEmployers ?? [];
+  const addedOpenings = addedEmployers.reduce(
+    (total, employer) => total + employer.openings,
+    0,
+  );
   return (
     <main className={`${styles["page"]} bp-system`}>
       <div className={styles["wrap"]}>
@@ -42,7 +47,7 @@ export function NewThisWeekView({
             <p className={styles["empty"]}>No new events this week.</p>
           ) : (
             <ol className={styles["list"]}>
-              {events.map((event) => (
+              {events.slice(0, NEW_THIS_WEEK_LIMITS.events).map((event) => (
                 <li key={event.id}>
                   <span>
                     {event.upcomingDate ? formatDay(event.upcomingDate) : ""} ·{" "}
@@ -54,6 +59,12 @@ export function NewThisWeekView({
               ))}
             </ol>
           )}
+          {events.length > NEW_THIS_WEEK_LIMITS.events ? (
+            <p className={styles["note"]}>
+              Showing the first {NEW_THIS_WEEK_LIMITS.events}.{" "}
+              <Link href="/events">See every upcoming event</Link>.
+            </p>
+          ) : null}
         </section>
         <section aria-labelledby="new-jobs" className={styles["section"]}>
           <h2 id="new-jobs">
@@ -69,7 +80,7 @@ export function NewThisWeekView({
                 Unrated roles come last.
               </p>
               <ol className={styles["list"]}>
-                {jobs.map((job) => (
+                {jobs.slice(0, NEW_THIS_WEEK_LIMITS.jobs).map((job) => (
                   <li key={job.id}>
                     <span>
                       {job.employer} · first seen {formatDay(job.firstSeenAt)}
@@ -79,9 +90,55 @@ export function NewThisWeekView({
                   </li>
                 ))}
               </ol>
+              {jobs.length > NEW_THIS_WEEK_LIMITS.jobs ? (
+                <p className={styles["note"]}>
+                  Showing the {NEW_THIS_WEEK_LIMITS.jobs} most relevant to
+                  builders. <Link href="/jobs">See every open job</Link>.
+                </p>
+              ) : null}
             </>
           )}
         </section>
+        {addedEmployers.length > 0 ? (
+          <section
+            aria-labelledby="added-employers"
+            className={styles["section"]}
+          >
+            <h2 id="added-employers">
+              {addedEmployers.length} employer
+              {addedEmployers.length === 1 ? "" : "s"} added
+            </h2>
+            <p className={styles["note"]}>
+              We started reading these job boards this week. Their{" "}
+              {addedOpenings} opening{addedOpenings === 1 ? " was" : "s were"}{" "}
+              already posted when we added them, so{" "}
+              {addedOpenings === 1 ? "it isn't" : "they aren't"} counted as new
+              jobs above.
+            </p>
+            <ol className={styles["list"]}>
+              {addedEmployers
+                .slice(0, NEW_THIS_WEEK_LIMITS.employers)
+                .map((employer) => (
+                  <li key={employer.employerPath}>
+                    <span>added {formatDay(employer.firstSeenAt)}</span>
+                    <Link href={employer.employerPath}>
+                      {employer.employer}
+                    </Link>
+                    <p>
+                      {employer.openings} open job
+                      {employer.openings === 1 ? "" : "s"}
+                    </p>
+                  </li>
+                ))}
+            </ol>
+            {addedEmployers.length > NEW_THIS_WEEK_LIMITS.employers ? (
+              <p className={styles["note"]}>
+                And {addedEmployers.length - NEW_THIS_WEEK_LIMITS.employers}{" "}
+                more. <Link href="/jobs">See every open job</Link>.
+              </p>
+            ) : null}
+          </section>
+        ) : null}
       </div>
     </main>
   );

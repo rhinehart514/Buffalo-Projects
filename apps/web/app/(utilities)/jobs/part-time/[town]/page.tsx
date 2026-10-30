@@ -1,0 +1,68 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+
+import {
+  FacetJobsPage,
+  facetMetadata,
+  getBuffaloNow,
+  getPartTimeTown,
+} from "../../_facets/FacetJobsPage";
+
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { listJobCollectionSlugs } from "@/queries/jobCollections";
+import { listPartTimeTowns } from "@/queries/jobFacets";
+
+interface Props {
+  params: Promise<{ town: string }>;
+}
+
+export const revalidate = 3600;
+
+const SITE_URL = "https://buffaloprojects.com";
+
+/** Towns worth prebuilding; any other town with a part-time opening renders on request. */
+export function generateStaticParams() {
+  return listPartTimeTowns(getBuffaloNowProjection())
+    .filter((town) => town.indexable)
+    .map((town) => ({ town: town.slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { town } = await params;
+  const page = getPartTimeTown(town);
+  return page
+    ? facetMetadata(page)
+    : { title: "Jobs not found", robots: { index: false, follow: true } };
+}
+
+export default async function PartTimeTownJobsPage({ params }: Props) {
+  const { town } = await params;
+  const page = getPartTimeTown(town);
+  if (!page) {
+    // A town whose part-time openings all closed: its own jobs page, if any.
+    if (listJobCollectionSlugs("location", getBuffaloNow()).includes(town)) {
+      redirect(`/jobs/location/${town}`);
+    }
+    notFound();
+  }
+  const label = page.town?.label ?? town;
+  return (
+    <FacetJobsPage
+      page={page}
+      linksTitle={`More jobs in ${label}`}
+      links={[
+        { href: `/jobs/location/${town}`, label: `All jobs in ${label}` },
+        {
+          href: "/jobs/part-time",
+          label: "Part-time jobs across Buffalo & WNY",
+        },
+      ]}
+      trail={[
+        {
+          name: "Part-time jobs in Buffalo and Western New York",
+          url: `${SITE_URL}/jobs/part-time`,
+        },
+      ]}
+    />
+  );
+}

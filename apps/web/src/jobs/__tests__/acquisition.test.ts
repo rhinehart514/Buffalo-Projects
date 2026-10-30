@@ -62,6 +62,7 @@ describe("collectConfiguredSource", () => {
       "infor-landmark-jobs",
       "jsonld",
       "lever-postings-api",
+      "paylocity-board",
       "peopleadmin-atom",
       "recruitfront-board",
       "statejobsny-vacancy-table",

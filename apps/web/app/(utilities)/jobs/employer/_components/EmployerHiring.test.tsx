@@ -4,7 +4,11 @@ import { z } from "zod";
 
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 
-import { EmployerHiring, OpeningsByStore } from "./EmployerHiring";
+import {
+  EmployerHiring,
+  employerPageTowns,
+  OpeningsByStore,
+} from "./EmployerHiring";
 
 import type { BuffaloNowJob, BuffaloNowProjection } from "@/queries/buffaloNow";
 import {
@@ -262,5 +266,20 @@ describe("employer careers page", () => {
       "https://buffaloprojects.com/jobs/employer/tops-friendly-markets",
       "https://buffaloprojects.com/jobs/employer/tops-friendly-markets/amherst",
     ]);
+  });
+
+  it("links a lone town that has its own page, and hides one that doesn't", () => {
+    const town = {
+      slug: "buffalo",
+      label: "Buffalo",
+      count: 3,
+      townPath: "/jobs/location/buffalo",
+      employerTownPath: "/jobs/employer/motive/buffalo",
+    };
+    // Motive: three Buffalo openings, the rest remote with no town.
+    expect(employerPageTowns([town])).toEqual([town]);
+    expect(employerPageTowns([{ ...town, employerTownPath: null }])).toEqual(
+      [],
+    );
   });
 });

@@ -4,18 +4,33 @@ import { notFound } from "next/navigation";
 import { CollectionAnswers } from "../../_components/CollectionAnswers";
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
+  type HubLink,
+  JobHubLinks,
+  OnetAttribution,
+} from "../../_facets/FacetJobsPage";
+import {
   getJobCollection,
   jobCollectionMetadata,
   topEmployers,
 } from "../../_lib/collections";
 
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import {
+  type BuffaloNowProjection,
+  getBuffaloNowProjection,
+} from "@/queries/buffaloNow";
 import { collectionAnswers } from "@/queries/collectionAnswers";
 import { hiringFaqPage } from "@/queries/employerCareers";
 import {
   type JobCollectionProjection,
   listJobCollectionSlugs,
 } from "@/queries/jobCollections";
+import {
+  listEmployerTownLinks,
+  listIndexableTownHubs,
+  listPartTimeTowns,
+  townJobsTitle,
+  townPlaceName,
+} from "@/queries/jobFacets";
 
 interface Props {
   params: Promise<{ location: string }>;
@@ -29,15 +44,9 @@ export function generateStaticParams() {
   );
 }
 
-/** "Getzville, NY" when nearly every opening there says New York, as searchers type it. */
 function placeName(projection: JobCollectionProjection): string {
   const { collection, jobs } = projection.data;
-  const inNewYork = jobs.filter((job) =>
-    /,\s*(?:NY|New York)\b/u.test(job.location ?? ""),
-  ).length;
-  return jobs.length > 0 && inNewYork / jobs.length >= 0.9
-    ? `${collection.label}, NY`
-    : collection.label;
+  return townPlaceName(collection.label, jobs);
 }
 
 /** States the schedule split from each source's employment type, never a guess. */
@@ -68,8 +77,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!projection) {
     return { title: "Location jobs not found" };
   }
-  const count = projection.data.jobs.length;
-  const title = `Jobs in ${placeName(projection)}: ${count.toLocaleString("en-US")} opening${count === 1 ? "" : "s"}`;
+  const title = townJobsTitle(projection);
   const description = `${locationSummary(projection)} Apply through each original listing.`;
   return jobCollectionMetadata(projection, title, description);
 }
@@ -82,19 +90,46 @@ export default async function LocationJobsPage({ params }: Props) {
   }
   const collection = projection.data.collection;
   const canonicalPath = `/jobs/location/${collection.slug}`;
-  const answers = collectionAnswers(projection, `in ${placeName(projection)}`);
+  const buffaloNow = getBuffaloNowProjection();
+  const place = placeName(projection);
+  const answers = collectionAnswers(projection, `in ${place}`, {
+    roles: true,
+  });
   return (
     <JobCollectionPage
       eyebrow="Buffalo Projects / Jobs / Location"
-      title={`Jobs in ${placeName(projection)}`}
-      description={`${locationSummary(projection)} Listed where the published location includes ${collection.label}; unknown and remote details stay exactly as the source supplied them.`}
+      title={`Jobs in ${place}`}
+      description={`${locationSummary(projection)} Listed where the posting's location names ${collection.label}.`}
       projection={projection}
       canonicalPath={canonicalPath}
       intro={
-        <CollectionAnswers
-          title={`Jobs in ${placeName(projection)}: common questions`}
-          answers={answers}
-        />
+        <>
+          <CollectionAnswers
+            title={`Jobs in ${place}: common questions`}
+            answers={answers}
+          />
+          <JobHubLinks
+            title={`Hiring in ${collection.label}`}
+            links={townHubLinks(collection.slug, collection.label, buffaloNow)}
+          />
+        </>
+      }
+      after={
+        <>
+          <JobHubLinks
+            title="Jobs in other towns"
+            links={listIndexableTownHubs(buffaloNow)
+              .filter((town) => town.slug !== collection.slug)
+              .map((town) => ({
+                href: town.path,
+                label: town.label,
+                count: town.count,
+              }))}
+          />
+          {projection.data.jobs.some((job) => job.occupation) ? (
+            <OnetAttribution />
+          ) : null}
+        </>
       }
       structuredData={
         answers.length
@@ -108,4 +143,34 @@ export default async function LocationJobsPage({ params }: Props) {
       }
     />
   );
+}
+
+/**
+ * The narrower pages under this town: its part-time page and each employer's
+ * page for the town, when search engines may list them. They link back here,
+ * so the town page sits above them.
+ */
+function townHubLinks(
+  slug: string,
+  label: string,
+  buffaloNow: BuffaloNowProjection,
+): readonly HubLink[] {
+  const partTime = listPartTimeTowns(buffaloNow).find(
+    (town) => town.slug === slug && town.indexable,
+  );
+  return [
+    ...(partTime
+      ? [
+          {
+            href: partTime.path,
+            label: `Part-time jobs in ${label}`,
+            count: partTime.count,
+          },
+        ]
+      : []),
+    ...listEmployerTownLinks(slug, buffaloNow).map((link) => ({
+      ...link,
+      label: `${link.label} jobs in ${label}`,
+    })),
+  ];
 }

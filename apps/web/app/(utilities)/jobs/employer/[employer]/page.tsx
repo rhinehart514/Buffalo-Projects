@@ -6,7 +6,11 @@ import {
   getJobCollection,
   jobCollectionMetadata,
 } from "../../_lib/collections";
-import { EmployerHiring, OpeningsByStore } from "../_components/EmployerHiring";
+import {
+  EmployerHiring,
+  employerPageTowns,
+  OpeningsByStore,
+} from "../_components/EmployerHiring";
 
 import { employerDaysListed } from "@/changes/jobHistoryLedger";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -69,7 +73,7 @@ export default async function EmployerJobsPage({ params }: Props) {
         <EmployerHiring
           facts={facts}
           answers={answers}
-          towns={facts.towns.length > 1 ? facts.towns : []}
+          towns={employerPageTowns(facts.towns)}
           townsTitle={`${collection.label} jobs by town`}
         />
       }
