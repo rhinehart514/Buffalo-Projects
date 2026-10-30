@@ -14,7 +14,7 @@ const SITE_URL = "https://buffaloprojects.com";
  */
 const LLMS_TXT = `# Buffalo Projects
 
-> Buffalo Projects is a free public map of jobs, events and organizations in Buffalo and Western New York, updated daily from the original sources. It is a public-benefit initiative that keeps releasing useful technology for the region so people can build more here. Its current public releases are the Map, Jobs, and Events, plus source-backed Organization pages. Public discovery is free and does not require an account.
+> Buffalo Projects is a Buffalo, New York initiative, started in 2026, to help people build more in Western New York. It runs a free public map of jobs, events and organizations updated daily from the original sources, publishes open hiring data and a monthly jobs report, and hosts free weekly cohorts for people building projects. It is a public-benefit initiative that keeps releasing useful technology for the region. Its current public releases are the Map, Jobs, and Events, plus source-backed Organization pages. Public discovery is free and does not require an account.
 
 Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices. Signed-in people can develop private Projects and choose how to share their profiles and work. This does not provide autonomous work execution or open-ended project support.
 

@@ -6,7 +6,9 @@ import styles from "./About.module.css";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import {
   SITE_DISAMBIGUATION,
+  SITE_FOUNDING_YEAR,
   SITE_SAME_AS,
+  SITE_STATEMENT,
   SITE_SUMMARY,
 } from "@/lib/siteIdentity";
 
@@ -40,7 +42,9 @@ export default function AboutPage() {
     sameAs: SITE_SAME_AS,
     disambiguatingDescription: SITE_DISAMBIGUATION,
     areaServed: ["Buffalo, New York", "Western New York"],
-    description: `${SITE_SUMMARY} It also hosts free weekly startup cohorts and publishes open jobs data, a free jobs API and a monthly Buffalo jobs report.`,
+    description: SITE_STATEMENT,
+    foundingDate: SITE_FOUNDING_YEAR,
+    foundingLocation: { "@type": "City", name: "Buffalo, New York" },
   };
 
   return (
@@ -56,11 +60,8 @@ export default function AboutPage() {
             People should be able to build more in Buffalo.
           </h1>
           <p className={styles["introduction"]}>
-            Buffalo Projects is a free public map of jobs, events and
-            organizations in Buffalo and Western New York, updated daily from
-            the original sources. It exists to increase what people can make
-            happen here. We want to build technology that helps people, small
-            teams, and organizations take on work they couldn’t reasonably
+            {SITE_STATEMENT} We want to build technology that helps people,
+            small teams, and organizations take on work they couldn’t reasonably
             attempt before.
           </p>
         </div>

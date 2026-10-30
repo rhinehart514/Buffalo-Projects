@@ -5,7 +5,9 @@ import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import {
   SITE_DISAMBIGUATION,
+  SITE_FOUNDING_YEAR,
   SITE_SAME_AS,
+  SITE_STATEMENT,
   SITE_SUMMARY,
 } from "@/lib/siteIdentity";
 import { homeQuestions, mapFaqPage } from "@/map/mapQuestions";
@@ -38,8 +40,10 @@ const baseJsonLd = {
         "@type": "ImageObject",
         url: `${SITE_URL}/brand/buffalo-projects-rocket.svg`,
       },
-      description: DESCRIPTION,
+      description: SITE_STATEMENT,
       disambiguatingDescription: SITE_DISAMBIGUATION,
+      foundingDate: SITE_FOUNDING_YEAR,
+      foundingLocation: { "@type": "City", name: "Buffalo, New York" },
       founder: {
         "@type": "Person",
         name: "Jacob Rhinehart",

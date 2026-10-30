@@ -1,15 +1,24 @@
 /**
- * The one sentence that says what Buffalo Projects is. Search engines and AI
- * assistants learn an entity from repeated, consistent descriptions, and
- * buffaloprojects.com belonged to an unrelated software shop in 2013–2018,
- * so every surface that describes the site should start from these words.
+ * What Buffalo Projects is, in the words every surface should reuse. Search
+ * engines and AI assistants learn an entity from repeated, consistent
+ * descriptions, and buffaloprojects.com belonged to an unrelated software
+ * shop before 2021, so each page that defines the site starts from these.
  */
+
+/** Started in Buffalo in 2026. */
+export const SITE_FOUNDING_YEAR = "2026";
+
+/** One line for meta descriptions (under 160 characters). */
 export const SITE_SUMMARY =
-  "Buffalo Projects is a free public map of jobs, events and organizations in Buffalo and Western New York, updated daily from the original sources.";
+  "Buffalo Projects helps people build more in Buffalo: a free map of jobs, events and organizations, open hiring data, and weekly cohorts for builders.";
+
+/** The full statement for /about, structured data, llms.txt and profiles. */
+export const SITE_STATEMENT =
+  "Buffalo Projects is a Buffalo, New York initiative, started in 2026, to help people build more in Western New York. It runs a free public map of jobs, events and organizations updated daily from the original sources, publishes open hiring data and a monthly jobs report, and hosts free weekly cohorts for people building projects.";
 
 /** schema.org disambiguatingDescription: what the name is not. */
 export const SITE_DISAMBIGUATION =
-  "A free jobs, events and organizations map and open-data project for Buffalo, New York, founded by Jacob Rhinehart. Not a software studio, agency or the 2013–2018 company that used this domain.";
+  "Founded in Buffalo, New York in 2026 by Jacob Rhinehart. Not a software studio or agency, and unrelated to the company that used the buffaloprojects.com domain before 2021.";
 
 export const SITE_SAME_AS = [
   "https://x.com/buffaloprojects",
