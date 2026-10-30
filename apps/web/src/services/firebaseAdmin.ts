@@ -51,13 +51,18 @@ type AdminServices = {
 
 // Get the Firestore instance with `ignoreUndefinedProperties` so optional
 // fields left `undefined` (e.g. an unlinked work entry's projectId) are dropped
-// rather than throwing "Cannot use undefined as a Firestore value". settings()
-// may only be applied once, before first use — on re-init (HMR / repeated
-// import) the instance is already configured, so swallow that error.
+// rather than throwing "Cannot use undefined as a Firestore value".
+// `preferRest` sends each call as its own HTTP request instead of holding a
+// gRPC channel open: a Vercel function that was frozen mid-call woke with a
+// dead channel, and Organization reads failed or reported "DEADLINE_EXCEEDED
+// after 441s" on the first request after the thaw. Only listeners need gRPC,
+// and the server uses none. settings() may only be applied once, before first
+// use — on re-init (HMR / repeated import) the instance is already configured,
+// so swallow that error.
 function firestoreWithSettings(app: App): Firestore {
   const db = getFirestore(app);
   try {
-    db.settings({ ignoreUndefinedProperties: true });
+    db.settings({ ignoreUndefinedProperties: true, preferRest: true });
   } catch {
     // Already configured / already used — safe to ignore.
   }

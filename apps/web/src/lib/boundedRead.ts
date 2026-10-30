@@ -1,6 +1,7 @@
 type BoundedRead<T> =
   | { readonly status: "resolved"; readonly value: T }
-  | { readonly status: "failed" | "timed-out" };
+  | { readonly status: "failed"; readonly error: unknown }
+  | { readonly status: "timed-out" };
 
 /** Settle a read deadline and observe late rejections without leaking timers. */
 export function boundedRead<T>(
@@ -30,13 +31,13 @@ export function boundedRead<T>(
         clearTimeout(timer);
         resolve({ status: "resolved", value });
       },
-      () => {
+      (error) => {
         if (settled) {
           return;
         }
         settled = true;
         clearTimeout(timer);
-        resolve({ status: "failed" });
+        resolve({ status: "failed", error });
       },
     );
   });

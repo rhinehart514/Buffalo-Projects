@@ -13,11 +13,12 @@ describe("boundedRead", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("settles failures and clears the deadline", async () => {
+  it("settles failures with their reason and clears the deadline", async () => {
     vi.useFakeTimers();
+    const unavailable = new Error("unavailable");
     await expect(
-      boundedRead(Promise.reject(new Error("unavailable")), 100),
-    ).resolves.toEqual({ status: "failed" });
+      boundedRead(Promise.reject(unavailable), 100),
+    ).resolves.toEqual({ status: "failed", error: unavailable });
     expect(vi.getTimerCount()).toBe(0);
   });
 
