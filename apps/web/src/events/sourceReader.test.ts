@@ -117,7 +117,7 @@ describe("event source detection", () => {
   it("reads a WordPress site's Events Calendar API ahead of its other feeds", async () => {
     const url = "https://museum.example.org/events/";
     const api =
-      "https://museum.example.org/wp-json/tribe/events/v1/events?start_date=2026-09-25&end_date=2026-11-24+23%3A59%3A59&per_page=50";
+      "https://museum.example.org/wp-json/tribe/events/v1/events?start_date=2026-09-25&end_date=2026-12-24+23%3A59%3A59&per_page=50";
     const { detected, feed, preview } = await detectAndPreview(url, {
       [url]:
         '<html><body><div class="tribe-events-calendar-list"><a href="/events/list/?ical=1">Export</a></div></body></html>',

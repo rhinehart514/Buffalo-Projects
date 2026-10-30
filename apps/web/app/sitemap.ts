@@ -13,10 +13,17 @@ import { listPublicCohortProjections } from "@/cohorts/capabilities";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublicBuilderDirectory } from "@/composition/publicBuilderDirectory";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
+import { eventFirstSeenAt, pastEventEntries } from "@/events/eventLedger";
+import { indexableEventHubPages } from "@/events/hubPages";
 import { currentEventRecords } from "@/events/liveRecords";
-import { eventPath, getSearchIndexedEvents } from "@/events/publicIndex";
+import {
+  eventPath,
+  getPublicEvents,
+  getSearchIndexedEvents,
+} from "@/events/publicIndex";
 import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { indexableEventListPages } from "@/events/topicPages";
+import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import {
   INDEXABLE_CITY_COLLECTIONS,
   EMPLOYER_COLLECTIONS,
@@ -35,6 +42,7 @@ import {
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listEmployerLocationPages } from "@/queries/employerCareers";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
+import { listIndexableJobFacetPages } from "@/queries/jobFacets";
 import { listJobRoles, payByRole } from "@/queries/jobRoles";
 import {
   JOBS_EDITIONS,
@@ -46,11 +54,28 @@ import {
   jobsEditionPath,
 } from "@/reports/jobsEditionPaths";
 import { LATEST_REPORT } from "@/reports/published";
+import { todayIso } from "@/time/buffaloDate";
 import { getSiteUrl } from "@/utils/env";
 
 // Regenerate at most hourly. Public reads come from the cached read model,
 // and each listing already degrades to an empty section on a failed read.
 export const revalidate = 3600;
+
+/** The newest first-seen time among a hub's openings: when it last gained one. */
+function newestFirstSeen(
+  jobs: readonly {
+    id: string | null;
+    sourceId: string;
+    title: string | null;
+  }[],
+): string {
+  return (
+    jobs.reduce((newest, job) => {
+      const seen = jobFirstSeenAt(job, PUBLISHED_JOBS_SNAPSHOT.generatedAt);
+      return seen > newest ? seen : newest;
+    }, "") || PUBLISHED_JOBS_SNAPSHOT.generatedAt
+  );
+}
 
 const STATIC_ROUTES = [
   "/",
@@ -158,6 +183,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const jobs: MetadataRoute.Sitemap = getPublicJobs()
     .filter(isIndexableJobPage)
+    // A job page without the posting's text is noindex; see [jobId]/page.tsx.
+    .filter(hasJobDescription)
     .map((job) => ({
       url: `${baseUrl}${jobPath(job)}`,
       // The listing itself, not the daily source check: a lastmod that moves
@@ -192,7 +219,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const locationPages: MetadataRoute.Sitemap = INDEXABLE_CITY_COLLECTIONS.map(
     (collection) => ({
       url: `${baseUrl}/jobs/location/${collection.slug}`,
-      lastModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+      // When the town last gained an opening, not the daily source check.
+      lastModified: newestFirstSeen(collection.jobs),
       changeFrequency: "daily",
       priority: 0.6,
     }),
@@ -238,11 +266,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "daily",
     priority: 0.6,
   }));
+  // Part-time, remote, no-degree and internship pages, each only while it
+  // has enough openings; lastmod is when the page last gained one.
+  const jobFacetPages: MetadataRoute.Sitemap = listIndexableJobFacetPages(
+    getBuffaloNowProjection(),
+  ).map((page) => ({
+    url: `${baseUrl}${page.path}`,
+    lastModified: newestFirstSeen(page.projection.data.jobs),
+    changeFrequency: "daily",
+    priority: 0.6,
+  }));
   const events: MetadataRoute.Sitemap = getSearchIndexedEvents().map(
     (event) => ({
       url: `${baseUrl}${eventPath(event)}`,
-      // When Buffalo Projects last read the source; every record carries it.
-      lastModified: event.checkedAt,
+      // When the page first appeared, not the daily source read: a lastmod
+      // that moves every refresh teaches Google to ignore it.
+      lastModified: eventFirstSeenAt(event) ?? event.checkedAt,
       changeFrequency: event.isRecurring ? "weekly" : "monthly",
       priority: event.startDate ? 0.65 : 0.55,
     }),
@@ -256,11 +295,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }),
   );
+  // Series, venue, and weekend pages, each only while indexable.
+  const eventHubPages: MetadataRoute.Sitemap = indexableEventHubPages(
+    getPublicEvents(),
+    todayIso(),
+    pastEventEntries(todayIso()),
+    (event) => eventFirstSeenAt(event),
+  ).map((page) => ({
+    url: `${baseUrl}${page.path}`,
+    lastModified: page.lastModified,
+    changeFrequency: "daily",
+    priority: 0.7,
+  }));
   const organizations: MetadataRoute.Sitemap = publicOrganizations
     .filter(isIndexableOrganization)
     .map((projection) => ({
       url: `${baseUrl}/organizations/${projection.organization.slug}`,
-      lastModified: organizationLastModified(projection),
+      lastModified: organizationLastModified(projection, FIRST_SEEN_LEDGER),
       changeFrequency: "weekly",
       priority: 0.6,
     }));
@@ -332,8 +383,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...sectorPages,
     ...entryLevelIt,
     ...rolePages,
+    ...jobFacetPages,
     ...jobs,
     ...eventListPages,
+    ...eventHubPages,
     ...events,
   ];
 }

@@ -1,0 +1,176 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+
+import { EventListView } from "../../_components/EventListView";
+import {
+  SITE_URL,
+  listMetadata,
+  listStructuredData,
+} from "../../_components/topicData";
+import { loadHubContext } from "../_components/hubData";
+import {
+  HubAnswers,
+  HubFacts,
+  HubLinks,
+  HubPlaces,
+} from "../_components/HubDetails";
+
+import { answersJsonLd, buildSeriesPage } from "@/events/hubPages";
+import { findSeries, listSeriesSummaries } from "@/events/series";
+import { syncLiveEvents } from "@/events/syncLiveEvents";
+import { topicLink } from "@/events/topicPages";
+import { EVENT_TOPICS, eventTopicsFor } from "@/events/topics";
+import { serializeJsonLd } from "@/lib/jsonLd";
+import { formatBuffaloDate } from "@/time/buffaloDate";
+
+// Series appear and end with the data; a slug nobody lists is a 404.
+export const dynamicParams = true;
+export const revalidate = 3600;
+
+interface Props {
+  params: Promise<{ slug: string }>;
+}
+
+export function generateStaticParams() {
+  const { events, today, past } = loadHubContext();
+  return listSeriesSummaries(events, today, past)
+    .filter((summary) => summary.indexable)
+    .map((summary) => ({ slug: summary.series.slug }));
+}
+
+function loadPage(slug: string) {
+  const context = loadHubContext();
+  const series = findSeries(slug, context.events, context.today);
+  if (!series) {
+    return null;
+  }
+  const page = buildSeriesPage(
+    series,
+    context.events,
+    context.today,
+    context.past,
+    context.hostSlug,
+    context.firstSeenAt,
+  );
+  return page.summary.listed ? page : null;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await syncLiveEvents();
+  const page = loadPage((await params).slug);
+  if (!page) {
+    return {
+      title: "Event series not found",
+      robots: { index: false, follow: false },
+    };
+  }
+  return listMetadata({
+    title: page.title,
+    description: page.description,
+    path: page.path,
+    indexable: page.summary.indexable,
+  });
+}
+
+export default async function EventSeriesPage({ params }: Props) {
+  await syncLiveEvents();
+  const page = loadPage((await params).slug);
+  if (!page) {
+    notFound();
+  }
+  const { series, summary } = page;
+  const topics = eventTopicsFor(series.members[0]!).map(topicLink);
+  const list = listStructuredData({
+    path: page.path,
+    name: page.heading,
+    description: page.description,
+    crumbs: [
+      { name: "Buffalo events", path: "/events" },
+      { name: page.heading, path: page.path },
+    ],
+    rows: page.rows,
+  });
+  const url = `${SITE_URL}${page.path}`;
+  const structuredData = {
+    ...list,
+    "@graph": [
+      ...list["@graph"],
+      ...page.events,
+      ...(page.answers.length > 0 ? [answersJsonLd(page.answers, url)] : []),
+    ],
+  };
+  const facts: (readonly [string, ReactNode])[] = [
+    [
+      "Host",
+      page.hostPath ? (
+        <Link href={page.hostPath}>{page.hostName}</Link>
+      ) : (
+        page.hostName
+      ),
+    ],
+  ];
+  if (page.places.length > 0) {
+    facts.push([
+      page.places.length === 1 ? "Where" : "Places",
+      <HubPlaces key="places" places={page.places} />,
+    ]);
+  }
+  if (page.nextDate) {
+    facts.push([
+      "Next date",
+      formatBuffaloDate(page.nextDate, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      }),
+    ]);
+  }
+  facts.push([
+    "Dates listed",
+    `${summary.upcomingCount} upcoming${
+      summary.pastCount > 0 ? `, ${summary.pastCount} already past` : ""
+    }`,
+  ]);
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
+      <EventListView
+        title={page.heading}
+        intro={
+          <>
+            <p>
+              {page.about ? `${page.about}. ` : ""}A recurring program hosted by{" "}
+              {page.hostName}. Every upcoming date is below, each linked to its
+              own listing and the host’s page to register.
+            </p>
+            <HubFacts facts={facts} />
+            <HubAnswers answers={page.answers} />
+            <HubLinks
+              label="More like this"
+              links={[
+                ...topics.map((topic) => ({
+                  href: topic.path,
+                  label: topic.heading,
+                })),
+                { href: "/events/this-weekend", label: "This weekend" },
+              ]}
+            />
+          </>
+        }
+        crumbs={[
+          { label: "Buffalo Projects", href: "/" },
+          { label: "Events", href: "/events" },
+          { label: page.heading },
+        ]}
+        groups={page.groups}
+        emptyText="No upcoming dates are listed right now."
+        topics={EVENT_TOPICS.map(topicLink)}
+      />
+    </>
+  );
+}

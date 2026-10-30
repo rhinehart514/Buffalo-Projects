@@ -1,6 +1,7 @@
 import ICAL from "ical.js";
 import { z } from "zod";
 
+import { eventDescription } from "./description";
 import type { EventFeed } from "./feeds";
 import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
 import { isVenueUnknown, VENUE_ON_LUMA, VENUE_ON_MEETUP } from "./venues";
@@ -251,6 +252,31 @@ function listingText(event: ICAL.Event): string {
     .join("\n");
 }
 
+/**
+ * DESCRIPTION minus what each platform adds around the organizer's words:
+ * UB's "View the full event details here" link, 25Live's organization and
+ * website lines, Luma's update link, address
+ * block, and host line (Luma's export carries nothing else), and the group
+ * name Meetup puts on the first line.
+ */
+function icsDescription(event: ICAL.Event, feed: EventFeed): string | null {
+  let text = (event.description ?? "")
+    .replace(/View the full event details here:\s*\S+/gi, "")
+    .replace(/Get up-to-date information at:\s*\S+/gi, "")
+    // 25Live's labeled lines ahead of the description itself.
+    .replace(/^Organization:[^<\n]*(?:<br\s*\/?>|\n)?/i, "")
+    .replace(/Website for more information:\s*[^\s<]+/gi, "");
+  if (isLumaFeed(feed)) {
+    text = text
+      .replace(/(?:^|\n)Address:\n(?:.+\n?)*/g, "\n")
+      .replace(/(?:^|\n)Hosted by .*$/g, "");
+  }
+  if (isMeetupFeed(feed)) {
+    text = text.includes("\n") ? text.replace(/^[^\n]*\n/, "") : "";
+  }
+  return eventDescription(text, event.summary ?? undefined);
+}
+
 /** Meetup omits LOCATION entirely, so an empty location is unknown, not online. */
 export function isOnline(location: string): boolean {
   return (
@@ -445,6 +471,7 @@ export function parseIcsFeed(
       startDate,
       isRecurring: false,
       feedId: feed.id,
+      description: icsDescription(event, feed),
     });
     if (parsed.success) {
       result.records.push(parsed.data);

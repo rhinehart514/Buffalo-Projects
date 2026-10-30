@@ -227,12 +227,118 @@ describe("venueAddress", () => {
     ).toBe("Buffalo");
   });
 
+  it("reads a bare ZIP and finds its town", () => {
+    expect(
+      venueAddress("Buffalo Iron Works, 49 Illinois Street, 14203"),
+    ).toMatchObject({
+      streetAddress: "49 Illinois Street",
+      addressLocality: "Buffalo",
+      postalCode: "14203",
+    });
+    expect(
+      venueAddress("Mary Seaton Room, 3 Symphony Circle, Buffalo, 14201"),
+    ).toMatchObject({ addressLocality: "Buffalo", postalCode: "14201" });
+  });
+
+  it("finds the town from the ZIP when only the state is written", () => {
+    expect(
+      venueAddress("Buffalo Zoo, 300 Parkside Ave, NY 14214"),
+    ).toMatchObject({
+      streetAddress: "300 Parkside Ave",
+      addressLocality: "Buffalo",
+      postalCode: "14214",
+    });
+  });
+
+  it("fills a bare known venue name from its official address", () => {
+    expect(venueAddress("Kenmore Branch")).toMatchObject({
+      streetAddress: "160 Delaware Rd.",
+      addressLocality: "Kenmore",
+      postalCode: "14217",
+    });
+    expect(venueAddress("Frank E. Merriweather, Jr. Branch")).toMatchObject({
+      streetAddress: "1324 Jefferson Avenue",
+      postalCode: "14208",
+    });
+    expect(venueAddress("Shea's Buffalo, Buffalo, NY")).toMatchObject({
+      streetAddress: "646 Main Street",
+      addressLocality: "Buffalo",
+      postalCode: "14202",
+    });
+  });
+
+  it("keeps the host's own street over the known venue's", () => {
+    expect(
+      venueAddress("Central Library West Room, 1 Lafayette Square Buffalo"),
+    ).toMatchObject({
+      streetAddress: "1 Lafayette Square",
+      addressLocality: "Buffalo",
+      postalCode: undefined,
+    });
+  });
+
+  it("matches a generic venue name only for its own host", () => {
+    expect(
+      venueAddress("Ice Arena", "Buffalo State University").streetAddress,
+    ).toBe("801 Grant St.");
+    expect(venueAddress("Ice Arena", "Some Hockey Club").streetAddress).toBe(
+      undefined,
+    );
+    expect(venueAddress("Ice Arena").streetAddress).toBe(undefined);
+  });
+
   it("keeps a venue name without a street as region only", () => {
     expect(venueAddress("Bonner Hall - Room 118")).toMatchObject({
       streetAddress: undefined,
       addressLocality: undefined,
       addressRegion: "NY",
     });
+  });
+});
+
+describe("eventStructuredData address and media", () => {
+  it("gives a bare library branch a full address, image, and organizer", () => {
+    const event = eventStructuredData({
+      ...base,
+      venue: "Kenmore Branch",
+      host: "Buffalo & Erie County Public Library",
+      dateOrCadence: "2026-11-14 10:30 AM to 11:30 AM",
+      upcomingDate: "2026-11-14",
+      imageUrl: "https://buffaloprojects.com/events/lego.jpg",
+    });
+    expect(event).toMatchObject({
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      location: {
+        name: "Kenmore Branch",
+        address: {
+          streetAddress: "160 Delaware Rd.",
+          addressLocality: "Kenmore",
+          addressRegion: "NY",
+          postalCode: "14217",
+        },
+      },
+      image: ["https://buffaloprojects.com/events/lego.jpg"],
+      organizer: {
+        "@type": "Organization",
+        name: "Launch NY",
+        url: "https://example.com",
+      },
+    });
+  });
+
+  it("uses the description it is given", () => {
+    const event = eventStructuredData({
+      ...base,
+      description: "Build anything you can imagine with LEGO bricks.",
+      venue: "Kenmore Branch",
+      dateOrCadence: "2026-11-14",
+      upcomingDate: "2026-11-14",
+    });
+    expect(event?.description).toBe(
+      "Build anything you can imagine with LEGO bricks.",
+    );
+    expect(event).not.toHaveProperty("image", expect.anything());
   });
 });
 

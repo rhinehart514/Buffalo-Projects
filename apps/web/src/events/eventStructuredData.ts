@@ -1,4 +1,5 @@
 import { parseLocalEventTiming, statesEndTime } from "./eventTiming";
+import { cityForZip, findKnownVenue } from "./venues";
 
 import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
 
@@ -6,6 +7,10 @@ const ONLINE_VENUE = /\b(?:online|zoom|virtual|webinar|livestream)\b/iu;
 /** A street line such as "1 Seneca Street"; matches job location parsing. */
 const STREET_LINE = /^\d+[A-Za-z]?\s+\S/u;
 const REGION_LINE = /^NY(?:\s+(\d{5}))?$/iu;
+/** "Buffalo NY 14214" written as one part. */
+const CITY_REGION_LINE = /^([A-Za-z][A-Za-z .'-]*?)\s+NY(?:\s+(\d{5}))?$/iu;
+/** A ZIP written alone: "Buffalo Iron Works, 49 Illinois Street, 14203". */
+const ZIP_LINE = /^(\d{5})(?:-\d{4})?$/u;
 /** A city name after the street; rejects "Suite 5" and "2nd Floor". */
 const CITY_LINE = /^(?!(?:suite|room|floor|unit)\b)[A-Za-z][A-Za-z .'-]*$/iu;
 /**
@@ -23,8 +28,11 @@ const UNDISCLOSED_VENUE =
 export interface EventStructuredDataInput {
   readonly pageUrl: string;
   readonly name: string;
+  /** The source's own description when it has one, else a summary. */
   readonly description: string;
   readonly venue: string;
+  /** The listing's host, which decides generic venue names ("Ice Arena"). */
+  readonly host?: string | undefined;
   readonly dateOrCadence: string;
   /** The occurrence the page is about; null when none is upcoming. */
   readonly upcomingDate: string | null;
@@ -65,23 +73,32 @@ function dateTime(date: string, minutes: number | null): string {
 
 /**
  * Reads the published venue text into a PostalAddress. Only Western New York
- * events are published, so the region and country are always known; the
- * street, city, and ZIP appear only when the host wrote them.
+ * events are published, so the region and country are always known. The
+ * street, city, and ZIP come from the host's own words, then from the known
+ * venue the text names (an address copied from the venue's official page),
+ * then the city from the ZIP. Nothing is guessed.
  */
-export function venueAddress(venue: string) {
+export function venueAddress(venue: string, host?: string) {
   let streetAddress: string | undefined;
   let addressLocality: string | undefined;
   let postalCode: string | undefined;
   const parts = venue.split(",").map((value) => value.trim());
   for (const [index, part] of parts.entries()) {
     const region = REGION_LINE.exec(part);
+    const cityRegion = region ? null : CITY_REGION_LINE.exec(part);
+    const zip = ZIP_LINE.exec(part);
     if (region) {
-      postalCode = region[1];
+      postalCode = region[1] ?? postalCode;
       // "…, Buffalo, NY 14203": the city sits just before the state.
       const before = parts[index - 1];
       if (!addressLocality && before && CITY_LINE.test(before)) {
         addressLocality = before;
       }
+    } else if (cityRegion && index > 0) {
+      addressLocality ??= cityRegion[1];
+      postalCode = cityRegion[2] ?? postalCode;
+    } else if (zip) {
+      postalCode ??= zip[1];
     } else if (!streetAddress && STREET_LINE.test(part)) {
       const inBuffalo = /\s+Buffalo$/iu.exec(part);
       streetAddress = inBuffalo ? part.slice(0, inBuffalo.index) : part;
@@ -90,6 +107,13 @@ export function venueAddress(venue: string) {
       addressLocality = part;
     }
   }
+  const known = streetAddress ? null : findKnownVenue(venue, host);
+  if (known) {
+    streetAddress = known.streetAddress;
+    addressLocality ??= known.addressLocality;
+    postalCode ??= known.postalCode;
+  }
+  addressLocality ??= cityForZip(postalCode) ?? undefined;
   return {
     "@type": "PostalAddress",
     streetAddress,
@@ -98,6 +122,24 @@ export function venueAddress(venue: string) {
     postalCode,
     addressCountry: "US",
   };
+}
+
+/** True when the address names a street and a town: enough to find it. */
+export function isFullAddress(address: ReturnType<typeof venueAddress>) {
+  return Boolean(address.streetAddress && address.addressLocality);
+}
+
+/** "160 Delaware Rd., Kenmore, NY 14217", or null without a street. */
+export function addressLine(
+  address: ReturnType<typeof venueAddress>,
+): string | null {
+  if (!address.streetAddress) {
+    return null;
+  }
+  const region = address.postalCode ? `NY ${address.postalCode}` : "NY";
+  return [address.streetAddress, address.addressLocality, region]
+    .filter(Boolean)
+    .join(", ");
 }
 
 /**
@@ -115,7 +157,11 @@ export function eventVenueLabel(venue: string, name: string): string | null {
 }
 
 /** Splits "Online and Tri-Main, 2495 Main Street" into its online and in-person parts. */
-function eventLocation(venue: string, registrationUrl: string) {
+function eventLocation(
+  venue: string,
+  registrationUrl: string,
+  host: string | undefined,
+) {
   const parts = venue.split(/\s+and\s+/iu).map((part) => part.trim());
   const inPerson = parts.filter((part) => part && !ONLINE_VENUE.test(part));
   const online = parts.some((part) => ONLINE_VENUE.test(part));
@@ -124,7 +170,7 @@ function eventLocation(venue: string, registrationUrl: string) {
   const place = {
     "@type": "Place",
     name: placeName,
-    address: venueAddress(placeName),
+    address: venueAddress(placeName, host),
   };
   if (online && inPerson.length > 0) {
     return {
@@ -219,7 +265,7 @@ export function eventStructuredData(input: EventStructuredDataInput) {
         ? timing.endDate
         : undefined,
     eventStatus: "https://schema.org/EventScheduled",
-    ...eventLocation(input.venue, input.registrationUrl),
+    ...eventLocation(input.venue, input.registrationUrl, input.host),
     organizer: { "@type": "Organization", ...input.organizer },
     ...admissionFields(input.admission, input.registrationUrl),
     url: input.registrationUrl,

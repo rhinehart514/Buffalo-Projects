@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { eventDescription } from "./description";
 import {
   addDaysIso,
   admissionFromCost,
@@ -42,6 +43,7 @@ export const LibCalEventSchema = z.looseObject({
   campus: Text,
   online_event: z.boolean().catch(false),
   registration_cost: Text,
+  description: Text,
   shortdesc: Text,
   categories_arr: z.array(z.looseObject({ name: Text })).catch([]),
   audiences: z.array(z.looseObject({ name: Text })).catch([]),
@@ -193,6 +195,8 @@ export function parseLibCalEvents(
         type: libraryType(categories, feed.defaults.type),
         audience: audiences.length > 0 ? audiences.join(", ") : undefined,
         admission: admissionFromCost(event.registration_cost),
+        description:
+          eventDescription(event.description, name) ?? event.shortdesc,
         listing: [
           name,
           categories.join(", "),

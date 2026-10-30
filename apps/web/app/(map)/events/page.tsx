@@ -102,6 +102,7 @@ function itemListJsonLd(questions: readonly MapQuestion[]) {
 function eventBrowseLinks() {
   return [
     { href: "/events/this-week", label: "This week in Buffalo" },
+    { href: "/events/this-weekend", label: "This weekend in Buffalo" },
     ...summarizeTopics(getPublicEvents(), todayIso())
       .filter((topic) => topic.count > 0)
       .map((topic) => ({ href: topic.path, label: topic.heading })),

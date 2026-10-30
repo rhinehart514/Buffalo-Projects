@@ -74,6 +74,8 @@ export function overlay(
     imagePath: curated.imagePath,
     imageAlt: curated.imageAlt,
     imageSourceUrl: curated.imageSourceUrl,
+    // The feed's own words win; a feed that states none keeps the curated one.
+    description: feedRecord.description ?? curated.description ?? null,
   };
 }
 

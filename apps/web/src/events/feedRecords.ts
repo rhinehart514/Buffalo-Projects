@@ -1,5 +1,6 @@
 import { JSDOM } from "jsdom";
 
+import { eventDescription } from "./description";
 import type { EventFeed } from "./feeds";
 import { slug, type FeedParseResult } from "./ics";
 import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
@@ -111,6 +112,8 @@ export interface FeedEventFields {
   type?: string;
   audience?: string;
   admission?: EventSourceRecord["admission"];
+  /** The source's own description, raw (HTML allowed); absent or empty is null. */
+  description?: string | null;
   /** Title, categories, and summary: what the relevance check reads. */
   listing: string;
   /** Distinguishes two same-named events on one day (a matinee and an evening). */
@@ -150,6 +153,7 @@ export function pushFeedEvent(
     isRecurring: false,
     feedId: feed.id,
     admission: fields.admission,
+    description: eventDescription(fields.description, fields.name),
   });
   if (parsed.success) {
     ids.add(id);

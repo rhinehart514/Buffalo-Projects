@@ -126,7 +126,7 @@ function tribeCalendar(
     allowedHosts: [host],
     scope: "wny-or-online",
     relevance: "all",
-    horizonDays: 60,
+    horizonDays: 90,
     ...options,
     defaults,
   };
@@ -252,14 +252,14 @@ export const EVENT_FEEDS: readonly EventFeed[] = [
     organization: "Buffalo State University",
     format: "ics",
     // 25Live Publisher (formerly Trumba). The export holds 500 events
-    // running years ahead, so the next 60 days are complete; each event's
+    // running years ahead, so the next 90 days are complete; each event's
     // page on suny.buffalostate.edu is its X-TRUMBA-LINK.
     url: "https://25livepub.collegenet.com/calendars/buffalo-state-events.ics",
     allowedHosts: ["25livepub.collegenet.com", "suny.buffalostate.edu"],
     scope: "all",
     relevance: "classify",
     maxEvents: 500,
-    horizonDays: 60,
+    horizonDays: 90,
     defaults: {
       eventFamily: "Buffalo State events",
       type: "campus event",
@@ -271,7 +271,7 @@ export const EVENT_FEEDS: readonly EventFeed[] = [
     organization: "Shea's Performing Arts Center",
     format: "sheas",
     // The WordPress REST list sheas.org itself uses; _fields keeps it small.
-    url: "https://www.sheas.org/wp-json/wp/v2/performances?per_page=100&_fields=link,title,class_list,theatre,performances",
+    url: "https://www.sheas.org/wp-json/wp/v2/performances?per_page=100&_fields=link,title,class_list,theatre,performances,show_details_top",
     allowedHosts: ["www.sheas.org"],
     scope: "all",
     relevance: "all",
@@ -334,6 +334,74 @@ export const EVENT_FEEDS: readonly EventFeed[] = [
     // so only the bare endpoint's first page: the next ten events.
     { crawlDelaySeconds: 3, firstPageOnly: true },
   ),
+  tribeCalendar("riviera-theatre", "Riviera Theatre", "rivieratheatre.org", {
+    eventFamily: "Riviera Theatre",
+    type: "live show",
+    audience: "concertgoers and theatergoers",
+  }),
+  tribeCalendar(
+    "irish-classical-theatre",
+    "Irish Classical Theatre Company",
+    "irishclassical.com",
+    {
+      eventFamily: "Irish Classical Theatre Company",
+      type: "theater performance",
+      audience: "theatergoers",
+    },
+    // Same robots.txt rules as the History Museum: no query strings and a
+    // 3-second Crawl-delay, so the bare endpoint's first ten performances.
+    { crawlDelaySeconds: 3, firstPageOnly: true },
+  ),
+  tribeCalendar(
+    "buffalo-riverworks",
+    "Buffalo RiverWorks",
+    "buffaloriverworks.com",
+    {
+      eventFamily: "Buffalo RiverWorks",
+      type: "live event",
+      audience: "concertgoers and visitors",
+    },
+  ),
+  tribeCalendar(
+    "sportsmens-tavern",
+    "Sportsmen's Tavern",
+    "sportsmensbuffalo.com",
+    {
+      eventFamily: "Sportsmen's Tavern",
+      type: "live music show",
+      audience: "live music fans",
+    },
+  ),
+  tribeCalendar("wny-book-arts", "WNY Book Arts Center", "wnybookarts.org", {
+    eventFamily: "WNY Book Arts Center",
+    type: "book arts workshop",
+    audience: "artists, makers, and the curious",
+  }),
+  tribeCalendar(
+    "buffalo-naval-park",
+    "Buffalo and Erie County Naval & Military Park",
+    "buffalonavalpark.org",
+    {
+      eventFamily: "Buffalo Naval Park",
+      type: "museum event",
+      audience: "families and history lovers",
+    },
+  ),
+  {
+    id: "squarespace-road-less-traveled",
+    organization: "Road Less Traveled Productions",
+    format: "squarespace",
+    // The HTML event list: robots.txt disallows ?format=json and ?format=ical.
+    url: "https://www.roadlesstraveledproductions.org/calendar",
+    allowedHosts: ["www.roadlesstraveledproductions.org"],
+    scope: "all",
+    relevance: "all",
+    defaults: {
+      eventFamily: "Road Less Traveled Productions",
+      type: "theater performance",
+      audience: "theatergoers",
+    },
+  },
 ];
 
 /**

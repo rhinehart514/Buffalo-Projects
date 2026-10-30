@@ -144,4 +144,40 @@ describe("event detail page", () => {
     await renderPage();
     expect(lastChecked()).toMatch(/^Not recorded yet\./);
   });
+
+  it("shows the organizer's description as the body when the record has one", async () => {
+    relevance = undefined;
+    const base = runtime.findComposedEvent(eventId)!;
+    vi.mocked(runtime.findComposedEvent).mockReturnValue({
+      ...base,
+      record: {
+        ...base.record,
+        description: "Build anything you can imagine with LEGO bricks.",
+      } as typeof base.record,
+    });
+    await renderPage();
+    expect(screen.getByText("About this event")).toBeInTheDocument();
+    expect(
+      screen.getByText("Build anything you can imagine with LEGO bricks."),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps today's page when the record has no description", async () => {
+    relevance = undefined;
+    await renderPage();
+    expect(screen.queryByText("About this event")).not.toBeInTheDocument();
+  });
+
+  it("shows a known venue's address with a map link", async () => {
+    relevance = undefined;
+    withVenue("Kenmore Branch", "LEGO Club!");
+    await renderPage();
+    expect(document.body).toHaveTextContent(
+      "160 Delaware Rd., Kenmore, NY 14217",
+    );
+    expect(screen.getByRole("link", { name: "Map ↗" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("google.com/maps/search"),
+    );
+  });
 });

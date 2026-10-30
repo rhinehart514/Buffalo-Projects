@@ -173,7 +173,7 @@ describe("The Events Calendar (tribe) reader", () => {
 
   it("asks for the feed's window, except where robots.txt forbids query strings", () => {
     expect(tribeFirstPageUrl(bpo, NOW)).toBe(
-      "https://bpo.org/wp-json/tribe/events/v1/events?start_date=2026-10-23&end_date=2026-12-22+23%3A59%3A59&per_page=50",
+      "https://bpo.org/wp-json/tribe/events/v1/events?start_date=2026-10-23&end_date=2027-01-21+23%3A59%3A59&per_page=50",
     );
     expect(tribeFirstPageUrl(feed("tribe-buffalo-history-museum"), NOW)).toBe(
       "https://buffalohistory.org/wp-json/tribe/events/v1/events",

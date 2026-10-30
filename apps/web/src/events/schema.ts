@@ -7,6 +7,9 @@ import {
 } from "@/publicData/identity";
 import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
 
+/** The longest event description a record carries (src/events/description.ts). */
+export const MAX_DESCRIPTION_LENGTH = 600;
+
 const isoDate = z.iso.date({ error: "Use a real date (YYYY-MM-DD)" });
 const httpsUrl = z.url({
   protocol: /^https$/,
@@ -156,6 +159,17 @@ export const EventSourceRecordSchema = z
       description:
         'Set only when the source itself states the cost: "free" for a stated free or $0 event, "paid" for a stated price. Empty when the source is silent.',
     }),
+    description: z
+      .string()
+      .min(1)
+      .max(MAX_DESCRIPTION_LENGTH)
+      .nullable()
+      .optional()
+      .meta({
+        title: "Description",
+        description:
+          "The event's own description from its source, as plain text, at most 600 characters. Null when the source states none.",
+      }),
     builderFit: BuilderFitSchema.optional().meta({
       title: "Builder fit",
       description:

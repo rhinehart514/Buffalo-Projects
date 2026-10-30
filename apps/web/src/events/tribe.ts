@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { descriptionText, eventDescription } from "./description";
 import {
   addDaysIso,
   admissionFromCost,
@@ -27,8 +28,11 @@ import { isWnyLocationText } from "@/jobs/geography";
  * museums run it, so one reader covers all of them.
  */
 
-/** How far ahead a Tribe feed reads when the feed sets no horizonDays. */
-export const TRIBE_DEFAULT_HORIZON_DAYS = 60;
+/**
+ * How far ahead a Tribe feed reads when the feed sets no horizonDays. Search
+ * finds event pages weeks ahead, so the read reaches a season, not a month.
+ */
+export const TRIBE_DEFAULT_HORIZON_DAYS = 90;
 /** Pages per read; 50 events each. */
 export const TRIBE_MAX_PAGES = 8;
 
@@ -58,6 +62,7 @@ export const TribeEventSchema = z.looseObject({
   all_day: z.boolean().catch(false),
   timezone: z.string().catch(""),
   cost: Text,
+  description: Text,
   excerpt: Text,
   categories: z.array(z.looseObject({ name: Text })).catch([]),
   venue: TribeVenueSchema.optional(),
@@ -132,6 +137,29 @@ function eventTimes(
   return start ? { start, end: utcToWall(event.utc_end_date) } : null;
 }
 
+/**
+ * The event's body. Venues put ticket buttons and on-sale notices above the
+ * organizer's own words; when the excerpt skips such a notice, the body
+ * starts where the excerpt does. The excerpt alone when the body is empty.
+ */
+function tribeDescription(
+  event: z.infer<typeof TribeEventSchema>,
+  name: string,
+): string | null {
+  const body = descriptionText(event.description, name);
+  const excerpt = descriptionText(event.excerpt, name);
+  if (!body || !excerpt) {
+    return eventDescription(body ?? excerpt);
+  }
+  const start = body.indexOf(excerpt.slice(0, 40));
+  const skipped = start > 0 ? body.slice(0, start) : "";
+  return eventDescription(
+    /\b(?:tickets?|on sale|presale|box office)\b/i.test(skipped)
+      ? body.slice(start)
+      : body,
+  );
+}
+
 export function parseTribeEvents(
   pages: readonly TribePage[],
   feed: EventFeed,
@@ -201,6 +229,7 @@ export function parseTribeEvents(
         venue: place,
         sourceUrl: event.url,
         admission: admissionFromCost(event.cost),
+        description: tribeDescription(event, name),
         listing: [name, categories.join(", "), plainText(event.excerpt)]
           .filter(Boolean)
           .join("\n"),

@@ -24,6 +24,7 @@ const SYSTEM_FIELDS = [
   "builderFit",
   "sourceCheckedAt",
   "admission",
+  "description",
 ] as const;
 
 /** Validation for admin events, shared by the browser form and the API. */

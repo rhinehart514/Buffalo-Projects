@@ -266,11 +266,16 @@ export async function dedupeEvents(input: {
     const loser = leftWins ? rightRoot : leftRoot;
     // A loser that is, or already carries, a curated row lends its id, so the
     // public address stays stable.
-    const kept =
+    const overlaid =
       (loser.feedId === null || input.curatedIds.has(loser.id)) &&
       !input.curatedIds.has(winner.id)
         ? overlay(winner, loser)
         : winner;
+    // A winner whose source states no description takes the loser's.
+    const kept: EventSourceRecord =
+      overlaid.description || !loser.description
+        ? overlaid
+        : { ...overlaid, description: loser.description };
     byId.delete(winner.id);
     byId.delete(loser.id);
     byId.set(kept.id, kept);

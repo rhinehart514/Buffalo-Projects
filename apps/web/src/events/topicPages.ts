@@ -2,6 +2,11 @@ import { eventVenueLabel } from "./eventStructuredData";
 import { eventPath, getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
+  MIN_INDEXABLE_SERIES_UPCOMING,
+  listEventSeries,
+  seriesPath,
+} from "./series";
+import {
   EVENT_TOPICS,
   MIN_INDEXABLE_TOPIC_EVENTS,
   eventTimeLabel,
@@ -18,6 +23,7 @@ import {
   type EventTopicSlug,
   type WeekBucket,
 } from "./topics";
+import { isIndexableVenue, listEventVenues, venuePath } from "./venuePages";
 
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
@@ -67,11 +73,11 @@ export function topicLink(topic: EventTopic): TopicLink {
   };
 }
 
-function organizationPath(slug: string): string {
+export function organizationPath(slug: string): string {
   return `/organizations/${encodeURIComponent(slug)}`;
 }
 
-function toRow(
+export function toRow(
   { event, date }: DatedTopicEvent,
   hostSlug: HostSlugLookup,
 ): EventListRow {
@@ -106,6 +112,55 @@ export interface TopicPageModel {
   readonly lastModified: string | undefined;
   /** Every listed event's page, in order, for the ItemList. */
   readonly rows: readonly EventListRow[];
+  /** Recurring programs and venues in this topic that have their own page. */
+  readonly series: readonly HubLink[];
+  readonly venues: readonly HubLink[];
+}
+
+export interface HubLink {
+  readonly name: string;
+  readonly path: string;
+  /** Upcoming dates (series) or events (venue) in this topic. */
+  readonly count: number;
+}
+
+const TOPIC_HUB_LINKS = 12;
+
+/**
+ * Series with enough upcoming dates to be indexed on their own, and indexable
+ * venues, that hold this topic's events: the lasting pages a topic links to.
+ */
+export function topicHubLinks(
+  topic: EventTopic,
+  events: readonly PublishedEvent[],
+  today: string,
+): { series: HubLink[]; venues: HubLink[] } {
+  const byCount = (a: HubLink, b: HubLink) =>
+    b.count - a.count || a.name.localeCompare(b.name);
+  const series = listEventSeries(events, today)
+    .filter(
+      (group) =>
+        group.upcoming.length >= MIN_INDEXABLE_SERIES_UPCOMING &&
+        topic.matches(group.members[0]!),
+    )
+    .map((group) => ({
+      name: group.name,
+      path: seriesPath(group.slug),
+      count: group.upcoming.length,
+    }))
+    .sort(byCount)
+    .slice(0, TOPIC_HUB_LINKS);
+  const venues = listEventVenues(events, today)
+    .filter(isIndexableVenue)
+    .map((venue) => ({
+      name: venue.name,
+      path: venuePath(venue.slug),
+      count: venue.upcoming.filter(({ event }) => topic.matches(event)).length,
+    }))
+    .filter((venue) => venue.count > 0)
+    .sort(byCount)
+    .slice(0, TOPIC_HUB_LINKS);
+  return { series, venues };
 }
 
 export function topicPageTitle(topic: EventTopic, count: number): string {
@@ -160,6 +215,7 @@ export function buildTopicPage(
     }),
     lastModified: newestCheckedAt(dated),
     rows,
+    ...topicHubLinks(topic, events, today),
   };
 }
 

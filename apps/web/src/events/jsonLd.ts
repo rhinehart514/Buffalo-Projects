@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { eventDescription } from "./description";
 import type { EventFeed } from "./feeds";
 import {
   emptyFeedResult,
@@ -60,6 +61,7 @@ const EventNodeSchema = z.looseObject({
   "@type": z.union([z.string(), z.array(z.string())]),
   "@id": Text,
   name: Text,
+  description: Text,
   url: Text,
   startDate: Text,
   endDate: Text,
@@ -244,6 +246,7 @@ export function parseJsonLdEvents(
       startDate,
       isRecurring: false,
       feedId: feed.id,
+      description: eventDescription(node.description, name),
     });
     if (parsed.success) {
       result.records.push(parsed.data);

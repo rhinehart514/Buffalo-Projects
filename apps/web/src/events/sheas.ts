@@ -38,6 +38,16 @@ const ShowSchema = z.looseObject({
     .nullable()
     .catch(null)
     .optional(),
+  /** The show page's text blocks, above the dates; false when it has none. */
+  show_details_top: z
+    .array(
+      z.looseObject({
+        acf_fc_layout: z.string().catch(""),
+        text: z.string().catch(""),
+      }),
+    )
+    .catch([])
+    .optional(),
 });
 
 /** Shea's own show categories, in the words a listing should use. */
@@ -122,6 +132,10 @@ export function parseSheasPerformances(
     }
     const theatre = plainText(show.theatre?.label ?? "");
     const slugs = showTypes(show.class_list);
+    const description = (show.show_details_top ?? [])
+      .filter((block) => block.acf_fc_layout === "text_block")
+      .map((block) => block.text)
+      .join("\n");
     for (const performance of show.performances ?? []) {
       const date = isoDate(performance.performance_date);
       if (!date) {
@@ -146,6 +160,7 @@ export function parseSheasPerformances(
           sourceUrl: show.link,
           type: showType(slugs, feed.defaults.type),
           admission: slugs.includes("free-film-series") ? "free" : undefined,
+          description,
           listing: [name, slugs.join(", "), theatre].filter(Boolean).join("\n"),
           uniqueKey: start.time ?? "all-day",
         });

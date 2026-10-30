@@ -1,6 +1,7 @@
 import { JSDOM } from "jsdom";
 import { z } from "zod";
 
+import { eventDescription } from "./description";
 import type { EventFeed } from "./feeds";
 import {
   emptyFeedResult,
@@ -132,6 +133,7 @@ export function parseSquarespaceEvents(
       startDate,
       isRecurring: false,
       feedId: feed.id,
+      description: eventDescription(description, title),
     });
     if (parsed.success) {
       result.records.push(parsed.data);

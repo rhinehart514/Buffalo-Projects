@@ -8,6 +8,7 @@ import {
   listMetadata,
   listStructuredData,
 } from "../../_components/topicData";
+import { HubLinks } from "../../series/_components/HubDetails";
 
 import { getPublicEvents } from "@/events/publicIndex";
 import { syncLiveEvents } from "@/events/syncLiveEvents";
@@ -88,14 +89,31 @@ export default async function EventTopicPage({ params }: Props) {
       <EventListView
         title={heading}
         intro={
-          <p>
-            {topic.summary}{" "}
-            {page.count > 0
-              ? `${page.count} upcoming in Buffalo and Western New York, grouped by week.`
-              : "Nothing is scheduled right now; this page fills in as hosts publish new dates."}{" "}
-            See everything on in Buffalo{" "}
-            <Link href="/events/this-week">this week</Link>.
-          </p>
+          <>
+            <p>
+              {topic.summary}{" "}
+              {page.count > 0
+                ? `${page.count} upcoming in Buffalo and Western New York, grouped by week.`
+                : "Nothing is scheduled right now; this page fills in as hosts publish new dates."}{" "}
+              See everything on in Buffalo{" "}
+              <Link href="/events/this-week">this week</Link> or{" "}
+              <Link href="/events/this-weekend">this weekend</Link>.
+            </p>
+            <HubLinks
+              label="Recurring"
+              links={page.series.map((series) => ({
+                href: series.path,
+                label: series.name,
+              }))}
+            />
+            <HubLinks
+              label="Venues"
+              links={page.venues.map((venue) => ({
+                href: venue.path,
+                label: venue.name,
+              }))}
+            />
+          </>
         }
         crumbs={[
           { label: "Buffalo Projects", href: "/" },

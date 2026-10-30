@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+
+import {
+  eventMetaDescription,
+  eventPageTitle,
+  eventPlace,
+  type EventPlace,
+  longEventDate,
+  sourceDescription,
+} from "./eventPageMeta";
+import { relatedEvents, type RelatedEventLink } from "./relatedEvents";
 
 import { OutboundLink } from "@/components/common/OutboundLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
@@ -14,13 +24,23 @@ import {
   eventVenueLabel,
 } from "@/events/eventStructuredData";
 import { eventDateRange } from "@/events/eventTiming";
-import { isSearchIndexedEvent } from "@/events/publicIndex";
+import { pastEventRedirect } from "@/events/pastEventRedirect";
+import {
+  eventUpcomingDate,
+  getPublicEvents,
+  isSearchIndexedEvent,
+} from "@/events/publicIndex";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
+import { seriesForEvent, seriesPath } from "@/events/series";
 import { syncLiveEvents } from "@/events/syncLiveEvents";
-import { eventTopicPath, eventTopicsFor } from "@/events/topics";
+import {
+  eventTimeLabel,
+  eventTopicPath,
+  eventTopicsFor,
+} from "@/events/topics";
+import { venueForEvent, venuePath } from "@/events/venuePages";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
-import { metaDescription } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   organizationEntityId,
@@ -41,13 +61,24 @@ interface Props {
   params: Promise<{ eventId: string }>;
 }
 
-function eventDescription(
-  view: NonNullable<ReturnType<typeof findComposedEvent>>["view"],
-) {
-  const venue = eventVenueLabel(view.venue, view.name);
-  return metaDescription(
-    `${view.name}, hosted by ${view.host}. ${readableSchedule(view.dateOrCadence)}.${venue ? ` ${venue}.` : ""} Details and registration at the organizer's source.`,
-  );
+type ComposedEvent = NonNullable<ReturnType<typeof findComposedEvent>>;
+
+/** The occurrence a page is about: the next one, else the first published. */
+function pageDate(record: ComposedEvent["record"], today: string) {
+  return eventUpcomingDate(record, today) ?? record.occurrenceDates[0] ?? null;
+}
+
+function eventDescription({ record, view }: ComposedEvent, today: string) {
+  return eventMetaDescription({
+    name: view.name,
+    venue: view.venue,
+    host: view.host,
+    dateOrCadence: view.dateOrCadence,
+    date: pageDate(record, today),
+    schedule: readableSchedule(view.dateOrCadence),
+    admission: record.admission,
+    description: sourceDescription(record),
+  });
 }
 
 /** "Hosted at X." for a place, "Online." for virtual, nothing when unknown. */
@@ -115,9 +146,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots: { index: false, follow: false },
     };
   }
-  const { view } = composed;
-  const title = `${view.name} — Buffalo and WNY events`;
-  const description = eventDescription(view);
+  const { record, view } = composed;
+  const today = todayIso();
+  const title = eventPageTitle({
+    name: view.name,
+    venue: view.venue,
+    host: view.host,
+    date: pageDate(record, today),
+    today,
+  });
+  const description = eventDescription(composed, today);
   const url = `${SITE_URL}${view.detailPath}`;
   return {
     title: { absolute: title },
@@ -149,6 +187,11 @@ export default async function EventDetailPage({ params }: Props) {
   await syncLiveEvents();
   const composed = findComposedEvent(eventId);
   if (!composed) {
+    // A past event keeps its rankings by moving to its series or topic.
+    const target = pastEventRedirect(eventId);
+    if (target) {
+      permanentRedirect(target);
+    }
     notFound();
   }
   const { record, view } = composed;
@@ -171,11 +214,23 @@ export default async function EventDetailPage({ params }: Props) {
           eventDateRange(view.dateOrCadence)!.endDate >= today,
         ),
     ) ?? null;
+  const ownDescription = sourceDescription(record);
+  const place = eventPlace(view.venue, view.name, view.host);
+  const time = upcomingDate
+    ? eventTimeLabel(view.dateOrCadence, upcomingDate)
+    : null;
+  const publicEvents = getPublicEvents(today);
+  const related = relatedEvents(record, publicEvents, today);
+  const series = seriesForEvent(record, publicEvents, today);
+  const venuePage = venueForEvent(record, publicEvents, today);
   const eventSchema = eventStructuredData({
     pageUrl,
     name: view.name,
-    description: `${view.type} for ${view.audience}, hosted by ${view.host}.`,
+    description:
+      ownDescription ??
+      `${view.type} for ${view.audience}, hosted by ${view.host}.`,
     venue: venue ?? "",
+    host: view.host,
     type: view.type,
     audience: view.audience,
     dateOrCadence: view.dateOrCadence,
@@ -199,7 +254,7 @@ export default async function EventDetailPage({ params }: Props) {
         "@id": `${pageUrl}#webpage`,
         url: pageUrl,
         name: view.name,
-        description: eventDescription(view),
+        description: eventDescription(composed, today),
         inLanguage: "en-US",
       },
       ...(eventSchema ? [eventSchema] : []),
@@ -211,9 +266,26 @@ export default async function EventDetailPage({ params }: Props) {
   };
 
   const facts = [
-    ["Host", view.host],
-    ["Date or cadence", readableSchedule(view.dateOrCadence)],
-    ...(venue ? ([["Venue", venue]] as const) : []),
+    [
+      "Host",
+      host ? (
+        <Link href={organizationPath(host.slug)}>{view.host}</Link>
+      ) : (
+        view.host
+      ),
+    ],
+    ...(upcomingDate
+      ? ([
+          ["Date", longEventDate(upcomingDate)],
+          ...(time ? ([["Time", time]] as const) : []),
+          ...(record.isRecurring || record.occurrenceDates.length > 1
+            ? ([["Schedule", readableSchedule(view.dateOrCadence)]] as const)
+            : []),
+        ] as const)
+      : ([["Date or cadence", readableSchedule(view.dateOrCadence)]] as const)),
+    ...(place
+      ? ([["Venue", <VenueFact key="venue" place={place} />]] as const)
+      : []),
     ["Audience", view.audience],
     ["Type", view.type],
     ...(record.admission
@@ -264,6 +336,35 @@ export default async function EventDetailPage({ params }: Props) {
         notices: [
           "Check the time, cost, and available places with the organizer before going.",
         ],
+        details: (
+          <>
+            {ownDescription ? (
+              <div className={styles["description"]}>
+                <h3 className={styles["descriptionTitle"]}>About this event</h3>
+                <p>{ownDescription}</p>
+                <p className={styles["attribution"]}>
+                  From the organizer’s listing.
+                </p>
+              </div>
+            ) : null}
+            <RelatedList
+              title="Next dates"
+              label={`Next dates of ${view.name}`}
+              rows={related.seriesDates}
+              showName={false}
+            />
+            <RelatedList
+              title={`More at ${place?.label ?? "this venue"}`}
+              label={`More events at ${place?.label ?? "this venue"}`}
+              rows={related.atVenue}
+            />
+            <RelatedList
+              title={`More from ${view.host}`}
+              label={`More events from ${view.host}`}
+              rows={related.byHost}
+            />
+          </>
+        ),
       }}
       aside={
         <aside className={`${styles["card"]} ${styles["aside"]}`}>
@@ -281,6 +382,22 @@ export default async function EventDetailPage({ params }: Props) {
           <Link href="/events" className={styles["secondary"]}>
             Browse all events
           </Link>
+          {series && series.upcoming.length >= 2 ? (
+            <Link
+              href={seriesPath(series.slug)}
+              className={styles["secondary"]}
+            >
+              All dates: {series.name} →
+            </Link>
+          ) : null}
+          {venuePage ? (
+            <Link
+              href={venuePath(venuePage.slug)}
+              className={styles["secondary"]}
+            >
+              More at {venuePage.name} →
+            </Link>
+          ) : null}
           {topics.map((topic) => (
             <Link
               key={topic.slug}
@@ -297,7 +414,9 @@ export default async function EventDetailPage({ params }: Props) {
           ) : null}
           {hostOrganization ? (
             <Link
-              href={`/organizations/${encodeURIComponent(hostOrganization.projection.organization.slug)}`}
+              href={organizationPath(
+                hostOrganization.projection.organization.slug,
+              )}
               className={styles["secondary"]}
             >
               {hostOrganization.projection.organization.displayName} ·
@@ -307,5 +426,59 @@ export default async function EventDetailPage({ params }: Props) {
         </aside>
       }
     />
+  );
+}
+
+function organizationPath(slug: string): string {
+  return `/organizations/${encodeURIComponent(slug)}`;
+}
+
+function VenueFact({ place }: { place: EventPlace }) {
+  return (
+    <>
+      {place.label}
+      {place.address && !place.label.includes(place.address) ? (
+        <>
+          <br />
+          {place.address}
+        </>
+      ) : null}
+      {place.mapUrl ? (
+        <>
+          <br />
+          <a href={place.mapUrl} target="_blank" rel="noopener noreferrer">
+            Map ↗
+          </a>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+function RelatedList({
+  title,
+  label,
+  rows,
+  showName = true,
+}: {
+  title: string;
+  label: string;
+  rows: readonly RelatedEventLink[];
+  showName?: boolean;
+}) {
+  if (rows.length === 0) {
+    return null;
+  }
+  return (
+    <nav className={styles["links"]} aria-label={label}>
+      <h3 className={styles["asideTitle"]}>{title}</h3>
+      {rows.map((row) => (
+        <Link key={row.id} href={row.path}>
+          {showName
+            ? `${row.name} · ${row.dateLabel}`
+            : longEventDate(row.date)}
+        </Link>
+      ))}
+    </nav>
   );
 }
