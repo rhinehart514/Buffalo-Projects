@@ -9,6 +9,7 @@ import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import {
   breadcrumbList,
   BUFFALO_PROJECTS_ORGANIZATION,
+  JOBS_DATA_LICENSE_URL,
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
@@ -159,6 +160,7 @@ export default function PostedPayPage() {
           "Western New York wages",
           "posted pay",
         ],
+        license: JOBS_DATA_LICENSE_URL,
         isAccessibleForFree: true,
         dateModified: checkedAt,
         spatialCoverage: WESTERN_NEW_YORK,

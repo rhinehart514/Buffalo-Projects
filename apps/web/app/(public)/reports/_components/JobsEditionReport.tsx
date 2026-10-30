@@ -8,6 +8,7 @@ import reading from "@/components/public/PublicReading.module.css";
 import type { Sector, SourceTier } from "@/jobs/schema";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
+  JOBS_DATA_LICENSE_URL,
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
@@ -291,6 +292,7 @@ export function JobsEditionReport({
           "job openings",
           "labor market",
         ],
+        license: JOBS_DATA_LICENSE_URL,
         isAccessibleForFree: true,
         temporalCoverage: `${edition.checkedFrom}/${edition.checkedThrough}`,
         spatialCoverage: WESTERN_NEW_YORK,

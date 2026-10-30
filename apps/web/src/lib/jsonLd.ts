@@ -47,6 +47,10 @@ export const BUFFALO_PROJECTS_ORGANIZATION = {
   sameAs: SITE_SAME_AS,
 } as const;
 
+/** The open jobs data license (CC BY 4.0), for Dataset nodes built from it. */
+export const JOBS_DATA_LICENSE_URL =
+  "https://creativecommons.org/licenses/by/4.0/";
+
 /** Where the published jobs and events indexes are collected. */
 export const WESTERN_NEW_YORK = {
   "@type": "Place",

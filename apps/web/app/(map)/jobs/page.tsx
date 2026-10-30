@@ -4,6 +4,7 @@ import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/pu
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
+  JOBS_DATA_LICENSE_URL,
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
@@ -68,6 +69,7 @@ const DATASET = {
     "Current job openings in Buffalo and Western New York, collected from employer career pages, public agencies, and local boards and checked against each source. Every record names its employer, location, pay when published, dates, and the credited source to apply at.",
   url: `${SITE_URL}/jobs`,
   keywords: ["Buffalo jobs", "Western New York jobs", "job openings"],
+  license: JOBS_DATA_LICENSE_URL,
   isAccessibleForFree: true,
   spatialCoverage: WESTERN_NEW_YORK,
   dateModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
