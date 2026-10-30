@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { CollectionAnswers } from "../../_components/CollectionAnswers";
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
   getJobCollection,
@@ -9,6 +10,8 @@ import {
 } from "../../_lib/collections";
 
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { collectionAnswers } from "@/queries/collectionAnswers";
+import { hiringFaqPage } from "@/queries/employerCareers";
 import { listJobCollectionSlugs } from "@/queries/jobCollections";
 
 interface Props {
@@ -52,13 +55,34 @@ export default async function SectorJobsPage({ params }: Props) {
   }
   const collection = projection.data.collection;
   const label = collection.label;
+  const canonicalPath = `/jobs/sector/${collection.slug}`;
+  const answers = collectionAnswers(
+    projection,
+    `in ${label.toLowerCase()} in Buffalo`,
+  );
   return (
     <JobCollectionPage
       eyebrow="Buffalo Projects / Jobs / Sector"
       title={`${label} jobs in Buffalo and WNY`}
       description={`Current ${label.toLowerCase()} openings collected from credited employer, public, and local sources.`}
       projection={projection}
-      canonicalPath={`/jobs/sector/${collection.slug}`}
+      canonicalPath={canonicalPath}
+      intro={
+        <CollectionAnswers
+          title={`${label} jobs: common questions`}
+          answers={answers}
+        />
+      }
+      structuredData={
+        answers.length
+          ? [
+              hiringFaqPage(
+                answers,
+                `https://buffaloprojects.com${canonicalPath}`,
+              ),
+            ]
+          : []
+      }
     />
   );
 }

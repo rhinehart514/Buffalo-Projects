@@ -7,7 +7,7 @@ import { serializeJsonLd } from "@/lib/jsonLd";
 
 const SITE_URL = "https://buffaloprojects.com";
 const ABOUT_DESCRIPTION =
-  "Buffalo Projects builds technology to increase what people can make happen in Buffalo and Western New York. Explore the new chapter.";
+  "Buffalo Projects is a free map of jobs, events and organizations in Buffalo and Western New York, with tools for people building projects here.";
 
 export const metadata: Metadata = {
   title: { absolute: "About Buffalo Projects: Free Tools for Buffalo & WNY" },
@@ -22,7 +22,12 @@ export default function AboutPage() {
     "@id": `${SITE_URL}/#organization`,
     name: "Buffalo Projects",
     url: SITE_URL,
+    logo: `${SITE_URL}/brand/buffalo-projects-rocket.svg`,
     founder: { "@type": "Person", name: "Jacob Rhinehart" },
+    sameAs: [
+      "https://x.com/buffaloprojects",
+      "https://www.linkedin.com/company/buffalo-projects/",
+    ],
     areaServed: ["Buffalo, New York", "Western New York"],
     description:
       "Buffalo Projects exists to increase what people can make happen in Buffalo and Western New York. Its software connects public Jobs and Events, independently operated Spaces, Organizations, and owner-controlled project work. People stay in charge.",

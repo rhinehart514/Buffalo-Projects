@@ -42,6 +42,10 @@ export const BUFFALO_PROJECTS_ORGANIZATION = {
   "@id": "https://buffaloprojects.com/#organization",
   name: "Buffalo Projects",
   url: "https://buffaloprojects.com",
+  sameAs: [
+    "https://x.com/buffaloprojects",
+    "https://www.linkedin.com/company/buffalo-projects/",
+  ],
 } as const;
 
 /** Where the published jobs and events indexes are collected. */

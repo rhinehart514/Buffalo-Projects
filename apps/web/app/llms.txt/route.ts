@@ -22,7 +22,7 @@ Published jobs and events have Buffalo Projects detail URLs for discovery. ${PUB
 
 Spaces are independently owned and operated physical environments whose operators control access, rules, availability, capabilities, participation, and published information. Buffalo Projects may provide technology and other Capability without owning or operating a Space. No operator-approved active Space is currently published, and no Session is active. 469 Franklin Makerspace is a separate initiative and the initial flagship Space for Buffalo Projects; it remains independently owned and operated. Free startup and business leader cohorts meet there every Tuesday, 6–9 pm; no registration is needed to attend. Events remain source-neutral and organizer-owned whether or not they happen at a Space. Buffalo Projects claims no attendance, usefulness, return, or community outcome.
 
-Cohorts are private-first groups whose participants choose to continue together. No cohort is active. The working-room interest form does not create a Cohort, membership, application, selection decision, or confirmed seat.
+Cohorts are private-first groups whose participants choose to continue together. The weekly Tuesday cohorts at 469 Franklin are open to anyone, but no Cohort has published a public summary. The cohort interest form does not create a Cohort, membership, application, selection decision, or confirmed seat.
 
 Do not infer dates, schedules, selection criteria, room sizes, attendance, operator approval, membership, or outcomes when the relevant owner has not published them.
 

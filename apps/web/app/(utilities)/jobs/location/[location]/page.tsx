@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { CollectionAnswers } from "../../_components/CollectionAnswers";
 import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
   getJobCollection,
@@ -9,6 +10,8 @@ import {
 } from "../../_lib/collections";
 
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { collectionAnswers } from "@/queries/collectionAnswers";
+import { hiringFaqPage } from "@/queries/employerCareers";
 import {
   type JobCollectionProjection,
   listJobCollectionSlugs,
@@ -78,13 +81,31 @@ export default async function LocationJobsPage({ params }: Props) {
     notFound();
   }
   const collection = projection.data.collection;
+  const canonicalPath = `/jobs/location/${collection.slug}`;
+  const answers = collectionAnswers(projection, `in ${placeName(projection)}`);
   return (
     <JobCollectionPage
       eyebrow="Buffalo Projects / Jobs / Location"
       title={`Jobs in ${placeName(projection)}`}
       description={`${locationSummary(projection)} Listed where the published location includes ${collection.label}; unknown and remote details stay exactly as the source supplied them.`}
       projection={projection}
-      canonicalPath={`/jobs/location/${collection.slug}`}
+      canonicalPath={canonicalPath}
+      intro={
+        <CollectionAnswers
+          title={`Jobs in ${placeName(projection)}: common questions`}
+          answers={answers}
+        />
+      }
+      structuredData={
+        answers.length
+          ? [
+              hiringFaqPage(
+                answers,
+                `https://buffaloprojects.com${canonicalPath}`,
+              ),
+            ]
+          : []
+      }
     />
   );
 }

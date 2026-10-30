@@ -319,8 +319,9 @@ describe("public discovery metadata", () => {
     expect(body).toContain(
       "https://buffaloprojects.com/reports/buffalo-jobs/2026-09",
     );
-    expect(body).toContain("No cohort is active");
-    expect(body).toContain("planned free, in-person working room");
+    expect(body).toContain("no Cohort has published a public summary");
+    expect(body).toContain("free, in-person cohorts");
+    expect(body).not.toContain("No cohort is active");
     expect(body).toContain("469 Franklin Makerspace");
     expect(body).not.toMatch(/12 people|twice monthly|5–8 PM/i);
     expect(body).not.toMatch(/buffalo-projects-mcp|46 tools|weekly room/i);
