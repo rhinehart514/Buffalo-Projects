@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { MAX_JOB_EVIDENCE_AGE_MS } from "./activeEvidence";
+import { jobScope } from "./jobScope";
 import {
   buildJobCollections,
   findPublicJob,
@@ -23,6 +24,12 @@ import type { PublishedJobsSnapshot } from "./publishedSnapshot";
 
 const SNAPSHOT_READ_AT = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt);
 const SNAPSHOT_JOBS = getPublicJobs(SNAPSHOT_READ_AT);
+// Location tests override the place, so start from an on-site posting: a
+// US-remote one is admitted and never gets a town, whatever place it names,
+// and which job comes first changes with every refresh.
+const ON_SITE_SAMPLE = SNAPSHOT_JOBS.find(
+  (job) => jobScope(job) !== "remote-us",
+);
 
 describe("public jobs index", () => {
   it("publishes only jobs with current evidence through their deadline", () => {
@@ -130,7 +137,7 @@ describe("public jobs index", () => {
   });
 
   it("does not admit an out-of-region raw record as a known route", () => {
-    const sample = SNAPSHOT_JOBS.at(0);
+    const sample = ON_SITE_SAMPLE;
     expect(sample).toBeDefined();
     if (!sample) {
       return;
@@ -203,7 +210,7 @@ describe("public jobs index", () => {
   });
 
   it("names a location page for any WNY town, never junk or out-of-region places", () => {
-    const sample = SNAPSHOT_JOBS.at(0);
+    const sample = ON_SITE_SAMPLE;
     if (!sample) {
       throw new Error("Expected a current snapshot job");
     }

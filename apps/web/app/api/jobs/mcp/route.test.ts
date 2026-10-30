@@ -33,6 +33,13 @@ vi.mock("@/middleware/rateLimit", () => ({
 }));
 
 import { GET, POST } from "./route";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { findReportedJob } from "@/jobs/reports/published";
+
+// A job the snapshot still lists, read from it so no refresh closes it.
+const REPORTABLE_JOB_ID = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+  (job) => job.id && findReportedJob(job.id),
+)!.id!;
 
 const SEARCH_RESULT = {
   jobs: [
@@ -238,7 +245,7 @@ describe("/api/jobs/mcp", () => {
           params: {
             name: "report_job_issue",
             arguments: {
-              jobId: "43north-jobs-43north-org-jobs:40335",
+              jobId: REPORTABLE_JOB_ID,
               reason: "closed",
             },
           },

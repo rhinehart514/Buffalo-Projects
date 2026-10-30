@@ -35,6 +35,8 @@ function event(
     // A fixed host: the first live event changes daily, and a UB host would
     // add the UB topic to every fixture.
     host: "Example Host",
+    // A fixed audience too: the live one can match a topic, such as family.
+    audience: "Buffalo professionals",
     checkedAt: `${date.slice(0, 8)}01T12:00:00.000Z`,
     ...overrides,
   };

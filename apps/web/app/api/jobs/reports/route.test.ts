@@ -4,8 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { POST } from "./route";
 
-// The first job in the committed snapshot, by the id /api/jobs returns.
-const JOB_ID = "43north-jobs-43north-org-jobs:40335";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { findReportedJob } from "@/jobs/reports/published";
+
+// A job the snapshot still lists, by the id /api/jobs returns. Read from the
+// snapshot, since any fixed id closes on some refresh.
+const JOB_ID = PUBLISHED_JOBS_SNAPSHOT.jobs.find(
+  (job) => job.id && findReportedJob(job.id),
+)!.id!;
 
 interface ReportBody {
   jobId: string;
