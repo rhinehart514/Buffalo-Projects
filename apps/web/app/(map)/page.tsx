@@ -3,6 +3,11 @@ import type { Metadata } from "next";
 import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import {
+  SITE_DISAMBIGUATION,
+  SITE_SAME_AS,
+  SITE_SUMMARY,
+} from "@/lib/siteIdentity";
 import { homeQuestions, mapFaqPage } from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -10,9 +15,8 @@ import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 const SITE_URL = "https://buffaloprojects.com";
 export const revalidate = 3600;
 const SITE_NAME = "Buffalo Projects";
-const TITLE = "Buffalo Projects | Startup Community, Jobs & Events";
-const DESCRIPTION =
-  "Find Buffalo and Western New York jobs, startup events, and cohorts for founders and project builders. Explore local opportunities free, without an account.";
+const TITLE = "Buffalo Projects | Free Map of Buffalo Jobs & Events";
+const DESCRIPTION = SITE_SUMMARY;
 
 const baseJsonLd = {
   "@context": "https://schema.org",
@@ -35,14 +39,12 @@ const baseJsonLd = {
         url: `${SITE_URL}/brand/buffalo-projects-rocket.svg`,
       },
       description: DESCRIPTION,
+      disambiguatingDescription: SITE_DISAMBIGUATION,
       founder: {
         "@type": "Person",
         name: "Jacob Rhinehart",
       },
-      sameAs: [
-        "https://x.com/buffaloprojects",
-        "https://www.linkedin.com/company/buffalo-projects/",
-      ],
+      sameAs: SITE_SAME_AS,
       areaServed: {
         "@type": "City",
         name: "Buffalo",

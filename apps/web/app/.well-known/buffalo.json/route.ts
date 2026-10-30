@@ -8,7 +8,7 @@ export const revalidate = 3600;
 const PUBLIC_FACTS = {
   name: "Buffalo Projects",
   description:
-    "Buffalo Projects is a public-benefit initiative that keeps releasing useful technology for Buffalo and Western New York. The Map, Jobs, Events, and source-backed Organization pages are the current public releases. Foundations for operator-controlled Spaces, private Cohorts, public MCP reads, and embeds exist in the software but are not evidence of adoption. Everything Buffalo Projects provides to an individual is free, and each person stays in control.",
+    "Buffalo Projects is a free public map of jobs, events and organizations in Buffalo and Western New York, updated daily from the original sources. It is a public-benefit initiative that keeps releasing useful technology for the region. The Map, Jobs, Events, and source-backed Organization pages are the current public releases. Foundations for operator-controlled Spaces, private Cohorts, public MCP reads, and embeds exist in the software but are not evidence of adoption. Everything Buffalo Projects provides to an individual is free, and each person stays in control.",
   version: "4",
   site: "https://buffaloprojects.com",
   current_status: {

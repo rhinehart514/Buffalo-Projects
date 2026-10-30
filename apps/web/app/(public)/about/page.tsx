@@ -4,15 +4,28 @@ import Link from "next/link";
 import styles from "./About.module.css";
 
 import { serializeJsonLd } from "@/lib/jsonLd";
+import {
+  SITE_DISAMBIGUATION,
+  SITE_SAME_AS,
+  SITE_SUMMARY,
+} from "@/lib/siteIdentity";
 
 const SITE_URL = "https://buffaloprojects.com";
-const ABOUT_DESCRIPTION =
-  "Buffalo Projects is a free map of jobs, events and organizations in Buffalo and Western New York, with tools for people building projects here.";
+const ABOUT_DESCRIPTION = SITE_SUMMARY;
 
 export const metadata: Metadata = {
-  title: { absolute: "About Buffalo Projects: Free Tools for Buffalo & WNY" },
+  title: {
+    absolute: "About Buffalo Projects | Free Buffalo Jobs & Events Map",
+  },
   description: ABOUT_DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/about` },
+  openGraph: {
+    title: "About Buffalo Projects",
+    description: ABOUT_DESCRIPTION,
+    url: `${SITE_URL}/about`,
+    siteName: "Buffalo Projects",
+    type: "website",
+  },
 };
 
 export default function AboutPage() {
@@ -24,13 +37,10 @@ export default function AboutPage() {
     url: SITE_URL,
     logo: `${SITE_URL}/brand/buffalo-projects-rocket.svg`,
     founder: { "@type": "Person", name: "Jacob Rhinehart" },
-    sameAs: [
-      "https://x.com/buffaloprojects",
-      "https://www.linkedin.com/company/buffalo-projects/",
-    ],
+    sameAs: SITE_SAME_AS,
+    disambiguatingDescription: SITE_DISAMBIGUATION,
     areaServed: ["Buffalo, New York", "Western New York"],
-    description:
-      "Buffalo Projects exists to increase what people can make happen in Buffalo and Western New York. Its software connects public Jobs and Events, independently operated Spaces, Organizations, and owner-controlled project work. People stay in charge.",
+    description: `${SITE_SUMMARY} It also hosts free weekly startup cohorts and publishes open jobs data, a free jobs API and a monthly Buffalo jobs report.`,
   };
 
   return (
@@ -46,10 +56,12 @@ export default function AboutPage() {
             People should be able to build more in Buffalo.
           </h1>
           <p className={styles["introduction"]}>
-            Buffalo Projects exists to increase what people can make happen in
-            Buffalo and Western New York. We want to build technology that helps
-            people, small teams, and organizations take on work they couldn’t
-            reasonably attempt before.
+            Buffalo Projects is a free public map of jobs, events and
+            organizations in Buffalo and Western New York, updated daily from
+            the original sources. It exists to increase what people can make
+            happen here. We want to build technology that helps people, small
+            teams, and organizations take on work they couldn’t reasonably
+            attempt before.
           </p>
         </div>
         <div className={styles["principles"]}>

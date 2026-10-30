@@ -12,11 +12,11 @@ import "@/styles/buffalo-foundation.css";
 import "@/styles/component-foundation.css";
 import { franklin } from "@/fonts/franklin";
 import { inter } from "@/fonts/inter";
+import { SITE_SUMMARY } from "@/lib/siteIdentity";
 import { ANALYTICS_CONSENT_STORED_SCRIPT } from "@/services/analyticsConsent";
 import { BUFFALO_BRAND } from "@/tokens";
 
-const SITE_DESCRIPTION =
-  "Explore Buffalo and Western New York jobs, events, and cohorts for founders and project builders. Find local opportunities and people to build with.";
+const SITE_DESCRIPTION = SITE_SUMMARY;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://buffaloprojects.com"),

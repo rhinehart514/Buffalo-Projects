@@ -13,6 +13,7 @@ import { listPublicCohortProjections } from "@/cohorts/capabilities";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublicBuilderDirectory } from "@/composition/publicBuilderDirectory";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
+import { currentEventRecords } from "@/events/liveRecords";
 import { eventPath, getSearchIndexedEvents } from "@/events/publicIndex";
 import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { indexableEventListPages } from "@/events/topicPages";
@@ -81,8 +82,9 @@ const STATIC_ROUTES = [
 type StaticRoute = (typeof STATIC_ROUTES)[number];
 
 const STATIC_LAST_MODIFIED = new Map<StaticRoute, string>([
-  ["/", "2026-09-26"],
-  ["/events", "2026-09-26"],
+  // The map and events change with every refresh; their dates follow the data.
+  ["/", PUBLISHED_JOBS_SNAPSHOT.generatedAt],
+  ["/events", currentEventRecords().generatedAt],
   ["/jobs", ["2026-09-26", PUBLISHED_JOBS_SNAPSHOT.generatedAt].sort().at(-1)!],
   ["/new-this-week", FIRST_SEEN_LEDGER.updatedAt],
   ["/organizations", "2026-09-03"],

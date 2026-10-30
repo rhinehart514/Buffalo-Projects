@@ -71,7 +71,7 @@ export default function ConsentBanner({ className }: { className?: string }) {
       aria-label="Analytics consent banner"
     >
       <CardHeader className="mb-0 min-w-0 max-w-2xl gap-2">
-        <CardTitle as="h2" className="text-[14px] sm:text-base">
+        <CardTitle as="p" className="text-[14px] sm:text-base">
           Allow analytics cookies?
         </CardTitle>
         <CardDescription className="hidden sm:block">

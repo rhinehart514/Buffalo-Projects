@@ -1,3 +1,5 @@
+import { SITE_SAME_AS } from "./siteIdentity";
+
 /**
  * Serialize structured data for an inline JSON-LD script.
  *
@@ -42,10 +44,7 @@ export const BUFFALO_PROJECTS_ORGANIZATION = {
   "@id": "https://buffaloprojects.com/#organization",
   name: "Buffalo Projects",
   url: "https://buffaloprojects.com",
-  sameAs: [
-    "https://x.com/buffaloprojects",
-    "https://www.linkedin.com/company/buffalo-projects/",
-  ],
+  sameAs: SITE_SAME_AS,
 } as const;
 
 /** Where the published jobs and events indexes are collected. */

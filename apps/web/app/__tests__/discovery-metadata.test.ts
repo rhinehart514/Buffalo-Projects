@@ -341,7 +341,10 @@ describe("public discovery metadata", () => {
     ].join(" ");
 
     expect(machineText).toContain(
-      "Buffalo Projects is a public-benefit initiative that keeps releasing useful technology",
+      "Buffalo Projects is a free public map of jobs, events and organizations in Buffalo and Western New York",
+    );
+    expect(machineText).toContain(
+      "public-benefit initiative that keeps releasing useful technology",
     );
     expect(machineText).toContain("source-backed Organization");
     expect(machineText).toContain(

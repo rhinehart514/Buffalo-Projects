@@ -125,7 +125,8 @@ export function CardHeader({
 }
 
 interface CardTitleProps extends ComponentPropsWithoutRef<"h3"> {
-  as?: "h1" | "h2" | "h3" | "h4";
+  /** "p" keeps the look without adding a heading to the page outline. */
+  as?: "h1" | "h2" | "h3" | "h4" | "p";
 }
 
 export function CardTitle({
