@@ -8,6 +8,7 @@ import {
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { jobsQuestions, mapFaqPage } from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobBrowseLinks } from "@/queries/jobCollections";
@@ -79,9 +80,11 @@ const DATASET = {
   },
 };
 
+const QUESTIONS = jobsQuestions(jobsProjection);
+
 const JSON_LD = {
   "@context": "https://schema.org",
-  "@graph": [ITEM_LIST, DATASET],
+  "@graph": [ITEM_LIST, DATASET, mapFaqPage(QUESTIONS, `${SITE_URL}/jobs`)],
 };
 
 export default async function JobsMapPage() {
@@ -101,6 +104,7 @@ export default async function JobsMapPage() {
           { href: "/jobs/pay", label: "Pay by role" },
           ...listJobBrowseLinks(jobsProjection),
         ]}
+        questions={QUESTIONS}
       />
     </>
   );

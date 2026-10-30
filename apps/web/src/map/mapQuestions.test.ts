@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  eventsQuestions,
+  homeQuestions,
+  jobsQuestions,
+  mapFaqPage,
+} from "./mapQuestions";
+
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+
+const projection = getBuffaloNowProjection();
+const { jobs, events } = projection.data;
+
+describe("map questions", () => {
+  it("answers from the published index, not fixed copy", () => {
+    const [what] = homeQuestions(projection);
+    expect(what?.answer).toContain(jobs.length.toLocaleString("en-US"));
+    expect(what?.answer).toContain(events.length.toLocaleString("en-US"));
+
+    const pay = jobsQuestions(projection).find((entry) =>
+      entry.question.includes("pay"),
+    );
+    const withPay = jobs.filter((job) => job.postedPay).length;
+    expect(pay?.answer).toMatch(
+      new RegExp(`^${withPay.toLocaleString("en-US")} of `),
+    );
+  });
+
+  it("names the employers with the most openings", () => {
+    const counts = new Map<string, number>();
+    for (const job of jobs) {
+      counts.set(job.employer, (counts.get(job.employer) ?? 0) + 1);
+    }
+    const [top] = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+    const hiring = jobsQuestions(projection).find((entry) =>
+      entry.question.startsWith("Who is hiring"),
+    );
+    expect(hiring?.answer.startsWith(`${top![0]} (`)).toBe(true);
+  });
+
+  it("repeats the shown words in FAQPage structured data", () => {
+    const questions = eventsQuestions(projection);
+    const faq = mapFaqPage(questions, "https://buffaloprojects.com/events");
+    expect(faq["@type"]).toBe("FAQPage");
+    expect(faq.mainEntity.map((entry) => entry.name)).toEqual(
+      questions.map((entry) => entry.question),
+    );
+    expect(faq.mainEntity[0]?.acceptedAnswer.text).toBe(questions[0]?.answer);
+  });
+});

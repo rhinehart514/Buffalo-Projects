@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { homeQuestions, mapFaqPage } from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 const SITE_URL = "https://buffaloprojects.com";
 export const revalidate = 3600;
@@ -12,7 +14,7 @@ const TITLE = "Buffalo Projects | Startup Community, Jobs & Events";
 const DESCRIPTION =
   "Find Buffalo and Western New York jobs, startup events, and cohorts for founders and project builders. Explore local opportunities free, without an account.";
 
-const jsonLd = {
+const baseJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -102,6 +104,11 @@ export const metadata: Metadata = {
 };
 
 export default async function PublicMapLandingPage() {
+  const questions = homeQuestions(getBuffaloNowProjection());
+  const jsonLd = {
+    ...baseJsonLd,
+    "@graph": [...baseJsonLd["@graph"], mapFaqPage(questions, SITE_URL)],
+  };
   return (
     <>
       <script
@@ -110,6 +117,7 @@ export default async function PublicMapLandingPage() {
       />
       <PublicMapPage
         field={await getPublicMapFieldProjectionWithPublishedSpaces()}
+        questions={questions}
       />
     </>
   );

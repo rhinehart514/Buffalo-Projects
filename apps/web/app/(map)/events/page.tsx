@@ -11,6 +11,11 @@ import {
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import {
+  eventsQuestions,
+  mapFaqPage,
+  type MapQuestion,
+} from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { todayIso } from "@/time/buffaloDate";
@@ -44,7 +49,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-function itemListJsonLd() {
+function itemListJsonLd(questions: readonly MapQuestion[]) {
   const eventsProjection = getBuffaloNowProjection();
   const itemList = {
     "@type": "ItemList",
@@ -87,7 +92,10 @@ function itemListJsonLd() {
       contentUrl: `${SITE_URL}/events/calendar.ics`,
     },
   };
-  return { "@context": "https://schema.org", "@graph": [itemList, dataset] };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [itemList, dataset, mapFaqPage(questions, `${SITE_URL}/events`)],
+  };
 }
 
 /** This week first, then each topic that has upcoming events. */
@@ -102,18 +110,20 @@ function eventBrowseLinks() {
 
 export default async function EventsMapPage() {
   await syncLiveEvents();
+  const questions = eventsQuestions(getBuffaloNowProjection());
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(itemListJsonLd()),
+          __html: serializeJsonLd(itemListJsonLd(questions)),
         }}
       />
       <PublicMapPage
         field={await getPublicMapFieldProjectionWithPublishedSpaces()}
         browseLabel="Browse Buffalo events by topic"
         browseLinks={eventBrowseLinks()}
+        questions={questions}
       />
     </>
   );

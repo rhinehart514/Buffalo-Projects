@@ -29,6 +29,7 @@ import {
   type EventTimeScope,
 } from "./eventPresentation";
 import { MapNavigation } from "./MapNavigation";
+import type { MapQuestion } from "./mapQuestions";
 import { MapSearchResults } from "./MapSearchResults";
 import { OpeningNightCard } from "./OpeningNightCard";
 import { OpeningPreview } from "./OpeningPreview";
@@ -1004,6 +1005,7 @@ export function PublicMapShell({
   liveClock = false,
   browseLinks = [],
   browseLabel = "Browse",
+  questions = [],
 }: {
   field: PublicMapFieldProjection;
   nowIso?: string;
@@ -1011,6 +1013,8 @@ export function PublicMapShell({
   /** Crawlable links listed after the results, such as event topic pages. */
   browseLinks?: readonly { href: string; label: string }[];
   browseLabel?: string;
+  /** Answers the page's FAQPage structured data repeats word for word. */
+  questions?: readonly MapQuestion[];
 }) {
   const items = field.data.items;
   const pathname = usePathname();
@@ -2158,6 +2162,22 @@ export function PublicMapShell({
                         </Link>
                       ))}
                     </nav>
+                  ) : null}
+                  {questions.length > 0 ? (
+                    <section
+                      aria-labelledby="map-questions"
+                      className={styles["mapQuestions"]}
+                    >
+                      <h2 id="map-questions">Questions</h2>
+                      <dl>
+                        {questions.map((entry) => (
+                          <div key={entry.question}>
+                            <dt>{entry.question}</dt>
+                            <dd>{entry.answer}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </section>
                   ) : null}
                   <nav
                     aria-label="About Buffalo Projects"
