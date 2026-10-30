@@ -76,7 +76,7 @@ export function collectionAnswers(
             `${range.period === "hour" ? "Hourly roles" : "Salaried roles"} post ${formatPayRange(range)}`,
         )
         .join(
-          "; ",
+          ". ",
         )}. Pay shown is the employer's own posted range, never an estimate.`,
     });
   }
