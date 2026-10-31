@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { buildLocalSearchIntent } from "@/map/publicSearch";
 import { createPublicNetworkMcpServer } from "./publicNetwork";
@@ -130,6 +130,33 @@ describe("/mcp", () => {
     expect(JSON.stringify(body.result.structuredContent)).not.toMatch(
       /firebase|uid|apiKeyHash|token/i,
     );
+  });
+
+  it("logs the tool name without its arguments", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    try {
+      await post(
+        mcpRequest({
+          jsonrpc: "2.0",
+          id: 4,
+          method: "tools/call",
+          params: {
+            name: "find_what_matters",
+            arguments: { request: "private words", kinds: ["job"], limit: 1 },
+          },
+        }),
+      );
+      const lines = info.mock.calls.filter(([prefix]) => prefix === "[mcp-usage]");
+      expect(lines).toHaveLength(1);
+      expect(JSON.parse(String(lines[0]?.[1]))).toMatchObject({
+        endpoint: "/mcp",
+        method: "tools/call",
+        tool: "find_what_matters",
+      });
+      expect(String(lines[0]?.[1])).not.toContain("private words");
+    } finally {
+      info.mockRestore();
+    }
   });
 
   it("rejects unsupported transport methods", async () => {

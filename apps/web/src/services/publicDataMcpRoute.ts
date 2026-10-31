@@ -9,6 +9,7 @@ import {
 } from "../../app/mcp/requestSecurity";
 
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
+import { logMcpUsage } from "@/lib/mcpUsage";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   reserveDiscoveryOrgQuery,
@@ -168,6 +169,7 @@ export function createPublicDataMcpRoute(
     const [identity, envelope] = await Promise.all([
       optionalOrganizationIdentity(request, dependencies.verifyOrganization),
       requestEnvelope(request),
+      logMcpUsage(request, options.path),
     ]);
     if (identity === "invalid") {
       return jsonRpcError(envelope.id, -32001, "Invalid organization key", 401);

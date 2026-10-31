@@ -10,6 +10,7 @@ import {
 
 import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
+import { logMcpUsage } from "@/lib/mcpUsage";
 
 const RESPONSE_HEADERS = {
   "Cache-Control": "private, no-store",
@@ -50,6 +51,7 @@ export async function handlePublicMcpRequest(
       return rateLimit.response ?? failure(429, "Rate limit exceeded");
     }
     admitted = await boundedPublicMcpRequest(request);
+    await logMcpUsage(admitted, "/mcp");
   } catch (error) {
     return error instanceof PublicMcpRequestError
       ? failure(error.status, error.message)
