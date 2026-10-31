@@ -2,6 +2,8 @@ import "server-only";
 
 import { revalidateTag, unstable_cache } from "next/cache";
 
+import { createSharedLoads } from "./sharedLoad";
+
 /**
  * Shared public read model for Organizations, Spaces, and published Cohort
  * sessions. Each entry caches committed source records only; publication
@@ -18,7 +20,10 @@ export type PublicReadModelPart = keyof typeof PUBLIC_READ_MODEL_TAGS;
 /** Safety net when a write path misses invalidation. */
 const PUBLIC_READ_MODEL_REVALIDATE_SECONDS = 300;
 
-const inflight = new Map<PublicReadModelPart, Promise<unknown>>();
+/** How long concurrent cold reads in one instance share a single load. */
+const INFLIGHT_SHARE_MS = 10_000;
+
+const sharedLoad = createSharedLoads<PublicReadModelPart>(INFLIGHT_SHARE_MS);
 
 function isMissingCacheContext(error: Error): boolean {
   return /incrementalCache missing|static generation store missing/u.test(
@@ -35,22 +40,13 @@ export async function cachedPublicRead<T>(
   load: () => Promise<T>,
 ): Promise<T> {
   const tag = PUBLIC_READ_MODEL_TAGS[part];
-  // SAFETY: each part has exactly one loader shape, so the in-flight promise
-  // for a part always resolves to that part's snapshot type.
-  let read = inflight.get(part) as Promise<T> | undefined;
-  if (!read) {
-    // Concurrent cold reads in one instance share a single Firestore load.
-    read = unstable_cache(load, [tag, "v1"], {
+  // Concurrent cold reads in one instance share a single Firestore load.
+  const read = sharedLoad(part, () =>
+    unstable_cache(load, [tag, "v1"], {
       tags: [tag],
       revalidate: PUBLIC_READ_MODEL_REVALIDATE_SECONDS,
-    })();
-    inflight.set(part, read);
-    const settled = read;
-    void settled.then(
-      () => inflight.delete(part),
-      () => inflight.delete(part),
-    );
-  }
+    })(),
+  );
   try {
     return await read;
   } catch (error) {

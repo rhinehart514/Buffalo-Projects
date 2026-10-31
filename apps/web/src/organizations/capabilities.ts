@@ -75,10 +75,22 @@ export class OrganizationCapabilityError extends Error {
       | "repository_error",
     message: string,
     readonly details?: OrganizationCapabilityErrorDetails,
+    options?: ErrorOptions,
   ) {
-    super(message);
+    super(message, options);
     this.name = "OrganizationCapabilityError";
   }
+}
+
+/**
+ * Carry a failed read's own error as the `cause`, so the server log names the
+ * Firestore failure instead of only "failed".
+ */
+function readFailureOptions(read: {
+  readonly status: "failed" | "timed-out";
+  readonly error?: unknown;
+}): ErrorOptions | undefined {
+  return read.status === "failed" ? { cause: read.error } : undefined;
 }
 
 export interface OrganizationMutationResult {
@@ -391,6 +403,7 @@ async function boundedPersistedOrganizationProjection(
         organizationId: organization.id,
         cause: projected.status,
       },
+      readFailureOptions(projected),
     );
   }
   return projected.value;
@@ -422,6 +435,7 @@ export async function listPublicOrganizationProjections(
       "repository_error",
       "Public Organizations could not be read",
       { cause: recordsRead.status },
+      readFailureOptions(recordsRead),
     );
   }
 
@@ -439,6 +453,7 @@ export async function listPublicOrganizationProjections(
       "repository_error",
       "Organization identity resolutions could not be read",
       { cause: resolutionsRead.status },
+      readFailureOptions(resolutionsRead),
     );
   }
   const resolutions = resolutionsRead.value;
@@ -953,6 +968,7 @@ export async function findPublicOrganization(
         organizationId: identifier,
         cause: persisted.status,
       },
+      readFailureOptions(persisted),
     );
   }
   if (persisted.value) {
@@ -968,6 +984,7 @@ export async function findPublicOrganization(
           organizationId: persisted.value.id,
           cause: projected.status,
         },
+        readFailureOptions(projected),
       );
     }
     if (!projected.value.ok) {

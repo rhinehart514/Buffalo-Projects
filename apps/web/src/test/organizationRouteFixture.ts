@@ -6,28 +6,43 @@ import {
   organizationRecordFixture,
   ORGANIZATION_ACTOR,
 } from "@/organizations/testFixtures";
-import { adminAuth, adminDb } from "@/services/firebaseAdmin";
+import {
+  adminAuth,
+  adminDb,
+  adminPublicReadDb,
+} from "@/services/firebaseAdmin";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
-/** Bind route defaults to the supplied test database; preserve lazy service descriptors. */
+/**
+ * Bind route defaults to the supplied test database; preserve lazy service
+ * descriptors. Public reads use their own handle on the same database, so it
+ * is bound too.
+ */
 export function bindOrganizationRouteDatabase(db: Firestore) {
   const bindings = [
     ["collection", db.collection.bind(db)],
     ["runTransaction", db.runTransaction.bind(db)],
   ] as const;
-  const descriptors = bindings.map(
-    ([key]) => [key, Object.getOwnPropertyDescriptor(adminDb, key)] as const,
-  );
-  for (const [key, value] of bindings) {
-    Object.defineProperty(adminDb, key, { configurable: true, value });
-  }
-  return () => {
-    for (const [key, descriptor] of descriptors) {
-      if (descriptor) {
-        Object.defineProperty(adminDb, key, descriptor);
-      } else {
-        Reflect.deleteProperty(adminDb, key);
+  const restores = [adminDb, adminPublicReadDb].map((service) => {
+    const descriptors = bindings.map(
+      ([key]) => [key, Object.getOwnPropertyDescriptor(service, key)] as const,
+    );
+    for (const [key, value] of bindings) {
+      Object.defineProperty(service, key, { configurable: true, value });
+    }
+    return () => {
+      for (const [key, descriptor] of descriptors) {
+        if (descriptor) {
+          Object.defineProperty(service, key, descriptor);
+        } else {
+          Reflect.deleteProperty(service, key);
+        }
       }
+    };
+  });
+  return () => {
+    for (const restore of restores) {
+      restore();
     }
   };
 }

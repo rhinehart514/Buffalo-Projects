@@ -74,7 +74,11 @@ describe("Organization public capability", () => {
         unavailableRepository,
         { generatedAt: "2026-09-02T12:00:00.000Z" },
       ),
-    ).rejects.toMatchObject({ code: "repository_error" });
+    ).rejects.toMatchObject({
+      code: "repository_error",
+      details: { cause: "failed" },
+      cause: new Error("Firestore unavailable"),
+    });
   });
 
   it("surfaces a canonical read timeout instead of bypassing publication state", async () => {

@@ -13,6 +13,7 @@ import {
 } from "./repository";
 
 import { cachedPublicRead } from "@/lib/publicReadCache";
+import { adminPublicReadDb } from "@/services/firebaseAdmin";
 
 /**
  * Committed Organization records, identity resolutions, and source
@@ -137,7 +138,9 @@ export function organizationSnapshotReads(
  * built, each read falls back to the direct Firestore repository.
  */
 export function createPublicOrganizationRepository(
-  direct: OrganizationRepository = createOrganizationRepository(),
+  direct: OrganizationRepository = createOrganizationRepository(
+    adminPublicReadDb,
+  ),
 ): PublicOrganizationReads {
   let snapshotRead: Promise<PublicOrganizationReads | null> | undefined;
   const snapshot = () =>

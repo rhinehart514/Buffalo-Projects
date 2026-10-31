@@ -174,4 +174,33 @@ describe("credential-free Firebase Admin imports", () => {
     expect(initializeAppMock).toHaveBeenCalledOnce();
     expect(getFirestoreMock).toHaveBeenCalledWith(defaultApp);
   });
+
+  it("keeps the default Firestore on gRPC so error codes stay gRPC codes", async () => {
+    getAppsMock.mockReturnValue([defaultApp]);
+    const { adminDb } = await import("../firebaseAdmin");
+    adminDb.collection("builders");
+    expect(dbService.settings).toHaveBeenCalledWith({
+      ignoreUndefinedProperties: true,
+      preferRest: false,
+    });
+  });
+
+  it("serves public reads from a separate app over REST", async () => {
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_EMULATOR", "1");
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID", "demo-public-reads");
+    const publicReadsApp = { name: "public-reads" };
+    getAppsMock.mockReturnValue([defaultApp]);
+    initializeAppMock.mockReturnValue(publicReadsApp);
+    const { adminPublicReadDb } = await import("../firebaseAdmin");
+    adminPublicReadDb.collection("organizations");
+    expect(initializeAppMock).toHaveBeenCalledWith(
+      expect.objectContaining({ projectId: "demo-public-reads" }),
+      "public-reads",
+    );
+    expect(getFirestoreMock).toHaveBeenCalledWith(publicReadsApp);
+    expect(dbService.settings).toHaveBeenCalledWith({
+      ignoreUndefinedProperties: true,
+      preferRest: true,
+    });
+  });
 });
