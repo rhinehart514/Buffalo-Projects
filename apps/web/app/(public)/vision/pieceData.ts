@@ -3,7 +3,10 @@ import "server-only";
 import type { BuildSeasonLive } from "./liveData";
 import type { Piece } from "./Pieces";
 
-import { BUILD_SEASON_PIECE_TITLES } from "@/buildSeason/pieces";
+import {
+  BUILD_SEASON_PIECE_STAGES,
+  BUILD_SEASON_PIECE_TITLES,
+} from "@/buildSeason/pieces";
 import { PUBLISHED_REPORTS } from "@/reports/published";
 
 const count = new Intl.NumberFormat("en-US");
@@ -66,7 +69,7 @@ export function buildSeasonPieces(live: BuildSeasonLive): Piece[] {
   const pieces: Omit<Piece, "title">[] = [
     {
       id: "jobs",
-      stage: "live",
+      stage: BUILD_SEASON_PIECE_STAGES.jobs,
       stageLabel: "Live · growing",
       files: [
         { name: `${jobs} open jobs`, meta: "Updated every morning" },
@@ -79,7 +82,7 @@ export function buildSeasonPieces(live: BuildSeasonLive): Piece[] {
     },
     {
       id: "reports",
-      stage: "live",
+      stage: BUILD_SEASON_PIECE_STAGES.reports,
       stageLabel: "Every month",
       files: [
         ...editions.map((edition) => ({
@@ -93,7 +96,7 @@ export function buildSeasonPieces(live: BuildSeasonLive): Piece[] {
     },
     {
       id: "profile",
-      stage: "testing",
+      stage: BUILD_SEASON_PIECE_STAGES.profile,
       stageLabel: "Testing this winter",
       files: [
         { name: "What you shipped", meta: "Projects, with proof" },
@@ -104,7 +107,7 @@ export function buildSeasonPieces(live: BuildSeasonLive): Piece[] {
     },
     {
       id: "projects",
-      stage: "later",
+      stage: BUILD_SEASON_PIECE_STAGES.projects,
       stageLabel: "Later",
       files: [
         { name: "From WNY organizations", meta: "Real work" },
@@ -115,7 +118,7 @@ export function buildSeasonPieces(live: BuildSeasonLive): Piece[] {
     },
     {
       id: "events",
-      stage: "later",
+      stage: BUILD_SEASON_PIECE_STAGES.events,
       stageLabel: "Later",
       files: [
         { name: "See who’s going", meta: "Before you go" },
@@ -126,7 +129,7 @@ export function buildSeasonPieces(live: BuildSeasonLive): Piece[] {
     },
     {
       id: "home",
-      stage: "later",
+      stage: BUILD_SEASON_PIECE_STAGES.home,
       stageLabel: "Later",
       files: [
         { name: "Talk", meta: "With people building here" },

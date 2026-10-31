@@ -30,6 +30,19 @@ export const BUILD_SEASON_PIECE_TITLES: Record<BuildSeasonPieceId, string> = {
   home: "A home for builders",
 };
 
+/** Where each piece stands, as its folder and the agent tool say it. */
+export const BUILD_SEASON_PIECE_STAGES: Record<
+  BuildSeasonPieceId,
+  BuildSeasonStage
+> = {
+  jobs: "live",
+  reports: "live",
+  profile: "testing",
+  projects: "later",
+  events: "later",
+  home: "later",
+};
+
 /** Pieces where an organization, not just a person, can raise its hand. */
 export const BUILD_SEASON_ORG_ASKS: Partial<
   Record<BuildSeasonPieceId, string>

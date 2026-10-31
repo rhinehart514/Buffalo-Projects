@@ -1,6 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import {
+  registerVisionMcpTool,
+  VISION_MCP_INSTRUCTION,
+} from "@/buildSeason/mcp";
 import { EventFeedSchema, EVENT_FEEDS } from "@/events/feeds";
 import { getEventsSnapshot } from "@/events/publicIndex";
 import {
@@ -168,10 +172,12 @@ export function createEventsMcpServer(
         "Every event matches the JSON Schema at https://buffaloprojects.com/schemas/event.json.",
         "Present the organizer, date wording (dateOrCadence), checkedAt, and sourceUrl with every recommendation, and send people to the organizer to confirm details or register.",
         "Never imply that Buffalo Projects runs, endorses, or confirmed an event, or registered anyone.",
+        VISION_MCP_INSTRUCTION,
       ].join("\n"),
     },
   );
   registerEventsMcpTools(server, options);
+  registerVisionMcpTool(server, { today: options.today });
   return server;
 }
 
@@ -283,5 +289,4 @@ export function registerEventsMcpTools(
         }),
       ),
   );
-
 }

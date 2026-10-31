@@ -2,6 +2,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import {
+  registerVisionMcpTool,
+  VISION_MCP_INSTRUCTION,
+} from "@/buildSeason/mcp";
+import {
   PublicCompensationSchema,
   PublicJobSchema,
   PublicJobSourceSchema,
@@ -519,11 +523,13 @@ export function createJobsMcpServer(
               "When a listing is closed or shows the wrong pay, location, or date compared with its posting, call report_job_issue with the job id. Describe the listing, never the job seeker.",
             ]
           : []),
+        VISION_MCP_INSTRUCTION,
       ].join("\n"),
     },
   );
 
   registerJobsMcpTools(server, options);
+  registerVisionMcpTool(server);
   return server;
 }
 

@@ -2,7 +2,7 @@
 
 Find Buffalo and Western New York jobs and upcoming events. The bundled Buffalo seeker skill helps a person or adviser compare public opportunities, then follow the original application or organizer link. Public discovery requires no Buffalo account or payment. ChatGPT access and third-party event admission follow their own requirements.
 
-This is a prepared local package, not a directory listing or proof of deployed UI. The canonical remote endpoint is `https://buffaloprojects.com/mcp`. The source integration preserves the original twenty public tools and standalone Jobs/Events aliases, adding one read-only `show_buffalo_opportunities` tool to combined `/mcp` (twenty-one baseline tools; twenty-three with optional intelligence enabled). Check the connected server's actual tools before expecting the renderer. Deploying server changes, publishing a plugin, or changing domain verification requires separate owner authorization.
+This is a prepared local package, not a directory listing or proof of deployed UI. The canonical remote endpoint is `https://buffaloprojects.com/mcp`. The source integration preserves the original twenty public tools and standalone Jobs/Events aliases, adding one read-only `show_buffalo_opportunities` tool to combined `/mcp` (twenty-one baseline tools; twenty-three with optional intelligence enabled). The read-only `get_buffalo_projects_vision` tool is now also on `/mcp` and both aliases, making twenty-two baseline tools on `/mcp` (twenty-four with intelligence). Check the connected server's actual tools before expecting the renderer. Deploying server changes, publishing a plugin, or changing domain verification requires separate owner authorization.
 
 ## Build and inspect
 
