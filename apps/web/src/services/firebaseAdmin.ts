@@ -3,6 +3,7 @@ import {
   getApps,
   initializeApp,
   type App,
+  type AppOptions,
   type ServiceAccount,
 } from "firebase-admin/app";
 import { getAuth, type Auth } from "firebase-admin/auth";
@@ -51,18 +52,13 @@ type AdminServices = {
 
 // Get the Firestore instance with `ignoreUndefinedProperties` so optional
 // fields left `undefined` (e.g. an unlinked work entry's projectId) are dropped
-// rather than throwing "Cannot use undefined as a Firestore value".
-// `preferRest` sends each call as its own HTTP request instead of holding a
-// gRPC channel open: a Vercel function that was frozen mid-call woke with a
-// dead channel, and Organization reads failed or reported "DEADLINE_EXCEEDED
-// after 441s" on the first request after the thaw. Only listeners need gRPC,
-// and the server uses none. settings() may only be applied once, before first
-// use — on re-init (HMR / repeated import) the instance is already configured,
-// so swallow that error.
-function firestoreWithSettings(app: App): Firestore {
+// rather than throwing "Cannot use undefined as a Firestore value". settings()
+// may only be applied once, before first use — on re-init (HMR / repeated
+// import) the instance is already configured, so swallow that error.
+function firestoreWithSettings(app: App, preferRest = false): Firestore {
   const db = getFirestore(app);
   try {
-    db.settings({ ignoreUndefinedProperties: true, preferRest: true });
+    db.settings({ ignoreUndefinedProperties: true, preferRest });
   } catch {
     // Already configured / already used — safe to ignore.
   }
@@ -70,34 +66,22 @@ function firestoreWithSettings(app: App): Firestore {
 }
 
 const DEFAULT_APP_NAME = "[DEFAULT]";
+const PUBLIC_READS_APP_NAME = "public-reads";
 
 function services(app: App): AdminServices {
   return { auth: getAuth(app), db: firestoreWithSettings(app) };
 }
 
-/**
- * Services take the App handle explicitly. Production revalidations and
- * after() callbacks threw "The default Firebase app does not exist" from
- * no-argument getAuth()/getFirestore() lookups; holding the handle we found
- * or created removes that second registry lookup.
- */
-function initAdmin(): AdminServices {
-  const existing = getApps().find((app) => app.name === DEFAULT_APP_NAME);
-  if (existing) {
-    return services(existing);
-  }
-
+function appOptions(): AppOptions {
   const storageBucket =
     process.env["NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET"]?.trim() || undefined;
 
   if (isFirebaseEmulatorEnabled) {
-    return services(
-      initializeApp({
-        projectId:
-          process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ?? "demo-buffalo",
-        storageBucket,
-      }),
-    );
+    return {
+      projectId:
+        process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ?? "demo-buffalo",
+      storageBucket,
+    };
   }
 
   const base64 = process.env["FIREBASE_SERVICE_ACCOUNT_BASE64"];
@@ -109,12 +93,44 @@ function initAdmin(): AdminServices {
     Buffer.from(base64, "base64").toString("utf-8"),
   ) as ServiceAccount;
 
-  return services(
-    initializeApp({ credential: cert(serviceAccount), storageBucket }),
+  return { credential: cert(serviceAccount), storageBucket };
+}
+
+function namedApp(name: string): App {
+  return (
+    getApps().find((app) => app.name === name) ??
+    (name === DEFAULT_APP_NAME
+      ? initializeApp(appOptions())
+      : initializeApp(appOptions(), name))
   );
 }
 
+/**
+ * Services take the App handle explicitly. Production revalidations and
+ * after() callbacks threw "The default Firebase app does not exist" from
+ * no-argument getAuth()/getFirestore() lookups; holding the handle we found
+ * or created removes that second registry lookup.
+ */
+function initAdmin(): AdminServices {
+  return services(namedApp(DEFAULT_APP_NAME));
+}
+
+/**
+ * Public read models (Organizations) read over REST: each call is its own
+ * HTTP request, so there is no gRPC channel to go stale while Vercel has the
+ * function frozen. Organization pages failed for minutes after a thaw, and a
+ * snapshot read reported "DEADLINE_EXCEEDED after 441s". It is its own App
+ * because REST reports errors by HTTP status (FAILED_PRECONDITION arrives as
+ * 3, ALREADY_EXISTS as 10), and code that branches on gRPC codes, like the
+ * ship log's missing-index fallback or create() conflicts, stays on adminDb.
+ * Callers here treat every failure alike.
+ */
+function initPublicReadDb(): Firestore {
+  return firestoreWithSettings(namedApp(PUBLIC_READS_APP_NAME), true);
+}
+
 let admin: AdminServices | undefined;
+let publicReadDb: Firestore | undefined;
 
 function getAdmin(): AdminServices {
   return (admin ??= initAdmin());
@@ -147,3 +163,6 @@ function createLazyService<T extends object>(resolve: () => T): T {
 
 export const adminAuth = createLazyService<Auth>(() => getAdmin().auth);
 export const adminDb = createLazyService<Firestore>(() => getAdmin().db);
+export const adminPublicReadDb = createLazyService<Firestore>(
+  () => (publicReadDb ??= initPublicReadDb()),
+);
