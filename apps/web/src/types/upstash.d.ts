@@ -26,6 +26,13 @@ declare module "@upstash/ratelimit" {
 
 declare module "@upstash/redis" {
   export class Redis {
-    constructor(config: { url: string; token: string });
+    constructor(config: {
+      url: string;
+      token: string;
+      // The real SDK retries 5 times by default; false disables retries.
+      retry?:
+        | false
+        | { retries?: number; backoff?: (retryCount: number) => number };
+    });
   }
 }

@@ -4,6 +4,13 @@ import { NextResponse } from "next/server";
 
 import { ipBucket } from "./ipBucket";
 import { PUBLIC_SEARCH_AI_DAILY_LIMIT } from "./publicSearchPolicy";
+import {
+  isRedisCoolingDown,
+  recordRedisFailure,
+  recordRedisSuccess,
+  REDIS_OUTAGE_WARNING,
+  UPSTASH_REQUEST_RETRY,
+} from "./redisOutage";
 
 import { getRateLimitConfig } from "@/utils/env";
 import { logger } from "@/utils/logger";
@@ -250,7 +257,11 @@ function getRedis(): Redis | null {
     cachedRedis = null;
     return null;
   }
-  cachedRedis = new Redis({ url: cfg.redisUrl, token: cfg.redisToken });
+  cachedRedis = new Redis({
+    url: cfg.redisUrl,
+    token: cfg.redisToken,
+    retry: UPSTASH_REQUEST_RETRY,
+  });
   return cachedRedis;
 }
 
@@ -442,16 +453,15 @@ export async function checkRateLimit(
       }
       return localFallback(cls, identifier);
     }
-    return {
-      allowed: true,
-      limit: cfg.limit,
-      remaining: cfg.limit,
-      resetEpochMs: Date.now() + cfg.windowSeconds * 1000,
-      retryAfterSeconds: 0,
-    };
+    return openOutcome(cfg);
+  }
+  // A recent failure means Redis is down; skip the slow round trip.
+  if (isRedisCoolingDown()) {
+    return redisUnavailableOutcome(cls, identifier, cfg);
   }
   try {
     const result = await limiter.limit(identifier);
+    recordRedisSuccess();
     return {
       allowed: result.success,
       limit: result.limit,
@@ -463,22 +473,35 @@ export async function checkRateLimit(
       ),
     };
   } catch (err) {
-    if (!FAIL_OPEN_CLASSES.has(cls)) {
-      console.warn(
-        `${FALLBACK_WARNING} ${cls} errored; using local budget`,
-        err,
-      );
-      return localFallback(cls, identifier);
+    if (recordRedisFailure()) {
+      console.warn(REDIS_OUTAGE_WARNING, err);
     }
-    console.warn(`${FALLBACK_WARNING} ${cls} errored; allowing read`, err);
-    return {
-      allowed: true,
-      limit: cfg.limit,
-      remaining: cfg.limit,
-      resetEpochMs: Date.now() + cfg.windowSeconds * 1000,
-      retryAfterSeconds: 0,
-    };
+    return redisUnavailableOutcome(cls, identifier, cfg);
   }
+}
+
+function openOutcome(cfg: ClassConfig): RateLimitOutcome {
+  return {
+    allowed: true,
+    limit: cfg.limit,
+    remaining: cfg.limit,
+    resetEpochMs: Date.now() + cfg.windowSeconds * 1000,
+    retryAfterSeconds: 0,
+  };
+}
+
+/**
+ * Redis is configured but failing: plain reads stay open (the middleware
+ * limiter still bounds them); everything else uses the process-local budget.
+ */
+function redisUnavailableOutcome(
+  cls: RateLimitClass,
+  identifier: string,
+  cfg: ClassConfig,
+): RateLimitOutcome {
+  return FAIL_OPEN_CLASSES.has(cls)
+    ? openOutcome(cfg)
+    : localFallback(cls, identifier);
 }
 
 /**

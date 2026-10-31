@@ -2,6 +2,13 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
 import { ipBucket } from "@/lib/ipBucket";
+import {
+  isRedisCoolingDown,
+  recordRedisFailure,
+  recordRedisSuccess,
+  REDIS_OUTAGE_WARNING,
+  UPSTASH_REQUEST_RETRY,
+} from "@/lib/redisOutage";
 import { getRateLimitConfig } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -84,6 +91,7 @@ const createLimiter = (): Ratelimit | null => {
     redis: new Redis({
       url: rateLimitConfig.redisUrl,
       token: rateLimitConfig.redisToken,
+      retry: UPSTASH_REQUEST_RETRY,
     }),
     limiter: Ratelimit.slidingWindow(
       rateLimitConfig.limit,
@@ -201,11 +209,20 @@ export const enforceApiRateLimit = async (
     const key = identifier ?? getClientIdentifier(request);
     const scopedKey = getScopedRateLimitKey(request, key);
     const limiter = getLimiter();
-    if (!limiter) {
+    if (!limiter || isRedisCoolingDown()) {
       return enforceMemoryLimit(scopedKey);
     }
 
-    const result = await limiter.limit(scopedKey);
+    let result: Awaited<ReturnType<Ratelimit["limit"]>>;
+    try {
+      result = await limiter.limit(scopedKey);
+    } catch (error) {
+      if (recordRedisFailure()) {
+        console.warn(REDIS_OUTAGE_WARNING, error);
+      }
+      return enforceMemoryLimit(scopedKey);
+    }
+    recordRedisSuccess();
 
     if (result.success) {
       return {
