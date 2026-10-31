@@ -18,7 +18,17 @@ test("parseUsageLines keeps only usage messages", () => {
   const events = parseUsageLines(jsonl);
   assert.equal(events.length, 1);
   assert.equal(events[0].caller, "a");
-  assert.equal(events[0].timestamp, "2026-11-01T00:00:00Z");
+  assert.equal(events[0].timestamp, "2026-11-01T00:00:00.000Z");
+});
+
+test("parseUsageLines reads the older flat CLI format", () => {
+  const flat = JSON.stringify({
+    timestamp: Date.parse("2026-11-01T00:00:00Z"),
+    message: `[mcp-usage] ${JSON.stringify({ ...base, method: "tools/list", caller: "b" })}`,
+  });
+  const [event] = parseUsageLines(flat);
+  assert.equal(event.caller, "b");
+  assert.equal(event.timestamp, "2026-11-01T00:00:00.000Z");
 });
 
 test("summarize separates the self-check caller from everyone else", () => {

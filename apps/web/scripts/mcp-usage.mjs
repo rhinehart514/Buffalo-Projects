@@ -23,7 +23,9 @@ import { fileURLToPath } from "node:url";
 export const PREFIX = "[mcp-usage]";
 export const SELF_CHECK_CLIENT = "buffalo-usage-selfcheck";
 const SELF_FILE = join(homedir(), ".buffalo-projects", "mcp-self-callers.json");
-const PROJECT = "buffaloprojects";
+// The linked project at the repo root; scope is explicit because the CLI's
+// default team can differ (the repo-pinned CLI defaults to another team).
+const LINK = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", ".vercel", "project.json");
 const SITE = "https://buffaloprojects.com";
 
 /** `[mcp-usage] {...}` messages from `vercel logs --json` lines. */
@@ -36,12 +38,14 @@ export function parseUsageLines(jsonl) {
     } catch {
       return [];
     }
-    const message = row?.type === "log" ? String(row.data?.message ?? "") : "";
+    // Newer CLIs wrap records as {type: "log", data}; older ones print them flat.
+    const record = row?.type === "log" ? row.data : row;
+    const message = String(record?.message ?? "");
     const start = message.indexOf(PREFIX);
     if (start === -1) return [];
     try {
       const event = JSON.parse(message.slice(start + PREFIX.length).trim());
-      return [{ ...event, timestamp: row.data.timestamp }];
+      return [{ ...event, timestamp: new Date(record.timestamp).toISOString() }];
     } catch {
       return [];
     }
@@ -133,13 +137,14 @@ function vercel(args) {
 }
 
 function fetchUsageLogs(since) {
+  const { projectId, orgId } = JSON.parse(readFileSync(LINK, "utf8"));
   let out = "";
   let next = null;
   for (let page = 0; page < 20; page += 1) {
     const args = next
-      ? ["logs", "--next", next, "--json"]
-      : ["logs", "--project", PROJECT, "--environment", "production", "--since", since,
-         "-n", "10000", "-q", `"${PREFIX}"`, "--json"];
+      ? ["logs", "--scope", orgId, "--next", next, "--json"]
+      : ["logs", "--scope", orgId, "--project", projectId, "--environment", "production", "--since", since,
+         "-n", "10000", "-q", "mcp-usage", "--json"];
     const chunk = vercel(args);
     out += chunk;
     const summary = chunk.trim().split("\n").map((l) => {
