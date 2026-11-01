@@ -4,6 +4,7 @@ import Link from "next/link";
 import styles from "./About.module.css";
 
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   SITE_DISAMBIGUATION,
   SITE_FOUNDING_YEAR,
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
   description: ABOUT_DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/about` },
   openGraph: {
+    images: [SITE_SHARE_IMAGE],
     title: "About Buffalo Projects",
     description: ABOUT_DESCRIPTION,
     url: `${SITE_URL}/about`,

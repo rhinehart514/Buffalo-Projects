@@ -421,9 +421,8 @@ export function CohortInterestForm({
       <div className={compact ? "grid gap-3" : "grid gap-4 sm:grid-cols-2"}>
         {!compact ? (
           <Field.Root>
-            <Field.Label htmlFor="cohort-name">Name (optional)</Field.Label>
+            <Field.Label>Name (optional)</Field.Label>
             <Input
-              id="cohort-name"
               name="name"
               autoComplete="name"
               maxLength={100}
@@ -434,9 +433,8 @@ export function CohortInterestForm({
           </Field.Root>
         ) : null}
         <Field.Root>
-          <Field.Label htmlFor="cohort-email">Email</Field.Label>
+          <Field.Label>Email</Field.Label>
           <Input
-            id="cohort-email"
             name="email"
             type="email"
             required

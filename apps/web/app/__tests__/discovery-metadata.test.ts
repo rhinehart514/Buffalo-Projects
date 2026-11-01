@@ -67,7 +67,7 @@ describe("public discovery metadata", () => {
     ).toBe(false);
     expect(
       entries.find((entry) => entry.url.endsWith("/open-cohort"))?.lastModified,
-    ).toBe("2026-09-26");
+    ).toBe("2026-10-14");
     expect(
       entries.some((entry) => entry.url.endsWith("/jobs/hiring-beta")),
     ).toBe(false);

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
@@ -5,6 +6,10 @@ import { AuthProviders } from "../auth-providers";
 
 import { AuthNavActions } from "@/components/auth/AuthNavActions";
 import { BuffaloProjectsMark } from "@/components/public/BuffaloProjectsMark";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 const focusRing =
   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
