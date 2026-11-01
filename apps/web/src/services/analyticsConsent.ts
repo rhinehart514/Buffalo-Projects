@@ -1,10 +1,30 @@
 export const ANALYTICS_CONSENT_KEY = "buffalo-analytics-consent";
+export const ANALYTICS_CONSENT_CHANGED_EVENT =
+  "buffalo-analytics-consent-changed";
 
 export type AnalyticsConsentState = "granted" | "denied" | "unset";
+let storageFallback: AnalyticsConsentState | null = null;
+
+/** A denied choice still applies in this tab when browser storage is blocked. */
+export function storeAnalyticsConsent(choice: "granted" | "denied"): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  storageFallback = choice;
+  try {
+    localStorage.setItem(ANALYTICS_CONSENT_KEY, choice);
+    storageFallback = null;
+  } catch {
+    // The in-memory choice continues to protect all first-party callers.
+  }
+}
 
 export function getStoredAnalyticsConsent(): AnalyticsConsentState {
   if (typeof window === "undefined") {
     return "unset";
+  }
+  if (storageFallback !== null) {
+    return storageFallback;
   }
 
   try {

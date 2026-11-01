@@ -44,16 +44,17 @@ describe("Firebase client analytics initialization", () => {
     expect(analyticsMocks.getAnalytics).not.toHaveBeenCalled();
   });
 
-  it("starts Firebase Analytics only after explicit consent", async () => {
+  it("leaves analytics to the shared consent owner even after consent", async () => {
     process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"] = "true";
     localStorage.setItem("buffalo-analytics-consent", "granted");
 
-    await import("../firebase");
-    await vi.waitFor(() => {
-      expect(analyticsMocks.getAnalytics).toHaveBeenCalledOnce();
-    });
+    const firebase = await import("../firebase");
 
-    expect(analyticsMocks.isSupported).toHaveBeenCalledOnce();
+    expect(analyticsMocks.isSupported).not.toHaveBeenCalled();
+    expect(analyticsMocks.getAnalytics).not.toHaveBeenCalled();
+    expect(firebase.analytics).toBeNull();
+    expect(firebase.auth).not.toBeNull();
+    expect(firebase.storage).not.toBeNull();
   });
 
   it("does not start Firebase Analytics with a synthetic API key", async () => {

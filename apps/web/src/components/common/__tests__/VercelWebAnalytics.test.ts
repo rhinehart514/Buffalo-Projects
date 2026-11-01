@@ -43,6 +43,17 @@ describe("Vercel Web Analytics", () => {
     ).toBe("https://buffaloprojects.com/events");
   });
 
+  it("excludes preview and development events", () => {
+    for (const url of [
+      "http://localhost:3000/",
+      "https://preview.vercel.app/",
+    ]) {
+      expect(
+        sanitizeVercelAnalyticsEvent({ type: "pageview", url }),
+      ).toBeNull();
+    }
+  });
+
   it("honors Global Privacy Control and Do Not Track", () => {
     expect(
       hasPrivacySignal({ globalPrivacyControl: true, doNotTrack: null }),

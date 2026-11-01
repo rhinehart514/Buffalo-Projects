@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
+import { ANALYTICS_CONSENT_CHANGED_EVENT } from "@/services/analyticsConsent";
 import AnalyticsService from "@/services/analyticsService";
 
 const analyticsEnabled =
@@ -35,9 +36,15 @@ export default function ConsentBanner({ className }: { className?: string }) {
       return;
     }
 
-    const currentConsent = AnalyticsService.getConsentState();
-    setConsentState(currentConsent);
-    setVisible(currentConsent === "unset");
+    function syncChoice() {
+      const currentConsent = AnalyticsService.getConsentState();
+      setConsentState(currentConsent);
+      setVisible(currentConsent === "unset");
+    }
+    syncChoice();
+    window.addEventListener(ANALYTICS_CONSENT_CHANGED_EVENT, syncChoice);
+    return () =>
+      window.removeEventListener(ANALYTICS_CONSENT_CHANGED_EVENT, syncChoice);
   }, []);
 
   if (!analyticsEnabled || !visible) {

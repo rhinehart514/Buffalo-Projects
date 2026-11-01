@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+// @vitest-environment-options {"url":"https://buffaloprojects.com/"}
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const captureMock = vi.fn();
 
@@ -7,10 +8,23 @@ import AnalyticsService from "../analyticsService";
 describe("AnalyticsService page views", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    Object.defineProperty(window.navigator, "onLine", {
+      configurable: true,
+      value: true,
+    });
+    vi.stubEnv("NEXT_PUBLIC_ENABLE_ANALYTICS", "true");
+    vi.stubEnv("NEXT_PUBLIC_ANALYTICS_ID", "G-TEST");
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "");
+    localStorage.setItem("buffalo-analytics-consent", "granted");
+    window.history.replaceState({}, "", "/");
+    document
+      .querySelectorAll("script[data-buffalo-analytics]")
+      .forEach((script) => script.remove());
+    window.dataLayer = [];
     Object.defineProperty(window, "posthog", {
       configurable: true,
       writable: true,
-      value: { capture: captureMock },
+      value: { capture: captureMock, opt_out_capturing: vi.fn() },
     });
     Object.defineProperty(window, "gtag", {
       configurable: true,
@@ -22,7 +36,125 @@ describe("AnalyticsService page views", () => {
       initialized: true,
       userId: null,
       queue: [],
+      initialization: null,
+      initializationRevision: -1,
+      consentRevision: 0,
+      consentDenied: false,
+      lastPageView: null,
     });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    localStorage.clear();
+  });
+
+  it("drops interactions before consent instead of replaying them", async () => {
+    localStorage.removeItem("buffalo-analytics-consent");
+    Object.assign(AnalyticsService, { initialized: false });
+    AnalyticsService.track("bs_sheet_open");
+    await AnalyticsService.initialize();
+    expect(document.querySelector("script[data-buffalo-analytics]")).toBeNull();
+    AnalyticsService.setConsent(true);
+    await AnalyticsService.initialize();
+    expect(JSON.stringify(window.dataLayer)).not.toContain("bs_sheet_open");
+  });
+
+  it("disables GA and clears permitted pending events when consent is revoked", async () => {
+    Object.assign(AnalyticsService, { initialized: false });
+    Object.defineProperty(window.navigator, "onLine", {
+      configurable: true,
+      value: false,
+    });
+    AnalyticsService.track("waiting_event");
+    AnalyticsService.setConsent(false);
+    Object.defineProperty(window.navigator, "onLine", {
+      configurable: true,
+      value: true,
+    });
+    AnalyticsService.track("denied_event");
+    await AnalyticsService.initialize();
+    expect(window).toHaveProperty("ga-disable-G-TEST", true);
+    expect(captureMock).not.toHaveBeenCalled();
+    AnalyticsService.setConsent(true);
+    await AnalyticsService.initialize();
+    expect(JSON.stringify(window.dataLayer)).not.toContain("denied_event");
+    expect(JSON.stringify(window.dataLayer)).not.toContain("waiting_event");
+  });
+
+  it("clears tag commands that were waiting for the network before denial", () => {
+    window.dataLayer = [["event", "pending_source_opened"]];
+    AnalyticsService.setConsent(false);
+    expect(JSON.stringify(window.dataLayer)).not.toContain(
+      "pending_source_opened",
+    );
+  });
+
+  it("honors a browser privacy signal even with stored permission", async () => {
+    Object.defineProperty(navigator, "doNotTrack", {
+      configurable: true,
+      value: "1",
+    });
+    try {
+      AnalyticsService.track("private_event");
+      await AnalyticsService.initialize();
+      expect(captureMock).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(navigator, "doNotTrack", {
+        configurable: true,
+        value: null,
+      });
+    }
+  });
+
+  it("keeps campaign labels while dropping searches, tokens and fragments", () => {
+    window.history.replaceState(
+      {},
+      "",
+      "/jobs?utm_source=linkedin&utm_medium=social&utm_campaign=fall&q=private&token=secret&utm_term=private#recovery",
+    );
+    AnalyticsService.pageView("/jobs");
+    expect(captureMock).toHaveBeenCalledWith(
+      "page_view",
+      expect.objectContaining({
+        page_location:
+          "https://buffaloprojects.com/jobs?utm_source=linkedin&utm_medium=social&utm_campaign=fall",
+      }),
+    );
+    expect(JSON.stringify(captureMock.mock.calls)).not.toMatch(
+      /private|secret|recovery/,
+    );
+  });
+
+  it("records one view per navigation, including a return to an earlier route", () => {
+    AnalyticsService.pageView("/jobs");
+    AnalyticsService.pageView("/jobs");
+    AnalyticsService.pageView("/events");
+    AnalyticsService.pageView("/jobs");
+    expect(captureMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("shares one GA script across concurrent initialization and consent renewal", async () => {
+    Object.assign(AnalyticsService, { initialized: false });
+    await Promise.all([
+      AnalyticsService.initialize(),
+      AnalyticsService.initialize(),
+    ]);
+    AnalyticsService.setConsent(false);
+    AnalyticsService.setConsent(true);
+    await AnalyticsService.initialize();
+    expect(
+      document.querySelectorAll('script[data-buffalo-analytics="ga"]'),
+    ).toHaveLength(1);
+  });
+
+  it("does not assign revenue to count-only cohort outcomes", () => {
+    AnalyticsService.trackConversion("cohort_interest_registered", undefined, {
+      source: "landing",
+    });
+    const payload = captureMock.mock.calls[0]?.[1];
+    expect(payload).not.toHaveProperty("value");
+    expect(payload).not.toHaveProperty("currency");
   });
 
   it("strips Map query and item values from page-view payloads", () => {

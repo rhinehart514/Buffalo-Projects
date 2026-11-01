@@ -124,9 +124,13 @@ export function CohortInterestForm({
       setStatus("idle");
       setStage("planning");
       if (AnalyticsService.getConsentState() === "granted") {
-        AnalyticsService.trackConversion("cohort_interest_registered", 1, {
-          source,
-        });
+        AnalyticsService.trackConversion(
+          "cohort_interest_registered",
+          undefined,
+          {
+            source,
+          },
+        );
       }
     } catch {
       setStatus("error");
@@ -168,7 +172,7 @@ export function CohortInterestForm({
       setStatus("idle");
       setStage("planning-saved");
       if (AnalyticsService.getConsentState() === "granted") {
-        AnalyticsService.trackConversion("cohort_planning_saved", 1, {
+        AnalyticsService.trackConversion("cohort_planning_saved", undefined, {
           source,
         });
       }

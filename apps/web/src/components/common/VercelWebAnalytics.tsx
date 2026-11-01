@@ -4,6 +4,10 @@ import Script from "next/script";
 import { useEffect, useState } from "react";
 
 import { getStoredAnalyticsConsent } from "@/services/analyticsConsent";
+import {
+  analyticsPageUrl,
+  isAnalyticsHostAllowed,
+} from "@/services/analyticsPolicy";
 
 /** The event Vercel Web Analytics hands to `beforeSend`. */
 interface VercelAnalyticsEvent {
@@ -38,16 +42,10 @@ export function sanitizeVercelAnalyticsEvent(
     return null;
   }
   try {
-    const url = new URL(event.url);
-    const campaign = new URLSearchParams();
-    url.searchParams.forEach((value, key) => {
-      if (key.startsWith("utm_")) {
-        campaign.set(key, value);
-      }
-    });
-    url.search = campaign.toString();
-    url.hash = "";
-    return { ...event, url: url.toString() };
+    if (!isAnalyticsHostAllowed(event.url)) {
+      return null;
+    }
+    return { ...event, url: analyticsPageUrl(event.url, event.url) };
   } catch {
     return null;
   }
@@ -65,6 +63,7 @@ export function VercelWebAnalytics() {
   useEffect(() => {
     if (
       process.env.NODE_ENV !== "production" ||
+      !isAnalyticsHostAllowed(window.location.href) ||
       hasPrivacySignal(navigator as PrivacySignals) ||
       getStoredAnalyticsConsent() === "denied"
     ) {

@@ -3,19 +3,34 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
+import {
+  parseOutboundRequest,
+  type OutboundRequest,
+} from "@/lib/outboundLinks";
 import AnalyticsService from "@/services/analyticsService";
 
-function outboundKind(pathname: string) {
-  if (pathname.startsWith("/jobs")) {
-    return "job_source";
+/** Source outcomes require a marked link through our counted listing route. */
+function countedSource(
+  anchor: HTMLAnchorElement,
+  pageUrl: string,
+): OutboundRequest | null {
+  if (!anchor.dataset["outboundUrl"]) {
+    return null;
   }
-  if (pathname.startsWith("/events")) {
-    return "event_source";
+  try {
+    const route = new URL(anchor.getAttribute("href") ?? "", pageUrl);
+    const match = /^\/go\/([^/]+)\/([^/]+)$/.exec(route.pathname);
+    if (route.origin !== new URL(pageUrl).origin || !match?.[1] || !match[2]) {
+      return null;
+    }
+    return parseOutboundRequest(
+      match[1],
+      match[2],
+      route.searchParams.get("to"),
+    );
+  } catch {
+    return null;
   }
-  if (pathname.startsWith("/guides")) {
-    return "guide_source";
-  }
-  return "public_source";
 }
 
 /**
@@ -27,11 +42,19 @@ export function outboundDestination(
   anchor: HTMLAnchorElement,
   pageUrl: string,
 ): URL | null {
-  const destination = new URL(
-    anchor.dataset["outboundUrl"] ?? anchor.getAttribute("href") ?? "",
-    pageUrl,
-  );
-  return destination.origin === new URL(pageUrl).origin ? null : destination;
+  try {
+    const destination = new URL(
+      anchor.dataset["outboundUrl"] ?? anchor.getAttribute("href") ?? "",
+      pageUrl,
+    );
+    return (destination.protocol === "https:" ||
+      destination.protocol === "http:") &&
+      destination.origin !== new URL(pageUrl).origin
+      ? destination
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 export function PublicAnalytics() {
@@ -63,11 +86,25 @@ export function PublicAnalytics() {
       if (!destination) {
         return;
       }
-      AnalyticsService.track("outbound_click", {
+      const source = countedSource(anchor, window.location.href);
+      const properties = {
         destination_host: destination.hostname,
-        link_kind: outboundKind(pathname),
-        source_path: pathname,
-      });
+        link_kind: source ? `${source.kind}_source` : "external_link",
+        source_path: new URL(pathname, window.location.href).pathname,
+      };
+      // Public slugs identify listings without copying arbitrary route or
+      // destination query values into analytics. GA4 values have a short limit.
+      if (source && /^[a-z0-9-]{1,100}$/.test(source.id)) {
+        AnalyticsService.track("source_opened", {
+          ...properties,
+          source_id: source.id,
+        });
+        return;
+      }
+      AnalyticsService.track(
+        source ? "source_opened" : "outbound_click",
+        properties,
+      );
     }
 
     document.addEventListener("click", trackOutboundClick);

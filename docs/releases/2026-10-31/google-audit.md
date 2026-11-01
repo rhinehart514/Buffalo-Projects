@@ -1,5 +1,7 @@
 # Google Search Console and GA4 audit
 
+Follow-through: [November 1 measurement fixes](../2026-11-01/analytics-fixes.md) records subsequent implementation, live Google settings and verification. This report preserves the original observations.
+
 Observed October 31, 2026, after renewing the existing Google reporting sign-in. Scope: Buffalo Projects' domain Search Console property and GA4 property `549898046`, web stream `G-9LTTRJB5YD`. This audit changes no product code, Google configuration, permissions or production data.
 
 Search is bringing more people in. Analytics is receiving data, but its page-view and conversion totals need repair before they can judge product outcomes.
