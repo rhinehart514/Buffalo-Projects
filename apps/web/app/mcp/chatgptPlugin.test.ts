@@ -212,7 +212,7 @@ describe("ChatGPT discovery plugin HTTP acceptance", () => {
     const { client, methods } = await connect();
     const receipt = await runPluginAcceptance(client);
     expect(receipt).toMatchObject({
-      toolCount: 21,
+      toolCount: 22,
       resourceUri: discoveryAppResourceUri,
       protocolAcceptance: "passed",
       hostInstallation: "not observed",
@@ -240,7 +240,8 @@ describe("ChatGPT discovery plugin HTTP acceptance", () => {
     ]) {
       const legacy = await connect(factory);
       const list = await legacy.client.listTools();
-      expect(list.tools).toHaveLength(3);
+      // Each standalone alias also carries the shared vision tool.
+      expect(list.tools).toHaveLength(4);
       for (const tool of list.tools) {
         expect(
           combined.tools.find((candidate) => candidate.name === tool.name),

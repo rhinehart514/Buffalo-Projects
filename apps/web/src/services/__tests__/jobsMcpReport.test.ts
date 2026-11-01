@@ -175,6 +175,11 @@ describe("report_job_issue over /api/jobs/mcp", () => {
     ).json();
     expect(
       body.result.tools.map((tool: { name: string }) => tool.name),
-    ).toEqual(["search_jobs", "get_job", "list_job_sources"]);
+    ).toEqual([
+      "search_jobs",
+      "get_job",
+      "list_job_sources",
+      "get_buffalo_projects_vision",
+    ]);
   });
 });

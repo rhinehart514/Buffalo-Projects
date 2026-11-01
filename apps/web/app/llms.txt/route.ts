@@ -26,16 +26,21 @@ Cohorts are private-first groups whose participants choose to continue together.
 
 Do not infer dates, schedules, selection criteria, room sizes, attendance, operator approval, membership, or outcomes when the relevant owner has not published them.
 
+## What Buffalo Projects is building
+
+- [Vision](${SITE_URL}/vision): What Buffalo Projects builds next. Live: every Western New York job as open data and a monthly jobs report. Testing this winter: a profile that keeps what you shipped and who you built it with. Later: real projects from WNY organizations, events you check in to, and a home for builders. Its free email list sends one email when each piece ships. Formerly called Build Season; /build-season redirects here. MCP: get_buffalo_projects_vision.
+- [Weekly build night](${SITE_URL}/cohorts/october-13): Free, every Tuesday 6–9 pm at 469 Franklin Street, Buffalo; holiday weeks skipped; no registration needed.
+
 ## Jobs and events
 
 - [Developer documentation](${SITE_URL}/developers): Canonical docs for the free Jobs API, the Jobs, Events, and public MCP servers, Buffalo Jobs Data, and the Organization API, with data quality limits.
 - [Jobs API](${SITE_URL}/api/jobs): Free JSON, no key. Filters, cursor pagination (limit up to 50), and a coverage block; parameters are documented at /developers.
 - [Buffalo and Western New York jobs](${SITE_URL}/jobs): Published job openings from credited employer sources, each with a detail page.
 - [Buffalo and Western New York events](${SITE_URL}/events): Independently organized events; organizers remain the authority.
-- [Jobs MCP server](${SITE_URL}/api/jobs/mcp): Read-only MCP tools search_jobs, get_job, and list_job_sources, plus report_job_issue, which files a report that a listing looks wrong for maintainers to review.
+- [Jobs MCP server](${SITE_URL}/api/jobs/mcp): Read-only MCP tools search_jobs, get_job, and list_job_sources, plus report_job_issue, which files a report that a listing looks wrong for maintainers to review, and get_buffalo_projects_vision.
 - [Report a wrong job listing](${SITE_URL}/api/jobs/reports): POST JSON {jobId, reason, note?} with no key; reason is closed, wrong-pay, wrong-location, wrong-date, not-real, or other. Returns 201 {"status":"received"}; 20 reports an hour per address.
 - [Jobs source quality scorecard](${SITE_URL}/api/jobs/sources): JSON, per source: postings, share stating pay, work mode, employment type, and posted date, and the latest weekly accuracy audit or not-yet-audited. Corpus totals are also in /api/jobs coverage.quality.
-- [Events MCP server](${SITE_URL}/api/events/mcp): Read-only MCP tools search_events, get_event, and list_event_sources.
+- [Events MCP server](${SITE_URL}/api/events/mcp): Read-only MCP tools search_events, get_event, list_event_sources, and get_buffalo_projects_vision.
 - [Jobs and events publishing methodology](${SITE_URL}/methodology/jobs-and-events): How sources are collected, checked, and credited.
 - [Buffalo Jobs Data](${SITE_URL}/data/jobs): Open data (CC BY 4.0), updated daily: today's jobs as CSV, every posting since August 10, 2026 with listed and removed dates, and the jobs API.
 - [Buffalo jobs report](${SITE_URL}/reports/buffalo-jobs): The newest monthly Buffalo and WNY jobs report with a downloadable CSV, published early each month.
@@ -66,7 +71,7 @@ ${[...JOBS_EDITION_INDEX]
 
 ## Machine access
 
-- [Public network MCP](${SITE_URL}/mcp): Accountless, rate-limited, read-only access to source-backed Organizations, operator-approved Spaces, and public Cohort summaries. It never returns grants, invitations, participant identities, private Cohort context, meeting links, or unpublished fields.
+- [Public network MCP](${SITE_URL}/mcp): Accountless, rate-limited, read-only access to what Buffalo Projects is building (get_buffalo_projects_vision), Jobs, Events, source-backed Organizations, operator-approved Spaces, and public Cohort summaries. It never returns grants, invitations, participant identities, private Cohort context, meeting links, or unpublished fields.
 - [Agent guide](${SITE_URL}/agents.md): Longer guidance for agents using Buffalo Projects.
 - [Public facts manifest](${SITE_URL}/.well-known/buffalo.json): Current status, actions, and trust boundaries as JSON.
 ${Object.entries(PUBLIC_SCHEMA_URLS)

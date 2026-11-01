@@ -219,6 +219,7 @@ describe("/api/jobs/mcp", () => {
       "get_job",
       "list_job_sources",
       "report_job_issue",
+      "get_buffalo_projects_vision",
     ]);
     for (const tool of [search, get, sources]) {
       expect(tool!.annotations).toMatchObject({
@@ -447,6 +448,7 @@ describe("/api/jobs/mcp", () => {
       "get_job",
       "list_job_sources",
       "report_job_issue",
+      "get_buffalo_projects_vision",
     ]);
   });
 });

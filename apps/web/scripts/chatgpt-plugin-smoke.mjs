@@ -30,6 +30,7 @@ export const publicToolNames = [
   "list_project_exhibits",
   "get_project_exhibit",
   "show_buffalo_opportunities",
+  "get_buffalo_projects_vision",
 ].sort();
 
 export function assertToolContract(tools, intelligence = false) {
@@ -62,6 +63,7 @@ export function assertToolContract(tools, intelligence = false) {
         "get_event",
         "list_event_sources",
         "show_buffalo_opportunities",
+        "get_buffalo_projects_vision",
       ].includes(tool.name)
     ) {
       assert(tool.outputSchema, `${tool.name} needs a declared output schema`);
