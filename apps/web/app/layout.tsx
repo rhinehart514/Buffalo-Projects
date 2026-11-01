@@ -63,9 +63,11 @@ export const metadata: Metadata = {
     images: ["/og-image.png"],
     creator: "@buffaloprojects",
   },
-  verification: process.env["GOOGLE_SITE_VERIFICATION"]
-    ? { google: process.env["GOOGLE_SITE_VERIFICATION"] }
-    : undefined,
+  verification: {
+    google: process.env["GOOGLE_SITE_VERIFICATION"],
+    // Public ownership proof returned by Bing GetUserSites for this domain.
+    other: { "msvalidate.01": "1BE24C85EC425B5A52FA9AD3B494BF9B" },
+  },
 };
 
 export const viewport: Viewport = {

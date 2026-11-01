@@ -16,6 +16,7 @@
 | [robots.txt](runbooks/robots.md) | How does every collector obey robots.txt, and what happens when a source is blocked? |
 | [Buffalo Inbox](operations/buffalo-inbox.md) | How do forwarded newsletters reach the events review queue, and what must be set up before it is live? |
 | [September 21 verification](releases/2026-09-21/verification.md) | What was inspected or executed during this change? |
+| [October 31 Bing Webmaster](releases/2026-10-31/bing-webmaster.md) | Which Bing recommendations were inspected, what changed, and what remains unproven? |
 
 Existing technical records remain useful: [Jobs MCP](jobs-mcp.md) documents the compatible Jobs-only endpoint; [cohort integration](cohort-integration.md) records earlier integration behavior and checks. Treat dated test counts as evidence for that date and commit, not the present release.
 
