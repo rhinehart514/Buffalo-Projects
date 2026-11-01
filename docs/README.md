@@ -18,6 +18,7 @@
 | [September 21 verification](releases/2026-09-21/verification.md) | What was inspected or executed during this change? |
 | [October 31 Bing Webmaster](releases/2026-10-31/bing-webmaster.md) | Which Bing recommendations were inspected, what changed, and what remains unproven? |
 | [October 31 SEO setup](releases/2026-10-31/seo-setup.md) | What is verified live, which SEO fixes are prepared, and what still blocks release and measurement? |
+| [October 31 Google audit](releases/2026-10-31/google-audit.md) | What do Search Console and GA4 actually report, and which measurement and indexing issues are verified? |
 
 Existing technical records remain useful: [Jobs MCP](jobs-mcp.md) documents the compatible Jobs-only endpoint; [cohort integration](cohort-integration.md) records earlier integration behavior and checks. Treat dated test counts as evidence for that date and commit, not the present release.
 

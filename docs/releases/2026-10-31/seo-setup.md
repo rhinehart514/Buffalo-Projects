@@ -2,6 +2,8 @@
 
 Follow-through on the [Bing inspection](bing-webmaster.md), observed October 31, 2026. Live configuration and local changes are separate evidence.
 
+The subsequent [Google audit](google-audit.md) reproduces consent-event replay and duplicate navigation page views. The initial analytics check below proves startup behavior only; it does not establish that all measurement is correct.
+
 ## Verified live
 
 | Area | Evidence |
