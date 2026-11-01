@@ -13,6 +13,7 @@ import {
   registerPublicBuildTools,
   type PublicBuildReader,
 } from "@/building/publicMcp";
+import { registerVisionMcpTool } from "@/buildSeason/mcp";
 import {
   registerIntelligenceTools,
   type IntelligenceMcpOptions,
@@ -44,6 +45,7 @@ export function createPublicMcpServer(options: PublicMcpServerOptions = {}) {
     events: discoveryApp?.events ?? events,
   });
   registerPublicBuildTools(server, building);
+  registerVisionMcpTool(server, { today: events?.today });
   registerIntelligenceTools(
     server,
     intelligence ?? { enabled: intelligenceEnabled() },

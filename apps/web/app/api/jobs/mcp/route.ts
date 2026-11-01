@@ -16,7 +16,13 @@ const route = createPublicDataMcpRoute({
     "Free agent access to source-backed Buffalo and Western New York openings, plus one write tool for reporting a listing that looks wrong.",
   privacy:
     "Send non-identifying search criteria only. Buffalo Jobs does not accept resumes, candidate identities, contact details, or case notes.",
-  tools: ["search_jobs", "get_job", "list_job_sources", "report_job_issue"],
+  tools: [
+    "search_jobs",
+    "get_job",
+    "list_job_sources",
+    "report_job_issue",
+    "get_buffalo_projects_vision",
+  ],
   // Reports share POST /api/jobs/reports' per-IP budget and store.
   createServer: (request) =>
     createJobsMcpServer({

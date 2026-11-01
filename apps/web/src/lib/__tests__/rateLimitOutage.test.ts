@@ -8,9 +8,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { loggerWarn, remoteLimit } = vi.hoisted(() => ({
   loggerWarn: vi.fn(),
-  remoteLimit: vi.fn(async () => {
-    throw new Error("Upstash unavailable");
-  }),
+  remoteLimit: vi.fn(
+    async (): Promise<{
+      success: boolean;
+      limit: number;
+      remaining: number;
+      reset: number;
+    }> => {
+      throw new Error("Upstash unavailable");
+    },
+  ),
 }));
 
 vi.mock("@upstash/ratelimit", () => ({
@@ -41,12 +48,17 @@ vi.mock("@/utils/logger", () => ({
 
 import { checkRateLimit } from "../rateLimit";
 import { checkFirestoreRateLimit } from "../firestoreRateLimit";
+import {
+  REDIS_OUTAGE_COOLDOWN_MS,
+  resetRedisOutageForTests,
+} from "../redisOutage";
 
 const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
 describe("checkRateLimit during a distributed limiter outage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetRedisOutageForTests();
   });
 
   it("uses the shared Firestore budget without contacting dead Redis in production", async () => {
@@ -102,8 +114,48 @@ describe("checkRateLimit during a distributed limiter outage", () => {
     await expect(
       checkRateLimit("api.artifact-extract", identifier),
     ).resolves.toMatchObject({ allowed: false, remaining: 0 });
-    expect(remoteLimit).toHaveBeenCalledTimes(11);
-    expect(consoleWarn).toHaveBeenCalled();
+    // The first failure starts a cooldown, so later requests skip Redis
+    // instead of each waiting on a dead host.
+    expect(remoteLimit).toHaveBeenCalledTimes(1);
+    expect(consoleWarn).toHaveBeenCalledTimes(1);
+    expect(consoleWarn).toHaveBeenCalledWith(
+      expect.stringContaining("Upstash Redis unreachable"),
+      expect.anything(),
+    );
+  });
+
+  it("tries Redis again once the cooldown ends, and a success clears it", async () => {
+    vi.useFakeTimers();
+    try {
+      await checkRateLimit("api.write", "uid:cooldown");
+      await checkRateLimit("api.write", "uid:cooldown");
+      expect(remoteLimit).toHaveBeenCalledTimes(1);
+
+      vi.advanceTimersByTime(REDIS_OUTAGE_COOLDOWN_MS + 1);
+      remoteLimit.mockResolvedValueOnce({
+        success: true,
+        limit: 30,
+        remaining: 29,
+        reset: Date.now() + 60_000,
+      });
+      await expect(
+        checkRateLimit("api.write", "uid:cooldown"),
+      ).resolves.toMatchObject({ allowed: true, remaining: 29 });
+      expect(remoteLimit).toHaveBeenCalledTimes(2);
+
+      remoteLimit.mockResolvedValueOnce({
+        success: true,
+        limit: 30,
+        remaining: 28,
+        reset: Date.now() + 60_000,
+      });
+      await expect(
+        checkRateLimit("api.write", "uid:cooldown"),
+      ).resolves.toMatchObject({ remaining: 28 });
+      expect(remoteLimit).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it.each(["api.write", "api.admin", "api.oauth-callback"] as const)(
@@ -118,10 +170,9 @@ describe("checkRateLimit during a distributed limiter outage", () => {
       }
       expect(allowed).toBeGreaterThan(0);
       expect(allowed).toBeLessThan(100);
+      expect(remoteLimit).toHaveBeenCalledTimes(1);
       expect(consoleWarn).toHaveBeenCalledWith(
-        expect.stringContaining(
-          `${rateLimitClass} errored; using local budget`,
-        ),
+        expect.stringContaining("Upstash Redis unreachable"),
         expect.anything(),
       );
     },

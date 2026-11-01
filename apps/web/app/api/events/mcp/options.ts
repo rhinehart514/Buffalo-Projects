@@ -9,6 +9,11 @@ export const eventsMcpRouteOptions = {
     "Free, read-only agent access to independently organized, source-backed Buffalo and Western New York events.",
   privacy:
     "Send event search criteria only. Buffalo Events does not accept names, contact details, or registrations.",
-  tools: ["search_events", "get_event", "list_event_sources"],
+  tools: [
+    "search_events",
+    "get_event",
+    "list_event_sources",
+    "get_buffalo_projects_vision",
+  ],
   createServer: () => createEventsMcpServer(),
 } satisfies PublicDataMcpRouteOptions;

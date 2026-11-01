@@ -329,6 +329,7 @@ describe("/api/events/mcp", () => {
       "search_events",
       "get_event",
       "list_event_sources",
+      "get_buffalo_projects_vision",
     ]);
     for (const tool of tools) {
       expect(tool.annotations.readOnlyHint).toBe(true);
@@ -565,6 +566,7 @@ describe("/api/events/mcp", () => {
       "search_events",
       "get_event",
       "list_event_sources",
+      "get_buffalo_projects_vision",
     ]);
     expect(OPTIONS().status).toBe(204);
   });
