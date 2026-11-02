@@ -162,3 +162,6 @@ status.html
 
 # Founder strategy notes stay local
 /founder/
+
+# Local buffalo CLI session state
+.buffalo/
