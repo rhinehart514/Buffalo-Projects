@@ -1,0 +1,182 @@
+{
+  "edition": "2026-10",
+  "slug": "buffalo-jobs-october-2026",
+  "monthLabel": "October 2026",
+  "publishedOn": "2026-11-02",
+  "rebuiltOn": "2026-11-02",
+  "sourceCommit": "4559c62792d16e2743b50eda07e478c989107125 (snapshot 2026-10-29T11:17:15.904Z)",
+  "snapshotGeneratedAt": "2026-10-29T11:17:15.904Z",
+  "checkedFrom": "2026-10-29",
+  "checkedThrough": "2026-10-29",
+  "openings": 2416,
+  "employerCount": 81,
+  "sourceCount": 32,
+  "carriedForward": 0,
+  "excludedSources": [],
+  "employers": [
+    {
+      "key": "Kaleida Health",
+      "count": 536
+    },
+    {
+      "key": "Catholic Health",
+      "count": 345
+    },
+    {
+      "key": "M&T Bank",
+      "count": 241
+    },
+    {
+      "key": "Moog",
+      "count": 162
+    },
+    {
+      "key": "Roswell Park Comprehensive Cancer Center",
+      "count": 116
+    },
+    {
+      "key": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "count": 108
+    },
+    {
+      "key": "Wegmans Food Markets",
+      "count": 84
+    },
+    {
+      "key": "Tops Friendly Markets",
+      "count": 76
+    },
+    {
+      "key": "KeyBank",
+      "count": 61
+    },
+    {
+      "key": "Delaware North / Patina Group",
+      "count": 51
+    }
+  ],
+  "sectors": [
+    {
+      "key": "healthcare",
+      "count": 997
+    },
+    {
+      "key": "finance_insurance",
+      "count": 366
+    },
+    {
+      "key": "manufacturing",
+      "count": 348
+    },
+    {
+      "key": "retail_hospitality_food",
+      "count": 274
+    },
+    {
+      "key": "education",
+      "count": 178
+    },
+    {
+      "key": "public_service",
+      "count": 138
+    },
+    {
+      "key": "technology",
+      "count": 92
+    },
+    {
+      "key": "professional_services",
+      "count": 13
+    },
+    {
+      "key": "energy_utilities",
+      "count": 6
+    },
+    {
+      "key": "media",
+      "count": 4
+    }
+  ],
+  "sourceTiers": [
+    {
+      "key": "canonical-employer",
+      "count": 1931
+    },
+    {
+      "key": "official-public",
+      "count": 434
+    },
+    {
+      "key": "local-board",
+      "count": 51
+    }
+  ],
+  "workModes": [
+    {
+      "key": "unknown",
+      "count": 1929
+    },
+    {
+      "key": "hybrid",
+      "count": 256
+    },
+    {
+      "key": "onsite",
+      "count": 213
+    },
+    {
+      "key": "remote",
+      "count": 18
+    }
+  ],
+  "employmentTypes": [
+    {
+      "key": "full_time",
+      "count": 1608
+    },
+    {
+      "key": "part_time",
+      "count": 331
+    },
+    {
+      "key": "unknown",
+      "count": 263
+    },
+    {
+      "key": "per_diem",
+      "count": 124
+    },
+    {
+      "key": "temporary",
+      "count": 62
+    },
+    {
+      "key": "seasonal",
+      "count": 17
+    },
+    {
+      "key": "contract",
+      "count": 11
+    }
+  ],
+  "listingAge": {
+    "withinWeek": 454,
+    "withinMonth": 791,
+    "overMonth": 1151,
+    "unknown": 20
+  },
+  "pay": {
+    "listed": 721,
+    "sources": 7,
+    "salaried": {
+      "count": 238,
+      "medianLow": 64128.5,
+      "medianHigh": 94121
+    },
+    "hourly": {
+      "count": 434,
+      "medianLow": 20.799999999999997,
+      "medianHigh": 25.674999999999997
+    }
+  }
+}
