@@ -58,8 +58,8 @@ beforeEach(() => {
   adoptEventRecords({
     version: "holiday-test",
     generatedAt: "2030-01-01T00:00:00.000Z",
+    // Only the fixtures below: live data gains holiday events every day.
     records: [
-      ...EVENT_SOURCE_RECORDS,
       record(
         "holiday-test-nutcracker-1",
         "The Nutcracker",

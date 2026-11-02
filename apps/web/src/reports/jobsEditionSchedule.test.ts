@@ -145,7 +145,10 @@ describe("jobs edition registry", () => {
     const reversed = [...JOBS_EDITIONS];
     const files = renderJobsEditionFiles(reversed);
     expect(files).toContain('import jobs202608 from "./jobs-2026-08.json";');
-    expect(files).toContain("[jobs202608, jobs202609]");
+    const oldestFirst = JOBS_EDITIONS.map(
+      ({ edition }) => `jobs${edition.replace("-", "")}`,
+    ).sort();
+    expect(files).toContain(`[${oldestFirst.join(", ")}]`);
     const index = renderJobsEditionIndex(reversed);
     expect(index.indexOf('"2026-08"')).toBeLessThan(index.indexOf('"2026-09"'));
     expect(index).not.toContain("employers");

@@ -129,18 +129,31 @@ describe("public Job collection projections", () => {
     // redirect table read the clock. A deadline that passed overnight must
     // drop from hubs as it drops from its own route.
     const snapshotAt = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt).getTime();
-    const closing = PUBLISHED_JOBS_SNAPSHOT.jobs.find((job) => {
-      const deadline = parseActiveDeadline(job.deadline);
-      return deadline?.dateOnly && deadline.timestamp >= snapshotAt;
-    });
+    // Noon in Buffalo the day after its deadline. Pick the first dated posting
+    // the calendar-date read still holds then, so the case survives each day's
+    // data instead of depending on which posting happens to sort first.
+    const readAtFor = (job: (typeof PUBLISHED_JOBS_SNAPSHOT.jobs)[number]) =>
+      new Date(
+        parseActiveDeadline(job.deadline)!.timestamp + 16 * 60 * 60 * 1_000,
+      );
+    const projectionAt = (readAt: Date) =>
+      getBuffaloNowProjection(todayIso(readAt), readAt.toISOString());
+    const closing = PUBLISHED_JOBS_SNAPSHOT.jobs
+      .filter((job) => {
+        const deadline = parseActiveDeadline(job.deadline);
+        return deadline?.dateOnly && deadline.timestamp >= snapshotAt;
+      })
+      .slice(0, 25)
+      .find((job) =>
+        projectionAt(readAtFor(job)).data.jobs.some(
+          (held) => held.detailPath === jobPath(job),
+        ),
+      );
     if (!closing) {
       throw new Error("Expected a posting with a dated deadline");
     }
-    // Noon in Buffalo the day after its deadline.
-    const readAt = new Date(
-      parseActiveDeadline(closing.deadline)!.timestamp + 16 * 60 * 60 * 1_000,
-    );
-    const now = getBuffaloNowProjection(todayIso(readAt), readAt.toISOString());
+    const readAt = readAtFor(closing);
+    const now = projectionAt(readAt);
     const live = new Set(readPublicJobs(readAt).jobs.map(jobPath));
     expect(live.has(jobPath(closing))).toBe(false);
     // The calendar-date read still holds it, which is what hubs must not show.
