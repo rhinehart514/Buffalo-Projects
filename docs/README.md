@@ -1,32 +1,44 @@
 # Documentation
 
-## Current working documents
+## Current
 
 | Document | Question answered |
 | --- | --- |
-| [Operating model](product/operating-model.md) | What has Jacob decided, and what remains a choice? |
-| [Execution roadmap](roadmap/README.md) | Which project owns the next outcome, and what proves it works? |
-| [Buffalo intelligence](intelligence/README.md) | What is implemented in discovery, judgments, private intentions and watches? |
-| [Codebase map](architecture/codebase.md) | Where does behavior live, and what is actually connected? |
+| [Operating model](product/operating-model.md) | What has Jacob decided, what is still a choice, and which boundaries hold? |
+| [Roadmap](roadmap/README.md) | What's live, unmerged, local-only, and next? |
+| [Codebase map](architecture/codebase.md) | Where does behavior live, and how does data reach production? |
 | [Public MCP](architecture/public-mcp.md) | Which endpoint should a client use, and what can it do? |
-| [Projects and Organizations](design/project-organizations.md) | How does an Organization ask for, support, use or confirm a builder's Project, and when is that credited publicly? |
-| [Ship or open](runbooks/ship-or-open.md) | What qualifies for the weekly obligation without exposing others' work? |
-| [Release](runbooks/release.md) | What must pass before a change is live? |
-| [Jobs accuracy audit](runbooks/jobs-accuracy-audit.md) | How often is a published job right, and how is that checked each week? |
-| [robots.txt](runbooks/robots.md) | How does every collector obey robots.txt, and what happens when a source is blocked? |
-| [Buffalo Inbox](operations/buffalo-inbox.md) | How do forwarded newsletters reach the events review queue, and what must be set up before it is live? |
-| [September 21 verification](releases/2026-09-21/verification.md) | What was inspected or executed during this change? |
-| [October 31 Bing Webmaster](releases/2026-10-31/bing-webmaster.md) | Which Bing recommendations were inspected, what changed, and what remains unproven? |
-| [October 31 SEO setup](releases/2026-10-31/seo-setup.md) | What is verified live, which SEO fixes are prepared, and what still blocks release and measurement? |
-| [October 31 Google audit](releases/2026-10-31/google-audit.md) | What do Search Console and GA4 actually report, and which measurement and indexing issues are verified? |
-| [November 1 measurement fixes](releases/2026-11-01/analytics-fixes.md) | Which Google settings are live, which fixes are implemented, and what blocks release? |
+| [Jobs MCP](jobs-mcp.md) · [Events MCP](events-mcp.md) | The compatible single-domain endpoints. |
+| [Buffalo intelligence](intelligence/README.md) | Discovery search, judgments, private intentions and watches. |
+| [Projects and Organizations](design/project-organizations.md) | How an Organization asks for, supports, uses or confirms a builder's Project, and when that's credited publicly. |
+| [Project model and agent tasks](design/project-model-and-agent-tasks.md) | The internal, flag-gated Project model. |
+| [Private project encryption](security/private-project-encryption.md) · [Build privacy](architecture/build-privacy.md) | Security boundaries for private work. |
 
-Existing technical records remain useful: [Jobs MCP](jobs-mcp.md) documents the compatible Jobs-only endpoint; [cohort integration](cohort-integration.md) records earlier integration behavior and checks. Treat dated test counts as evidence for that date and commit, not the present release.
+## Runbooks
 
-## History and maintenance
+| Runbook | Use it for |
+| --- | --- |
+| [Release](runbooks/release.md) | Merging, deploying, the daily refresh, search-engine notification, rollback. |
+| [Status](runbooks/status.md) | Checking what production is serving. |
+| [Jobs accuracy audit](runbooks/jobs-accuracy-audit.md) · [Events accuracy audit](runbooks/events-accuracy-audit.md) | Weekly checks of published listings. |
+| [robots.txt](runbooks/robots.md) | How collectors obey robots.txt. |
+| [Ship or open](runbooks/ship-or-open.md) | What qualifies for the weekly obligation. |
+| [Buffalo Inbox](operations/buffalo-inbox.md) | Forwarded newsletters into the events review queue. |
+| [Intelligence operations](intelligence/operations.md) | Running the discovery index and watches. |
 
-`releases/` preserves dated evidence. `security/` preserves security records. They are not competing sources of current product promises.
+## Evidence and history
 
-Issue #43 records the roadmap reset; #44–49 own execution outcomes. The roadmap links them without reproducing every issue body. A new capability changes its owning architecture document and adds dated verification. A changed product decision updates the operating model and the affected issue, preserving the old reasoning as history.
+- `releases/<date>/` holds dated verification and audit records. They're evidence for that date and commit, not current promises.
+- `typed-ingestion/` is the September 2026 build log for typed AI ingestion and Jev, live since 9/25.
+- `cohort-integration.md` documents the September cohort integration.
+- `topology/` and `seo-keywords.md` are earlier reference material.
+
+A newer decision in the operating model overrides older research or release notes.
+
+## Keeping this current
+
+- **A changed decision** updates the operating model and keeps the old reasoning dated.
+- **A new capability** updates the codebase map and its owning doc. Live, unmerged and local-only states go in the roadmap.
+- **Private strategy, research and partner notes** go in the untracked `founder/` folder, not here.
 
 No documentation here grants authority to deploy, publish another person's work, promise equipment access, contact a partner or spend money.

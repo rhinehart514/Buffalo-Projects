@@ -1,35 +1,40 @@
 # Operating model
 
-Decision record: September 21, 2026. Sources: Jacob's current direction and [roadmap reset #43](https://github.com/rhinehart514/Buffalo-Projects/issues/43). Distinguish that direction from earlier assistant suggestions and current deployment state.
+What Jacob has decided, what is still a choice, and the boundaries every change keeps. Last reviewed November 2, 2026. The original decision record is September 21, 2026 ([roadmap reset #43](https://github.com/rhinehart514/Buffalo-Projects/issues/43)). Later decisions are dated below. Strategy notes, research and pricing work stay in the untracked `founder/` folder. They aren't commitments until they're recorded here.
 
-## Confirmed direction
+## What Buffalo Projects is for
 
-Buffalo Projects × 469 Franklin takes responsibility for shipping one project each week. When no project ships, the team must open-source a useful project. The obligation belongs to the team; it is not a condition imposed on participants, customers or partners.
+Buffalo Projects helps people in Buffalo and Western New York find opportunities and make things. There are three parts:
 
-Participation is open and rolling, with a 12-week arc rather than synchronized batches. A public/investor day should feel like a science fair: inspect the actual work, speak with its makers and respond to concrete needs. October 13, 2026 is the upcoming kickoff milestone. Exact venue hours, capacity, admission handling and public-day dates still require confirmation.
+- **Discovery:** jobs, events, organizations and programs, each tied to its source and checked often.
+- **Builder side:** profiles, Projects and WorkEntries. The main goal (10/7) is to make a Buffalo Projects profile genuinely valuable to have. Projects exist to push people to build, not to be a showcase or tracker. Judge a feature by whether it gets its holder opportunities, people, customers or momentum.
+- **The room:** weekly Tuesday nights at 469 Franklin, plus cohorts.
 
-Jobs and Events remain free to discover. Public agent access should also be free of Buffalo account/payment requirements. Free discovery does not promise free admission to someone else's event, free third-party AI subscriptions, unlimited compute or unrestricted redistribution of licensed data.
+## Confirmed decisions
 
-WNY Slack is not assumed to be an active community. A parallel board, conversation layer or open-source chat fork remains an option, not a settled requirement.
+- **Discovery is free.** Jobs, events and public agent (MCP) access need no account and no payment. There's no paywall on the jobs API. Be generous early and charge institutions later for derived data (9/29, 10/22). Free discovery doesn't promise free admission to someone else's event, unlimited compute or unrestricted redistribution of licensed data.
+- **Not profit-driven** (9/29). The jobs and labor data are framed as open, attributed civic data. The jobs dataset is published under CC BY 4.0. Legal nonprofit status is **unconfirmed**. Check it before relying on any nonprofit-only license.
+- **Show only what the source says** (10/14, after published estimated salaries reached an employer). Pay appears only when the employer posted it. Nothing inferred about an organization goes public without its say. An employer can opt out (`apps/web/src/jobs/employerOptOuts.ts`).
+- **The weekly obligation belongs to the team:** ship a project each week, or open-source a useful one. It is not a condition imposed on participants, customers or partners (9/21).
+- **Tuesday nights are a check-in, not co-working** (10/14). Everyone shares what got done and what's next, then there's open time for feedback and help. They've run weekly since October 13. The schedule lives in `apps/web/src/incubator/weeklyNight.ts`, including holiday and one-off cancellations such as Election Day, Nov 3.
+- **469 Franklin is independently operated.** Its operator approves equipment, access, safety and participation. Public copy keeps the "independently operated" framing and never says Buffalo Projects owns or runs the space.
+- **Participation is rolling,** with a 12-week arc instead of synchronized batches. A public day should feel like a science fair: inspect real work and talk to its makers (9/21).
+- **The WNY Startup Slack isn't an active community** (9/21; confirmed 10/14 with about 27 posts in 90 days). As of 11/2 Jacob is a workspace admin, and the workspace steward is open to a weekly digest and a question bot. Nothing is built. Slack's API terms bar exporting history and running LLMs over it.
 
-## Boundaries that remain
+## Boundaries that hold for every change
 
-People control their project direction, publication and relationships. Joining a cohort, using MCP, visiting a room or being photographed does not silently grant public publication permission. A public project does not make all its work entries or contributors public.
+- People control their project direction, publication and relationships. Joining a cohort, using MCP, visiting a room or being photographed doesn't grant permission to publish. A public project doesn't make all its work entries or contributors public.
+- Organizations control their own submissions, and sources stay authoritative for jobs, events and applications. Partnership interest is not permission to ingest private messages, contact members, use logos or announce an agreement.
+- No automatically assigned relationships and no public ranking of people.
+- Don't create activity, contributor counts, adoption or partner participation to make a page feel complete.
 
-469 Franklin is independently operated. Its operator approves equipment, access, availability, safety and participation conditions. Buffalo Projects cannot grant access merely because a Space record exists.
+## Direction being worked, not yet decided
 
-Organizations control their own submissions and sources remain authoritative for jobs, events and applications. Partnership interest is not permission to ingest private Slack messages, contact members, use logos or announce an agreement. No automatically assigned relationships or ranking of people is required to realize this direction.
+- **Profile and organization pages are being rebuilt** around "who stands behind this, and is it still current." A local, uncommitted rebuild exists (see the roadmap). The 10/30 founder board judged a signed handoff, with an agent re-checking the delivered work for 30 days, to be the core of both pages. That's a direction under test, not a commitment.
+- **Institutions as the first payers** (9/29): monthly report sponsorship, custom analysis, derived-metrics feeds. Prices are untested guesses. Nothing is for sale yet.
+- **How weekly outputs are recorded.** Proposed: a weekly output references an existing Project and its WorkEntries. Shipping and open-sourcing can both happen for the same project. A missed week stays visible. Publication approval, qualifying date, evidence, artifact and maintenance owner are each recorded.
+- **How enrollment works.** Proposed: each participant gets an individual start date, while Cohorts keep handling shared sessions. Define pause, restart and completion before changing storage. Exhibiting work is a separately approved step, not automatic publicity.
 
-## Implementation choices, not additional commitments
+## Evidence
 
-Proposed: participants can bring their own work, join an existing effort or contribute to a team project. Enrollment gets an individual start date while Cohorts continue handling shared sessions. Define pause, restart and completion semantics before storage changes. Public exhibition is a separately approved projection, not automatic graduation publicity.
-
-Proposed: a weekly output references an existing Project and supporting WorkEntries. Shipping and open-sourcing can both happen for the same project; do not force them into mutually exclusive project lifecycle states. The ledger needs publication approval, qualifying date, evidence, artifact/version and maintenance responsibility. A missed week remains visible rather than relabeling a source dump as success.
-
-Proposed: search/MCP, production, participation, exhibits and distribution can advance in parallel. The map remains the current public entry experience. New navigation, a new homepage hierarchy, broad public profiles, a general chat product and partner-specific products still need explicit product judgment.
-
-## Dates and outcome claims
-
-Twelve weeks after October 13 is January 5, 2027. That arithmetic does not book a science fair, resolve the holiday calendar or set every participant's end date. Rolling participants have independent dates.
-
-A plan, a code commit, a tested capability, a shipped artifact and an externally observed outcome are different evidence. Do not create activity, contributor counts, customer adoption or partner participation to make a launch page feel complete.
+A plan, a commit, a tested capability, a deployed change and an observed outcome are different things. Say which one you have.

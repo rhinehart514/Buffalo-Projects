@@ -1,45 +1,66 @@
 # Codebase map
 
-Baseline inspected: `30e5b08d249adb7bfb0fa409e531c5cf5bf47842`, September 21, 2026. This is a source map, not a production certification.
+Where behavior lives and how data reaches production. Checked against `main` on November 2, 2026. This is a source map, not a production certification. A module listed here can exist without being reachable or used.
 
-## Domain ownership
+## Domain ownership (`apps/web/src` unless noted)
 
 | Area | Owning code | Boundary |
 | --- | --- | --- |
-| Jobs | `apps/web/src/jobs`, `src/services/jobSearchService.ts` | Collect and validate source-backed openings; employers own applications |
-| Events | `apps/web/src/events`, `src/data/buffalo-events.*` | Reviewed event records, explicit occurrences and source attribution |
-| Organizations | `apps/web/src/organizations`, `packages/schema/src/organization.ts` | Canonical identity, stewardship, source relationships and publication |
-| Spaces | `apps/web/src/spaces` | Operator-approved access, capability, publication and requests |
-| Cohorts | `apps/web/src/cohorts` | Groups, sessions, invitations and permissioned participation |
-| Projects and WorkEntries | `packages/schema/src/index.ts`, owner-authorized builder APIs | Work and evidence remain controlled by their owners |
-| Project engagements | `apps/web/src/projectEngagements` | One Organization's two-sided, consented role in one Project (requester, host, user, attester) and its public credit; never transfers authority between Work and Organizations ([design](../design/project-organizations.md)) |
-| Public composition | `apps/web/src/composition`, `src/map`, `app/mcp` | Read projections of authorized/public records, not a new canonical store |
-| Shared capability contracts | `packages/module-contracts` and runtime packages | Describe module interfaces; a declared capability is not proof of a wired route |
+| Jobs | `jobs/` (65 collector configs in `collectorConfigs.ts`; robots in `collectors/robots.ts`), `services/jobSearchService.ts` | Source-backed openings; employers own applications. Pay only when the employer posted it; opt-outs in `jobs/employerOptOuts.ts`. |
+| Events | `events/` (`feeds.ts`, `pipeline.ts`, `search.ts`), `services/jev.ts` | Reviewed event records with explicit occurrences and attribution. One engine, one search path. |
+| Change history | `changes/` (first-seen ledger, job history since 8/10, reposts) | What appeared, changed or closed, and when. Feeds closed-job pages and reports. |
+| Reports | `reports/`, `src/data/reports/` | Frozen monthly jobs editions (Aug–Oct 2026), the Tech Hiring Pulse, weekly accuracy audits. |
+| Organizations | `organizations/`, `packages/schema/src/organization.ts` | About 120 pages built from job and event sources, plus claim, corrections, briefs, offerings and team. Claims are reviewed by hand. |
+| Spaces | `spaces/` | Operator-approved access, capability, publication and requests (469 Franklin). |
+| Cohorts and the weekly night | `cohorts/`, `incubator/weeklyNight.ts` | Groups, sessions, invitations, the Tuesday schedule and its cancellations. |
+| Builders and profiles | `composition/publicBuilder*`, `domain/builderHydration.ts`, `domain/builderUrlSafety.ts`, `/b/[handle]` | Public profile projection. Owners control what shows. |
+| Projects and WorkEntries | `packages/schema/src/index.ts`, `projects/`, owner-authorized builder APIs | Work and evidence stay under their owners' control. |
+| GitHub import (the Grid) | `projectImport/`, `/app/import`, `/grid/[token]` | Reads a builder's repos, nightly checks, owner choices, share links, handoffs (`fix`/`check`). |
+| Vouches and engagements | `vouches/`, `/vouch/[token]`, `projectEngagements/` ([design](../design/project-organizations.md)) | Named, consented statements about work, and an Organization's role in a Project. Never transfers authority. |
+| Weekly output, asks, exhibits, ship log | `weeklyProduction/`, `projectAsks/`, `exhibits/`, `shipped/` (`/shipped`) | Records that reference Projects. Public only after owner approval. |
+| Discovery and private watches | `intelligence/` ([details](../intelligence/README.md)), `/chat` | Accountless mixed search with source evidence, plus private saved intentions. |
+| Alerts and email | `alerts/`, `searchNotifications/`, `services/mailer.ts` | Saved searches and email-only alerts (double opt-in). Mail goes through Resend if `RESEND_API_KEY` is set, otherwise SMTP. |
+| Inbox | `inbox/` ([ops](../operations/buffalo-inbox.md)) | Forwarded newsletters into the events review queue. |
+| Operations | `ops/` | Refresh runners and lease, data-freshness and deploy-lag checks. |
+| Vision page | `buildSeason/`, `/vision` | Public "what we're building" pieces with per-piece notify sign-up. |
+| Public composition | `composition/`, `map/`, `app/mcp` | Read projections of public records. Not a canonical store. |
+| Shared capability contracts | `packages/module-contracts` and runtime packages | Module interfaces. A declared capability doesn't prove a route is wired. |
 
-## Data and publication
+## How data reaches production
 
-Jobs flow from configured collectors through normalization, validation, source-run accounting and a committed snapshot to public projections, API and MCP. The refresh workflow commits the snapshot before its deployment step. Those are separate failure boundaries.
+1. **Refresh.** `scripts/refresh-data.sh` runs daily at 7:17 AM on Jacob's Mac via launchd (`scripts/refresh-data-local.sh`). The Vercel Sandbox runner exists but isn't active. The refresh collects jobs and events, then validates them, including a unit-test pass over the new data.
+2. **Publish.** With `SNAPSHOT_SOURCE=storage` (the current setting), validated snapshots go to Cloud Storage as a versioned set. The refresh then calls `VERCEL_DEPLOY_HOOK_URL`, and the build hydrates `src/data/*.json` from the current version before `next build`. Events can also go live without a deploy (`events/liveRecords.ts`). Jobs are 7–8 MB and ship with the build. See `src/data/snapshotStore.ts`.
+3. **Verify.** The refresh waits until the live API serves the new snapshot. Then it sends saved-search digests and notifies Google's Indexing API and IndexNow.
 
-Events are refreshed by `scripts/refresh-events.ts`: registered feeds and organizer pages are read, Jev (`src/services/jev.ts`) makes the typed relevance, dedupe and builder-fit decisions, and `events/pipeline.ts` resolves source, organization, place and explicit occurrence dates into the committed snapshot. The map, `/api/events/mcp` and `/mcp` all search it through `events/search.ts`; reads never re-fetch the organizer.
+**The JSON snapshots committed in `src/data/` are not the live data.** In storage mode they stop updating. As of 11/2, git held 1,762 jobs dated 10/29, while production served 2,768 from 47 sources. Measure coverage from the live API (`/api/jobs`, `coverage` field) or the latest published version, never from git.
 
-Keep `generatedAt`, source observation/review time, query time and deployment time distinct. A failed source request is not evidence that all its opportunities closed. Absence in a bounded or incomplete scan is not a deletion instruction.
+**Failure boundaries are separate:** collection, validation, publish, deploy and the live check. A failed source request is not evidence that its jobs closed. A source that suddenly drops is held until a person reviews it (`--accept-drop`). If any validation test fails, nothing publishes, and the site keeps serving the last good data. That happened from 10/30 to 11/2, when tests broke on that day's data.
 
-Project and WorkEntry remain the work system. A weekly output, cohort contribution or exhibit should reference them rather than copying an independent project record. Ownership, visibility, dates and evidence are separate facts; a GitHub commit or attendance entry alone does not prove a delivered result.
+Keep these timestamps distinct: `generatedAt`, source observation, query time and deployment time.
 
 ## Agent interfaces
 
-The existing public endpoint is `/mcp`. It composes public discovery and organization/Space/cohort projections. `app/mcp/publicServer.ts` composes it with the same Jobs and Events tool registrations served by `/api/jobs/mcp` and `/api/events/mcp`, plus public build and (flag-gated) intelligence reads. The previous `publicNetwork.ts` remains responsible for its publication-safe readers and resource templates.
+See [Public MCP](public-mcp.md).
+- **`/mcp`** is the canonical accountless endpoint. On 11/2 it served 22 read tools: jobs, events, organizations, Spaces, cohorts, asks, exhibits, weekly outputs and the vision.
+- **`/api/jobs/mcp` and `/api/events/mcp`** stay as compatible single-domain endpoints.
+- **`/api/mcp`** is the organization-key Discovery service.
+- **`/network-mcp`** fails closed: there's no OAuth adapter.
+- **`apps/mcp` and `apps/cli`** are the owner-authorized builder tools.
 
-`/api/jobs/mcp` remains the compatible Jobs-only endpoint. `/api/mcp` is the organization-key-gated Discovery service, not a public endpoint alias. `/network-mcp` has protected contracts but no configured OAuth adapter or default command service; it intentionally fails closed. Local builder MCP/CLI and the separate public job-application package have different authority and data boundaries. See [Public MCP](public-mcp.md).
+## Integration points
 
-## Cleanup completed by this change
+Coordinate changes to:
+- `packages/schema/src/index.ts`
+- the public MCP factory
+- Firebase rules and indexes
+- navigation (`components/public/publicNavigation.ts`)
+- dependency locks
+- `scripts/refresh-data.sh`, `scripts/vercel-build.mjs` and `vercel.json`
 
-The Jobs and Events registration code is reusable without changing either tool contract. Events have one engine and one MCP adapter. The public transport delegates composition instead of accumulating each domain's logic. Root onboarding and the documentation index now distinguish current code, operating decisions, proposed work and dated evidence.
+Domain work can proceed around them.
 
-No storage migration, dependency upgrade, root-navigation rewrite, blanket directory move, historical-artifact deletion or publication of the private monorepo is part of this change. Those are not prerequisites to working on the roadmap.
+## Known structural risks
 
-## Remaining structural work
-
-Partner feeds, public asks, rolling enrollments and weekly output records need explicit publication/authorization contracts before new surfaces. Share behavior only after testing the shared case.
-
-Treat `packages/schema/src/index.ts`, the public MCP factory, navigation, Firebase rules, dependency locks and release workflows as coordinated integration points. Independent domain branches can proceed around them.
+- **Validation can block publishing.** Tests that depend on the day's data can stop the whole refresh.
+- **Firestore reads can drop.** Public read models (organizations, Spaces, cohort sessions) read Firestore over REST. Since 11/2 they retry once on dropped connections. Org detail pages are uncached, and `/organizations` takes about 3.5s on every load.
+- **The Mac runner needs real secrets.** Its env file was found holding redacted placeholders (`[SENSITIVE]`) from `vercel env pull`. That pull cannot read Vercel's sensitive variables. The mailer and refresh script now flag placeholders. The real values must be entered by hand.

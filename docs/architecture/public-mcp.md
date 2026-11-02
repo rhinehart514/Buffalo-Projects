@@ -1,12 +1,12 @@
 # Public MCP
 
-Implementation reference for the `codex/buffalo-build-foundation` change. New tools require merge, passing checks and verified deployment before they can be described as live.
+Which endpoint a client should use and what each can do. Verified live on November 2, 2026: `tools/list` on `https://buffaloprojects.com/mcp` returned 22 tools. A new tool isn't live until it's merged, deployed and shows up in that list.
 
 ## Endpoint map
 
 | Endpoint or package | Intended use | Authority |
 | --- | --- | --- |
-| `/mcp` | Canonical public discovery; this change adds Jobs and Event read tools | Accountless, rate-limited, public projections only |
+| `/mcp` | Canonical public discovery: network, Jobs, Events, build records and the vision | Accountless, rate-limited, public projections only |
 | `/api/jobs/mcp` | Compatible Jobs-only remote endpoint | Accountless; optional organization-key attribution/fair-use limits remain unchanged |
 | `/api/mcp` | Existing organization Discovery service | Organization bearer key required; not a public alias |
 | `/network-mcp` | Future protected network operations | Default OAuth adapter and command service absent; intentionally unavailable |
@@ -15,15 +15,15 @@ Implementation reference for the `codex/buffalo-build-foundation` change. New to
 
 Use the remote Streamable HTTP URL `https://buffaloprojects.com/mcp` in a compatible client. JSON configuration fields vary by client. Do not present local stdio configuration as working in a browser-hosted assistant. Host subscriptions and capabilities are separate from Buffalo access.
 
-`POST` carries protocol requests. `GET` and `DELETE` return 405 on the existing stateless public endpoint; a browser GET is not a health check. `OPTIONS` returns 204. Private network writes are not enabled by this change.
+`POST` carries protocol requests. `GET` and `DELETE` return 405 on the existing stateless public endpoint; a browser GET is not a health check. `OPTIONS` returns 204. Private network writes are not enabled.
 
 ## Public tools
 
-The eight existing public tools are preserved: `find_what_matters`, `network_find_organization`, `network_get_organization`, `network_list_organization_activity`, `network_get_space`, `network_list_public_cohorts`, `network_get_public_cohort`, and `network_resolve_canonical_identity`.
+Network tools: `find_what_matters`, `network_find_organization`, `network_get_organization`, `network_list_organization_activity`, `network_get_space`, `network_list_public_cohorts`, `network_get_public_cohort`, and `network_resolve_canonical_identity`.
 
-The same three Jobs tool registrations now also compose into `/mcp`: `search_jobs`, `get_job`, `list_job_sources`. Their argument schemas and output shapes remain compatible with the [Jobs-only endpoint](../jobs-mcp.md). The Jobs-only endpoint also registers `report_job_issue`, which stores a listing report through the `jobReports` store and budget that `POST /api/jobs/reports` uses; `/mcp` stays read-only and does not register it.
+The three Jobs tool registrations also compose into `/mcp`: `search_jobs`, `get_job`, `list_job_sources`. Their argument schemas and output shapes remain compatible with the [Jobs-only endpoint](../jobs-mcp.md). The Jobs-only endpoint also registers `report_job_issue`, which stores a listing report through the `jobReports` store and budget that `POST /api/jobs/reports` uses; `/mcp` stays read-only and does not register it.
 
-The three Events tools, `search_events`, `get_event` and `list_event_sources`, are the same registrations served by the Events-only endpoint `/api/events/mcp` (`src/services/eventsMcpService.ts`). Build tools (`list_project_asks`, `get_project_ask`, `list_weekly_outputs`, `get_weekly_output`, `list_project_exhibits`, `get_project_exhibit`) add public build records, so the combined server advertised twenty read tools before the discovery renderer and the vision tool. Intelligence tools are registered only when `BUFFALO_INTELLIGENCE_ENABLED=1`. Existing network resource templates remain with the public network reader.
+The three Events tools, `search_events`, `get_event` and `list_event_sources`, are the same registrations served by the Events-only endpoint `/api/events/mcp` (`src/services/eventsMcpService.ts`). Build tools (`list_project_asks`, `get_project_ask`, `list_weekly_outputs`, `get_weekly_output`, `list_project_exhibits`, `get_project_exhibit`) add public build records, With the discovery renderer `show_buffalo_opportunities` and the vision tool, that makes 22 read tools on `/mcp`. Intelligence tools are registered only when `BUFFALO_INTELLIGENCE_ENABLED=1`. Existing network resource templates remain with the public network reader.
 
 `get_buffalo_projects_vision` (`src/buildSeason/mcp.ts`) is registered on `/mcp`, `/api/jobs/mcp` and `/api/events/mcp`, and each server's instructions point to it. It takes no input and returns what the /vision page says: each piece with the stage its folder shows (from `BUILD_SEASON_PIECE_STAGES`), the email list URL, and the weekly Tuesday nights with the next three dates, holiday weeks skipped. It signs no one up. It answers questions about Build Season, the page's former name, so assistants send people to /vision. The standalone aliases therefore list four tools each.
 
@@ -45,9 +45,9 @@ Events come from the published Events snapshot built by `scripts/refresh-events.
 
 ## Privacy, compatibility and remaining hardening
 
-Only enumerated public fields cross the new Event boundary. Tools do not register attendees, contact organizers, submit applications or expose cohort rosters. Public queries should contain non-identifying criteria. Individual tool annotations and descriptions carry the same read-only boundary as their domain behavior.
+Only enumerated public fields cross the Event boundary. Tools do not register attendees, contact organizers, submit applications or expose cohort rosters. Public queries should contain non-identifying criteria. Individual tool annotations and descriptions carry the same read-only boundary as their domain behavior.
 
-Transport and rate-limit behavior are retained. Public HTTP Origin validation, payload bounds, abusive-input handling, source failures and host compatibility still require explicit release verification; this composition change is not a blanket security certification. Do not enable protected commands to simplify client setup.
+Transport and rate-limit behavior are retained. Public HTTP Origin validation, payload bounds, abusive-input handling, source failures and host compatibility still require explicit release verification; the composition is not a blanket security certification. Do not enable protected commands to simplify client setup.
 
 No new dependency, database, paid model call or public route family is needed for the deterministic Event reads. Existing natural-language discovery may use its configured interpreter and has separate operating costs.
 
