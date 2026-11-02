@@ -69,3 +69,76 @@ describe("Firebase client analytics initialization", () => {
     expect(analyticsMocks.getAnalytics).not.toHaveBeenCalled();
   });
 });
+
+describe("Firebase client configuration", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.unstubAllEnvs();
+    Object.assign(process.env, firebaseEnv);
+    process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] = "0";
+  });
+
+  it("hands out Auth once the config is complete", async () => {
+    const firebase = await import("../firebase");
+
+    expect(firebase.isFirebaseConfigured).toBe(true);
+    expect(firebase.requireFirebaseAuth()).toBe(firebase.auth);
+  });
+
+  it("runs without Firebase in development when config is missing", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_APP_ID", "");
+
+    const firebase = await import("../firebase");
+
+    expect(firebase.isFirebaseConfigured).toBe(false);
+    expect(firebase.auth).toBeNull();
+    expect(firebase.storage).toBeNull();
+    expect(() => firebase.requireFirebaseAuth()).toThrow(
+      "Firebase Auth has not been initialized",
+    );
+  });
+
+  it("refuses to start outside development when config is missing", async () => {
+    vi.stubEnv("NODE_ENV", "test");
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_APP_ID", "");
+
+    await expect(import("../firebase")).rejects.toThrow(
+      "Missing required Firebase configuration: appId",
+    );
+  });
+
+  it("disables Firebase on a placeholder key outside production", async () => {
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_API_KEY", "your_api_key_here");
+
+    const firebase = await import("../firebase");
+
+    expect(firebase.isFirebaseConfigured).toBe(false);
+  });
+
+  it("rejects a placeholder or malformed key in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_API_KEY", "your_api_key_here");
+    await expect(import("../firebase")).rejects.toThrow(
+      "placeholder values detected",
+    );
+
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_API_KEY", "not-a-google-key");
+    await expect(import("../firebase")).rejects.toThrow(
+      "Invalid Firebase API key format",
+    );
+  });
+
+  it("starts against the local emulators even without config", async () => {
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_EMULATOR", "1");
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_API_KEY", "");
+    vi.stubEnv("FIREBASE_STORAGE_EMULATOR_HOST", "127.0.0.1:9199");
+
+    const firebase = await import("../firebase");
+
+    expect(firebase.isFirebaseConfigured).toBe(true);
+    expect(firebase.auth).not.toBeNull();
+    expect(firebase.storage).not.toBeNull();
+  });
+});
