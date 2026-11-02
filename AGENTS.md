@@ -3,7 +3,7 @@
 Buffalo Projects helps people in Buffalo and WNY find opportunities (jobs, events, organizations) and make things (profiles, Projects, a weekly Tuesday night). Read in this order:
 
 1. [Operating model](docs/product/operating-model.md): what's decided, what isn't, and the boundaries.
-2. [Roadmap](docs/roadmap/README.md): what's live, unmerged, local-only, and next.
+2. [Roadmap](docs/roadmap/README.md): what's live, unmerged, local-only, and next, plus dated performance indicators.
 3. [Codebase map](docs/architecture/codebase.md): where behavior lives and how data reaches production.
 4. [Release runbook](docs/runbooks/release.md) before merging, deploying or touching the refresh.
 

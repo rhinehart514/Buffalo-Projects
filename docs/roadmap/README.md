@@ -7,10 +7,38 @@ Where things stand and what matters next. Reviewed November 2, 2026. Decisions b
 | State | What |
 | --- | --- |
 | **Live and used** | Map homepage; jobs (2,768 from 47 sources on 11/2, refreshed daily); events; job collection pages (role, pay, town, employer, internships, part-time, remote); monthly jobs reports (Aug–Oct) and the Tech Hiring Pulse; `/data/jobs` open data; public MCP (`/mcp`, 22 read tools); `llms.txt`. |
-| **Live, little or no outside use yet** | Profiles (`/b/[handle]`); organization pages with claim and corrections; the Grid (`/app/import`); vouches; `/shipped`; email-only alerts; `/vision`; `/chat`; Spaces; cohorts and the weekly night pages. In late October GA4 showed about 120 sessions per 28 days, and one recent non-admin signed-in account. |
+| **Live, little or no outside use yet** | Profiles (`/b/[handle]`); organization pages with claim and corrections; the Grid (`/app/import`); vouches; `/shipped`; email-only alerts; `/vision`; `/chat`; Spaces; cohorts and the weekly night pages. See the indicators below. |
 | **Built, not merged** | Five open PRs: #197 ship authorship, #201 shared project status, #210 and #211 student internship matching and campaign, #212 indexing and analytics. The last may be superseded by the 11/2 merge. |
 | **Local only** | The profile and organization rebuild sits in `stash@{1}`, uncommitted: pulse, grouped roles, since-you-were-here and the owner panel, with `docs/design/profiles-rethink.md` and `apps/web/src/record/` as untracked files. Related design work is in `stash@{0}`. Every older branch tip is kept under `refs/archive/` after the 11/2 cleanup. |
 | **Not built** | Weekly digest and question bot for the WNY Slack; check-in at the door; "opening soon" pages from state liquor-license filings; a paid institutional offer. |
+
+## Indicators
+
+Measured November 2, 2026, unless a row says otherwise. Each row says how to measure it again. Treat these as a baseline, not targets: they show where things are, and each one reads differently from the others.
+
+| Indicator | Value | Previous period | How to re-measure |
+| --- | --- | --- | --- |
+| Search impressions, 28 days | 5,253 (10/3–10/30) | 1,246 (9/5–10/2) | `seo gsc --site=buffaloprojects.com` |
+| Search clicks, 28 days; avg. position | 118; 8.4 | 22; 15.1 | same. Top queries are employer careers searches (Tops) and nursing/LPN jobs. |
+| Site users / sessions, 28 days | 108 / 165 (to 11/1) | 88 / 143 | GA4 property 549898046. GA needs cookie consent, so it undercounts. |
+| Organic search sessions, 28 days | 45 | 9 | GA4, by channel |
+| Outbound clicks to employers and organizers | 54 by 30 users | — | GA4 `outbound_click` |
+| Sign-ups and conversions | 1 cohort-interest registration; no alert-signup or notify key events recorded | — | GA4 key events |
+| Public builder profiles | 1 (`/builders`) | — | `/builders` page |
+| Outside public MCP callers, 7 days | 0 (only self-checks) | — | `pnpm --filter @buffalo/web mcp:usage` |
+| Live jobs / sources | 2,768 from 47 healthy sources, 0 failing | 2,509 the run before | `/api/jobs?limit=1` → `coverage` |
+| Jobs with employer-posted pay | 94% of the first 2,000 returned (the API pages stop at 2,000) | — | page through `/api/jobs` |
+| Upcoming events | 1,678 | — | `/api/events/mcp` `search_events` → `totalMatching` |
+| Published-job error rate | 4.1% (W44, 51 sampled, automated) | 35.6% (W42 baseline, 45 sampled) | `src/data/reports/jobs-accuracy-history.json`; [runbook](../runbooks/jobs-accuracy-audit.md) |
+| Daily refresh reliability | 4 of 11 morning runs published cleanly (10/23–11/2). 6 failed validation; 1 published but failed the live check. | — | `~/Library/Logs/buffalo-projects/refresh-*.log` (look for `== Done:`) |
+| Server response, first byte | 0.15–0.2s on `/`, `/jobs`, `/events`, org pages; about 0.9s on `/b/[handle]` | — | `curl -w '%{time_starttransfer}'` |
+| Slowest full page load | `/organizations` about 3.6s to finish (first byte 0.2s) | — | `curl -w '%{time_total}'` |
+| Production runtime errors, 7 days | 14 groups. The largest are Firestore read-model drops (34) and "Firebase app missing" (49, last seen 10/28). | — | Vercel `get_runtime_errors` |
+| Search impressions goal | 100k per 28 days by 11/30. A 10/30 audit judged that unreachable (about 27k). | — | — |
+
+**How to read them:** search reach is growing about 4× per period, and it comes from job pages, especially employer careers and nursing searches. But almost nobody makes a profile, signs up for an alert or uses MCP. The data side works, while the participation side hasn't started. Reliability of the daily refresh is now the main risk to the part that does work.
+
+**Not measured yet:** organization claims, vouches, saved searches and alert subscribers. Those live in production Firestore and need an authorized read. Organization-page visits by organizations themselves aren't measured either.
 
 ## What matters next
 
@@ -18,7 +46,7 @@ Where things stand and what matters next. Reviewed November 2, 2026. Decisions b
 2. **Restore email from the refresh runner.** Alert digests and failure alerts from the Mac need the real SMTP or Resend values (see [release](../runbooks/release.md)). Without email, nothing brings people back.
 3. **Ship the profile and organization rebuild,** then test whether organizations claim their pages. The 10/20 board held back further organization features (talent search, org cohorts, per-org MCP) until there's a paid pilot, or 5 claims and 2 embeds within 30 days.
 4. **Grow job coverage toward the long tail.** On 10/22 coverage was estimated at about 5.6% of WNY openings, mostly large employers.
-5. **Keep the search-impressions goal honest.** About 4k per 28 days at the end of October, against a stated 100k by 11/30. A 10/30 audit judged that unreachable (about 27k).
+5. **Turn search reach into participation.** Search impressions grew from 1,246 to 5,253 per 28 days, but the profile, alert and MCP numbers are near zero. The next measure of success is visitors who come back or sign up, not impressions.
 
 ## The September epics
 

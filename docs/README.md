@@ -5,7 +5,7 @@
 | Document | Question answered |
 | --- | --- |
 | [Operating model](product/operating-model.md) | What has Jacob decided, what is still a choice, and which boundaries hold? |
-| [Roadmap](roadmap/README.md) | What's live, unmerged, local-only, and next? |
+| [Roadmap](roadmap/README.md) | What's live, unmerged, local-only, and next, and how it's performing (dated indicators, with how to re-measure each one)? |
 | [Codebase map](architecture/codebase.md) | Where does behavior live, and how does data reach production? |
 | [Public MCP](architecture/public-mcp.md) | Which endpoint should a client use, and what can it do? |
 | [Jobs MCP](jobs-mcp.md) · [Events MCP](events-mcp.md) | The compatible single-domain endpoints. |
