@@ -25,6 +25,14 @@ Measured November 2, 2026, unless a row says otherwise. Each row says how to mea
 | Outbound clicks to employers and organizers | 54 by 30 users | — | GA4 `outbound_click` |
 | Sign-ups and conversions | 1 cohort-interest registration; no alert-signup or notify key events recorded | — | GA4 key events |
 | Public builder profiles | 1 (`/builders`) | — | `/builders` page |
+| Accounts (`builders`) | 5 total, 1 of them admin. 2 non-admin accounts were created since 10/1; 2 accounts were active in the last 30 days. | — | Firestore read (below) |
+| Projects / WorkEntries | 20 projects, all private; 87 work entries. Since 10/1, 52 of the 53 new entries came from the admin account. | — | Firestore collection groups `projects`, `workEntries` |
+| Vouches | 5 requested (June), 0 completed | — | `vouches` |
+| Organization claims | 0. There's 1 Firestore organization record (community, pending, no members); org pages are built from job and event sources. | — | `organizationClaimRequests` absent |
+| Email-only alert subscribers / saved searches | 0 / 1 | — | `alertEmailSubscriptions` absent; collection group `savedSearches` |
+| Cohort interest list | 18 (14 active, 3 pending, 1 unsubscribed); 3 added in October | — | `cohortInterest` |
+| `/vision` notify sign-ups | 4 (all October) | — | `buildSeasonInterest` |
+| Server-side outbound clicks | 4,444 in October, 222 Nov 1–2. Jobs make up 2,640 of the 2,765 counter records. | — | `outboundClicks`. This is about 80× GA4's count; whether bots are filtered out hasn't been verified, so don't quote it as a people count. |
 | Outside public MCP callers, 7 days | 0 (only self-checks) | — | `pnpm --filter @buffalo/web mcp:usage` |
 | Live jobs / sources | 2,768 from 47 healthy sources, 0 failing | 2,509 the run before | `/api/jobs?limit=1` → `coverage` |
 | Jobs with employer-posted pay | 94% of the first 2,000 returned (the API pages stop at 2,000) | — | page through `/api/jobs` |
@@ -36,9 +44,11 @@ Measured November 2, 2026, unless a row says otherwise. Each row says how to mea
 | Production runtime errors, 7 days | 14 groups. The largest are Firestore read-model drops (34) and "Firebase app missing" (49, last seen 10/28). | — | Vercel `get_runtime_errors` |
 | Search impressions goal | 100k per 28 days by 11/30. A 10/30 audit judged that unreachable (about 27k). | — | — |
 
-**How to read them:** search reach is growing about 4× per period, and it comes from job pages, especially employer careers and nursing searches. But almost nobody makes a profile, signs up for an alert or uses MCP. The data side works, while the participation side hasn't started. Reliability of the daily refresh is now the main risk to the part that does work.
+**How to read them:** search reach is growing about 4× per period, and it comes from job pages, especially employer careers and nursing searches. But almost nobody makes a profile, signs up for an alert or uses MCP. Production holds 5 accounts and 0 email alert subscribers, and no organization has claimed its page. The data side works, while the participation side hasn't started. Reliability of the daily refresh is now the main risk to the part that does work.
 
-**Not measured yet:** organization claims, vouches, saved searches and alert subscribers. Those live in production Firestore and need an authorized read. Organization-page visits by organizations themselves aren't measured either.
+The Firestore rows come from an authorized read-only count on 11/2: aggregates only, no personal fields read out. To repeat it, use the Admin SDK with `FIREBASE_SERVICE_ACCOUNT_BASE64`, `count()` per collection, and collection groups for builder subcollections. Several collections the code writes to have never received a document: `alertEmailSubscriptions`, `organizationClaimRequests`, `shipLog`, `jobReports`, `projectEngagements`, `earlyAccessRequests`. That matches the indicators above: the features exist, but nobody outside the team has used them yet.
+
+**Not measured yet:** whether organizations themselves visit their pages, and whether the outbound-click counter filters bots.
 
 ## What matters next
 
