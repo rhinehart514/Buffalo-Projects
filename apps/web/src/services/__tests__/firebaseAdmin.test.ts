@@ -186,21 +186,40 @@ describe("credential-free Firebase Admin imports", () => {
   });
 
   it("serves public reads from a separate app over REST", async () => {
-    vi.stubEnv("NEXT_PUBLIC_FIREBASE_EMULATOR", "1");
-    vi.stubEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID", "demo-public-reads");
+    vi.stubEnv(
+      "FIREBASE_SERVICE_ACCOUNT_BASE64",
+      Buffer.from(JSON.stringify({ projectId: "prod" })).toString("base64"),
+    );
     const publicReadsApp = { name: "public-reads" };
     getAppsMock.mockReturnValue([defaultApp]);
     initializeAppMock.mockReturnValue(publicReadsApp);
     const { adminPublicReadDb } = await import("../firebaseAdmin");
     adminPublicReadDb.collection("organizations");
     expect(initializeAppMock).toHaveBeenCalledWith(
-      expect.objectContaining({ projectId: "demo-public-reads" }),
+      expect.anything(),
       "public-reads",
     );
     expect(getFirestoreMock).toHaveBeenCalledWith(publicReadsApp);
     expect(dbService.settings).toHaveBeenCalledWith({
       ignoreUndefinedProperties: true,
       preferRest: true,
+    });
+  });
+
+  it("keeps emulator public reads on gRPC, which needs no credentials", async () => {
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_EMULATOR", "1");
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID", "demo-public-reads");
+    getAppsMock.mockReturnValue([defaultApp]);
+    initializeAppMock.mockReturnValue({ name: "public-reads" });
+    const { adminPublicReadDb } = await import("../firebaseAdmin");
+    adminPublicReadDb.collection("organizations");
+    expect(initializeAppMock).toHaveBeenCalledWith(
+      expect.objectContaining({ projectId: "demo-public-reads" }),
+      "public-reads",
+    );
+    expect(dbService.settings).toHaveBeenCalledWith({
+      ignoreUndefinedProperties: true,
+      preferRest: false,
     });
   });
 });
