@@ -31,6 +31,27 @@ function isMissingCacheContext(error: Error): boolean {
   );
 }
 
+/** Connection drops seen on Firestore REST reads (EPIPE, resets, hang-ups). */
+const TRANSIENT_NETWORK =
+  /EPIPE|ECONNRESET|ETIMEDOUT|socket hang up|socket disconnected/u;
+
+export function isTransientNetworkError(error: Error): boolean {
+  const code = "code" in error ? String(error.code) : "";
+  return TRANSIENT_NETWORK.test(code) || TRANSIENT_NETWORK.test(error.message);
+}
+
+/** One retry for a dropped connection; any other failure surfaces at once. */
+export async function retryTransient<T>(load: () => Promise<T>): Promise<T> {
+  try {
+    return await load();
+  } catch (error) {
+    if (!(error instanceof Error) || !isTransientNetworkError(error)) {
+      throw error;
+    }
+    return load();
+  }
+}
+
 /**
  * Read a JSON-serializable snapshot through Next's data cache. Outside a Next
  * runtime (unit tests, scripts) the loader runs directly.
@@ -42,7 +63,7 @@ export async function cachedPublicRead<T>(
   const tag = PUBLIC_READ_MODEL_TAGS[part];
   // Concurrent cold reads in one instance share a single Firestore load.
   const read = sharedLoad(part, () =>
-    unstable_cache(load, [tag, "v1"], {
+    unstable_cache(() => retryTransient(load), [tag, "v1"], {
       tags: [tag],
       revalidate: PUBLIC_READ_MODEL_REVALIDATE_SECONDS,
     })(),
@@ -51,7 +72,7 @@ export async function cachedPublicRead<T>(
     return await read;
   } catch (error) {
     if (error instanceof Error && isMissingCacheContext(error)) {
-      return load();
+      return retryTransient(load);
     }
     throw error;
   }
