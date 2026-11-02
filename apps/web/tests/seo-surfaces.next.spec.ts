@@ -6,13 +6,34 @@ test.describe("Searchable public inventory", () => {
   test(
     "starts public analytics only after consent",
     { tag: "@analytics" },
-    async ({ page }) => {
-      await page.goto("/guides/buffalo-jobs", {
+    async ({ page, baseURL }) => {
+      // Exercise the production-origin policy against the local build, without
+      // sending the release gate's synthetic visits into the real property.
+      await page.route("https://buffaloprojects.com/**", async (route) => {
+        const target = new URL(route.request().url());
+        const upstream = await route.fetch({
+          url: new URL(target.pathname + target.search, baseURL).toString(),
+        });
+        await route.fulfill({ response: upstream });
+      });
+      await page.route("https://www.googletagmanager.com/gtag/js**", (route) =>
+        route.fulfill({
+          contentType: "application/javascript",
+          body: "/* isolated tag */",
+        }),
+      );
+      await page.route(/google-analytics\.com\//, (route) =>
+        route.fulfill({ status: 204, body: "" }),
+      );
+      await page.goto("https://buffaloprojects.com/guides/buffalo-jobs", {
         waitUntil: "domcontentloaded",
       });
       await expect(
         page.getByRole("region", { name: "Analytics consent banner" }),
       ).toBeVisible();
+      await expect(
+        page.locator('script[data-buffalo-analytics="ga"]'),
+      ).toHaveCount(0);
       const tagRequest = page.waitForRequest(
         (request) =>
           request.url().includes("googletagmanager.com/gtag/js") &&
@@ -44,6 +65,25 @@ test.describe("Searchable public inventory", () => {
       await expect(
         page.getByRole("region", { name: "Analytics consent banner" }),
       ).toHaveCount(0);
+      await page.goto("https://buffaloprojects.com/legal/privacy");
+      await page.getByRole("button", { name: "Turn analytics off" }).click();
+      await expect(page.getByRole("status")).toContainText(
+        "Analytics cookies are off",
+      );
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            localStorage.getItem("buffalo-analytics-consent"),
+          ),
+        )
+        .toBe("denied");
+      await page.getByRole("button", { name: "Allow analytics" }).click();
+      await expect(page.getByRole("status")).toContainText(
+        "Analytics cookies are allowed",
+      );
+      await expect(
+        page.locator('script[data-buffalo-analytics="ga"]'),
+      ).toHaveCount(1);
     },
   );
 

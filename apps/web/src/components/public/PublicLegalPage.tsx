@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
 
@@ -14,6 +15,7 @@ export function PublicLegalPage({
   updatedAt,
   updatedLabel,
   sections,
+  children,
 }: {
   title: string;
   path: string;
@@ -21,6 +23,7 @@ export function PublicLegalPage({
   updatedAt: string;
   updatedLabel: string;
   sections: readonly LegalSection[];
+  children?: ReactNode;
 }) {
   const structuredData = webPageJsonLd({
     url: `https://buffaloprojects.com${path}`,
@@ -67,6 +70,7 @@ export function PublicLegalPage({
           </section>
         ))}
       </div>
+      {children}
     </article>
   );
 }

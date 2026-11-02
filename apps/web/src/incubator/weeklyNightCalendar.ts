@@ -41,7 +41,7 @@ export function buildWeeklyNightCalendar() {
     ...buffaloTimeZone(timeZone),
     "BEGIN:VEVENT",
     "UID:cohorts-weekly-night-2026@buffaloprojects.com",
-    "DTSTAMP:20260923T000000Z",
+    "DTSTAMP:20261102T000000Z",
     `DTSTART;TZID=${timeZone}:${icsDateTime(firstNight, startTime)}`,
     `DTEND;TZID=${timeZone}:${icsDateTime(firstNight, endTime)}`,
     "RRULE:FREQ=WEEKLY;BYDAY=TU",

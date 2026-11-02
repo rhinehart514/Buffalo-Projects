@@ -124,11 +124,6 @@ export function venueAddress(venue: string, host?: string) {
   };
 }
 
-/** True when the address names a street and a town: enough to find it. */
-export function isFullAddress(address: ReturnType<typeof venueAddress>) {
-  return Boolean(address.streetAddress && address.addressLocality);
-}
-
 /** "160 Delaware Rd., Kenmore, NY 14217", or null without a street. */
 export function addressLine(
   address: ReturnType<typeof venueAddress>,

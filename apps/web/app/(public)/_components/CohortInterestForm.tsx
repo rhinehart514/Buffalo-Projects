@@ -124,9 +124,13 @@ export function CohortInterestForm({
       setStatus("idle");
       setStage("planning");
       if (AnalyticsService.getConsentState() === "granted") {
-        AnalyticsService.trackConversion("cohort_interest_registered", 1, {
-          source,
-        });
+        AnalyticsService.trackConversion(
+          "cohort_interest_registered",
+          undefined,
+          {
+            source,
+          },
+        );
       }
     } catch {
       setStatus("error");
@@ -168,7 +172,7 @@ export function CohortInterestForm({
       setStatus("idle");
       setStage("planning-saved");
       if (AnalyticsService.getConsentState() === "granted") {
-        AnalyticsService.trackConversion("cohort_planning_saved", 1, {
+        AnalyticsService.trackConversion("cohort_planning_saved", undefined, {
           source,
         });
       }
@@ -421,9 +425,8 @@ export function CohortInterestForm({
       <div className={compact ? "grid gap-3" : "grid gap-4 sm:grid-cols-2"}>
         {!compact ? (
           <Field.Root>
-            <Field.Label htmlFor="cohort-name">Name (optional)</Field.Label>
+            <Field.Label>Name (optional)</Field.Label>
             <Input
-              id="cohort-name"
               name="name"
               autoComplete="name"
               maxLength={100}
@@ -434,9 +437,8 @@ export function CohortInterestForm({
           </Field.Root>
         ) : null}
         <Field.Root>
-          <Field.Label htmlFor="cohort-email">Email</Field.Label>
+          <Field.Label>Email</Field.Label>
           <Input
-            id="cohort-email"
             name="email"
             type="email"
             required

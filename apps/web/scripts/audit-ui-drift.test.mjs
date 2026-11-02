@@ -66,6 +66,29 @@ test("enforces layered imports", async () => {
   assert.equal(report.totals.get("ui barrel import"), 1);
 });
 
+test("distinguishes numbered metadata keys from actual color literals", async () => {
+  const root = await fixture({
+    "src/stores.ts": `export const stores = {
+      "Amherst, NY #0213": "Amherst, NY",
+      'Batavia, NY #0311': 'Batavia, NY',
+      "#1234": "selector",
+      color: "#1234",
+      border: "1px solid #0123",
+    };`,
+    "app/surface.css": ".surface { color: #1234; border: 1px solid #0123; }",
+  });
+  const report = collectUiDrift(root);
+  assert.equal(report.totals.get("hardcoded color"), 5);
+  assert.equal(
+    report.findings.some((finding) => finding.value === "#0213"),
+    false,
+  );
+  assert.equal(
+    report.findings.some((finding) => finding.value === "#0311"),
+    false,
+  );
+});
+
 test("ratchets React 18 wrappers and missing slots inside owned UI primitives", async () => {
   const root = await fixture({
     "src/styles/globals.css":

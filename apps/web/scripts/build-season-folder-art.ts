@@ -13,10 +13,7 @@ import path from "node:path";
 
 import sharp from "sharp";
 
-import {
-  ART_PRESETS,
-  createArtJob,
-} from "../app/(public)/build-season/folderArt";
+import { ART_PRESETS, createArtJob } from "../app/(public)/vision/folderArt";
 
 import {
   BUILD_SEASON_PIECE_ART,

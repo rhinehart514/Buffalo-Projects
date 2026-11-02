@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { z } from "zod";
 
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { getIdToken } from "@/lib/getIdToken";
 import {
   type ConnectAgentRequest,
@@ -71,14 +73,15 @@ export function ShareBar(props: {
     return (
       <p className={styles["shareBar"]}>
         Only you can see this.{" "}
-        <button
+        <Button
+          variant="surface"
           type="button"
           className={styles["link"]}
           disabled={busy}
           onClick={() => void run("POST")}
         >
           Share a read-only link
-        </button>
+        </Button>
       </p>
     );
   }
@@ -87,13 +90,15 @@ export function ShareBar(props: {
       <span>
         Anyone with this link sees the projects on your grid, not their details:
       </span>
-      <input
+      <Input
+        variant="surface"
         readOnly
         value={props.shareUrl}
         aria-label="Share link"
         onFocus={(event) => event.currentTarget.select()}
       />
-      <button
+      <Button
+        variant="surface"
         type="button"
         className={styles["link"]}
         onClick={() => {
@@ -102,15 +107,16 @@ export function ShareBar(props: {
         }}
       >
         {copied ? "Copied" : "Copy"}
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="surface"
         type="button"
         className={styles["link"]}
         disabled={busy}
         onClick={() => void run("DELETE")}
       >
         Turn off
-      </button>
+      </Button>
     </p>
   );
 }
@@ -198,16 +204,25 @@ export function HandoffBox(props: {
           </p>
           <code className={styles["command"]}>{CLI} work</code>
           <span className={styles["agents"]}>
-            <button type="button" onClick={() => copy(open.brief)}>
+            <Button
+              variant="surface"
+              type="button"
+              onClick={() => copy(open.brief)}
+            >
               Copy the brief for any agent
-            </button>
-            <button type="button" onClick={() => void cancel(open.id)}>
+            </Button>
+            <Button
+              variant="surface"
+              type="button"
+              onClick={() => void cancel(open.id)}
+            >
               Call it off
-            </button>
+            </Button>
           </span>
         </>
       ) : (
-        <button
+        <Button
+          variant="surface"
           type="button"
           className={styles["secondary"]}
           disabled={busy}
@@ -218,7 +233,7 @@ export function HandoffBox(props: {
             : props.kind === "fix"
               ? "Fix with your agent"
               : "Run with your agent"}
-        </button>
+        </Button>
       )}
       {last && !open ? (
         <p className={styles["footnote"]}>
@@ -312,13 +327,14 @@ export function AgentsSection(props: {
                 : "Checks for work with your API key"}
             </em>
           </span>
-          <button
+          <Button
+            variant="surface"
             type="button"
             className={styles["meta"]}
             onClick={() => void remove(agent.id)}
           >
             Remove
-          </button>
+          </Button>
         </div>
       ))}
       {picking ? (
@@ -329,7 +345,8 @@ export function AgentsSection(props: {
             aria-label="Which agent"
           >
             {PERSONAL_AGENTS.map((agent) => (
-              <button
+              <Button
+                variant="surface"
                 key={agent.key}
                 type="button"
                 aria-pressed={choice === agent.key}
@@ -339,13 +356,14 @@ export function AgentsSection(props: {
                 }}
               >
                 {agent.label}
-              </button>
+              </Button>
             ))}
           </span>
           {door === "http" ? (
             <label className={styles["field"]}>
               Webhook, if your agent can receive one (optional)
-              <input
+              <Input
+                variant="surface"
                 type="url"
                 placeholder="https://…"
                 value={webhook}
@@ -353,14 +371,15 @@ export function AgentsSection(props: {
               />
             </label>
           ) : null}
-          <button
+          <Button
+            variant="surface"
             type="button"
             className={styles["secondary"]}
             onClick={() => void connect()}
           >
             Connect{" "}
             {PERSONAL_AGENTS.find((agent) => agent.key === choice)?.label}
-          </button>
+          </Button>
           {setup ? (
             <>
               <span className={styles["meta"]}>
@@ -370,9 +389,13 @@ export function AgentsSection(props: {
               </span>
               <pre className={styles["setup"]}>{setup}</pre>
               <span className={styles["agents"]}>
-                <button type="button" onClick={() => copy(setup)}>
+                <Button
+                  variant="surface"
+                  type="button"
+                  onClick={() => copy(setup)}
+                >
                   Copy
-                </button>
+                </Button>
                 <a className={styles["link"]} href="/app/settings">
                   Get an API key
                 </a>
@@ -382,13 +405,14 @@ export function AgentsSection(props: {
           {problem ? <p className={styles["notice"]}>{problem}</p> : null}
         </div>
       ) : (
-        <button
+        <Button
+          variant="surface"
           type="button"
           className={styles["secondary"]}
           onClick={() => setPicking(true)}
         >
           Connect an agent
-        </button>
+        </Button>
       )}
     </section>
   );

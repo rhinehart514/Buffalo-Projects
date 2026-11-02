@@ -5,6 +5,21 @@ import { describe, expect, it } from "vitest";
 import { Button, ButtonLink } from "./Button";
 
 describe("Button", () => {
+  it("keeps a material surface's CSS while preserving disabled button behavior", () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(
+      <Button variant="surface" className="folder-key" disabled ref={ref}>
+        Open folder
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Open folder" });
+    expect(button).toBe(ref.current);
+    expect(button).toHaveAttribute("data-slot", "button");
+    expect(button).toHaveAttribute("data-variant", "surface");
+    expect(button).toHaveClass("folder-key");
+    expect(button).not.toHaveClass("ui-action");
+    expect(button).toBeDisabled();
+  });
   it("uses Base UI button behavior without losing native semantics", () => {
     const ref = createRef<HTMLButtonElement>();
 

@@ -21,6 +21,9 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
+        // Bespoke material surfaces supply their own complete CSS treatment.
+        // Keep their native layout while retaining the owned behavior boundary.
+        surface: "",
         primary:
           "bg-primary text-primary-foreground hover:bg-[hsl(var(--primary-hover))]",
         continuation:
@@ -97,7 +100,10 @@ export function Button({
   const isPending = resolvedStatus === "pending";
   const isDisabled = disabled || isPending;
 
-  const baseClassName = cn(buttonVariants({ variant, size }), className);
+  const baseClassName =
+    variant === "surface"
+      ? className
+      : cn(buttonVariants({ variant, size }), className);
 
   // Keep the caller's label readable while the indicator enters its own slot.
   const statusContent = (

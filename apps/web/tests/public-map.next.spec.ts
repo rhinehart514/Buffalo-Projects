@@ -167,9 +167,8 @@ test("the event inspector keeps source truth quiet and the host action clear", a
   await page.setViewportSize({ width: 1280, height: 800 });
   const { eventId, title, inspector } = await openFirstCurrentEvent(page);
   await expect(inspector.getByRole("heading", { name: title })).toBeVisible();
-  await expect(
-    inspector.getByText("External event", { exact: true }),
-  ).toBeVisible();
+  // When results share a spot the label sits beside "1 of 2 here".
+  await expect(inspector.getByText(/^External event/).first()).toBeVisible();
   await expect(
     inspector.getByRole("link", {
       name: `View verified details for ${title}`,

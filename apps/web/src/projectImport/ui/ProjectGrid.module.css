@@ -3,15 +3,15 @@
    green measured), four type sizes (13, 14, 16, 32). */
 
 .page {
-  --bg: #0a0b0c;
-  --raise: #131517;
-  --line: #202427;
-  --ink: #ecebe6;
-  --muted: #8b908d;
-  --faint: #6b706e;
-  --late: #e3a857;
-  --fail: #e5534b;
-  --good: #4cc38a;
+  --bg: var(--project-grid-page-bg);
+  --raise: var(--project-grid-page-raise);
+  --line: var(--project-grid-page-line);
+  --ink: var(--project-grid-page-ink);
+  --muted: var(--project-grid-page-muted);
+  --faint: var(--project-grid-page-faint);
+  --late: var(--project-grid-page-late);
+  --fail: var(--project-grid-page-fail);
+  --good: var(--project-grid-page-good);
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
 
   display: grid;
@@ -144,7 +144,7 @@
 .secondary {
   align-self: flex-start;
   padding: 7px 12px;
-  border: 1px solid rgb(255 255 255 / 0.14);
+  border: var(--project-grid-secondary-border);
   border-radius: 8px;
   font-size: 13px;
   font-weight: 500;
@@ -298,11 +298,11 @@
 }
 
 .cell {
-  background: rgb(255 255 255 / 0.02);
+  background: var(--project-grid-cell-background);
 }
 
 .empty {
-  border: 1px solid rgb(255 255 255 / 0.04);
+  border: var(--project-grid-empty-border);
   font-weight: 400;
 }
 
@@ -317,7 +317,7 @@
 
 .cell:hover,
 .empty:hover {
-  background: rgb(255 255 255 / 0.05);
+  background: var(--project-grid-cell-hover-background);
 }
 
 .active {
@@ -337,7 +337,7 @@
   display: block;
   height: 3px;
   border-radius: 2px;
-  background: rgb(255 255 255 / 0.07);
+  background: var(--project-grid-track-background);
 }
 
 .track b {
@@ -348,7 +348,7 @@
 }
 
 .active .track {
-  background: rgb(10 11 12 / 0.15);
+  background: var(--project-grid-active-track-background);
 }
 
 .active .track b {

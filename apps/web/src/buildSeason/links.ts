@@ -23,11 +23,6 @@ function hmac(purpose: string, payload: string, key: string): string {
     .digest("base64url");
 }
 
-/** Whether links can be signed; without the secret no email goes out. */
-export function canSignBuildSeasonLinks(): boolean {
-  return configuredSecret() !== null;
-}
-
 /** The opaque key every record for one address shares, or null unsigned. */
 export function buildSeasonEmailKey(email: string): string | null {
   const key = configuredSecret();

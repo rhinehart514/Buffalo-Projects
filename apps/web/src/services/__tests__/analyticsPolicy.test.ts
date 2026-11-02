@@ -1,0 +1,46 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { analyticsPageUrl, isAnalyticsHostAllowed } from "../analyticsPolicy";
+import AnalyticsService from "../analyticsService";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  localStorage.clear();
+});
+
+describe("analytics environment and URL policy", () => {
+  it.each([
+    "http://localhost:3000/",
+    "https://preview.vercel.app/",
+    "https://buffaloprojects.com.attacker.test/",
+    "http://buffaloprojects.com/",
+    "https://buffaloprojects.com:3105/",
+  ])("excludes %s from production measurement", (url) => {
+    expect(isAnalyticsHostAllowed(url)).toBe(false);
+  });
+
+  it("allows only the public production origin", () => {
+    expect(isAnalyticsHostAllowed("https://buffaloprojects.com/jobs")).toBe(
+      true,
+    );
+    expect(isAnalyticsHostAllowed("malformed")).toBe(false);
+  });
+
+  it("never starts a tag from a consented localhost session", async () => {
+    vi.stubEnv("NEXT_PUBLIC_ENABLE_ANALYTICS", "true");
+    vi.stubEnv("NEXT_PUBLIC_ANALYTICS_ID", "G-TEST");
+    localStorage.setItem("buffalo-analytics-consent", "granted");
+    AnalyticsService.track("development_event");
+    await AnalyticsService.initialize();
+    expect(document.querySelector("script[data-buffalo-analytics]")).toBeNull();
+  });
+
+  it("drops arbitrary campaign fields and identifying values", () => {
+    expect(
+      analyticsPageUrl(
+        "/jobs?utm_source=linkedin&utm_content=jane@example.com&utm_extra=secret&gclid=identifier&q=private#recovery",
+        "https://buffaloprojects.com",
+      ),
+    ).toBe("https://buffaloprojects.com/jobs?utm_source=linkedin");
+  });
+});

@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { describe, expect, it } from "vitest";
 
+import { metadata as auth } from "../(auth)/layout";
+import { metadata as admin } from "../(authenticated)/admin/page";
+import { metadata as app } from "../(authenticated)/app/layout";
+import { metadata as manage } from "../(authenticated)/manage/layout";
+import { metadata as cli } from "../cli/layout";
+import { metadata as about } from "../(public)/about/page";
 import { buildSeasonMetadata as buildSeason } from "../(public)/vision/metadata";
 import { metadata as chat } from "../(public)/chat/page";
 import { metadata as earlyAccess } from "../(public)/early-access/page";
@@ -10,6 +16,33 @@ import sitemap from "../sitemap";
 const NOINDEX = { index: false, follow: false };
 
 describe("internal pages", () => {
+  it.each<[string, Metadata]>([
+    ["account access", auth],
+    ["administration", admin],
+    ["personal workspace", app],
+    ["management workspace", manage],
+    ["CLI authorization", cli],
+  ])("keeps %s out of search", (_name, metadata) => {
+    expect(metadata?.robots).toEqual(NOINDEX);
+  });
+
+  it("gives the vision page its own canonical and share URL", () => {
+    expect(buildSeason.alternates?.canonical).toBe(
+      "https://buffaloprojects.com/vision",
+    );
+    expect(buildSeason.openGraph?.url).toBe(
+      "https://buffaloprojects.com/vision",
+    );
+  });
+
+  it("keeps an image in the About page's social preview", () => {
+    expect(about.openGraph?.images).toEqual([
+      expect.objectContaining({
+        url: "https://buffaloprojects.com/og-image.png",
+      }),
+    ]);
+  });
+
   it.each([["/early-access", earlyAccess]] as [string, Metadata][])(
     "keeps %s out of search",
     async (path, page) => {

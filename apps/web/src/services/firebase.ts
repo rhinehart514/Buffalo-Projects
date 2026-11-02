@@ -1,5 +1,3 @@
-import type { Analytics } from "firebase/analytics";
-import { getAnalytics, isSupported } from "firebase/analytics";
 import type { FirebaseOptions } from "firebase/app";
 import { initializeApp } from "firebase/app";
 import type { Auth } from "firebase/auth";
@@ -7,23 +5,10 @@ import { getAuth, connectAuthEmulator } from "firebase/auth";
 import type { FirebaseStorage } from "firebase/storage";
 import { getStorage, connectStorageEmulator } from "firebase/storage";
 
-import {
-  getEnvVar,
-  getFirebaseConfig,
-  isFirebaseEmulatorEnabled,
-} from "../utils/env";
+import { getFirebaseConfig, isFirebaseEmulatorEnabled } from "../utils/env";
 import { logger } from "../utils/logger";
 
-import { getStoredAnalyticsConsent } from "./analyticsConsent";
-
 const firebaseConfig: FirebaseOptions = getFirebaseConfig();
-const hasMeasurementId = Boolean(firebaseConfig.measurementId?.trim());
-const analyticsExplicitlyEnabled = ["1", "true"].includes(
-  (getEnvVar("NEXT_PUBLIC_ENABLE_ANALYTICS") ?? "").trim().toLowerCase(),
-);
-const hasUsableAnalyticsApiKey = /^AIza[0-9A-Za-z_-]{35}$/.test(
-  firebaseConfig.apiKey ?? "",
-);
 
 // Opt-in flag to force emulator usage in dev/test
 const useEmulator = isFirebaseEmulatorEnabled();
@@ -107,7 +92,9 @@ const shouldInitializeFirebase = validateFirebaseConfig() || useEmulator;
 
 let auth: Auth | null = null;
 let storage: FirebaseStorage | null = null;
-let analytics: Analytics | null = null;
+// Compatibility export: AnalyticsService owns consent and page views. Loading
+// Firebase for auth/storage must never initialize a second GA client.
+const analytics = null;
 
 if (shouldInitializeFirebase) {
   const initializedApp = initializeApp(firebaseConfig);
@@ -138,35 +125,11 @@ if (shouldInitializeFirebase) {
       // no-op
     }
   }
-
-  const browserHasNetwork =
-    typeof navigator === "undefined" || navigator.onLine !== false;
-  const canInitializeAnalytics =
-    typeof window !== "undefined" &&
-    !useEmulator &&
-    analyticsExplicitlyEnabled &&
-    getStoredAnalyticsConsent() === "granted" &&
-    hasUsableAnalyticsApiKey &&
-    hasMeasurementId &&
-    browserHasNetwork;
-
-  if (canInitializeAnalytics) {
-    void isSupported()
-      .then((supported) => {
-        if (supported) {
-          analytics = getAnalytics(initializedApp);
-        }
-      })
-      .catch(() => {
-        logger.warn("Firebase Analytics is not supported in this environment");
-      });
-  }
 } else {
   logger.warn("Running without Firebase. Using local storage only.");
 
   auth = null;
   storage = null;
-  analytics = null;
 }
 
 export const isFirebaseConfigured = shouldInitializeFirebase;

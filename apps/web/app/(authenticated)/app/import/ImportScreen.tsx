@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { AgentsSection, call, HandoffBox, ShareBar } from "./AgentPanels";
 
+import { Button } from "@/components/ui/Button";
 import type { DeployMark, ImportedProject } from "@/projectImport/github";
 import type { Handoff, PersonalAgent } from "@/projectImport/handoffs";
 import {
@@ -21,6 +22,8 @@ import {
   stageLabel,
 } from "@/projectImport/model";
 import styles from "@/projectImport/ui/ProjectGrid.module.css";
+
+import "@/tokens/projectImportSurfaces.css";
 
 interface Loaded {
   connected: boolean;
@@ -200,7 +203,8 @@ export function FrontDoor(props: {
           agents wrote. Nothing goes public until you say so.
         </p>
         {props.connected ? (
-          <button
+          <Button
+            variant="surface"
             className={styles["primary"]}
             onClick={props.onRead}
             disabled={props.reading}
@@ -212,16 +216,17 @@ export function FrontDoor(props: {
                 : "Read my repositories"}
             </span>
             <small>Takes about a minute for 40 projects.</small>
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button
+            variant="surface"
             className={styles["primary"]}
             onClick={props.onConnect}
             type="button"
           >
             <span>Continue with GitHub</span>
             <small>Reads repos, deploys and commits. Never writes.</small>
-          </button>
+          </Button>
         )}
         <p className={styles["aside"]}>
           Or read them on your own machine and push the result:{" "}
@@ -300,13 +305,14 @@ export function Grid(props: {
           {attention.length > 0 ? (
             <p className={styles["attention"]}>
               {attention.map((item) => (
-                <button
+                <Button
+                  variant="surface"
                   key={item.text}
                   type="button"
                   onClick={() => props.onSelect({ repo: item.repo })}
                 >
                   {item.text}
-                </button>
+                </Button>
               ))}
             </p>
           ) : null}
@@ -314,14 +320,15 @@ export function Grid(props: {
             Read {ago(state.importedAt)} ago from github.com/{state.login}
             {state.source === "push" ? ", pushed from your machine" : ""}.{" "}
             {props.connected ? (
-              <button
+              <Button
+                variant="surface"
                 type="button"
                 className={styles["link"]}
                 onClick={props.onRead}
                 disabled={props.reading}
               >
                 {props.reading ? "Reading…" : "Read again"}
-              </button>
+              </Button>
             ) : null}
           </p>
           {extras ? (
@@ -368,7 +375,8 @@ export function Grid(props: {
           </div>
           {shown.map((project) => (
             <div key={project.fullName} className={styles["row"]} role="row">
-              <button
+              <Button
+                variant="surface"
                 type="button"
                 className={`${styles["projectCol"]} ${styles["project"]}`}
                 onClick={() => props.onSelect({ repo: project.fullName })}
@@ -392,7 +400,7 @@ export function Grid(props: {
                     {stageLabel(project)}
                   </em>
                 </span>
-              </button>
+              </Button>
               <span className={`${styles["siteCol"]} ${styles["mono"]}`}>
                 {project.liveStatus ?? "—"}
               </span>
@@ -405,7 +413,8 @@ export function Grid(props: {
                   selected?.repo === project.fullName &&
                   selected.analysis === analysis.key;
                 return (
-                  <button
+                  <Button
+                    variant="surface"
                     key={analysis.key}
                     type="button"
                     className={`${styles["cellCol"]} ${check ? styles["cell"] : styles["empty"]} ${active ? styles["active"] : ""}`}
@@ -448,7 +457,7 @@ export function Grid(props: {
                     ) : (
                       <span className={styles["mono"]}>Run</span>
                     )}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -471,7 +480,8 @@ export function Grid(props: {
             <ul>
               {(allHidden ? hidden : hidden.slice(0, 8)).map((project) => (
                 <li key={project.fullName}>
-                  <button
+                  <Button
+                    variant="surface"
                     type="button"
                     onClick={() =>
                       props.onChoose(project.fullName, {
@@ -481,18 +491,19 @@ export function Grid(props: {
                     }
                   >
                     {project.fullName}
-                  </button>
+                  </Button>
                 </li>
               ))}
               {hidden.length > 8 && !allHidden ? (
                 <li>
-                  <button
+                  <Button
+                    variant="surface"
                     type="button"
                     className={styles["link"]}
                     onClick={() => setAllHidden(true)}
                   >
                     Show all {hidden.length}
-                  </button>
+                  </Button>
                 </li>
               ) : null}
             </ul>
@@ -520,13 +531,14 @@ export function Grid(props: {
                 ? `, ${ANALYSES.find((a) => a.key === selected.analysis)?.label.toLowerCase()}`
                 : ""}
             </span>
-            <button
+            <Button
+              variant="surface"
               type="button"
               aria-label="Close"
               onClick={() => props.onSelect(null)}
             >
               ×
-            </button>
+            </Button>
           </div>
           {selected?.analysis ? (
             selectedCheck ? (
@@ -685,13 +697,14 @@ function ProjectDetail(props: {
           ))}
         </ul>
       ) : null}
-      <button
+      <Button
+        variant="surface"
         type="button"
         className={styles["secondary"]}
         onClick={() => props.onChoose({ ...props.choice, show: false })}
       >
         Take off my grid
-      </button>
+      </Button>
     </div>
   );
 }
@@ -735,23 +748,25 @@ function Sources(props: {
             <em>{row.change}</em>
           </span>
           {row.action === "Connect" ? (
-            <button
+            <Button
+              variant="surface"
               type="button"
               className={styles["secondary"]}
               onClick={props.onConnect}
             >
               Connect
-            </button>
+            </Button>
           ) : row.action ? (
             <span className={styles["meta"]}>{row.action}</span>
           ) : props.onDisconnect ? (
-            <button
+            <Button
+              variant="surface"
               type="button"
               className={styles["meta"]}
               onClick={props.onDisconnect}
             >
               Disconnect
-            </button>
+            </Button>
           ) : (
             <span className={styles["meta"]}>Connected</span>
           )}

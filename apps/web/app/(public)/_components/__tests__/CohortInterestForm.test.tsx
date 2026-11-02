@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CohortInterestForm } from "../CohortInterestForm";
@@ -12,6 +13,29 @@ afterEach(() => {
 });
 
 describe("CohortInterestForm", () => {
+  it("labels the registration fields in the server-rendered HTML", () => {
+    const html = renderToStaticMarkup(
+      <CohortInterestForm
+        cohortGroups={["startup"]}
+        initialExploration="Learn about Buffalo jobs"
+      />,
+    );
+    // Insert the server HTML without hydrating the form: a layout effect
+    // would otherwise repair the label mismatch and hide the crawler bug.
+    const { container: page } = render(
+      <div dangerouslySetInnerHTML={{ __html: html }} />,
+    );
+    expect(page.querySelector('input[name="name"]')).toHaveAccessibleName(
+      "Name (optional)",
+    );
+    expect(page.querySelector('input[name="email"]')).toHaveAccessibleName(
+      "Email",
+    );
+    expect(
+      page.querySelector('textarea[name="exploration"]'),
+    ).toHaveAccessibleName("What would you like to learn or build?");
+  });
+
   const successResponse = () =>
     new Response(
       JSON.stringify({ success: true, planningToken: "planning-receipt" }),
