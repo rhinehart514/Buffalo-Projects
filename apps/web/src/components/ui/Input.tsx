@@ -14,27 +14,39 @@ type BaseInputProps = Omit<
 >;
 
 export interface InputProps extends BaseInputProps {
+  /** Material surfaces provide the complete field treatment in their CSS. */
+  variant?: "default" | "surface";
   className?: string;
   ref?: Ref<HTMLInputElement>;
 }
 
 /** A plain Base UI input with Buffalo's field-control treatment. */
-export function Input({ className, type, ref, ...props }: InputProps) {
+export function Input({
+  variant = "default",
+  className,
+  type,
+  ref,
+  ...props
+}: InputProps) {
   return (
     <InputPrimitive
       {...props}
       ref={ref}
       data-slot="input"
       type={type}
-      className={cn(
-        "peer",
-        type === "search" &&
-          "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
-        type === "file" &&
-          "file:mr-4 file:border-0 file:bg-transparent file:font-medium file:text-foreground",
-        fieldBase,
-        className,
-      )}
+      className={
+        variant === "surface"
+          ? className
+          : cn(
+              "peer",
+              type === "search" &&
+                "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
+              type === "file" &&
+                "file:mr-4 file:border-0 file:bg-transparent file:font-medium file:text-foreground",
+              fieldBase,
+              className,
+            )
+      }
     />
   );
 }

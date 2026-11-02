@@ -152,6 +152,16 @@ function displaySample(context) {
   return context.slice(0, 240);
 }
 
+/** Quoted metadata keys such as "Amherst, NY #0213" name stores, not colors. */
+function numberedLabelHashes(source) {
+  const indexes = new Set();
+  const labels = /(["'])([A-Za-z][^"'{};:\r\n]* )#\d{3,8}\1\s*:/g;
+  for (const match of source.matchAll(labels)) {
+    indexes.add((match.index ?? 0) + match[0].lastIndexOf("#"));
+  }
+  return indexes;
+}
+
 function relativePath(root, path) {
   return relative(root, path).split("\\").join("/");
 }
@@ -194,6 +204,7 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
   for (const file of sourceFiles(absoluteRoot)) {
     const rel = relativePath(absoluteRoot, file);
     const source = readFileSync(file, "utf8");
+    const labelHashes = numberedLabelHashes(source);
 
     for (const finding of collectUiArchitectureFindings({
       file: rel,
@@ -220,6 +231,13 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
     for (const check of VISUAL_CHECKS) {
       check.pattern.lastIndex = 0;
       for (const match of source.matchAll(check.pattern)) {
+        if (
+          check.name === "hardcoded color" &&
+          match[0].startsWith("#") &&
+          labelHashes.has(match.index ?? 0)
+        ) {
+          continue;
+        }
         const context = sourceLineAt(source, match.index ?? 0);
         addFinding({
           file: rel,

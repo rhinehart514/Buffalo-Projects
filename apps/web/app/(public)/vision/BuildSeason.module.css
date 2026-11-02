@@ -1,13 +1,13 @@
 /* Build Season: a dark page in four parts, each over its own moving shader.
    Space does the grouping; there are no separator lines. */
 .page {
-  --night: #0a0c0c;
-  --paper: #f4f1ea;
-  --ink: #0e0e0c;
-  --blue: #2196f3;
-  --muted: #a9a69e;
-  --faint: #6b6963;
-  --field: #1a1f1d;
+  --night: var(--build-season-page-night);
+  --paper: var(--build-season-page-paper);
+  --ink: var(--build-season-page-ink);
+  --blue: var(--build-season-page-blue);
+  --muted: var(--build-season-page-muted);
+  --faint: var(--build-season-page-faint);
+  --field: var(--build-season-page-field);
   --mono: var(--font-bs-mono), ui-monospace, monospace;
 
   position: relative;
@@ -22,7 +22,7 @@
 }
 
 .label {
-  color: #8a918e;
+  color: var(--build-season-label-color);
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 400;
@@ -46,7 +46,7 @@
   inset-inline: 0;
   bottom: 0;
   height: 200px;
-  background: linear-gradient(to top, var(--night), rgb(10 12 12 / 0%));
+  background: var(--build-season-hero-after-background);
   content: "";
   pointer-events: none;
 }
@@ -71,11 +71,7 @@
   justify-content: space-between;
   gap: 16px 32px;
   padding: 72px max(24px, 3.3vw) 24px;
-  background: linear-gradient(
-    to top,
-    rgb(10 12 12 / 96%) 50%,
-    rgb(10 12 12 / 0%)
-  );
+  background: var(--build-season-bar-background);
 }
 
 .opens {
@@ -85,7 +81,7 @@
 }
 
 .page .flapsSmall {
-  --leaf: #2b302e;
+  --leaf: var(--build-season-page-flapsSmall-leaf);
   --ink: var(--paper);
   font-size: 15px;
 }
@@ -119,7 +115,7 @@
 }
 
 .input::placeholder {
-  color: #6b726f;
+  color: var(--build-season-input-placeholder-color);
 }
 
 .input:focus-visible,
@@ -155,7 +151,7 @@
 
 .error {
   flex-basis: 100%;
-  color: #ff9e7a;
+  color: var(--build-season-error-color);
   font-size: 13px;
 }
 
@@ -228,7 +224,7 @@
 }
 
 .page .flapsCount {
-  --leaf: #2b302e;
+  --leaf: var(--build-season-page-flapsCount-leaf);
   --ink: var(--paper);
   font-family: var(--mono);
   font-size: 80px;
@@ -251,7 +247,7 @@
 }
 
 .pileCopy .source {
-  color: #6f746f;
+  color: var(--build-season-pileCopy-source-color);
   font-size: 13px;
 }
 
@@ -282,9 +278,7 @@
   justify-content: space-between;
   padding: 18px;
   border-radius: 4px;
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 30%),
-    0 10px 24px rgb(0 0 0 / 35%);
+  box-shadow: var(--build-season-application-box-shadow);
   text-align: start;
 }
 
@@ -307,7 +301,7 @@
 
 .appHead p {
   margin-top: 3px;
-  color: #6f6b63;
+  color: var(--build-season-appHead-p-color);
   font-size: 9.5px;
 }
 
@@ -318,7 +312,7 @@
 }
 
 .appGroup h4 {
-  color: #8e8a80;
+  color: var(--build-season-appGroup-h4-color);
   font-family: var(--mono);
   font-size: 7px;
   font-weight: 400;
@@ -333,7 +327,7 @@
 
 .appEntry p:last-child {
   margin-top: 2px;
-  color: #6f6b63;
+  color: var(--build-season-appEntry-p-last-child-color);
   font-size: 8px;
   line-height: 1.35;
 }
@@ -347,7 +341,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #8e8a80;
+  color: var(--build-season-appStatus-color);
   font-size: 8px;
 }
 
@@ -441,14 +435,12 @@
   border: 0;
   border-radius: 24px;
   background: var(--night);
-  box-shadow:
-    0 0 0 0.5px rgb(255 255 255 / 12%),
-    0 40px 80px -20px rgb(0 0 0 / 85%);
+  box-shadow: var(--build-season-sheet-box-shadow);
   color: var(--paper);
 }
 
 .sheet::backdrop {
-  background: rgb(5 6 6 / 60%);
+  background: var(--build-season-sheet-backdrop-background);
   backdrop-filter: blur(6px);
 }
 
@@ -491,7 +483,7 @@
 }
 
 .sheetLine {
-  color: rgb(244 241 234 / 72%);
+  color: var(--build-season-sheetLine-color);
   font-size: 17px;
   line-height: 1.5;
   text-wrap: pretty;
@@ -511,7 +503,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgb(10 12 12 / 45%);
+  background: var(--build-season-sheetClose-background);
   color: var(--paper);
   font-size: 20px;
   line-height: 1;
@@ -520,7 +512,7 @@
 
 .sheetClose:hover,
 .sheetClose:focus-visible {
-  background: rgb(10 12 12 / 70%);
+  background: var(--build-season-sheetClose-hover-background);
 }
 
 .sheetClose:focus-visible {
@@ -553,7 +545,7 @@
   isolation: isolate;
   padding: 3px;
   border-radius: 999px;
-  background: rgb(244 241 234 / 8%);
+  background: var(--build-season-toggle-background);
 }
 
 .toggle label {
@@ -650,7 +642,7 @@
 }
 
 .note {
-  color: #5e6461;
+  color: var(--build-season-note-color);
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.12em;
@@ -669,7 +661,7 @@
 }
 
 .page .flapsDate {
-  --leaf: #2b302e;
+  --leaf: var(--build-season-page-flapsDate-leaf);
   --ink: var(--paper);
   max-width: 100%;
   flex-wrap: wrap;
@@ -708,7 +700,7 @@
   border: 0;
   border-radius: 8px;
   background: var(--field);
-  color: #c9c6be;
+  color: var(--build-season-role-color);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -769,7 +761,7 @@
   padding: 24px;
   border-radius: 6px;
   background: var(--blue);
-  box-shadow: 0 18px 40px rgb(0 0 0 / 50%);
+  box-shadow: var(--build-season-memberCard-box-shadow);
   color: var(--paper);
   text-align: start;
 }
@@ -817,7 +809,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: rgb(244 241 234 / 82%);
+  color: var(--build-season-memberMeta-color);
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.1em;
@@ -925,7 +917,7 @@
 
 .endCard > .endOpens,
 .endCard > .endDetail {
-  color: rgb(244 241 234 / 59%);
+  color: var(--build-season-endCard-endOpens-color);
 }
 
 .endOpens {
@@ -973,7 +965,7 @@
   position: absolute;
   inset: 0;
   border-radius: calc(var(--u) * 10);
-  background: #2b302e;
+  background: var(--build-season-endTileBlank-background);
   backface-visibility: hidden;
 }
 
@@ -998,7 +990,7 @@
   inset-inline: 0;
   top: calc(50% - var(--u) * 2);
   height: calc(var(--u) * 4);
-  background: rgb(0 0 0 / 55%);
+  background: var(--build-season-endTileChar-after-background);
   content: "";
 }
 
@@ -1026,11 +1018,8 @@
   height: 56px;
   place-items: center;
   border-radius: 999px;
-  background: rgb(14 17 16 / 72%);
-  box-shadow:
-    inset 0 0 0 1px rgb(244 241 234 / 8%),
-    0 1px 2px rgb(0 0 0 / 40%),
-    0 8px 24px rgb(0 0 0 / 35%);
+  background: var(--build-season-dockLink-background);
+  box-shadow: var(--build-season-dockLink-box-shadow);
   color: var(--blue);
   backdrop-filter: blur(14px) saturate(140%);
   transition-property: scale, background-color;
@@ -1038,7 +1027,7 @@
 }
 
 .dockLink:hover {
-  background: rgb(26 31 29 / 88%);
+  background: var(--build-season-dockLink-hover-background);
 }
 
 .dockLink:active {

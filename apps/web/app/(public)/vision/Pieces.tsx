@@ -14,7 +14,10 @@ import {
   type BuildSeasonPieceId,
   type BuildSeasonStage,
 } from "@/buildSeason/pieces";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import AnalyticsService from "@/services/analyticsService";
+import "@/tokens/buildSeasonSurfaces.css";
 
 export interface Piece {
   id: BuildSeasonPieceId;
@@ -83,7 +86,8 @@ function Toggle<Value extends string>({
     >
       {options.map((option) => (
         <label key={option.value}>
-          <input
+          <Input
+            variant="surface"
             type="radio"
             name={name}
             value={option.value}
@@ -132,9 +136,13 @@ function NotifyForm({
             Also want{" "}
             {next.map((other, index) => (
               <span key={other.id}>
-                <button type="button" onClick={() => onPick(other)}>
+                <Button
+                  variant="surface"
+                  type="button"
+                  onClick={() => onPick(other)}
+                >
                   {other.title}
-                </button>
+                </Button>
                 {index < next.length - 2
                   ? ", "
                   : index === next.length - 2
@@ -188,7 +196,8 @@ function NotifyForm({
         <label className="sr-only" htmlFor={id}>
           Email
         </label>
-        <input
+        <Input
+          variant="surface"
           id={id}
           className={styles["input"]}
           name="email"
@@ -198,13 +207,14 @@ function NotifyForm({
           placeholder={who === "organization" ? "you@org.com" : "you@email.com"}
         />
         <Honeypot />
-        <button
+        <Button
+          variant="surface"
           type="submit"
           className={styles["button"]}
           aria-busy={status === "pending"}
         >
           {status === "pending" ? "Adding you…" : "Notify me"}
-        </button>
+        </Button>
       </div>
       <p className={styles["sheetFine"]}>
         One email now, one when it&rsquo;s ready. Unsubscribe anytime.
@@ -276,14 +286,15 @@ function Sheet({
           height={220}
         />
       </div>
-      <button
+      <Button
+        variant="surface"
         type="button"
         className={styles["sheetClose"]}
         aria-label="Close"
         onClick={close}
       >
         &times;
-      </button>
+      </Button>
       <div className={styles["sheetBody"]}>
         <p className={styles["sheetStage"]}>{piece.stageLabel}</p>
         <h3 id={titleId}>{piece.title}</h3>
@@ -345,13 +356,14 @@ export function Pieces({
               }}
               onFileSelect={() => read(piece, "folder")}
             />
-            <button
+            <Button
+              variant="surface"
               type="button"
               className={styles["readMore"]}
               onClick={() => read(piece, "button")}
             >
               Read more &rarr;
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
