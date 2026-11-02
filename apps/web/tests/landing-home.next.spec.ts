@@ -162,7 +162,7 @@ test.describe("Buffalo Projects public journey", () => {
     expect(llmsResponse.ok()).toBe(true);
     const llmsBody = await llmsResponse.text();
     expect(llmsBody).toContain("https://buffaloprojects.com/open-cohort");
-    expect(llmsBody).toMatch(/no cohort is active/i);
+    expect(llmsBody).toMatch(/no Cohort has published a public summary/i);
     expect(llmsBody).not.toMatch(/12 people|twice monthly|5–8 PM/i);
     expect(llmsBody).not.toContain("hiring beta");
 

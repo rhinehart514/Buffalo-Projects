@@ -126,7 +126,11 @@ function initAdmin(): AdminServices {
  * Callers here treat every failure alike.
  */
 function initPublicReadDb(): Firestore {
-  return firestoreWithSettings(namedApp(PUBLIC_READS_APP_NAME), true);
+  // The local emulator has no REST credentials to offer; it stays on gRPC.
+  return firestoreWithSettings(
+    namedApp(PUBLIC_READS_APP_NAME),
+    !isFirebaseEmulatorEnabled,
+  );
 }
 
 let admin: AdminServices | undefined;
