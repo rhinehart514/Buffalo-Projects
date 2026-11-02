@@ -41,8 +41,17 @@ function holidays(year: number): readonly { name: string; day: number }[] {
   ];
 }
 
+/** One-off Tuesdays called off outside the holiday rule, with the reason shown. */
+const CANCELLED_NIGHTS = new Map<string, string>([
+  ["2026-11-03", "Election Day"],
+]);
+
 /** The holiday that cancels this Tuesday's night, if its Monday–Sunday week has one. */
 export function holidayWeek(tuesday: string): string | null {
+  const cancelled = CANCELLED_NIGHTS.get(tuesday);
+  if (cancelled) {
+    return cancelled;
+  }
   const monday = utcDay(tuesday) - DAY_MS;
   const sunday = monday + 6 * DAY_MS;
   const years = new Set([

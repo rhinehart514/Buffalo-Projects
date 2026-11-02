@@ -10,6 +10,7 @@ import {
   holidayWeek,
   isHolidayWeek,
   upcomingCohortNights,
+  upcomingTuesdays,
 } from "@/incubator/weeklyNight";
 
 describe("October13Page", () => {
@@ -101,11 +102,25 @@ describe("October13Page", () => {
   });
 
   it("moves to next week after Tuesday doors close", () => {
-    vi.setSystemTime(new Date("2026-11-03T21:00:00-05:00"));
+    vi.setSystemTime(new Date("2026-11-10T21:00:00-05:00"));
     render(<October13Page />);
     const table = screen.getByRole("table", { name: "Upcoming Tuesdays" });
-    expect(within(table).queryByText("Nov 3")).not.toBeInTheDocument();
-    expect(within(table).getByText("Nov 10")).toBeInTheDocument();
+    expect(within(table).queryByText("Nov 10")).not.toBeInTheDocument();
+    expect(within(table).getByText("Nov 17")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it("marks Election Day off and points to the next Tuesday", () => {
+    vi.setSystemTime(new Date("2026-11-03T12:00:00-05:00"));
+    render(<October13Page />);
+    const table = screen.getByRole("table", { name: "Upcoming Tuesdays" });
+    expect(
+      within(table).getByText("No night · Election Day"),
+    ).toBeInTheDocument();
+    const upNext = within(table)
+      .getByRole("link", { name: "Up next · Learn more" })
+      .closest("tr");
+    expect(upNext).toHaveTextContent("Nov 10");
     vi.useRealTimers();
   });
 
@@ -157,6 +172,15 @@ describe("isHolidayWeek", () => {
     expect(isHolidayWeek("2026-11-10")).toBe(false);
     expect(holidayWeek("2026-11-24")).toBe("Thanksgiving");
   });
+
+  it("calls off Election Day 2026 and resumes the next Tuesday", () => {
+    expect(holidayWeek("2026-11-03")).toBe("Election Day");
+    expect(upcomingCohortNights("2026-11-02", 1)).toEqual(["2026-11-10"]);
+    expect(upcomingTuesdays("2026-11-02", 1)).toEqual([
+      { date: "2026-11-03", holiday: "Election Day" },
+      { date: "2026-11-10", holiday: null },
+    ]);
+  });
 });
 
 describe("weekly night calendar", () => {
@@ -165,7 +189,7 @@ describe("weekly night calendar", () => {
     expect(ics).toContain("DTSTART;TZID=America/New_York:20261013T180000");
     expect(ics).toContain("DTEND;TZID=America/New_York:20261013T210000");
     expect(ics).toContain("RRULE:FREQ=WEEKLY;BYDAY=TU");
-    for (const skipped of ["20261124", "20261222", "20261229"]) {
+    for (const skipped of ["20261103", "20261124", "20261222", "20261229"]) {
       expect(ics).toContain(`EXDATE;TZID=America/New_York:${skipped}T180000`);
     }
     expect(ics.split("\r\n")[0]).toBe("BEGIN:VCALENDAR");
