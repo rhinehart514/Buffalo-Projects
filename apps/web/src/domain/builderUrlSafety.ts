@@ -109,9 +109,11 @@ export function normalizeBuilderUrlPatch(
       );
     }
 
+    // A read model carries absent or unsafe legacy links as `undefined`;
+    // spreading it back into a patch must not fail the whole write.
     normalized["socialLinks"] = Object.fromEntries(
       BUILDER_SOCIAL_URL_FIELDS.flatMap((field) =>
-        Object.hasOwn(links, field)
+        Object.hasOwn(links, field) && links[field] !== undefined
           ? [
               [
                 field,
