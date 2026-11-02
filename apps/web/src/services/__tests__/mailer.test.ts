@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { configuredMailer, mailProvider, resendMailer } from "../mailer";
+import {
+  configuredMailer,
+  isRedactedPlaceholder,
+  mailProvider,
+  resendMailer,
+} from "../mailer";
 
 const email = {
   to: "reader@example.com",
@@ -22,6 +27,33 @@ describe("mailProvider", () => {
 
   it("has no mailer without a provider", async () => {
     await expect(configuredMailer({})).resolves.toBeNull();
+  });
+
+  it("turns mail off when a value is a redacted placeholder", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const pulled = {
+      SMTP_HOST: '"[SENSITIVE]"',
+      SMTP_USER: '"[SENSITIVE]"',
+      SMTP_PASS: '"[SENSITIVE]"',
+    };
+    expect(mailProvider(pulled)).toBeNull();
+    await expect(configuredMailer(pulled)).resolves.toBeNull();
+    expect(mailProvider({ RESEND_API_KEY: "[SENSITIVE]" })).toBeNull();
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("SMTP_HOST, SMTP_USER, SMTP_PASS"),
+    );
+    error.mockRestore();
+  });
+});
+
+describe("isRedactedPlaceholder", () => {
+  it("matches masked values and leaves real ones alone", () => {
+    expect(isRedactedPlaceholder("[SENSITIVE]")).toBe(true);
+    expect(isRedactedPlaceholder(' "[SENSITIVE]" ')).toBe(true);
+    expect(isRedactedPlaceholder("REDACTED")).toBe(true);
+    expect(isRedactedPlaceholder("smtp.gmail.com")).toBe(false);
+    expect(isRedactedPlaceholder("hidden-valley@example.com")).toBe(false);
+    expect(isRedactedPlaceholder(undefined)).toBe(false);
   });
 });
 

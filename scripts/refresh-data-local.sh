@@ -47,6 +47,13 @@ if [[ -f "$ENV_FILE" ]]; then
   # shellcheck disable=SC1090
   source "$ENV_FILE"
   set +a
+  # `vercel env pull` writes [SENSITIVE] for sensitive variables; a copied
+  # placeholder looks set but fails every send. Say which ones, every run.
+  redacted=$(grep -oE '^[A-Z0-9_]+=["'"'"']?\[(SENSITIVE|REDACTED|HIDDEN)\]' "$ENV_FILE" | cut -d= -f1 | tr '\n' ' ' || true)
+  if [[ -n "$redacted" ]]; then
+    echo "WARNING: $ENV_FILE holds placeholders, not values: $redacted"
+    notify "Refresh env has placeholder values: $redacted"
+  fi
 else
   echo "Missing $ENV_FILE; the refresh needs TYPESAFE_API_KEY at minimum."
   notify "Refresh skipped: missing $ENV_FILE"
