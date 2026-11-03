@@ -398,9 +398,32 @@ snapshots() {
 
 step() { printf '\n== %s (%s)\n' "$1" "$(date +%H:%M:%S)"; }
 
+# A banner on the Mac; does nothing elsewhere. The message goes in as an
+# argument, so quotes in a summary can't break the script.
 notify() {
   command -v osascript >/dev/null 2>&1 || return 0
-  osascript -e "display notification \"$1\" with title \"Buffalo Projects refresh\"" >/dev/null 2>&1 || true
+  osascript - "$1" >/dev/null 2>&1 <<'APPLESCRIPT' || true
+on run argv
+  display notification (item 1 of argv) with title "Buffalo Projects refresh"
+end run
+APPLESCRIPT
+}
+
+# A run that needs a person: a banner fades, so the Mac also gets an alert
+# that stays until dismissed (gives up after 20 hours, before the next run)
+# and a line in refresh-status.log. Without mail on the Mac, this is the alert.
+notify_attention() {
+  notify "$1"
+  command -v osascript >/dev/null 2>&1 || return 0
+  local status_log="$HOME/Library/Logs/buffalo-projects/refresh-status.log"
+  mkdir -p "$(dirname "$status_log")" 2>/dev/null &&
+    printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M')" "$1" >> "$status_log"
+  osascript - "$1" >/dev/null 2>&1 <<'APPLESCRIPT' &
+on run argv
+  display alert "Buffalo Projects refresh needs you" message (item 1 of argv) as critical giving up after 72000
+end run
+APPLESCRIPT
+  disown 2>/dev/null || true
 }
 
 ensure_tool() {
@@ -449,7 +472,9 @@ on_exit() {
   fi
   [[ -n "${SOURCE_LOG_DIR:-}" ]] && rm -rf "$SOURCE_LOG_DIR"
   if [[ "$code" != 0 ]]; then
-    notify "Refresh needs attention: $SUMMARY. Log: $REFRESH_LOG_FILE"
+    notify_attention "Refresh needs attention: $SUMMARY. Log: $REFRESH_LOG_FILE"
+  elif [[ "$TESTS" == failure ]]; then
+    notify_attention "Refresh published, but unit tests failed on today's data: $SUMMARY. Log: $REFRESH_LOG_FILE"
   elif [[ "$SUMMARY" != "stood down" ]]; then
     notify "Refresh done: $SUMMARY"
   fi
