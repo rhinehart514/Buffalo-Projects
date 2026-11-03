@@ -6,18 +6,22 @@ import styles from "./OrganizationRecord.module.css";
 
 import { managedResourceHref } from "@/lib/managedResourceRoutes";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
+import type { OrganizationChanges } from "@/organizations/changes";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import {
   offeringKindLabels,
   type PublicOrganizationOffering,
 } from "@/organizations/offeringContracts";
+import { organizationPulse } from "@/organizations/pulse";
+import { groupRoles, type RoleGroup } from "@/organizations/roles";
 import {
   countLabel,
   eventDateLabel,
   nextOccurrence,
-  organizationDescription,
 } from "@/organizations/summary";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
+import type { RecordEvent } from "@/record/personPulse";
+import { SinceVisit } from "@/record/SinceVisit";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
 
 export interface OrganizationSpaceLink {
@@ -231,6 +235,139 @@ function BenchmarkSection({
   );
 }
 
+const ROLES_SHOWN = 10;
+
+/** Two letters for the page's mark: "Kaleida Health" is KH, "Wegmans" is WE. */
+function monogram(name: string): string {
+  const words = name.split(/[\s/&-]+/u).filter((word) => /^\p{L}/u.test(word));
+  const first = words[0] ?? name;
+  return (
+    words.length > 1
+      ? `${first.slice(0, 1)}${words[1]!.slice(0, 1)}`
+      : first.slice(0, 2)
+  ).toUpperCase();
+}
+
+function placesLabel(group: RoleGroup): string {
+  return group.places.length === 1
+    ? (group.places[0] ?? "")
+    : `${group.places.length} locations`;
+}
+
+function RoleRow({
+  group,
+  newIds,
+}: {
+  readonly group: RoleGroup;
+  readonly newIds: ReadonlySet<string>;
+}) {
+  const [first, ...rest] = group.jobs;
+  if (!first) {
+    return null;
+  }
+  return (
+    <li className={styles["roleRow"]}>
+      <Link className={styles["relationLink"]} href={first.href}>
+        {group.title}
+      </Link>
+      <div className={styles["roleBody"]}>
+        <p className={styles["relationMeta"]}>
+          {group.jobs.length > 1
+            ? `${group.jobs.length} openings, ${placesLabel(group)}`
+            : placesLabel(group)}
+          {group.newCount > 0 ? (
+            <span className={styles["newTag"]}>
+              {" "}
+              {group.newCount > 1 ? `${group.newCount} new` : "New"} this week
+            </span>
+          ) : null}
+        </p>
+        {rest.length > 0 ? (
+          <details className={styles["openings"]}>
+            <summary>Show all {group.jobs.length}</summary>
+            <ul>
+              {group.jobs.map((job) => (
+                <li key={`${job.sourceId}:${job.recordId}`}>
+                  <Link href={job.href}>{job.locationLabel}</Link>
+                  {newIds.has(job.recordId) ? (
+                    <span className={styles["newTag"]}> New this week</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+function RolesSection({
+  organizationName,
+  jobs,
+  newIds,
+  employerJobsHref,
+}: {
+  readonly organizationName: string;
+  readonly jobs: OrganizationPublicProjectionV1["jobs"];
+  readonly newIds: ReadonlySet<string>;
+  readonly employerJobsHref: string | null;
+}) {
+  const groups = [...groupRoles(jobs, (job) => newIds.has(job.recordId))].sort(
+    (left, right) =>
+      Number(right.newCount > 0) - Number(left.newCount > 0) ||
+      right.newCount - left.newCount ||
+      right.jobs.length - left.jobs.length ||
+      left.title.localeCompare(right.title),
+  );
+  const shown = groups.slice(0, ROLES_SHOWN);
+  const rest = groups.slice(ROLES_SHOWN);
+  return (
+    <section className={styles["section"]} aria-labelledby="organization-jobs">
+      <div className={styles["sectionHeader"]}>
+        <h2 id="organization-jobs" className={styles["sectionHeading"]}>
+          Open roles
+        </h2>
+        <p className={styles["sectionIntro"]}>
+          {countLabel(jobs.length, "role")} across{" "}
+          {countLabel(groups.length, "title")}
+          {newIds.size > 0
+            ? `, ${newIds.size.toLocaleString("en-US")} new this week`
+            : ""}
+          . Repeated titles are grouped; each opening still links to its own
+          posting.
+        </p>
+        {employerJobsHref ? (
+          <Link className={styles["sectionLink"]} href={employerJobsHref}>
+            Pay and locations for jobs at {organizationName} →
+          </Link>
+        ) : null}
+      </div>
+      <ul className={styles["roleList"]}>
+        {shown.map((group) => (
+          <RoleRow key={group.title} group={group} newIds={newIds} />
+        ))}
+      </ul>
+      {rest.length > 0 ? (
+        <details className={`${styles["details"]} ${styles["moreRoles"]}`}>
+          <summary>
+            Show the other{" "}
+            {countLabel(
+              rest.reduce((sum, group) => sum + group.jobs.length, 0),
+              "role",
+            )}
+          </summary>
+          <ul className={styles["roleList"]}>
+            {rest.map((group) => (
+              <RoleRow key={group.title} group={group} newIds={newIds} />
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </section>
+  );
+}
+
 function stewardshipHref(
   organization: OrganizationPublicProjectionV1["organization"],
 ): string {
@@ -267,8 +404,8 @@ function stewardshipPrompt(
     };
   }
   return {
-    heading: `Run ${organization.displayName}?`,
-    body: "Add a description, your website, and your own listings. Organization editing is in early access.",
+    heading: `Is this ${organization.displayName}?`,
+    body: "Confirm the page, then add what listings can’t say: who you are and what you need help with. Editing is in early access.",
   };
 }
 
@@ -281,6 +418,10 @@ export function OrganizationPublicView({
   employerJobsHref = null,
   credits = [],
   connectHref = null,
+  changes = null,
+  newRecordIds = [],
+  sinceEvents = [],
+  nowMs = Date.now(),
 }: {
   readonly projection: OrganizationPublicProjectionV1;
   readonly spaces?: readonly OrganizationSpaceLink[];
@@ -292,9 +433,24 @@ export function OrganizationPublicView({
   readonly credits?: readonly PublicEngagementCredit[];
   /** Where a builder connects a project; absent in draft previews. */
   readonly connectHref?: string | null;
+  /** Job openings and closings from the committed history; absent in draft previews. */
+  readonly changes?: OrganizationChanges | null;
+  /** Role record ids first listed in the last week. */
+  readonly newRecordIds?: readonly string[];
+  /** Dated changes a returning visitor is told about. */
+  readonly sinceEvents?: readonly RecordEvent[];
+  readonly nowMs?: number;
 }) {
   const { organization, jobs, events, sources } = projection;
-  const description = organizationDescription(projection);
+  const newIds = new Set(newRecordIds);
+  const pulse = organizationPulse({
+    projection,
+    offerings,
+    changes,
+    pay: benchmarks?.pay ?? null,
+    newRoleCount: newIds.size,
+    nowMs,
+  });
   const officialWebsite =
     organization.canonicalWebsite ??
     organization.authoredLinks.find((link) => link.kind === "website")?.url ??
@@ -332,7 +488,35 @@ export function OrganizationPublicView({
           </nav>
           <div className={styles["identityLayout"]}>
             <header className={styles["recordHeader"]}>
-              <p className={styles["eyebrow"]}>
+              <p className={styles["kind"]}>
+                <span className={styles["mark"]} aria-hidden="true">
+                  {monogram(organization.displayName)}
+                </span>
+                Organization
+              </p>
+              <h1 className={styles["title"]}>{organization.displayName}</h1>
+              {organization.authoredDescription?.trim() ? (
+                <p className={styles["lede"]}>
+                  {organization.authoredDescription.trim()}
+                </p>
+              ) : null}
+              <ul className={styles["pulse"]}>
+                {pulse.lines.map((line) => (
+                  <li key={line.key}>
+                    {line.href ? (
+                      <a className={styles["pulseLead"]} href={line.href}>
+                        {line.lead}
+                      </a>
+                    ) : (
+                      <strong className={styles["pulseLead"]}>
+                        {line.lead}
+                      </strong>
+                    )}
+                    {line.detail ? ` ${line.detail}` : null}
+                  </li>
+                ))}
+              </ul>
+              <p className={styles["provenance"]}>
                 {checked ? (
                   <span
                     className={styles["liveDot"]}
@@ -340,11 +524,17 @@ export function OrganizationPublicView({
                     aria-hidden="true"
                   />
                 ) : null}
-                Organization
-                {checked ? ` · Checked ${checked.label}` : ""}
+                {pulse.standsBehind}
+                {checked
+                  ? ` Read ${checked.label}${checked.fresh ? "" : `, ${pulse.checked?.ago ?? ""}`}.`
+                  : ""}
               </p>
-              <h1 className={styles["title"]}>{organization.displayName}</h1>
-              <p className={styles["lede"]}>{description}</p>
+              <SinceVisit
+                recordKey={`organization:${organization.slug}`}
+                events={sinceEvents}
+                className={styles["since"]}
+                listClassName={styles["sinceList"]}
+              />
               {officialWebsite || additionalLinks.length > 0 ? (
                 <div className={styles["actions"]}>
                   {officialWebsite ? (
@@ -388,12 +578,6 @@ export function OrganizationPublicView({
                   ))}
                 </nav>
               ) : null}
-              {checked ? (
-                <p className={styles["checkLine"]}>
-                  <span className={styles["checkSweep"]} aria-hidden="true" />
-                  Every listing read from its source, {checked.label}.
-                </p>
-              ) : null}
               <div className={styles["representative"]}>
                 <h2>{prompt.heading}</h2>
                 <p>{prompt.body}</p>
@@ -410,13 +594,6 @@ export function OrganizationPublicView({
         </div>
       </div>
       <div className={styles["recordFrame"]}>
-        {benchmarks ? (
-          <BenchmarkSection
-            name={organization.displayName}
-            benchmarks={benchmarks}
-          />
-        ) : null}
-
         {offerings.length > 0 && (
           <section
             className={styles["section"]}
@@ -515,35 +692,12 @@ export function OrganizationPublicView({
         ) : null}
 
         {jobs.length > 0 ? (
-          <section
-            className={styles["section"]}
-            aria-labelledby="organization-jobs"
-          >
-            <div className={styles["sectionHeader"]}>
-              <h2 id="organization-jobs" className={styles["sectionHeading"]}>
-                Open roles
-              </h2>
-              {employerJobsHref ? (
-                <Link className={styles["sectionLink"]} href={employerJobsHref}>
-                  Pay and locations for jobs at {organization.displayName} →
-                </Link>
-              ) : null}
-            </div>
-            <ul className={styles["relationList"]}>
-              {jobs.map((job, index) => (
-                <li
-                  key={`${job.sourceId}:${job.recordId}`}
-                  className={styles["relationRow"]}
-                  style={rowStyle(index)}
-                >
-                  <Link className={styles["relationLink"]} href={job.href}>
-                    {job.title}
-                  </Link>
-                  <p className={styles["relationMeta"]}>{job.locationLabel}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <RolesSection
+            organizationName={organization.displayName}
+            jobs={jobs}
+            newIds={newIds}
+            employerJobsHref={employerJobsHref}
+          />
         ) : null}
 
         {events.length > 0 ? (
@@ -603,6 +757,13 @@ export function OrganizationPublicView({
               ))}
             </ul>
           </section>
+        ) : null}
+
+        {benchmarks ? (
+          <BenchmarkSection
+            name={organization.displayName}
+            benchmarks={benchmarks}
+          />
         ) : null}
 
         <footer className={styles["recordFooter"]}>

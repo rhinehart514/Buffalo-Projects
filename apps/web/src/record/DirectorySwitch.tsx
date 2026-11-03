@@ -1,0 +1,34 @@
+import Link from "next/link";
+
+import styles from "./DirectorySwitch.module.css";
+
+const KINDS = [
+  { id: "builders", href: "/builders", label: "Builders" },
+  { id: "organizations", href: "/organizations", label: "Organizations" },
+] as const;
+
+/**
+ * The two kinds of Record, one tap apart. People and organizations have
+ * different purposes, so they keep separate directories; this makes the
+ * difference visible and the move between them one link.
+ */
+export function DirectorySwitch({
+  current,
+}: {
+  current: (typeof KINDS)[number]["id"];
+}) {
+  return (
+    <nav className={styles["switch"]} aria-label="Directory">
+      {KINDS.map((kind) => (
+        <Link
+          key={kind.id}
+          href={kind.href}
+          aria-current={kind.id === current ? "page" : undefined}
+          className={styles["link"]}
+        >
+          {kind.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

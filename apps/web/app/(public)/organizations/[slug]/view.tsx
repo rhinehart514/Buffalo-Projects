@@ -4,17 +4,24 @@ import { cache } from "react";
 
 import { OrganizationPublicView } from "./OrganizationPublicView";
 
+import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import { jobHistory } from "@/changes/jobHistoryLedger";
 import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
 import { getIndexableEvents } from "@/events/publicIndex";
 import { getPublicJobs } from "@/jobs/publicIndex";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
+import { newRoleIds, organizationRecordEvents } from "@/organizations/activity";
 import { organizationBenchmarks } from "@/organizations/benchmarks";
 import {
   findPublicOrganization,
   type FindOrganizationResult,
 } from "@/organizations/capabilities";
+import {
+  organizationChanges,
+  type OrganizationChanges,
+} from "@/organizations/changes";
 import { publicOrganizationOffering } from "@/organizations/offeringContracts";
 import { createOrganizationOfferings } from "@/organizations/offerings";
 import {
@@ -130,6 +137,19 @@ export function createOrganizationPage(
       events: getIndexableEvents(),
       today: todayIso(),
     });
+    // What changed is additive: the page reads the same without it.
+    let changes: OrganizationChanges | null = null;
+    try {
+      changes = organizationChanges(jobHistory(), organization.id);
+    } catch (error) {
+      console.error("[organizations] job history unavailable", error);
+    }
+    const newRecordIds = [...newRoleIds(projection.jobs, FIRST_SEEN_LEDGER)];
+    const sinceEvents = organizationRecordEvents(
+      changes,
+      projection.events,
+      FIRST_SEEN_LEDGER,
+    );
     const structuredData = {
       "@context": "https://schema.org",
       "@graph": [
@@ -182,6 +202,10 @@ export function createOrganizationPage(
           offerings={offerings.map(publicOrganizationOffering)}
           benchmarks={benchmarks}
           employerJobsHref={employerJobsHref(projection.jobs)}
+          changes={changes}
+          newRecordIds={newRecordIds}
+          sinceEvents={sinceEvents}
+          nowMs={Date.now()}
           credits={credits}
           connectHref={
             organization.stewardship === "stewarded"

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { findPublicOrganization, listOrganizationCredits } = vi.hoisted(() => ({
@@ -133,7 +133,10 @@ describe("OrganizationPage", () => {
     render(element);
 
     expect(
-      screen.getByText("Test Organization hosts Open studio on Thu, Sep 10."),
+      screen.getByRole("link", { name: "Hosting 1 event." }),
+    ).toHaveAttribute("href", "#organization-events");
+    expect(
+      screen.getByText(/Next: Open studio, Thu, Sep 10\./),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Open roles" }),
@@ -308,5 +311,74 @@ describe("OrganizationPage", () => {
       }),
     ).toHaveAttribute("href", "/app/connect/test-organization?offering=brief");
     expect(screen.getByText(/No projects are credited/)).toBeInTheDocument();
+  });
+
+  it("says what is true now and who stands behind the page", () => {
+    render(
+      <OrganizationPublicView
+        projection={projection}
+        nowMs={Date.parse("2026-09-04T12:00:00.000Z")}
+      />,
+    );
+    expect(
+      screen.getByRole("link", { name: "Hiring for 1 role." }),
+    ).toHaveAttribute("href", "#organization-jobs");
+    expect(
+      screen.getByText(
+        /Built from public listings\. Test Organization has not confirmed this page yet\. Read Sep 2, 2 days ago\./,
+      ),
+    ).toBeInTheDocument();
+    // A visual mark distinguishes an organization from a person.
+    expect(screen.getByText("TO")).toBeInTheDocument();
+  });
+
+  it("groups repeated role titles, leads with what is new, and keeps every opening linked", () => {
+    const repeated = (id: string, title: string, locationLabel: string) => ({
+      ...projection.jobs[0],
+      recordId: id,
+      title,
+      href: `/jobs/${id}`,
+      locationLabel,
+    });
+    const many = [
+      repeated("a1", "Certified Nursing Assistant", "Buffalo, NY"),
+      repeated("a2", "Certified Nursing Assistant", "Lackawanna, NY"),
+      repeated("a3", "certified nursing assistant", "Buffalo, NY"),
+      ...Array.from({ length: 12 }, (_, index) =>
+        repeated(
+          `b${index}`,
+          `Specialist ${String.fromCharCode(65 + index)}`,
+          "Buffalo, NY",
+        ),
+      ),
+    ];
+    render(
+      <OrganizationPublicView
+        projection={{ ...projection, jobs: many }}
+        newRecordIds={["b11"]}
+      />,
+    );
+    const roles = screen.getByRole("region", { name: "Open roles" });
+    expect(roles).toHaveTextContent(
+      "15 roles across 13 titles, 1 new this week",
+    );
+    // The new role leads, then the largest group.
+    const titles = within(roles)
+      .getAllByRole("link", { name: /Specialist|Certified/ })
+      .map((link) => link.textContent);
+    expect(titles[0]).toBe("Specialist L");
+    expect(titles[1]).toBe("Certified Nursing Assistant");
+    expect(
+      within(roles).getByText(/3 openings, 2 locations/),
+    ).toBeInTheDocument();
+    // Ten groups show; the rest sit behind one disclosure and still link out.
+    expect(
+      within(roles).getByText("Show the other 3 roles"),
+    ).toBeInTheDocument();
+    const jobHrefs = within(roles)
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"))
+      .filter((href): href is string => href?.startsWith("/jobs/") ?? false);
+    expect(new Set(jobHrefs).size).toBe(15);
   });
 });

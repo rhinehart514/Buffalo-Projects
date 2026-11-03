@@ -15,6 +15,7 @@ import { z } from "zod";
 import { ProfileModal } from "../components/ProfileModal";
 
 import { BuffaloHasThis } from "./BuffaloHasThis";
+import { PageReads } from "./PageReads";
 import styles from "./Profile.module.css";
 import { ShownInYourWork, type RunSkillCommand } from "./ShownInYourWork";
 
@@ -377,6 +378,7 @@ export function ProfileView({
         projectCount={projects.length}
         publicWorkEntryCount={publicWorkEntryCount}
       />
+      <PageReads privacy={builder.privacy} projects={projects} />
       <section className={styles["section"]} aria-labelledby="proof-heading">
         <div className={styles["sectionHead"]}>
           <h2 id="proof-heading">Proof</h2>

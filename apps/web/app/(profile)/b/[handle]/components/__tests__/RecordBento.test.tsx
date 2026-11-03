@@ -69,7 +69,6 @@ function renderRecord(
       otherProjects={[]}
       vouches={[]}
       projectCount={0}
-      vouchCount={0}
       workEntryCount={0}
       nowMs={nowMs}
       {...overrides}
@@ -78,16 +77,22 @@ function renderRecord(
 }
 
 describe("RecordBento", () => {
-  it("puts public proof before projects and keeps private recommendations out", () => {
+  it("leads with what they are building and who stands behind it, then the work, then the proof", () => {
     renderRecord({
       featuredProject: makeProject(),
       projectCount: 1,
       vouches: [makeVouch()],
     });
+    expect(
+      screen.getByRole("link", { name: "Building Neighborhood Tool." }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Vouched for by Maya Chen \(Mentor at UB\)\./),
+    ).toBeInTheDocument();
     const proof = screen.getByRole("region", { name: "Proof" });
     const projects = screen.getByRole("region", { name: "Projects" });
     expect(
-      proof.compareDocumentPosition(projects) &
+      projects.compareDocumentPosition(proof) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(
@@ -135,7 +140,6 @@ describe("RecordBento", () => {
       ],
       vouches: [makeVouch()],
       projectCount: 2,
-      vouchCount: 1,
       workEntryCount: 3,
     });
 
@@ -150,10 +154,12 @@ describe("RecordBento", () => {
     expect(screen.getByText("Quiet Archive")).toBeInTheDocument();
     expect(screen.getByText("Maya Chen · Mentor at UB")).toBeInTheDocument();
     expect(
-      screen.getByText("2 projects · 3 updates · 1 vouch"),
+      screen.getByText(
+        /Last public activity: Shipped Neighborhood Tool, 5 days ago\. 3 public updates in all\./,
+      ),
     ).toBeInTheDocument();
     expect(screen.getByText("About")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Links" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Links" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /GitHub/ })).toHaveAttribute(
       "href",
       "https://github.com/jordan",
@@ -253,11 +259,12 @@ describe("RecordBento", () => {
     expect(screen.queryByText("Ship signal")).not.toBeInTheDocument();
     expect(screen.queryByText("About")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Links" }),
+      screen.queryByRole("list", { name: "Links" }),
     ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Last public activity/)).not.toBeInTheDocument();
   });
 
-  it("suppresses stale shipping liveness instead of implying recent activity", () => {
+  it("shows how old the newest evidence is instead of hiding it", () => {
     renderRecord({
       builder: makeBuilder({ oneLiner: "A real but quiet description." }),
       featuredProject: makeProject({
@@ -269,16 +276,16 @@ describe("RecordBento", () => {
     expect(
       screen.getByText("A real but quiet description."),
     ).toBeInTheDocument();
-    const identity = screen
-      .getByText("A real but quiet description.")
-      .closest("div.min-w-0");
-    expect(identity).not.toBeNull();
-    if (!identity) {
-      throw new Error("Expected the identity row to render.");
-    }
     expect(
-      within(identity).queryByText(/Shipped .*ago/),
-    ).not.toBeInTheDocument();
+      screen.getByText(
+        /Last public activity: Shipped Neighborhood Tool, over a year ago\. This may be out of date\./,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Self-reported so far: no vouches or organization credits yet\./,
+      ),
+    ).toBeInTheDocument();
   });
 
   it("keeps sparse, low-signal records honest across optional proof fields", () => {
@@ -319,7 +326,7 @@ describe("RecordBento", () => {
     expect(screen.getByRole("heading", { name: "Solo" })).toBeInTheDocument();
     expect(screen.getByText("Operator")).toBeInTheDocument();
     expect(screen.getByText("+1")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Links" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Links" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /GitHub/ })).toHaveAttribute(
       "href",
       "github.example/jordan",

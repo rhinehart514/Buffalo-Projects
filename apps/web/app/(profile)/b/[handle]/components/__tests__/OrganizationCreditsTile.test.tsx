@@ -88,7 +88,6 @@ describe("OrganizationCreditsTile", () => {
         otherProjects={[]}
         vouches={[]}
         projectCount={1}
-        vouchCount={0}
         workEntryCount={0}
         nowMs={Date.parse("2026-10-07T15:00:00.000Z")}
         organizationCredits={[credit()]}
@@ -97,6 +96,9 @@ describe("OrganizationCreditsTile", () => {
     expect(
       screen.getByRole("heading", { name: "Organizations" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "The Hub" })).toBeInTheDocument();
+    // Once in the opening summary of who stands behind the work, once in the
+    // detailed credit beside it.
+    expect(screen.getAllByRole("link", { name: "The Hub" })).toHaveLength(2);
+    expect(screen.getByText(/Credited by/)).toBeInTheDocument();
   });
 });

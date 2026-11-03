@@ -12,6 +12,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { OrganizationIllustration } from "@/map/OrganizationIllustration";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
+import { DirectorySwitch } from "@/record/DirectorySwitch";
 
 const DESCRIPTION =
   "Start with jobs and events. Build a foundation for more of what your organization can offer through Buffalo Projects.";
@@ -51,7 +52,7 @@ export default async function OrganizationsPage() {
       />
       <header className={`${styles["frame"]} ${styles["hero"]}`}>
         <div className={styles["heroCopy"]}>
-          <p className={styles["eyebrow"]}>Buffalo Projects</p>
+          <DirectorySwitch current="organizations" />
           <h1 className={styles["title"]}>Organizations</h1>
           <p className={styles["heroHeading"]}>
             Help people find what you offer.

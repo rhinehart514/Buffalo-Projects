@@ -4,7 +4,7 @@
 
 import { m, useReducedMotion } from "motion/react";
 import { Link } from "next-view-transitions";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { formatDisplayName } from "./builderPageHelpers";
 import { OrganizationCreditsTile } from "./OrganizationCreditsTile";
@@ -20,6 +20,7 @@ import {
   type RecordCardStatus,
   type RecordEvidenceEntry,
 } from "./RecordCard";
+import { RecordPulse, type PulseBuilding } from "./RecordPulse";
 import { ShownSkillsTile } from "./ShownSkillsTile";
 import { StatCard } from "./StatCard";
 
@@ -27,7 +28,6 @@ import { BentoTile } from "@/components/composition/Bento";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Display } from "@/components/ui/Display";
-import { StatusGlyph } from "@/components/ui/StatusBadge";
 import {
   ArrowUpRight,
   GitCommitHorizontal,
@@ -42,6 +42,9 @@ import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import type { ShownSkill } from "@/projects/skills";
+import { personPulse, type PersonPulse } from "@/record/personPulse";
+import { SinceVisit } from "@/record/SinceVisit";
+
 interface RecordBentoProps {
   builder: PublicBuilderClient;
   shownSkills?: readonly ShownSkill[];
@@ -54,7 +57,6 @@ interface RecordBentoProps {
   otherProjects: readonly PublicProjectClient[];
   vouches: readonly PublicVouchClient[];
   projectCount: number;
-  vouchCount: number;
   workEntryCount: number;
   /** Public GitHub ship-signal, scoped to visible projects. */
   githubStats?: PublicGitHubStats;
@@ -62,6 +64,8 @@ interface RecordBentoProps {
   nowMs: number;
   /** Organization credits both sides agreed to show. */
   organizationCredits?: readonly PublicEngagementCredit[];
+  /** Computed on the server from public work entries too; derived here when absent. */
+  pulse?: PersonPulse;
 }
 
 export function RecordBento({
@@ -74,17 +78,39 @@ export function RecordBento({
   otherProjects,
   vouches,
   projectCount,
-  vouchCount,
   workEntryCount,
   githubStats,
   nowMs,
   organizationCredits = [],
+  pulse: serverPulse,
 }: RecordBentoProps) {
   const reduce = useReducedMotion() ?? false;
   const aboutLine = strongLine(builder.bio, 24);
   const links = outboundLinks(builder);
   // Up to three named witnesses, rendered as the canonical proof ledger.
   const ledgerVouches = vouches.slice(0, 3);
+  const pulse =
+    serverPulse ??
+    personPulse({
+      builder,
+      projects: [
+        ...(featuredProject ? [featuredProject] : []),
+        ...otherProjects,
+      ],
+      vouches,
+      workEntries: [],
+      credits: organizationCredits,
+      nowMs,
+    });
+  const buildingProject = featuredProject ?? otherProjects[0] ?? null;
+  const building: PulseBuilding | null = buildingProject
+    ? {
+        title: buildingProject.title,
+        claim: pulseClaim(buildingProject),
+        ask: buildingProject.currentAsk?.trim() || null,
+        href: projectHref(buildingProject, handle, token),
+      }
+    : null;
 
   // A record with no published project leads with whatever real ship-signal
   // exists. The GitHub cadence is the single "this person ships" proof before a
@@ -99,6 +125,12 @@ export function RecordBento({
   // work AND no github signal, the sparse state still needs a deliberate,
   // aspirational read — never a flat empty canvas.
   const sparseHasAnyProof = hasGithubSignal || aboutLine !== null;
+  // The Proof heading only heads something: a confirmation or shipping cadence.
+  // Skills load on their own and carry their own heading.
+  const hasProof =
+    organizationCredits.length > 0 ||
+    ledgerVouches.length > 0 ||
+    hasGithubSignal;
 
   // One-shot settle entrance: identity, then focal, then the wall. Reduced
   // motion renders everything in place (no transform, opacity-only off).
@@ -114,76 +146,37 @@ export function RecordBento({
       animate={reduce ? undefined : "animate"}
       variants={containerVariants}
     >
-      <m.div
-        variants={itemVariants}
-        className="border-b border-border pb-8 md:pb-12"
-      >
-        <RecordIdentityRow
-          builder={builder}
-          projectCount={projectCount}
-          vouchCount={vouchCount}
-          workEntryCount={workEntryCount}
-          lastShippedMs={cadence?.lastShippedMs ?? null}
-          nowMs={nowMs}
-        />
-      </m.div>
-      {aboutLine || links.length > 0 ? (
-        <m.div
-          variants={itemVariants}
-          className="grid min-w-0 gap-8 sm:grid-cols-2"
-        >
-          {aboutLine ? (
-            <section aria-labelledby="public-about-heading">
-              <h2
-                id="public-about-heading"
-                className="text-sm font-medium text-foreground"
-              >
-                About
-              </h2>
-              <p className="mt-3 max-w-[70ch] break-words text-sm leading-7 text-foreground-secondary">
-                {aboutLine}
-              </p>
-            </section>
-          ) : null}
-          {links.length > 0 ? <LinksTile links={links} /> : null}
-        </m.div>
-      ) : null}
-      <m.section
-        variants={itemVariants}
-        aria-labelledby="public-proof-heading"
-        className="space-y-8 border-t border-border pt-8"
-      >
-        <h2
-          id="public-proof-heading"
-          className="text-xl font-semibold text-foreground"
-        >
-          Proof
-        </h2>
-        <ShownSkillsTile
-          skills={shownSkills}
-          handle={handle}
-          token={token}
-          preview={preview}
-          headingLevel={3}
-        />
-        <div className="grid min-w-0 gap-8 sm:grid-cols-2">
-          <OrganizationCreditsTile
-            credits={organizationCredits}
-            token={token}
-            headingLevel={3}
+      <m.div variants={itemVariants}>
+        <RecordIdentityRow builder={builder}>
+          <RecordPulse
+            pulse={pulse}
+            building={building}
+            updateCount={workEntryCount}
           />
-          {ledgerVouches.length > 0 ? (
-            <VouchLedger vouches={ledgerVouches} />
-          ) : null}
-          {cadence && cadence.total > 0 ? (
-            githubFocal ? (
-              <GithubShipFocal cadence={cadence} builder={builder} />
-            ) : (
-              <CadenceTile cadence={cadence} />
-            )
-          ) : null}
-        </div>
-      </m.section>
+          <SinceVisit
+            recordKey={`person:${handle}`}
+            events={pulse.events}
+            className="mt-4 max-w-[62ch] border-l-2 border-primary pl-4 text-sm leading-6 text-foreground-secondary [&_p]:font-medium [&_p]:text-foreground [&_ul]:mt-1 [&_ul]:list-none [&_ul]:p-0"
+          />
+          {links.length > 0 ? <LinkRow links={links} /> : null}
+        </RecordIdentityRow>
+      </m.div>
+      {aboutLine ? (
+        <m.section
+          variants={itemVariants}
+          aria-labelledby="public-about-heading"
+        >
+          <h2
+            id="public-about-heading"
+            className="text-sm font-medium text-foreground"
+          >
+            About
+          </h2>
+          <p className="mt-3 max-w-[70ch] break-words text-sm leading-7 text-foreground-secondary">
+            {aboutLine}
+          </p>
+        </m.section>
+      ) : null}
       {!isSparse ? (
         <m.section
           variants={itemVariants}
@@ -224,6 +217,45 @@ export function RecordBento({
           ) : null}
         </m.section>
       ) : null}
+      <m.section
+        variants={itemVariants}
+        aria-labelledby={hasProof ? "public-proof-heading" : undefined}
+        aria-label={hasProof ? undefined : "Proof"}
+        className="space-y-8 border-t border-border pt-8"
+      >
+        {hasProof ? (
+          <h2
+            id="public-proof-heading"
+            className="text-xl font-semibold text-foreground"
+          >
+            Proof
+          </h2>
+        ) : null}
+        <ShownSkillsTile
+          skills={shownSkills}
+          handle={handle}
+          token={token}
+          preview={preview}
+          headingLevel={3}
+        />
+        <div className="grid min-w-0 gap-8 sm:grid-cols-2">
+          <OrganizationCreditsTile
+            credits={organizationCredits}
+            token={token}
+            headingLevel={3}
+          />
+          {ledgerVouches.length > 0 ? (
+            <VouchLedger vouches={ledgerVouches} />
+          ) : null}
+          {cadence && cadence.total > 0 ? (
+            githubFocal ? (
+              <GithubShipFocal cadence={cadence} builder={builder} />
+            ) : (
+              <CadenceTile cadence={cadence} />
+            )
+          ) : null}
+        </div>
+      </m.section>
       {isSparse ? (
         <m.div variants={itemVariants}>
           <OwnerPublishPrompt handle={handle} hasAnyProof={sparseHasAnyProof} />
@@ -449,42 +481,34 @@ function CadenceTile({ cadence }: { cadence: CadenceModel }) {
 // OUTBOUND LINKS — collapsed into one compact tile
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-function LinksTile({ links }: { links: LinkTileData[] }) {
+/** Outbound links as one quiet row under the identity, not a box of their own. */
+function LinkRow({ links }: { links: LinkTileData[] }) {
   return (
-    <BentoTile span={2} className="self-start">
-      <h2 className="eyebrow">Links</h2>
-      <ul className="mt-3 flex flex-col gap-0.5">
-        {links.map((link) => (
-          <li key={link.label}>
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group/link -mx-2 flex items-center gap-3 rounded-control px-2 py-2 transition-colors duration-150 hover:bg-muted/45 focus-visible:bg-muted/45 focus-blue"
-            >
-              <link.Icon
-                size={16}
-                strokeWidth={1.8}
-                aria-hidden
-                className="shrink-0 text-foreground-secondary"
-              />
-              <span className="text-[13px] font-medium text-foreground">
-                {link.label}
-              </span>
-              <span className="ml-auto inline-flex items-center gap-1 text-[12px] text-foreground-tertiary">
-                {link.display}
-                <ArrowUpRight
-                  size={13}
-                  strokeWidth={1.8}
-                  aria-hidden
-                  className="transition-transform duration-200 ease-out group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5 group-focus-visible/link:translate-x-0.5 group-focus-visible/link:-translate-y-0.5 motion-reduce:transition-none"
-                />
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </BentoTile>
+    <ul
+      aria-label="Links"
+      className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1"
+    >
+      {links.map((link) => (
+        <li key={link.label}>
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group/link inline-flex min-h-8 items-center gap-2 rounded-control text-sm text-foreground-secondary transition-colors duration-150 hover:text-foreground focus-blue"
+          >
+            <link.Icon
+              size={16}
+              strokeWidth={1.8}
+              aria-hidden
+              className="shrink-0"
+            />
+            <span className="font-medium text-foreground">{link.label}</span>
+            <span>{link.display}</span>
+            <ArrowUpRight size={13} strokeWidth={1.8} aria-hidden />
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -758,18 +782,10 @@ function OpenWorkLink({
 
 function RecordIdentityRow({
   builder,
-  projectCount,
-  vouchCount,
-  workEntryCount,
-  lastShippedMs,
-  nowMs,
+  children,
 }: {
   builder: PublicBuilderClient;
-  projectCount: number;
-  vouchCount: number;
-  workEntryCount: number;
-  lastShippedMs: number | null;
-  nowMs: number;
+  children?: ReactNode;
 }) {
   // Keep short-but-real one-liners; only drop denylisted filler.
   const oneLiner = strongLine(builder.oneLiner, 0);
@@ -781,21 +797,6 @@ function RecordIdentityRow({
   const tags = [...new Set(builder.tags ?? [])];
   const visibleTags = tags.slice(0, 5);
   const overflowTags = tags.length - visibleTags.length;
-  const counts = [
-    projectCount > 0
-      ? `${projectCount} project${projectCount === 1 ? "" : "s"}`
-      : null,
-    workEntryCount > 0
-      ? `${workEntryCount} update${workEntryCount === 1 ? "" : "s"}`
-      : null,
-    vouchCount > 0
-      ? `${vouchCount} vouch${vouchCount === 1 ? "" : "es"}`
-      : null,
-  ].filter(Boolean);
-
-  // Aliveness tied to a REAL ship event, not a "last seen" timestamp. Suppressed
-  // past a staleness threshold so the record never argues against shipping.
-  const liveness = shipLiveness(lastShippedMs, nowMs);
 
   return (
     <div className="flex flex-col items-start gap-6 sm:flex-row sm:gap-8">
@@ -833,18 +834,7 @@ function RecordIdentityRow({
             ) : null}
           </div>
         ) : null}
-        {counts.length > 0 || liveness ? (
-          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-foreground-tertiary">
-            {counts.length > 0 ? <span>{counts.join(" · ")}</span> : null}
-            {counts.length > 0 && liveness ? <span aria-hidden>·</span> : null}
-            {liveness ? (
-              <span className="inline-flex items-center gap-1.5 text-foreground-secondary">
-                {liveness.live ? <StatusGlyph status="live" size="sm" /> : null}
-                {liveness.label}
-              </span>
-            ) : null}
-          </p>
-        ) : null}
+        {children}
       </div>
     </div>
   );
@@ -981,24 +971,19 @@ function shippedLabel(
   return `Shipped ${relativeShort(date.getTime(), nowMs)}`;
 }
 
-/** Aliveness from the last REAL ship event — suppressed when stale/unknown. */
-function shipLiveness(
-  lastShippedMs: number | null,
-  nowMs: number,
-): { label: string; live: boolean } | null {
-  if (lastShippedMs === null || Number.isNaN(lastShippedMs)) {
+/** One sentence of what a project does, from its own words, cut at a word. */
+function pulseClaim(project: PublicProjectClient): string | null {
+  const text =
+    (project.proofStatements && project.proofStatements[0]) ||
+    strongLine(project.description, 0);
+  if (!text) {
     return null;
   }
-  const days = Math.floor((nowMs - lastShippedMs) / 86400000);
-  // Past ~120 days, recency argues against shipping — suppress entirely.
-  if (days > 120) {
-    return null;
+  const first = text.trim().split(/(?<=[.!?])\s/u)[0] ?? text.trim();
+  if (first.length <= 140) {
+    return first;
   }
-  return {
-    label: `Shipped ${relativeShort(lastShippedMs, nowMs)}`,
-    // The rationed-blue live dot only fires for genuinely recent work.
-    live: days <= 14,
-  };
+  return `${first.slice(0, 137).replace(/\s+\S*$/u, "")}…`;
 }
 
 interface LinkTileData {

@@ -23,7 +23,7 @@ body:has(.bp-system[data-material="workspace"]) {
   --background: 45 28.5714% 97.2549%;
   --foreground: 160 8.5714% 13.7255%;
   --foreground-secondary: 153.3333 4.6632% 37.8431%;
-  --foreground-tertiary: 198 12% 48%;
+  --foreground-tertiary: 199.2857 13.3333% 41.1765%;
   --card: 0 0% 100%;
   --card-foreground: 160 8.5714% 13.7255%;
   --popover: 0 0% 100%;
@@ -39,8 +39,8 @@ body:has(.bp-system[data-material="workspace"]) {
   --accent-foreground: 160 8.5714% 13.7255%;
   --border: 120 6.25% 87.451%;
   --border-hover: 144 5.6818% 65.4902%;
-  --input: 140 5.7692% 79.6078%;
-  --ring: 207.272727 90.163934% 64.117647%;
+  --input: 150 4.0984% 52.1569%;
+  --ring: 207.1357 92.5581% 42.1569%;
   --surface: 0 0% 100%;
   --surface-elevated: 0 0% 100%;
   --surface-hover: 45 11.7647% 93.3333%;
@@ -74,13 +74,13 @@ body:has(.bp-system[data-material="workspace"]) {
   --bp-signal-surface: var(--bp-winter-sky);
   --bp-signal-soft: rgb(81 171 246 / 11%);
   --bp-signal-faint: rgb(81 171 246 / 6%);
-  --bp-focus: var(--bp-blue);
+  --bp-focus: hsl(var(--primary));
   --bp-success: #187255;
-  --bp-warning: #9b5d13;
+  --bp-warning: #8f5511;
   --bp-destructive: #a33737;
   --bp-on-signal: #ffffff;
   --bp-success-surface: rgb(24 114 85 / 9%);
-  --bp-warning-surface: rgb(155 93 19 / 10%);
+  --bp-warning-surface: rgb(143 85 17 / 10%);
   --bp-destructive-surface: rgb(163 55 55 / 9%);
 
   /* Material roles */

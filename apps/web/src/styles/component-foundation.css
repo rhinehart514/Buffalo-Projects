@@ -179,7 +179,7 @@
   width: 100%;
   height: auto;
   min-width: 0;
-  border: 1px solid hsl(var(--border));
+  border: 1px solid hsl(var(--input));
   background: hsl(var(--card));
   color: hsl(var(--foreground));
   font-size: 1rem;
@@ -190,7 +190,7 @@
   opacity: 1;
 }
 .ui-input:hover:not(:disabled) {
-  border-color: hsl(var(--border-hover));
+  border-color: hsl(var(--foreground-secondary));
 }
 .ui-input:focus-visible {
   border-color: var(--bp-signal-ink, hsl(var(--ring)));
@@ -350,7 +350,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid hsl(var(--border));
+  border: 1px solid hsl(var(--input));
   background: hsl(var(--background));
 }
 .ui-checkbox[data-checked],
@@ -371,7 +371,7 @@
   padding: 4px;
   align-items: center;
   flex-shrink: 0;
-  border: 1px solid hsl(var(--border));
+  border: 1px solid hsl(var(--input));
   background: hsl(var(--muted));
   cursor: pointer;
 }

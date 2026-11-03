@@ -165,7 +165,6 @@ export function ProfilePreviewScreen() {
           otherProjects={otherProjects}
           vouches={profile.vouches}
           projectCount={profile.projects.length}
-          vouchCount={profile.vouches.length}
           workEntryCount={visibleWorkEntries.length}
           githubStats={profile.builder.githubStats}
           nowMs={state.renderedAt}

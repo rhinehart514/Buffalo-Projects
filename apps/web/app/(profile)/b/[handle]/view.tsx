@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
@@ -18,6 +19,7 @@ import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
 import { curateProjects } from "@/lib/curation";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { metaDescription } from "@/lib/searchSnippet";
+import { personPulse } from "@/record/personPulse";
 import { resolveRetiredHandle } from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 
@@ -165,6 +167,15 @@ export function createBuilderProofPage(
     // not milestones.
     const visibleWorkEntries = workEntries.filter((entry) => !entry.narrative);
     const contactLink = getContactLink(builder);
+    // Freshness and who stands behind the page, from public evidence only.
+    const pulse = personPulse({
+      builder,
+      projects,
+      vouches,
+      workEntries,
+      credits: projection.organizationCredits,
+      nowMs: now.getTime(),
+    });
 
     // ── Curation tiers ───────────────────────────────────────────────
     // The record reads by curation, not raw order: the strongest project leads
@@ -203,6 +214,19 @@ export function createBuilderProofPage(
           subject up top. */}
         <div className="relative mx-auto flex max-w-[1180px] flex-col gap-10 px-6 pb-14 pt-6 sm:pb-20 sm:pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
           <div className="flex flex-col gap-10 md:gap-12">
+            <nav
+              aria-label="Breadcrumb"
+              className="-mb-4 flex items-center gap-2 text-sm text-foreground-secondary md:-mb-6"
+            >
+              <Link
+                href="/builders"
+                className="underline-offset-2 hover:underline focus-blue"
+              >
+                Builders
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span>{formatDisplayName(builder.name)}</span>
+            </nav>
             {/* The record as a wall of inspectable tiles — identity, featured
                 work, about, cadence, skills, a vouch,
                 links, and the rest of the work. Each tile is gated on real
@@ -216,11 +240,11 @@ export function createBuilderProofPage(
               otherProjects={otherProjects}
               vouches={vouches}
               projectCount={projects.length}
-              vouchCount={vouches.length}
               workEntryCount={visibleWorkEntries.length}
               githubStats={builder.githubStats}
               nowMs={now.getTime()}
               organizationCredits={projection.organizationCredits}
+              pulse={pulse}
             />
           </div>
 

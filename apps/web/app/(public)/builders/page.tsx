@@ -11,6 +11,7 @@ import {
 } from "@/composition/publicBuilderDirectory";
 import { builderProfileStartPath } from "@/lib/builderProfileGuard";
 import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
+import { DirectorySwitch } from "@/record/DirectorySwitch";
 import { logger } from "@/utils/logger";
 
 const SITE_URL = "https://buffaloprojects.com";
@@ -165,7 +166,7 @@ export default async function BuildersPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <header className={`${styles["frame"]} ${styles["hero"]}`}>
-        <p className={styles["eyebrow"]}>Builders</p>
+        <DirectorySwitch current="builders" />
         <h1 className={styles["title"]}>Builders in Buffalo</h1>
         <p className={styles["lede"]}>
           People in Buffalo making things, shown on their own terms. Every
