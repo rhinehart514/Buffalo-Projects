@@ -277,6 +277,12 @@ function coerceConfigValue(key: string, value: string): Partial<BuffaloConfig> {
     }
     return { defaultVisibility: value as BuffaloConfig["defaultVisibility"] };
   }
+  if (key === "commitVisibility") {
+    if (value !== "private" && value !== "public") {
+      throw new Error("commitVisibility must be private or public.");
+    }
+    return { commitVisibility: value };
+  }
   if (key === "defaultTemplate") {
     if (
       !projectTemplateTypes.includes(
@@ -303,7 +309,7 @@ function coerceConfigValue(key: string, value: string): Partial<BuffaloConfig> {
     return { syncBaseUrl: value };
   }
   throw new Error(
-    "Supported config keys: defaultVisibility, defaultTemplate, editor, syncBaseUrl.",
+    "Supported config keys: defaultVisibility, commitVisibility, defaultTemplate, editor, syncBaseUrl.",
   );
 }
 

@@ -29,6 +29,8 @@ export interface CliOptions {
 
 export interface BuffaloConfig {
   defaultVisibility?: "private" | "link" | "public";
+  /** Visibility of work entries `buffalo log-session` writes from commits. */
+  commitVisibility?: "private" | "public";
   defaultTemplate?: ProjectTemplateType;
   editor?: string;
   /** Legacy fallback for early local builds. */
@@ -148,6 +150,11 @@ export function parseConfigToml(value: string): BuffaloConfig {
       if (isDefaultVisibility(rawValue)) {
         config.defaultVisibility = rawValue;
       }
+    } else if (
+      key === "commitVisibility" &&
+      (rawValue === "private" || rawValue === "public")
+    ) {
+      config.commitVisibility = rawValue;
     } else if (key === "defaultTemplate" && isProjectTemplateType(rawValue)) {
       config.defaultTemplate = rawValue;
     } else if (key === "editor") {

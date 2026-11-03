@@ -348,7 +348,9 @@ export async function logSessionCommand(options: CliOptions): Promise<number> {
           body: JSON.stringify({
             title: commit.subject,
             source: "agent",
-            visibility: "private",
+            // Private unless the builder opted in with
+            // `buffalo config set commitVisibility public`.
+            visibility: config.commitVisibility ?? "private",
             operationId: `commit:${commit.sha}`,
             projectId: options.project,
           }),

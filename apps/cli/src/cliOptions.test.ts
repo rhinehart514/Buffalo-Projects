@@ -72,6 +72,13 @@ describe("CLI argument and config parsing", () => {
     );
   });
 
+  it("reads commitVisibility as private or public only", () => {
+    expect(parseConfigToml('commitVisibility = "public"')).toEqual({
+      commitVisibility: "public",
+    });
+    expect(parseConfigToml('commitVisibility = "link"')).toEqual({});
+  });
+
   it("never includes the fallback token in display serialization", () => {
     const config = {
       editor: "code",
