@@ -72,6 +72,8 @@ refresh_main() {
   PUBLIC=skipped
   CHANGED=0
   FAILED_SOURCES=""
+  TESTS=skipped
+  TEST_FAILURE_FILE=""
   SOURCE_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/refresh-sources-XXXXXX")"
   SNAPSHOT_MODE=bundled
   BASE_DIR="$REPO_ROOT/apps/web/.cache/snapshot-base"
@@ -170,7 +172,11 @@ refresh_main() {
     pnpm --filter @buffalo/web data:changes
   fi
   pnpm --filter @buffalo/web jobs:redirects
-  pnpm --filter @buffalo/web exec vitest run job events changes
+  # Main already passed these tests, so a failure here means a test leans on
+  # a fact of today's snapshot. It warns and emails instead of holding the
+  # day's data back; jobs:eval and the typechecks below still block.
+  TESTS=success
+  run_tests pnpm --filter @buffalo/web exec vitest run job events changes || TESTS=failure
   pnpm --filter @buffalo/web jobs:eval
   pnpm --filter @buffalo/web typecheck
   pnpm --filter @buffalo/web typecheck:jobs
@@ -243,7 +249,7 @@ refresh_main() {
   step "Summarize search demand"
   pnpm --filter @buffalo/web data:demand || true
 
-  SUMMARY="jobs $JOBS, events $EVENTS, changed $CHANGED, live $PUBLIC"
+  SUMMARY="jobs $JOBS, events $EVENTS, tests $TESTS, changed $CHANGED, live $PUBLIC"
   step "Done: $SUMMARY"
   if [[ "$JOBS" == failure || "$EVENTS" == failure || "$PUBLIC" == failure ]]; then
     exit 1
@@ -258,6 +264,17 @@ run_source() {
     return 0
   fi
   FAILED_SOURCES="${FAILED_SOURCES:+$FAILED_SOURCES,}$name"
+  return 1
+}
+
+# Runs the unit tests, keeping their output when they fail; never stops the run.
+run_tests() {
+  if "$@" 2>&1 | tee "$SOURCE_LOG_DIR/tests.log"; then
+    return 0
+  fi
+  TEST_FAILURE_FILE="$SOURCE_LOG_DIR/tests-failure.txt"
+  tail -c 6000 "$SOURCE_LOG_DIR/tests.log" > "$TEST_FAILURE_FILE"
+  echo "Unit tests failed on today's data (above); publishing goes on and the alert email carries the output."
   return 1
 }
 
@@ -412,7 +429,7 @@ on_exit() {
   trap - EXIT
   set +e
   if [[ "$code" != 0 && -z "$SUMMARY" ]]; then
-    SUMMARY="stopped with exit $code; jobs $JOBS, events $EVENTS, changed $CHANGED, live $PUBLIC"
+    SUMMARY="stopped with exit $code; jobs $JOBS, events $EVENTS, tests $TESTS, changed $CHANGED, live $PUBLIC"
   fi
   if [[ "$ACQUIRED" == 1 ]]; then
     local status=success
@@ -424,6 +441,8 @@ on_exit() {
       failed=("--failed-sources=$FAILED_SOURCES" "--failure-detail=$(failure_detail)")
       [[ "$CHANGED" == 1 && "$PUSH" == 1 ]] && failed+=("--published-others")
     fi
+    [[ -n "$TEST_FAILURE_FILE" && -f "$TEST_FAILURE_FILE" ]] &&
+      failed+=("--test-failure=$TEST_FAILURE_FILE")
     run_bookkeeping finish "--runner=$RUNNER" "--run-id=$RUN_ID" "--status=$status" \
       "--summary=$SUMMARY" "--log=$REFRESH_LOG_FILE" $unpublished ${failed[@]+"${failed[@]}"} ||
       echo "Could not record the run; the lease expires on its own."

@@ -248,6 +248,13 @@ export interface RefreshRunRecord {
   failureDetail?: string;
   /** The other source's refresh was still pushed to main. */
   publishedOthers?: boolean;
+  /**
+   * Unit tests failed against the day's data. They don't block publishing:
+   * the code already passed them on main, so a failure here means a test
+   * leans on a fact of today's snapshot. The data gates (jobs:eval and the
+   * typechecks) still block.
+   */
+  testFailure?: string;
   sandboxName?: string;
   commandId?: string;
   callbackTokenHash?: string;
@@ -262,6 +269,9 @@ export function tail(text: string, max = LOG_TAIL_CHARS): string {
 }
 
 export function refreshFailureAlertText(record: RefreshRunRecord): string {
+  if (record.status === "success" && record.testFailure) {
+    return refreshTestFailureText(record);
+  }
   const failed = record.failedSources ?? [];
   const serving =
     failed.length > 0 && record.publishedOthers
@@ -279,6 +289,19 @@ export function refreshFailureAlertText(record: RefreshRunRecord): string {
       ? `\nFailed source output:\n${tail(record.failureDetail, 6_000)}`
       : null,
     record.logTail ? `\nLast log lines:\n${tail(record.logTail, 4_000)}` : null,
+  ]
+    .filter((line): line is string => line !== null)
+    .join("\n");
+}
+
+function refreshTestFailureText(record: RefreshRunRecord): string {
+  return [
+    `The daily data refresh ${record.runId} on ${record.runner} published, but unit tests failed on today's data.`,
+    record.summary ? `Summary: ${record.summary}` : null,
+    "",
+    "Publishing wasn't blocked: the data gates passed, and main already passed these tests. A test leans on a fact of today's snapshot; fix it so it reads the data it needs.",
+    `Run record: Firestore ${RUNS_COLLECTION}/${record.runId}.`,
+    `\nFailed test output:\n${tail(record.testFailure ?? "", 6_000)}`,
   ]
     .filter((line): line is string => line !== null)
     .join("\n");

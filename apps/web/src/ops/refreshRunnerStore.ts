@@ -84,7 +84,7 @@ export async function sendRefreshAlert(
   try {
     await mailer.send({
       to,
-      subject: `Buffalo Projects refresh ${record.status} (${record.runner})`,
+      subject: `Buffalo Projects refresh ${record.status}${record.status === "success" && record.testFailure ? ", tests failed" : ""} (${record.runner})`,
       text: refreshFailureAlertText(record),
     });
     return true;

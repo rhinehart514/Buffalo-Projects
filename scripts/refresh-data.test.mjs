@@ -86,6 +86,30 @@ test("a failed source is recorded with its own output while the other runs on", 
   assert.doesNotMatch(result.stdout, /== events refresh output/);
 });
 
+test("failing unit tests keep their output and don't stop the run", () => {
+  const script = `
+    set -euo pipefail
+    REFRESH_DATA_LIBRARY_ONLY=1 source "$1"
+    SOURCE_LOG_DIR="$(mktemp -d "$TMPDIR/sources-XXXXXX")"
+    TEST_FAILURE_FILE=""
+    TESTS=success
+    run_tests bash -c 'echo "FAIL src/queries/jobCollections.test.ts"; exit 1' || TESTS=failure
+    echo "tests=$TESTS"
+    cat "$TEST_FAILURE_FILE"
+  `;
+  const result = spawnSync(
+    "bash",
+    ["-c", script, "test", join(scripts, "refresh-data.sh")],
+    { encoding: "utf8", env: { PATH: process.env.PATH, TMPDIR: home } },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /publishing goes on/);
+  assert.match(
+    result.stdout,
+    /tests=failure\nFAIL src\/queries\/jobCollections\.test\.ts/,
+  );
+});
+
 test("the shared entry refuses to run without naming its runner", () => {
   const result = spawnSync("bash", [join(scripts, "refresh-data.sh")], {
     encoding: "utf8",
