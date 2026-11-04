@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -79,12 +79,12 @@ describe("PublishPrompt", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Publish my profile" }),
     );
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe("/api/builder");
     expect(init?.method).toBe("PUT");
     expect(JSON.parse(String(init?.body))).toEqual({ privacy: "public" });
-    expect(changed).toHaveBeenCalled();
+    await waitFor(() => expect(changed).toHaveBeenCalled());
     window.removeEventListener(BUILDER_CHANGED_EVENT, changed);
   });
 
