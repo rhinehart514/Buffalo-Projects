@@ -7,6 +7,7 @@ import {
   formatDisplayName,
   getContactLink,
 } from "./components/builderPageHelpers";
+import { ProjectsGrid } from "./components/ProjectsGrid";
 import { RecordBento } from "./components/RecordBento";
 import { OwnerToolbar } from "./OwnerToolbar";
 import { ProofActionBar } from "./ProofActionBar";
@@ -19,13 +20,44 @@ import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
 import { curateProjects } from "@/lib/curation";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { metaDescription } from "@/lib/searchSnippet";
+import {
+  profileGridRows,
+  type ProfileGridRow,
+} from "@/projectImport/profileGrid";
+import { profileGridFinders } from "@/projectImport/profileGridFinders";
+import { readImportState } from "@/projectImport/store";
 import { personPulse } from "@/record/personPulse";
-import { resolveRetiredHandle } from "@/services/domainService";
+import {
+  getBuilderByHandle,
+  resolveRetiredHandle,
+} from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
   params: Promise<{ handle: string }>;
   searchParams: Promise<{ token?: string }>;
+}
+
+/**
+ * The public rows of the builder's GitHub-backed grid. A failure here must
+ * never take the profile down, so it reads as no grid.
+ */
+async function publicGridRows(
+  handle: string,
+  token: string | undefined,
+): Promise<ProfileGridRow[]> {
+  try {
+    const owner = await getBuilderByHandle(
+      handle,
+      token ? { shareToken: token } : undefined,
+    );
+    const state = owner ? await readImportState(owner.uid) : null;
+    return state
+      ? await profileGridRows(state, "public", profileGridFinders)
+      : [];
+  } catch {
+    return [];
+  }
 }
 
 const NOT_FOUND_METADATA = {
@@ -142,6 +174,7 @@ export function createBuilderProofPage(
       throw new Error("Public Builder record is temporarily unavailable");
     }
     const projection = result.value as PublicBuilderRecordProjection;
+    const gridRows = await publicGridRows(handle, token);
     const { builder, projects, vouches, workEntries } = projection;
     const profileToken = projection.profileToken;
     const profileUrl = projection.profileUrl;
@@ -245,6 +278,14 @@ export function createBuilderProofPage(
               nowMs={now.getTime()}
               organizationCredits={projection.organizationCredits}
               pulse={pulse}
+              projectsGrid={
+                <ProjectsGrid
+                  handle={handle}
+                  profileUrl={profileUrl}
+                  rows={gridRows}
+                  contactHref={contactLink?.href ?? null}
+                />
+              }
             />
           </div>
 

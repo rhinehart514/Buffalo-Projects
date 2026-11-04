@@ -51,6 +51,10 @@ export const projectChoiceSchema = z.object({
   show: z.boolean(),
   /** Display name for the project; defaults to the repo name. */
   title: z.string().trim().min(1).max(60).optional(),
+  /** On the owner's public profile. Off until the owner turns it on. */
+  public: z.boolean().optional(),
+  /** Parked. Shown apart, with a dashed edge; public ones invite help. */
+  backBurner: z.boolean().optional(),
 });
 
 export type ProjectChoice = z.infer<typeof projectChoiceSchema>;

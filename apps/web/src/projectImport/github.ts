@@ -58,6 +58,8 @@ export interface ImportedProject {
   commitsCapped: boolean;
   agentCommits30d: number;
   activeDays30d: number;
+  /** Commits per day for the last 30 days, oldest first. Absent on imports before Nov 2026. */
+  commitsByDay?: number[];
   people: string[];
   agents: string[];
   stage: ImportStage;
@@ -98,11 +100,25 @@ export const importedProjectSchema = z.object({
   commitsCapped: z.boolean(),
   agentCommits30d: z.number().int().min(0),
   activeDays30d: z.number().int().min(0),
+  commitsByDay: z.array(z.number().int().min(0)).max(30).default([]),
   people: z.array(z.string().max(60)).max(100),
   agents: z.array(z.string().max(40)).max(20),
   stage: z.enum(["quiet", "building", "live"]),
   findings: z.array(z.string().max(300)).max(20),
 }) satisfies z.ZodType<ImportedProject>;
+
+/** 30 daily counts ending today (UTC), oldest first. */
+export function commitsByDay(
+  perDay: ReadonlyMap<string, number>,
+  now: Date,
+): number[] {
+  return Array.from({ length: 30 }, (_, index) => {
+    const day = new Date(now.getTime() - (29 - index) * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    return perDay.get(day) ?? 0;
+  });
+}
 
 export interface GitHubImportOptions {
   token: string;
@@ -351,6 +367,7 @@ export async function importGitHubProjects(
     const agents = new Set<string>();
     let agentCommits = 0;
     const days = new Set<string>();
+    const perDay = new Map<string, number>();
     for (const commit of list) {
       const login = commit.author?.login;
       if (login && AGENT_LOGIN_RE.test(login)) {
@@ -366,7 +383,9 @@ export async function importGitHubProjects(
         agentCommits += 1;
       }
       if (commit.commit.author?.date) {
-        days.add(commit.commit.author.date.slice(0, 10));
+        const day = commit.commit.author.date.slice(0, 10);
+        days.add(day);
+        perDay.set(day, (perDay.get(day) ?? 0) + 1);
       }
     }
 
@@ -404,6 +423,7 @@ export async function importGitHubProjects(
       commitsCapped: list.length >= 100,
       agentCommits30d: agentCommits,
       activeDays30d: days.size,
+      commitsByDay: commitsByDay(perDay, now),
       people: [...people],
       agents: [...agents],
     } satisfies Omit<ImportedProject, "findings" | "stage">;

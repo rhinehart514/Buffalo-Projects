@@ -56,6 +56,8 @@ interface RecordBentoProps {
   /** Foreground + quiet projects beyond the featured one. */
   otherProjects: readonly PublicProjectClient[];
   vouches: readonly PublicVouchClient[];
+  /** The GitHub-backed projects grid, shown right under the identity. */
+  projectsGrid?: ReactNode;
   projectCount: number;
   workEntryCount: number;
   /** Public GitHub ship-signal, scoped to visible projects. */
@@ -83,6 +85,7 @@ export function RecordBento({
   nowMs,
   organizationCredits = [],
   pulse: serverPulse,
+  projectsGrid,
 }: RecordBentoProps) {
   const reduce = useReducedMotion() ?? false;
   const aboutLine = strongLine(builder.bio, 24);
@@ -161,6 +164,9 @@ export function RecordBento({
           {links.length > 0 ? <LinkRow links={links} /> : null}
         </RecordIdentityRow>
       </m.div>
+      {projectsGrid ? (
+        <m.div variants={itemVariants}>{projectsGrid}</m.div>
+      ) : null}
       {aboutLine ? (
         <m.section
           variants={itemVariants}
