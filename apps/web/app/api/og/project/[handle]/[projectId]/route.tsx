@@ -4,6 +4,7 @@ import {
   resolveBuilderPrivacy,
   type BuilderPrivacy,
 } from "@/domain/builderPrivacy";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { OG_THEME } from "@/lib/ogTheme";
 import {
   getProjectById,
@@ -109,7 +110,7 @@ export async function GET(
       },
     );
 
-  if (!handle || !projectId) {
+  if (!handle || !projectId || !publicProfilesOpen()) {
     return fallback();
   }
 

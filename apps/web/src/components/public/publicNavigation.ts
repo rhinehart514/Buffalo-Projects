@@ -35,7 +35,7 @@ export const PUBLIC_FOOTER_LINKS = [
   { href: "/app/profile", label: "Your profile" },
   { href: "/spaces", label: "Spaces" },
   { href: "/organizations", label: "Organizations" },
-  { href: "/builders", label: "Builders" },
+  // Builders returns to this list when builder profiles reopen.
   { href: WEEKLY_COHORT_NIGHT.path, label: "Cohorts" },
   { href: "/open-cohort", label: "Open cohort" },
   { href: "/vision", label: "Vision" },

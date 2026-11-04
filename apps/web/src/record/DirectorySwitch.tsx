@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import styles from "./DirectorySwitch.module.css";
 
+import { publicProfilesOpen } from "@/domain/publicProfiles";
+
 const KINDS = [
   { id: "builders", href: "/builders", label: "Builders" },
   { id: "organizations", href: "/organizations", label: "Organizations" },
@@ -17,6 +19,10 @@ export function DirectorySwitch({
 }: {
   current: (typeof KINDS)[number]["id"];
 }) {
+  // With builder profiles closed there is only one directory to switch to.
+  if (!publicProfilesOpen()) {
+    return null;
+  }
   return (
     <nav className={styles["switch"]} aria-label="Directory">
       {KINDS.map((kind) => (

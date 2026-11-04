@@ -18,6 +18,7 @@ import {
   resolveBuilderPrivacy,
   type BuilderPrivacy,
 } from "@/domain/builderPrivacy";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { listProfileCredits } from "@/projectEngagements/service";
@@ -357,6 +358,9 @@ export async function resolvePublicBuilderRecord(
     PublicBuilderIdentityProjection | PublicBuilderRecordProjection
   >
 > {
+  if (!publicProfilesOpen()) {
+    return { status: "not-found" };
+  }
   let builder: BuilderReadModel | null;
   try {
     builder = await dependencies.getBuilder(input.handle, {
@@ -468,6 +472,9 @@ export async function resolvePublicProjectRecord(
   },
   dependencies: PublicBuilderReadDependencies = DEFAULT_DEPENDENCIES,
 ): Promise<PublicReadResult<PublicProjectRecordProjection>> {
+  if (!publicProfilesOpen()) {
+    return { status: "not-found" };
+  }
   let builder: BuilderReadModel | null;
   let project: Project | null;
   try {

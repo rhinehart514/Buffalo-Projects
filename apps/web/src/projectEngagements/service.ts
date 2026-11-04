@@ -42,6 +42,7 @@ import {
   resolveBuilderPrivacy,
 } from "@/domain/builderPrivacy";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import type { NetworkSubject } from "@/lib/networkAuth";
 import type { OrganizationRecordV1 } from "@/organizations/contracts";
 import { offeringSchema } from "@/organizations/offeringContracts";
@@ -564,6 +565,7 @@ const ownerPrivacyFieldsSchema = z.object({
 function ownerProfileIsPublic(ownerData: DocumentData): boolean {
   const fields = ownerPrivacyFieldsSchema.safeParse(ownerData);
   return (
+    publicProfilesOpen() &&
     fields.success &&
     resolveBuilderPrivacy(
       fields.data.privacy,

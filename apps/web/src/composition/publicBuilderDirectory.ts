@@ -1,4 +1,5 @@
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import {
   getBuilderProjects,
   isProjectVisibleOnBuilderPage,
@@ -153,6 +154,9 @@ export async function listPublicBuilderDirectory(
   options: { readonly limit?: number } = {},
   deps: PublicBuilderDirectoryDependencies = defaultDependencies,
 ): Promise<PublicBuilderDirectoryEntry[]> {
+  if (!publicProfilesOpen()) {
+    return [];
+  }
   const builders = (await deps.listPublicBuilders())
     .filter(isListableBuilder)
     .slice(0, options.limit ?? 100);

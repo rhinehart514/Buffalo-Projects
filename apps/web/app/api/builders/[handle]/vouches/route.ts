@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { toIsoDate } from "@/lib/toIsoDate";
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
@@ -39,6 +40,9 @@ export async function GET(request: Request, { params }: Params) {
   const url = new URL(request.url);
   const shareToken = url.searchParams.get("token") ?? undefined;
 
+  if (!publicProfilesOpen()) {
+    return NextResponse.json({ error: "Builder not found" }, { status: 404 });
+  }
   const builder = await getBuilderByHandle(handle, { shareToken });
   if (!builder) {
     return NextResponse.json({ error: "Builder not found" }, { status: 404 });

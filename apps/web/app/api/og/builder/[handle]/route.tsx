@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { OG_THEME } from "@/lib/ogTheme";
 import { getBuilderProjects } from "@/projects/repository";
 import { getBuilderByHandle } from "@/services/domainService";
@@ -56,7 +57,7 @@ export async function GET(
       { width: 1200, height: 630, headers },
     );
 
-  if (!handle) {
+  if (!handle || !publicProfilesOpen()) {
     return fallback();
   }
 

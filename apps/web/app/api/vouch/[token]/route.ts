@@ -2,6 +2,7 @@ import { vouchSubmissionSchema } from "@buffalo/schema";
 import { NextResponse } from "next/server";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { verifyNetworkSubject } from "@/lib/networkAuth";
 import { enforce, ipIdentifier } from "@/lib/rateLimit";
 import { getProjectById } from "@/projects/repository";
@@ -52,9 +53,10 @@ export async function GET(request: Request, { params }: Params) {
       : null;
     const projectName =
       typeof project?.title === "string" ? project.title : null;
-    const publicPageUrl = builder?.handle
-      ? `/b/${builder.handle}${vouch.projectId ? `/${vouch.projectId}` : ""}`
-      : null;
+    const publicPageUrl =
+      publicProfilesOpen() && builder?.handle
+        ? `/b/${builder.handle}${vouch.projectId ? `/${vouch.projectId}` : ""}`
+        : null;
     const witnessNote = tokenState.note ?? null;
     if (tokenState.state === "expired" || tokenState.state === "revoked") {
       return NextResponse.json(
@@ -199,9 +201,10 @@ export async function POST(request: Request, { params }: Params) {
     }
 
     const builder = await getBuilder(vouch.builderId);
-    const publicPageUrl = builder?.handle
-      ? `/b/${builder.handle}${vouch.projectId ? `/${vouch.projectId}` : ""}`
-      : null;
+    const publicPageUrl =
+      publicProfilesOpen() && builder?.handle
+        ? `/b/${builder.handle}${vouch.projectId ? `/${vouch.projectId}` : ""}`
+        : null;
     return NextResponse.json({
       success: true,
       builderName: builder?.name ?? "the builder",

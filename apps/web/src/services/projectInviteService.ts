@@ -17,6 +17,7 @@ import { z } from "zod";
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { readLegacyBuilderWebUrl } from "@/domain/builderUrlSafety";
+import { publicProfilesOpen } from "@/domain/publicProfiles";
 import {
   PersistedRecordError,
   requirePersistedDate,
@@ -851,7 +852,9 @@ export async function listProjectMembers(
       return [];
     }
     const isPublic =
-      resolveBuilderPrivacy(builder.privacy) === "public" && !!builder.handle;
+      publicProfilesOpen() &&
+      resolveBuilderPrivacy(builder.privacy) === "public" &&
+      !!builder.handle;
     return [
       {
         uid: entry.uid,
