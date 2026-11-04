@@ -5,11 +5,44 @@
 // organizer's own registration stays one link away.
 
 import { useCallback, useEffect, useState } from "react";
+import { z } from "zod";
 
 import { currentIdToken, watchSignedIn } from "./clientAuth";
-import type { BringableProject, EventPresence, PresenceMark } from "./model";
+import {
+  type BringableProject,
+  type EventPresence,
+  type PresenceMark,
+  presenceMarkSchema,
+} from "./model";
 
 import styles from "@/components/public/PublicDetail.module.css";
+
+const eventPresenceSchema: z.ZodType<EventPresence> = z.object({
+  eventId: z.string(),
+  date: z.string(),
+  going: z.number(),
+  people: z.array(
+    z.object({
+      name: z.string(),
+      handle: z.string().nullable(),
+      avatarUrl: z.string().nullable(),
+      project: z
+        .object({ title: z.string(), url: z.string().nullable() })
+        .nullable(),
+    }),
+  ),
+});
+
+const mineSchema = z.object({
+  upcoming: z.array(presenceMarkSchema),
+  projects: z.array(
+    z.object({
+      repo: z.string(),
+      title: z.string(),
+      url: z.string().nullable(),
+    }),
+  ),
+});
 
 interface Props {
   eventId: string;
@@ -44,8 +77,10 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
       { cache: "no-store" },
     );
     if (response.ok) {
-      // SAFETY: our own presence route returns EventPresence.
-      setPresence((await response.json()) as EventPresence);
+      const parsed = eventPresenceSchema.safeParse(await response.json());
+      if (parsed.success) {
+        setPresence(parsed.data);
+      }
     }
   }, [eventId, date]);
 
@@ -60,11 +95,11 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
     if (!response.ok) {
       return;
     }
-    // SAFETY: our own presence route returns this shape.
-    const data = (await response.json()) as {
-      upcoming: PresenceMark[];
-      projects: BringableProject[];
-    };
+    const parsed = mineSchema.safeParse(await response.json());
+    if (!parsed.success) {
+      return;
+    }
+    const data = parsed.data;
     const found =
       data.upcoming.find(
         (mark) => mark.eventId === eventId && mark.date === date,

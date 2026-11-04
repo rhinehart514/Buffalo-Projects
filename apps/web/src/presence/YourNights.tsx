@@ -5,11 +5,17 @@
 // subscribe to once, and the API your own agent can use.
 
 import { useEffect, useState } from "react";
+import { z } from "zod";
 
 import { currentIdToken, watchSignedIn } from "./clientAuth";
-import { nightLabel, type PresenceMark } from "./model";
+import { nightLabel, type PresenceMark, presenceMarkSchema } from "./model";
 
 import { Calendar, Copy } from "@/icons";
+
+const nightsSchema = z.object({
+  upcoming: z.array(presenceMarkSchema),
+  past: z.array(presenceMarkSchema),
+});
 
 interface CalendarLinks {
   url: string;
@@ -71,13 +77,12 @@ export function YourNights() {
       if (!response.ok) {
         return;
       }
-      // SAFETY: our own presence route returns this shape.
-      const data = (await response.json()) as {
-        upcoming: PresenceMark[];
-        past: PresenceMark[];
-      };
-      setUpcoming(data.upcoming);
-      setPast(data.past);
+      const parsed = nightsSchema.safeParse(await response.json());
+      if (!parsed.success) {
+        return;
+      }
+      setUpcoming(parsed.data.upcoming);
+      setPast(parsed.data.past);
     }
   }
 
