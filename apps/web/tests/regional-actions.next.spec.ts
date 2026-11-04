@@ -161,7 +161,7 @@ test.describe(
         await page
           .getByRole("link", { name: "Continue your project", exact: true })
           .click();
-        await expect(page).toHaveURL(/\/app\/start/);
+        await expect(page).toHaveURL(/\/app\/actions/);
         const note =
           "I opened the working explorer, compared license categories, and wrote a specific question to validate with a future user.";
         await page
