@@ -23,18 +23,12 @@ describe("connected public navigation", () => {
 
   it("keeps opportunity detail pages under Opportunities", () => {
     expect(PUBLIC_UTILITY_LINKS).toContainEqual({
-      href: "/opportunities",
+      href: "/start",
       label: "Opportunities",
     });
-    expect(
-      isPublicNavigationCurrent("/opportunities", "/opportunities/example"),
-    ).toBe(true);
-    expect(
-      isPublicNavigationCurrent("/opportunities", "/opportunities-extra"),
-    ).toBe(false);
-    expect(isPublicNavigationCurrent("/", "/opportunities/example")).toBe(
-      false,
-    );
+    expect(isPublicNavigationCurrent("/start", "/start/example")).toBe(true);
+    expect(isPublicNavigationCurrent("/start", "/start-extra")).toBe(false);
+    expect(isPublicNavigationCurrent("/", "/start/example")).toBe(false);
   });
 
   it("does not select discovery or resource links for unrelated route prefixes", () => {

@@ -11,7 +11,7 @@ import {
   startActionSchema,
   type ActionJourney,
   type ActionScoreboard,
-  type Opportunity,
+  type ActionOpportunity,
   type OpportunityVerification,
   type RecordAction,
   type StarterArtifact,
@@ -19,6 +19,7 @@ import {
 } from "./contracts";
 import { verifyOpportunity } from "./verification";
 
+import { publicUrlSchema } from "@/building/contracts";
 import {
   BuildForbidden,
   BuildInvalid,
@@ -68,11 +69,11 @@ export interface JourneyRepository {
 }
 export interface OpportunityActionDependencies {
   repository: JourneyRepository;
-  getOpportunity: (id: string) => Opportunity | undefined;
-  listCatalog: () => Opportunity[];
-  verify: (opportunity: Opportunity) => Promise<OpportunityVerification>;
+  getOpportunity: (id: string) => ActionOpportunity | undefined;
+  listCatalog: () => ActionOpportunity[];
+  verify: (opportunity: ActionOpportunity) => Promise<OpportunityVerification>;
   artifact: (
-    opportunity: Opportunity,
+    opportunity: ActionOpportunity,
     context?: StarterContext,
   ) => Promise<StarterArtifact> | StarterArtifact;
   readProject: typeof getProject;
@@ -280,7 +281,7 @@ export const outcomeReviewSchema = z
     journeyId: z.string().regex(/^[a-f0-9]{40}$/),
     eventId: z.string().regex(/^[a-f0-9]{40}$/),
     decision: z.enum(["verify", "revoke"]),
-    evidenceUrl: z.url(),
+    evidenceUrl: publicUrlSchema,
     note: z.string().trim().min(20).max(2000),
   })
   .strict();

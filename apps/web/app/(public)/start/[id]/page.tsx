@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { getOpportunity } from "@/opportunityActions/catalog";
 import styles from "@/opportunityActions/ui/OpportunityActions.module.css";
-import { StartOpportunity } from "@/opportunityActions/ui/StartOpportunity";
+import { StartAction } from "@/opportunityActions/ui/StartAction";
 import { verifyOpportunity } from "@/opportunityActions/verification";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +26,7 @@ export default async function OpportunityPage({ params }: Props) {
   const verification = await verifyOpportunity(opportunity);
   return (
     <article className={styles["page"]}>
-      <Link className={styles["back"]} href="/opportunities">
+      <Link className={styles["back"]} href="/start">
         All opportunities
       </Link>
       <header className={styles["intro"]}>
@@ -150,10 +150,7 @@ export default async function OpportunityPage({ params }: Props) {
             </p>
           </section>
         </div>
-        <StartOpportunity
-          opportunity={opportunity}
-          verification={verification}
-        />
+        <StartAction opportunity={opportunity} verification={verification} />
       </div>
     </article>
   );

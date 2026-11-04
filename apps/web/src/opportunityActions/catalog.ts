@@ -1,5 +1,5 @@
 import additions from "./catalog-additions.json";
-import { opportunitySchema, type Opportunity } from "./contracts";
+import { opportunitySchema, type ActionOpportunity } from "./contracts";
 
 const metadata = (id: string, label: string, name: string) => ({
   id,
@@ -321,10 +321,10 @@ const catalog = [
     .map((item) => opportunitySchema.parse(item))
     .filter((item) => !base.some((existing) => existing.id === item.id)),
 ];
-export function listCatalog(): Opportunity[] {
+export function listCatalog(): ActionOpportunity[] {
   return globalThis.structuredClone(catalog);
 }
-export function getOpportunity(id: string): Opportunity | undefined {
+export function getOpportunity(id: string): ActionOpportunity | undefined {
   const found = catalog.find((item) => item.id === id);
   return found ? globalThis.structuredClone(found) : undefined;
 }

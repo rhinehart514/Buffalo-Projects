@@ -9,7 +9,7 @@ import { z } from "zod";
 import { RegionalDiscoveryEngine } from "../regionalDiscovery/engine";
 import { DiscoveryStore } from "../regionalDiscovery/store";
 
-import type { Opportunity, OpportunityVerification } from "./contracts";
+import type { ActionOpportunity, OpportunityVerification } from "./contracts";
 import {
   enqueueOpportunityResearch,
   proposeOpportunity,
@@ -108,7 +108,7 @@ function setup() {
     );
   return { engine, store, dir };
 }
-function candidate(): Opportunity {
+function candidate(): ActionOpportunity {
   return {
     schemaVersion: 1,
     id: "unexpected-action",

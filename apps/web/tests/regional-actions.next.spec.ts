@@ -33,7 +33,7 @@ test.describe("Opportunity to action — public working outputs", () => {
     }, testInfo) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto(`/opportunities/${tradeId}`, {
+      await page.goto(`/start/${tradeId}`, {
         waitUntil: "domcontentloaded",
       });
       await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -66,7 +66,9 @@ test.describe("Opportunity to action — public working outputs", () => {
     page,
     request,
   }) => {
-    const response = await request.get(`/api/opportunities/${tradeId}/starter`);
+    const response = await request.get(
+      `/api/action-starters/${tradeId}/starter`,
+    );
     expect(response.status(), await response.text()).toBe(200);
     expect(response.headers()["content-disposition"]).toMatch(
       /attachment.*\.html/,
@@ -94,7 +96,9 @@ test.describe("Opportunity to action — public working outputs", () => {
     page,
     request,
   }) => {
-    const response = await request.get(`/api/opportunities/${grantId}/starter`);
+    const response = await request.get(
+      `/api/action-starters/${grantId}/starter`,
+    );
     expect(response.status(), await response.text()).toBe(200);
     await page.setContent(await response.text());
     await expect(
@@ -125,16 +129,16 @@ test.describe(
       const owner = await createOpportunityTestUser(request, "interface");
       try {
         await page.goto(
-          `/signin?redirect=${encodeURIComponent(`/opportunities/${tradeId}`)}`,
+          `/signin?redirect=${encodeURIComponent(`/start/${tradeId}`)}`,
           { waitUntil: "domcontentloaded" },
         );
         await page.getByLabel("Email", { exact: true }).fill(owner.email);
         await page.getByLabel("Password", { exact: true }).fill(owner.password);
         await page.getByRole("button", { name: /sign in/i }).click();
-        await expect(page).toHaveURL(new RegExp(`/opportunities/${tradeId}$`), {
+        await expect(page).toHaveURL(new RegExp(`/start/${tradeId}$`), {
           timeout: 30000,
         });
-        await page.goto(`/opportunities/${tradeId}`, {
+        await page.goto(`/start/${tradeId}`, {
           waitUntil: "domcontentloaded",
         });
         await page
@@ -157,7 +161,7 @@ test.describe(
         await page
           .getByRole("link", { name: "Continue your project", exact: true })
           .click();
-        await expect(page).toHaveURL(/\/app\/opportunities/);
+        await expect(page).toHaveURL(/\/app\/start/);
         const note =
           "I opened the working explorer, compared license categories, and wrote a specific question to validate with a future user.";
         await page

@@ -9,7 +9,11 @@ import {
   type FormEvent,
 } from "react";
 
-import type { ActionJourney, Opportunity, RecordAction } from "../contracts";
+import type {
+  ActionJourney,
+  ActionOpportunity,
+  RecordAction,
+} from "../contracts";
 
 import { briefResponse, journeysResponse, progressResponse } from "./data";
 import styles from "./OpportunityActions.module.css";
@@ -17,15 +21,16 @@ import styles from "./OpportunityActions.module.css";
 import { buildingRequest } from "@/building/ui/client";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { getIdToken } from "@/lib/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
-export function OpportunityWorkspace({
+export function ActionWorkspace({
   opportunities,
   send = buildingRequest,
 }: {
-  opportunities: Opportunity[];
+  opportunities: ActionOpportunity[];
   send?: typeof buildingRequest;
 }) {
   const uid = useAuthStore((state) => state.user?.uid);
@@ -44,7 +49,7 @@ function WorkspaceSession({
   send,
 }: {
   uid: string | undefined;
-  opportunities: Opportunity[];
+  opportunities: ActionOpportunity[];
   send: typeof buildingRequest;
 }) {
   const [journeys, setJourneys] = useState<ActionJourney[]>([]);
@@ -86,7 +91,7 @@ function WorkspaceSession({
   }, [load]);
   return (
     <article className={`${styles["page"]} ${styles["workspace"]}`}>
-      <Link className={styles["back"]} href="/opportunities">
+      <Link className={styles["back"]} href="/start">
         Find an opportunity
       </Link>
       <header className={styles["intro"]}>
@@ -140,7 +145,7 @@ function WorkspaceSession({
             Choose an opportunity, inspect its evidence and save a starter to
             your private project.
           </p>
-          <ButtonLink href="/opportunities">Explore opportunities</ButtonLink>
+          <ButtonLink href="/start">Explore opportunities</ButtonLink>
         </div>
       )}
     </article>
@@ -153,7 +158,7 @@ function Journey({
   saved,
 }: {
   journey: ActionJourney;
-  opportunity: Opportunity | undefined;
+  opportunity: ActionOpportunity | undefined;
   send: typeof buildingRequest;
   saved: (journey: ActionJourney) => void;
 }) {
@@ -299,7 +304,7 @@ function Journey({
         </Button>
         {opportunity && (
           <Link
-            href={`/opportunities/${opportunity.id}`}
+            href={`/start/${opportunity.id}`}
             className={styles["subtleLink"]}
           >
             Review source evidence
@@ -386,9 +391,13 @@ function Journey({
           }}
         >
           <h3>Keep a record of what happened</h3>
-          <label className={styles["field"]}>
+          <label
+            className={styles["field"]}
+            htmlFor={`action-kind-${journey.id}`}
+          >
             What are you recording?
-            <select
+            <NativeSelect
+              id={`action-kind-${journey.id}`}
               className="min-h-11 rounded-md border border-input bg-background px-3 py-2"
               value={kind}
               onChange={(event) => {
@@ -400,12 +409,16 @@ function Journey({
               <option value="progress">A meaningful step</option>
               <option value="artifact">Something I made</option>
               <option value="outcome">A real-world result</option>
-            </select>
+            </NativeSelect>
           </label>
           {kind === "progress" && opportunity && (
-            <label className={styles["field"]}>
+            <label
+              className={styles["field"]}
+              htmlFor={`action-step-${journey.id}`}
+            >
               Which step?
-              <select
+              <NativeSelect
+                id={`action-step-${journey.id}`}
                 className="min-h-11 rounded-md border border-input bg-background px-3 py-2"
                 value={stepId}
                 onChange={(event) => setStepId(event.target.value)}
@@ -415,7 +428,7 @@ function Journey({
                     {step.title}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </label>
           )}
           {kind === "outcome" && (

@@ -12,8 +12,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { listCatalog } from "../catalog";
 import type { ActionJourney, OpportunityVerification } from "../contracts";
 
-import { OpportunityWorkspace } from "./OpportunityWorkspace";
-import { StartOpportunity } from "./StartOpportunity";
+import { ActionWorkspace } from "./ActionWorkspace";
+import { StartAction } from "./StartAction";
 
 import type { buildingRequest } from "@/building/ui/client";
 import { useAuthStore } from "@/stores/authStore";
@@ -63,19 +63,16 @@ afterEach(() => {
 describe("evidence to owner-authorized action", () => {
   it("lets visitors download a starter without claiming or publishing a project", () => {
     render(
-      <StartOpportunity
-        opportunity={opportunity}
-        verification={verification}
-      />,
+      <StartAction opportunity={opportunity} verification={verification} />,
     );
     expect(
       screen.getByRole("link", { name: "Download the starter" }),
-    ).toHaveAttribute("href", `/api/opportunities/${opportunity.id}/starter`);
+    ).toHaveAttribute("href", `/api/action-starters/${opportunity.id}/starter`);
     expect(
       screen.getByRole("link", { name: "Sign in to start a project" }),
     ).toHaveAttribute(
       "href",
-      `/join?redirect=${encodeURIComponent(`/opportunities/${opportunity.id}`)}`,
+      `/join?redirect=${encodeURIComponent(`/start/${opportunity.id}`)}`,
     );
     expect(
       screen.queryByRole("button", { name: "Start my private project" }),
@@ -86,7 +83,7 @@ describe("evidence to owner-authorized action", () => {
     (status) => {
       setActor("owner-one");
       render(
-        <StartOpportunity
+        <StartAction
           opportunity={opportunity}
           verification={{
             ...verification,
@@ -124,7 +121,7 @@ describe("evidence to owner-authorized action", () => {
       return schema.parse({ journey });
     };
     render(
-      <StartOpportunity
+      <StartAction
         opportunity={opportunity}
         verification={verification}
         send={send}
@@ -149,7 +146,7 @@ describe("evidence to owner-authorized action", () => {
     fireEvent.click(screen.getByRole("button", { name: "Try starting again" }));
     expect(
       await screen.findByRole("link", { name: "Continue your project" }),
-    ).toHaveAttribute("href", "/app/opportunities?journey=journey-one");
+    ).toHaveAttribute("href", "/app/actions?journey=journey-one");
     expect(bodies).toEqual([
       {
         opportunityId: opportunity.id,
@@ -176,7 +173,7 @@ describe("evidence to owner-authorized action", () => {
         }),
       );
     };
-    render(<OpportunityWorkspace opportunities={[opportunity]} send={send} />);
+    render(<ActionWorkspace opportunities={[opportunity]} send={send} />);
     expect(
       await screen.findByRole("link", { name: "Open project" }),
     ).toHaveAttribute("href", "/app/project-one");
@@ -226,7 +223,7 @@ describe("evidence to owner-authorized action", () => {
       }
       return schema.parse({ journeys: [] });
     };
-    render(<OpportunityWorkspace opportunities={[opportunity]} send={send} />);
+    render(<ActionWorkspace opportunities={[opportunity]} send={send} />);
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Your work is temporarily unavailable.",
     );
@@ -258,7 +255,7 @@ describe("internal outcome measurements and agent drafts", () => {
           },
         ],
       });
-    render(<OpportunityWorkspace opportunities={[opportunity]} send={send} />);
+    render(<ActionWorkspace opportunities={[opportunity]} send={send} />);
     expect(await screen.findByText("Agent draft")).toBeVisible();
     expect(
       screen.getByText(

@@ -63,7 +63,7 @@
     "jobs:coverage": "tsx scripts/market-coverage.ts",
     "jobs:robots": "tsx scripts/robots-check.ts",
     "jobs:sync-organizations": "tsx scripts/sync-job-organizations.ts",
-    "opportunities:operate": "tsx scripts/opportunity-actions.ts",
+    "opportunities:operate": "tsx scripts/regional-actions.ts",
     "regional:discovery": "tsx scripts/regional-discovery.ts",
     "regional:discovery:mcp": "tsx scripts/regional-discovery-mcp.ts",
     "events:refresh": "tsx scripts/refresh-events.ts",

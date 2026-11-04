@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { publicUrlSchema } from "@/building/contracts";
+
 export const evidenceCheckSchema = z.discriminatedUnion("kind", [
   z
     .object({
@@ -26,7 +28,7 @@ export const opportunitySourceSchema = z
   .object({
     id: z.string().min(1).max(100),
     label: z.string().min(1).max(200),
-    url: z.url(),
+    url: publicUrlSchema,
     checks: z.array(evidenceCheckSchema).min(1).max(12),
     facts: z.array(z.string().min(1).max(1000)).min(1).max(12),
     license: z.string().max(300).optional(),
@@ -38,7 +40,7 @@ export const starterDatasetSchema = z
   .object({
     label: z.string().min(1).max(200),
     sourceId: z.string().min(1),
-    url: z.url(),
+    url: publicUrlSchema,
     columns: z
       .array(z.object({ key: z.string().max(120), label: z.string().max(120) }))
       .min(1)
@@ -98,8 +100,7 @@ export const opportunitySchema = z
       .strict(),
   })
   .strict();
-export type Opportunity = z.infer<typeof opportunitySchema>;
-export type OpportunitySource = z.infer<typeof opportunitySourceSchema>;
+export type ActionOpportunity = z.infer<typeof opportunitySchema>;
 export interface OpportunityVerification {
   status: "verified" | "expired" | "unavailable" | "needs-review";
   checkedAt: string;
@@ -112,10 +113,7 @@ export interface OpportunityVerification {
     contentHash?: string;
   }>;
 }
-export interface VerifiedOpportunity {
-  opportunity: Opportunity;
-  verification: OpportunityVerification;
-}
+
 export interface StarterContext {
   projectTitle?: string;
   projectDescription?: string;
@@ -148,7 +146,7 @@ export const recordActionSchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("artifact"),
-      url: z.url(),
+      url: publicUrlSchema,
       note: z.string().trim().min(20).max(2000),
     })
     .strict(),
@@ -157,7 +155,7 @@ export const recordActionSchema = z.discriminatedUnion("kind", [
       kind: z.literal("outcome"),
       outcome: z.string().min(3).max(120),
       note: z.string().trim().min(20).max(2000),
-      evidenceUrl: z.url().optional(),
+      evidenceUrl: publicUrlSchema.optional(),
     })
     .strict(),
 ]);

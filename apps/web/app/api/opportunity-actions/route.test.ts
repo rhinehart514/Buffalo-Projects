@@ -240,4 +240,22 @@ describe("opportunity action HTTP authority", () => {
         .status,
     ).toBe(403);
   });
+  it("rejects non-HTTP evidence at the request boundary before service mutation", async () => {
+    const h = setup();
+    h.sessionAs("owner");
+    expect(
+      (
+        await h.handlers.progress(
+          request({
+            kind: "outcome",
+            outcome: "Funding",
+            note: "This is an outcome claim with invalid evidence.",
+            evidenceUrl: "mailto:person@example.com",
+          }),
+          context,
+        )
+      ).status,
+    ).toBe(400);
+    expect(h.progress).not.toHaveBeenCalled();
+  });
 });

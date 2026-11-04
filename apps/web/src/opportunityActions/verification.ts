@@ -9,7 +9,7 @@ import {
 
 import {
   opportunitySchema,
-  type Opportunity,
+  type ActionOpportunity,
   type OpportunityVerification,
 } from "./contracts";
 
@@ -60,7 +60,7 @@ function atPath(
   return current;
 }
 export async function verifyOpportunity(
-  input: Opportunity,
+  input: ActionOpportunity,
   options: VerificationOptions = {},
 ): Promise<OpportunityVerification> {
   const now = (options.now ?? Date.now)();

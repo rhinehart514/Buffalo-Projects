@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { OpportunityScoreboard } from "./OpportunityScoreboard";
+import { ActionScoreboard } from "./ActionScoreboard";
 
 import type { buildingRequest } from "@/building/ui/client";
 import { useAuthStore } from "@/stores/authStore";
@@ -55,7 +55,7 @@ describe("administrator opportunity scoreboard", () => {
   it("shows service-provided measures and definitions without inventing verified outcomes", async () => {
     const send: typeof buildingRequest = async (_path, schema) =>
       schema.parse({ scoreboard });
-    render(<OpportunityScoreboard send={send} />);
+    render(<ActionScoreboard send={send} />);
     expect(await screen.findByRole("table")).toHaveTextContent(
       "Verified opportunities",
     );
@@ -80,7 +80,7 @@ describe("administrator opportunity scoreboard", () => {
     const send: typeof buildingRequest = async () => {
       throw new Error(message);
     };
-    render(<OpportunityScoreboard send={send} />);
+    render(<ActionScoreboard send={send} />);
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(
@@ -96,7 +96,7 @@ describe("administrator opportunity scoreboard", () => {
       }
       return schema.parse({ scoreboard });
     };
-    render(<OpportunityScoreboard send={send} />);
+    render(<ActionScoreboard send={send} />);
     await screen.findByRole("alert");
     fireEvent.click(
       screen.getByRole("button", { name: "Try loading the scoreboard again" }),
@@ -107,7 +107,7 @@ describe("administrator opportunity scoreboard", () => {
   });
   it("requests an administrator sign-in before showing data", () => {
     setActor();
-    render(<OpportunityScoreboard />);
+    render(<ActionScoreboard />);
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
       "/signin?redirect=%2Fmanage%2Fopportunities",

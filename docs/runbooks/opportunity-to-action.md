@@ -1,6 +1,6 @@
 # Opportunity to action
 
-The public entry is `/opportunities`; a source-checked detail leads to a working downloadable starter or an explicitly authorized private Project. `/app/opportunities` retains sources, starter, work and outcomes. `/manage/opportunities` is the authenticated operator scoreboard; its API requires administrator authority.
+The public entry is `/start`; a source-checked detail leads to a working downloadable starter or an explicitly authorized private Project. `/app/actions` retains sources, starter, work and outcomes. `/manage/actions` is the authenticated operator scoreboard; its API requires administrator authority.
 
 ## Evidence and authority
 
@@ -44,6 +44,6 @@ pnpm --filter @buffalo/web exec tsc --noEmit -p tsconfig.regional-discovery.json
 pnpm verify
 ```
 
-The real browser journey is `tests/opportunity-actions.next.spec.ts`. Write fixtures refuse non-demo projects or non-loopback emulators, and cleanup deletes only their own users/subtrees. Installed Chrome may be explicitly selected via `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` when the pinned Chromium bundle is absent. This does not skip the browser tests.
+The real browser journey is `tests/regional-actions.next.spec.ts`. Write fixtures refuse non-demo projects or non-loopback emulators, and cleanup deletes only their own users/subtrees. Installed Chrome may be explicitly selected via `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` when the pinned Chromium bundle is absent. This does not skip the browser tests.
 
 Release evidence and any gate failures/SKIPs belong in the dated execution receipt. Deployment requires the user's authorization and a passing release gate; production fixture writes are not part of verification.

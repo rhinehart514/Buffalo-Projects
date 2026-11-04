@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { ActionScoreboard } from "../contracts";
+import type { ActionScoreboard as ActionScoreboardData } from "../contracts";
 
 import { scoreboardResponse } from "./data";
 import styles from "./OpportunityActions.module.css";
@@ -18,7 +18,7 @@ const measures = [
   { key: "thingsCreated", label: "Things created" },
   { key: "realOutcomes", label: "Real outcomes" },
 ] as const;
-export function OpportunityScoreboard({
+export function ActionScoreboard({
   send = buildingRequest,
 }: {
   send?: typeof buildingRequest;
@@ -33,7 +33,9 @@ function ScoreboardSession({
   uid: string | undefined;
   send: typeof buildingRequest;
 }) {
-  const [scoreboard, setScoreboard] = useState<ActionScoreboard | null>(null);
+  const [scoreboard, setScoreboard] = useState<ActionScoreboardData | null>(
+    null,
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const sequence = useRef(0);
@@ -76,7 +78,7 @@ function ScoreboardSession({
   }, [reload]);
   return (
     <article className={`${styles["page"]} ${styles["workspace"]}`}>
-      <Link className={styles["back"]} href="/opportunities">
+      <Link className={styles["back"]} href="/start">
         View opportunities
       </Link>
       <header className={styles["intro"]}>

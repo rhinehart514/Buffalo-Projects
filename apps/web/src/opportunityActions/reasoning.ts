@@ -13,7 +13,7 @@ import type { RegionalDiscoveryEngine } from "../regionalDiscovery/engine";
 import { canonicalUrl, stableHash } from "../regionalDiscovery/graph";
 
 import { listCatalog } from "./catalog";
-import { opportunitySchema, type Opportunity } from "./contracts";
+import { opportunitySchema, type ActionOpportunity } from "./contracts";
 import { verifyOpportunity } from "./verification";
 
 type Engine = RegionalDiscoveryEngine;
@@ -176,7 +176,7 @@ export function enqueueOpportunityResearch(
       "Private operator investigation tasks only; no opportunities published.",
   };
 }
-function assertProvenance(engine: Engine, opportunity: Opportunity) {
+function assertProvenance(engine: Engine, opportunity: ActionOpportunity) {
   const db = engine.store.db;
   const { recordIds, observationIds } = opportunity.discovery;
   if (
@@ -326,7 +326,7 @@ export function proposeOpportunity(
 function getProposal(
   engine: Engine,
   id: string,
-): ProposalRow & { opportunity: Opportunity } {
+): ProposalRow & { opportunity: ActionOpportunity } {
   initialize(engine);
   const row = engine.store.db
     .prepare("SELECT * FROM opportunity_proposals WHERE id=?")

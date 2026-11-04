@@ -95,6 +95,43 @@ describe("real usable starter artifacts", () => {
     ).toBe(payload);
     dom.window.close();
   });
+  it("neutralizes spreadsheet formulas after leading whitespace or controls in the generated CSV exporter", async () => {
+    const artifact = await createStarterArtifact(
+      getOpportunity("buffalo-trades-validation")!,
+      {},
+      { verify, acquire },
+    );
+    const dom = new JSDOM(artifact.content, { runScripts: "dangerously" });
+    const cases: Array<[string | number, string]> = [
+      ["=1+1", "'=1+1"],
+      ["\t=1+1", "'\t=1+1"],
+      ["\r=1+1", "'\r=1+1"],
+      ["  =1+1", "'  =1+1"],
+      [" \u0000+1+1", "' \u0000+1+1"],
+      ["\u0001@SUM(A1)", "'\u0001@SUM(A1)"],
+      ["\u007f-1+1", "'\u007f-1+1"],
+      ["\tordinary text", "'\tordinary text"],
+      ["\rordinary text", "'\rordinary text"],
+      ["\nordinary text", "'\nordinary text"],
+      ["ordinary text", "ordinary text"],
+      ["  ordinary text", "  ordinary text"],
+      ['quoted, "text"', 'quoted, ""text""'],
+      [109, "109"],
+      [25.5, "25.5"],
+      [-25, "'-25"],
+    ];
+    for (const [input, expected] of cases) {
+      expect(dom.window.eval(`csvValue(${JSON.stringify(input)})`)).toBe(
+        `"${expected}"`,
+      );
+    }
+    expect(
+      dom.window.eval(
+        `csv([["description","count"],[${JSON.stringify("  =1+1")},109]])`,
+      ),
+    ).toBe('"description","count"\r\n"\'  =1+1","109"');
+    dom.window.close();
+  });
   it("refuses expired evidence, missing data and arbitrary cross-publisher dataset requests", async () => {
     const opportunity = getOpportunity("buffalo-trades-validation")!;
     await expect(

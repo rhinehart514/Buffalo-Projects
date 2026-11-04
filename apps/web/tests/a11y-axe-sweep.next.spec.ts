@@ -40,6 +40,16 @@ async function waitForSettledSurface(page: Page, path: string) {
     case "/signin":
       await expect(page.locator("#email")).toBeVisible();
       break;
+    case "/signup":
+      // /signup is a streamed server redirect into the account handoff. Wait
+      // for its canonical document and form before injecting axe; otherwise
+      // the pending navigation can destroy axe's execution context.
+      await expect(page).toHaveURL(/\/join\?start=account$/);
+      await expect(
+        page.getByRole("heading", { name: "Create your account", exact: true }),
+      ).toBeVisible();
+      await expect(page.locator("#join-email")).toBeVisible();
+      break;
   }
 
   await page.evaluate(() => document.fonts.ready);

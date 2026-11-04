@@ -80,6 +80,7 @@ export const mockUser = {
 
 export const mockAuth: any = {
   currentUser: mockUser,
+  authStateReady: vi.fn(async () => undefined),
   onAuthStateChanged: vi.fn((callback) => {
     callback(mockUser);
     return vi.fn(); // Unsubscribe function

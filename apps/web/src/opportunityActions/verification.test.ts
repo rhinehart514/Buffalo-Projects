@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { getOpportunity, listCatalog } from "./catalog";
 import { verifyOpportunity } from "./verification";
-import type { Opportunity } from "./contracts";
+import type { ActionOpportunity } from "./contracts";
 import type { AcquisitionResult } from "../regionalDiscovery/acquire";
 const now = () => Date.parse("2026-11-04T18:00:00Z");
 const ok = (body: string): AcquisitionResult => ({
@@ -98,7 +98,7 @@ describe("current opportunity evidence", () => {
     ).toBe("needs-review");
   });
   it("never traverses prototype fields", async () => {
-    const opportunity: Opportunity = {
+    const opportunity: ActionOpportunity = {
       ...getOpportunity("buffalo-trades-validation")!,
       sources: [
         {

@@ -3,22 +3,24 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import type { Opportunity, OpportunityVerification } from "../contracts";
+import type { ActionOpportunity, OpportunityVerification } from "../contracts";
 
 import { matchesResponse, startResponse } from "./data";
 import styles from "./OpportunityActions.module.css";
 
 import { buildingRequest } from "@/building/ui/client";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
+import { NativeSelect } from "@/components/ui/Select";
 import { useAuthStore } from "@/stores/authStore";
 
-export function StartOpportunity({
+export function StartAction({
   opportunity,
   verification,
   send = buildingRequest,
 }: {
-  opportunity: Opportunity;
+  opportunity: ActionOpportunity;
   verification: OpportunityVerification;
   send?: typeof buildingRequest;
 }) {
@@ -40,7 +42,7 @@ function StartSession({
   send,
 }: {
   uid: string | undefined;
-  opportunity: Opportunity;
+  opportunity: ActionOpportunity;
   verification: OpportunityVerification;
   send: typeof buildingRequest;
 }) {
@@ -139,14 +141,14 @@ function StartSession({
             {verification.reasons.join(" ") ||
               "The source needs another check before you begin."}
           </p>
-          <Link href="/opportunities" className={styles["subtleLink"]}>
+          <Link href="/start" className={styles["subtleLink"]}>
             Find another opportunity
           </Link>
         </div>
       ) : (
         <>
           <ButtonLink
-            href={`/api/opportunities/${opportunity.id}/starter`}
+            href={`/api/action-starters/${opportunity.id}/starter`}
             variant="outline"
             download
           >
@@ -163,7 +165,7 @@ function StartSession({
                 has been published or submitted.
               </p>
               <ButtonLink
-                href={`/app/opportunities?journey=${encodeURIComponent(journeyId)}`}
+                href={`/app/actions?journey=${encodeURIComponent(journeyId)}`}
               >
                 Continue your project
               </ButtonLink>
@@ -176,9 +178,13 @@ function StartSession({
             >
               <h3>Keep working in your project</h3>
               {matches.length > 0 && (
-                <label className={styles["field"]}>
+                <label
+                  className={styles["field"]}
+                  htmlFor="action-project-target"
+                >
                   Where should this work live?
-                  <select
+                  <NativeSelect
+                    id="action-project-target"
                     value={projectId}
                     onChange={(event) => setProjectId(event.target.value)}
                     className="min-h-11 rounded-md border border-input bg-background px-3 py-2"
@@ -189,7 +195,7 @@ function StartSession({
                         {match.projectTitle}
                       </option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
               )}
               {projectId && (
@@ -213,18 +219,13 @@ function StartSession({
                   />
                 </label>
               )}
-              <label className={styles["check"]}>
-                <input
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(event) => setConsent(event.target.checked)}
-                  required
-                />
-                <span>
-                  Save this starting point to my private project. I’ll decide
-                  what to share and which steps to take.
-                </span>
-              </label>
+              <Checkbox
+                className={styles["check"]}
+                checked={consent}
+                onCheckedChange={setConsent}
+                required
+                label="Save this starting point to my private project. I’ll decide what to share and which steps to take."
+              />
               {error && (
                 <p role="alert" className={styles["error"]}>
                   {error}
@@ -250,7 +251,7 @@ function StartSession({
                 progress and record what happens next.
               </p>
               <ButtonLink
-                href={`/join?redirect=${encodeURIComponent(`/opportunities/${opportunity.id}`)}`}
+                href={`/join?redirect=${encodeURIComponent(`/start/${opportunity.id}`)}`}
               >
                 Sign in to start a project
               </ButtonLink>

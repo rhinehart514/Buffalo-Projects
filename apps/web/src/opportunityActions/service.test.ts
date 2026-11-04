@@ -2,9 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createOpportunityActionService,
+  outcomeReviewSchema,
   type JourneyRepository,
 } from "./service";
-import type { ActionJourney, Opportunity, StarterArtifact } from "./contracts";
+import type {
+  ActionJourney,
+  ActionOpportunity,
+  StarterArtifact,
+} from "./contracts";
 
 import { projectSchema } from "@buffalo/schema";
 import {
@@ -14,7 +19,7 @@ import {
 } from "./contracts";
 import type { OpportunityActionDependencies } from "./service";
 
-const opportunity: Opportunity = {
+const opportunity: ActionOpportunity = {
   schemaVersion: 1,
   id: "public-project",
   revision: 1,
@@ -491,5 +496,52 @@ describe("owner-authorized opportunity work", () => {
     await expect(
       service.readActionBrief("outsider", journey.id),
     ).rejects.toThrow("unavailable");
+  });
+  it("rejects non-HTTP, credential-bearing and oversized evidence before any history or WorkEntry mutation", async () => {
+    const { service, workEntry, checkArtifact } = setup();
+    const { journey } = await service.startAction("owner", {
+      opportunityId: opportunity.id,
+      consent: true,
+    });
+    const baseline = structuredClone(
+      (await service.listActionJourneys("owner"))[0],
+    );
+    const existingWrites = workEntry.mock.calls.length;
+    for (const url of [
+      "mailto:person@example.com",
+      "javascript:alert(1)",
+      "ftp://example.org/file",
+      "https://user:secret@example.org/evidence",
+      `https://example.org/${"a".repeat(2050)}`,
+    ]) {
+      await expect(
+        service.recordActionProgress("owner", journey.id, {
+          kind: "outcome",
+          outcome: "Funding",
+          note: "I received a funding notice with supporting evidence.",
+          evidenceUrl: url,
+        }),
+      ).rejects.toThrow();
+      await expect(
+        service.recordActionProgress("owner", journey.id, {
+          kind: "artifact",
+          url,
+          note: "I built a working artifact and published the result.",
+        }),
+      ).rejects.toThrow();
+      expect(
+        outcomeReviewSchema.safeParse({
+          ownerId: "owner",
+          journeyId: journey.id,
+          eventId: "a".repeat(40),
+          decision: "verify",
+          evidenceUrl: url,
+          note: "Reviewed the supporting evidence for this outcome.",
+        }).success,
+      ).toBe(false);
+    }
+    expect((await service.listActionJourneys("owner"))[0]).toEqual(baseline);
+    expect(workEntry).toHaveBeenCalledTimes(existingWrites);
+    expect(checkArtifact).not.toHaveBeenCalled();
   });
 });
