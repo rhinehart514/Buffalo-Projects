@@ -125,4 +125,10 @@ export {
   MapPinIcon as MapPin,
   MapTrifoldIcon as MapTrifold,
   SparkleIcon as Sparkle,
+  ArrowElbowDownLeftIcon as CornerDownLeft,
+  CampfireIcon as FlameKindling,
+  DotsThreeIcon as Ellipsis,
+  EnvelopeIcon as Mail,
+  FunnelSimpleIcon as ListFilter,
+  SlackLogoIcon as SlackLogo,
 } from "@phosphor-icons/react/ssr";

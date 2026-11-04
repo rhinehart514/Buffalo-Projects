@@ -108,6 +108,22 @@ const rows: ProfileGridRow[] = [
     repoUrl: "https://github.com/rhinehart514/croki",
     jobs: jobs("typescript", "TypeScript"),
   },
+  {
+    ...base,
+    repo: "rhinehart514/localseoskills",
+    title: "localseoskills",
+    stage: "Quiet",
+    liveUrl: null,
+    iconHost: null,
+    people: ["rhinehart514"],
+    commitsByDay: [],
+    commits30d: 0,
+    commitsCapped: false,
+    deploys: [],
+    backBurner: true,
+    repoUrl: "https://github.com/rhinehart514/localseoskills",
+    jobs: null,
+  },
 ];
 
 export default {
