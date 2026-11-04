@@ -13,6 +13,8 @@ import {
   JOBS_NEXT_PAGE_CURL,
   JOBS_PARAMETERS,
   MCP_CURL,
+  PRESENCE_READ_CURL,
+  PRESENCE_WRITE_CURL,
   PUBLIC_MCP_URL,
   SAMPLE_RESPONSE,
   SURFACES,
@@ -374,6 +376,33 @@ function Organizations() {
   );
 }
 
+function ShowingUp() {
+  return (
+    <DocSection
+      id="showing-up"
+      eyebrow="Showing up"
+      title="Who is going, and going yourself."
+    >
+      <p className={`mt-5 ${prose}`}>
+        Anyone can read how many people are going to one night of an event, and
+        the names and projects of the people who chose to be shown. No key is
+        needed, and any site can call it. Use the event id from the event page
+        URL.
+      </p>
+      <CodeBlock label="Who is going">{PRESENCE_READ_CURL}</CodeBlock>
+      <p className={`mt-5 ${prose}`}>
+        A person’s own key (<Code>buffalo login</Code>, or an API key from
+        Settings) lets their CLI, MCP client or agent mark them going, bring a
+        project from their Grid, and read their nights with{" "}
+        <Code>GET /api/presence</Code>.{" "}
+        <Code>DELETE /api/presence?eventId=&amp;date=</Code> takes it back.
+        Their nights are also a calendar they can subscribe to from Home.
+      </p>
+      <CodeBlock label="Mark yourself going">{PRESENCE_WRITE_CURL}</CodeBlock>
+    </DocSection>
+  );
+}
+
 function DataQuality() {
   return (
     <DocSection
@@ -586,6 +615,7 @@ export function DevelopersScreen() {
       <JobsApiReference />
       <ReportListing />
       <Organizations />
+      <ShowingUp />
       <DataQuality />
       <AccountTools />
     </div>

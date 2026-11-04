@@ -59,6 +59,13 @@ export const SURFACES: readonly Surface[] = [
       "One Organization page as JSON, with the published jobs and events credited to it.",
   },
   {
+    name: "Showing up API",
+    endpoint: "/api/presence",
+    href: "#showing-up",
+    summary:
+      "Who is going to a Buffalo event, open to any site or bot; and, with a person's own key, marking them going.",
+  },
+  {
     name: "Monthly jobs reports",
     endpoint: "/reports",
     href: "/reports",
@@ -247,3 +254,10 @@ Content-Type: application/json
   "reason": "wrong-pay",
   "note": "The posting now says $22 an hour."
 }`;
+
+export const PRESENCE_READ_CURL = `curl 'https://buffaloprojects.com/api/presence/events/EVENT_ID?date=2026-11-10'`;
+
+export const PRESENCE_WRITE_CURL = `curl -X POST https://buffaloprojects.com/api/presence \\
+  -H "Authorization: Bearer $BUFFALO_TOKEN" \\
+  -H 'Content-Type: application/json' \\
+  -d '{"eventId":"EVENT_ID","date":"2026-11-10","projectRepo":"you/your-repo","visible":true}'`;

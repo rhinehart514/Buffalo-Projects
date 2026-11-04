@@ -46,6 +46,7 @@ import {
   organizationEntityId,
   organizationPageUrl,
 } from "@/organizations/search";
+import { GoingPanel } from "@/presence/GoingPanel";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPublicSpaceForEvent } from "@/spaces/eventLinkage";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
@@ -368,16 +369,23 @@ export default async function EventDetailPage({ params }: Props) {
       }}
       aside={
         <aside className={`${styles["card"]} ${styles["aside"]}`}>
+          {upcomingDate && record.occurrenceDates.includes(upcomingDate) ? (
+            <GoingPanel
+              eventId={record.id}
+              date={upcomingDate}
+              dateLabel={longEventDate(upcomingDate)}
+            />
+          ) : null}
           <h2 className={styles["asideTitle"]}>Plan your visit</h2>
           <p className={styles["trust"]}>
-            See the organizer’s page for registration and the latest details.
+            The organizer’s page has registration and the latest details.
           </p>
           <OutboundLink
             url={sourceContinuationUrl}
             goPath={outboundPathForDetail(view.detailPath)}
-            className={styles["primary"]}
+            className={upcomingDate ? styles["secondary"] : styles["primary"]}
           >
-            View event & registration ↗
+            Register with the organizer ↗
           </OutboundLink>
           <Link href="/events" className={styles["secondary"]}>
             Browse all events

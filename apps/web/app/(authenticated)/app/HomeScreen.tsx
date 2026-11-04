@@ -23,6 +23,7 @@ import { composePrivateWorkIndex } from "@/composition/privateWork";
 import { ArrowRight, FolderOpen, Plus, Search, LockKeyhole } from "@/icons";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { NextStepsSummary } from "@/next-steps/NextSteps";
+import { YourNights } from "@/presence/YourNights";
 import type { ProjectWorkProject } from "@/queries/yourWork";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -313,6 +314,7 @@ export function HomeScreen({
               </Button>
             )}
           </section>
+          <YourNights />
           <HomeRoom />
           <YourCohorts />
           <HomePending

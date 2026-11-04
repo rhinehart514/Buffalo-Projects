@@ -303,9 +303,12 @@ function Deploys({ row }: { row: ProfileGridRow }) {
 function MatchList({
   title,
   matches,
+  suffix = "",
 }: {
   title: string;
   matches: GridMatches;
+  /** Appended to each link, e.g. to open an event with this project chosen. */
+  suffix?: string;
 }) {
   return (
     <div className="min-w-0">
@@ -319,7 +322,7 @@ function MatchList({
           {matches.items.map((item) => (
             <li key={item.id}>
               <a
-                href={item.href}
+                href={`${item.href}${suffix}`}
                 className="-mx-2 flex h-8 items-center justify-between gap-3 rounded-[6px] px-2 text-xs hover:bg-[#222726] focus-blue"
               >
                 <span className={`truncate font-medium ${ink}`}>
@@ -818,6 +821,11 @@ export function ProjectsGrid({
                       <MatchList
                         title={row.events.basis}
                         matches={row.events}
+                        suffix={
+                          isOwner
+                            ? `?going=1&bring=${encodeURIComponent(row.repo)}`
+                            : ""
+                        }
                       />
                     ) : null}
                   </div>

@@ -22,6 +22,9 @@ import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
 import { curateProjects } from "@/lib/curation";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { metaDescription } from "@/lib/searchSnippet";
+import type { PresenceMark } from "@/presence/model";
+import { ProfileNights } from "@/presence/ProfileNights";
+import { marksFor } from "@/presence/store";
 import {
   profileGridRows,
   type ProfileGridRow,
@@ -47,18 +50,28 @@ interface Props {
 async function publicGridRows(
   handle: string,
   token: string | undefined,
-): Promise<ProfileGridRow[]> {
+): Promise<{ rows: ProfileGridRow[]; nights: PresenceMark[] }> {
   try {
     const owner = await getBuilderByHandle(
       handle,
       token ? { shareToken: token } : undefined,
     );
-    const state = owner ? await readImportState(owner.uid) : null;
-    return state
-      ? await profileGridRows(state, "public", profileGridFinders)
-      : [];
+    if (!owner) {
+      return { rows: [], nights: [] };
+    }
+    const [state, marks] = await Promise.all([
+      readImportState(owner.uid),
+      marksFor(owner.uid).catch(() => []),
+    ]);
+    return {
+      rows: state
+        ? await profileGridRows(state, "public", profileGridFinders)
+        : [],
+      // Only the nights the person chose to show.
+      nights: marks.filter((mark) => mark.visible),
+    };
   } catch {
-    return [];
+    return { rows: [], nights: [] };
   }
 }
 
@@ -176,7 +189,7 @@ export function createBuilderProofPage(
       throw new Error("Public Builder record is temporarily unavailable");
     }
     const projection = result.value as PublicBuilderRecordProjection;
-    const gridRows = await publicGridRows(handle, token);
+    const { rows: gridRows, nights } = await publicGridRows(handle, token);
     const { builder, projects, vouches, workEntries } = projection;
     const profileToken = projection.profileToken;
     const profileUrl = projection.profileUrl;
@@ -282,12 +295,15 @@ export function createBuilderProofPage(
               organizationCredits={projection.organizationCredits}
               pulse={pulse}
               projectsGrid={
-                <ProjectsGrid
-                  handle={handle}
-                  profileUrl={profileUrl}
-                  rows={gridRows}
-                  contactHref={contactLink?.href ?? null}
-                />
+                <>
+                  <ProjectsGrid
+                    handle={handle}
+                    profileUrl={profileUrl}
+                    rows={gridRows}
+                    contactHref={contactLink?.href ?? null}
+                  />
+                  <ProfileNights marks={nights} />
+                </>
               }
             />
           </div>
