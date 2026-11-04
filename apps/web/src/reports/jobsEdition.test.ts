@@ -97,7 +97,22 @@ describe("buildJobsEdition", () => {
     expect(edition.openings).toBe(2);
     expect(edition.employerCount).toBe(2);
     expect(edition.sourceCount).toBe(2);
+    expect(edition.sources).toEqual([{ key: "Moog", count: 2 }]);
     expect(jobsEditionCsv(snapshot).trim().split("\n")).toHaveLength(3);
+  });
+
+  it("records every published edition's openings by source, matching its CSV", () => {
+    for (const edition of [
+      AUGUST_2026_JOBS_EDITION,
+      SEPTEMBER_2026_JOBS_EDITION,
+      findJobsEdition("2026-10")!,
+    ]) {
+      const sources = edition.sources ?? [];
+      expect(sources.reduce((sum, row) => sum + row.count, 0)).toBe(
+        edition.openings,
+      );
+      expect(sources).toHaveLength(edition.sourceCount);
+    }
   });
 
   it("leaves US-remote openings at WNY companies out of WNY counts", () => {

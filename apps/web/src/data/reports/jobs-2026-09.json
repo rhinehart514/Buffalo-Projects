@@ -66,6 +66,76 @@
       "count": 20
     }
   ],
+  "sources": [
+    {
+      "key": "M&T Bank",
+      "count": 250
+    },
+    {
+      "key": "Moog",
+      "count": 188
+    },
+    {
+      "key": "Roswell Park Comprehensive Cancer Center",
+      "count": 135
+    },
+    {
+      "key": "43North",
+      "count": 124
+    },
+    {
+      "key": "Tops Friendly Markets",
+      "count": 69
+    },
+    {
+      "key": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "count": 46
+    },
+    {
+      "key": "West Herr Automotive Group",
+      "count": 42
+    },
+    {
+      "key": "KeyBank",
+      "count": 39
+    },
+    {
+      "key": "Independent Health",
+      "count": 23
+    },
+    {
+      "key": "Northrop Grumman (Amherst)",
+      "count": 20
+    },
+    {
+      "key": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "count": 18
+    },
+    {
+      "key": "General Mills",
+      "count": 11
+    },
+    {
+      "key": "Rich Products",
+      "count": 10
+    },
+    {
+      "key": "The Bonadio Group",
+      "count": 10
+    },
+    {
+      "key": "SUNY Erie Community College",
+      "count": 7
+    },
+    {
+      "key": "New York Power Authority (NYPA)",
+      "count": 6
+    },
+    {
+      "key": "WGRZ-TV / TEGNA",
+      "count": 6
+    }
+  ],
   "sectors": [
     {
       "key": "finance_insurance",

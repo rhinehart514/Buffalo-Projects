@@ -102,6 +102,12 @@ export const JobsEditionSchema = z.object({
    */
   excludedSources: z.array(ExcludedSourceSchema).optional(),
   employers: z.array(CountSchema),
+  /**
+   * Openings by source organization, every source. Lets a later edition
+   * compare like for like on the sources both editions read. Absent on
+   * editions frozen before it was recorded.
+   */
+  sources: z.array(CountSchema).optional(),
   sectors: z.array(CountSchema),
   sourceTiers: z.array(CountSchema),
   workModes: z.array(CountSchema),
@@ -134,6 +140,10 @@ export interface JobsEditionIdentity {
 
 function employerName(job: EditionJob): string {
   return (job.employer ?? job.source.organization ?? "").trim();
+}
+
+function sourceOrganization(job: EditionJob): string {
+  return (job.source.organization ?? employerName(job)).trim();
 }
 
 function applicationUrl(job: EditionJob): string | null {
@@ -344,6 +354,7 @@ export function buildJobsEdition(
       (job) => job.evidenceBasis === "retained-after-failure",
     ).length,
     employers: countBy(jobs, employerName).slice(0, 10),
+    sources: countBy(jobs, sourceOrganization),
     sectors: countBy(jobs, (job) => job.sector),
     sourceTiers: countBy(jobs, (job) => job.sourceTier),
     workModes: countBy(jobs, (job) => job.workMode),

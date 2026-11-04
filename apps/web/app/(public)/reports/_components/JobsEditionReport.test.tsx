@@ -32,7 +32,7 @@ describe("JobsEditionReport", () => {
       screen.getByText(/postings from the other sources were collected/u),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /Download all 1004 rows/u }),
+      screen.getByRole("link", { name: /Download all 1,004 rows/u }),
     ).toHaveAttribute("href", "/reports/buffalo-jobs-september-2026.csv");
   });
 

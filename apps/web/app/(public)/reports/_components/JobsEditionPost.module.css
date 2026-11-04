@@ -1,0 +1,703 @@
+/* Long-form editorial register for the monthly jobs report: ivory paper,
+   serif display, one clay accent, numbered figures with captions. The public
+   site is light-only, so the page carries no dark variant. */
+
+.paper {
+  --paper: #faf9f5;
+  --paper-raised: #f0eee6;
+  --oat: #e3dacc;
+  --ink: #141413;
+  --ink-2: #3d3d3a;
+  --ink-3: #6b6a64;
+  --rule: rgb(20 20 19 / 0.12);
+  --rule-strong: rgb(20 20 19 / 0.28);
+  --clay: #d97757;
+  --clay-deep: #b4532f;
+  --muted-bar: #b9b5a8;
+  --serif: var(--font-editorial), "Iowan Old Style", Georgia, serif;
+  --sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  padding: clamp(2.5rem, 6vw, 5.5rem) 16px clamp(4rem, 8vw, 7rem);
+}
+
+.paper a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 0.18em;
+}
+
+.paper a:hover {
+  text-decoration-color: var(--clay);
+}
+
+.paper :focus-visible {
+  outline: 2px solid var(--clay-deep);
+  outline-offset: 3px;
+}
+
+/* ---- Masthead ---------------------------------------------------------- */
+
+.masthead {
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+.kicker a {
+  text-decoration: none;
+}
+
+.kickerTag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  color: var(--ink);
+}
+
+.title {
+  margin-top: 1.5rem;
+  max-width: 20ch;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 6.4vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.dek {
+  margin-top: 1.5rem;
+  max-width: 40rem;
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+.byline dt {
+  color: var(--ink-3);
+}
+
+.byline dd {
+  color: var(--ink);
+}
+
+.bylineItem {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper) !important;
+  font: 500 0.875rem/1 var(--sans);
+  text-decoration: none !important;
+  cursor: pointer;
+}
+
+.buttonQuiet {
+  composes: button;
+  background: transparent;
+  color: var(--ink) !important;
+  border-color: var(--rule-strong);
+}
+
+.buttonQuiet:hover {
+  border-color: var(--ink);
+}
+
+/* ---- Hero numbers ------------------------------------------------------ */
+
+.hero {
+  max-width: 64rem;
+  margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+  background: var(--paper-raised);
+  border-radius: 1rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.heroStat {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.heroValue {
+  font-family: var(--serif);
+  font-size: clamp(2.25rem, 4.6vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.heroLabel {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.heroDelta {
+  font-size: 0.8125rem;
+  color: var(--clay-deep);
+  font-weight: 500;
+}
+
+@media (max-width: 52rem) {
+  .heroGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- Body: contents rail + reading column ------------------------------ */
+
+.layout {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 40rem);
+  justify-content: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  max-width: 64rem;
+  margin: clamp(3rem, 6vw, 5rem) auto 0;
+}
+
+.toc {
+  position: sticky;
+  top: 5rem;
+  align-self: start;
+  font-size: 0.8125rem;
+}
+
+.tocTitle {
+  color: var(--ink-3);
+  margin-bottom: 0.75rem;
+}
+
+.toc ol {
+  display: grid;
+  gap: 0.15rem;
+  border-left: 1px solid var(--rule);
+}
+
+.toc a {
+  display: block;
+  padding: 0.35rem 0 0.35rem 0.9rem;
+  margin-left: -1px;
+  border-left: 1px solid transparent;
+  color: var(--ink-2);
+  text-decoration: none;
+  line-height: 1.35;
+}
+
+.toc a:hover {
+  color: var(--ink);
+  border-left-color: var(--clay);
+}
+
+@media (max-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 40rem);
+  }
+
+  .toc {
+    display: none;
+  }
+}
+
+.body {
+  font-family: var(--serif);
+  font-size: 1.1875rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.body > section > p,
+.body > section > p * {
+  color: var(--ink);
+}
+
+.body p + p {
+  margin-top: 1.1em;
+}
+
+.body h2 {
+  margin-top: 3.5rem;
+  margin-bottom: 1rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 3vw, 2.125rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  scroll-margin-top: 5rem;
+}
+
+.body h3 {
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.body strong {
+  font-weight: 600;
+}
+
+.body code {
+  font-size: 0.85em;
+}
+
+.sectionNumber {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  color: var(--clay-deep);
+}
+
+/* ---- Key findings ------------------------------------------------------ */
+
+.findings {
+  margin: 0 0 1rem;
+  padding: 1.5rem 1.5rem 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--rule);
+  background: #fff;
+}
+
+.findingsTitle {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  margin-bottom: 0.75rem;
+}
+
+.findings ol {
+  display: grid;
+  gap: 0.9rem;
+  counter-reset: finding;
+}
+
+.findings li {
+  position: relative;
+  padding-left: 2rem;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  counter-increment: finding;
+}
+
+.findings li::before {
+  content: counter(finding);
+  position: absolute;
+  left: 0;
+  top: 0.1rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  background: var(--oat);
+  font: 600 0.75rem/1.4rem var(--sans);
+  text-align: center;
+}
+
+/* ---- Figures ----------------------------------------------------------- */
+
+.figure {
+  margin: 2.25rem 0;
+  font-family: var(--sans);
+}
+
+.figureFrame {
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--paper-raised);
+}
+
+.figureTitle {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--ink);
+}
+
+.caption {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.caption b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+
+.legendKey {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.swatchClay {
+  composes: swatch;
+  background: var(--clay);
+}
+
+.swatchMuted {
+  composes: swatch;
+  background: var(--muted-bar);
+}
+
+/* Bar charts are tables, so screen readers and crawlers get the numbers. */
+.chart {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.chart th,
+.chart td {
+  padding: 0.4rem 0;
+  vertical-align: middle;
+  text-align: left;
+  font-weight: 400;
+}
+
+.chart thead th {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.chart tbody tr + tr th,
+.chart tbody tr + tr td {
+  border-top: 1px solid var(--rule);
+}
+
+.rowLabel {
+  width: 32%;
+  padding-right: 0.75rem !important;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.barCell {
+  width: 46%;
+}
+
+.valueCell {
+  width: 22%;
+  padding-left: 0.75rem !important;
+  text-align: right !important;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.valueSub {
+  display: block;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+.track {
+  display: flex;
+  height: 0.875rem;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  background: var(--ink);
+}
+
+.barClay {
+  composes: bar;
+  background: var(--clay);
+}
+
+.barMuted {
+  composes: bar;
+  background: var(--muted-bar);
+}
+
+.pair {
+  display: grid;
+  gap: 3px;
+}
+
+.pair .track {
+  height: 0.6rem;
+}
+
+.up {
+  color: var(--clay-deep);
+  font-weight: 600;
+}
+
+.down {
+  color: var(--ink-3);
+}
+
+@media (max-width: 36rem) {
+  .rowLabel {
+    width: 38%;
+  }
+
+  .barCell {
+    width: 36%;
+  }
+
+  .valueCell {
+    width: 26%;
+  }
+}
+
+/* Stacked single bar (listing age). */
+.stack {
+  display: flex;
+  height: 2.25rem;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.stack > span {
+  display: flex;
+  align-items: center;
+  padding-left: 0.5rem;
+  font-size: 0.75rem;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ---- Tables ------------------------------------------------------------ */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 0.6rem 0.5rem 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-weight: 400;
+}
+
+.table thead th {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.num {
+  text-align: right !important;
+  padding-right: 0 !important;
+  white-space: nowrap;
+}
+
+.rank {
+  width: 2.25rem;
+  color: var(--ink-3);
+}
+
+/* ---- Notes, scope, method, citation ------------------------------------ */
+
+.note {
+  margin: 2rem 0;
+  padding: 1.1rem 1.25rem;
+  border-left: 3px solid var(--clay);
+  background: var(--paper-raised);
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.note p + p {
+  margin-top: 0.75rem;
+}
+
+.note strong {
+  color: var(--ink);
+}
+
+.sup {
+  font-family: var(--sans);
+  font-size: 0.7em;
+  vertical-align: super;
+  line-height: 0;
+  margin-left: 0.1em;
+}
+
+.sup a {
+  text-decoration: none;
+  color: var(--clay-deep);
+}
+
+.cite {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--rule);
+  background: #fff;
+  font-family: var(--sans);
+}
+
+.citeLabel {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  margin-bottom: 0.4rem;
+}
+
+.citeText {
+  font-family: var(--serif);
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.bibtex {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--paper-raised);
+  font:
+    0.75rem/1.6 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.footnotes {
+  margin-top: 3.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.footnotes ol {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+
+.footnotes li {
+  scroll-margin-top: 5rem;
+}
+
+.archive {
+  margin-top: 3rem;
+  font-family: var(--sans);
+}
+
+@media print {
+  .paper {
+    background: #fff;
+    padding: 0;
+  }
+
+  .toc,
+  .actions {
+    display: none;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The findings label is an h2 for the outline, set small like a label. */
+.body .findingsTitle {
+  margin: 0 0 0.75rem;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}

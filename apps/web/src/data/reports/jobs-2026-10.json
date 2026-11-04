@@ -55,6 +55,136 @@
       "count": 51
     }
   ],
+  "sources": [
+    {
+      "key": "Kaleida Health",
+      "count": 536
+    },
+    {
+      "key": "Catholic Health",
+      "count": 345
+    },
+    {
+      "key": "M&T Bank",
+      "count": 241
+    },
+    {
+      "key": "Western New York school districts (RecruitFront)",
+      "count": 164
+    },
+    {
+      "key": "Moog",
+      "count": 162
+    },
+    {
+      "key": "New York State civil-service employers — Region 5",
+      "count": 138
+    },
+    {
+      "key": "Roswell Park Comprehensive Cancer Center",
+      "count": 116
+    },
+    {
+      "key": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "count": 108
+    },
+    {
+      "key": "Wegmans Food Markets",
+      "count": 84
+    },
+    {
+      "key": "Tops Friendly Markets",
+      "count": 76
+    },
+    {
+      "key": "KeyBank",
+      "count": 61
+    },
+    {
+      "key": "43North",
+      "count": 51
+    },
+    {
+      "key": "Delaware North / Patina Group",
+      "count": 51
+    },
+    {
+      "key": "West Herr Automotive Group",
+      "count": 42
+    },
+    {
+      "key": "Ingram Micro",
+      "count": 30
+    },
+    {
+      "key": "Northrop Grumman (Amherst)",
+      "count": 24
+    },
+    {
+      "key": "Independent Health",
+      "count": 23
+    },
+    {
+      "key": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "count": 21
+    },
+    {
+      "key": "Northwest Bank",
+      "count": 20
+    },
+    {
+      "key": "Calspan",
+      "count": 19
+    },
+    {
+      "key": "General Mills",
+      "count": 14
+    },
+    {
+      "key": "NBT Bank (formerly Evans Bank)",
+      "count": 14
+    },
+    {
+      "key": "The Bonadio Group",
+      "count": 13
+    },
+    {
+      "key": "Computer Task Group (CTG)",
+      "count": 11
+    },
+    {
+      "key": "General Motors (Tonawanda Propulsion and Lockport)",
+      "count": 11
+    },
+    {
+      "key": "Rich Products",
+      "count": 10
+    },
+    {
+      "key": "SUNY Erie Community College",
+      "count": 10
+    },
+    {
+      "key": "GEICO",
+      "count": 6
+    },
+    {
+      "key": "New York Power Authority (NYPA)",
+      "count": 6
+    },
+    {
+      "key": "Canisius University",
+      "count": 4
+    },
+    {
+      "key": "WGRZ-TV / TEGNA",
+      "count": 4
+    },
+    {
+      "key": "Highmark Health / Highmark Inc.",
+      "count": 1
+    }
+  ],
   "sectors": [
     {
       "key": "healthcare",

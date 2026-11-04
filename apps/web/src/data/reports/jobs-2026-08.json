@@ -54,6 +54,268 @@
       "count": 9
     }
   ],
+  "sources": [
+    {
+      "key": "Moog",
+      "count": 193
+    },
+    {
+      "key": "43North",
+      "count": 139
+    },
+    {
+      "key": "Roswell Park Comprehensive Cancer Center",
+      "count": 127
+    },
+    {
+      "key": "Seneca Buffalo Creek Casino / Seneca Gaming Corporation",
+      "count": 32
+    },
+    {
+      "key": "Northrop Grumman (Amherst)",
+      "count": 18
+    },
+    {
+      "key": "M&T Bank",
+      "count": 14
+    },
+    {
+      "key": "The Bonadio Group",
+      "count": 9
+    },
+    {
+      "key": "SUNY Erie Community College",
+      "count": 8
+    },
+    {
+      "key": "KeyBank",
+      "count": 6
+    },
+    {
+      "key": "General Mills",
+      "count": 5
+    },
+    {
+      "key": "Integer Holdings (Greatbatch; Clarence/Alden)",
+      "count": 5
+    },
+    {
+      "key": "Buffalo Public Schools",
+      "count": 4
+    },
+    {
+      "key": "BestSelf Behavioral Health",
+      "count": 3
+    },
+    {
+      "key": "Buffalo & Erie County Public Library",
+      "count": 3
+    },
+    {
+      "key": "Buffalo Construction",
+      "count": 3
+    },
+    {
+      "key": "Buffalo Pumps (ITT)",
+      "count": 3
+    },
+    {
+      "key": "FedEx",
+      "count": 3
+    },
+    {
+      "key": "Independent Health",
+      "count": 3
+    },
+    {
+      "key": "National Fuel",
+      "count": 3
+    },
+    {
+      "key": "Niagara Falls Memorial Medical Center",
+      "count": 3
+    },
+    {
+      "key": "Planned Parenthood of Central & Western New York",
+      "count": 3
+    },
+    {
+      "key": "SUNY Buffalo State University",
+      "count": 3
+    },
+    {
+      "key": "Univera Healthcare",
+      "count": 3
+    },
+    {
+      "key": "University at Buffalo",
+      "count": 3
+    },
+    {
+      "key": "Buffalo AKG Art Museum",
+      "count": 2
+    },
+    {
+      "key": "Canisius University",
+      "count": 2
+    },
+    {
+      "key": "D’Youville University",
+      "count": 2
+    },
+    {
+      "key": "Highmark Health / Highmark Inc.",
+      "count": 2
+    },
+    {
+      "key": "Mattel / Fisher-Price",
+      "count": 2
+    },
+    {
+      "key": "New York Power Authority (NYPA)",
+      "count": 2
+    },
+    {
+      "key": "Ro",
+      "count": 2
+    },
+    {
+      "key": "Town of Cheektowaga",
+      "count": 2
+    },
+    {
+      "key": "Amherst Central School District",
+      "count": 1
+    },
+    {
+      "key": "Audacy Buffalo / WBEN 930",
+      "count": 1
+    },
+    {
+      "key": "Bank of America (Greater Buffalo Area)",
+      "count": 1
+    },
+    {
+      "key": "BlueCat Networks",
+      "count": 1
+    },
+    {
+      "key": "Buffalo Philharmonic Orchestra",
+      "count": 1
+    },
+    {
+      "key": "Buffalo Psychiatric Center / NYS Office of Mental Health",
+      "count": 1
+    },
+    {
+      "key": "Buffalo RiverWorks",
+      "count": 1
+    },
+    {
+      "key": "Buffalo Sewer Authority",
+      "count": 1
+    },
+    {
+      "key": "Burchfield Penney Art Center",
+      "count": 1
+    },
+    {
+      "key": "CannonDesign",
+      "count": 1
+    },
+    {
+      "key": "Community Health Center of Buffalo",
+      "count": 1
+    },
+    {
+      "key": "Erie 1 BOCES",
+      "count": 1
+    },
+    {
+      "key": "Erie 2-Chautauqua-Cattaraugus BOCES",
+      "count": 1
+    },
+    {
+      "key": "Erie County Water Authority",
+      "count": 1
+    },
+    {
+      "key": "Express Employment Professionals (Buffalo)",
+      "count": 1
+    },
+    {
+      "key": "IBEW Local 41",
+      "count": 1
+    },
+    {
+      "key": "Ironworkers Local Union 6 JATC",
+      "count": 1
+    },
+    {
+      "key": "Kenmore-Town of Tonawanda UFSD",
+      "count": 1
+    },
+    {
+      "key": "Lactalis USA (Buffalo plant)",
+      "count": 1
+    },
+    {
+      "key": "Neighborhood Health Center of WNY",
+      "count": 1
+    },
+    {
+      "key": "Niagara County Civil Service",
+      "count": 1
+    },
+    {
+      "key": "Niagara Frontier Transportation Authority",
+      "count": 1
+    },
+    {
+      "key": "Niagara Wheatfield Central School District",
+      "count": 1
+    },
+    {
+      "key": "Northland Workforce Training Center",
+      "count": 1
+    },
+    {
+      "key": "Orleans/Niagara BOCES",
+      "count": 1
+    },
+    {
+      "key": "Rich Products",
+      "count": 1
+    },
+    {
+      "key": "Robert Half (Buffalo office)",
+      "count": 1
+    },
+    {
+      "key": "Shea's Performing Arts Center",
+      "count": 1
+    },
+    {
+      "key": "The Walt Disney Company",
+      "count": 1
+    },
+    {
+      "key": "Tops Friendly Markets",
+      "count": 1
+    },
+    {
+      "key": "Town of Amherst",
+      "count": 1
+    },
+    {
+      "key": "USAJOBS — Western District of New York / Buffalo federal jobs",
+      "count": 1
+    },
+    {
+      "key": "Williamsville Central School District",
+      "count": 1
+    }
+  ],
   "sectors": [
     {
       "key": "manufacturing",
