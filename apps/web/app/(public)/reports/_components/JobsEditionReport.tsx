@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { CopyCitation } from "./CopyCitation";
 import post from "./JobsEditionPost.module.css";
 import { ReportCorrections } from "./ReportCorrections";
+import { MOTION_GATE, ReportMotion } from "./ReportMotion";
 
 import { editorial } from "@/fonts/editorial";
 import type { Sector, SourceTier } from "@/jobs/schema";
@@ -232,6 +233,11 @@ function citation(edition: JobsEdition) {
 
 /* ---- Small chart parts ---------------------------------------------------- */
 
+/** Row order for staggered motion; the CSS reads it as a delay. */
+function stagger(index: number): CSSProperties {
+  return { "--i": index } as CSSProperties;
+}
+
 function Bar({
   value,
   max,
@@ -239,13 +245,13 @@ function Bar({
 }: {
   value: number;
   max: number;
-  tone?: "ink" | "clay" | "muted";
+  tone?: "ink" | "accent" | "muted";
 }) {
   const width =
     max > 0 ? Math.max((value / max) * 100, value > 0 ? 0.6 : 0) : 0;
   const className =
-    tone === "clay"
-      ? post["barClay"]
+    tone === "accent"
+      ? post["barAccent"]
       : tone === "muted"
         ? post["barMuted"]
         : post["bar"];
@@ -274,7 +280,11 @@ function Figure({
   children: ReactNode;
 }) {
   return (
-    <figure className={post["figure"]} aria-labelledby={`figure-${n}`}>
+    <figure
+      className={post["figure"]}
+      aria-labelledby={`figure-${n}`}
+      data-reveal
+    >
       <div className={post["figureFrame"]}>
         <p className={post["figureTitle"]} id={`figure-${n}`}>
           {title}
@@ -309,9 +319,9 @@ function EditionsFigure({
       title="Openings counted in each monthly edition"
       caption={
         <>
-          Each bar is one frozen edition. In {edition.monthLabel}, the dark
+          Each bar is one frozen edition. In {edition.monthLabel}, the navy
           segment is openings at the {growth.matched.length} sources the{" "}
-          {growth.previous.monthLabel} edition also read; the clay segment is
+          {growth.previous.monthLabel} edition also read; the blue segment is
           openings at {growth.added.length} sources added since. Coverage is
           each edition&rsquo;s openings against the same BLS benchmark.
         </>
@@ -322,7 +332,7 @@ function EditionsFigure({
           <span className={post["swatch"]} /> Sources read in both months
         </span>
         <span className={post["legendKey"]}>
-          <span className={post["swatchClay"]} /> Sources added this month
+          <span className={post["swatchAccent"]} /> Sources added this month
         </span>
         <span className={post["legendKey"]}>
           <span className={post["swatchMuted"]} /> Earlier editions
@@ -344,7 +354,7 @@ function EditionsFigure({
             const coverage = editionCoverage(entry).total.coverage;
             const current = entry.edition === edition.edition;
             return (
-              <tr key={entry.edition}>
+              <tr key={entry.edition} style={stagger(editions.indexOf(entry))}>
                 <th scope="row" className={post["rowLabel"]}>
                   {entry.monthLabel}
                   <span className={post["valueSub"]}>
@@ -359,7 +369,7 @@ function EditionsFigure({
                         <Bar
                           value={growth.addedOpenings}
                           max={max}
-                          tone="clay"
+                          tone="accent"
                         />
                       </>
                     ) : (
@@ -421,7 +431,7 @@ function CoverageFigure({
           <span className={post["swatchMuted"]} /> {previousLabel}
         </span>
         <span className={post["legendKey"]}>
-          <span className={post["swatchClay"]} /> {monthLabel}
+          <span className={post["swatchAccent"]} /> {monthLabel}
         </span>
       </div>
       <table className={post["chart"]}>
@@ -436,8 +446,8 @@ function CoverageFigure({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
+          {rows.map((row, index) => (
+            <tr key={row.id} style={stagger(index)}>
               <th scope="row" className={post["rowLabel"]}>
                 {row.label}
                 <span className={post["valueSub"]}>
@@ -450,7 +460,7 @@ function CoverageFigure({
                     <Bar value={row.before} max={max} tone="muted" />
                   </span>
                   <span className={post["track"]}>
-                    <Bar value={row.coverage ?? 0} max={max} tone="clay" />
+                    <Bar value={row.coverage ?? 0} max={max} tone="accent" />
                   </span>
                 </span>
               </td>
@@ -483,9 +493,9 @@ function LikeForLikeFigure({
       title={`Openings at the ${growth.matched.length} sources read in both editions`}
       caption={
         <>
-          Each row is one source, {growth.previous.monthLabel} (grey) against{" "}
-          {monthLabel} (clay), largest now first. Together they went from{" "}
-          {number(growth.matchedBefore)} to {number(growth.matchedAfter)}.
+          Each row is one source, {growth.previous.monthLabel} (light blue)
+          against {monthLabel} (blue), largest now first. Together they went
+          from {number(growth.matchedBefore)} to {number(growth.matchedAfter)}.
           <Footnote n={2} />
         </>
       }
@@ -502,10 +512,10 @@ function LikeForLikeFigure({
           </tr>
         </thead>
         <tbody>
-          {growth.matched.map((row) => {
+          {growth.matched.map((row, index) => {
             const delta = change(row.before, row.after);
             return (
-              <tr key={row.key}>
+              <tr key={row.key} style={stagger(index)}>
                 <th scope="row" className={post["rowLabel"]}>
                   {row.key}
                 </th>
@@ -515,7 +525,7 @@ function LikeForLikeFigure({
                       <Bar value={row.before} max={max} tone="muted" />
                     </span>
                     <span className={post["track"]}>
-                      <Bar value={row.after} max={max} tone="clay" />
+                      <Bar value={row.after} max={max} tone="accent" />
                     </span>
                   </span>
                 </td>
@@ -549,15 +559,15 @@ function SimpleBars({
   rows: readonly { label: string; count: number }[];
   total: number;
   caption: string;
-  tone?: "ink" | "clay";
+  tone?: "ink" | "accent";
 }) {
   const max = Math.max(...rows.map((row) => row.count));
   return (
     <table className={post["chart"]}>
       <caption>{caption}</caption>
       <tbody>
-        {rows.map((row) => (
-          <tr key={row.label}>
+        {rows.map((row, index) => (
+          <tr key={row.label} style={stagger(index)}>
             <th scope="row" className={post["rowLabel"]}>
               {row.label}
             </th>
@@ -601,7 +611,7 @@ function PayFigure({ n, edition }: { n: number; edition: JobsEdition }) {
         <caption>Listings with published pay by edition</caption>
         <tbody>
           {editions.map((entry, index) => (
-            <tr key={entry.edition}>
+            <tr key={entry.edition} style={stagger(index)}>
               <th scope="row" className={post["rowLabel"]}>
                 {entry.monthLabel}
               </th>
@@ -610,7 +620,9 @@ function PayFigure({ n, edition }: { n: number; edition: JobsEdition }) {
                   <Bar
                     value={shares[index]!}
                     max={max}
-                    tone={entry.edition === edition.edition ? "clay" : "muted"}
+                    tone={
+                      entry.edition === edition.edition ? "accent" : "muted"
+                    }
                   />
                 </span>
               </td>
@@ -635,10 +647,21 @@ function AgeFigure({ n, edition }: { n: number; edition: JobsEdition }) {
     {
       label: "A week or newer",
       count: age.withinWeek,
-      color: "var(--clay-deep)",
+      color: "var(--accent)",
+      text: "var(--paper)",
     },
-    { label: "8 to 30 days", count: age.withinMonth, color: "var(--clay)" },
-    { label: "Over 30 days", count: age.overMonth, color: "var(--ink-2)" },
+    {
+      label: "8 to 30 days",
+      count: age.withinMonth,
+      color: "var(--sky)",
+      text: "var(--ink)",
+    },
+    {
+      label: "Over 30 days",
+      count: age.overMonth,
+      color: "var(--navy)",
+      text: "var(--paper)",
+    },
   ];
   return (
     <Figure
@@ -670,12 +693,14 @@ function AgeFigure({ n, edition }: { n: number; edition: JobsEdition }) {
           .map((part) => `${part.label}: ${share(part.count, dated)}`)
           .join(", ")}
       >
-        {parts.map((part) => (
+        {parts.map((part, index) => (
           <span
             key={part.label}
             style={{
+              ...stagger(index),
               width: `${(part.count / Math.max(dated, 1)) * 100}%`,
               background: part.color,
+              color: part.text,
             }}
           >
             {share(part.count, dated)}
@@ -744,6 +769,21 @@ function EditionScope({
 
 /* ---- Findings ------------------------------------------------------------- */
 
+/** The industry group whose coverage rose most since the last edition. */
+function biggestCoverageGain(
+  now: MarketCoverage,
+  before: MarketCoverage,
+): { group: MarketCoverage["groups"][number]; was: number } | null {
+  const best = now.groups
+    .map((group) => {
+      const was =
+        before.groups.find((entry) => entry.id === group.id)?.coverage ?? 0;
+      return { group, was, gain: (group.coverage ?? 0) - was };
+    })
+    .sort((left, right) => right.gain - left.gain)[0];
+  return best && best.gain > 0.02 ? { group: best.group, was: best.was } : null;
+}
+
 function findingsFor(
   edition: JobsEdition,
   growth: EditionGrowth | null,
@@ -798,32 +838,21 @@ function findingsFor(
               : "fell"}{" "}
           ({signedPercent(delta)}).
         </strong>{" "}
-        {growth.grew} rose, {growth.held} held, and {growth.fell} fell. This is
-        the edition&rsquo;s like-for-like read on hiring.
+        {growth.grew} rose, {growth.held} held, and {growth.fell} fell.
       </>,
     );
-    const biggestGain = coverageNow.groups
-      .map((group) => ({
-        group,
-        gain:
-          (group.coverage ?? 0) -
-          (coverageBefore.groups.find((entry) => entry.id === group.id)
-            ?.coverage ?? 0),
-      }))
-      .sort((left, right) => right.gain - left.gain)[0];
-    if (biggestGain && biggestGain.gain > 0.02) {
-      const was =
-        coverageBefore.groups.find((entry) => entry.id === biggestGain.group.id)
-          ?.coverage ?? 0;
+    const biggestGain = biggestCoverageGain(coverageNow, coverageBefore);
+    if (biggestGain) {
+      const { was } = biggestGain;
       findings.push(
         <>
           <strong>
-            {biggestGain.group.label} went from a blind spot to{" "}
-            {percent(biggestGain.group.coverage, 0)} coverage.
+            Coverage of {biggestGain.group.label.toLowerCase()} rose from{" "}
+            {percent(was)} to {percent(biggestGain.group.coverage)}.
           </strong>{" "}
-          We now count {number(biggestGain.group.postings)} of the roughly{" "}
+          We count {number(biggestGain.group.postings)} of the roughly{" "}
           {number(biggestGain.group.expectedOpenings)} openings the benchmark
-          implies, up from {percent(was)}.
+          implies.
         </>,
       );
     }
@@ -833,9 +862,9 @@ function findingsFor(
       <>
         <strong>
           {share(edition.pay.listed, edition.openings)} of listings published
-          pay
-        </strong>
-        , {payNow > payBefore ? "up" : "down"} from {percent(payBefore)} in{" "}
+          pay.
+        </strong>{" "}
+        {payNow > payBefore ? "Up" : "Down"} from {percent(payBefore)} in{" "}
         {growth.previous.monthLabel}.
         {salaried.count > 0
           ? ` The median salaried range ran ${dollars(salaried.medianLow)} to ${dollars(salaried.medianHigh)}.`
@@ -888,6 +917,162 @@ function findingsFor(
     );
   }
   return findings;
+}
+
+/* ---- Full-width bands ----------------------------------------------------- */
+
+/** The month's biggest coverage gain, set large between sections. */
+function ShiftBand({
+  now,
+  before,
+}: {
+  now: MarketCoverage;
+  before: MarketCoverage;
+}) {
+  const gain = biggestCoverageGain(now, before);
+  if (!gain) {
+    return null;
+  }
+  const { group, was } = gain;
+  const coverage = group.coverage ?? 0;
+  const bars = [
+    { label: "Then", value: was },
+    { label: "Now", value: coverage },
+  ];
+  return (
+    <aside
+      className={post["shiftBand"]}
+      aria-label="Largest coverage gain this month"
+    >
+      <div className={post["shiftInner"]}>
+        <p className={post["shiftNumber"]}>
+          <span className={post["shiftValue"]}>{percent(coverage)}</span>
+          <span className={post["shiftLabel"]}>
+            of expected {group.label.toLowerCase()} openings in view, up from{" "}
+            {percent(was)}
+          </span>
+        </p>
+        <div className={post["shiftText"]}>
+          <p className={post["shiftStatement"]}>
+            {group.label} had the largest coverage gain this month.
+          </p>
+          <p className={post["shiftBody"]}>
+            We count {number(group.postings)} of the roughly{" "}
+            {number(group.expectedOpenings)} openings the benchmark implies for
+            the region.
+          </p>
+          <div className={post["shiftBars"]} aria-hidden="true" data-reveal>
+            {bars.map((bar, index) => (
+              <div key={bar.label} className={post["shiftBar"]}>
+                <span>{bar.label}</span>
+                <span className={post["shiftTrack"]}>
+                  <span
+                    style={{
+                      ...stagger(index),
+                      width: `${Math.max((bar.value / Math.max(coverage, 0.0001)) * 100, 1)}%`,
+                    }}
+                  />
+                </span>
+                <span>{percent(bar.value)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+/** Every edition so far as rising columns, oldest first. */
+function EditionsBand({
+  edition,
+  likeForLike,
+}: {
+  edition: JobsEdition;
+  /** Whether this page has a like-for-like section to point to. */
+  likeForLike: boolean;
+}) {
+  const editions = JOBS_EDITIONS.filter(
+    (entry) => entry.edition <= edition.edition,
+  ).sort((left, right) => left.edition.localeCompare(right.edition));
+  if (editions.length < 2) {
+    return null;
+  }
+  const max = Math.max(...editions.map((entry) => entry.openings));
+  return (
+    <section
+      className={post["editionsBand"]}
+      aria-labelledby="editions-band-title"
+    >
+      <div className={post["editionsInner"]}>
+        <div className={post["editionsIntro"]}>
+          <h2 id="editions-band-title" className={post["editionsTitle"]}>
+            Openings in each edition
+          </h2>
+          <p className={post["editionsNote"]}>
+            Each edition reads more sources than the one before, so most of this
+            rise is coverage.
+            {likeForLike ? (
+              <>
+                {" "}
+                The{" "}
+                <a href={`#${SECTION_IDS.likeForLike}`}>
+                  like-for-like section
+                </a>{" "}
+                compares hiring on the same sources.
+              </>
+            ) : null}
+          </p>
+        </div>
+        <ol className={post["editionsChart"]} data-reveal>
+          {editions.map((entry, index) => {
+            const current = entry.edition === edition.edition;
+            const ratio = oneIn(editionCoverage(entry).total.coverage);
+            const body = (
+              <>
+                <span className={post["editionPlot"]}>
+                  <span className={post["editionValue"]}>
+                    {number(entry.openings)}
+                  </span>
+                  <span
+                    className={post["editionBar"]}
+                    style={{ "--h": entry.openings / max } as CSSProperties}
+                  />
+                </span>
+                <span className={post["editionMonth"]}>
+                  {entry.monthLabel}
+                  {current ? " · this edition" : ""}
+                </span>
+                <span className={post["editionSub"]}>
+                  {ratio
+                    ? `1 in ${ratio} regional openings in view`
+                    : `${entry.sourceCount} sources`}
+                </span>
+              </>
+            );
+            return (
+              <li
+                key={entry.edition}
+                style={stagger(index)}
+                data-current={current || undefined}
+              >
+                {current ? (
+                  <div className={post["editionColumn"]}>{body}</div>
+                ) : (
+                  <Link
+                    className={post["editionColumn"]}
+                    href={jobsEditionPath(entry.edition)}
+                  >
+                    {body}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
 }
 
 /* ---- Page ----------------------------------------------------------------- */
@@ -995,14 +1180,21 @@ export function JobsEditionReport({
     ? `We counted ${number(edition.openings)} open jobs at ${edition.employerCount} Western New York employers ${checkedWindow(edition)}: ${times(edition.openings, growth.previous.openings)} the ${growth.previous.monthLabel} edition${nowOneIn ? `, and about one in every ${nowOneIn} openings in the region` : ""}.`
     : `We counted ${number(edition.openings)} open jobs at ${edition.employerCount} Western New York employers ${checkedWindow(edition)}, each checked at one of ${edition.sourceCount} credited sources.`;
 
-  const hero = [
-    {
-      value: number(edition.openings),
-      label: "current openings counted",
-      delta: growth
-        ? `${times(edition.openings, growth.previous.openings)} ${growth.previous.monthLabel}`
-        : null,
-    },
+  const likeForLike = growth
+    ? change(growth.matchedBefore, growth.matchedAfter)
+    : null;
+  const hero: { label: string; value: string; delta: string | null }[] = [
+    growth && likeForLike !== null
+      ? {
+          value: signedPercent(likeForLike),
+          label: `openings on the ${growth.matched.length} sources read in both editions`,
+          delta: `${number(growth.matchedBefore)} → ${number(growth.matchedAfter)}`,
+        }
+      : {
+          value: number(edition.openings),
+          label: "current openings counted",
+          delta: null,
+        },
     {
       value: nowOneIn
         ? `1 in ${nowOneIn}`
@@ -1026,59 +1218,94 @@ export function JobsEditionReport({
         : null,
     },
   ];
+  const openings = number(edition.openings);
 
   return (
-    <article className={`${editorial.variable} ${post["paper"]}`}>
+    <article
+      className={`${editorial.variable} ${post["paper"]}`}
+      data-report
+      suppressHydrationWarning
+    >
+      <script dangerouslySetInnerHTML={{ __html: MOTION_GATE }} />
+      <ReportMotion />
+      <div className={post["progress"]} aria-hidden="true" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
       />
       <header className={post["masthead"]}>
-        <p className={post["kicker"]}>
-          <Link href={JOBS_EDITIONS_PATH} className={post["kickerTag"]}>
-            Buffalo jobs report
-          </Link>
-          <span>Labor market</span>
-          <span aria-hidden="true">·</span>
-          <span>Edition {edition.edition}</span>
-        </p>
-        <h1 className={post["title"]}>
-          Buffalo jobs report: {edition.monthLabel}
-        </h1>
-        <p className={post["dek"]}>{dek}</p>
-        <dl className={post["byline"]}>
-          <div className={post["bylineItem"]}>
-            <dt>Published</dt>
-            <dd>
-              <time dateTime={edition.publishedOn}>
-                {formatDay(edition.publishedOn)}
-              </time>
-            </dd>
+        <div className={post["mastInner"]}>
+          <p className={post["kicker"]}>
+            <Link href={JOBS_EDITIONS_PATH} className={post["kickerTag"]}>
+              Buffalo jobs report
+            </Link>
+            <span>Labor market</span>
+            <span aria-hidden="true">·</span>
+            <span>Edition {edition.edition}</span>
+          </p>
+          <h1 className={post["title"]}>
+            Buffalo jobs report: {edition.monthLabel}
+          </h1>
+          <div className={post["bigRow"]}>
+            <p className={post["bigNumber"]}>
+              <span className={post["srOnly"]}>{openings}</span>
+              <span className={post["digits"]} aria-hidden="true">
+                {[...openings].map((char, index) => (
+                  <span key={index} style={stagger(index)}>
+                    {char}
+                  </span>
+                ))}
+              </span>
+            </p>
+            <div className={post["bigCaption"]}>
+              <p className={post["bigLabel"]}>
+                open jobs in Western New York, checked at the source{" "}
+                {checkedWindow(edition)}
+              </p>
+            </div>
           </div>
-          <div className={post["bylineItem"]}>
-            <dt>Data as of</dt>
-            <dd>{formatDay(edition.snapshotGeneratedAt)}</dd>
+          <div className={post["dekRow"]}>
+            <p className={post["dek"]}>{dek}</p>
+            <div className={post["metaColumn"]}>
+              <dl className={post["byline"]}>
+                <div className={post["bylineItem"]}>
+                  <dt>Published</dt>
+                  <dd>
+                    <time dateTime={edition.publishedOn}>
+                      {formatDay(edition.publishedOn)}
+                    </time>
+                  </dd>
+                </div>
+                <div className={post["bylineItem"]}>
+                  <dt>Data as of</dt>
+                  <dd>{formatDay(edition.snapshotGeneratedAt)}</dd>
+                </div>
+                <div className={post["bylineItem"]}>
+                  <dt>Author</dt>
+                  <dd>Buffalo Projects</dd>
+                </div>
+                <div className={post["bylineItem"]}>
+                  <dt>License</dt>
+                  <dd>
+                    <a href={JOBS_DATA_LICENSE_URL} rel="license">
+                      CC BY 4.0
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+              <div className={post["actions"]}>
+                <a className={post["button"]} href={csvPath(edition)} download>
+                  Download all {openings} rows as CSV
+                </a>
+                <a
+                  className={post["buttonQuiet"]}
+                  href={`#${SECTION_IDS.cite}`}
+                >
+                  Cite this report
+                </a>
+              </div>
+            </div>
           </div>
-          <div className={post["bylineItem"]}>
-            <dt>Author</dt>
-            <dd>Buffalo Projects</dd>
-          </div>
-          <div className={post["bylineItem"]}>
-            <dt>License</dt>
-            <dd>
-              <a href={JOBS_DATA_LICENSE_URL} rel="license">
-                CC BY 4.0
-              </a>
-            </dd>
-          </div>
-        </dl>
-        <div className={post["actions"]}>
-          <a className={post["button"]} href={csvPath(edition)} download>
-            Download all {number(edition.openings)} rows as CSV
-          </a>
-          <a className={post["buttonQuiet"]} href={`#${SECTION_IDS.cite}`}>
-            Cite this report
-          </a>
         </div>
       </header>
 
@@ -1096,8 +1323,29 @@ export function JobsEditionReport({
         </div>
       </section>
 
+      <section
+        className={post["findingsBand"]}
+        aria-labelledby={SECTION_IDS.findings}
+      >
+        <div className={post["findingsInner"]}>
+          <h2 id={SECTION_IDS.findings} className={post["findingsTitle"]}>
+            Key findings
+          </h2>
+          <ol className={post["findingsList"]}>
+            {findings.map((finding, index) => (
+              <li key={index}>
+                <span className={post["findingNumber"]} aria-hidden="true">
+                  {index + 1}
+                </span>
+                <p>{finding}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       <div className={post["layout"]}>
-        <nav className={post["toc"]} aria-label="Contents">
+        <nav className={post["toc"]} aria-label="Contents" data-toc>
           <p className={post["tocTitle"]}>Contents</p>
           <ol>
             {toc.map(([id, label]) => (
@@ -1110,19 +1358,6 @@ export function JobsEditionReport({
 
         <div className={post["body"]}>
           <ReportCorrections publishedOn={edition.publishedOn} />
-
-          <section aria-labelledby={SECTION_IDS.findings}>
-            <div className={post["findings"]}>
-              <h2 id={SECTION_IDS.findings} className={post["findingsTitle"]}>
-                Key findings
-              </h2>
-              <ol>
-                {findings.map((finding, index) => (
-                  <li key={index}>{finding}</li>
-                ))}
-              </ol>
-            </div>
-          </section>
 
           <EditionScope
             edition={edition}
@@ -1138,11 +1373,10 @@ export function JobsEditionReport({
                   How much of the market we see
                 </h2>
                 <p>
-                  A count of openings is only as good as the share of the market
-                  it covers. We compare each edition with the openings federal
-                  statistics imply for Erie, Niagara, and the six surrounding
-                  counties: about {number(coverageNow.total.expectedOpenings)}{" "}
-                  at any moment.
+                  We compare each edition with the openings federal statistics
+                  imply for Erie, Niagara, and the six surrounding counties:
+                  about {number(coverageNow.total.expectedOpenings)} at any
+                  moment.
                   <Footnote n={1} /> In {edition.monthLabel} we counted{" "}
                   {number(edition.openings)} of them, or{" "}
                   {percent(coverageNow.total.coverage)}. In{" "}
@@ -1216,6 +1450,7 @@ export function JobsEditionReport({
                   without them.
                 </p>
               </section>
+              <ShiftBand now={coverageNow} before={coverageBefore} />
             </>
           ) : null}
 
@@ -1254,7 +1489,7 @@ export function JobsEditionReport({
               </thead>
               <tbody>
                 {edition.employers.map((row, index) => (
-                  <tr key={row.key}>
+                  <tr key={row.key} style={stagger(index)}>
                     <td className={post["rank"]}>{index + 1}</td>
                     <td>{row.key}</td>
                     <td className={post["num"]}>{number(row.count)}</td>
@@ -1291,7 +1526,7 @@ export function JobsEditionReport({
               {share(edition.pay.listed, edition.openings)}) published pay.
               {edition.pay.sources !== undefined &&
               edition.pay.sources < edition.sourceCount
-                ? ` All of them came from ${edition.pay.sources} of the ${edition.sourceCount} sources; postings from the other sources were collected without pay, so this share reflects what we collected, not how many employers state pay.`
+                ? ` All of them came from ${edition.pay.sources} of the ${edition.sourceCount} sources; postings from the other sources were collected without pay, so the share measures our collection more than employer practice.`
                 : null}
               {salaried.count > 0
                 ? ` Across ${number(salaried.count)} salaried ranges, the median low end was ${dollars(salaried.medianLow)} and the median high end was ${dollars(salaried.medianHigh)} a year.`
@@ -1302,10 +1537,9 @@ export function JobsEditionReport({
             </p>
             <PayFigure n={nextFigure()} edition={edition} />
             <p>
-              These describe the listings that published pay, not wages across
-              the region. New York has required a pay range on most job postings
-              since September 2023, so a low share mostly means we do not yet
-              read pay from every source.
+              The medians cover only listings that published pay. New York has
+              required a pay range on most job postings since September 2023, so
+              a low share mostly means we do not yet read pay from every source.
             </p>
           </section>
 
@@ -1372,7 +1606,7 @@ export function JobsEditionReport({
               <SimpleBars
                 caption="Openings by source type"
                 total={edition.openings}
-                tone="clay"
+                tone="accent"
                 rows={edition.sourceTiers.map((row) => ({
                   label: SOURCE_TIER_LABELS.get(row.key) ?? row.key,
                   count: row.count,
@@ -1493,6 +1727,8 @@ export function JobsEditionReport({
           <div className={post["archive"]}>{after}</div>
         </div>
       </div>
+
+      <EditionsBand edition={edition} likeForLike={growth !== null} />
     </article>
   );
 }
