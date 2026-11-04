@@ -97,8 +97,11 @@
 
 /* ---- Masthead: full-width cobalt ---------------------------------------- */
 
+/* The icon wallpaper is a 1320px tile (scripts/build-report-masthead-pattern.mjs),
+   offset so it lands where the design puts it on a 1440px screen. */
 .masthead {
-  background: var(--accent);
+  background: var(--accent) url("/reports/masthead-icons.svg") repeat
+    calc(50% - 60px) 0;
   color: #fff;
 }
 
