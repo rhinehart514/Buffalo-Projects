@@ -1,13 +1,25 @@
-import type * as FirebaseAuth from "firebase/auth";
-
-let firebaseAuth: Promise<typeof FirebaseAuth> | undefined;
-
-/**
- * Return the signed-in user's Firebase ID token, or null when signed out.
- * Firebase Auth loads on first call so importers do not ship it up front.
- */
-export async function getIdToken(): Promise<string | null> {
-  firebaseAuth ??= import("firebase/auth");
-  const currentUser = (await firebaseAuth).getAuth().currentUser;
-  return currentUser ? currentUser.getIdToken() : null;
+interface TokenSession {
+  authStateReady(): Promise<void>;
+  readonly currentUser: { getIdToken(): Promise<string> } | null;
 }
+
+/** A lazy token reader shares the application's configured Firebase client.
+ * Restored sessions must settle before a public route asks for its token. */
+export function createTokenReader(
+  loadClient: () => Promise<TokenSession | null>,
+) {
+  let client: Promise<TokenSession | null> | undefined;
+  return async (): Promise<string | null> => {
+    client ??= loadClient();
+    const auth = await client;
+    if (!auth) {
+      return null;
+    }
+    await auth.authStateReady();
+    return auth.currentUser ? auth.currentUser.getIdToken() : null;
+  };
+}
+export const getIdToken = createTokenReader(async () => {
+  const { auth } = await import("../services/firebase");
+  return auth;
+});

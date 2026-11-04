@@ -7,6 +7,7 @@ import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 // side: the ship log, asks, exhibits, the science fair and production.
 export const PUBLIC_UTILITY_LINKS = [
   { href: "/", label: "Explore Buffalo" },
+  { href: "/opportunities", label: "Opportunities" },
   { href: BUILD_AREA_PATH, label: "Build" },
 ] as const;
 
@@ -30,6 +31,8 @@ export function isPublicNavigationCurrent(
 // Every sitemap page needs an inbound link, or search engines treat it as an
 // orphan and leave it unindexed. These links are the only path to several.
 export const PUBLIC_FOOTER_LINKS = [
+  { href: "/opportunities", label: "Opportunities to act on" },
+  { href: "/app/opportunities", label: "Your opportunity projects" },
   { href: "/app/profile", label: "Your profile" },
   { href: "/spaces", label: "Spaces" },
   { href: "/organizations", label: "Organizations" },
@@ -59,6 +62,7 @@ export const PUBLIC_FOOTER_LINKS = [
 // The Map has no footer, so its results end with the pages a visitor or a
 // crawler otherwise reaches only from deeper pages.
 const MAP_SITE_HREFS = new Set<string>([
+  "/opportunities",
   "/about",
   "/guides/buffalo-jobs",
   "/guides/learn-ai-buffalo",

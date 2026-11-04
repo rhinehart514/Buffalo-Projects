@@ -44,6 +44,12 @@ export default defineConfig({
       name: "chromium",
       use: {
         ...devices["Desktop Chrome"],
+        // A local release can use installed Chrome when the pinned browser bundle
+        // is unavailable. The selected channel is explicit in the gate environment.
+        channel:
+          process.env["PLAYWRIGHT_CHROMIUM_CHANNEL"] === "chrome"
+            ? "chrome"
+            : undefined,
         launchOptions: {
           // Chromium disables software WebGL in some headless environments.
           // Make Map tests exercise MapLibre instead of silently taking the

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false },
+  "include": [
+    "src/regionalDiscovery/**/*.ts",
+    "scripts/regional-discovery.ts",
+    "scripts/regional-discovery-mcp.ts"
+  ],
+  "exclude": ["node_modules", "**/*.test.ts", "**/__tests__/**"]
+}

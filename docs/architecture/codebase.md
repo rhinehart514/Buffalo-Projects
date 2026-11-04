@@ -4,27 +4,29 @@ Where behavior lives and how data reaches production. Checked against `main` on 
 
 ## Domain ownership (`apps/web/src` unless noted)
 
-| Area | Owning code | Boundary |
-| --- | --- | --- |
-| Jobs | `jobs/` (65 collector configs in `collectorConfigs.ts`; robots in `collectors/robots.ts`), `services/jobSearchService.ts` | Source-backed openings; employers own applications. Pay only when the employer posted it; opt-outs in `jobs/employerOptOuts.ts`. |
-| Events | `events/` (`feeds.ts`, `pipeline.ts`, `search.ts`), `services/jev.ts` | Reviewed event records with explicit occurrences and attribution. One engine, one search path. |
-| Change history | `changes/` (first-seen ledger, job history since 8/10, reposts) | What appeared, changed or closed, and when. Feeds closed-job pages and reports. |
-| Reports | `reports/`, `src/data/reports/` | Frozen monthly jobs editions (Aug–Oct 2026), the Tech Hiring Pulse, weekly accuracy audits. |
-| Organizations | `organizations/`, `packages/schema/src/organization.ts` | About 120 pages built from job and event sources, plus claim, corrections, briefs, offerings and team. Claims are reviewed by hand. |
-| Spaces | `spaces/` | Operator-approved access, capability, publication and requests (469 Franklin). |
-| Cohorts and the weekly night | `cohorts/`, `incubator/weeklyNight.ts` | Groups, sessions, invitations, the Tuesday schedule and its cancellations. |
-| Builders and profiles | `composition/publicBuilder*`, `domain/builderHydration.ts`, `domain/builderUrlSafety.ts`, `/b/[handle]` | Public profile projection. Owners control what shows. |
-| Projects and WorkEntries | `packages/schema/src/index.ts`, `projects/`, owner-authorized builder APIs | Work and evidence stay under their owners' control. |
-| GitHub import (the Grid) | `projectImport/`, `/app/import`, `/grid/[token]` | Reads a builder's repos, nightly checks, owner choices, share links, handoffs (`fix`/`check`). |
-| Vouches and engagements | `vouches/`, `/vouch/[token]`, `projectEngagements/` ([design](../design/project-organizations.md)) | Named, consented statements about work, and an Organization's role in a Project. Never transfers authority. |
-| Weekly output, asks, exhibits, ship log | `weeklyProduction/`, `projectAsks/`, `exhibits/`, `shipped/` (`/shipped`) | Records that reference Projects. Public only after owner approval. |
-| Discovery and private watches | `intelligence/` ([details](../intelligence/README.md)), `/chat` | Accountless mixed search with source evidence, plus private saved intentions. |
-| Alerts and email | `alerts/`, `searchNotifications/`, `services/mailer.ts` | Saved searches and email-only alerts (double opt-in). Mail goes through Resend if `RESEND_API_KEY` is set, otherwise SMTP. |
-| Inbox | `inbox/` ([ops](../operations/buffalo-inbox.md)) | Forwarded newsletters into the events review queue. |
-| Operations | `ops/` | Refresh runners and lease, data-freshness and deploy-lag checks. |
-| Vision page | `buildSeason/`, `/vision` | Public "what we're building" pieces with per-piece notify sign-up. |
-| Public composition | `composition/`, `map/`, `app/mcp` | Read projections of public records. Not a canonical store. |
-| Shared capability contracts | `packages/module-contracts` and runtime packages | Module interfaces. A declared capability doesn't prove a route is wired. |
+| Area                                    | Owning code                                                                                                               | Boundary                                                                                                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Jobs                                    | `jobs/` (65 collector configs in `collectorConfigs.ts`; robots in `collectors/robots.ts`), `services/jobSearchService.ts` | Source-backed openings; employers own applications. Pay only when the employer posted it; opt-outs in `jobs/employerOptOuts.ts`.                                          |
+| Events                                  | `events/` (`feeds.ts`, `pipeline.ts`, `search.ts`), `services/jev.ts`                                                     | Reviewed event records with explicit occurrences and attribution. One engine, one search path.                                                                            |
+| Change history                          | `changes/` (first-seen ledger, job history since 8/10, reposts)                                                           | What appeared, changed or closed, and when. Feeds closed-job pages and reports.                                                                                           |
+| Reports                                 | `reports/`, `src/data/reports/`                                                                                           | Frozen monthly jobs editions (Aug–Oct 2026), the Tech Hiring Pulse, weekly accuracy audits.                                                                               |
+| Organizations                           | `organizations/`, `packages/schema/src/organization.ts`                                                                   | About 120 pages built from job and event sources, plus claim, corrections, briefs, offerings and team. Claims are reviewed by hand.                                       |
+| Spaces                                  | `spaces/`                                                                                                                 | Operator-approved access, capability, publication and requests (469 Franklin).                                                                                            |
+| Cohorts and the weekly night            | `cohorts/`, `incubator/weeklyNight.ts`                                                                                    | Groups, sessions, invitations, the Tuesday schedule and its cancellations.                                                                                                |
+| Builders and profiles                   | `composition/publicBuilder*`, `domain/builderHydration.ts`, `domain/builderUrlSafety.ts`, `/b/[handle]`                   | Public profile projection. Owners control what shows.                                                                                                                     |
+| Projects and WorkEntries                | `packages/schema/src/index.ts`, `projects/`, owner-authorized builder APIs                                                | Work and evidence stay under their owners' control.                                                                                                                       |
+| GitHub import (the Grid)                | `projectImport/`, `/app/import`, `/grid/[token]`                                                                          | Reads a builder's repos, nightly checks, owner choices, share links, handoffs (`fix`/`check`).                                                                            |
+| Vouches and engagements                 | `vouches/`, `/vouch/[token]`, `projectEngagements/` ([design](../design/project-organizations.md))                        | Named, consented statements about work, and an Organization's role in a Project. Never transfers authority.                                                               |
+| Weekly output, asks, exhibits, ship log | `weeklyProduction/`, `projectAsks/`, `exhibits/`, `shipped/` (`/shipped`)                                                 | Records that reference Projects. Public only after owner approval.                                                                                                        |
+| Opportunity to action                   | `opportunityActions/`, `/opportunities`, `/app/opportunities` ([operations](../runbooks/opportunity-to-action.md))        | Source-checked offers/build invitations, working starters, private owner Projects/WorkEntries, agent drafts and separately verified outcomes.                             |
+| Regional acquisition (local operator)   | `regionalDiscovery/`, `scripts/regional-discovery.ts` ([operations](../runbooks/regional-discovery.md))                   | Recursive public-source frontier, reusable integrations, evidence graph, change history and agent maintenance. Separate local index; no production publication authority. |
+| Discovery and private watches           | `intelligence/` ([details](../intelligence/README.md)), `/chat`                                                           | Accountless mixed search with source evidence, plus private saved intentions.                                                                                             |
+| Alerts and email                        | `alerts/`, `searchNotifications/`, `services/mailer.ts`                                                                   | Saved searches and email-only alerts (double opt-in). Mail goes through Resend if `RESEND_API_KEY` is set, otherwise SMTP.                                                |
+| Inbox                                   | `inbox/` ([ops](../operations/buffalo-inbox.md))                                                                          | Forwarded newsletters into the events review queue.                                                                                                                       |
+| Operations                              | `ops/`                                                                                                                    | Refresh runners and lease, data-freshness and deploy-lag checks.                                                                                                          |
+| Vision page                             | `buildSeason/`, `/vision`                                                                                                 | Public "what we're building" pieces with per-piece notify sign-up.                                                                                                        |
+| Public composition                      | `composition/`, `map/`, `app/mcp`                                                                                         | Read projections of public records. Not a canonical store.                                                                                                                |
+| Shared capability contracts             | `packages/module-contracts` and runtime packages                                                                          | Module interfaces. A declared capability doesn't prove a route is wired.                                                                                                  |
 
 ## How data reaches production
 
@@ -41,6 +43,7 @@ Keep these timestamps distinct: `generatedAt`, source observation, query time an
 ## Agent interfaces
 
 See [Public MCP](public-mcp.md).
+
 - **`/mcp`** is the canonical accountless endpoint. On 11/2 it served 22 read tools: jobs, events, organizations, Spaces, cohorts, asks, exhibits, weekly outputs and the vision.
 - **`/api/jobs/mcp` and `/api/events/mcp`** stay as compatible single-domain endpoints.
 - **`/api/mcp`** is the organization-key Discovery service.
@@ -50,6 +53,7 @@ See [Public MCP](public-mcp.md).
 ## Integration points
 
 Coordinate changes to:
+
 - `packages/schema/src/index.ts`
 - the public MCP factory
 - Firebase rules and indexes

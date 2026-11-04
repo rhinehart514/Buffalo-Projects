@@ -1,6 +1,6 @@
 # Operating model
 
-What Jacob has decided, what is still a choice, and the boundaries every change keeps. Last reviewed November 2, 2026. The original decision record is September 21, 2026 ([roadmap reset #43](https://github.com/rhinehart514/Buffalo-Projects/issues/43)). Later decisions are dated below. Strategy notes, research and pricing work stay in the untracked `founder/` folder. They aren't commitments until they're recorded here.
+What Jacob has decided, what is still a choice, and the boundaries every change keeps. Last reviewed November 4, 2026. The original decision record is September 21, 2026 ([roadmap reset #43](https://github.com/rhinehart514/Buffalo-Projects/issues/43)). Later decisions are dated below. Strategy notes, research and pricing work stay in the untracked `founder/` folder. They aren't commitments until they're recorded here.
 
 ## What Buffalo Projects is for
 
@@ -20,6 +20,20 @@ Buffalo Projects helps people in Buffalo and Western New York find opportunities
 - **469 Franklin is independently operated.** Its operator approves equipment, access, safety and participation. Public copy keeps the "independently operated" framing and never says Buffalo Projects owns or runs the space.
 - **Participation is rolling,** with a 12-week arc instead of synchronized batches. A public day should feel like a science fair: inspect real work and talk to its makers (9/21).
 - **The WNY Startup Slack isn't an active community** (9/21; confirmed 10/14 with about 27 posts in 90 days). As of 11/2 Jacob is a workspace admin, and the workspace steward is open to a weekly digest and a question bot. Nothing is built. Slack's API terms bar exporting history and running LLMs over it.
+
+## Discovery direction (November 4, 2026)
+
+Jacob selected a regional discovery engine as the direction for acquisition: discover information-producing systems, connect evidence to real-world entities, observe changes, and use verified discoveries to find further sources. Jobs and events become outputs of shared discovery infrastructure alongside potential future outputs such as programs, procurement, funding and development. The ambition is an operating picture of the WNY economy, with geography established from entity or activity evidence.
+
+This is a direction, not a claim of implemented coverage or approval of a paid offer. Explore broadly rather than preselecting every output category. Keep acquisition methods reusable while domain owners retain validation and publication rules. Source-backed facts, detected differences and hypotheses remain distinct; a grant does not establish hiring, and a failed fetch does not establish closure. Existing free discovery, attribution, opt-outs, privacy and organization-publication boundaries continue to apply.
+
+The proposed first proof is bounded recursive exploration: measure verified source multiplication, reusable access mechanisms, cross-domain discoveries, repeat-run reliability and cost per new actionable opportunity. The suggested 100→500 source/entity and ten-system thresholds are experimental proposals, not promises. Buyer selection, pricing, production changes and execution scope remain separate decisions. The experiment and implementation gaps are recorded in `founder/regional-discovery-direction-2026-11-04.md` (local strategy notes).
+
+## Opportunity to action (November 4, 2026)
+
+Jacob authorized the Opportunity-to-Action drop and its deployment: use regional evidence to help someone create, solve, launch or pursue something, with an actual path into owner-controlled Project work. Opportunities are not limited to existing discovery categories. Public offers must be current and source-backed; a build invitation can propose useful work from verified inputs while demand remains explicitly unproved. Existing organizational-publicity and owner-authority boundaries remain in force.
+
+Count verified opportunities, builders taking meaningful action, created outputs and evidenced real outcomes separately. Generated ideas, starts, downloads, synthetic journeys and unaccepted agent drafts are not adoption or real-world outcomes. Preserve self-reports and operator verification as distinct evidence. This does not authorize new spending, dependencies, outside messages, automatic submissions, new prices or partnerships. See [operations](../runbooks/opportunity-to-action.md).
 
 ## Boundaries that hold for every change
 

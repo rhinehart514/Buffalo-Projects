@@ -1,0 +1,43 @@
+/** Public starting infrastructure, verified with read-only HTTP on 2026-11-04.
+ * Seeds are not a source allowlist: normal acquisition policy applies and the
+ * engine learns its subsequent frontier from observed links. */
+export const WNY_REGION = {
+  id: "wny",
+  name: "Western New York",
+  terms: [
+    "Western New York",
+    "WNY",
+    "Buffalo",
+    "Niagara Falls",
+    "Niagara County",
+    "Erie County",
+    "Chautauqua County",
+    "Cattaraugus County",
+    "Allegany County",
+    "Genesee County",
+    "Orleans County",
+    "Wyoming County",
+    "Batavia",
+    "Jamestown",
+    "Tonawanda",
+    "Cheektowaga",
+    "Lackawanna",
+    "Lockport",
+    "Olean",
+    "Fredonia",
+    "Hamburg",
+    "Amherst",
+    "East Aurora",
+    "Orchard Park",
+    "Williamsville",
+  ],
+  seeds: [
+    "https://data.buffalony.gov/api/catalog/v1?domains=data.buffalony.gov&limit=100",
+    "https://data.ny.gov/api/catalog/v1?domains=data.ny.gov&q=erie&limit=100",
+    "https://www3.erie.gov/",
+    "https://www.ecidany.com/",
+    "https://www.ecidany.com/news",
+    "https://www.buffalo.edu/news.html",
+    "https://www.buffalorising.com/feed/",
+  ],
+};

@@ -203,7 +203,7 @@ function isBlockedHostname(hostname: string): boolean {
  */
 const ALLOWED_PORTS = new Set(["", "80", "443"]);
 
-function isSafeRemoteUrl(url: URL): boolean {
+export function isSafeRemoteUrl(url: URL): boolean {
   if (
     (url.protocol !== "http:" && url.protocol !== "https:") ||
     url.username ||
@@ -245,7 +245,7 @@ function isSafeResolvedAddress(address: string): boolean {
 }
 
 /** Resolve and validate the exact address that the HTTP connection will use. */
-async function resolvePublicAddresses(
+export async function resolvePublicAddresses(
   url: URL,
 ): Promise<ResolvedPublicAddress[] | null> {
   const hostname = normalizedHostname(url);
