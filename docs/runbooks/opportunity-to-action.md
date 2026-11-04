@@ -14,7 +14,7 @@ Active `bp_` keys can obtain an owner-only brief and report authorized research/
 
 ## What is counted
 
-- Verified opportunities: currently source-checked, unexpired published offers and build invitations.
+- Verified opportunities: currently source-checked, unexpired published offers or challenges. Build invitations based on available data remain investigations and are excluded from this count until externally substantiated.
 - Builders activated: distinct eligible owners who record meaningful work; starts and downloads do not count, and agent drafts, test fixtures and operator activity are excluded.
 - Things created: distinct owner-reported artifact links that passed a public reachability check. A reachable URL is not independent proof of authorship or product quality; definitions remain visible on the scoreboard.
 - Real outcomes: outcome receipts explicitly verified by an administrator, with an evidence URL, reviewer note and retained audit receipt. Self-reports remain separate. Verification can be revoked.

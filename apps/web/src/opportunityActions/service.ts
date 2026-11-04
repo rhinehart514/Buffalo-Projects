@@ -598,7 +598,10 @@ export function createOpportunityActionService(
     const [records, verified] = await Promise.all([
       deps.repository.scoreboardRecords(),
       Promise.all(
-        deps.listCatalog().map((opportunity) => deps.verify(opportunity)),
+        deps
+          .listCatalog()
+          .filter((opportunity) => opportunity.origin === "published-offer")
+          .map((opportunity) => deps.verify(opportunity)),
       ),
     ]);
     const eligible = records.filter(
@@ -652,7 +655,7 @@ export function createOpportunityActionService(
       ),
       definitions: {
         verifiedOpportunities:
-          "Current evidence and action availability checked; demand is not implied.",
+          "Currently verified published offers or challenges. Data-based build invitations remain investigations and are excluded until externally substantiated.",
         buildersActivated:
           "Distinct eligible builders explicitly recording work or an artifact; starting or downloading alone does not count.",
         thingsCreated:

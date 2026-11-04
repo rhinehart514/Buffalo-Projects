@@ -94,7 +94,7 @@ let records: Map<
     metricsEligible: boolean;
   }
 >;
-function setup() {
+function setup(overrides: Partial<OpportunityActionDependencies> = {}) {
   const repository: JourneyRepository = {
     get: async (owner, id) => records.get(`${owner}/${id}`) ?? null,
     list: async (owner) =>
@@ -161,6 +161,7 @@ function setup() {
     checkArtifact,
     metricsEligible: async (owner) => owner === "owner",
     now: () => new Date("2026-11-04T00:00:00.000Z"),
+    ...overrides,
   });
   return {
     service,
@@ -175,6 +176,22 @@ beforeEach(() => {
   records = new Map();
 });
 describe("owner-authorized opportunity work", () => {
+  it("counts current published offers without promoting build hypotheses or unavailable offers", async () => {
+    const { service } = setup({
+      listCatalog: () => [
+        { ...opportunity, id: "published", origin: "published-offer" },
+        opportunity,
+        { ...opportunity, id: "unavailable", origin: "published-offer" },
+      ],
+      verify: async (item) => ({
+        status: item.id === "unavailable" ? "unavailable" : "verified",
+        checkedAt: "2026-11-04T00:00:00.000Z",
+        reasons: [],
+        sources: [],
+      }),
+    });
+    expect((await service.getActionScoreboard()).verifiedOpportunities).toBe(1);
+  });
   it("creates a private Project and a private agent draft, retaining a usable artifact without counting activation", async () => {
     const { service, createProject, workEntry } = setup();
     const result = await service.startAction("owner", {
@@ -193,7 +210,7 @@ describe("owner-authorized opportunity work", () => {
       artifact,
     );
     expect(await service.getActionScoreboard()).toMatchObject({
-      verifiedOpportunities: 1,
+      verifiedOpportunities: 0,
       buildersActivated: 0,
       thingsCreated: 0,
       realOutcomes: 0,
