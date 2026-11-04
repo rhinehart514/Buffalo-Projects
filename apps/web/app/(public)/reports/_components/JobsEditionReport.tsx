@@ -78,7 +78,7 @@ const SECTION_IDS = {
 } as const;
 
 function reportTitle(edition: JobsEdition): string {
-  return `Buffalo and WNY jobs snapshot — ${edition.monthLabel}`;
+  return `Buffalo and WNY jobs report: ${edition.monthLabel}`;
 }
 
 /** The newest edition, at the address that always shows the newest one. */
@@ -172,7 +172,7 @@ export function jobsEditionMetadata(
 ): Metadata {
   const title = latest ? latestTitle(edition) : reportTitle(edition);
   const description = metaDescription(
-    `${number(edition.openings)} current openings at ${edition.employerCount} Buffalo and WNY employers, checked at ${edition.sourceCount} sources. Coverage, like-for-like change, sectors, listing age, and published pay, with open CSV.`,
+    `${number(edition.openings)} openings at ${edition.employerCount} Buffalo and WNY employers, read from ${edition.sourceCount} sources: coverage, like-for-like change, sectors and pay, with an open CSV.`,
   );
   return {
     title: { absolute: title },
