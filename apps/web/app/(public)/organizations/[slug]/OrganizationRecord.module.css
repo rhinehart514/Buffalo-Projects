@@ -884,3 +884,9 @@ a.pulseLead:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* The under-construction notice above the record, aligned with its frame. */
+.constructionFrame {
+  width: min(74rem, calc(100% - 2 * var(--bp-layout-gutter)));
+  margin: 1.5rem auto 0;
+}

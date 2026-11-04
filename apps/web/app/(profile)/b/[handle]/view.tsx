@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
+import { UnderConstruction } from "../../../(public)/_components/UnderConstruction";
+
 import {
   formatDisplayName,
   getContactLink,
@@ -247,6 +249,7 @@ export function createBuilderProofPage(
           subject up top. */}
         <div className="relative mx-auto flex max-w-[1180px] flex-col gap-10 px-6 pb-14 pt-6 sm:pb-20 sm:pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
           <div className="flex flex-col gap-10 md:gap-12">
+            <UnderConstruction kind="builder" />
             <nav
               aria-label="Breadcrumb"
               className="-mb-4 flex items-center gap-2 text-sm text-foreground-secondary md:-mb-6"
