@@ -111,20 +111,22 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
   }, [eventId, date]);
 
   useEffect(() => {
-    void loadPublic();
+    void loadPublic().catch(() => undefined);
     return watchSignedIn((user) => {
       setSignedIn(Boolean(user));
       if (user) {
-        void loadMine().then(() => {
-          const query = new URLSearchParams(window.location.search);
-          if (query.has("going")) {
-            const bring = query.get("bring");
-            if (bring) {
-              setProjectRepo((current) => current || bring);
+        void loadMine()
+          .catch(() => undefined)
+          .then(() => {
+            const query = new URLSearchParams(window.location.search);
+            if (query.has("going")) {
+              const bring = query.get("bring");
+              if (bring) {
+                setProjectRepo((current) => current || bring);
+              }
+              setOpen(true);
             }
-            setOpen(true);
-          }
-        });
+          });
       }
     });
   }, [loadPublic, loadMine]);
@@ -159,7 +161,7 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
     }
     setOpen(false);
     setNote("It's on your calendar in Buffalo Projects.");
-    await Promise.all([loadMine(), loadPublic()]);
+    await Promise.all([loadMine(), loadPublic()]).catch(() => undefined);
   };
 
   const remove = async () => {
@@ -175,7 +177,7 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
     setBusy(false);
     setOpen(false);
     setNote(null);
-    await Promise.all([loadMine(), loadPublic()]);
+    await Promise.all([loadMine(), loadPublic()]).catch(() => undefined);
   };
 
   const going = presence?.going ?? 0;
@@ -320,7 +322,9 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
             <button
               type="button"
               disabled={busy}
-              onClick={() => void save()}
+              onClick={() =>
+                void save().catch(() => setNote("That didn’t save. Try again."))
+              }
               className={`${styles["primary"]} flex-1 disabled:opacity-60`}
             >
               {mine ? "Save" : "I'm going"}
@@ -329,7 +333,7 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void remove()}
+                onClick={() => void remove().catch(() => setBusy(false))}
                 className="h-9 rounded-md px-3 text-xs text-foreground-secondary hover:text-foreground focus-blue"
               >
                 Not going

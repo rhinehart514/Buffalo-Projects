@@ -59,7 +59,7 @@ export function YourNights() {
     () =>
       watchSignedIn((user) => {
         if (user) {
-          void load();
+          void load().catch(() => undefined);
         }
       }),
     [],
@@ -153,7 +153,7 @@ export function YourNights() {
           ) : (
             <button
               type="button"
-              onClick={() => void subscribe()}
+              onClick={() => void subscribe().catch(() => undefined)}
               className="text-xs text-foreground-secondary underline hover:text-foreground"
             >
               Subscribe in your calendar
