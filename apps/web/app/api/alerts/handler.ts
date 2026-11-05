@@ -1,5 +1,3 @@
-import { NextResponse } from "next/server";
-
 import {
   ALERT_LAYERS,
   AlertsMutationSchema,
@@ -8,12 +6,15 @@ import {
   type AlertsView,
 } from "@/alerts/contracts";
 import type { AlertsStore } from "@/alerts/store";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 import { describeIntent } from "@/map/publicSearch";
 import type { InterpretedPublicSearch } from "@/map/publicSearchJev";
 
-const headers = { "Cache-Control": "private, no-store" };
+const headers = { "Cache-Control": CACHE_CONTROL.privateNoStore };
 const json = (data: AlertsView | { error: string }, status = 200) =>
-  NextResponse.json(data, { status, headers });
+  jsonResponse(data, { status, headers });
 
 const sameQuery = (left: string, right: string) =>
   left.trim().replace(/\s+/gu, " ").toLowerCase() ===
@@ -77,7 +78,7 @@ export function createAlertsHandlers({
       return limited;
     }
     const parsed = AlertsMutationSchema.safeParse(
-      await request.json().catch(() => null),
+      await readJsonBody(request).catch(() => null),
     );
     if (!parsed.success) {
       return json({ error: "Check the fields and try again." }, 400);

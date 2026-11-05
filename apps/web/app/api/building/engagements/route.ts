@@ -1,9 +1,7 @@
-import {
-  authenticatedBuildRequest,
-  buildJson,
-  readBuildBody,
-} from "@/building/http";
-import { BuildInvalid } from "@/building/store";
+import { authenticatedBuildRequest } from "@/building/http";
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
+import { BuildInvalid } from "@/lib/operationErrors";
 import { builderEngagementCommandSchema } from "@/projectEngagements/contracts";
 import {
   executeBuilderEngagement,

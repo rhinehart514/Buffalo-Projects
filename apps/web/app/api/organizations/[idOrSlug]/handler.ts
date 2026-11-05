@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
-
+import { CACHE_CONTROL as HTTP_CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 import {
   OrganizationCapabilityError,
   type FindOrganizationResult,
@@ -20,9 +20,9 @@ export interface PublicOrganizationHandlerDependencies {
 function errorResponse(
   error: string,
   status: number,
-  cacheControl = "private, no-store",
+  cacheControl = HTTP_CACHE_CONTROL.privateNoStore,
 ): Response {
-  return NextResponse.json(
+  return jsonResponse(
     { error },
     {
       status,
@@ -67,7 +67,7 @@ export function createPublicOrganizationHandler({
         ...result.projection,
         organizationCredits,
       });
-      return NextResponse.json(body, {
+      return jsonResponse(body, {
         headers: {
           "Cache-Control": CACHE_CONTROL,
           "X-Content-Type-Options": "nosniff",

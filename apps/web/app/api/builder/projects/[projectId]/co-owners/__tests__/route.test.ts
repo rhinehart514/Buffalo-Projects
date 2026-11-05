@@ -1,17 +1,21 @@
 // oxlint-disable anti-slop/no-module-mocking -- ownership tests isolate auth, project, and invitation boundaries.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { verifyBuilderSubject, resolveEditableProject, removeCoOwner, loggerError } =
-  vi.hoisted(() => ({
-    verifyBuilderSubject: vi.fn(),
-    resolveEditableProject: vi.fn(),
-    removeCoOwner: vi.fn(),
-    loggerError: vi.fn(),
-  }));
+const {
+  verifyBuilderSubject,
+  resolveEditableProject,
+  removeCoOwner,
+  loggerError,
+} = vi.hoisted(() => ({
+  verifyBuilderSubject: vi.fn(),
+  resolveEditableProject: vi.fn(),
+  removeCoOwner: vi.fn(),
+  loggerError: vi.fn(),
+}));
 
-vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/projects/repository", () => ({
-resolveEditableProject
+  resolveEditableProject,
 }));
 vi.mock("@/services/projectInviteService", () => ({ removeCoOwner }));
 vi.mock("@/utils/logger", () => ({ logger: { error: loggerError } }));

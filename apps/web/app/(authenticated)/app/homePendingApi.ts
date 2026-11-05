@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { ManagedResource } from "@/components/workspace/ManagedResources";
-import { clientRequest } from "@/lib/clientRequest";
+import { clientRequest } from "@/lib/http/clientRequest";
 import {
   briefMatchesResponseSchema,
   type BriefMatch,

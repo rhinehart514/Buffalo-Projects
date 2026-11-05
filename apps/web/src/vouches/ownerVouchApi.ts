@@ -1,7 +1,7 @@
 import { projectsResponseSchema } from "@buffalo/schema";
 import { z } from "zod";
 
-import { authorizedRequest, clientRequest } from "@/lib/clientRequest";
+import { authorizedRequest, clientRequest } from "@/lib/http/clientRequest";
 
 /**
  * The signed-in builder's side of vouches: asking for one, seeing who

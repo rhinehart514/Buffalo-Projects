@@ -1,10 +1,11 @@
 import { nanoid } from "nanoid";
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforce } from "@/lib/rateLimit";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { selectBuilderIdentity } from "@/lib/http/identity";
+import { enforce } from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { resolveEditableProject } from "@/projects/repository";
 import {
   issueVouchToken,
@@ -45,16 +46,16 @@ type VouchTokenResponse =
   | { token: string; url: string; expiresAt: string };
 
 function privateJson(body: VouchTokenResponse, status = 200) {
-  return NextResponse.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
   });
 }
 
 export async function GET(request: Request) {
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);
   }
@@ -67,14 +68,14 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);
   }
 
-  const raw = (await request.json().catch(() => null)) as unknown;
+  const raw = await readJsonBody(request).catch(() => null);
   const parsed = VouchTokenRequest.safeParse(raw);
   if (!parsed.success) {
     return privateJson({ error: "Invalid vouch token request" }, 400);

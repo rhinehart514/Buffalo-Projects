@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import type { ManagedResourceSummary } from "@/services/networkManagementService";
 import { useAuthStore } from "@/stores/authStore";
 

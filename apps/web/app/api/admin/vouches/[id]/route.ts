@@ -1,7 +1,9 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { readJsonBody } from "@/lib/http/body";
+import { jsonResponse } from "@/lib/http/response";
 import { setVouchVisibility } from "@/services/vouchService";
 import { logger } from "@/utils/logger";
 
@@ -16,9 +18,9 @@ export async function PATCH(
 ) {
   const admin = await verifyAdmin(request);
   if (!admin) {
-    return NextResponse.json(
-      {  error: "Unauthorized" },
-      { status: request.headers.has("Authorization") ? 403 : 401 },
+    return jsonResponse(
+      { error: "Unauthorized" },
+      { status: adminRejectionStatus(request, "credential-present") },
     );
   }
 
@@ -26,16 +28,16 @@ export async function PATCH(
 
   let rawBody: unknown;
   try {
-    rawBody = await request.json();
+    rawBody = await readJsonBody(request);
   } catch {
-    return NextResponse.json({  error: "Invalid JSON body" }, { status: 400 });
+    return jsonResponse({ error: "Invalid JSON body" }, { status: 400 });
   }
   const parsed = z.object({ visible: z.boolean() }).strict().safeParse(rawBody);
   if (!parsed.success) {
-      return NextResponse.json(
-        {  error: "Body must include { visible: boolean }" },
-        { status: 400 },
-      );
+    return jsonResponse(
+      { error: "Body must include { visible: boolean }" },
+      { status: 400 },
+    );
   }
 
   try {
@@ -45,21 +47,15 @@ export async function PATCH(
       moderatorId: admin.uid,
     });
     if (!updated) {
-      return NextResponse.json(
-        {  error: "Vouch not found" },
-        { status: 404 },
-      );
+      return jsonResponse({ error: "Vouch not found" }, { status: 404 });
     }
 
-    return NextResponse.json({
+    return jsonResponse({
       ok: true,
       data: { id, visible: parsed.data.visible },
     });
   } catch (err) {
     logger.error("Error updating vouch visibility:", err);
-    return NextResponse.json(
-      {  error: "Failed to update vouch" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to update vouch" }, { status: 500 });
   }
 }

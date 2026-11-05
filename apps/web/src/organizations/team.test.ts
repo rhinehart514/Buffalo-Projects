@@ -8,7 +8,7 @@ import {
   organizationRecordFixture,
 } from "./testFixtures";
 
-import * as rateLimit from "@/lib/rateLimit";
+import * as rateLimit from "@/lib/http/rateLimit";
 import * as emailTransport from "@/services/emailTransport";
 
 const transporter = emailTransport.createSmtpTransport({});

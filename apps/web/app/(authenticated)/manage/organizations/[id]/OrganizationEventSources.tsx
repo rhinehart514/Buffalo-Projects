@@ -15,7 +15,7 @@ import {
   type EventSourceSubmission,
   type EventSourceSubmitCommand,
 } from "@/events/sourceContracts";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 
 interface Props {
   readonly organizationId: string;

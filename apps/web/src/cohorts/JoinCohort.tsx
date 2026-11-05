@@ -8,7 +8,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
-import { clientRequest } from "@/lib/clientRequest";
+import { clientRequest } from "@/lib/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 export function JoinCohort({

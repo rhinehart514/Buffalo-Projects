@@ -11,7 +11,7 @@ vi.mock("@/services/firebaseAdmin", () => ({
   adminDb: { collection: collectionMock },
 }));
 
-import { verifyApiKey } from "../apiKeyAuth";
+import { verifyApiKey } from "@/lib/http/apiKeyAuth";
 
 const apiKey = "bp_test-key";
 
@@ -37,7 +37,11 @@ describe("verifyApiKey", () => {
   });
 
   it("returns the matching active builder identity", async () => {
-    matchingBuilder({ email: "builder@example.com", status: "active", apiKeyExpiresAt: new Date(Date.now() + 60_000).toISOString() });
+    matchingBuilder({
+      email: "builder@example.com",
+      status: "active",
+      apiKeyExpiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
 
     await expect(verifyApiKey(request())).resolves.toEqual({
       uid: "builder-1",

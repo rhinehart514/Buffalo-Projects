@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
-
-import type { FileExtractionInput } from "@/services/artifacts/extraction";
+import { readJsonBody } from "@/lib/http/body";
+import { jsonResponse } from "@/lib/http/response";
 import type { ParsedArtifact } from "@/services/artifacts/contract";
+import type { FileExtractionInput } from "@/services/artifacts/extraction";
 import { GeminiError } from "@/services/geminiClient";
 import { logger } from "@/utils/logger";
 
@@ -42,11 +42,11 @@ export function createArtifactExtractHandler(
   return async function POST(request: Request): Promise<Response> {
     const subject = await dependencies.authenticate(request);
     if (!subject) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return jsonResponse({ error: "Unauthorized" }, { status: 401 });
     }
 
     if (!dependencies.isConfigured()) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error:
             "File extraction is not available right now. Paste a link or describe your work instead.",
@@ -66,9 +66,9 @@ export function createArtifactExtractHandler(
 
     let body: unknown;
     try {
-      body = await request.json();
+      body = await readJsonBody(request);
     } catch {
-      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+      return jsonResponse({ error: "Invalid JSON body" }, { status: 400 });
     }
 
     const obj = (body ?? {}) as Record<string, unknown>;
@@ -82,13 +82,13 @@ export function createArtifactExtractHandler(
     const multi = obj["multi"] === true;
 
     if (!data) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Missing required field: data (base64 string)" },
         { status: 400 },
       );
     }
     if (!dependencies.isExtractableMimeType(mimeType)) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: `Unsupported file type${mimeType ? ` (${mimeType})` : ""}. Upload a PDF, image, or text file.`,
           code: "UNSUPPORTED_TYPE",
@@ -97,7 +97,7 @@ export function createArtifactExtractHandler(
       );
     }
     if (data.length > MAX_BASE64_LENGTH) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "File is too large. Keep it under 3 MB.", code: "TOO_LARGE" },
         { status: 413 },
       );
@@ -118,22 +118,22 @@ export function createArtifactExtractHandler(
             mimeType,
             filename,
           });
-          return NextResponse.json({ artifacts: [artifact] });
+          return jsonResponse({ artifacts: [artifact] });
         }
-        return NextResponse.json({ artifacts });
+        return jsonResponse({ artifacts });
       }
       const artifact = await dependencies.extractOne({
         data,
         mimeType,
         filename,
       });
-      return NextResponse.json({ artifact });
+      return jsonResponse({ artifact });
     } catch (err) {
       logger.error("Artifact extraction failed:", err);
       // Upstream rate limit (Gemini RPM) → tell the user to retry, don't imply
       // their file is bad.
       if (err instanceof GeminiError && err.status === 429) {
-        return NextResponse.json(
+        return jsonResponse(
           {
             error:
               "Reading a lot of files right now. Wait a few seconds and try again.",
@@ -142,7 +142,7 @@ export function createArtifactExtractHandler(
           { status: 429, headers: { "Retry-After": "10" } },
         );
       }
-      return NextResponse.json(
+      return jsonResponse(
         {
           error:
             "Couldn't read that file. Try another file, paste a link, or describe your work.",

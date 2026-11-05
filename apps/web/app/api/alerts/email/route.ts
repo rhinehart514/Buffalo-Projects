@@ -7,12 +7,16 @@ import {
   canSignAlertLinks,
   emailSubscriberId,
 } from "@/alerts/unsubscribeToken";
-import { isTrustedReportOrigin } from "@/jobs/reports/http";
-import { enforce, GLOBAL_RATE_LIMIT_KEY, ipIdentifier } from "@/lib/rateLimit";
+import { isTrustedSiteOrigin as isTrustedReportOrigin } from "@/lib/http/origin";
+import {
+  enforce,
+  GLOBAL_RATE_LIMIT_KEY,
+  ipIdentifier,
+} from "@/lib/http/rateLimit";
 import { buildLocalSearchIntent } from "@/map/publicSearch";
 import { adminDb } from "@/services/firebaseAdmin";
-import { configuredMailer } from "@/services/mailer";
 import { mailProvider } from "@/services/mailConfig";
+import { configuredMailer } from "@/services/mailer";
 import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";

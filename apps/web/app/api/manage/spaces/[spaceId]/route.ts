@@ -1,7 +1,6 @@
 import {
   actorForSubject,
   authoredSpacePatch,
-  authenticatedSubject,
   authorizedSpaceOperator,
   authorizedSpace,
   errorBody,
@@ -13,6 +12,8 @@ import {
 } from "../_lib";
 
 import { resolveEvidenceBackedSpacePlace } from "@/composition/publicSpaces";
+import { readJsonBody } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";
 import { updateSpace } from "@/spaces/capabilities";
 import { assessSpacePublication } from "@/spaces/policy";
 import { createSpaceRepository } from "@/spaces/repository";
@@ -77,7 +78,7 @@ export async function PATCH(request: Request, { params }: Params) {
     return privateJson({ error: "Unauthorized" }, 401);
   }
 
-  const raw: unknown = await request.json().catch(() => null);
+  const raw: unknown = await readJsonBody(request).catch(() => null);
   const parsed = spaceUpdateCommandSchema.safeParse(raw);
   if (!parsed.success) {
     return privateJson({ error: "Invalid Space update" }, 400);

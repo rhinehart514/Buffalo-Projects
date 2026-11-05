@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { RateLimitOutcome } from "../rateLimit";
+import type { RateLimitOutcome } from "@/lib/http/rateLimit";
 
 const { documents, adminDb } = vi.hoisted(() => {
   const documents = new Map<string, { requests: number[]; expiresAt: Date }>();
@@ -30,7 +30,7 @@ const { documents, adminDb } = vi.hoisted(() => {
 });
 
 vi.mock("@/services/firebaseAdmin", () => ({ adminDb }));
-import { checkFirestoreRateLimit } from "../firestoreRateLimit";
+import { checkFirestoreRateLimit } from "@/lib/http/firestoreRateLimit";
 
 describe("Firestore public request budget", () => {
   beforeEach(() => {

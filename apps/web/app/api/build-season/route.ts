@@ -7,7 +7,7 @@ import {
   buildSeasonEmailKey,
   createBuildSeasonUnsubscribeToken,
 } from "@/buildSeason/links";
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
 import { configuredMailer } from "@/services/mailer";
 import { getSiteUrl } from "@/utils/env";

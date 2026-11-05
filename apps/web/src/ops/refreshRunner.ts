@@ -12,7 +12,7 @@
  * - A Firestore lease with an expiry stops overlapping runs, and a recent
  *   successful run stops a second push the same morning.
  */
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash } from "node:crypto";
 
 export type RefreshRunner = "mac" | "sandbox";
 
@@ -309,27 +309,6 @@ function refreshTestFailureText(record: RefreshRunRecord): string {
 
 export function hashCallbackToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
-}
-
-/** Constant-time comparison of two strings of possibly different length. */
-export function safeEqual(expected: string, supplied: string): boolean {
-  const a = Buffer.from(expected);
-  const b = Buffer.from(supplied);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-/** Vercel Cron sends `Authorization: Bearer $CRON_SECRET`. */
-export function cronAuthorized(
-  request: Request,
-  secret: string | undefined = process.env["CRON_SECRET"],
-): boolean {
-  if (!secret) {
-    return false;
-  }
-  return safeEqual(
-    `Bearer ${secret}`,
-    request.headers.get("Authorization") ?? "",
-  );
 }
 
 export function adminEmails(

@@ -19,7 +19,7 @@ import {
   ORGANIZATION_SECTIONS as sections,
   useOrganizationNavigation,
 } from "@/components/workspace/OrganizationNavigation";
-import { ClientRequestError } from "@/lib/clientRequest";
+import { ClientRequestError } from "@/lib/http/clientRequest";
 import type {
   OrganizationRecordV1,
   OrganizationPublicProjectionV1,

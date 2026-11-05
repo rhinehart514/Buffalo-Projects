@@ -5,7 +5,7 @@ import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.share
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { forgetCohortMembership } from "@/components/public/cohort/useCohortMembership";
-import * as tokens from "@/lib/getIdToken";
+import * as tokens from "@/lib/http/getIdToken";
 
 import { MapNavigation } from "./MapNavigation";
 

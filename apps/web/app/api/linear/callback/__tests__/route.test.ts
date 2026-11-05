@@ -17,7 +17,7 @@ import {
   createLinearCallbackHandler,
   type LinearCallbackDependencies,
 } from "../handler";
-import { OAUTH_STATE_COOKIE, signOAuthState } from "@/lib/oauthState";
+import { OAUTH_STATE_COOKIE, signOAuthState } from "@/lib/http/oauthState";
 import {
   exchangeLinearCode,
   fetchLinearViewer,

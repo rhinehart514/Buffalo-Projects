@@ -1,10 +1,12 @@
 // @vitest-environment node
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as rateLimit from "@/middleware/rateLimit";
+import * as rateLimit from "@/lib/http/requestRateLimit";
 import * as production from "@/weeklyProduction/service";
 
-const limit = vi.spyOn(rateLimit, "enforceApiRateLimit").mockResolvedValue({ allowed: true });
+const limit = vi
+  .spyOn(rateLimit, "enforceApiRateLimit")
+  .mockResolvedValue({ allowed: true });
 const get = vi.spyOn(production, "getPublicOutput").mockResolvedValue(null);
 const list = vi
   .spyOn(production, "listPublicOutputs")
@@ -26,7 +28,9 @@ describe("/api/public/production", () => {
 
   it("rejects malformed identifiers and cursors", async () => {
     expect((await GET(new Request(`${url}?id=bad%20id`))).status).toBe(400);
-    expect((await GET(new Request(`${url}?cursor=bad%20cursor`))).status).toBe(400);
+    expect((await GET(new Request(`${url}?cursor=bad%20cursor`))).status).toBe(
+      400,
+    );
     expect(list).not.toHaveBeenCalled();
   });
 

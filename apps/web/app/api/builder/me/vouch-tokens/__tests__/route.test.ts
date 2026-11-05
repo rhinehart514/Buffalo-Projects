@@ -35,15 +35,15 @@ const {
 
 const { mockEnforce } = vi.hoisted(() => ({ mockEnforce: vi.fn() }));
 
-vi.mock("@/lib/rateLimit", () => ({ enforce: mockEnforce }));
+vi.mock("@/lib/http/rateLimit", () => ({ enforce: mockEnforce }));
 
 vi.mock("nanoid", () => ({ nanoid: vi.fn(() => "vouch-token") }));
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyBuilderSubject: mockAuth,
 }));
 
-vi.mock("@/lib/apiKeyAuth", () => ({
+vi.mock("@/lib/http/apiKeyAuth", () => ({
   verifyApiKey: mockApiKey,
 }));
 
@@ -59,7 +59,7 @@ vi.mock("@/services/firebaseAdmin", () => ({
 }));
 
 vi.mock("@/projects/repository", () => ({
-resolveEditableProject: mockResolveEditableProject
+  resolveEditableProject: mockResolveEditableProject,
 }));
 
 vi.mock("@/utils/env", () => ({

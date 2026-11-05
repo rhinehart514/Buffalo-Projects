@@ -4,9 +4,10 @@ import { z } from "zod";
 
 import { intelligenceEnabled } from "./runtime";
 
-import { authenticatedBuildRequest, buildJson } from "@/building/http";
-import { BuildInvalid } from "@/building/store";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { authenticatedBuildRequest } from "@/building/http";
+import { buildJson } from "@/lib/http/response";
+import { BuildInvalid } from "@/lib/operationErrors";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 
 export function unavailable(): Response | null {
   return intelligenceEnabled()

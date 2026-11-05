@@ -1,5 +1,6 @@
-import { authenticatedSubject, currentSpaceGrants, errorBody, privateJson } from "./_lib";
+import { currentSpaceGrants, errorBody, privateJson } from "./_lib";
 
+import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";
 import { authorizeSpaceOperation } from "@/spaces/policy";
 import { createSpaceRepository } from "@/spaces/repository";
 
@@ -20,7 +21,11 @@ export async function GET(request: Request) {
     const spaces = (
       await Promise.all(
         records.map(async (record) => {
-          const grants = await currentSpaceGrants(record, subject, await repository.listGrants(record.id));
+          const grants = await currentSpaceGrants(
+            record,
+            subject,
+            await repository.listGrants(record.id),
+          );
           const decision = authorizeSpaceOperation({
             record,
             grants,

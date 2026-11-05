@@ -51,7 +51,7 @@ function makeMocks(config: typeof disabledConfig) {
 async function importWithConfig(config: typeof disabledConfig) {
   vi.resetModules();
   makeMocks(config);
-  const mod = await import("../rateLimit");
+  const mod = await import("@/lib/http/requestRateLimit");
   return mod.enforceApiRateLimit;
 }
 

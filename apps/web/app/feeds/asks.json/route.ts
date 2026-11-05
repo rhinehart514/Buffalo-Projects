@@ -1,6 +1,6 @@
 import { recordIdSchema } from "@/building/contracts";
-import { buildJson } from "@/building/http";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { buildJson } from "@/lib/http/response";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { askJsonFeed } from "@/projectAsks/core";
 import { listPublicAsks } from "@/projectAsks/service";
 

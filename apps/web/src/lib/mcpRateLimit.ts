@@ -1,4 +1,4 @@
-import { enforce, ipIdentifier } from "./rateLimit";
+import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 
 export interface McpRateLimitResult {
   readonly allowed: boolean;

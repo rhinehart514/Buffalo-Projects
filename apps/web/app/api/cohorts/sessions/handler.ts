@@ -1,12 +1,12 @@
-import { NextResponse } from "next/server";
-
 import type { PublishedEventRead } from "@/composition/publicReads";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 
 export async function handlePublicCohortSessions(
   list: () => Promise<readonly PublishedEventRead[]>,
 ): Promise<Response> {
   try {
-    return NextResponse.json(
+    return jsonResponse(
       { data: await list() },
       {
         // Published sessions only; a short CDN window bounds unpublish delay.
@@ -17,9 +17,12 @@ export async function handlePublicCohortSessions(
       },
     );
   } catch {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Sessions are unavailable" },
-      { status: 503, headers: { "Cache-Control": "private, no-store" } },
+      {
+        status: 503,
+        headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
+      },
     );
   }
 }

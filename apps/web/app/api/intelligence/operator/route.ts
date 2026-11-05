@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { buildJson, readBuildBody } from "@/building/http";
 import { POLICY_VERSION, QUESTION_VERSION } from "@/intelligence/contracts";
 import { privateIntelligenceRequest } from "@/intelligence/http";
 import {
@@ -10,7 +9,9 @@ import {
 import { JEV_MODEL } from "@/intelligence/providers/jev";
 import { runDueWatches } from "@/intelligence/runtime";
 import { createPublicCorpusReader } from "@/intelligence/sources";
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
 import { isJevConfigured } from "@/services/jev";
 
 export const dynamic = "force-dynamic";

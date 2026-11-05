@@ -1,15 +1,25 @@
 import { NextResponse } from "next/server";
 import { z, ZodError } from "zod";
 
+import type {
+  AITool,
+  Availability,
+  BuilderDiscoverySettings,
+  BuilderMode,
+  DiscoveryOrgType,
+  Track,
+} from "@/domain/builderContract";
 import type { BuilderPrivacy } from "@/domain/builderPrivacy";
 import {
   BuilderUrlValidationError,
   normalizeBuilderUrlPatch,
   normalizeBuilderWebUrl,
 } from "@/domain/builderUrlSafety";
-import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { suggestHandle } from "@/lib/handle";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { readJsonBody } from "@/lib/http/body";
+import { selectBuilderIdentity } from "@/lib/http/identity";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
 import {
   BuilderIdentityError,
   changeBuilderHandle,
@@ -27,7 +37,6 @@ import {
   validateProjectCreateInput,
 } from "@/services/projectService";
 import { createManualWorkEntry } from "@/services/workEntryService";
-import type { AITool, Availability, BuilderDiscoverySettings, BuilderMode, DiscoveryOrgType, Track } from "@/domain/builderContract";
 import { logger } from "@/utils/logger";
 
 const AVAILABILITY_VALUES: readonly Availability[] = [
@@ -147,7 +156,7 @@ function sanitizeDiscoverySettings(
   existing?: BuilderDiscoverySettings,
 ): BuilderDiscoverySettings | NextResponse {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "discovery must be an object" },
       { status: 400 },
     );
@@ -166,7 +175,7 @@ function sanitizeDiscoverySettings(
   let enabled = base.enabled;
   if ("enabled" in input) {
     if (typeof input["enabled"] !== "boolean") {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "discovery.enabled must be a boolean" },
         { status: 400 },
       );
@@ -177,7 +186,7 @@ function sanitizeDiscoverySettings(
   let allowedOrgTypes = base.allowedOrgTypes;
   if ("allowedOrgTypes" in input) {
     if (!Array.isArray(input["allowedOrgTypes"])) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "discovery.allowedOrgTypes must be an array" },
         { status: 400 },
       );
@@ -200,7 +209,7 @@ function sanitizeDiscoverySettings(
       typeof input["searchableFields"] !== "object" ||
       Array.isArray(input["searchableFields"])
     ) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "discovery.searchableFields must be an object" },
         { status: 400 },
       );
@@ -210,7 +219,7 @@ function sanitizeDiscoverySettings(
     for (const field of DISCOVERY_SEARCHABLE_FIELDS) {
       if (field in rawFields) {
         if (typeof rawFields[field] !== "boolean") {
-          return NextResponse.json(
+          return jsonResponse(
             { error: `discovery.searchableFields.${field} must be a boolean` },
             { status: 400 },
           );
@@ -291,43 +300,36 @@ async function createFirstWorkEntryFromArtifact(args: {
 }
 
 export async function GET(request: Request) {
-  const decoded =
-    (await verifyBuilderSubject(request)) ?? (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key");
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const builder = await getBuilder(decoded.uid);
     if (!builder) {
-      return NextResponse.json({ builder: null });
+      return jsonResponse({ builder: null });
     }
-    return NextResponse.json({
+    return jsonResponse({
       builder: toClientSafeBuilder(builder),
     });
   } catch (err) {
     logger.error("Error fetching builder:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch builder" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to fetch builder" }, { status: 500 });
   }
 }
 
 export async function POST(request: Request) {
   const decoded = await verifyBuilderSubject(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   const parsed = builderCreateBodySchema.safeParse(
-    await request.json().catch(() => null),
+    await readJsonBody(request).catch(() => null),
   );
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Invalid builder data" },
-      { status: 400 },
-    );
+    return jsonResponse({ error: "Invalid builder data" }, { status: 400 });
   }
 
   try {
@@ -337,13 +339,13 @@ export async function POST(request: Request) {
     // Fail closed so an old client cannot silently turn source-owned work into
     // a Project and WorkEntry owned by the requesting account.
     if (body.ownershipIntent === "contributed") {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Contributed-work onboarding is no longer available" },
         { status: 410 },
       );
     }
     if (body.ownershipIntent && body.ownershipIntent !== "owned") {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "ownershipIntent must be owned" },
         { status: 400 },
       );
@@ -358,25 +360,22 @@ export async function POST(request: Request) {
       (body.projectTitle && body.projectTitle.length > MAX_LEN) ||
       (body.projectDescription && body.projectDescription.length > 2000)
     ) {
-      return NextResponse.json({ error: "Field too long" }, { status: 400 });
+      return jsonResponse({ error: "Field too long" }, { status: 400 });
     }
 
     if (body.name && body.name.trim().length > MAX_NAME_LENGTH) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: `name must be ${MAX_NAME_LENGTH} characters or fewer` },
         { status: 400 },
       );
     }
     const createTags = parseTags(body.tags ?? []);
     if (!createTags.ok) {
-      return NextResponse.json({ error: createTags.error }, { status: 400 });
+      return jsonResponse({ error: createTags.error }, { status: 400 });
     }
     const createSeekingTypes = parseSeekingTypes(body.seekingTypes ?? []);
     if (!createSeekingTypes.ok) {
-      return NextResponse.json(
-        { error: createSeekingTypes.error },
-        { status: 400 },
-      );
+      return jsonResponse({ error: createSeekingTypes.error }, { status: 400 });
     }
 
     const track: Track = body.track === "operator" ? "operator" : "builder";
@@ -434,7 +433,7 @@ export async function POST(request: Request) {
       const existingHandle = existing.handle?.trim() || undefined;
       const effectiveHandle = requestedHandle ?? existingHandle;
       if (!effectiveHandle) {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "handle is required to finish this account" },
           { status: 400 },
         );
@@ -478,7 +477,7 @@ export async function POST(request: Request) {
         await patchBuilder(decoded.uid, updates);
       }
 
-      return NextResponse.json({
+      return jsonResponse({
         builder: toClientSafeBuilder({
           ...existing,
           ...updates,
@@ -490,7 +489,7 @@ export async function POST(request: Request) {
     }
 
     if (!body.name?.trim() && !requestedHandle && !artifactTitle) {
-      return NextResponse.json({ error: "name is required" }, { status: 400 });
+      return jsonResponse({ error: "name is required" }, { status: 400 });
     }
 
     const fallbackName =
@@ -533,7 +532,7 @@ export async function POST(request: Request) {
     // creates each selected project itself (one default via this same POST with
     // an artifact, the rest via /api/builder/projects).
     if (body.skipDefaultProject) {
-      return NextResponse.json(
+      return jsonResponse(
         { builder: toClientSafeBuilder(builder) },
         { status: 201 },
       );
@@ -552,16 +551,16 @@ export async function POST(request: Request) {
     });
     await patchBuilder(decoded.uid, { defaultProjectId: defaultProject.id });
 
-    return NextResponse.json(
+    return jsonResponse(
       { builder: toClientSafeBuilder(builder), defaultProject, firstWorkEntry },
       { status: 201 },
     );
   } catch (err) {
     if (err instanceof BuilderUrlValidationError) {
-      return NextResponse.json({ error: err.message }, { status: 400 });
+      return jsonResponse({ error: err.message }, { status: 400 });
     }
     if (err instanceof ZodError) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: "Invalid project data",
           issues: err.issues.map((issue) => ({
@@ -579,10 +578,10 @@ export async function POST(request: Request) {
           : err.code === "BUILDER_EXISTS"
             ? 409
             : 400;
-      return NextResponse.json({ error: err.message }, { status });
+      return jsonResponse({ error: err.message }, { status });
     }
     logger.error("Error creating builder:", err);
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Failed to create builder profile" },
       { status: 500 },
     );
@@ -607,23 +606,20 @@ const ALLOWED_STRING_FIELDS = [
 export async function PUT(request: Request) {
   const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const parsed = z
       .record(z.string(), z.unknown())
-      .safeParse(await request.json().catch(() => null));
+      .safeParse(await readJsonBody(request).catch(() => null));
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Invalid builder data" },
-        { status: 400 },
-      );
+      return jsonResponse({ error: "Invalid builder data" }, { status: 400 });
     }
     const body = parsed.data;
     const existing = await getBuilder(decoded.uid);
     if (!existing) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Builder profile not found" },
         { status: 404 },
       );
@@ -639,20 +635,20 @@ export async function PUT(request: Request) {
         const val = body[field];
         if (val !== undefined && val !== null) {
           if (typeof val !== "string") {
-            return NextResponse.json(
+            return jsonResponse(
               { error: `${field} must be a string` },
               { status: 400 },
             );
           }
           const trimmed = val.trim();
           if (field === "name" && trimmed.length > MAX_NAME_LENGTH) {
-            return NextResponse.json(
+            return jsonResponse(
               { error: `name must be ${MAX_NAME_LENGTH} characters or fewer` },
               { status: 400 },
             );
           }
           if (trimmed.length > 500) {
-            return NextResponse.json(
+            return jsonResponse(
               { error: `${field} must be under 500 characters` },
               { status: 400 },
             );
@@ -671,14 +667,14 @@ export async function PUT(request: Request) {
     // canonically stored as `schoolName`; `school` is the BuffaloSchool enum.
     if ("school" in body && body["school"] !== undefined) {
       if (typeof body["school"] !== "string") {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "school must be a string" },
           { status: 400 },
         );
       }
       const schoolName = body["school"].trim();
       if (schoolName.length > 500) {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "school must be under 500 characters" },
           { status: 400 },
         );
@@ -689,7 +685,7 @@ export async function PUT(request: Request) {
     // ── Handle ──────────────────────────────────────────────────────
     if ("handle" in body && body["handle"] !== undefined) {
       if (typeof body["handle"] !== "string") {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "handle must be a string" },
           { status: 400 },
         );
@@ -707,14 +703,14 @@ export async function PUT(request: Request) {
     // ── Tags (string array, max 10) ─────────────────────────────────
     if ("tags" in body) {
       if (!Array.isArray(body["tags"])) {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "tags must be an array" },
           { status: 400 },
         );
       }
       const tags = parseTags(body["tags"] as unknown[]);
       if (!tags.ok) {
-        return NextResponse.json({ error: tags.error }, { status: 400 });
+        return jsonResponse({ error: tags.error }, { status: 400 });
       }
       updates["tags"] = tags.values;
     }
@@ -722,17 +718,14 @@ export async function PUT(request: Request) {
     // ── Seeking types (string array, max 7) ─────────────────────────
     if ("seekingTypes" in body) {
       if (!Array.isArray(body["seekingTypes"])) {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "seekingTypes must be an array" },
           { status: 400 },
         );
       }
       const seekingTypes = parseSeekingTypes(body["seekingTypes"] as unknown[]);
       if (!seekingTypes.ok) {
-        return NextResponse.json(
-          { error: seekingTypes.error },
-          { status: 400 },
-        );
+        return jsonResponse({ error: seekingTypes.error }, { status: 400 });
       }
       updates["seekingTypes"] = seekingTypes.values;
     }
@@ -744,7 +737,7 @@ export async function PUT(request: Request) {
         typeof body["socialLinks"] !== "object" ||
         Array.isArray(body["socialLinks"])
       ) {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "socialLinks must be an object" },
           { status: 400 },
         );
@@ -755,7 +748,7 @@ export async function PUT(request: Request) {
         (key) => !allowed.includes(key as (typeof allowed)[number]),
       );
       if (unsupportedKeys.length > 0) {
-        return NextResponse.json(
+        return jsonResponse(
           {
             error: `Unsupported socialLinks fields: ${unsupportedKeys.join(", ")}`,
           },
@@ -780,14 +773,14 @@ export async function PUT(request: Request) {
       } else if ("profilePublic" in body) {
         // Legacy boolean support - convert to privacy field
         if (typeof body["profilePublic"] !== "boolean") {
-          return NextResponse.json(
+          return jsonResponse(
             { error: "profilePublic must be a boolean" },
             { status: 400 },
           );
         }
         requestedPrivacy = body["profilePublic"] ? "public" : "private";
       } else {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "privacy must be one of: private, link, public" },
           { status: 400 },
         );
@@ -801,7 +794,7 @@ export async function PUT(request: Request) {
         typeof body["theme"] !== "string" ||
         !validThemes.includes(body["theme"] as (typeof validThemes)[number])
       ) {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "theme must be one of: midnight, graphite, lake, indigo" },
           { status: 400 },
         );
@@ -819,7 +812,7 @@ export async function PUT(request: Request) {
       if (v === null || v === undefined) {
         // skip
       } else if (typeof v !== "number" || v < 2020 || v > 2040) {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "gradYear must be a number between 2020 and 2040" },
           { status: 400 },
         );
@@ -830,7 +823,7 @@ export async function PUT(request: Request) {
 
     if ("targetRoles" in body) {
       if (!Array.isArray(body["targetRoles"])) {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "targetRoles must be an array" },
           { status: 400 },
         );
@@ -844,7 +837,7 @@ export async function PUT(request: Request) {
 
     if ("aiTools" in body) {
       if (!Array.isArray(body["aiTools"])) {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "aiTools must be an array" },
           { status: 400 },
         );
@@ -863,16 +856,13 @@ export async function PUT(request: Request) {
         typeof v !== "string" ||
         !AVAILABILITY_VALUES.includes(v as Availability)
       ) {
-        return NextResponse.json(
-          { error: "availability invalid" },
-          { status: 400 },
-        );
+        return jsonResponse({ error: "availability invalid" }, { status: 400 });
       }
       updates["availability"] = v as Availability;
     }
 
     if ("githubSyncRepos" in body || "githubAutoLog" in body) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Automatic GitHub sync settings are no longer available" },
         { status: 410 },
       );
@@ -881,7 +871,7 @@ export async function PUT(request: Request) {
     // ── Open-to flags (hiring, collaboration, mentoring, feedback) ──
     if ("openTo" in body) {
       if (!Array.isArray(body["openTo"])) {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "openTo must be an array" },
           { status: 400 },
         );
@@ -900,7 +890,7 @@ export async function PUT(request: Request) {
     // ── Privacy toggles (directory / log visibility) ────────────────
     if ("showInDirectory" in body) {
       if (typeof body["showInDirectory"] !== "boolean") {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "showInDirectory must be a boolean" },
           { status: 400 },
         );
@@ -910,7 +900,7 @@ export async function PUT(request: Request) {
 
     if ("logVisible" in body) {
       if (typeof body["logVisible"] !== "boolean") {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "logVisible must be a boolean" },
           { status: 400 },
         );
@@ -937,7 +927,7 @@ export async function PUT(request: Request) {
       identityTransitionCount > 1 ||
       (identityTransitionCount === 1 && Object.keys(updates).length > 0)
     ) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error:
             "Handle and privacy transitions must be submitted separately from other profile changes",
@@ -951,7 +941,7 @@ export async function PUT(request: Request) {
       requestedHandle === undefined &&
       requestedPrivacy === undefined
     ) {
-      return NextResponse.json({ builder: toClientSafeBuilder(existing) });
+      return jsonResponse({ builder: toClientSafeBuilder(existing) });
     }
 
     if (Object.keys(updates).length > 0) {
@@ -962,12 +952,12 @@ export async function PUT(request: Request) {
       await changeBuilderPrivacy(decoded.uid, requestedPrivacy);
     }
     const updated = await getBuilder(decoded.uid);
-    return NextResponse.json({
+    return jsonResponse({
       builder: updated ? toClientSafeBuilder(updated) : null,
     });
   } catch (err) {
     if (err instanceof BuilderUrlValidationError) {
-      return NextResponse.json({ error: err.message }, { status: 400 });
+      return jsonResponse({ error: err.message }, { status: 400 });
     }
     if (err instanceof BuilderIdentityError) {
       const status =
@@ -978,10 +968,10 @@ export async function PUT(request: Request) {
             : err.code === "HANDLE_RATE_LIMITED"
               ? 429
               : 400;
-      return NextResponse.json({ error: err.message }, { status });
+      return jsonResponse({ error: err.message }, { status });
     }
     logger.error("Error updating builder:", err);
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Failed to update builder profile" },
       { status: 500 },
     );

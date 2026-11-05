@@ -16,7 +16,7 @@ const {
   verificationSpy: vi.fn().mockResolvedValue({ sent: true }),
 }));
 
-vi.mock("@/lib/rateLimit", () => ({
+vi.mock("@/lib/http/rateLimit", () => ({
   enforce: enforceSpy,
   ipIdentifier: () => "ip:test",
 }));
@@ -144,7 +144,10 @@ describe("POST /api/cohort-interest", () => {
   });
 
   it("reports email delivery failure so the submitter can retry", async () => {
-    verificationSpy.mockResolvedValueOnce({ sent: false, error: "smtp_unavailable" });
+    verificationSpy.mockResolvedValueOnce({
+      sent: false,
+      error: "smtp_unavailable",
+    });
     const input = { email: "builder@example.com", communicationConsent: true };
     const failed = await POST(request(input));
     expect(failed.status).toBe(503);
@@ -179,7 +182,10 @@ describe("POST /api/cohort-interest", () => {
       },
       "open_cohorts_landing",
     );
-    expect(verificationSpy).toHaveBeenCalledWith({ id: "ci_opaque", email: "builder@example.com" });
+    expect(verificationSpy).toHaveBeenCalledWith({
+      id: "ci_opaque",
+      email: "builder@example.com",
+    });
     expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 
@@ -424,7 +430,9 @@ describe("POST /api/cohort-interest", () => {
     );
 
     expect(response.status).toBe(503);
-    await expect(response.json()).resolves.toEqual({ error: "Could not send confirmation email" });
+    await expect(response.json()).resolves.toEqual({
+      error: "Could not send confirmation email",
+    });
     expect(verificationSpy).toHaveBeenCalled();
   });
 });

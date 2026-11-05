@@ -17,7 +17,7 @@ import { signatureHeaders, verifySignature } from "./signature";
 import type { InboxStore } from "./store";
 
 import type { EventSourceRecord } from "@/events/schema";
-import { noStoreJson } from "@/lib/noStoreJson";
+import { noStoreJson } from "@/lib/http/noStoreJson";
 import type { OrganizationRecordV1 } from "@/organizations/contracts";
 import type { JevRunner } from "@/services/jev";
 

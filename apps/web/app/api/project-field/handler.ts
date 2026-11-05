@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { readTextWithinLimit } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 import type { BuffaloNowProjection } from "@/queries/buffaloNow";
 import { compileProjectBrief } from "@/queries/projectBrief";
 import {
@@ -62,7 +64,7 @@ function withDeadline(run: JevRunner, signal: AbortSignal): JevRunner {
 }
 
 const PRIVATE_RESPONSE_HEADERS = {
-  "Cache-Control": "private, no-store",
+  "Cache-Control": CACHE_CONTROL.privateNoStore,
   Pragma: "no-cache",
   "X-Content-Type-Options": "nosniff",
 } as const;
@@ -79,7 +81,7 @@ function errorResponse(
   code: string,
   message: string,
 ): Response {
-  return NextResponse.json(
+  return jsonResponse(
     { error: { code, message } },
     { status, headers: PRIVATE_RESPONSE_HEADERS },
   );
@@ -98,40 +100,6 @@ function emptyProjectField(
     changes: [],
     interpretation: { matches: [], meaningfulChanges: [], moves: [] },
   });
-}
-
-async function readBoundedBody(request: Request): Promise<string | null> {
-  if (!request.body) {
-    return "";
-  }
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let receivedBytes = 0;
-
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) {
-      break;
-    }
-    receivedBytes += value.byteLength;
-    if (receivedBytes > MAX_BODY_BYTES) {
-      try {
-        await reader.cancel();
-      } catch {
-        // The request has already been rejected; cancellation is best effort.
-      }
-      return null;
-    }
-    chunks.push(value);
-  }
-
-  const body = new Uint8Array(receivedBytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    body.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return new TextDecoder().decode(body);
 }
 
 export function createProjectFieldHandler({
@@ -164,7 +132,11 @@ export function createProjectFieldHandler({
 
     let rawBody: unknown;
     try {
-      const rawText = await readBoundedBody(request);
+      const rawText = await readTextWithinLimit(
+        request,
+        MAX_BODY_BYTES,
+        "bytes",
+      );
       if (rawText === null) {
         return errorResponse(
           413,
@@ -234,7 +206,7 @@ export function createProjectFieldHandler({
           String(Math.ceil(rateLimit.reset / 1_000)),
         );
       }
-      return NextResponse.json(
+      return jsonResponse(
         {
           contextId,
           projections: {

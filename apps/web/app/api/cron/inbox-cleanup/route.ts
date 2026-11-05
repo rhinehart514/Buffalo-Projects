@@ -1,7 +1,6 @@
-import { timingSafeEqual } from "node:crypto";
-
-import { buildJson } from "@/building/http";
 import { createInboxStore } from "@/inbox/store";
+import { cronAuthorized } from "@/lib/http/cronAuth";
+import { buildJson } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
@@ -14,14 +13,7 @@ export const maxDuration = 60;
  * before adding it to the Vercel cron config.
  */
 export async function GET(request: Request) {
-  const secret = process.env["CRON_SECRET"];
-  const expected = Buffer.from(`Bearer ${secret ?? ""}`);
-  const supplied = Buffer.from(request.headers.get("Authorization") ?? "");
-  if (
-    !secret ||
-    expected.length !== supplied.length ||
-    !timingSafeEqual(expected, supplied)
-  ) {
+  if (!cronAuthorized(request)) {
     return buildJson({ error: "Unauthorized" }, 401);
   }
   try {

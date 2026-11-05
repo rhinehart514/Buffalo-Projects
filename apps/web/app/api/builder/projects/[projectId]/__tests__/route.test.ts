@@ -1,21 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/lib/apiKeyAuth", () => ({
+vi.mock("@/lib/http/apiKeyAuth", () => ({
   verifyApiKey: vi.fn(),
 }));
 
 vi.mock("@/projects/repository", () => ({
-getProject: vi.fn(),
-resolveEditableProject: vi.fn(),
-resolveReadableProject: vi.fn()
+  getProject: vi.fn(),
+  resolveEditableProject: vi.fn(),
+  resolveReadableProject: vi.fn(),
 }));
 vi.mock("@/services/projectService", () => ({
-updateProject: vi.fn(),
-deleteProject: vi.fn()
+  updateProject: vi.fn(),
+  deleteProject: vi.fn(),
 }));
 
 vi.mock("@/utils/logger", () => ({
@@ -36,9 +36,13 @@ vi.mock("@/utils/slugGenerator", () => ({
 
 import { ProjectLifecycleConflictError } from "@/projects/errors";
 import { DELETE, GET, PATCH } from "../route";
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { getProject, resolveEditableProject, resolveReadableProject } from "@/projects/repository";
+import { verifyApiKey } from "@/lib/http/apiKeyAuth";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import {
+  getProject,
+  resolveEditableProject,
+  resolveReadableProject,
+} from "@/projects/repository";
 import { deleteProject, updateProject } from "@/services/projectService";
 
 const projectDates = {

@@ -14,7 +14,9 @@ const mocks = vi.hoisted(() => {
     runTransaction: vi.fn(),
   };
 });
-vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject: mocks.verifyBuilderSubject }));
+vi.mock("@/lib/http/networkAuth", () => ({
+  verifyBuilderSubject: mocks.verifyBuilderSubject,
+}));
 vi.mock("@/projects/repository", () => ({
   resolveReadableProject: mocks.resolveProject,
 }));

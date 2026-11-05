@@ -1,10 +1,8 @@
 import { z } from "zod";
 
-import {
-  buildJson,
-  projectImportRequest,
-  readBuildBody,
-} from "@/projectImport/http";
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
+import { projectImportRequest } from "@/projectImport/http";
 import { readImportState } from "@/projectImport/store";
 import { adminDb } from "@/services/firebaseAdmin";
 

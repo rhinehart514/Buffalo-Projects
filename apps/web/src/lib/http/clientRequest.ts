@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { getIdToken } from "@/lib/getIdToken";
+import { authenticatedFetch } from "./clientFetch";
 
 const errorEnvelope = z.object({
   error: z.string(),
@@ -24,17 +24,14 @@ export async function authorizedRequest(
   fallback = "Couldn’t complete the request. Try again.",
 ): Promise<Response> {
   const { token: suppliedToken, ...requestInit } = init;
-  const token = suppliedToken ?? (await getIdToken());
-  if (!token) {
+  const response = await authenticatedFetch(
+    input,
+    requestInit,
+    suppliedToken ? { token: suppliedToken } : {},
+  );
+  if (!response) {
     throw new ClientRequestError("Sign in again to continue.", 401);
   }
-
-  const headers = new Headers(requestInit.headers);
-  headers.set("Authorization", `Bearer ${token}`);
-  if (requestInit.body && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
-  const response = await fetch(input, { ...requestInit, headers });
   if (!response.ok) {
     const payload: unknown = await response.json().catch(() => null);
     const parsed = errorEnvelope.safeParse(payload);

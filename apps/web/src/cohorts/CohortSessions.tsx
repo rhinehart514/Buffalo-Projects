@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
-import { clientRequest } from "@/lib/clientRequest";
+import { clientRequest } from "@/lib/http/clientRequest";
 
 export function CohortSessions({
   cohortId,

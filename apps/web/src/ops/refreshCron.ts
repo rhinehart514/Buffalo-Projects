@@ -9,11 +9,9 @@ import { z } from "zod";
 
 import {
   configuredRunner,
-  cronAuthorized,
   hashCallbackToken,
   leaseBusy,
   recordScheduleOwner,
-  safeEqual,
   type RefreshRunRecord,
 } from "./refreshRunner";
 import type { RefreshStores } from "./refreshRunnerStore";
@@ -23,7 +21,9 @@ import {
   type SandboxPlan,
 } from "./refreshSandbox";
 
-import { buildJson } from "@/building/http";
+import { readJsonBody } from "@/lib/http/body";
+import { cronAuthorized, safeEqual } from "@/lib/http/cronAuth";
+import { buildJson } from "@/lib/http/response";
 
 export interface RefreshCronDependencies {
   env: Record<string, string | undefined>;
@@ -158,7 +158,9 @@ export async function handleRefreshComplete(
   request: Request,
   deps: RefreshCompleteDependencies,
 ): Promise<Response> {
-  const parsed = CompleteBody.safeParse(await request.json().catch(() => null));
+  const parsed = CompleteBody.safeParse(
+    await readJsonBody(request).catch(() => null),
+  );
   if (!parsed.success) {
     return buildJson({ error: "Unauthorized" }, 401);
   }

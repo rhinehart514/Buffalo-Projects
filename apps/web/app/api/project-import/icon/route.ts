@@ -1,3 +1,4 @@
+import { httpResponse } from "@/lib/http/response";
 export const runtime = "nodejs";
 
 const HOSTNAME =
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
     /^[\d.]+$/.test(host) ||
     /^(localhost|.*\.local|.*\.internal)$/i.test(host)
   ) {
-    return new Response(null, { status: 400 });
+    return httpResponse(null, { status: 400 });
   }
   const upstream = await fetch(
     `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`,
@@ -27,13 +28,13 @@ export async function GET(request: Request) {
   ).catch(() => null);
   const type = upstream?.headers.get("Content-Type") ?? "";
   if (!upstream?.ok || !type.startsWith("image/")) {
-    return new Response(null, { status: 404 });
+    return httpResponse(null, { status: 404 });
   }
   const bytes = await upstream.arrayBuffer();
   if (bytes.byteLength > 64 * 1024) {
-    return new Response(null, { status: 404 });
+    return httpResponse(null, { status: 404 });
   }
-  return new Response(bytes, {
+  return httpResponse(bytes, {
     headers: {
       "Content-Type": type,
       "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",

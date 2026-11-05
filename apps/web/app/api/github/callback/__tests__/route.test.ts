@@ -13,7 +13,7 @@ vi.mock("@/services/domainService", () => ({ getBuilder, patchBuilder }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 
 import { GET } from "../route";
-import { OAUTH_STATE_COOKIE, signOAuthState } from "@/lib/oauthState";
+import { OAUTH_STATE_COOKIE, signOAuthState } from "@/lib/http/oauthState";
 
 function callbackRequest(
   state: string,

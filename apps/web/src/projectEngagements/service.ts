@@ -31,19 +31,15 @@ import {
 } from "./core";
 
 import type { ProjectReference } from "@/building/contracts";
-import {
-  BuildConflict,
-  BuildForbidden,
-  BuildInvalid,
-  requireProjectAccess,
-} from "@/building/store";
+import { requireProjectAccess } from "@/building/store";
+import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import {
   builderPrivacySchema,
   resolveBuilderPrivacy,
 } from "@/domain/builderPrivacy";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
-import type { NetworkSubject } from "@/lib/networkAuth";
+import type { NetworkSubject } from "@/lib/http/networkAuth";
 import type { OrganizationRecordV1 } from "@/organizations/contracts";
 import { offeringSchema } from "@/organizations/offeringContracts";
 import {

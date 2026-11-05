@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
-
 import { unsubscribeCohortInterest } from "@/incubator/interest";
 import { verifyCohortInterestRemovalToken } from "@/incubator/interestToken";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { nextResponse } from "@/lib/http/response";
 import { BUFFALO_BRAND, PUBLIC_EDITORIAL } from "@/tokens";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
@@ -11,7 +11,7 @@ interface RouteParams {
 }
 
 const responseHeaders = {
-  "Cache-Control": "no-store",
+  "Cache-Control": CACHE_CONTROL.noStore,
   "Content-Type": "text/html; charset=utf-8",
   "Referrer-Policy": "no-referrer",
 };
@@ -45,7 +45,7 @@ function invalidTokenResponse(
   error: "invalid_format" | "invalid_signature" | "expired",
 ) {
   const expired = error === "expired";
-  return new NextResponse(
+  return nextResponse(
     page(
       expired ? "This link has expired" : "This link is not valid",
       expired
@@ -68,7 +68,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
     return invalidTokenResponse(result.error);
   }
 
-  return new NextResponse(
+  return nextResponse(
     page(
       "Remove cohort interest?",
       "This removes your cohort interest. You will no longer receive event communications from this registration.",
@@ -87,7 +87,7 @@ export async function POST(_request: Request, { params }: RouteParams) {
 
   try {
     await unsubscribeCohortInterest(result.interestId);
-    return new NextResponse(
+    return nextResponse(
       page(
         "Interest removed",
         "You will not receive cohort event communications from this registration. You can register again anytime.",
@@ -97,7 +97,7 @@ export async function POST(_request: Request, { params }: RouteParams) {
     );
   } catch (error) {
     logger.error("Cohort interest unsubscribe failed", error);
-    return new NextResponse(
+    return nextResponse(
       page(
         "We could not remove your interest",
         "Nothing changed. Please try this link again in a moment.",

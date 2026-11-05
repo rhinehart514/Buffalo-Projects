@@ -1,16 +1,17 @@
-import { NextResponse } from "next/server";
-
 import { listPublicBuilderDirectory } from "@/composition/publicBuilderDirectory";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { rateLimitResponse } from "@/lib/http/limiterVerdict";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { logger } from "@/utils/logger";
 
 function unavailableResponse() {
-  return NextResponse.json(
+  return jsonResponse(
     { error: "Public builder directory is temporarily unavailable" },
     {
       status: 503,
       headers: {
-        "Cache-Control": "private, no-store",
+        "Cache-Control": CACHE_CONTROL.privateNoStore,
         "Retry-After": "30",
       },
     },
@@ -19,8 +20,9 @@ function unavailableResponse() {
 
 export async function GET(request: Request) {
   const rateLimit = await enforceApiRateLimit(request);
-  if (!rateLimit.allowed && rateLimit.response) {
-    return rateLimit.response;
+  const rejected = rateLimitResponse(rateLimit);
+  if (rejected) {
+    return rejected;
   }
 
   try {
@@ -39,7 +41,7 @@ export async function GET(request: Request) {
       proofVisibility: entry.proofVisibility,
     }));
 
-    return NextResponse.json({
+    return jsonResponse({
       builders: publicBuilders,
       count: publicBuilders.length,
     });

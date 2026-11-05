@@ -1,14 +1,23 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { NextResponse } from "next/server";
-import { z } from "zod";
 
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { rateLimitResponse } from "@/lib/http/limiterVerdict";
+import {
+  MCP_CORS_HEADERS,
+  mcpJsonRpcError,
+  mcpRequestEnvelope,
+} from "@/lib/http/mcp";
 import {
   boundedPublicMcpRequest,
   PublicMcpRequestError,
-} from "../../mcp/requestSecurity";
-
+} from "@/lib/http/mcpRequest";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import {
+  httpResponse,
+  jsonResponse,
+  responseDecorator,
+} from "@/lib/http/response";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   createDiscoveryMcpServer,
   discoveryMcpTools,
@@ -24,71 +33,22 @@ import {
 // out caching for the whole `/api` tree.
 
 const RESPONSE_HEADERS = {
-  "Cache-Control": "private, no-store",
+  "Cache-Control": CACHE_CONTROL.privateNoStore,
   "X-Content-Type-Options": "nosniff",
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers":
-    "Authorization, Content-Type, MCP-Protocol-Version, MCP-Session-Id",
-  "Access-Control-Expose-Headers": "MCP-Session-Id",
+  ...MCP_CORS_HEADERS,
 } as const;
 
-function withHeaders(response: Response): Response {
-  const headers = new Headers(response.headers);
-  for (const [name, value] of Object.entries(RESPONSE_HEADERS)) {
-    headers.set(name, value);
-  }
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-}
-
-function jsonRpcError(
+const withHeaders = responseDecorator(RESPONSE_HEADERS);
+const jsonRpcError = (
   id: string | number | null,
   code: number,
   message: string,
   status = 400,
-) {
-  return withHeaders(
-    NextResponse.json(
-      { jsonrpc: "2.0", id, error: { code, message } },
-      { status },
-    ),
-  );
-}
-
-const envelopeSchema = z
-  .object({
-    id: z.union([z.string(), z.number()]).optional(),
-    method: z.string().optional(),
-  })
-  .passthrough();
-
-async function requestEnvelope(request: Request) {
-  try {
-    const value: unknown = await request.clone().json();
-    if (Array.isArray(value)) {
-      return { id: null, method: null, batch: true };
-    }
-    const parsed = envelopeSchema.safeParse(value);
-    if (!parsed.success) {
-      return { id: null, method: null, batch: false };
-    }
-    return {
-      id: parsed.data.id ?? null,
-      method: parsed.data.method ?? null,
-      batch: false,
-    };
-  } catch {
-    return { id: null, method: null, batch: false };
-  }
-}
+) => mcpJsonRpcError(id, code, message, status, RESPONSE_HEADERS);
 
 export function GET(request: Request) {
   return withHeaders(
-    NextResponse.json({
+    jsonResponse({
       name: "Buffalo Discovery MCP",
       endpoint: new URL("/api/mcp", request.url).toString(),
       transport: "MCP Streamable HTTP",
@@ -104,7 +64,7 @@ export function GET(request: Request) {
 }
 
 export function OPTIONS() {
-  return new Response(null, { status: 204, headers: RESPONSE_HEADERS });
+  return httpResponse(null, { status: 204, headers: RESPONSE_HEADERS });
 }
 
 interface DiscoveryMcpRouteDependencies {
@@ -146,7 +106,7 @@ export function createDiscoveryMcpPostHandler(
 
     const [identity, envelope] = await Promise.all([
       dependencies.verify(request),
-      requestEnvelope(request),
+      mcpRequestEnvelope(request),
     ]);
     if (!identity) {
       return jsonRpcError(envelope.id, -32001, "Unauthorized", 401);
@@ -166,8 +126,9 @@ export function createDiscoveryMcpPostHandler(
       request,
       `mcp:${identity.orgId}`,
     );
-    if (!rateLimit.allowed && rateLimit.response) {
-      return withHeaders(rateLimit.response);
+    const rejected = rateLimitResponse(rateLimit);
+    if (rejected) {
+      return withHeaders(rejected);
     }
 
     if (

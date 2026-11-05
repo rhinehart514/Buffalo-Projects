@@ -23,7 +23,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
 export function ActionWorkspace({

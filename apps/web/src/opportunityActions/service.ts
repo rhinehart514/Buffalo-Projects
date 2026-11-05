@@ -20,13 +20,10 @@ import {
 import { verifyOpportunity } from "./verification";
 
 import { publicUrlSchema } from "@/building/contracts";
-import {
-  BuildForbidden,
-  BuildInvalid,
-  requireProjectAccess,
-} from "@/building/store";
+import { requireProjectAccess } from "@/building/store";
+import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
-import { fetchPublic } from "@/lib/publicFetch";
+import { fetchPublic } from "@/lib/http/publicFetch";
 import { getProject, getProjects } from "@/projects/repository";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import {

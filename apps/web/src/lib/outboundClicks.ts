@@ -8,7 +8,7 @@ import {
   type OutboundRequest,
   type OutboundTarget,
 } from "./outboundLinks";
-import { checkRateLimit, ipIdentifier } from "./rateLimit";
+import { checkRateLimit, ipIdentifier } from "@/lib/http/rateLimit";
 
 import { findPublicEvent } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";

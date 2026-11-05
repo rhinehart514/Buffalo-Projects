@@ -1,4 +1,4 @@
-import { clientRequest } from "@/lib/clientRequest";
+import { clientRequest } from "@/lib/http/clientRequest";
 export async function organizationRequest<T>(
   id: string,
   path: string,

@@ -1,7 +1,7 @@
 import { jobReportStore } from "@/jobs/reports/firestore";
 import { findReportedJob } from "@/jobs/reports/published";
 import { jobReportSalt } from "@/jobs/reports/store";
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { createJobsMcpServer } from "@/services/jobsMcpService";
 import { createPublicDataMcpRoute } from "@/services/publicDataMcpRoute";
 

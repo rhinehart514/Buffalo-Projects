@@ -10,7 +10,7 @@ import { lookup } from "node:dns/promises";
 import {
   fetchPinnedHttp,
   type ResolvedPublicAddress,
-} from "@/lib/pinnedHttpFetch";
+} from "@/lib/http/pinnedHttpFetch";
 
 const MAX_REDIRECTS = 5;
 const DNS_LOOKUP_TIMEOUT_MS = 1_000;

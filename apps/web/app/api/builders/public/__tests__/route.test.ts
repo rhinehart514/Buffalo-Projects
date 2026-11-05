@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@/middleware/rateLimit", () => ({
+vi.mock("@/lib/http/requestRateLimit", () => ({
   enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
 }));
 
@@ -38,7 +38,7 @@ vi.mock("@/services/workEntryService", () => ({
   getWorkEntries: vi.fn().mockResolvedValue([]),
 }));
 
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { getBuilderProjects } from "@/projects/repository";
 import { listPublicBuilders } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/services/vouchService";

@@ -166,7 +166,7 @@ vi.mock("firebase-admin/firestore", () => ({ FieldValue: fieldValue }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: Firestore Admin is swapped for an in-memory store so the real service and routes run end-to-end.
 vi.mock("@/services/firebaseAdmin", () => ({ adminDb: fake }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: Firebase ID-token verification is an external identity boundary; the stub honors requireBuilder against the store.
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyBuilderSubject: async (
     _request: Request,
     options?: { requireBuilder?: boolean },
@@ -181,7 +181,7 @@ vi.mock("@/lib/networkAuth", () => ({
   },
 }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: the distributed limiter is a network boundary; limits are covered in rateLimit.test.ts.
-vi.mock("@/lib/rateLimit", () => ({ enforce: async () => null }));
+vi.mock("@/lib/http/rateLimit", () => ({ enforce: async () => null }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: SMTP is an external delivery boundary; the spy records the message the route would send.
 vi.mock("@/services/projectInviteEmail", () => ({
   sendProjectInviteEmail: sendEmail,

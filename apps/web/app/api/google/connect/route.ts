@@ -1,6 +1,5 @@
-import { NextResponse } from "next/server";
-
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
 import {
   clearCalendarCredentials,
   getCalendarCredentials,
@@ -14,20 +13,20 @@ import {
 export async function GET(request: Request) {
   const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   // Status read for the settings card: report whether Calendar is connected.
   if (new URL(request.url).searchParams.get("action") === "status") {
     const creds = await getCalendarCredentials(decoded.uid);
-    return NextResponse.json({
+    return jsonResponse({
       connected: Boolean(creds),
       email: creds?.googleCalendarEmail ?? null,
       importsPaused: true,
     });
   }
 
-  return NextResponse.json(
+  return jsonResponse(
     { error: "Google Calendar imports are paused" },
     { status: 410 },
   );
@@ -40,8 +39,8 @@ export async function GET(request: Request) {
 export async function DELETE(request: Request) {
   const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
   await clearCalendarCredentials(decoded.uid);
-  return NextResponse.json({ ok: true });
+  return jsonResponse({ ok: true });
 }

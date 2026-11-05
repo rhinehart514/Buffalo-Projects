@@ -15,8 +15,8 @@ const {
   loggerError: vi.fn(),
 }));
 
-vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
-vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
+vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/lib/http/apiKeyAuth", () => ({ verifyApiKey }));
 vi.mock("@/services/vouchService", () => ({
   countCompletedVouchesForBuilder,
   listVouchesForBuilder,

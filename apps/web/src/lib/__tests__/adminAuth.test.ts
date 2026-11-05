@@ -13,7 +13,7 @@ vi.mock("@/services/systemLogger", () => ({
   systemLogger: { auth: authLogMock },
 }));
 
-import { verifyAdmin } from "../adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
 
 function request() {
   return new Request("http://localhost/api/admin", {
@@ -31,7 +31,10 @@ describe("verifyAdmin", () => {
     const decoded = { uid: "admin-1", email: "admin@example.com", admin: true };
     verifyIdTokenMock.mockResolvedValue(decoded);
 
-    await expect(verifyAdmin(request())).resolves.toMatchObject({ uid: decoded.uid, isAdmin: true });
+    await expect(verifyAdmin(request())).resolves.toMatchObject({
+      uid: decoded.uid,
+      isAdmin: true,
+    });
     expect(verifyIdTokenMock).toHaveBeenCalledWith("token", true);
   });
 
@@ -46,7 +49,10 @@ describe("verifyAdmin", () => {
 
     const verified = { ...unverified, email_verified: true };
     verifyIdTokenMock.mockResolvedValueOnce(verified);
-    await expect(verifyAdmin(request())).resolves.toMatchObject({ uid: verified.uid, emailVerified: true });
+    await expect(verifyAdmin(request())).resolves.toMatchObject({
+      uid: verified.uid,
+      emailVerified: true,
+    });
   });
 
   it("rejects an ordinary authenticated user", async () => {

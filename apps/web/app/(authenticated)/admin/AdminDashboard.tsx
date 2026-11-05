@@ -21,7 +21,7 @@ import { ConfirmDialog } from "@/components/ui/Dialog";
 import { FilterToggle } from "@/components/ui/Filter";
 import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
 import { enter } from "@/lib/animations";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 

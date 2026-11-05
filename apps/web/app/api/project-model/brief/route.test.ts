@@ -3,7 +3,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as brief from "@/projectModel/brief";
 import { emptyModel } from "@/projectModel/core";
-import { BuildForbidden } from "@/building/store";
+import { BuildForbidden } from "@/lib/operationErrors";
 import { stubBuildRouteAccess } from "@/test/buildRouteAccess";
 
 const access = stubBuildRouteAccess();

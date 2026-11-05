@@ -1,7 +1,9 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { readJsonBody } from "@/lib/http/body";
+import { jsonResponse } from "@/lib/http/response";
 import {
   BuilderAccountLifecycleError,
   reactivateBuilderAccount,
@@ -21,9 +23,9 @@ export async function POST(
 ) {
   const admin = await verifyAdmin(request);
   if (!admin) {
-    return NextResponse.json(
-      {  error: "Unauthorized" },
-      { status: request.headers.has("Authorization") ? 403 : 401 },
+    return jsonResponse(
+      { error: "Unauthorized" },
+      { status: adminRejectionStatus(request, "credential-present") },
     );
   }
 
@@ -31,16 +33,16 @@ export async function POST(
 
   let rawBody: unknown;
   try {
-    rawBody = await request.json();
+    rawBody = await readJsonBody(request);
   } catch {
-    return NextResponse.json({  error: "Invalid JSON body" }, { status: 400 });
+    return jsonResponse({ error: "Invalid JSON body" }, { status: 400 });
   }
   const parsed = z.object({ suspend: z.boolean() }).strict().safeParse(rawBody);
   if (!parsed.success) {
-      return NextResponse.json(
-        {  error: "Body must include { suspend: boolean }" },
-        { status: 400 },
-      );
+    return jsonResponse(
+      { error: "Body must include { suspend: boolean }" },
+      { status: 400 },
+    );
   }
 
   try {
@@ -51,18 +53,18 @@ export async function POST(
       await reactivateBuilderAccount(uid);
     }
 
-    return NextResponse.json({
+    return jsonResponse({
       ok: true,
       data: { uid, status: nextStatus },
     });
   } catch (err) {
     if (err instanceof BuilderAccountLifecycleError) {
       const status = err.code === "BUILDER_NOT_FOUND" ? 404 : 409;
-      return NextResponse.json({  error: err.message }, { status });
+      return jsonResponse({ error: err.message }, { status });
     }
     logger.error("Error suspending builder:", err);
-    return NextResponse.json(
-      {  error: "Failed to update builder status" },
+    return jsonResponse(
+      { error: "Failed to update builder status" },
       { status: 500 },
     );
   }

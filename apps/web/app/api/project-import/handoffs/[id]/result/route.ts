@@ -1,10 +1,9 @@
-import { resultSchema } from "@/projectImport/handoffs";
+import { resultSchema } from "@buffalo/schema";
+
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
 import { cancelHandoff, finishHandoff } from "@/projectImport/handoffStore";
-import {
-  buildJson,
-  projectImportRequest,
-  readBuildBody,
-} from "@/projectImport/http";
+import { projectImportRequest } from "@/projectImport/http";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

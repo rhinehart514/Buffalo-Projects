@@ -9,14 +9,8 @@ import { exhibitRecordSchema, type ExhibitCommand } from "./contracts";
 import { publicExhibit } from "./core";
 
 import { publicUrlSchema } from "@/building/contracts";
-import {
-  BuildForbidden,
-  BuildInvalid,
-  createOwnedStore,
-  currentPublicProject,
-  projectFingerprint,
-  requireProjectAccess,
-} from "@/building/store";
+import { createOwnedStore, currentPublicProject, projectFingerprint, requireProjectAccess } from "@/building/store";
+import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { askRecordSchema } from "@/projectAsks/contracts";
 import { projectAskId } from "@/projectAsks/service";
 import { adminDb } from "@/services/firebaseAdmin";

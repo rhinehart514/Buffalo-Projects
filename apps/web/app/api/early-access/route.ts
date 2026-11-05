@@ -2,7 +2,11 @@ import { createHash } from "node:crypto";
 
 import { z } from "zod";
 
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { readTextWithinLimit } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { isTrustedSiteOrigin } from "@/lib/http/origin";
+import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
 import { getSiteUrl } from "@/utils/env";
 
@@ -25,20 +29,21 @@ const inputSchema = z
   .strict();
 
 function json(body: object, status = 200) {
-  return Response.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.noStore },
   });
 }
 
 export async function POST(request: Request) {
   try {
-    const origin = request.headers.get("origin");
-    const allowed = new Set([new URL(getSiteUrl()).origin]);
-    if (process.env.NODE_ENV !== "production") {
-      allowed.add(new URL(request.url).origin);
-    }
-    if (!origin || !allowed.has(origin)) {
+    if (
+      !isTrustedSiteOrigin(
+        request,
+        new URL(getSiteUrl()).origin,
+        process.env.NODE_ENV === "production",
+      )
+    ) {
       return json({ error: "Forbidden" }, 403);
     }
 
@@ -49,8 +54,8 @@ export async function POST(request: Request) {
     if (limited) {
       return limited;
     }
-    const raw = await request.text();
-    if (raw.length > 12000) {
+    const raw = await readTextWithinLimit(request, 12000);
+    if (raw === null) {
       return json({ error: "Request is too long." }, 413);
     }
     let body: unknown;

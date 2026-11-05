@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import {
   type ConnectAgentRequest,
   type CreateHandoffRequest,

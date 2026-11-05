@@ -8,8 +8,12 @@ export interface ResolvedPublicAddress {
   family: 4 | 6;
 }
 
-export interface PinnedHttpRequestInit extends RequestInit {
+export interface PinnedHttpRequestInit extends Pick<
+  RequestInit,
+  "method" | "headers" | "signal"
+> {
   resolvedAddress: ResolvedPublicAddress;
+  redirect?: "manual";
 }
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;

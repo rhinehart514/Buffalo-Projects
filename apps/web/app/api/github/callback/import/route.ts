@@ -1,16 +1,12 @@
 import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
-import { z } from "zod";
 
-import { OAUTH_STATE_COOKIE, verifyOAuthState } from "@/lib/oauthState";
+import { exchangeGitHubCode } from "@/lib/http/oauthConnection";
+import { oauthSiteUrl } from "@/lib/http/oauthConnection";
+import { OAUTH_STATE_COOKIE, verifyOAuthState } from "@/lib/http/oauthState";
+import { redirectResponse } from "@/lib/http/response";
 import { projectImportEnabledFor } from "@/projectImport/http";
 import { storeGitHubImportToken } from "@/projectImport/store";
 import { logger } from "@/utils/logger";
-
-const tokenResponseSchema = z.object({
-  access_token: z.string().min(1),
-  scope: z.string().optional(),
-});
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -23,11 +19,9 @@ export const runtime = "nodejs";
  */
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
-  const site = process.env["NEXT_PUBLIC_SITE_URL"] || "http://localhost:3000";
+  const site = oauthSiteUrl();
   const back = (status: string) => {
-    const response = NextResponse.redirect(
-      `${site}/app/import?github=${status}`,
-    );
+    const response = redirectResponse(`${site}/app/import?github=${status}`);
     response.cookies.delete(OAUTH_STATE_COOKIE.github);
     return response;
   };
@@ -51,27 +45,10 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const response = await fetch(
-      "https://github.com/login/oauth/access_token",
-      {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          client_id: clientId,
-          client_secret: clientSecret,
-          code,
-        }),
-        signal: AbortSignal.timeout(10_000),
-      },
-    );
-    const parsed = tokenResponseSchema.safeParse(await response.json());
-    if (!response.ok || !parsed.success) {
+    const data = await exchangeGitHubCode(code, clientId, clientSecret);
+    if (!data) {
       return back("error");
     }
-    const data = parsed.data;
     await storeGitHubImportToken(
       verified.uid,
       data.access_token,

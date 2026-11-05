@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { z } from "zod";
 
 import { jobReportSalt } from "@/jobs/reports/store";
-import { ipIdentifier } from "@/lib/rateLimit";
+import { ipIdentifier } from "@/lib/http/rateLimit";
 
 /**
  * One structured log line per JSON-RPC request to a public MCP endpoint, so

@@ -3,8 +3,8 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import type { NextResponse } from "next/server";
 import { ZodError, z } from "zod";
 
-import { verifyNetworkSubject, type NetworkSubject } from "@/lib/networkAuth";
-import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
+import { type NetworkSubject } from "@/lib/http/networkAuth";
+import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
 import { invalidatePublicReadModel } from "@/lib/publicReadCache";
 import {
   createOrganizationCapabilities,
@@ -110,12 +110,6 @@ export function organizationActor(subject: NetworkSubject): OrganizationActor {
   };
 }
 
-export async function authenticateOrganizationSubject(
-  request: Request,
-): Promise<NetworkSubject | null> {
-  return verifyNetworkSubject(request);
-}
-
 /** Share the team mutation email gate without changing private read access. */
 export function organizationVerifiedEmailResponse(
   subject: NetworkSubject,
@@ -192,33 +186,6 @@ export function unauthorizedResponse(): NextResponse {
 
 export function unavailableResponse(): NextResponse {
   return privateJson({ error: "Organization is unavailable" }, 404);
-}
-
-export async function readJsonObject(
-  request: Request,
-): Promise<Record<string, unknown>> {
-  let value: unknown;
-  try {
-    value = await request.json();
-  } catch {
-    throw new ZodError([
-      {
-        code: "custom",
-        path: [],
-        message: "Request body must be valid JSON",
-      },
-    ]);
-  }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new ZodError([
-      {
-        code: "custom",
-        path: [],
-        message: "Request body must be a JSON object",
-      },
-    ]);
-  }
-  return value as Record<string, unknown>;
 }
 
 export function authoredFields(

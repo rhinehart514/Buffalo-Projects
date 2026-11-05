@@ -1,12 +1,13 @@
 import { projectCreateInputSchema } from "@buffalo/schema";
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforce } from "@/lib/rateLimit";
-import { getBuilder } from "@/services/domainService";
+import { readJsonBody } from "@/lib/http/body";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { enforce } from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { getProjects } from "@/projects/repository";
+import { getBuilder } from "@/services/domainService";
 import { createProject } from "@/services/projectService";
 
 /**
@@ -16,16 +17,16 @@ import { createProject } from "@/services/projectService";
 export async function GET(request: Request) {
   const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   const builder = await getBuilder(decoded.uid);
   if (!builder) {
-    return NextResponse.json({ error: "Builder not found" }, { status: 404 });
+    return jsonResponse({ error: "Builder not found" }, { status: 404 });
   }
 
   if (!builder.githubStats?.topRepos?.length) {
-    return NextResponse.json({ repos: [], message: "No GitHub repos synced" });
+    return jsonResponse({ repos: [], message: "No GitHub repos synced" });
   }
 
   // Get existing projects to filter out already-imported repos
@@ -50,7 +51,7 @@ export async function GET(request: Request) {
       updatedAt: repo.updatedAt,
     }));
 
-  return NextResponse.json({ repos: availableRepos });
+  return jsonResponse({ repos: availableRepos });
 }
 
 /**
@@ -61,7 +62,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
   const limited = await enforce("api.write", decoded.uid);
   if (limited) {
@@ -83,9 +84,9 @@ export async function POST(request: Request) {
         .max(10),
     })
     .strict()
-    .safeParse(await request.json().catch(() => null));
+    .safeParse(await readJsonBody(request).catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Select between 1 and 10 valid repositories" },
       { status: 400 },
     );
@@ -108,7 +109,7 @@ export async function POST(request: Request) {
       })),
     );
   if (!inputs.success) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Invalid GitHub repository data" },
       { status: 400 },
     );
@@ -145,7 +146,7 @@ export async function POST(request: Request) {
   if (capReached && created.length === 0) {
     return builderCapResponse(capReached);
   }
-  return NextResponse.json(
+  return jsonResponse(
     {
       projects: created,
       imported: created.length,

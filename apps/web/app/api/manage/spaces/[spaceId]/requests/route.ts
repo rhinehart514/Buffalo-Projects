@@ -1,11 +1,11 @@
 import {
-  authenticatedSubject,
   authorizedSpace,
   errorBody,
   privateJson,
   spaceRequestResponse,
 } from "../../_lib";
 
+import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";
 import { listReadableSpaceRequests } from "@/spaces/capabilities";
 import { createSpaceRepository } from "@/spaces/repository";
 

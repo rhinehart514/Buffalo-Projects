@@ -1,11 +1,13 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
   builderPrivacySchema,
   type BuilderPrivacy,
 } from "@/domain/builderPrivacy";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
 import {
   BuilderIdentityError,
   changeBuilderPrivacy,
@@ -22,9 +24,9 @@ type PrivacySuccess = {
 type PrivacyResponseBody = { error: string } | PrivacySuccess;
 
 function privateJson(body: PrivacyResponseBody, status = 200) {
-  return NextResponse.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
   });
 }
 
@@ -61,7 +63,7 @@ export async function POST(request: Request) {
   }
 
   // SAFETY: request JSON is immediately validated by PrivacyRequest.safeParse below.
-  const raw = (await request.json().catch(() => null)) as unknown;
+  const raw = await readJsonBody(request).catch(() => null);
   const parsed = PrivacyRequest.safeParse(raw);
   if (!parsed.success) {
     return privateJson(

@@ -1,6 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
-
-import { buildJson } from "@/building/http";
+import { cronAuthorized } from "@/lib/http/cronAuth";
+import { buildJson } from "@/lib/http/response";
 import { projectImportEnabledFor } from "@/projectImport/http";
 import { buildersWithImportToken, runImport } from "@/projectImport/store";
 
@@ -8,23 +7,13 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
-function authorized(request: Request): boolean {
-  const secret = process.env["CRON_SECRET"];
-  if (!secret) {
-    return false;
-  }
-  const given = Buffer.from(request.headers.get("Authorization") ?? "");
-  const expected = Buffer.from(`Bearer ${secret}`);
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
-
 /**
  * GET /api/cron/project-import: the nightly re-check. Re-reads GitHub for
  * every builder who connected an import token, one at a time. Not scheduled
  * in vercel.json yet.
  */
 export async function GET(request: Request) {
-  if (!authorized(request)) {
+  if (!cronAuthorized(request)) {
     return buildJson({ error: "Unauthorized" }, 401);
   }
   const started = Date.now();

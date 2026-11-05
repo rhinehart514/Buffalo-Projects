@@ -1,6 +1,8 @@
-import { recordIdSchema } from "@/building/contracts";
-import { authenticatedBuildRequest, buildJson } from "@/building/http";
+import { recordIdSchema } from "@buffalo/schema";
+
+import { authenticatedBuildRequest } from "@/building/http";
 import { buildExportSectionSchema, readBuildExport } from "@/building/privacy";
+import { buildJson } from "@/lib/http/response";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

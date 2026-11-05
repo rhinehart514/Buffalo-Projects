@@ -22,7 +22,7 @@ import {
   builderProfileRedirect,
   requiresBuilderProfile,
 } from "@/lib/builderProfileGuard";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { requiresVerifiedResourceAccess } from "@/lib/resourceAccessRedirect";
 import { useAuthStore } from "@/stores/authStore";
 

@@ -6,11 +6,11 @@ import { z } from "zod";
 import {
   boundedPublicMcpRequest,
   PublicMcpRequestError,
-} from "../../app/mcp/requestSecurity";
+} from "@/lib/http/mcpRequest";
 
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 import { logMcpUsage } from "@/lib/mcpUsage";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import {
   reserveDiscoveryOrgQuery,
   verifyDiscoveryOrgRequest,

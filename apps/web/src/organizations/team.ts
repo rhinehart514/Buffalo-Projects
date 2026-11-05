@@ -29,8 +29,8 @@ import {
   ORGANIZATIONS_COLLECTION,
 } from "./repository";
 
-import type { NetworkSubject } from "@/lib/networkAuth";
-import { checkRateLimit } from "@/lib/rateLimit";
+import type { NetworkSubject } from "@/lib/http/networkAuth";
+import { checkRateLimit } from "@/lib/http/rateLimit";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const roleSchema = z.enum(["owner", "steward", "viewer"]);

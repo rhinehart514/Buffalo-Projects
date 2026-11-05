@@ -1,4 +1,4 @@
-vi.mock("../firestoreRateLimit", () => ({
+vi.mock("@/lib/http/firestoreRateLimit", () => ({
   checkFirestoreRateLimit: vi.fn(async () => {
     throw new Error("Firestore unavailable");
   }),
@@ -46,12 +46,12 @@ vi.mock("@/utils/logger", () => ({
   logger: { warn: loggerWarn, error: loggerWarn, info: vi.fn() },
 }));
 
-import { checkRateLimit } from "../rateLimit";
-import { checkFirestoreRateLimit } from "../firestoreRateLimit";
+import { checkRateLimit } from "@/lib/http/rateLimit";
+import { checkFirestoreRateLimit } from "@/lib/http/firestoreRateLimit";
 import {
   REDIS_OUTAGE_COOLDOWN_MS,
   resetRedisOutageForTests,
-} from "../redisOutage";
+} from "@/lib/http/redisOutage";
 
 const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {});
 

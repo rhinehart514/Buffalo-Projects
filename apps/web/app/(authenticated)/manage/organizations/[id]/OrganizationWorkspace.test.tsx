@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ClientRequestError } from "@/lib/clientRequest";
+import { ClientRequestError } from "@/lib/http/clientRequest";
 import { organizationRecordFixture } from "@/organizations/testFixtures";
 import { OrganizationWorkspace } from "./OrganizationWorkspace";
 import { organizationRequest } from "./organizationRequest";

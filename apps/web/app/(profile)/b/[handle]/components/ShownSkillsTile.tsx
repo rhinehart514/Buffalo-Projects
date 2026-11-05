@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { Badge } from "@/components/ui/Badge";
-import { clientRequest } from "@/lib/clientRequest";
+import { clientRequest } from "@/lib/http/clientRequest";
 import { shownSkillSchema, type ShownSkill } from "@/projects/skills";
 import { useAuthStore } from "@/stores/authStore";
 

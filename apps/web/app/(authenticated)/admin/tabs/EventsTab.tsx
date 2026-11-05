@@ -22,7 +22,7 @@ import {
   EventSourceSubmissionSchema,
   type EventSourceSubmission,
 } from "@/events/sourceContracts";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 
 const READER_LABEL: Record<EventSourceSubmission["feed"]["format"], string> = {
   ics: "Calendar feed",

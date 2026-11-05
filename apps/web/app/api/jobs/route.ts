@@ -1,5 +1,3 @@
-import { NextResponse } from "next/server";
-
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { matchesFactFilters, type SeniorityLevel } from "@/jobs/facts";
 import {
@@ -31,6 +29,8 @@ import {
   type CursorKey,
   type JobSort,
 } from "@/jobs/searchHelpers";
+import { CACHE_CONTROL as HTTP_CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 import { matchesWords } from "@/lib/wordMatch";
 import { publishedSourceScorecard } from "@/reports/sourceScorecardLive";
 
@@ -366,11 +366,11 @@ function publicCoverage(
 }
 
 function errorResponse(message: string, status = 400) {
-  return NextResponse.json(
+  return jsonResponse(
     { error: message },
     {
       status,
-      headers: { "Cache-Control": "no-store" },
+      headers: { "Cache-Control": HTTP_CACHE_CONTROL.noStore },
     },
   );
 }
@@ -414,7 +414,7 @@ export function GET(request: Request) {
     const page = afterCursor.slice(0, query.limit);
     const hasMore = afterCursor.length > page.length;
     const last = page.at(-1);
-    const response = NextResponse.json({
+    const response = jsonResponse({
       jobs: page.map(({ posting, key }) =>
         toPublicJob(posting, key.firstSeenAt),
       ),

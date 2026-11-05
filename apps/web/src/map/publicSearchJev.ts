@@ -45,7 +45,7 @@ import {
 } from "./searchResults";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
-import { checkRateLimit, GLOBAL_RATE_LIMIT_KEY } from "@/lib/rateLimit";
+import { checkRateLimit, GLOBAL_RATE_LIMIT_KEY } from "@/lib/http/rateLimit";
 import {
   choiceAnswerSchema,
   choiceFromEnum,

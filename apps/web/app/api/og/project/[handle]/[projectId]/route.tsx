@@ -5,6 +5,7 @@ import {
   type BuilderPrivacy,
 } from "@/domain/builderPrivacy";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
+import { CACHE_CONTROL } from "@/lib/http/cache";
 import { OG_THEME } from "@/lib/ogTheme";
 import {
   getProjectById,
@@ -15,7 +16,7 @@ import { getBuilderByHandle } from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 
 const baseUrl = getSiteUrl();
-const PRIVATE_CACHE_CONTROL = "private, no-store";
+const PRIVATE_CACHE_CONTROL = CACHE_CONTROL.privateNoStore;
 const PUBLIC_CACHE_CONTROL =
   "public, s-maxage=86400, stale-while-revalidate=43200";
 

@@ -58,6 +58,10 @@ import { authService } from "../firebaseAuth";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("{}", { status: 200 })),
+  );
   mocks.mockAuth.currentUser = mocks.mockFirebaseUser;
   mocks.mockFirebaseUser.emailVerified = true;
   mocks.reload.mockReset();

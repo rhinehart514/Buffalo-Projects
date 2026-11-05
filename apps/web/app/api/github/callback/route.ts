@@ -1,18 +1,20 @@
 import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
 
+import type { GitHubStats } from "@/domain/builderContract";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { exchangeGitHubCode } from "@/lib/http/oauthConnection";
+import { oauthSiteUrl } from "@/lib/http/oauthConnection";
 import {
   OAUTH_STATE_COOKIE,
   sanitizeOAuthReturnPath,
   verifyOAuthState,
-} from "@/lib/oauthState";
+} from "@/lib/http/oauthState";
+import { redirectResponse } from "@/lib/http/response";
 import {
   type BuilderPatch,
   getBuilder,
   patchBuilder,
 } from "@/services/domainService";
-import type { GitHubStats } from "@/domain/builderContract";
 import { logger } from "@/utils/logger";
 
 interface GitHubRepoSummary {
@@ -80,11 +82,10 @@ export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  const siteUrl =
-    process.env["NEXT_PUBLIC_SITE_URL"] || "http://localhost:3000";
+  const siteUrl = oauthSiteUrl();
 
   if (!code || !state) {
-    return NextResponse.redirect(
+    return redirectResponse(
       `${siteUrl}/app?github=error&reason=missing_params`,
     );
   }
@@ -109,15 +110,13 @@ export async function GET(request: NextRequest) {
     request.cookies.get(OAUTH_STATE_COOKIE.github)?.value,
   );
   if (!verified) {
-    return NextResponse.redirect(
-      `${siteUrl}/app?github=error&reason=invalid_state`,
-    );
+    return redirectResponse(`${siteUrl}/app?github=error&reason=invalid_state`);
   }
   const uid = verified.uid;
   if (verified.returnTo) {
     const safeReturnPath = sanitizeOAuthReturnPath(verified.returnTo, siteUrl);
     if (!safeReturnPath) {
-      return NextResponse.redirect(
+      return redirectResponse(
         `${siteUrl}/app?github=error&reason=invalid_state`,
       );
     }
@@ -127,7 +126,7 @@ export async function GET(request: NextRequest) {
   const clientId = process.env["GITHUB_CLIENT_ID"];
   const clientSecret = process.env["GITHUB_CLIENT_SECRET"];
   if (!clientId || !clientSecret) {
-    return NextResponse.redirect(
+    return redirectResponse(
       landing({ github: "error", reason: "not_configured" }),
     );
   }
@@ -135,31 +134,16 @@ export async function GET(request: NextRequest) {
   // Exchange code for access token
   let accessToken: string;
   try {
-    const tokenRes = await fetch(
-      "https://github.com/login/oauth/access_token",
-      {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          client_id: clientId,
-          client_secret: clientSecret,
-          code,
-        }),
-      },
-    );
-    const tokenData = (await tokenRes.json()) as { access_token?: string };
-    if (!tokenRes.ok || !tokenData.access_token) {
-      return NextResponse.redirect(
+    const tokenData = await exchangeGitHubCode(code, clientId, clientSecret);
+    if (!tokenData) {
+      return redirectResponse(
         landing({ github: "error", reason: "token_failed" }),
       );
     }
     accessToken = tokenData.access_token;
   } catch (err) {
     logger.error("Failed to exchange GitHub OAuth token:", err);
-    return NextResponse.redirect(
+    return redirectResponse(
       landing({ github: "error", reason: "token_error" }),
     );
   }
@@ -194,14 +178,14 @@ export async function GET(request: NextRequest) {
 
     const builder = await getBuilder(uid);
     if (!builder) {
-      return NextResponse.redirect(
+      return redirectResponse(
         landing({ github: "error", reason: "builder_not_found" }),
       );
     }
     // The signed state may predate a suspension or deletion; recheck the
     // account before writing anything to it.
     if (isBuilderAccountDisabled(builder)) {
-      return NextResponse.redirect(
+      return redirectResponse(
         landing({ github: "error", reason: "account_unavailable" }),
       );
     }
@@ -244,9 +228,7 @@ export async function GET(request: NextRequest) {
 
     await patchBuilder(uid, updates);
 
-    const successResponse = NextResponse.redirect(
-      landing({ github: "connected" }),
-    );
+    const successResponse = redirectResponse(landing({ github: "connected" }));
     successResponse.cookies.set(OAUTH_STATE_COOKIE.github, "", {
       path: "/",
       maxAge: 0,
@@ -254,7 +236,7 @@ export async function GET(request: NextRequest) {
     return successResponse;
   } catch (err) {
     logger.error("Failed to fetch GitHub profile/repos:", err);
-    return NextResponse.redirect(
+    return redirectResponse(
       landing({ github: "error", reason: "fetch_failed" }),
     );
   }

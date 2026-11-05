@@ -23,8 +23,10 @@ import {
   InboxStoreError,
   type InboxStore,
 } from "@/inbox/store";
-import { verifyAdmin } from "@/lib/adminAuth";
-import { privateNoStoreJson as json } from "@/lib/noStoreJson";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { readJsonBody } from "@/lib/http/body";
+import { privateNoStoreJson as json } from "@/lib/http/noStoreJson";
 import { adminDb } from "@/services/firebaseAdmin";
 import { jevRunner, type JevRunner } from "@/services/jev";
 
@@ -58,7 +60,7 @@ function productionDependencies(): AdminInboxDependencies {
 const unauthorized = (request: Request) =>
   json(
     { error: "Unauthorized" },
-    request.headers.has("Authorization") ? 403 : 401,
+    adminRejectionStatus(request, "credential-present"),
   );
 
 const CommandSchema = z.union([
@@ -210,7 +212,7 @@ export function createAdminInboxHandlers(
         return unauthorized(request);
       }
       const command = CommandSchema.safeParse(
-        await request.json().catch(() => null),
+        await readJsonBody(request).catch(() => null),
       );
       if (!command.success) {
         return json({ error: "Record a reason for this decision." }, 400);

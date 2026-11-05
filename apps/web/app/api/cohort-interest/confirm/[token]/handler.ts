@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
-
 import type { CohortInterestConfirmationTokenResult } from "@/incubator/interestConfirmationToken";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { nextResponse } from "@/lib/http/response";
 import { BUFFALO_BRAND, PUBLIC_EDITORIAL } from "@/tokens";
 
 interface RouteParams {
@@ -15,7 +15,7 @@ interface ConfirmationDependencies {
 }
 
 const responseHeaders = {
-  "Cache-Control": "no-store",
+  "Cache-Control": CACHE_CONTROL.noStore,
   "Content-Type": "text/html; charset=utf-8",
   "Referrer-Policy": "no-referrer",
   "X-Robots-Tag": "noindex, nofollow",
@@ -53,7 +53,7 @@ export function createCohortInterestConfirmationHandlers(
     error: "invalid_format" | "invalid_signature" | "expired",
   ) => {
     const expired = error === "expired";
-    return new NextResponse(
+    return nextResponse(
       page(
         expired ? "This link has expired" : "This link is not valid",
         expired
@@ -71,7 +71,7 @@ export function createCohortInterestConfirmationHandlers(
     if (!result.valid) {
       return invalidTokenResponse(result.error);
     }
-    return new NextResponse(
+    return nextResponse(
       page(
         "Confirm your interest?",
         "Confirm that you own this email address and want updates about the group you registered interest in.",
@@ -90,7 +90,7 @@ export function createCohortInterestConfirmationHandlers(
     try {
       const confirmed = await dependencies.confirmInterest(result.interestId);
       if (!confirmed) {
-        return new NextResponse(
+        return nextResponse(
           page(
             "Interest was not activated",
             "This request is no longer pending. Submit your email again if you still want to register.",
@@ -99,7 +99,7 @@ export function createCohortInterestConfirmationHandlers(
           { status: 409, headers: responseHeaders },
         );
       }
-      return new NextResponse(
+      return nextResponse(
         page(
           "Interest confirmed",
           "Your email is verified. We will contact you only about the group you registered interest in and its next steps.",
@@ -109,7 +109,7 @@ export function createCohortInterestConfirmationHandlers(
       );
     } catch (error) {
       dependencies.logError("Cohort interest confirmation failed", error);
-      return new NextResponse(
+      return nextResponse(
         page(
           "We could not confirm your interest",
           "Nothing changed. Please try this link again in a moment.",

@@ -15,23 +15,9 @@ import { logger } from "../utils/logger";
 import { auth, requireFirebaseAuth } from "./firebaseAuthClient";
 
 import type { User } from "@/domain/authUser";
+import { setSessionCookie } from "@/lib/http/sessionCookie";
 
 export type { User };
-
-/**
- * Set or clear the buffalo-auth session cookie via server-side Set-Cookie header.
- * Cookie is httpOnly so it must be set/cleared via API route.
- */
-async function setSessionCookie(active: boolean): Promise<void> {
-  try {
-    await fetch("/api/auth/session", {
-      method: active ? "POST" : "DELETE",
-    });
-  } catch (_err) {
-    // Cookie is httpOnly - client-side fallback not possible
-    logger.warn("Failed to update session cookie via API");
-  }
-}
 
 class FirebaseAuthService {
   private static instance: FirebaseAuthService;
@@ -126,7 +112,7 @@ class FirebaseAuthService {
       }
 
       const user = this.createUserFromFirebase(firebaseUser);
-      await setSessionCookie(true).catch(() => undefined);
+      await setSessionCookie(true);
 
       return user;
     } catch (error) {

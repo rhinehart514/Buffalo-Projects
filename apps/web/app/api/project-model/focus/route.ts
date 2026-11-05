@@ -1,13 +1,10 @@
+import { projectReferenceSchema, recordIdSchema } from "@buffalo/schema";
+import { focusRequestSchema } from "@buffalo/schema";
 import { z } from "zod";
 
-import { projectReferenceSchema, recordIdSchema } from "@/building/contracts";
-import { focusRequestSchema } from "@/projectModel/contracts";
-import {
-  buildJson,
-  projectFromQuery,
-  projectModelRequest,
-  readBuildBody,
-} from "@/projectModel/http";
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
+import { projectFromQuery, projectModelRequest } from "@/projectModel/http";
 import { endFocus, readPresence, reportFocus } from "@/projectModel/service";
 
 export const dynamic = "force-dynamic";

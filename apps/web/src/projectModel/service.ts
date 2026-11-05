@@ -26,13 +26,8 @@ import {
 } from "./core";
 
 import type { ProjectReference } from "@/building/contracts";
-import {
-  BuildConflict,
-  BuildForbidden,
-  BuildInvalid,
-  requireProjectAccess,
-  type ProjectAuthority,
-} from "@/building/store";
+import { requireProjectAccess, type ProjectAuthority } from "@/building/store";
+import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { projectDocument } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
 

@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { claudeRoutineRunner, cursorCloudRunner, fakeRunner } from "./runners";
 import { createDelegationService, type ReviewDraftWriter } from "./service";
 
-import { BuildForbidden, BuildInvalid } from "@/building/store";
+import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { changeProjectModel, readProjectModel } from "@/projectModel/service";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 

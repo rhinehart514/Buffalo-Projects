@@ -12,7 +12,7 @@ import { GET as cronGet } from "../../app/api/cron/intelligence-watches/route";
 
 import { addDays, calendarDay } from "@/building/calendar";
 import { BUILDING_ACCOUNT_LINKS } from "@/building/privacy";
-import { BuildConflict, BuildForbidden } from "@/building/store";
+import { BuildConflict, BuildForbidden } from "@/lib/operationErrors";
 import { discover } from "@/intelligence/discover";
 import { stateHash } from "@/intelligence/identity";
 import { createKnowledgeStore } from "@/intelligence/knowledgeStore";

@@ -1,9 +1,10 @@
+import { buildJson } from "@/lib/http/response";
 import {
   createShare,
   revokeShare,
   siteUrl,
 } from "@/projectImport/handoffStore";
-import { buildJson, projectImportRequest } from "@/projectImport/http";
+import { projectImportRequest } from "@/projectImport/http";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

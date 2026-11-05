@@ -1,12 +1,10 @@
 import { ZodError } from "zod";
 
 import {
-  authenticateOrganizationSubject,
   organizationVerifiedEmailResponse,
   authorizedOrganization,
   mapOrganizationError,
   organizationRepository,
-  readJsonObject,
   unauthorizedResponse,
   unavailableResponse,
 } from "../../_shared";
@@ -31,9 +29,11 @@ import {
   EventSourceStoreError,
   type EventSourceStore,
 } from "@/events/sourceStore";
-import type { NetworkSubject } from "@/lib/networkAuth";
-import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
-import { enforce } from "@/lib/rateLimit";
+import { readJsonRecord as readJsonObject } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateOrganizationSubject } from "@/lib/http/networkAuth";
+import type { NetworkSubject } from "@/lib/http/networkAuth";
+import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
+import { enforce } from "@/lib/http/rateLimit";
 import type { OrganizationRecordV1 } from "@/organizations/contracts";
 import type { OrganizationRepository } from "@/organizations/repository";
 import { adminDb } from "@/services/firebaseAdmin";

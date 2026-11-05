@@ -21,7 +21,7 @@ const { verifySubject, updateSpaceMock, organizationRepository } = vi.hoisted(
   }),
 );
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyNetworkSubject: verifySubject,
 }));
 vi.mock("@/spaces/capabilities", () => ({
@@ -202,11 +202,21 @@ describe("management Space route", () => {
   it("revokes an organization-issued Space grant when its steward leaves", async () => {
     organizationRepository.listGrants.mockResolvedValue([]);
     const response = await PATCH(
-      new Request("https://buffaloprojects.com/api/manage/spaces/space:studio", {
-        method: "PATCH",
-        headers: { Authorization: "Bearer token", "Content-Type": "application/json" },
-        body: JSON.stringify({ expectedRevision: 2, reason: "attempt after removal", displayName: "Changed" }),
-      }),
+      new Request(
+        "https://buffaloprojects.com/api/manage/spaces/space:studio",
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: "Bearer token",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            expectedRevision: 2,
+            reason: "attempt after removal",
+            displayName: "Changed",
+          }),
+        },
+      ),
       context(),
     );
     expect(response.status).toBe(404);

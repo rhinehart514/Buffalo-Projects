@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/lib/apiKeyAuth", () => ({
+vi.mock("@/lib/http/apiKeyAuth", () => ({
   verifyApiKey: vi.fn(),
 }));
 
@@ -30,9 +30,9 @@ vi.mock("@/utils/slugGenerator", () => ({
   withRandomSuffix: vi.fn((value: string) => `${value}-abc123`),
 }));
 
-import { verifyApiKey } from "@/lib/apiKeyAuth";
+import { verifyApiKey } from "@/lib/http/apiKeyAuth";
 import { BuilderCapError } from "@/lib/builderCaps";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import * as projectRepository from "@/projects/repository";
 import {
   createProject,

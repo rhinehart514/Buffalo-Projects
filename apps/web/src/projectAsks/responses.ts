@@ -10,14 +10,8 @@ import {
 import { askIsOpen } from "./core";
 import { responseForParticipant } from "./responseProjection";
 
-import {
-  BuildConflict,
-  BuildForbidden,
-  BuildInvalid,
-  createOwnedStore,
-  projectFingerprint,
-  requireProjectAccess,
-} from "@/building/store";
+import { createOwnedStore, projectFingerprint, requireProjectAccess } from "@/building/store";
+import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { adminDb } from "@/services/firebaseAdmin";
 

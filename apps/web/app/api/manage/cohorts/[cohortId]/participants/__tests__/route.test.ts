@@ -5,7 +5,7 @@ const { verifySubjectSpy } = vi.hoisted(() => ({
   verifySubjectSpy: vi.fn(),
 }));
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyNetworkSubject: verifySubjectSpy,
 }));
 

@@ -1,7 +1,6 @@
-import { NextResponse } from "next/server";
-
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { selectBuilderIdentity } from "@/lib/http/identity";
+import { jsonResponse, nextResponse } from "@/lib/http/response";
 import { revokeVouchToken } from "@/services/vouchService";
 
 interface Params {
@@ -11,16 +10,16 @@ interface Params {
 type RevokeResponse = { error: string };
 
 function privateJson(body: RevokeResponse, status = 200) {
-  return NextResponse.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
   });
 }
 
 export async function DELETE(request: Request, { params }: Params) {
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
     return privateJson({ error: "Unauthorized" }, 401);
   }
@@ -38,8 +37,8 @@ export async function DELETE(request: Request, { params }: Params) {
     return privateJson({ error: "Failed to revoke vouch token" }, 500);
   }
 
-  return new NextResponse(null, {
+  return nextResponse(null, {
     status: 204,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
   });
 }

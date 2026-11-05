@@ -11,7 +11,7 @@ import type { PublicBuilderRecordProjection } from "@/composition/publicBuilderR
 import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
 import { Eye, RotateCcw } from "@/icons";
 import { curateProjects } from "@/lib/curation";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 
 type PreviewState =
   | { status: "loading" }

@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 
-import { verifyNetworkSubject } from "@/lib/networkAuth";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { verifyNetworkSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
 import { listManagedResources } from "@/services/networkManagementService";
 
 export const dynamic = "force-dynamic";
@@ -9,9 +11,9 @@ export const runtime = "nodejs";
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.
 function privateJson(body: unknown, status = 200): NextResponse {
-  return NextResponse.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
   });
 }
 

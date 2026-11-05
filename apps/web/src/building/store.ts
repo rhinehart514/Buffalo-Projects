@@ -1,3 +1,4 @@
+import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import "server-only";
 
 import { createHash } from "node:crypto";
@@ -11,9 +12,6 @@ import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { projectDocument } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
 
-export class BuildConflict extends Error {}
-export class BuildForbidden extends Error {}
-export class BuildInvalid extends Error {}
 
 const projectAuthoritySchema = z.object({
   title: z.string(),

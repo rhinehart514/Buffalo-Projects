@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
-
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforce } from "@/lib/rateLimit";
+import { readJsonBody } from "@/lib/http/body";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { enforce } from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { parseArtifact } from "@/services/artifacts/parser";
 import { logger } from "@/utils/logger";
 
@@ -14,7 +14,7 @@ import { logger } from "@/utils/logger";
 export async function POST(request: Request) {
   const decoded = await verifyBuilderSubject(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   const limited = await enforce("api.artifact-parse", decoded.uid);
@@ -24,9 +24,9 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = await readJsonBody(request);
   } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    return jsonResponse({ error: "Invalid JSON body" }, { status: 400 });
   }
 
   if (
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     !("input" in body) ||
     typeof (body as Record<string, unknown>)["input"] !== "string"
   ) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Missing required field: input (string)" },
       { status: 400 },
     );
@@ -44,14 +44,11 @@ export async function POST(request: Request) {
   const input = ((body as Record<string, unknown>)["input"] as string).trim();
 
   if (!input) {
-    return NextResponse.json(
-      { error: "input must not be empty" },
-      { status: 400 },
-    );
+    return jsonResponse({ error: "input must not be empty" }, { status: 400 });
   }
 
   if (input.length > 4_096) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "input exceeds maximum length of 4096 characters" },
       { status: 400 },
     );
@@ -59,12 +56,9 @@ export async function POST(request: Request) {
 
   try {
     const artifact = await parseArtifact(input);
-    return NextResponse.json({ artifact });
+    return jsonResponse({ artifact });
   } catch (err) {
     logger.error("Error parsing artifact:", err);
-    return NextResponse.json(
-      { error: "Failed to parse artifact" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to parse artifact" }, { status: 500 });
   }
 }

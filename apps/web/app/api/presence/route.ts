@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { presenceRequest } from "./auth";
 
+import { readJsonBody } from "@/lib/http/body";
+import { jsonResponse } from "@/lib/http/response";
 import { past, presenceInputSchema, upcoming } from "@/presence/model";
 import {
   bringableProjects,
@@ -23,7 +24,7 @@ export function GET(request: Request) {
       bringableProjects(uid),
     ]);
     const today = todayIso();
-    return NextResponse.json({
+    return jsonResponse({
       upcoming: upcoming(marks, today),
       past: past(marks, today),
       projects,
@@ -36,9 +37,9 @@ export function POST(request: Request) {
   return presenceRequest(
     request,
     async (uid) => {
-      const input = presenceInputSchema.parse(await request.json());
+      const input = presenceInputSchema.parse(await readJsonBody(request));
       const mark = await savePresence(uid, input);
-      return NextResponse.json({ mark });
+      return jsonResponse({ mark });
     },
     true,
   );
@@ -60,7 +61,7 @@ export function DELETE(request: Request) {
         date: params.get("date"),
       });
       await removePresence(uid, eventId, date);
-      return NextResponse.json({ ok: true });
+      return jsonResponse({ ok: true });
     },
     true,
   );

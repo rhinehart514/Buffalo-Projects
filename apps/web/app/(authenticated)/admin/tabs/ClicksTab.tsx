@@ -7,7 +7,7 @@ import { z } from "zod";
 import { ADMIN_PANEL_CLASS } from "../components/AdminAtoms";
 
 import { Button } from "@/components/ui/Button";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import {
   OutboundClickReportSchema,
   type OutboundClickReport,

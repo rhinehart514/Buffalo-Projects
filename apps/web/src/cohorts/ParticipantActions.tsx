@@ -7,7 +7,7 @@ import { CohortChoice } from "./CohortWorkPanel";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { clientRequest } from "@/lib/clientRequest";
+import { clientRequest } from "@/lib/http/clientRequest";
 
 export function ParticipantActions({
   cohortId,

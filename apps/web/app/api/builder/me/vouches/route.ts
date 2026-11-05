@@ -1,7 +1,5 @@
-import { NextResponse } from "next/server";
-
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { selectBuilderIdentity } from "@/lib/http/identity";
+import { jsonResponse } from "@/lib/http/response";
 import {
   countCompletedVouchesForBuilder,
   listVouchesForBuilder,
@@ -16,31 +14,31 @@ import { logger } from "@/utils/logger";
  * signals infrastructure failure so adapters never publish a false zero.
  */
 export async function GET(request: Request) {
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
   const countOnly = new URL(request.url).searchParams.get("view") === "count";
 
   try {
     if (countOnly) {
       const count = await countCompletedVouchesForBuilder(decoded.uid);
-      return NextResponse.json({ count });
+      return jsonResponse({ count });
     }
     const vouches = await listVouchesForBuilder(decoded.uid);
-    return NextResponse.json({ vouches });
+    return jsonResponse({ vouches });
   } catch (err) {
     logger.error("Error listing builder vouches:", err);
     if (countOnly) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Vouch count unavailable" },
         { status: 503 },
       );
     }
     // The private list is a fail-closed convenience projection; unlike the
     // count endpoint, its empty fallback is never published as a fact.
-    return NextResponse.json({ vouches: [] });
+    return jsonResponse({ vouches: [] });
   }
 }

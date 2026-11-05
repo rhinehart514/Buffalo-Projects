@@ -2,9 +2,10 @@ import { createHash } from "node:crypto";
 
 import { z } from "zod";
 
-import { verifyNetworkSubject } from "@/lib/networkAuth";
-import { privateNoStoreJson as json } from "@/lib/noStoreJson";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { readTextWithinLimit } from "@/lib/http/body";
+import { verifyNetworkSubject } from "@/lib/http/networkAuth";
+import { privateNoStoreJson as json } from "@/lib/http/noStoreJson";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import {
   createOrganizationClaimRequestStore,
@@ -59,15 +60,11 @@ export function createOrganizationRequestHandler(
     try {
       const subject = await deps.authenticate(request);
       if (!subject) {
-        return json(
-          {  error: "Sign in to submit your request." },
-          401,
-        );
+        return json({ error: "Sign in to submit your request." }, 401);
       }
       if (!subject.email || !subject.emailVerified) {
         return json(
           {
-
             error: "Verify your email before submitting your request.",
           },
           403,
@@ -80,12 +77,12 @@ export function createOrganizationRequestHandler(
       if (!limit.allowed) {
         return (
           limit.response ??
-          json({  error: "Too many requests. Try again later." }, 429)
+          json({ error: "Too many requests. Try again later." }, 429)
         );
       }
-      const raw = await request.text();
-      if (raw.length > 10000) {
-        return json({  error: "Request is too large." }, 413);
+      const raw = await readTextWithinLimit(request, 10000);
+      if (raw === null) {
+        return json({ error: "Request is too large." }, 413);
       }
       let input: z.infer<typeof inputSchema>;
       try {
@@ -93,7 +90,6 @@ export function createOrganizationRequestHandler(
       } catch {
         return json(
           {
-
             error:
               "Enter an organization name, a valid website, and your connection to the organization (at least 10 characters).",
           },
@@ -102,10 +98,7 @@ export function createOrganizationRequestHandler(
       }
       const key = normalize(input.name);
       if (!key) {
-        return json(
-          {  error: "Enter a searchable organization name." },
-          400,
-        );
+        return json({ error: "Enter a searchable organization name." }, 400);
       }
       const match = (await deps.listPublic()).find((p) =>
         [p.organization.displayName, ...p.organization.aliases].some(
@@ -115,7 +108,6 @@ export function createOrganizationRequestHandler(
       if (match) {
         return json(
           {
-
             error:
               "This organization already has a page. Open it to request access.",
             href: `/organizations/${encodeURIComponent(match.organization.slug)}`,
@@ -132,7 +124,6 @@ export function createOrganizationRequestHandler(
         }
         return json(
           {
-
             error:
               "Your previous request has been reviewed. Check your organizations or find the public page before submitting again.",
           },
@@ -142,7 +133,6 @@ export function createOrganizationRequestHandler(
       if (await deps.repository.getBySlug(slug)) {
         return json(
           {
-
             error:
               "An organization with this name is already listed or awaiting review. Check the directory or try again after review.",
           },
@@ -187,7 +177,6 @@ export function createOrganizationRequestHandler(
       ) {
         return json(
           {
-
             error:
               "This organization already has a request or record. Check the directory before trying again.",
           },
@@ -196,7 +185,6 @@ export function createOrganizationRequestHandler(
       }
       return json(
         {
-
           error:
             "Your request could not be saved. Your details are still here; please try again.",
         },

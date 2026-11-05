@@ -1,4 +1,4 @@
-import { verifyNetworkSubject } from "@/lib/networkAuth";
+import { verifyNetworkSubject } from "@/lib/http/networkAuth";
 import { systemLogger } from "@/services/systemLogger";
 
 function adminEmails(): string[] {

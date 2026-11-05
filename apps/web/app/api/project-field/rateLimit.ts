@@ -1,4 +1,5 @@
-import { GLOBAL_RATE_LIMIT_KEY } from "@/lib/rateLimit";
+import { GLOBAL_RATE_LIMIT_KEY } from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
 
 type ProjectFieldBudgetClass =
   | "api.map-search-public"
@@ -62,7 +63,7 @@ function sharedBudgetExhausted(limited: Response): Response {
     return limited;
   }
   const retryAfter = limited.headers.get("Retry-After");
-  return Response.json(
+  return jsonResponse(
     {
       error: {
         code: "AI_DAILY_BUDGET_EXHAUSTED",

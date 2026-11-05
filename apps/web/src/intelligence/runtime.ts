@@ -18,7 +18,7 @@ import {
   type WorkspaceView,
 } from "./workspaceContracts";
 
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/building/store";
+import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { jevRunner } from "@/services/jev";
 
 export function intelligenceEnabled(): boolean {

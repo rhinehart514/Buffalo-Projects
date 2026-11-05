@@ -19,7 +19,7 @@ const {
   },
 }));
 
-vi.mock("@/lib/adminAuth", () => ({ verifyAdmin: verifyAdminMock }));
+vi.mock("@/lib/http/adminAuth", () => ({ verifyAdmin: verifyAdminMock }));
 vi.mock("@/services/builderAccountLifecycleService", () => ({
   BuilderAccountLifecycleError: LifecycleError,
   suspendBuilderAccount: suspendBuilderAccountMock,
@@ -61,9 +61,15 @@ describe("POST /api/admin/builders/[uid]/suspend", () => {
   });
 
   it("returns 400 for malformed JSON without changing account state", async () => {
-    const response = await POST(new Request("http://localhost/api/admin/builders/builder-1/suspend", { method: "POST", body: "{" }), {
-      params: Promise.resolve({ uid: "builder-1" }),
-    });
+    const response = await POST(
+      new Request("http://localhost/api/admin/builders/builder-1/suspend", {
+        method: "POST",
+        body: "{",
+      }),
+      {
+        params: Promise.resolve({ uid: "builder-1" }),
+      },
+    );
     expect(response.status).toBe(400);
     expect(suspendBuilderAccountMock).not.toHaveBeenCalled();
   });

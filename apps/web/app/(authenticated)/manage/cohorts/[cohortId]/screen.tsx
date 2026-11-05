@@ -24,7 +24,7 @@ import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
 import { Textarea } from "@/components/ui/Textarea";
-import { clientRequest } from "@/lib/clientRequest";
+import { clientRequest } from "@/lib/http/clientRequest";
 
 export function CohortManagementDetail({ cohortId }: { cohortId: string }) {
   const {

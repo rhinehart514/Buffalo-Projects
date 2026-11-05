@@ -1,7 +1,6 @@
-import { NextResponse } from "next/server";
-
 import { presenceRequest } from "../auth";
 
+import { jsonResponse } from "@/lib/http/response";
 import { calendarToken } from "@/presence/store";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +20,7 @@ function links(token: string) {
 /** GET /api/presence/calendar: your private calendar link, made on first ask. */
 export function GET(request: Request) {
   return presenceRequest(request, async (uid) =>
-    NextResponse.json(links(await calendarToken(uid))),
+    jsonResponse(links(await calendarToken(uid))),
   );
 }
 
@@ -29,7 +28,7 @@ export function GET(request: Request) {
 export function POST(request: Request) {
   return presenceRequest(
     request,
-    async (uid) => NextResponse.json(links(await calendarToken(uid, true))),
+    async (uid) => jsonResponse(links(await calendarToken(uid, true))),
     true,
   );
 }

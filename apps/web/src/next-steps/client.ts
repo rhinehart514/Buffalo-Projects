@@ -7,6 +7,9 @@ import {
   savedOpportunityImportResultSchema,
 } from "./contracts";
 
+import { authenticatedFetch } from "@/lib/http/clientFetch";
+import { getIdToken } from "@/lib/http/getIdToken";
+
 type NextStepMutation = z.infer<typeof nextStepMutationSchema>;
 
 const errorBodySchema = z.object({ error: z.string() });
@@ -15,25 +18,29 @@ async function authenticatedRequest(
   mutation: NextStepMutation | undefined,
   expectedUid?: string,
 ): Promise<Response> {
-  const { getAuth } = await import("firebase/auth");
-  const auth = getAuth();
-  const user = auth.currentUser;
-  if (!user || (expectedUid && user.uid !== expectedUid)) {
+  const tokenOptions = {
+    requiredMessage: "Sign in to keep your next steps.",
+    changedMessage: "Your signed-in account changed. Try again.",
+  };
+  const token = await getIdToken(
+    expectedUid ? { ...tokenOptions, expectedUid } : tokenOptions,
+  );
+  if (!token) {
     throw new Error("Sign in to keep your next steps.");
   }
-  const token = await user.getIdToken();
-  if (expectedUid && auth.currentUser?.uid !== expectedUid) {
-    throw new Error("Your signed-in account changed. Try again.");
-  }
-  return fetch("/api/builder/next-steps", {
-    method: mutation ? "PUT" : "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
+  const response = await authenticatedFetch(
+    "/api/builder/next-steps",
+    {
+      method: mutation ? "PUT" : "GET",
+      body: mutation ? JSON.stringify(mutation) : null,
+      signal: AbortSignal.timeout(20000),
     },
-    body: mutation ? JSON.stringify(mutation) : null,
-    signal: AbortSignal.timeout(20000),
-  });
+    { token, json: true },
+  );
+  if (!response) {
+    throw new Error("Sign in to keep your next steps.");
+  }
+  return response;
 }
 
 export async function nextStepsRequest(

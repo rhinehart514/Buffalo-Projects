@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from "crypto";
 
-import { NextResponse } from "next/server";
-
-import { API_KEY_LIFETIME_MS } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { API_KEY_LIFETIME_MS } from "@/lib/http/apiKeyAuth";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -17,7 +17,7 @@ import { logger } from "@/utils/logger";
 export async function POST(request: Request) {
   const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     const builderRef = adminDb.collection("builders").doc(decoded.uid);
     const snap = await builderRef.get();
     if (!snap.exists) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Builder profile not found" },
         { status: 404 },
       );
@@ -40,13 +40,13 @@ export async function POST(request: Request) {
     // expiry are rejected and must be regenerated.
     await builderRef.update({ apiKeyHash, apiKeyExpiresAt: expiresAt });
 
-    return NextResponse.json(
+    return jsonResponse(
       { apiKey, expiresAt },
-      { headers: { "Cache-Control": "private, no-store" } },
+      { headers: { "Cache-Control": CACHE_CONTROL.privateNoStore } },
     );
   } catch (err) {
     logger.error("Error generating API key:", err);
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Failed to generate API key" },
       { status: 500 },
     );

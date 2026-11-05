@@ -13,7 +13,7 @@ import {
   type JobReportReason,
   type JobReportSummary,
 } from "@/jobs/reports/schema";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { logger } from "@/utils/logger";
 
 function reports(count: number): string {

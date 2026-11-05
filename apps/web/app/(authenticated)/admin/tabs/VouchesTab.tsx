@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Chip";
 import { FilterToggle, FilterToggleGroup } from "@/components/ui/Filter";
 import { Eye, EyeOff, ShieldCheck } from "@/icons";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
 

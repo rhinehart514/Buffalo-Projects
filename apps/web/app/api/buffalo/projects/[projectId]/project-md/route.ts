@@ -6,13 +6,17 @@ import {
   type ProjectEvidence,
   type ProjectMilestone,
 } from "@buffalo/schema";
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { readJsonBody } from "@/lib/http/body";
+import { selectBuilderIdentity } from "@/lib/http/identity";
+import { jsonResponse } from "@/lib/http/response";
 import { ProjectWriteConflictError } from "@/projects/errors";
-import { getProject, resolveEditableProject, resolveReadableProject } from "@/projects/repository";
+import {
+  getProject,
+  resolveEditableProject,
+  resolveReadableProject,
+} from "@/projects/repository";
 import { updateProject } from "@/services/projectService";
 import { logger } from "@/utils/logger";
 
@@ -25,14 +29,13 @@ function sha256(value: string): string {
 }
 
 async function verifyProjectSyncRequest(request: Request) {
-  return (
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request))
-  );
+  return await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
 }
 
 function projectMarkdownResponse(markdown: string, projectId: string) {
-  return NextResponse.json({
+  return jsonResponse({
     markdown,
     hash: sha256(markdown),
     url: `/api/buffalo/projects/${encodeURIComponent(projectId)}/project-md`,
@@ -104,7 +107,7 @@ function reconcileStableIds<T extends { id?: string }>(
 export async function GET(request: Request, context: RouteContext) {
   const decoded = await verifyProjectSyncRequest(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -112,7 +115,7 @@ export async function GET(request: Request, context: RouteContext) {
     const resolved = await resolveReadableProject(projectId, decoded.uid);
 
     if (!resolved) {
-      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+      return jsonResponse({ error: "Project not found" }, { status: 404 });
     }
 
     return projectMarkdownResponse(
@@ -121,7 +124,7 @@ export async function GET(request: Request, context: RouteContext) {
     );
   } catch (error) {
     logger.error("Error reading project.md sync route:", error);
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Failed to read project.md" },
       { status: 500 },
     );
@@ -131,7 +134,7 @@ export async function GET(request: Request, context: RouteContext) {
 export async function PUT(request: Request, context: RouteContext) {
   const decoded = await verifyProjectSyncRequest(request);
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -139,7 +142,7 @@ export async function PUT(request: Request, context: RouteContext) {
     const resolved = await resolveEditableProject(projectId, decoded.uid);
 
     if (!resolved) {
-      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+      return jsonResponse({ error: "Project not found" }, { status: 404 });
     }
     const existing = resolved.project;
 
@@ -150,9 +153,9 @@ export async function PUT(request: Request, context: RouteContext) {
         lastPulledHash: z.string().nullable().optional(),
       })
       .strict()
-      .safeParse(await request.json().catch(() => null));
+      .safeParse(await readJsonBody(request).catch(() => null));
     if (!parsedBody.success) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Invalid project.md request" },
         { status: 400 },
       );
@@ -168,7 +171,7 @@ export async function PUT(request: Request, context: RouteContext) {
       lastPulledHash !== currentHash &&
       body.force !== true
     ) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error:
             "Remote project.md changed since last pull. Re-run with force to overwrite deliberately.",
@@ -185,7 +188,7 @@ export async function PUT(request: Request, context: RouteContext) {
       }),
     );
     if (!parsedResult.success) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: "Invalid project.md",
           issues: parsedResult.error.issues.map((issue) => ({
@@ -282,7 +285,7 @@ export async function PUT(request: Request, context: RouteContext) {
         throw error;
       }
       const latestMarkdown = projectToMarkdown(projectSchema.parse(latest));
-      return NextResponse.json(
+      return jsonResponse(
         {
           error:
             "Remote project.md changed since last pull. Re-run with force to overwrite deliberately.",
@@ -303,7 +306,7 @@ export async function PUT(request: Request, context: RouteContext) {
     return projectMarkdownResponse(markdown, projectId);
   } catch (error) {
     logger.error("Error writing project.md sync route:", error);
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Failed to write project.md" },
       { status: 500 },
     );

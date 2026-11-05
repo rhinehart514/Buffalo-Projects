@@ -7,7 +7,7 @@ import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
 import { Button } from "@/components/ui/Button";
 import { DemandReportSchema, type DemandReport } from "@/demand/contracts";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { logger } from "@/utils/logger";
 
 function results(count: number): string {

@@ -1,12 +1,13 @@
-import { NextResponse } from "next/server";
-
 import { DEMAND_REPORT_PATH } from "@/demand/aggregate";
 import { DemandReportSchema } from "@/demand/contracts";
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
-const headers = { "Cache-Control": "private, no-store" };
+const headers = { "Cache-Control": CACHE_CONTROL.privateNoStore };
 
 /**
  * GET /api/admin/search-demand
@@ -16,21 +17,21 @@ const headers = { "Cache-Control": "private, no-store" };
  */
 export async function GET(request: Request) {
   if (!(await verifyAdmin(request))) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Unauthorized" },
-      { status: 401, headers },
+      { status: adminRejectionStatus(request, "unauthorized"), headers },
     );
   }
   try {
     const snapshot = await adminDb.doc(DEMAND_REPORT_PATH).get();
     const parsed = DemandReportSchema.safeParse(snapshot.data());
-    return NextResponse.json(
+    return jsonResponse(
       { ok: true, data: parsed.success ? parsed.data : null },
       { headers },
     );
   } catch (error) {
     logger.error("Failed to read the search demand report", error);
-    return NextResponse.json(
+    return jsonResponse(
       { ok: false, error: "Could not read the demand report" },
       { status: 500, headers },
     );

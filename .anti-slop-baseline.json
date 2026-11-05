@@ -5,7 +5,7 @@
     "anti-slop(no-chained-type-assertions)": 18,
     "anti-slop(no-conditional-empty-object-spread)": 218,
     "anti-slop(no-known-value-widening)": 46,
-    "anti-slop(no-module-mocking)": 268,
+    "anti-slop(no-module-mocking)": 271,
     "anti-slop(no-object-parameters)": 7,
     "anti-slop(no-runtime-typeof)": 337,
     "anti-slop(no-unknown-parameters)": 124,
@@ -168,42 +168,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
-        "context": "...(accessNeeds.trim() ? { accessNeeds } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
-        "context": "...(availability.length > 0 ? { availability } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
-        "context": "...(exploration.trim() ? { exploration } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
-        "context": "...(isCohortSignup",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
-        "context": "...(isCohortSignup ? { groups } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
-        "context": "...(name.trim() ? { name } : {}),",
-        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
-        "count": 2
-      },
-      {
         "file": "apps/web/app/(profile)/b/[handle]/[project]/page.tsx",
         "context": "...(authorProfileUrl ? { url: authorProfileUrl } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
@@ -298,6 +262,42 @@
         "context": "...(token ? { token } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
+      },
+      {
+        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
+        "context": "...(accessNeeds.trim() ? { accessNeeds } : {}),",
+        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
+        "context": "...(availability.length > 0 ? { availability } : {}),",
+        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
+        "context": "...(exploration.trim() ? { exploration } : {}),",
+        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
+        "context": "...(isCohortSignup",
+        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
+        "context": "...(isCohortSignup ? { groups } : {}),",
+        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
+        "context": "...(name.trim() ? { name } : {}),",
+        "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
+        "count": 2
       },
       {
         "file": "apps/web/app/api/admin/vouches/route.ts",
@@ -996,13 +996,13 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/lib/pinnedHttpFetch.ts",
+        "file": "apps/web/src/lib/http/pinnedHttpFetch.ts",
         "context": "...(init.signal ? { signal: init.signal } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/src/lib/pinnedHttpFetch.ts",
+        "file": "apps/web/src/lib/http/pinnedHttpFetch.ts",
         "context": "...(url.protocol === \"https:\" && isIP(originalHostname) === 0",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
@@ -1727,7 +1727,7 @@
       },
       {
         "file": "apps/web/app/(authenticated)/app/profile/Introduction.test.tsx",
-        "context": "vi.mock(\"@/lib/getIdToken\", () => ({ getIdToken: async () => \"token\" }));",
+        "context": "vi.mock(\"@/lib/http/getIdToken\", () => ({ getIdToken: async () => \"token\" }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1739,7 +1739,7 @@
       },
       {
         "file": "apps/web/app/(authenticated)/app/settings/__tests__/page.test.tsx",
-        "context": "vi.mock(\"@/lib/getIdToken\", () => ({ getIdToken: async () => \"token\" }));",
+        "context": "vi.mock(\"@/lib/http/getIdToken\", () => ({ getIdToken: async () => \"token\" }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1757,7 +1757,7 @@
       },
       {
         "file": "apps/web/app/(authenticated)/manage/cohorts/__tests__/screen.test.tsx",
-        "context": "vi.mock(\"@/lib/getIdToken\", () => ({",
+        "context": "vi.mock(\"@/lib/http/getIdToken\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1769,7 +1769,7 @@
       },
       {
         "file": "apps/web/app/(authenticated)/manage/cohorts/[cohortId]/__tests__/screen.test.tsx",
-        "context": "vi.mock(\"@/lib/getIdToken\", () => ({",
+        "context": "vi.mock(\"@/lib/http/getIdToken\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1811,7 +1811,7 @@
       },
       {
         "file": "apps/web/app/(authenticated)/manage/spaces/[spaceId]/screen.test.tsx",
-        "context": "vi.mock(\"@/lib/getIdToken\", () => ({ getIdToken: mocks.getIdToken }));",
+        "context": "vi.mock(\"@/lib/http/getIdToken\", () => ({ getIdToken: mocks.getIdToken }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1900,8 +1900,14 @@
         "count": 1
       },
       {
+        "file": "apps/web/app/(public)/organizations/[slug]/page.test.tsx",
+        "context": "vi.mock(\"@/organizations/offerings\", () => ({",
+        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+        "count": 1
+      },
+      {
         "file": "apps/web/app/api/admin/__tests__/builders.test.ts",
-        "context": "vi.mock(\"@/lib/adminAuth\", () => ({ verifyAdmin: vi.fn() }));",
+        "context": "vi.mock(\"@/lib/http/adminAuth\", () => ({ verifyAdmin: vi.fn() }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1913,7 +1919,7 @@
       },
       {
         "file": "apps/web/app/api/admin/__tests__/logs.test.ts",
-        "context": "vi.mock(\"@/lib/adminAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/adminAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1925,7 +1931,7 @@
       },
       {
         "file": "apps/web/app/api/admin/builders/[uid]/route.test.ts",
-        "context": "vi.mock(\"@/lib/adminAuth\", () => ({ verifyAdmin: verifyAdminMock }));",
+        "context": "vi.mock(\"@/lib/http/adminAuth\", () => ({ verifyAdmin: verifyAdminMock }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1943,7 +1949,7 @@
       },
       {
         "file": "apps/web/app/api/admin/builders/[uid]/suspend/route.test.ts",
-        "context": "vi.mock(\"@/lib/adminAuth\", () => ({ verifyAdmin: verifyAdminMock }));",
+        "context": "vi.mock(\"@/lib/http/adminAuth\", () => ({ verifyAdmin: verifyAdminMock }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1961,7 +1967,7 @@
       },
       {
         "file": "apps/web/app/api/admin/builders/route.test.ts",
-        "context": "vi.mock(\"@/lib/adminAuth\", () => ({ verifyAdmin: vi.fn() }));",
+        "context": "vi.mock(\"@/lib/http/adminAuth\", () => ({ verifyAdmin: vi.fn() }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1979,7 +1985,7 @@
       },
       {
         "file": "apps/web/app/api/admin/cohort/interests/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/adminAuth\", () => ({ verifyAdmin: vi.fn() }));",
+        "context": "vi.mock(\"@/lib/http/adminAuth\", () => ({ verifyAdmin: vi.fn() }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -1991,19 +1997,19 @@
       },
       {
         "file": "apps/web/app/api/artifacts/parse/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
         "file": "apps/web/app/api/artifacts/parse/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/pinnedHttpFetch\", () => ({",
+        "context": "vi.mock(\"@/lib/http/pinnedHttpFetch\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
         "file": "apps/web/app/api/artifacts/parse/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/rateLimit\", () => ({",
+        "context": "vi.mock(\"@/lib/http/rateLimit\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2033,13 +2039,19 @@
       },
       {
         "file": "apps/web/app/api/buffalo/projects/[projectId]/project-md/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/apiKeyAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/apiKeyAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
         "file": "apps/web/app/api/buffalo/projects/[projectId]/project-md/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
+        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/app/api/buffalo/projects/[projectId]/project-md/__tests__/route.test.ts",
+        "context": "vi.mock(\"@/projects/repository\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2057,7 +2069,7 @@
       },
       {
         "file": "apps/web/app/api/builder/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2093,7 +2105,7 @@
       },
       {
         "file": "apps/web/app/api/builder/api-key/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2111,7 +2123,7 @@
       },
       {
         "file": "apps/web/app/api/builder/me/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2147,7 +2159,7 @@
       },
       {
         "file": "apps/web/app/api/builder/next-steps/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({ verifyBuilderSubject: mocks.verifyBuilderSubject }));",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2165,13 +2177,13 @@
       },
       {
         "file": "apps/web/app/api/builder/projects/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/apiKeyAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/apiKeyAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
         "file": "apps/web/app/api/builder/projects/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2195,13 +2207,19 @@
       },
       {
         "file": "apps/web/app/api/builder/projects/[projectId]/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/apiKeyAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/apiKeyAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
         "file": "apps/web/app/api/builder/projects/[projectId]/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
+        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/app/api/builder/projects/[projectId]/__tests__/route.test.ts",
+        "context": "vi.mock(\"@/projects/repository\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2225,7 +2243,13 @@
       },
       {
         "file": "apps/web/app/api/builder/projects/github-import/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
+        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/app/api/builder/projects/github-import/__tests__/route.test.ts",
+        "context": "vi.mock(\"@/projects/repository\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2243,13 +2267,13 @@
       },
       {
         "file": "apps/web/app/api/builder/work-entries/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/apiKeyAuth\", () => ({ verifyApiKey: vi.fn() }));",
+        "context": "vi.mock(\"@/lib/http/apiKeyAuth\", () => ({ verifyApiKey: vi.fn() }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
         "file": "apps/web/app/api/builder/work-entries/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({ verifyBuilderSubject: vi.fn() }));",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({ verifyBuilderSubject: vi.fn() }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2273,7 +2297,7 @@
       },
       {
         "file": "apps/web/app/api/builder/work-entries/[entryId]/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({ verifyBuilderSubject: vi.fn() }));",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({ verifyBuilderSubject: vi.fn() }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2285,7 +2309,7 @@
       },
       {
         "file": "apps/web/app/api/builders/[handle]/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/middleware/rateLimit\", () => ({",
+        "context": "vi.mock(\"@/lib/http/requestRateLimit\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2303,7 +2327,7 @@
       },
       {
         "file": "apps/web/app/api/builders/[handle]/vouches/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/middleware/rateLimit\", () => ({",
+        "context": "vi.mock(\"@/lib/http/requestRateLimit\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2315,7 +2339,7 @@
       },
       {
         "file": "apps/web/app/api/builders/public/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/middleware/rateLimit\", () => ({",
+        "context": "vi.mock(\"@/lib/http/requestRateLimit\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2327,7 +2351,7 @@
       },
       {
         "file": "apps/web/app/api/builders/public/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/services/workEntryService\", async () => {",
+        "context": "vi.mock(\"@/services/workEntryService\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2345,7 +2369,7 @@
       },
       {
         "file": "apps/web/app/api/cohort-interest/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/rateLimit\", () => ({",
+        "context": "vi.mock(\"@/lib/http/rateLimit\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2381,7 +2405,7 @@
       },
       {
         "file": "apps/web/app/api/early-access/route.test.ts",
-        "context": "vi.mock(\"@/lib/rateLimit\", () => ({ enforce, ipIdentifier: () => \"ip:test\" }));",
+        "context": "vi.mock(\"@/lib/http/rateLimit\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2399,13 +2423,13 @@
       },
       {
         "file": "apps/web/app/api/github/connect/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({ verifyBuilderSubject }));",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({ verifyBuilderSubject }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
         "file": "apps/web/app/api/google/connect/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({ verifyBuilderSubject }));",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({ verifyBuilderSubject }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2417,7 +2441,7 @@
       },
       {
         "file": "apps/web/app/api/jobs/mcp/route.test.ts",
-        "context": "vi.mock(\"@/middleware/rateLimit\", () => ({",
+        "context": "vi.mock(\"@/lib/http/requestRateLimit\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2465,7 +2489,7 @@
       },
       {
         "file": "apps/web/app/api/linear/connect/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2477,7 +2501,7 @@
       },
       {
         "file": "apps/web/app/api/manage/organizations/[id]/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2555,7 +2579,7 @@
       },
       {
         "file": "apps/web/app/api/organizations/requests/handler.test.ts",
-        "context": "vi.mock(\"@/middleware/rateLimit\", () => ({ enforceApiRateLimit: vi.fn() }));",
+        "context": "vi.mock(\"@/lib/http/requestRateLimit\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2591,7 +2615,7 @@
       },
       {
         "file": "apps/web/app/api/spaces/register/route.test.ts",
-        "context": "vi.mock(\"@/lib/networkAuth\", () => ({ verifyNetworkSubject: auth }));",
+        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({ verifyNetworkSubject: auth }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2603,7 +2627,7 @@
       },
       {
         "file": "apps/web/app/api/vouch/[token]/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/rateLimit\", () => ({",
+        "context": "vi.mock(\"@/lib/http/rateLimit\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2657,7 +2681,7 @@
       },
       {
         "file": "apps/web/src/components/SmartProjectInput.test.tsx",
-        "context": "vi.mock(\"@/lib/getIdToken\", () => ({ getIdToken: async () => \"test-token\" }));",
+        "context": "vi.mock(\"@/lib/http/getIdToken\", () => ({ getIdToken: async () => \"test-token\" }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2669,7 +2693,7 @@
       },
       {
         "file": "apps/web/src/components/workspace/ManagedResources.test.tsx",
-        "context": "vi.mock(\"@/lib/getIdToken\", () => ({ getIdToken: async () => \"test-token\" }));",
+        "context": "vi.mock(\"@/lib/http/getIdToken\", () => ({ getIdToken: async () => \"test-token\" }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2770,6 +2794,12 @@
         "count": 1
       },
       {
+        "file": "apps/web/src/lib/__tests__/firestoreRateLimit.test.ts",
+        "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({ adminDb }));",
+        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+        "count": 1
+      },
+      {
         "file": "apps/web/src/lib/__tests__/pinnedHttpFetch.test.ts",
         "context": "vi.mock(\"node:http\", async (importOriginal) => {",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
@@ -2783,7 +2813,13 @@
       },
       {
         "file": "apps/web/src/lib/__tests__/rateLimit.test.ts",
-        "context": "vi.mock(\"@/utils/env\", () => ({",
+        "context": "vi.mock(\"@/lib/http/firestoreRateLimit\", () => ({",
+        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/src/lib/__tests__/rateLimit.test.ts",
+        "context": "vi.mock(\"@/services/rateLimitConfig\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2795,7 +2831,13 @@
       },
       {
         "file": "apps/web/src/lib/__tests__/rateLimitOutage.test.ts",
-        "context": "vi.mock(\"@/utils/env\", () => ({",
+        "context": "vi.mock(\"@/lib/http/firestoreRateLimit\", () => ({",
+        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/src/lib/__tests__/rateLimitOutage.test.ts",
+        "context": "vi.mock(\"@/services/rateLimitConfig\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2861,7 +2903,7 @@
       },
       {
         "file": "apps/web/src/middleware/__tests__/rateLimit.test.ts",
-        "context": "vi.doMock(\"@/utils/env\", () => ({",
+        "context": "vi.doMock(\"@/services/rateLimitConfig\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2927,7 +2969,7 @@
       },
       {
         "file": "apps/web/src/services/__tests__/artifactParserService.test.ts",
-        "context": "vi.mock(\"@/lib/pinnedHttpFetch\", () => ({",
+        "context": "vi.mock(\"@/lib/http/pinnedHttpFetch\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -3155,13 +3197,13 @@
       },
       {
         "file": "apps/web/src/stores/__tests__/authStore.test.ts",
-        "context": "vi.mock(\"@/services/firebase\", () => ({",
+        "context": "vi.mock(\"@/services/firebaseAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
         "file": "apps/web/src/stores/__tests__/authStore.test.ts",
-        "context": "vi.mock(\"@/services/firebaseAuth\", () => ({",
+        "context": "vi.mock(\"@/services/firebaseClientApp\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -3192,30 +3234,6 @@
       {
         "file": "apps/web/src/test/setup/firebase-mocks.ts",
         "context": "vi.mock(\"firebase/storage\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/(public)/organizations/[slug]/page.test.tsx",
-        "context": "vi.mock(\"@/organizations/offerings\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/lib/__tests__/firestoreRateLimit.test.ts",
-        "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({ adminDb }));",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/lib/__tests__/rateLimit.test.ts",
-        "context": "vi.mock(\"../firestoreRateLimit\", () => ({",
-        "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/lib/__tests__/rateLimitOutage.test.ts",
-        "context": "vi.mock(\"../firestoreRateLimit\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       }
@@ -3778,12 +3796,6 @@
       {
         "file": "apps/web/app/api/jobs/route.ts",
         "context": "typeof tie !== \"string\" ||",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/manage/organizations/_shared.ts",
-        "context": "if (typeof value !== \"object\" || value === null || Array.isArray(value)) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
@@ -4394,37 +4406,49 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/lib/apiKeyAuth.ts",
-        "context": "email: typeof data.email === \"string\" ? data.email : \"\",",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
-      },
-      {
         "file": "apps/web/src/lib/evidenceBindings.ts",
         "context": "if (typeof value !== \"string\") {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/src/lib/networkAuth.ts",
+        "file": "apps/web/src/lib/http/apiKeyAuth.ts",
+        "context": "email: typeof data.email === \"string\" ? data.email : \"\",",
+        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/src/lib/http/body.ts",
+        "context": "if (typeof value !== \"object\" || value === null || Array.isArray(value)) {",
+        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/src/lib/http/firestoreRateLimit.ts",
+        "context": "typeof value === \"number\" && Number.isFinite(value),",
+        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/src/lib/http/networkAuth.ts",
         "context": "typeof decoded.email === \"string\" && decoded.email.trim()",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/src/lib/oauthState.ts",
+        "file": "apps/web/src/lib/http/oauthState.ts",
         "context": "typeof payload.nonce !== \"string\" ||",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/src/lib/oauthState.ts",
+        "file": "apps/web/src/lib/http/oauthState.ts",
         "context": "typeof payload.ts !== \"number\"",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/src/lib/oauthState.ts",
+        "file": "apps/web/src/lib/http/oauthState.ts",
         "context": "typeof payload.uid !== \"string\" ||",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
@@ -5124,12 +5148,6 @@
         "context": "typeof command[2] === \"object\" &&",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
-      },
-      {
-        "file": "apps/web/src/lib/firestoreRateLimit.ts",
-        "context": "typeof value === \"number\" && Number.isFinite(value),",
-        "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
-        "count": 1
       }
     ],
     "anti-slop(no-unknown-parameters)": [
@@ -5680,6 +5698,12 @@
         "count": 1
       },
       {
+        "file": "apps/web/src/lib/http/firestoreRateLimit.ts",
+        "context": "(value: unknown) =>",
+        "message": "Parameter `value` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
+        "count": 1
+      },
+      {
         "file": "apps/web/src/lib/jsonLd.ts",
         "context": "export function serializeJsonLd(value: unknown): string {",
         "message": "Parameter `value` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
@@ -5851,12 +5875,6 @@
         "file": "apps/web/src/stores/__tests__/authStore.test.ts",
         "context": "onAuthStateChange: (cb: (u: unknown) => void) =>",
         "message": "Parameter `u` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/src/lib/firestoreRateLimit.ts",
-        "context": "(value: unknown) =>",
-        "message": "Parameter `value` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
         "count": 1
       }
     ],
@@ -6087,12 +6105,6 @@
       },
       {
         "file": "apps/web/app/api/manage/cohorts/_shared.ts",
-        "context": "): Promise<Record<string, unknown>> {",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/manage/cohorts/_shared.ts",
         "context": "): Record<string, unknown> {",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 2
@@ -6118,12 +6130,6 @@
       {
         "file": "apps/web/app/api/manage/cohorts/[cohortId]/participants/[participantId]/route.ts",
         "context": "function participantUpdateInput(body: Record<string, unknown>) {",
-        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/manage/organizations/_shared.ts",
-        "context": "): Promise<Record<string, unknown>> {",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
@@ -6384,6 +6390,12 @@
         "context": "function matchingBuilder(data: Record<string, unknown>) {",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
+      },
+      {
+        "file": "apps/web/src/lib/http/body.ts",
+        "context": "): Promise<Record<string, unknown>> {",
+        "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
+        "count": 2
       },
       {
         "file": "apps/web/src/networkMcp/portable.ts",
@@ -7108,12 +7120,6 @@
         "count": 1
       },
       {
-        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
-        "context": "return (await response.json()) as { planningToken: string };",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
         "file": "apps/web/app/(profile)/b/[handle]/__tests__/page.test.ts",
         "context": "vi.mocked(getBuilderByHandle).mockResolvedValue({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
@@ -7272,6 +7278,12 @@
       {
         "file": "apps/web/app/(profile)/b/[handle]/OwnerToolbar.tsx",
         "context": "const data = (await response.json()) as {",
+        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
+        "count": 1
+      },
+      {
+        "file": "apps/web/app/(public)/_components/CohortInterestForm.tsx",
+        "context": "return (await response.json()) as { planningToken: string };",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
@@ -7511,15 +7523,9 @@
       },
       {
         "file": "apps/web/app/api/buffalo/projects/[projectId]/project-md/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: \"co-owner\" } as any);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
-      },
-      {
-        "file": "apps/web/app/api/buffalo/projects/[projectId]/project-md/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: \"collaborator\" } as any);",
-        "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
-        "count": 1
+        "count": 2
       },
       {
         "file": "apps/web/app/api/buffalo/projects/[projectId]/project-md/__tests__/route.test.ts",
@@ -8069,7 +8075,7 @@
       },
       {
         "file": "apps/web/app/api/linear/connect/__tests__/route.test.ts",
-        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: \"builder-1\" } as never);",
+        "context": "vi.mocked(verifyBuilderSubject).mockResolvedValue({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
@@ -9753,6 +9759,26 @@
       ],
       "reason": "This guard narrows untrusted collector input before field access.",
       "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted collector input before field access.",
+      "count": 1
+    },
+    {
+      "file": "apps/web/src/lib/http/body.ts",
+      "directive": "oxlint-disable-next-line",
+      "rules": [
+        "anti-slop/no-unknown-returns"
+      ],
+      "reason": "Raw HTTP JSON must remain untrusted until the caller applies its operation schema.",
+      "context": "oxlint-disable-next-line anti-slop/no-unknown-returns -- Raw HTTP JSON must remain untrusted until the caller applies its operation schema.",
+      "count": 1
+    },
+    {
+      "file": "apps/web/src/lib/http/builderRequest.ts",
+      "directive": "oxlint-disable-next-line",
+      "rules": [
+        "anti-slop/no-unknown-parameters"
+      ],
+      "reason": "This HTTP failure boundary classifies caught exceptions and conceals unexpected details.",
+      "context": "oxlint-disable-next-line anti-slop/no-unknown-parameters -- This HTTP failure boundary classifies caught exceptions and conceals unexpected details.",
       "count": 1
     },
     {

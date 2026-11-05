@@ -19,7 +19,7 @@ import {
   type BuilderPrivacy,
 } from "@/domain/builderPrivacy";
 import { ArrowRight, ArrowUpRight } from "@/icons";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { profilePrivacyResponseSchema } from "@/lib/profilePrivacyResponse";
 import { emitBuilderChanged } from "@/lib/projectEvents";
 import { useAuthStore } from "@/stores/authStore";

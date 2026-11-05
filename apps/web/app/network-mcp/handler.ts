@@ -4,7 +4,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 
 import { createPublicReader } from "../mcp/publicNetworkReader";
 
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import {
   NETWORK_MCP_SCOPES,
   protectedResourceMetadataSchema,

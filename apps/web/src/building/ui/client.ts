@@ -8,7 +8,7 @@ import {
   type BuildWorkspaceData,
 } from "../workspaceContracts";
 
-import { getIdToken } from "@/lib/getIdToken";
+import { authenticatedFetch } from "@/lib/http/clientFetch";
 
 const failureSchema = z.object({ error: z.string().optional() });
 export type WorkspaceFetch = (
@@ -24,20 +24,19 @@ export async function buildingRequest<T>(
   fetcher: WorkspaceFetch = fetch,
   signal?: AbortSignal,
 ): Promise<T> {
-  const token = await getIdToken();
-  if (!token) {
+  const response = await authenticatedFetch(
+    url,
+    {
+      method: body === undefined ? "GET" : method,
+      body,
+      signal,
+      cache: "no-store",
+    },
+    { json: true, fetcher: (_input, init) => fetcher(url, init) },
+  );
+  if (!response) {
     throw new Error("Sign in again to continue. Your saved work is unchanged.");
   }
-  const response = await fetcher(url, {
-    method: body === undefined ? "GET" : method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body,
-    signal,
-    cache: "no-store",
-  });
   const payload: unknown = await response.json();
   if (!response.ok) {
     const failure = failureSchema.safeParse(payload);

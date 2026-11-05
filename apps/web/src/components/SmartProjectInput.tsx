@@ -22,7 +22,7 @@ import {
   LockKeyhole,
   Upload,
 } from "@/icons";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { detectSource } from "@/lib/sourceDetection";
 import { cn } from "@/lib/utils";
 import type { ParsedArtifact } from "@/services/artifacts/contract";

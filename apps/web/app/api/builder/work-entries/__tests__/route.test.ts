@@ -8,8 +8,8 @@ import type * as WorkEntryService from "@/services/workEntryService";
 // (source "mcp"/"cli"/"agent"). These tests pin that contract so MCP/CLI work
 // can never silently collapse into a passive-looking "added by you" entry.
 
-vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject: vi.fn() }));
-vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey: vi.fn() }));
+vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject: vi.fn() }));
+vi.mock("@/lib/http/apiKeyAuth", () => ({ verifyApiKey: vi.fn() }));
 vi.mock("@/services/workEntryService", async (importOriginal) => ({
   ...(await importOriginal<typeof WorkEntryService>()),
   createManualWorkEntry: vi.fn(),
@@ -21,8 +21,8 @@ vi.mock("@/services/domainService", () => ({ getBuilder: vi.fn() }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 import { GET, POST } from "../route";
 import { BuilderCapError } from "@/lib/builderCaps";
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { verifyApiKey } from "@/lib/http/apiKeyAuth";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { scheduleSkillRefresh } from "@/projects/skills/server";
 import * as SkillsServer from "@/projects/skills/server";
 

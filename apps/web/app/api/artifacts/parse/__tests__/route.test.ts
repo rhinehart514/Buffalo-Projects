@@ -10,15 +10,15 @@ vi.mock("node:dns/promises", () => ({
   lookup: mockLookup,
 }));
 
-vi.mock("@/lib/pinnedHttpFetch", () => ({
+vi.mock("@/lib/http/pinnedHttpFetch", () => ({
   fetchPinnedHttp: mockFetch,
 }));
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyBuilderSubject: vi.fn().mockResolvedValue({ uid: "builder-1" }),
 }));
 
-vi.mock("@/lib/rateLimit", () => ({
+vi.mock("@/lib/http/rateLimit", () => ({
   enforce: vi.fn().mockResolvedValue(null),
   ipIdentifier: vi.fn().mockReturnValue("test-ip"),
 }));
@@ -28,7 +28,7 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 import { POST } from "../route";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 
 const originalFetch = global.fetch;
 

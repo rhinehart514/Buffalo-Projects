@@ -1,18 +1,18 @@
-import { Ratelimit, type Duration } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
+import type { Ratelimit, Duration } from "@upstash/ratelimit";
 import { NextResponse } from "next/server";
 
-import { ipBucket } from "./ipBucket";
-import { PUBLIC_SEARCH_AI_DAILY_LIMIT } from "./publicSearchPolicy";
+import { createMemoryLimiter } from "./memoryLimit";
+import { proxyAddress } from "./proxyAddress";
+import { distributedLimiter } from "./rateLimitBackend";
+
 import {
   isRedisCoolingDown,
   recordRedisFailure,
   recordRedisSuccess,
   REDIS_OUTAGE_WARNING,
-  UPSTASH_REQUEST_RETRY,
-} from "./redisOutage";
-
-import { getRateLimitConfig } from "@/utils/env";
+} from "@/lib/http/redisOutage";
+import { ipBucket } from "@/lib/ipBucket";
+import { PUBLIC_SEARCH_AI_DAILY_LIMIT } from "@/lib/publicSearchPolicy";
 import { logger } from "@/utils/logger";
 
 /**
@@ -20,7 +20,7 @@ import { logger } from "@/utils/logger";
  * Each class maps to its own Upstash limiter keyed by (class, identifier).
  * Identifier is usually decoded.uid for authed routes, IP for public ones.
  *
- * `enforceApiRateLimit` in src/middleware/rateLimit.ts stays as the global
+ * `enforceApiRateLimit` in src/lib/http/requestRateLimit.ts stays as the global
  * middleware-level limiter for generic api.* routes. This module gives
  * per-endpoint granularity.
  */
@@ -114,45 +114,87 @@ export const OUTBOUND_CLICKS_PER_VISITOR_DAY = envLimit(
 );
 
 interface ClassConfig {
+  backend: "firestore" | "open" | "redis";
   limit: number;
   window: Duration;
   windowSeconds: number;
 }
 
 const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
-  "api.read": { limit: 120, window: "60 s", windowSeconds: 60 },
+  "api.read": {
+    backend: "open",
+    limit: 120,
+    window: "60 s",
+    windowSeconds: 60,
+  },
   "api.organization-invite": {
+    backend: "firestore",
     limit: 10,
     window: "3600 s",
     windowSeconds: 3600,
   },
   "api.project-invite": {
+    backend: "firestore",
     limit: 20,
     window: "3600 s",
     windowSeconds: 3600,
   },
-  "api.write": { limit: 30, window: "60 s", windowSeconds: 60 },
-  "api.agent": { limit: 10, window: "60 s", windowSeconds: 60 },
-  "api.oauth-callback": { limit: 5, window: "3600 s", windowSeconds: 3600 },
+  "api.write": {
+    backend: "redis",
+    limit: 30,
+    window: "60 s",
+    windowSeconds: 60,
+  },
+  "api.agent": {
+    backend: "firestore",
+    limit: 10,
+    window: "60 s",
+    windowSeconds: 60,
+  },
+  "api.oauth-callback": {
+    backend: "redis",
+    limit: 5,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
   "api.vouch-read-public": {
+    backend: "open",
     limit: 60,
     window: "3600 s",
     windowSeconds: 3600,
   },
-  "api.vouch-public": { limit: 5, window: "3600 s", windowSeconds: 3600 },
-  "api.handle-check-public": { limit: 90, window: "60 s", windowSeconds: 60 },
+  "api.vouch-public": {
+    backend: "firestore",
+    limit: 5,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
+  "api.handle-check-public": {
+    backend: "open",
+    limit: 90,
+    window: "60 s",
+    windowSeconds: 60,
+  },
   "api.artifact-parse": {
+    backend: "redis",
     limit: 60,
     window: "60 s",
     windowSeconds: 60,
   },
-  "api.artifact-extract": { limit: 10, window: "3600 s", windowSeconds: 3600 },
+  "api.artifact-extract": {
+    backend: "firestore",
+    limit: 10,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
   "api.map-search-public": {
+    backend: "firestore",
     limit: 60,
     window: "3600 s",
     windowSeconds: 3600,
   },
   "api.map-search-ai-day": {
+    backend: "firestore",
     limit: PUBLIC_SEARCH_AI_DAILY_LIMIT,
     window: "86400 s",
     windowSeconds: 86400,
@@ -161,28 +203,33 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   // should not be throttled, while a scripted flood still hits the ceiling.
   // App-level email deduplication keeps repeats from polluting the list.
   "api.cohort-interest-public": {
+    backend: "firestore",
     limit: 60,
     window: "3600 s",
     windowSeconds: 3600,
   },
   "api.early-access-public": {
+    backend: "firestore",
     limit: 20,
     window: "3600 s",
     windowSeconds: 3600,
   },
   "api.build-season-public": {
+    backend: "firestore",
     limit: 20,
     window: "3600 s",
     windowSeconds: 3600,
   },
   // A room posting from one makerspace network shares an IP.
   "api.shipped-public": {
+    backend: "firestore",
     limit: 60,
     window: "3600 s",
     windowSeconds: 3600,
   },
   // Reports are rare; a shared office IP flagging a few listings stays under it.
   "api.job-report-public": {
+    backend: "firestore",
     limit: 20,
     window: "3600 s",
     windowSeconds: 3600,
@@ -190,111 +237,108 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
   // Each sign-up mails an unproven address; a household saving a few
   // searches stays well under it.
   "api.alerts-email-public": {
+    backend: "firestore",
     limit: 10,
     window: "3600 s",
     windowSeconds: 3600,
   },
-  "api.cli-exchange": { limit: 10, window: "60 s", windowSeconds: 60 },
-  "api.webhook-inbound": { limit: 60, window: "60 s", windowSeconds: 60 },
-  "api.admin": { limit: 60, window: "60 s", windowSeconds: 60 },
+  "api.cli-exchange": {
+    backend: "firestore",
+    limit: 10,
+    window: "60 s",
+    windowSeconds: 60,
+  },
+  "api.webhook-inbound": {
+    backend: "firestore",
+    limit: 60,
+    window: "60 s",
+    windowSeconds: 60,
+  },
+  "api.admin": {
+    backend: "redis",
+    limit: 60,
+    window: "60 s",
+    windowSeconds: 60,
+  },
   "api.map-search-ai-global-day": {
+    backend: "firestore",
     limit: PUBLIC_SEARCH_AI_GLOBAL_DAILY_LIMIT,
     window: "86400 s",
     windowSeconds: 86400,
   },
   "api.project-field-global-day": {
+    backend: "firestore",
     limit: PROJECT_FIELD_GLOBAL_DAILY_LIMIT,
     window: "86400 s",
     windowSeconds: 86400,
   },
   "api.shipped-global-week": {
+    backend: "redis",
     limit: SHIP_LOG_GLOBAL_WEEKLY_LIMIT,
     window: "604800 s",
     windowSeconds: 604800,
   },
   "api.shipped-feedback-global-week": {
+    backend: "redis",
     limit: SHIP_FEEDBACK_GLOBAL_WEEKLY_LIMIT,
     window: "604800 s",
     windowSeconds: 604800,
   },
   "api.alerts-email-global-day": {
+    backend: "firestore",
     limit: ALERT_EMAIL_GLOBAL_DAILY_LIMIT,
     window: "86400 s",
     windowSeconds: 86400,
   },
-  "api.vouch-issue": { limit: 20, window: "86400 s", windowSeconds: 86400 },
-  "api.cohort-create": { limit: 10, window: "86400 s", windowSeconds: 86400 },
-  "api.offering-click": { limit: 60, window: "3600 s", windowSeconds: 3600 },
+  "api.vouch-issue": {
+    backend: "redis",
+    limit: 20,
+    window: "86400 s",
+    windowSeconds: 86400,
+  },
+  "api.cohort-create": {
+    backend: "redis",
+    limit: 10,
+    window: "86400 s",
+    windowSeconds: 86400,
+  },
+  "api.offering-click": {
+    backend: "redis",
+    limit: 60,
+    window: "3600 s",
+    windowSeconds: 3600,
+  },
   "api.mcp-ip": {
+    backend: "redis",
     limit: MCP_IP_RATE_LIMIT_PER_MINUTE,
     window: "60 s",
     windowSeconds: 60,
   },
   "api.outbound-click-listing": {
+    backend: "firestore",
     limit: 1,
     window: "86400 s",
     windowSeconds: 86400,
   },
   "api.outbound-click-visitor-day": {
+    backend: "firestore",
     limit: OUTBOUND_CLICKS_PER_VISITOR_DAY,
     window: "86400 s",
     windowSeconds: 86400,
   },
   "api.search-demand-public": {
+    backend: "firestore",
     limit: 60,
     window: "3600 s",
     windowSeconds: 3600,
   },
 };
 
-let cachedRedis: Redis | null | undefined;
-function getRedis(): Redis | null {
-  if (cachedRedis !== undefined) {
-    return cachedRedis;
-  }
-  const cfg = getRateLimitConfig();
-  if (!cfg.enabled || !cfg.redisUrl || !cfg.redisToken) {
-    cachedRedis = null;
-    return null;
-  }
-  cachedRedis = new Redis({
-    url: cfg.redisUrl,
-    token: cfg.redisToken,
-    retry: UPSTASH_REQUEST_RETRY,
-  });
-  return cachedRedis;
-}
-
-const limiterCache = new Map<RateLimitClass, Ratelimit | null>();
-
 /**
  * Email invitations, paid model calls, and public routes that create state
  * cannot become unlimited just because the distributed limiter is
  * unavailable. In production these always meter through Firestore.
  */
-const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
-  "api.organization-invite",
-  "api.project-invite",
-  "api.vouch-public",
-  "api.artifact-extract",
-  "api.map-search-public",
-  "api.map-search-ai-day",
-  "api.cohort-interest-public",
-  "api.early-access-public",
-  "api.build-season-public",
-  "api.shipped-public",
-  "api.job-report-public",
-  "api.alerts-email-public",
-  "api.alerts-email-global-day",
-  "api.cli-exchange",
-  "api.webhook-inbound",
-  "api.agent",
-  "api.map-search-ai-global-day",
-  "api.project-field-global-day",
-  "api.outbound-click-listing",
-  "api.outbound-click-visitor-day",
-  "api.search-demand-public",
-]);
 
 /**
  * Plain reads are the only classes that stay open when Redis is absent or
@@ -302,11 +346,6 @@ const LOCALLY_BOUNDED_PUBLIC_CLASSES = new Set<RateLimitClass>([
  * (writes, admin, OAuth, creation budgets) falls back to a process-local
  * budget rather than allowing the request.
  */
-const FAIL_OPEN_CLASSES = new Set<RateLimitClass>([
-  "api.read",
-  "api.vouch-read-public",
-  "api.handle-check-public",
-]);
 
 const warnedUnconfigured = new Set<RateLimitClass>();
 
@@ -316,79 +355,40 @@ const warnedUnconfigured = new Set<RateLimitClass>();
  */
 const FALLBACK_WARNING = "[rate-limit]";
 
-interface LocalWindow {
-  count: number;
-  resetEpochMs: number;
-}
-
-const LOCAL_WINDOW_CAPACITY = 10_000;
-const localWindows = new Map<string, LocalWindow>();
-
+const memoryLimit = createMemoryLimiter();
 function localFallback(
   cls: RateLimitClass,
   identifier: string,
   now = Date.now(),
 ): RateLimitOutcome {
   const cfg = CLASS_CONFIG[cls];
-  const key = `${cls}:${identifier}`;
-  const current = localWindows.get(key);
-
-  if (!current || current.resetEpochMs <= now) {
-    if (localWindows.size >= LOCAL_WINDOW_CAPACITY) {
-      for (const [candidateKey, window] of localWindows) {
-        if (window.resetEpochMs <= now) {
-          localWindows.delete(candidateKey);
-        }
-      }
-      if (localWindows.size >= LOCAL_WINDOW_CAPACITY) {
-        const oldestKey = localWindows.keys().next().value;
-        if (oldestKey) {
-          localWindows.delete(oldestKey);
-        }
-      }
-    }
-    const resetEpochMs = now + cfg.windowSeconds * 1000;
-    localWindows.set(key, { count: 1, resetEpochMs });
-    return {
-      allowed: true,
+  const result = memoryLimit(
+    `${cls}:${identifier}`,
+    {
       limit: cfg.limit,
-      remaining: Math.max(0, cfg.limit - 1),
-      resetEpochMs,
-      retryAfterSeconds: 0,
-    };
-  }
-
-  current.count += 1;
-  const allowed = current.count <= cfg.limit;
+      windowMs: cfg.windowSeconds * 1000,
+      eviction: "insertion",
+    },
+    now,
+  );
   return {
-    allowed,
-    limit: cfg.limit,
-    remaining: Math.max(0, cfg.limit - current.count),
-    resetEpochMs: current.resetEpochMs,
-    retryAfterSeconds: allowed
+    allowed: result.allowed,
+    limit: result.limit,
+    remaining: result.remaining,
+    resetEpochMs: result.reset,
+    retryAfterSeconds: result.allowed
       ? 0
-      : Math.max(1, Math.ceil((current.resetEpochMs - now) / 1000)),
+      : Math.max(1, Math.ceil((result.reset - now) / 1000)),
   };
 }
 
 export function getLimiter(cls: RateLimitClass): Ratelimit | null {
-  if (limiterCache.has(cls)) {
-    return limiterCache.get(cls) ?? null;
-  }
-  const redis = getRedis();
-  if (!redis) {
-    limiterCache.set(cls, null);
-    return null;
-  }
   const cfg = CLASS_CONFIG[cls];
-  const limiter = new Ratelimit({
-    redis,
-    limiter: Ratelimit.slidingWindow(cfg.limit, cfg.window),
-    analytics: true,
+  return distributedLimiter({
+    limit: cfg.limit,
+    window: cfg.window,
     prefix: `bp::rl::${cls}`,
   });
-  limiterCache.set(cls, limiter);
-  return limiter;
 }
 
 export interface RateLimitOutcome {
@@ -422,12 +422,10 @@ export async function checkRateLimit(
   identifier: string,
 ): Promise<RateLimitOutcome> {
   const cfg = CLASS_CONFIG[cls];
-  if (
-    process.env.NODE_ENV === "production" &&
-    LOCALLY_BOUNDED_PUBLIC_CLASSES.has(cls)
-  ) {
+  if (process.env.NODE_ENV === "production" && cfg.backend === "firestore") {
     try {
-      const { checkFirestoreRateLimit } = await import("./firestoreRateLimit");
+      const { checkFirestoreRateLimit } =
+        await import("@/lib/http/firestoreRateLimit");
       return await checkFirestoreRateLimit(
         cls,
         identifier,
@@ -441,7 +439,7 @@ export async function checkRateLimit(
   }
   const limiter = getLimiter(cls);
   if (!limiter) {
-    if (!FAIL_OPEN_CLASSES.has(cls)) {
+    if (cfg.backend !== "open") {
       if (
         process.env.NODE_ENV === "production" &&
         !warnedUnconfigured.has(cls)
@@ -499,7 +497,7 @@ function redisUnavailableOutcome(
   identifier: string,
   cfg: ClassConfig,
 ): RateLimitOutcome {
-  return FAIL_OPEN_CLASSES.has(cls)
+  return cfg.backend === "open"
     ? openOutcome(cfg)
     : localFallback(cls, identifier);
 }
@@ -548,49 +546,8 @@ export async function enforce(
   );
 }
 
-function firstHeaderValue(value: string | null): string | null {
-  if (!value) {
-    return null;
-  }
-  const [first] = value.split(",").map((candidate) => candidate.trim());
-  return first || null;
-}
-
 /** Extract an IP identifier from a request, for public/unauthed endpoints. */
 export function ipIdentifier(request: Request): string {
-  if (process.env["VERCEL"] === "1") {
-    const vercelForwardedFor = firstHeaderValue(
-      request.headers.get("x-vercel-forwarded-for"),
-    );
-    if (vercelForwardedFor) {
-      return `ip:${ipBucket(vercelForwardedFor)}`;
-    }
-
-    const forwardedFor = firstHeaderValue(
-      request.headers.get("x-forwarded-for"),
-    );
-    if (forwardedFor) {
-      return `ip:${ipBucket(forwardedFor)}`;
-    }
-
-    const realIp = firstHeaderValue(request.headers.get("x-real-ip"));
-    if (realIp) {
-      return `ip:${ipBucket(realIp)}`;
-    }
-
-    return "ip:anonymous";
-  }
-
-  const cfConnectingIp = firstHeaderValue(
-    request.headers.get("cf-connecting-ip"),
-  );
-  if (
-    process.env["CF_PAGES"] === "1" &&
-    cfConnectingIp &&
-    request.headers.get("cf-ray")
-  ) {
-    return `ip:${ipBucket(cfConnectingIp)}`;
-  }
-
-  return "ip:anonymous";
+  const address = proxyAddress(request);
+  return address === "anonymous" ? "ip:anonymous" : `ip:${ipBucket(address)}`;
 }

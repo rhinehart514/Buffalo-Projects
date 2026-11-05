@@ -1,18 +1,18 @@
 import { z } from "zod";
 
 import {
-  authenticateCohortSubject,
   createCohortSpaceRequests,
   dataResponse,
   getCohortRepository,
   mapCohortError,
   privateSpaceQueueView,
-  readJsonRecord,
   requestIdFrom,
   unauthorizedResponse,
 } from "../../../_shared";
 
 import { cancelSpaceRequest } from "@/cohorts/capabilities";
+import { readJsonRecord } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

@@ -8,7 +8,7 @@ const { auth, limit, get, create, transaction, doc } = vi.hoisted(() => ({
   transaction: vi.fn(),
   doc: vi.fn(),
 }));
-vi.mock("@/lib/networkAuth", () => ({ verifyNetworkSubject: auth }));
+vi.mock("@/lib/http/networkAuth", () => ({ verifyNetworkSubject: auth }));
 vi.mock("@/services/firebaseAdmin", () => ({
   adminDb: { collection: () => ({ doc }), runTransaction: transaction },
 }));
@@ -26,7 +26,11 @@ const request = (body = data) =>
   });
 beforeEach(() => {
   vi.clearAllMocks();
-  auth.mockResolvedValue({ uid: "operator-1", email: "operator@example.com", emailVerified: true });
+  auth.mockResolvedValue({
+    uid: "operator-1",
+    email: "operator@example.com",
+    emailVerified: true,
+  });
   doc.mockReturnValue({ id: "registration" });
   get.mockResolvedValue({ exists: false });
   transaction.mockImplementation(async (operation) =>
@@ -35,13 +39,22 @@ beforeEach(() => {
 });
 describe("Space beta registration", () => {
   it("rate limits before authentication and writes", async () => {
-    limit.mockResolvedValueOnce({ allowed: false, response: Response.json({ error: "Too many requests" }, { status: 429 }) });
-    expect((await createSpaceRegistrationHandler(limit)(request())).status).toBe(429);
+    limit.mockResolvedValueOnce({
+      allowed: false,
+      response: Response.json({ error: "Too many requests" }, { status: 429 }),
+    });
+    expect(
+      (await createSpaceRegistrationHandler(limit)(request())).status,
+    ).toBe(429);
     expect(auth).not.toHaveBeenCalled();
     expect(transaction).not.toHaveBeenCalled();
   });
   it("requires a verified email", async () => {
-    auth.mockResolvedValue({ uid: "operator-1", email: "operator@example.com", emailVerified: false });
+    auth.mockResolvedValue({
+      uid: "operator-1",
+      email: "operator@example.com",
+      emailVerified: false,
+    });
     expect((await POST(request())).status).toBe(403);
     expect(transaction).not.toHaveBeenCalled();
   });

@@ -22,7 +22,7 @@ const {
   };
 });
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyNetworkSubject: verifySubjectSpy,
 }));
 
@@ -44,7 +44,7 @@ vi.mock("@/cohorts/capabilities", () => ({
 }));
 
 const { enforceSpy } = vi.hoisted(() => ({ enforceSpy: vi.fn() }));
-vi.mock("@/lib/rateLimit", () => ({ enforce: enforceSpy }));
+vi.mock("@/lib/http/rateLimit", () => ({ enforce: enforceSpy }));
 
 import { POST as requestCohortSpace } from "../[cohortId]/space-requests/route";
 import { GET, POST } from "../route";

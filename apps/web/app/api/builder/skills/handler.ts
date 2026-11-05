@@ -1,7 +1,9 @@
-import { NextResponse } from "next/server";
-
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { rateLimitResponse } from "@/lib/http/limiterVerdict";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import type { OwnSkillsView } from "@/projects/skills";
 import {
   SkillCommandError,
@@ -11,7 +13,7 @@ import {
 } from "@/projects/skills/server";
 import { logger } from "@/utils/logger";
 
-const NO_STORE = { "Cache-Control": "no-store" };
+const NO_STORE = { "Cache-Control": CACHE_CONTROL.noStore };
 
 export interface SkillsRouteDependencies {
   enforceRateLimit: (
@@ -37,7 +39,7 @@ const liveDependencies: SkillsRouteDependencies = {
 };
 
 function json(body: OwnSkillsView | { error: string }, status = 200): Response {
-  return NextResponse.json(body, { status, headers: NO_STORE });
+  return jsonResponse(body, { status, headers: NO_STORE });
 }
 
 async function guard(
@@ -45,8 +47,9 @@ async function guard(
   dependencies: SkillsRouteDependencies,
 ): Promise<{ uid: string } | Response> {
   const rateLimit = await dependencies.enforceRateLimit(request);
-  if (!rateLimit.allowed && rateLimit.response) {
-    return rateLimit.response;
+  const rejected = rateLimitResponse(rateLimit);
+  if (rejected) {
+    return rejected;
   }
   const caller = await dependencies.authenticate(request);
   return caller ?? json({ error: "Unauthorized" }, 401);
@@ -90,7 +93,7 @@ export async function handleSkillCommand(
     return caller;
   }
   const parsed = skillCommandSchema.safeParse(
-    await request.json().catch(() => null),
+    await readJsonBody(request).catch(() => null),
   );
   if (!parsed.success) {
     return json({ error: "Skill command is invalid" }, 400);

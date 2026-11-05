@@ -28,7 +28,7 @@ vi.mock("@/services/discoveryOrgService", () => ({
   reserveDiscoveryOrgQuery: mockReserveOrganizationQuery,
 }));
 
-vi.mock("@/middleware/rateLimit", () => ({
+vi.mock("@/lib/http/requestRateLimit", () => ({
   enforceApiRateLimit: mockRateLimit,
 }));
 

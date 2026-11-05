@@ -2,7 +2,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as cycles from "@/buildCycles/service";
-import { BuildForbidden } from "@/building/store";
+import { BuildForbidden } from "@/lib/operationErrors";
 import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
 
 const access = stubBuildRouteAccess();
@@ -10,7 +10,11 @@ const list = vi.spyOn(cycles, "listBuildCycles").mockResolvedValue([]);
 const execute = vi.spyOn(cycles, "executeBuildCycle");
 const { GET, POST } = await import("./route");
 const url = "https://buffaloprojects.com/api/building/cycles";
-const pause = JSON.stringify({ action: "pause", id: "cycle-1", expectedRevision: 2 });
+const pause = JSON.stringify({
+  action: "pause",
+  id: "cycle-1",
+  expectedRevision: 2,
+});
 
 beforeEach(() => vi.clearAllMocks());
 afterAll(() => vi.restoreAllMocks());
@@ -42,6 +46,8 @@ describe("/api/building/cycles", () => {
     execute.mockRejectedValueOnce(new BuildForbidden("owner mismatch"));
     const forbidden = await POST(jsonRequest(url, pause));
     expect(forbidden.status).toBe(403);
-    await expect(forbidden.json()).resolves.toEqual({ error: "This record is unavailable" });
+    await expect(forbidden.json()).resolves.toEqual({
+      error: "This record is unavailable",
+    });
   });
 });

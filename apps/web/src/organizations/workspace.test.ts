@@ -6,7 +6,7 @@ const transporter = emailTransport.createSmtpTransport({});
 beforeEach(() => {
   vi.spyOn(emailTransport, "createSmtpTransport").mockReturnValue(transporter);
 });
-import * as rateLimit from "@/lib/rateLimit";
+import * as rateLimit from "@/lib/http/rateLimit";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import {

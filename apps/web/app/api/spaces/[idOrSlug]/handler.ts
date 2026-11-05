@@ -1,6 +1,5 @@
-import { NextResponse } from "next/server";
-
 import { resolvePublicSpaceProjection } from "@/composition/publicSpaces";
+import { jsonResponse } from "@/lib/http/response";
 
 interface Params {
   params: Promise<{ idOrSlug: string }>;
@@ -21,17 +20,17 @@ export function createGetSpace(
     try {
       identifier = decodeURIComponent(idOrSlug).trim();
     } catch {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Invalid Space identifier" },
         { status: 400 },
       );
     }
     const space = await resolveSpace(identifier);
     if (!space) {
-      return NextResponse.json({ error: "Space not found" }, { status: 404 });
+      return jsonResponse({ error: "Space not found" }, { status: 404 });
     }
 
-    return NextResponse.json(
+    return jsonResponse(
       { space },
       {
         headers: {

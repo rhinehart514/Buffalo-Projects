@@ -6,6 +6,10 @@ import {
 } from "./schema";
 import { hashReporter } from "./store";
 
+import { readTextWithinLimit } from "@/lib/http/body";
+import { isTrustedSiteOrigin } from "@/lib/http/origin";
+import { jsonResponse } from "@/lib/http/response";
+
 const MAX_BODY_BYTES = 4_000;
 
 /** The published job a report points at, as the server resolves it. */
@@ -82,7 +86,7 @@ export async function submitJobReport(
 type JsonBody = { error: string } | { status: "received" };
 
 function json(body: JsonBody, status: number): Response {
-  return Response.json(body, {
+  return jsonResponse(body, {
     status,
     headers: { "Cache-Control": "no-store" },
   });
@@ -111,8 +115,8 @@ export function createJobReportHandler(deps: JobReportHandlerDependencies) {
     if (limited) {
       return limited;
     }
-    const raw = await request.text();
-    if (raw.length > MAX_BODY_BYTES) {
+    const raw = await readTextWithinLimit(request, MAX_BODY_BYTES);
+    if (raw === null) {
       return json({ error: "Report is too long." }, 413);
     }
     let body: unknown;
@@ -136,42 +140,6 @@ export function createJobReportHandler(deps: JobReportHandlerDependencies) {
   };
 }
 
-function originOf(value: string): string | null {
-  try {
-    return new URL(value).origin;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Same-origin check: the configured site origin, plus the request's own origin
- * outside production so local and preview testing work. A missing Origin
- * fails, so browser-only endpoints such as email sign-up can use it as is.
- */
-export function isTrustedReportOrigin(
-  request: Request,
-  siteUrl: string,
-  production: boolean,
-): boolean {
-  const origin = request.headers.get("origin");
-  if (!origin) {
-    return false;
-  }
-  const allowed = new Set<string>();
-  const site = originOf(siteUrl);
-  if (site) {
-    allowed.add(site);
-  }
-  if (!production) {
-    const own = originOf(request.url);
-    if (own) {
-      allowed.add(own);
-    }
-  }
-  return allowed.has(origin);
-}
-
 /**
  * Reports accept non-browser clients. The site's own pages are "web". No
  * Origin header means a script or server (browsers always send one on POST):
@@ -186,5 +154,5 @@ export function reportRequestChannel(
   if (!request.headers.has("origin")) {
     return "api";
   }
-  return isTrustedReportOrigin(request, siteUrl, production) ? "web" : null;
+  return isTrustedSiteOrigin(request, siteUrl, production) ? "web" : null;
 }

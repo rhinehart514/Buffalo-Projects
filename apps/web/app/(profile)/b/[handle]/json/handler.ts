@@ -12,7 +12,7 @@ import type {
   PublicVouchClient,
   PublicWorkEntryClient,
 } from "@/composition/publicBuilderTypes";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { toIsoDate as toIso } from "@/lib/toIsoDate";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { getSiteUrl } from "@/utils/env";

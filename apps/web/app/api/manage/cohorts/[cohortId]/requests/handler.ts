@@ -3,9 +3,7 @@ import { createHash } from "node:crypto";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-
 import {
-  authenticateCohortSubject,
   dataResponse,
   getCohortRepository,
   mapCohortError,
@@ -24,6 +22,9 @@ import {
 } from "@/cohorts/policy";
 import type { CohortRepository } from "@/cohorts/repository";
 import { cohortDocument } from "@/cohorts/repository";
+import { readJsonBody } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
 
 interface Params {
@@ -59,13 +60,13 @@ export function createCohortRequestHandlers({
       return unauthorizedResponse();
     }
     if (!subject.emailVerified || !subject.email) {
-      return Response.json(
+      return jsonResponse(
         { error: "Verify your email before requesting a place." },
         { status: 403 },
       );
     }
     try {
-      const input = inputSchema.parse(await request.json());
+      const input = inputSchema.parse(await readJsonBody(request));
       const { cohortId } = await params;
       await db.runTransaction(async (transaction) => {
         const ref = cohortDocument(cohortId, db);

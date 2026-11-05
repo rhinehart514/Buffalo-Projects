@@ -125,7 +125,7 @@ vi.mock("@/services/builderIdentityService", () => ({
   BuilderIdentityError,
 }));
 vi.mock("@/services/domainService", () => ({ createBuilder }));
-vi.mock("@/middleware/rateLimit", () => ({
+vi.mock("@/lib/http/requestRateLimit", () => ({
   enforceApiRateLimit: mockRateLimit,
 }));
 vi.mock("@/utils/logger", () => ({ logger: mockLogger }));
@@ -188,17 +188,33 @@ describe("POST /api/auth/join", () => {
   });
 
   it("rejects malformed input before claiming an invite", async () => {
-    const malformed = new Request("https://buffaloprojects.com/api/auth/join", { method: "POST", body: "{" });
+    const malformed = new Request("https://buffaloprojects.com/api/auth/join", {
+      method: "POST",
+      body: "{",
+    });
     expect((await POST(malformed)).status).toBe(400);
-    expect((await POST(new Request("https://buffaloprojects.com/api/auth/join", { method: "POST", body: "null" }))).status).toBe(400);
+    expect(
+      (
+        await POST(
+          new Request("https://buffaloprojects.com/api/auth/join", {
+            method: "POST",
+            body: "null",
+          }),
+        )
+      ).status,
+    ).toBe(400);
     expect(mockAdminAuth.createUser).not.toHaveBeenCalled();
   });
 
   it("returns a sign-in conflict when an invited email already has an account", async () => {
-    mockAdminAuth.createUser.mockRejectedValueOnce({ code: "auth/email-already-exists" });
+    mockAdminAuth.createUser.mockRejectedValueOnce({
+      code: "auth/email-already-exists",
+    });
     const response = await POST(request());
     expect(response.status).toBe(409);
-    expect(await response.json()).toEqual({ error: "An account already uses this email. Sign in instead." });
+    expect(await response.json()).toEqual({
+      error: "An account already uses this email. Sign in instead.",
+    });
   });
 
   it("serializes concurrent claims so only one request can reserve the invite", async () => {

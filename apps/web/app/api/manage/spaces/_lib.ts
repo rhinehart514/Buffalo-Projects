@@ -3,7 +3,9 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 
-import { verifyNetworkSubject, type NetworkSubject } from "@/lib/networkAuth";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { type NetworkSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
 import { invalidatePublicReadModel } from "@/lib/publicReadCache";
 import { canPublishOrganization } from "@/organizations/policy";
 import {
@@ -30,7 +32,7 @@ import {
  * never accepts a subject id or an authorship identity from the request body:
  * both come from the verified Firebase subject and the Space grant.
  */
-export const SPACE_CACHE_CONTROL = "private, no-store";
+export const SPACE_CACHE_CONTROL = CACHE_CONTROL.privateNoStore;
 
 export const mutationCommandSchema = z
   .object({
@@ -258,7 +260,7 @@ export async function currentSpaceGrants(
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.
 export function privateJson(body: unknown, status = 200): Response {
-  return Response.json(body, {
+  return jsonResponse(body, {
     status,
     headers: { "Cache-Control": SPACE_CACHE_CONTROL },
   });
@@ -321,12 +323,6 @@ export function errorBody(error: unknown): {
     return { status: 422, body: { error: "Space operation is not allowed" } };
   }
   return { status: 500, body: { error: "Space operation failed" } };
-}
-
-export async function authenticatedSubject(
-  request: Request,
-): Promise<NetworkSubject | null> {
-  return verifyNetworkSubject(request);
 }
 
 export async function resolveSpaceRecord(

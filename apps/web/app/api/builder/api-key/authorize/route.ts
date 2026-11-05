@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "crypto";
 
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
@@ -9,7 +9,10 @@ import {
   isCliLoginState,
   safeCliCallbackUrl,
 } from "@/lib/cliLogin";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -31,9 +34,9 @@ function privateJson(
   body: CliAuthorizationResponse,
   status = 200,
 ): NextResponse<CliAuthorizationResponse> {
-  return NextResponse.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
   });
 }
 
@@ -49,7 +52,7 @@ export async function POST(request: Request) {
   }
 
   const parsed = CliAuthorizationRequest.safeParse(
-    await request.json().catch(() => null),
+    await readJsonBody(request).catch(() => null),
   );
   if (!parsed.success) {
     return privateJson({ error: "Invalid CLI authorization request" }, 400);

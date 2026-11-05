@@ -5,7 +5,7 @@ import {
 } from "@/jobs/reports/http";
 import { findReportedJob } from "@/jobs/reports/published";
 import { jobReportSalt } from "@/jobs/reports/store";
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { getSiteUrl } from "@/utils/env";
 
 export const runtime = "nodejs";

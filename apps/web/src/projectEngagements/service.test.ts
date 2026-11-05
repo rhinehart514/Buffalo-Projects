@@ -14,8 +14,8 @@ import {
   parseProjectPath,
 } from "./service";
 
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/building/store";
-import type { NetworkSubject } from "@/lib/networkAuth";
+import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
+import type { NetworkSubject } from "@/lib/http/networkAuth";
 import {
   organizationGrantFixture,
   organizationRecordFixture,

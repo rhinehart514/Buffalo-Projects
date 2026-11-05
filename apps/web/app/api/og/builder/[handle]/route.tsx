@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
 import { publicProfilesOpen } from "@/domain/publicProfiles";
+import { CACHE_CONTROL } from "@/lib/http/cache";
 import { OG_THEME } from "@/lib/ogTheme";
 import { getBuilderProjects } from "@/projects/repository";
 import { getBuilderByHandle } from "@/services/domainService";
@@ -13,7 +14,7 @@ const PUBLIC_CACHE_CONTROL =
 // A token-bearing card describes a link-only profile: never share-cache it or
 // let a crawler index it.
 const PRIVATE_HEADERS = {
-  "Cache-Control": "private, no-store",
+  "Cache-Control": CACHE_CONTROL.privateNoStore,
   "X-Robots-Tag": "noindex, nofollow",
 };
 

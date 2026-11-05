@@ -48,7 +48,7 @@ import {
 import { fetchTextWithStatus } from "@/jobs/collectors/http";
 import type { RobotsGuard } from "@/jobs/collectors/robots";
 import type { CollectorFetcher } from "@/jobs/collectors/types";
-import { fetchPublic } from "@/lib/publicFetch";
+import { fetchPublic } from "@/lib/http/publicFetch";
 import type { ExtractionCache } from "@/services/groundedExtraction";
 import type { JevRunner, JevStats } from "@/services/jev";
 import { htmlToMarkdown } from "@/services/pageText";

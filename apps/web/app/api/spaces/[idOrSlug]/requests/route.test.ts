@@ -6,7 +6,7 @@ const { verifySubject, requestSpaceUseMock } = vi.hoisted(() => ({
   requestSpaceUseMock: vi.fn(),
 }));
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyNetworkSubject: verifySubject,
 }));
 vi.mock("@/spaces/capabilities", () => ({

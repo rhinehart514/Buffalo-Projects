@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import {
-  authenticateCohortSubject,
   getCohortRepository,
   invalidateCohortProjection,
   dataResponse,
@@ -15,6 +14,8 @@ import {
   publishCohortSession,
   sessionPublicationSchema,
 } from "@/cohorts/sessions";
+import { readJsonBody } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -30,7 +31,7 @@ export async function POST(request: Request, { params }: Params) {
     await publishCohortSession(
       (await params).cohortId,
       subject.uid,
-      sessionPublicationSchema.parse(await request.json()),
+      sessionPublicationSchema.parse(await readJsonBody(request)),
     );
     invalidateCohortProjection((await params).cohortId);
     return dataResponse({ published: true });
@@ -47,7 +48,7 @@ export async function DELETE(request: Request, { params }: Params) {
     const input = z
       .object({ meetingId: z.string().min(1) })
       .strict()
-      .parse(await request.json());
+      .parse(await readJsonBody(request));
     await publishCohortSession((await params).cohortId, subject.uid, {
       ...input,
       withdraw: true,

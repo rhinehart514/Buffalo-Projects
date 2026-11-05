@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type * as WorkEntryService from "@/services/workEntryService";
 
-vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject: vi.fn() }));
+vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject: vi.fn() }));
 vi.mock("@/services/workEntryService", async (importOriginal) => ({
   ...(await importOriginal<typeof WorkEntryService>()),
   deleteWorkEntry: vi.fn(),
@@ -10,7 +10,7 @@ vi.mock("@/services/workEntryService", async (importOriginal) => ({
 }));
 
 import { PATCH } from "../route";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { scheduleSkillRefresh } from "@/projects/skills/server";
 import * as SkillsServer from "@/projects/skills/server";
 

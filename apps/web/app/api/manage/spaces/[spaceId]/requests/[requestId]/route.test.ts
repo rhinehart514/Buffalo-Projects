@@ -6,7 +6,7 @@ const { verifySubject, decideMock } = vi.hoisted(() => ({
   decideMock: vi.fn(),
 }));
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyNetworkSubject: verifySubject,
 }));
 vi.mock("@/spaces/capabilities", () => ({

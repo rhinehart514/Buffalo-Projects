@@ -10,7 +10,7 @@ import {
 } from "./signal";
 
 import { isLikelyBot } from "@/lib/botTraffic";
-import { ipIdentifier } from "@/lib/rateLimit";
+import { ipIdentifier } from "@/lib/http/rateLimit";
 import type { PublicSearchResponse } from "@/map/searchContract";
 import type { PublicMapItem } from "@/map/types";
 import { adminDb, isFirebaseAdminConfigured } from "@/services/firebaseAdmin";

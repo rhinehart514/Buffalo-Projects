@@ -3,20 +3,20 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 
 import {
-  authenticateOrganizationSubject,
   organizationVerifiedEmailResponse,
   authorizedOrganization,
   capabilitiesForOrganization,
   invalidateOrganizationProjection,
   mapOrganizationError,
   organizationRepository,
-  readJsonObject,
   unavailableResponse,
   unauthorizedResponse,
 } from "../../_shared";
 
-import type { NetworkSubject } from "@/lib/networkAuth";
-import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
+import { readJsonRecord as readJsonObject } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateOrganizationSubject } from "@/lib/http/networkAuth";
+import type { NetworkSubject } from "@/lib/http/networkAuth";
+import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
 import type { OrganizationCapabilities } from "@/organizations/capabilities";
 import {
   parseOrganizationSourceConnection,

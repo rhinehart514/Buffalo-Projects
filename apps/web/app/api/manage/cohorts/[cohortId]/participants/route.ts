@@ -1,7 +1,4 @@
-import { NextResponse } from "next/server";
-
 import {
-  authenticateCohortSubject,
   dataResponse,
   getCohortRepository,
   mapCohortError,
@@ -16,6 +13,8 @@ import {
   isGrantActive,
 } from "@/cohorts/policy";
 import type { CohortRepository } from "@/cohorts/repository";
+import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -76,9 +75,8 @@ export async function POST(
     return unauthorizedResponse();
   }
   await params;
-  return NextResponse.json(
+  return jsonResponse(
     {
-
       error: "Cohort membership requires an accepted invitation",
     },
     { status: 405, headers: { Allow: "GET", "cache-control": "no-store" } },

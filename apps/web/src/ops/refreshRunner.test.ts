@@ -1,20 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import {
-  acquireLease,
-  configuredRunner,
-  cronAuthorized,
-  decideAcquire,
-  decideRelease,
-  DEFAULT_LEASE_TTL_MS,
-  leaseBusy,
-  memoryLeaseStore,
-  recordScheduleOwner,
-  refreshFailureAlertText,
-  releaseLease,
-  type LeaseState,
-} from "./refreshRunner";
+import { acquireLease, configuredRunner, decideAcquire, decideRelease, DEFAULT_LEASE_TTL_MS, leaseBusy, memoryLeaseStore, recordScheduleOwner, refreshFailureAlertText, releaseLease, type LeaseState } from "./refreshRunner";
+import { cronAuthorized } from "@/lib/http/cronAuth";
 
 const now = new Date("2026-10-19T11:17:00Z");
 const minutes = (n: number) => new Date(now.getTime() + n * 60_000);

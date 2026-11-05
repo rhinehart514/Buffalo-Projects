@@ -7,7 +7,10 @@ const { enforce, get, create, transaction, doc } = vi.hoisted(() => ({
   transaction: vi.fn(),
   doc: vi.fn(),
 }));
-vi.mock("@/lib/rateLimit", () => ({ enforce, ipIdentifier: () => "ip:test" }));
+vi.mock("@/lib/http/rateLimit", () => ({
+  enforce,
+  ipIdentifier: () => "ip:test",
+}));
 vi.mock("@/utils/env", () => ({
   getSiteUrl: () => "https://buffaloprojects.com",
 }));

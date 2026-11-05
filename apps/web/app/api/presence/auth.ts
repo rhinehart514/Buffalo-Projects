@@ -1,9 +1,8 @@
-import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforce } from "@/lib/rateLimit";
+import { selectBuilderIdentity } from "@/lib/http/identity";
+import { enforce } from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { PresenceError } from "@/presence/store";
 import { logger } from "@/utils/logger";
 
@@ -16,10 +15,9 @@ export async function presenceRequest(
   run: (uid: string) => Promise<Response>,
   write = false,
 ): Promise<Response> {
-  const subject =
-    (await verifyBuilderSubject(request)) ?? (await verifyApiKey(request));
+  const subject = await selectBuilderIdentity(request, "session-or-key");
   if (!subject) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Sign in to say you're going." },
       { status: 401 },
     );
@@ -32,19 +30,16 @@ export async function presenceRequest(
     return await run(subject.uid);
   } catch (error) {
     if (error instanceof PresenceError) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.status },
-      );
+      return jsonResponse({ error: error.message }, { status: error.status });
     }
     if (error instanceof ZodError || error instanceof SyntaxError) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "That request isn't readable." },
         { status: 400 },
       );
     }
     logger.error("presence request failed", error);
-    return NextResponse.json(
+    return jsonResponse(
       { error: "That didn't save. Try again." },
       { status: 500 },
     );

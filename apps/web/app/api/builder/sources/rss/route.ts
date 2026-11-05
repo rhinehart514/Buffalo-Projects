@@ -1,7 +1,5 @@
-import { NextResponse } from "next/server";
-
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { selectBuilderIdentity } from "@/lib/http/identity";
+import { jsonResponse } from "@/lib/http/response";
 import { listFeeds, removeFeed } from "@/services/rssService";
 
 /**
@@ -9,15 +7,15 @@ import { listFeeds, removeFeed } from "@/services/rssService";
  * List the authenticated builder's RSS/Atom feeds.
  */
 export async function GET(request: Request) {
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   const feeds = await listFeeds(decoded.uid);
-  return NextResponse.json({
+  return jsonResponse({
     feeds: feeds.map((f) => ({
       id: f.id,
       feedUrl: f.feedUrl,
@@ -32,18 +30,18 @@ export async function GET(request: Request) {
  * Remove a legacy saved feed. Historical work entries are untouched.
  */
 export async function DELETE(request: Request) {
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   const id = new URL(request.url).searchParams.get("id");
   if (!id) {
-    return NextResponse.json({ error: "Missing feed id" }, { status: 400 });
+    return jsonResponse({ error: "Missing feed id" }, { status: 400 });
   }
 
   await removeFeed(decoded.uid, id);
-  return NextResponse.json({ ok: true });
+  return jsonResponse({ ok: true });
 }

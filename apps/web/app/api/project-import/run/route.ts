@@ -1,4 +1,5 @@
-import { buildJson, projectImportRequest } from "@/projectImport/http";
+import { buildJson } from "@/lib/http/response";
+import { projectImportRequest } from "@/projectImport/http";
 import { runImport } from "@/projectImport/store";
 
 export const dynamic = "force-dynamic";

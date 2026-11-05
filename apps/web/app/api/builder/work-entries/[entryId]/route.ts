@@ -1,13 +1,14 @@
-import { NextResponse } from "next/server";
+import { workEntryUpdateRequestSchema } from "@buffalo/schema";
 import { z, ZodError } from "zod";
 
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { readJsonBody } from "@/lib/http/body";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { jsonResponse, nextResponse } from "@/lib/http/response";
 import { scheduleSkillRefresh } from "@/projects/skills/server";
 import {
   WorkEntryAccessError,
   deleteWorkEntry,
   updateWorkEntry,
-  workEntryUpdateRequestSchema,
 } from "@/services/workEntryService";
 
 /**
@@ -20,16 +21,16 @@ async function handle(
 ) {
   const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { entryId } = await params;
 
   let body;
   try {
-    body = workEntryUpdateRequestSchema.parse(await request.json());
+    body = workEntryUpdateRequestSchema.parse(await readJsonBody(request));
   } catch {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Work entry update is invalid" },
       { status: 400 },
     );
@@ -43,22 +44,16 @@ async function handle(
   try {
     await updateWorkEntry(decoded.uid, entryId, updates);
     scheduleSkillRefresh(decoded.uid);
-    return NextResponse.json({ ok: true });
+    return jsonResponse({ ok: true });
   } catch (error) {
     if (error instanceof WorkEntryAccessError) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.status },
-      );
+      return jsonResponse({ error: error.message }, { status: error.status });
     }
     if (z.object({ code: z.literal(5) }).safeParse(error).success) {
-      return NextResponse.json(
-        { error: "Work entry not found" },
-        { status: 404 },
-      );
+      return jsonResponse({ error: "Work entry not found" }, { status: 404 });
     }
     if (error instanceof ZodError) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Work entry update is invalid" },
         { status: 400 },
       );
@@ -76,7 +71,7 @@ export async function DELETE(
 ) {
   const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { entryId } = await params;
@@ -84,13 +79,10 @@ export async function DELETE(
     await deleteWorkEntry(decoded.uid, entryId);
   } catch (error) {
     if (error instanceof WorkEntryAccessError) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.status },
-      );
+      return jsonResponse({ error: error.message }, { status: error.status });
     }
     if (error instanceof ZodError) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Invalid work entry identifier" },
         { status: 400 },
       );
@@ -98,5 +90,5 @@ export async function DELETE(
     throw error;
   }
   scheduleSkillRefresh(decoded.uid);
-  return new NextResponse(null, { status: 204 });
+  return nextResponse(null, { status: 204 });
 }

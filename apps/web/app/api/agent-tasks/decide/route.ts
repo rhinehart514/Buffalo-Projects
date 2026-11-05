@@ -1,10 +1,9 @@
-import { decideAgentTaskSchema } from "@/agentDelegation/contracts";
+import { decideAgentTaskSchema } from "@buffalo/schema";
+
 import { delegation } from "@/agentDelegation/service";
-import {
-  buildJson,
-  projectModelRequest,
-  readBuildBody,
-} from "@/projectModel/http";
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
+import { projectModelRequest } from "@/projectModel/http";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

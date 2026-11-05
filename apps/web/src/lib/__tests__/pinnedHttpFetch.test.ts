@@ -18,7 +18,7 @@ vi.mock("node:https", async (importOriginal) => {
   return { ...actual, request: httpsRequest };
 });
 
-import { fetchPinnedHttp } from "@/lib/pinnedHttpFetch";
+import { fetchPinnedHttp } from "@/lib/http/pinnedHttpFetch";
 
 function successfulRequest(request: ReturnType<typeof vi.fn>, body = "ok") {
   request.mockImplementation(

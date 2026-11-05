@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
-
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 import {
   OUTBOUND_CLICK_WINDOW_DAYS,
   summarizeOutboundClicks,
@@ -10,7 +11,7 @@ import { adminDb } from "@/services/firebaseAdmin";
 import { todayIso } from "@/time/buffaloDate";
 import { logger } from "@/utils/logger";
 
-const headers = { "Cache-Control": "private, no-store" };
+const headers = { "Cache-Control": CACHE_CONTROL.privateNoStore };
 
 /**
  * GET /api/admin/outbound-clicks
@@ -20,9 +21,9 @@ const headers = { "Cache-Control": "private, no-store" };
  */
 export async function GET(request: Request) {
   if (!(await verifyAdmin(request))) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Unauthorized" },
-      { status: 401, headers },
+      { status: adminRejectionStatus(request, "unauthorized"), headers },
     );
   }
   try {
@@ -42,10 +43,10 @@ export async function GET(request: Request) {
       since,
       until,
     });
-    return NextResponse.json({ ok: true, data }, { headers });
+    return jsonResponse({ ok: true, data }, { headers });
   } catch (error) {
     logger.error("Failed to read outbound clicks", error);
-    return NextResponse.json(
+    return jsonResponse(
       { ok: false, error: "Could not read outbound clicks" },
       { status: 500, headers },
     );

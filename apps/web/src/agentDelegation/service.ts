@@ -28,7 +28,7 @@ import {
 import { defaultRunners, RunnerFailed, type AgentRunner } from "./runners";
 
 import type { ProjectReference } from "@/building/contracts";
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/building/store";
+import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { decryptField, encryptField } from "@/lib/tokenEncryption";
 import {
   projectModelSchema,

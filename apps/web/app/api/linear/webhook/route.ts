@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { noStoreJson } from "@/lib/noStoreJson";
+import { readTextBody } from "@/lib/http/body";
+import { noStoreJson } from "@/lib/http/noStoreJson";
 import { getBuilderProjects } from "@/projects/repository";
 import {
   findBuilderByLinearWebhookId,
@@ -12,9 +13,11 @@ import {
 import { createManualWorkEntry } from "@/services/workEntryService";
 import { logger } from "@/utils/logger";
 
-
 const linearWebhookBodySchema = z
-  .object({ webhookId: z.string().optional(), webhookTimestamp: z.number().finite() })
+  .object({
+    webhookId: z.string().optional(),
+    webhookTimestamp: z.number().finite(),
+  })
   .passthrough();
 
 const MAX_WEBHOOK_AGE_MS = 60_000;
@@ -34,7 +37,7 @@ const MAX_WEBHOOK_AGE_MS = 60_000;
  */
 export async function POST(request: Request) {
   // Read the raw body first — signature verification is over the exact bytes.
-  const rawBody = await request.text();
+  const rawBody = await readTextBody(request);
   const signature = request.headers.get("linear-signature");
 
   let payload: LinearWebhookPayload;
@@ -85,7 +88,9 @@ export async function POST(request: Request) {
   }
 
   // The verified raw body contains Linear's millisecond send timestamp.
-  if (Math.abs(Date.now() - parsed.data.webhookTimestamp) > MAX_WEBHOOK_AGE_MS) {
+  if (
+    Math.abs(Date.now() - parsed.data.webhookTimestamp) > MAX_WEBHOOK_AGE_MS
+  ) {
     return noStoreJson({ error: "Expired webhook" }, 401);
   }
 

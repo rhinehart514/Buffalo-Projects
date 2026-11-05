@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as networkAuth from "@/lib/networkAuth";
+import * as networkAuth from "@/lib/http/networkAuth";
 import { OrganizationTeamError } from "@/organizations/team";
 import * as engagements from "@/projectEngagements/service";
 

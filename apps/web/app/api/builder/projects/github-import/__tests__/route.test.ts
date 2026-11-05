@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
@@ -9,15 +9,15 @@ vi.mock("@/services/domainService", () => ({
 }));
 
 vi.mock("@/projects/repository", () => ({
-getProjects: vi.fn()
+  getProjects: vi.fn(),
 }));
 vi.mock("@/services/projectService", () => ({
-createProject: vi.fn()
+  createProject: vi.fn(),
 }));
 
 import { POST } from "../route";
 import { BuilderCapError } from "@/lib/builderCaps";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { createProject } from "@/services/projectService";
 import { getProjects } from "@/projects/repository";
 

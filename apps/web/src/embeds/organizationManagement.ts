@@ -7,7 +7,7 @@ import {
 } from "./contracts";
 import { normalizeExactHttpsOrigin } from "./origins";
 
-import type { NetworkSubject } from "@/lib/networkAuth";
+import type { NetworkSubject } from "@/lib/http/networkAuth";
 
 const exactOriginSchema = z
   .string()

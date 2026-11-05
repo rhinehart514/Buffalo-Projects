@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import { ZodError } from "zod";
 
 import { EventSourceReviewCommandSchema } from "@/events/sourceContracts";
@@ -7,7 +7,11 @@ import {
   EventSourceStoreError,
   type EventSourceStore,
 } from "@/events/sourceStore";
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export interface AdminEventSourceDependencies {
@@ -17,9 +21,9 @@ export interface AdminEventSourceDependencies {
 }
 
 function json<T>(body: T, status = 200): NextResponse<T> {
-  return NextResponse.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
   });
 }
 
@@ -42,7 +46,10 @@ export function createAdminEventSourceHandlers(
   return {
     async list(request: Request): Promise<Response> {
       if (!(await dependencies.authenticate(request))) {
-        return json({  error: "Unauthorized" }, request.headers.has("Authorization") ? 403 : 401);
+        return json(
+          { error: "Unauthorized" },
+          adminRejectionStatus(request, "credential-present"),
+        );
       }
       try {
         return json({
@@ -50,17 +57,20 @@ export function createAdminEventSourceHandlers(
           sources: await dependencies.store.listPending(),
         });
       } catch {
-        return json({  error: "Could not load event sources" }, 500);
+        return json({ error: "Could not load event sources" }, 500);
       }
     },
     async review(request: Request, sourceId: string): Promise<Response> {
       const admin = await dependencies.authenticate(request);
       if (!admin) {
-        return json({  error: "Unauthorized" }, request.headers.has("Authorization") ? 403 : 401);
+        return json(
+          { error: "Unauthorized" },
+          adminRejectionStatus(request, "credential-present"),
+        );
       }
       try {
         const command = EventSourceReviewCommandSchema.parse(
-          await request.json(),
+          await readJsonBody(request),
         );
         const source = await dependencies.store.review({
           id: decodeURIComponent(sourceId),
@@ -72,15 +82,15 @@ export function createAdminEventSourceHandlers(
         return json({ ok: true, source });
       } catch (error) {
         if (error instanceof ZodError || error instanceof SyntaxError) {
-          return json({  error: "Review decision is invalid" }, 400);
+          return json({ error: "Review decision is invalid" }, 400);
         }
         if (error instanceof EventSourceStoreError) {
           return json(
-            {  error: error.message },
+            { error: error.message },
             error.code === "not_found" ? 404 : 409,
           );
         }
-        return json({  error: "Source review failed" }, 500);
+        return json({ error: "Source review failed" }, 500);
       }
     },
   };

@@ -7,7 +7,7 @@ import {
   REDIS_OUTAGE_COOLDOWN_MS,
   resetRedisOutageForTests,
   UPSTASH_REQUEST_RETRY,
-} from "../redisOutage";
+} from "@/lib/http/redisOutage";
 
 describe("redisOutage", () => {
   afterEach(() => {

@@ -6,7 +6,7 @@ import {
   assertPublicMcpOrigin,
   boundedPublicMcpRequest,
   PublicMcpRequestError,
-} from "./requestSecurity";
+} from "@/lib/http/mcpRequest";
 
 import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";

@@ -8,7 +8,7 @@ import { CohortChoice } from "./CohortWorkPanel";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { clientRequest } from "@/lib/clientRequest";
+import { clientRequest } from "@/lib/http/clientRequest";
 import { cohortInvitationHref } from "@/lib/managedResourceRoutes";
 
 /** Placement is an invitation to one group; interest never becomes membership implicitly. */

@@ -7,12 +7,8 @@ import { CohortRepositoryError } from "@/cohorts/repository";
 import { OrganizationCapabilityError } from "@/organizations/capabilities";
 import { SpaceCapabilityError } from "@/spaces/capabilities";
 
-import {
-  expectedRevisionFrom,
-  mapCohortError,
-  readJsonRecord,
-  requestIdFrom,
-} from "./_shared";
+import { expectedRevisionFrom, mapCohortError, requestIdFrom } from "./_shared";
+import { readJsonRecord } from "@/lib/http/body";
 
 describe("Cohort error boundary", () => {
   it.each([
@@ -71,7 +67,9 @@ describe("Cohort error boundary", () => {
     expect(requestIdFrom({ requestId: " retry-1 " })).toBe("retry-1");
     expect(() => requestIdFrom({ requestId: " " })).toThrow();
     const invalid = z.string().safeParse(42);
-    if (invalid.success) {throw new Error("Expected invalid fixture");}
+    if (invalid.success) {
+      throw new Error("Expected invalid fixture");
+    }
     expect(mapCohortError(invalid.error).status).toBe(400);
   });
 });

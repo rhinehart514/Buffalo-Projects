@@ -1,12 +1,10 @@
 import {
-  authenticateCohortSubject,
   createCohortSpaceRequests,
   dataResponse,
   getCohortRepository,
   hasVerifiedEmail,
   mapCohortError,
   privateSpaceQueueView,
-  readJsonRecord,
   requestIdFrom,
   unauthorizedResponse,
   unverifiedEmailResponse,
@@ -14,6 +12,8 @@ import {
 
 import { listCohortSpaceRequests, requestSpace } from "@/cohorts/capabilities";
 import { cohortSpaceRequestCreateCommandSchema } from "@/cohorts/contracts";
+import { readJsonRecord } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

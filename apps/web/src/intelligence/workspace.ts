@@ -8,7 +8,7 @@ import {
   type WorkspaceCommand,
 } from "./workspaceContracts";
 
-import { BuildForbidden, BuildInvalid } from "@/building/store";
+import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 
 export function emptyWorkspace(
   ownerId: string,

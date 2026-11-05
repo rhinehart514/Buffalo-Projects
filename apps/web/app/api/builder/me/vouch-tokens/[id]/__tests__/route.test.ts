@@ -1,14 +1,16 @@
 // oxlint-disable anti-slop/no-module-mocking -- isolate owner auth and canonical lifecycle service mapping.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { revokeVouchToken, verifyApiKey, verifyBuilderSubject } = vi.hoisted(() => ({
-  revokeVouchToken: vi.fn(),
-  verifyApiKey: vi.fn(),
-  verifyBuilderSubject: vi.fn(),
-}));
+const { revokeVouchToken, verifyApiKey, verifyBuilderSubject } = vi.hoisted(
+  () => ({
+    revokeVouchToken: vi.fn(),
+    verifyApiKey: vi.fn(),
+    verifyBuilderSubject: vi.fn(),
+  }),
+);
 
-vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
-vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
+vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/lib/http/apiKeyAuth", () => ({ verifyApiKey }));
 vi.mock("@/services/vouchService", () => ({ revokeVouchToken }));
 
 import { DELETE } from "../route";

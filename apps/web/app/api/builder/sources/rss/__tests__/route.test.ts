@@ -1,15 +1,16 @@
 // oxlint-disable anti-slop/no-module-mocking -- SAFETY: This route contract test isolates owner/API-key authentication and RSS provider persistence while exercising handler authorization and mapping.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { verifyBuilderSubject, verifyApiKey, listFeeds, removeFeed } = vi.hoisted(() => ({
-  verifyBuilderSubject: vi.fn(),
-  verifyApiKey: vi.fn(),
-  listFeeds: vi.fn(),
-  removeFeed: vi.fn(),
-}));
+const { verifyBuilderSubject, verifyApiKey, listFeeds, removeFeed } =
+  vi.hoisted(() => ({
+    verifyBuilderSubject: vi.fn(),
+    verifyApiKey: vi.fn(),
+    listFeeds: vi.fn(),
+    removeFeed: vi.fn(),
+  }));
 
-vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
-vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
+vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/lib/http/apiKeyAuth", () => ({ verifyApiKey }));
 vi.mock("@/services/rssService", () => ({ listFeeds, removeFeed }));
 
 import { DELETE, GET } from "../route";

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { resolvePublicAddresses } from "../lib/publicFetch";
+import type { resolvePublicAddresses } from "@/lib/http/publicFetch";
 import {
   acquireSource,
   DISCOVERY_USER_AGENT,

@@ -1,4 +1,4 @@
-vi.mock("../firestoreRateLimit", () => ({
+vi.mock("@/lib/http/firestoreRateLimit", () => ({
   checkFirestoreRateLimit: vi.fn(async () => {
     throw new Error("Firestore unavailable");
   }),
@@ -31,7 +31,7 @@ import {
   getLimiter,
   GLOBAL_RATE_LIMIT_KEY,
   ipIdentifier,
-} from "../rateLimit";
+} from "@/lib/http/rateLimit";
 
 beforeEach(() => {
   vi.clearAllMocks();

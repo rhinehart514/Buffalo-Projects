@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
 
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 import {
   LINKEDIN_HANDOFF_COOKIE,
   linkedinHandoffCookieOptions,
@@ -14,15 +15,15 @@ import {
 export function POST(request: NextRequest) {
   const customToken = request.cookies.get(LINKEDIN_HANDOFF_COOKIE)?.value;
   if (!customToken) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "LinkedIn sign-in handoff is missing or expired" },
-      { status: 401, headers: { "Cache-Control": "no-store" } },
+      { status: 401, headers: { "Cache-Control": CACHE_CONTROL.noStore } },
     );
   }
 
-  const response = NextResponse.json(
+  const response = jsonResponse(
     { customToken },
-    { headers: { "Cache-Control": "no-store" } },
+    { headers: { "Cache-Control": CACHE_CONTROL.noStore } },
   );
   response.cookies.set(
     LINKEDIN_HANDOFF_COOKIE,

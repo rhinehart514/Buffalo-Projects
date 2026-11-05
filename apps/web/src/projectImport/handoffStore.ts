@@ -18,7 +18,7 @@ import {
 import type { AnalysisKey, ProjectCheck } from "./model";
 import { putChecks, readImportState } from "./store";
 
-import { BuildConflict, BuildInvalid } from "@/building/store";
+import { BuildConflict, BuildInvalid } from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const shareOwnerSchema = z.object({ uid: z.string().min(1) });

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as shared from "../../_shared";
+import * as shared from "@/lib/http/networkAuth";
 import { POST } from "./route";
 
-import * as rateLimit from "@/lib/rateLimit";
+import * as rateLimit from "@/lib/http/rateLimit";
 import {
   organizationGrantFixture,
   organizationRecordFixture,
@@ -68,7 +68,7 @@ beforeEach(() => {
     configurable: true,
     value: vi.fn(fixture.db.runTransaction),
   });
-  vi.spyOn(shared, "authenticateOrganizationSubject").mockResolvedValue(owner);
+  vi.spyOn(shared, "verifyNetworkSubject").mockResolvedValue(owner);
   vi.spyOn(rateLimit, "checkRateLimit").mockResolvedValue({
     allowed: true,
     limit: 10,
@@ -158,9 +158,7 @@ describe("organization team invitation route", () => {
       [{ ...owner, emailVerified: false }, 403],
       [{ ...owner, uid: "unrelated" }, 404],
     ] as const) {
-      vi.mocked(shared.authenticateOrganizationSubject).mockResolvedValue(
-        subject,
-      );
+      vi.mocked(shared.verifyNetworkSubject).mockResolvedValue(subject);
       expect((await POST(request(invite), context)).status).toBe(status);
       expect(
         (

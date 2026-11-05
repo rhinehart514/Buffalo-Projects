@@ -11,7 +11,7 @@ import type {
 import { EngagementCard } from "./EngagementCard";
 import styles from "./Engagements.module.css";
 
-import { clientRequest } from "@/lib/clientRequest";
+import { clientRequest } from "@/lib/http/clientRequest";
 
 const ENDPOINT = "/api/building/engagements";
 

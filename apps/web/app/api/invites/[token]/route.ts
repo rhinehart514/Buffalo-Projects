@@ -1,8 +1,9 @@
 import { z } from "zod";
 
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { privateNoStoreJson as noStoreJson } from "@/lib/noStoreJson";
-import { enforce } from "@/lib/rateLimit";
+import { readJsonBody } from "@/lib/http/body";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
+import { enforce } from "@/lib/http/rateLimit";
 import {
   getInviteByToken,
   acceptInvite,
@@ -53,7 +54,7 @@ export async function POST(request: Request, context: RouteContext) {
 
     let rawBody: unknown;
     try {
-      rawBody = await request.json();
+      rawBody = await readJsonBody(request);
     } catch {
       return noStoreJson({ error: "Invalid JSON body" }, 400);
     }

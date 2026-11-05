@@ -10,7 +10,7 @@ import {
   type OutboundDestination,
   type OutboundLookups,
 } from "./outboundClicks";
-import type { RateLimitClass } from "./rateLimit";
+import type { RateLimitClass } from "@/lib/http/rateLimit";
 
 import type { PublishedEvent } from "@/events/schema";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";

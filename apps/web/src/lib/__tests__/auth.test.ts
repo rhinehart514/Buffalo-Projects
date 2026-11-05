@@ -1,17 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // ── Hoisted mock for firebase-admin auth ─────────────────────────────
-const { mockVerifyIdToken, mockBuilderGet, mockBuilderDoc, mockCollection, mockBuilderUpdate, mockRunTransaction } =
-  vi.hoisted(() => {
-    return {
-      mockVerifyIdToken: vi.fn(),
-      mockBuilderGet: vi.fn(),
-      mockBuilderDoc: vi.fn(),
-      mockCollection: vi.fn(),
-      mockBuilderUpdate: vi.fn(),
-      mockRunTransaction: vi.fn(),
-    };
-  });
+const {
+  mockVerifyIdToken,
+  mockBuilderGet,
+  mockBuilderDoc,
+  mockCollection,
+  mockBuilderUpdate,
+  mockRunTransaction,
+} = vi.hoisted(() => {
+  return {
+    mockVerifyIdToken: vi.fn(),
+    mockBuilderGet: vi.fn(),
+    mockBuilderDoc: vi.fn(),
+    mockCollection: vi.fn(),
+    mockBuilderUpdate: vi.fn(),
+    mockRunTransaction: vi.fn(),
+  };
+});
 
 vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: {
@@ -23,14 +29,16 @@ vi.mock("@/services/firebaseAdmin", () => ({
   },
 }));
 
-import { verifyBuilderSubject } from "../networkAuth";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 
 beforeEach(() => {
   vi.clearAllMocks();
   mockBuilderGet.mockResolvedValue({ exists: false });
   mockBuilderDoc.mockReturnValue({ get: mockBuilderGet });
   mockCollection.mockReturnValue({ doc: mockBuilderDoc });
-  mockRunTransaction.mockImplementation((operation) => operation({ get: mockBuilderGet, update: mockBuilderUpdate }));
+  mockRunTransaction.mockImplementation((operation) =>
+    operation({ get: mockBuilderGet, update: mockBuilderUpdate }),
+  );
 });
 
 describe("verifyBuilderSubject", () => {
@@ -56,16 +64,44 @@ describe("verifyBuilderSubject", () => {
   });
 
   it("reconciles the Builder email only after Firebase verifies the change", async () => {
-    mockVerifyIdToken.mockResolvedValueOnce({ uid: "user-1", email: "new@example.com", email_verified: true });
-    mockBuilderGet.mockResolvedValueOnce({ exists: true, data: () => ({ status: "active", email: "old@example.com" }) });
-    mockBuilderGet.mockResolvedValueOnce({ exists: true, data: () => ({ status: "active", email: "old@example.com" }) });
-    await verifyBuilderSubject(new Request("http://localhost/api/test", { headers: { Authorization: "Bearer token" } }));
-    expect(mockBuilderUpdate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ email: "new@example.com" }));
+    mockVerifyIdToken.mockResolvedValueOnce({
+      uid: "user-1",
+      email: "new@example.com",
+      email_verified: true,
+    });
+    mockBuilderGet.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ status: "active", email: "old@example.com" }),
+    });
+    mockBuilderGet.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ status: "active", email: "old@example.com" }),
+    });
+    await verifyBuilderSubject(
+      new Request("http://localhost/api/test", {
+        headers: { Authorization: "Bearer token" },
+      }),
+    );
+    expect(mockBuilderUpdate).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ email: "new@example.com" }),
+    );
 
     mockBuilderUpdate.mockClear();
-    mockVerifyIdToken.mockResolvedValueOnce({ uid: "user-1", email: "new@example.com", email_verified: false });
-    mockBuilderGet.mockResolvedValueOnce({ exists: true, data: () => ({ status: "active", email: "old@example.com" }) });
-    await verifyBuilderSubject(new Request("http://localhost/api/test", { headers: { Authorization: "Bearer token" } }));
+    mockVerifyIdToken.mockResolvedValueOnce({
+      uid: "user-1",
+      email: "new@example.com",
+      email_verified: false,
+    });
+    mockBuilderGet.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ status: "active", email: "old@example.com" }),
+    });
+    await verifyBuilderSubject(
+      new Request("http://localhost/api/test", {
+        headers: { Authorization: "Bearer token" },
+      }),
+    );
     expect(mockBuilderUpdate).not.toHaveBeenCalled();
   });
 

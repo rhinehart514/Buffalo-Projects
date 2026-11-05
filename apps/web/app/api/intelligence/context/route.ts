@@ -1,7 +1,7 @@
-import { buildJson } from "@/building/http";
 import { contextInputSchema } from "@/intelligence/context";
 import { publicIntelligenceRequest } from "@/intelligence/http";
 import { createIntelligenceRuntime } from "@/intelligence/runtime";
+import { buildJson } from "@/lib/http/response";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

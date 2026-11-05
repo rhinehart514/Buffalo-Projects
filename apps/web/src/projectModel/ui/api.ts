@@ -1,19 +1,19 @@
-import { z } from "zod";
-
+import type { ProjectReference } from "@buffalo/schema";
 import {
   agentTaskSchema,
   runnerKindSchema,
   type AgentTask,
   type DecideAgentTask,
-} from "@/agentDelegation/contracts";
-import type { ProjectReference } from "@/building/contracts";
-import { getIdToken } from "@/lib/getIdToken";
+} from "@buffalo/schema";
 import {
   presenceSessionSchema,
   projectModelSchema,
   type ModelChangeInput,
   type ProjectModel,
-} from "@/projectModel/contracts";
+} from "@buffalo/schema";
+import { z } from "zod";
+
+import { authenticatedFetch } from "@/lib/http/clientFetch";
 
 // The browser reads the same brief an agent reads at session start, so the
 // owner and their agents look at one Project model, one ranked order.
@@ -70,15 +70,7 @@ async function authorizedFetch(
   path: string,
   init?: RequestInit,
 ): Promise<Response | null> {
-  const token = await getIdToken();
-  if (!token) {
-    return null;
-  }
-  const headers = new Headers({ Authorization: `Bearer ${token}` });
-  if (init?.body) {
-    headers.set("Content-Type", "application/json");
-  }
-  return fetch(path, { ...init, headers });
+  return authenticatedFetch(path, init);
 }
 
 async function errorMessage(

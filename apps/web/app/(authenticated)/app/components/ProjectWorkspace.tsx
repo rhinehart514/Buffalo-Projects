@@ -33,7 +33,7 @@ import {
   Pencil,
   Terminal,
 } from "@/icons";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { emitProjectsChanged } from "@/lib/projectEvents";
 import { NextStepsSummary } from "@/next-steps/NextSteps";
 import { ProjectOrganizations } from "@/projectEngagements/ui/ProjectOrganizations";

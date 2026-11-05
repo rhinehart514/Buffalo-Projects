@@ -1,14 +1,16 @@
 import {
   createSpaceRequest,
   errorBody,
-  authenticatedSubject,
   privateJson,
   resolveSpaceRecord,
   spaceRequestBodySchema,
   spaceRequestResponse,
 } from "../../../manage/spaces/_lib";
 
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { readJsonBody } from "@/lib/http/body";
+import { rateLimitResponse } from "@/lib/http/limiterVerdict";
+import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { requestSpaceUse } from "@/spaces/capabilities";
 import { createSpaceRepository } from "@/spaces/repository";
 
@@ -38,8 +40,9 @@ export async function POST(request: Request, { params }: Params) {
     request,
     `space-request:${subject.uid}`,
   );
-  if (!rateLimit.allowed && rateLimit.response) {
-    return rateLimit.response;
+  const rejected = rateLimitResponse(rateLimit);
+  if (rejected) {
+    return rejected;
   }
 
   const { idOrSlug } = await params;
@@ -55,7 +58,7 @@ export async function POST(request: Request, { params }: Params) {
     return privateJson({ error: "Space not found" }, 404);
   }
 
-  const raw: unknown = await request.json().catch((): unknown => null);
+  const raw = await readJsonBody(request).catch(() => null);
   const parsed = spaceRequestBodySchema.safeParse(raw);
   if (!parsed.success) {
     return privateJson({ error: "Invalid Space request" }, 400);

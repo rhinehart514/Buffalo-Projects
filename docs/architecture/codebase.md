@@ -30,6 +30,10 @@ Where behavior lives and how data reaches production. Checked against `main` on 
 
 Shared Builder contracts and persisted hydration schemas live in `domain/builderContract.ts`; Project wire contracts, WorkEntry and vouch contracts live in `@buffalo/schema`; `domain/projectContract.ts` adds the private stored Project and invitation contracts. Public/browser projections keep explicit allowlists. Firebase client configuration lives in `services/firebaseConfig.ts`, with separate Auth (`firebaseAuthClient.ts`) and Storage (`firebase.ts`) entrypoints; both use `firebaseEnvironment.ts`, as does environment verification. Admin configuration is snapshotted on import and SDK initialization remains lazy. Outbound mail configuration belongs to infrastructure, with feature templates calling `configuredMailer` and SMTP using the supplied configuration. Artifact contracts, parsing and extraction live in `services/artifacts/`; `services/remoteResponse.ts` bounds and decodes provider responses for artifacts, Gemini and Linear.
 
+## HTTP boundary
+
+`apps/web/src/lib/http/` owns API serialization, body admission, credential selection, rate limiting, same-origin checks, cron bearer checks, OAuth connections and authenticated browser transport. Feature HTTP adapters supply their credential mode and response-disclosure policy. Public/private cache values, legacy malformed-body responses and provider scopes remain explicit compatibility choices; domain authorization and workflows stay with their current owners. Browser session-cookie writes are serialized and checked before navigation.
+
 ## How data reaches production
 
 1. **Refresh.** `scripts/refresh-data.sh` runs daily at 7:17 AM on Jacob's Mac via launchd (`scripts/refresh-data-local.sh`). The Vercel Sandbox runner exists but isn't active. The refresh collects jobs and events, then validates them, including a unit-test pass over the new data.

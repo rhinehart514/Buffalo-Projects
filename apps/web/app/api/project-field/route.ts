@@ -4,8 +4,8 @@ import { createProjectFieldHandler } from "./handler";
 import { createProjectFieldRateLimiter } from "./rateLimit";
 
 import { getProjectFieldCapabilityCatalog } from "@/composition/projectField";
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { jevRunner } from "@/services/jev";
 

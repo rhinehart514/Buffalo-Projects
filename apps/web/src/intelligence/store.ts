@@ -9,7 +9,7 @@ import {
 } from "./workspaceContracts";
 
 import { recordIdSchema } from "@/building/contracts";
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/building/store";
+import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { adminDb } from "@/services/firebaseAdmin";
 

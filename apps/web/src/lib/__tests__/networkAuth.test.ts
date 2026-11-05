@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   verifyNetworkSubject,
   type NetworkAuthDependencies,
-} from "../networkAuth";
+} from "@/lib/http/networkAuth";
 
 function request(authorization?: string): Request {
   return new Request("https://buffaloprojects.com/api/manage/organizations/x", {

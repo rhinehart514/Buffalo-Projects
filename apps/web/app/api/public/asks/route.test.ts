@@ -1,12 +1,16 @@
 // @vitest-environment node
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as rateLimit from "@/middleware/rateLimit";
+import * as rateLimit from "@/lib/http/requestRateLimit";
 import * as asks from "@/projectAsks/service";
 
-const limit = vi.spyOn(rateLimit, "enforceApiRateLimit").mockResolvedValue({ allowed: true });
+const limit = vi
+  .spyOn(rateLimit, "enforceApiRateLimit")
+  .mockResolvedValue({ allowed: true });
 const get = vi.spyOn(asks, "getPublicAsk").mockResolvedValue(null);
-const list = vi.spyOn(asks, "listPublicAsks").mockResolvedValue({ asks: [], nextCursor: null });
+const list = vi
+  .spyOn(asks, "listPublicAsks")
+  .mockResolvedValue({ asks: [], nextCursor: null });
 const { GET } = await import("./route");
 const url = "https://buffaloprojects.com/api/public/asks";
 
@@ -24,8 +28,12 @@ describe("/api/public/asks", () => {
 
   it("rejects malformed identifiers, cursors and long queries", async () => {
     expect((await GET(new Request(`${url}?id=bad%20id`))).status).toBe(400);
-    expect((await GET(new Request(`${url}?cursor=bad%20cursor`))).status).toBe(400);
-    expect((await GET(new Request(`${url}?query=${"a".repeat(121)}`))).status).toBe(400);
+    expect((await GET(new Request(`${url}?cursor=bad%20cursor`))).status).toBe(
+      400,
+    );
+    expect(
+      (await GET(new Request(`${url}?query=${"a".repeat(121)}`))).status,
+    ).toBe(400);
     expect(list).not.toHaveBeenCalled();
   });
 
@@ -39,7 +47,10 @@ describe("/api/public/asks", () => {
 
   it("lists asks with the cursor and query, and reports outages", async () => {
     const listed = await GET(new Request(`${url}?cursor=ask-2&query=robotics`));
-    await expect(listed.json()).resolves.toEqual({ asks: [], nextCursor: null });
+    await expect(listed.json()).resolves.toEqual({
+      asks: [],
+      nextCursor: null,
+    });
     expect(list).toHaveBeenCalledWith("ask-2", "robotics");
 
     list.mockRejectedValueOnce(new Error("firestore down"));

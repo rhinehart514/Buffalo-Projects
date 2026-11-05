@@ -1,12 +1,14 @@
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { privateNoStoreJson as noStoreJson } from "@/lib/noStoreJson";
-import { enforce } from "@/lib/rateLimit";
+import { selectBuilderIdentity } from "@/lib/http/identity";
+import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
+import { enforce } from "@/lib/http/rateLimit";
+import {
+  resolveEditableProject,
+  resolveReadableProject,
+} from "@/projects/repository";
 import {
   ProjectInviteError,
   removeCollaborator,
 } from "@/services/projectInviteService";
-import { resolveEditableProject, resolveReadableProject } from "@/projects/repository";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {
@@ -19,9 +21,9 @@ interface RouteContext {
  * only themselves (leave). Co-owner removal stays on ../co-owners.
  */
 export async function DELETE(request: Request, context: RouteContext) {
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
     return noStoreJson({ error: "Unauthorized" }, 401);
   }

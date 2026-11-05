@@ -1,9 +1,12 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { getBuilder, mergeBuilderScanIgnoreKeys } from "@/services/domainService";
+import { readJsonBody } from "@/lib/http/body";
+import { selectBuilderIdentity } from "@/lib/http/identity";
+import { jsonResponse } from "@/lib/http/response";
+import {
+  getBuilder,
+  mergeBuilderScanIgnoreKeys,
+} from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 /**
@@ -14,7 +17,9 @@ import { logger } from "@/utils/logger";
 
 const MAX_KEYS = 500;
 
-const bodySchema = z.object({ keys: z.array(z.string().nullable()).optional() }).passthrough();
+const bodySchema = z
+  .object({ keys: z.array(z.string().nullable()).optional() })
+  .passthrough();
 
 function sanitizeKeys(input: readonly (string | null)[]): string[] {
   return [
@@ -28,19 +33,19 @@ function sanitizeKeys(input: readonly (string | null)[]): string[] {
 }
 
 export async function GET(request: Request) {
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const builder = await getBuilder(decoded.uid);
-    return NextResponse.json({ keys: builder?.scanIgnoreKeys ?? [] });
+    return jsonResponse({ keys: builder?.scanIgnoreKeys ?? [] });
   } catch (err) {
     logger.error("Error reading scan-ignore list:", err);
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Failed to read scan-ignore list" },
       { status: 500 },
     );
@@ -48,30 +53,30 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = await readJsonBody(request);
   } catch {
-    return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+    return jsonResponse({ error: "Invalid body" }, { status: 400 });
   }
   const parsed = bodySchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+    return jsonResponse({ error: "Invalid body" }, { status: 400 });
   }
   try {
     const incoming = sanitizeKeys(parsed.data.keys ?? []);
     const merged = await mergeBuilderScanIgnoreKeys(decoded.uid, incoming);
-    return NextResponse.json({ keys: merged });
+    return jsonResponse({ keys: merged });
   } catch (err) {
     logger.error("Error updating scan-ignore list:", err);
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Failed to update scan-ignore list" },
       { status: 500 },
     );

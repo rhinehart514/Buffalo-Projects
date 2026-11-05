@@ -1,5 +1,4 @@
 import {
-  authenticateOrganizationSubject,
   organizationVerifiedEmailResponse,
   authoredFields,
   authorizedOrganization,
@@ -9,14 +8,15 @@ import {
   organizationActor,
   organizationRepository,
   permissionsForOrganizationRole,
-  readJsonObject,
   organizationUpdateCommandSchema,
   unavailableResponse,
   unauthorizedResponse,
 } from "../_shared";
 
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
-import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
+import { readJsonRecord as readJsonObject } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateOrganizationSubject } from "@/lib/http/networkAuth";
+import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

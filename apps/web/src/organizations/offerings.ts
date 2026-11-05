@@ -20,7 +20,7 @@ import {
 } from "./repository";
 import { OrganizationTeamError, requireVerified } from "./team";
 
-import type { NetworkSubject } from "@/lib/networkAuth";
+import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export function createOrganizationOfferings(db: Firestore = adminDb) {

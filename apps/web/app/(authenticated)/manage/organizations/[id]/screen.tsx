@@ -21,7 +21,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
 import { emitManagedResourcesChanged } from "@/components/workspace/ManagedResources";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import type {
   OrganizationPublicProjectionV1,
   OrganizationRecordV1,

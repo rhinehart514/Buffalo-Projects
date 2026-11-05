@@ -1,6 +1,5 @@
-import { NextResponse } from "next/server";
-
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { checkBuilderHandleAvailability } from "@/services/builderIdentityService";
 import { logger } from "@/utils/logger";
 
@@ -17,7 +16,7 @@ export async function GET(request: Request) {
   const handle = url.searchParams.get("handle") ?? "";
 
   if (!handle) {
-    return NextResponse.json(
+    return jsonResponse(
       { available: false, error: "Handle is required" },
       { status: 400 },
     );
@@ -25,13 +24,13 @@ export async function GET(request: Request) {
 
   try {
     const result = await checkBuilderHandleAvailability(handle);
-    return NextResponse.json({
+    return jsonResponse({
       available: result.available,
       ...("error" in result && result.error ? { error: result.error } : {}),
     });
   } catch (err) {
     logger.error("Error checking handle:", err);
-    return NextResponse.json(
+    return jsonResponse(
       { available: false, error: "Failed to check handle availability" },
       { status: 500 },
     );

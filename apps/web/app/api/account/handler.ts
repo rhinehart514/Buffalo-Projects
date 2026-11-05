@@ -1,8 +1,14 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyNetworkSubject } from "@/lib/networkAuth";
-import { hasRecentAuth, RECENT_AUTH_REQUIRED_CODE } from "@/lib/recentAuth";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { verifyNetworkSubject } from "@/lib/http/networkAuth";
+import {
+  hasRecentAuth,
+  RECENT_AUTH_REQUIRED_CODE,
+} from "@/lib/http/recentAuth";
+import { jsonResponse } from "@/lib/http/response";
 import {
   AccountDeletionOwnershipError,
   beginAccountDeletion,
@@ -27,9 +33,9 @@ export const ACCOUNT_DELETION_CONFIRMATION = "DELETE MY ACCOUNT" as const;
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.
 function privateJson(body: unknown, status = 200): NextResponse {
-  return NextResponse.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
   });
 }
 
@@ -43,7 +49,7 @@ async function confirmationFromRequest(
   try {
     const parsed = z
       .object({ confirmation: z.string() })
-      .safeParse(await request.json());
+      .safeParse(await readJsonBody(request));
     return parsed.success ? parsed.data.confirmation.trim() : null;
   } catch {
     return null;

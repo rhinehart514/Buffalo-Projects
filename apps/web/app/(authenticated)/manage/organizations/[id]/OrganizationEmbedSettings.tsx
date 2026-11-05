@@ -10,7 +10,7 @@ import {
   embedConfigurationSchema,
   type EmbedConfigurationV1,
 } from "@/embeds/contracts";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 
 const settingsSchema = z.object({
   organizationId: z.string(),

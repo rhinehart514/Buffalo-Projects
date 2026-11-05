@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   user: { uid: "person-a", emailVerified: true },
 }));
 vi.mock("next/navigation", () => ({ usePathname: () => mocks.pathname }));
-vi.mock("@/lib/getIdToken", () => ({ getIdToken: async () => "test-token" }));
+vi.mock("@/lib/http/getIdToken", () => ({ getIdToken: async () => "test-token" }));
 vi.mock("@/stores/authStore", () => ({
   useAuthStore: <T,>(selector: (state: { user: typeof mocks.user }) => T) =>
     selector({ user: mocks.user }),

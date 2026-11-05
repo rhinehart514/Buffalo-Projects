@@ -1,17 +1,18 @@
-import { NextResponse } from "next/server";
-
 import {
   getPublicMapObjectInspectorsWithPublishedSpaces,
   getPublicMapObjectInspectorWithPublishedSpaces,
 } from "@/composition/publicMap";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
 import { nextStepMutationSchema } from "@/next-steps/contracts";
 import { resolveReadableProject } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
 
-const headers = { "Cache-Control": "private, no-store" };
+const headers = { "Cache-Control": CACHE_CONTROL.privateNoStore };
 const json = (data: unknown, status = 200) =>
-  NextResponse.json(data, { status, headers });
+  jsonResponse(data, { status, headers });
 
 type MapProjection = NonNullable<
   Awaited<ReturnType<typeof getPublicMapObjectInspectorWithPublishedSpaces>>
@@ -62,7 +63,7 @@ export async function PUT(request: Request) {
     return json({ error: "Unauthorized" }, 401);
   }
   const parsed = nextStepMutationSchema.safeParse(
-    await request.json().catch(() => null),
+    await readJsonBody(request).catch(() => null),
   );
   if (!parsed.success) {
     return json({ error: "Check the fields and try again." }, 400);

@@ -1,5 +1,4 @@
 import {
-  authenticateOrganizationSubject,
   organizationVerifiedEmailResponse,
   authoredFields,
   authorizedOrganization,
@@ -7,13 +6,14 @@ import {
   mapOrganizationError,
   organizationActor,
   organizationRepository,
-  readJsonObject,
   organizationUpdateCommandSchema,
   unavailableResponse,
   unauthorizedResponse,
 } from "../../_shared";
 
-import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
+import { readJsonRecord as readJsonObject } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateOrganizationSubject } from "@/lib/http/networkAuth";
+import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
 import { parseOrganizationRecord } from "@/organizations/contracts";
 import { canPublishOrganization } from "@/organizations/policy";
 import { buildOrganizationPublicProjection } from "@/organizations/projections";

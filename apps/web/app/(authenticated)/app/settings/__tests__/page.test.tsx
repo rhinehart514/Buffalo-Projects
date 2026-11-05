@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: state.replace }),
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock("@/lib/getIdToken", () => ({ getIdToken: async () => "token" }));
+vi.mock("@/lib/http/getIdToken", () => ({ getIdToken: async () => "token" }));
 beforeEach(() => {
   vi.clearAllMocks();
   window.history.replaceState(null, "", "/app/settings");

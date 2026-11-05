@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server";
-
 import {
   resolveOwnerBuilderPreviewRecord,
   type PublicBuilderRecordProjection,
 } from "@/composition/publicBuilderReads";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
 import { getBuilder } from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
@@ -14,9 +14,9 @@ type OwnerPreviewResponse =
   | { profile: PublicBuilderRecordProjection };
 
 function privateJson(body: OwnerPreviewResponse, status = 200) {
-  return NextResponse.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
   });
 }
 

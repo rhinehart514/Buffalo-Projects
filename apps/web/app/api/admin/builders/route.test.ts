@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/adminAuth", () => ({ verifyAdmin: vi.fn() }));
+vi.mock("@/lib/http/adminAuth", () => ({ verifyAdmin: vi.fn() }));
 vi.mock("@/services/domainService", () => ({
   listBuilders: vi.fn(),
 }));
 
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
 import { listBuilders } from "@/services/domainService";
 import { GET } from "./route";
 

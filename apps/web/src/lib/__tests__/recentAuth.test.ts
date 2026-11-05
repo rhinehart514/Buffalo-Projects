@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hasRecentAuth } from "../recentAuth";
+import { hasRecentAuth } from "@/lib/http/recentAuth";
 
 describe("hasRecentAuth", () => {
   const now = Date.UTC(2026, 9, 14, 12, 0, 0);

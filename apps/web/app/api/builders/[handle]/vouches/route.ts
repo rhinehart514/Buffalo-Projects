@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
-
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
+import { rateLimitResponse } from "@/lib/http/limiterVerdict";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { toIsoDate } from "@/lib/toIsoDate";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import {
   getBuilderProjects,
   isProjectVisibleOnBuilderPage,
@@ -32,8 +32,9 @@ function hasVisibleProjectScope(
 
 export async function GET(request: Request, { params }: Params) {
   const rateLimit = await enforceApiRateLimit(request);
-  if (!rateLimit.allowed && rateLimit.response) {
-    return rateLimit.response;
+  const rejected = rateLimitResponse(rateLimit);
+  if (rejected) {
+    return rejected;
   }
 
   const { handle } = await params;
@@ -41,11 +42,11 @@ export async function GET(request: Request, { params }: Params) {
   const shareToken = url.searchParams.get("token") ?? undefined;
 
   if (!publicProfilesOpen()) {
-    return NextResponse.json({ error: "Builder not found" }, { status: 404 });
+    return jsonResponse({ error: "Builder not found" }, { status: 404 });
   }
   const builder = await getBuilderByHandle(handle, { shareToken });
   if (!builder) {
-    return NextResponse.json({ error: "Builder not found" }, { status: 404 });
+    return jsonResponse({ error: "Builder not found" }, { status: 404 });
   }
 
   const privacy = resolveBuilderPrivacy(
@@ -53,11 +54,11 @@ export async function GET(request: Request, { params }: Params) {
     (builder as unknown as { profilePublic?: boolean }).profilePublic,
   );
   if (privacy === "private") {
-    return NextResponse.json({ error: "Builder not found" }, { status: 404 });
+    return jsonResponse({ error: "Builder not found" }, { status: 404 });
   }
 
   if (privacy === "link" && !shareToken) {
-    return NextResponse.json({ error: "Builder not found" }, { status: 404 });
+    return jsonResponse({ error: "Builder not found" }, { status: 404 });
   }
 
   const [projects, vouches] = await Promise.all([
@@ -83,5 +84,5 @@ export async function GET(request: Request, { params }: Params) {
       completedAt: toIsoDate(v.completedAt),
     }));
 
-  return NextResponse.json({ vouches: publicVouches });
+  return jsonResponse({ vouches: publicVouches });
 }

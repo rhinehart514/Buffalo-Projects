@@ -7,7 +7,7 @@ import styles from "./PublishPrompt.module.css";
 
 import { Button } from "@/components/ui/Button";
 import type { BuilderPrivacy } from "@/domain/builderPrivacy";
-import { clientRequest, ClientRequestError } from "@/lib/clientRequest";
+import { clientRequest, ClientRequestError } from "@/lib/http/clientRequest";
 import { emitBuilderChanged } from "@/lib/projectEvents";
 
 const DISMISS_KEY_PREFIX = "bp:publish-prompt-dismissed:";

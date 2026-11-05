@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BuildConflict, BuildInvalid } from "@/building/store";
+import { BuildConflict, BuildInvalid } from "@/lib/operationErrors";
 import * as service from "@/projectModel/service";
 import { emptyModel } from "@/projectModel/core";
 import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";

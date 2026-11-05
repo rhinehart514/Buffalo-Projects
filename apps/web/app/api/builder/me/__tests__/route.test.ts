@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
@@ -65,7 +65,7 @@ import {
   deleteAccountData,
   getAccountDeletionIntent,
 } from "@/services/accountDeletionService";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { getBuilder, toClientSafeBuilder } from "@/services/domainService";
 import { DELETE, GET } from "../route";
 import { AccountDeletionOwnershipError } from "@/services/accountDeletionService";

@@ -1,7 +1,8 @@
 import { revalidateTag } from "next/cache";
 
 import { LIVE_EVENTS_TAG } from "@/events/syncLiveEvents";
-import { cronAuthorized } from "@/ops/refreshRunner";
+import { cronAuthorized } from "@/lib/http/cronAuth";
+import { jsonResponse } from "@/lib/http/response";
 
 export interface RevalidateSnapshotsDependencies {
   authorized: (request: Request) => boolean;
@@ -24,8 +25,8 @@ export function revalidateSnapshots(
   dependencies: RevalidateSnapshotsDependencies = defaultDependencies,
 ): Response {
   if (!dependencies.authorized(request)) {
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
   dependencies.revalidate(LIVE_EVENTS_TAG);
-  return Response.json({ revalidated: [LIVE_EVENTS_TAG] });
+  return jsonResponse({ revalidated: [LIVE_EVENTS_TAG] });
 }

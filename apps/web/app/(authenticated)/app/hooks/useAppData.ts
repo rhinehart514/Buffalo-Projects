@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { clientRequest, ClientRequestError } from "@/lib/clientRequest";
+import { clientRequest, ClientRequestError } from "@/lib/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
