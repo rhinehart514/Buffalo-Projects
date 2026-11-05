@@ -1,5 +1,6 @@
 import { requireCohortAuthority } from "@/cohorts/authority";
 import { CohortCapabilityError } from "@/cohorts/errors";
+import type { CohortOperation } from "@/cohorts/policy";
 import type {
   CohortSpaceRequest,
   CreateSpaceRequest,
@@ -35,11 +36,12 @@ function projectRequest(request: SpaceUseRequestV1): CohortSpaceRequest {
 async function authorizesCohortRequest(
   cohortId: string,
   subjectId: string,
+  operation: CohortOperation,
 ): Promise<boolean> {
   try {
     await adminDb.runTransaction((transaction) =>
       requireCohortAuthority(transaction, adminDb, cohortId, subjectId, {
-        convener: true,
+        operation,
       }),
     );
     return true;
@@ -68,7 +70,8 @@ async function create(input: CreateSpaceRequest) {
       now: input.requestedAt,
     },
     {
-      authorizeCohortRequester: authorizesCohortRequest,
+      authorizeCohortRequester: (cohortId, subjectId) =>
+        authorizesCohortRequest(cohortId, subjectId, "request-space"),
     },
   );
   return projectRequest(request);
@@ -79,7 +82,8 @@ async function list(cohortId: string, subjectId: string) {
     cohortId,
     { subjectId },
     {
-      authorizeCohortRequester: authorizesCohortRequest,
+      authorizeCohortRequester: (cohortId, subjectId) =>
+        authorizesCohortRequest(cohortId, subjectId, "read-private"),
     },
   );
   return requests.map(projectRequest);
@@ -93,7 +97,8 @@ async function withdraw(input: WithdrawSpaceRequest) {
     input.expectedUpdatedAt,
     { subjectId: input.subjectId, now: input.withdrawnAt },
     {
-      authorizeCohortRequester: authorizesCohortRequest,
+      authorizeCohortRequester: (cohortId, subjectId) =>
+        authorizesCohortRequest(cohortId, subjectId, "cancel-space-request"),
     },
   );
   return projectRequest(request);

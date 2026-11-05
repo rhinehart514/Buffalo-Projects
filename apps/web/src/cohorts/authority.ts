@@ -7,7 +7,12 @@ import {
   cohortRecordSchema,
 } from "./contracts";
 import { CohortCapabilityError } from "./errors";
-import { hasExactCohortScopes, isGrantActive } from "./policy";
+import {
+  hasExactCohortScopes,
+  isGrantActive,
+  canRolePerform,
+  type CohortOperation,
+} from "./policy";
 import { cohortDocument } from "./repository";
 
 export async function requireCohortAuthority(
@@ -17,6 +22,7 @@ export async function requireCohortAuthority(
   subjectId: string,
   options: {
     convener?: boolean;
+    operation?: CohortOperation;
     writing?: boolean;
     unavailableMessage?: string;
   } = {},
@@ -33,6 +39,7 @@ export async function requireCohortAuthority(
         item.resourceId === cohortId &&
         item.subjectId === subjectId &&
         (!options.convener || item.role === "convener") &&
+        (!options.operation || canRolePerform(item.role, options.operation)) &&
         isGrantActive(item) &&
         hasExactCohortScopes(item),
     );
