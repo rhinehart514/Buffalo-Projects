@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { AccuracySection } from "./AccuracySection";
 
-import { JOBS_ACCURACY_HISTORY } from "@/reports/editions";
+import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
 import type { JobsAccuracyHistory } from "@/reports/jobsAccuracy";
 
 describe("AccuracySection", () => {

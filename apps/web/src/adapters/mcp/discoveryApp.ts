@@ -3,15 +3,12 @@ import { z } from "zod";
 
 import { discoveryCardHtml } from "./generated/discovery-card-html";
 
+import { AgentEventSchema, type EventsMcpServerOptions } from "@/events/mcp";
 import { getEventsSnapshot } from "@/events/publicIndex";
 import { searchEvents } from "@/events/search";
-import type { PublicJob } from "@/jobs/publicJobSchema";
-import {
-  AgentEventSchema,
-  type EventsMcpServerOptions,
-} from "@/services/eventsMcpService";
 import { getPublishedJobById } from "@/jobs/jobSearchService";
 import { AgentJobSchema, toAgentJob } from "@/jobs/jobsMcpService";
+import type { PublicJob } from "@/jobs/publicJobSchema";
 import { todayIso } from "@/time/buffaloDate";
 
 export const discoveryAppResourceUri =

@@ -1,8 +1,4 @@
 import { describePublicMcp } from "./manifest";
-import {
-  createPublicNetworkMcpServer,
-  type PublicNetworkMcpServerOptions,
-} from "./publicNetwork";
 
 import {
   registerDiscoveryAppResource,
@@ -15,15 +11,19 @@ import {
 } from "@/building/publicMcp";
 import { registerVisionMcpTool } from "@/buildSeason/mcp";
 import {
+  registerEventsMcpTools,
+  type EventsMcpServerOptions,
+} from "@/events/mcp";
+import {
   registerIntelligenceTools,
   type IntelligenceMcpOptions,
 } from "@/intelligence/mcp";
-import { intelligenceEnabled } from "@/intelligence/runtime";
-import {
-  registerEventsMcpTools,
-  type EventsMcpServerOptions,
-} from "@/services/eventsMcpService";
+import { intelligenceEnabled } from "@/intelligence/policy";
 import { registerJobsMcpTools } from "@/jobs/jobsMcpService";
+import {
+  createPublicNetworkMcpServer,
+  type PublicNetworkMcpServerOptions,
+} from "@/networkMcp/publicServer";
 
 export interface PublicMcpServerOptions extends PublicNetworkMcpServerOptions {
   readonly events?: EventsMcpServerOptions;

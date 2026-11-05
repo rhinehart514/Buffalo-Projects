@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { buildLocalSearchIntent } from "@/map/publicSearch";
-import { createPublicNetworkMcpServer } from "./publicNetwork";
+import { createPublicNetworkMcpServer } from "@/networkMcp/publicServer";
 
 import { DELETE, GET, OPTIONS } from "./route";
 import { handlePublicMcpRequest } from "./handler";
@@ -146,7 +146,9 @@ describe("/mcp", () => {
           },
         }),
       );
-      const lines = info.mock.calls.filter(([prefix]) => prefix === "[mcp-usage]");
+      const lines = info.mock.calls.filter(
+        ([prefix]) => prefix === "[mcp-usage]",
+      );
       expect(lines).toHaveLength(1);
       expect(JSON.parse(String(lines[0]?.[1]))).toMatchObject({
         endpoint: "/mcp",

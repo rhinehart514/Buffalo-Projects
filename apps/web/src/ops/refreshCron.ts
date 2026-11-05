@@ -126,7 +126,14 @@ export async function handleRefreshCron(
       finishedAt: deps.now().toISOString(),
       reason: `Sandbox launch failed: ${error instanceof Error ? error.message : String(error)}`,
     };
-    await stores.runs.save(failed).catch(() => undefined);
+    await stores.runs
+      .save(failed)
+      .catch((saveError) =>
+        console.error(
+          "Refresh runner: could not persist launch failure",
+          saveError,
+        ),
+      );
     await deps.alert(failed);
     return buildJson(
       { runner, launched: false, runId, error: "Launch failed" },

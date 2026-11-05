@@ -5,9 +5,9 @@ import { openJobsSummary, type OpenJobsSummary } from "./openJobsData";
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { jobHistory } from "@/changes/jobHistoryLedger";
 import { jobScope } from "@/jobs/jobScope";
-import { readPublicJobs } from "@/jobs/read";
 import type { PublicJob } from "@/jobs/publicJobSchema";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { readPublicJobs } from "@/jobs/read";
 import { toPublicJob } from "@/jobs/searchHelpers";
 
 export interface LiveOpenJob {

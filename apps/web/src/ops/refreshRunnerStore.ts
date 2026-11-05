@@ -3,8 +3,8 @@
  * refreshRunner.ts so the decisions stay pure and the routes and the CLI can
  * swap these out in tests.
  */
+import { prepareOperationalAlert } from "./alerts";
 import {
-  adminEmails,
   LEASE_DOC,
   refreshFailureAlertText,
   RUNS_COLLECTION,
@@ -12,8 +12,6 @@ import {
   type LeaseStore,
   type RefreshRunRecord,
 } from "./refreshRunner";
-
-import { configuredMailer } from "@/services/mailer";
 
 export interface RunStore {
   get(runId: string): Promise<RefreshRunRecord | null>;
@@ -73,20 +71,21 @@ export async function sendRefreshAlert(
   record: RefreshRunRecord,
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<boolean> {
-  const to = adminEmails(env["ADMIN_EMAILS"]);
-  const mailer = to.length > 0 ? await configuredMailer(env) : null;
-  if (!mailer) {
+  const delivery = await prepareOperationalAlert(
+    {
+      subject: `Buffalo Projects refresh ${record.status}${record.status === "success" && record.testFailure ? ", tests failed" : ""} (${record.runner})`,
+      text: refreshFailureAlertText(record),
+    },
+    env,
+  );
+  if (delivery.status !== "ready") {
     console.error(
       `Refresh ${record.runId} ended with ${record.status}; no ADMIN_EMAILS or mail provider to alert`,
     );
     return false;
   }
   try {
-    await mailer.send({
-      to,
-      subject: `Buffalo Projects refresh ${record.status}${record.status === "success" && record.testFailure ? ", tests failed" : ""} (${record.runner})`,
-      text: refreshFailureAlertText(record),
-    });
+    await delivery.send();
     return true;
   } catch (error) {
     console.error("Refresh alert could not be sent", error);

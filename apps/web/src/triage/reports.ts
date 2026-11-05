@@ -1,24 +1,14 @@
 import { z } from "zod";
 
+import { curatedCheckStatus } from "@/events/curatedCheck";
 import { COMPLETENESS_FIELDS } from "@/jobs/completeness";
+import { JobSourceRunSchema } from "@/jobs/schema";
 
 /** The parts of artifacts/jobs-refresh-report.json that triage reads. */
 export const JobsRefreshReportSchema = z.object({
   generatedAt: z.string(),
   validationErrors: z.array(z.string()),
-  sourceRuns: z.array(
-    z.object({
-      sourceId: z.string(),
-      organization: z.string(),
-      collector: z.string(),
-      status: z.enum(["healthy", "partial", "retained", "failed", "not-run"]),
-      lastSuccessfulAt: z.string().nullable(),
-      observed: z.number(),
-      published: z.number(),
-      previous: z.number(),
-      reason: z.string().nullable(),
-    }),
-  ),
+  sourceRuns: z.array(JobSourceRunSchema.omit({ attemptedAt: true }).strip()),
   /** Absent in reports from before 2026-10-26. */
   completenessDrift: z
     .array(
@@ -57,7 +47,20 @@ export const EventsRefreshReportSchema = z.object({
           id: z.string(),
           name: z.string(),
           sourceUrl: z.string(),
-          flags: z.array(z.object({ kind: z.string(), detail: z.string() })),
+          flags: z.array(
+            z.object({
+              kind: z.enum([
+                "gone",
+                "cancelled",
+                "unlisted",
+                "date-mismatch",
+                "date-not-found",
+                "venue-mismatch",
+                "fetch-failed",
+              ]),
+              detail: z.string(),
+            }),
+          ),
           action: z.enum(["hidden", "kept"]),
           heldBack: z.string().nullable(),
           checkedAt: z.string().nullable(),
@@ -145,20 +148,12 @@ export function selectTriageCases(
   // mismatch is "partial" (the public row may be wrong), and an unreadable
   // page or a held-back removal is "retained" (still shown as before).
   for (const check of events?.curatedChecks?.flagged ?? []) {
-    const mismatch = check.flags.some((flag) =>
-      /mismatch|not-found/.test(flag.kind),
-    );
     cases.push({
       pipeline: "events",
       sourceId: check.id,
       organization: check.name,
       collector: "curated-check",
-      status:
-        check.action === "hidden"
-          ? "failed"
-          : mismatch
-            ? "partial"
-            : "retained",
+      status: curatedCheckStatus(check),
       observed: 1,
       published: check.action === "hidden" ? 0 : 1,
       previous: null,

@@ -1,4 +1,4 @@
-import { createAdminInboxHandlers } from "./handler";
+import { createAdminInboxHandlers } from "@/inbox/admin";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

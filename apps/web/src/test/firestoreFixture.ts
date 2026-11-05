@@ -12,6 +12,7 @@ interface QueryState {
   readonly limit?: number;
 }
 
+/** Atomic writes and create preconditions; conflicts fail explicitly instead of modeling retries. */
 export function createFirestoreFixture() {
   const values = new Map<string, DocumentData>();
   const created: Array<{ path: string; data: DocumentData }> = [];
@@ -39,10 +40,16 @@ export function createFirestoreFixture() {
       parent: collection(parentPath, parentDocument),
       collection: (name: string) => collection(`${path}/${name}`, reference),
       get: async () => snapshot(path),
-      set: async (data: DocumentData) => {
-        values.set(path, data);
+      set: async (data: DocumentData, options?: { merge?: boolean }) => {
+        values.set(
+          path,
+          options?.merge ? { ...values.get(path), ...data } : data,
+        );
       },
       update: async (data: DocumentData) => {
+        if (!values.has(path)) {
+          throw new Error(`Fixture update missing document: ${path}`);
+        }
         updated.push({ path, data });
         values.set(path, { ...values.get(path), ...data });
       },
@@ -114,14 +121,27 @@ export function createFirestoreFixture() {
   const transaction = {
     get: async (target: { get: () => Promise<DocumentData> }) => target.get(),
     create: (target: { path: string }, data: DocumentData) => {
+      if (values.has(target.path)) {
+        throw new Error(`Fixture create already exists: ${target.path}`);
+      }
       created.push({ path: target.path, data });
       values.set(target.path, data);
     },
-    set: (target: { path: string }, data: DocumentData) => {
+    set: (
+      target: { path: string },
+      data: DocumentData,
+      options?: { merge?: boolean },
+    ) => {
       updated.push({ path: target.path, data });
-      values.set(target.path, data);
+      values.set(
+        target.path,
+        options?.merge ? { ...values.get(target.path), ...data } : data,
+      );
     },
     update: (target: { path: string }, data: DocumentData) => {
+      if (!values.has(target.path)) {
+        throw new Error(`Fixture update missing document: ${target.path}`);
+      }
       updated.push({ path: target.path, data });
       values.set(target.path, { ...values.get(target.path), ...data });
     },
@@ -133,10 +153,63 @@ export function createFirestoreFixture() {
   // SAFETY: This in-memory implementation covers the Firestore surface used by service tests.
   const db = {
     collection: (name: string) => collection(name),
+    doc: (path: string) => document(path),
     collectionGroup: (name: string) => query({ group: name, filters: [] }),
     runTransaction: async <T>(
       operation: (tx: typeof transaction) => Promise<T>,
-    ) => operation(transaction),
+    ) => {
+      const pending: Array<() => void> = [];
+      const reads = new Map<string, DocumentData | undefined>();
+      const tx: typeof transaction = {
+        get: async (target) => {
+          if (pending.length) {
+            throw new Error(
+              "Fixture transactions require all reads before writes",
+            );
+          }
+          const value = await target.get();
+          if (value.ref?.path) {
+            reads.set(value.ref.path, values.get(value.ref.path));
+          }
+          return value;
+        },
+        create: (target, data) => {
+          pending.push(() => transaction.create(target, data));
+        },
+        set: (target, data, options) => {
+          pending.push(() => transaction.set(target, data, options));
+        },
+        update: (target, data) => {
+          pending.push(() => transaction.update(target, data));
+        },
+        delete: (target) => {
+          pending.push(() => transaction.delete(target));
+        },
+      };
+      const result = await operation(tx);
+      if ([...reads].some(([path, value]) => values.get(path) !== value)) {
+        throw new Error(
+          "Fixture transaction conflict; retry semantics require the Firestore emulator",
+        );
+      }
+      const before = new Map(values);
+      const counts = [created.length, updated.length, deleted.length];
+      try {
+        for (const apply of pending) {
+          apply();
+        }
+      } catch (error) {
+        values.clear();
+        for (const [path, value] of before) {
+          values.set(path, value);
+        }
+        created.length = counts[0]!;
+        updated.length = counts[1]!;
+        deleted.length = counts[2]!;
+        throw error;
+      }
+      return result;
+    },
     getAll: async (...targets: Array<{ path: string }>) =>
       targets.map((target) => snapshot(target.path)),
     batch: () => {

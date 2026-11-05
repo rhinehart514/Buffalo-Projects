@@ -2,12 +2,18 @@ import { defineQueryProjection } from "@buffalo/projection-contracts";
 
 import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
 import {
+  collectionPayAnswer,
+  COLLECTION_APPLICATION_ANSWER,
+} from "./collectionAnswers";
+import { placeName } from "./employerCareers";
+import {
   employerLocationPath,
+  postedPayRanges,
   formatPayRange,
   type HiringAnswer,
   listEmployerLocationPages,
-  postedPayRanges,
 } from "./employerCareers";
+import { jobCollectionEvidence, jobCollectionFacts } from "./jobCollections";
 import type {
   JobCollectionLink,
   JobCollectionProjection,
@@ -157,12 +163,7 @@ export function townPlaceName(
   label: string,
   jobs: readonly Pick<BuffaloNowJob, "location">[],
 ): string {
-  const inNewYork = jobs.filter((job) =>
-    /,\s*(?:NY|New York)\b/u.test(job.location ?? ""),
-  ).length;
-  return jobs.length > 0 && inNewYork / jobs.length >= 0.9
-    ? `${label}, NY`
-    : label;
+  return placeName(label, jobs);
 }
 
 /** Counts by key, most first, ties alphabetical. */
@@ -400,8 +401,6 @@ function projectionFor(
   indexable: boolean,
   relatedGroups: readonly JobCollectionRelatedGroup[],
 ): JobCollectionProjection {
-  const sourceIds = new Set(jobs.map((job) => job.sourceId));
-  const checks = jobs.map((job) => job.checkedAt).sort();
   return defineQueryProjection({
     contractVersion: "1.0.0",
     id: "public.jobs-collection",
@@ -409,9 +408,7 @@ function projectionFor(
     version: "1.0.0",
     generatedAt: buffaloNow.generatedAt,
     scope: { kind: "public" },
-    evidence: buffaloNow.evidence.filter((entry) =>
-      sourceIds.has(entry.sourceId),
-    ),
+    evidence: jobCollectionEvidence(buffaloNow, jobs),
     data: {
       asOf: buffaloNow.data.asOf,
       collection: {
@@ -423,18 +420,7 @@ function projectionFor(
         indexable,
       },
       jobs,
-      facts: {
-        employers: new Set(jobs.map((job) => job.employer)).size,
-        locations: new Set(jobs.map((job) => job.city).filter(Boolean)).size,
-        sectors: new Set(jobs.map((job) => job.sector)).size,
-        listingsWithPay: jobs.filter((job) => job.pay).length,
-        fullTime: jobs.filter((job) => job.employmentType === "full_time")
-          .length,
-        partTime: jobs.filter((job) => job.employmentType === "part_time")
-          .length,
-        sources: sourceIds.size,
-        latestCheck: checks.at(-1) ?? null,
-      },
+      facts: jobCollectionFacts(jobs),
       relatedGroups,
     },
   });
@@ -680,19 +666,11 @@ export function jobFacetAnswers(page: JobFacetPage): readonly HiringAnswer[] {
     },
   ];
 
-  const pay = postedPayRanges(jobs);
   answers.push({
     question: definition.payQuestion(scope),
-    answer: pay.length
-      ? `${facts.listingsWithPay.toLocaleString("en-US")} of ${plural(jobs.length, "listing")} post pay. ${pay
-          .map(
-            (range) =>
-              `${range.period === "hour" ? "Hourly roles" : "Salaried roles"} post ${formatPayRange(range)}`,
-          )
-          .join(
-            ". ",
-          )}. Pay shown is the employer's own posted range, never an estimate.`
-      : `None of the ${plural(jobs.length, "listing")} post a pay rate. Ask the employer before you apply.`,
+    answer:
+      collectionPayAnswer(jobs, facts.listingsWithPay) ??
+      `None of the ${plural(jobs.length, "listing")} post a pay rate. Ask the employer before you apply.`,
   });
 
   const roles = ranked(jobs.map((job) => job.occupation?.title)).slice(0, 3);
@@ -754,8 +732,7 @@ export function jobFacetAnswers(page: JobFacetPage): readonly HiringAnswer[] {
   }
   answers.push({
     question: "How do I apply?",
-    answer:
-      "Pick an opening below and choose Apply at source. The application happens on the employer's own hiring site.",
+    answer: COLLECTION_APPLICATION_ANSWER,
   });
   return answers;
 }

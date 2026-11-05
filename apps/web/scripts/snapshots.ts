@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * Moves the five published snapshots between src/data and the snapshot store.
- * See src/data/snapshotStore.ts for the two sources (SNAPSHOT_SOURCE).
+ * See src/composition/publicReadsSnapshots.ts for the two sources (SNAPSHOT_SOURCE).
  *
  *   pnpm snapshots mode                 print "bundled" or "storage"
  *   pnpm snapshots prepare-build        before next build: pull the live
@@ -25,10 +25,12 @@ import {
   ensureBundledSnapshots,
   publishSnapshots,
   pullSnapshots,
+} from "../src/composition/publicReadsSnapshots";
+import {
   readPointer,
   snapshotSource,
   type SnapshotBackend,
-} from "../src/data/snapshotStore";
+} from "@/data/snapshotPointer";
 import { firebaseSnapshotBackend } from "../src/data/snapshotStoreFirebase";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");

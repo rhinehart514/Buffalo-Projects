@@ -6,9 +6,10 @@ import {
   type JobCollectionProjection,
 } from "./jobCollections";
 
-import { possessive } from "@/jobs/listingTrust";
+import { possessive, formatPay, isEmployerWording } from "@/jobs/listingTrust";
 import { isPlausiblePay } from "@/jobs/payPlausibility";
-import { TITLE_LIMIT } from "@/lib/searchSnippet";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicIndex";
+import { TITLE_LIMIT, metaDescription } from "@/lib/searchSnippet";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /**
@@ -19,10 +20,10 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
  */
 
 /** Same floor as the employer, town and sector collections. */
-export const MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS = 3;
+export const MIN_INDEXABLE_EMPLOYER_LOCATION_JOBS =
+  MIN_INDEXABLE_COLLECTION_JOBS;
 
 /** Google's description cut, as `metaDescription` applies it. */
-const DESCRIPTION_LENGTH = 160;
 
 function slugFromPath(path: string): string {
   return path.split("/").at(-1) ?? path;
@@ -42,7 +43,7 @@ export function employerLocationPath(
 /** "Amherst, NY" when nearly every opening there says New York, as searchers type it. */
 export function placeName(
   city: string,
-  jobs: readonly BuffaloNowJob[],
+  jobs: readonly Pick<BuffaloNowJob, "location">[],
 ): string {
   const inNewYork = jobs.filter((job) =>
     /,\s*(?:NY|New York)\b/u.test(job.location ?? ""),
@@ -338,10 +339,6 @@ function mostCommon(values: readonly (string | null)[]): string | null {
 
 // --- Pay ------------------------------------------------------------------
 
-/** "$16.00 an hour", "$69,000–$105,000 a year": pay as the employer posted it, formatted. */
-const POSTED_RATE =
-  /^\$([\d,]+(?:\.\d+)?)(?:\s*[–-]\s*\$([\d,]+(?:\.\d+)?))?\s+(?:an?|per)\s+(hour|year)$/u;
-
 export interface PostedPayRange {
   readonly period: "hour" | "year";
   readonly min: number;
@@ -362,14 +359,20 @@ export function postedPayRanges(
     { min: number; max: number; listings: number }
   >();
   for (const job of jobs) {
-    const match = job.pay ? POSTED_RATE.exec(job.pay.trim()) : null;
-    if (!match?.[1] || !match[3]) {
+    const pay = job.postedPay;
+    if (
+      !job.pay ||
+      isEmployerWording(job.pay) ||
+      !pay ||
+      pay.currency !== "USD" ||
+      (pay.period !== "hour" && pay.period !== "year")
+    ) {
       continue;
     }
-    const period = match[3] === "hour" ? "hour" : "year";
-    const low = Number(match[1].replaceAll(",", ""));
-    const high = match[2] ? Number(match[2].replaceAll(",", "")) : low;
-    if (!isPlausiblePay(low, high, period)) {
+    const period = pay.period;
+    const low = pay.min ?? pay.max;
+    const high = pay.max ?? low;
+    if (low === null || high === null || !isPlausiblePay(low, high, period)) {
       continue;
     }
     const current = ranges.get(period);
@@ -385,24 +388,13 @@ export function postedPayRanges(
   });
 }
 
-const HOURLY = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 2,
-});
-const YEARLY = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
-
 export function formatPayRange(range: PostedPayRange): string {
-  const money = range.period === "hour" ? HOURLY : YEARLY;
-  const amount =
-    range.min === range.max
-      ? money.format(range.min)
-      : `${money.format(range.min)}–${money.format(range.max)}`;
-  return `${amount} ${range.period === "hour" ? "an hour" : "a year"}`;
+  return formatPay({
+    min: range.min,
+    max: range.max,
+    period: range.period,
+    currency: "USD",
+  });
 }
 
 // --- Applying --------------------------------------------------------------
@@ -658,8 +650,7 @@ export function employerCareersDescription(facts: EmployerHiringFacts): string {
   });
   // Fewer towns and shorter words before losing the apply sentence to the cut.
   return (
-    candidates.find((text) => text.length <= DESCRIPTION_LENGTH) ??
-    candidates[0]!
+    candidates.find((text) => metaDescription(text) === text) ?? candidates[0]!
   );
 }
 
@@ -674,7 +665,7 @@ export function employerLocationDescription(
   const lead = `${plural(facts.count, "opening")} at ${facts.employer} in ${place}${schedule}.`;
   const apply = ` Apply on ${possessive(facts.employer)} own site.`;
   const full = `${lead}${pay}${apply}`;
-  return full.length <= DESCRIPTION_LENGTH ? full : `${lead}${apply}${pay}`;
+  return metaDescription(full) === full ? full : `${lead}${apply}${pay}`;
 }
 
 /** schema.org FAQPage repeating the answers the page shows. */

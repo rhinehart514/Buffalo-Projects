@@ -7,7 +7,7 @@
  * so production stops the VM. If that callback never comes, the session
  * timeout stops it.
  */
-export const REPO_URL = "https://github.com/rhinehart514/Buffalo-Projects.git";
+import { REPO_URL, DEPLOY_BRANCH } from "./repository";
 export const SANDBOX_WORKDIR = "/vercel/sandbox";
 
 /** Hobby allows 4 vCPUs and 45-minute sessions; Pro allows 8 and 24 hours. */
@@ -32,6 +32,7 @@ export const OPTIONAL_ENV = [
   "RESEND_API_KEY",
   "RESEND_FROM",
   "ADMIN_EMAILS",
+  "CRON_SECRET",
   "GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64",
   "INDEXNOW_KEY",
   // Publish through the snapshot store instead of a commit to main.
@@ -117,7 +118,7 @@ export function sandboxPlan(input: {
       username: "x-access-token",
       password: token,
       depth: 50,
-      revision: "main",
+      revision: DEPLOY_BRANCH,
     },
     command: {
       cmd: "bash",
@@ -152,7 +153,11 @@ export async function launchRefreshSandbox(
     });
     return { sandboxName: sandbox.name, commandId: command.cmdId };
   } catch (error) {
-    await sandbox.stop().catch(() => undefined);
+    await sandbox
+      .stop()
+      .catch((cleanupError) =>
+        console.error("Refresh sandbox cleanup failed", cleanupError),
+      );
     throw error;
   }
 }

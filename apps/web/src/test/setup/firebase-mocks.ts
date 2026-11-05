@@ -183,59 +183,6 @@ vi.mock("firebase/app", () => ({
 // ============================================================================
 
 /**
- * Reset all Firebase mocks to their initial state
- * Call this in beforeEach() to ensure test isolation
- */
-export function resetFirebaseMocks() {
-  mockCollection.mockClear();
-  mockDoc.mockClear();
-  mockGetDoc.mockClear();
-  mockGetDocs.mockClear();
-  mockSetDoc.mockClear();
-  mockUpdateDoc.mockClear();
-  mockDeleteDoc.mockClear();
-  mockAddDoc.mockClear();
-  mockQuery.mockClear();
-  mockWhere.mockClear();
-  mockOrderBy.mockClear();
-  mockLimit.mockClear();
-  mockOnSnapshot.mockClear();
-  mockSignInWithEmailAndPassword.mockClear();
-  mockSignOut.mockClear();
-  mockOnAuthStateChanged.mockClear();
-  mockRef.mockClear();
-  mockUploadBytes.mockClear();
-  mockGetDownloadURL.mockClear();
-  mockDeleteObject.mockClear();
-  mockInitializeApp.mockClear();
-  mockGetApp.mockClear();
-  mockGetApps.mockClear();
-}
-
-/**
- * Configure mock Firestore to return specific data
- */
-export function mockFirestoreData(data: any) {
-  mockFirestoreDoc.data = () => data;
-  mockGetDoc.mockResolvedValue({
-    ...mockFirestoreDoc,
-    exists: () => true,
-    data: () => data,
-  });
-}
-
-/**
- * Configure mock Firestore to return "not found"
- */
-export function mockFirestoreNotFound() {
-  mockGetDoc.mockResolvedValue({
-    ...mockFirestoreDoc,
-    exists: () => false,
-    data: () => undefined,
-  });
-}
-
-/**
  * Configure mock Auth to have no user (signed out)
  */
 export function mockAuthSignedOut() {
@@ -256,45 +203,3 @@ export function mockAuthSignedIn(user = mockUser) {
     return vi.fn();
   });
 }
-
-// Export all mocks for use in tests
-export const firebaseMocks = {
-  // Firestore
-  collection: mockCollection,
-  doc: mockDoc,
-  getDoc: mockGetDoc,
-  getDocs: mockGetDocs,
-  setDoc: mockSetDoc,
-  updateDoc: mockUpdateDoc,
-  deleteDoc: mockDeleteDoc,
-  addDoc: mockAddDoc,
-  query: mockQuery,
-  where: mockWhere,
-  orderBy: mockOrderBy,
-  limit: mockLimit,
-  onSnapshot: mockOnSnapshot,
-
-  // Auth
-  auth: mockAuth,
-  signInWithEmailAndPassword: mockSignInWithEmailAndPassword,
-  signOut: mockSignOut,
-  onAuthStateChanged: mockOnAuthStateChanged,
-
-  // Storage
-  ref: mockRef,
-  uploadBytes: mockUploadBytes,
-  getDownloadURL: mockGetDownloadURL,
-  deleteObject: mockDeleteObject,
-
-  // App
-  initializeApp: mockInitializeApp,
-  getApp: mockGetApp,
-  getApps: mockGetApps,
-
-  // Helpers
-  resetFirebaseMocks,
-  mockFirestoreData,
-  mockFirestoreNotFound,
-  mockAuthSignedOut,
-  mockAuthSignedIn,
-};

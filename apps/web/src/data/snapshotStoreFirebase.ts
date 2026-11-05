@@ -5,7 +5,7 @@
  */
 import type { ServiceAccount } from "firebase-admin/app";
 
-import type { SnapshotBackend, SnapshotSource } from "./snapshotStore";
+import type { SnapshotBackend, SnapshotSource } from "@/data/snapshotPointer";
 
 const APP_NAME = "snapshot-store";
 

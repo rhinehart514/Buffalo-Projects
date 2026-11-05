@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { coverageSchema } from "../contracts";
+import { operatorHealthSchema as healthSchema } from "../operatorContracts";
 
 import { ConfirmButton } from "./ConfirmButton";
 import "./intelligence.css";
@@ -11,29 +11,6 @@ import "./intelligence.css";
 import { buildingRequest } from "@/building/ui/client";
 import { Button } from "@/components/ui/Button";
 
-const healthSchema = z.object({
-  health: z.object({
-    sources: z.array(
-      z.object({
-        sourceId: z.string(),
-        projectedAt: z.string(),
-        status: z.string(),
-        revision: z.number(),
-        count: z.number(),
-      }),
-    ),
-    truncated: z.boolean(),
-  }),
-  coverage: z.array(coverageSchema),
-  policyVersion: z.string(),
-  questionVersion: z.string(),
-  configuredModel: z.string(),
-  modelConfigured: z.boolean(),
-  shadowEnabled: z.boolean(),
-  modelRankingEnabled: z.boolean(),
-  externalDeliveryEnabled: z.boolean(),
-  evaluatedAt: z.string(),
-});
 export function IntelligenceOperator() {
   const [health, setHealth] = useState<z.infer<typeof healthSchema> | null>(
     null,

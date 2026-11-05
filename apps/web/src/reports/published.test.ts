@@ -3,7 +3,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { JOBS_EDITIONS, TECH_PULSE_EDITIONS } from "./editions";
+import { JOBS_EDITIONS } from "./editions";
+import { TECH_PULSE_EDITIONS } from "./techPulseEditions";
 import { LATEST_REPORT, PUBLISHED_REPORTS } from "./published";
 
 describe("published reports", () => {

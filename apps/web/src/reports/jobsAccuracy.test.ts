@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { JOBS_ACCURACY_HISTORY } from "./editions";
+import { JOBS_ACCURACY_HISTORY } from "./accuracyHistory";
 import {
   accuracyHistory,
   accuracySummaryMarkdown,

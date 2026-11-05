@@ -1,20 +1,25 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { NextResponse } from "next/server";
-import { z } from "zod";
 
-import {
-  boundedPublicMcpRequest,
-  PublicMcpRequestError,
-} from "@/lib/http/mcpRequest";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
-import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
-import { logMcpUsage } from "@/lib/mcpUsage";
 import {
   reserveDiscoveryOrgQuery,
   verifyDiscoveryOrgRequest,
   type DiscoveryOrgIdentity,
 } from "@/discovery/discoveryOrgService";
+import {
+  MCP_CORS_HEADERS as CORS_HEADERS,
+  mcpRequestEnvelope as requestEnvelope,
+  mcpJsonRpcError as jsonRpcError,
+} from "@/lib/http/mcp";
+import {
+  boundedPublicMcpRequest,
+  PublicMcpRequestError,
+} from "@/lib/http/mcpRequest";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import { responseDecorator } from "@/lib/http/response";
+import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
+import { logMcpUsage } from "@/ops/mcpUsage";
 
 /**
  * Shared HTTP handling for the free public-data MCP servers (Jobs, Events):
@@ -42,39 +47,7 @@ export interface PublicDataMcpRouteDependencies {
   limitIp?: (request: Request) => Promise<McpRateLimitResult>;
 }
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers":
-    "Authorization, Content-Type, MCP-Protocol-Version, MCP-Session-Id",
-  "Access-Control-Expose-Headers": "MCP-Session-Id",
-} as const;
-
-function withCors(response: Response): Response {
-  const headers = new Headers(response.headers);
-  for (const [name, value] of Object.entries(CORS_HEADERS)) {
-    headers.set(name, value);
-  }
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-}
-
-function jsonRpcError(
-  id: string | number | null,
-  code: number,
-  message: string,
-  status: number,
-) {
-  return withCors(
-    NextResponse.json(
-      { jsonrpc: "2.0", id, error: { code, message } },
-      { status },
-    ),
-  );
-}
+const withCors = responseDecorator(CORS_HEADERS);
 
 async function optionalOrganizationIdentity(
   request: Request,
@@ -84,36 +57,6 @@ async function optionalOrganizationIdentity(
     return null;
   }
   return (await verifyOrganization(request)) ?? "invalid";
-}
-
-async function requestEnvelope(request: Request): Promise<{
-  id: string | number | null;
-  method: string | null;
-  batch: boolean;
-}> {
-  try {
-    const body: unknown = await request.clone().json();
-    if (Array.isArray(body)) {
-      return { id: null, method: null, batch: true };
-    }
-    const parsed = z
-      .object({
-        id: z.union([z.string(), z.number()]).optional(),
-        method: z.string().optional(),
-      })
-      .passthrough()
-      .safeParse(body);
-    if (!parsed.success) {
-      return { id: null, method: null, batch: false };
-    }
-    return {
-      id: parsed.data.id ?? null,
-      method: parsed.data.method ?? null,
-      batch: false,
-    };
-  } catch {
-    return { id: null, method: null, batch: false };
-  }
 }
 
 export function createPublicDataMcpRoute(

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { JOBS_ACCURACY_HISTORY } from "./editions";
+import { JOBS_ACCURACY_HISTORY } from "./accuracyHistory";
 import type { JobsAccuracyHistory, JobsAccuracyWeek } from "./jobsAccuracy";
 import {
   buildSourceScorecard,

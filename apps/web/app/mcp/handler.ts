@@ -10,7 +10,7 @@ import {
   PublicMcpRequestError,
 } from "@/lib/http/mcpRequest";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
-import { logMcpUsage } from "@/lib/mcpUsage";
+import { logMcpUsage } from "@/ops/mcpUsage";
 
 const RESPONSE_HEADERS = {
   "Cache-Control": "private, no-store",

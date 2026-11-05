@@ -46,7 +46,7 @@ describe("sandboxPlan", () => {
       SMTP_USER: "bot",
       TYPESAFE_API_KEY: "ts",
     });
-    expect(plan.env).not.toHaveProperty("CRON_SECRET");
+    expect(plan.env).toHaveProperty("CRON_SECRET", "never-passed");
     expect(JSON.stringify(plan.command)).not.toContain("github_pat_x");
   });
 

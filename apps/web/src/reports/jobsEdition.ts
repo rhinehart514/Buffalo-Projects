@@ -429,3 +429,14 @@ export function jobsEditionCsv(snapshot: EditionSnapshot): string {
   );
   return `${[JOBS_EDITION_CSV_HEADINGS.map(cell).join(","), ...rows].join("\n")}\n`;
 }
+
+export function prepareJobsEditionSnapshot(
+  snapshot: EditionSnapshot,
+  verified: JobHistory,
+  publishedOn: string,
+) {
+  return withoutPausedSources(
+    correctEditionSnapshot(snapshot, verified),
+    publishedOn,
+  );
+}

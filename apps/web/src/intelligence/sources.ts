@@ -9,8 +9,8 @@ import {
   type PublicCorpusReader,
 } from "./contracts";
 import { sealRecord } from "./identity";
+import { DISCONNECTED_KINDS } from "./policy";
 
-import { calendarDay } from "@/building/calendar";
 import {
   readPublishedBuffalo,
   type PublishedBuffaloRead,
@@ -19,9 +19,11 @@ import {
   listPublicSpaceProjections,
   resolvePublicSpaceProjection,
 } from "@/composition/publicSpaces";
+import { readEventContext } from "@/events/readContext";
 import { getPublicExhibit, listPublicExhibits } from "@/exhibits/service";
 import { getPublicAsk, listPublicAsks } from "@/projectAsks/service";
 import type { PublicSpaceProjection } from "@/spaces/projections";
+import { calendarDay } from "@/time/buffaloDate";
 import { getPublicOutput, listPublicOutputs } from "@/weeklyProduction/service";
 
 const site = "https://buffaloprojects.com";
@@ -302,7 +304,10 @@ function fromSpace(space: PublicSpaceProjection): IntelligenceRecord | null {
   });
 }
 export interface SourceDependencies {
-  published?: typeof readPublishedBuffalo;
+  published?: (
+    today: string,
+    readAt?: Date,
+  ) => PublishedBuffaloRead | Promise<PublishedBuffaloRead>;
   listAsks?: typeof listPublicAsks;
   getAsk?: typeof getPublicAsk;
   listExhibits?: typeof listPublicExhibits;
@@ -316,7 +321,14 @@ export function createPublicCorpusReader(
   dependencies: SourceDependencies = {},
 ): PublicCorpusReader {
   const sources = {
-    published: dependencies.published ?? readPublishedBuffalo,
+    published:
+      dependencies.published ??
+      (async (today: string, readAt?: Date) =>
+        readPublishedBuffalo(
+          today,
+          readAt ?? today,
+          (await readEventContext(today)).events,
+        )),
     listAsks: dependencies.listAsks ?? listPublicAsks,
     getAsk: dependencies.getAsk ?? getPublicAsk,
     listExhibits: dependencies.listExhibits ?? listPublicExhibits,
@@ -328,7 +340,9 @@ export function createPublicCorpusReader(
   };
   return {
     async read(now): Promise<Corpus> {
-      const records = fromPublishedBuffalo(sources.published(calendarDay(now)));
+      const records = fromPublishedBuffalo(
+        await sources.published(calendarDay(now), now),
+      );
       const coverage: Coverage[] = ["job", "event"].map((kind) => ({
         kind: kind as "job" | "event",
         status: "available",
@@ -421,13 +435,7 @@ export function createPublicCorpusReader(
           }
         }),
       );
-      for (const kind of [
-        "organization",
-        "program",
-        "procurement",
-        "resource",
-        "project",
-      ] as const) {
+      for (const kind of DISCONNECTED_KINDS) {
         coverage.push({
           kind,
           status: "not_connected",
@@ -464,15 +472,15 @@ export function createPublicCorpusReader(
         // Seal only the record asked about; sealing the whole snapshot for
         // each of a shortlist's rechecks took most of a minute.
         case "job": {
-          const job = sources
-            .published(calendarDay(now))
-            .jobs.find((value) => value.id === record.domainId);
+          const job = (
+            await sources.published(calendarDay(now), now)
+          ).jobs.find((value) => value.id === record.domainId);
           return job ? fromPublishedJob(job) : null;
         }
         case "event": {
-          const event = sources
-            .published(calendarDay(now))
-            .events.find((value) => value.id === record.domainId);
+          const event = (
+            await sources.published(calendarDay(now), now)
+          ).events.find((value) => value.id === record.domainId);
           return event ? fromPublishedEvent(event) : null;
         }
         default:

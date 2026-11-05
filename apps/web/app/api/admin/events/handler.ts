@@ -1,7 +1,8 @@
 import type { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { EVENT_SOURCE_RECORDS } from "@/data/buffalo-events";
+import { canUseAdminEventId } from "@/events/adminPublication";
+import { readEventContext } from "@/events/readContext";
 import { AdminEventRecordSchema, recordFormErrors } from "@/events/recordForm";
 import {
   createEventSourceStore,
@@ -18,7 +19,9 @@ export interface AdminEventDependencies {
   readonly authenticate: (request: Request) => Promise<{ uid: string } | null>;
   readonly store: EventSourceStore;
   /** Ids already published by the CSV or a feed, which an admin event may not take. */
-  readonly publishedIds: () => ReadonlySet<string>;
+  readonly publishedIds: () =>
+    | ReadonlySet<string>
+    | Promise<ReadonlySet<string>>;
   readonly now: () => Date;
 }
 
@@ -36,8 +39,8 @@ function productionDependencies(): AdminEventDependencies {
       return admin ? { uid: admin.uid } : null;
     },
     store: createEventSourceStore(adminDb),
-    publishedIds: () =>
-      new Set(EVENT_SOURCE_RECORDS.map((record) => record.id)),
+    publishedIds: async () =>
+      new Set((await readEventContext()).records.map((record) => record.id)),
     now: () => new Date(),
   };
 }
@@ -94,10 +97,12 @@ export function createAdminEventHandlers(
       }
       try {
         const existing = await dependencies.store.listEventRecords();
-        const ownIds = new Set(existing.map((record) => record.id));
         if (
-          !ownIds.has(parsed.data.id) &&
-          dependencies.publishedIds().has(parsed.data.id)
+          !canUseAdminEventId(
+            parsed.data.id,
+            existing,
+            await dependencies.publishedIds(),
+          )
         ) {
           return json(
             {

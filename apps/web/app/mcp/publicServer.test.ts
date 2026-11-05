@@ -6,8 +6,8 @@ import { handlePublicMcpRequest } from "./handler";
 import { createPublicMcpServer } from "./publicServer";
 
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
-import type { PublicNetworkMcpReader } from "@/networkMcp";
-import { createEventsMcpServer } from "@/services/eventsMcpService";
+import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
+import { createEventsMcpServer } from "@/events/mcp";
 import { createJobsMcpServer } from "@/jobs/jobsMcpService";
 
 const today = "2026-10-13";

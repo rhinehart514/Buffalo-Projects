@@ -5,11 +5,11 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   discoverInputSchema,
   discoveryOutputSchema,
-  kindSchema,
   type DiscoveryInput,
   type DiscoveryMatch,
   type DiscoveryOutput,
 } from "../contracts";
+import { CONNECTED_KINDS } from "../policy";
 import "./intelligence.css";
 
 import { Button } from "@/components/ui/Button";
@@ -21,16 +21,12 @@ import { Textarea } from "@/components/ui/Textarea";
 const kindItems = {
   "": "All connected kinds",
   ...Object.fromEntries(
-    kindSchema.options
-      .filter((value) =>
-        ["job", "event", "ask", "exhibit", "output", "space"].includes(value),
-      )
-      .map((value) => [
-        value,
-        value === "ask"
-          ? "Asks and offers"
-          : `${value[0]?.toUpperCase()}${value.slice(1)}s`,
-      ]),
+    CONNECTED_KINDS.map((value) => [
+      value,
+      value === "ask"
+        ? "Asks and offers"
+        : `${value[0]?.toUpperCase()}${value.slice(1)}s`,
+    ]),
   ),
 };
 

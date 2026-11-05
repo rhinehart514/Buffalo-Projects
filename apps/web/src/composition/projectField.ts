@@ -5,7 +5,7 @@ import {
 
 import { EVENTS_MODULE_MANIFEST } from "@/events/module";
 import { JOBS_MODULE_MANIFEST } from "@/jobs/module";
-import type { ProjectFieldCapabilityCatalog } from "@/queries/projectFieldCandidates";
+import type { ProjectFieldCapabilityCatalog } from "@/intelligence/projectField/candidates";
 
 const PROJECT_FIELD_CAPABILITY_REGISTRY = createCapabilityRegistry([
   JOBS_MODULE_MANIFEST,

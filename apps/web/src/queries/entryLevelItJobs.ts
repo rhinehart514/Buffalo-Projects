@@ -170,5 +170,3 @@ export function getEntryLevelItJobs(
     total: ready.length,
   };
 }
-
-export { formatPay } from "@/jobs/listingTrust";

@@ -164,15 +164,35 @@ describe("employer careers pages", () => {
 describe("employer pay", () => {
   it("reads only the employer's posted rates, never wording or implausible amounts", () => {
     const ranges = postedPayRanges([
-      job({ id: "a", title: "Cashier", pay: "$16.00 an hour" }),
-      job({ id: "b", title: "Pharmacist", pay: "$55.00–$72.00 an hour" }),
-      job({ id: "c", title: "Manager", pay: "$66,000 a year" }),
+      job({
+        id: "a",
+        title: "Cashier",
+        pay: "$16.00 an hour",
+        postedPay: { min: 16, max: 16, period: "hour", currency: "USD" },
+      }),
+      job({
+        id: "b",
+        title: "Pharmacist",
+        pay: "$55.00–$72.00 an hour",
+        postedPay: { min: 55, max: 72, period: "hour", currency: "USD" },
+      }),
+      job({
+        id: "c",
+        title: "Manager",
+        pay: "$66,000 a year",
+        postedPay: { min: 66000, max: 66000, period: "year", currency: "USD" },
+      }),
       job({
         id: "d",
         title: "Adjunct",
         pay: "Salary Range: $4,500 per 3 credit hour course (employer’s wording)",
       }),
-      job({ id: "e", title: "Typo", pay: "$0.00 an hour" }),
+      job({
+        id: "e",
+        title: "Typo",
+        pay: "$0.00 an hour",
+        postedPay: { min: 0, max: 0, period: "hour", currency: "USD" },
+      }),
       job({ id: "f", title: "Clerk", pay: null }),
     ]);
     expect(ranges).toEqual([

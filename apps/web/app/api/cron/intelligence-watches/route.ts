@@ -1,4 +1,5 @@
-import { intelligenceEnabled, runDueWatches } from "@/intelligence/runtime";
+import { intelligenceEnabled } from "@/intelligence/policy";
+import { runDueWatches } from "@/intelligence/runtime";
 import { cronAuthorized } from "@/lib/http/cronAuth";
 import { buildJson } from "@/lib/http/response";
 

@@ -310,12 +310,3 @@ function refreshTestFailureText(record: RefreshRunRecord): string {
 export function hashCallbackToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
-
-export function adminEmails(
-  value: string | undefined = process.env["ADMIN_EMAILS"],
-): string[] {
-  return (value ?? "")
-    .split(",")
-    .map((email) => email.trim())
-    .filter(Boolean);
-}

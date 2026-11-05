@@ -7,6 +7,7 @@ import {
   recordSchema,
   judgmentSchema,
 } from "./contracts";
+import { WORKSPACE_LIMITS } from "./policy";
 
 export const intentSchema = discoverInputSchema.omit({ limit: true }).extend({
   id: recordIdSchema,
@@ -52,17 +53,24 @@ export const workspaceSchema = z
     revision: z.number().int().min(0),
     updatedAt: z.string().datetime(),
     nextDueAt: z.string().datetime(),
-    intents: z.array(intentSchema).max(20),
-    receipts: z.array(receiptSchema).max(100),
+    intents: z.array(intentSchema).max(WORKSPACE_LIMITS.intents),
+    receipts: z.array(receiptSchema).max(WORKSPACE_LIMITS.receipts),
     seen: z
       .array(
         z.object({ id: recordIdSchema, intentId: recordIdSchema }).strict(),
       )
-      .max(500),
-    outcomes: z.array(outcomeSchema).max(200),
+      .max(WORKSPACE_LIMITS.seen),
+    outcomes: z.array(outcomeSchema).max(WORKSPACE_LIMITS.outcomes),
     checkCursor: z.number().int().min(0),
     externalBudget: z
-      .object({ day: z.string(), reserved: z.number().int().min(0).max(20) })
+      .object({
+        day: z.string(),
+        reserved: z
+          .number()
+          .int()
+          .min(0)
+          .max(WORKSPACE_LIMITS.externalReviewsPerDay),
+      })
       .strict(),
   })
   .strict();

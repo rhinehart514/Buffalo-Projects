@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { intelligenceEnabled } from "@/intelligence/runtime";
+import { intelligenceEnabled } from "@/intelligence/policy";
 import { IntelligenceOperator } from "@/intelligence/ui/IntelligenceOperator";
 
 export const dynamic = "force-dynamic";

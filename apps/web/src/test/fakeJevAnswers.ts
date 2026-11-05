@@ -1,3 +1,4 @@
+import { choiceAnswer, noulAnswer, scoreAnswer } from "./fakeJev";
 import type {
   Question,
   Questions,
@@ -18,36 +19,15 @@ export type FakeJevAnswers = Partial<Record<string, number | string>>;
 function answer(question: Question, given: number | string | undefined) {
   switch (question.type) {
     case "noul":
-      return { type: "noul", noul: Number(given ?? 0.02) };
+      return noulAnswer(Number(given ?? 0.02));
     case "choice": {
       const labels = Object.keys(question.criteria);
       const chosen = String(given ?? labels[0]);
-      return {
-        type: "choice",
-        choice: chosen,
-        confidence: 0.95,
-        probabilities: Object.fromEntries(
-          labels.map((label) => [
-            label,
-            label === chosen ? 0.95 : 0.05 / (labels.length - 1),
-          ]),
-        ),
-      };
+      return choiceAnswer(labels, chosen, 0.95);
     }
     case "score": {
       const level = Number(given ?? 0);
-      return {
-        type: "score",
-        score: level,
-        confidence: 0.9,
-        legend: { ...question.criteria },
-        probabilities: Object.fromEntries(
-          question.criteria.map((_, index) => [
-            index,
-            index === level ? 0.9 : 0,
-          ]),
-        ),
-      };
+      return scoreAnswer(level, question.criteria);
     }
   }
 }

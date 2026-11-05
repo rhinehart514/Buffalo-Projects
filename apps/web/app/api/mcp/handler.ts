@@ -1,5 +1,13 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
+import {
+  createDiscoveryMcpServer,
+  discoveryMcpTools,
+} from "@/discovery/discoveryMcpService";
+import {
+  reserveDiscoveryOrgQuery,
+  verifyDiscoveryOrgRequest,
+} from "@/discovery/discoveryOrgService";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
 import {
@@ -18,14 +26,6 @@ import {
   responseDecorator,
 } from "@/lib/http/response";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
-import {
-  createDiscoveryMcpServer,
-  discoveryMcpTools,
-} from "@/discovery/discoveryMcpService";
-import {
-  reserveDiscoveryOrgQuery,
-  verifyDiscoveryOrgRequest,
-} from "@/discovery/discoveryOrgService";
 
 // Request-scoped reads and writes only. `force-dynamic` keeps Next's
 // `private, no-store` response header on every reply, which is what stops a CDN

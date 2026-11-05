@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+import { todayIso as buffaloDay } from "../src/time/buffaloDate";
 /**
  * The daily refresh's monthly jobs edition. On any day, if last month's
  * edition doesn't exist yet, freezes it from src/data/jobs-snapshot.json as
@@ -23,10 +24,7 @@ import {
 } from "./jobs-edition-freeze";
 
 import { EditionSnapshotSchema } from "../src/reports/jobsEdition";
-import {
-  buffaloDay,
-  monthlyEditionDecision,
-} from "../src/reports/jobsEditionSchedule";
+import { monthlyEditionDecision } from "../src/reports/jobsEditionSchedule";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 

@@ -10,7 +10,7 @@ import { describePublicMcp } from "./manifest";
 import { createPublicMcpServer } from "./publicServer";
 
 import type { PublicBuildReader } from "@/building/publicMcp";
-import type { PublicNetworkMcpReader } from "@/networkMcp";
+import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
 
 const network: PublicNetworkMcpReader = {
   findOrganizations: async () => [],

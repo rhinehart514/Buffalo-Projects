@@ -3,6 +3,7 @@ import "server-only";
 import { recordIdSchema } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
+import { WORKSPACE_LIMITS } from "./policy";
 import { emptyWorkspace } from "./workspace";
 import {
   workspaceSchema,
@@ -115,7 +116,7 @@ export function createIntelligenceStore(
         .collectionGroup("intelligenceWorkspaces")
         .where("nextDueAt", "<=", now.toISOString())
         .orderBy("nextDueAt")
-        .limit(Math.max(1, Math.min(limit, 5)))
+        .limit(Math.max(1, Math.min(limit, WORKSPACE_LIMITS.dueWatches)))
         .get();
       return snapshot.docs.flatMap((document) => {
         const parts = document.ref.path.split("/");

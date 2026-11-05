@@ -17,12 +17,12 @@ import { INBOX_BASE_URL, linkedHosts } from "./sanitize";
 
 import { eventCandidatePairs } from "@/events/dedupe";
 import type { EventFeed } from "@/events/feeds";
-import { localDate } from "@/events/ics";
 import { pageBlocks } from "@/events/pageBlocks";
 import { readPageEvents } from "@/events/pageEvents";
 import type { EventSourceRecord } from "@/events/schema";
 import { isQuoted } from "@/services/groundedExtraction";
 import type { JevRunner, JevStats } from "@/services/jev";
+import { todayIso as localDate } from "@/time/buffaloDate";
 
 /** Name used for a community tip until the reviewer names the host. */
 export const TIP_HOST = "Community tip";

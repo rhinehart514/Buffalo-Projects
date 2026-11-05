@@ -38,7 +38,7 @@ describe("Organization, Space, and Cohort route contract", () => {
 
   it("does not advertise a nonexistent public Cohort correction workflow", () => {
     const source = readFileSync(
-      resolve(appRoot, "mcp/publicNetwork.ts"),
+      resolve(appRoot, "../src/networkMcp/registerPublicReads.ts"),
       "utf8",
     );
     expect(source).not.toContain("/cohorts/${cohort.slug}/corrections");

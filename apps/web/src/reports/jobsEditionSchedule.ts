@@ -1,3 +1,4 @@
+import { todayIso as buffaloDay } from "@/time/buffaloDate";
 /**
  * When the daily refresh freezes a monthly jobs edition. On any day of a
  * month, the previous month is due until its edition exists. It is frozen from
@@ -28,16 +29,6 @@ export function previousMonth(day: string): string {
   return month === 1
     ? `${year - 1}-12`
     : `${year}-${String(month - 1).padStart(2, "0")}`;
-}
-
-/** The calendar day in Buffalo for an instant. */
-export function buffaloDay(instant: Date): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(instant);
 }
 
 export function monthlyEditionDecision({

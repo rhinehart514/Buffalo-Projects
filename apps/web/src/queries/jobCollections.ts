@@ -5,9 +5,7 @@ import {
 
 import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
 
-import { jobPath } from "@/jobs/publicIndex";
-import { readPublicJobs } from "@/jobs/read";
-import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicIndex";
 import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
 
 export type JobCollectionKind = "employer" | "location" | "sector" | "role";
@@ -49,8 +47,6 @@ export type JobCollectionProjection = QueryProjection<
   "buffalo-now",
   JobCollectionProjectionData
 >;
-
-const MIN_INDEXABLE_COLLECTION_JOBS = 3;
 
 /** Role pages need more openings: one occupation code is a narrow sample. */
 function minimumIndexableJobs(kind: JobCollectionKind): number {
@@ -109,35 +105,6 @@ const SECTOR_LABELS = {
   training_apprenticeship: "Training & Apprenticeships",
 } as const;
 
-const LIVE_JOBS = new WeakMap<BuffaloNowProjection, readonly BuffaloNowJob[]>();
-
-/**
- * The projection's jobs less those whose own page has closed by the moment
- * the projection was read. Buffalo Now reads postings as of the start of a
- * calendar day, which in Buffalo is the evening before, so a posting whose
- * deadline passed overnight stays in it while its page already redirects.
- * Hubs apply the job route's read-time check (`isKnownPublicJob` plus
- * current evidence) so they never link a redirect.
- */
-function liveJobs(projection: BuffaloNowProjection): readonly BuffaloNowJob[] {
-  const cached = LIVE_JOBS.get(projection);
-  if (cached) {
-    return cached;
-  }
-  const readAt = new Date(projection.generatedAt);
-  const open = new Set(readPublicJobs(readAt).jobs);
-  const closed = new Set(
-    PUBLISHED_JOBS_SNAPSHOT.jobs
-      .filter((job) => !open.has(job))
-      .map((job) => jobPath(job)),
-  );
-  const jobs = projection.data.jobs.filter(
-    (job) => !closed.has(job.detailPath),
-  );
-  LIVE_JOBS.set(projection, jobs);
-  return jobs;
-}
-
 function slugFromPath(path: string): string {
   return path.split("/").at(-1) ?? path;
 }
@@ -181,7 +148,7 @@ export function listJobCollectionSlugs(
   kind: JobCollectionKind,
   projection: BuffaloNowProjection,
 ): readonly string[] {
-  return groupsFor(kind, liveJobs(projection)).map(({ slug }) => slug);
+  return groupsFor(kind, projection.data.jobs).map(({ slug }) => slug);
 }
 
 /** How each hub kind reads in a browse list. */
@@ -208,7 +175,7 @@ export function listJobBrowseLinks(
     "role",
   ];
   return kinds.flatMap((kind) =>
-    groupsFor(kind, liveJobs(projection))
+    groupsFor(kind, projection.data.jobs)
       .filter((group) => group.jobs.length >= minimumIndexableJobs(kind))
       .flatMap((group) => {
         const href = pathFor(kind, group.jobs[0]!);
@@ -303,28 +270,44 @@ function otherLocationsGroup(
   return links.length ? [{ title: "Other towns hiring", links }] : [];
 }
 
+export function jobCollectionEvidence(
+  projection: BuffaloNowProjection,
+  jobs: readonly BuffaloNowJob[],
+) {
+  const sourceIds = new Set(jobs.map((job) => job.sourceId));
+  return projection.evidence.filter((entry) => sourceIds.has(entry.sourceId));
+}
+
+export function jobCollectionFacts(
+  jobs: readonly BuffaloNowJob[],
+): JobCollectionProjectionData["facts"] {
+  const sourceIds = new Set(jobs.map((job) => job.sourceId));
+  const cities = new Set(jobs.map((job) => job.city).filter(Boolean));
+  const checks = jobs.map((job) => job.checkedAt).sort();
+  return {
+    employers: new Set(jobs.map((job) => job.employer)).size,
+    locations: cities.size,
+    sectors: new Set(jobs.map((job) => job.sector)).size,
+    listingsWithPay: jobs.filter((job) => job.pay).length,
+    fullTime: jobs.filter((job) => job.employmentType === "full_time").length,
+    partTime: jobs.filter((job) => job.employmentType === "part_time").length,
+    sources: sourceIds.size,
+    latestCheck: checks.at(-1) ?? null,
+  };
+}
+
 export function getJobCollectionProjection(
   kind: JobCollectionKind,
   slug: string,
   buffaloNow: BuffaloNowProjection,
 ): JobCollectionProjection | null {
-  const jobs = liveJobs(buffaloNow);
+  const jobs = buffaloNow.data.jobs;
   const group = groupsFor(kind, jobs).find(
     (candidate) => candidate.slug === slug,
   );
   if (!group) {
     return null;
   }
-  const sourceIds = new Set(group.jobs.map((job) => job.sourceId));
-  const cities = new Set(
-    group.jobs
-      .map((job) => job.city)
-      .filter((city): city is string => Boolean(city)),
-  );
-  const evidence = buffaloNow.evidence.filter((entry) =>
-    sourceIds.has(entry.sourceId),
-  );
-  const checks = group.jobs.map((job) => job.checkedAt).sort();
 
   return defineQueryProjection({
     contractVersion: "1.0.0",
@@ -333,7 +316,7 @@ export function getJobCollectionProjection(
     version: "1.0.0",
     generatedAt: buffaloNow.generatedAt,
     scope: { kind: "public" },
-    evidence,
+    evidence: jobCollectionEvidence(buffaloNow, group.jobs),
     data: {
       asOf: buffaloNow.data.asOf,
       collection: {
@@ -343,18 +326,7 @@ export function getJobCollectionProjection(
         indexable: group.jobs.length >= minimumIndexableJobs(kind),
       },
       jobs: group.jobs,
-      facts: {
-        employers: new Set(group.jobs.map((job) => job.employer)).size,
-        locations: cities.size,
-        sectors: new Set(group.jobs.map((job) => job.sector)).size,
-        listingsWithPay: group.jobs.filter((job) => job.pay).length,
-        fullTime: group.jobs.filter((job) => job.employmentType === "full_time")
-          .length,
-        partTime: group.jobs.filter((job) => job.employmentType === "part_time")
-          .length,
-        sources: sourceIds.size,
-        latestCheck: checks.at(-1) ?? null,
-      },
+      facts: jobCollectionFacts(group.jobs),
       relatedGroups: [
         ...relatedGroups(kind, group.jobs, jobs),
         ...(kind === "location" ? otherLocationsGroup(group.slug, jobs) : []),

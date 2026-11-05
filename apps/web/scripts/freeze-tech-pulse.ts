@@ -5,21 +5,27 @@
  *   pnpm jobs:pulse --edition=2026-10 --commit=<sha> --published=2026-11-03
  *
  * Writes src/data/reports/tech-pulse-<edition>.json (the page's figures) and
- * public/reports/tech-hiring-pulse-<edition>.csv (its aggregate tables), then
- * register the JSON in src/reports/editions.ts. Rerunning with the same
+ * public/reports/tech-hiring-pulse-<edition>.csv (its aggregate tables), and
+ * regenerates the artifact and compact public-metadata registries. Rerunning with the same
  * commit reproduces the same edition, with the corrections every edition
  * carries (`correctJobHistory`): opted-out employers are left out, and pay
  * that may have been a Consider estimate is kept only when the working-tree
  * history read the same range after the fix.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { atomicJsonWrite, atomicWrite } from "./atomic-write";
 
 import { correctJobHistory, JobHistorySchema } from "../src/changes/jobHistory";
-import { buildTechPulseEdition, techPulseCsv } from "../src/reports/techPulse";
+import {
+  TechPulseEditionSchema,
+  buildTechPulseEdition,
+  techPulseCsv,
+} from "../src/reports/techPulse";
+
+import { techPulseReport } from "../src/reports/techPulseRegistry";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HISTORY_PATH = "apps/web/src/data/job-history.json";
@@ -78,6 +84,28 @@ atomicJsonWrite(
 atomicWrite(
   join(appRoot, "public", "reports", `tech-hiring-pulse-${edition}.csv`),
   techPulseCsv(report),
+);
+
+const pulseFiles = readdirSync(join(appRoot, "src", "data", "reports"))
+  .filter((name) => /^tech-pulse-\d{4}-\d{2}\.json$/u.test(name))
+  .sort();
+const pulses = pulseFiles.map((name) =>
+  TechPulseEditionSchema.parse(
+    JSON.parse(
+      readFileSync(join(appRoot, "src", "data", "reports", name), "utf8"),
+    ),
+  ),
+);
+atomicWrite(
+  join(appRoot, "src", "data", "reports", "techPulseEditionFiles.ts"),
+  pulseFiles
+    .map((name, index) => `import pulse${index} from "./${name}";`)
+    .join("\n") +
+    `\nexport const TECH_PULSE_EDITION_FILES: readonly unknown[] = [${pulses.map((_, index) => `pulse${index}`).join(", ")}];\n`,
+);
+atomicWrite(
+  join(appRoot, "src", "data", "reports", "techPulseReportIndex.ts"),
+  `export const TECH_PULSE_REPORT_INDEX = ${JSON.stringify(pulses.map(techPulseReport), null, 2)};\n`,
 );
 
 console.log(

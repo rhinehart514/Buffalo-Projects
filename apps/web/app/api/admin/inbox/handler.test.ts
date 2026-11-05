@@ -7,7 +7,7 @@ import { createInboxStore } from "@/inbox/store";
 import { agreeableJev } from "@/test/fakeJev";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
-import { createAdminInboxHandlers } from "./handler";
+import { createAdminInboxHandlers } from "@/inbox/admin";
 
 const NOW = new Date("2026-10-16T12:00:00Z");
 const MESSAGE_ID = "a".repeat(64);

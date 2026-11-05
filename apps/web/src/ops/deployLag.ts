@@ -10,12 +10,8 @@
  * on this repository), else REFRESH_GITHUB_TOKEN, which the sandbox refresh
  * already uses. Without either the check reports "unchecked" and sends nothing.
  */
-import { adminEmails } from "./refreshRunner";
-
-import { configuredMailer } from "@/services/mailer";
-
-export const DEPLOY_REPO = "rhinehart514/Buffalo-Projects";
-export const DEPLOY_BRANCH = "main";
+import { sendOperationalAlert, sendAfterQuietPeriod } from "./alerts";
+import { DEPLOY_REPO, DEPLOY_BRANCH } from "./repository";
 /** A build takes ~10 minutes; anything undeployed past this is stuck. */
 export const LAG_ALERT_HOURS = 3;
 export const LAG_ALERT_QUIET_HOURS = 20;
@@ -119,18 +115,13 @@ export async function checkDeployLag(
   if (lagMs <= LAG_ALERT_HOURS * HOUR) {
     return { ...base, alert: "not-yet" };
   }
-  const last = await deps.lastAlertAt();
-  if (
-    last &&
-    deps.now.getTime() - last.getTime() < LAG_ALERT_QUIET_HOURS * HOUR
-  ) {
-    return { ...base, alert: "already-sent" };
-  }
   const result = { ...base, alert: "sent" as const };
-  // Record first: a failed send is retried tomorrow rather than in a loop.
-  await deps.recordAlert(deps.now);
-  await deps.sendAlert(result);
-  return result;
+  const alert = await sendAfterQuietPeriod({
+    ...deps,
+    quietHours: LAG_ALERT_QUIET_HOURS,
+    send: () => deps.sendAlert(result),
+  });
+  return { ...result, alert };
 }
 
 interface GitHubCommit {
@@ -263,20 +254,20 @@ export async function sendDeployLagAlert(
   lag: Extract<DeployLagResult, { status: "lagging" }>,
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<void> {
-  const to = adminEmails(env["ADMIN_EMAILS"]);
-  if (to.length === 0) {
+  const result = await sendOperationalAlert(
+    {
+      subject: "Buffalo Projects production is not serving main",
+      text: deployLagAlertText(lag),
+    },
+    env,
+  );
+  if (result === "no-recipients") {
     console.error("Deploy lag: production is behind main and no ADMIN_EMAILS");
     return;
   }
-  const mailer = await configuredMailer(env);
-  if (!mailer) {
+  if (result === "no-provider") {
     throw new Error(
       "Deploy lag: no mail provider (RESEND_API_KEY or SMTP_USER/SMTP_PASS) to alert",
     );
   }
-  await mailer.send({
-    to,
-    subject: "Buffalo Projects production is not serving main",
-    text: deployLagAlertText(lag),
-  });
 }

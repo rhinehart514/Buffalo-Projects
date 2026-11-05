@@ -2,9 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 
-import { intelligenceEnabled } from "./runtime";
-
 import { authenticatedBuildRequest } from "@/building/http";
+import { intelligenceEnabled } from "@/intelligence/policy";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { buildJson } from "@/lib/http/response";
 import { BuildInvalid } from "@/lib/operationErrors";
