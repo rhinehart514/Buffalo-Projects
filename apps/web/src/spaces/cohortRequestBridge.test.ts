@@ -5,7 +5,14 @@ import {
   requestSpaceUseFromCohort,
   withdrawSpaceUseRequestForCohort,
 } from "./capabilities";
-import type { SpaceRepository } from "./repository";
+import {
+  createSpaceRepository,
+  spaceDocument,
+  spaceRequestCollection,
+  type SpaceRepository,
+} from "./repository";
+import { spaceRecordFixture, spaceRequestFixture } from "./testFixtures";
+import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 const command = {
   sourceRef: "cohort-request:one",
@@ -133,5 +140,76 @@ describe("Cohort to Space request bridge", () => {
       status: "cancelled",
       updatedAt: "2026-09-02T01:00:00.000Z",
     });
+  });
+});
+
+describe("Cohort authority at the Space commit", () => {
+  it("rechecks Cohort authority inside the create transaction and leaves no request after revocation", async () => {
+    const fixture = createFirestoreFixture();
+    const record = spaceRecordFixture({
+      id: command.spaceId,
+      lifecycle: "active",
+      cohortRequests: "open",
+    });
+    fixture.seed(spaceDocument(record.id, fixture.db).path, record);
+    const repository = createSpaceRepository({ db: fixture.db });
+    const checks: boolean[] = [];
+    await expect(
+      requestSpaceUseFromCohort(
+        command,
+        {
+          subjectId: "person:convener",
+          actor: { kind: "person", id: "person:convener", label: "Convener" },
+        },
+        {
+          repository,
+          authorizeCohortRequester: async (
+            _cohortId,
+            _subjectId,
+            transaction,
+          ) => {
+            checks.push(Boolean(transaction));
+            return !transaction;
+          },
+        },
+      ),
+    ).rejects.toMatchObject({ code: "unauthorized" });
+    expect(checks).toEqual([false, true]);
+    expect([...fixture.values.keys()]).toEqual([
+      spaceDocument(record.id, fixture.db).path,
+    ]);
+  });
+
+  it("does not withdraw a pending request after its Cohort authority was revoked", async () => {
+    const fixture = createFirestoreFixture();
+    const request = spaceRequestFixture({
+      id: "request",
+      spaceId: command.spaceId,
+      requesterKind: "cohort",
+      requesterId: command.cohortId,
+      status: "requested",
+    });
+    const ref = spaceRequestCollection(command.spaceId, fixture.db).doc(
+      request.id,
+    );
+    fixture.seed(ref.path, request);
+    await expect(
+      withdrawSpaceUseRequestForCohort(
+        command.spaceId,
+        request.id,
+        command.cohortId,
+        request.updatedAt,
+        { subjectId: "person:convener" },
+        {
+          repository: createSpaceRepository({ db: fixture.db }),
+          authorizeCohortRequester: async (
+            _cohortId,
+            _subjectId,
+            transaction,
+          ) => !transaction,
+        },
+      ),
+    ).rejects.toMatchObject({ code: "unauthorized" });
+    expect(fixture.values.get(ref.path)).toEqual(request);
   });
 });

@@ -1,3 +1,5 @@
+import type { Transaction } from "firebase-admin/firestore";
+
 import { requireCohortAuthority } from "@/cohorts/authority";
 import { CohortCapabilityError } from "@/cohorts/errors";
 import type { CohortOperation } from "@/cohorts/policy";
@@ -37,13 +39,20 @@ async function authorizesCohortRequest(
   cohortId: string,
   subjectId: string,
   operation: CohortOperation,
+  transaction?: Transaction,
 ): Promise<boolean> {
   try {
-    await adminDb.runTransaction((transaction) =>
-      requireCohortAuthority(transaction, adminDb, cohortId, subjectId, {
+    if (transaction) {
+      await requireCohortAuthority(transaction, adminDb, cohortId, subjectId, {
         operation,
-      }),
-    );
+      });
+    } else {
+      await adminDb.runTransaction((current) =>
+        requireCohortAuthority(current, adminDb, cohortId, subjectId, {
+          operation,
+        }),
+      );
+    }
     return true;
   } catch (error) {
     if (error instanceof CohortCapabilityError) {
@@ -70,8 +79,13 @@ async function create(input: CreateSpaceRequest) {
       now: input.requestedAt,
     },
     {
-      authorizeCohortRequester: (cohortId, subjectId) =>
-        authorizesCohortRequest(cohortId, subjectId, "request-space"),
+      authorizeCohortRequester: (cohortId, subjectId, transaction) =>
+        authorizesCohortRequest(
+          cohortId,
+          subjectId,
+          "request-space",
+          transaction,
+        ),
     },
   );
   return projectRequest(request);
@@ -82,8 +96,13 @@ async function list(cohortId: string, subjectId: string) {
     cohortId,
     { subjectId },
     {
-      authorizeCohortRequester: (cohortId, subjectId) =>
-        authorizesCohortRequest(cohortId, subjectId, "read-private"),
+      authorizeCohortRequester: (cohortId, subjectId, transaction) =>
+        authorizesCohortRequest(
+          cohortId,
+          subjectId,
+          "read-private",
+          transaction,
+        ),
     },
   );
   return requests.map(projectRequest);
@@ -97,8 +116,13 @@ async function withdraw(input: WithdrawSpaceRequest) {
     input.expectedUpdatedAt,
     { subjectId: input.subjectId, now: input.withdrawnAt },
     {
-      authorizeCohortRequester: (cohortId, subjectId) =>
-        authorizesCohortRequest(cohortId, subjectId, "cancel-space-request"),
+      authorizeCohortRequester: (cohortId, subjectId, transaction) =>
+        authorizesCohortRequest(
+          cohortId,
+          subjectId,
+          "cancel-space-request",
+          transaction,
+        ),
     },
   );
   return projectRequest(request);
