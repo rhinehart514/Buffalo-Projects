@@ -133,6 +133,7 @@ export interface CollectorEvidence {
 
 /** Source metadata accepted by all adapters; absent values stay absent/null. */
 export interface CollectorSourceOptions {
+  opportunityKind?: OpportunityKind;
   source?: RawJobSource;
   sourceId?: string | null;
   organization?: string | null;
@@ -194,6 +195,8 @@ export interface GreenhouseCollectorConfig extends CollectorSourceOptions {
 
 export interface LeverCollectorConfig extends CollectorSourceOptions {
   companySlug: string;
+  /** Exact source location labels, ORed by the documented public API. */
+  locationFilters?: readonly string[];
   apiBaseUrl?: string;
   pageSize?: number;
   maxPages?: number;

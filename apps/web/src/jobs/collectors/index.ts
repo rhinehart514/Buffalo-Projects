@@ -1,6 +1,8 @@
+export * from "./crelate";
 export * from "./consider";
 export * from "./findly";
 export * from "./greenhouse";
+export * from "./haley";
 export * from "./http";
 export * from "./icims";
 export * from "./infor";
@@ -16,3 +18,5 @@ export * from "./types";
 export * from "./ukg";
 export * from "./wordpress";
 export * from "./workday";
+export * from "./pinpoint";
+export * from "./workable";

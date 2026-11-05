@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -139,6 +139,8 @@ const LOCAL_SOURCE_IDS = new Set([
 interface CliOptions {
   /** One source id or organization, or a comma-separated set of them. */
   sourceId: string | null;
+  /** Read an isolated published baseline; allowed only for dry runs. */
+  baselineDir: string | null;
   dryRun: boolean;
   validateOnly: boolean;
   acceptGrowth: boolean;
@@ -185,6 +187,7 @@ const rateLimitWaits: RefreshReport["rateLimitWaits"] = {};
 
 function parseArgs(argv: readonly string[]): CliOptions {
   let sourceId: string | null = null;
+  let baselineDir: string | null = null;
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (argument === "--source") {
@@ -192,10 +195,27 @@ function parseArgs(argv: readonly string[]): CliOptions {
       index += 1;
     } else if (argument?.startsWith("--source=")) {
       sourceId = argument.slice("--source=".length) || null;
+    } else if (
+      argument === "--baseline-dir" ||
+      argument?.startsWith("--baseline-dir=")
+    ) {
+      const value =
+        argument === "--baseline-dir"
+          ? argv[++index]
+          : argument.slice("--baseline-dir=".length);
+      if (!value || value.startsWith("--"))
+        throw new Error("--baseline-dir requires a directory");
+      baselineDir = resolve(value);
     }
+  }
+  if (baselineDir && !argv.includes("--dry-run")) {
+    throw new Error(
+      "--baseline-dir requires --dry-run; publication must use the canonical baseline",
+    );
   }
   return {
     sourceId,
+    baselineDir,
     dryRun: argv.includes("--dry-run"),
     validateOnly: argv.includes("--validate-only"),
     acceptGrowth: argv.includes("--accept-growth"),
@@ -203,31 +223,43 @@ function parseArgs(argv: readonly string[]): CliOptions {
   };
 }
 
-function readSnapshot(): PublishedJobsSnapshot | null {
-  if (!existsSync(snapshotPath)) {
+function readSnapshot(
+  baselineDir: string | null,
+): PublishedJobsSnapshot | null {
+  const path = baselineDir
+    ? join(baselineDir, "jobs-snapshot.json")
+    : snapshotPath;
+  if (!existsSync(path)) {
+    if (baselineDir) throw new Error(`Missing experimental baseline: ${path}`);
     return null;
   }
   return PublishedJobsSnapshotSchema.parse(
-    JSON.parse(readFileSync(snapshotPath, "utf8")),
+    JSON.parse(readFileSync(path, "utf8")),
   );
 }
 
-function readLedger(): FirstSeenLedger | null {
-  if (!existsSync(ledgerPath)) {
+function readLedger(baselineDir: string | null): FirstSeenLedger | null {
+  const path = baselineDir ? join(baselineDir, "first-seen.json") : ledgerPath;
+  if (!existsSync(path)) {
+    if (baselineDir) throw new Error(`Missing experimental ledger: ${path}`);
     return null;
   }
-  return FirstSeenLedgerSchema.parse(
-    JSON.parse(readFileSync(ledgerPath, "utf8")),
-  );
+  return FirstSeenLedgerSchema.parse(JSON.parse(readFileSync(path, "utf8")));
 }
 
-function readDescriptions(): JobDescriptions["descriptions"] {
-  if (!existsSync(descriptionsPath)) {
+function readDescriptions(
+  baselineDir: string | null,
+): JobDescriptions["descriptions"] {
+  const path = baselineDir
+    ? join(baselineDir, "job-descriptions.json")
+    : descriptionsPath;
+  if (!existsSync(path)) {
+    if (baselineDir)
+      throw new Error(`Missing experimental descriptions: ${path}`);
     return [];
   }
-  return JobDescriptionsSchema.parse(
-    JSON.parse(readFileSync(descriptionsPath, "utf8")),
-  ).descriptions;
+  return JobDescriptionsSchema.parse(JSON.parse(readFileSync(path, "utf8")))
+    .descriptions;
 }
 
 function sourceIdFor(config: RuntimeCollectorConfig): string {
@@ -323,18 +355,23 @@ async function configuredPartition(
       .slice(0, 3)
       .map((failure) => failure.message)
       .join("; ");
-    const authoritative = config.adapter !== "jsonld";
+    const authoritative =
+      config.adapter !== "jsonld" && config.adapter !== "workable-xml-stream";
     return {
       sourceId,
       organization,
       collector: config.adapter,
       attemptedAt,
-      status: authoritative ? result.status : "partial",
+      status:
+        authoritative || result.status === "failed" ? result.status : "partial",
       jobs,
       observed: result.jobs.length,
       reason: authoritative
         ? failureSummary || null
-        : "JSON-LD configuration proves a detail page, not a complete source inventory",
+        : config.adapter === "workable-xml-stream"
+          ? failureSummary ||
+            "Global syndication inventory is not employer closure evidence"
+          : "JSON-LD configuration proves a detail page, not a complete source inventory",
       authoritative,
       goneJobIds: result.goneDetails
         .map((failure) => stableJobId(sourceId, failure.externalId))
@@ -355,7 +392,8 @@ async function configuredPartition(
       jobs: [],
       observed: 0,
       reason: error instanceof Error ? error.message : String(error),
-      authoritative: config.adapter !== "jsonld",
+      authoritative:
+        config.adapter !== "jsonld" && config.adapter !== "workable-xml-stream",
     };
   }
 }
@@ -586,7 +624,7 @@ function snapshotErrors(snapshot: PublishedJobsSnapshot): string[] {
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
   const now = new Date();
-  const existing = readSnapshot();
+  const existing = readSnapshot(options.baselineDir);
 
   if (options.validateOnly) {
     if (!existing) {
@@ -714,7 +752,7 @@ async function main(): Promise<void> {
       .filter((partition) => !partition.authoritative)
       .map((partition) => partition.sourceId),
   );
-  const ledger = readLedger();
+  const ledger = readLedger(options.baselineDir);
   const liveness = await checkJobLiveness(
     deduped.jobs.filter((job) => unverifiedSources.has(job.sourceId)),
     {
@@ -765,7 +803,10 @@ async function main(): Promise<void> {
   const descriptions: JobDescriptions = {
     schemaVersion: JOB_DESCRIPTIONS_SCHEMA_VERSION,
     generatedAt: attemptedAt,
-    descriptions: publishedDescriptions(coded.jobs, readDescriptions()),
+    descriptions: publishedDescriptions(
+      coded.jobs,
+      readDescriptions(options.baselineDir),
+    ),
   };
   jobs = coded.jobs.map((job) => ({ ...job, description: null }));
 

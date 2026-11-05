@@ -16,7 +16,7 @@
   ],
   "selection": {
     "p0Target": 35,
-    "p0Count": 57,
+    "p0Count": 94,
     "sectorCounts": {"trades-manufacturing": 14, "private-services": 17, "education-nonprofit": 4, "healthcare": 7, "public-sector": 2},
     "selectionRule": "Prefer a tested HTTP 200 listing or detail feed, an observable active inventory, a stable external identifier, and a canonical application route. Static apprenticeship/training sources are included only when their official page has dated/open enrollment evidence and are typed separately from ordinary jobs.",
     "excludedRule": "403/WAF, browser/session-only shells, untested hidden APIs, PDF/contact-only notices, and standing program pages without a current intake are listed under excludedFromP0 rather than represented as automated P0 feeds."
@@ -523,20 +523,26 @@
         "stop": "every New York RecruitFront posting is in one HTML table"
       },
       "recruitFrontTenants": [
-        "albioncsd",
         "aacsapps",
+        "albioncsd",
         "amherstschools",
         "bataviacsd",
+        "cheektowagak12",
         "clevehill",
         "e1boces",
         "e2ccb",
+        "fillmore",
+        "frontiercsd",
         "gvboces",
         "kendallcsd",
         "ktufsd",
+        "lancasterschools",
         "leroy",
+        "letchworth",
         "pavilioncsd",
         "perrycsd",
         "pval",
+        "randolphacademy",
         "springvillegi",
         "sweethomeschools",
         "wscschools",
@@ -1549,6 +1555,1669 @@
       "expectedCountOrRange": "12 jobs on 2026-10-30 (Hamburg 10, Depew 1, Youngstown 1)",
       "testedAt": "2026-10-30",
       "testResult": "HTTP 200; pageData.Jobs has 12 public jobs with street addresses; posting pages carry JobPosting JSON-LD."
+    },
+    {
+      "sourceId": "new-platforms-advance-auto-parts",
+      "sourceFile": "founder/research/jobs-push-2026-11-03/new-platforms.json",
+      "sector": "private-services",
+      "organization": "Advance Auto Parts",
+      "priorityReason": "Hourly store roles (parts pros, drivers, managers) at ~31 WNY Advance Auto Parts stores. The jobs.advanceautoparts.com Phenom site fronts this Workday board; store street-address facets make the read complete and small.",
+      "sourceUrl": "https://advanceauto.wd5.myworkdayjobs.com/AdvanceExternalCareers",
+      "platformAdapter": "workday-cxs",
+      "listingEndpoint": {
+        "url": "https://advanceauto.wd5.myworkdayjobs.com/wday/cxs/advanceauto/AdvanceExternalCareers/jobs",
+        "method": "POST",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "query": null,
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "406cbb31efe701d3586397ea0d0e3462",
+              "406cbb31efe70153ab76bed50d0e1f49",
+              "406cbb31efe701e50b9266f00d0e3269",
+              "406cbb31efe7013406ec62e80d0e6e5f",
+              "406cbb31efe7019949724cf20d0eb76b",
+              "406cbb31efe7014f70c770c00d0ef82e",
+              "406cbb31efe701434d1450f20d0ebc6b",
+              "406cbb31efe701f96fc295e30d0e375a",
+              "406cbb31efe7015b09433eb60d0ed321",
+              "406cbb31efe7017f71c723f70d0ed471",
+              "406cbb31efe70110817cdbcf0d0edb41",
+              "406cbb31efe701095952e5c70d0ee037",
+              "406cbb31efe701c9cc7885020e0e9880",
+              "406cbb31efe701fb11ecd8ec0d0e0e65",
+              "406cbb31efe70195c604bbd00d0ef842",
+              "406cbb31efe701ca28e157db0d0ee64f",
+              "406cbb31efe7012f8f4f6dc80d0e8f38",
+              "406cbb31efe70155732e1ef80d0e2373",
+              "406cbb31efe7015e79ba18eb0d0ed962",
+              "406cbb31efe701b75f7a56bd0d0ee32a",
+              "406cbb31efe701e32f7478fe0d0e707b",
+              "406cbb31efe701c74f1401ff0d0e1f7c",
+              "406cbb31efe701d9b7bf13ea0d0e8561",
+              "406cbb31efe701b5f9f76af10d0e866a",
+              "406cbb31efe701dc45cd7ce10d0e8557",
+              "406cbb31efe7011fbcf250e70d0e1f5e",
+              "406cbb31efe7019907beabf70d0e8872",
+              "406cbb31efe701544dd7f0d90d0e294e",
+              "406cbb31efe701ae32341bd50d0e5c48",
+              "406cbb31efe701afef38abda0d0e0a4f",
+              "406cbb31efe70168a40c6dc00d0ef32e",
+              "406cbb31efe701252007bad50d0e1a49"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://advanceauto.wd5.myworkdayjobs.com/wday/cxs/advanceauto/AdvanceExternalCareers{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "offset",
+          "limit"
+        ],
+        "stop": "offset >= total"
+      },
+      "stableExternalIdField": "requisition in bulletFields; externalPath",
+      "fieldMappings": {
+        "title": "jobPostings[].title / jobPostingInfo.title",
+        "employer": "constant Advance Auto Parts",
+        "location": "jobPostings[].locationsText; jobPostingInfo.location",
+        "pay": "jobPostingInfo.jobDescription text",
+        "date": "jobPostingInfo.startDate (postedOn relative)",
+        "deadline": "jobPostingInfo.endDate when present",
+        "applicationUrl": "jobPostingInfo.externalUrl"
+      },
+      "imageCandidateStrategy": {
+        "order": [
+          "og:image on the Workday site",
+          "employer careers-site logo"
+        ],
+        "imageSourceUrl": "https://advanceauto.wd5.myworkdayjobs.com/AdvanceExternalCareers",
+        "uncertainty": "Workday tenant images are employer-branded; no fixed fallback checked."
+      },
+      "expectedCountOrRange": "126 postings across 32 WNY location facets on 2026-11-03",
+      "testedAt": "2026-11-03",
+      "testResult": "HTTP 200 CXS POST; WNY location facets total=126, all rows paged and unique by externalPath. Facets: 1019 Payne Ave, North Tonawanda, NY  14120, 1180 Union Rd, West Seneca, NY  14224, 13055 Broadway St, Alden, NY 14004, 1366 Abbott Rd, Lackawanna, NY 14218, 175 S Main St, Albion, NY 14411, 20 Elm St, East Aurora, NY 14052, 2166 Grand Island Blvd, Grand Island, NY 14072, 2209 Niagara Street, Buffalo, NY  14207, 2319 State Route 19 N, Warsaw, NY 14569, 2431 Main St, Buffalo, NY 14214, 265 S Cascade Dr, Springville, NY 14141, 2701 Military Rd, Niagara Falls, NY 14304, 2850 Sheridan Dr, Tonawanda, NY  14150, 2901 Nys Route 417, Olean, NY 14760, 2909 Sheridan Dr, Tonawanda, NY 14150, 314 S Transit St, Lockport, NY 14094, 3329 Southwestern Blvd, Orchard Park, NY 14127, 3421 Transit Rd, Depew, NY 14043, 3861 Union Rd, Cheektowaga, NY 14225, 3900 S Park Ave, Blasdell, NY 14219, 4029 Vineyard Dr, Dunkirk, NY 14048, 4101 Transit Road,, Williamsville, NY 14221, 419 W Main St, Batavia, NY 14020, 4250 Mckinley Pkwy, Hamburg, NY 14075, 4845 Broadway, Depew, NY  14043, 5935 Camp Rd, Hamburg, NY 14075, 675 Main St, Arcade, NY 14009, 707 E 2nd St, Jamestown, NY 14701, 7601 Niagara Falls Blvd, Niagara Falls, NY 14304, 76 Niagara St, Tonawanda, NY 14150, 9180 Transit Rd, East Amherst, NY 14051, 942 Mckinley Pkwy, Buffalo, NY 14220. Runtime WNY place check: none (every store facet is a street address with ZIP). Robots: advanceauto.wd5.myworkdayjobs.com/robots.txt: Allow /AdvanceExternalCareers/, Disallow /refreshFacet/ only; /wday/cxs/ path not disallowed."
+    },
+    {
+      "sourceId": "new-platforms-family-dollar",
+      "sourceFile": "founder/research/jobs-push-2026-11-03/new-platforms.json",
+      "sector": "private-services",
+      "organization": "Family Dollar",
+      "priorityReason": "Hourly store roles at Family Dollar stores across 20 WNY towns. careers.familydollar.com (Phenom) fronts this Workday board; town facets (NY-Buffalo etc.) keep the read to WNY.",
+      "sourceUrl": "https://familydollar.wd503.myworkdayjobs.com/familydollarus",
+      "platformAdapter": "workday-cxs",
+      "listingEndpoint": {
+        "url": "https://familydollar.wd503.myworkdayjobs.com/wday/cxs/familydollar/familydollarus/jobs",
+        "method": "POST",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "query": null,
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "e545a87c8fb5100200180dfd97de0000",
+              "0e3e6db9d6241001ffd1d1226c9d0000",
+              "e545a87c8fb510020016ee8ea17f0000",
+              "e545a87c8fb5100200168e8ac24e0000",
+              "8755d125bd8a1001ffdb1dbe19980000",
+              "65aa6435ddf51001ffc8d1e949ec0000",
+              "65aa6435ddf51001ffc75d174f5f0000",
+              "8755d125bd8a1001ffdf5de7816b0000",
+              "e545a87c8fb51002001f4b771adf0000",
+              "8755d125bd8a1001ffdf2783de220000",
+              "65aa6435ddf51001ffcc3024db890000",
+              "65aa6435ddf51001ffcc8f2d27920000",
+              "0e3e6db9d6241001ffd91c6f75280000",
+              "e545a87c8fb51002001d7682d72a0000",
+              "e545a87c8fb51002001dfd98981f0000",
+              "0e3e6db9d6241001ffd7c0e291a20000",
+              "65aa6435ddf51001ffd02e1d44310000",
+              "65aa6435ddf51001ffcfa62aca4c0000",
+              "65aa6435ddf51001ffcf50c5db390000",
+              "65aa6435ddf51001ffcf196ef1e60000"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://familydollar.wd503.myworkdayjobs.com/wday/cxs/familydollar/familydollarus{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "offset",
+          "limit"
+        ],
+        "stop": "offset >= total"
+      },
+      "stableExternalIdField": "requisition in bulletFields; externalPath",
+      "fieldMappings": {
+        "title": "jobPostings[].title / jobPostingInfo.title",
+        "employer": "constant Family Dollar",
+        "location": "jobPostings[].locationsText; jobPostingInfo.location",
+        "pay": "jobPostingInfo.jobDescription text",
+        "date": "jobPostingInfo.startDate (postedOn relative)",
+        "deadline": "jobPostingInfo.endDate when present",
+        "applicationUrl": "jobPostingInfo.externalUrl"
+      },
+      "imageCandidateStrategy": {
+        "order": [
+          "og:image on the Workday site",
+          "employer careers-site logo"
+        ],
+        "imageSourceUrl": "https://familydollar.wd503.myworkdayjobs.com/familydollarus",
+        "uncertainty": "Workday tenant images are employer-branded; no fixed fallback checked."
+      },
+      "expectedCountOrRange": "66 postings across 20 WNY location facets on 2026-11-03",
+      "testedAt": "2026-11-03",
+      "testResult": "HTTP 200 CXS POST; WNY location facets total=66, all rows paged and unique by externalPath. Facets: NY-Albion, NY-Batavia, NY-Buffalo, NY-Cheektowaga, NY-Cuba, NY-Dunkirk, NY-Friendship, NY-Jamestown, NY-Lackawanna, NY-Le Roy, NY-Lewiston, NY-Lockport, NY-Medina, NY-Newfane, NY-Niagara Falls, NY-Olean, NY-Perry, NY-Salamanca, NY-Sanborn, NY-Tonawanda. Runtime WNY place check: 11 rows sit in towns the runtime WNY check (geography.ts) does not yet know: Albion 2, Perry 2, Cuba, Friendship, Jamestown, Le Roy, Medina, Newfane, Salamanca. Robots: familydollar.wd503.myworkdayjobs.com/robots.txt: Allow /familydollarus/, Disallow /refreshFacet/ only."
+    },
+    {
+      "sourceId": "new-platforms-dollar-tree",
+      "sourceFile": "founder/research/jobs-push-2026-11-03/new-platforms.json",
+      "sector": "private-services",
+      "organization": "Dollar Tree",
+      "priorityReason": "Hourly store roles at Dollar Tree stores across 31 WNY towns. careers.dollartree.com (Phenom) fronts this Workday board; town facets keep the read to WNY.",
+      "sourceUrl": "https://dollartree.wd5.myworkdayjobs.com/dollartreeus",
+      "platformAdapter": "workday-cxs",
+      "listingEndpoint": {
+        "url": "https://dollartree.wd5.myworkdayjobs.com/wday/cxs/dollartree/dollartreeus/jobs",
+        "method": "POST",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "query": null,
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "e545a87c8fb5100200180dfd97de0000",
+              "0e3e6db9d6241001ffd22ec91a810000",
+              "e545a87c8fb5100200175362e5900000",
+              "8755d125bd8a1001ffd7c433ac540000",
+              "0e3e6db9d6241001ffd1d1226c9d0000",
+              "e545a87c8fb51002001704c4518c0000",
+              "e545a87c8fb510020016ee8ea17f0000",
+              "e545a87c8fb5100200168e8ac24e0000",
+              "d98acfa3004e10012225dbb4cca90000",
+              "8755d125bd8a1001ffdb91b5f4dc0000",
+              "65aa6435ddf51001ffc8e226dd140000",
+              "65aa6435ddf51001ffc8d1e949ec0000",
+              "65aa6435ddf51001ffc893fac6420000",
+              "e545a87c8fb51002001ae2a0ae8b0000",
+              "65aa6435ddf51001ffc7ba5bb6c40000",
+              "8755d125bd8a1001ffda5a960a0f0000",
+              "8755d125bd8a1001ffdf5de7816b0000",
+              "8755d125bd8a1001ffdf3e7a65640000",
+              "65aa6435ddf51001ffcc8f2d27920000",
+              "0e3e6db9d6241001ffd91c6f75280000",
+              "e545a87c8fb51002001dfd98981f0000",
+              "65aa6435ddf51001ffcb48a1e7f10000",
+              "0e3e6db9d6241001ffd7c0e291a20000",
+              "e545a87c8fb51002001d2e6e35520000",
+              "65aa6435ddf51001ffcfa62aca4c0000",
+              "65aa6435ddf51001ffceebc494ba0000",
+              "65aa6435ddf51001ffcf196ef1e60000",
+              "0e3e6db9d6241001ffdb1796d0ba0000",
+              "e545a87c8fb510020020a132289b0000",
+              "65aa6435ddf51001ffce6b114eca0000",
+              "65aa6435ddf51001ffcdd67bbfb50000"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://dollartree.wd5.myworkdayjobs.com/wday/cxs/dollartree/dollartreeus{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "offset",
+          "limit"
+        ],
+        "stop": "offset >= total"
+      },
+      "stableExternalIdField": "requisition in bulletFields; externalPath",
+      "fieldMappings": {
+        "title": "jobPostings[].title / jobPostingInfo.title",
+        "employer": "constant Dollar Tree",
+        "location": "jobPostings[].locationsText; jobPostingInfo.location",
+        "pay": "jobPostingInfo.jobDescription text",
+        "date": "jobPostingInfo.startDate (postedOn relative)",
+        "deadline": "jobPostingInfo.endDate when present",
+        "applicationUrl": "jobPostingInfo.externalUrl"
+      },
+      "imageCandidateStrategy": {
+        "order": [
+          "og:image on the Workday site",
+          "employer careers-site logo"
+        ],
+        "imageSourceUrl": "https://dollartree.wd5.myworkdayjobs.com/dollartreeus",
+        "uncertainty": "Workday tenant images are employer-branded; no fixed fallback checked."
+      },
+      "expectedCountOrRange": "64 postings across 31 WNY location facets on 2026-11-03",
+      "testedAt": "2026-11-03",
+      "testResult": "HTTP 200 CXS POST; WNY location facets total=64, all rows paged and unique by externalPath. Facets: NY-Albion, NY-Alden, NY-Amherst, NY-Arcade, NY-Batavia, NY-Blasdell, NY-Buffalo, NY-Cheektowaga, NY-Clarence, NY-Depew, NY-Derby, NY-Dunkirk, NY-East Amherst, NY-East Aurora, NY-Grand Island, NY-Hamburg, NY-Jamestown, NY-Lakewood, NY-Lockport, NY-Medina, NY-Niagara Falls, NY-North Tonawanda, NY-Olean, NY-Orchard Park, NY-Salamanca, NY-Springville, NY-Tonawanda, NY-Warsaw, NY-Wellsville, NY-West Seneca, NY-Williamsville. Runtime WNY place check: 12 rows in towns the runtime WNY check does not yet know: Albion 3, Jamestown 2, Arcade, Derby, Lakewood, Medina, Salamanca, Warsaw, Wellsville. Robots: dollartree.wd5.myworkdayjobs.com/robots.txt: Allow /dollartreeus/, Disallow /refreshFacet/ only."
+    },
+    {
+      "sourceId": "new-platforms-cvs-health",
+      "sourceFile": "founder/research/jobs-push-2026-11-03/new-platforms.json",
+      "sector": "healthcare",
+      "organization": "CVS Health",
+      "priorityReason": "Pharmacy technician, pharmacist and store roles at WNY CVS stores plus Amherst office roles. jobs.cvshealth.com (Phenom) fronts this Workday board; \"NY - <town>\" facets keep the read to WNY. Work-at-home and field facets are excluded.",
+      "sourceUrl": "https://cvshealth.wd1.myworkdayjobs.com/CVS_Health_Careers",
+      "platformAdapter": "workday-cxs",
+      "listingEndpoint": {
+        "url": "https://cvshealth.wd1.myworkdayjobs.com/wday/cxs/cvshealth/CVS_Health_Careers/jobs",
+        "method": "POST",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "query": null,
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "e75b3cfda6d41000edb1181844cb0000",
+              "e75b3cfda6d41000edb0f65539ce0000",
+              "e75b3cfda6d41000edb0caed48a90000",
+              "e75b3cfda6d41000edb0b2d440ca0000",
+              "e75b3cfda6d41000edb1af7462250000",
+              "e75b3cfda6d41000edb173c704fc0000",
+              "e75b3cfda6d41000edb170c4ea0d0000",
+              "e75b3cfda6d41000edafad2ea4c70000",
+              "e75b3cfda6d41000edb2b8f481c10000",
+              "e75b3cfda6d41000edb2c201dd3d0000",
+              "e75b3cfda6d41000edb26ffbebb90000",
+              "e75b3cfda6d41000edad27ecabe80000",
+              "e75b3cfda6d41000edac208f858d0000",
+              "e75b3cfda6d41000edabf177bf620000"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://cvshealth.wd1.myworkdayjobs.com/wday/cxs/cvshealth/CVS_Health_Careers{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "offset",
+          "limit"
+        ],
+        "stop": "offset >= total"
+      },
+      "stableExternalIdField": "requisition in bulletFields; externalPath",
+      "fieldMappings": {
+        "title": "jobPostings[].title / jobPostingInfo.title",
+        "employer": "constant CVS Health",
+        "location": "jobPostings[].locationsText; jobPostingInfo.location",
+        "pay": "jobPostingInfo.jobDescription text",
+        "date": "jobPostingInfo.startDate (postedOn relative)",
+        "deadline": "jobPostingInfo.endDate when present",
+        "applicationUrl": "jobPostingInfo.externalUrl"
+      },
+      "imageCandidateStrategy": {
+        "order": [
+          "og:image on the Workday site",
+          "employer careers-site logo"
+        ],
+        "imageSourceUrl": "https://cvshealth.wd1.myworkdayjobs.com/CVS_Health_Careers",
+        "uncertainty": "Workday tenant images are employer-branded; no fixed fallback checked."
+      },
+      "expectedCountOrRange": "29 postings across 14 WNY location facets on 2026-11-03",
+      "testedAt": "2026-11-03",
+      "testResult": "HTTP 200 CXS POST; WNY location facets total=29, all rows paged and unique by externalPath. Facets: NY - Amherst, NY - Batavia, NY - Blasdell, NY - Buffalo, NY - Depew, NY - Dunkirk, NY - East Aurora, NY - Falconer, NY - Hamburg, NY - Jamestown, NY - Lewiston, NY - Olean, NY - Tonawanda, NY - West Seneca. Runtime WNY place check: 2 rows in towns the runtime WNY check does not yet know: Falconer, Jamestown. Robots: cvshealth.wd1.myworkdayjobs.com/robots.txt: Allow /CVS_Health_Careers/, Disallow /refreshFacet/ only."
+    },
+    {
+      "sourceId": "new-platforms-att-retail",
+      "sourceFile": "founder/research/jobs-push-2026-11-03/new-platforms.json",
+      "sector": "private-services",
+      "organization": "AT&T",
+      "priorityReason": "Retail sales roles at the AT&T stores in Cheektowaga (Walden Galleria), Amherst (Transit Rd) and Orchard Park. Small but config-only.",
+      "sourceUrl": "https://att.wd1.myworkdayjobs.com/ATTGeneral",
+      "platformAdapter": "workday-cxs",
+      "listingEndpoint": {
+        "url": "https://att.wd1.myworkdayjobs.com/wday/cxs/att/ATTGeneral/jobs",
+        "method": "POST",
+        "headers": {
+          "Accept": "application/json",
+          "Content-Type": "application/json"
+        },
+        "query": null,
+        "body": {
+          "appliedFacets": {
+            "locations": [
+              "28752101615f10010b28ef5bd7b80000",
+              "28752101615f10010b3027f3365a0000",
+              "11e7bed69e8b100155444723226c0000",
+              "d71a7b13ba661000fe8208bdb5ce0000"
+            ]
+          },
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://att.wd1.myworkdayjobs.com/wday/cxs/att/ATTGeneral{externalPath}",
+        "headers": {
+          "Accept": "application/json"
+        }
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "offset",
+          "limit"
+        ],
+        "stop": "offset >= total"
+      },
+      "stableExternalIdField": "requisition in bulletFields; externalPath",
+      "fieldMappings": {
+        "title": "jobPostings[].title / jobPostingInfo.title",
+        "employer": "constant AT&T",
+        "location": "jobPostings[].locationsText; jobPostingInfo.location",
+        "pay": "jobPostingInfo.jobDescription text",
+        "date": "jobPostingInfo.startDate (postedOn relative)",
+        "deadline": "jobPostingInfo.endDate when present",
+        "applicationUrl": "jobPostingInfo.externalUrl"
+      },
+      "imageCandidateStrategy": {
+        "order": [
+          "og:image on the Workday site",
+          "employer careers-site logo"
+        ],
+        "imageSourceUrl": "https://att.wd1.myworkdayjobs.com/ATTGeneral",
+        "uncertainty": "Workday tenant images are employer-branded; no fixed fallback checked."
+      },
+      "expectedCountOrRange": "4 postings across 4 WNY location facets on 2026-11-03",
+      "testedAt": "2026-11-03",
+      "testResult": "HTTP 200 CXS POST; WNY location facets total=4, all rows paged and unique by externalPath. Facets: Cheektowaga, New York, Orchard Park, New York, USA:NY:Amherst:8200 Transit Rd:RET/RET, USA:NY:Cheektowaga:1 Walden Galleria Dr:RET/RET. Runtime WNY place check: none. Robots: att.wd1.myworkdayjobs.com/robots.txt: Allow /ATTGeneral/; disallows only special-invite sites and /refreshFacet/.",
+      "siteLocations": {
+        "USA:NY:Cheektowaga:1 Walden Galleria Dr:RET/RET": "Cheektowaga, NY",
+        "USA:NY:Amherst:8200 Transit Rd:RET/RET": "Amherst, NY"
+      },
+      "siteLocationsNote": "Workday names two AT&T stores in a USA:NY:<town>:<street> code; only the town is mapped."
+    },
+    {
+      "sourceId": "job-first-lever-gtifabrication",
+      "organization": "GTI Fabrication",
+      "sourceUrl": "https://jobs.lever.co/gtifabrication",
+      "platformAdapter": "lever-postings-api",
+      "listingEndpoint": {
+        "url": "https://api.lever.co/v0/postings/gtifabrication",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": null,
+        "query": {
+          "mode": "json"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://api.lever.co/v0/postings/gtifabrication/{id}"
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "skip",
+          "limit"
+        ],
+        "stop": "empty page or shorter than limit; national max 1000 may truncate"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "35 WNY source-list postings observed November 4; runtime scoped validation pending.",
+      "sector": "trades-manufacturing",
+      "sourceFile": "founder/research/acquisition-engine-2026-11-04/job-first/candidates.json",
+      "priorityReason": "Job-first discovery; documented public collection; exact source location facets bound collection. Recheck scopes as new locations are discovered.",
+      "fieldMappings": {
+        "title": "title / text",
+        "employer": "constant GTI Fabrication",
+        "location": "location.name / categories.location",
+        "applicationUrl": "absolute_url / hostedUrl",
+        "pay": "source-disclosed only"
+      },
+      "leverLocations": [
+        "Buffalo, NY"
+      ],
+      "policyEvidenceUrl": "https://github.com/lever/postings-api",
+      "policyReview": "Published postings explicitly described as scrapable by third parties; no broader content-license grant inferred. Source-attributed job discovery with authoritative application links."
+    },
+    {
+      "sourceId": "job-first-lever-andersencorp",
+      "organization": "Andersen Corporation",
+      "sourceUrl": "https://jobs.lever.co/andersencorp",
+      "platformAdapter": "lever-postings-api",
+      "listingEndpoint": {
+        "url": "https://api.lever.co/v0/postings/andersencorp",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": null,
+        "query": {
+          "mode": "json"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://api.lever.co/v0/postings/andersencorp/{id}"
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "skip",
+          "limit"
+        ],
+        "stop": "empty page or shorter than limit; national max 1000 may truncate"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "2 WNY source-list postings observed November 4; runtime scoped validation pending.",
+      "sector": "trades-manufacturing",
+      "sourceFile": "founder/research/acquisition-engine-2026-11-04/job-first/candidates.json",
+      "priorityReason": "Job-first discovery; documented public collection; exact source location facets bound collection. Recheck scopes as new locations are discovered.",
+      "fieldMappings": {
+        "title": "title / text",
+        "employer": "constant Andersen Corporation",
+        "location": "location.name / categories.location",
+        "applicationUrl": "absolute_url / hostedUrl",
+        "pay": "source-disclosed only"
+      },
+      "leverLocations": [
+        "Buffalo, NY"
+      ],
+      "policyEvidenceUrl": "https://github.com/lever/postings-api",
+      "policyReview": "Published postings explicitly described as scrapable by third parties; no broader content-license grant inferred. Source-attributed job discovery with authoritative application links."
+    },
+    {
+      "sourceId": "job-first-lever-boxlunch",
+      "organization": "BoxLunch & Hot Topic",
+      "sourceUrl": "https://jobs.lever.co/boxlunch",
+      "platformAdapter": "lever-postings-api",
+      "listingEndpoint": {
+        "url": "https://api.lever.co/v0/postings/boxlunch",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": null,
+        "query": {
+          "mode": "json"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://api.lever.co/v0/postings/boxlunch/{id}"
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "skip",
+          "limit"
+        ],
+        "stop": "empty page or shorter than limit; national max 1000 may truncate"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "12 WNY source-list postings observed November 4; runtime scoped validation pending.",
+      "sector": "private-services",
+      "sourceFile": "founder/research/acquisition-engine-2026-11-04/job-first/candidates.json",
+      "priorityReason": "Job-first discovery; documented public collection; exact source location facets bound collection. Recheck scopes as new locations are discovered.",
+      "fieldMappings": {
+        "title": "title / text",
+        "employer": "constant BoxLunch & Hot Topic",
+        "location": "location.name / categories.location",
+        "applicationUrl": "absolute_url / hostedUrl",
+        "pay": "source-disclosed only"
+      },
+      "leverLocations": [
+        "Buffalo NY",
+        "Buffalo, NY",
+        "Niagara Falls, NY"
+      ],
+      "policyEvidenceUrl": "https://github.com/lever/postings-api",
+      "policyReview": "Published postings explicitly described as scrapable by third parties; no broader content-license grant inferred. Source-attributed job discovery with authoritative application links."
+    },
+    {
+      "sourceId": "job-first-lever-insomniacookies",
+      "organization": "Insomnia Cookies",
+      "sourceUrl": "https://jobs.lever.co/insomniacookies",
+      "platformAdapter": "lever-postings-api",
+      "listingEndpoint": {
+        "url": "https://api.lever.co/v0/postings/insomniacookies",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": null,
+        "query": {
+          "mode": "json"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://api.lever.co/v0/postings/insomniacookies/{id}"
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "skip",
+          "limit"
+        ],
+        "stop": "empty page or shorter than limit; national max 1000 may truncate"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "2 WNY source-list postings observed November 4; runtime scoped validation pending.",
+      "sector": "private-services",
+      "sourceFile": "founder/research/acquisition-engine-2026-11-04/job-first/candidates.json",
+      "priorityReason": "Job-first discovery; documented public collection; exact source location facets bound collection. Recheck scopes as new locations are discovered.",
+      "fieldMappings": {
+        "title": "title / text",
+        "employer": "constant Insomnia Cookies",
+        "location": "location.name / categories.location",
+        "applicationUrl": "absolute_url / hostedUrl",
+        "pay": "source-disclosed only"
+      },
+      "leverLocations": [
+        "Buffalo NY",
+        "Buffalo, NY",
+        "Niagara Falls, NY"
+      ],
+      "policyEvidenceUrl": "https://github.com/lever/postings-api",
+      "policyReview": "Published postings explicitly described as scrapable by third parties; no broader content-license grant inferred. Source-attributed job discovery with authoritative application links."
+    },
+    {
+      "sourceId": "job-first-lever-vohra",
+      "organization": "Vohra Physicians",
+      "sourceUrl": "https://jobs.lever.co/vohra",
+      "platformAdapter": "lever-postings-api",
+      "listingEndpoint": {
+        "url": "https://api.lever.co/v0/postings/vohra",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "body": null,
+        "query": {
+          "mode": "json"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://api.lever.co/v0/postings/vohra/{id}"
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "skip",
+          "limit"
+        ],
+        "stop": "empty page or shorter than limit; national max 1000 may truncate"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "26 WNY source-list postings observed November 4; runtime scoped validation pending.",
+      "sector": "healthcare",
+      "sourceFile": "founder/research/acquisition-engine-2026-11-04/job-first/candidates.json",
+      "priorityReason": "Job-first discovery; documented public collection; exact source location facets bound collection. Recheck scopes as new locations are discovered.",
+      "fieldMappings": {
+        "title": "title / text",
+        "employer": "constant Vohra Physicians",
+        "location": "location.name / categories.location",
+        "applicationUrl": "absolute_url / hostedUrl",
+        "pay": "source-disclosed only"
+      },
+      "leverLocations": [
+        "Albion, NY",
+        "Batavia, NY",
+        "Buffalo, NY",
+        "Dunkirk, NY",
+        "Jamestown, NY",
+        "Lockport, NY",
+        "Medina, NY",
+        "Olean, NY",
+        "Warsaw, NY",
+        "Wellsville, NY"
+      ],
+      "policyEvidenceUrl": "https://github.com/lever/postings-api",
+      "policyReview": "Published postings explicitly described as scrapable by third parties; no broader content-license grant inferred. Source-attributed job discovery with authoritative application links."
+    },
+    {
+      "sourceId": "private-staffbuffalo",
+      "organization": "StaffBuffalo",
+      "sector": "private-services",
+      "sourceUrl": "https://staffbuffalo.com/jobs",
+      "platformAdapter": "crelate-rss",
+      "crelateTenant": "staffbuffalo",
+      "listingEndpoint": {
+        "method": "GET",
+        "url": "https://jobs.crelate.com/portal/staffbuffalo/rss"
+      },
+      "testedAt": "2026-11-04",
+      "expectedCountOrRange": "42 whole-board rows; 42 WNY",
+      "testResult": "complete",
+      "policyEvidence": "https://help.crelate.com/en/articles/4120426-integrating-your-career-page-with-your-website",
+      "sourceFile": "founder/research/feed-integration-2026-11-04/crelate/sources.json",
+      "priorityReason": "Documented public staffing RSS; preserve agency attribution and uncertain locality; canonical application links.",
+      "pagination": {
+        "type": "single-response",
+        "parameters": []
+      },
+      "detailEndpoint": {"method": "GET", "urlTemplate": "https://jobs.crelate.com/portal/staffbuffalo/job/{id}", "note": "Feed supplies descriptions; collector does not fetch details."}
+    },
+    {
+      "sourceId": "private-top-candidate-search-group",
+      "organization": "Top Candidate Search Group",
+      "sector": "private-services",
+      "sourceUrl": "https://jobs.crelate.com/portal/TopCandidateSearchGroup",
+      "platformAdapter": "crelate-rss",
+      "crelateTenant": "TopCandidateSearchGroup",
+      "listingEndpoint": {
+        "method": "GET",
+        "url": "https://jobs.crelate.com/portal/TopCandidateSearchGroup/rss"
+      },
+      "testedAt": "2026-11-04",
+      "expectedCountOrRange": "74 whole-board rows; 1 WNY",
+      "testResult": "complete",
+      "policyEvidence": "https://help.crelate.com/en/articles/4120426-integrating-your-career-page-with-your-website",
+      "sourceFile": "founder/research/feed-integration-2026-11-04/crelate/sources.json",
+      "priorityReason": "Documented public staffing RSS; preserve agency attribution and uncertain locality; canonical application links.",
+      "pagination": {
+        "type": "single-response",
+        "parameters": []
+      },
+      "detailEndpoint": {"method": "GET", "urlTemplate": "https://jobs.crelate.com/portal/TopCandidateSearchGroup/job/{id}", "note": "Feed supplies descriptions; collector does not fetch details."}
+    },
+    {
+      "sourceId": "private-confidence-management-solutions",
+      "organization": "Confidence Management Solutions",
+      "sector": "private-services",
+      "sourceUrl": "https://confidencems.pinpointhq.com",
+      "platformAdapter": "pinpoint-postings-json",
+      "listingEndpoint": {
+        "url": "https://confidencems.pinpointhq.com/postings.json",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {},
+        "body": null
+      },
+      "pagination": {
+        "type": "single-complete-feed",
+        "parameters": [],
+        "stop": "All data rows validated; no cap or source errors"
+      },
+      "stableExternalIdField": "id (posting); job.id and job.requisition_id retained as evidence",
+      "fieldMappings": {
+        "title": "title",
+        "employer": "configured tenant organization",
+        "location": "location.city/province/postal_code; never title",
+        "pay": "compensation only when compensation_visible is true",
+        "date": "unknown",
+        "deadline": "deadline_at",
+        "applicationUrl": "url unchanged"
+      },
+      "testedAt": "2026-11-04",
+      "testResult": "60 complete global; 1 structured WNY",
+      "policyEvidence": [
+        "https://help.pinpoint.support/en/articles/5878344-how-to-list-pinpoint-jobs-on-any-website",
+        "https://developers.pinpointhq.com/docs/jobs-json-endpoint"
+      ],
+      "publicationStatus": "local-only; tenant terms and downstream redistribution unresolved",
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://confidencems.pinpointhq.com/en/postings/{id}",
+        "note": "Public listing supplies full details; no detail fetch."
+      },
+      "sourceFile": "founder/research/feed-integration-2026-11-04/pinpoint/sources.json",
+      "priorityReason": "Documented external-board public feed; structured WNY location filter; retain posting identity and salary visibility."
+    },
+    {
+      "sourceId": "trades-glory-global",
+      "organization": "GLORY",
+      "sector": "trades-manufacturing",
+      "sourceUrl": "https://gloryglobal.pinpointhq.com",
+      "platformAdapter": "pinpoint-postings-json",
+      "listingEndpoint": {
+        "url": "https://gloryglobal.pinpointhq.com/postings.json",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {},
+        "body": null
+      },
+      "pagination": {
+        "type": "single-complete-feed",
+        "parameters": [],
+        "stop": "All data rows validated; no cap or source errors"
+      },
+      "stableExternalIdField": "id (posting); job.id and job.requisition_id retained as evidence",
+      "fieldMappings": {
+        "title": "title",
+        "employer": "configured tenant organization",
+        "location": "location.city/province/postal_code; never title",
+        "pay": "compensation only when compensation_visible is true",
+        "date": "unknown",
+        "deadline": "deadline_at",
+        "applicationUrl": "url unchanged"
+      },
+      "testedAt": "2026-11-04",
+      "testResult": "94 complete global; 0 structured WNY; Buffalo title conflicts with Chicago Illinois",
+      "policyEvidence": [
+        "https://help.pinpoint.support/en/articles/5878344-how-to-list-pinpoint-jobs-on-any-website",
+        "https://developers.pinpointhq.com/docs/jobs-json-endpoint"
+      ],
+      "publicationStatus": "local-only; tenant terms and downstream redistribution unresolved",
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://gloryglobal.pinpointhq.com/en/postings/{id}",
+        "note": "Public listing supplies full details; no detail fetch."
+      },
+      "sourceFile": "founder/research/feed-integration-2026-11-04/pinpoint/sources.json",
+      "priorityReason": "Documented external-board public feed; structured WNY location filter; retain posting identity and salary visibility."
+    },
+    {
+      "sourceId": "discovery-crelate-northboundsearch",
+      "organization": "Northbound Search",
+      "sourceUrl": "https://jobs.crelate.com/portal/northboundsearch",
+      "sector": "private-services",
+      "platformAdapter": "crelate-rss",
+      "crelateTenant": "northboundsearch",
+      "listingEndpoint": {
+        "method": "GET",
+        "url": "https://jobs.crelate.com/portal/northboundsearch/rss"
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://jobs.crelate.com/portal/northboundsearch/job/{id}",
+        "note": "Matching same-tenant JobPosting detail metadata is fetched to verify source dates and explicit expiration; unavailable or conflicting details are withheld."
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": []
+      },
+      "sourceFile": "founder/research/feed-integration-2026-11-04/discovery/sources.json",
+      "testedAt": "2026-11-04",
+      "policyEvidence": "https://help.crelate.com/en/articles/4120426-integrating-your-career-page-with-your-website",
+      "priorityReason": "Additional documented staffing RSS tenant. LaBine stale listing held manual; other rows retain source attribution and unknown client identities."
+    },
+    {
+      "sourceId": "discovery-crelate-labineassociates",
+      "organization": "LaBine and Associates",
+      "sourceUrl": "https://jobs.crelate.com/portal/labineassociates",
+      "sector": "private-services",
+      "platformAdapter": "crelate-rss",
+      "crelateTenant": "labineassociates",
+      "listingEndpoint": {
+        "method": "GET",
+        "url": "https://jobs.crelate.com/portal/labineassociates/rss"
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://jobs.crelate.com/portal/labineassociates/job/{id}",
+        "note": "Matching same-tenant JobPosting detail metadata is fetched to verify source dates and explicit expiration; unavailable or conflicting details are withheld."
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": []
+      },
+      "sourceFile": "founder/research/feed-integration-2026-11-04/discovery/sources.json",
+      "testedAt": "2026-11-04",
+      "policyEvidence": "https://help.crelate.com/en/articles/4120426-integrating-your-career-page-with-your-website",
+      "priorityReason": "Additional documented staffing RSS tenant. LaBine stale listing held manual; other rows retain source attribution and unknown client identities."
+    },
+    {
+      "sourceId": "discovery-crelate-hilaryfallstaffsearchcom",
+      "organization": "Fallstaff Search",
+      "sourceUrl": "https://jobs.crelate.com/portal/hilaryfallstaffsearchcom",
+      "sector": "private-services",
+      "platformAdapter": "crelate-rss",
+      "crelateTenant": "hilaryfallstaffsearchcom",
+      "listingEndpoint": {
+        "method": "GET",
+        "url": "https://jobs.crelate.com/portal/hilaryfallstaffsearchcom/rss"
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://jobs.crelate.com/portal/hilaryfallstaffsearchcom/job/{id}",
+        "note": "Matching same-tenant JobPosting detail metadata is fetched to verify source dates and explicit expiration; unavailable or conflicting details are withheld."
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": []
+      },
+      "sourceFile": "founder/research/feed-integration-2026-11-04/discovery/sources.json",
+      "testedAt": "2026-11-04",
+      "policyEvidence": "https://help.crelate.com/en/articles/4120426-integrating-your-career-page-with-your-website",
+      "priorityReason": "Additional documented staffing RSS tenant. LaBine stale listing held manual; other rows retain source attribution and unknown client identities."
+    },
+    {
+      "sourceId": "discovery-crelate-insynchealthcarerecruiters",
+      "organization": "InSync Healthcare Recruiters",
+      "sourceUrl": "https://jobs.crelate.com/portal/insynchealthcarerecruiters",
+      "sector": "private-services",
+      "platformAdapter": "crelate-rss",
+      "crelateTenant": "insynchealthcarerecruiters",
+      "listingEndpoint": {
+        "method": "GET",
+        "url": "https://jobs.crelate.com/portal/insynchealthcarerecruiters/rss"
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://jobs.crelate.com/portal/insynchealthcarerecruiters/job/{id}",
+        "note": "Matching same-tenant JobPosting detail metadata is fetched to verify source dates and explicit expiration; unavailable or conflicting details are withheld."
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": []
+      },
+      "sourceFile": "founder/research/feed-integration-2026-11-04/discovery/sources.json",
+      "testedAt": "2026-11-04",
+      "policyEvidence": "https://help.crelate.com/en/articles/4120426-integrating-your-career-page-with-your-website",
+      "priorityReason": "Additional documented staffing RSS tenant. LaBine stale listing held manual; other rows retain source attribution and unknown client identities."
+    },
+    {
+      "sourceId": "discovery-crelate-titanplacementgroup",
+      "organization": "Titan Placement Group",
+      "sourceUrl": "https://jobs.crelate.com/portal/titanplacementgroup",
+      "sector": "private-services",
+      "platformAdapter": "crelate-rss",
+      "crelateTenant": "titanplacementgroup",
+      "listingEndpoint": {
+        "method": "GET",
+        "url": "https://jobs.crelate.com/portal/titanplacementgroup/rss"
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://jobs.crelate.com/portal/titanplacementgroup/job/{id}",
+        "note": "Matching same-tenant JobPosting detail metadata is fetched to verify source dates and explicit expiration; unavailable or conflicting details are withheld."
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": []
+      },
+      "sourceFile": "founder/research/feed-integration-2026-11-04/discovery/sources.json",
+      "testedAt": "2026-11-04",
+      "policyEvidence": "https://help.crelate.com/en/articles/4120426-integrating-your-career-page-with-your-website",
+      "priorityReason": "Additional documented staffing RSS tenant. LaBine stale listing held manual; other rows retain source attribution and unknown client identities."
+    },
+    {
+      "sourceId": "workable-global",
+      "organization": "Workable global job board",
+      "sourceUrl": "https://www.workable.com/boards/workable.xml",
+      "priorityReason": "Public external-board XML; bounded regional extraction. Live attempt returned 429; not certified operational.",
+      "automationStatus": "implemented-live-rate-limited",
+      "redistribution": "Preserve original outbound URLs; no blanket CC BY grant inferred",
+      "platformAdapter": "workable-xml-stream",
+      "listingEndpoint": {
+        "url": "https://www.workable.com/boards/workable.xml",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/xml"
+        }
+      },
+      "pagination": {
+        "type": "single-stream",
+        "stop": "valid XML closing source root followed by EOF",
+        "parameters": []
+      },
+      "stableExternalIdField": "referencenumber",
+      "fieldMappings": {
+        "employer": "company",
+        "location": "city/state/country/postalcode, WNY only",
+        "applicationUrl": "url unchanged",
+        "date": "date",
+        "pay": "not extracted"
+      },
+      "sector": "private-services",
+      "testedAt": "2026-11-04",
+      "sourceFile": "founder/research/feed-integration-2026-11-04/workable/sources.json",
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://apply.workable.com/j/{id}",
+        "note": "Collector preserves exact feed URLs; no detail fetch."
+      }
+    },
+    {
+      "sourceId": "index-discovery-lever-bricknetworks",
+      "organization": "BRICK Networks",
+      "sourceUrl": "https://jobs.lever.co/bricknetworks",
+      "sector": "private-services",
+      "platformAdapter": "lever-postings-api",
+      "listingEndpoint": {
+        "url": "https://api.lever.co/v0/postings/bricknetworks",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "mode": "json"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://api.lever.co/v0/postings/bricknetworks/{id}"
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "skip",
+          "limit"
+        ],
+        "stop": "short page; configured maxPages/cap marks truncation"
+      },
+      "stableExternalIdField": "id",
+      "leverLocations": [
+        "Buffalo, NY"
+      ],
+      "testedAt": "2026-11-04",
+      "testResult": "2 current source-list IDs on first observation and complete existing collector recheck",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/verified-lever.json",
+      "policyEvidenceUrl": "https://github.com/lever/postings-api",
+      "policyReview": "Lever describes published postings as scrapable by third parties. No blanket content-relicensing grant. Discovery via freehire research index does not grant original source rights.",
+      "priorityReason": "Shared index recovered original ATS source, then independently collected with existing Lever adapter. No new adapter. Preserve source employer and job identities.",
+      "fieldMappings": {
+        "title": "text",
+        "employer": "constant source organization BRICK Networks",
+        "location": "categories.location",
+        "applicationUrl": "applyUrl / hostedUrl",
+        "pay": "source-stated only"
+      },
+      "identityNote": "Source tenant and posting description checked; no exact current registry match.",
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-lever-windownation",
+      "organization": "Window Nation",
+      "sourceUrl": "https://jobs.lever.co/windownation",
+      "sector": "private-services",
+      "platformAdapter": "lever-postings-api",
+      "listingEndpoint": {
+        "url": "https://api.lever.co/v0/postings/windownation",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "mode": "json"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://api.lever.co/v0/postings/windownation/{id}"
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "skip",
+          "limit"
+        ],
+        "stop": "short page; configured maxPages/cap marks truncation"
+      },
+      "stableExternalIdField": "id",
+      "leverLocations": [
+        "Buffalo, NY"
+      ],
+      "testedAt": "2026-11-04",
+      "testResult": "1 current source-list IDs on first observation and complete existing collector recheck",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/verified-lever.json",
+      "policyEvidenceUrl": "https://github.com/lever/postings-api",
+      "policyReview": "Lever describes published postings as scrapable by third parties. No blanket content-relicensing grant. Discovery via freehire research index does not grant original source rights.",
+      "priorityReason": "Shared index recovered original ATS source, then independently collected with existing Lever adapter. No new adapter. Preserve source employer and job identities.",
+      "fieldMappings": {
+        "title": "text",
+        "employer": "constant source organization Window Nation",
+        "location": "categories.location",
+        "applicationUrl": "applyUrl / hostedUrl",
+        "pay": "source-stated only"
+      },
+      "identityNote": "Source tenant and posting description checked; no exact current registry match.",
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-lever-solidcore",
+      "organization": "solidcore",
+      "sourceUrl": "https://jobs.lever.co/solidcore",
+      "sector": "private-services",
+      "platformAdapter": "lever-postings-api",
+      "listingEndpoint": {
+        "url": "https://api.lever.co/v0/postings/solidcore",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "mode": "json"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://api.lever.co/v0/postings/solidcore/{id}"
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "skip",
+          "limit"
+        ],
+        "stop": "short page; configured maxPages/cap marks truncation"
+      },
+      "stableExternalIdField": "id",
+      "leverLocations": [
+        "Buffalo, New York"
+      ],
+      "testedAt": "2026-11-04",
+      "testResult": "1 current source-list IDs on first observation and complete existing collector recheck",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/verified-lever.json",
+      "policyEvidenceUrl": "https://github.com/lever/postings-api",
+      "policyReview": "Lever describes published postings as scrapable by third parties. No blanket content-relicensing grant. Discovery via freehire research index does not grant original source rights.",
+      "priorityReason": "Shared index recovered original ATS source, then independently collected with existing Lever adapter. No new adapter. Preserve source employer and job identities.",
+      "fieldMappings": {
+        "title": "text",
+        "employer": "constant source organization solidcore",
+        "location": "categories.location",
+        "applicationUrl": "applyUrl / hostedUrl",
+        "pay": "source-stated only"
+      },
+      "identityNote": "Source tenant and posting description checked; no exact current registry match.",
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-lever-sila",
+      "organization": "Sila Services",
+      "sourceUrl": "https://jobs.lever.co/sila",
+      "sector": "private-services",
+      "platformAdapter": "lever-postings-api",
+      "listingEndpoint": {
+        "url": "https://api.lever.co/v0/postings/sila",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "mode": "json"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://api.lever.co/v0/postings/sila/{id}"
+      },
+      "pagination": {
+        "type": "offset-limit",
+        "parameters": [
+          "skip",
+          "limit"
+        ],
+        "stop": "short page; configured maxPages/cap marks truncation"
+      },
+      "stableExternalIdField": "id",
+      "leverLocations": [
+        "Buffalo, NY"
+      ],
+      "testedAt": "2026-11-04",
+      "testResult": "3 current source-list IDs on first observation and complete existing collector recheck",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/verified-lever.json",
+      "policyEvidenceUrl": "https://github.com/lever/postings-api",
+      "policyReview": "Lever describes published postings as scrapable by third parties. No blanket content-relicensing grant. Discovery via freehire research index does not grant original source rights.",
+      "priorityReason": "Shared index recovered original ATS source, then independently collected with existing Lever adapter. No new adapter. Preserve source employer and job identities.",
+      "fieldMappings": {
+        "title": "text",
+        "employer": "constant source organization Sila Services",
+        "location": "categories.location",
+        "applicationUrl": "applyUrl / hostedUrl",
+        "pay": "source-stated only"
+      },
+      "identityNote": "All three current Buffalo Sila postings explicitly name T-Mark in department and descriptions; parent must review umbrella source employer attribution before activation.",
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-greenhouse-whitestoneassociatesinc",
+      "organization": "Whitestone Associates, Inc.",
+      "sourceUrl": "https://job-boards.greenhouse.io/whitestoneassociatesinc",
+      "sector": "private-services",
+      "platformAdapter": "greenhouse-board-api",
+      "listingEndpoint": {
+        "url": "https://boards-api.greenhouse.io/v1/boards/whitestoneassociatesinc/jobs",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://boards-api.greenhouse.io/v1/boards/whitestoneassociatesinc/jobs/{id}?content=true"
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": [],
+        "stop": "all jobs with meta.total"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "4 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/additional-results.json",
+      "policyEvidenceUrl": "https://developers.greenhouse.io/job-board.html",
+      "policyReview": "Documented unauthenticated GET job-board API. Original source currently publishes these records. No general content-relicensing grant; parent owns display-policy review.",
+      "priorityReason": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "fieldMappings": {
+        "title": "title",
+        "employer": "constant source organization",
+        "location": "location.name",
+        "applicationUrl": "absolute_url",
+        "pay": "source-stated only"
+      },
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-greenhouse-mgac",
+      "organization": "MGAC",
+      "sourceUrl": "https://job-boards.greenhouse.io/mgac",
+      "sector": "private-services",
+      "platformAdapter": "greenhouse-board-api",
+      "listingEndpoint": {
+        "url": "https://boards-api.greenhouse.io/v1/boards/mgac/jobs",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://boards-api.greenhouse.io/v1/boards/mgac/jobs/{id}?content=true"
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": [],
+        "stop": "all jobs with meta.total"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/additional-results.json",
+      "policyEvidenceUrl": "https://developers.greenhouse.io/job-board.html",
+      "policyReview": "Documented unauthenticated GET job-board API. Original source currently publishes these records. No general content-relicensing grant; parent owns display-policy review.",
+      "priorityReason": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "fieldMappings": {
+        "title": "title",
+        "employer": "constant source organization",
+        "location": "location.name",
+        "applicationUrl": "absolute_url",
+        "pay": "source-stated only"
+      },
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-greenhouse-high-volume",
+      "organization": "DoorDash High Volume",
+      "sourceUrl": "https://job-boards.greenhouse.io/high-volume",
+      "sector": "private-services",
+      "platformAdapter": "greenhouse-board-api",
+      "listingEndpoint": {
+        "url": "https://boards-api.greenhouse.io/v1/boards/high-volume/jobs",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://boards-api.greenhouse.io/v1/boards/high-volume/jobs/{id}?content=true"
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": [],
+        "stop": "all jobs with meta.total"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "2 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/additional-results.json",
+      "policyEvidenceUrl": "https://developers.greenhouse.io/job-board.html",
+      "policyReview": "Documented unauthenticated GET job-board API. Original source currently publishes these records. No general content-relicensing grant; parent owns display-policy review.",
+      "priorityReason": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "fieldMappings": {
+        "title": "title",
+        "employer": "constant source organization",
+        "location": "location.name",
+        "applicationUrl": "absolute_url",
+        "pay": "source-stated only"
+      },
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-greenhouse-perscholashires",
+      "organization": "Per Scholas",
+      "sourceUrl": "https://job-boards.greenhouse.io/perscholashires",
+      "sector": "private-services",
+      "platformAdapter": "greenhouse-board-api",
+      "listingEndpoint": {
+        "url": "https://boards-api.greenhouse.io/v1/boards/perscholashires/jobs",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://boards-api.greenhouse.io/v1/boards/perscholashires/jobs/{id}?content=true"
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": [],
+        "stop": "all jobs with meta.total"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/additional-results.json",
+      "policyEvidenceUrl": "https://developers.greenhouse.io/job-board.html",
+      "policyReview": "Documented unauthenticated GET job-board API. Original source currently publishes these records. No general content-relicensing grant; parent owns display-policy review.",
+      "priorityReason": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "fieldMappings": {
+        "title": "title",
+        "employer": "constant source organization",
+        "location": "location.name",
+        "applicationUrl": "absolute_url",
+        "pay": "source-stated only"
+      },
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-greenhouse-northbuffalo",
+      "organization": "North Buffalo Animal Hospital",
+      "sourceUrl": "https://boards.greenhouse.io/northbuffalo",
+      "sector": "private-services",
+      "platformAdapter": "greenhouse-board-api",
+      "listingEndpoint": {
+        "url": "https://boards-api.greenhouse.io/v1/boards/northbuffalo/jobs",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://boards-api.greenhouse.io/v1/boards/northbuffalo/jobs/{id}?content=true"
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": [],
+        "stop": "all jobs with meta.total"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/additional-results.json",
+      "policyEvidenceUrl": "https://developers.greenhouse.io/job-board.html",
+      "policyReview": "Documented unauthenticated GET job-board API. Original source currently publishes these records. No general content-relicensing grant; parent owns display-policy review.",
+      "priorityReason": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "fieldMappings": {
+        "title": "title",
+        "employer": "constant source organization",
+        "location": "location.name",
+        "applicationUrl": "absolute_url",
+        "pay": "source-stated only"
+      },
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-greenhouse-kalcon",
+      "organization": "KALCON",
+      "sourceUrl": "https://job-boards.greenhouse.io/kalcon",
+      "sector": "private-services",
+      "platformAdapter": "greenhouse-board-api",
+      "listingEndpoint": {
+        "url": "https://boards-api.greenhouse.io/v1/boards/kalcon/jobs",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://boards-api.greenhouse.io/v1/boards/kalcon/jobs/{id}?content=true"
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": [],
+        "stop": "all jobs with meta.total"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "2 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/additional-results.json",
+      "policyEvidenceUrl": "https://developers.greenhouse.io/job-board.html",
+      "policyReview": "Documented unauthenticated GET job-board API. Original source currently publishes these records. No general content-relicensing grant; parent owns display-policy review.",
+      "priorityReason": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "fieldMappings": {
+        "title": "title",
+        "employer": "constant source organization",
+        "location": "location.name",
+        "applicationUrl": "absolute_url",
+        "pay": "source-stated only"
+      },
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-greenhouse-morganmorganjobsapplynow",
+      "organization": "Morgan & Morgan, P.A.",
+      "sourceUrl": "https://job-boards.greenhouse.io/morganmorganjobsapplynow",
+      "sector": "private-services",
+      "platformAdapter": "greenhouse-board-api",
+      "listingEndpoint": {
+        "url": "https://boards-api.greenhouse.io/v1/boards/morganmorganjobsapplynow/jobs",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://boards-api.greenhouse.io/v1/boards/morganmorganjobsapplynow/jobs/{id}?content=true"
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": [],
+        "stop": "all jobs with meta.total"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "2 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/additional-results.json",
+      "policyEvidenceUrl": "https://developers.greenhouse.io/job-board.html",
+      "policyReview": "Documented unauthenticated GET job-board API. Original source currently publishes these records. No general content-relicensing grant; parent owns display-policy review.",
+      "priorityReason": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "fieldMappings": {
+        "title": "title",
+        "employer": "constant source organization",
+        "location": "location.name",
+        "applicationUrl": "absolute_url",
+        "pay": "source-stated only"
+      },
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-greenhouse-jencapinc",
+      "organization": "Jencap",
+      "sourceUrl": "https://job-boards.greenhouse.io/jencapinc",
+      "sector": "private-services",
+      "platformAdapter": "greenhouse-board-api",
+      "listingEndpoint": {
+        "url": "https://boards-api.greenhouse.io/v1/boards/jencapinc/jobs",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://boards-api.greenhouse.io/v1/boards/jencapinc/jobs/{id}?content=true"
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": [],
+        "stop": "all jobs with meta.total"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/additional-results.json",
+      "policyEvidenceUrl": "https://developers.greenhouse.io/job-board.html",
+      "policyReview": "Documented unauthenticated GET job-board API. Original source currently publishes these records. No general content-relicensing grant; parent owns display-policy review.",
+      "priorityReason": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "fieldMappings": {
+        "title": "title",
+        "employer": "constant source organization",
+        "location": "location.name",
+        "applicationUrl": "absolute_url",
+        "pay": "source-stated only"
+      },
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-greenhouse-westsidepetclinic",
+      "organization": "West Side Pet Clinic",
+      "sourceUrl": "https://boards.greenhouse.io/westsidepetclinic",
+      "sector": "private-services",
+      "platformAdapter": "greenhouse-board-api",
+      "listingEndpoint": {
+        "url": "https://boards-api.greenhouse.io/v1/boards/westsidepetclinic/jobs",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://boards-api.greenhouse.io/v1/boards/westsidepetclinic/jobs/{id}?content=true"
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": [],
+        "stop": "all jobs with meta.total"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/additional-results.json",
+      "policyEvidenceUrl": "https://developers.greenhouse.io/job-board.html",
+      "policyReview": "Documented unauthenticated GET job-board API. Original source currently publishes these records. No general content-relicensing grant; parent owns display-policy review.",
+      "priorityReason": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "fieldMappings": {
+        "title": "title",
+        "employer": "constant source organization",
+        "location": "location.name",
+        "applicationUrl": "absolute_url",
+        "pay": "source-stated only"
+      },
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-greenhouse-kestramedicaltechnologiesinc",
+      "organization": "Kestra Medical Technologies Inc.",
+      "sourceUrl": "https://job-boards.greenhouse.io/kestramedicaltechnologiesinc",
+      "sector": "private-services",
+      "platformAdapter": "greenhouse-board-api",
+      "listingEndpoint": {
+        "url": "https://boards-api.greenhouse.io/v1/boards/kestramedicaltechnologiesinc/jobs",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://boards-api.greenhouse.io/v1/boards/kestramedicaltechnologiesinc/jobs/{id}?content=true"
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": [],
+        "stop": "all jobs with meta.total"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/additional-results.json",
+      "policyEvidenceUrl": "https://developers.greenhouse.io/job-board.html",
+      "policyReview": "Documented unauthenticated GET job-board API. Original source currently publishes these records. No general content-relicensing grant; parent owns display-policy review.",
+      "priorityReason": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "fieldMappings": {
+        "title": "title",
+        "employer": "constant source organization",
+        "location": "location.name",
+        "applicationUrl": "absolute_url",
+        "pay": "source-stated only"
+      },
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "index-discovery-greenhouse-heartflowinc",
+      "organization": "HeartFlow",
+      "sourceUrl": "https://job-boards.greenhouse.io/heartflowinc",
+      "sector": "private-services",
+      "platformAdapter": "greenhouse-board-api",
+      "listingEndpoint": {
+        "url": "https://boards-api.greenhouse.io/v1/boards/heartflowinc/jobs",
+        "method": "GET",
+        "headers": {
+          "Accept": "application/json"
+        },
+        "query": {
+          "content": "true"
+        }
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://boards-api.greenhouse.io/v1/boards/heartflowinc/jobs/{id}?content=true"
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": [],
+        "stop": "all jobs with meta.total"
+      },
+      "stableExternalIdField": "id",
+      "testedAt": "2026-11-04",
+      "testResult": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/search-hosting/additional-results.json",
+      "policyEvidenceUrl": "https://developers.greenhouse.io/job-board.html",
+      "policyReview": "Documented unauthenticated GET job-board API. Original source currently publishes these records. No general content-relicensing grant; parent owns display-policy review.",
+      "priorityReason": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "fieldMappings": {
+        "title": "title",
+        "employer": "constant source organization",
+        "location": "location.name",
+        "applicationUrl": "absolute_url",
+        "pay": "source-stated only"
+      },
+      "publicationHold": "Current source-listed IDs verified; staged pending source identity/scope review and public display/export terms. No automatic admission or production publication certified."
+    },
+    {
+      "sourceId": "haley-discovery-key-resource-group-jobs-krgstaffing-com",
+      "organization": "Key Resource Group",
+      "sourceUrl": "https://jobs.krgstaffing.com/",
+      "sector": "private-services",
+      "platformAdapter": "haley-rss",
+      "listingEndpoint": {
+        "method": "GET",
+        "url": "https://jobs.krgstaffing.com/rss/rss.smpl?ff=1"
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://jobs.krgstaffing.com/{job}"
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": []
+      },
+      "testedAt": "2026-11-04",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/staffing-networks/findings.md",
+      "policyEvidence": [
+        "https://helpme.haleymarketing.com/hc/en-us/articles/206806046-General-Settings",
+        "https://helpme.haleymarketing.com/hc/en-us/articles/209005686-Can-I-customize-my-Career-Portal-s-XML-feed-or-RSS-feed-to-include-a-custom-referral-token-Can-I-create-a-custom-URL-to-provide-to-a-third-party-that-sets-a-specific-referral-source-for-a-job"
+      ],
+      "priorityReason": "Shared career distribution layer across underlying ATS platforms. Manual until publication composition and full ongoing expiry verification are reviewed.",
+      "publicationHold": "Tenant RSS distribution documented; full-content onward CC BY/API/MCP relicensing not granted; parent policy composition review needed."
+    },
+    {
+      "sourceId": "haley-discovery-lighthouse-technology-services-jobs-lhtservices-com",
+      "organization": "Lighthouse Technology Services",
+      "sourceUrl": "https://jobs.lhtservices.com/",
+      "sector": "private-services",
+      "platformAdapter": "haley-rss",
+      "listingEndpoint": {
+        "method": "GET",
+        "url": "https://jobs.lhtservices.com/rss/rss.smpl?ff=1"
+      },
+      "detailEndpoint": {
+        "method": "GET",
+        "urlTemplate": "https://jobs.lhtservices.com/{job}"
+      },
+      "pagination": {
+        "type": "single-response",
+        "parameters": []
+      },
+      "testedAt": "2026-11-04",
+      "sourceFile": "founder/research/acquisition-leverage-2026-11-04/staffing-networks/findings.md",
+      "policyEvidence": [
+        "https://helpme.haleymarketing.com/hc/en-us/articles/206806046-General-Settings"
+      ],
+      "priorityReason": "Shared career distribution layer across underlying ATS platforms. Manual until publication composition and full ongoing expiry verification are reviewed.",
+      "publicationHold": "Same tenant RSS/CC BY composition distinction; source recruiters retained, anonymous clients not inferred."
     }
   ],
   "excludedFromP0": [

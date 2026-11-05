@@ -2649,6 +2649,598 @@
       ],
       "automationReadiness": "automatic",
       "priority": "P1"
+    },
+    {
+      "sourceId": "advance-auto-parts-advanceauto-wd5-myworkdayjobs-com-advanceexternalcareers",
+      "organization": "Advance Auto Parts",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "family-dollar-familydollar-wd503-myworkdayjobs-com-familydollarus",
+      "organization": "Family Dollar",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "dollar-tree-dollartree-wd5-myworkdayjobs-com-dollartreeus",
+      "organization": "Dollar Tree",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "cvs-health-cvshealth-wd1-myworkdayjobs-com-cvs-health-careers",
+      "organization": "CVS Health",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "at-t-att-wd1-myworkdayjobs-com-attgeneral",
+      "organization": "AT&T",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "gti-fabrication-jobs-lever-co-gtifabrication",
+      "organization": "GTI Fabrication",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "andersen-corporation-jobs-lever-co-andersencorp",
+      "organization": "Andersen Corporation",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "manufacturing"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "boxlunch-hot-topic-jobs-lever-co-boxlunch",
+      "organization": "BoxLunch & Hot Topic",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "insomnia-cookies-jobs-lever-co-insomniacookies",
+      "organization": "Insomnia Cookies",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "retail-hospitality-food"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "vohra-physicians-jobs-lever-co-vohra",
+      "organization": "Vohra Physicians",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "healthcare"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "staffbuffalo-staffbuffalo-com-jobs",
+      "organization": "StaffBuffalo",
+      "sourceTier": "staffing-agency",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "top-candidate-search-group-jobs-crelate-com-portal-topcandidatesearchgroup",
+      "organization": "Top Candidate Search Group",
+      "sourceTier": "staffing-agency",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "confidence-management-solutions-confidencems-pinpointhq-com",
+      "organization": "Confidence Management Solutions",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "glory-gloryglobal-pinpointhq-com",
+      "organization": "GLORY",
+      "sourceTier": "canonical-employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "northbound-search-jobs-crelate-com-portal-northboundsearch",
+      "organization": "Northbound Search",
+      "sourceTier": "staffing-agency",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "labine-and-associates-jobs-crelate-com-portal-labineassociates",
+      "organization": "LaBine and Associates",
+      "sourceTier": "staffing-agency",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "fallstaff-search-jobs-crelate-com-portal-hilaryfallstaffsearchcom",
+      "organization": "Fallstaff Search",
+      "sourceTier": "staffing-agency",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "insync-healthcare-recruiters-jobs-crelate-com-portal-insynchealthcarerecruiters",
+      "organization": "InSync Healthcare Recruiters",
+      "sourceTier": "staffing-agency",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "titan-placement-group-jobs-crelate-com-portal-titanplacementgroup",
+      "organization": "Titan Placement Group",
+      "sourceTier": "staffing-agency",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "automatic",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "workable-global-job-board-www-workable-com-boards-workable-xml",
+      "organization": "Workable global job board",
+      "sourceTier": "local-board",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "brick-networks-jobs-lever-co-bricknetworks",
+      "organization": "BRICK Networks",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "window-nation-jobs-lever-co-windownation",
+      "organization": "Window Nation",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "solidcore-jobs-lever-co-solidcore",
+      "organization": "solidcore",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "sila-services-jobs-lever-co-sila",
+      "organization": "Sila Services",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "whitestone-associates-inc-job-boards-greenhouse-io-whitestoneassociatesinc",
+      "organization": "Whitestone Associates, Inc.",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "mgac-job-boards-greenhouse-io-mgac",
+      "organization": "MGAC",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "doordash-high-volume-job-boards-greenhouse-io-high-volume",
+      "organization": "DoorDash High Volume",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "per-scholas-job-boards-greenhouse-io-perscholashires",
+      "organization": "Per Scholas",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "north-buffalo-animal-hospital-boards-greenhouse-io-northbuffalo",
+      "organization": "North Buffalo Animal Hospital",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "kalcon-job-boards-greenhouse-io-kalcon",
+      "organization": "KALCON",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "morgan-morgan-p-a-job-boards-greenhouse-io-morganmorganjobsapplynow",
+      "organization": "Morgan & Morgan, P.A.",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "jencap-job-boards-greenhouse-io-jencapinc",
+      "organization": "Jencap",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "west-side-pet-clinic-boards-greenhouse-io-westsidepetclinic",
+      "organization": "West Side Pet Clinic",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "kestra-medical-technologies-inc-job-boards-greenhouse-io-kestramedicaltechnologiesinc",
+      "organization": "Kestra Medical Technologies Inc.",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "heartflow-job-boards-greenhouse-io-heartflowinc",
+      "organization": "HeartFlow",
+      "sourceTier": "employer",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "key-resource-group-jobs-krgstaffing-com",
+      "organization": "Key Resource Group",
+      "sourceTier": "staffing-agency",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
+    },
+    {
+      "sourceId": "lighthouse-technology-services-jobs-lhtservices-com",
+      "organization": "Lighthouse Technology Services",
+      "sourceTier": "staffing-agency",
+      "sectors": [
+        "unknown"
+      ],
+      "defaultOpportunityKinds": [
+        "job"
+      ],
+      "geographyScope": [
+        "Western New York"
+      ],
+      "automationReadiness": "manual",
+      "priority": "P1"
     }
   ],
   "coverage": {

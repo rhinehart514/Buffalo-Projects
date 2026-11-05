@@ -1,7 +1,9 @@
 import type { RuntimeCollectorConfig } from "./collectorConfigs";
 import {
+  collectCrelateJobsResult,
   collectFindlyJobsResult,
   collectGreenhouseJobsResult,
+  collectHaleyJobsResult,
   collectIcimsCareerSiteJobsResult,
   collectIcimsPortalJobsResult,
   collectInforLandmarkJobsResult,
@@ -9,6 +11,8 @@ import {
   collectLeverJobsResult,
   collectPaylocityJobsResult,
   collectPeopleAdminAtomJobsResult,
+  collectPinpointJobsResult,
+  collectWorkableJobsResult,
   collectRecruitFrontJobsResult,
   collectStateJobsNyJobsResult,
   collectSuccessFactorsRssJobsResult,
@@ -18,6 +22,7 @@ import {
   type CollectorFetchOptions,
   type CollectorResult,
 } from "./collectors";
+import { isWnyLocationText } from "./geography";
 
 const DEFAULT_ACQUISITION_OPTIONS: CollectorFetchOptions = {
   timeoutMs: 45_000,
@@ -30,10 +35,18 @@ const DEFAULT_ACQUISITION_OPTIONS: CollectorFetchOptions = {
  */
 export async function collectConfiguredSource(
   config: RuntimeCollectorConfig,
-  options: CollectorFetchOptions = DEFAULT_ACQUISITION_OPTIONS,
+  options: CollectorFetchOptions = {},
 ): Promise<CollectorResult> {
   const rateLimit = { waits: 0, waitMs: 0 };
-  const result = await collectWithAdapter(config, { ...options, rateLimit });
+  const defaults =
+    config.adapter === "workable-xml-stream"
+      ? { timeoutMs: 120_000, maxResponseBytes: 1_500_000_000 }
+      : DEFAULT_ACQUISITION_OPTIONS;
+  const result = await collectWithAdapter(config, {
+    ...defaults,
+    ...options,
+    rateLimit,
+  });
   result.evidence = {
     ...result.evidence,
     rateLimitWaits: rateLimit.waits,
@@ -47,6 +60,25 @@ async function collectWithAdapter(
   options: CollectorFetchOptions,
 ): Promise<CollectorResult> {
   switch (config.adapter) {
+    case "haley-rss":
+      return await collectHaleyJobsResult(config, options);
+    case "pinpoint-postings-json":
+      return await collectPinpointJobsResult(
+        {
+          ...config,
+          listingInScope: (location) =>
+            Boolean(
+              location &&
+              /,\s*(?:NY|New York)\b/i.test(location) &&
+              isWnyLocationText(location),
+            ),
+        },
+        options,
+      );
+    case "workable-xml-stream":
+      return await collectWorkableJobsResult(config, options);
+    case "crelate-rss":
+      return await collectCrelateJobsResult(config, options);
     case "workday-cxs":
       return await collectWorkdayJobsResult(config, options);
     case "greenhouse-board-api":

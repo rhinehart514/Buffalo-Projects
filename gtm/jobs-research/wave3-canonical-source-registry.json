@@ -5011,6 +5011,820 @@
         "Gateway-Longview, Inc.",
         "New Directions Youth & Family Services"
       ]
+    },
+    {
+      "id": "advance-auto-parts-advanceauto-wd5-myworkdayjobs-com-advanceexternalcareers",
+      "organization": "Advance Auto Parts",
+      "sourceUrl": "https://advanceauto.wd5.myworkdayjobs.com/AdvanceExternalCareers",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Workday (behind Phenom jobs.advanceautoparts.com)",
+      "activeListingCount": 126,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-03",
+      "automationApproach": "Hourly store roles (parts pros, drivers, managers) at ~31 WNY Advance Auto Parts stores. The jobs.advanceautoparts.com Phenom site fronts this Workday board; store street-address facets make the read complete and small.",
+      "robotsTermsUncertainty": "advanceauto.wd5.myworkdayjobs.com/robots.txt: Allow /AdvanceExternalCareers/, Disallow /refreshFacet/ only; /wday/cxs/ path not disallowed.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "family-dollar-familydollar-wd503-myworkdayjobs-com-familydollarus",
+      "organization": "Family Dollar",
+      "sourceUrl": "https://familydollar.wd503.myworkdayjobs.com/familydollarus",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Workday (behind Phenom careers.familydollar.com)",
+      "activeListingCount": 66,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-03",
+      "automationApproach": "Hourly store roles at Family Dollar stores across 20 WNY towns. careers.familydollar.com (Phenom) fronts this Workday board; town facets (NY-Buffalo etc.) keep the read to WNY.",
+      "robotsTermsUncertainty": "familydollar.wd503.myworkdayjobs.com/robots.txt: Allow /familydollarus/, Disallow /refreshFacet/ only.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "dollar-tree-dollartree-wd5-myworkdayjobs-com-dollartreeus",
+      "organization": "Dollar Tree",
+      "sourceUrl": "https://dollartree.wd5.myworkdayjobs.com/dollartreeus",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Workday (behind Phenom careers.dollartree.com)",
+      "activeListingCount": 64,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-03",
+      "automationApproach": "Hourly store roles at Dollar Tree stores across 31 WNY towns. careers.dollartree.com (Phenom) fronts this Workday board; town facets keep the read to WNY.",
+      "robotsTermsUncertainty": "dollartree.wd5.myworkdayjobs.com/robots.txt: Allow /dollartreeus/, Disallow /refreshFacet/ only.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "cvs-health-cvshealth-wd1-myworkdayjobs-com-cvs-health-careers",
+      "organization": "CVS Health",
+      "sourceUrl": "https://cvshealth.wd1.myworkdayjobs.com/CVS_Health_Careers",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "healthcare"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Workday (behind Phenom jobs.cvshealth.com)",
+      "activeListingCount": 29,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-03",
+      "automationApproach": "Pharmacy technician, pharmacist and store roles at WNY CVS stores plus Amherst office roles. jobs.cvshealth.com (Phenom) fronts this Workday board; \"NY - <town>\" facets keep the read to WNY. Work-at-home and field facets are excluded.",
+      "robotsTermsUncertainty": "cvshealth.wd1.myworkdayjobs.com/robots.txt: Allow /CVS_Health_Careers/, Disallow /refreshFacet/ only.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "at-t-att-wd1-myworkdayjobs-com-attgeneral",
+      "organization": "AT&T",
+      "sourceUrl": "https://att.wd1.myworkdayjobs.com/ATTGeneral",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Workday (behind TalentBrew www.att.jobs)",
+      "activeListingCount": 4,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-03",
+      "automationApproach": "Retail sales roles at the AT&T stores in Cheektowaga (Walden Galleria), Amherst (Transit Rd) and Orchard Park. Small but config-only.",
+      "robotsTermsUncertainty": "att.wd1.myworkdayjobs.com/robots.txt: Allow /ATTGeneral/; disallows only special-invite sites and /refreshFacet/.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "gti-fabrication-jobs-lever-co-gtifabrication",
+      "organization": "GTI Fabrication",
+      "sourceUrl": "https://jobs.lever.co/gtifabrication",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "trades-manufacturing"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Lever",
+      "activeListingCount": 35,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Job-first discovery; documented public collection; exact source location facets bound collection. Recheck scopes as new locations are discovered.",
+      "robotsTermsUncertainty": "35 WNY source-list postings observed November 4; runtime scoped validation pending.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "andersen-corporation-jobs-lever-co-andersencorp",
+      "organization": "Andersen Corporation",
+      "sourceUrl": "https://jobs.lever.co/andersencorp",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "trades-manufacturing"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Lever",
+      "activeListingCount": 2,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Job-first discovery; documented public collection; exact source location facets bound collection. Recheck scopes as new locations are discovered.",
+      "robotsTermsUncertainty": "2 WNY source-list postings observed November 4; runtime scoped validation pending.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "boxlunch-hot-topic-jobs-lever-co-boxlunch",
+      "organization": "BoxLunch & Hot Topic",
+      "sourceUrl": "https://jobs.lever.co/boxlunch",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Lever",
+      "activeListingCount": 12,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Job-first discovery; documented public collection; exact source location facets bound collection. Recheck scopes as new locations are discovered.",
+      "robotsTermsUncertainty": "12 WNY source-list postings observed November 4; runtime scoped validation pending.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "insomnia-cookies-jobs-lever-co-insomniacookies",
+      "organization": "Insomnia Cookies",
+      "sourceUrl": "https://jobs.lever.co/insomniacookies",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Lever",
+      "activeListingCount": 2,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Job-first discovery; documented public collection; exact source location facets bound collection. Recheck scopes as new locations are discovered.",
+      "robotsTermsUncertainty": "2 WNY source-list postings observed November 4; runtime scoped validation pending.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "vohra-physicians-jobs-lever-co-vohra",
+      "organization": "Vohra Physicians",
+      "sourceUrl": "https://jobs.lever.co/vohra",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "healthcare"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Lever",
+      "activeListingCount": 26,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Job-first discovery; documented public collection; exact source location facets bound collection. Recheck scopes as new locations are discovered.",
+      "robotsTermsUncertainty": "26 WNY source-list postings observed November 4; runtime scoped validation pending.",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "staffbuffalo-staffbuffalo-com-jobs",
+      "organization": "StaffBuffalo",
+      "sourceUrl": "https://staffbuffalo.com/jobs",
+      "sourceType": "staffing-agency",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Crelate RSS",
+      "activeListingCount": 42,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Documented public staffing RSS; preserve agency attribution and uncertain locality; canonical application links.",
+      "robotsTermsUncertainty": "complete",
+      "sourceTier": "staffing-agency",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "top-candidate-search-group-jobs-crelate-com-portal-topcandidatesearchgroup",
+      "organization": "Top Candidate Search Group",
+      "sourceUrl": "https://jobs.crelate.com/portal/TopCandidateSearchGroup",
+      "sourceType": "staffing-agency",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Crelate RSS",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Documented public staffing RSS; preserve agency attribution and uncertain locality; canonical application links.",
+      "robotsTermsUncertainty": "complete",
+      "sourceTier": "staffing-agency",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "confidence-management-solutions-confidencems-pinpointhq-com",
+      "organization": "Confidence Management Solutions",
+      "sourceUrl": "https://confidencems.pinpointhq.com",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "pinpoint-postings-json",
+      "activeListingCount": null,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Documented external-board public feed; structured WNY location filter; retain posting identity and salary visibility.",
+      "robotsTermsUncertainty": "60 complete global; 1 structured WNY",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "glory-gloryglobal-pinpointhq-com",
+      "organization": "GLORY",
+      "sourceUrl": "https://gloryglobal.pinpointhq.com",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "trades-manufacturing"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "pinpoint-postings-json",
+      "activeListingCount": null,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Documented external-board public feed; structured WNY location filter; retain posting identity and salary visibility.",
+      "robotsTermsUncertainty": "94 complete global; 0 structured WNY; Buffalo title conflicts with Chicago Illinois",
+      "sourceTier": "canonical-employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "northbound-search-jobs-crelate-com-portal-northboundsearch",
+      "organization": "Northbound Search",
+      "sourceUrl": "https://jobs.crelate.com/portal/northboundsearch",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Crelate RSS",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Additional documented staffing RSS tenant. LaBine stale listing held manual; other rows retain source attribution and unknown client identities.",
+      "robotsTermsUncertainty": "",
+      "sourceTier": "staffing-agency",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "labine-and-associates-jobs-crelate-com-portal-labineassociates",
+      "organization": "LaBine and Associates",
+      "sourceUrl": "https://jobs.crelate.com/portal/labineassociates",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Crelate RSS",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Additional documented staffing RSS tenant. LaBine stale listing held manual; other rows retain source attribution and unknown client identities.",
+      "robotsTermsUncertainty": "",
+      "sourceTier": "staffing-agency",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "fallstaff-search-jobs-crelate-com-portal-hilaryfallstaffsearchcom",
+      "organization": "Fallstaff Search",
+      "sourceUrl": "https://jobs.crelate.com/portal/hilaryfallstaffsearchcom",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Crelate RSS",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Additional documented staffing RSS tenant. LaBine stale listing held manual; other rows retain source attribution and unknown client identities.",
+      "robotsTermsUncertainty": "",
+      "sourceTier": "staffing-agency",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "insync-healthcare-recruiters-jobs-crelate-com-portal-insynchealthcarerecruiters",
+      "organization": "InSync Healthcare Recruiters",
+      "sourceUrl": "https://jobs.crelate.com/portal/insynchealthcarerecruiters",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Crelate RSS",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Additional documented staffing RSS tenant. LaBine stale listing held manual; other rows retain source attribution and unknown client identities.",
+      "robotsTermsUncertainty": "",
+      "sourceTier": "staffing-agency",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "titan-placement-group-jobs-crelate-com-portal-titanplacementgroup",
+      "organization": "Titan Placement Group",
+      "sourceUrl": "https://jobs.crelate.com/portal/titanplacementgroup",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Crelate RSS",
+      "activeListingCount": 5,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Additional documented staffing RSS tenant. LaBine stale listing held manual; other rows retain source attribution and unknown client identities.",
+      "robotsTermsUncertainty": "",
+      "sourceTier": "staffing-agency",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "workable-global-job-board-www-workable-com-boards-workable-xml",
+      "organization": "Workable global job board",
+      "sourceUrl": "https://www.workable.com/boards/workable.xml",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "workable",
+      "activeListingCount": null,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Public external-board XML; bounded regional extraction. Live attempt returned 429; not certified operational.",
+      "robotsTermsUncertainty": "",
+      "sourceTier": "local-board",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "brick-networks-jobs-lever-co-bricknetworks",
+      "organization": "BRICK Networks",
+      "sourceUrl": "https://jobs.lever.co/bricknetworks",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Lever",
+      "activeListingCount": 2,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Shared index recovered original ATS source, then independently collected with existing Lever adapter. No new adapter. Preserve source employer and job identities.",
+      "robotsTermsUncertainty": "2 current source-list IDs on first observation and complete existing collector recheck",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "window-nation-jobs-lever-co-windownation",
+      "organization": "Window Nation",
+      "sourceUrl": "https://jobs.lever.co/windownation",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Lever",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Shared index recovered original ATS source, then independently collected with existing Lever adapter. No new adapter. Preserve source employer and job identities.",
+      "robotsTermsUncertainty": "1 current source-list IDs on first observation and complete existing collector recheck",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "solidcore-jobs-lever-co-solidcore",
+      "organization": "solidcore",
+      "sourceUrl": "https://jobs.lever.co/solidcore",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Lever",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Shared index recovered original ATS source, then independently collected with existing Lever adapter. No new adapter. Preserve source employer and job identities.",
+      "robotsTermsUncertainty": "1 current source-list IDs on first observation and complete existing collector recheck",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "sila-services-jobs-lever-co-sila",
+      "organization": "Sila Services",
+      "sourceUrl": "https://jobs.lever.co/sila",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Lever",
+      "activeListingCount": 3,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Shared index recovered original ATS source, then independently collected with existing Lever adapter. No new adapter. Preserve source employer and job identities.",
+      "robotsTermsUncertainty": "3 current source-list IDs on first observation and complete existing collector recheck",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "whitestone-associates-inc-job-boards-greenhouse-io-whitestoneassociatesinc",
+      "organization": "Whitestone Associates, Inc.",
+      "sourceUrl": "https://job-boards.greenhouse.io/whitestoneassociatesinc",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Greenhouse",
+      "activeListingCount": 4,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "robotsTermsUncertainty": "4 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "mgac-job-boards-greenhouse-io-mgac",
+      "organization": "MGAC",
+      "sourceUrl": "https://job-boards.greenhouse.io/mgac",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Greenhouse",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "robotsTermsUncertainty": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "doordash-high-volume-job-boards-greenhouse-io-high-volume",
+      "organization": "DoorDash High Volume",
+      "sourceUrl": "https://job-boards.greenhouse.io/high-volume",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Greenhouse",
+      "activeListingCount": 2,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "robotsTermsUncertainty": "2 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "per-scholas-job-boards-greenhouse-io-perscholashires",
+      "organization": "Per Scholas",
+      "sourceUrl": "https://job-boards.greenhouse.io/perscholashires",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Greenhouse",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "robotsTermsUncertainty": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "north-buffalo-animal-hospital-boards-greenhouse-io-northbuffalo",
+      "organization": "North Buffalo Animal Hospital",
+      "sourceUrl": "https://boards.greenhouse.io/northbuffalo",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Greenhouse",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "robotsTermsUncertainty": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "kalcon-job-boards-greenhouse-io-kalcon",
+      "organization": "KALCON",
+      "sourceUrl": "https://job-boards.greenhouse.io/kalcon",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Greenhouse",
+      "activeListingCount": 2,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "robotsTermsUncertainty": "2 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "morgan-morgan-p-a-job-boards-greenhouse-io-morganmorganjobsapplynow",
+      "organization": "Morgan & Morgan, P.A.",
+      "sourceUrl": "https://job-boards.greenhouse.io/morganmorganjobsapplynow",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Greenhouse",
+      "activeListingCount": 2,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "robotsTermsUncertainty": "2 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "jencap-job-boards-greenhouse-io-jencapinc",
+      "organization": "Jencap",
+      "sourceUrl": "https://job-boards.greenhouse.io/jencapinc",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Greenhouse",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "robotsTermsUncertainty": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "west-side-pet-clinic-boards-greenhouse-io-westsidepetclinic",
+      "organization": "West Side Pet Clinic",
+      "sourceUrl": "https://boards.greenhouse.io/westsidepetclinic",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Greenhouse",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "robotsTermsUncertainty": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "kestra-medical-technologies-inc-job-boards-greenhouse-io-kestramedicaltechnologiesinc",
+      "organization": "Kestra Medical Technologies Inc.",
+      "sourceUrl": "https://job-boards.greenhouse.io/kestramedicaltechnologiesinc",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Greenhouse",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "robotsTermsUncertainty": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "heartflow-job-boards-greenhouse-io-heartflowinc",
+      "organization": "HeartFlow",
+      "sourceUrl": "https://job-boards.greenhouse.io/heartflowinc",
+      "sourceType": "direct-employer",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Greenhouse",
+      "activeListingCount": 1,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Original authoritative tenant recovered from shared research index; existing collector successfully exercised, no new engineering. Preserve alternatives and named clinic identities.",
+      "robotsTermsUncertainty": "1 current nonpool regional postings after sample review; wholeboard collector complete",
+      "sourceTier": "employer",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "key-resource-group-jobs-krgstaffing-com",
+      "organization": "Key Resource Group",
+      "sourceUrl": "https://jobs.krgstaffing.com/",
+      "sourceType": "staffing-agency",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Haley Marketing RSS",
+      "activeListingCount": null,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Shared career distribution layer across underlying ATS platforms. Manual until publication composition and full ongoing expiry verification are reviewed.",
+      "robotsTermsUncertainty": "",
+      "sourceTier": "staffing-agency",
+      "feedRelation": "Standalone canonical feed."
+    },
+    {
+      "id": "lighthouse-technology-services-jobs-lhtservices-com",
+      "organization": "Lighthouse Technology Services",
+      "sourceUrl": "https://jobs.lhtservices.com/",
+      "sourceType": "staffing-agency",
+      "category": [
+        "direct-employer",
+        "private-services"
+      ],
+      "geography": [
+        "Western New York"
+      ],
+      "platform": "Haley Marketing RSS",
+      "activeListingCount": null,
+      "representativeOpenings": [],
+      "imageCandidate": null,
+      "verifiedAt": "2026-11-04",
+      "automationApproach": "Shared career distribution layer across underlying ATS platforms. Manual until publication composition and full ongoing expiry verification are reviewed.",
+      "robotsTermsUncertainty": "",
+      "sourceTier": "staffing-agency",
+      "feedRelation": "Standalone canonical feed."
     }
   ]
 }

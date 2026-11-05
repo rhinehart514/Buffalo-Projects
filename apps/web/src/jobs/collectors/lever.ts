@@ -46,7 +46,15 @@ function leverListUrl(
   skip: number,
   limit: number,
 ): string {
-  return `${leverPostingsEndpoint(config)}?mode=json&limit=${limit}&skip=${skip}`;
+  const query = new URLSearchParams({
+    mode: "json",
+    limit: String(limit),
+    skip: String(skip),
+  });
+  for (const location of config.locationFilters ?? []) {
+    query.append("location", location);
+  }
+  return `${leverPostingsEndpoint(config)}?${query}`;
 }
 
 function leverDetailUrl(config: LeverCollectorConfig, id: string): string {
@@ -166,6 +174,7 @@ export async function collectLeverJobsResult(
   let pagesFetched = 0;
   let httpStatus: number | null = null;
   let skip = 0;
+  let inventoryComplete = false;
 
   for (let page = 0; page < maxPages && jobs.length < maxJobs; page += 1) {
     let payload: unknown;
@@ -200,9 +209,11 @@ export async function collectLeverJobsResult(
         (posting): posting is Record<string, unknown> => posting !== null,
       );
     if (rows.length === 0) {
+      inventoryComplete = true;
       break;
     }
 
+    const remainingCapacity = maxJobs - jobs.length;
     for (const row of rows) {
       if (jobs.length >= maxJobs) {
         break;
@@ -236,7 +247,8 @@ export async function collectLeverJobsResult(
     }
 
     skip += pageSize;
-    if (rows.length < pageSize) {
+    if (rows.length < pageSize && rows.length <= remainingCapacity) {
+      inventoryComplete = true;
       break;
     }
   }
@@ -247,5 +259,6 @@ export async function collectLeverJobsResult(
     httpStatus,
     detailFailures,
     failures,
+    !inventoryComplete,
   );
 }

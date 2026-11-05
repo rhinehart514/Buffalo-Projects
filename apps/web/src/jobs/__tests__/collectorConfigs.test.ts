@@ -28,6 +28,81 @@ function workdayConfig(sourceId: string) {
 }
 
 describe("runtime job collector selection", () => {
+  it("keeps the staged acquisition experiment sources out of unattended refresh", () => {
+    expect(
+      JOB_COLLECTOR_CONFIGS.some((config) => config.adapter === "haley-rss"),
+    ).toBe(false);
+    for (const organization of [
+      "BRICK Networks",
+      "Window Nation",
+      "solidcore",
+      "Sila Services",
+      "Whitestone Associates, Inc.",
+      "Key Resource Group",
+      "Lighthouse Technology Services",
+    ]) {
+      expect(
+        AUTOMATED_COLLECTOR_CONFIGS.some(
+          (config) => config.organization === organization,
+        ),
+      ).toBe(false);
+    }
+  });
+  it("keeps the rate-limited global feed and stale LaBine source out of automatic collection", () => {
+    expect(
+      JOB_COLLECTOR_CONFIGS.some(
+        (config) => config.adapter === "workable-xml-stream",
+      ),
+    ).toBe(false);
+    expect(
+      JOB_COLLECTOR_CONFIGS.some(
+        (config) => config.organization === "LaBine and Associates",
+      ),
+    ).toBe(false);
+  });
+  it("registers current Pinpoint postings endpoints", () => {
+    expect(
+      automatedConfig(
+        "confidence-management-solutions-confidencems-pinpointhq-com",
+      ),
+    ).toMatchObject({
+      adapter: "pinpoint-postings-json",
+      siteUrl: "https://confidencems.pinpointhq.com",
+    });
+    expect(automatedConfig("glory-gloryglobal-pinpointhq-com")).toMatchObject({
+      adapter: "pinpoint-postings-json",
+      siteUrl: "https://gloryglobal.pinpointhq.com",
+    });
+  });
+  it("keeps Crelate feeds attributed to staffing agencies without guessing client sectors", () => {
+    expect(automatedConfig("staffbuffalo-staffbuffalo-com-jobs")).toMatchObject(
+      {
+        adapter: "crelate-rss",
+        tenant: "staffbuffalo",
+        sourceTier: "staffing-agency",
+        sector: "unknown",
+      },
+    );
+    expect(
+      automatedConfig(
+        "top-candidate-search-group-jobs-crelate-com-portal-topcandidatesearchgroup",
+      ),
+    ).toMatchObject({
+      adapter: "crelate-rss",
+      tenant: "TopCandidateSearchGroup",
+      sourceTier: "staffing-agency",
+    });
+  });
+  it("preserves discovered Lever source locations in generated runtime configs", () => {
+    const source = automatedConfig(
+      "gti-fabrication-jobs-lever-co-gtifabrication",
+    );
+    expect(source.adapter).toBe("lever-postings-api");
+    if (source.adapter === "lever-postings-api") {
+      expect(source.locationFilters).toContain("Buffalo, NY");
+      expect(source.companySlug).toBe("gtifabrication");
+    }
+  });
   it("runs only adapters that can prove a complete source inventory", () => {
     expect(
       JOB_COLLECTOR_CONFIGS.some((config) => config.adapter === "jsonld"),
