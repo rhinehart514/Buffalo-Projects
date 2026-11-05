@@ -10,7 +10,7 @@ import {
   verifyLinearSignature,
   type LinearWebhookPayload,
 } from "@/services/linearService";
-import { createManualWorkEntry } from "@/services/workEntryService";
+import { createManualWorkEntry } from "@/projects/workEntries";
 import { logger } from "@/utils/logger";
 
 const linearWebhookBodySchema = z

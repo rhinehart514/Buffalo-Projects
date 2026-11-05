@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { createProjectService } from "@/services/projectService";
+import { createProjectService } from "@/projects/service";
 import { createVouchService } from "@/vouches/vouchService";
-import { createWorkEntryService } from "@/services/workEntryService";
+import { createWorkEntryService } from "@/projects/workEntries";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 describe("injected persistence modules", () => {

@@ -17,7 +17,7 @@ import {
   resolveEditableProject,
   resolveReadableProject,
 } from "@/projects/repository";
-import { updateProject } from "@/services/projectService";
+import { updateProject } from "@/projects/service";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {

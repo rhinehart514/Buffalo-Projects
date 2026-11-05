@@ -11,7 +11,7 @@ import {
   resolveEditableProject,
   resolveReadableProject,
 } from "@/projects/repository";
-import { updateProject, deleteProject } from "@/services/projectService";
+import { updateProject, deleteProject } from "@/projects/service";
 import { logger } from "@/utils/logger";
 import { createSlug } from "@/utils/slugGenerator";
 

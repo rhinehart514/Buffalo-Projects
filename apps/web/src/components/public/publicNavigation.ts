@@ -1,4 +1,4 @@
-import { BUILD_AREA_PATH, isBuildAreaPath } from "@/building/buildArea";
+import { BUILD_AREA_PATH, isBuildAreaPath } from "@/components/public/buildArea";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { JOBS_EDITIONS_PATH } from "@/reports/jobsEditionPaths";
 

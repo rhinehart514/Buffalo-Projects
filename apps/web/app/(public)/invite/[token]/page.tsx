@@ -14,7 +14,7 @@ import {
 import {
   getInviteByToken,
   resolvePendingInviteView,
-} from "@/services/projectInviteService";
+} from "@/projects/invites";
 
 interface PageProps {
   params: Promise<{ token: string }>;

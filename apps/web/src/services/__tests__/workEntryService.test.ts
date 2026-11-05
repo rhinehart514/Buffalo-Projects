@@ -132,7 +132,7 @@ const {
   getAuthorizedProjectWorkEntries,
   updateWorkEntry,
   deleteWorkEntry,
-} = await import("../workEntryService");
+} = await import("@/projects/workEntries");
 import type { Project } from "@/domain/projectContract";
 
 // Wire the standard workEntries/projects collection mock for createManualWorkEntry.

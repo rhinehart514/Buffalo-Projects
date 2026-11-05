@@ -2,7 +2,7 @@ import { claimSchema } from "@buffalo/schema";
 
 import { readBuildBody } from "@/lib/http/body";
 import { buildJson } from "@/lib/http/response";
-import { claimHandoff } from "@/projectImport/handoffStore";
+import { claimHandoff } from "@/agentDelegation/repositoryTasks";
 import { projectImportRequest } from "@/projectImport/http";
 
 export const dynamic = "force-dynamic";

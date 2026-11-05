@@ -10,7 +10,7 @@ const { mockCreate, mockWhere, mockGet, mockLimit } = vi.hoisted(() => ({
   mockLimit: vi.fn(),
 }));
 
-vi.mock("@/services/workEntryService", () => ({
+vi.mock("@/projects/workEntries", () => ({
   createWorkEntryIdempotent: mockCreate,
 }));
 

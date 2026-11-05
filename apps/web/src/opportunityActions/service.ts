@@ -10,6 +10,7 @@ import { createStarterArtifact } from "./artifacts";
 import { getOpportunity, listCatalog } from "./catalog";
 import {
   recordActionSchema,
+  journeySchema,
   startActionSchema,
   type ActionJourney,
   type ActionScoreboard,
@@ -21,24 +22,34 @@ import {
 } from "./contracts";
 import { verifyOpportunity } from "./verification";
 
-import { requireProjectAccess } from "@/building/store";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import type { Project } from "@/domain/projectContract";
 import { fetchPublic } from "@/lib/http/publicFetch";
 import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
+import { requireProjectAccess } from "@/projects/authority";
 import { getProject, getProjects } from "@/projects/repository";
-import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import {
   createProjectIdempotent,
   type CreateProjectInput,
-} from "@/services/projectService";
-import { createWorkEntryIdempotent } from "@/services/workEntryService";
+} from "@/projects/service";
+import { createWorkEntryIdempotent } from "@/projects/workEntries";
+import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 
-interface StoredJourney {
-  journey: ActionJourney;
-  artifact: StarterArtifact;
-  metricsEligible: boolean;
-}
+const scoreboardRecordSchema = z.object({
+  journey: journeySchema,
+  metricsEligible: z.boolean(),
+});
+const storedJourneySchema = scoreboardRecordSchema.extend({
+  artifact: z.object({
+    filename: z.string(),
+    mimeType: z.string(),
+    content: z.string(),
+    sha256: z.string(),
+    generatedAt: z.string(),
+    sourceIds: z.array(z.string()),
+  }),
+});
+type StoredJourney = z.infer<typeof storedJourneySchema>;
 export interface JourneyRepository {
   get(ownerId: string, id: string): Promise<StoredJourney | null>;
   list(ownerId: string): Promise<StoredJourney[]>;
@@ -48,7 +59,7 @@ export interface JourneyRepository {
     id: string,
     event: ActionJourney["events"][number],
   ): Promise<ActionJourney>;
-  scoreboardRecords(): Promise<StoredJourney[]>;
+  scoreboardRecords(): Promise<z.infer<typeof scoreboardRecordSchema>[]>;
   reviewOutcome?(
     owner: string,
     id: string,
@@ -114,7 +125,7 @@ const repository: JourneyRepository = {
     if (!snap.exists) {
       return null;
     }
-    return snap.data() as StoredJourney;
+    return storedJourneySchema.parse(snap.data());
   },
   async list(owner) {
     await active(owner);
@@ -127,7 +138,7 @@ const repository: JourneyRepository = {
     if (result.size > 100) {
       throw new BuildInvalid("Journey limit exceeded");
     }
-    return result.docs.map((doc) => doc.data() as StoredJourney);
+    return result.docs.map((doc) => storedJourneySchema.parse(doc.data()));
   },
   async create(owner, record) {
     return adminDb.runTransaction(async (transaction) => {
@@ -140,7 +151,7 @@ const repository: JourneyRepository = {
       const document = ref(owner, record.journey.id);
       const existing = await transaction.get(document);
       if (existing.exists) {
-        return existing.data() as StoredJourney;
+        return storedJourneySchema.parse(existing.data());
       }
       transaction.create(document, record);
       return record;
@@ -153,7 +164,7 @@ const repository: JourneyRepository = {
       if (!snap.exists) {
         throw new BuildForbidden("Journey unavailable");
       }
-      const record = snap.data() as StoredJourney;
+      const record = storedJourneySchema.parse(snap.data());
       await requireProjectAccess(
         transaction,
         { ownerId: owner, projectId: record.journey.projectId },
@@ -187,7 +198,7 @@ const repository: JourneyRepository = {
       if (!snap.exists) {
         throw new BuildForbidden("Journey unavailable");
       }
-      const stored = snap.data() as StoredJourney;
+      const stored = storedJourneySchema.parse(snap.data());
       await requireProjectAccess(
         transaction,
         { ownerId: owner, projectId: stored.journey.projectId },
@@ -231,7 +242,7 @@ const repository: JourneyRepository = {
     if (result.size > 1000) {
       throw new BuildInvalid("Scoreboard requires a larger aggregation window");
     }
-    return result.docs.map((doc) => doc.data() as StoredJourney);
+    return result.docs.map((doc) => scoreboardRecordSchema.parse(doc.data()));
   },
 };
 async function checkArtifact(url: string) {
@@ -481,7 +492,11 @@ export function createOpportunityActionService(
     await ownProject(ownerId, record.journey.projectId);
     if (input.kind === "progress") {
       const opportunity = deps.getOpportunity(record.journey.opportunityId);
-      if (!opportunity?.steps.some((step) => step.id === input.stepId)) {
+      if (
+        !opportunity ||
+        opportunity.revision !== record.journey.opportunityRevision ||
+        !opportunity.steps.some((step) => step.id === input.stepId)
+      ) {
         throw new BuildInvalid("Unknown work step");
       }
     }

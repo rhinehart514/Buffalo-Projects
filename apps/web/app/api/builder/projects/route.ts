@@ -15,7 +15,7 @@ import { getBuilderProjects } from "@/projects/repository";
 import {
   createProject,
   createProjectIdempotent,
-} from "@/services/projectService";
+} from "@/projects/service";
 import { logger } from "@/utils/logger";
 import { createSlug, withRandomSuffix } from "@/utils/slugGenerator";
 

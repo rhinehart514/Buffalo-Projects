@@ -8,19 +8,19 @@ import { z } from "zod";
 
 import { exhibitRecordSchema, type ExhibitCommand } from "./contracts";
 import { publicExhibit } from "./core";
+import { exhibitSourceFingerprint } from "./sourceEvidence";
 
-import {
-  createOwnedStore,
-  currentPublicProject,
-  projectFingerprint,
-  requireProjectAccess,
-} from "@/building/store";
 import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { askRecordSchema } from "@/projectAsks/contracts";
 import { projectAskId } from "@/projectAsks/service";
+import {
+  currentPublicProject,
+  requireProjectAccess,
+} from "@/projects/authority";
+import { createPublishedStore } from "@/projects/ownedRecords";
 import { adminDb } from "@/services/firebaseAdmin";
 
-const store = createOwnedStore("projectExhibits", exhibitRecordSchema);
+const store = createPublishedStore("projectExhibits", exhibitRecordSchema);
 const sourceEvidenceSchema = z.object({
   title: z.string().min(1).max(200),
   projectId: z.string(),
@@ -157,7 +157,7 @@ export async function executeExhibit(actorId: string, command: ExhibitCommand) {
           );
         }
         if (
-          current.sourceFingerprint !== projectFingerprint(project) ||
+          current.sourceFingerprint !== exhibitSourceFingerprint(project) ||
           JSON.stringify(evidence) !== JSON.stringify(current.evidence)
         ) {
           throw new BuildInvalid(
@@ -181,7 +181,7 @@ export async function executeExhibit(actorId: string, command: ExhibitCommand) {
           command.action === "publish"
             ? ("published" as const)
             : ("draft" as const),
-        sourceFingerprint: projectFingerprint(project),
+        sourceFingerprint: exhibitSourceFingerprint(project),
         approvedAt: command.action === "publish" ? now : null,
       };
     },
@@ -193,7 +193,12 @@ async function resolvePublicExhibit(
 ) {
   if (
     record.publication !== "published" ||
-    !(await currentPublicProject(record.project, record.sourceFingerprint))
+    !(await currentPublicProject(
+      record.project,
+      record.sourceFingerprint,
+      undefined,
+      exhibitSourceFingerprint,
+    ))
   ) {
     return null;
   }

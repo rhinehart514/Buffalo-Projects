@@ -17,17 +17,24 @@ import {
   type RunnerCredential,
   type RunnerKind,
 } from "@buffalo/schema";
-import { projectModelSchema, type ProjectModel } from "@buffalo/schema";
-import type { DocumentData, Firestore } from "firebase-admin/firestore";
+import type {
+  DocumentData,
+  Firestore,
+  Transaction,
+} from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { buildTaskPrompt } from "./core";
 import {
-  buildTaskPrompt,
   DelegationRuleBroken,
   nextStatus,
   taskIsOpen,
-} from "./core";
+  ownerTaskCollection,
+  ownerAgentCollection,
+  projectTaskTarget,
+} from "./lifecycle";
 import { defaultRunners, RunnerFailed, type AgentRunner } from "./runners";
+import { readProjectAgentTasks } from "./taskReads";
 
 import {
   BuildConflict,
@@ -35,13 +42,14 @@ import {
   BuildInvalid,
 } from "@/lib/operationErrors";
 import { decryptField, encryptField } from "@/lib/tokenEncryption";
-import { emptyModel, markMoveTasked } from "@/projectModel/core";
 import {
   builderNames,
   modelDocument,
+  parseProjectModel,
   requireProjectContext,
   requireProjectModelEnabled,
-  updateModelInTransaction,
+  transitionModelTaskInTransaction,
+  type ModelTaskTransition,
 } from "@/projectModel/service";
 import { projectDocument } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -57,6 +65,9 @@ export interface ReviewDraftWriter {
       readonly summary: string | null;
       readonly sourceRef: string;
     },
+    transaction: Transaction,
+    reference: ProjectReference,
+    database: Firestore,
   ): Promise<string>;
 }
 
@@ -70,18 +81,11 @@ export interface DelegationDependencies {
 const projectTitleSchema = z.object({ title: z.string().min(1) });
 
 function connections(database: Firestore, builderId: string) {
-  return database
-    .collection("builders")
-    .doc(builderId)
-    .collection("agentConnections");
+  return ownerAgentCollection(database, builderId, "runner");
 }
 
 function tasks(database: Firestore, reference: ProjectReference) {
-  return projectDocument(
-    reference.ownerId,
-    reference.projectId,
-    database,
-  ).collection("agentTasks");
+  return ownerTaskCollection(database, projectTaskTarget(reference));
 }
 
 function summarize(record: AgentConnectionRecord): AgentConnectionSummary {
@@ -105,20 +109,6 @@ function parseConnection(
 function parseTask(data: DocumentData | undefined): AgentTask | null {
   const parsed = agentTaskSchema.safeParse(data);
   return parsed.success ? parsed.data : null;
-}
-
-function readModel(
-  reference: ProjectReference,
-  data: DocumentData | undefined,
-): ProjectModel {
-  if (!data) {
-    return emptyModel(reference.ownerId, reference.projectId);
-  }
-  const parsed = projectModelSchema.safeParse(data);
-  if (!parsed.success) {
-    throw new BuildInvalid("Stored Project model is unreadable");
-  }
-  return parsed.data;
 }
 
 function rule<T>(operation: () => T): T {
@@ -261,7 +251,7 @@ export function createDelegationService(dependencies: DelegationDependencies) {
           `That agent is not connected to ${request.repo}`,
         );
       }
-      const model = readModel(request.project, modelSnapshot.data());
+      const model = parseProjectModel(request.project, modelSnapshot.data());
       const move = model.moves.find((item) => item.id === request.moveId);
       if (!move || move.status !== "open") {
         throw new BuildInvalid(
@@ -333,9 +323,8 @@ export function createDelegationService(dependencies: DelegationDependencies) {
     status: (task: AgentTask, canEdit: boolean) => AgentTaskStatus,
     patch: Partial<AgentTask>,
     note: string | null,
-    onModel?: (
-      task: AgentTask,
-    ) => ((model: ProjectModel) => ProjectModel) | null,
+    modelTransition?: ModelTaskTransition,
+    returnedDraft?: { artifactUrl: string; summary: string | null },
   ): Promise<AgentTask> {
     return database.runTransaction(async (transaction) => {
       const context = await requireProjectContext(
@@ -354,9 +343,25 @@ export function createDelegationService(dependencies: DelegationDependencies) {
       }
       const nextState = status(current, context.access === "edit");
       const at = dependencies.now().toISOString();
+      const reviewDraftId = returnedDraft
+        ? await drafts.write(
+            current.connectionOwnerId,
+            {
+              projectId: reference.projectId,
+              title: `Agent: ${current.moveText}`.slice(0, 200),
+              artifactUrl: returnedDraft.artifactUrl,
+              summary: returnedDraft.summary,
+              sourceRef: `agent-task:${current.id}`,
+            },
+            transaction,
+            reference,
+            database,
+          )
+        : null;
       const next = agentTaskSchema.parse({
         ...current,
         ...patch,
+        ...(reviewDraftId ? { reviewDraftId } : {}),
         status: nextState,
         revision: current.revision + 1,
         updatedAt: at,
@@ -365,12 +370,12 @@ export function createDelegationService(dependencies: DelegationDependencies) {
           { at, by: actorId, status: nextState, note },
         ].slice(-50),
       });
-      const modelUpdate = onModel?.(next) ?? null;
-      if (modelUpdate) {
-        await updateModelInTransaction(
+      if (modelTransition) {
+        await transitionModelTaskInTransaction(
           transaction,
           reference,
-          modelUpdate,
+          next,
+          modelTransition,
           database,
         );
       }
@@ -410,7 +415,7 @@ export function createDelegationService(dependencies: DelegationDependencies) {
         modelDocument(reference, database).get(),
         builderNames([task.requestedBy], database),
       ]);
-      const model = readModel(reference, modelRead.data());
+      const model = parseProjectModel(reference, modelRead.data());
       const move = model.moves.find((item) => item.id === task.moveId);
       if (!move) {
         throw new BuildInvalid("The next move no longer exists");
@@ -458,14 +463,7 @@ export function createDelegationService(dependencies: DelegationDependencies) {
         () => "failed",
         { summary: message },
         message,
-        () => (model) => ({
-          ...model,
-          moves: model.moves.map((move) =>
-            move.id === task.moveId && move.status === "tasked"
-              ? { ...move, status: "open" }
-              : move,
-          ),
-        }),
+        "open",
       );
       throw new BuildInvalid(message);
     }
@@ -479,13 +477,6 @@ export function createDelegationService(dependencies: DelegationDependencies) {
     summary: string | null,
     expectedRevision: number | null,
   ): Promise<AgentTask> {
-    const draftId = await drafts.write(task.connectionOwnerId, {
-      projectId: reference.projectId,
-      title: `Agent: ${task.moveText}`.slice(0, 200),
-      artifactUrl,
-      summary,
-      sourceRef: `agent-task:${task.id}`,
-    });
     return transition(
       actorId,
       reference,
@@ -495,8 +486,10 @@ export function createDelegationService(dependencies: DelegationDependencies) {
         rule(() =>
           nextStatus(current, "returned", { actorId, canEditProject: canEdit }),
         ),
-      { artifactUrl, summary, reviewDraftId: draftId },
+      { artifactUrl, summary },
       "Result returned",
+      undefined,
+      { artifactUrl, summary },
     );
   }
 
@@ -531,29 +524,7 @@ export function createDelegationService(dependencies: DelegationDependencies) {
         ),
       {},
       decision.note ?? null,
-      (task) => {
-        if (kind === "start") {
-          return (model) => markMoveTasked(model, task.moveId);
-        }
-        if (kind === "accept") {
-          return (model) => ({
-            ...model,
-            moves: model.moves.map((move) =>
-              move.id === task.moveId
-                ? { ...move, status: "done", closedAt: task.updatedAt }
-                : move,
-            ),
-          });
-        }
-        return (model) => ({
-          ...model,
-          moves: model.moves.map((move) =>
-            move.id === task.moveId && move.status === "tasked"
-              ? { ...move, status: "open" }
-              : move,
-          ),
-        });
-      },
+      kind === "start" ? "tasked" : kind === "accept" ? "done" : "open",
     );
     return kind === "start" ? startRun(actorId, reference, updated) : updated;
   }
@@ -614,14 +585,7 @@ export function createDelegationService(dependencies: DelegationDependencies) {
         () => "failed",
         { summary: result.summary },
         "Agent run failed",
-        () => (model) => ({
-          ...model,
-          moves: model.moves.map((move) =>
-            move.id === task.moveId && move.status === "tasked"
-              ? { ...move, status: "open" }
-              : move,
-          ),
-        }),
+        "open",
       );
     }
     return task;
@@ -633,13 +597,7 @@ export function createDelegationService(dependencies: DelegationDependencies) {
   ): Promise<AgentTask[]> {
     return database.runTransaction(async (transaction) => {
       await requireProjectContext(transaction, reference, actorId, database);
-      const snapshot = await transaction.get(
-        tasks(database, reference).orderBy("updatedAt", "desc").limit(50),
-      );
-      return snapshot.docs.flatMap((document) => {
-        const task = parseTask(document.data());
-        return task ? [task] : [];
-      });
+      return readProjectAgentTasks(transaction, reference, database);
     });
   }
 
@@ -652,7 +610,6 @@ export function createDelegationService(dependencies: DelegationDependencies) {
     decideAgentTask,
     syncAgentTask,
     listAgentTasks,
-    taskIsOpen,
   };
 }
 
@@ -663,26 +620,13 @@ let defaultService: DelegationService | null = null;
 /** Lazily wired so importing a route never needs credentials. */
 export async function delegation(): Promise<DelegationService> {
   if (!defaultService) {
-    const { createManualWorkEntry } =
-      await import("@/services/workEntryService");
+    const { writeAgentReviewDraft } = await import("@/projects/workEntries");
     defaultService = createDelegationService({
       database: adminDb,
       runners: defaultRunners(),
       now: () => new Date(),
       drafts: {
-        async write(builderId, draft) {
-          const entry = await createManualWorkEntry(builderId, {
-            projectId: draft.projectId,
-            source: "agent",
-            title: draft.title,
-            visibility: "private",
-            agentDrafted: true,
-            annotation: draft.summary ?? undefined,
-            evidenceLinks: [draft.artifactUrl],
-            sourceRef: draft.sourceRef,
-          });
-          return entry.id;
-        },
+        write: writeAgentReviewDraft,
       },
     });
   }

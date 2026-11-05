@@ -15,7 +15,7 @@ import {
   getAuthorizedProjectWorkEntries,
   WorkEntryAccessError,
   createManualWorkEntry,
-} from "@/services/workEntryService";
+} from "@/projects/workEntries";
 import { logger } from "@/utils/logger";
 
 function parseLimit(value: string | null): number {

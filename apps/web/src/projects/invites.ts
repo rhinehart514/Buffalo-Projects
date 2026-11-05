@@ -22,7 +22,11 @@ import {
   projectInviteSchema,
   projectInviteKindSchema,
 } from "@/domain/projectContract";
-import type { Project, ProjectInvite, ProjectInviteKind } from "@/domain/projectContract";
+import type {
+  Project,
+  ProjectInvite,
+  ProjectInviteKind,
+} from "@/domain/projectContract";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import {
   PersistedRecordError,
@@ -71,7 +75,14 @@ function toInvite(doc: DocumentSnapshot): ProjectInvite | null {
         "respondedAt",
       );
     }
-  } catch {
+  } catch (error) {
+    if (!(error instanceof PersistedRecordError)) {
+      throw error;
+    }
+    console.error("[projects] malformed persisted invitation", {
+      inviteId: doc.id,
+      field: error.field,
+    });
     return null;
   }
 

@@ -6,7 +6,8 @@ import { cycleRecordSchema, type CycleCommand } from "./contracts";
 import { cycleProgress, transitionCycle } from "./core";
 
 import { calendarDay } from "@/building/calendar";
-import { createOwnedStore, requireProjectAccess } from "@/building/store";
+import { createOwnedStore } from "@/projects/ownedRecords";
+import { requireProjectAccess } from "@/projects/authority";
 import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
 

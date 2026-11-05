@@ -3,6 +3,7 @@ import { z } from "zod";
 import { cycleRecordSchema } from "@/buildCycles/contracts";
 import { exhibitRecordSchema } from "@/exhibits/contracts";
 import { askRecordSchema } from "@/projectAsks/contracts";
+import { responseViewSchema } from "@/projectAsks/responseProjection";
 import { productionRecordSchema } from "@/weeklyProduction/contracts";
 
 export const workspaceProjectSchema = z.object({
@@ -14,19 +15,6 @@ export const workspaceProjectSchema = z.object({
   description: z.string().nullish(),
 });
 export type WorkspaceProject = z.infer<typeof workspaceProjectSchema>;
-
-export const responseViewSchema = z.object({
-  id: z.string(),
-  revision: z.number().int(),
-  askId: z.string(),
-  askRevision: z.number().int(),
-  senderName: z.string(),
-  message: z.string(),
-  recipientReply: z.string().nullable(),
-  status: z.enum(["sent", "replied", "closed", "withdrawn"]),
-  createdAt: z.string(),
-  updatedAt: z.string(),
-});
 
 export const buildWorkspaceSchema = z.object({
   builder: z.object({

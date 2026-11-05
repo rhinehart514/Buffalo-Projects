@@ -1,8 +1,9 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 
-import { nextStepsRequest } from "./client";
+import { loadNextStepsRequest } from "./client";
 import { emptyNextSteps } from "./contracts";
+import { subscribeNextStepsChanged } from "./subscription";
 
 import { useAuthStore } from "@/stores/authStore";
 
@@ -20,7 +21,7 @@ export function useNextSteps() {
       return;
     }
     setError("");
-    void nextStepsRequest()
+    void loadNextStepsRequest()
       .then((value) => {
         if (active) {
           setData(value);
@@ -39,8 +40,7 @@ export function useNextSteps() {
     };
   }, [uid, revision, authLoading]);
   useEffect(() => {
-    window.addEventListener("bp:next-steps", refresh);
-    return () => window.removeEventListener("bp:next-steps", refresh);
+    return subscribeNextStepsChanged(refresh);
   }, [refresh]);
   return {
     data: loadedUid === uid && uid ? data : emptyNextSteps,

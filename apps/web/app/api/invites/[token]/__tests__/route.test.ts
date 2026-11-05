@@ -19,7 +19,7 @@ const {
 
 vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/lib/http/rateLimit", () => ({ enforce }));
-vi.mock("@/services/projectInviteService", () => ({
+vi.mock("@/projects/invites", () => ({
   getInviteByToken,
   acceptInvite,
   declineInvite,

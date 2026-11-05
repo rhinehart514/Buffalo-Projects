@@ -3,7 +3,8 @@ import "server-only";
 import { productionRecordSchema, type ProductionCommand } from "./contracts";
 import { publicOutput, validateOutputDates } from "./core";
 
-import { createOwnedStore, currentPublicProject, projectFingerprint, requireProjectAccess } from "@/building/store";
+import { createOwnedStore } from "@/projects/ownedRecords";
+import { currentPublicProject, projectFingerprint, requireProjectAccess } from "@/projects/authority";
 import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 
 const store = createOwnedStore(

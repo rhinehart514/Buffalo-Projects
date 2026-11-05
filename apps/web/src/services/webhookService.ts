@@ -27,7 +27,7 @@ import { createHash, randomBytes } from "crypto";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { applyWriteTrust } from "@/lib/writeTrust";
 import { adminDb } from "@/services/firebaseAdmin";
-import { createWorkEntryIdempotent } from "@/services/workEntryService";
+import { createWorkEntryIdempotent } from "@/projects/workEntries";
 
 function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");

@@ -62,4 +62,22 @@ describe("private Projects module", () => {
       readAuthorizedProject({ viewerId: "stranger", project: PROJECT }),
     ).toBeNull();
   });
+  it("does not grant access from an old collaborator display row alone", () => {
+    expect(
+      readAuthorizedProject({
+        viewerId: "legacy",
+        project: {
+          ...PROJECT,
+          collaborators: [
+            {
+              builderId: "legacy",
+              role: "developer",
+              joinedAt: new Date(),
+              invitedBy: "owner-1",
+            },
+          ],
+        },
+      }),
+    ).toBeNull();
+  });
 });

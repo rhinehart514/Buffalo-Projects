@@ -44,7 +44,7 @@ vi.mock("@/services/domainService", () => ({
   }),
 }));
 
-vi.mock("@/services/projectService", () => ({
+vi.mock("@/projects/service", () => ({
   ensureOnboardingDefaultProject: vi
     .fn()
     .mockResolvedValue({ id: "proj-1", title: "My Project" }),
@@ -52,7 +52,7 @@ vi.mock("@/services/projectService", () => ({
   updateProject: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock("@/services/workEntryService", () => ({
+vi.mock("@/projects/workEntries", () => ({
   createManualWorkEntry: vi.fn().mockResolvedValue({
     id: "entry-1",
     title: "Launch Kit",
@@ -100,8 +100,8 @@ import {
 import {
   ensureOnboardingDefaultProject,
   validateProjectCreateInput,
-} from "@/services/projectService";
-import { createManualWorkEntry } from "@/services/workEntryService";
+} from "@/projects/service";
+import { createManualWorkEntry } from "@/projects/workEntries";
 
 const mockUser = {
   uid: "user-1",

@@ -5,19 +5,13 @@ import type { Firestore } from "firebase-admin/firestore";
 import type { PublishedEventRead } from "./publicReads";
 import { resolvePublicSpaceProjection } from "./publicSpaces";
 
-import { isPublicCohortSummary } from "@/cohorts/policy";
 import {
-  cohortDocument,
-  createFirestoreCohortRepository,
-} from "@/cohorts/repository";
-import {
-  sessionPublicationSchema,
-  type SessionPublication,
-} from "@/cohorts/sessions";
+  loadCohortSessionCandidates,
+  type CohortSessionCandidate,
+} from "@/cohorts/publicSessions";
 import { cachedPublicRead } from "@/lib/publicReadCache";
 import { adminDb } from "@/services/firebaseAdmin";
-import { parseSpaceUseRequest } from "@/spaces/contracts";
-import { spaceRequestCollection } from "@/spaces/repository";
+import { spaceRequestCoversCohortSession } from "@/spaces/requestAdmission";
 
 function localSessionTime(iso: string) {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -36,112 +30,6 @@ function localSessionTime(iso: string) {
     date: `${values["year"]}-${values["month"]}-${values["day"]}`,
     minutes: Number(values["hour"]) * 60 + Number(values["minute"]),
   };
-}
-
-/** Only the request fields the publication check reads. */
-interface AcceptedRequestEvidence {
-  readonly requesterKind: string;
-  readonly requesterId: string;
-  readonly status: string;
-  readonly expiresAt: string | null;
-  readonly requestedStartsAt: string;
-  readonly requestedEndsAt: string;
-}
-
-/**
- * A published session before time and Space checks. Only public meeting
- * fields are kept: agenda, location, and video link never enter the cache.
- */
-interface CohortSessionCandidate {
-  readonly cohort: {
-    readonly id: string;
-    readonly name: string;
-    readonly slug: string | null;
-    readonly convenerOrganizationId: string | null;
-  };
-  readonly publication: SessionPublication;
-  readonly meeting: {
-    readonly id: string;
-    readonly title: string;
-    readonly startsAt: string;
-    readonly endsAt: string;
-    readonly updatedAt: string;
-  } | null;
-  readonly request: AcceptedRequestEvidence | "missing" | "invalid" | null;
-}
-
-async function loadCohortSessionCandidates(
-  db: Firestore,
-): Promise<CohortSessionCandidate[]> {
-  const repository = createFirestoreCohortRepository(db);
-  const cohorts = (await repository.listCohorts()).filter(
-    isPublicCohortSummary,
-  );
-  const groups = await Promise.all(
-    cohorts.map(async (cohort) => {
-      const [snapshot, meetings] = await Promise.all([
-        cohortDocument(cohort.id, db).collection("sessionPublications").get(),
-        repository.listMeetings(cohort.id),
-      ]);
-      return Promise.all(
-        snapshot.docs.map(async (doc): Promise<CohortSessionCandidate> => {
-          const publication = sessionPublicationSchema.parse(doc.data());
-          const meeting =
-            meetings.find(
-              (item) =>
-                item.id === publication.meetingId &&
-                item.status === "scheduled",
-            ) ?? null;
-          let request: CohortSessionCandidate["request"] = null;
-          if (meeting && publication.spaceId && publication.spaceRequestId) {
-            const requestDoc = await spaceRequestCollection(
-              publication.spaceId,
-              db,
-            )
-              .doc(publication.spaceRequestId)
-              .get();
-            if (!requestDoc.exists) {
-              request = "missing";
-            } else {
-              try {
-                const accepted = parseSpaceUseRequest(requestDoc.data());
-                request = {
-                  requesterKind: accepted.requesterKind,
-                  requesterId: accepted.requesterId,
-                  status: accepted.status,
-                  expiresAt: accepted.expiresAt,
-                  requestedStartsAt: accepted.requestedStartsAt,
-                  requestedEndsAt: accepted.requestedEndsAt,
-                };
-              } catch {
-                request = "invalid";
-              }
-            }
-          }
-          return {
-            cohort: {
-              id: cohort.id,
-              name: cohort.name,
-              slug: cohort.slug,
-              convenerOrganizationId: cohort.convenerOrganizationId ?? null,
-            },
-            publication,
-            meeting: meeting
-              ? {
-                  id: meeting.id,
-                  title: meeting.title,
-                  startsAt: meeting.startsAt,
-                  endsAt: meeting.endsAt,
-                  updatedAt: meeting.updatedAt,
-                }
-              : null,
-            request,
-          };
-        }),
-      );
-    }),
-  );
-  return groups.flat();
 }
 
 async function compileCohortSession(
@@ -164,15 +52,7 @@ async function compileCohortSession(
       throw new Error("Space use request is invalid");
     }
     const accepted = candidate.request;
-    if (
-      accepted.requesterKind !== "cohort" ||
-      accepted.requesterId !== cohort.id ||
-      accepted.status !== "accepted" ||
-      (accepted.expiresAt !== null &&
-        Date.parse(accepted.expiresAt) <= now()) ||
-      Date.parse(accepted.requestedStartsAt) > Date.parse(meeting.startsAt) ||
-      Date.parse(accepted.requestedEndsAt) < Date.parse(meeting.endsAt)
-    ) {
+    if (!spaceRequestCoversCohortSession(accepted, cohort.id, meeting, now())) {
       return null;
     }
   }

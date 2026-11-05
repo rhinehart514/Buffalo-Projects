@@ -26,7 +26,7 @@ vi.mock("@/services/linearService", () => ({
 vi.mock("@/projects/repository", () => ({
   getBuilderProjects: getProjects,
 }));
-vi.mock("@/services/workEntryService", () => ({
+vi.mock("@/projects/workEntries", () => ({
   createManualWorkEntry: createEntry,
 }));
 vi.mock("@/utils/logger", () => ({

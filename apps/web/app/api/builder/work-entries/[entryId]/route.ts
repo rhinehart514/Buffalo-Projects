@@ -9,7 +9,7 @@ import {
   WorkEntryAccessError,
   deleteWorkEntry,
   updateWorkEntry,
-} from "@/services/workEntryService";
+} from "@/projects/workEntries";
 
 /**
  * PUT/PATCH /api/builder/work-entries/[entryId]

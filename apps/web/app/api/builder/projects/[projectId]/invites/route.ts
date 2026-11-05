@@ -7,14 +7,14 @@ import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
 import { enforce } from "@/lib/http/rateLimit";
 import { resolveEditableProject } from "@/projects/repository";
 import { getBuilder } from "@/services/domainService";
-import { sendProjectInviteEmail } from "@/services/projectInviteEmail";
+import { sendProjectInviteEmail } from "@/projects/inviteEmail";
 import {
   createInvite,
   listInvites,
   listProjectMembers,
   ProjectInviteError,
   revokeInvite,
-} from "@/services/projectInviteService";
+} from "@/projects/invites";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 

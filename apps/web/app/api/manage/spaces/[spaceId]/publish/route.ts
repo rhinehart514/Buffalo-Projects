@@ -1,11 +1,6 @@
-import {
-  actorForSubject,
-  authorizedSpace,
-  errorBody,
-  invalidateSpaceProjection,
-  mutationCommandSchema,
-  privateJson,
-} from "../../_lib";
+import { mutationCommandSchema } from "@/spaces/commands";
+import { invalidateSpaceProjection } from "@/spaces/invalidation";
+import { actorForSubject, authorizedSpace, errorBody, privateJson } from "../../_lib";
 
 import { resolveEvidenceBackedSpacePlace } from "@/composition/publicSpaces";
 import { readJsonBody } from "@/lib/http/body";

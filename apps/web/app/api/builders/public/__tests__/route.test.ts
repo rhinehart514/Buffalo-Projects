@@ -34,7 +34,7 @@ vi.mock("@/vouches/vouchService", () => ({
   getVouchesForBuilder: vi.fn().mockResolvedValue([]),
 }));
 
-vi.mock("@/services/workEntryService", () => ({
+vi.mock("@/projects/workEntries", () => ({
   getWorkEntries: vi.fn().mockResolvedValue([]),
 }));
 
@@ -42,7 +42,7 @@ import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { getBuilderProjects } from "@/projects/repository";
 import { listPublicBuilders } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
-import { getWorkEntries } from "@/services/workEntryService";
+import { getWorkEntries } from "@/projects/workEntries";
 import { GET } from "../route";
 
 function makeGetRequest(): Request {

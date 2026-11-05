@@ -1,7 +1,5 @@
 import "server-only";
 
-import { randomBytes } from "node:crypto";
-
 import {
   type Handoff,
   type HandoffKind,
@@ -9,34 +7,38 @@ import {
   type ProjectCheck,
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
-import { z } from "zod";
 
 import {
+  repositoryTaskStatus,
+  ownerTaskCollection,
+  ownerAgentCollection,
+} from "./lifecycle";
+import {
+  personalAgentSchema,
   handoffBrief,
   handoffTitle,
   isSafeWebhookUrl,
   PERSONAL_AGENTS,
   type PersonalAgent,
   type PersonalAgentKey,
-} from "./handoffs";
-import { putChecks, readImportState } from "./store";
+} from "./repositoryHandoffs";
+import { repositoryTaskSchema } from "./repositoryTaskContracts";
 
-import { BuildConflict, BuildInvalid } from "@/lib/operationErrors";
+import { BuildInvalid } from "@/lib/operationErrors";
+import {
+  writeChecksInTransaction,
+  readImportState,
+} from "@/projectImport/store";
 import { adminDb } from "@/services/firebaseAdmin";
-
-const shareOwnerSchema = z.object({ uid: z.string().min(1) });
 
 // builders/{uid}/handoffs/{id}          work waiting for, or done by, the owner's agent
 // builders/{uid}/personalAgents/{id}    agents the owner connected (name + optional webhook)
 // projectImportShares/{token}           public read-only view of an owner's grid
 
-const builder = (uid: string, db: Firestore) =>
-  db.collection("builders").doc(uid);
 const handoffs = (uid: string, db: Firestore) =>
-  builder(uid, db).collection("handoffs");
+  ownerTaskCollection(db, { kind: "repository", ownerId: uid });
 const agents = (uid: string, db: Firestore) =>
-  builder(uid, db).collection("personalAgents");
-const shares = (db: Firestore) => db.collection("projectImportShares");
+  ownerAgentCollection(db, uid, "repository");
 
 export function siteUrl(): string {
   return (
@@ -100,7 +102,9 @@ export async function listHandoffs(
     .orderBy("createdAt", "desc")
     .limit(50)
     .get();
-  const all = snapshot.docs.map((doc) => doc.data() as Handoff);
+  const all = snapshot.docs.map((doc) =>
+    repositoryTaskSchema.parse(doc.data()),
+  );
   return status ? all.filter((handoff) => handoff.status === status) : all;
 }
 
@@ -117,13 +121,11 @@ export async function claimHandoff(
     if (!snapshot.exists) {
       throw new BuildInvalid("No such handoff");
     }
-    const handoff = snapshot.data() as Handoff;
-    if (handoff.status !== "queued") {
-      throw new BuildConflict(`Already ${handoff.status}`);
-    }
+    const handoff = repositoryTaskSchema.parse(snapshot.data());
+    const status = repositoryTaskStatus(handoff.status, "claim");
     const claimed: Handoff = {
       ...handoff,
-      status: "claimed",
+      status,
       claimedBy: agent,
       claimedAt: new Date().toISOString(),
     };
@@ -144,30 +146,30 @@ export async function finishHandoff(
   db: Firestore = adminDb,
 ): Promise<Handoff> {
   const ref = handoffs(uid, db).doc(id);
-  const snapshot = await ref.get();
-  if (!snapshot.exists) {
-    throw new BuildInvalid("No such handoff");
-  }
-  const handoff = snapshot.data() as Handoff;
-  if (handoff.status === "done" || handoff.status === "cancelled") {
-    throw new BuildConflict(`Already ${handoff.status}`);
-  }
-  if (input.checks?.some((check) => check.repo !== handoff.repo)) {
-    throw new BuildInvalid("Checks must be for this handoff's repository");
-  }
-  const result: NonNullable<Handoff["result"]> = {
-    summary: input.summary,
-    finishedAt: new Date().toISOString(),
-  };
-  if (input.url) {
-    result.url = input.url;
-  }
-  const finished: Handoff = { ...handoff, status: input.status, result };
-  await ref.set(finished);
-  if (input.checks?.length) {
-    await putChecks(uid, input.checks, db);
-  }
-  return finished;
+  return db.runTransaction(async (tx) => {
+    const snapshot = await tx.get(ref);
+    if (!snapshot.exists) {
+      throw new BuildInvalid("No such handoff");
+    }
+    const handoff = repositoryTaskSchema.parse(snapshot.data());
+    const status = repositoryTaskStatus(handoff.status, input.status);
+    if (input.checks?.some((check) => check.repo !== handoff.repo)) {
+      throw new BuildInvalid("Checks must be for this handoff's repository");
+    }
+    const result: NonNullable<Handoff["result"]> = {
+      summary: input.summary,
+      finishedAt: new Date().toISOString(),
+    };
+    if (input.url) {
+      result.url = input.url;
+    }
+    const finished: Handoff = { ...handoff, status, result };
+    tx.set(ref, finished);
+    if (input.checks?.length) {
+      writeChecksInTransaction(uid, input.checks, tx, db);
+    }
+    return finished;
+  });
 }
 
 export async function cancelHandoff(
@@ -176,14 +178,17 @@ export async function cancelHandoff(
   db: Firestore = adminDb,
 ): Promise<void> {
   const ref = handoffs(uid, db).doc(id);
-  const snapshot = await ref.get();
-  if (!snapshot.exists) {
-    return;
-  }
-  const handoff = snapshot.data() as Handoff;
-  if (handoff.status === "queued" || handoff.status === "claimed") {
-    await ref.set({ ...handoff, status: "cancelled" });
-  }
+  await db.runTransaction(async (tx) => {
+    const snapshot = await tx.get(ref);
+    if (!snapshot.exists) {
+      return;
+    }
+    const handoff = repositoryTaskSchema.parse(snapshot.data());
+    const status = repositoryTaskStatus(handoff.status, "cancel");
+    if (status !== handoff.status) {
+      tx.set(ref, { ...handoff, status });
+    }
+  });
 }
 
 // ── Personal agents ──────────────────────────────────────────────────────
@@ -193,7 +198,7 @@ export async function listPersonalAgents(
   db: Firestore = adminDb,
 ): Promise<PersonalAgent[]> {
   const snapshot = await agents(uid, db).orderBy("createdAt").get();
-  return snapshot.docs.map((doc) => doc.data() as PersonalAgent);
+  return snapshot.docs.map((doc) => personalAgentSchema.parse(doc.data()));
 }
 
 export async function connectPersonalAgent(
@@ -259,62 +264,20 @@ async function notifyWebhooks(
         }),
         redirect: "manual",
         signal: AbortSignal.timeout(5_000),
-      }).catch(() => null),
+      })
+        .then((response) => {
+          if (!response.ok) {
+            console.error("[agent-delegation] handoff notification rejected", {
+              id: handoff.id,
+              status: response.status,
+            });
+          }
+        })
+        .catch(() => {
+          console.error("[agent-delegation] handoff notification failed", {
+            id: handoff.id,
+          });
+        }),
     ),
   );
-}
-
-// ── Share links ──────────────────────────────────────────────────────────
-
-export async function createShare(
-  uid: string,
-  db: Firestore = adminDb,
-): Promise<string> {
-  const state = await readImportState(uid, db);
-  const previous = state?.shareToken;
-  const token = randomBytes(12).toString("base64url");
-  const batch = db.batch();
-  if (previous) {
-    batch.delete(shares(db).doc(previous));
-  }
-  batch.set(shares(db).doc(token), {
-    uid,
-    createdAt: new Date().toISOString(),
-  });
-  batch.set(
-    builder(uid, db).collection("projectImport").doc("state"),
-    { shareToken: token },
-    { merge: true },
-  );
-  await batch.commit();
-  return token;
-}
-
-export async function revokeShare(
-  uid: string,
-  db: Firestore = adminDb,
-): Promise<void> {
-  const state = await readImportState(uid, db);
-  const batch = db.batch();
-  if (state?.shareToken) {
-    batch.delete(shares(db).doc(state.shareToken));
-  }
-  batch.set(
-    builder(uid, db).collection("projectImport").doc("state"),
-    { shareToken: null },
-    { merge: true },
-  );
-  await batch.commit();
-}
-
-export async function ownerForShare(
-  token: string,
-  db: Firestore = adminDb,
-): Promise<string | null> {
-  if (!/^[\w-]{10,40}$/.test(token)) {
-    return null;
-  }
-  const snapshot = await shares(db).doc(token).get();
-  const parsed = shareOwnerSchema.safeParse(snapshot.data());
-  return parsed.success ? parsed.data.uid : null;
 }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { sendProjectInviteEmail } from "../projectInviteEmail";
+import { sendProjectInviteEmail } from "@/projects/inviteEmail";
 import { PROJECT_INVITE_EXPIRY_DAYS } from "@/domain/projectContract";
 
 const input = {

@@ -2,17 +2,17 @@ import { z } from "zod";
 
 import {
   getCohortRepository,
-  invalidateCohortProjection,
   dataResponse,
   mapCohortError,
   unauthorizedResponse,
 } from "../../_shared";
 
 import { getPrivateCohort } from "@/cohorts/capabilities";
-import { cohortDocument } from "@/cohorts/repository";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
+import { sessionPublicationSchema } from "@/cohorts/sessionPublication";
 import {
   publishCohortSession,
-  sessionPublicationSchema,
+  listSessionPublications,
 } from "@/cohorts/sessions";
 import { readJsonBody } from "@/lib/http/body";
 import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
@@ -71,12 +71,7 @@ export async function GET(request: Request, { params }: Params) {
       { repository: getCohortRepository(), subjectId: subject.uid },
       cohortId,
     );
-    const snapshot = await cohortDocument(cohortId)
-      .collection("sessionPublications")
-      .get();
-    return dataResponse(
-      snapshot.docs.map((doc) => sessionPublicationSchema.parse(doc.data())),
-    );
+    return dataResponse(await listSessionPublications(cohortId));
   } catch (error) {
     return mapCohortError(error);
   }

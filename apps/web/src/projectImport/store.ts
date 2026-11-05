@@ -1,12 +1,19 @@
 import "server-only";
 
+import { randomBytes } from "node:crypto";
+
 import { type ProjectCheck, projectCheckSchema } from "@buffalo/schema";
-import type { Firestore } from "firebase-admin/firestore";
+import type { Firestore, Transaction } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import type { ImportedProject } from "./github";
-import { importGitHubProjects } from "./github";
-import { checkId, type ImportState, type ProjectChoice } from "./model";
+import { importGitHubProjects, GitHubImportUnavailable } from "./github";
+import {
+  checkId,
+  importStateSchema,
+  type ImportState,
+  type ProjectChoice,
+} from "./model";
 
 import { decryptToken, encryptToken } from "@/lib/tokenEncryption";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -31,12 +38,7 @@ export async function readImportState(
   if (!snapshot.exists) {
     return null;
   }
-  // SAFETY: only saveImport, setChoice and the share calls write this
-  // document, all from typed values. `choices` is absent until the owner
-  // makes a first choice, so it is defaulted here, once, for every reader.
-  const stored = snapshot.data() as Omit<ImportState, "choices"> &
-    Partial<Pick<ImportState, "choices">>;
-  return { ...stored, choices: stored.choices ?? {} };
+  return importStateSchema.parse(snapshot.data());
 }
 
 export async function saveImport(
@@ -137,6 +139,10 @@ export async function readGitHubImportToken(
   try {
     return decryptToken(parsed.data.githubImportToken);
   } catch {
+    console.error(
+      "[project-import] stored GitHub credential could not be decrypted",
+      { uid },
+    );
     return null;
   }
 }
@@ -167,11 +173,19 @@ export async function runImport(
     return { error: "github_rejected" };
   }
   const login = profile.data.login;
-  const projects = await importGitHubProjects({
-    token,
-    sinceDays: 90,
-    fetchImpl: options.fetchImpl,
-  });
+  let projects: ImportedProject[];
+  try {
+    projects = await importGitHubProjects({
+      token,
+      sinceDays: 90,
+      fetchImpl: options.fetchImpl,
+    });
+  } catch (error) {
+    if (error instanceof GitHubImportUnavailable) {
+      return { error: "github_rejected" };
+    }
+    throw error;
+  }
   await saveImport(uid, { login, source: "oauth", projects }, db);
   return { count: projects.length };
 }
@@ -186,4 +200,75 @@ export async function buildersWithImportToken(
     .limit(200)
     .get();
   return snapshot.docs.map((doc) => doc.id);
+}
+
+const shares = (db: Firestore) => db.collection("projectImportShares");
+const shareOwnerSchema = z.object({ uid: z.string().min(1) });
+const shareTokenSchema = z.object({ shareToken: z.string().nullish() });
+export async function createShare(
+  uid: string,
+  db: Firestore = adminDb,
+): Promise<string> {
+  const token = randomBytes(12).toString("base64url");
+  await db.runTransaction(async (transaction) => {
+    const stateRef = stateDoc(uid, db);
+    const state = await transaction.get(stateRef);
+    const previous = shareTokenSchema.parse(state.data() ?? {}).shareToken;
+    if (previous) {
+      transaction.delete(shares(db).doc(previous));
+    }
+    transaction.set(shares(db).doc(token), {
+      uid,
+      createdAt: new Date().toISOString(),
+    });
+    transaction.set(stateRef, { shareToken: token }, { merge: true });
+  });
+  return token;
+}
+
+export async function revokeShare(
+  uid: string,
+  db: Firestore = adminDb,
+): Promise<void> {
+  await db.runTransaction(async (transaction) => {
+    const stateRef = stateDoc(uid, db);
+    const state = await transaction.get(stateRef);
+    const previous = shareTokenSchema.parse(state.data() ?? {}).shareToken;
+    if (previous) {
+      transaction.delete(shares(db).doc(previous));
+    }
+    transaction.set(stateRef, { shareToken: null }, { merge: true });
+  });
+}
+
+export async function ownerForShare(
+  token: string,
+  db: Firestore = adminDb,
+): Promise<string | null> {
+  if (!/^[\w-]{10,40}$/.test(token)) {
+    return null;
+  }
+  const snapshot = await shares(db).doc(token).get();
+  const parsed = shareOwnerSchema.safeParse(snapshot.data());
+  if (!parsed.success) {
+    return null;
+  }
+  const state = await stateDoc(parsed.data.uid, db).get();
+  return shareTokenSchema.parse(state.data() ?? {}).shareToken === token
+    ? parsed.data.uid
+    : null;
+}
+
+export function writeChecksInTransaction(
+  uid: string,
+  input: ProjectCheck[],
+  transaction: Transaction,
+  db: Firestore = adminDb,
+): void {
+  for (const check of input) {
+    transaction.set(
+      checks(uid, db).doc(checkId(check.repo, check.analysis)),
+      check,
+    );
+  }
 }

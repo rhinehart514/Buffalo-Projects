@@ -8,7 +8,7 @@ vi.mock("@/lib/http/apiKeyAuth", () => ({
   verifyApiKey: vi.fn(),
 }));
 
-vi.mock("@/services/projectService", () => ({
+vi.mock("@/projects/service", () => ({
   createProject: vi.fn(),
   createProjectIdempotent: vi.fn(),
 }));
@@ -37,7 +37,7 @@ import * as projectRepository from "@/projects/repository";
 import {
   createProject,
   createProjectIdempotent,
-} from "@/services/projectService";
+} from "@/projects/service";
 
 const getBuilderProjects = vi.spyOn(projectRepository, "getBuilderProjects");
 const { GET, POST } = await import("../route");

@@ -10,23 +10,12 @@ import {
 } from "@/lib/http/recentAuth";
 import { jsonResponse } from "@/lib/http/response";
 import {
-  AccountDeletionOwnershipError,
-  beginAccountDeletion,
-  completeAccountDeletion,
-  deleteAccountData,
-  getAccountDeletionIntent,
-} from "@/services/accountDeletionService";
-import { getBuilder } from "@/services/domainService";
-import { adminAuth } from "@/services/firebaseAdmin";
-import {
-  beginNetworkAccountDeletion,
-  completeNetworkAccountDeletion,
   getNetworkAccountDeletionIntent,
   NetworkIdentityDeletionError,
   NetworkIdentityDeletionOwnershipError,
-  preflightNetworkIdentityDeletion,
-  revokeAndLeaveNetworkIdentities,
 } from "@/publicData/networkIdentityDeletion";
+import { AccountDeletionOwnershipError } from "@/services/accountDeletionService";
+import { performAccountDeletion } from "@/services/accountDeletionWorkflow";
 import { logger } from "@/utils/logger";
 
 export const ACCOUNT_DELETION_CONFIRMATION = "DELETE MY ACCOUNT" as const;
@@ -107,68 +96,7 @@ export async function deleteAccount(request: Request): Promise<Response> {
   }
 
   try {
-    // Authority transfer is a read-only global gate. Do not create either
-    // deletion marker or mutate Builder state while a shared aggregate would
-    // be left without an owner/operator/convener.
-    const pendingNetworkIntent = await getNetworkAccountDeletionIntent(
-      subject.uid,
-    );
-    const deletionAt =
-      pendingNetworkIntent?.requestedAt ?? new Date().toISOString();
-    const plan = await preflightNetworkIdentityDeletion(subject.uid, {
-      now: deletionAt,
-    });
-
-    // Existing Builder accounts retain their stricter shared-Project barrier
-    // and legacy deletion marker. A network-only account never enters this
-    // branch and therefore never needs a handle or profile.
-    const builder = await getBuilder(subject.uid);
-    const legacyIntent = builder
-      ? await beginAccountDeletion(subject.uid, builder.handle)
-      : await getAccountDeletionIntent(subject.uid);
-    const intent = await beginNetworkAccountDeletion(subject.uid, deletionAt);
-
-    const network = await revokeAndLeaveNetworkIdentities(subject.uid, {
-      now: intent.requestedAt,
-      plan,
-    });
-    const account = await deleteAccountData(
-      subject.uid,
-      legacyIntent?.confirmedHandle,
-    );
-
-    try {
-      await adminAuth.deleteUser(subject.uid);
-    } catch (error) {
-      // A retry after Auth succeeded must still be treated as terminal.
-      if (
-        !(
-          error &&
-          typeof error === "object" &&
-          "code" in error &&
-          error.code === "auth/user-not-found"
-        )
-      ) {
-        throw error;
-      }
-    }
-
-    await completeNetworkAccountDeletion(subject.uid);
-    if (legacyIntent) {
-      await completeAccountDeletion(subject.uid);
-    }
-
-    logger.info("Network account deleted", {
-      uid: subject.uid,
-      grantsRevoked: network.grantsRevoked,
-      participantsLeft: network.participantsLeft,
-      firestoreDocumentsDeleted: account.firestoreDocumentsDeleted,
-    });
-    return privateJson({
-      success: true,
-      network,
-      firestoreDocumentsDeleted: account.firestoreDocumentsDeleted,
-    });
+    return privateJson(await performAccountDeletion(subject.uid));
   } catch (error) {
     if (error instanceof NetworkIdentityDeletionOwnershipError) {
       return privateJson(

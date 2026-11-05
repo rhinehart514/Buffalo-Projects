@@ -9,18 +9,16 @@ import {
 } from "./contracts";
 import { askIsOpen } from "./core";
 import { responseForParticipant } from "./responseProjection";
+import { askSourceFingerprint } from "./sourceEvidence";
 
-import {
-  createOwnedStore,
-  projectFingerprint,
-  requireProjectAccess,
-} from "@/building/store";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import {
   BuildConflict,
   BuildForbidden,
   BuildInvalid,
 } from "@/lib/operationErrors";
+import { requireProjectAccess } from "@/projects/authority";
+import { createOwnedStore } from "@/projects/ownedRecords";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const store = createOwnedStore("projectAskResponses", responseRecordSchema);
@@ -77,7 +75,7 @@ async function mutateAskResponse(actorId: string, command: ResponseCommand) {
         );
         if (
           project.privacy !== "public" ||
-          projectFingerprint(project) !== ask.data.sourceFingerprint
+          askSourceFingerprint(project) !== ask.data.sourceFingerprint
         ) {
           throw new BuildForbidden();
         }

@@ -4,11 +4,17 @@ import { createHash } from "node:crypto";
 
 import { askRecordSchema, type AskCommand } from "./contracts";
 import { askIsOpen, publicAsk, validateAskExpiry } from "./core";
+import { askSourceFingerprint } from "./sourceEvidence";
 
-import { createOwnedStore, currentPublicProject, currentPublicProjects, projectFingerprint, requireProjectAccess } from "@/building/store";
 import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
+import {
+  currentPublicProject,
+  currentPublicProjects,
+  requireProjectAccess,
+} from "@/projects/authority";
+import { createPublishedStore } from "@/projects/ownedRecords";
 
-export const askStore = createOwnedStore(
+export const askStore = createPublishedStore(
   "projectAskPublications",
   askRecordSchema,
 );
@@ -86,7 +92,7 @@ export async function executeAsk(actorId: string, command: AskCommand) {
       if (command.action === "publish") {
         if (
           !current ||
-          current.sourceFingerprint !== projectFingerprint(project)
+          current.sourceFingerprint !== askSourceFingerprint(project)
         ) {
           throw new BuildInvalid(
             "The Project changed. Save and review the ask again before publishing",
@@ -117,7 +123,7 @@ export async function executeAsk(actorId: string, command: AskCommand) {
             : ("draft" as const),
         lifecycle: "open" as const,
         resolution: null,
-        sourceFingerprint: projectFingerprint(project),
+        sourceFingerprint: askSourceFingerprint(project),
         approvedAt: command.action === "publish" ? now.toISOString() : null,
       };
     },
@@ -162,6 +168,8 @@ export async function listPublicAsks(cursor: string | null, query = "") {
       reference: ask.project,
       fingerprint: ask.sourceFingerprint,
     })),
+    undefined,
+    askSourceFingerprint,
   );
   return {
     asks: candidates
@@ -176,7 +184,12 @@ export async function getPublicAsk(id: string) {
   const ask = await askStore.get(id);
   if (
     !ask ||
-    !(await currentPublicProject(ask.project, ask.sourceFingerprint))
+    !(await currentPublicProject(
+      ask.project,
+      ask.sourceFingerprint,
+      undefined,
+      askSourceFingerprint,
+    ))
   ) {
     return null;
   }

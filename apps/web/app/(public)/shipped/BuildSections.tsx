@@ -10,7 +10,7 @@ import {
   BUILD_AREA_PATH,
   BUILD_AREA_SECTIONS,
   buildAreaHref,
-} from "@/building/buildArea";
+} from "@/components/public/buildArea";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import type { listPublicExhibits } from "@/exhibits/service";

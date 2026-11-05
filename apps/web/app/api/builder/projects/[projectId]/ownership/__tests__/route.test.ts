@@ -23,7 +23,7 @@ vi.mock("@/projects/repository", () => ({
   resolveEditableProject,
   getProject,
 }));
-vi.mock("@/services/projectService", () => ({
+vi.mock("@/projects/service", () => ({
   setOwnerProjectSettings,
 }));
 vi.mock("@/utils/logger", () => ({ logger: { error: loggerError } }));

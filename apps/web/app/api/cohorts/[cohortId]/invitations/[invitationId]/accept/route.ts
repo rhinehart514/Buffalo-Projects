@@ -1,12 +1,7 @@
 import { z } from "zod";
 
-import {
-  dataResponse,
-  invalidateCohortProjection,
-  mapCohortError,
-  requestIdFrom,
-  unauthorizedResponse,
-} from "../../../../../manage/cohorts/_shared";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
+import { dataResponse, mapCohortError, requestIdFrom, unauthorizedResponse } from "../../../../../manage/cohorts/_shared";
 
 import { acceptInvitation } from "@/cohorts/capabilities";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";

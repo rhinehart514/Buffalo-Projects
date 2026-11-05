@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { PrintExhibit } from "./PrintExhibit";
 import "./building.css";
 
-import { BUILD_AREA_PATH, buildAreaHref } from "@/building/buildArea";
+import { BUILD_AREA_PATH, buildAreaHref } from "@/components/public/buildArea";
 import type { publicExhibit } from "@/exhibits/core";
 import type { publicOutput } from "@/weeklyProduction/core";
 

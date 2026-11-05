@@ -2,6 +2,7 @@ import "server-only";
 
 import {
   focusReportSchema,
+  PRESENCE_TTL_MS,
   presenceSessionSchema,
   projectModelSchema,
   type FocusReport,
@@ -26,47 +27,16 @@ import {
   type ModelAccess,
 } from "./core";
 
-import { requireProjectAccess, type ProjectAuthority } from "@/building/store";
 import {
   BuildConflict,
   BuildForbidden,
   BuildInvalid,
 } from "@/lib/operationErrors";
+import { projectModelEnabledFor } from "@/projects/agentAccess";
+import { requireProjectAccess } from "@/projects/authority";
+import type { ProjectAuthority } from "@/projects/relationships";
 import { projectDocument } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
-
-const githubUsernameSchema = z.object({
-  githubUsername: z.string().trim().min(1).max(100),
-});
-
-/**
- * v1 is limited to an allowlist in PROJECT_MODEL_BUILDER_IDS. Entries are
- * builder uids or "github:<login>", matched against the GitHub account the
- * builder connected. Unset means nobody.
- */
-export async function projectModelEnabledFor(
-  builderId: string,
-  database: Firestore = adminDb,
-): Promise<boolean> {
-  const entries = (process.env["PROJECT_MODEL_BUILDER_IDS"] ?? "")
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean);
-  if (entries.includes(builderId)) {
-    return true;
-  }
-  const logins = entries
-    .filter((entry) => entry.toLowerCase().startsWith("github:"))
-    .map((entry) => entry.slice("github:".length).toLowerCase());
-  if (logins.length === 0) {
-    return false;
-  }
-  const builder = await database.collection("builders").doc(builderId).get();
-  const parsed = githubUsernameSchema.safeParse(builder.data());
-  return (
-    parsed.success && logins.includes(parsed.data.githubUsername.toLowerCase())
-  );
-}
 
 export async function requireProjectModelEnabled(
   builderId: string,
@@ -136,7 +106,7 @@ export async function requireProjectContext(
   return contextFrom(reference, authority, actorId);
 }
 
-function parseModel(
+export function parseProjectModel(
   reference: ProjectReference,
   data: DocumentData | undefined,
 ): ProjectModel {
@@ -172,7 +142,7 @@ export async function readProjectModel(
       database,
     );
     const document = await transaction.get(modelDocument(reference, database));
-    return { context, model: parseModel(reference, document.data()) };
+    return { context, model: parseProjectModel(reference, document.data()) };
   });
 }
 
@@ -192,7 +162,7 @@ export async function changeProjectModel(
       database,
     );
     const target = modelDocument(reference, database);
-    const current = parseModel(
+    const current = parseProjectModel(
       reference,
       (await transaction.get(target)).data(),
     );
@@ -215,17 +185,36 @@ export async function changeProjectModel(
   });
 }
 
-/** Writes a model inside an existing transaction; used by agent delegation. */
-export async function updateModelInTransaction(
+export type ModelTaskTransition = "tasked" | "done" | "open";
+export async function transitionModelTaskInTransaction(
   transaction: Transaction,
   reference: ProjectReference,
-  update: (model: ProjectModel) => ProjectModel,
+  task: { moveId: string; updatedAt: string },
+  transition: ModelTaskTransition,
   database: Firestore = adminDb,
 ): Promise<ProjectModel> {
   const target = modelDocument(reference, database);
-  const current = parseModel(reference, (await transaction.get(target)).data());
-  const next = { ...update(current), revision: current.revision + 1 };
-  transaction.set(target, projectModelSchema.parse(next));
+  const current = parseProjectModel(
+    reference,
+    (await transaction.get(target)).data(),
+  );
+  const next = projectModelSchema.parse({
+    ...current,
+    revision: current.revision + 1,
+    moves: current.moves.map((move) => {
+      if (move.id !== task.moveId) {
+        return move;
+      }
+      if (transition === "done") {
+        return { ...move, status: "done", closedAt: task.updatedAt };
+      }
+      if (transition === "open") {
+        return move.status === "tasked" ? { ...move, status: "open" } : move;
+      }
+      return move.status === "open" ? { ...move, status: "tasked" } : move;
+    }),
+  });
+  transaction.set(target, next);
   return next;
 }
 
@@ -248,7 +237,7 @@ export async function reportFocus(
     const target = collection.doc(report.sessionId);
     const [existing, all] = await Promise.all([
       transaction.get(target),
-      transaction.get(collection.limit(100)),
+      transaction.get(collection.orderBy("reportedAt", "desc").limit(100)),
     ]);
     const previous = existing.exists
       ? parsePresence(existing.data() ?? {})
@@ -277,7 +266,7 @@ export async function reportFocus(
       });
     return [session, ...others];
   });
-  await sweepExpiredPresence(reference, sessions, database, now);
+  await sweepExpiredPresence(reference, database, now);
   return presenceView(sessions, now);
 }
 
@@ -290,7 +279,9 @@ export async function readPresence(
   const sessions = await database.runTransaction(async (transaction) => {
     await requireProjectContext(transaction, reference, actorId, database);
     const all = await transaction.get(
-      presenceCollection(reference, database).limit(100),
+      presenceCollection(reference, database)
+        .orderBy("reportedAt", "desc")
+        .limit(100),
     );
     return all.docs.flatMap((document) => {
       const parsed = parsePresence(document.data());
@@ -321,24 +312,23 @@ export async function endFocus(
 
 async function sweepExpiredPresence(
   reference: ProjectReference,
-  sessions: readonly PresenceSession[],
   database: Firestore,
   now: Date,
 ): Promise<void> {
-  const live = new Set(
-    presenceView(sessions, now).sessions.map((s) => s.sessionId),
-  );
-  const expired = sessions.filter((session) => !live.has(session.sessionId));
-  if (expired.length === 0) {
-    return;
-  }
-  const batch = database.batch();
-  for (const session of expired) {
-    batch.delete(
-      presenceCollection(reference, database).doc(session.sessionId),
+  const cutoff = new Date(now.getTime() - PRESENCE_TTL_MS).toISOString();
+  await database.runTransaction(async (transaction) => {
+    const expired = await transaction.get(
+      presenceCollection(reference, database)
+        .orderBy("reportedAt", "asc")
+        .limit(100),
     );
-  }
-  await batch.commit();
+    for (const document of expired.docs) {
+      const session = parsePresence(document.data());
+      if (session && Date.parse(session.reportedAt) < Date.parse(cutoff)) {
+        transaction.delete(document.ref);
+      }
+    }
+  });
 }
 
 const builderNameSchema = z.object({ name: z.string().trim().min(1).max(120) });
@@ -367,4 +357,28 @@ export async function builderNames(
         : [];
     }),
   );
+}
+
+export async function readProjectStateInTransaction(
+  transaction: Transaction,
+  reference: ProjectReference,
+  database: Firestore = adminDb,
+  now: Date = new Date(),
+) {
+  const [model, presence] = await Promise.all([
+    transaction.get(modelDocument(reference, database)),
+    transaction.get(
+      presenceCollection(reference, database)
+        .orderBy("reportedAt", "desc")
+        .limit(100),
+    ),
+  ]);
+  const sessions = presence.docs.flatMap((doc) => {
+    const parsed = parsePresence(doc.data());
+    return parsed ? [parsed] : [];
+  });
+  return {
+    model: parseProjectModel(reference, model.data()),
+    presence: presenceView(sessions, now),
+  };
 }

@@ -2,7 +2,7 @@ import { createHandoffSchema, handoffStatusSchema } from "@buffalo/schema";
 
 import { readBuildBody } from "@/lib/http/body";
 import { buildJson } from "@/lib/http/response";
-import { createHandoff, listHandoffs } from "@/projectImport/handoffStore";
+import { createHandoff, listHandoffs } from "@/agentDelegation/repositoryTasks";
 import { projectImportRequest } from "@/projectImport/http";
 
 export const dynamic = "force-dynamic";

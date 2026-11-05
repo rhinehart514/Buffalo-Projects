@@ -2,10 +2,13 @@ import { z } from "zod";
 
 import {
   type NextStepsData,
+  nextStepsDataSchema,
+  nextStepsAcknowledgementSchema,
   type SavedOpportunityImportResult,
   type nextStepMutationSchema,
   savedOpportunityImportResultSchema,
 } from "./contracts";
+import { notifyNextStepsChanged } from "./subscription";
 
 import { authenticatedFetch } from "@/lib/http/clientFetch";
 import { getIdToken } from "@/lib/http/getIdToken";
@@ -43,17 +46,36 @@ async function authenticatedRequest(
   return response;
 }
 
-export async function nextStepsRequest(
-  mutation?: NextStepMutation,
-): Promise<NextStepsData> {
-  const response = await authenticatedRequest(mutation);
-  const data = (await response.json()) as NextStepsData & { error?: string };
+export async function loadNextStepsRequest(): Promise<NextStepsData> {
+  const response = await authenticatedRequest(undefined);
+  const body: unknown = await response.json();
   if (!response.ok) {
-    throw new Error(data.error ?? "Could not save your changes. Try again.");
+    const failure = errorBodySchema.safeParse(body);
+    throw new Error(
+      failure.success
+        ? failure.data.error
+        : "Could not save your changes. Try again.",
+    );
   }
-  if (mutation) {
-    window.dispatchEvent(new Event("bp:next-steps"));
+  return nextStepsDataSchema.parse(body);
+}
+
+export async function nextStepsRequest(mutation: NextStepMutation) {
+  const response = await authenticatedRequest(mutation);
+  const body: unknown = await response.json();
+  if (!response.ok) {
+    const failure = errorBodySchema.safeParse(body);
+    throw new Error(
+      failure.success
+        ? failure.data.error
+        : "Could not save your changes. Try again.",
+    );
   }
+  const data =
+    mutation.action === "import-saves"
+      ? savedOpportunityImportResultSchema.parse(body)
+      : nextStepsAcknowledgementSchema.parse(body);
+  notifyNextStepsChanged();
   return data;
 }
 
@@ -75,6 +97,6 @@ export async function importGuestSavesRequest(
     );
   }
   const result = savedOpportunityImportResultSchema.parse(body);
-  window.dispatchEvent(new Event("bp:next-steps"));
+  notifyNextStepsChanged();
   return result;
 }

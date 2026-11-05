@@ -7,7 +7,7 @@ import { z } from "zod";
 // account, and reports back. Buffalo Projects writes the brief and keeps the
 // result; it never runs the agent.
 
-import type { ImportedProject } from "./github";
+import type { ImportedProject } from "@/projectImport/github";
 
 const ANALYSIS_ASK: Record<AnalysisKey, string> = {
   rivals:
@@ -132,14 +132,14 @@ export const connectAgentSchema = z.object({
 
 export type ConnectAgentRequest = z.infer<typeof connectAgentSchema>;
 
-export interface PersonalAgent {
-  id: string;
-  agent: PersonalAgentKey;
-  label: string;
-  webhookUrl?: string;
-  createdAt: string;
-  lastSeenAt?: string;
-}
+export const personalAgentSchema = z.object({
+  id: z.string(),
+  agent: connectAgentSchema.shape.agent,
+  label: z.string(),
+  webhookUrl: z.string().optional(),
+  createdAt: z.string(),
+});
+export type PersonalAgent = z.infer<typeof personalAgentSchema>;
 
 /** Refuse webhook targets that could reach our own network. */
 export function isSafeWebhookUrl(raw: string): boolean {

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type * as WorkEntryService from "@/services/workEntryService";
+import type * as WorkEntryService from "@/projects/workEntries";
 
 // The whole point of this route is *attribution*: a Firebase session is the
 // builder typing it themselves (source "manual"); a bp_ API key is an
@@ -10,7 +10,7 @@ import type * as WorkEntryService from "@/services/workEntryService";
 
 vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject: vi.fn() }));
 vi.mock("@/lib/http/apiKeyAuth", () => ({ verifyApiKey: vi.fn() }));
-vi.mock("@/services/workEntryService", async (importOriginal) => ({
+vi.mock("@/projects/workEntries", async (importOriginal) => ({
   ...(await importOriginal<typeof WorkEntryService>()),
   createManualWorkEntry: vi.fn(),
   getAuthorizedProjectWorkEntries: vi.fn(),
@@ -35,7 +35,7 @@ import {
   getAuthorizedProjectWorkEntries,
   getWorkEntries,
   getOwnWorkEntriesPage,
-} from "@/services/workEntryService";
+} from "@/projects/workEntries";
 
 const builder = { uid: "builder-1", email: "builder@example.com" };
 

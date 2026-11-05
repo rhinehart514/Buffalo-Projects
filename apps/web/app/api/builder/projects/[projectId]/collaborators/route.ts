@@ -8,7 +8,7 @@ import {
 import {
   ProjectInviteError,
   removeCollaborator,
-} from "@/services/projectInviteService";
+} from "@/projects/invites";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {

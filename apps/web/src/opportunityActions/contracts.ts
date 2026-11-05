@@ -159,28 +159,39 @@ export const recordActionSchema = z.discriminatedUnion("kind", [
     .strict(),
 ]);
 export type RecordAction = z.infer<typeof recordActionSchema>;
-export interface ActionJourney {
-  id: string;
-  ownerId: string;
-  opportunityId: string;
-  opportunityRevision: number;
-  projectId: string;
-  createdAt: string;
-  updatedAt: string;
-  starter: { filename: string; sha256: string; generatedAt: string };
-  events: Array<{
-    id: string;
-    kind: "progress" | "artifact" | "outcome";
-    createdAt: string;
-    note: string;
-    stepId?: string;
-    url?: string;
-    outcome?: string;
-    evidenceUrl?: string;
-    actor?: "owner" | "agent";
-    verification: "self-reported" | "reachable-link" | "operator-verified";
-  }>;
-}
+export const journeySchema = z.object({
+  id: z.string(),
+  ownerId: z.string(),
+  opportunityId: z.string(),
+  opportunityRevision: z.number(),
+  projectId: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  starter: z.object({
+    filename: z.string(),
+    sha256: z.string(),
+    generatedAt: z.string(),
+  }),
+  events: z.array(
+    z.object({
+      id: z.string(),
+      actor: z.enum(["owner", "agent"]).optional(),
+      kind: z.enum(["progress", "artifact", "outcome"]),
+      createdAt: z.string(),
+      note: z.string(),
+      stepId: z.string().optional(),
+      url: z.string().optional(),
+      outcome: z.string().optional(),
+      evidenceUrl: z.string().optional(),
+      verification: z.enum([
+        "self-reported",
+        "reachable-link",
+        "operator-verified",
+      ]),
+    }),
+  ),
+});
+export type ActionJourney = z.infer<typeof journeySchema>;
 export interface ActionScoreboard {
   verifiedOpportunities: number;
   buildersActivated: number;

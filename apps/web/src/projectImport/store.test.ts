@@ -2,6 +2,8 @@ import type { Firestore } from "firebase-admin/firestore";
 import { describe, expect, it } from "vitest";
 
 import { choiceFor } from "./model";
+import { createFirestoreFixture } from "@/test/firestoreFixture";
+
 import { readImportState } from "./store";
 
 /** Just enough of Firestore for one document read at builders/{uid}/projectImport/state. */
@@ -61,4 +63,15 @@ describe("readImportState", () => {
   it("returns null when nothing was imported", async () => {
     expect(await readImportState("u1", oneDocument(null))).toBeNull();
   });
+});
+
+it("rejects malformed import state at the repository boundary", async () => {
+  const fixture = createFirestoreFixture();
+  fixture.seed("builders/owner/projectImport/state", {
+    login: "owner",
+    source: "push",
+    projects: "corrupt",
+    importedAt: "2026-11-05",
+  });
+  await expect(readImportState("owner", fixture.db)).rejects.toThrow();
 });

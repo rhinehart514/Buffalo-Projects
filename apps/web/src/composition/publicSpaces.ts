@@ -1,13 +1,9 @@
 import { getPublicEvents } from "@/events/publicIndex";
-import {
-  findPublicOrganization,
-  type OrganizationPublicRepository,
-} from "@/organizations/capabilities";
 import { createPublicOrganizationRepository } from "@/organizations/publicSnapshot";
-import type { OrganizationIdentity } from "@/publicData/identity";
 import type { SpacePlaceProjection } from "@/spaces/projections";
 import { resolveSpacePlace } from "@/spaces/publicIndex";
 import {
+  resolvePublicOperator,
   listPublicSpaceProjections as listSpaceProjections,
   resolvePublicSpaceProjection as resolveSpaceProjection,
   type PublicSpaceResolverDependencies,
@@ -31,27 +27,6 @@ export function resolveEvidenceBackedSpacePlace(
     (event) => event.place?.id === identifier,
   )?.place;
   return observed ? { ...observed } : null;
-}
-
-async function resolvePublicOperator(
-  organizationId: string,
-  repository?: OrganizationPublicRepository,
-): Promise<OrganizationIdentity | null> {
-  try {
-    const result = await findPublicOrganization(
-      { idOrSlug: organizationId },
-      repository,
-    );
-    if (!result.found) {
-      return null;
-    }
-    return {
-      id: result.projection.organization.id,
-      name: result.projection.organization.displayName,
-    };
-  } catch {
-    return null;
-  }
 }
 
 function withPublicSources(

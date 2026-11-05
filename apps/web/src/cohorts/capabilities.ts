@@ -22,6 +22,7 @@ import {
   type CohortSpaceRequestCreateCommandV1,
   type CohortUpdateCommandV1,
 } from "./contracts";
+import { CohortCapabilityError } from "./errors";
 import { buildCohortExport } from "./export";
 import {
   isGrantActive,
@@ -77,23 +78,6 @@ export interface CohortSpaceContext extends CohortCapabilityContext<CohortAccess
 
 export interface CohortSpaceMutationContext extends CohortSpaceContext {
   readonly requestId?: string | null;
-}
-
-export type CohortAccessErrorCode =
-  | "unavailable"
-  | "forbidden"
-  | "invalid-input"
-  | "not-found"
-  | "space-manager-unavailable";
-
-export class CohortCapabilityError extends Error {
-  readonly code: CohortAccessErrorCode;
-
-  constructor(code: CohortAccessErrorCode, message: string) {
-    super(message);
-    this.name = "CohortCapabilityError";
-    this.code = code;
-  }
 }
 
 function timestampFor(context: Pick<CohortCapabilityContext, "now">): string {

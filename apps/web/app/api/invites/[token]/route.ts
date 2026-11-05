@@ -8,7 +8,7 @@ import {
   getInviteByToken,
   acceptInvite,
   declineInvite,
-} from "@/services/projectInviteService";
+} from "@/projects/invites";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {

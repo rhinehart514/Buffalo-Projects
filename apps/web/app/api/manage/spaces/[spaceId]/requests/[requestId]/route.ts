@@ -1,12 +1,6 @@
-import {
-  actorForSubject,
-  authorizedSpace,
-  decisionBodySchema,
-  errorBody,
-  invalidateSpaceProjection,
-  privateJson,
-  spaceRequestResponse,
-} from "../../../_lib";
+import { decisionBodySchema } from "@/spaces/commands";
+import { invalidateSpaceProjection } from "@/spaces/invalidation";
+import { actorForSubject, authorizedSpace, errorBody, privateJson, spaceRequestResponse } from "../../../_lib";
 
 import { readJsonBody } from "@/lib/http/body";
 import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";

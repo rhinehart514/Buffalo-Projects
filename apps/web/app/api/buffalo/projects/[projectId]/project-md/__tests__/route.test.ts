@@ -13,7 +13,7 @@ vi.mock("@/projects/repository", () => ({
   resolveEditableProject: vi.fn(),
   resolveReadableProject: vi.fn(),
 }));
-vi.mock("@/services/projectService", () => ({
+vi.mock("@/projects/service", () => ({
   updateProject: vi.fn(),
 }));
 
@@ -32,7 +32,7 @@ import {
   resolveEditableProject,
   resolveReadableProject,
 } from "@/projects/repository";
-import { updateProject } from "@/services/projectService";
+import { updateProject } from "@/projects/service";
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
 const context = { params: Promise.resolve({ projectId: "project-1" }) };

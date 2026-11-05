@@ -1,13 +1,5 @@
-import {
-  dataResponse,
-  getCohortRepository,
-  hasVerifiedEmail,
-  invalidateCohortProjection,
-  mapCohortError,
-  requestIdFrom,
-  unauthorizedResponse,
-  unverifiedEmailResponse,
-} from "./_shared";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
+import { dataResponse, getCohortRepository, hasVerifiedEmail, mapCohortError, requestIdFrom, unauthorizedResponse, unverifiedEmailResponse } from "./_shared";
 
 import { createCohort } from "@/cohorts/capabilities";
 import {

@@ -1,11 +1,5 @@
-import {
-  createSpaceRequest,
-  errorBody,
-  privateJson,
-  resolveSpaceRecord,
-  spaceRequestBodySchema,
-  spaceRequestResponse,
-} from "../../../manage/spaces/_lib";
+import { spaceRequestBodySchema } from "@/spaces/commands";
+import { createSpaceRequest, errorBody, privateJson, resolveSpaceRecord, spaceRequestResponse } from "../../../manage/spaces/_lib";
 
 import { readJsonBody } from "@/lib/http/body";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";

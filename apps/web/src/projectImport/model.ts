@@ -5,7 +5,11 @@
 import { type AnalysisKey, type ProjectCheck } from "@buffalo/schema";
 import { z } from "zod";
 
-import type { DeployMark, ImportedProject } from "./github";
+import {
+  importedProjectSchema,
+  type DeployMark,
+  type ImportedProject,
+} from "./github";
 
 /** Older than this, a check shows grey until it is run again. */
 export const CHECK_STALE_DAYS = 30;
@@ -22,15 +26,18 @@ export const projectChoiceSchema = z.object({
 
 export type ProjectChoice = z.infer<typeof projectChoiceSchema>;
 
-export interface ImportState {
-  login: string;
-  importedAt: string;
-  source: "oauth" | "push";
-  projects: ImportedProject[];
-  choices: Record<string, ProjectChoice>;
-  /** Present while a public, read-only link to the grid exists. */
-  shareToken?: string | null;
-}
+export const importStateSchema = z.object({
+  login: z.string(),
+  importedAt: z.string(),
+  source: z.enum(["oauth", "push"]),
+  projects: z.array(importedProjectSchema),
+  choices: z.record(z.string(), projectChoiceSchema).default({}),
+  shareToken: z.string().nullish(),
+});
+export type ImportState = Omit<
+  z.infer<typeof importStateSchema>,
+  "projects"
+> & { projects: ImportedProject[] };
 
 export function checkId(repo: string, analysis: AnalysisKey): string {
   return `${repo.replace("/", "~")}~${analysis}`;

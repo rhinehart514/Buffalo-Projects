@@ -2,13 +2,8 @@ import { z } from "zod";
 
 import { readBuildBody } from "@/lib/http/body";
 import { buildJson } from "@/lib/http/response";
-import { agentSetupPrompt, connectAgentSchema } from "@/projectImport/handoffs";
-import {
-  connectPersonalAgent,
-  listPersonalAgents,
-  removePersonalAgent,
-  siteUrl,
-} from "@/projectImport/handoffStore";
+import { agentSetupPrompt, connectAgentSchema } from "@/agentDelegation/repositoryHandoffs";
+import { connectPersonalAgent, listPersonalAgents, removePersonalAgent, siteUrl } from "@/agentDelegation/repositoryTasks";
 import { projectImportRequest } from "@/projectImport/http";
 
 export const dynamic = "force-dynamic";

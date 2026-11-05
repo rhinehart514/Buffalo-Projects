@@ -25,6 +25,10 @@ import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { listProfileCredits } from "@/projectEngagements/service";
 import {
+  activeProfileShareToken,
+  canReadPublicProjectPage,
+} from "@/projects/publicAdmission";
+import {
   getBuilderProjects,
   getProjectById,
   isProjectVisibleOnBuilderPage,
@@ -36,13 +40,13 @@ import {
   hasActiveProjectShareToken,
   resolveVisibleProjectIds,
 } from "@/projects/visibility";
+import { getPublicWorkLog, getWorkEntries } from "@/projects/workEntries";
 import {
   getBuilderByHandle,
   getProjectOwnerCredits,
   type ProjectOwnerCredit,
 } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
-import { getPublicWorkLog, getWorkEntries } from "@/services/workEntryService";
 
 export type PublicReadCacheScope = "public" | "private";
 
@@ -131,15 +135,6 @@ const DEFAULT_DEPENDENCIES: PublicBuilderReadDependencies = {
   getOrganizationCredits: listProfileCredits,
 };
 
-function publicProfileToken(
-  builder: BuilderReadModel,
-  token?: string,
-): string | undefined {
-  return token && builder.privacy === "link" && builder.shareToken === token
-    ? token
-    : undefined;
-}
-
 function profileUrl(siteUrl: string, handle: string, token?: string): string {
   return `${siteUrl}/b/${handle}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
 }
@@ -157,7 +152,7 @@ function identityProjection(
   input: { handle: string; token?: string; siteUrl: string },
   githubStats: GitHubStats | null | undefined = builder.githubStats,
 ): PublicBuilderIdentityProjection {
-  const token = publicProfileToken(builder, input.token);
+  const token = activeProfileShareToken(builder, input.token);
   const projection: {
     -readonly [Key in keyof PublicBuilderIdentityProjection]: PublicBuilderIdentityProjection[Key];
   } = {
@@ -264,7 +259,12 @@ async function fullBuilderRecordProjection(
       input.readerUid && dependencies.shareRoom
         ? await dependencies
             .shareRoom(builder.uid, input.readerUid)
-            .catch(() => false)
+            .catch(() => {
+              console.error("[public-builder] room membership unavailable", {
+                builderId: builder.uid,
+              });
+              return false;
+            })
         : false;
     const skillReader: SkillReader = {
       kind: "public",
@@ -274,7 +274,12 @@ async function fullBuilderRecordProjection(
     const shownSkills =
       (await dependencies
         .getShownSkills?.(builder.uid, skillReader)
-        .catch(() => [])) ?? [];
+        .catch(() => {
+          console.error("[public-builder] optional evidence unavailable", {
+            builderId: builder.uid,
+          });
+          return [];
+        })) ?? [];
 
     const credits = await Promise.all(
       visibleProjects
@@ -286,7 +291,13 @@ async function fullBuilderRecordProjection(
               publicOwnerCredits(
                 await dependencies
                   .getOwnerCredits(project, { pageOwnerUid: builder.uid })
-                  .catch(() => []),
+                  .catch(() => {
+                    console.error(
+                      "[public-builder] optional evidence unavailable",
+                      { builderId: builder.uid },
+                    );
+                    return [];
+                  }),
               ),
             ] as const,
         ),
@@ -327,7 +338,7 @@ async function fullBuilderRecordProjection(
     // hidden Projects exist; anonymous readers get no count at all.
     const revealsHiddenCount =
       input.includeHiddenProjectCount ||
-      publicProfileToken(builder, input.token) ||
+      activeProfileShareToken(builder, input.token) ||
       projects.some((project) =>
         hasActiveProjectShareToken(project, input.token),
       );
@@ -376,7 +387,7 @@ export async function resolvePublicBuilderRecord(
   const privacy = resolveBuilderPrivacy(builder.privacy);
   if (
     privacy === "private" ||
-    (privacy === "link" && !publicProfileToken(builder, input.token))
+    (privacy === "link" && !activeProfileShareToken(builder, input.token))
   ) {
     return { status: "not-found" };
   }
@@ -414,26 +425,6 @@ export async function resolveOwnerBuilderPreviewRecord(
     { ...input, includeHiddenProjectCount: true },
     dependencies,
   );
-}
-
-function canViewProject(
-  builder: BuilderReadModel,
-  project: Project,
-  token?: string,
-): boolean {
-  const privacy = resolveBuilderPrivacy(builder.privacy);
-  const projectPublic = project.privacy === "public";
-  const projectToken = hasActiveProjectShareToken(project, token);
-  if (privacy === "public") {
-    return projectPublic || projectToken;
-  }
-  if (privacy === "link") {
-    return (
-      (Boolean(publicProfileToken(builder, token)) && projectPublic) ||
-      projectToken
-    );
-  }
-  return projectToken;
 }
 
 function projectGithubActivity(
@@ -492,12 +483,12 @@ export async function resolvePublicProjectRecord(
   if (
     !project ||
     !isProjectVisibleOnBuilderPage(project, builder.uid) ||
-    !canViewProject(builder, project, input.token)
+    !canReadPublicProjectPage(builder, project, input.token)
   ) {
     return { status: "not-found" };
   }
 
-  const profileToken = publicProfileToken(builder, input.token);
+  const profileToken = activeProfileShareToken(builder, input.token);
   const projectToken = hasActiveProjectShareToken(project, input.token)
     ? input.token
     : undefined;

@@ -30,10 +30,11 @@ const request = spaceRequestFixture;
 describe("SpaceRepository persistence", () => {
   it("creates, finds, lists, updates, transitions, and rejects stale writes", async () => {
     const fixture = createFirestoreFixture();
+    let sequence = 0;
     const repository = createSpaceRepository({
       db: fixture.db,
       now: () => LATER,
-      idFactory: (prefix) => `${prefix}:one`,
+      idFactory: (prefix) => `${prefix}:${++sequence}`,
     });
 
     expect(() => spaceDocument(" ", fixture.db)).toThrow(SpaceRepositoryError);

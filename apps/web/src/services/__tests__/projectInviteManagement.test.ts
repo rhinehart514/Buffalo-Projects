@@ -183,7 +183,7 @@ vi.mock("@/lib/http/networkAuth", () => ({
 // oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: the distributed limiter is a network boundary; limits are covered in rateLimit.test.ts.
 vi.mock("@/lib/http/rateLimit", () => ({ enforce: async () => null }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: SMTP is an external delivery boundary; the spy records the message the route would send.
-vi.mock("@/services/projectInviteEmail", () => ({
+vi.mock("@/projects/inviteEmail", () => ({
   sendProjectInviteEmail: sendEmail,
 }));
 
@@ -204,7 +204,7 @@ import {
   ProjectInviteError,
   removeCollaborator,
   revokeInvite,
-} from "../projectInviteService";
+} from "@/projects/invites";
 
 // ── Fixtures ─────────────────────────────────────────────────────────
 

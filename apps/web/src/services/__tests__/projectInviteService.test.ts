@@ -144,7 +144,7 @@ import {
   declineInvite as declinePersistedInvite,
   removeCoOwner,
   resolvePendingInviteView,
-} from "../projectInviteService";
+} from "@/projects/invites";
 
 function acceptInvite(
   inviteId: string,

@@ -1,9 +1,8 @@
-import { revalidatePath, revalidateTag } from "next/cache";
 import type { NextResponse } from "next/server";
 import { ZodError, z } from "zod";
 
-import { CohortCapabilityError } from "@/cohorts/capabilities";
 import type { CohortMeetingV1 } from "@/cohorts/contracts";
+import { CohortCapabilityError } from "@/cohorts/errors";
 import { CohortPolicyError } from "@/cohorts/policy";
 import {
   CohortRepositoryError,
@@ -14,7 +13,6 @@ import type { CohortSpaceRequest } from "@/cohorts/spaceRequests";
 import { createCohortSpaceRequests } from "@/composition/cohortSpaceRequests";
 import { type NetworkSubject } from "@/lib/http/networkAuth";
 import { privateNoStoreJson } from "@/lib/http/noStoreJson";
-import { invalidatePublicReadModel } from "@/lib/publicReadCache";
 import { OrganizationCapabilityError } from "@/organizations/capabilities";
 import { SpaceCapabilityError } from "@/spaces/capabilities";
 
@@ -76,32 +74,6 @@ export function dataResponse(data: unknown, status = 200): NextResponse {
 }
 
 /** Revalidate exact private/public projection keys after a committed write. */
-export function invalidateCohortProjection(
-  cohortId: string,
-  slug?: string | null,
-): void {
-  try {
-    invalidatePublicReadModel("cohortSessions");
-    revalidateTag(`cohort:${cohortId}`);
-    revalidatePath("/", "page");
-    revalidatePath("/events", "page");
-    revalidatePath("/api/cohorts");
-    revalidatePath("/api/cohorts/sessions");
-    revalidatePath("/events/calendar.ics");
-    revalidatePath("/cohorts/[slug]", "page");
-    revalidatePath("/organizations/[slug]", "page");
-    revalidatePath("/spaces/[slug]", "page");
-    revalidateTag(`cohort-public:${cohortId}`);
-    revalidatePath(`/api/cohorts/${cohortId}/public`);
-    revalidatePath(`/api/cohorts/${cohortId}`);
-    if (slug) {
-      revalidatePath(`/cohorts/${slug}`);
-    }
-  } catch {
-    // Dynamic route handlers and unit tests may have no cache context.
-  }
-}
-
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Route failures are normalized into a safe response at this boundary.
 export function mapCohortError(error: unknown): NextResponse {
   if (error instanceof OrganizationCapabilityError) {

@@ -1,3 +1,5 @@
+import { BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES } from "./capabilityReferences";
+import { BUFFALO_CAPABILITY_IMPLEMENTATIONS } from "./capabilities";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -50,8 +52,6 @@ import { renderEventObject } from "@/surfaces/events";
 import { renderJobOpeningObject } from "@/surfaces/jobs";
 
 import {
-  BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES,
-  BUFFALO_CAPABILITY_IMPLEMENTATIONS,
   BUFFALO_CAPABILITY_REGISTRY,
   BUFFALO_MODULE_MANIFESTS,
   BUFFALO_RENDERER_IMPLEMENTATION_REFERENCES,

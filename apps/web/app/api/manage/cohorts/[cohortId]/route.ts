@@ -1,17 +1,7 @@
-import {
-  dataResponse,
-  getCohortRepository,
-  invalidateCohortProjection,
-  mapCohortError,
-  requestIdFrom,
-  unauthorizedResponse,
-} from "../_shared";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
+import { dataResponse, getCohortRepository, mapCohortError, requestIdFrom, unauthorizedResponse } from "../_shared";
 
-import {
-  getPrivateCohort,
-  updateCohort,
-  closeCohort,
-} from "@/cohorts/capabilities";
+import { getPrivateCohort, updateCohort, closeCohort } from "@/cohorts/capabilities";
 import {
   cohortRevisionNumberSchema,
   cohortUpdateCommandSchema,

@@ -12,7 +12,7 @@ import {
   workEntryUpdateWriteSchema,
 } from "@buffalo/schema";
 import { workEntrySchema } from "@buffalo/schema";
-import type { WorkEntry } from "@buffalo/schema";
+import type { WorkEntry, ProjectReference } from "@buffalo/schema";
 import {
   FieldValue,
   type DocumentData,
@@ -22,6 +22,8 @@ import {
   type WithFieldValue,
 } from "firebase-admin/firestore";
 import type { z } from "zod";
+
+import { requireProjectAccess } from "./authority";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import {
@@ -33,7 +35,7 @@ import {
   PersistedRecordError,
   requirePersistedDate,
 } from "@/projects/persistence";
-import { projectFromSnapshot } from "@/projects/repository";
+import { projectFromSnapshot, projectDocument } from "@/projects/repository";
 import {
   resolveEditableProject as defaultResolveEditableProject,
   resolveReadableProject as defaultResolveReadableProject,
@@ -80,11 +82,7 @@ export function createWorkEntryService(
   }
 
   function projectRef(storageOwnerId: string, projectId: string) {
-    return adminDb
-      .collection("builders")
-      .doc(storageOwnerId)
-      .collection("projects")
-      .doc(projectId);
+    return projectDocument(storageOwnerId, projectId, adminDb);
   }
 
   /**
@@ -677,3 +675,64 @@ export const updateWorkEntry = defaultWorkEntryService.updateWorkEntry;
 export const deleteWorkEntry = defaultWorkEntryService.deleteWorkEntry;
 export const createManualWorkEntry =
   defaultWorkEntryService.createManualWorkEntry;
+
+export interface AgentReviewDraft {
+  readonly projectId: string;
+  readonly title: string;
+  readonly artifactUrl: string;
+  readonly summary: string | null;
+  readonly sourceRef: string;
+}
+export async function writeAgentReviewDraft(
+  builderId: string,
+  draft: AgentReviewDraft,
+  transaction: Transaction,
+  reference: ProjectReference,
+  database: Firestore = defaultDatabase,
+): Promise<string> {
+  const collection = database
+    .collection("builders")
+    .doc(builderId)
+    .collection("workEntries");
+  const held = await collection.count().get();
+  if (held.data().count >= MAX_WORK_ENTRIES_PER_BUILDER) {
+    throw new BuilderCapError("work entries", MAX_WORK_ENTRIES_PER_BUILDER);
+  }
+  await requireProjectAccess(
+    transaction,
+    reference,
+    builderId,
+    "edit",
+    database,
+  );
+  const id = workEntryId(builderId, "agent", draft.sourceRef);
+  const target = collection.doc(id);
+  const existing = await transaction.get(target);
+  if (existing.exists) {
+    return id;
+  }
+  const now = new Date();
+  const payload = {
+    builderId,
+    projectId: draft.projectId,
+    source: "agent",
+    title: draft.title,
+    visibility: "private",
+    agentDrafted: true,
+    extractionConfidence: "medium",
+    evidenceLinks: [draft.artifactUrl],
+    sourceRef: draft.sourceRef,
+    dateKey: now.toISOString().slice(0, 10),
+    occurredAt: now,
+    createdAt: FieldValue.serverTimestamp(),
+  };
+  if (draft.summary !== null) {
+    Object.assign(payload, { annotation: draft.summary });
+  }
+  transaction.create(target, payload);
+  transaction.update(
+    projectDocument(reference.ownerId, reference.projectId, database),
+    { lastActiveAt: FieldValue.serverTimestamp() },
+  );
+  return id;
+}

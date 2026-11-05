@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { CohortCapabilityError } from "@/cohorts/capabilities";
+import { CohortCapabilityError } from "@/cohorts/errors";
+
 import { CohortPolicyError } from "@/cohorts/policy";
 import { CohortRepositoryError } from "@/cohorts/repository";
 import { OrganizationCapabilityError } from "@/organizations/capabilities";

@@ -13,7 +13,7 @@ vi.mock("@/projects/repository", () => ({
   resolveEditableProject: vi.fn(),
   resolveReadableProject: vi.fn(),
 }));
-vi.mock("@/services/projectService", () => ({
+vi.mock("@/projects/service", () => ({
   updateProject: vi.fn(),
   deleteProject: vi.fn(),
 }));
@@ -43,7 +43,7 @@ import {
   resolveEditableProject,
   resolveReadableProject,
 } from "@/projects/repository";
-import { deleteProject, updateProject } from "@/services/projectService";
+import { deleteProject, updateProject } from "@/projects/service";
 
 const projectDates = {
   createdAt: new Date("2026-08-25T00:00:00.000Z"),

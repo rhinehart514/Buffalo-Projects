@@ -1,12 +1,5 @@
-import {
-  dataResponse,
-  expectedRevisionFrom,
-  getCohortRepository,
-  invalidateCohortProjection,
-  mapCohortError,
-  requestIdFrom,
-  unauthorizedResponse,
-} from "../../../_shared";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
+import { dataResponse, expectedRevisionFrom, getCohortRepository, mapCohortError, requestIdFrom, unauthorizedResponse } from "../../../_shared";
 
 import { updateParticipant } from "@/cohorts/capabilities";
 import { cohortParticipantUpdateCommandSchema } from "@/cohorts/contracts";

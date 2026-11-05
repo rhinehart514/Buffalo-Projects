@@ -1,4 +1,3 @@
-import { createCapabilityRegistry } from "@buffalo/capability-runtime";
 import type { WorkEntry } from "@buffalo/schema";
 import {
   createSurfaceRuntime,
@@ -22,47 +21,9 @@ import {
   type ProjectWorkViewModel,
 } from "@/surfaces/projectWork";
 
-const CAPABILITY_REGISTRY = createCapabilityRegistry([
-  PRIVATE_PROJECTS_MODULE_MANIFEST,
-]);
 const SURFACE_RUNTIME = createSurfaceRuntime(
   PRIVATE_PROJECTS_MODULE_MANIFEST.renderers,
 );
-
-const AUTHORED_CAPABILITY = {
-  implementation: "projects/privateWorkModule#readAuthorizedProject",
-  run: readAuthorizedProject,
-} as const;
-
-const AUTHORED_RENDERER = {
-  reference: "surfaces/projectWork#renderProjectWork",
-  render: renderProjectWork,
-} as const;
-
-export function privateWorkCompositionIssues(): readonly string[] {
-  const issues: string[] = [];
-  const [capability] = CAPABILITY_REGISTRY.discover({
-    moduleIds: ["projects"],
-  });
-  if (
-    !capability ||
-    capability.implementation !== AUTHORED_CAPABILITY.implementation
-  ) {
-    issues.push("Unresolved capability projects.read-authorized");
-  }
-  const [renderer] = SURFACE_RUNTIME.renderers;
-  if (!renderer || renderer.renderer !== AUTHORED_RENDERER.reference) {
-    issues.push("Unresolved renderer projects.project-work-renderer");
-  }
-  return Object.freeze(issues);
-}
-
-const compositionIssues = privateWorkCompositionIssues();
-if (compositionIssues.length > 0) {
-  throw new Error(
-    `Invalid private Work composition: ${compositionIssues.join(", ")}`,
-  );
-}
 
 export interface CompilePrivateProjectWorkInput {
   readonly viewerId: string;
@@ -134,7 +95,7 @@ function surfaceInput(
 export function compilePrivateProjectWork(
   input: CompilePrivateProjectWorkInput,
 ): CompiledPrivateProjectWork {
-  const authorized = AUTHORED_CAPABILITY.run({
+  const authorized = readAuthorizedProject({
     viewerId: input.viewerId,
     project: input.project,
   });
@@ -189,7 +150,7 @@ export function compilePrivateProjectWork(
   if (!compiled.ok) {
     return compiled;
   }
-  const view = AUTHORED_RENDERER.render(compiled.value);
+  const view = renderProjectWork(compiled.value);
   if (!isProjectWorkViewModel(view)) {
     return {
       ok: false,

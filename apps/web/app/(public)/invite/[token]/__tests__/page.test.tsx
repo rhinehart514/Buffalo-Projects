@@ -16,7 +16,7 @@ const { getInviteByToken, resolvePendingInviteView } = vi.hoisted(() => ({
   resolvePendingInviteView: vi.fn(),
 }));
 
-vi.mock("@/services/projectInviteService", () => ({
+vi.mock("@/projects/invites", () => ({
   getInviteByToken,
   resolvePendingInviteView,
 }));

@@ -2,7 +2,7 @@ import "server-only";
 
 import { builderRequest } from "@/lib/http/builderRequest";
 import { BuildForbidden } from "@/lib/operationErrors";
-import { projectModelEnabledFor } from "@/projectModel/service";
+import { projectModelEnabledFor } from "@/projects/agentAccess";
 
 /**
  * Open to every signed-in builder. PROJECT_IMPORT_ALLOWLIST_ONLY=1 narrows it

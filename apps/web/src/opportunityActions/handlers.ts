@@ -115,7 +115,10 @@ export function createOpportunityHandlers(
       }
       try {
         return buildJson({ scoreboard: await ports.scoreboard() });
-      } catch {
+      } catch (error) {
+        console.error("[opportunity-actions] scoreboard read failed", {
+          error,
+        });
         return buildJson({ error: "Scoreboard temporarily unavailable" }, 503);
       }
     },

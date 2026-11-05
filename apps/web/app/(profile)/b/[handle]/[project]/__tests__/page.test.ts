@@ -18,7 +18,7 @@ vi.mock("@/vouches/vouchService", () => ({
   getVouchesForBuilder: vi.fn(),
 }));
 
-vi.mock("@/services/workEntryService", () => ({
+vi.mock("@/projects/workEntries", () => ({
   getWorkEntries: vi.fn(),
   getPublicWorkLog: vi.fn(),
 }));
@@ -32,7 +32,7 @@ import ProjectDetailPage, { generateMetadata } from "../page";
 import { getProjectById } from "@/projects/repository";
 import { getBuilderByHandle } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
-import { getWorkEntries } from "@/services/workEntryService";
+import { getWorkEntries } from "@/projects/workEntries";
 
 const baseProps = {
   params: Promise.resolve({ handle: "jordan", project: "project-1" }),

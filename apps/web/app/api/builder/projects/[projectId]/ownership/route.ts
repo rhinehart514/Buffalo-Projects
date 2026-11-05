@@ -6,7 +6,7 @@ import { selectBuilderIdentity } from "@/lib/http/identity";
 import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
 import { ProjectLifecycleConflictError } from "@/projects/errors";
 import { resolveEditableProject, getProject } from "@/projects/repository";
-import { setOwnerProjectSettings } from "@/services/projectService";
+import { setOwnerProjectSettings } from "@/projects/service";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {

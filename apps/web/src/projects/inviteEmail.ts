@@ -1,9 +1,8 @@
 import "server-only";
 
-import { escapeHtml } from "./emailHtml";
-import { configuredMailer } from "./mailer";
-
 import { PROJECT_INVITE_EXPIRY_DAYS } from "@/domain/projectContract";
+import { escapeHtml } from "@/services/emailHtml";
+import { configuredMailer } from "@/services/mailer";
 import { logger } from "@/utils/logger";
 
 export type ProjectInviteEmailDelivery = "sent" | "failed" | "not_configured";

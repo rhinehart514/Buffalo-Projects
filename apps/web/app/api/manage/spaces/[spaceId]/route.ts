@@ -1,15 +1,6 @@
-import {
-  actorForSubject,
-  authoredSpacePatch,
-  authorizedSpaceOperator,
-  authorizedSpace,
-  errorBody,
-  invalidateSpaceProjection,
-  privateJson,
-  resolveSpaceRecord,
-  spacePatchSchema,
-  spaceUpdateCommandSchema,
-} from "../_lib";
+import { spacePatchSchema, spaceUpdateCommandSchema } from "@/spaces/commands";
+import { invalidateSpaceProjection } from "@/spaces/invalidation";
+import { actorForSubject, authoredSpacePatch, authorizedSpaceOperator, authorizedSpace, errorBody, privateJson, resolveSpaceRecord } from "../_lib";
 
 import { resolveEvidenceBackedSpacePlace } from "@/composition/publicSpaces";
 import { readJsonBody } from "@/lib/http/body";

@@ -227,7 +227,7 @@ test("keeps authored app surfaces away from persistence and services", async () 
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "apps/web/src/surfaces/jobs.ts":
-      'import { saveProject } from "@/services/projectService";\nexport { saveProject };\n',
+      'import { saveProject } from "@/projects/service";\nexport { saveProject };\n',
     "apps/web/src/services/projectService.ts":
       "export const saveProject = () => undefined;\n",
   });

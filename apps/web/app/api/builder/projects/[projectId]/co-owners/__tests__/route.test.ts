@@ -17,7 +17,7 @@ vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/projects/repository", () => ({
   resolveEditableProject,
 }));
-vi.mock("@/services/projectInviteService", () => ({ removeCoOwner }));
+vi.mock("@/projects/invites", () => ({ removeCoOwner }));
 vi.mock("@/utils/logger", () => ({ logger: { error: loggerError } }));
 
 import { DELETE } from "../route";

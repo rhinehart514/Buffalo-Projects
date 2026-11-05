@@ -16,7 +16,7 @@ import {
   PERSONAL_AGENTS,
   type PersonalAgent,
   type PersonalAgentKey,
-} from "@/projectImport/handoffs";
+} from "@/agentDelegation/repositoryHandoffs";
 import styles from "@/projectImport/ui/ProjectGrid.module.css";
 
 export async function call<T>(

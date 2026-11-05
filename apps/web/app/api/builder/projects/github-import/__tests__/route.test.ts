@@ -11,14 +11,14 @@ vi.mock("@/services/domainService", () => ({
 vi.mock("@/projects/repository", () => ({
   getProjects: vi.fn(),
 }));
-vi.mock("@/services/projectService", () => ({
+vi.mock("@/projects/service", () => ({
   createProject: vi.fn(),
 }));
 
 import { POST } from "../route";
 import { BuilderCapError } from "@/lib/builderCaps";
 import { verifyBuilderSubject } from "@/lib/http/networkAuth";
-import { createProject } from "@/services/projectService";
+import { createProject } from "@/projects/service";
 import { getProjects } from "@/projects/repository";
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
