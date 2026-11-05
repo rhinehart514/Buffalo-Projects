@@ -18,17 +18,18 @@ import {
   upcomingTuesdays,
 } from "@/incubator/weeklyNight";
 import { BUFFALO_PROJECTS_ORGANIZATION, serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 const TITLE = `${ESSAY.title} | Buffalo Projects`;
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: ESSAY.dek,
   authors: [{ name: ESSAY.author }],
-  alternates: { canonical: `${SITE_URL}${ESSAY.path}` },
+  path: ESSAY.path,
   openGraph: {
     title: ESSAY.title,
     description: ESSAY.dek,
@@ -45,7 +46,7 @@ export const metadata: Metadata = {
     description: ESSAY.dek,
     images: [`${SITE_URL}/og-image.png`],
   },
-};
+});
 
 export default function EssayPage() {
   const next = upcomingTuesdays(buffaloToday(), 1).find(

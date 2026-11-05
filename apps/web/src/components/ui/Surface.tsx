@@ -4,6 +4,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { createElement } from "react";
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from "react";
 
+import { surfaceGeometry } from "./surfaceGeometry";
+
 import { cn } from "@/lib/utils";
 
 const surfaceVariants = cva("ui-surface", {
@@ -13,8 +15,8 @@ const surfaceVariants = cva("ui-surface", {
       raised: "ui-surface-raised",
       accent: "ui-surface-selected",
     },
-    radius: { sm: "", md: "", lg: "", xl: "" },
-    padding: { none: "", sm: "", md: "", lg: "", xl: "" },
+    radius: surfaceGeometry.radius,
+    padding: surfaceGeometry.padding,
   },
   defaultVariants: { variant: "panel", radius: "lg", padding: "lg" },
 });

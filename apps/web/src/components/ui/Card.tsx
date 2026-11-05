@@ -12,6 +12,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { m, useReducedMotion } from "motion/react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
+import { surfaceGeometry } from "./surfaceGeometry";
+
 import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 
@@ -28,8 +30,8 @@ const cardVariants = cva("ui-surface", {
       proof: "",
       minimal: "ui-surface-quiet",
     },
-    padding: { none: "", xs: "", sm: "", md: "", lg: "", xl: "" },
-    radius: { sm: "", md: "", lg: "", xl: "" },
+    padding: { ...surfaceGeometry.padding, xs: "" },
+    radius: surfaceGeometry.radius,
     selected: { true: "ui-surface-selected" },
     disabled: { true: "ui-disabled" },
   },

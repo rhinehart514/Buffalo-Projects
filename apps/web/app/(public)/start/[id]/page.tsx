@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { publicPageMetadata } from "@/lib/publicPages";
 import { getOpportunity } from "@/opportunityActions/catalog";
 import styles from "@/opportunityActions/ui/OpportunityActions.module.css";
 import { StartAction } from "@/opportunityActions/ui/StartAction";
@@ -12,11 +13,11 @@ export const runtime = "nodejs";
 type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const opportunity = getOpportunity((await params).id);
-  return {
+  return publicPageMetadata({
     title: opportunity
       ? `${opportunity.title} | Buffalo Projects`
       : "Opportunity unavailable | Buffalo Projects",
-  };
+  });
 }
 export default async function OpportunityPage({ params }: Props) {
   const opportunity = getOpportunity((await params).id);

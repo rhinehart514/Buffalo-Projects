@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 
-import {
-  AI_GUIDE_TEXT_REVIEWED_AT,
-  formatGuideDate,
-  upcomingTechEvents,
-} from "../_components/guideDates";
 import { GuidePage } from "../_components/GuidePage";
 import { UpcomingTechEvents } from "../_components/UpcomingTechEvents";
+import { GUIDE_PATHS } from "../publicPages";
 
+import {
+  formatGuideDate,
+  upcomingTechEvents,
+} from "@/components/public/guides/guideDates";
+import { AI_GUIDE_TEXT_REVIEWED_AT } from "@/components/public/guides/guideReviews";
 import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
+import { publicPageMetadata } from "@/lib/publicPages";
 
 const TITLE = "Western New York AI learning and community resources";
 const DESCRIPTION =
@@ -19,15 +21,13 @@ const DESCRIPTION =
 // Upcoming events come from the live calendar.
 export const revalidate = 3600;
 
-const PATH = "/guides/wny-ai-resources";
+const PATH = GUIDE_PATHS.wnyAi;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  alternates: {
-    canonical: "https://buffaloprojects.com/guides/wny-ai-resources",
-  },
-};
+  path: PATH,
+});
 
 export default async function WnyAiResourcesGuide() {
   await syncLiveEvents();

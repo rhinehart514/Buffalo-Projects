@@ -4,19 +4,20 @@ import { NewThisWeekView } from "./NewThisWeekView";
 
 import { selectNewThisWeek } from "@/changes/newThisWeek";
 import { BUFFALO_PROJECTS_ORGANIZATION, serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 const PAGE_URL = `${SITE_URL}/new-this-week`;
 const title = "New this week in Buffalo and WNY";
 const description =
   "Jobs and upcoming events that first appeared in the Buffalo Projects index during the past seven days.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: title },
   description,
   alternates: { canonical: PAGE_URL },
-};
+});
 
 export default function NewThisWeekPage() {
   const update = selectNewThisWeek(getBuffaloNowProjection());

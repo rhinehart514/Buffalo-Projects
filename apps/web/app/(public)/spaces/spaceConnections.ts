@@ -10,6 +10,7 @@ import { readPublishedBuffalo } from "@/composition/publicReads";
 import { findComposedOrganization } from "@/composition/runtime";
 import type { PublicSpaceProjection } from "@/spaces/projections";
 import { todayIso } from "@/time/buffaloDate";
+import { logger } from "@/utils/logger";
 
 export async function loadSpaceRecordConnections(
   space: PublicSpaceProjection,
@@ -21,15 +22,18 @@ export async function loadSpaceRecordConnections(
   ].filter((event) => event.placeId === space.placeId);
   const operators = await Promise.all(
     space.operatorOrganizations.map(async (operator) => {
-      const composed = await findComposedOrganization(operator.id).catch(
-        () => null,
-      );
+      let href: string | null = null;
+      try {
+        const composed = await findComposedOrganization(operator.id);
+        if (composed)
+          {href = `/organizations/${encodeURIComponent(composed.projection.organization.slug)}`;}
+      } catch (error) {
+        logger.warn("[spaces] operator organization unavailable", error);
+      }
       return {
         id: operator.id,
         name: operator.name,
-        href: composed
-          ? `/organizations/${encodeURIComponent(composed.projection.organization.slug)}`
-          : null,
+        href,
       } satisfies SpaceOperatorLink;
     }),
   );

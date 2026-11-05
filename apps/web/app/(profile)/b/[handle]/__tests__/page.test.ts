@@ -15,7 +15,7 @@ vi.mock("@/utils/env", () => ({
   isFirebaseEmulatorEnabled: vi.fn(() => false),
 }));
 
-import { createBuilderProofPage } from "../view";
+import { createBuilderProofPage } from "@/profile/builderPage";
 import {
   resolvePublicBuilderRecord,
   type PublicBuilderReadDependencies,

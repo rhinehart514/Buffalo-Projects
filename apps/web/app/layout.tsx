@@ -12,14 +12,15 @@ import "@/styles/buffalo-foundation.css";
 import "@/styles/component-foundation.css";
 import { franklin } from "@/fonts/franklin";
 import { inter } from "@/fonts/inter";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SUMMARY } from "@/lib/siteIdentity";
 import { ANALYTICS_CONSENT_STORED_SCRIPT } from "@/services/analyticsConsent";
 import { BUFFALO_BRAND } from "@/tokens";
 
 const SITE_DESCRIPTION = SITE_SUMMARY;
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://buffaloprojects.com"),
+export const metadata: Metadata = publicPageMetadata({
+  metadataBase: new URL(PUBLIC_SITE_URL),
   title: {
     default: "Buffalo Projects",
     template: "%s | Buffalo Projects",
@@ -40,35 +41,25 @@ export const metadata: Metadata = {
   formatDetection: {
     telephone: false,
   },
-  openGraph: {
-    type: "website",
+  share: {
+    title: "Buffalo Projects",
+    description: SITE_DESCRIPTION,
+    image: {
+      url: "/og-image.png",
+      width: 1200,
+      height: 630,
+      alt: "Buffalo Projects",
+    },
     locale: "en_US",
-    url: "https://buffaloprojects.com",
-    siteName: "Buffalo Projects",
-    title: "Buffalo Projects",
-    description: SITE_DESCRIPTION,
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Buffalo Projects",
-      },
-    ],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Buffalo Projects",
-    description: SITE_DESCRIPTION,
-    images: ["/og-image.png"],
-    creator: "@buffaloprojects",
-  },
+  openGraph: { url: PUBLIC_SITE_URL },
+  twitter: { creator: "@buffaloprojects" },
   verification: {
     google: process.env["GOOGLE_SITE_VERIFICATION"],
     // Public ownership proof returned by Bing GetUserSites for this domain.
     other: { "msvalidate.01": "1BE24C85EC425B5A52FA9AD3B494BF9B" },
   },
-};
+});
 
 export const viewport: Viewport = {
   width: "device-width",

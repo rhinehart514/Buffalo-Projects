@@ -1,8 +1,8 @@
 "use client";
 
 import styles from "./BuildSeason.module.css";
-import { ShaderCanvas, hex } from "./ShaderCanvas";
 
+import { ShaderCanvas, hex } from "@/components/public/ShaderCanvas";
 import { cn } from "@/lib/utils";
 import { BUILD_SEASON_COLORS as C } from "@/tokens/buildSeason";
 

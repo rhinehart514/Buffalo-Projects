@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ButtonLink } from "@/components/ui/Button";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { listCatalog } from "@/opportunityActions/catalog";
 import styles from "@/opportunityActions/ui/OpportunityActions.module.css";
 import { verifyOpportunity } from "@/opportunityActions/verification";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Make something from a local opportunity | Buffalo Projects",
   description:
     "Find a source-backed opportunity in Western New York and start with a working tool, application workbook or project.",
-};
+});
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export default async function OpportunitiesPage() {

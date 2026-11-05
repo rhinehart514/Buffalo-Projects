@@ -416,5 +416,62 @@
     "1000": {
       "$value": "#ffffff"
     }
+  },
+  "brandSurface": {
+    "$type": "color",
+    "primary": {
+      "$value": "#17191B"
+    },
+    "secondary": {
+      "$value": "#1D2022"
+    },
+    "elevated": {
+      "$value": "#292D30"
+    },
+    "hover": {
+      "$value": "#232629"
+    }
+  },
+  "brandText": {
+    "$type": "color",
+    "primary": {
+      "$value": "#F2F4F3"
+    },
+    "secondary": {
+      "$value": "#B4BCB8"
+    },
+    "tertiary": {
+      "$value": "#929D96"
+    },
+    "inverse": {
+      "$value": "#101C2F"
+    }
+  },
+  "buildSeason": {
+    "$type": "color",
+    "night": {
+      "$value": "#0A0C0C"
+    },
+    "paper": {
+      "$value": "#F4F1EA"
+    },
+    "ink": {
+      "$value": "#0E0E0C"
+    },
+    "logoBlue": {
+      "$value": "#2196F3"
+    },
+    "trailBlue": {
+      "$value": "#51ABF6"
+    },
+    "flap": {
+      "$value": "#2B302E"
+    },
+    "idleRocket": {
+      "$value": "#171B1A"
+    },
+    "faint": {
+      "$value": "#6B6963"
+    }
   }
 }

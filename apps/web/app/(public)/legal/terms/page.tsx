@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 
+import { publicPage } from "./publicPage";
+
 import { PublicLegalPage } from "@/components/public/PublicLegalPage";
+import { publicPageMetadata } from "@/lib/publicPages";
 
 const DESCRIPTION = "Terms of Service for Buffalo Projects.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Terms of Service",
   description: DESCRIPTION,
-  alternates: { canonical: "https://buffaloprojects.com/legal/terms" },
-};
+  path: publicPage.path,
+});
 
 const SECTIONS = [
   {

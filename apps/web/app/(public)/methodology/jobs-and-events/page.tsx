@@ -3,23 +3,25 @@ import Link from "next/link";
 
 import { AccuracySection } from "./AccuracySection";
 import { CorrectionsSection } from "./CorrectionsSection";
+import { publicPage } from "./publicPage";
 
 import reading from "@/components/public/PublicReading.module.css";
 import { COVERAGE_LOG } from "@/jobs/coverageLog";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
 import { correctionLog } from "@/reports/corrections";
-import { JOBS_ACCURACY_HISTORY } from "@/reports/editions";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: {
     absolute: "Jobs and events publishing methodology — Buffalo Projects",
   },
   description:
     "How Buffalo Projects collects, checks, labels, indexes, and removes Buffalo and Western New York job and event listings.",
-  alternates: { canonical: `${SITE_URL}/methodology/jobs-and-events` },
-};
+  path: publicPage.path,
+});
 
 const steps = [
   [

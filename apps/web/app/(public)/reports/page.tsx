@@ -2,35 +2,27 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { PUBLISHED_REPORTS } from "@/reports/published";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 const TITLE = "Buffalo and WNY jobs reports | Buffalo Projects";
 const DESCRIPTION =
   "Published reports on Buffalo and Western New York job postings, with open data and method.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  alternates: { canonical: `${SITE_URL}/reports` },
-  twitter: {
-    card: "summary_large_image",
+  path: "/reports",
+  share: {
     title: TITLE,
     description: DESCRIPTION,
-    images: [SITE_SHARE_IMAGE.url],
-  },
-  openGraph: {
-    images: [SITE_SHARE_IMAGE],
-    title: TITLE,
-    description: DESCRIPTION,
-    url: `${SITE_URL}/reports`,
-    siteName: "Buffalo Projects",
-    type: "website",
+    image: SITE_SHARE_IMAGE,
     locale: "en_US",
   },
-};
+});
 
 export default function ReportsPage() {
   const structuredData = collectionPageJsonLd({

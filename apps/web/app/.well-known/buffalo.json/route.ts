@@ -1,5 +1,7 @@
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
+import { PUBLIC_SITE_URL, publicPageUrl } from "@/lib/publicPages";
+import { SITE_STATEMENT } from "@/lib/siteIdentity";
 
 /** Machine-readable public facts for agents and crawlers. */
 
@@ -7,10 +9,9 @@ export const revalidate = 3600;
 
 const PUBLIC_FACTS = {
   name: "Buffalo Projects",
-  description:
-    "Buffalo Projects is a Buffalo, New York initiative, started in 2026, to help people build more in Western New York. It runs a free public map of jobs, events and organizations updated daily from the original sources, publishes open hiring data and a monthly jobs report, and hosts free weekly cohorts for people building projects. It is a public-benefit initiative that keeps releasing useful technology for the region. The Map, Jobs, Events, and source-backed Organization pages are the current public releases. Foundations for operator-controlled Spaces, private Cohorts, public MCP reads, and embeds exist in the software but are not evidence of adoption. Everything Buffalo Projects provides to an individual is free, and each person stays in control.",
+  description: `${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. The Map, Jobs, Events, and source-backed Organization pages are the current public releases. Foundations for operator-controlled Spaces, private Cohorts, public MCP reads, and embeds exist in the software but are not evidence of adoption. Everything Buffalo Projects provides to an individual is free, and each person stays in control.`,
   version: "4",
-  site: "https://buffaloprojects.com",
+  site: PUBLIC_SITE_URL,
   current_status: {
     organizations:
       "A public index, source-backed Organization pages, and an API compile published Jobs and Events without replacing the credited source. A signed-in person with a verified email may request stewardship; review never grants access automatically.",
@@ -35,24 +36,24 @@ const PUBLIC_FACTS = {
       "No attendance, usefulness, return, placement, adoption, or community outcome is claimed.",
   },
   current_actions: {
-    explore_organizations: "https://buffaloprojects.com/organizations",
-    organization_record: "https://buffaloprojects.com/organizations/{slug}",
-    request_organization_stewardship:
-      "https://buffaloprojects.com/organizations/{slug}/claim",
-    organization_api:
-      "https://buffaloprojects.com/api/organizations/{idOrSlug}",
-    explore_spaces: "https://buffaloprojects.com/spaces",
-    space_469_planning: "https://buffaloprojects.com/spaces/469-franklin",
-    register_interest: "https://buffaloprojects.com/open-cohort#interest",
-    browse_jobs: "https://buffaloprojects.com/jobs",
-    browse_events: "https://buffaloprojects.com/events",
-    public_mcp: "https://buffaloprojects.com/mcp",
-    jobs_mcp: "https://buffaloprojects.com/api/jobs/mcp",
-    events_mcp: "https://buffaloprojects.com/api/events/mcp",
-    jobs_api: "https://buffaloprojects.com/api/jobs",
-    developer_docs: "https://buffaloprojects.com/developers",
-    embed_client: "https://buffaloprojects.com/embed/client.js",
-    read_about: "https://buffaloprojects.com/about",
+    explore_organizations: publicPageUrl("/organizations"),
+    organization_record: publicPageUrl("/organizations/{slug}"),
+    request_organization_stewardship: publicPageUrl(
+      "/organizations/{slug}/claim",
+    ),
+    organization_api: publicPageUrl("/api/organizations/{idOrSlug}"),
+    explore_spaces: publicPageUrl("/spaces"),
+    space_469_planning: publicPageUrl("/spaces/469-franklin"),
+    register_interest: publicPageUrl("/open-cohort#interest"),
+    browse_jobs: publicPageUrl("/jobs"),
+    browse_events: publicPageUrl("/events"),
+    public_mcp: publicPageUrl("/mcp"),
+    jobs_mcp: publicPageUrl("/api/jobs/mcp"),
+    events_mcp: publicPageUrl("/api/events/mcp"),
+    jobs_api: publicPageUrl("/api/jobs"),
+    developer_docs: publicPageUrl("/developers"),
+    embed_client: publicPageUrl("/embed/client.js"),
+    read_about: publicPageUrl("/about"),
   },
   trust_boundaries: [
     "Everything Buffalo Projects provides to an individual is free, and the person stays in charge of their work, identity, relationships, and consequential choices.",
@@ -72,19 +73,19 @@ const PUBLIC_FACTS = {
   inherited_developer_capabilities: {
     status:
       "Implemented lineage for existing account holders and developers; not the current public offer.",
-    public_record_html: "https://buffaloprojects.com/b/{handle}",
-    public_record_json: "https://buffaloprojects.com/b/{handle}/json",
-    public_builder_api: "https://buffaloprojects.com/api/builders/{handle}",
-    public_project_html: "https://buffaloprojects.com/b/{handle}/{projectId}",
-    developers: "https://buffaloprojects.com/developers",
+    public_record_html: publicPageUrl("/b/{handle}"),
+    public_record_json: publicPageUrl("/b/{handle}/json"),
+    public_builder_api: publicPageUrl("/api/builders/{handle}"),
+    public_project_html: publicPageUrl("/b/{handle}/{projectId}"),
+    developers: publicPageUrl("/developers"),
     cli_package: "buffalo-projects",
     mcp_package: "buffalo-projects-mcp",
   },
   machine_context: {
-    agents_md: "https://buffaloprojects.com/agents.md",
-    llms_txt: "https://buffaloprojects.com/llms.txt",
-    about: "https://buffaloprojects.com/about",
-    jobs_methodology: "https://buffaloprojects.com/methodology/jobs-and-events",
+    agents_md: publicPageUrl("/agents.md"),
+    llms_txt: publicPageUrl("/llms.txt"),
+    about: publicPageUrl("/about"),
+    jobs_methodology: publicPageUrl("/methodology/jobs-and-events"),
     record_schemas: PUBLIC_SCHEMA_URLS,
   },
 };

@@ -2,16 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ButtonLink } from "@/components/ui/Button";
-import { intelligenceEnabled } from "@/intelligence/runtime";
+import { intelligenceEnabled } from "@/intelligence/policy";
 import { ChatDiscovery } from "@/intelligence/ui/ChatDiscovery";
+import { publicPageMetadata } from "@/lib/publicPages";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Chat with Buffalo",
   description:
     "Describe what you are trying to do and search current, source-backed Buffalo opportunities.",
   robots: { index: false, follow: false },
-};
+});
 
 export default function BuffaloChatPage() {
   if (!intelligenceEnabled()) {

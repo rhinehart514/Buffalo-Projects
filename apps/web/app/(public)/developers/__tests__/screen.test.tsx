@@ -74,7 +74,7 @@ describe("DevelopersScreen", () => {
       name: "Jobs API query parameters",
     });
     const routeSource = readFileSync(
-      join(__dirname, "../../../api/jobs/route.ts"),
+      join(process.cwd(), "src/jobs/restSearch.ts"),
       "utf8",
     );
     for (const parameter of [
@@ -98,7 +98,7 @@ describe("DevelopersScreen", () => {
       expect(within(table).getByText(parameter)).toBeInTheDocument();
       expect(routeSource).toContain(`"${parameter}"`);
     }
-    expect(routeSource).toContain("const MAX_LIMIT = 50;");
+    expect(routeSource).toContain("const MAX_LIMIT = JOB_SEARCH_MAX_LIMIT;");
     expect(
       screen.getByLabelText("Sample Jobs API response").textContent,
     ).toContain('"coverage"');

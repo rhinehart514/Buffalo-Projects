@@ -14,6 +14,7 @@ import type {
 } from "@/composition/publicBuilderTypes";
 import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { toIsoDate as toIso } from "@/lib/toIsoDate";
+import { withProfileToken } from "@/profile/sharing";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { getSiteUrl } from "@/utils/env";
 
@@ -50,9 +51,10 @@ function projectPageUrl(
   token?: string,
 ) {
   const routeToken = project.privacy === "link" ? token : undefined;
-  return `${siteUrl}/b/${handle}/${projectPath(project)}${
-    routeToken ? `?token=${encodeURIComponent(routeToken)}` : ""
-  }`;
+  return withProfileToken(
+    `${siteUrl}/b/${handle}/${projectPath(project)}`,
+    routeToken,
+  );
 }
 
 function actorForSource(source: PublicWorkEntryClient["source"]) {

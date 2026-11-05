@@ -1,11 +1,13 @@
+import { BUFFALO_BRAND } from "./brand";
+
 export const EMAIL_THEME = {
   background: "#F5F4EF",
   surface: "#FBFAF6",
   surfaceElevated: "#FFFFFF",
   border: "rgba(16,28,47,0.14)",
   divider: "rgba(16,28,47,0.1)",
-  primary: "#51ABF6",
-  primarySoft: "rgba(81,171,246,0.1)",
+  primary: BUFFALO_BRAND.accent.primary,
+  primarySoft: BUFFALO_BRAND.accent.subtle.replaceAll(" ", ""),
   warning: "#9B5D13",
   text: {
     primary: "#101C2F",

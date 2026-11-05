@@ -1,46 +1,35 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { CohortInterestForm } from "@/map/CohortInterestForm";
-
 import { NextNightDate } from "@/components/public/cohort/NextNightDate";
 import { isCohortInterestEnabled } from "@/incubator/interestAvailability";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { CohortInterestForm } from "@/map/CohortInterestForm";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 const TITLE = "Buffalo Startup & Business Cohorts | Buffalo Projects";
 const DESCRIPTION =
   "Buffalo cohorts for startup founders and business leaders meet every Tuesday, 6–9 pm, at 469 Franklin. Free; just come.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  alternates: { canonical: `${SITE_URL}/open-cohort` },
-  openGraph: {
+  path: "/open-cohort",
+  share: {
     title: TITLE,
     description: DESCRIPTION,
-    url: `${SITE_URL}/open-cohort`,
-    siteName: "Buffalo Projects",
-    images: [
-      {
-        url: `${SITE_URL}/og-image.png`,
-        width: 1200,
-        height: 630,
-        alt: "Startup and business leader cohorts from Buffalo Projects",
-      },
-    ],
-    type: "website",
+    image: {
+      url: `${SITE_URL}/og-image.png`,
+      width: 1200,
+      height: 630,
+      alt: "Startup and business leader cohorts from Buffalo Projects",
+    },
     locale: "en_US",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: [`${SITE_URL}/og-image.png`],
-  },
-};
+});
 
 const workingRoomQuestions = [
   {

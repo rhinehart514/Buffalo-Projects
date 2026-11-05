@@ -2,22 +2,23 @@ import { ANALYSES } from "@buffalo/schema";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ownerForShare } from "@/projectImport/handoffStore";
+import { publicPageMetadata } from "@/lib/publicPages";
 import {
   checkOpacity,
   choiceFor,
   isPreviewUrl,
   stageLabel,
 } from "@/projectImport/model";
+import { ownerForShare } from "@/projectImport/store";
 import { listChecks, readImportState } from "@/projectImport/store";
 import styles from "@/projectImport/ui/ProjectGrid.module.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "A builder's projects",
   robots: { index: false, follow: false },
-};
+});
 
 /**
  * A shared, read-only grid. Shows only what the owner keeps on their grid,

@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AiEventsBuffaloGuide from "../ai-events-buffalo/page";
 
 import {
-  AI_GUIDE_TEXT_REVIEWED_AT,
   guideModifiedAt,
   upcomingTechEvents,
-} from "./guideDates";
+} from "@/components/public/guides/guideDates";
+import { AI_GUIDE_TEXT_REVIEWED_AT } from "@/components/public/guides/guideReviews";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });

@@ -1,19 +1,20 @@
 :root {
+  --bp-public-nav-height: 3.5rem;
   --bp-blue: var(--color-blue-500);
   --bp-signal-active: hsl(var(--primary));
   --bp-on-signal: #ffffff;
   --bp-signal-selected: var(--color-blue-400);
   /* Settle motion grammar. These roles are shared by public, map, auth, and
      workspace surfaces so interaction timing does not drift by route. */
-  --bp-motion-micro: 120ms;
-  --bp-motion-exit: 200ms;
-  --bp-motion-move: 300ms;
-  --bp-motion-enter: 320ms;
-  --bp-motion-settle: 420ms;
-  --bp-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --bp-ease-exit: cubic-bezier(0.42, 0, 1, 1);
-  --bp-ease-move: cubic-bezier(0.42, 0, 0.58, 1);
-  --bp-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --bp-motion-micro: var(--duration-settleMicro);
+  --bp-motion-exit: var(--duration-settleExit);
+  --bp-motion-move: var(--duration-settleMove);
+  --bp-motion-enter: var(--duration-settleEnter);
+  --bp-motion-settle: var(--duration-settle);
+  --bp-ease-enter: var(--ease-settleenter);
+  --bp-ease-exit: var(--ease-in);
+  --bp-ease-move: var(--ease-inout);
+  --bp-ease-settle: var(--ease-spring);
 }
 
 .bp-system,

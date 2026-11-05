@@ -1,13 +1,16 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { GuidePage } from "../_components/GuidePage";
+import { GUIDE_PATHS } from "../publicPages";
 
 import {
   formatPublicJobValue,
   readPublicJobPublication,
   type PublicJobCollectionSummary,
 } from "@/composition/publicJobReads";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobRoles } from "@/queries/jobRoles";
 
@@ -15,13 +18,11 @@ const TITLE = "How to find current jobs across Buffalo and Western New York";
 const DESCRIPTION =
   "Search source-checked Buffalo and Western New York openings by employer, location, and sector, then apply at the credited source.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  alternates: {
-    canonical: "https://buffaloprojects.com/guides/buffalo-jobs",
-  },
-};
+  path: GUIDE_PATHS.buffaloJobs,
+});
 
 function CollectionLinks({
   title,
@@ -78,7 +79,7 @@ export default function BuffaloJobsGuide() {
       eyebrow="Buffalo jobs guide / Current openings"
       title={TITLE}
       answer={`Buffalo Projects currently indexes ${publication.openingCount.toLocaleString("en-US")} active openings from ${publication.employerCount.toLocaleString("en-US")} employers and credited public sources. Search the free index, inspect known facts, and apply through the credited source.`}
-      path="/guides/buffalo-jobs"
+      path={GUIDE_PATHS.buffaloJobs}
       reviewed={checked}
       reviewedAt={reviewedAt}
       faqs={[

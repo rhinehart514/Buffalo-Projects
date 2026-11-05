@@ -15,6 +15,11 @@ export const GENERATED_SCALES = {
     modal: "350ms",
     sheet: "400ms",
     page: "350ms",
+    settleMicro: "120ms",
+    settleEnter: "320ms",
+    settleExit: "200ms",
+    settleMove: "300ms",
+    settle: "420ms",
   },
   easing: {
     appleOut: "cubic-bezier(0, 0, 0.58, 1)",
@@ -28,6 +33,7 @@ export const GENERATED_SCALES = {
     springGentle: "cubic-bezier(0.22, 1.0, 0.36, 1)",
     bounce: "cubic-bezier(0.22, 1, 0.36, 1)",
     elastic: "cubic-bezier(0.22, 1, 0.36, 1)",
+    settleEnter: "cubic-bezier(0.2, 0.8, 0.2, 1)",
   },
   delay: {
     0: "0ms",
@@ -112,5 +118,15 @@ export const GENERATED_SCALES = {
     4: "4px",
     8: "8px",
     DEFAULT: "1px",
+  },
+  brandBorder: {
+    default: "rgba(214, 232, 245, 0.13)",
+    hover: "rgba(214, 232, 245, 0.18)",
+    strong: "rgba(220, 236, 248, 0.25)",
+    accent: "rgba(81, 171, 246, 0.38)",
+  },
+  brandAccentOverlay: {
+    subtle: "rgba(81, 171, 246, 0.1)",
+    glow: "rgba(81, 171, 246, 0.24)",
   },
 } as const;

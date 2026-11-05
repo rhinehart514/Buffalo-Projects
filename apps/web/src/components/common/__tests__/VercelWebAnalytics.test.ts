@@ -1,11 +1,9 @@
+import { analyticsPrivacySignal } from "@/services/analyticsPolicy";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ANALYTICS_CONSENT_KEY } from "@/services/analyticsConsent";
 
-import {
-  hasPrivacySignal,
-  sanitizeVercelAnalyticsEvent,
-} from "../VercelWebAnalytics";
+import { sanitizeVercelAnalyticsEvent } from "../VercelWebAnalytics";
 
 afterEach(() => {
   localStorage.clear();
@@ -56,9 +54,9 @@ describe("Vercel Web Analytics", () => {
 
   it("honors Global Privacy Control and Do Not Track", () => {
     expect(
-      hasPrivacySignal({ globalPrivacyControl: true, doNotTrack: null }),
+      analyticsPrivacySignal({ globalPrivacyControl: true, doNotTrack: null }),
     ).toBe(true);
-    expect(hasPrivacySignal({ doNotTrack: "1" })).toBe(true);
-    expect(hasPrivacySignal({ doNotTrack: "0" })).toBe(false);
+    expect(analyticsPrivacySignal({ doNotTrack: "1" })).toBe(true);
+    expect(analyticsPrivacySignal({ doNotTrack: "0" })).toBe(false);
   });
 });

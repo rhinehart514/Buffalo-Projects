@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { getStoredAnalyticsConsent } from "@/services/analyticsConsent";
 import {
   analyticsPageUrl,
+  analyticsPrivacySignal,
   isAnalyticsHostAllowed,
 } from "@/services/analyticsPolicy";
 
@@ -20,15 +21,6 @@ type VercelAnalyticsQueue = (...args: unknown[]) => void;
 interface VercelAnalyticsWindow extends Window {
   va?: VercelAnalyticsQueue;
   vaq?: unknown[][];
-}
-
-type PrivacySignals = Pick<Navigator, "doNotTrack"> & {
-  globalPrivacyControl?: boolean;
-};
-
-/** Global Privacy Control and Do Not Track turn the cookieless count off. */
-export function hasPrivacySignal(signals: PrivacySignals): boolean {
-  return signals.globalPrivacyControl === true || signals.doNotTrack === "1";
 }
 
 /**
@@ -64,7 +56,7 @@ export function VercelWebAnalytics() {
     if (
       process.env.NODE_ENV !== "production" ||
       !isAnalyticsHostAllowed(window.location.href) ||
-      hasPrivacySignal(navigator as PrivacySignals) ||
+      analyticsPrivacySignal() ||
       getStoredAnalyticsConsent() === "denied"
     ) {
       return;

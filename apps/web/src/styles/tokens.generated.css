@@ -124,4 +124,20 @@
   --lake-900: 201 50% 94.5%;
   --lake-950: 202 50% 96.9%;
   --lake-1000: 220 0% 100%;
+  --brandSurface-primary: 210 8% 9.8%;
+  --brandSurface-secondary: 204 7.9% 12.4%;
+  --brandSurface-elevated: 206 7.9% 17.5%;
+  --brandSurface-hover: 210 7.9% 14.9%;
+  --brandText-primary: 150 8.3% 95.3%;
+  --brandText-secondary: 150 5.6% 72.2%;
+  --brandText-tertiary: 142 5.3% 59.4%;
+  --brandText-inverse: 217 49.2% 12.4%;
+  --buildSeason-night: 180 9.1% 4.3%;
+  --buildSeason-paper: 42 31.3% 93.7%;
+  --buildSeason-ink: 60 7.7% 5.1%;
+  --buildSeason-logoBlue: 207 89.7% 54.1%;
+  --buildSeason-trailBlue: 207 90.2% 64.1%;
+  --buildSeason-flap: 156 5.5% 17.8%;
+  --buildSeason-idleRocket: 165 8% 9.8%;
+  --buildSeason-faint: 45 3.9% 40.4%;
 }

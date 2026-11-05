@@ -36,22 +36,12 @@ export const COLOR_PRIMITIVES = {
   // focus. blue[400] is lifted for legibility on near-black surfaces.
   blue: GENERATED_RAMPS.blue,
 
-  // RETIRED as an accent (2026-05-29). Not wired into any semantic token.
-  // Use `blue` for live/active/done. Kept only so a stray reference doesn't
-  // crash. Safe to delete once nothing imports it.
-  green: GENERATED_RAMPS.green,
-  // Alias for backwards compatibility (identical to `green`).
-  emerald: GENERATED_RAMPS.green,
-
   // Public Open Cohort editorial register. Deliberately separate from the
   // dark workspace palette rather than stretching one theme across both jobs.
   editorial: GENERATED_RAMPS.editorial,
 
   // Error — desaturated brick red. Real status only.
   red: GENERATED_RAMPS.red,
-
-  // Legacy warning alt. Prefer `amber`.
-  orange: GENERATED_RAMPS.orange,
 
   // Warning — muted repair amber. Real status only.
   amber: GENERATED_RAMPS.amber,

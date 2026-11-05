@@ -142,4 +142,26 @@ export const GENERATED_RAMPS = {
     950: "#f3f8fb",
     1000: "#ffffff",
   },
+  brandSurface: {
+    primary: "#17191b",
+    secondary: "#1d2022",
+    elevated: "#292d30",
+    hover: "#232629",
+  },
+  brandText: {
+    primary: "#f2f4f3",
+    secondary: "#b4bcb8",
+    tertiary: "#929d96",
+    inverse: "#101c2f",
+  },
+  buildSeason: {
+    night: "#0a0c0c",
+    paper: "#f4f1ea",
+    ink: "#0e0e0c",
+    logoBlue: "#2196f3",
+    trailBlue: "#51abf6",
+    flap: "#2b302e",
+    idleRocket: "#171b1a",
+    faint: "#6b6963",
+  },
 } as const;

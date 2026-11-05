@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
 import { CopyCitation } from "./CopyCitation";
+import { formatReportDay } from "./formatReportDay";
 import post from "./JobsEditionPost.module.css";
 import { ReportCorrections } from "./ReportCorrections";
 import { MOTION_GATE, ReportMotion } from "./ReportMotion";
@@ -15,6 +16,7 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import {
   change,
@@ -30,7 +32,7 @@ import {
 } from "@/reports/jobsEditionPaths";
 import type { MarketCoverage } from "@/reports/marketCoverage";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 
 const SECTOR_LABELS: Record<Sector, string> = {
   education: "Education",
@@ -123,18 +125,9 @@ function oneIn(coverage: number | null): number | null {
   return coverage && coverage > 0 ? Math.round(1 / coverage) : null;
 }
 
-function formatDay(day: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${day.slice(0, 10)}T12:00:00Z`));
-}
-
 function checkedWindow(edition: JobsEdition): string {
-  const from = formatDay(edition.checkedFrom);
-  const through = formatDay(edition.checkedThrough);
+  const from = formatReportDay(edition.checkedFrom);
+  const through = formatReportDay(edition.checkedThrough);
   return from === through ? `on ${from}` : `between ${from} and ${through}`;
 }
 
@@ -174,7 +167,7 @@ export function jobsEditionMetadata(
   const description = metaDescription(
     `${number(edition.openings)} openings at ${edition.employerCount} Buffalo and WNY employers, read from ${edition.sourceCount} sources: coverage, like-for-like change, sectors and pay, with an open CSV.`,
   );
-  return {
+  return publicPageMetadata({
     title: { absolute: title },
     description,
     alternates: { canonical: reportUrl(edition, latest) },
@@ -194,7 +187,7 @@ export function jobsEditionMetadata(
       citation_technical_report_institution: "Buffalo Projects",
       citation_technical_report_number: edition.edition,
     },
-  };
+  });
 }
 
 /* ---- Citation ------------------------------------------------------------ */
@@ -225,7 +218,7 @@ function citation(edition: JobsEdition) {
     `  year        = {${year}},`,
     `  month       = ${bibMonth},`,
     `  url         = {${url}},`,
-    `  note        = {Snapshot of ${formatDay(edition.snapshotGeneratedAt)}. Data licensed CC BY 4.0}`,
+    `  note        = {Snapshot of ${formatReportDay(edition.snapshotGeneratedAt)}. Data licensed CC BY 4.0}`,
     `}`,
   ].join("\n");
   return { apa, bibtex, url };
@@ -757,9 +750,9 @@ function EditionScope({
           <strong>{number(excludedTotal)} openings left out.</strong> The
           snapshot also held {listPhrase(excludedNames)}. Those job
           boards&rsquo; robots.txt files disallow the pages we read, so we
-          stopped reading them on {formatDay(excluded[0]!.pausedOn)} and took
-          down what they had published. This edition leaves them out, and every
-          figure on this page and in the CSV excludes them. The same
+          stopped reading them on {formatReportDay(excluded[0]!.pausedOn)} and
+          took down what they had published. This edition leaves them out, and
+          every figure on this page and in the CSV excludes them. The same
           employers&rsquo; openings from other sources stay in.
         </p>
       ) : null}
@@ -1272,13 +1265,13 @@ export function JobsEditionReport({
                   <dt>Published</dt>
                   <dd>
                     <time dateTime={edition.publishedOn}>
-                      {formatDay(edition.publishedOn)}
+                      {formatReportDay(edition.publishedOn)}
                     </time>
                   </dd>
                 </div>
                 <div className={post["bylineItem"]}>
                   <dt>Data as of</dt>
-                  <dd>{formatDay(edition.snapshotGeneratedAt)}</dd>
+                  <dd>{formatReportDay(edition.snapshotGeneratedAt)}</dd>
                 </div>
                 <div className={post["bylineItem"]}>
                   <dt>Author</dt>
@@ -1632,12 +1625,12 @@ export function JobsEditionReport({
             <p>
               Each edition is frozen from one daily snapshot of the Buffalo
               Projects jobs index. This one uses the snapshot generated{" "}
-              {formatDay(edition.snapshotGeneratedAt)}, rebuilt on{" "}
-              {formatDay(edition.rebuiltOn)} and published{" "}
-              {formatDay(edition.publishedOn)}. Its figures do not change as the
-              live index updates. An opening counts when it is current, names
-              its employer, has a way to apply, and is located in Western New
-              York; remote roles at local companies that can be done from
+              {formatReportDay(edition.snapshotGeneratedAt)}, rebuilt on{" "}
+              {formatReportDay(edition.rebuiltOn)} and published{" "}
+              {formatReportDay(edition.publishedOn)}. Its figures do not change
+              as the live index updates. An opening counts when it is current,
+              names its employer, has a way to apply, and is located in Western
+              New York; remote roles at local companies that can be done from
               anywhere in the US are left out.
             </p>
             <p>

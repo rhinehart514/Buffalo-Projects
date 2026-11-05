@@ -12,13 +12,14 @@ import {
   resolvePublicSpaceProjection,
 } from "@/composition/publicSpaces";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { LEGACY_469_SPACE_RECORD } from "@/spaces/publicIndex";
 import { todayIso } from "@/time/buffaloDate";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 const OPERATOR_SITE = OPEN_COHORT_INTEREST.operatorSite;
 const SPACE_SLUG = "469-franklin";
 const DRAFT_DESCRIPTION =
@@ -30,21 +31,21 @@ export async function generateMetadata(): Promise<Metadata> {
   const published = await resolvePublicSpaceProjection(SPACE_SLUG);
   if (published) {
     const title = `${published.displayName} | Buffalo Projects`;
-    return {
+    return publicPageMetadata({
       title: { absolute: title },
       description:
         published.authoredDescription ??
         "An operator-approved Space connected to local activity.",
       alternates: { canonical: `${SITE_URL}/spaces/${published.slug}` },
       robots: { index: true, follow: true },
-    };
+    });
   }
-  return {
+  return publicPageMetadata({
     title: { absolute: "469 Franklin Space" },
     description: DRAFT_DESCRIPTION,
     alternates: { canonical: `${SITE_URL}/spaces/${SPACE_SLUG}` },
     robots: { index: false, follow: false },
-  };
+  });
 }
 
 function fallbackEvents(placeId: string) {

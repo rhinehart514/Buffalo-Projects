@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { formatReportDay } from "./formatReportDay";
 import { ReportCorrections } from "./ReportCorrections";
 
 import reading from "@/components/public/PublicReading.module.css";
@@ -19,6 +20,7 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
@@ -27,9 +29,10 @@ import {
   type PulseSlice,
   type TechPulseEdition,
 } from "@/reports/techPulse";
+import { techPulsePath } from "@/reports/techPulsePaths";
 
-const SITE_URL = "https://buffaloprojects.com";
-export const TECH_PULSE_PATH = "/reports/tech-hiring-pulse";
+const TECH_PULSE_PATH = "/reports/tech-hiring-pulse";
+const SITE_URL = PUBLIC_SITE_URL;
 
 /** Medians over fewer disclosed postings than this are left unpublished. */
 const MIN_PAY_SAMPLE = 5;
@@ -48,10 +51,6 @@ const WORK_MODE_LABELS = {
   hybrid: "Hybrid",
   remote: "Remote",
 } as const;
-
-export function techPulsePath(edition: TechPulseEdition): string {
-  return `${TECH_PULSE_PATH}/${edition.edition}`;
-}
 
 function csvPath(edition: TechPulseEdition): string {
   return `/reports/tech-hiring-pulse-${edition.edition}.csv`;
@@ -95,20 +94,11 @@ function groupPay(group: PulseGroup): string {
   return disclosed >= MIN_PAY_SAMPLE ? dollars(group.medianAnnual) : "—";
 }
 
-function formatDay(day: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${day.slice(0, 10)}T12:00:00Z`));
-}
-
 function period(edition: TechPulseEdition): string {
   const { from, to } = edition.period;
   return from === to
-    ? `on ${formatDay(from)}`
-    : `from ${formatDay(from)} to ${formatDay(to)}`;
+    ? `on ${formatReportDay(from)}`
+    : `from ${formatReportDay(from)} to ${formatReportDay(to)}`;
 }
 
 function countOf(groups: readonly PulseGroup[], value: string | null): number {
@@ -121,7 +111,7 @@ export function techPulseMetadata(edition: TechPulseEdition): Metadata {
   const description = metaDescription(
     `${number(edition.all.active)} tech job postings in Buffalo and WNY, ${editionName(edition)}, from ${edition.coverage.employers.length} employers: occupations, seniority, pay disclosure, and work arrangement. Open data.`,
   );
-  return {
+  return publicPageMetadata({
     title: { absolute: title },
     description,
     alternates: { canonical: url },
@@ -140,7 +130,7 @@ export function techPulseMetadata(edition: TechPulseEdition): Metadata {
       description,
       images: [SITE_SHARE_IMAGE.url],
     },
-  };
+  });
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -259,12 +249,12 @@ function Movement({ edition }: { edition: TechPulseEdition }) {
     return (
       <Section title="Why this edition has no movement">
         <p className="mt-4">
-          On {formatDay(PULSE_COMPARABLE_FROM)} Buffalo Projects widened the
-          sources it collects. Postings that appeared that day were mostly new
-          coverage, not new hiring, so openings and closings before it cannot be
-          compared with those after. This baseline edition reports only the
-          postings listed {period(edition)}. The first monthly edition, October
-          2026, will report new and closed postings for the whole month.
+          On {formatReportDay(PULSE_COMPARABLE_FROM)} Buffalo Projects widened
+          the sources it collects. Postings that appeared that day were mostly
+          new coverage, not new hiring, so openings and closings before it
+          cannot be compared with those after. This baseline edition reports
+          only the postings listed {period(edition)}. The first monthly edition,
+          October 2026, will report new and closed postings for the whole month.
         </p>
       </Section>
     );
@@ -555,7 +545,7 @@ function Methodology({
       </p>
       <p className="mt-2">
         {edition.kind === "baseline"
-          ? `Figures are the postings listed in the last refresh of the month, ${formatDay(edition.snapshotAt)}.`
+          ? `Figures are the postings listed in the last refresh of the month, ${formatReportDay(edition.snapshotAt)}.`
           : `Refreshes ran on ${edition.observedDays} of the month's ${edition.days} days${missing > 0 ? `; openings and closings on the ${missing} missed days are counted on the next refresh, which is why this report gives monthly totals and never daily ones` : ""}. Breakdowns count every posting listed at any refresh in the month.`}
       </p>
       <ul className="mt-4 columns-1 gap-8 text-[13px] leading-6 sm:columns-2 print:columns-2">
@@ -612,8 +602,8 @@ function Methodology({
         Citing this edition
       </h3>
       <p className="mt-2">
-        Published {formatDay(edition.publishedOn)} and fixed to the job history
-        at commit{" "}
+        Published {formatReportDay(edition.publishedOn)} and fixed to the job
+        history at commit{" "}
         <code className="text-[13px]">{edition.sourceCommit.slice(0, 9)}</code>;
         the figures do not change as the live index updates. Reuse the figures
         and{" "}
@@ -628,7 +618,7 @@ function Methodology({
       </p>
       <p className="mt-3 border-l-2 border-[var(--bp-border-strong)] pl-4 text-[14px]">
         Buffalo Projects. WNY Tech Hiring Pulse, {editionName(edition)}.
-        Published {formatDay(edition.publishedOn)}. {url}
+        Published {formatReportDay(edition.publishedOn)}. {url}
       </p>
       <p className="mt-4">
         See also the{" "}

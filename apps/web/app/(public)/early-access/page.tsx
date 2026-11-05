@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 
 import { EarlyAccess } from "./screen";
 
-export const metadata: Metadata = {
+import { publicPageMetadata } from "@/lib/publicPages";
+
+export const metadata: Metadata = publicPageMetadata({
   robots: { index: false, follow: false },
   title: { absolute: "More to work with · Buffalo Projects early access" },
   description:
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
       },
     ],
   },
-};
+});
 
 export default function EarlyAccessPage() {
   return <EarlyAccess />;

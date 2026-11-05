@@ -11,10 +11,11 @@ import {
 } from "@/composition/publicBuilderDirectory";
 import { builderProfileStartPath } from "@/lib/builderProfileGuard";
 import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { DirectorySwitch } from "@/record/DirectorySwitch";
 import { logger } from "@/utils/logger";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 const DESCRIPTION =
   "Buffalo builders who chose to publish their work: what they are making, the projects they show, and where to see the record.";
 
@@ -38,11 +39,11 @@ const readDirectory = cache(async (): Promise<DirectoryRead> => {
 export async function generateMetadata(): Promise<Metadata> {
   const directory = await readDirectory();
   const listed = directory.status === "ready" && directory.entries.length > 0;
-  const metadata: Metadata = {
+  const metadata: Metadata = publicPageMetadata({
     title: { absolute: "Builders in Buffalo | Buffalo Projects" },
     description: DESCRIPTION,
-    alternates: { canonical: `${SITE_URL}/builders` },
-  };
+    path: "/builders",
+  });
   if (!listed) {
     // An empty or unreadable directory is not worth indexing yet.
     metadata.robots = { index: false, follow: true };

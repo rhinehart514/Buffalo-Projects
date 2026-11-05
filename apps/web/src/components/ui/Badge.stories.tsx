@@ -78,9 +78,6 @@ export const Sizes: Story = () => (
     <Badge size="sm">Small</Badge>
     <Badge size="md">Medium</Badge>
     <Badge size="lg">Large</Badge>
-    <Badge size="lg" shape="circle">
-      Circle
-    </Badge>
   </div>
 );
 

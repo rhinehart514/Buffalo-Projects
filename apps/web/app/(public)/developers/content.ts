@@ -1,9 +1,10 @@
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 /**
  * Copy-paste examples for /developers. Each one was run against production
  * on 2026-10-26; keep them runnable when the contracts they show change.
  */
 
-export const SITE_URL = "https://buffaloprojects.com";
+export const SITE_URL = PUBLIC_SITE_URL;
 export const JOBS_MCP_URL = `${SITE_URL}/api/jobs/mcp`;
 export const EVENTS_MCP_URL = `${SITE_URL}/api/events/mcp`;
 export const PUBLIC_MCP_URL = `${SITE_URL}/mcp`;

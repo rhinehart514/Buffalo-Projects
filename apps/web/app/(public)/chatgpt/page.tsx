@@ -3,19 +3,21 @@ import Image from "next/image";
 
 import styles from "./ChatGPT.module.css";
 import { CopyUrl } from "./CopyUrl";
+import { publicPage } from "./publicPage";
 
 import { serializeJsonLd, webPageJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 const SERVER_URL = `${SITE_URL}/mcp`;
 const DESCRIPTION =
   "Add Buffalo Projects to ChatGPT and ask for current Buffalo and Western New York jobs and events, with links to the original postings.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: "Add Buffalo Projects to ChatGPT" },
   description: DESCRIPTION,
-  alternates: { canonical: `${SITE_URL}/chatgpt` },
-};
+  path: publicPage.path,
+});
 
 const PROMPTS = [
   "Find Buffalo jobs that do not require a degree and disclose pay.",

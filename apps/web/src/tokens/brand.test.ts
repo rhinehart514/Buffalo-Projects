@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { wcagContrast } from "culori";
 
-import { BUFFALO_ACCENT, BUFFALO_BLUE, BUFFALO_BRAND } from "./brand";
-import { PUBLIC_EDITORIAL } from "./semantic";
+import { BUFFALO_BRAND } from "./brand";
+import { PUBLIC_EDITORIAL } from "./semantic/colors";
+import { GENERATED_RAMPS } from "./generated/colors";
 
 describe("Buffalo brand color", () => {
   it("keeps clear Buffalo blue as the shared interaction accent", () => {
-    expect(BUFFALO_BRAND.accent.primary).toBe("#51ABF6");
-    expect(BUFFALO_BRAND.accent.foreground).toBe("#202624");
-    expect(BUFFALO_ACCENT).toBe("#51ABF6");
-    expect(BUFFALO_BLUE).toBe("#51ABF6");
+    expect(BUFFALO_BRAND.accent.primary.toLowerCase()).toBe(
+      GENERATED_RAMPS.blue[500],
+    );
+    expect(BUFFALO_BRAND.surface.primary.toLowerCase()).toBe(
+      GENERATED_RAMPS.brandSurface.primary,
+    );
   });
 
   it("keeps brand text and actions readable on the public field", () => {
@@ -19,7 +22,10 @@ describe("Buffalo brand color", () => {
       wcagContrast(PUBLIC_EDITORIAL.ink, PUBLIC_EDITORIAL.canvas),
     ).toBeGreaterThanOrEqual(4.5);
     expect(
-      wcagContrast(BUFFALO_BRAND.accent.foreground, BUFFALO_ACCENT),
+      wcagContrast(
+        BUFFALO_BRAND.accent.foreground,
+        BUFFALO_BRAND.accent.primary,
+      ),
     ).toBeGreaterThanOrEqual(4.5);
     expect(
       wcagContrast(BUFFALO_BRAND.accent.dark, PUBLIC_EDITORIAL.canvas),

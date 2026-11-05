@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 
+import { publicPage } from "./publicPage";
+
 import { AnalyticsPreferences } from "@/components/common/AnalyticsPreferences";
 import { PublicLegalPage } from "@/components/public/PublicLegalPage";
+import { publicPageMetadata } from "@/lib/publicPages";
 
 const DESCRIPTION = "Privacy Policy for Buffalo Projects.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Privacy Policy",
   description: DESCRIPTION,
-  alternates: { canonical: "https://buffaloprojects.com/legal/privacy" },
-};
+  path: publicPage.path,
+});
 
 const SECTIONS = [
   {

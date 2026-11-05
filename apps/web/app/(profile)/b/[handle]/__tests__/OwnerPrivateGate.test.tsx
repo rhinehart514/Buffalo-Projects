@@ -7,7 +7,13 @@ import {
   mockOnAuthStateChanged,
   mockUser,
 } from "@/test/setup/firebase-mocks";
-import { OwnerPrivateGate } from "../OwnerPrivateGate";
+import { OwnerPrivateGate } from "@/profile/OwnerPrivateGate";
+
+// oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: the owner boundary uses the configured Firebase client; tests provide its inert session.
+vi.mock("@/services/firebaseAuthClient", () => ({
+  auth: mockAuth,
+  requireFirebaseAuth: () => mockAuth,
+}));
 
 type TestUser = { getIdToken: () => Promise<string> };
 

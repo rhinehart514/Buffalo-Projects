@@ -14,7 +14,7 @@ import {
 } from "./folderArt";
 
 import { Button } from "@/components/ui/Button";
-import "@/tokens/folderSurfaces.css";
+import "./folderSurfaces.css";
 
 export type { ArtPreset } from "./folderArt";
 

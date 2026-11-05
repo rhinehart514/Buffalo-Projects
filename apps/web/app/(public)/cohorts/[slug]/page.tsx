@@ -9,9 +9,10 @@ import { JoinCohort } from "@/cohorts/JoinCohort";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { listPublishedCohortSessions } from "@/composition/publicCohortSessions";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -37,17 +38,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const summary = await getSummary(slug);
   if (!summary) {
-    return {
+    return publicPageMetadata({
       title: "Cohort unavailable",
       robots: { index: false, follow: false },
-    };
+    });
   }
   const title = `${summary.name} | Buffalo Projects`;
   const description =
     summary.purpose ??
     "A public cohort for people building projects together through Buffalo Projects.";
   const url = `${SITE_URL}/cohorts/${summary.slug ?? slug}`;
-  return {
+  return publicPageMetadata({
     title: { absolute: title },
     description,
     alternates: { canonical: url },
@@ -66,7 +67,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       description,
       images: [SITE_SHARE_IMAGE.url],
     },
-  };
+  });
 }
 
 /**
