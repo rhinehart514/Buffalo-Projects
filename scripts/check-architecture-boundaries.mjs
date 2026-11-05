@@ -289,10 +289,10 @@ const PROJECT_STORAGE_OWNERS = new Set([
   "apps/web/src/projects/encryption/store.ts",
   "apps/web/src/projects/repository.ts",
   "apps/web/src/services/accountDeletionService.ts",
-  "apps/web/src/services/projectInviteService.ts",
-  "apps/web/src/services/projectService.ts",
+  "apps/web/src/projects/invites.ts",
+  "apps/web/src/projects/service.ts",
   "apps/web/src/vouches/vouchService.ts",
-  "apps/web/src/services/workEntryService.ts",
+  "apps/web/src/projects/workEntries.ts",
 ]);
 
 const VOUCH_STORAGE_OWNERS = new Set(["apps/web/src/vouches/vouchService.ts"]);
