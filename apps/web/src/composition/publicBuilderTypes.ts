@@ -1,7 +1,7 @@
 import type { ProjectCuration } from "@buffalo/schema";
+import type { WorkEntry } from "@buffalo/schema";
 
 import type { GitHubStats, Track } from "@/domain/builderContract";
-import type { WorkEntry } from "@buffalo/schema";
 
 /** Visibility states allowed to cross the public Builder projection boundary. */
 export type PublicProjectVisibility = "public" | "link";

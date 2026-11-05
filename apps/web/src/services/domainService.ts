@@ -8,6 +8,18 @@ import {
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { CLIENT_SAFE_BUILDER_KEYS } from "@/domain/builderContract";
+import type {
+  AITool,
+  Availability,
+  Builder,
+  BuilderReadModel,
+  BuilderMode,
+  ClientSafeBuilder,
+  BuffaloSchool,
+  Track,
+  BuilderRole,
+} from "@/domain/builderContract";
 import {
   BuilderHydrationError,
   hydrateBuilderDocument,
@@ -18,12 +30,10 @@ import {
   normalizeBuilderUrlPatch,
   normalizeBuilderWebUrl,
 } from "@/domain/builderUrlSafety";
+import type { Project } from "@/domain/projectContract";
 import { isProjectVisibleOnBuilderPage } from "@/projects/repository";
 import { createBuilderWithReservedHandle } from "@/services/builderIdentityService";
 import { adminDb } from "@/services/firebaseAdmin";
-import { CLIENT_SAFE_BUILDER_KEYS } from "@/domain/builderContract";
-import type { AITool, Availability, Builder, BuilderReadModel, BuilderMode, ClientSafeBuilder, BuffaloSchool, Track, BuilderRole } from "@/domain/builderContract";
-import type { Project } from "@/domain/projectContract";
 
 // ── Helpers ─────────────────────────────────────────────────────────
 

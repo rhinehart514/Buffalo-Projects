@@ -7,9 +7,9 @@ import {
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import type { DiscoveryOrgType } from "@/domain/builderContract";
 import { isDiscoveryOrgActive } from "@/services/discoveryOrgAccess";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { DiscoveryOrgType } from "@/domain/builderContract";
 
 export interface DiscoveryOrg {
   type: DiscoveryOrgType | "other";

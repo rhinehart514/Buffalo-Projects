@@ -1,5 +1,6 @@
 "use client";
 
+import type { ProjectRole } from "@buffalo/schema";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useCallback, useEffect } from "react";
@@ -15,10 +16,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/Card";
+import type { Project, ProjectInviteKind } from "@/domain/projectContract";
 import { Loader2 } from "@/icons";
 import { auth } from "@/services/firebaseAuthClient";
-import type { Project, ProjectInviteKind } from "@/domain/projectContract";
-import type { ProjectRole } from "@buffalo/schema";
 
 const ROLE_LABELS: Record<string, string> = {
   lead: "Lead",

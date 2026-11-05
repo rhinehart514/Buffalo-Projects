@@ -2,13 +2,13 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
 import { createPublicMcpServer } from "./publicServer";
+
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import {
   assertPublicMcpOrigin,
   boundedPublicMcpRequest,
   PublicMcpRequestError,
 } from "@/lib/http/mcpRequest";
-
-import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 import { logMcpUsage } from "@/lib/mcpUsage";
 

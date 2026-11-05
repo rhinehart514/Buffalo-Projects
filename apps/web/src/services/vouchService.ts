@@ -823,7 +823,7 @@ export interface BuilderVouchSummary {
 
 function timestampToIso(value: unknown): string | null {
   // This moderation projection historically accepts strings or SDK timestamps.
-  if (value instanceof Date || typeof value === "number") {
+  if (z.union([z.date(), z.number()]).safeParse(value).success) {
     return null;
   }
   const parsed = storedDateSchema.safeParse(value);

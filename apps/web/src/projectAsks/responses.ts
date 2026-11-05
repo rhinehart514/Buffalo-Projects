@@ -10,9 +10,17 @@ import {
 import { askIsOpen } from "./core";
 import { responseForParticipant } from "./responseProjection";
 
-import { createOwnedStore, projectFingerprint, requireProjectAccess } from "@/building/store";
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
+import {
+  createOwnedStore,
+  projectFingerprint,
+  requireProjectAccess,
+} from "@/building/store";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import {
+  BuildConflict,
+  BuildForbidden,
+  BuildInvalid,
+} from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const store = createOwnedStore("projectAskResponses", responseRecordSchema);

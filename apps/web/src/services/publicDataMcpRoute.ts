@@ -7,10 +7,9 @@ import {
   boundedPublicMcpRequest,
   PublicMcpRequestError,
 } from "@/lib/http/mcpRequest";
-
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 import { logMcpUsage } from "@/lib/mcpUsage";
-import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import {
   reserveDiscoveryOrgQuery,
   verifyDiscoveryOrgRequest,

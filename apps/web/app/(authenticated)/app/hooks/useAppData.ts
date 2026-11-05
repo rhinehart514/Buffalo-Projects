@@ -1,13 +1,13 @@
 "use client";
 
+import type { WorkEntry } from "@buffalo/schema";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { clientRequest, ClientRequestError } from "@/lib/http/clientRequest";
-import { useAuthStore } from "@/stores/authStore";
 import type { Builder } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
-import type { WorkEntry } from "@buffalo/schema";
+import { clientRequest, ClientRequestError } from "@/lib/http/clientRequest";
+import { useAuthStore } from "@/stores/authStore";
 
 type ViewState =
   | "loading"

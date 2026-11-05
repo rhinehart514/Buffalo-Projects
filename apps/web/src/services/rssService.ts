@@ -1,4 +1,5 @@
 import type { Firestore } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import { storedDateSchema } from "@/domain/storedDate";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -12,7 +13,7 @@ interface RssFeed {
 
 function storedDate(value: unknown): Date | null {
   // Legacy RSS records accept SDK timestamps and Dates, never serialized dates.
-  if (typeof value === "string" || typeof value === "number") {
+  if (z.union([z.string(), z.number()]).safeParse(value).success) {
     return null;
   }
   const parsed = storedDateSchema.safeParse(value);

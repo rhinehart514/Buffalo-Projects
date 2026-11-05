@@ -3,8 +3,8 @@ import {
   renderCohortInterestEmail,
   type CohortInterestEmailTemplate,
 } from "@/incubator/interestEmailTemplates";
-import { configuredMailer } from "@/services/mailer";
 import { mailProvider } from "@/services/mailConfig";
+import { configuredMailer } from "@/services/mailer";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 

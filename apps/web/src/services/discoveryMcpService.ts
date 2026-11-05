@@ -4,6 +4,8 @@ import {
 } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import type { DiscoveryOrgType } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
 import {
   getBuilderProjects,
   getProjectById,
@@ -28,8 +30,6 @@ import {
 import { getBuilder } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/services/vouchService";
 import { getWorkEntries } from "@/services/workEntryService";
-import type { DiscoveryOrgType } from "@/domain/builderContract";
-import type { Project } from "@/domain/projectContract";
 
 const getBuilderInputSchema = z.object({
   handle: z.string().min(1),

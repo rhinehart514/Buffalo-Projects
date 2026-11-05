@@ -1,6 +1,7 @@
+import type { Vouch, WorkEntry } from "@buffalo/schema";
+
 import type { Builder, ProofVisibilitySummary } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
-import type { Vouch, WorkEntry } from "@buffalo/schema";
 
 function timeOf(value: Date | string | undefined | null): number {
   if (!value) {

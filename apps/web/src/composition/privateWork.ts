@@ -1,4 +1,5 @@
 import { createCapabilityRegistry } from "@buffalo/capability-runtime";
+import type { WorkEntry } from "@buffalo/schema";
 import {
   createSurfaceRuntime,
   type CompiledSurface,
@@ -6,6 +7,7 @@ import {
   type SurfaceProjectionInput,
 } from "@buffalo/surface-runtime";
 
+import type { Project } from "@/domain/projectContract";
 import {
   PRIVATE_PROJECTS_MODULE_MANIFEST,
   readAuthorizedProject,
@@ -19,8 +21,6 @@ import {
   renderProjectWork,
   type ProjectWorkViewModel,
 } from "@/surfaces/projectWork";
-import type { Project } from "@/domain/projectContract";
-import type { WorkEntry } from "@buffalo/schema";
 
 const CAPABILITY_REGISTRY = createCapabilityRegistry([
   PRIVATE_PROJECTS_MODULE_MANIFEST,

@@ -1,10 +1,19 @@
+import type { Vouch } from "@buffalo/schema";
 import { z } from "zod";
 
+import type {
+  BuilderDiscoverySettings,
+  BuilderReadModel,
+  BuffaloSchool,
+  DiscoveryOrgType,
+} from "@/domain/builderContract";
+import { BUFFALO_SCHOOL_LABELS } from "@/domain/builderContract";
 import {
   BuilderHydrationError,
   hydrateBuilderDocument,
 } from "@/domain/builderHydration";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import type { Project } from "@/domain/projectContract";
 import {
   getBuilderProjects,
   isProjectVisibleOnBuilderPage,
@@ -22,10 +31,6 @@ import {
   type JevRunner,
 } from "@/services/jev";
 import { getVouchesForBuilder } from "@/services/vouchService";
-import type { BuilderDiscoverySettings, BuilderReadModel, BuffaloSchool, DiscoveryOrgType } from "@/domain/builderContract";
-import type { Project } from "@/domain/projectContract";
-import type { Vouch } from "@buffalo/schema";
-import { BUFFALO_SCHOOL_LABELS } from "@/domain/builderContract";
 import { logger } from "@/utils/logger";
 
 export type DiscoveryProjectStage =

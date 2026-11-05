@@ -4118,31 +4118,31 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/domain/builderHydration.ts",
+        "file": "apps/web/src/domain/builderContract.ts",
         "context": "if (!repo || typeof repo !== \"object\" || Array.isArray(repo)) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/src/domain/builderHydration.ts",
+        "file": "apps/web/src/domain/builderContract.ts",
         "context": "if (!value || typeof value !== \"object\" || Array.isArray(value)) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 2
       },
       {
-        "file": "apps/web/src/domain/builderHydration.ts",
+        "file": "apps/web/src/domain/storedDate.ts",
         "context": "if (typeof value === \"string\" || typeof value === \"number\") {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 2
       },
       {
-        "file": "apps/web/src/domain/builderHydration.ts",
+        "file": "apps/web/src/domain/storedDate.ts",
         "context": "typeof timestampLike.toDate === \"function\"",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/src/domain/builderHydration.ts",
+        "file": "apps/web/src/domain/storedDate.ts",
         "context": "typeof value === \"object\" &&",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
@@ -5380,7 +5380,7 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/domain/builderHydration.ts",
+        "file": "apps/web/src/domain/storedDate.ts",
         "context": "function normalizeStoredDate(value: unknown): Date | undefined {",
         "message": "Parameter `value` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
         "count": 1
@@ -8332,25 +8332,25 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/domain/builderHydration.ts",
+        "file": "apps/web/src/domain/builderContract.ts",
         "context": "const links = value as Record<string, unknown>;",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/src/domain/builderHydration.ts",
+        "file": "apps/web/src/domain/builderContract.ts",
         "context": "const profile = value as Record<string, unknown>;",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/src/domain/builderHydration.ts",
+        "file": "apps/web/src/domain/builderContract.ts",
         "context": "const record = repo as Record<string, unknown>;",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/src/domain/builderHydration.ts",
+        "file": "apps/web/src/domain/storedDate.ts",
         "context": "const timestampLike = value as { toDate?: () => Date };",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1

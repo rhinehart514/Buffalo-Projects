@@ -1,17 +1,21 @@
+import type { Vouch, WorkEntry } from "@buffalo/schema";
+
+import type {
+  BuilderReadModel,
+  ProofVisibilitySummary,
+} from "@/domain/builderContract";
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
+import type { Project } from "@/domain/projectContract";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import {
   getBuilderProjects,
   isProjectVisibleOnBuilderPage,
 } from "@/projects/repository";
+import { resolveVisibleProjectIds } from "@/projects/visibility";
 import { listPublicBuilders } from "@/services/domainService";
 import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
 import { getVouchesForBuilder } from "@/services/vouchService";
 import { getWorkEntries } from "@/services/workEntryService";
-import { resolveVisibleProjectIds } from "@/projects/visibility";
-import type { BuilderReadModel, ProofVisibilitySummary } from "@/domain/builderContract";
-import type { Project } from "@/domain/projectContract";
-import type { Vouch, WorkEntry } from "@buffalo/schema";
 
 /** Anonymous-safe summary of one opted-in Builder for directory surfaces. */
 export interface PublicBuilderDirectoryEntry {

@@ -22,11 +22,11 @@ import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
 
 import { Button } from "@/components/ui/Button";
 import { PageHeader, PageShell } from "@/components/ui/Surface";
+import type { Builder } from "@/domain/builderContract";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { RECENT_AUTH_REQUIRED_CODE } from "@/lib/http/recentAuth";
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder } from "@/domain/builderContract";
 import { logger } from "@/utils/logger";
 
 const SourcesSection = dynamic(() =>

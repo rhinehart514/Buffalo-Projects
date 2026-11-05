@@ -6,10 +6,10 @@
 // the work. Pure and idempotent: same entries in, same lines out.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+import type { WorkEntry } from "@buffalo/schema";
+
 import type { EvidenceField, SkillEvidenceLine } from "./model";
 import { isCredential, SKILL_TAGS, workPattern } from "./vocabulary";
-
-import type { WorkEntry } from "@buffalo/schema";
 
 /** The WorkEntry fields extraction reads. */
 export type EntryForSkills = Pick<

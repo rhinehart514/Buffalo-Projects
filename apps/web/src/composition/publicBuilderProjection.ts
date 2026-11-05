@@ -1,3 +1,5 @@
+import type { Vouch, WorkEntry } from "@buffalo/schema";
+
 import type {
   PublicBuilderClient,
   PublicGitHubActivity,
@@ -8,7 +10,6 @@ import type {
 } from "@/composition/publicBuilderTypes";
 import type { BuilderReadModel, GitHubStats } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
-import type { Vouch, WorkEntry } from "@buffalo/schema";
 
 type FirestoreDateLike = Date | string | { toDate: () => Date };
 

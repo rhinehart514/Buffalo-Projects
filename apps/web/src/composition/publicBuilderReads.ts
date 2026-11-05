@@ -14,10 +14,12 @@ import type {
   PublicVouchClient,
   PublicWorkEntryClient,
 } from "@/composition/publicBuilderTypes";
+import type { BuilderReadModel, GitHubStats } from "@/domain/builderContract";
 import {
   resolveBuilderPrivacy,
   type BuilderPrivacy,
 } from "@/domain/builderPrivacy";
+import type { Project } from "@/domain/projectContract";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
@@ -41,8 +43,6 @@ import {
 } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/services/vouchService";
 import { getPublicWorkLog, getWorkEntries } from "@/services/workEntryService";
-import type { BuilderReadModel, GitHubStats } from "@/domain/builderContract";
-import type { Project } from "@/domain/projectContract";
 
 export type PublicReadCacheScope = "public" | "private";
 

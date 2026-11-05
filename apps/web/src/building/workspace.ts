@@ -10,9 +10,9 @@ import { listOwnedExhibits } from "@/exhibits/service";
 import { listAskResponses } from "@/projectAsks/responses";
 import { listOwnedAsks } from "@/projectAsks/service";
 import { getBuilderProjects } from "@/projects/repository";
+import { resolveReadableProject } from "@/projects/repository";
 import { getBuilder } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
-import { resolveReadableProject } from "@/projects/repository";
 import { listOwnedOutputs } from "@/weeklyProduction/service";
 
 export async function loadBuildWorkspace(

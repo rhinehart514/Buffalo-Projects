@@ -6,6 +6,8 @@
 // the next read.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+import type { Vouch } from "@buffalo/schema";
+
 import { linesOf } from "./extract";
 import {
   type DismissedSkillLine,
@@ -18,8 +20,6 @@ import {
   type SuggestedSkill,
 } from "./model";
 import { isCredential, skillLabel, workPattern } from "./vocabulary";
-
-import type { Vouch } from "@buffalo/schema";
 
 export type VouchForSkills = Pick<
   Vouch,
