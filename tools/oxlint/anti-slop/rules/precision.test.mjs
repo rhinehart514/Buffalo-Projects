@@ -1,47 +1,9 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
-
-const repositoryRoot = fileURLToPath(new URL("../../../../", import.meta.url));
-const oxlint = join(repositoryRoot, "node_modules", ".bin", "oxlint");
-const plugin = join(
-  repositoryRoot,
-  "tools",
-  "oxlint",
-  "anti-slop",
-  "index.ts",
-);
+import { lintFixture } from "../../../../scripts/oxlint-fixture.mjs";
 
 function lint(rule, source, extension = "ts") {
-  const fixture = mkdtempSync(join(tmpdir(), "buffalo-anti-slop-"));
-  const sourcePath = join(fixture, `fixture.${extension}`);
-  const configPath = join(fixture, "oxlint.json");
-  writeFileSync(sourcePath, source);
-  writeFileSync(
-    configPath,
-    JSON.stringify({
-      jsPlugins: [{ name: "anti-slop", specifier: plugin }],
-      rules: { [`anti-slop/${rule}`]: "error" },
-    }),
-  );
-
-  const result = spawnSync(
-    oxlint,
-    ["--config", configPath, "--format", "json", sourcePath],
-    { cwd: dirname(configPath), encoding: "utf8" },
-  );
-  try {
-    assert.ok(result.stdout, result.stderr || "Oxlint produced no report");
-    return (JSON.parse(result.stdout).diagnostics ?? []).filter(
-      (diagnostic) => diagnostic.code === `anti-slop(${rule})`,
-    );
-  } finally {
-    rmSync(fixture, { recursive: true, force: true });
-  }
+  return lintFixture(source, { rule, extension });
 }
 
 test("safety comments are required only for dangerous outer assertions", () => {

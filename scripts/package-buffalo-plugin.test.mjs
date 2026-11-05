@@ -293,24 +293,38 @@ test("archive creation rejects unallowlisted and duplicate entries", async () =>
 // The packager refuses any Node but the pinned one, because zlib output (and
 // so the zip's bytes) can change between releases. Hosts that build on another
 // 24.x, such as Vercel's deploy gate, skip only this end-to-end CLI check.
-const PINNED_NODE = process.versions.node === "24.18.0";
+const pinnedNode = JSON.parse(
+  await readFile(new URL("../package.json", import.meta.url), "utf8"),
+).engines.node;
+const PINNED_NODE = process.versions.node === pinnedNode;
 
-test("CLI produces the same artifact twice, checks without writing, refuses overwrite and bad flags", { skip: PINNED_NODE ? false : `needs pinned Node 24.18.0, running ${process.versions.node}` }, async (t) => {
-  const { directory } = await fixture(t),
-    script = fileURLToPath(
-      new URL("./package-buffalo-plugin.mjs", import.meta.url),
+test(
+  "CLI produces the same artifact twice, checks without writing, refuses overwrite and bad flags",
+  {
+    skip: PINNED_NODE
+      ? false
+      : `needs pinned Node ${pinnedNode}, running ${process.versions.node}`,
+  },
+  async (t) => {
+    const { directory } = await fixture(t),
+      script = fileURLToPath(
+        new URL("./package-buffalo-plugin.mjs", import.meta.url),
+      );
+    const output = path.join(directory, "review.zip");
+    const call = (args) =>
+      execFileSync(process.execPath, [script, ...args], { encoding: "utf8" });
+    const check = JSON.parse(call(["--check"]));
+    assert.equal(check.output, null);
+    const first = JSON.parse(call(["--out", output]));
+    assert.equal(first.sha256, check.sha256);
+    assert.equal(JSON.parse(call(["--out", output])).sha256, first.sha256);
+    await writeFile(output, "existing different artifact");
+    assert.throws(() => call(["--out", output]), /different content/);
+    assert.throws(() => call(["--out"]), /requires one path/);
+    assert.throws(() => call(["--root", pluginRoot]), /Unknown argument/);
+    assert.throws(
+      () => call(["--check", "--out", output]),
+      /cannot be combined/,
     );
-  const output = path.join(directory, "review.zip");
-  const call = (args) =>
-    execFileSync(process.execPath, [script, ...args], { encoding: "utf8" });
-  const check = JSON.parse(call(["--check"]));
-  assert.equal(check.output, null);
-  const first = JSON.parse(call(["--out", output]));
-  assert.equal(first.sha256, check.sha256);
-  assert.equal(JSON.parse(call(["--out", output])).sha256, first.sha256);
-  await writeFile(output, "existing different artifact");
-  assert.throws(() => call(["--out", output]), /different content/);
-  assert.throws(() => call(["--out"]), /requires one path/);
-  assert.throws(() => call(["--root", pluginRoot]), /Unknown argument/);
-  assert.throws(() => call(["--check", "--out", output]), /cannot be combined/);
-});
+  },
+);

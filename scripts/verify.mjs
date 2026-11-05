@@ -11,6 +11,7 @@
 // are reported as SKIP with the reason; anything else that fails is FAIL and
 // the command exits non-zero.
 
+import { checkPlan } from "./check-plan.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -98,28 +99,7 @@ function buildSkipReason() {
 
 const pnpm = (...commandArgs) => ["pnpm", commandArgs];
 
-const QUICK_STEPS = [
-  { name: "typecheck", run: pnpm("typecheck") },
-  { name: "lint", run: pnpm("lint") },
-  { name: "script tests", run: pnpm("test:scripts") },
-  {
-    // Without coverage, files run in parallel (~1.5 min instead of ~8). The
-    // serial, coverage-instrumented run stays in check:deep.
-    name: "web unit tests",
-    run: pnpm(
-      "--filter",
-      "@buffalo/web",
-      "exec",
-      "vitest",
-      "run",
-      "--fileParallelism",
-    ),
-  },
-  {
-    name: "package unit tests",
-    run: pnpm("exec", "vitest", "run", "--config", "vitest.packages.config.ts"),
-  },
-];
+const QUICK_STEPS = checkPlan("quick");
 
 const FULL_STEPS = [
   {

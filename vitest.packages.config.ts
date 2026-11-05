@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import tsconfig from "./tsconfig.base.json";
 import { defineConfig } from "vitest/config";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
@@ -6,22 +7,14 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 export default defineConfig({
   root,
   resolve: {
-    alias: {
-      "@buffalo/capability-runtime": `${root}packages/capability-runtime/src/index.ts`,
-      "@buffalo/core/hosted": `${root}packages/core/src/hosted.ts`,
-      "@buffalo/core/projects": `${root}packages/core/src/projects.ts`,
-      "@buffalo/core/sync": `${root}packages/core/src/sync.ts`,
-      "@buffalo/core": `${root}packages/core/src/index.ts`,
-      "@buffalo/density": `${root}packages/density/src/index.ts`,
-      "@buffalo/projectmd": `${root}packages/projectmd/src/index.ts`,
-      "@buffalo/project-client": `${root}packages/project-client/src/index.ts`,
-      "@buffalo/module-contracts": `${root}packages/module-contracts/src/index.ts`,
-      "@buffalo/projection-contracts": `${root}packages/projection-contracts/src/index.ts`,
-      "@buffalo/scanner": `${root}packages/scanner/src/index.ts`,
-      "@buffalo/schema": `${root}packages/schema/src/index.ts`,
-      "@buffalo/surface-runtime": `${root}packages/surface-runtime/src/index.ts`,
-      "@buffalo/ui": `${root}packages/ui/src/index.ts`,
-    },
+    alias: Object.entries(tsconfig.compilerOptions.paths).map(
+      ([name, [source]]) => ({
+        find: name.includes("*")
+          ? new RegExp(`^${name.replace("*", "(.+)")}$`)
+          : name,
+        replacement: `${root}${source.replace("*", "$1")}${name.includes("*") ? ".ts" : ""}`,
+      }),
+    ),
   },
   test: {
     include: [

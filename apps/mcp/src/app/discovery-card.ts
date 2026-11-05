@@ -1,3 +1,4 @@
+import { JobPaySchema, FACT_ORIGINS } from "@buffalo/schema/jobPay";
 /** Standard MCP Apps bridge. All authoritative records arrive through tool results. */
 import {
   App,
@@ -13,20 +14,9 @@ type Kind = "jobs" | "events";
 const optionalText = z.string().nullish();
 const DiscoveryPayFactSchema = z
   .strictObject({
-    value: z
-      .strictObject({
-        min: z.number().nonnegative().nullable(),
-        max: z.number().nonnegative().nullable(),
-        period: z.enum(["hour", "day", "week", "month", "year"]),
-        currency: z.string().length(3),
-      })
-      .refine(
-        (pay) =>
-          (pay.min !== null || pay.max !== null) &&
-          (pay.min === null || pay.max === null || pay.min <= pay.max),
-      ),
+    value: JobPaySchema,
     quote: z.string().min(1).nullable(),
-    origin: z.enum(["source-field", "description"]),
+    origin: z.enum(FACT_ORIGINS),
   })
   .refine((fact) => fact.origin === "source-field" || fact.quote !== null);
 /** Presentation projections of the owning public contracts; untrusted bridge data is parsed once. */

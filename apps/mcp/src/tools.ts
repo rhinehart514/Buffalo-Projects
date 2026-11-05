@@ -1,11 +1,23 @@
+import {
+  mcpProjectBriefResponseSchema as projectBriefResponseSchema,
+  mcpProjectModelResponseSchema as projectModelResponseSchema,
+  mcpProjectFocusResponseSchema as projectFocusResponseSchema,
+  mcpAgentTasksResponseSchema as agentTasksResponseSchema,
+  mcpAgentTaskResponseSchema as agentTaskResponseSchema,
+  mcpProjectConnectionsResponseSchema as projectConnectionsResponseSchema,
+} from "@buffalo/schema";
+import { createProjectRequest } from "@buffalo/project-client";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { content, evidenceInput } from "./format.js";
+import { retryProjectModelChange } from "@buffalo/project-client";
+import { createScanIgnoreClient, httpTimeoutMs } from "@buffalo/project-client";
 import { createHash } from "node:crypto";
 import {
   draftProject,
   suggestEvidence,
   type DraftProjectInput,
-  type SuggestEvidenceInput,
 } from "@buffalo/core/projects";
-import { hostedRequestError } from "@buffalo/core/hosted";
+import { hostedRequestError } from "@buffalo/project-client";
 import { scanCodebase } from "@buffalo/scanner";
 import { appendMilestoneMarkdown, localDateString } from "@buffalo/projectmd";
 import { z } from "zod";
@@ -26,6 +38,8 @@ import {
   buildEvidenceGraphInputSchema,
   buildResumeBriefInputSchema,
   findProjectsInputSchema,
+  draftProjectInputSchema,
+  suggestEvidenceInputSchema,
   getProjectInputSchema,
   hostedReadInputSchema,
   ignoreProjectsInputSchema,
@@ -36,7 +50,6 @@ import {
   projectFocusInputSchema,
   projectModelChangeInputSchema,
   projectModelReadInputSchema,
-  projectReferenceSchema,
   refreshProjectsInputSchema,
   requestVouchInputSchema,
   saveWorkInputSchema,
@@ -45,6 +58,7 @@ import {
   workSummaryInputSchema,
 } from "./schemas.js";
 import {
+  existingProjectSignals,
   findMachineProjects,
   projectWritePreview,
   readRemoteIgnoreKeys,
@@ -125,50 +139,6 @@ interface UpdatedProjectResponse {
   project: unknown;
 }
 
-// Project model responses. Only the fields the MCP tools act on are pinned;
-// everything else passes through to the agent unchanged.
-const projectContextSchema = z.looseObject({
-  reference: projectReferenceSchema,
-});
-
-const projectBriefResponseSchema = z.looseObject({
-  text: z.string(),
-  context: projectContextSchema,
-});
-
-const projectModelResponseSchema = z.looseObject({
-  context: projectContextSchema,
-  model: z.looseObject({ revision: z.number().int().min(0) }),
-});
-
-const projectFocusResponseSchema = z.looseObject({
-  sessions: z.array(z.looseObject({ sessionId: z.string() })),
-  overlaps: z.array(
-    z.looseObject({ sessionIds: z.array(z.string()), path: z.string() }),
-  ),
-});
-
-const agentTaskSchema = z.looseObject({
-  id: z.string(),
-  status: z.string(),
-  revision: z.number().int().min(0),
-});
-
-const agentTasksResponseSchema = z.object({ tasks: z.array(agentTaskSchema) });
-const agentTaskResponseSchema = z.object({ task: agentTaskSchema });
-
-const projectConnectionsResponseSchema = z.object({
-  connections: z.array(
-    z.looseObject({
-      id: z.string(),
-      builderId: z.string(),
-      runner: z.string(),
-      label: z.string(),
-      repos: z.array(z.string()),
-    }),
-  ),
-});
-
 /**
  * One hosted JSON call. Bodies go through JSON.stringify, which drops
  * undefined fields, so optional inputs are omitted rather than sent as null.
@@ -215,24 +185,92 @@ function readProjectModel(projectId: string) {
 const OWNER_RULE =
   "Sending, publishing, and money actions require the Project owner: this tool never sends messages, publishes, or spends on the owner's behalf.";
 
+function defineTool<
+  Schema extends z.ZodObject<z.ZodRawShape>,
+  Result,
+>(definition: {
+  name: string;
+  title: string;
+  schema: Schema;
+  description: string;
+  handler: (input: z.output<Schema>) => Result;
+  readOnly?: boolean;
+  destructive?: boolean;
+  localOnly?: boolean;
+  summary?: (result: Awaited<Result>, input: z.output<Schema>) => string;
+}) {
+  return {
+    ...definition,
+    localOnly: definition.localOnly ?? false,
+    register(server: McpServer) {
+      server.registerTool(
+        definition.name,
+        {
+          title: definition.title,
+          description: definition.description,
+          inputSchema: definition.schema.shape,
+          annotations:
+            definition.readOnly === undefined
+              ? undefined
+              : definition.destructive === undefined
+                ? { readOnlyHint: definition.readOnly }
+                : {
+                    readOnlyHint: definition.readOnly,
+                    destructiveHint: definition.destructive,
+                  },
+        },
+        async (rawInput) => {
+          const input = definition.schema.parse(rawInput);
+          const result = await definition.handler(input);
+          return content(result, definition.summary?.(result, input));
+        },
+      );
+    },
+  };
+}
+
 export const buffaloTools = {
-  "buffalo.auth_status": {
+  "buffalo.auth_status": defineTool({
+    name: "buffalo.auth_status",
+    title: "Check Buffalo account connection",
+    schema: authStatusInputSchema,
+    readOnly: true,
+    summary: (result) =>
+      result.authenticated
+        ? "✓ Buffalo account connection is ready for hosted tools."
+        : "Buffalo local tools are ready; hosted tools need BUFFALO_TOKEN.",
     description:
       "Check whether Buffalo MCP has a connected Builder account for owner-authorized Project and WorkEntry reads and writes, and return setup instructions without exposing credentials to model input.",
     handler: (input: z.infer<typeof authStatusInputSchema>) =>
       authStatus(input),
-  },
-  "buffalo.draft_project": {
+  }),
+  "buffalo.draft_project": defineTool({
+    name: "buffalo.draft_project",
+    title: "Draft Buffalo Project",
+    schema: draftProjectInputSchema,
+    summary: (result) =>
+      `✓ drafted "${result.project?.title ?? "your project"}" (${result.project?.templateType ?? "generic"} template). Show it to the Builder. This is not a WorkEntry; preview the exact Project fields and create it only after explicit approval.`,
     description:
       "Create a structured Buffalo Project draft from a conversational description and optional context. The draft is not a persisted Project or WorkEntry.",
     handler: (input: DraftProjectInput) => draftProject(input),
-  },
-  "buffalo.suggest_evidence": {
+  }),
+  "buffalo.suggest_evidence": defineTool({
+    name: "buffalo.suggest_evidence",
+    title: "Suggest Buffalo evidence",
+    schema: suggestEvidenceInputSchema,
+    readOnly: true,
     description:
       "Suggest inspectable evidence from agent context without attaching or publishing anything.",
-    handler: (input: SuggestEvidenceInput) => suggestEvidence(input),
-  },
-  "buffalo.preview_work_entry": {
+    handler: (input: z.infer<typeof suggestEvidenceInputSchema>) =>
+      suggestEvidence(evidenceInput(input)),
+  }),
+  "buffalo.preview_work_entry": defineTool({
+    name: "buffalo.preview_work_entry",
+    title: "Preview Buffalo milestone",
+    schema: previewWorkEntryInputSchema,
+    readOnly: true,
+    summary: (_, input) =>
+      `✓ milestone "${input.title}" previewed — appended to the project.md draft. Nothing saved yet; persist a real work unit with buffalo.log_work.`,
     description:
       "Preview only — returns project.md with a dated work entry appended so the builder can review the edit. Nothing is saved. To persist a real shipped unit of work to the record, use buffalo.log_work.",
     handler: (input: z.infer<typeof previewWorkEntryInputSchema>) => ({
@@ -242,8 +280,16 @@ export const buffaloTools = {
         date: input.date ?? localDateString(),
       }),
     }),
-  },
-  "buffalo.log_work": {
+  }),
+  "buffalo.log_work": defineTool({
+    name: "buffalo.log_work",
+    title: "Log Buffalo work entry",
+    schema: saveWorkInputSchema,
+    readOnly: false,
+    summary: (result) =>
+      result.url
+        ? `✓ logged to your work log — live at ${result.url}`
+        : "✓ logged to your work log. Your page is updated.",
     description:
       "Log a real shipped unit of work as a WorkEntry in the Builder's Buffalo record — a feature merged, bug fixed, release cut, document, or decision. Pass a one-line summary of what the Builder accomplished (their contribution, not raw diffs). WorkEntries are private by default and may be attached to one authorized Project. Idempotent (safe to retry). Do not log trivial or in-progress steps. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof saveWorkInputSchema>) => {
@@ -279,8 +325,13 @@ export const buffaloTools = {
         url: data.handle ? `${host}/b/${data.handle}` : null,
       };
     },
-  },
-  "buffalo.list_work": {
+  }),
+  "buffalo.list_work": defineTool({
+    name: "buffalo.list_work",
+    title: "List Buffalo work entries",
+    schema: listWorkInputSchema,
+    readOnly: true,
+    summary: (result) => `${result.count} work entries found.`,
     description:
       "Read the Builder's recent private WorkEntries. Call this at the start of a session to build on their reported history instead of starting cold. A WorkEntry records activity; it does not prove an external Result.",
     handler: async (input: z.infer<typeof listWorkInputSchema>) => {
@@ -291,7 +342,7 @@ export const buffaloTools = {
         nextCursor: page.nextCursor ?? null,
       };
     },
-  },
+  }),
   "buffalo.get_work_summary": {
     description:
       "Summarize recent work by source, active day, and latest entries from the authenticated builder's work log. In hosts that support MCP Apps, the result also renders as an inline Buffalo Projects profile card.",
@@ -320,7 +371,12 @@ export const buffaloTools = {
       return builder ? { ...summary, builder } : summary;
     },
   },
-  "buffalo.request_vouch": {
+  "buffalo.request_vouch": defineTool({
+    name: "buffalo.request_vouch",
+    title: "Request Buffalo vouch",
+    schema: requestVouchInputSchema,
+    readOnly: false,
+    summary: (result) => `✓ vouch link created — ${result.url}`,
     description:
       "Create a vouch request link for the authenticated builder or a specific project. Use after meaningful work is logged and the builder wants external validation.",
     handler: async (input: z.infer<typeof requestVouchInputSchema>) => {
@@ -346,22 +402,43 @@ export const buffaloTools = {
       const result: VouchTokenResponse = await response.json();
       return result;
     },
-  },
-  "buffalo.list_projects": {
+  }),
+  "buffalo.list_projects": defineTool({
+    name: "buffalo.list_projects",
+    title: "List Buffalo Projects",
+    schema: hostedReadInputSchema,
+    readOnly: true,
+    summary: (result) =>
+      `${result.projects.length} project(s) on your Buffalo page.`,
     description:
       "Read the connected Builder's authorized Projects from the hosted API. Requires a server-configured Buffalo account connection.",
     handler: async (_input: z.infer<typeof hostedReadInputSchema>) => ({
       projects: await hostedProjectRepository().list(),
     }),
-  },
-  "buffalo.get_project": {
+  }),
+  "buffalo.get_project": defineTool({
+    name: "buffalo.get_project",
+    title: "Get Buffalo Project",
+    schema: getProjectInputSchema,
+    readOnly: true,
     description:
       "Read one Project by ID through the connected Builder's existing authority. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof getProjectInputSchema>) => ({
       project: await hostedProjectRepository().get(input.projectId),
     }),
-  },
-  "buffalo.scan_repo": {
+  }),
+  "buffalo.scan_repo": defineTool({
+    name: "buffalo.scan_repo",
+    title: "Scan codebase for Projects",
+    schema: scanRepoInputSchema,
+    readOnly: true,
+    localOnly: true,
+    summary: (result) => {
+      const workspaces = result.candidates.filter(
+        (candidate) => candidate.groupingKind === "workspace-package",
+      ).length;
+      return `✓ found ${result.candidates.length} candidate Project(s)${workspaces ? ` (${workspaces} workspace packages)` : ""}. Review with the builder, then add the chosen ones with buffalo.add_projects.`;
+    },
     description:
       "Scan one explicitly approved local codebase and propose the distinct projects worth adding to the builder's Buffalo page. Read-only. Detects coherent efforts; does NOT judge quality. Provide cwd or configure BUFFALO_SCAN_CWD; the server working directory is never used implicitly. Sensitive or filesystem-root paths are rejected.",
     handler: async (input: z.infer<typeof scanRepoInputSchema>) => {
@@ -378,18 +455,9 @@ export const buffaloTools = {
         );
       }
       const cwd = scanRoot.path;
-      let existingRepoUrls: string[] = [];
-      let existingTitles: string[] = [];
       const remoteIgnoreKeys = await readRemoteIgnoreKeys();
-      try {
-        const projects = await hostedProjectRepository().list();
-        existingRepoUrls = projects
-          .map((p) => p.githubRepoUrl)
-          .filter((u): u is string => Boolean(u));
-        existingTitles = projects.map((p) => p.title);
-      } catch {
-        // Dedupe is best-effort: no creds or fetch failed → scan without it.
-      }
+      const { existingRepoUrls, existingTitles } =
+        await existingProjectSignals();
       return scanCodebase({
         cwd,
         sinceDays: input.sinceDays,
@@ -401,48 +469,85 @@ export const buffaloTools = {
         ],
       });
     },
-  },
-  "buffalo.find_projects": {
+  }),
+  "buffalo.find_projects": defineTool({
+    name: "buffalo.find_projects",
+    title: "Find Buffalo Projects on machine",
+    schema: findProjectsInputSchema,
+    readOnly: true,
+    localOnly: true,
+    summary: (result) =>
+      `✓ found ${result.candidates.length} candidate Project(s) across ${result.approval.scannedRoots.length} approved root(s). Show the preview before adding anything.`,
     description:
       "Scan approved local roots for project-like repos/folders, dedupe against the builder's Buffalo account, apply the remote never-list, and return a redacted preview. Read-only; do not call buffalo.add_projects until the builder approves specific candidates.",
     handler: (input: z.infer<typeof findProjectsInputSchema>) =>
       findMachineProjects(input),
-  },
-  "buffalo.preview_project_writes": {
+  }),
+  "buffalo.preview_project_writes": defineTool({
+    name: "buffalo.preview_project_writes",
+    title: "Preview Buffalo Project writes",
+    schema: previewProjectWritesInputSchema,
+    readOnly: true,
+    summary: (result) =>
+      `Preview ready: ${result.count} link-only Project(s), no local paths or file contents included.`,
     description:
       "Show exactly what project fields would be sent to Buffalo before calling buffalo.add_projects. Redacts local filesystem paths and confirms file contents/secrets are not sent.",
     handler: (input: z.infer<typeof previewProjectWritesInputSchema>) =>
       projectWritePreview(input.projects),
-  },
-  "buffalo.refresh_projects": {
+  }),
+  "buffalo.refresh_projects": defineTool({
+    name: "buffalo.refresh_projects",
+    title: "Refresh Buffalo Projects",
+    schema: refreshProjectsInputSchema,
+    readOnly: true,
+    localOnly: true,
+    summary: (result) =>
+      `✓ matched ${result.matches.length} existing Project(s); review suggestions before saving.`,
     description:
       "Read hosted projects, rescan approved local roots, and propose project updates or private work entries. Read-only; review with the builder before saving updates.",
     handler: (input: z.infer<typeof refreshProjectsInputSchema>) =>
       refreshProjectSuggestions(input),
-  },
-  "buffalo.build_resume_brief": {
+  }),
+  "buffalo.build_resume_brief": defineTool({
+    name: "buffalo.build_resume_brief",
+    title: "Build Buffalo resume brief",
+    schema: buildResumeBriefInputSchema,
+    readOnly: true,
+    localOnly: true,
+    summary: (result) =>
+      `Resume brief ready: ${result.projectHighlights.length} Project highlight(s), ${result.coreSkills.length} core skill(s), no raw file contents.`,
     description:
       "Build a resume-quality builder brief from approved local project metadata and git/package signals. Read-only. Returns synthesized summaries and bullets, not raw source file contents.",
     handler: (input: z.infer<typeof buildResumeBriefInputSchema>) =>
       buildResumeBrief(input),
-  },
-  "buffalo.build_evidence_graph": {
+  }),
+  "buffalo.build_evidence_graph": defineTool({
+    name: "buffalo.build_evidence_graph",
+    title: "Build Buffalo evidence graph",
+    schema: buildEvidenceGraphInputSchema,
+    readOnly: true,
+    localOnly: true,
+    summary: (result) =>
+      `Evidence graph ready: ${result.summary.projectCount} Project(s), ${result.summary.skillCount} skill(s), ${result.summary.proofGapCount} proof gap(s).`,
     description:
       "Build the Builder-side evidence graph from approved local metadata: Projects, skills, claims, evidence, confidence, and proof gaps. Read-only; it does not infer access to Jobs, Events, funding, or other source-owned paths.",
     handler: (input: z.infer<typeof buildEvidenceGraphInputSchema>) =>
       buildEvidenceGraph(input),
-  },
-  "buffalo.ignore_projects": {
+  }),
+  "buffalo.ignore_projects": defineTool({
+    name: "buffalo.ignore_projects",
+    title: "Ignore Buffalo Project candidates",
+    schema: ignoreProjectsInputSchema,
+    readOnly: false,
+    summary: (_, input) =>
+      `✓ ignored ${input.keys.length} candidate key(s) for future scans.`,
     description:
       "Add candidate source keys to the builder's remote never-list so they do not reappear in future MCP or CLI scans. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof ignoreProjectsInputSchema>) => {
-      const response = await hostedFetch("/api/builder/me/scan-ignore", {
-        method: "PUT",
-        headers: {
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({ keys: input.keys }),
-      });
+      const response = await createScanIgnoreClient({
+        ...hostedReadConfig(),
+        timeoutMs: httpTimeoutMs(process.env["BUFFALO_HTTP_TIMEOUT_MS"]),
+      }).write(input.keys);
       if (!response.ok) {
         const detail = await response.text().catch(() => "");
         throw hostedRequestError(
@@ -454,8 +559,18 @@ export const buffaloTools = {
       const result: IgnoreKeysResponse = await response.json();
       return result;
     },
-  },
-  "buffalo.add_projects": {
+  }),
+  "buffalo.add_projects": defineTool({
+    name: "buffalo.add_projects",
+    title: "Add Buffalo Projects",
+    schema: addProjectsInputSchema,
+    readOnly: false,
+    summary: (result) => {
+      const lines = result.created
+        .map((created) => `  • ${created.title} → ${created.url}`)
+        .join("\n");
+      return `Added ${result.created.length} Project(s); ${result.failed.length} failed. Created Projects are link-only — finish and publish in your workspace.\n${lines}`;
+    },
     description:
       "Persist chosen scan candidates as link-only Buffalo projects (publishing stays explicit). Accepts free-form title/description so the co-pilot can refine the scan output. Returns new project IDs and the workspace URL to finish + publish each. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof addProjectsInputSchema>) => {
@@ -468,13 +583,12 @@ export const buffaloTools = {
           .update(JSON.stringify([index, project]))
           .digest("hex")}`;
         try {
-          const response = await hostedFetch("/api/builder/projects", {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              "Idempotency-Key": operationId,
+          const response = await createProjectRequest(
+            {
+              ...hostedReadConfig(),
+              timeoutMs: httpTimeoutMs(process.env["BUFFALO_HTTP_TIMEOUT_MS"]),
             },
-            body: JSON.stringify({
+            JSON.stringify({
               title: project.title,
               description: project.description,
               privacy: "link",
@@ -484,7 +598,8 @@ export const buffaloTools = {
                 ? { customUrls: project.evidenceUrls }
                 : undefined,
             }),
-          });
+            operationId,
+          );
           if (!response.ok) {
             const detail = await response.text().catch(() => "");
             throw hostedRequestError(
@@ -511,8 +626,13 @@ export const buffaloTools = {
       }
       return { created, failed };
     },
-  },
-  "buffalo.update_project": {
+  }),
+  "buffalo.update_project": defineTool({
+    name: "buffalo.update_project",
+    title: "Add detail to a Buffalo Project",
+    schema: updateProjectInputSchema,
+    readOnly: false,
+    summary: (_, input) => `✓ updated Project ${input.projectId}.`,
     description:
       "Add builder-provided detail to an existing Buffalo project — description, skills, current ask, proof statements, evidence links, repo URL. Nothing is scored or gated. Requires a server-configured Buffalo account connection.",
     handler: async (input: z.infer<typeof updateProjectInputSchema>) => {
@@ -556,8 +676,13 @@ export const buffaloTools = {
       const result: UpdatedProjectResponse = await response.json();
       return result;
     },
-  },
-  "buffalo.project_brief": {
+  }),
+  "buffalo.project_brief": defineTool({
+    name: "buffalo.project_brief",
+    title: "Read Buffalo Project brief",
+    schema: projectBriefInputSchema,
+    readOnly: true,
+    summary: (result) => result.text,
     description: `Read the start-of-session brief for one Project by projectId: the owners' ambition, goals with current vs target numbers, parts and their gaps, open next moves, who else is working on it right now, and open agent tasks. Returns the rendered text plus the structured model. Read-only. Call this before working on a Project. ${OWNER_RULE}`,
     handler: (input: z.infer<typeof projectBriefInputSchema>) =>
       hostedJson(
@@ -565,45 +690,62 @@ export const buffaloTools = {
         "read the Project brief",
         projectBriefResponseSchema,
       ),
-  },
-  "buffalo.project_model_read": {
+  }),
+  "buffalo.project_model_read": defineTool({
+    name: "buffalo.project_model_read",
+    title: "Read Buffalo Project model",
+    schema: projectModelReadInputSchema,
+    readOnly: true,
     description: `Read one Project's model by projectId: ambition, goals, parts, next moves, its revision number, and whether you have edit or read access. Read-only. ${OWNER_RULE}`,
     handler: (input: z.infer<typeof projectModelReadInputSchema>) =>
       readProjectModel(input.projectId),
-  },
-  "buffalo.project_model_change": {
+  }),
+  "buffalo.project_model_change": defineTool({
+    name: "buffalo.project_model_change",
+    title: "Change Buffalo Project model",
+    schema: projectModelChangeInputSchema,
+    readOnly: false,
+    destructive: false,
+    summary: (result, input) =>
+      `✓ applied ${input.changes.length} change(s); Project model is now at revision ${result.model.revision}.`,
     description: `Change one Project's model by projectId with a list of changes: setGoal, observeGoal, removeGoal, setPart, removePart, proposeMove, closeMove, setAmbition. Reads the current revision itself and retries once if someone else changed the model first. Owners can make any change; a collaborator with read access can only proposeMove. Changes the shared model the owners see, so make changes the Builder asked for or agreed to. ${OWNER_RULE}`,
     handler: async (input: z.infer<typeof projectModelChangeInputSchema>) => {
-      for (let attempt = 1; ; attempt += 1) {
-        const current = await readProjectModel(input.projectId);
-        const response = await hostedFetch("/api/project-model", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            project: current.context.reference,
-            expectedRevision: current.model.revision,
-            changes: input.changes,
+      const { result: response, attempts } = await retryProjectModelChange(
+        () => readProjectModel(input.projectId),
+        (current) =>
+          hostedFetch("/api/project-model", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              project: current.context.reference,
+              expectedRevision: current.model.revision,
+              changes: input.changes,
+            }),
           }),
-        });
-        if (response.status === 409 && attempt < 2) {
-          continue;
-        }
-        if (!response.ok) {
-          const detail = await response.text().catch(() => "");
-          throw hostedRequestError(
-            response,
-            "change the Project model",
-            detail || undefined,
-          );
-        }
-        return {
-          ...projectModelResponseSchema.parse(await response.json()),
-          attempts: attempt,
-        };
+        (result) => result.status === 409,
+      );
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        throw hostedRequestError(
+          response,
+          "change the Project model",
+          detail || undefined,
+        );
       }
+      return {
+        ...projectModelResponseSchema.parse(await response.json()),
+        attempts,
+      };
     },
-  },
-  "buffalo.project_focus": {
+  }),
+  "buffalo.project_focus": defineTool({
+    name: "buffalo.project_focus",
+    title: "Report Buffalo Project focus",
+    schema: projectFocusInputSchema,
+    readOnly: false,
+    destructive: false,
+    summary: (result) =>
+      `${result.sessions.length} active session(s) on this Project; ${result.overlaps.length} overlapping path(s).`,
     description: `Report what this agent session is working on in one Project (summary, file paths, part, goals) so the owners and other agents can see it. Returns every active session on the Project and any file paths two sessions are both touching. Call at session start and when focus changes. ${OWNER_RULE}`,
     handler: async (input: z.infer<typeof projectFocusInputSchema>) => {
       const { context } = await readProjectModel(input.projectId);
@@ -624,8 +766,14 @@ export const buffaloTools = {
         }),
       );
     },
-  },
-  "buffalo.agent_task_list": {
+  }),
+  "buffalo.agent_task_list": defineTool({
+    name: "buffalo.agent_task_list",
+    title: "List Buffalo agent tasks",
+    schema: agentTaskListInputSchema,
+    readOnly: true,
+    summary: (result) =>
+      `${result.tasks.length} agent task(s) on this Project.`,
     description: `List the agent tasks on one Project by projectId, with each task's status (proposed, started, returned, accepted, rejected, failed, cancelled) and revision. Read-only. ${OWNER_RULE}`,
     handler: (input: z.infer<typeof agentTaskListInputSchema>) =>
       hostedJson(
@@ -633,8 +781,15 @@ export const buffaloTools = {
         "list the Project's agent tasks",
         agentTasksResponseSchema,
       ),
-  },
-  "buffalo.agent_task_request": {
+  }),
+  "buffalo.agent_task_request": defineTool({
+    name: "buffalo.agent_task_request",
+    title: "Propose Buffalo agent task",
+    schema: agentTaskRequestInputSchema,
+    readOnly: false,
+    destructive: false,
+    summary: (result) =>
+      `✓ proposed agent task ${result.task.id} (${result.task.status}). Nothing runs until the connecting owner starts it.`,
     description: `Propose sending one open next move on a Project to an owner's connected cloud agent (by connectionId and owner/name repo). This only creates a proposed task: nothing runs until the owner who connected that agent starts it. ${OWNER_RULE}`,
     handler: async (input: z.infer<typeof agentTaskRequestInputSchema>) => {
       const { context } = await readProjectModel(input.projectId);
@@ -649,8 +804,9 @@ export const buffaloTools = {
       if (!connection) {
         throw new Error(
           `No agent connection ${input.connectionId} on this Project. Available: ${
-            connections.map((candidate) => `${candidate.id} (${candidate.label})`).join(", ") ||
-            "none — an owner connects one in Buffalo settings"
+            connections
+              .map((candidate) => `${candidate.id} (${candidate.label})`)
+              .join(", ") || "none — an owner connects one in Buffalo settings"
           }.`,
         );
       }
@@ -668,8 +824,15 @@ export const buffaloTools = {
         }),
       );
     },
-  },
-  "buffalo.agent_task_decide": {
+  }),
+  "buffalo.agent_task_decide": defineTool({
+    name: "buffalo.agent_task_decide",
+    title: "Decide Buffalo agent task",
+    schema: agentTaskDecideInputSchema,
+    readOnly: false,
+    destructive: true,
+    summary: (result) =>
+      `✓ agent task ${result.task.id} is now ${result.task.status}.`,
     description: `Move one agent task on a Project forward: start, cancel, accept, reject, or returned (with the artifactUrl of the agent's result, such as a pull request). Starting runs a cloud agent on the connecting owner's account, and accepting marks the result as taken, so only do either when that owner asked for it. Reads the task's revision itself when expectedRevision is omitted. ${OWNER_RULE}`,
     handler: async (input: z.infer<typeof agentTaskDecideInputSchema>) => {
       const { context } = await readProjectModel(input.projectId);
@@ -718,5 +881,5 @@ export const buffaloTools = {
         body,
       );
     },
-  },
+  }),
 } as const;

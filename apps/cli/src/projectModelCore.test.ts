@@ -1,3 +1,9 @@
+import { parseGitRemote } from "@buffalo/scanner";
+import type {
+  OwnerTask as AgentTask,
+  OwnerPresence as PresenceView,
+  OwnerModel as ProjectModel,
+} from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -12,18 +18,14 @@ import {
   diffFocus,
   focusSummary,
   newMoveId,
-  parseGitRemote,
   parseHookInput,
   parsePorcelainPaths,
   pickConnection,
   resolveSessionId,
   sanitizeRecordId,
-  type AgentTask,
   type FocusState,
-  type PresenceView,
-  type ProjectModel,
   ledgerPartChanges,
-} from "./projectModelCore";
+} from "./projectModelCore.js";
 
 const emptyModel: ProjectModel = {
   revision: 3,
@@ -70,7 +72,11 @@ describe("session id resolution", () => {
       persist: false,
     });
     expect(
-      resolveSessionId({ hookSessionId: "///", storedSessionId: "kept", generate }),
+      resolveSessionId({
+        hookSessionId: "///",
+        storedSessionId: "kept",
+        generate,
+      }),
     ).toEqual({ sessionId: "kept", persist: false });
     expect(resolveSessionId({ generate })).toEqual({
       sessionId: "cli-generated",
@@ -122,7 +128,10 @@ describe("hook input", () => {
 
 describe("git parsing", () => {
   it.each([
-    ["git@github.com:rhinehart514/Buffalo-Projects.git", "rhinehart514/Buffalo-Projects"],
+    [
+      "git@github.com:rhinehart514/Buffalo-Projects.git",
+      "rhinehart514/Buffalo-Projects",
+    ],
     ["https://github.com/acme/app", "acme/app"],
     ["https://github.com/acme/app.git/", "acme/app"],
     ["ssh://git@github.com/acme/my.app.git\n", "acme/my.app"],
@@ -171,7 +180,9 @@ describe("focus diffing", () => {
         paths: ["apps/cli/src/index.ts"],
       },
     ],
-    overlaps: [{ sessionIds: ["s-ana", "s-me"], path: "apps/cli/src/index.ts" }],
+    overlaps: [
+      { sessionIds: ["s-ana", "s-me"], path: "apps/cli/src/index.ts" },
+    ],
   };
 
   it("reports a new overlap, a newly seen agent, and a task waiting on me", () => {
@@ -181,8 +192,16 @@ describe("focus diffing", () => {
         sessionId: "s-me",
         presence,
         tasks: [
-          task({ id: "t-start", status: "proposed", connectionOwnerId: "uid-me" }),
-          task({ id: "t-other", status: "proposed", connectionOwnerId: "uid-ana" }),
+          task({
+            id: "t-start",
+            status: "proposed",
+            connectionOwnerId: "uid-me",
+          }),
+          task({
+            id: "t-other",
+            status: "proposed",
+            connectionOwnerId: "uid-ana",
+          }),
         ],
       },
     );
@@ -196,7 +215,10 @@ describe("focus diffing", () => {
   });
 
   it("prints nothing when nothing changed since the last call", () => {
-    const first = diffFocus({}, { sessionId: "s-me", presence, tasks: [task({})] });
+    const first = diffFocus(
+      {},
+      { sessionId: "s-me", presence, tasks: [task({})] },
+    );
     const second = diffFocus(first.next, {
       sessionId: "s-me",
       presence,
@@ -216,7 +238,10 @@ describe("focus diffing", () => {
       sessionId: "s-ana",
       presence: { sessions: presence.sessions, overlaps: [] },
       tasks: [
-        task({ status: "returned", artifactUrl: "https://github.com/acme/app/pull/9" }),
+        task({
+          status: "returned",
+          artifactUrl: "https://github.com/acme/app/pull/9",
+        }),
       ],
     });
     expect(lines).toEqual([
@@ -257,7 +282,8 @@ describe("focus diffing", () => {
     );
     expect(baseline.reference).toEqual({ ownerId: "uid-me", projectId: "p-1" });
     expect(
-      diffFocus(baseline, { sessionId: "s-me", presence, tasks: [task({})] }).lines,
+      diffFocus(baseline, { sessionId: "s-me", presence, tasks: [task({})] })
+        .lines,
     ).toEqual([]);
   });
 });
@@ -308,14 +334,25 @@ describe("model change building", () => {
         current: 40,
       },
     });
-    expect(() => buildGoalSet(emptyModel, { id: "g-x", title: "X", unit: "u" })).toThrow(
-      ChangeInputError,
-    );
     expect(() =>
-      buildGoalSet(emptyModel, { id: "bad id", title: "X", target: "1", unit: "u" }),
+      buildGoalSet(emptyModel, { id: "g-x", title: "X", unit: "u" }),
     ).toThrow(ChangeInputError);
     expect(() =>
-      buildGoalSet(emptyModel, { id: "g", title: "X", target: "1", unit: "u", by: "Dec 1" }),
+      buildGoalSet(emptyModel, {
+        id: "bad id",
+        title: "X",
+        target: "1",
+        unit: "u",
+      }),
+    ).toThrow(ChangeInputError);
+    expect(() =>
+      buildGoalSet(emptyModel, {
+        id: "g",
+        title: "X",
+        target: "1",
+        unit: "u",
+        by: "Dec 1",
+      }),
     ).toThrow(ChangeInputError);
   });
 
@@ -339,13 +376,22 @@ describe("model change building", () => {
       value: -3.5,
       observedBy: "owner",
     });
-    expect(() => buildGoalObserve("g-people", "lots")).toThrow(ChangeInputError);
-    expect(() => buildGoalObserve("g-people", undefined)).toThrow(ChangeInputError);
+    expect(() => buildGoalObserve("g-people", "lots")).toThrow(
+      ChangeInputError,
+    );
+    expect(() => buildGoalObserve("g-people", undefined)).toThrow(
+      ChangeInputError,
+    );
   });
 
   it("merges a part update with the stored part", () => {
     expect(
-      buildPartSet(model, { id: "p-cli", progress: "60", gaps: [], goalIds: [] }),
+      buildPartSet(model, {
+        id: "p-cli",
+        progress: "60",
+        gaps: [],
+        goalIds: [],
+      }),
     ).toEqual({
       kind: "setPart",
       part: {
@@ -366,26 +412,50 @@ describe("model change building", () => {
       }),
     ).toEqual({
       kind: "setPart",
-      part: { id: "p-web", name: "Web", state: null, progress: null, gaps: ["auth"], goalIds: ["g-1"] },
+      part: {
+        id: "p-web",
+        name: "Web",
+        state: null,
+        progress: null,
+        gaps: ["auth"],
+        goalIds: ["g-1"],
+      },
     });
     expect(() =>
-      buildPartSet(emptyModel, { id: "p", name: "P", progress: "140", gaps: [], goalIds: [] }),
+      buildPartSet(emptyModel, {
+        id: "p",
+        name: "P",
+        progress: "140",
+        gaps: [],
+        goalIds: [],
+      }),
     ).toThrow(ChangeInputError);
-    expect(() => buildPartSet(emptyModel, { id: "p", gaps: [], goalIds: [] })).toThrow(
-      ChangeInputError,
-    );
+    expect(() =>
+      buildPartSet(emptyModel, { id: "p", gaps: [], goalIds: [] }),
+    ).toThrow(ChangeInputError);
   });
 
   it("proposes and closes moves", () => {
     expect(
-      buildMoveAdd({ id: "m-abc", text: "Ship brief", why: " ", goalIds: ["g-people"], via: "cli" }),
+      buildMoveAdd({
+        id: "m-abc",
+        text: "Ship brief",
+        why: " ",
+        goalIds: ["g-people"],
+        via: "cli",
+      }),
     ).toEqual({
       kind: "proposeMove",
-      move: { id: "m-abc", text: "Ship brief", goalIds: ["g-people"], proposedVia: "cli" },
+      move: {
+        id: "m-abc",
+        text: "Ship brief",
+        goalIds: ["g-people"],
+        proposedVia: "cli",
+      },
     });
-    expect(() => buildMoveAdd({ id: "m-abc", text: "x", goalIds: [], via: "cli" })).toThrow(
-      ChangeInputError,
-    );
+    expect(() =>
+      buildMoveAdd({ id: "m-abc", text: "x", goalIds: [], via: "cli" }),
+    ).toThrow(ChangeInputError);
     expect(buildMoveClose("m-abc", "dropped")).toEqual({
       kind: "closeMove",
       moveId: "m-abc",
@@ -401,16 +471,36 @@ describe("model change building", () => {
 
 describe("connection choice", () => {
   const connections = [
-    { id: "c-ana", builderId: "uid-ana", runner: "cursor-cloud", label: "Ana", repos: ["acme/app"] },
-    { id: "c-me", builderId: "uid-me", runner: "claude-routine", label: "Mine", repos: ["Acme/App"] },
-    { id: "c-web", builderId: "uid-me", runner: "claude-routine", label: "Web", repos: ["acme/web"] },
+    {
+      id: "c-ana",
+      builderId: "uid-ana",
+      runner: "cursor-cloud",
+      label: "Ana",
+      repos: ["acme/app"],
+    },
+    {
+      id: "c-me",
+      builderId: "uid-me",
+      runner: "claude-routine",
+      label: "Mine",
+      repos: ["Acme/App"],
+    },
+    {
+      id: "c-web",
+      builderId: "uid-me",
+      runner: "claude-routine",
+      label: "Web",
+      repos: ["acme/web"],
+    },
   ];
 
   it("prefers the caller's connection for the repo, then any owner's", () => {
     expect(pickConnection(connections, "acme/app", "uid-me")?.id).toBe("c-me");
     expect(pickConnection(connections, "acme/app", "uid-bo")?.id).toBe("c-ana");
     expect(pickConnection(connections, "acme/none", "uid-me")).toBeNull();
-    expect(pickConnection(connections, "acme/app", "uid-me", "c-web")?.id).toBe("c-web");
+    expect(pickConnection(connections, "acme/app", "uid-me", "c-web")?.id).toBe(
+      "c-web",
+    );
   });
 });
 
@@ -418,16 +508,31 @@ describe("ledgerPartChanges", () => {
   const ledger = [
     "# Product model",
     "```json product-model",
-    JSON.stringify({ context: { coverage: [
-      { area: "Product experience", state: "partial", note: "Homepage exposes discovery. Next check: Observe an unprompted visitor." },
-      { area: "Security and privacy", state: "partial", note: "Deny-all rules exist." },
-    ] } }),
+    JSON.stringify({
+      context: {
+        coverage: [
+          {
+            area: "Product experience",
+            state: "partial",
+            note: "Homepage exposes discovery. Next check: Observe an unprompted visitor.",
+          },
+          {
+            area: "Security and privacy",
+            state: "partial",
+            note: "Deny-all rules exist.",
+          },
+        ],
+      },
+    }),
     "```",
   ].join("\n");
 
   it("turns coverage into parts with the next check as the gap and no invented %", () => {
     const changes = ledgerPartChanges(ledger, ["ledger-old-area", "p-manual"]);
-    expect(changes[0]).toEqual({ kind: "removePart", partId: "ledger-old-area" });
+    expect(changes[0]).toEqual({
+      kind: "removePart",
+      partId: "ledger-old-area",
+    });
     expect(changes).toHaveLength(3);
     expect(changes[1]).toEqual({
       kind: "setPart",
@@ -443,6 +548,8 @@ describe("ledgerPartChanges", () => {
   });
 
   it("refuses a file without a ledger block", () => {
-    expect(() => ledgerPartChanges("# nothing here", [])).toThrow(/product-model block/u);
+    expect(() => ledgerPartChanges("# nothing here", [])).toThrow(
+      /product-model block/u,
+    );
   });
 });

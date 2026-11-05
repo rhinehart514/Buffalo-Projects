@@ -2,7 +2,6 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { rmSync } from "node:fs";
 
 const packages = [
   "@buffalo/module-contracts",
@@ -11,17 +10,14 @@ const packages = [
   "@buffalo/surface-runtime",
 ];
 
-for (const packageName of packages) {
-  const packageDirectory = packageName.slice("@buffalo/".length);
-  rmSync(new URL(`../packages/${packageDirectory}/dist`, import.meta.url), {
-    force: true,
-    recursive: true,
-  });
-  execFileSync("pnpm", ["--filter", packageName, "build"], {
+execFileSync(
+  "pnpm",
+  [...packages.flatMap((name) => ["--filter", name]), "-r", "build"],
+  {
     cwd: new URL("..", import.meta.url),
     stdio: "inherit",
-  });
-}
+  },
+);
 
 const moduleContracts = await import(
   new URL("../packages/module-contracts/dist/index.js", import.meta.url)
@@ -72,7 +68,10 @@ const manifest = moduleContracts.defineBuffaloModule({
 });
 
 assert.deepEqual(moduleContracts.validateBuffaloModuleManifest(manifest), []);
-assert.deepEqual(capabilityRuntime.createCapabilityRegistry([manifest]).discover(), []);
+assert.deepEqual(
+  capabilityRuntime.createCapabilityRegistry([manifest]).discover(),
+  [],
+);
 
 const projection = projectionContracts.defineQueryProjection({
   contractVersion: projectionContracts.QUERY_PROJECTION_CONTRACT_VERSION,
@@ -116,4 +115,6 @@ const compiled = surfaceRuntime
   });
 
 assert.equal(compiled.ok, true);
-console.log("ADR 0007 runtime packages: clean build and exported runtime verified.");
+console.log(
+  "ADR 0007 runtime packages: clean build and exported runtime verified.",
+);

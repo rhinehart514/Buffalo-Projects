@@ -1,44 +1,12 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { afterEach, test } from "node:test";
+import test from "node:test";
+import { lintFixture } from "./oxlint-fixture.mjs";
 
-const repositoryRoot = dirname(dirname(fileURLToPath(import.meta.url)));
-const oxlintPath = join(repositoryRoot, "node_modules", ".bin", "oxlint");
-const configPath = join(repositoryRoot, ".oxlintrc.json");
-const fixtureDirectories = [];
-
-afterEach(async () => {
-  await Promise.all(
-    fixtureDirectories
-      .splice(0)
-      .map((path) => rm(path, { force: true, recursive: true })),
-  );
-});
-
-async function unknownParameterDiagnostics(source) {
-  const fixtureDirectory = await mkdtemp(
-    join(tmpdir(), "buffalo-unknown-parameter-predicate-"),
-  );
-  fixtureDirectories.push(fixtureDirectory);
-  const fixturePath = join(fixtureDirectory, "fixture.ts");
-  await writeFile(fixturePath, source);
-
-  const result = spawnSync(
-    oxlintPath,
-    ["--config", configPath, "--format", "json", fixturePath],
-    { cwd: repositoryRoot, encoding: "utf8" },
-  );
-  assert.equal(result.error, undefined, result.error?.message);
-  assert.ok(result.stdout, result.stderr || "Oxlint produced no report");
-
-  const report = JSON.parse(result.stdout);
-  return report.diagnostics.filter(
-    (diagnostic) => diagnostic.code === "anti-slop(no-unknown-parameters)",
-  );
+function unknownParameterDiagnostics(source) {
+  return lintFixture(source, {
+    rule: "no-unknown-parameters",
+    config: new URL("../.oxlintrc.json", import.meta.url).pathname,
+  });
 }
 
 test("allows unknown inputs owned by declared predicates", async () => {

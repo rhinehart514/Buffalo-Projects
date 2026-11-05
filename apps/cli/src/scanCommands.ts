@@ -1,13 +1,15 @@
+import { projectScanSignals } from "@buffalo/project-client";
+import { createProjectRequest } from "@buffalo/project-client";
+import {
+  candidateToProjectInput,
+  createScanIgnoreClient,
+} from "@buffalo/project-client";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as clack from "@clack/prompts";
 import { isString } from "@buffalo/schema";
-import {
-  candidateToProjectInput,
-  scanProjects,
-  type ScanCandidate,
-} from "@buffalo/scanner";
+import { scanProjects, type ScanCandidate } from "@buffalo/scanner";
 import type { CliOptions } from "./cliOptions.js";
 import { createHttpProjectReadRepository } from "@buffalo/project-client";
 import {
@@ -25,7 +27,7 @@ import {
   readConfig,
   readOptional,
 } from "./cliWorkspace.js";
-import { boundedFetch } from "./http.js";
+import { boundedFetch } from "@buffalo/project-client";
 
 interface LocalIgnoreFile {
   never?: unknown;
@@ -81,18 +83,7 @@ async function readRemoteIgnore(
   baseUrl: string,
   token: string,
 ): Promise<string[]> {
-  try {
-    const res = await boundedFetch(`${baseUrl}/api/builder/me/scan-ignore`, {
-      headers: { authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) {
-      return [];
-    }
-    const data: { keys?: unknown } = await res.json();
-    return Array.isArray(data.keys) ? data.keys.filter(isString) : [];
-  } catch {
-    return [];
-  }
+  return createScanIgnoreClient({ baseUrl, token }).read();
 }
 
 async function writeRemoteIgnore(
@@ -101,15 +92,7 @@ async function writeRemoteIgnore(
   keys: string[],
 ): Promise<boolean> {
   try {
-    const res = await boundedFetch(`${baseUrl}/api/builder/me/scan-ignore`, {
-      method: "PUT",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ keys }),
-    });
-    return res.ok;
+    return (await createScanIgnoreClient({ baseUrl, token }).write(keys)).ok;
   } catch {
     return false;
   }
@@ -120,14 +103,10 @@ async function createHostedProject(
   token: string,
   body: ReturnType<typeof candidateToProjectInput>,
 ): Promise<{ id: string }> {
-  const res = await boundedFetch(`${baseUrl}/api/builder/projects`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify(body),
-  });
+  const res = await createProjectRequest(
+    { baseUrl, token },
+    JSON.stringify(body),
+  );
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     throw hostedActionError(
@@ -594,10 +573,7 @@ export async function scanCommand(options: CliOptions): Promise<number> {
         baseUrl: host,
         token,
       }).list();
-      existingRepoUrls = projects
-        .map((p) => p.githubRepoUrl)
-        .filter((u): u is string => Boolean(u));
-      existingTitles = projects.map((p) => p.title);
+      ({ existingRepoUrls, existingTitles } = projectScanSignals(projects));
     } catch {
       // Listing is best-effort; the scan still runs without dedupe.
     }

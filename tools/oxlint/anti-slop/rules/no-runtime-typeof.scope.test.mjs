@@ -1,49 +1,12 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import test from "node:test";
-
-const repositoryRoot = fileURLToPath(new URL("../../../../", import.meta.url));
-const oxlint = join(repositoryRoot, "node_modules", ".bin", "oxlint");
-const plugin = fileURLToPath(new URL("../index.ts", import.meta.url));
+import { lintFixture } from "../../../../scripts/oxlint-fixture.mjs";
 
 function lint(source, allowInTypeGuards) {
-  const fixtureDirectory = mkdtempSync(join(tmpdir(), "anti-slop-typeof-"));
-  const sourcePath = join(fixtureDirectory, "fixture.ts");
-  const configPath = join(fixtureDirectory, "oxlint.json");
-
-  try {
-    writeFileSync(sourcePath, source);
-    writeFileSync(
-      configPath,
-      JSON.stringify({
-        env: { browser: true, node: true },
-        jsPlugins: [{ name: "anti-slop", specifier: plugin }],
-        rules: {
-          "anti-slop/no-runtime-typeof": [
-            "error",
-            { allowInTypeGuards },
-          ],
-        },
-      }),
-    );
-
-    const result = spawnSync(
-      oxlint,
-      ["--config", configPath, "--format", "json", sourcePath],
-      { encoding: "utf8" },
-    );
-    assert.ok(result.stdout, result.stderr || "Oxlint produced no report");
-    const report = JSON.parse(result.stdout);
-    return (report.diagnostics ?? []).filter(
-      ({ code }) => code === "anti-slop(no-runtime-typeof)",
-    );
-  } finally {
-    rmSync(fixtureDirectory, { recursive: true, force: true });
-  }
+  return lintFixture(source, {
+    rule: "no-runtime-typeof",
+    options: { allowInTypeGuards },
+  });
 }
 
 test("allows type guards and unshadowed environment probes", () => {

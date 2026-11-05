@@ -118,3 +118,44 @@ describe("discovery inventory reuse", () => {
     expect(graph.resumeBrief).toEqual(standaloneBrief);
   });
 });
+
+describe("discovery never-list identity", () => {
+  it("filters a returned scoped key before the candidate cap", async () => {
+    const { mkdtemp, mkdir, writeFile, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { scanProjectRoots } = await import("@buffalo/scanner");
+    const directory = await mkdtemp(join(tmpdir(), "buffalo-ignore-"));
+    try {
+      await mkdir(join(directory, "src"));
+      await writeFile(
+        join(directory, "package.json"),
+        JSON.stringify({
+          name: "never-list-fixture",
+          description: "A real local project",
+        }),
+      );
+      await writeFile(
+        join(directory, "src/index.ts"),
+        "export const project = true;",
+      );
+      const signals = {
+        existingRepoUrls: [],
+        existingTitles: [],
+        ignoreKeys: [],
+      };
+      const first = await scanProjectRoots([directory], {}, signals);
+      const key = first.candidates[0]?.key;
+      expect(key).toMatch(/^root:[a-f0-9]{12}:/);
+      const second = await scanProjectRoots(
+        [directory],
+        { maxCandidates: 1 },
+        { ...signals, ignoreKeys: [key!] },
+      );
+      expect(second.candidates).toEqual([]);
+      expect(second.skipped).toContainEqual({ reason: "never-list", count: 1 });
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+});

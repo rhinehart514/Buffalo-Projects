@@ -1,3 +1,4 @@
+import { normalizeHostUrl, sourceKeyForRoot } from "@buffalo/scanner";
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -5,11 +6,9 @@ import { describe, expect, it } from "vitest";
 import {
   bearerToken,
   isUnsafeScanRoot,
-  normalizeHostUrl,
   realScanRoot,
   redactedRootLabel,
-  sourceKeyForRoot,
-} from "./security";
+} from "./security.js";
 
 describe("MCP adapter security helpers", () => {
   it("normalizes GitHub URL forms to one stable identity", () => {

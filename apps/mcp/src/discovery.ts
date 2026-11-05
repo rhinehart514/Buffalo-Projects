@@ -1,50 +1,27 @@
-import { relative } from "node:path";
-import { discoverProjectRoots, scanCodebase } from "@buffalo/scanner";
+import { projectScanSignals } from "@buffalo/project-client";
+import {
+  candidateToProjectPreview,
+  createScanIgnoreClient,
+  httpTimeoutMs,
+} from "@buffalo/project-client";
+import { scanProjectRoots } from "@buffalo/scanner";
 import { z } from "zod";
 
-import {
-  hostedFetch,
-  hostedProjectRepository,
-  maybeHostedReadConfig,
-} from "./hosted.js";
-import {
-  normalizeHostUrl,
-  realScanRoot,
-  sourceKeyForRoot,
-} from "./security.js";
+import { hostedProjectRepository, maybeHostedReadConfig } from "./hosted.js";
+import { realScanRoot } from "./security.js";
 import {
   findProjectsInputSchema,
   previewProjectWritesInputSchema,
 } from "./schemas.js";
 
-interface IgnoreKeysResponse {
-  keys?: unknown;
-}
-
-// Discovery is shared with the CLI via @buffalo/scanner so the two never drift on
-// "which folders here are projects?". When a root has no project-shaped
-// children at all, fall back to scanning the root itself.
-function projectLikeDirs(root: string): string[] {
-  const found = discoverProjectRoots(root);
-  return found.length > 0 ? found : [root];
-}
-
 export async function readRemoteIgnoreKeys(): Promise<string[]> {
-  if (!maybeHostedReadConfig()) {
-    return [];
-  }
-  try {
-    const response = await hostedFetch("/api/builder/me/scan-ignore");
-    if (!response.ok) {
-      return [];
-    }
-    const data: IgnoreKeysResponse = await response.json();
-    return Array.isArray(data.keys)
-      ? data.keys.filter((key): key is string => typeof key === "string")
-      : [];
-  } catch {
-    return [];
-  }
+  const config = maybeHostedReadConfig();
+  return config
+    ? createScanIgnoreClient({
+        ...config,
+        timeoutMs: httpTimeoutMs(process.env["BUFFALO_HTTP_TIMEOUT_MS"]),
+      }).read()
+    : [];
 }
 
 export function projectWritePreview(
@@ -73,13 +50,7 @@ export function projectWritePreview(
 export async function existingProjectSignals() {
   try {
     const projects = await hostedProjectRepository().list();
-    return {
-      projects,
-      existingRepoUrls: projects
-        .map((p) => p.githubRepoUrl)
-        .filter((u): u is string => Boolean(u)),
-      existingTitles: projects.map((p) => p.title),
-    };
+    return { projects, ...projectScanSignals(projects) };
   } catch {
     return { projects: [], existingRepoUrls: [], existingTitles: [] };
   }
@@ -87,6 +58,7 @@ export async function existingProjectSignals() {
 
 export async function findMachineProjects(
   input: z.infer<typeof findProjectsInputSchema>,
+  signals?: Awaited<ReturnType<typeof existingProjectSignals>>,
 ) {
   const roots =
     input.roots ??
@@ -115,91 +87,22 @@ export async function findMachineProjects(
   const ignoreKeys = [
     ...new Set([...(input.ignoreKeys ?? []), ...remoteIgnoreKeys]),
   ];
-  const { existingRepoUrls, existingTitles } = await existingProjectSignals();
+  const { existingRepoUrls, existingTitles } =
+    signals ?? (await existingProjectSignals());
 
-  const scans = [];
-  for (const root of allowedRoots) {
-    for (const target of projectLikeDirs(root)) {
-      try {
-        const result = await scanCodebase({
-          cwd: target,
-          sinceDays: input.sinceDays,
-          maxCandidates: input.maxCandidatesPerRoot ?? 25,
-          existingRepoUrls,
-          existingTitles,
-          ignoreKeys,
-        });
-        scans.push({
-          root,
-          target,
-          result,
-        });
-      } catch {
-        scans.push({
-          root,
-          target,
-          result: null,
-        });
-      }
-    }
-  }
-
-  const seen = new Set<string>();
-  const candidates = scans.flatMap((scan) => {
-    if (!scan.result) {
-      return [];
-    }
-    return scan.result.candidates
-      .map((candidate) => {
-        const rootKey = sourceKeyForRoot(scan.target);
-        const key = `${rootKey}:${candidate.key}`;
-        const dedupeKey = [
-          normalizeHostUrl(candidate.githubRepoUrl) ?? "no-repo",
-          candidate.key,
-          candidate.sourcePaths.join(","),
-        ].join(":");
-        if (seen.has(dedupeKey)) {
-          return null;
-        }
-        seen.add(dedupeKey);
-        return {
-          ...candidate,
-          key,
-          sourceKey: key,
-          localRoot: relative(scan.root, scan.target) || ".",
-          addProjectInput: {
-            title: candidate.title,
-            description: candidate.resumeSummary ?? candidate.summary,
-            primarySkills: candidate.skills,
-            githubRepoUrl: candidate.githubRepoUrl,
-            evidenceUrls: candidate.evidenceUrls,
-            sourceKey: key,
-          },
-        };
-      })
-      .filter((candidate): candidate is NonNullable<typeof candidate> =>
-        Boolean(candidate),
-      );
-  });
-  candidates.sort((a, b) => b.activity - a.activity);
-  const capped = candidates.slice(0, input.maxCandidates ?? 50);
-  const skippedByReason = new Map<string, number>();
-  for (const skip of scans.flatMap((scan) => scan.result?.skipped ?? [])) {
-    skippedByReason.set(
-      skip.reason,
-      (skippedByReason.get(skip.reason) ?? 0) + skip.count,
-    );
-  }
-  const skipped = [...skippedByReason.entries()].map(([reason, count]) => ({
-    reason,
-    count,
+  const { candidates: found, skipped } = await scanProjectRoots(
+    allowedRoots,
+    input,
+    {
+      existingRepoUrls,
+      existingTitles,
+      ignoreKeys,
+    },
+  );
+  const capped = found.map((candidate) => ({
+    ...candidate,
+    addProjectInput: candidateToProjectPreview(candidate),
   }));
-  if (candidates.length > capped.length) {
-    skipped.push({
-      reason: "over-cap",
-      count: candidates.length - capped.length,
-    });
-  }
   return {
     scannedAt: new Date().toISOString(),
     approval: {

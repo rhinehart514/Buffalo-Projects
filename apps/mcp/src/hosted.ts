@@ -1,4 +1,8 @@
-import { HostedRequestError } from "@buffalo/core/hosted";
+import {
+  HostedRequestError,
+  createAuthenticatedFetch,
+  httpTimeoutMs,
+} from "@buffalo/project-client";
 import { z } from "zod";
 
 import {
@@ -8,7 +12,7 @@ import {
   tokenSource,
 } from "./context.js";
 import { accountCapabilityBoundary } from "./constants.js";
-import { createHttpProjectReadRepository } from "./hostedRepositories.js";
+import { createHttpProjectReadRepository } from "@buffalo/project-client";
 import { authStatusInputSchema } from "./schemas.js";
 
 export function hostedReadConfig() {
@@ -77,6 +81,7 @@ export async function authStatus(input: z.infer<typeof authStatusInputSchema>) {
     const projects = await createHttpProjectReadRepository({
       baseUrl: host,
       token,
+      timeoutMs: httpTimeoutMs(process.env["BUFFALO_HTTP_TIMEOUT_MS"]),
     }).list();
     return {
       ok: true,
@@ -132,63 +137,18 @@ export function hostedProjectRepository() {
   const config = hostedReadConfig();
   return createHttpProjectReadRepository({
     ...config,
-    fetchImpl: (request, init) =>
-      fetch(request, { ...init, redirect: "error" }),
+    timeoutMs: httpTimeoutMs(process.env["BUFFALO_HTTP_TIMEOUT_MS"]),
   });
 }
 
-const DEFAULT_HTTP_TIMEOUT_MS = 15_000;
-
-function hostedRequestTimeoutMs(): number {
-  const configured = Number.parseInt(
-    process.env["BUFFALO_HTTP_TIMEOUT_MS"] ?? "",
-    10,
-  );
-  return Number.isSafeInteger(configured) && configured > 0
-    ? configured
-    : DEFAULT_HTTP_TIMEOUT_MS;
-}
-
-function boundedSignal(existing: AbortSignal | null | undefined): AbortSignal {
-  const deadline = AbortSignal.timeout(hostedRequestTimeoutMs());
-  return existing ? AbortSignal.any([existing, deadline]) : deadline;
-}
-
-/**
- * Send one authenticated request only to the configured Buffalo origin.
- * Redirects are refused so the bearer never follows a response to another
- * destination, even if an upstream deployment is misconfigured.
- */
 export async function hostedFetch(
   path: string,
   init: RequestInit = {},
 ): Promise<Response> {
-  const { baseUrl, token } = hostedReadConfig();
-  const configured = new URL(baseUrl);
-  if (
-    (configured.protocol !== "https:" && configured.protocol !== "http:") ||
-    configured.username ||
-    configured.password
-  ) {
-    throw new Error(
-      "BUFFALO_BASE_URL must be an HTTP(S) origin without credentials.",
-    );
-  }
-  const target = new URL(path, `${configured.origin}/`);
-  if (target.origin !== configured.origin) {
-    throw new Error(
-      "Hosted request path escaped the configured Buffalo origin.",
-    );
-  }
-
-  const headers = new Headers(init.headers);
-  headers.set("authorization", `Bearer ${token}`);
-  return fetch(target, {
-    ...init,
-    headers,
-    redirect: "error",
-    signal: boundedSignal(init.signal),
-  });
+  return createAuthenticatedFetch({
+    ...hostedReadConfig(),
+    timeoutMs: httpTimeoutMs(process.env["BUFFALO_HTTP_TIMEOUT_MS"]),
+  })(path, init);
 }
 
 export function maybeHostedReadConfig() {

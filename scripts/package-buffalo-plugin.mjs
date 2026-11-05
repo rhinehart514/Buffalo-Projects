@@ -15,7 +15,13 @@ import { fileURLToPath } from "node:url";
 export const pluginRoot = fileURLToPath(
   new URL("../plugins/buffalo-discovery/", import.meta.url),
 );
-export const remoteURL = "https://buffaloprojects.com/mcp";
+const sourceManifest = JSON.parse(
+  await readFile(path.join(pluginRoot, "plugin.json"), "utf8"),
+);
+const sourceMcp = JSON.parse(
+  await readFile(path.join(pluginRoot, "mcp.json"), "utf8"),
+);
+export const remoteURL = sourceMcp.mcpServers[sourceManifest.name].url;
 export const packageFiles = Object.freeze([
   "README.md",
   "assets/icon.png",
@@ -157,23 +163,17 @@ export async function validatePackage(
       "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     "Portable plugin schema required",
   );
-  assert(manifest.name === "buffalo-discovery", "Stable plugin name required");
+  assert(/^[a-z][a-z0-9-]+$/.test(manifest.name), "Valid plugin name required");
   assert(
     /^\d+\.\d+\.\d+$/.test(manifest.version),
     "Explicit semantic version required",
   );
   string(manifest.description, "description");
   keys(manifest.author, ["name", "url"], "author");
-  assert(
-    manifest.author.name === "Buffalo Projects",
-    "Existing publisher required",
-  );
+  string(manifest.author.name, "author.name", 80);
   https(manifest.author.url, "author.url");
-  assert(
-    manifest.homepage === "https://buffaloprojects.com",
-    "Canonical homepage required",
-  );
-  assert(manifest.license === "MIT", "Existing license required");
+  https(manifest.homepage, "homepage");
+  string(manifest.license, "license", 80);
   assert(
     Array.isArray(manifest.keywords) && manifest.keywords.length <= 20,
     "keywords must be a bounded array",
@@ -207,10 +207,7 @@ export async function validatePackage(
     string(metadata[name], name, 30);
   string(metadata.longDescription, "longDescription");
   string(metadata.developerName, "developerName", 80);
-  assert(
-    metadata.category === "Productivity",
-    "Expected Productivity category",
-  );
+  string(metadata.category, "category", 80);
   assert(
     Array.isArray(metadata.capabilities) && metadata.capabilities.length <= 20,
     "capabilities must be a bounded array",
@@ -235,7 +232,10 @@ export async function validatePackage(
   );
   if (metadata.supportURL !== undefined)
     https(metadata.supportURL, "supportURL");
-  assert(metadata.brandColor === "#51ABF6", "Use existing Buffalo brand color");
+  assert(
+    /^#[0-9a-f]{6}$/i.test(metadata.brandColor),
+    "Use a six-digit hex brand color",
+  );
   for (const [field, name] of [
     ["composerIcon", "assets/icon.png"],
     ["logo", "assets/logo.png"],
@@ -266,8 +266,8 @@ export async function validatePackage(
     mcp.$schema === "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
     "Portable MCP schema required",
   );
-  keys(mcp.mcpServers, ["buffalo-discovery"], "MCP servers");
-  const server = mcp.mcpServers["buffalo-discovery"];
+  keys(mcp.mcpServers, [manifest.name], "MCP servers");
+  const server = mcp.mcpServers[manifest.name];
   keys(server, ["type", "url"], "remote server");
   assert(
     server.type === "streamable-http" && server.url === remoteURL,
@@ -282,7 +282,7 @@ export async function validatePackage(
     "skills/buffalo-seeker/agents/openai.yaml",
   ).toString("utf8");
   assert(
-    dependency.includes('value: "buffalo-discovery"') &&
+    dependency.includes(`value: "${manifest.name}"`) &&
       dependency.includes('transport: "streamable_http"') &&
       dependency.includes(`url: "${remoteURL}"`),
     "Skill MCP dependency must match package",
@@ -409,7 +409,13 @@ export function createZip(files) {
 }
 
 async function main(args) {
-  assert(process.versions.node === "24.18.0", "Use pinned Node 24.18.0");
+  const workspace = JSON.parse(
+    await readFile(new URL("../package.json", import.meta.url), "utf8"),
+  );
+  assert(
+    process.versions.node === workspace.engines.node,
+    `Use pinned Node ${workspace.engines.node}`,
+  );
   let check = false,
     submissionReady = false,
     output;
@@ -431,7 +437,7 @@ async function main(args) {
   if (!check) {
     output ??= fileURLToPath(
       new URL(
-        `../.cleanup-audit/chatgpt-plugin-2026-10-06/buffalo-discovery-${result.manifest.version}-${sha256.slice(0, 12)}.zip`,
+        `../artifacts/plugins/${result.manifest.name}-${result.manifest.version}-${sha256.slice(0, 12)}.zip`,
         import.meta.url,
       ),
     );

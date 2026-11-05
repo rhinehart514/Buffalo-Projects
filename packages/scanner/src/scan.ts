@@ -1,3 +1,8 @@
+import {
+  normalizeGitHubUrl,
+  normalizeHostUrl,
+  sourceKeyForRoot,
+} from "./repositoryIdentity.js";
 /**
  * Codebase scan engine — shared by the Buffalo CLI and MCP server.
  *
@@ -87,19 +92,10 @@ export interface ScanOptions {
   sinceDays?: number;
   /** Never-list keys to drop before capping. */
   ignoreKeys?: string[];
+  ignoreKeyPrefix?: string;
   /** Existing project repo URLs / titles, for dedupe flagging (not removal). */
   existingRepoUrls?: string[];
   existingTitles?: string[];
-}
-
-/** Shape accepted by POST /api/builder/projects (link-only by default). */
-export interface NewProjectBody {
-  title: string;
-  description: string;
-  privacy: "link";
-  primarySkills: string[];
-  githubRepoUrl?: string;
-  evidenceBindings: { customUrls: string[] };
 }
 
 type JsonPrimitive = string | number | boolean | null;
@@ -137,33 +133,33 @@ const SECRET_PATTERNS = [
 
 const LANGUAGE_BY_EXT = new Map(
   Object.entries({
-  ".ts": "TypeScript",
-  ".tsx": "TypeScript",
-  ".js": "JavaScript",
-  ".jsx": "JavaScript",
-  ".mjs": "JavaScript",
-  ".py": "Python",
-  ".rb": "Ruby",
-  ".go": "Go",
-  ".rs": "Rust",
-  ".java": "Java",
-  ".kt": "Kotlin",
-  ".swift": "Swift",
-  ".c": "C",
-  ".h": "C",
-  ".cpp": "C++",
-  ".cc": "C++",
-  ".cs": "C#",
-  ".php": "PHP",
-  ".scala": "Scala",
-  ".ex": "Elixir",
-  ".exs": "Elixir",
-  ".sol": "Solidity",
-  ".sh": "Shell",
-  ".vue": "Vue",
-  ".svelte": "Svelte",
-  ".dart": "Dart",
-  ".sql": "SQL",
+    ".ts": "TypeScript",
+    ".tsx": "TypeScript",
+    ".js": "JavaScript",
+    ".jsx": "JavaScript",
+    ".mjs": "JavaScript",
+    ".py": "Python",
+    ".rb": "Ruby",
+    ".go": "Go",
+    ".rs": "Rust",
+    ".java": "Java",
+    ".kt": "Kotlin",
+    ".swift": "Swift",
+    ".c": "C",
+    ".h": "C",
+    ".cpp": "C++",
+    ".cc": "C++",
+    ".cs": "C#",
+    ".php": "PHP",
+    ".scala": "Scala",
+    ".ex": "Elixir",
+    ".exs": "Elixir",
+    ".sol": "Solidity",
+    ".sh": "Shell",
+    ".vue": "Vue",
+    ".svelte": "Svelte",
+    ".dart": "Dart",
+    ".sql": "SQL",
   } satisfies Record<string, string>),
 );
 
@@ -201,40 +197,40 @@ const DISCOVERY_SKIP_DIRS = new Set([
 
 const SCRIPT_LABELS = new Map(
   Object.entries({
-  dev: "local development workflow",
-  build: "production build workflow",
-  test: "test workflow",
-  lint: "linting workflow",
-  typecheck: "type safety workflow",
-  start: "runtime start command",
-  deploy: "deployment workflow",
+    dev: "local development workflow",
+    build: "production build workflow",
+    test: "test workflow",
+    lint: "linting workflow",
+    typecheck: "type safety workflow",
+    start: "runtime start command",
+    deploy: "deployment workflow",
   } satisfies Record<string, string>),
 );
 
 // package.json dependency → skill label.
 const DEP_SKILLS = new Map(
   Object.entries({
-  react: "React",
-  next: "Next.js",
-  vue: "Vue",
-  svelte: "Svelte",
-  "@angular/core": "Angular",
-  express: "Express",
-  fastify: "Fastify",
-  "@nestjs/core": "NestJS",
-  tailwindcss: "Tailwind CSS",
-  prisma: "Prisma",
-  "firebase-admin": "Firebase",
-  firebase: "Firebase",
-  three: "Three.js",
-  "framer-motion": "Framer Motion",
-  zod: "Zod",
-  vitest: "Vitest",
-  jest: "Jest",
-  playwright: "Playwright",
-  electron: "Electron",
-  "react-native": "React Native",
-  graphql: "GraphQL",
+    react: "React",
+    next: "Next.js",
+    vue: "Vue",
+    svelte: "Svelte",
+    "@angular/core": "Angular",
+    express: "Express",
+    fastify: "Fastify",
+    "@nestjs/core": "NestJS",
+    tailwindcss: "Tailwind CSS",
+    prisma: "Prisma",
+    "firebase-admin": "Firebase",
+    firebase: "Firebase",
+    three: "Three.js",
+    "framer-motion": "Framer Motion",
+    zod: "Zod",
+    vitest: "Vitest",
+    jest: "Jest",
+    playwright: "Playwright",
+    electron: "Electron",
+    "react-native": "React Native",
+    graphql: "GraphQL",
   } satisfies Record<string, string>),
 );
 
@@ -323,24 +319,6 @@ async function walk(root: string, maxFiles = 6000): Promise<string[]> {
 
   await visit(root, 0);
   return out;
-}
-
-function normalizeGitHubUrl(
-  raw: string | undefined | null,
-): string | undefined {
-  if (!raw) {
-    return undefined;
-  }
-  const value = raw.trim().replace(/^git\+/, "");
-  const ssh = /^git@github\.com:(.+?)(?:\.git)?$/.exec(value);
-  if (ssh?.[1]) {
-    return `https://github.com/${ssh[1]}`;
-  }
-  const https = /^https?:\/\/github\.com\/(.+?)(?:\.git)?$/.exec(value);
-  if (https?.[1]) {
-    return `https://github.com/${https[1]}`;
-  }
-  return undefined;
 }
 
 // ── Inference helpers ──────────────────────────────────────────────────
@@ -619,7 +597,9 @@ async function readReadme(dirAbs: string): Promise<{
       ) {
         continue;
       }
-      proseLines.push(trimmed.replace(/^#{1,6}\s+/, "").replace(/^[-*]\s+/, ""));
+      proseLines.push(
+        trimmed.replace(/^#{1,6}\s+/, "").replace(/^[-*]\s+/, ""),
+      );
       if (proseLines.join(" ").length > 900) {
         break;
       }
@@ -673,8 +653,7 @@ async function buildCandidate(opts: {
 }): Promise<ScanCandidate | null> {
   const { root, dirAbs, kind, allFiles, git, sinceDays, now } = opts;
   const relDir = relative(root, dirAbs) || ".";
-  const needsScopedHistory =
-    relDir !== "." || Boolean(git.repositoryPrefix);
+  const needsScopedHistory = relDir !== "." || Boolean(git.repositoryPrefix);
   const candidateGit = needsScopedHistory
     ? await readGit(root, sinceDays, [relDir])
     : git;
@@ -687,8 +666,8 @@ async function buildCandidate(opts: {
   const pkg = await readJson(join(dirAbs, "package.json"));
   const readme = await readReadme(dirAbs);
   const languages = topLanguages(myFiles);
-  const sourceFileCount = myFiles.filter(
-    (file) => LANGUAGE_BY_EXT.has(extname(file)),
+  const sourceFileCount = myFiles.filter((file) =>
+    LANGUAGE_BY_EXT.has(extname(file)),
   ).length;
 
   const repoName = normalizeGitHubUrl(git.remoteUrl)?.split("/").pop();
@@ -1322,8 +1301,7 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
       const manifest = await hasManifestIn(dirAbs);
       const relDir = relative(options.cwd, dirAbs);
       const sourceCount = allFiles.filter(
-        (f) =>
-          f.startsWith(`${relDir}/`) && LANGUAGE_BY_EXT.has(extname(f)),
+        (f) => f.startsWith(`${relDir}/`) && LANGUAGE_BY_EXT.has(extname(f)),
       ).length;
       if (manifest || (!rootIsProject && sourceCount >= 3)) {
         const candidate = await buildCandidate({
@@ -1380,7 +1358,13 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
 
   // Never-list filtering (explicit builder choice).
   const beforeIgnore = candidates.length;
-  candidates = candidates.filter((c) => !ignore.has(c.key));
+  candidates = candidates.filter(
+    (c) =>
+      !ignore.has(c.key) &&
+      !ignore.has(
+        `${options.ignoreKeyPrefix ?? `${sourceKeyForRoot(options.cwd)}:`}${c.key}`,
+      ),
+  );
   if (beforeIgnore !== candidates.length) {
     skipped.push({
       reason: "never-list",
@@ -1514,42 +1498,12 @@ export async function scanProjects(options: ScanOptions): Promise<ScanResult> {
     roots.map((root) => scanCodebase({ ...options, cwd: root, now })),
   );
 
-  // Merge candidates across roots, dropping exact duplicates (same repo + key)
-  // and keeping the higher-activity copy. Candidate keys are left untouched so
-  // the never-list stays stable per project.
-  const merged = new Map<string, ScanCandidate>();
-  for (const result of results) {
-    for (const candidate of result.candidates) {
-      const dedupeKey = `${candidate.githubRepoUrl ?? "no-repo"}::${candidate.key}`;
-      const existing = merged.get(dedupeKey);
-      if (!existing || candidate.activity > existing.activity) {
-        merged.set(dedupeKey, candidate);
-      }
-    }
-  }
-
-  let candidates = [...merged.values()].sort((a, b) => b.activity - a.activity);
-
-  const skipCounts = new Map<string, number>();
-  for (const result of results) {
-    for (const skip of result.skipped) {
-      skipCounts.set(
-        skip.reason,
-        (skipCounts.get(skip.reason) ?? 0) + skip.count,
-      );
-    }
-  }
-  const skipped: ScanSkip[] = [...skipCounts.entries()].map(
-    ([reason, count]) => ({ reason, count }),
+  const { candidates, skipped } = mergeScanResults(
+    results,
+    maxCandidates,
+    (candidate) => `${candidate.githubRepoUrl ?? "no-repo"}::${candidate.key}`,
+    true,
   );
-
-  if (candidates.length > maxCandidates) {
-    skipped.push({
-      reason: "over-cap",
-      count: candidates.length - maxCandidates,
-    });
-    candidates = candidates.slice(0, maxCandidates);
-  }
 
   return {
     cwd: options.cwd,
@@ -1560,21 +1514,102 @@ export async function scanProjects(options: ScanOptions): Promise<ScanResult> {
   };
 }
 
-/** Convert a chosen candidate into a link-only POST /api/builder/projects body. */
-export function candidateToProjectInput(
-  candidate: ScanCandidate,
-): NewProjectBody {
-  const body: NewProjectBody = {
-    title: candidate.title.slice(0, 500),
-    description: candidate.summary.slice(0, 2000),
-    privacy: "link",
-    primarySkills: candidate.skills.slice(0, 8),
-    evidenceBindings: {
-      customUrls: candidate.evidenceUrls.filter(isHttpUrl).slice(0, 10),
-    },
-  };
-  if (candidate.githubRepoUrl) {
-    body.githubRepoUrl = candidate.githubRepoUrl;
+export async function scanProjectRoots(
+  allowedRoots: string[],
+  input: {
+    sinceDays?: number;
+    maxCandidatesPerRoot?: number;
+    maxCandidates?: number;
+  },
+  signals: {
+    existingRepoUrls: string[];
+    existingTitles: string[];
+    ignoreKeys: string[];
+  },
+) {
+  const { existingRepoUrls, existingTitles, ignoreKeys } = signals;
+  const scans = [];
+  for (const root of allowedRoots) {
+    const discovered = discoverProjectRoots(root);
+    for (const target of discovered.length ? discovered : [root]) {
+      try {
+        const result = await scanCodebase({
+          cwd: target,
+          sinceDays: input.sinceDays,
+          maxCandidates: input.maxCandidatesPerRoot ?? 25,
+          existingRepoUrls,
+          existingTitles,
+          ignoreKeys,
+          ignoreKeyPrefix: `${sourceKeyForRoot(target)}:`,
+        });
+        scans.push({
+          root,
+          target,
+          result,
+        });
+      } catch {
+        scans.push({
+          root,
+          target,
+          result: null,
+        });
+      }
+    }
   }
-  return body;
+
+  const results = scans.flatMap((scan) =>
+    scan.result
+      ? [
+          {
+            skipped: scan.result.skipped,
+            candidates: scan.result.candidates.map((candidate) => ({
+              ...candidate,
+              key: `${sourceKeyForRoot(scan.target)}:${candidate.key}`,
+              sourceKey: `${sourceKeyForRoot(scan.target)}:${candidate.key}`,
+              localRoot: relative(scan.root, scan.target) || ".",
+            })),
+          },
+        ]
+      : [],
+  );
+  return mergeScanResults(
+    results,
+    input.maxCandidates ?? 50,
+    (candidate) =>
+      [
+        normalizeHostUrl(candidate.githubRepoUrl) ?? "no-repo",
+        candidate.key.replace(/^root:[a-f0-9]{12}:/, ""),
+        candidate.sourcePaths.join(","),
+      ].join(":"),
+    false,
+  );
+}
+
+function mergeScanResults<Candidate extends ScanCandidate>(
+  results: { candidates: Candidate[]; skipped: ScanSkip[] }[],
+  maximum: number,
+  identity: (candidate: Candidate) => string,
+  preferActivity: boolean,
+): { candidates: Candidate[]; skipped: ScanSkip[] } {
+  const merged = new Map<string, Candidate>();
+  const counts = new Map<string, number>();
+  for (const result of results) {
+    for (const candidate of result.candidates) {
+      const key = identity(candidate);
+      const existing = merged.get(key);
+      if (
+        !existing ||
+        (preferActivity && candidate.activity > existing.activity)
+      )
+        merged.set(key, candidate);
+    }
+    for (const skip of result.skipped)
+      counts.set(skip.reason, (counts.get(skip.reason) ?? 0) + skip.count);
+  }
+  const all = [...merged.values()].sort((a, b) => b.activity - a.activity);
+  const candidates = all.slice(0, maximum);
+  const skipped = [...counts].map(([reason, count]) => ({ reason, count }));
+  if (all.length > candidates.length)
+    skipped.push({ reason: "over-cap", count: all.length - candidates.length });
+  return { candidates, skipped };
 }

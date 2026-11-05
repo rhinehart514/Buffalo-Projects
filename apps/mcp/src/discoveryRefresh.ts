@@ -1,8 +1,8 @@
+import { normalizeHostUrl } from "@buffalo/scanner";
 import { z } from "zod";
 
 import { existingProjectSignals, findMachineProjects } from "./discovery.js";
 import { refreshProjectsInputSchema } from "./schemas.js";
-import { normalizeHostUrl } from "./security.js";
 
 interface SuggestedProjectUpdates {
   description?: string;
@@ -14,11 +14,12 @@ interface SuggestedProjectUpdates {
 export async function refreshProjectSuggestions(
   input: z.infer<typeof refreshProjectsInputSchema>,
 ) {
-  const { projects } = await existingProjectSignals();
+  const signals = await existingProjectSignals();
+  const { projects } = signals;
   const targetProjects = input.projectId
     ? projects.filter((project) => project.id === input.projectId)
     : projects;
-  const inventory = await findMachineProjects(input);
+  const inventory = await findMachineProjects(input, signals);
   const candidates = inventory.candidates;
   const matches = targetProjects
     .map((project) => {

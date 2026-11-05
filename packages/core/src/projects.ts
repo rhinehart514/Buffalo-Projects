@@ -1,3 +1,4 @@
+import { inferProjectEvidenceType } from "@buffalo/schema";
 import { scoreProjectDensity, type DensityReport } from "@buffalo/density";
 import {
   localDateString,
@@ -65,25 +66,6 @@ function extractUrls(value: string): string[] {
   );
 }
 
-function inferEvidenceType(source: string): ProjectEvidence["type"] {
-  const lower = source.toLowerCase();
-
-  if (lower.includes("github.com")) {
-    return "repo";
-  }
-  if (lower.includes("loom.com")) {
-    return "loom";
-  }
-  if (lower.endsWith(".pdf")) {
-    return "pdf";
-  }
-  if (/\.(png|jpg|jpeg|gif|webp)$/i.test(lower)) {
-    return "screenshot";
-  }
-
-  return "link";
-}
-
 function projectFromInput(
   input: CheckDensityInput | SuggestEvidenceInput,
 ): Project {
@@ -108,7 +90,7 @@ export function draftProject(input: DraftProjectInput): DraftProjectResult {
   const evidence = extractUrls(`${description} ${context}`).map(
     (source, index) => ({
       id: `evidence-${index + 1}`,
-      type: inferEvidenceType(source),
+      type: inferProjectEvidenceType(source, "link"),
       source,
       caption: "Source mentioned during intake.",
       createdAt: now,
@@ -200,7 +182,7 @@ export function suggestEvidence(
 
     suggestions.push({
       id: `suggestion-${suggestions.length + 1}`,
-      type: inferEvidenceType(source),
+      type: inferProjectEvidenceType(source, "link"),
       source,
       caption: "Potential evidence found in the provided context.",
       confidence:

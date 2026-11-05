@@ -1,30 +1,6 @@
-import { createHash } from "node:crypto";
 import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join, relative, resolve } from "node:path";
-
-/** Canonicalize GitHub URLs before they participate in stable evidence keys. */
-export function normalizeHostUrl(
-  raw: string | undefined | null,
-): string | undefined {
-  if (!raw) {
-    return undefined;
-  }
-  const value = raw.trim().replace(/^git\+/, "");
-  const ssh = /^git@github\.com:(.+?)(?:\.git)?$/.exec(value);
-  if (ssh?.[1]) {
-    return `https://github.com/${ssh[1]}`.toLowerCase();
-  }
-  const https = /^https?:\/\/github\.com\/(.+?)(?:\.git)?$/i.exec(value);
-  if (https?.[1]) {
-    return `https://github.com/${https[1]}`.toLowerCase().replace(/\/+$/g, "");
-  }
-  return value.replace(/\/+$/g, "").toLowerCase();
-}
-
-export function sourceKeyForRoot(path: string): string {
-  return `root:${createHash("sha256").update(path).digest("hex").slice(0, 12)}`;
-}
 
 /** Return a useful label without exposing a user's full local path. */
 export function redactedRootLabel(path: string): string {

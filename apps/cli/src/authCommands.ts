@@ -1,3 +1,4 @@
+import { boundedFetch } from "@buffalo/project-client";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { createServer } from "node:http";
@@ -211,14 +212,8 @@ async function exchangeBrowserLogin(options: {
     throw new Error("The browser login verifier was invalid.");
   }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(
-    () => controller.abort(),
-    CLI_LOGIN_REQUEST_TIMEOUT_MS,
-  );
-
   try {
-    const response = await fetch(
+    const response = await boundedFetch(
       new URL("/api/builder/api-key/exchange", options.baseUrl),
       {
         method: "POST",
@@ -229,8 +224,8 @@ async function exchangeBrowserLogin(options: {
           redirectUri: options.callbackUrl,
           state: options.state,
         }),
-        signal: controller.signal,
       },
+      { timeoutMs: CLI_LOGIN_REQUEST_TIMEOUT_MS },
     );
     const rawData: unknown = await response.json().catch(() => null);
     const data = isCliLoginResponse(rawData) ? rawData : null;
@@ -247,12 +242,13 @@ async function exchangeBrowserLogin(options: {
     }
     return token;
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") {
+    if (
+      error instanceof DOMException &&
+      ["AbortError", "TimeoutError"].includes(error.name)
+    ) {
       throw new Error("Timed out exchanging the browser login authorization.");
     }
     throw error;
-  } finally {
-    clearTimeout(timeout);
   }
 }
 

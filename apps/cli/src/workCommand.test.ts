@@ -1,15 +1,20 @@
+import { repoFromRemote } from "@buffalo/scanner";
 import { mkdtemp, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
-import { agentCommand, findCheckouts, prUrlIn, repoFromRemote } from "./workCommand";
+import { agentCommand, findCheckouts, prUrlIn } from "./workCommand";
 
 describe("repoFromRemote", () => {
   it("reads ssh and https GitHub remotes the same way", () => {
-    expect(repoFromRemote("git@github.com:Rhinehart514/RodentRadar.git\n")).toBe("rhinehart514/rodentradar");
-    expect(repoFromRemote("https://github.com/noahowsh/puckapi")).toBe("noahowsh/puckapi");
+    expect(
+      repoFromRemote("git@github.com:Rhinehart514/RodentRadar.git\n"),
+    ).toBe("rhinehart514/rodentradar");
+    expect(repoFromRemote("https://github.com/noahowsh/puckapi")).toBe(
+      "noahowsh/puckapi",
+    );
     expect(repoFromRemote("https://gitlab.com/a/b.git")).toBeNull();
   });
 });
@@ -20,7 +25,14 @@ describe("findCheckouts", () => {
     const repo = join(root, "clients", "app");
     await mkdir(repo, { recursive: true });
     execFileSync("git", ["init", "-q", repo]);
-    execFileSync("git", ["-C", repo, "remote", "add", "origin", "git@github.com:me/App.git"]);
+    execFileSync("git", [
+      "-C",
+      repo,
+      "remote",
+      "add",
+      "origin",
+      "git@github.com:me/App.git",
+    ]);
     const found = await findCheckouts([root]);
     expect(found.get("me/app")).toBe(repo);
   });
@@ -44,7 +56,9 @@ describe("agentCommand", () => {
 
 describe("prUrlIn", () => {
   it("finds the draft PR the agent opened", () => {
-    expect(prUrlIn("Opened https://github.com/me/app/pull/42 as a draft.")).toBe("https://github.com/me/app/pull/42");
+    expect(
+      prUrlIn("Opened https://github.com/me/app/pull/42 as a draft."),
+    ).toBe("https://github.com/me/app/pull/42");
     expect(prUrlIn("no pr")).toBeUndefined();
   });
 });

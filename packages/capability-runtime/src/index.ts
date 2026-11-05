@@ -19,12 +19,6 @@ export interface CapabilityContext {
   readonly grantedPermissions?: readonly ContractReference[];
 }
 
-interface MutableCapabilityContext {
-  moduleIds?: readonly string[];
-  recordIds?: readonly ContractId[];
-  grantedPermissions?: readonly ContractReference[];
-}
-
 export interface CapabilitySelectionOptions {
   readonly limit?: number;
 }
@@ -56,14 +50,7 @@ export interface ModuleDescriptor {
   readonly capabilityIds: readonly ContractId[];
 }
 
-export interface ProgressiveCapabilitySelection {
-  readonly context: Readonly<CapabilityContext>;
-  readonly capabilities: readonly CapabilityDescriptor[];
-}
-
-export type CapabilityRegistryErrorCode =
-  | "invalid_manifest"
-  | "duplicate_module";
+export type CapabilityRegistryErrorCode = "duplicate_module";
 
 export class CapabilityRegistryError extends Error {
   readonly code: CapabilityRegistryErrorCode;
@@ -172,22 +159,6 @@ function applyLimit(
   return Object.freeze([...descriptors].slice(0, limit));
 }
 
-function snapshotContext(
-  context: CapabilityContext,
-): Readonly<CapabilityContext> {
-  const snapshot: MutableCapabilityContext = {};
-  if (context.moduleIds !== undefined) {
-    snapshot.moduleIds = Object.freeze([...context.moduleIds]);
-  }
-  if (context.recordIds !== undefined) {
-    snapshot.recordIds = Object.freeze([...context.recordIds]);
-  }
-  if (context.grantedPermissions !== undefined) {
-    snapshot.grantedPermissions = Object.freeze([...context.grantedPermissions]);
-  }
-  return Object.freeze(snapshot);
-}
-
 /**
  * Pure registry of validated module descriptors. It deliberately has no
  * resolver or executor: composition roots outside this package may map a
@@ -260,26 +231,6 @@ export class CapabilityRegistry {
     options?: CapabilitySelectionOptions,
   ): readonly CapabilityDescriptor[] {
     return applyLimit(this.discover(context), options);
-  }
-
-  /**
-   * Apply a sequence of increasingly specific contexts and retain each
-   * intermediate descriptor set. Each stage only narrows its predecessor.
-   */
-  selectProgression(
-    contexts: readonly CapabilityContext[],
-  ): readonly ProgressiveCapabilitySelection[] {
-    let candidates = [...this.capabilities.values()];
-    const selections = contexts.map((context) => {
-      candidates = candidates.filter((descriptor) =>
-        matchesContext(descriptor, context),
-      );
-      return Object.freeze({
-        context: snapshotContext(context),
-        capabilities: Object.freeze([...candidates]),
-      });
-    });
-    return Object.freeze(selections);
   }
 }
 

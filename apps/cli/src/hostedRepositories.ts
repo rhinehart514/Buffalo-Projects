@@ -1,10 +1,10 @@
-import { hostedRequestError } from "@buffalo/core/hosted";
+import { hostedRequestError } from "@buffalo/project-client";
 import {
   type ProjectMarkdownSyncRepository,
   type ProjectRemoteSnapshot,
 } from "@buffalo/core/sync";
 import { isString } from "@buffalo/schema";
-import { boundedFetch } from "./http.js";
+import { boundedFetch } from "@buffalo/project-client";
 export interface HttpProjectSyncRepositoryOptions {
   baseUrl: string;
   projectId: string;

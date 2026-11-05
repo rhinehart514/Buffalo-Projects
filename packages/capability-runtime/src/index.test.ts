@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { InvalidModuleManifestError } from "@buffalo/module-contracts";
-import {
-  CapabilityRegistry,
-  DuplicateModuleIdError,
-} from "./index";
+import { CapabilityRegistry, DuplicateModuleIdError } from "./index";
 import type { BuffaloModuleManifest } from "@buffalo/module-contracts";
 
 const jobsManifest = {
@@ -112,26 +109,6 @@ describe("CapabilityRegistry", () => {
     expect(
       registry.discover({ grantedPermissions: [] }).map(({ id }) => id),
     ).toEqual(["jobs.compare", "events.compare"]);
-  });
-
-  it("progressively narrows the descriptor set without loading implementations", () => {
-    const registry = new CapabilityRegistry([jobsManifest, eventsManifest]);
-    const stages = registry.selectProgression([
-      {},
-      { moduleIds: ["jobs"] },
-      { recordIds: ["jobs.opening"] },
-      { grantedPermissions: ["kernel/permissions#projectOwnerAction"] },
-    ]);
-
-    expect(
-      stages.map(({ capabilities }) => capabilities.map(({ id }) => id)),
-    ).toEqual([
-      ["jobs.compare", "jobs.prepare", "events.compare"],
-      ["jobs.compare", "jobs.prepare"],
-      ["jobs.compare", "jobs.prepare"],
-      ["jobs.compare", "jobs.prepare"],
-    ]);
-    expect(stages[2]?.context).toEqual({ recordIds: ["jobs.opening"] });
   });
 
   it("rejects duplicate module and contract ids atomically", () => {

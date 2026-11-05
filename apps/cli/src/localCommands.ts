@@ -15,7 +15,7 @@ import {
 } from "@buffalo/projectmd";
 import { projectSchema, type ProjectTemplateType } from "@buffalo/schema";
 import type { CliOptions } from "./cliOptions.js";
-import { boundedFetch } from "./http.js";
+import { boundedFetch } from "@buffalo/project-client";
 import {
   hostedActionError,
   notConnectedError,

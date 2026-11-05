@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { checkPlan } from "./check-plan.mjs";
+
+test("deep checks retain the release obligations without duplicate web typechecks", () => {
+  const steps = checkPlan("deep");
+  const commands = steps.map((step) => step.run[1].join(" "));
+  for (const required of [
+    "test:scripts",
+    "lint:anti-slop",
+    "lint:workspace",
+    "test:tools",
+    "verify:runtime-packages",
+    "verify:adapter-packages",
+    "typecheck",
+  ]) {
+    assert.equal(
+      commands.filter((command) => command === required).length,
+      1,
+      required,
+    );
+  }
+  for (const required of [
+    "lint",
+    "style:lint",
+    "verify:launch-surface",
+    "verify:design-system",
+    "knip",
+    "cycles",
+    "depcheck",
+    "test",
+    "test:rules",
+  ]) {
+    assert.ok(commands.includes(`--filter @buffalo/web ${required}`), required);
+  }
+  assert.ok(!commands.some((command) => command.includes("check:deep")));
+});
+
+test("deploy test processes retain isolation and preview test selection", () => {
+  const steps = checkPlan("deploy", { workers: 2, relatedTo: "previous" });
+  assert.ok(
+    steps
+      .filter((step) => step.name.includes("tests"))
+      .every((step) => step.isolated),
+  );
+  const web = steps.find((step) => step.name === "web unit tests");
+  assert.ok(web.run[1].includes("previous"));
+  assert.ok(web.run[1].includes("--maxWorkers=2"));
+  const packages = steps.find((step) => step.name === "package unit tests");
+  assert.ok(!packages.run[1].includes("--changed"));
+});

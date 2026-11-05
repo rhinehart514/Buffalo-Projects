@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { boundedFetch } from "./http";
+import { boundedFetch } from "@buffalo/project-client";
 
 describe("boundedFetch", () => {
   it("aborts a request at its deadline", async () => {

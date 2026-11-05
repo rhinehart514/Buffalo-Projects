@@ -1,146 +1,24 @@
 // Pure pieces of the Project-model commands: session identity, git parsing,
 // focus diffing, and model-change building. No I/O here, so every rule the
 // hooks depend on is testable without a network or a repository.
-import { isString } from "@buffalo/schema";
+import { isString, recordIdSchema } from "@buffalo/schema";
+import type {
+  ProjectReference,
+  ProjectContext,
+  OwnerModel as ProjectModel,
+  OwnerPresence as PresenceView,
+  OwnerTask as AgentTask,
+  OwnerConnection as AgentConnection,
+  AgentTaskStatus,
+  PresenceOverlap,
+  ModelChangeInput as ModelChange,
+} from "@buffalo/schema";
+type PresenceSession = PresenceView["sessions"][number];
 
 const RECORD_ID_PATTERN = /^[A-Za-z0-9_-]+$/u;
 const MAX_RECORD_ID = 128;
 
 // ── API contracts the CLI consumes ─────────────────────────────────────
-
-export interface ProjectReference {
-  ownerId: string;
-  projectId: string;
-}
-
-export interface ProjectContext {
-  reference: ProjectReference;
-  title: string;
-  access: "edit" | "read";
-  ownerIds: string[];
-}
-
-export interface ProjectGoal {
-  id: string;
-  title: string;
-  unit: string;
-  current: number | null;
-  target: number;
-  targetDate: string | null;
-}
-
-export interface ProjectPart {
-  id: string;
-  name: string;
-  state: string | null;
-  progress: number | null;
-  gaps: string[];
-  goalIds: string[];
-}
-
-export interface NextMove {
-  id: string;
-  text: string;
-  why: string | null;
-  goalIds: string[];
-  status: "open" | "tasked" | "done" | "dropped";
-}
-
-export interface ProjectModel {
-  revision: number;
-  ambition: string | null;
-  goals: ProjectGoal[];
-  parts: ProjectPart[];
-  moves: NextMove[];
-}
-
-export interface ModelResponse {
-  context: ProjectContext;
-  model: ProjectModel;
-}
-
-export interface PresenceSession {
-  sessionId: string;
-  builderId: string;
-  agent: string;
-  summary: string;
-  paths: string[];
-}
-
-export interface PresenceOverlap {
-  sessionIds: [string, string];
-  path: string;
-}
-
-export interface PresenceView {
-  sessions: PresenceSession[];
-  overlaps: PresenceOverlap[];
-}
-
-export type AgentTaskStatus =
-  | "proposed"
-  | "started"
-  | "returned"
-  | "accepted"
-  | "rejected"
-  | "failed"
-  | "cancelled";
-
-export interface AgentTask {
-  id: string;
-  moveId: string;
-  moveText: string;
-  status: AgentTaskStatus;
-  runner: string;
-  connectionOwnerId: string;
-  requestedBy: string;
-  repo: string;
-  externalUrl: string | null;
-  artifactUrl: string | null;
-  revision: number;
-}
-
-export interface AgentConnection {
-  id: string;
-  builderId: string;
-  runner: string;
-  label: string;
-  repos: string[];
-}
-
-export type ModelChange =
-  | {
-      kind: "setGoal";
-      goal: {
-        id: string;
-        title: string;
-        unit: string;
-        target: number;
-        targetDate: string | null;
-        current?: number | null;
-      };
-    }
-  | {
-      kind: "observeGoal";
-      goalId: string;
-      value: number;
-      observedBy?: "owner" | "observation";
-    }
-  | { kind: "removeGoal"; goalId: string }
-  | { kind: "setPart"; part: ProjectPart }
-  | { kind: "removePart"; partId: string }
-  | {
-      kind: "proposeMove";
-      move: {
-        id: string;
-        text: string;
-        why?: string;
-        goalIds: string[];
-        proposedVia?: string;
-      };
-    }
-  | { kind: "closeMove"; moveId: string; outcome: "done" | "dropped" }
-  | { kind: "setAmbition"; text: string | null };
 
 // ── Session identity ───────────────────────────────────────────────────
 
@@ -237,21 +115,6 @@ export function focusSummary(
 
 // ── Git ────────────────────────────────────────────────────────────────
 
-/** `git@github.com:owner/name.git` or `https://github.com/owner/name` → owner/name. */
-export function parseGitRemote(url: string): string | null {
-  const trimmed = url.trim().replace(/\/+$/u, "").replace(/\.git$/u, "");
-  const match = /[:/]([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/u.exec(trimmed);
-  if (!match) {
-    return null;
-  }
-  const owner = match[1];
-  const name = match[2];
-  if (!owner || !name || owner === "." || name === ".") {
-    return null;
-  }
-  return `${owner}/${name}`;
-}
-
 /** Changed paths from `git status --porcelain`, renames reported by their new path. */
 export function parsePorcelainPaths(stdout: string, max = 20): string[] {
   const paths: string[] = [];
@@ -310,7 +173,9 @@ function sessionLabel(
     return "another session";
   }
   const who = names[session.builderId];
-  return who ? `${who}'s ${session.agent} session` : `a ${session.agent} session`;
+  return who
+    ? `${who}'s ${session.agent} session`
+    : `a ${session.agent} session`;
 }
 
 /**
@@ -422,7 +287,7 @@ export class ChangeInputError extends Error {}
 
 function requireId(value: string | undefined, label: string): string {
   const id = value?.trim() ?? "";
-  if (!id || !RECORD_ID_PATTERN.test(id) || id.length > MAX_RECORD_ID) {
+  if (!id || !recordIdSchema.safeParse(id).success) {
     throw new ChangeInputError(
       `${label} must use letters, numbers, "-" or "_" (got "${value ?? ""}").`,
     );
@@ -603,10 +468,14 @@ export function pickConnection(
   explicitId?: string,
 ): AgentConnection | null {
   if (explicitId) {
-    return connections.find((connection) => connection.id === explicitId) ?? null;
+    return (
+      connections.find((connection) => connection.id === explicitId) ?? null
+    );
   }
   const forRepo = connections.filter((connection) =>
-    connection.repos.some((candidate) => candidate.toLowerCase() === repo.toLowerCase()),
+    connection.repos.some(
+      (candidate) => candidate.toLowerCase() === repo.toLowerCase(),
+    ),
   );
   return (
     forRepo.find((connection) => connection.builderId === me) ??
@@ -637,10 +506,15 @@ function clip(text: string, max: number): string {
  * parts. Each area keeps the ledger's own state and its "Next check" as the
  * gap. No progress number is invented: the ledger records none.
  */
-export function ledgerPartChanges(markdown: string, existingPartIds: readonly string[]): ModelChange[] {
+export function ledgerPartChanges(
+  markdown: string,
+  existingPartIds: readonly string[],
+): ModelChange[] {
   const block = /```json product-model\n([\s\S]*?)\n```/u.exec(markdown)?.[1];
   if (!block) {
-    throw new ChangeInputError("No ```json product-model block found in that file.");
+    throw new ChangeInputError(
+      "No ```json product-model block found in that file.",
+    );
   }
   const ledger: LedgerDocument = JSON.parse(block);
   const coverage = (ledger.context?.coverage ?? []).filter(
@@ -654,18 +528,31 @@ export function ledgerPartChanges(markdown: string, existingPartIds: readonly st
     const note = item.note ?? "";
     const [exists, rawNextCheck] = note.split(/Next check:/u);
     const nextCheck = rawNextCheck?.trim().split(/(?<=\.)\s/u)[0];
-    const slug = area.toLowerCase().replace(/[^a-z0-9]+/gu, "-").replace(/^-|-$/gu, "").slice(0, 40);
+    const slug = area
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/gu, "-")
+      .replace(/^-|-$/gu, "")
+      .slice(0, 40);
     return {
       id: `ledger-${slug}`,
       name: clip(area, 80),
       state: clip(`${item.state ?? "unknown"}: ${exists ?? ""}`, 80),
       progress: null,
-      gaps: [clip(nextCheck ? `Next check: ${nextCheck}` : (note.split(/(?<=\.)\s/u)[0] ?? note), 160)],
+      gaps: [
+        clip(
+          nextCheck
+            ? `Next check: ${nextCheck}`
+            : (note.split(/(?<=\.)\s/u)[0] ?? note),
+          160,
+        ),
+      ],
       goalIds: [],
     };
   });
   const incoming = new Set(parts.map((part) => part.id));
-  const stale = existingPartIds.filter((id) => id.startsWith("ledger-") && !incoming.has(id));
+  const stale = existingPartIds.filter(
+    (id) => id.startsWith("ledger-") && !incoming.has(id),
+  );
   return [
     ...stale.map((partId): ModelChange => ({ kind: "removePart", partId })),
     ...parts.map((part): ModelChange => ({ kind: "setPart", part })),

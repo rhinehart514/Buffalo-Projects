@@ -7,48 +7,14 @@ import {
   McpServer,
   ResourceTemplate,
 } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { densityRubric } from "@buffalo/density";
-import {
-  examplesForTemplate,
-  projectExamples,
-  projectTemplates,
-} from "@buffalo/projectmd";
-import { projectJsonSchema } from "@buffalo/schema";
+import { projectExamples, projectTemplates } from "@buffalo/projectmd";
 import { z } from "zod";
 
 import { profileCardHtml } from "./generated/profile-card-html.js";
-import { content, evidenceInput, resourceContents } from "./format.js";
-import { profileCardResourceUri } from "./constants.js";
-import { buffaloPrompts } from "./resources.js";
-import {
-  addProjectsInputSchema,
-  agentTaskDecideInputSchema,
-  agentTaskListInputSchema,
-  agentTaskRequestInputSchema,
-  authStatusInputSchema,
-  buildEvidenceGraphInputSchema,
-  buildResumeBriefInputSchema,
-  draftProjectInputSchema,
-  findProjectsInputSchema,
-  getProjectInputSchema,
-  hostedReadInputSchema,
-  ignoreProjectsInputSchema,
-  listWorkInputSchema,
-  previewProjectWritesInputSchema,
-  previewWorkEntryInputSchema,
-  projectBriefInputSchema,
-  projectFocusInputSchema,
-  projectModelChangeInputSchema,
-  projectModelReadInputSchema,
-  refreshProjectsInputSchema,
-  requestVouchInputSchema,
-  saveWorkInputSchema,
-  scanRepoInputSchema,
-  suggestEvidenceInputSchema,
-  templateTypeSchema,
-  updateProjectInputSchema,
-  workSummaryInputSchema,
-} from "./schemas.js";
+import { content, resourceContents } from "./format.js";
+import { profileCardResourceUri, buffaloResourceUris } from "./constants.js";
+import { buffaloPrompts, readBuffaloResource } from "./resources.js";
+import { workSummaryInputSchema, templateTypeSchema } from "./schemas.js";
 import { buffaloTools } from "./tools.js";
 
 // Server-level instructions: surfaced to the connecting agent on initialize.
@@ -64,218 +30,6 @@ const SERVER_INSTRUCTIONS = [
   "Do not log trivial or in-progress steps, never fabricate work, and always ask for explicit owner approval before calling buffalo.log_work. A WorkEntry records reported activity; it does not prove an external Result.",
 ].join("\n");
 
-type ToolResult = ReturnType<typeof content>;
-
-function toolRegistration<Schema extends z.ZodObject<z.ZodRawShape>, Result>({
-  name,
-  title,
-  schema,
-  readOnly,
-  destructive,
-  localOnly = false,
-  run,
-  summary,
-}: {
-  name: keyof typeof buffaloTools;
-  title: string;
-  schema: Schema;
-  readOnly?: boolean;
-  destructive?: boolean;
-  localOnly?: boolean;
-  run: (input: z.output<Schema>) => Result | Promise<Result>;
-  summary?: (result: Awaited<Result>, input: z.output<Schema>) => string;
-}) {
-  return {
-    localOnly,
-    register(server: McpServer) {
-      server.registerTool(
-        name,
-        {
-          title,
-          description: buffaloTools[name].description,
-          inputSchema: schema.shape,
-          annotations:
-            readOnly === undefined
-              ? undefined
-              : destructive === undefined
-                ? { readOnlyHint: readOnly }
-                : { readOnlyHint: readOnly, destructiveHint: destructive },
-        },
-        async (rawInput): Promise<ToolResult> => {
-          const input = schema.parse(rawInput);
-          const result = await run(input);
-          return content(result, summary?.(result, input));
-        },
-      );
-    },
-  };
-}
-
-// Tool metadata and presentation live beside the tool-table handlers. The
-// localOnly flag is the HTTP boundary: network mode never registers scanners.
-const toolRegistrations = [
-  toolRegistration({
-    name: "buffalo.auth_status", title: "Check Buffalo account connection",
-    schema: authStatusInputSchema, readOnly: true,
-    run: (input) => buffaloTools["buffalo.auth_status"].handler(input),
-    summary: (result) => result.authenticated
-      ? "✓ Buffalo account connection is ready for hosted tools."
-      : "Buffalo local tools are ready; hosted tools need BUFFALO_TOKEN.",
-  }),
-  toolRegistration({
-    name: "buffalo.draft_project", title: "Draft Buffalo Project",
-    schema: draftProjectInputSchema,
-    run: (input) => buffaloTools["buffalo.draft_project"].handler(input),
-    summary: (result) => `✓ drafted "${result.project?.title ?? "your project"}" (${result.project?.templateType ?? "generic"} template). Show it to the Builder. This is not a WorkEntry; preview the exact Project fields and create it only after explicit approval.`,
-  }),
-  toolRegistration({
-    name: "buffalo.suggest_evidence", title: "Suggest Buffalo evidence",
-    schema: suggestEvidenceInputSchema, readOnly: true,
-    run: (input) => buffaloTools["buffalo.suggest_evidence"].handler(evidenceInput(input)),
-  }),
-  toolRegistration({
-    name: "buffalo.preview_work_entry", title: "Preview Buffalo milestone",
-    schema: previewWorkEntryInputSchema, readOnly: true,
-    run: (input) => buffaloTools["buffalo.preview_work_entry"].handler(input),
-    summary: (_, input) => `✓ milestone "${input.title}" previewed — appended to the project.md draft. Nothing saved yet; persist a real work unit with buffalo.log_work.`,
-  }),
-  toolRegistration({
-    name: "buffalo.log_work", title: "Log Buffalo work entry",
-    schema: saveWorkInputSchema, readOnly: false,
-    run: (input) => buffaloTools["buffalo.log_work"].handler(input),
-    summary: (result) => result.url
-      ? `✓ logged to your work log — live at ${result.url}`
-      : "✓ logged to your work log. Your page is updated.",
-  }),
-  toolRegistration({
-    name: "buffalo.list_work", title: "List Buffalo work entries",
-    schema: listWorkInputSchema, readOnly: true,
-    run: (input) => buffaloTools["buffalo.list_work"].handler(input),
-    summary: (result) => `${result.count} work entries found.`,
-  }),
-  toolRegistration({
-    name: "buffalo.request_vouch", title: "Request Buffalo vouch",
-    schema: requestVouchInputSchema, readOnly: false,
-    run: (input) => buffaloTools["buffalo.request_vouch"].handler(input),
-    summary: (result) => `✓ vouch link created — ${result.url}`,
-  }),
-  toolRegistration({
-    name: "buffalo.list_projects", title: "List Buffalo Projects",
-    schema: hostedReadInputSchema, readOnly: true,
-    run: (input) => buffaloTools["buffalo.list_projects"].handler(input),
-    summary: (result) => `${result.projects.length} project(s) on your Buffalo page.`,
-  }),
-  toolRegistration({
-    name: "buffalo.get_project", title: "Get Buffalo Project",
-    schema: getProjectInputSchema, readOnly: true,
-    run: (input) => buffaloTools["buffalo.get_project"].handler(input),
-  }),
-  toolRegistration({
-    name: "buffalo.scan_repo", title: "Scan codebase for Projects",
-    schema: scanRepoInputSchema, readOnly: true, localOnly: true,
-    run: async (input) => {
-      const result = await buffaloTools["buffalo.scan_repo"].handler(input);
-      return { ...result, cwd: "." };
-    },
-    summary: (result) => {
-      const workspaces = result.candidates.filter((candidate) => candidate.groupingKind === "workspace-package").length;
-      return `✓ found ${result.candidates.length} candidate Project(s)${workspaces ? ` (${workspaces} workspace packages)` : ""}. Review with the builder, then add the chosen ones with buffalo.add_projects.`;
-    },
-  }),
-  toolRegistration({
-    name: "buffalo.find_projects", title: "Find Buffalo Projects on machine",
-    schema: findProjectsInputSchema, readOnly: true, localOnly: true,
-    run: (input) => buffaloTools["buffalo.find_projects"].handler(input),
-    summary: (result) => `✓ found ${result.candidates.length} candidate Project(s) across ${result.approval.scannedRoots.length} approved root(s). Show the preview before adding anything.`,
-  }),
-  toolRegistration({
-    name: "buffalo.preview_project_writes", title: "Preview Buffalo Project writes",
-    schema: previewProjectWritesInputSchema, readOnly: true,
-    run: (input) => buffaloTools["buffalo.preview_project_writes"].handler(input),
-    summary: (result) => `Preview ready: ${result.count} link-only Project(s), no local paths or file contents included.`,
-  }),
-  toolRegistration({
-    name: "buffalo.refresh_projects", title: "Refresh Buffalo Projects",
-    schema: refreshProjectsInputSchema, readOnly: true, localOnly: true,
-    run: (input) => buffaloTools["buffalo.refresh_projects"].handler(input),
-    summary: (result) => `✓ matched ${result.matches.length} existing Project(s); review suggestions before saving.`,
-  }),
-  toolRegistration({
-    name: "buffalo.build_resume_brief", title: "Build Buffalo resume brief",
-    schema: buildResumeBriefInputSchema, readOnly: true, localOnly: true,
-    run: (input) => buffaloTools["buffalo.build_resume_brief"].handler(input),
-    summary: (result) => `Resume brief ready: ${result.projectHighlights.length} Project highlight(s), ${result.coreSkills.length} core skill(s), no raw file contents.`,
-  }),
-  toolRegistration({
-    name: "buffalo.build_evidence_graph", title: "Build Buffalo evidence graph",
-    schema: buildEvidenceGraphInputSchema, readOnly: true, localOnly: true,
-    run: (input) => buffaloTools["buffalo.build_evidence_graph"].handler(input),
-    summary: (result) => `Evidence graph ready: ${result.summary.projectCount} Project(s), ${result.summary.skillCount} skill(s), ${result.summary.proofGapCount} proof gap(s).`,
-  }),
-  toolRegistration({
-    name: "buffalo.ignore_projects", title: "Ignore Buffalo Project candidates",
-    schema: ignoreProjectsInputSchema, readOnly: false,
-    run: (input) => buffaloTools["buffalo.ignore_projects"].handler(input),
-    summary: (_, input) => `✓ ignored ${input.keys.length} candidate key(s) for future scans.`,
-  }),
-  toolRegistration({
-    name: "buffalo.add_projects", title: "Add Buffalo Projects",
-    schema: addProjectsInputSchema, readOnly: false,
-    run: (input) => buffaloTools["buffalo.add_projects"].handler(input),
-    summary: (result) => {
-      const lines = result.created.map((created) => `  • ${created.title} → ${created.url}`).join("\n");
-      return `Added ${result.created.length} Project(s); ${result.failed.length} failed. Created Projects are link-only — finish and publish in your workspace.\n${lines}`;
-    },
-  }),
-  toolRegistration({
-    name: "buffalo.update_project", title: "Add detail to a Buffalo Project",
-    schema: updateProjectInputSchema, readOnly: false,
-    run: (input) => buffaloTools["buffalo.update_project"].handler(input),
-    summary: (_, input) => `✓ updated Project ${input.projectId}.`,
-  }),
-  toolRegistration({
-    name: "buffalo.project_brief", title: "Read Buffalo Project brief",
-    schema: projectBriefInputSchema, readOnly: true,
-    run: (input) => buffaloTools["buffalo.project_brief"].handler(input),
-    summary: (result) => result.text,
-  }),
-  toolRegistration({
-    name: "buffalo.project_model_read", title: "Read Buffalo Project model",
-    schema: projectModelReadInputSchema, readOnly: true,
-    run: (input) => buffaloTools["buffalo.project_model_read"].handler(input),
-  }),
-  toolRegistration({
-    name: "buffalo.project_model_change", title: "Change Buffalo Project model",
-    schema: projectModelChangeInputSchema, readOnly: false, destructive: false,
-    run: (input) => buffaloTools["buffalo.project_model_change"].handler(input),
-    summary: (result, input) => `✓ applied ${input.changes.length} change(s); Project model is now at revision ${result.model.revision}.`,
-  }),
-  toolRegistration({
-    name: "buffalo.project_focus", title: "Report Buffalo Project focus",
-    schema: projectFocusInputSchema, readOnly: false, destructive: false,
-    run: (input) => buffaloTools["buffalo.project_focus"].handler(input),
-    summary: (result) => `${result.sessions.length} active session(s) on this Project; ${result.overlaps.length} overlapping path(s).`,
-  }),
-  toolRegistration({
-    name: "buffalo.agent_task_list", title: "List Buffalo agent tasks",
-    schema: agentTaskListInputSchema, readOnly: true,
-    run: (input) => buffaloTools["buffalo.agent_task_list"].handler(input),
-    summary: (result) => `${result.tasks.length} agent task(s) on this Project.`,
-  }),
-  toolRegistration({
-    name: "buffalo.agent_task_request", title: "Propose Buffalo agent task",
-    schema: agentTaskRequestInputSchema, readOnly: false, destructive: false,
-    run: (input) => buffaloTools["buffalo.agent_task_request"].handler(input),
-    summary: (result) => `✓ proposed agent task ${result.task.id} (${result.task.status}). Nothing runs until the connecting owner starts it.`,
-  }),
-  toolRegistration({
-    name: "buffalo.agent_task_decide", title: "Decide Buffalo agent task",
-    schema: agentTaskDecideInputSchema, readOnly: false, destructive: true,
-    run: (input) => buffaloTools["buffalo.agent_task_decide"].handler(input),
-    summary: (result) => `✓ agent task ${result.task.id} is now ${result.task.status}.`,
-  }),
-];
-
 export function createBuffaloMcpServer(
   options: { localTools?: boolean } = {},
 ): McpServer {
@@ -288,8 +42,8 @@ export function createBuffaloMcpServer(
     { instructions: SERVER_INSTRUCTIONS },
   );
 
-  for (const registration of toolRegistrations) {
-    if (!registration.localOnly || localTools) {
+  for (const registration of Object.values(buffaloTools)) {
+    if ("register" in registration && (!registration.localOnly || localTools)) {
       registration.register(server);
     }
   }
@@ -303,14 +57,22 @@ export function createBuffaloMcpServer(
       description: buffaloTools["buffalo.get_work_summary"].description,
       inputSchema: workSummaryInputSchema,
       annotations: { readOnlyHint: true },
-      _meta: { ui: { resourceUri: profileCardResourceUri, visibility: ["model", "app"] } },
+      _meta: {
+        ui: {
+          resourceUri: profileCardResourceUri,
+          visibility: ["model", "app"],
+        },
+      },
     },
     async (input) => {
       const velocity = await buffaloTools["buffalo.get_work_summary"].handler(
         workSummaryInputSchema.parse(input ?? {}),
       );
       return {
-        ...content(velocity, `${velocity.totalEntries} work entries across ${velocity.activeDays} active day(s).`),
+        ...content(
+          velocity,
+          `${velocity.totalEntries} work entries across ${velocity.activeDays} active day(s).`,
+        ),
         structuredContent: velocity,
       };
     },
@@ -346,29 +108,29 @@ export function createBuffaloMcpServer(
 
   server.registerResource(
     "project-schema",
-    "buffalo://schema/project",
+    buffaloResourceUris.project,
     {
       title: "Buffalo project JSON Schema",
       description: "Current Buffalo project data shape.",
       mimeType: "application/json",
     },
-    async (uri) => resourceContents(uri.href, projectJsonSchema),
+    async (uri) => resourceContents(uri.href, readBuffaloResource(uri.href)),
   );
 
   server.registerResource(
     "density-rubric",
-    "buffalo://rubric",
+    buffaloResourceUris.rubric,
     {
       title: "Buffalo density rubric",
       description: "Machine-readable density dimensions and suggested fixes.",
       mimeType: "application/json",
     },
-    async (uri) => resourceContents(uri.href, densityRubric),
+    async (uri) => resourceContents(uri.href, readBuffaloResource(uri.href)),
   );
 
   server.registerResource(
     "project-template",
-    new ResourceTemplate("buffalo://templates/{type}", {
+    new ResourceTemplate(buffaloResourceUris.templates, {
       list: async () => ({
         resources: Object.keys(projectTemplates).map((type) => ({
           name: `template-${type}`,
@@ -383,17 +145,12 @@ export function createBuffaloMcpServer(
       description: "Template definition for a project discipline.",
       mimeType: "application/json",
     },
-    async (uri, variables) =>
-      resourceContents(
-        uri.href,
-        projectTemplates[variables["type"] as keyof typeof projectTemplates] ??
-          null,
-      ),
+    async (uri) => resourceContents(uri.href, readBuffaloResource(uri.href)),
   );
 
   server.registerResource(
     "project-examples",
-    new ResourceTemplate("buffalo://examples/{type}", {
+    new ResourceTemplate(buffaloResourceUris.examples, {
       list: async () => ({
         resources: Object.keys(projectExamples).map((type) => ({
           name: `examples-${type}`,
@@ -408,11 +165,7 @@ export function createBuffaloMcpServer(
       description: "Curated high-density example projects for a discipline.",
       mimeType: "application/json",
     },
-    async (uri, variables) =>
-      resourceContents(
-        uri.href,
-        examplesForTemplate(variables["type"] as keyof typeof projectTemplates),
-      ),
+    async (uri) => resourceContents(uri.href, readBuffaloResource(uri.href)),
   );
 
   server.registerPrompt(

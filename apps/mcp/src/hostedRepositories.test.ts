@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createHttpProjectReadRepository } from "./hostedRepositories";
+import { createHttpProjectReadRepository } from "@buffalo/project-client";
 
 describe("MCP hosted project repository", () => {
   it("parses sparse project responses and encodes project IDs", async () => {
