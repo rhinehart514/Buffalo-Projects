@@ -45,7 +45,7 @@ import {
 } from "../src/jobs/accuracy/sample";
 import type { JobAuditResult } from "../src/jobs/accuracy/schema";
 import { readSource } from "../src/jobs/accuracy/sourceRead";
-import { fetchTextWithStatus } from "../src/jobs/collectors";
+import { fetchTextWithStatus } from "../src/jobs/collectors/http";
 import { HostThrottle } from "../src/jobs/collectors/hostThrottle";
 import { JobDescriptionsSchema } from "../src/jobs/descriptionsSchema";
 import { isEmployerOptedOut } from "../src/jobs/employerOptOuts";

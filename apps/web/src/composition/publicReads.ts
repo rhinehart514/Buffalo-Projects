@@ -25,16 +25,8 @@ import {
   isAlwaysHiring,
   type JobSourceConfirmation,
 } from "@/jobs/listingTrust";
-import {
-  applicationUrl,
-  collectionSlug,
-  employerName,
-  readPublicJobs,
-  type PublicJobsEvidenceStatus,
-  jobPath,
-  publicCityName,
-  publicLocationName,
-} from "@/jobs/publicIndex";
+import { applicationUrl, collectionSlug, employerName, jobPath, publicCityName, publicLocationName } from "@/jobs/publicIndex";
+import { readPublicJobs, type PublicJobsEvidenceStatus } from "@/jobs/read";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import {
   employerPostedPayRange,

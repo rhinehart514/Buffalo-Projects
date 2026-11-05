@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
@@ -11,7 +13,7 @@ import {
   type LivenessCheck,
 } from "../liveness";
 import { normalizeJobPosting } from "../normalize";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "../refresh";
+import { FORTY_THREE_NORTH_SOURCE_ID } from "../sourceRegistry";
 import type { PublishedJob } from "../schema";
 
 import type {
@@ -217,7 +219,9 @@ describe("posting liveness", () => {
     const { checks } = await checkJobLiveness([job], {
       run: null,
       fetch: fetchOptions(fixtures({})),
-      descriptionGone: new Set([job.id ?? ""]),
+      observations: new Map([
+        [job.id ?? "", { signal: "dead", evidence: "description-gone" }],
+      ]),
     });
     expect(checks[0]).toMatchObject({
       signal: "dead",

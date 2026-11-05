@@ -13,6 +13,10 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
+import {
+  PUBLIC_SITE_URL as SITE_URL,
+  publicPageMetadata,
+} from "@/lib/publicPages";
 import { metaDescription, pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
@@ -27,7 +31,6 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
 
-const SITE_URL = "https://buffaloprojects.com";
 const PATH = "/jobs/pay";
 
 const PERIOD_HEADINGS: Record<SummarizedPayPeriod, string> = {
@@ -54,7 +57,7 @@ export function generateMetadata(): Metadata {
     `Pay Buffalo and WNY employers posted in current openings, for ${new Set(rows.map((row) => row.role.slug)).size} roles. Hourly and yearly pay kept apart; nothing estimated. Download the CSV.`,
   );
   const url = `${SITE_URL}${PATH}`;
-  return {
+  return publicPageMetadata({
     title: { absolute: title },
     description,
     alternates: { canonical: url },
@@ -74,7 +77,7 @@ export function generateMetadata(): Metadata {
       description,
       images: [SITE_SHARE_IMAGE.url],
     },
-  };
+  });
 }
 
 function PayTable({

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { GET } from "./route";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
-import { getPublicJobs } from "@/jobs/publicIndex";
+import { getPublicJobs } from "@/jobs/read";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 
 describe("GET /jobs/entry-level-it/employers.csv", () => {

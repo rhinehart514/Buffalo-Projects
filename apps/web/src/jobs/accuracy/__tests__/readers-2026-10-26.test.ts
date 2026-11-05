@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import { type JobPay } from "@buffalo/schema";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -15,7 +17,10 @@ import { describe, expect, it } from "vitest";
  * are the responses as captured that day, trimmed.
  */
 
-import type { CollectorFetcher, CollectorFetchOptions } from "../../collectors";
+import type {
+  CollectorFetcher,
+  CollectorFetchOptions,
+} from "../../collectors/types";
 import type { NormalizedLocation } from "../../schema";
 import { classifyJob, type ShownJob } from "../classify";
 import {

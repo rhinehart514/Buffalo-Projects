@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createJobReportHandler,
   reportRequestChannel,
-  submitJobReport,
   type JobReportHandlerDependencies,
 } from "./http";
+import { submitJobReport } from "./submit";
 import { isTrustedSiteOrigin as isTrustedReportOrigin } from "@/lib/http/origin";
 import { JobReportInputSchema, type JobReportRecord } from "./schema";
 import { hashReporter } from "./store";

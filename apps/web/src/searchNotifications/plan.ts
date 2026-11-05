@@ -12,16 +12,8 @@ import { eventPath, isSearchIndexedEvent } from "@/events/publicIndex";
 import type { EventSourceRecord } from "@/events/schema";
 import { jobDeadline } from "@/jobs/facts";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
-import {
-  buildJobCollections,
-  employerName,
-  hasIndexableJobPage,
-  isIndexableCollection,
-  isPublicJobActive,
-  jobPath,
-  jobSlug,
-  publicCityName,
-} from "@/jobs/publicIndex";
+import { buildJobCollections, employerName, hasIndexableJobPage, isIndexableCollection, jobPath, jobSlug, publicCityName } from "@/jobs/publicIndex";
+import { isPublicJobActive } from "@/jobs/read";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { todayIso } from "@/time/buffaloDate";
 

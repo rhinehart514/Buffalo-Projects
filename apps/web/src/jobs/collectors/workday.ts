@@ -98,13 +98,6 @@ function workdayExternalId(
 /** "Buffalo, NY", "Buffalo, NY (14221)", "Toronto, ON": a city and a region. */
 const PLACE_PATTERN = /^[^,]+,\s*[A-Z]{2}\b/;
 
-function workdayLocation(
-  value: unknown,
-): string | ReturnType<typeof locationInput> {
-  const direct = locationInput(value);
-  return direct;
-}
-
 function workdayPayloadInfo(payload: unknown): Record<string, unknown> | null {
   const record = recordValue(payload);
   return recordValue(record?.["jobPostingInfo"]) ?? record;
@@ -141,11 +134,11 @@ function workdayRawPosting(
   });
   const placeLocation = places.find(isWnyLocationText) ?? places[0] ?? null;
   const detailLocation =
-    workdayLocation(placeLocation) ??
-    workdayLocation(detail?.["location"]) ??
-    workdayLocation(detail?.["locations"]) ??
-    workdayLocation(row["locationsText"]) ??
-    workdayLocation(row["location"]);
+    locationInput(placeLocation) ??
+    locationInput(detail?.["location"]) ??
+    locationInput(detail?.["locations"]) ??
+    locationInput(row["locationsText"]) ??
+    locationInput(row["location"]);
   const typeText =
     stringField(detail, "timeType", "jobType", "employmentType") ??
     stringField(row, "timeType", "jobType");

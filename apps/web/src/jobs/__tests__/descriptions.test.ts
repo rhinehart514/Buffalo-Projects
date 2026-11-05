@@ -1,6 +1,9 @@
+import "@/jobs/collectors/testRobots";
+
 import { describe, expect, it } from "vitest";
 
-import { descriptionMarkdown, publishedDescriptions } from "../descriptions";
+import { publishedDescriptions } from "../descriptions";
+import { descriptionMarkdown } from "../description";
 import { publishedJob } from "../facts";
 import { jobPostingStructuredData } from "../jobPostingStructuredData";
 import { normalizeJobPosting } from "../normalize";

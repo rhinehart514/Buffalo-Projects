@@ -1,25 +1,6 @@
+import { descriptionMarkdown } from "./description";
 import type { JobDescription } from "./descriptionsSchema";
 import type { PublishedJob } from "./schema";
-
-import { htmlToMarkdown } from "@/services/pageText";
-
-/**
- * Hiring systems send plain text, HTML, or entity-escaped HTML. All three
- * become Markdown, the one form the facts model and the job page both read.
- */
-export function descriptionMarkdown(description: string): string {
-  const html = /&lt;[a-z]/i.test(description)
-    ? description
-        .replace(/&lt;/gi, "<")
-        .replace(/&gt;/gi, ">")
-        .replace(/&quot;/gi, '"')
-        .replace(/&#39;/gi, "'")
-        .replace(/&amp;/gi, "&")
-    : description;
-  return /<[a-z][^>]*>/i.test(html)
-    ? htmlToMarkdown(`<main>${html}</main>`, "https://example.invalid/")
-    : html.trim();
-}
 
 /**
  * This run's text wins. A job kept from an earlier run (its source was not

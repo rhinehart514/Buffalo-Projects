@@ -8,7 +8,7 @@ import { createPublicMcpServer } from "./publicServer";
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
 import type { PublicNetworkMcpReader } from "@/networkMcp";
 import { createEventsMcpServer } from "@/services/eventsMcpService";
-import { createJobsMcpServer } from "@/services/jobsMcpService";
+import { createJobsMcpServer } from "@/jobs/jobsMcpService";
 
 const today = "2026-10-13";
 const reviewedAt = "2026-09-21T12:00:00.000Z";

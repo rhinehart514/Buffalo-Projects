@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import { describe, expect, it, vi } from "vitest";
 
 import {

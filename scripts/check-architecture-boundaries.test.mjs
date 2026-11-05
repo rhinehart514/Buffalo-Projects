@@ -273,7 +273,7 @@ test("keeps query projections above domains and below interface renderers", asyn
     "apps/web/src/queries/projectField.ts":
       'import { render } from "@/map/data";\nimport { save } from "@/projects/repository";\nexport { render, save };\n',
     "apps/web/src/map/data.ts":
-      'import { getPublicJobs } from "@/jobs/publicIndex";\nexport { getPublicJobs };\n',
+      'import { getPublicJobs } from "@/jobs/read";\nexport { getPublicJobs };\n',
   });
 
   const violations = await collectArchitectureViolations(root);
@@ -753,7 +753,7 @@ test("keeps cached job collection pages and their loader on the query boundary",
     "apps/web/app/(utilities)/jobs/employer/[employer]/page.tsx":
       'import { getJobCollection } from "../../_lib/collections";\nexport const page = getJobCollection("employer", "example");\n',
     "apps/web/app/(utilities)/jobs/_lib/collections.ts":
-      'import { getPublicJobs } from "@/jobs/publicIndex";\nexport const getJobCollection = () => getPublicJobs();\n',
+      'import { getPublicJobs } from "@/jobs/read";\nexport const getJobCollection = () => getPublicJobs();\n',
   });
   const violations = await collectArchitectureViolations(root);
   assert.ok(violations.some((item) =>

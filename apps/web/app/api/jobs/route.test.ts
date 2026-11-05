@@ -1,3 +1,5 @@
+import type * as JobReads from "@/jobs/read";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { mockGetPublicJobs, mockIsPostingActiveAtRead } = vi.hoisted(() => ({
@@ -10,19 +12,26 @@ vi.mock("@/jobs/activeEvidence", () => ({
   isJobEvidenceCurrent: () => true,
 }));
 
-vi.mock("@/jobs/publicIndex", () => ({
-  readPublicJobs: (now: Date) => ({
-    jobs: mockGetPublicJobs(now),
-    evidence: {
+vi.mock("@/jobs/read", async (importOriginal) => {
+  const original = await importOriginal<typeof JobReads>();
+  const { isPublishableActive } = await import("@/jobs/searchHelpers");
+  return {
+    ...original,
+    readSearchJobs: (now: Date) =>
+      mockGetPublicJobs(now).filter(
+        (job: Parameters<typeof isPublishableActive>[0]) =>
+          isPublishableActive(job, now),
+      ),
+    getPublicJobsEvidenceStatus: () => ({
       checkedAt: "2026-08-10T12:00:00.000Z",
       status: "current",
       currentPostingCount: 7,
       expiredPostingCount: 0,
       healthySourceCount: 1,
       staleSourceCount: 0,
-    },
-  }),
-}));
+    }),
+  };
+});
 
 vi.mock("@/jobs/publishedSnapshot", () => ({
   PUBLISHED_JOBS_SNAPSHOT: {

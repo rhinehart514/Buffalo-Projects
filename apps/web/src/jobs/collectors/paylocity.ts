@@ -4,6 +4,7 @@ import { isWnyLocationText } from "../geography";
 import type { RawJobPosting, RawLocation } from "../types";
 import { findWnyMunicipality } from "../wnyMunicipalities";
 
+import { jsonObjectAt } from "./embeddedJson";
 import {
   boundedInteger,
   buildSource,
@@ -85,31 +86,9 @@ export function paylocityPageData(html: string): PaylocityPageData {
     );
   }
   const start = marker.index + marker[0].length - 1;
-  let depth = 0;
-  let inString = false;
-  let escaped = false;
-  for (let index = start; index < html.length; index += 1) {
-    const char = html[index];
-    if (inString) {
-      if (escaped) {
-        escaped = false;
-      } else if (char === "\\") {
-        escaped = true;
-      } else if (char === '"') {
-        inString = false;
-      }
-      continue;
-    }
-    if (char === '"') {
-      inString = true;
-    } else if (char === "{") {
-      depth += 1;
-    } else if (char === "}") {
-      depth -= 1;
-      if (depth === 0) {
-        return parsePageData(html.slice(start, index + 1));
-      }
-    }
+  const json = jsonObjectAt(html, start);
+  if (json) {
+    return parsePageData(json);
   }
   throw new CollectorError(
     "Paylocity pageData object never closed",

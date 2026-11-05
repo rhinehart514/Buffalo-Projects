@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import { describe, it, expect } from "vitest";
 import { collectOracleJobsResult } from "../oracle";
 import { allowAllRobots } from "../robots";

@@ -6,7 +6,7 @@ import type { OrganizationProjectionReaders } from "./projections";
 
 import { getIndexableEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
-import { getPublicJobs } from "@/jobs/publicIndex";
+import { getPublicJobs } from "@/jobs/read";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import {
   PUBLIC_IDENTITY_REGISTRY,

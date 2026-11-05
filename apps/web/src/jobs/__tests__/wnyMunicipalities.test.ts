@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import { describe, expect, it } from "vitest";
 
 import { WNY_PLACES, isStandaloneWnyPlace } from "../geography";

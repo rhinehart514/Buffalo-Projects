@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import type { CollectorFetcher } from "../types";
 import { collectFindlyJobsResult } from "../findly";
 import { collectInforLandmarkJobsResult } from "../infor";

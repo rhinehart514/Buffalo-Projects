@@ -1,0 +1,155 @@
+import type { JobPay } from "@buffalo/schema";
+import type { z } from "zod";
+
+import {
+  annualMinimumPay,
+  builderFit,
+  factWorkMode,
+  jobDeadline,
+  jobDegree,
+  jobOccupation,
+  jobSeniority,
+  jobWorkMode,
+  skillTags,
+} from "./facts";
+import { isAlwaysHiring, type JobSourceConfirmation } from "./listingTrust";
+import {
+  applicationUrl,
+  collectionSlug,
+  employerName,
+  jobPath,
+  publicCityName,
+  publicLocationName,
+} from "./publicIndex";
+import type { PublicJobAttributesSchema } from "./publicJobSchema";
+import {
+  PUBLISHED_JOBS_SNAPSHOT,
+  type PublishedJobsSnapshot,
+} from "./publishedSnapshot";
+import { readPublicJobs } from "./read";
+import {
+  employerPostedPayRange,
+  employerStatedPay,
+  jobSourceConfirmation,
+} from "./trust";
+
+import { jobOrganizationId } from "@/organizations/jobOrganizations";
+
+export type PublicOpeningAttributes = Omit<
+  z.infer<typeof PublicJobAttributesSchema>,
+  "builderFit"
+>;
+
+export interface PublishedOpeningRead {
+  readonly id: string;
+  readonly title: string;
+  readonly description?: string | null;
+  readonly employer: string;
+  readonly organizationId: string;
+  readonly location: string | null;
+  readonly city: string | null;
+  readonly pay: string | null;
+  readonly deadline: string | null;
+  readonly applicationUrl: string | null;
+  readonly sourceId: string;
+  readonly sourceUrl: string | null;
+  readonly sourceName: string;
+  readonly checkedAt: string;
+  readonly detailPath: string;
+  readonly employerPath: string;
+  readonly locationPath: string | null;
+  readonly sectorPath: string;
+  readonly openingKind?: string;
+  /** @deprecated Compatibility with the normalized storage record. */
+  readonly opportunityKind?: string;
+  readonly sector?: string;
+  readonly workMode?: string;
+  readonly employmentType?: string;
+  readonly annualMinimumPay?: number | null;
+  /** Work mode, degree, and seniority with where each came from. */
+  readonly attributes?: PublicOpeningAttributes;
+  readonly skills?: readonly string[];
+  /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
+  readonly builderFit?: number | null;
+  /** The employer's own posted date, or null when the source has none. */
+  readonly postedAt?: string | null;
+  /** True when the posted date is more than 180 days before the snapshot. */
+  readonly alwaysHiring?: boolean;
+  /** What the snapshot's source run proves about the job still being listed. */
+  readonly sourceConfirmation?: JobSourceConfirmation;
+  /** Jev's O*NET-SOC pick; shown only with `ONET_ATTRIBUTION`. */
+  readonly occupation?: PublishedOccupationRead | null;
+  /** `pay` as comparable amounts; null when it is not a posted rate. */
+  readonly postedPay?: JobPay | null;
+}
+
+export interface PublishedOccupationRead {
+  /** O*NET-SOC 2019 code, e.g. "29-1141.00". */
+  readonly code: string;
+  /** The 2018 SOC detailed occupation, e.g. "29-1141". */
+  readonly socCode: string;
+  readonly title: string;
+}
+
+function occupationRead(
+  job: Parameters<typeof jobOccupation>[0],
+): PublishedOccupationRead | null {
+  const occupation = jobOccupation(job);
+  return occupation
+    ? {
+        code: occupation.code,
+        socCode: occupation.socCode,
+        title: occupation.title,
+      }
+    : null;
+}
+
+export function readPublishedJobs(
+  now: Date | string = new Date(),
+  snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+) {
+  const publicJobs = readPublicJobs(now, snapshot);
+  const jobs = publicJobs.jobs.map((job): PublishedOpeningRead => {
+    const employer = employerName(job);
+    const city = publicCityName(job);
+    return {
+      id: job.id ?? `${job.sourceId}:${job.title}`,
+      title: job.title ?? "Untitled opening",
+      description: job.description,
+      employer,
+      organizationId: jobOrganizationId(employer),
+      location: publicLocationName(job),
+      city,
+      pay: employerStatedPay(job),
+      deadline: jobDeadline(job),
+      applicationUrl: applicationUrl(job),
+      sourceId: job.sourceId,
+      sourceUrl: job.source.sourceUrl,
+      sourceName: job.source.organization ?? employer,
+      checkedAt: job.checkedAt,
+      detailPath: jobPath(job),
+      employerPath: `/jobs/employer/${collectionSlug(employer)}`,
+      locationPath: city ? `/jobs/location/${collectionSlug(city)}` : null,
+      sectorPath: `/jobs/sector/${collectionSlug(job.sector)}`,
+      openingKind: job.opportunityKind,
+      opportunityKind: job.opportunityKind,
+      sector: job.sector,
+      workMode: factWorkMode(job),
+      employmentType: job.employmentType,
+      annualMinimumPay: annualMinimumPay(job),
+      attributes: {
+        workMode: jobWorkMode(job),
+        degree: jobDegree(job),
+        seniority: jobSeniority(job),
+      },
+      skills: skillTags(job),
+      builderFit: builderFit(job),
+      postedAt: job.postedAt,
+      alwaysHiring: isAlwaysHiring(job.postedAt, snapshot.generatedAt),
+      sourceConfirmation: jobSourceConfirmation(job, snapshot),
+      occupation: occupationRead(job),
+      postedPay: employerPostedPayRange(job),
+    };
+  });
+  return { jobs, evidence: publicJobs.evidence };
+}

@@ -1,10 +1,12 @@
+import "@/jobs/collectors/testRobots";
+
 import { describe, expect, it } from "vitest";
 
 import {
   AUTOMATED_COLLECTOR_CONFIGS,
   JOB_COLLECTOR_CONFIGS,
-  type RuntimeCollectorConfig,
 } from "../collectorConfigs";
+import type { RuntimeCollectorConfig } from "../collectorTypes";
 import { isWnyLocationText, mayBeWnyListing } from "../geography";
 import { normalizeLocation } from "../normalize";
 import { PAUSED_SOURCES } from "../pausedSources";

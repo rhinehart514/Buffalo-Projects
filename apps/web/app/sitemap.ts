@@ -25,14 +25,8 @@ import {
 import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { indexableEventListPages } from "@/events/topicPages";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
-import {
-  INDEXABLE_CITY_COLLECTIONS,
-  EMPLOYER_COLLECTIONS,
-  MIN_INDEXABLE_COLLECTION_JOBS,
-  SECTOR_COLLECTIONS,
-  getPublicJobs,
-  jobPath,
-} from "@/jobs/publicIndex";
+import { INDEXABLE_CITY_COLLECTIONS, EMPLOYER_COLLECTIONS, MIN_INDEXABLE_COLLECTION_JOBS, SECTOR_COLLECTIONS, jobPath } from "@/jobs/publicIndex";
+import { getPublicJobs } from "@/jobs/read";
 import { isIndexableJobPage } from "@/jobs/publishedDescriptions";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";

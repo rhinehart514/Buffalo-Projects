@@ -2,7 +2,7 @@ import type { BuilderReadModel } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
 import type { Opportunities } from "@/jobs/projectMatchContract";
 import { matchJobs, type MatchSource } from "@/jobs/projectMatches";
-import { getPublicJobs } from "@/jobs/publicIndex";
+import { getPublicJobs } from "@/jobs/read";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { matchShownSkills, reachableSkills } from "@/jobs/skillMatches";
 import { CACHE_CONTROL } from "@/lib/http/cache";

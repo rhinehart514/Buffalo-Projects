@@ -9,7 +9,7 @@ import { jobHistory } from "@/changes/jobHistoryLedger";
 import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
 import { getIndexableEvents } from "@/events/publicIndex";
-import { getPublicJobs } from "@/jobs/publicIndex";
+import { getPublicJobs } from "@/jobs/read";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { newRoleIds, organizationRecordEvents } from "@/organizations/activity";

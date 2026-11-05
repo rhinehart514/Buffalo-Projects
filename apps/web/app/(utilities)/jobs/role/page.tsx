@@ -7,6 +7,10 @@ import { getJobRoles } from "../_lib/roles";
 
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
+import {
+  PUBLIC_SITE_URL as SITE_URL,
+  publicPageMetadata,
+} from "@/lib/publicPages";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import type { JobRoleSummary } from "@/queries/jobRoles";
@@ -14,7 +18,6 @@ import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
 
-const SITE_URL = "https://buffaloprojects.com";
 const PATH = "/jobs/role";
 const TITLE = "Buffalo Jobs by Role";
 
@@ -32,7 +35,7 @@ export function generateMetadata(): Metadata {
       .join(", ")}. See who is hiring and the pay employers posted.`,
   );
   const url = `${SITE_URL}${PATH}`;
-  return {
+  return publicPageMetadata({
     title: { absolute: title },
     description,
     alternates: { canonical: url },
@@ -52,7 +55,7 @@ export function generateMetadata(): Metadata {
       description,
       images: [SITE_SHARE_IMAGE.url],
     },
-  };
+  });
 }
 
 function byMajorGroup(roles: readonly JobRoleSummary[]) {

@@ -2,10 +2,12 @@
 // The route bounds the body by rebuilding the Request; jsdom's AbortSignal is
 // not the one Node's Request accepts.
 
+import "@/jobs/collectors/testRobots";
+
 import { describe, expect, it, vi } from "vitest";
 
 import { createJobsMcpServer, type JobsMcpReporting } from "../jobsMcpService";
-import { createPublicDataMcpRoute } from "../publicDataMcpRoute";
+import { createPublicDataMcpRoute } from "@/services/publicDataMcpRoute";
 
 import type { JobReportRecord } from "@/jobs/reports/schema";
 import { hashReporter } from "@/jobs/reports/store";

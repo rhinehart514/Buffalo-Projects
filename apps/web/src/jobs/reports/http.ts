@@ -1,34 +1,15 @@
+import { JobReportInputSchema, type JobReportChannel } from "./schema";
 import {
-  JobReportInputSchema,
-  type JobReportChannel,
-  type JobReportInput,
-  type JobReportRecord,
-} from "./schema";
-import { hashReporter } from "./store";
+  submitJobReport,
+  type JobReportOutcome,
+  type JobReportSubmitDependencies,
+} from "./submit";
 
 import { readTextWithinLimit } from "@/lib/http/body";
 import { isTrustedSiteOrigin } from "@/lib/http/origin";
 import { jsonResponse } from "@/lib/http/response";
 
 const MAX_BODY_BYTES = 4_000;
-
-/** The published job a report points at, as the server resolves it. */
-export interface ReportedJob {
-  /** The job page slug; stored as the report's `jobId` whatever the caller sent. */
-  slug: string;
-  recordId: string | null;
-  employer: string;
-  sourceId: string;
-  sourceOrganization: string | null;
-}
-
-/** What storing a report needs, shared by the HTTP endpoint and the MCP tool. */
-export interface JobReportSubmitDependencies {
-  findJob: (jobId: string) => ReportedJob | null;
-  save: (record: JobReportRecord) => Promise<void>;
-  salt: () => string;
-  now: () => Date;
-}
 
 export interface JobReportHandlerDependencies extends JobReportSubmitDependencies {
   /** Returns a 429/503 response when the caller is over budget, else null. */
@@ -38,50 +19,8 @@ export interface JobReportHandlerDependencies extends JobReportSubmitDependencie
   channel: (request: Request) => JobReportChannel | null;
 }
 
-export type JobReportOutcome =
-  | { kind: "received"; jobId: string }
-  | { kind: "not-found"; error: string }
-  | { kind: "unavailable"; error: string };
-
 export const JOB_REPORT_INVALID_MESSAGE =
   "Choose what looks wrong. Notes can be 500 characters.";
-
-/**
- * Stores one report parsed by `JobReportInputSchema`. The caller has already
- * spent the reporter's rate-limit budget. Employer and source come from the
- * published snapshot, never from the caller; a filled honeypot is answered
- * like a person and stores nothing.
- */
-export async function submitJobReport(
-  input: JobReportInput,
-  reporter: { identifier: string; channel: JobReportChannel },
-  deps: JobReportSubmitDependencies,
-): Promise<JobReportOutcome> {
-  if (input.website) {
-    return { kind: "received", jobId: input.jobId };
-  }
-  const job = deps.findJob(input.jobId);
-  if (!job) {
-    return { kind: "not-found", error: "We could not find that listing." };
-  }
-  try {
-    await deps.save({
-      jobId: job.slug,
-      jobRecordId: job.recordId,
-      employer: job.employer,
-      sourceId: job.sourceId,
-      sourceOrganization: job.sourceOrganization,
-      reason: input.reason,
-      note: input.note,
-      createdAt: deps.now().toISOString(),
-      ipHash: hashReporter(reporter.identifier, deps.salt()),
-      channel: reporter.channel,
-    });
-  } catch {
-    return { kind: "unavailable", error: "Your report could not be saved." };
-  }
-  return { kind: "received", jobId: job.slug };
-}
 
 type JsonBody = { error: string } | { status: "received" };
 

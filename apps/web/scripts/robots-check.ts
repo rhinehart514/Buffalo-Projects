@@ -27,7 +27,7 @@ import {
   DEFAULT_USER_AGENT,
   type CollectorFetcher,
 } from "../src/jobs/collectors/types";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "../src/jobs/refresh";
+import { FORTY_THREE_NORTH_SOURCE_ID } from "../src/jobs/sourceRegistry";
 import { EVENT_FEEDS } from "../src/events/feeds";
 import { readEventFeed } from "../src/events/sourceReader";
 

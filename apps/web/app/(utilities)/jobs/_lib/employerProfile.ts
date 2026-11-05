@@ -1,7 +1,6 @@
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
-
-const SITE_URL = "https://buffaloprojects.com";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 
 /** "Rich Products Corporation" and "Rich Products" name one employer. */
 function employerKey(value: string): string {

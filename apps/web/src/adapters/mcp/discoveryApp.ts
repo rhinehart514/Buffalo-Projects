@@ -10,8 +10,8 @@ import {
   AgentEventSchema,
   type EventsMcpServerOptions,
 } from "@/services/eventsMcpService";
-import { getPublishedJobById } from "@/services/jobSearchService";
-import { AgentJobSchema, toAgentJob } from "@/services/jobsMcpService";
+import { getPublishedJobById } from "@/jobs/jobSearchService";
+import { AgentJobSchema, toAgentJob } from "@/jobs/jobsMcpService";
 import { todayIso } from "@/time/buffaloDate";
 
 export const discoveryAppResourceUri =

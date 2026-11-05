@@ -1,7 +1,7 @@
 /**
  * Every change to what the jobs board covers: the employer source list (the
  * coverage universe: the 43North portfolio board plus the employer registry
- * in collectorConfigs.ts) and the rules that admit or count a posting. The
+ * in sourceDefinitions.json; collectorConfigs.ts is generated) and the rules that admit or count a posting. The
  * methodology page publishes this list, newest first. Add an entry in the same
  * change that moves a source or a rule.
  */

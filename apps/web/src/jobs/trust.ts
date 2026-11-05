@@ -1,6 +1,8 @@
 import { type JobPay } from "@buffalo/schema";
 
+import { employerDisplayKey } from "./employerIdentity";
 import { sourceFieldPay } from "./facts";
+import { formatCompensation } from "./formatCompensation";
 import {
   formatPay,
   inEmployerWording,
@@ -11,7 +13,6 @@ import {
   isPlausiblePay,
   PLAUSIBLE_PAY,
 } from "./payPlausibility";
-import { formatCompensation } from "./publicIndex";
 import type { CompensationPeriod, JobSourceRun, PublishedJob } from "./schema";
 
 /**
@@ -60,20 +61,10 @@ export function jobSourceConfirmation(
     sourceName,
     sourceIsEmployer:
       job.source.organization === null ||
-      normalizeName(job.source.organization) === normalizeName(employer),
+      employerDisplayKey(job.source.organization) ===
+        employerDisplayKey(employer),
     sourceUrl: job.source.sourceUrl ?? job.source.url ?? null,
   };
-}
-
-/** "Calspan LLC" and "Calspan" are the same employer: legal suffixes drop. */
-function normalizeName(value: string): string {
-  return value
-    .toLocaleLowerCase()
-    .replace(
-      /[,.]?\s+(?:inc|llc|l\.l\.c|corp|corporation|co|company|ltd|lp|llp|pllc|pc)\.?$/u,
-      "",
-    )
-    .replace(/[^a-z0-9]+/g, "");
 }
 
 const STATED_PERIOD =

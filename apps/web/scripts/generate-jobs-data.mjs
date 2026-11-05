@@ -11,6 +11,11 @@
  * script only reads research artifacts and writes the two generated outputs.
  */
 
+import {
+  seedTextIdentity as normalizeText,
+  seedEmployerIdentity as normalizeEmployer,
+} from "../src/jobs/employerIdentity.ts";
+
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -309,25 +314,6 @@ const isLikelyDetailUrl = (value) => {
     )
   );
 };
-
-const normalizeText = (value) =>
-  String(value ?? "")
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .replace(/\s+/g, " ");
-
-const normalizeEmployer = (value) =>
-  normalizeText(value)
-    .replace(
-      /\b(incorporated|corporation|company|limited|llc|inc|corp|ltd|lp|llp)\b/g,
-      " ",
-    )
-    .replace(/\s+/g, " ")
-    .trim();
 
 const slug = (value) =>
   normalizeText(value)

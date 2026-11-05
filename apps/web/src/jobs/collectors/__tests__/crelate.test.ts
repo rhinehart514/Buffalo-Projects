@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import { normalizeJobPosting } from "../../normalize";
 
 import { collectCrelateJobsResult } from "../crelate";

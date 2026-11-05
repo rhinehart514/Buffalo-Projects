@@ -6,6 +6,8 @@
  *   pnpm jobs:eval          replay the committed recordings (no key needed)
  *   pnpm jobs:eval --live   re-record every answer with TYPESAFE_API_KEY
  */
+import { jobEvalFailures } from "../src/jobs/evalFloors";
+
 import {
   EVAL_FIELDS,
   runClassificationEval,
@@ -189,3 +191,7 @@ for (const result of occupations.results) {
     );
   }
 }
+
+const failures = jobEvalFailures(facts, classes, occupations);
+if (failures.length)
+  throw new Error(`Jobs eval failed: ${failures.join("; ")}`);

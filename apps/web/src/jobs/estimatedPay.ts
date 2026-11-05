@@ -1,3 +1,5 @@
+import { WNY_PORTFOLIO_BOARD_PREFIX } from "./sourceRegistry";
+
 /**
  * Until 2026-10-14 the 43North collector read Consider's estimated salary
  * ranges (isOriginal=false) as employer-posted pay. The fixed collector drops
@@ -6,7 +8,6 @@
  * observation by the fixed collector read the same range for the posting.
  */
 export const ESTIMATED_PAY_EXCLUDED_FROM = "2026-10-14T15:30:53.908Z";
-const ESTIMATING_SOURCE_PREFIX = "43north-jobs-";
 
 /** Pay observed at `observedAt` from this source may be a Consider estimate. */
 export function mayCarryEstimatedPay(
@@ -14,7 +15,7 @@ export function mayCarryEstimatedPay(
   observedAt: string,
 ): boolean {
   return (
-    sourceId.startsWith(ESTIMATING_SOURCE_PREFIX) &&
+    sourceId.startsWith(WNY_PORTFOLIO_BOARD_PREFIX) &&
     Date.parse(observedAt) < Date.parse(ESTIMATED_PAY_EXCLUDED_FROM)
   );
 }

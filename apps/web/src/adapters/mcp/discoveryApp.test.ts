@@ -17,7 +17,7 @@ import {
   type DiscoveryAppOptions,
 } from "./discoveryApp";
 import { registerEventsMcpTools } from "@/services/eventsMcpService";
-import { registerJobsMcpTools } from "@/services/jobsMcpService";
+import { registerJobsMcpTools } from "@/jobs/jobsMcpService";
 
 const job = toPublicJob(
   publishedJob(

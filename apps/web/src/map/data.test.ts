@@ -9,7 +9,7 @@ import {
   renderBuffaloNowMap,
 } from "./data";
 
-import { getPublicJobs } from "@/jobs/publicIndex";
+import { getPublicJobs } from "@/jobs/read";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 const SNAPSHOT_READ_AT = new Date(

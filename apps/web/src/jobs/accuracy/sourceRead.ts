@@ -1,21 +1,25 @@
 import { type JobPay } from "@buffalo/schema";
 
 import {
+  fetchGreenhousePostingWithMetadata,
+  type GreenhouseMetadataField,
+} from "../collectors/greenhouse";
+import {
   CollectorError,
   employmentTypeFromText,
-  extractJsonLdJobPostingsWithEvidence,
-  fetchGreenhousePostingWithMetadata,
   fetchTextWithStatus,
-  fetchWorkdayPosting,
+} from "../collectors/http";
+import { readInforPosting } from "../collectors/infor";
+import { extractJsonLdJobPostingsWithEvidence } from "../collectors/jsonld";
+import {
   postingFields,
   postingPageFacts,
   postingPageStatedFacts,
-  readInforPosting,
-  recruitFrontStatedPay,
-  ukgPostingFromHtml,
-  type CollectorFetchOptions,
-  type GreenhouseMetadataField,
-} from "../collectors";
+} from "../collectors/peopleadmin";
+import { recruitFrontStatedPay } from "../collectors/recruitfront";
+import { type CollectorFetchOptions } from "../collectors/types";
+import { ukgPostingFromHtml } from "../collectors/ukg";
+import { fetchWorkdayPosting } from "../collectors/workday";
 import { factsMarkdown, payCandidates } from "../descriptionFacts";
 import { redirectedToListing } from "../liveness";
 import { normalizeJobPosting } from "../normalize";

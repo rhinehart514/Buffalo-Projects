@@ -12,7 +12,8 @@ import { isPublicOrganization, validateOrganizationPolicy } from "./policy";
 
 import { eventPath, getIndexableEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
-import { getPublicJobs, jobPath, locationName } from "@/jobs/publicIndex";
+import { jobPath, locationName } from "@/jobs/publicIndex";
+import { getPublicJobs } from "@/jobs/read";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { organizationIdentity } from "@/publicData/identity";
 import { todayIso } from "@/time/buffaloDate";

@@ -1,5 +1,4 @@
-import { summarizeJobReports } from "@/jobs/reports/aggregate";
-import { jobReportStore } from "@/jobs/reports/firestore";
+import { readJobReports } from "@/jobs/reports/administration";
 import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { CACHE_CONTROL } from "@/lib/http/cache";
@@ -34,13 +33,12 @@ export async function GET(request: Request) {
     );
   }
   const days = windowDays(request);
-  const since = new Date(Date.now() - days * 86_400_000).toISOString();
   try {
-    const { reports, truncated } = await jobReportStore.listSince(since);
+    const data = await readJobReports(days);
     return jsonResponse(
       {
         ok: true,
-        data: summarizeJobReports(reports, { since, days, truncated }),
+        data,
       },
       { headers },
     );

@@ -6,10 +6,6 @@ import {
   buildJobCollections,
   findPublicJob,
   findKnownJob,
-  getPublicJobs,
-  getPublicJobsEvidenceStatus,
-  isPublicJobActive,
-  isKnownPublicJob,
   isIndexableCollection,
   isIndexableJob,
   jobSlug,
@@ -18,6 +14,12 @@ import {
   publicLocationName,
   REMOTE_US_LABEL,
 } from "./publicIndex";
+import {
+  getPublicJobs,
+  getPublicJobsEvidenceStatus,
+  isPublicJobActive,
+  isKnownPublicJob,
+} from "./read";
 import type { PublishedJob } from "./publishedSnapshot";
 import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
 import type { PublishedJobsSnapshot } from "./publishedSnapshot";

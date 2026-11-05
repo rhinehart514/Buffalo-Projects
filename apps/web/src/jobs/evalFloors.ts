@@ -1,0 +1,53 @@
+import type { runClassificationEval } from "./classificationEval";
+import type { runJobFactsEval } from "./factsEval";
+import type { runOccupationEval } from "./occupationEval";
+
+export function jobEvalFailures(
+  facts: Awaited<ReturnType<typeof runJobFactsEval>>,
+  classifications: Awaited<ReturnType<typeof runClassificationEval>>,
+  occupations: Awaited<ReturnType<typeof runOccupationEval>>,
+): string[] {
+  const failures: string[] = [];
+  const floor = (name: string, actual: number, minimum: number) => {
+    if (!Number.isFinite(actual) || actual < minimum) {
+      failures.push(`${name}: ${actual} below ${minimum}`);
+    }
+  };
+  for (const field of ["pay", "experience", "skills"] as const) {
+    floor(`facts.${field}.precision`, facts.all.fields[field].precision, 0.95);
+    floor(`facts.${field}.recall`, facts.all.fields[field].recall, 0.95);
+  }
+  floor("facts.deadline.precision", facts.all.fields.deadline.precision, 1);
+  floor(
+    "facts.skillRequirementAccuracy",
+    facts.all.skillRequirementAccuracy,
+    0.9,
+  );
+  floor("holdout.pay.precision", facts.holdout.fields.pay.precision, 0.9);
+  for (const [field, accuracy, precision] of [
+    ["degree", 0.9, 0.95],
+    ["workMode", 0.95, 0.9],
+    ["seniority", 0.9, 0.9],
+  ] as const) {
+    floor(
+      `classifications.${field}.publishedAccuracy`,
+      classifications.fields[field].publishedAccuracy,
+      accuracy,
+    );
+    floor(
+      `classifications.${field}.acceptedPrecision`,
+      classifications.fields[field].acceptedPrecision,
+      precision,
+    );
+  }
+  floor("occupations.proposalRecall", occupations.proposalRecall, 1);
+  floor("occupations.rawAccuracy", occupations.rawAccuracy, 0.85);
+  floor("occupations.accepted", occupations.accepted, 23);
+  floor("occupations.acceptedPrecision", occupations.acceptedPrecision, 0.95);
+  if (occupations.tech.falsePositives !== 0) {
+    failures.push(
+      `occupations.tech.falsePositives: ${occupations.tech.falsePositives}`,
+    );
+  }
+  return failures;
+}

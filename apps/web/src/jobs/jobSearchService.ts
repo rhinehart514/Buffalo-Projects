@@ -5,12 +5,12 @@ import {
   matchesFactFilters,
   type SeniorityLevel,
 } from "@/jobs/facts";
-import { getPublicJobsEvidenceStatus } from "@/jobs/publicIndex";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJob,
   type PublishedJobsSnapshot,
 } from "@/jobs/publishedSnapshot";
+import { getPublicJobsEvidenceStatus, readSearchJobs } from "@/jobs/read";
 import {
   COMPENSATION_PERIODS,
   OPPORTUNITY_KINDS,
@@ -36,7 +36,7 @@ import {
   type JobSort,
 } from "@/jobs/searchHelpers";
 import { matchesWords } from "@/lib/wordMatch";
-import { JOBS_ACCURACY_HISTORY } from "@/reports/editions";
+import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
 import { buildSourceScorecard } from "@/reports/sourceScorecard";
 import { publishedSourceScorecard } from "@/reports/sourceScorecardLive";
 
@@ -81,12 +81,12 @@ export interface JobSearchQuery {
   limit: number;
 }
 
-function searchableFields(posting: PublishedJob) {
+function searchableFields(posting: PublishedJob, includeDisplay: boolean) {
   return [
     posting.title,
     posting.employer,
     posting.source.organization,
-    posting.location.display,
+    ...(includeDisplay ? [posting.location.display] : []),
     posting.location.city,
     posting.location.region,
     posting.location.country,
@@ -105,8 +105,12 @@ function matchesQuery(
   posting: PublishedJob,
   key: CursorKey,
   query: JobSearchQuery,
+  includeDisplay: boolean,
 ): boolean {
-  if (query.search && !matchesWords(searchableFields(posting), query.search)) {
+  if (
+    query.search &&
+    !matchesWords(searchableFields(posting, includeDisplay), query.search)
+  ) {
     return false;
   }
   if (
@@ -190,18 +194,18 @@ interface SnapshotOptions {
 }
 
 /** Search the same published, active corpus used by the public jobs page. */
-// Keep rejected-promise errors for callers even though snapshot reads are synchronous.
-// eslint-disable-next-line @typescript-eslint/require-await
-export async function searchPublishedJobs(
+export function searchJobs(
   query: JobSearchQuery,
-  options: SnapshotOptions & { now?: Date } = {},
+  options: SnapshotOptions & { now?: Date; transport?: "rest" | "mcp" } = {},
 ) {
   const now = options.now ?? new Date();
   const snapshot = options.snapshot ?? PUBLISHED_JOBS_SNAPSHOT;
   const ledger = options.ledger ?? FIRST_SEEN_LEDGER;
   const cursor = decodeCursor(query.cursor);
-  const activePostings = snapshot.jobs.filter((posting) =>
-    isPublishableActive(posting, now),
+  const activePostings = readSearchJobs(
+    now,
+    snapshot,
+    options.transport ?? "mcp",
   );
   const matchingPostings = activePostings
     .map((posting) => ({
@@ -211,7 +215,9 @@ export async function searchPublishedJobs(
         jobFirstSeenAt(posting, snapshot.generatedAt, ledger),
       ),
     }))
-    .filter(({ posting, key }) => matchesQuery(posting, key, query))
+    .filter(({ posting, key }) =>
+      matchesQuery(posting, key, query, options.transport !== "rest"),
+    )
     .sort((left, right) => compareCursorKeys(left.key, right.key, query.sort));
   const afterCursor = cursor
     ? matchingPostings.filter(
@@ -238,6 +244,15 @@ export async function searchPublishedJobs(
       page.length,
     ),
   };
+}
+
+// Keep rejected-promise errors for callers even though snapshot reads are synchronous.
+// eslint-disable-next-line @typescript-eslint/require-await
+export async function searchPublishedJobs(
+  query: JobSearchQuery,
+  options: SnapshotOptions & { now?: Date } = {},
+) {
+  return searchJobs(query, options);
 }
 
 export function getPublishedJobById(

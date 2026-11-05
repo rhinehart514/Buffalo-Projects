@@ -5,7 +5,8 @@ import {
 
 import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
 
-import { jobPath, readPublicJobs } from "@/jobs/publicIndex";
+import { jobPath } from "@/jobs/publicIndex";
+import { readPublicJobs } from "@/jobs/read";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
 

@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import { describe, expect, it } from "vitest";
 
 import { contentWords, matchJobs, type MatchSource } from "../projectMatches";

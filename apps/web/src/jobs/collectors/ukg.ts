@@ -1,7 +1,15 @@
+function postingJson(html: string): string | null {
+  const marker = html.indexOf(DETAIL_MARKER);
+  const json =
+    marker < 0 ? null : jsonObjectAt(html, marker + DETAIL_MARKER.length);
+  return json;
+}
+
 import { z } from "zod";
 
 import type { RawJobPosting, RawLocation } from "../types";
 
+import { jsonObjectAt } from "./embeddedJson";
 import {
   boundedInteger,
   buildSource,
@@ -63,40 +71,9 @@ function detailUrl(config: UkgRecruitingCollectorConfig, id: string): string {
   return `${boardRoot(config)}/OpportunityDetail?opportunityId=${encodeURIComponent(id)}`;
 }
 
-/** The balanced JSON object that starts at `start`, honoring strings. */
-function jsonObjectAt(text: string, start: number): string | null {
-  if (text[start] !== "{") {
-    return null;
-  }
-  let depth = 0;
-  let inString = false;
-  for (let index = start; index < text.length; index += 1) {
-    const char = text[index];
-    if (inString) {
-      if (char === "\\") {
-        index += 1;
-      } else if (char === '"') {
-        inString = false;
-      }
-    } else if (char === '"') {
-      inString = true;
-    } else if (char === "{") {
-      depth += 1;
-    } else if (char === "}") {
-      depth -= 1;
-      if (depth === 0) {
-        return text.slice(start, index + 1);
-      }
-    }
-  }
-  return null;
-}
-
 /** The posting object embedded in a UKG opportunity detail page. */
 function ukgDetailFromHtml(html: string): UkgDetail | null {
-  const marker = html.indexOf(DETAIL_MARKER);
-  const json =
-    marker < 0 ? null : jsonObjectAt(html, marker + DETAIL_MARKER.length);
+  const json = postingJson(html);
   if (!json) {
     return null;
   }
@@ -176,9 +153,7 @@ const embeddedPostingSchema = opportunitySchema.extend({
 function embeddedPosting(
   html: string,
 ): z.infer<typeof embeddedPostingSchema> | null {
-  const marker = html.indexOf(DETAIL_MARKER);
-  const json =
-    marker < 0 ? null : jsonObjectAt(html, marker + DETAIL_MARKER.length);
+  const json = postingJson(html);
   if (!json) {
     return null;
   }

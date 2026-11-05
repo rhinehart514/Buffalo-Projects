@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import { z } from "zod";
 import type { CollectorFetcher, CollectorResponse } from "../types";
 import { fetchTextWithStatus } from "../http";

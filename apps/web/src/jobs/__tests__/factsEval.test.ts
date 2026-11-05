@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import { describe, expect, it } from "vitest";
 
 import { JOB_FACT_RULES } from "../decisionGates";

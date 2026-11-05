@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import { parseSunyDiscovery } from "../sunyDiscovery";
 
 const row = (

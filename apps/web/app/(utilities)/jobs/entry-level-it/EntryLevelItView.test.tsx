@@ -6,7 +6,7 @@ import { EntryLevelItView } from "./EntryLevelItView";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { findCredential } from "@/jobs/credentials";
-import { getPublicJobs } from "@/jobs/publicIndex";
+import { getPublicJobs } from "@/jobs/read";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 

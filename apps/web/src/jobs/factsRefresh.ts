@@ -1,4 +1,3 @@
-import { MAX_JEV_IN_FLIGHT } from "./classify";
 import { scoreJobFacts, selectJobFacts } from "./descriptionFacts";
 import { combineFacts, descriptionFactsOf } from "./facts";
 import type { PublishedJob } from "./schema";
@@ -84,7 +83,7 @@ export async function refreshJobFacts(
     previousJobs.map((job) => [job.id, job.facts] as const),
   );
 
-  const results = await mapLimited(jobs, MAX_JEV_IN_FLIGHT, async (job) => {
+  const results = await mapLimited(jobs, MAX_FACTS_IN_FLIGHT, async (job) => {
     const previous = previousById.get(job.id) ?? job.facts;
     const keepPrevious = (): PublishedJob => ({
       ...job,
@@ -138,3 +137,5 @@ export async function refreshJobFacts(
   report.coverage = coverage(results);
   return { jobs: results, report };
 }
+
+const MAX_FACTS_IN_FLIGHT = 20;

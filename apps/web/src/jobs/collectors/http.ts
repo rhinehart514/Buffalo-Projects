@@ -5,6 +5,7 @@ import {
 import type { EmploymentType, ImageReference, WorkMode } from "../schema";
 import type { RawJobPosting, RawJobSource, RawLocation } from "../types";
 import { normalizeSafeUrl, type UrlSafetyOptions } from "../urlSafety";
+import { collectorWorkMode } from "../workMode";
 
 import { HostThrottle, retryAfterMs } from "./hostThrottle";
 import { readResponseText as readBoundedResponseText } from "./responseBody";
@@ -196,34 +197,6 @@ export function safeImageReference(
     provenance: imageProvenance(stringValue(record["provenance"])),
     reviewState: imageReviewState(stringValue(record["reviewState"])),
   };
-}
-
-function organizationKey(value: string | null): string | null {
-  if (value === null) {
-    return null;
-  }
-
-  const key = value
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[^\p{Letter}\p{Number}]+/gu, "")
-    .trim();
-  return key.length > 0 ? key : null;
-}
-
-export function organizationMatches(
-  actual: string | null,
-  expected: string | null,
-  aliases: readonly (string | null)[] = [],
-): boolean {
-  const actualKey = organizationKey(actual);
-  if (!actualKey) {
-    return false;
-  }
-
-  return [expected, ...aliases].some(
-    (candidate) => organizationKey(candidate) === actualKey,
-  );
 }
 
 function headersToRecord(
@@ -762,21 +735,7 @@ export function buildSource(
 }
 
 export function workModeFromText(value: unknown): WorkMode | null {
-  const text = stringValue(value)?.toLowerCase() ?? "";
-  if (text.includes("remote") || text.includes("telecommute")) {
-    return "remote";
-  }
-  if (text.includes("hybrid")) {
-    return "hybrid";
-  }
-  if (
-    text.includes("on-site") ||
-    text.includes("onsite") ||
-    text.includes("on site")
-  ) {
-    return "onsite";
-  }
-  return null;
+  return collectorWorkMode(stringValue(value));
 }
 
 export function employmentTypeFromText(value: unknown): EmploymentType | null {

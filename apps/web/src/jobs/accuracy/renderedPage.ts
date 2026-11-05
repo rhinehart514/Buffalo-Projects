@@ -1,11 +1,7 @@
 import { JSDOM } from "jsdom";
 
-import {
-  arrayValue,
-  parseJsonScriptPayloads,
-  recordValue,
-  stringField,
-} from "../collectors";
+import { arrayValue, recordValue, stringField } from "../collectors/http";
+import { parseJsonScriptPayloads } from "../collectors/jsonld";
 import { isPlausiblePay } from "../payPlausibility";
 import type { CompensationPeriod } from "../schema";
 

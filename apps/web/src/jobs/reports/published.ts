@@ -1,4 +1,4 @@
-import type { ReportedJob } from "./http";
+import type { ReportedJob } from "./submit";
 
 import { employerName, findKnownJob, jobSlug } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";

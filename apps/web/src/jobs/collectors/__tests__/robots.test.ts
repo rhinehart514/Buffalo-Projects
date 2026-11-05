@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import { CollectorError, fetchTextWithStatus } from "../http";
 import { HostThrottle } from "../hostThrottle";
 import {

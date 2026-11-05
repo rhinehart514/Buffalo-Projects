@@ -1,10 +1,10 @@
+import "@/jobs/collectors/testRobots";
+
 import { describe, expect, it } from "vitest";
 
 import { collectConfiguredSource } from "../acquisition";
-import {
-  JOB_COLLECTOR_CONFIGS,
-  type RuntimeCollectorConfig,
-} from "../collectorConfigs";
+import { JOB_COLLECTOR_CONFIGS } from "../collectorConfigs";
+import type { RuntimeCollectorConfig } from "../collectorTypes";
 import type { CollectorFetcher } from "../collectors/types";
 
 const offline: CollectorFetcher = async () => {

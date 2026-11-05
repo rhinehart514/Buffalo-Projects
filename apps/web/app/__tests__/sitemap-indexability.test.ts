@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { describe, expect, it } from "vitest";
 
 import { eventPath, getPublicEvents } from "@/events/publicIndex";
-import { getPublicJobs, jobPath } from "@/jobs/publicIndex";
+import { jobPath } from "@/jobs/publicIndex";
+import { getPublicJobs } from "@/jobs/read";
 
 import { generateMetadata as eventMetadata } from "../(utilities)/events/[eventId]/page";
 import { generateMetadata as jobMetadata } from "../(utilities)/jobs/[jobId]/page";

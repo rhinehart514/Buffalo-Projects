@@ -1,3 +1,4 @@
+import { WNY_PORTFOLIO_BOARD_PREFIX } from "./sourceRegistry";
 import { findWnyMunicipality } from "./wnyMunicipalities";
 
 /** Towns and cities that locate a posting in Western New York. */
@@ -211,8 +212,12 @@ export function hasRegionalEvidence(
   const text = [original, display, [city, region].filter(Boolean).join(", ")]
     .filter(Boolean)
     .join("; ");
-  if (sourceId.startsWith("43north-jobs-")) {
+  if (sourceId.startsWith(WNY_PORTFOLIO_BOARD_PREFIX)) {
     return isWnyLocationText(text);
   }
   return !text || !isOutsideNewYork(text);
+}
+
+export function isUsCountry(value: string): boolean {
+  return /^(?:us|usa|united states(?: of america)?)$/iu.test(value);
 }

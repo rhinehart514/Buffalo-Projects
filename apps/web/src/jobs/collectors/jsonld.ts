@@ -1,3 +1,4 @@
+import { organizationMatches } from "../employerIdentity";
 import type {
   RawCompensation,
   RawJobPosting,
@@ -17,7 +18,6 @@ import {
   fetchTextWithStatus,
   hostPolicyForUrl,
   locationInput,
-  organizationMatches,
   recordValue,
   safeImageReference,
   stringField,

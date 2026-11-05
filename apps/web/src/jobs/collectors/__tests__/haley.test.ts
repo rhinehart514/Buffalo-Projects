@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import { collectHaleyJobsResult } from "../haley";
 import type { CollectorFetchOptions } from "../types";
 

@@ -23,7 +23,7 @@ import {
   registerEventsMcpTools,
   type EventsMcpServerOptions,
 } from "@/services/eventsMcpService";
-import { registerJobsMcpTools } from "@/services/jobsMcpService";
+import { registerJobsMcpTools } from "@/jobs/jobsMcpService";
 
 export interface PublicMcpServerOptions extends PublicNetworkMcpServerOptions {
   readonly events?: EventsMcpServerOptions;

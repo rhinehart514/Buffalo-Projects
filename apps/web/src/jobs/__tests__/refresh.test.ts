@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import { describe, expect, it } from "vitest";
 
 import { publishedJob } from "../facts";
@@ -12,13 +14,13 @@ import {
   pruneExpiredUnattemptedJobs,
   summarizeRemovals,
   validatePublishedSnapshot,
-  canonicalListingKey,
-  FORTY_THREE_NORTH_SOURCE_ID,
   MAX_RETAINED_SOURCE_AGE_DAYS,
   SOURCE_DROP_LIMITS,
   suspiciousSourceDrop,
   type CollectedSourcePartition,
 } from "../refresh";
+import { canonicalListingKey } from "../urlIdentity";
+import { FORTY_THREE_NORTH_SOURCE_ID } from "../sourceRegistry";
 
 const NOW = new Date("2026-08-10T12:00:00.000Z");
 

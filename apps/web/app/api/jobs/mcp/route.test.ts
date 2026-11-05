@@ -4,7 +4,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type * as JobSearchService from "@/services/jobSearchService";
+import type * as JobSearchService from "@/jobs/jobSearchService";
 
 const {
   mockSearchPublishedJobs,
@@ -18,12 +18,12 @@ const {
   mockRateLimit: vi.fn(),
 }));
 
-vi.mock("@/services/jobSearchService", async (importOriginal) => ({
+vi.mock("@/jobs/jobSearchService", async (importOriginal) => ({
   ...(await importOriginal<typeof JobSearchService>()),
   searchPublishedJobs: mockSearchPublishedJobs,
 }));
 
-vi.mock("@/services/discoveryOrgService", () => ({
+vi.mock("@/discovery/discoveryOrgService", () => ({
   verifyDiscoveryOrgRequest: mockVerifyOrganization,
   reserveDiscoveryOrgQuery: mockReserveOrganizationQuery,
 }));

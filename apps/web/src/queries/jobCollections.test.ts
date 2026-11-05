@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { parseActiveDeadline } from "@/jobs/activeEvidence";
-import { jobPath, readPublicJobs } from "@/jobs/publicIndex";
+import { jobPath } from "@/jobs/publicIndex";
+import { readPublicJobs } from "@/jobs/read";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { todayIso } from "@/time/buffaloDate";
 

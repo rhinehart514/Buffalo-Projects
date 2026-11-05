@@ -1,6 +1,6 @@
 import type { JobHistory, JobHistoryRecord } from "./jobHistory";
 
-import { ANNUAL_FACTOR } from "@/jobs/facts";
+import { ANNUAL_FACTOR } from "@/jobs/payUnits";
 import { isTechOccupation } from "@/jobs/occupations";
 import { todayIso } from "@/time/buffaloDate";
 

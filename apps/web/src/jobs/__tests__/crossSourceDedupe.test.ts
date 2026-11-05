@@ -1,10 +1,12 @@
+import "@/jobs/collectors/testRobots";
+
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { dedupeCrossSourceJobs, jobCandidatePairs } from "../crossSourceDedupe";
 import { publishedJob } from "../facts";
 import { normalizeJobPosting } from "../normalize";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "../refresh";
+import { FORTY_THREE_NORTH_SOURCE_ID } from "../sourceRegistry";
 import type { PublishedJob } from "../schema";
 
 import type { JevRunner } from "@/services/jev";

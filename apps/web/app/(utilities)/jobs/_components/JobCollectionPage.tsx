@@ -12,6 +12,7 @@ import {
   serializeJsonLd,
 } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { organizationEntityId } from "@/organizations/search";
 import type { BuffaloNowJob } from "@/queries/buffaloNow";
 import type {
@@ -24,8 +25,6 @@ import {
   type RequisitionGroup,
 } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate } from "@/time/buffaloDate";
-
-const SITE_URL = "https://buffaloprojects.com";
 
 function formatCheckedAt(value: string): string {
   return formatBuffaloDate(value);

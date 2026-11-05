@@ -6,32 +6,6 @@ import {
   VISION_MCP_INSTRUCTION,
 } from "@/buildSeason/mcp";
 import {
-  PublicCompensationSchema,
-  PublicJobSchema,
-  PublicJobSourceSchema,
-  type PublicJob,
-} from "@/jobs/publicJobSchema";
-import {
-  JOB_REPORT_INVALID_MESSAGE,
-  submitJobReport,
-  type JobReportSubmitDependencies,
-} from "@/jobs/reports/http";
-import {
-  JOB_REPORT_NOTE_MAX,
-  JobReportInputSchema,
-  JobReportReasonSchema,
-} from "@/jobs/reports/schema";
-import { JobsSnapshotCoverageSchema } from "@/jobs/schema";
-import { describeIntent, type PublicSearchIntent } from "@/map/publicSearch";
-import {
-  interpretPublicSearchQuery,
-  publicSearchJev,
-  type PublicSearchJev,
-} from "@/map/publicSearchJev";
-import { PublicSearchModeSchema } from "@/map/searchContract";
-import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
-import { SourceQualitySchema } from "@/reports/sourceScorecard";
-import {
   JOB_COMPENSATION_PERIODS,
   JOB_OPPORTUNITY_KINDS,
   JOB_SEARCH_DEFAULT_LIMIT,
@@ -45,7 +19,34 @@ import {
   listPublishedJobSources,
   searchPublishedJobs,
   type JobSearchQuery,
-} from "@/services/jobSearchService";
+} from "@/jobs/jobSearchService";
+import {
+  PublicCompensationSchema,
+  PublicJobSchema,
+  PublicJobSourceSchema,
+  type PublicJob,
+} from "@/jobs/publicJobSchema";
+import { JOB_REPORT_INVALID_MESSAGE } from "@/jobs/reports/http";
+import {
+  JOB_REPORT_NOTE_MAX,
+  JobReportInputSchema,
+  JobReportReasonSchema,
+} from "@/jobs/reports/schema";
+import {
+  submitJobReport,
+  type JobReportSubmitDependencies,
+} from "@/jobs/reports/submit";
+import { JobsSnapshotCoverageSchema } from "@/jobs/schema";
+import { describeIntent } from "@/map/publicSearch";
+import {
+  interpretPublicSearchQuery,
+  publicSearchJev,
+  type PublicSearchJev,
+} from "@/map/publicSearchJev";
+import type { PublicSearchIntent } from "@/map/searchContract";
+import { PublicSearchModeSchema } from "@/map/searchContract";
+import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
+import { SourceQualitySchema } from "@/reports/sourceScorecard";
 
 const validDate = z
   .string()

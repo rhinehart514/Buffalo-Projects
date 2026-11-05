@@ -5,7 +5,7 @@ import { openJobsSummary, type OpenJobsSummary } from "./openJobsData";
 import { jobFirstSeenAt } from "@/changes/firstSeenLedger";
 import { jobHistory } from "@/changes/jobHistoryLedger";
 import { jobScope } from "@/jobs/jobScope";
-import { readPublicJobs } from "@/jobs/publicIndex";
+import { readPublicJobs } from "@/jobs/read";
 import type { PublicJob } from "@/jobs/publicJobSchema";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { toPublicJob } from "@/jobs/searchHelpers";

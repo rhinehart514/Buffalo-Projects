@@ -12,6 +12,7 @@ import styles from "./FacetJobsPage.module.css";
 
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { BreadcrumbStep } from "@/lib/jsonLd";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { hiringFaqPage } from "@/queries/employerCareers";
 import {
@@ -27,8 +28,6 @@ import {
   jobFacetTitle,
   listIndexableJobFacetPages,
 } from "@/queries/jobFacets";
-
-const SITE_URL = "https://buffaloprojects.com";
 
 // Share computation between metadata and rendering, without caching across requests.
 export const getBuffaloNow = cache(() => getBuffaloNowProjection());

@@ -1,3 +1,5 @@
+import "@/jobs/collectors/testRobots";
+
 import type { FirstSeenLedger } from "@/changes/firstSeen";
 import { InvalidCursorError, toPublicJob } from "@/jobs/searchHelpers";
 import { publishedJob } from "@/jobs/facts";
