@@ -1,10 +1,10 @@
 import { selectBuilderIdentity } from "@/lib/http/identity";
 import { jsonResponse } from "@/lib/http/response";
+import { logger } from "@/utils/logger";
 import {
   countCompletedVouchesForBuilder,
   listVouchesForBuilder,
 } from "@/vouches/vouchService";
-import { logger } from "@/utils/logger";
 
 /**
  * Owner-facing list of the signed-in builder's vouches — pending and completed.

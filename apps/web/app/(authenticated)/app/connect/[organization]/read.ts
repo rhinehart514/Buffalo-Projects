@@ -1,6 +1,6 @@
 import { findPublicOrganization } from "@/organizations/capabilities";
-import { createOrganizationOfferings } from "@/organizations/offerings";
 import { OrganizationTeamError } from "@/organizations/managementErrors";
+import { createOrganizationOfferings } from "@/organizations/offerings";
 
 type Dependencies = {
   find: typeof findPublicOrganization;

@@ -5,6 +5,7 @@ import type { findPublicOrganization } from "@/organizations/capabilities";
 import type { createOrganizationOfferings } from "@/organizations/offerings";
 import { readConnectProject } from "./read";
 import { OrganizationTeamError } from "@/organizations/managementErrors";
+
 import { organizationRecordFixture } from "@/organizations/testFixtures";
 import { buildOrganizationPublicProjection } from "@/organizations/projections";
 

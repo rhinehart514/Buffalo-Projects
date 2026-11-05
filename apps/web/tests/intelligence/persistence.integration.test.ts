@@ -10,7 +10,7 @@ import { GET as exportGet } from "../../app/api/intelligence/workspace/export/ro
 import { GET as operatorGet } from "../../app/api/intelligence/operator/route";
 import { GET as cronGet } from "../../app/api/cron/intelligence-watches/route";
 
-import { addDays, calendarDay } from "@/building/calendar";
+import { addDays, calendarDay } from "@/time/buffaloDate";
 import { BUILDING_ACCOUNT_LINKS } from "@/building/privacy";
 import { BuildConflict, BuildForbidden } from "@/lib/operationErrors";
 import { discover } from "@/intelligence/discover";
