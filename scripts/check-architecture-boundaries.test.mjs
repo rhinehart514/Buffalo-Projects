@@ -206,7 +206,7 @@ test("keeps surface and capability runtimes away from app storage", async () => 
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "packages/capability-runtime/src/index.ts":
-      'import { save } from "../../../apps/web/src/services/projectService";\nexport { save };\n',
+      'import { save } from "../../../apps/web/src/projects/service";\nexport { save };\n',
     "packages/surface-runtime/src/index.ts":
       'import { repository } from "@/projects/repository";\nexport { repository };\n',
   });
@@ -228,7 +228,7 @@ test("keeps authored app surfaces away from persistence and services", async () 
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "apps/web/src/surfaces/jobs.ts":
       'import { saveProject } from "@/projects/service";\nexport { saveProject };\n',
-    "apps/web/src/services/projectService.ts":
+    "apps/web/src/projects/service.ts":
       "export const saveProject = () => undefined;\n",
   });
 
@@ -273,7 +273,7 @@ test("keeps query projections above domains and below interface renderers", asyn
     "apps/web/src/queries/projectField.ts":
       'import { render } from "@/map/data";\nimport { save } from "@/projects/repository";\nexport { render, save };\n',
     "apps/web/src/map/data.ts":
-      'import { getPublicJobs } from "@/jobs/read";\nexport { getPublicJobs };\n',
+      'import { getPublicJobs } from "@/jobs/publicIndex";\nexport { getPublicJobs };\n',
   });
 
   const violations = await collectArchitectureViolations(root);
@@ -385,7 +385,7 @@ test("keeps Project and Vouch storage behind explicit aggregate owners", async (
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "apps/web/src/projects/repository.ts":
       'export const projects = adminDb.collection("builders").doc(uid).collection("projects");\n',
-    "apps/web/src/services/projectService.ts":
+    "apps/web/src/projects/service.ts":
       "export const save = () => projectCollection(uid).doc(id).set(data);\n",
     "apps/web/src/vouches/vouchService.ts":
       'export const save = () => adminDb.collection("vouches").doc(id).set(data);\n',
@@ -753,7 +753,7 @@ test("keeps cached job collection pages and their loader on the query boundary",
     "apps/web/app/(utilities)/jobs/employer/[employer]/page.tsx":
       'import { getJobCollection } from "../../_lib/collections";\nexport const page = getJobCollection("employer", "example");\n',
     "apps/web/app/(utilities)/jobs/_lib/collections.ts":
-      'import { getPublicJobs } from "@/jobs/read";\nexport const getJobCollection = () => getPublicJobs();\n',
+      'import { getPublicJobs } from "@/jobs/publicIndex";\nexport const getJobCollection = () => getPublicJobs();\n',
   });
   const violations = await collectArchitectureViolations(root);
   assert.ok(violations.some((item) =>

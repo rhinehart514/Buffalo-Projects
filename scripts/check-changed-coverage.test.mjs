@@ -8,7 +8,7 @@ import {
 
 test("limits the changed-file gate to executable server and domain TypeScript", () => {
   assert.equal(
-    isCoverageCandidate("apps/web/src/services/projectService.ts"),
+    isCoverageCandidate("apps/web/src/projects/service.ts"),
     true,
   );
   assert.equal(isCoverageCandidate("apps/web/app/api/builder/route.ts"), true);
