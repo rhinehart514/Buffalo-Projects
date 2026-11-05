@@ -379,6 +379,28 @@ describe("public map boundary", () => {
       "Designer",
       "Engineer",
     ]);
+    for (const [path, expectedPath] of [
+      ["explicit-page", "/organizations/explicit-page"],
+      ["/organizations/explicit-page", "/organizations/explicit-page"],
+      ["/organizations/", "/organizations/example-works"],
+      ["", "/organizations/example-works"],
+    ] satisfies [string, string][]) {
+      const [projected] = buildPublicMapItems({
+        jobs: [
+          {
+            ...shared,
+            id: "designer",
+            title: "Designer",
+            applicationUrl: "https://example.com/jobs/designer",
+            detailPath: "/jobs/designer",
+            organizationPath: path,
+          },
+        ],
+        events: [],
+      });
+      expect(projected?.organizationPath).toBe(expectedPath);
+    }
+
     expect(
       filterPublicMapFieldItems(records.map(projectPublicMapFieldItem), {
         query: "engineer",

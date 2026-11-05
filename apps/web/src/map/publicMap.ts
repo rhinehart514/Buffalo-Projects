@@ -80,8 +80,9 @@ function organizationPlacements(
 }
 
 function organizationObjectPath(job: PublicMapJobInput): string {
-  return (
-    job.organizationPath || organizationPath(organizationSlugPart(job.employer))
+  return organizationPath(
+    job.organizationPath?.replace(/^\/organizations\//u, "") ||
+      organizationSlugPart(job.employer),
   );
 }
 
