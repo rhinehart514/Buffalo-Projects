@@ -49,3 +49,19 @@ test("deploy test processes retain isolation and preview test selection", () => 
   const packages = steps.find((step) => step.name === "package unit tests");
   assert.ok(!packages.run[1].includes("--changed"));
 });
+
+test("quick tests bound cold-start contention and honor an explicit worker limit", () => {
+  for (const [options, limit] of [[{}, 4], [{ workers: 2 }, 2]]) {
+    const steps = checkPlan("quick", options);
+    const tests = steps.filter((step) =>
+      ["web unit tests", "package unit tests"].includes(step.name),
+    );
+    assert.equal(tests.length, 2);
+    for (const step of tests) {
+      assert.ok(step.run[1].includes(`--maxWorkers=${limit}`));
+      assert.ok(step.run[1].includes("--minWorkers=1"));
+    }
+    const web = tests.find((step) => step.name === "web unit tests");
+    assert.ok(web.run[1].includes("--fileParallelism"));
+  }
+});

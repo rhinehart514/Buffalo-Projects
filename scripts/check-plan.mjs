@@ -7,8 +7,9 @@ export function checkPlan(
   const related = relatedTo
     ? ["--changed", relatedTo, "--passWithNoTests"]
     : [];
-  const workerArgs = workers
-    ? [`--maxWorkers=${workers}`, "--minWorkers=1"]
+  const workerLimit = workers ?? (profile === "quick" ? 4 : undefined);
+  const workerArgs = workerLimit
+    ? [`--maxWorkers=${workerLimit}`, "--minWorkers=1"]
     : [];
   const webUnits = pnpm(
     "web unit tests",
