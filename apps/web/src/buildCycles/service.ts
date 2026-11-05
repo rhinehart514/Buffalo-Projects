@@ -5,11 +5,15 @@ import { z } from "zod";
 import { cycleRecordSchema, type CycleCommand } from "./contracts";
 import { cycleProgress, transitionCycle } from "./core";
 
-import { calendarDay } from "@/building/calendar";
-import { createOwnedStore } from "@/projects/ownedRecords";
+import {
+  BuildConflict,
+  BuildForbidden,
+  BuildInvalid,
+} from "@/lib/operationErrors";
 import { requireProjectAccess } from "@/projects/authority";
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
+import { createOwnedStore } from "@/projects/ownedRecords";
 import { adminDb } from "@/services/firebaseAdmin";
+import { calendarDay } from "@/time/buffaloDate";
 
 const store = createOwnedStore("rollingBuildCycles", cycleRecordSchema);
 const activeCycleSchema = z.object({ activeCycleId: z.string().nullable() });
@@ -50,10 +54,11 @@ export async function executeBuildCycle(
         updatedAt: now.toISOString(),
       };
       if (command.action === "start") {
-        if (current || marker.activeCycleId)
-          {throw new BuildConflict(
+        if (current || marker.activeCycleId) {
+          throw new BuildConflict(
             "Finish or withdraw your current cycle before starting another",
-          );}
+          );
+        }
         await requireProjectAccess(
           transaction,
           command.project,
@@ -73,8 +78,9 @@ export async function executeBuildCycle(
         transaction.set(markerRef, { activeCycleId: command.id });
         return result;
       }
-      if (!current || marker.activeCycleId !== current.id)
-        {throw new BuildForbidden();}
+      if (!current || marker.activeCycleId !== current.id) {
+        throw new BuildForbidden();
+      }
       // Leaving remains possible after a collaborator grant has been withdrawn.
       if (command.action === "pause" || command.action === "resume") {
         await requireProjectAccess(
@@ -89,8 +95,9 @@ export async function executeBuildCycle(
           ...transitionCycle(current, command.action, today),
           ...meta,
         });
-        if (next.status === "completed" || next.status === "withdrawn")
-          {transaction.set(markerRef, { activeCycleId: null });}
+        if (next.status === "completed" || next.status === "withdrawn") {
+          transaction.set(markerRef, { activeCycleId: null });
+        }
         return next;
       } catch (error) {
         if (error instanceof RangeError || error instanceof z.ZodError) {

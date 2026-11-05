@@ -1,7 +1,16 @@
-import { invalidateCohortProjection } from "@/cohorts/invalidation";
-import { dataResponse, expectedRevisionFrom, getCohortRepository, mapCohortError, privateUnavailableResponse, redactInvitation, requestIdFrom, unauthorizedResponse } from "../../_shared";
+import {
+  dataResponse,
+  expectedRevisionFrom,
+  getCohortRepository,
+  mapCohortError,
+  privateUnavailableResponse,
+  redactInvitation,
+  requestIdFrom,
+  unauthorizedResponse,
+} from "../../_shared";
 
 import { inviteParticipant } from "@/cohorts/capabilities";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
 import {
   canRolePerform,
   hasExactCohortScopes,

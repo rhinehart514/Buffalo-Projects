@@ -1,7 +1,15 @@
-import { invalidateCohortProjection } from "@/cohorts/invalidation";
-import { dataResponse, expectedRevisionFrom, getCohortRepository, mapCohortError, redactInvitation, requestIdFrom, unauthorizedResponse } from "../../../_shared";
+import {
+  dataResponse,
+  expectedRevisionFrom,
+  getCohortRepository,
+  mapCohortError,
+  redactInvitation,
+  requestIdFrom,
+  unauthorizedResponse,
+} from "../../../_shared";
 
 import { revokeInvitation } from "@/cohorts/capabilities";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
 import { readJsonRecord } from "@/lib/http/body";
 import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
 

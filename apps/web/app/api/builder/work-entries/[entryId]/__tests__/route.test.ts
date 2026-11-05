@@ -17,10 +17,7 @@ import * as SkillsServer from "@/projects/skills/server";
 vi.spyOn(SkillsServer, "scheduleSkillRefresh").mockImplementation(
   () => undefined,
 );
-import {
-  updateWorkEntry,
-  WorkEntryAccessError,
-} from "@/projects/workEntries";
+import { updateWorkEntry, WorkEntryAccessError } from "@/projects/workEntries";
 
 const context = { params: Promise.resolve({ entryId: "entry-1" }) };
 

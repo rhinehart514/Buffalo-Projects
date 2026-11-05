@@ -1,10 +1,16 @@
-import { decisionBodySchema } from "@/spaces/commands";
-import { invalidateSpaceProjection } from "@/spaces/invalidation";
-import { actorForSubject, authorizedSpace, errorBody, privateJson, spaceRequestResponse } from "../../../_lib";
+import {
+  actorForSubject,
+  authorizedSpace,
+  errorBody,
+  privateJson,
+  spaceRequestResponse,
+} from "../../../_lib";
 
 import { readJsonBody } from "@/lib/http/body";
 import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";
 import { decideSpaceUseRequest } from "@/spaces/capabilities";
+import { decisionBodySchema } from "@/spaces/commands";
+import { invalidateSpaceProjection } from "@/spaces/invalidation";
 import { createSpaceRepository } from "@/spaces/repository";
 
 export const dynamic = "force-dynamic";

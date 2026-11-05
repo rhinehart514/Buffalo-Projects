@@ -1,9 +1,14 @@
 import { z } from "zod";
 
-import { invalidateCohortProjection } from "@/cohorts/invalidation";
-import { dataResponse, mapCohortError, requestIdFrom, unauthorizedResponse } from "../../../../../manage/cohorts/_shared";
+import {
+  dataResponse,
+  mapCohortError,
+  requestIdFrom,
+  unauthorizedResponse,
+} from "../../../../../manage/cohorts/_shared";
 
 import { acceptInvitation } from "@/cohorts/capabilities";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { readJsonRecord } from "@/lib/http/body";
 import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";

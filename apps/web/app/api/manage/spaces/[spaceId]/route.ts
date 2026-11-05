@@ -1,11 +1,19 @@
-import { spacePatchSchema, spaceUpdateCommandSchema } from "@/spaces/commands";
-import { invalidateSpaceProjection } from "@/spaces/invalidation";
-import { actorForSubject, authoredSpacePatch, authorizedSpaceOperator, authorizedSpace, errorBody, privateJson, resolveSpaceRecord } from "../_lib";
+import {
+  actorForSubject,
+  authoredSpacePatch,
+  authorizedSpaceOperator,
+  authorizedSpace,
+  errorBody,
+  privateJson,
+  resolveSpaceRecord,
+} from "../_lib";
 
 import { resolveEvidenceBackedSpacePlace } from "@/composition/publicSpaces";
 import { readJsonBody } from "@/lib/http/body";
 import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";
 import { updateSpace } from "@/spaces/capabilities";
+import { spacePatchSchema, spaceUpdateCommandSchema } from "@/spaces/commands";
+import { invalidateSpaceProjection } from "@/spaces/invalidation";
 import { assessSpacePublication } from "@/spaces/policy";
 import { createSpaceRepository } from "@/spaces/repository";
 

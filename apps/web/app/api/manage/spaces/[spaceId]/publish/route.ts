@@ -1,11 +1,16 @@
-import { mutationCommandSchema } from "@/spaces/commands";
-import { invalidateSpaceProjection } from "@/spaces/invalidation";
-import { actorForSubject, authorizedSpace, errorBody, privateJson } from "../../_lib";
+import {
+  actorForSubject,
+  authorizedSpace,
+  errorBody,
+  privateJson,
+} from "../../_lib";
 
 import { resolveEvidenceBackedSpacePlace } from "@/composition/publicSpaces";
 import { readJsonBody } from "@/lib/http/body";
 import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";
 import { publishSpace } from "@/spaces/capabilities";
+import { mutationCommandSchema } from "@/spaces/commands";
+import { invalidateSpaceProjection } from "@/spaces/invalidation";
 import { createSpaceRepository } from "@/spaces/repository";
 
 export const dynamic = "force-dynamic";

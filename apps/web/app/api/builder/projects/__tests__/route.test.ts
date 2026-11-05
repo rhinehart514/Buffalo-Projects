@@ -34,10 +34,7 @@ import { verifyApiKey } from "@/lib/http/apiKeyAuth";
 import { BuilderCapError } from "@/lib/builderCaps";
 import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import * as projectRepository from "@/projects/repository";
-import {
-  createProject,
-  createProjectIdempotent,
-} from "@/projects/service";
+import { createProject, createProjectIdempotent } from "@/projects/service";
 
 const getBuilderProjects = vi.spyOn(projectRepository, "getBuilderProjects");
 const { GET, POST } = await import("../route");

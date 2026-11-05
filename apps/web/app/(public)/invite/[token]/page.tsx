@@ -11,10 +11,7 @@ import {
   CardFooter,
   CardTitle,
 } from "@/components/ui/Card";
-import {
-  getInviteByToken,
-  resolvePendingInviteView,
-} from "@/projects/invites";
+import { getInviteByToken, resolvePendingInviteView } from "@/projects/invites";
 
 interface PageProps {
   params: Promise<{ token: string }>;

@@ -1,14 +1,11 @@
 import { selectBuilderIdentity } from "@/lib/http/identity";
 import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
 import { enforce } from "@/lib/http/rateLimit";
+import { ProjectInviteError, removeCollaborator } from "@/projects/invites";
 import {
   resolveEditableProject,
   resolveReadableProject,
 } from "@/projects/repository";
-import {
-  ProjectInviteError,
-  removeCollaborator,
-} from "@/projects/invites";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {

@@ -8,7 +8,6 @@ import { selectBuilderIdentity } from "@/lib/http/identity";
 import { enforce } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { scheduleSkillRefresh } from "@/projects/skills/server";
-import { getBuilder } from "@/services/domainService";
 import {
   getWorkEntries,
   getOwnWorkEntriesPage,
@@ -16,6 +15,7 @@ import {
   WorkEntryAccessError,
   createManualWorkEntry,
 } from "@/projects/workEntries";
+import { getBuilder } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 function parseLimit(value: string | null): number {

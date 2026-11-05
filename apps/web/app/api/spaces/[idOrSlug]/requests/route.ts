@@ -1,11 +1,17 @@
-import { spaceRequestBodySchema } from "@/spaces/commands";
-import { createSpaceRequest, errorBody, privateJson, resolveSpaceRecord, spaceRequestResponse } from "../../../manage/spaces/_lib";
+import {
+  createSpaceRequest,
+  errorBody,
+  privateJson,
+  resolveSpaceRecord,
+  spaceRequestResponse,
+} from "../../../manage/spaces/_lib";
 
 import { readJsonBody } from "@/lib/http/body";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
 import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { requestSpaceUse } from "@/spaces/capabilities";
+import { spaceRequestBodySchema } from "@/spaces/commands";
 import { createSpaceRepository } from "@/spaces/repository";
 
 export const dynamic = "force-dynamic";

@@ -168,8 +168,20 @@ vi.mock("nanoid", () => ({
 }));
 
 // ── Import under test ────────────────────────────────────────────────
-import { getProjects, getProject, resolveEditableProject, resolveReadableProject } from "@/projects/repository";
-import { setOwnerProjectSettings, createProject, ensureOnboardingDefaultProject, onboardingDefaultProjectId, updateProject as updatePersistedProject, deleteProject } from "@/projects/service";
+import {
+  getProjects,
+  getProject,
+  resolveEditableProject,
+  resolveReadableProject,
+} from "@/projects/repository";
+import {
+  setOwnerProjectSettings,
+  createProject,
+  ensureOnboardingDefaultProject,
+  onboardingDefaultProjectId,
+  updateProject as updatePersistedProject,
+  deleteProject,
+} from "@/projects/service";
 
 function updateProject(
   storageOwnerId: string,

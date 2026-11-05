@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { CohortChoice } from "./CohortWorkPanel";
 import type { CohortPrivateMeetingProjectionV1 } from "./projections";
-import type { SessionPublication } from "./sessions";
+import type { SessionPublication } from "./sessionPublication";
 
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";

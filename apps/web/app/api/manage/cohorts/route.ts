@@ -1,5 +1,12 @@
-import { invalidateCohortProjection } from "@/cohorts/invalidation";
-import { dataResponse, getCohortRepository, hasVerifiedEmail, mapCohortError, requestIdFrom, unauthorizedResponse, unverifiedEmailResponse } from "./_shared";
+import {
+  dataResponse,
+  getCohortRepository,
+  hasVerifiedEmail,
+  mapCohortError,
+  requestIdFrom,
+  unauthorizedResponse,
+  unverifiedEmailResponse,
+} from "./_shared";
 
 import { createCohort } from "@/cohorts/capabilities";
 import {
@@ -7,6 +14,7 @@ import {
   type CohortGrantRole,
   type CohortRecordV1,
 } from "@/cohorts/contracts";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
 import { hasExactCohortScopes, isGrantActive } from "@/cohorts/policy";
 import { nextScheduledMeeting } from "@/cohorts/repository";
 import { readJsonRecord } from "@/lib/http/body";

@@ -12,10 +12,7 @@ import { selectBuilderIdentity } from "@/lib/http/identity";
 import { enforce } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { getBuilderProjects } from "@/projects/repository";
-import {
-  createProject,
-  createProjectIdempotent,
-} from "@/projects/service";
+import { createProject, createProjectIdempotent } from "@/projects/service";
 import { logger } from "@/utils/logger";
 import { createSlug, withRandomSuffix } from "@/utils/slugGenerator";
 

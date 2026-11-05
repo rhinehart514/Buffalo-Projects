@@ -1,11 +1,21 @@
-import { invalidateCohortProjection } from "@/cohorts/invalidation";
-import { dataResponse, getCohortRepository, mapCohortError, requestIdFrom, unauthorizedResponse } from "../_shared";
+import {
+  dataResponse,
+  getCohortRepository,
+  mapCohortError,
+  requestIdFrom,
+  unauthorizedResponse,
+} from "../_shared";
 
-import { getPrivateCohort, updateCohort, closeCohort } from "@/cohorts/capabilities";
+import {
+  getPrivateCohort,
+  updateCohort,
+  closeCohort,
+} from "@/cohorts/capabilities";
 import {
   cohortRevisionNumberSchema,
   cohortUpdateCommandSchema,
 } from "@/cohorts/contracts";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
 import { readJsonRecord } from "@/lib/http/body";
 import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
 import { authorizeOrganizationCapability } from "@/organizations/capabilities";
