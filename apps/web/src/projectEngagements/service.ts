@@ -51,12 +51,9 @@ import {
   isPublicOrganization,
   type OrganizationOperation,
 } from "@/organizations/policy";
-import {
-  ORGANIZATIONS_COLLECTION,
-  organizationFromSnapshot,
-  parseGrantSnapshot,
-} from "@/organizations/repository";
-import { OrganizationTeamError } from "@/organizations/team";
+import { organizationFromSnapshot, parseGrantSnapshot } from "@/organizations/repository";
+import { ORGANIZATIONS_COLLECTION } from "@/organizations/storagePaths";
+import { OrganizationTeamError } from "@/organizations/managementErrors";
 import {
   resolveProjectReference,
   isProjectVisibleOnBuilderPage,

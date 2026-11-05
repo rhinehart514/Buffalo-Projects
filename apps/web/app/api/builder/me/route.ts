@@ -21,7 +21,7 @@ import {
   NetworkIdentityDeletionOwnershipError,
   preflightNetworkIdentityDeletion,
   revokeAndLeaveNetworkIdentities,
-} from "@/services/networkIdentityDeletion";
+} from "@/publicData/networkIdentityDeletion";
 import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {

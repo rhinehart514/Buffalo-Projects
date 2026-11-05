@@ -11,8 +11,8 @@ import {
   listingWelcomesBeginners,
   locationMatches,
   openingEntryLevel,
-  type PublicSearchIntent,
 } from "./publicSearch";
+import type { PublicSearchIntent } from "./searchContract";
 import type { CriterionCheck } from "./searchContract";
 import type { PublicMapItem, PublicMapOpening } from "./types";
 

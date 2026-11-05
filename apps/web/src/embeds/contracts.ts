@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { isAllowedExactHttpsOrigin } from "./origins";
-
 /**
  * The embed boundary is intentionally smaller than any Organization, Space,
  * or Cohort record.  An adapter must produce this public projection before a
@@ -47,9 +45,8 @@ export const embedLocaleSchema = z.enum(["en", "en-US"]);
 
 const nonEmptyText = (max: number) => z.string().trim().min(1).max(max);
 
-const resourceIdSchema = z
-  .string()
-  .regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/);
+export const EMBED_RESOURCE_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+const resourceIdSchema = z.string().regex(EMBED_RESOURCE_ID_PATTERN);
 
 const safeHttpsUrlSchema = z
   .string()
@@ -254,20 +251,6 @@ export interface EmbedDependencies {
   now?: () => Date;
 }
 
-export interface EmbedMessageV1 {
-  type: "buffalo:embed:resize";
-  schemaVersion: 1;
-  height: number;
-}
-
-export const embedMessageSchema = z
-  .object({
-    type: z.literal("buffalo:embed:resize"),
-    schemaVersion: z.literal(EMBED_SCHEMA_VERSION),
-    height: z.number().int().min(80).max(4_000),
-  })
-  .strict();
-
 export function parsePublicEmbedProjection(
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates an adapter projection before rendering.
   value: unknown,
@@ -284,12 +267,6 @@ export function parseEmbedConfiguration(
   return parsed.success ? parsed.data : null;
 }
 
-export function projectionVersionFor(
-  resourceType: EmbedResourceType,
-): EmbedProjectionVersion {
-  return EMBED_PROJECTION_VERSIONS[resourceType];
-}
-
 export function isEmbedProjectionForConfiguration(
   projection: PublicEmbedProjectionV1,
   configuration: EmbedConfigurationV1,
@@ -299,19 +276,6 @@ export function isEmbedProjectionForConfiguration(
     projection.resourceId === configuration.resourceId &&
     projection.projectionVersion === configuration.projectionVersion &&
     projection.projectionVersion ===
-      projectionVersionFor(configuration.resourceType)
+      EMBED_PROJECTION_VERSIONS[configuration.resourceType]
   );
-}
-
-export function parseEmbedMessage(
-  origin: string,
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This parser validates cross-window message data before use.
-  data: unknown,
-  allowedOrigins: readonly string[],
-): EmbedMessageV1 | null {
-  if (!isAllowedExactHttpsOrigin(origin, allowedOrigins)) {
-    return null;
-  }
-  const parsed = embedMessageSchema.safeParse(data);
-  return parsed.success ? parsed.data : null;
 }

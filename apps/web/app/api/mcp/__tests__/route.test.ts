@@ -4,7 +4,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createDiscoveryMcpServer } from "@/services/discoveryMcpService";
+import { createDiscoveryMcpServer } from "@/discovery/discoveryMcpService";
 
 import { GET } from "../route";
 import { createDiscoveryMcpPostHandler } from "../handler";

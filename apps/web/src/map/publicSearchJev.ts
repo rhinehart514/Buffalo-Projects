@@ -17,13 +17,13 @@ import {
   SEARCH_WORK_MODES,
   type PublicSearchConversationTurn,
   type PublicSearchDecision,
-  type PublicSearchIntent,
   type PublicSearchMode,
   type SearchEmploymentType,
   type SearchSector,
   type SearchWorkMode,
 } from "./publicSearch";
 import { JUDGEABLE_CRITERIA, type JudgeableCriterion } from "./searchChecks";
+import type { PublicSearchIntent } from "./searchContract";
 import {
   clarification,
   type ClarificationAnswers,

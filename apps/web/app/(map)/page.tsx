@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
+import { loadPublishedMapContext } from "@/composition/publicMap";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import {
@@ -12,7 +12,6 @@ import {
 } from "@/lib/siteIdentity";
 import { homeQuestions, mapFaqPage } from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 
 const SITE_URL = "https://buffaloprojects.com";
 export const revalidate = 3600;
@@ -110,7 +109,8 @@ export const metadata: Metadata = {
 };
 
 export default async function PublicMapLandingPage() {
-  const questions = homeQuestions(getBuffaloNowProjection());
+  const context = await loadPublishedMapContext();
+  const questions = homeQuestions(context.sourceProjection);
   const jsonLd = {
     ...baseJsonLd,
     "@graph": [...baseJsonLd["@graph"], mapFaqPage(questions, SITE_URL)],
@@ -121,10 +121,7 @@ export default async function PublicMapLandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <PublicMapPage
-        field={await getPublicMapFieldProjectionWithPublishedSpaces()}
-        questions={questions}
-      />
+      <PublicMapPage field={context.field()} questions={questions} />
     </>
   );
 }

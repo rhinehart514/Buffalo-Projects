@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { acquireSource } from "./acquire";
 import type { RegionalDiscoveryEngine } from "./engine";
-import { resolveRecord, stableHash } from "./graph";
+import { resolveRecord } from "./graph";
 import { applyRecipe, recipeSchema } from "./recipes";
 
 export const proposalSchema = z.discriminatedUnion("action", [
@@ -84,45 +84,41 @@ export async function reviewProposal(
   dependencies: ProposalReviewDependencies = {},
 ): Promise<ProposalReviewResult> {
   const proposal = proposalSchema.parse(input);
-  const db = engine.store.db;
-  const task = db
-    .prepare("SELECT * FROM tasks WHERE id=? AND status='pending'")
-    .get(proposal.taskId);
+  const { store } = engine;
+  const task = store.pendingTask(proposal.taskId);
   if (!task) {
     throw new Error("Proposal requires a pending agent task");
   }
-  const observation = db
-    .prepare("SELECT * FROM observations WHERE id=? AND source_url=?")
-    .get(proposal.evidenceObservationId, String(task["source_url"]));
+  const observation = store.taskEvidence(
+    proposal.evidenceObservationId,
+    String(task["source_url"]),
+  );
   if (!observation) {
     throw new Error("Proposal evidence must belong to the task source");
   }
   function complete(result: ProposalReviewResult): ProposalReviewResult {
-    db.prepare("UPDATE tasks SET status='resolved',result=? WHERE id=?").run(
-      JSON.stringify({ proposal, result }),
-      proposal.taskId,
-    );
+    store.resolveTask(proposal.taskId, JSON.stringify({ proposal, result }));
     return result;
   }
   if (proposal.action === "source") {
     const parent = String(task["source_url"]);
-    const row = db.prepare("SELECT depth FROM sources WHERE url=?").get(parent);
+
     return complete({
       action: proposal.action,
       accepted: engine.addSource(
         proposal.url,
         parent,
         proposal.reason,
-        Number(row?.["depth"] ?? 0) + 1,
+        store.sourceDepth(parent) + 1,
       ),
       authority: "acquisition policy still required",
     });
   } else if (proposal.action === "investigation") {
     const delay = proposal.disposition === "retry" ? 3600000 : 7 * 86400000;
-    db.prepare("UPDATE sources SET next_due=?,last_error=? WHERE url=?").run(
+    store.scheduleSourceReview(
+      String(task["source_url"]),
       Date.now() + delay,
       proposal.reason,
-      String(task["source_url"]),
     );
     return complete({
       action: proposal.action,
@@ -169,21 +165,7 @@ export async function reviewProposal(
     if (!inRegion) {
       throw new Error("Recipe has no records with explicit region evidence");
     }
-    const id = stableHash({
-      id: proposal.recipe.id,
-      source: proposal.recipe.sourceUrl,
-      version: proposal.recipe.version,
-    });
-    db.prepare("INSERT INTO recipes VALUES(?,?,?,?,?,0)").run(
-      id,
-      proposal.recipe.sourceUrl,
-      proposal.recipe.version,
-      JSON.stringify(proposal.recipe),
-      proposal.evidenceObservationId,
-    );
-    db.prepare("UPDATE sources SET next_due=0 WHERE url=?").run(
-      proposal.recipe.sourceUrl,
-    );
+    store.registerRecipe(proposal.recipe, proposal.evidenceObservationId);
     return complete({
       action: proposal.action,
       accepted: true,

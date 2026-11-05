@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { CohortInterestForm } from "../_components/CohortInterestForm";
+import { CohortInterestForm } from "@/map/CohortInterestForm";
 
 import { NextNightDate } from "@/components/public/cohort/NextNightDate";
 import { isCohortInterestEnabled } from "@/incubator/interestAvailability";

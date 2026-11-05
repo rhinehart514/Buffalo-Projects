@@ -14,7 +14,7 @@ import {
   reserveDiscoveryOrgQuery,
   verifyDiscoveryOrgRequest,
   type DiscoveryOrgIdentity,
-} from "@/services/discoveryOrgService";
+} from "@/discovery/discoveryOrgService";
 
 /**
  * Shared HTTP handling for the free public-data MCP servers (Jobs, Events):

@@ -11,7 +11,8 @@ import {
   type ProjectEngagement,
 } from "@/projectEngagements/contracts";
 import type { ProjectWorkProject } from "@/queries/yourWork";
-import { ownerVouchApi, type OwnerVouchLink } from "@/vouches/ownerVouchApi";
+import { ownerVouchApi } from "@/vouches/ownerVouchApi";
+import { type OwnerVouchLink } from "@/vouches/contracts";
 
 const engagementsResponseSchema = z.object({
   engagements: z.array(engagementSchema),

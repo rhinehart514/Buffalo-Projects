@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createProjectService } from "@/services/projectService";
-import { createVouchService } from "@/services/vouchService";
+import { createVouchService } from "@/vouches/vouchService";
 import { createWorkEntryService } from "@/services/workEntryService";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 

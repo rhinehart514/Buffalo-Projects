@@ -3,7 +3,7 @@ import { jsonResponse } from "@/lib/http/response";
 import {
   countCompletedVouchesForBuilder,
   listVouchesForBuilder,
-} from "@/services/vouchService";
+} from "@/vouches/vouchService";
 import { logger } from "@/utils/logger";
 
 /**

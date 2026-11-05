@@ -13,14 +13,14 @@ import {
   isOrganizationGrantActive,
   isPublicOrganization,
 } from "./policy";
-import {
-  ORGANIZATIONS_COLLECTION,
-  organizationFromSnapshot,
-  parseGrantSnapshot,
-} from "./repository";
-import { OrganizationTeamError, requireVerified } from "./team";
+import { organizationFromSnapshot, parseGrantSnapshot } from "./repository";
 
 import type { NetworkSubject } from "@/lib/http/networkAuth";
+import {
+  OrganizationTeamError,
+  requireVerified,
+} from "@/organizations/managementErrors";
+import { ORGANIZATIONS_COLLECTION } from "@/organizations/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export function createOrganizationOfferings(db: Firestore = adminDb) {

@@ -1,7 +1,7 @@
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { selectBuilderIdentity } from "@/lib/http/identity";
 import { jsonResponse, nextResponse } from "@/lib/http/response";
-import { revokeVouchToken } from "@/services/vouchService";
+import { revokeVouchToken } from "@/vouches/vouchService";
 
 interface Params {
   params: Promise<{ id: string }>;

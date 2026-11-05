@@ -35,7 +35,7 @@ vi.mock("@/lib/http/networkAuth", () => ({
   verifyNetworkSubject: mocks.verifyNetworkSubject,
 }));
 
-vi.mock("@/services/networkIdentityDeletion", () => ({
+vi.mock("@/publicData/networkIdentityDeletion", () => ({
   beginNetworkAccountDeletion: mocks.beginNetworkAccountDeletion,
   completeNetworkAccountDeletion: mocks.completeNetworkAccountDeletion,
   getNetworkAccountDeletionIntent: mocks.getNetworkAccountDeletionIntent,

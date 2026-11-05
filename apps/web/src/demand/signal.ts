@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 import {
+  DemandSignatureSchema,
   MAX_TERMS,
   MAX_LOCATIONS,
   MAX_ZERO_RESULT_TEXT,
@@ -8,7 +9,6 @@ import {
   type DemandSurface,
   type SearchDemandSignal,
 } from "./contracts";
-import { TAXONOMY_WORDS } from "./taxonomy";
 
 import {
   SEARCH_EMPLOYMENT_TYPES,
@@ -16,9 +16,8 @@ import {
   SEARCH_WORK_MODES,
   type PublicSearchFilters,
   type PublicSearchMode,
-  type PublicSearchResult,
 } from "@/map/searchContract";
-import type { PublicMapItem, PublicMapLayer } from "@/map/types";
+import type { PublicMapLayer } from "@/map/types";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // SEARCH DEMAND SIGNAL
@@ -40,17 +39,7 @@ export const DEMAND_RETENTION_DAYS = 30;
 const PAY_STEP = 10_000;
 
 export function demandSignature(signal: SearchDemandSignal): DemandSignature {
-  const {
-    day: _day,
-    mode: _mode,
-    layers: _layers,
-    resultCount: _resultCount,
-    visitorBucket: _visitorBucket,
-    surface: _surface,
-    zeroResultText: _zeroResultText,
-    ...signature
-  } = signal;
-  return signature;
+  return DemandSignatureSchema.parse(signal);
 }
 
 const MAX_REDACTED_WORDS = 8;
@@ -135,52 +124,12 @@ function words(value: string | null | undefined): string[] {
     .filter((word) => word.length >= 3);
 }
 
-/**
- * Words the public site already shows: titles, organizations, places, facts,
- * opening titles, and skills, plus the taxonomy's own words. Long free text
- * (summaries, descriptions) is left out.
- */
-export function publicVocabulary(items: readonly PublicMapItem[]): Set<string> {
-  const vocabulary = new Set(TAXONOMY_WORDS.filter((word) => word.length >= 3));
-  for (const item of items) {
-    for (const text of [
-      item.title,
-      item.organization,
-      item.locationLabel,
-      ...item.facts,
-      ...(item.openings ?? []).flatMap((opening) => [
-        opening.title,
-        opening.locationLabel,
-        ...opening.skills,
-      ]),
-    ]) {
-      for (const word of words(text)) {
-        vocabulary.add(word);
-      }
-    }
-  }
-  return vocabulary;
-}
-
 function known<T extends string>(
   values: readonly string[],
   allowed: readonly T[],
 ) {
   return values.filter((value): value is T =>
     (allowed as readonly string[]).includes(value),
-  );
-}
-
-/**
- * Records a search returned, counting each matching opening at an employer
- * (one result can hold dozens) and each event or place once.
- */
-export function countRecords(results: readonly PublicSearchResult[]): number {
-  return results.reduce(
-    (total, result) =>
-      total +
-      (result.kind === "organization" ? result.matchingOpenings || 1 : 1),
-    0,
   );
 }
 
@@ -243,7 +192,6 @@ export function demandSignal(input: {
     .update(`${input.day}|${input.connection}|${demandSignatureKey(signature)}`)
     .digest("hex")
     .slice(0, 4);
-  // Firestore is configured to drop undefined fields, so a hit stores none.
   const zeroResultText =
     input.resultCount === 0
       ? (redactSearchText(input.query, input.vocabulary) ?? undefined)
@@ -256,6 +204,6 @@ export function demandSignal(input: {
     resultCount: input.resultCount,
     visitorBucket,
     surface: input.surface,
-    zeroResultText,
+    ...(zeroResultText === undefined ? {} : { zeroResultText }),
   };
 }

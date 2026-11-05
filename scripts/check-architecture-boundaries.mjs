@@ -70,8 +70,8 @@ const ADR_0007_PRODUCTION_COMPOSITION = new Map([
   [
     "apps/web/app/(map)/jobs/page.tsx",
     {
-      from: "@/queries/buffaloNow",
-      required: ["getBuffaloNowProjection"],
+      from: "@/composition/publicMap",
+      required: ["loadPublishedMapContext"],
       forbidden: ["compileBuffaloSurface("],
     },
   ],
@@ -280,7 +280,7 @@ const CANONICAL_RECORD_ASSERTION_OWNERS = new Map([
       "apps/web/src/projects/repository.ts",
     ]),
   ],
-  ["Vouch", new Set(["apps/web/src/services/vouchService.ts"])],
+  ["Vouch", new Set(["apps/web/src/vouches/vouchService.ts"])],
 ]);
 
 const PROJECT_STORAGE_OWNERS = new Set([
@@ -291,11 +291,11 @@ const PROJECT_STORAGE_OWNERS = new Set([
   "apps/web/src/services/accountDeletionService.ts",
   "apps/web/src/services/projectInviteService.ts",
   "apps/web/src/services/projectService.ts",
-  "apps/web/src/services/vouchService.ts",
+  "apps/web/src/vouches/vouchService.ts",
   "apps/web/src/services/workEntryService.ts",
 ]);
 
-const VOUCH_STORAGE_OWNERS = new Set(["apps/web/src/services/vouchService.ts"]);
+const VOUCH_STORAGE_OWNERS = new Set(["apps/web/src/vouches/vouchService.ts"]);
 
 const MCP_RAW_FETCH_OWNERS = new Set([
   "apps/mcp/src/hosted.ts",

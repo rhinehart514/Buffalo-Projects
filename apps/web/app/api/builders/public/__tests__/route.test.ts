@@ -30,7 +30,7 @@ vi.mock("@/projects/repository", () => ({
 }));
 
 // oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical Vouch boundary.
-vi.mock("@/services/vouchService", () => ({
+vi.mock("@/vouches/vouchService", () => ({
   getVouchesForBuilder: vi.fn().mockResolvedValue([]),
 }));
 
@@ -41,7 +41,7 @@ vi.mock("@/services/workEntryService", () => ({
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { getBuilderProjects } from "@/projects/repository";
 import { listPublicBuilders } from "@/services/domainService";
-import { getVouchesForBuilder } from "@/services/vouchService";
+import { getVouchesForBuilder } from "@/vouches/vouchService";
 import { getWorkEntries } from "@/services/workEntryService";
 import { GET } from "../route";
 

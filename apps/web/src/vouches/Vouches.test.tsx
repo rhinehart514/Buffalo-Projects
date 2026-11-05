@@ -3,13 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { AskForVouch } from "./AskForVouch";
+import { vouchVisibility, type OwnerVouchApi } from "./ownerVouchApi";
 import {
-  vouchVisibility,
   type OwnerVouch,
-  type OwnerVouchApi,
   type OwnerVouchLink,
   type VouchProject,
-} from "./ownerVouchApi";
+} from "@/vouches/contracts";
 import { VouchesPanel } from "./VouchesPanel";
 
 const nowMs = Date.parse("2026-10-07T12:00:00.000Z");

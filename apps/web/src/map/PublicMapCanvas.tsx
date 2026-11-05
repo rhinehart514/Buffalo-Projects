@@ -4,6 +4,8 @@ import * as maplibregl from "maplibre-gl";
 import type { Map as MapLibreMap, MapLayerMouseEvent } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { mapGeometryLocationKey } from "./geometryValues";
+import { itemGeometries } from "./geometryValues";
 import {
   buildPublicMapFeatureCollections,
   publicMapMarkerImageId,
@@ -12,7 +14,6 @@ import {
   buildMapAreaGroups,
   createMarkerImage,
   keepMarkerInsideMapFrame,
-  mapGeometryLocationKey,
   randomMemberId,
   updateAreaMarkerContent,
   type MapAreaGroup,
@@ -31,7 +32,7 @@ import type {
   PublicMapFieldItem,
   PublicMapTemporalFocus,
 } from "./types";
-import { itemGeometries, useMapCanvasSelection } from "./useMapCanvasSelection";
+import { useMapCanvasSelection } from "./useMapCanvasSelection";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 

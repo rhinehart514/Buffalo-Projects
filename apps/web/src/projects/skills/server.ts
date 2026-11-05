@@ -12,7 +12,7 @@ import { createSkillsService } from "./service";
 
 import { getBuilderProjects } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
-import { getVouchesForBuilder } from "@/services/vouchService";
+import { getVouchesForBuilder } from "@/vouches/vouchService";
 import { getWorkEntries } from "@/services/workEntryService";
 import { logger } from "@/utils/logger";
 

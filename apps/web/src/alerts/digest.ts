@@ -5,10 +5,8 @@ import type { SavedEventAlert } from "@/changes/alerts";
 import type { FirstSeenEntries, FirstSeenLedger } from "@/changes/firstSeen";
 import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
 import { renderBuffaloNowMap } from "@/map/data";
-import {
-  rankPublicMapItems,
-  type PublicSearchIntent,
-} from "@/map/publicSearch";
+import { rankPublicMapItems } from "@/map/publicSearch";
+import { type PublicSearchIntent } from "@/map/searchContract";
 import {
   interpretPublicSearchQuery,
   RERANK,

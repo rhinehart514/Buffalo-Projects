@@ -11,7 +11,7 @@ const { revokeVouchToken, verifyApiKey, verifyBuilderSubject } = vi.hoisted(
 
 vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/lib/http/apiKeyAuth", () => ({ verifyApiKey }));
-vi.mock("@/services/vouchService", () => ({ revokeVouchToken }));
+vi.mock("@/vouches/vouchService", () => ({ revokeVouchToken }));
 
 import { DELETE } from "../route";
 

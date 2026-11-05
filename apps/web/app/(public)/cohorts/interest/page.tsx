@@ -2,7 +2,7 @@ import type { CohortGroup } from "@buffalo/schema";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { CohortInterestForm } from "../../_components/CohortInterestForm";
+import { CohortInterestForm } from "@/map/CohortInterestForm";
 
 import styles from "./CohortSignup.module.css";
 

@@ -11,7 +11,7 @@ import {
   issueVouchToken,
   listOwnerVouchTokens,
   type OwnerVouchToken,
-} from "@/services/vouchService";
+} from "@/vouches/vouchService";
 import { getSiteUrl } from "@/utils/env";
 
 const DEFAULT_EXPIRY_DAYS = 30;

@@ -10,7 +10,7 @@ import {
 } from "react";
 
 import { getIdToken } from "@/lib/http/getIdToken";
-import type { ManagedResourceSummary } from "@/services/networkManagementService";
+import type { ManagedResourceSummary } from "@/publicData/networkManagementService";
 import { useAuthStore } from "@/stores/authStore";
 
 export type ManagedResource = ManagedResourceSummary;

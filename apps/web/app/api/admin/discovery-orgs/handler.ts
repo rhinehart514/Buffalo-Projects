@@ -7,7 +7,7 @@ import { jsonResponse } from "@/lib/http/response";
 import {
   createDiscoveryOrg,
   listDiscoveryOrgsForAdmin,
-} from "@/services/discoveryOrgAdminService";
+} from "@/discovery/discoveryOrgAdminService";
 import { logger } from "@/utils/logger";
 
 const createSchema = z

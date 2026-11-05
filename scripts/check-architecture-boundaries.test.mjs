@@ -345,7 +345,7 @@ test("keeps Builder, Project, and Vouch hydration behind canonical record owners
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
     "apps/web/src/domain/builderHydration.ts":
       "export const hydrate = (raw) => raw as Builder;\n",
-    "apps/web/src/services/vouchService.ts":
+    "apps/web/src/vouches/vouchService.ts":
       "export const hydrate = (raw) => raw as Vouch;\n",
     "apps/web/src/services/raw-builder.ts":
       "export const builder = snapshot.data() as unknown as Builder;\n",
@@ -387,7 +387,7 @@ test("keeps Project and Vouch storage behind explicit aggregate owners", async (
       'export const projects = adminDb.collection("builders").doc(uid).collection("projects");\n',
     "apps/web/src/services/projectService.ts":
       "export const save = () => projectCollection(uid).doc(id).set(data);\n",
-    "apps/web/src/services/vouchService.ts":
+    "apps/web/src/vouches/vouchService.ts":
       'export const save = () => adminDb.collection("vouches").doc(id).set(data);\n',
     "apps/web/app/api/admin/vouches/[id]/route.ts":
       'export const PATCH = () => adminDb.collection("vouches").doc(id).update(data);\n',

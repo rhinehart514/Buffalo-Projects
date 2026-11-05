@@ -4,14 +4,16 @@ import { Timestamp } from "firebase-admin/firestore";
 import { createFirestoreFixture } from "../test/firestoreFixture";
 import type { OrganizationRecordV1 } from "./contracts";
 import {
-  createOrganizationRepository,
-  FirestoreOrganizationRepository,
   ORGANIZATION_IDENTITY_RESOLUTIONS_COLLECTION,
   ORGANIZATION_INVITATIONS_SUBCOLLECTION,
   ORGANIZATION_REVISIONS_SUBCOLLECTION,
   ORGANIZATION_SLUG_CLAIMS_COLLECTION,
   ORGANIZATION_SOURCES_SUBCOLLECTION,
   ORGANIZATIONS_COLLECTION,
+} from "@/organizations/storagePaths";
+import {
+  createOrganizationRepository,
+  FirestoreOrganizationRepository,
   organizationDocumentData,
   organizationFromSnapshot,
   type OrganizationRepositoryMutationOptions,

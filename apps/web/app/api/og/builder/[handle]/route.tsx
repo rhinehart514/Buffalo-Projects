@@ -5,7 +5,7 @@ import { CACHE_CONTROL } from "@/lib/http/cache";
 import { OG_THEME } from "@/lib/ogTheme";
 import { getBuilderProjects } from "@/projects/repository";
 import { getBuilderByHandle } from "@/services/domainService";
-import { getVouchesForBuilder } from "@/services/vouchService";
+import { getVouchesForBuilder } from "@/vouches/vouchService";
 import { getSiteUrl } from "@/utils/env";
 
 const baseUrl = getSiteUrl();

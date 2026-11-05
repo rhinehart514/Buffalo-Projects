@@ -9,7 +9,10 @@ import {
   prepareOrganizationEmbedConfiguration,
   type OrganizationEmbedWrite,
 } from "./organizationManagement";
-import { EMBED_CONFIGURATIONS_COLLECTION } from "./repository";
+import {
+  configurationDocumentId,
+  EMBED_CONFIGURATIONS_COLLECTION,
+} from "./repository";
 
 import {
   parseOrganizationGrant,
@@ -19,7 +22,7 @@ import { authorizeOrganizationOperation } from "@/organizations/policy";
 import {
   ORGANIZATIONS_COLLECTION,
   ORGANIZATION_GRANTS_SUBCOLLECTION,
-} from "@/organizations/repository";
+} from "@/organizations/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /** Recheck authority and revisions in the same transaction as distribution changes. */
@@ -32,7 +35,7 @@ export function writeOrganizationEmbedConfiguration(
     .doc(input.organizationId);
   const embedRef = db
     .collection(EMBED_CONFIGURATIONS_COLLECTION)
-    .doc(`organization:${input.organizationId}`);
+    .doc(configurationDocumentId("organization", input.organizationId));
   return db.runTransaction(async (transaction) => {
     const [organizationSnapshot, grantSnapshots, embedSnapshot] =
       await Promise.all([

@@ -1,4 +1,4 @@
-import { isEmployerWording } from "@/queries/jobListingPresentation";
+import { isEmployerWording } from "@/jobs/listingTrust";
 
 const AMOUNT = /\$\s?(\d[\d,]*(?:\.\d+)?)(\s?[kK])?/g;
 

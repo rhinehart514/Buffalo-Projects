@@ -1,14 +1,12 @@
+import { locatePublicPlaces } from "@/publicData/placeResolver";
 import {
   filterPublicMapFieldItems,
   projectPublicMapFieldItem,
 } from "./projections";
 import { describe, expect, it } from "vitest";
 
-import {
-  buildPublicMapItems,
-  locatePublicPlaces,
-  readPublicMapView,
-} from "./publicMap";
+import { buildPublicMapItems } from "./publicMap";
+import { readPublicMapView } from "./view";
 import { buildPublicMapFeatureCollections } from "./mapGeometry";
 import type { PublicMapItem } from "./types";
 

@@ -6,8 +6,9 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { eventTimePresentation } from "./eventPresentation";
-import type { PublicSearchIntent, RankedHit } from "./publicSearch";
+import type { RankedHit } from "./publicSearch";
 import { listingChecks, postingChecks } from "./searchChecks";
+import type { PublicSearchIntent } from "./searchContract";
 import type {
   CriterionCheck,
   OrganizationResult,

@@ -3,7 +3,7 @@ import { mapOrganizationError, unauthorizedResponse } from "../../_shared";
 import { readJsonRecord as readJsonObject } from "@/lib/http/body";
 import { verifyNetworkSubject as authenticateOrganizationSubject } from "@/lib/http/networkAuth";
 import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
-import { OrganizationTeamError } from "@/organizations/team";
+import { OrganizationTeamError } from "@/organizations/managementErrors";
 import { organizationEngagementCommandSchema } from "@/projectEngagements/contracts";
 import {
   executeOrganizationEngagement,

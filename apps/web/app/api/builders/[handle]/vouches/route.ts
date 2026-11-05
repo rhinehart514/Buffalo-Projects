@@ -10,7 +10,7 @@ import {
 } from "@/projects/repository";
 import { isProjectPubliclyVisible } from "@/projects/visibility";
 import { getBuilderByHandle } from "@/services/domainService";
-import { getVouchesForBuilder } from "@/services/vouchService";
+import { getVouchesForBuilder } from "@/vouches/vouchService";
 
 interface Params {
   params: Promise<{ handle: string }>;

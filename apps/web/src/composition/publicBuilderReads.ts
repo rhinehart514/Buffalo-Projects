@@ -41,7 +41,7 @@ import {
   getProjectOwnerCredits,
   type ProjectOwnerCredit,
 } from "@/services/domainService";
-import { getVouchesForBuilder } from "@/services/vouchService";
+import { getVouchesForBuilder } from "@/vouches/vouchService";
 import { getPublicWorkLog, getWorkEntries } from "@/services/workEntryService";
 
 export type PublicReadCacheScope = "public" | "private";

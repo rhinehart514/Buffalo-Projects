@@ -2,7 +2,8 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as networkAuth from "@/lib/http/networkAuth";
-import { OrganizationTeamError } from "@/organizations/team";
+import { OrganizationTeamError } from "@/organizations/managementErrors";
+
 import * as engagements from "@/projectEngagements/service";
 
 const subject = vi

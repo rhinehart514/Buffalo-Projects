@@ -1,9 +1,6 @@
 import {
-  authorizedOrganization,
   capabilitiesForOrganization,
   mapOrganizationError,
-  organizationActionCommandSchema,
-  organizationActor,
   organizationRepository,
   unavailableResponse,
   unauthorizedResponse,
@@ -12,6 +9,11 @@ import {
 import { readJsonRecord as readJsonObject } from "@/lib/http/body";
 import { verifyNetworkSubject as authenticateOrganizationSubject } from "@/lib/http/networkAuth";
 import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
+import { organizationActionCommandSchema } from "@/organizations/commands";
+import {
+  authorizedOrganization,
+  organizationActor,
+} from "@/organizations/management";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

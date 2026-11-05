@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  parseEmbedMessage,
   parsePublicEmbedProjection,
   type EmbedConfigurationV1,
   type EmbedDependencies,
@@ -346,34 +345,6 @@ describe("public contract and optional messaging", () => {
   it("rejects private fields in a projection", () => {
     expect(
       parsePublicEmbedProjection({ ...projection, participantIds: ["secret"] }),
-    ).toBeNull();
-  });
-
-  it("accepts only a bounded resize message from an allowed exact origin", () => {
-    expect(
-      parseEmbedMessage(
-        "https://partner.example",
-        { type: "buffalo:embed:resize", schemaVersion: 1, height: 320 },
-        configuration.allowedOrigins,
-      ),
-    ).toEqual({ type: "buffalo:embed:resize", schemaVersion: 1, height: 320 });
-    expect(
-      parseEmbedMessage(
-        "https://evil.example",
-        { type: "buffalo:embed:resize", schemaVersion: 1, height: 320 },
-        configuration.allowedOrigins,
-      ),
-    ).toBeNull();
-    expect(
-      parseEmbedMessage(
-        "https://partner.example",
-        {
-          type: "buffalo:embed:resize",
-          schemaVersion: 1,
-          height: 999_999,
-        },
-        configuration.allowedOrigins,
-      ),
     ).toBeNull();
   });
 });

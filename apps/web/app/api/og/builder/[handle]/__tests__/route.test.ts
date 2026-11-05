@@ -20,7 +20,7 @@ vi.mock("@/projects/repository", () => ({
   getBuilderProjects: vi.fn(),
 }));
 
-vi.mock("@/services/vouchService", () => ({
+vi.mock("@/vouches/vouchService", () => ({
   getVouchesForBuilder: vi.fn(),
 }));
 
@@ -30,7 +30,7 @@ vi.mock("@/utils/env", () => ({
 
 import { getBuilderProjects } from "@/projects/repository";
 import { getBuilderByHandle } from "@/services/domainService";
-import { getVouchesForBuilder } from "@/services/vouchService";
+import { getVouchesForBuilder } from "@/vouches/vouchService";
 import { GET } from "../route";
 
 const params = {

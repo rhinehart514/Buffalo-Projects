@@ -17,7 +17,7 @@ const {
 
 vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/lib/http/apiKeyAuth", () => ({ verifyApiKey }));
-vi.mock("@/services/vouchService", () => ({
+vi.mock("@/vouches/vouchService", () => ({
   countCompletedVouchesForBuilder,
   listVouchesForBuilder,
 }));

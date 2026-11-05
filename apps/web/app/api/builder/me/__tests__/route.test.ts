@@ -41,7 +41,7 @@ const networkMocks = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/services/networkIdentityDeletion", () => ({
+vi.mock("@/publicData/networkIdentityDeletion", () => ({
   revokeAndLeaveNetworkIdentities:
     networkMocks.mockRevokeAndLeaveNetworkIdentities,
   preflightNetworkIdentityDeletion: networkMocks.preflight,

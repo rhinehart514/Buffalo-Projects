@@ -5,7 +5,7 @@ import {
   organizationGrantFixture,
   organizationRecordFixture,
 } from "@/organizations/testFixtures";
-import { listManagedResources } from "@/services/networkManagementService";
+import { listManagedResources } from "@/publicData/networkManagementService";
 import { spaceRecordFixture } from "@/spaces/testFixtures";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 

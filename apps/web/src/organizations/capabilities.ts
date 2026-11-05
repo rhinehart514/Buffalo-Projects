@@ -11,6 +11,7 @@ import {
   type OrganizationRecordV1,
   type OrganizationSourceConnectionV1,
 } from "./contracts";
+import { organizationById, resolveOrganizationIdentifier } from "./identity";
 import {
   authorizeOrganizationOperation,
   canPublishOrganization,
@@ -370,8 +371,8 @@ async function readPersistedOrganization(
   // Canonical IDs such as requested-{hash} can also match the slug syntax.
   // Keep slug precedence, then try the ID before treating the canonical store as a miss.
   return isLikelySlug(identifier)
-    ? ((await repository.getBySlug(identifier)) ?? repository.get(identifier))
-    : repository.get(identifier);
+    ? resolveOrganizationIdentifier(repository, identifier, "slug")
+    : organizationById(repository, identifier);
 }
 
 function derivedOrganizationProjections(

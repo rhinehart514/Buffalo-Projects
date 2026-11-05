@@ -26,7 +26,7 @@ import {
   NetworkIdentityDeletionOwnershipError,
   preflightNetworkIdentityDeletion,
   revokeAndLeaveNetworkIdentities,
-} from "@/services/networkIdentityDeletion";
+} from "@/publicData/networkIdentityDeletion";
 import { logger } from "@/utils/logger";
 
 export const ACCOUNT_DELETION_CONFIRMATION = "DELETE MY ACCOUNT" as const;

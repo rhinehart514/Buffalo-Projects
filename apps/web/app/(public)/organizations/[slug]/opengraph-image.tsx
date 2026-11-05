@@ -20,7 +20,10 @@ export default async function OrganizationImage({
 }) {
   const { slug } = await params;
   const found = await findPublicOrganization({ idOrSlug: slug }).catch(
-    () => null,
+    (error) => {
+      console.warn("[organizations] image record unavailable", slug, error);
+      return null;
+    },
   );
   const projection = found?.projection ?? null;
   const counts = projection

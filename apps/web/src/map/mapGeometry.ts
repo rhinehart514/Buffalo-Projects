@@ -1,3 +1,4 @@
+import { markerInitials } from "./geometryValues";
 import type {
   PublicMapFieldItem,
   PublicMapItem,
@@ -75,14 +76,6 @@ function pointFeature(
   if (!geometry) {
     return null;
   }
-  const identityWords = (item.kind === "job" ? item.title : item.organization)
-    .replace(/^Hosted by\s+/i, "")
-    .split(/\s+/)
-    .filter(Boolean);
-  const initials = identityWords
-    .slice(0, 2)
-    .map((word) => word[0]?.toLocaleUpperCase() ?? "")
-    .join("");
   return {
     type: "Feature",
     id: featureId,
@@ -105,7 +98,7 @@ function pointFeature(
       markerImage: item.markerImage
         ? publicMapMarkerImageId(item.markerImage.src)
         : "",
-      initials: initials || "•",
+      initials: markerInitials(item),
     },
   };
 }

@@ -8,12 +8,12 @@ import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { getProjectById } from "@/projects/repository";
 import { getBuilder } from "@/services/domainService";
+import { logger } from "@/utils/logger";
 import {
   getVouchByToken,
   getVouchTokenState,
   redeemVouch,
-} from "@/services/vouchService";
-import { logger } from "@/utils/logger";
+} from "@/vouches/vouchService";
 
 interface Params {
   params: Promise<{ token: string }>;

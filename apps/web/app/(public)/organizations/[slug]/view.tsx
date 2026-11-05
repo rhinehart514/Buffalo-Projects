@@ -15,15 +15,14 @@ import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { newRoleIds, organizationRecordEvents } from "@/organizations/activity";
 import { organizationBenchmarks } from "@/organizations/benchmarks";
 import {
-  findPublicOrganization,
-  type FindOrganizationResult,
-} from "@/organizations/capabilities";
-import {
   organizationChanges,
   type OrganizationChanges,
 } from "@/organizations/changes";
+import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import { OrganizationTeamError } from "@/organizations/managementErrors";
 import { publicOrganizationOffering } from "@/organizations/offeringContracts";
 import { createOrganizationOfferings } from "@/organizations/offerings";
+import { loadOrganizationPage } from "@/organizations/pageRead";
 import {
   isIndexableOrganization,
   ORGANIZATION_SITE_URL,
@@ -32,7 +31,6 @@ import {
   organizationTitle,
 } from "@/organizations/search";
 import { organizationDescription } from "@/organizations/summary";
-import { OrganizationTeamError } from "@/organizations/team";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { listOrganizationCredits } from "@/projectEngagements/service";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -42,21 +40,13 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-function organizationResult(
-  result: FindOrganizationResult,
-): NonNullable<FindOrganizationResult["projection"]> | null {
-  return result.found ? result.projection : null;
-}
-
-const loadOrganization = cache(async (slug: string) => {
-  return organizationResult(await findPublicOrganization({ idOrSlug: slug }));
-});
+const loadOrganization = loadOrganizationPage;
 
 const loadOrganizationSpaces = cache(listOrganizationPublicSpaceLinks);
 
 /** The employer job collection that lists this organization's roles. */
 function employerJobsHref(
-  jobs: NonNullable<FindOrganizationResult["projection"]>["jobs"],
+  jobs: OrganizationPublicProjectionV1["jobs"],
 ): string | null {
   const hrefs = new Set(jobs.map((job) => job.href));
   return (

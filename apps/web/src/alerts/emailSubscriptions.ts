@@ -9,7 +9,8 @@ import {
 } from "./contracts";
 import type { Subscriber } from "./store";
 
-import type { PublicSearchIntent, PublicSearchMode } from "@/map/publicSearch";
+import type { PublicSearchMode } from "@/map/publicSearch";
+import type { PublicSearchIntent } from "@/map/searchContract";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // EMAIL-ONLY ALERTS

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import { UnderConstruction } from "../../_components/UnderConstruction";
+import { UnderConstruction } from "@/components/public/UnderConstruction";
 
 import { LakeContours } from "./LakeContours";
 import styles from "./OrganizationRecord.module.css";

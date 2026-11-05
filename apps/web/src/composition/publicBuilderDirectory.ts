@@ -14,7 +14,7 @@ import {
 import { resolveVisibleProjectIds } from "@/projects/visibility";
 import { listPublicBuilders } from "@/services/domainService";
 import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
-import { getVouchesForBuilder } from "@/services/vouchService";
+import { getVouchesForBuilder } from "@/vouches/vouchService";
 import { getWorkEntries } from "@/services/workEntryService";
 
 /** Anonymous-safe summary of one opted-in Builder for directory surfaces. */

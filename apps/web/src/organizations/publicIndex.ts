@@ -1,18 +1,16 @@
+import { type OrganizationRecordV1 } from "./contracts";
 import {
-  ORGANIZATION_CONTRACT_VERSION,
-  type OrganizationRecordV1,
-} from "./contracts";
+  deriveOrganizationsFromEvidence,
+  createOrganizationEvidenceLookup,
+  type OrganizationIdentityEvidence,
+} from "./identityEvidence";
 import type { OrganizationProjectionReaders } from "./projections";
 
 import { getIndexableEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
-import { getPublicJobs } from "@/jobs/read";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
-import {
-  PUBLIC_IDENTITY_REGISTRY,
-  organizationIdentity,
-} from "@/publicData/identity";
-
+import { getPublicJobs } from "@/jobs/read";
+import { organizationIdentity } from "@/publicData/identity";
 /**
  * A read-only bridge for the period before organizationsV2 is populated.
  * These records are derived for one request from already-published Jobs and
@@ -20,37 +18,6 @@ import {
  */
 export interface DerivedOrganizationOptions {
   readonly readers?: Partial<OrganizationProjectionReaders>;
-}
-
-function slugPart(value: string): string {
-  return (
-    value
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLocaleLowerCase()
-      .replace(/&/g, " and ")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 100) || "organization"
-  );
-}
-
-function stableHash(value: string): string {
-  let hash = 2_166_136_261;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 16_777_619);
-  }
-  return (hash >>> 0).toString(36);
-}
-
-export function provisionalOrganizationSlug(
-  displayName: string,
-  identityId: string,
-  collides = false,
-): string {
-  const base = slugPart(displayName);
-  return collides ? `${base}-${stableHash(identityId)}` : base;
 }
 
 function eventOrganization(event: PublishedEvent): {
@@ -77,143 +44,33 @@ function jobOrganization(job: PublishedJob): {
   return { id: organizationIdentity(name).id, name, observedAt: job.checkedAt };
 }
 
-interface Candidate {
-  readonly id: string;
-  names: Set<string>;
-  firstSeenAt: string;
-  lastSeenAt: string;
-}
-
-function isEarlier(left: string, right: string): boolean {
-  return Date.parse(left) < Date.parse(right);
-}
-
-function isLater(left: string, right: string): boolean {
-  return Date.parse(left) > Date.parse(right);
-}
-
-function derivedRecord(
-  candidate: Candidate,
-  slug: string,
-): OrganizationRecordV1 {
-  const names = [...candidate.names].sort((left, right) =>
-    left.localeCompare(right),
-  );
-  const displayName = names[0] ?? "Organization";
-  const reviewed = PUBLIC_IDENTITY_REGISTRY.organizations.has(
-    displayName
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLocaleLowerCase()
-      .replace(/&/g, " and ")
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim(),
-  );
-  return {
-    schemaVersion: ORGANIZATION_CONTRACT_VERSION,
-    id: candidate.id,
-    slug,
-    displayName,
-    aliases: names.filter((name) => name !== displayName),
-    identityState: reviewed ? "reviewed" : "provisional",
-    lifecycle: "active",
-    stewardship: "unclaimed",
-    canonicalWebsite: null,
-    authoredDescription: null,
-    authoredLinks: [],
-    createdAt: candidate.firstSeenAt,
-    updatedAt: candidate.lastSeenAt,
-    revision: 0,
-  };
-}
-
-export function derivePublicOrganizations(
-  options: DerivedOrganizationOptions = {},
-): readonly OrganizationRecordV1[] {
+function identityEvidence(
+  options: DerivedOrganizationOptions,
+): OrganizationIdentityEvidence[] {
   const readers: OrganizationProjectionReaders = {
     listJobs: () => getPublicJobs(),
     listEvents: () => getIndexableEvents(),
     ...options.readers,
   };
-  const candidates = new Map<string, Candidate>();
-  const add = (entry: { id: string; name: string; observedAt: string }) => {
-    const id = entry.id.trim();
-    const name = entry.name.trim();
-    if (!id || !name) {
-      return;
-    }
-    const current = candidates.get(id);
-    if (current) {
-      current.names.add(name);
-      if (isEarlier(entry.observedAt, current.firstSeenAt)) {
-        current.firstSeenAt = entry.observedAt;
-      }
-      if (isLater(entry.observedAt, current.lastSeenAt)) {
-        current.lastSeenAt = entry.observedAt;
-      }
-      return;
-    }
-    candidates.set(id, {
-      id,
-      names: new Set([name]),
-      firstSeenAt: entry.observedAt,
-      lastSeenAt: entry.observedAt,
-    });
-  };
-
-  for (const job of readers.listJobs()) {
-    const entry = jobOrganization(job);
-    if (entry) {
-      add(entry);
-    }
-  }
-  for (const event of readers.listEvents()) {
-    add(eventOrganization(event));
-  }
-
-  const bases = new Map<string, number>();
-  for (const candidate of candidates.values()) {
-    const displayName =
-      [...candidate.names].sort((left, right) =>
-        left.localeCompare(right),
-      )[0] ?? "Organization";
-    const base = slugPart(displayName);
-    bases.set(base, (bases.get(base) ?? 0) + 1);
-  }
-
-  return [...candidates.values()]
-    .map((candidate) => {
-      const displayName =
-        [...candidate.names].sort((left, right) =>
-          left.localeCompare(right),
-        )[0] ?? "Organization";
-      const base = slugPart(displayName);
-      return derivedRecord(
-        candidate,
-        provisionalOrganizationSlug(
-          displayName,
-          candidate.id,
-          (bases.get(base) ?? 0) > 1,
-        ),
-      );
-    })
-    .sort((left, right) => left.displayName.localeCompare(right.displayName));
+  return [
+    ...readers.listJobs().flatMap((job) => {
+      const entry = jobOrganization(job);
+      return entry ? [entry] : [];
+    }),
+    ...readers.listEvents().map(eventOrganization),
+  ];
 }
 
-/** Build one operation-scoped index keyed by organization ID and slug. */
+export function derivePublicOrganizations(
+  options: DerivedOrganizationOptions = {},
+): readonly OrganizationRecordV1[] {
+  return deriveOrganizationsFromEvidence(identityEvidence(options));
+}
+
 export function createDerivedPublicOrganizationLookup(
   options: DerivedOrganizationOptions = {},
-): (idOrSlug: string) => OrganizationRecordV1 | null {
-  const organizations = derivePublicOrganizations(options);
-  const byIdentifier = new Map<string, OrganizationRecordV1>();
-  for (const organization of organizations) {
-    for (const identifier of [organization.id, organization.slug]) {
-      if (!byIdentifier.has(identifier)) {
-        byIdentifier.set(identifier, organization);
-      }
-    }
-  }
-  return (idOrSlug) => byIdentifier.get(idOrSlug.trim()) ?? null;
+) {
+  return createOrganizationEvidenceLookup(identityEvidence(options));
 }
 
 export function findDerivedPublicOrganization(

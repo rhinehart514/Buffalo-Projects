@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { PublicSearchIntent } from "@/map/publicSearch";
+import type { PublicSearchIntent } from "@/map/searchContract";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // SAVED-SEARCH ALERTS

@@ -47,7 +47,7 @@ vi.mock("@/lib/http/apiKeyAuth", () => ({
   verifyApiKey: mockApiKey,
 }));
 
-vi.mock("@/services/vouchService", () => ({
+vi.mock("@/vouches/vouchService", () => ({
   issueVouchToken: mockIssueVouchToken,
   listOwnerVouchTokens: mockListOwnerVouchTokens,
 }));

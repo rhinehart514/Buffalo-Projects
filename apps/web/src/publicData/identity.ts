@@ -71,7 +71,7 @@ export function canonicalIdentityKey(value: string): string {
     .trim();
 }
 
-function stableHash(value: string): string {
+export function stableIdentityHash(value: string): string {
   let hash = 2_166_136_261;
   for (let index = 0; index < value.length; index += 1) {
     hash ^= value.charCodeAt(index);
@@ -83,7 +83,7 @@ function stableHash(value: string): string {
 function stableEntityId(kind: PublicEntityKind, value: string): string {
   const identity = canonicalIdentityKey(value) || value.trim().toLowerCase();
   const readable = identity.replace(/\s+/g, "-").slice(0, 52) || kind;
-  return `${kind}:${readable}-${stableHash(identity)}`;
+  return `${kind}:${readable}-${stableIdentityHash(identity)}`;
 }
 
 function indexedRegistry<T extends { key: string }>(
@@ -275,4 +275,11 @@ export function sourceIdentity(
     ownerName: reviewedOwner?.name ?? owner,
     canonicalUrl,
   };
+}
+
+export function isReviewedOrganizationIdentity(
+  name: string,
+  registry: PublicIdentityRegistry = PUBLIC_IDENTITY_REGISTRY,
+): boolean {
+  return registry.organizations.has(canonicalIdentityKey(name));
 }

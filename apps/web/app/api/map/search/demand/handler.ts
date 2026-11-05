@@ -1,3 +1,5 @@
+import { filterPublicMapFieldItems, projectPublicMapFieldItem } from "@/map/projections";
+import { observePublicMapSearch } from "@/map/searchObservation";
 import { z } from "zod";
 
 import { recordSearchDemand, type RecordSearchDemand } from "@/demand/record";
@@ -71,7 +73,9 @@ export function createSearchDemandBeaconHandler({
       // A filter search never spends Jev.
       LOCAL_ONLY_JEV,
     );
-    record(request, { response, items, surface: "filter" });
+    const observation = observePublicMapSearch(response, items, "filter");
+    const visible = filterPublicMapFieldItems(items.map(projectPublicMapFieldItem), parsed.data);
+    record(request, { ...observation, resultCount: visible.reduce((total, item) => total + item.recordCount, 0) });
     return done;
   };
 }

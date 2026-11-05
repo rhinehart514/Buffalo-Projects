@@ -2,7 +2,7 @@ import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { jsonResponse } from "@/lib/http/response";
 import { getBuilder } from "@/services/domainService";
-import { listVouchesForModeration } from "@/services/vouchService";
+import { listVouchesForModeration } from "@/vouches/vouchService";
 import { logger } from "@/utils/logger";
 
 const PAGE_SIZE = 50;

@@ -329,3 +329,24 @@ export const PublicSearchResponseSchema = z.object({
   ),
 });
 export type PublicSearchResponse = z.infer<typeof PublicSearchResponseSchema>;
+
+export const PublicSearchIntentSchema = z.object({
+  query: z.string(),
+  semanticQuery: z.string(),
+  goal: z.enum(SEARCH_GOALS),
+  requestedLayers: z.array(PublicMapLayerSchema),
+  summary: z.string(),
+  terms: z.array(z.string()),
+  roleTerms: z.array(z.string()),
+  locations: z.array(z.string()),
+  sectors: z.array(z.string()),
+  workModes: z.array(z.string()),
+  employmentTypes: z.array(z.string()),
+  excludedTerms: z.array(z.string()),
+  minimumAnnualPay: z.number().nullable(),
+  entryLevel: z.boolean(),
+  noDegree: z.boolean(),
+  beginnerFriendly: z.boolean(),
+  criteria: z.array(PublicSearchCriterionSchema),
+});
+export type PublicSearchIntent = z.infer<typeof PublicSearchIntentSchema>;

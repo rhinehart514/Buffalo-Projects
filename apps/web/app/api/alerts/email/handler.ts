@@ -9,7 +9,8 @@ import {
 import { readTextWithinLimit } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { jsonResponse } from "@/lib/http/response";
-import type { PublicSearchIntent, PublicSearchMode } from "@/map/publicSearch";
+import type { PublicSearchMode } from "@/map/publicSearch";
+import type { PublicSearchIntent } from "@/map/searchContract";
 import { oneClickUnsubscribeHeaders, type Mailer } from "@/services/mailer";
 import { logger } from "@/utils/logger";
 

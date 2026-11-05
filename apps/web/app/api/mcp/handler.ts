@@ -21,11 +21,11 @@ import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 import {
   createDiscoveryMcpServer,
   discoveryMcpTools,
-} from "@/services/discoveryMcpService";
+} from "@/discovery/discoveryMcpService";
 import {
   reserveDiscoveryOrgQuery,
   verifyDiscoveryOrgRequest,
-} from "@/services/discoveryOrgService";
+} from "@/discovery/discoveryOrgService";
 
 // Request-scoped reads and writes only. `force-dynamic` keeps Next's
 // `private, no-store` response header on every reply, which is what stops a CDN

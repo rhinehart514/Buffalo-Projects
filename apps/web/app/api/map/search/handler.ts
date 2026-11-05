@@ -1,3 +1,4 @@
+import { observePublicMapSearch } from "@/map/searchObservation";
 import { recordSearchDemand, type RecordSearchDemand } from "@/demand/record";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
@@ -58,7 +59,7 @@ export function createPublicMapSearchHandler({
     }
     const items = await getItems();
     const response = await searchPublicMap(parsed.data, items, jev(request));
-    record(request, { response, items, surface: "ask" });
+    record(request, observePublicMapSearch(response, items, "ask"));
     const headers = new Headers({
       "Cache-Control": CACHE_CONTROL.privateNoStore,
       "X-Content-Type-Options": "nosniff",

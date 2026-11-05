@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache } from "react";
 
 import { ClaimOrganizationScreen } from "./ClaimOrganizationScreen";
 
 import { PageHeader, PageShell } from "@/components/ui/Surface";
-import {
-  findPublicOrganization,
-  type FindOrganizationResult,
-} from "@/organizations/capabilities";
+import { loadOrganizationPage } from "@/organizations/pageRead";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -18,13 +14,8 @@ interface Props {
   readonly params: Promise<{ slug: string }>;
 }
 
-function organizationResult(result: FindOrganizationResult) {
-  return result.found ? result.projection.organization : null;
-}
-
-const loadOrganization = cache(async (slug: string) =>
-  organizationResult(await findPublicOrganization({ idOrSlug: slug })),
-);
+const loadOrganization = async (slug: string) =>
+  (await loadOrganizationPage(slug))?.organization ?? null;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

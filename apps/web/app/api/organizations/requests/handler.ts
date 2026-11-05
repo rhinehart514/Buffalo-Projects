@@ -1,5 +1,3 @@
-import { createHash } from "node:crypto";
-
 import { z } from "zod";
 
 import { readTextWithinLimit } from "@/lib/http/body";
@@ -13,6 +11,10 @@ import {
 } from "@/organizations/claimRequests";
 import { parseOrganizationRecord } from "@/organizations/contracts";
 import { createOrganizationRepository } from "@/organizations/repository";
+import {
+  requestedOrganizationKey,
+  requestedOrganizationIdentity,
+} from "@/organizations/requestIdentity";
 
 const inputSchema = z
   .object({
@@ -34,14 +36,6 @@ const inputSchema = z
   })
   .strict();
 
-const normalize = (value: string) =>
-  value
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
 function defaults() {
   return {
     authenticate: verifyNetworkSubject,
@@ -96,13 +90,13 @@ export function createOrganizationRequestHandler(
           400,
         );
       }
-      const key = normalize(input.name);
+      const key = requestedOrganizationKey(input.name);
       if (!key) {
         return json({ error: "Enter a searchable organization name." }, 400);
       }
       const match = (await deps.listPublic()).find((p) =>
         [p.organization.displayName, ...p.organization.aliases].some(
-          (name) => normalize(name) === key,
+          (name) => requestedOrganizationKey(name) === key,
         ),
       );
       if (match) {
@@ -115,8 +109,7 @@ export function createOrganizationRequestHandler(
           409,
         );
       }
-      const slug = key.replaceAll(" ", "-").slice(0, 100);
-      const id = `requested-${createHash("sha256").update(key).digest("hex").slice(0, 24)}`;
+      const { id, slug } = requestedOrganizationIdentity(input.name);
       const prior = await deps.store.getForSubject(id, subject.uid);
       if (prior) {
         if (prior.status === "pending") {

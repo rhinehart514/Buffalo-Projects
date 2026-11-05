@@ -755,3 +755,5 @@ export function extractDocument(doc: SourceDocument): Extraction {
   }
   return result;
 }
+
+export const EXTRACTOR_REVISION = "2026-11-04.2";

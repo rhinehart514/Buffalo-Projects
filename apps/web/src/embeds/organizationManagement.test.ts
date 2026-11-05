@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { EmbedConfigurationV1 } from "./contracts";
+import { organizationEmbedCommandSchema } from "@/embeds/organizationManagementContract";
 import {
   createOrganizationEmbedHandlers,
-  organizationEmbedCommandSchema,
   OrganizationEmbedConflict,
   OrganizationEmbedUnavailable,
   prepareOrganizationEmbedConfiguration,

@@ -1,6 +1,6 @@
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { httpResponse, redirectResponse } from "@/lib/http/response";
-import { OrganizationTeamError } from "@/organizations/team";
+import { OrganizationTeamError } from "@/organizations/managementErrors";
 
 interface OfferingGoDependencies {
   /** Null when allowed; otherwise the limiter's refusal. */

@@ -18,7 +18,8 @@ import {
 } from "./emailSubscriptions";
 import type { Subscriber } from "./store";
 
-import type { PublicSearchIntent, PublicSearchMode } from "@/map/publicSearch";
+import type { PublicSearchMode } from "@/map/publicSearch";
+import type { PublicSearchIntent } from "@/map/searchContract";
 import { logger } from "@/utils/logger";
 
 /** Email-only alert subscriptions; every write applies a pure transition. */

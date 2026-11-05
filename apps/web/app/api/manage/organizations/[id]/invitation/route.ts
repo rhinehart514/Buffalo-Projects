@@ -5,10 +5,8 @@ import { unauthorizedResponse, mapOrganizationError } from "../../_shared";
 import { readJsonRecord as readJsonObject } from "@/lib/http/body";
 import { verifyNetworkSubject as authenticateOrganizationSubject } from "@/lib/http/networkAuth";
 import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
-import {
-  createOrganizationTeam,
-  OrganizationTeamError,
-} from "@/organizations/team";
+import { OrganizationTeamError } from "@/organizations/managementErrors";
+import { createOrganizationTeam } from "@/organizations/team";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 const schema = z

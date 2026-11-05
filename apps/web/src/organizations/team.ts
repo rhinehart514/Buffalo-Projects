@@ -1,5 +1,6 @@
 import "server-only";
 
+
 import {
   createHash,
   randomBytes,
@@ -14,10 +15,12 @@ import {
   parseOrganizationGrant,
   parseOrganizationInvitation,
 } from "./contracts";
+import { invalidateOrganizationPublicReads } from "./invalidation";
 import {
   sendOrganizationInvitationEmail,
   type InvitationEmailDelivery,
 } from "./invitationEmail";
+import { OrganizationTeamError, requireVerified } from "./managementErrors";
 import {
   authorizeOrganizationOperation,
   isOrganizationGrantActive,
@@ -26,11 +29,11 @@ import {
   organizationFromSnapshot,
   parseGrantSnapshot,
   parseInvitationSnapshot,
-  ORGANIZATIONS_COLLECTION,
 } from "./repository";
 
 import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { checkRateLimit } from "@/lib/http/rateLimit";
+import { ORGANIZATIONS_COLLECTION } from "@/organizations/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const roleSchema = z.enum(["owner", "steward", "viewer"]);
@@ -89,14 +92,6 @@ export const teamCommandSchema = z.discriminatedUnion("action", [
     })
     .strict(),
 ]);
-export class OrganizationTeamError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-  }
-}
 export function redactOrganizationInvitation(
   invitation: ReturnType<typeof parseOrganizationInvitation>,
 ) {
@@ -116,15 +111,6 @@ function matchesToken(token: string, hash: string) {
   const b = Buffer.from(hash);
   return a.length === b.length && timingSafeEqual(a, b);
 }
-export function requireVerified(subject: NetworkSubject) {
-  if (!subject.emailVerified || !subject.email) {
-    throw new OrganizationTeamError(
-      "Verify your email before managing organization access.",
-      403,
-    );
-  }
-}
-
 /** Membership changes and authorization share a transaction, including the last-owner check. */
 export function createOrganizationTeam(db: Firestore = adminDb) {
   function orgRef(id: string) {
@@ -384,6 +370,7 @@ export function createOrganizationTeam(db: Firestore = adminDb) {
           : {}),
       };
     });
+    invalidateOrganizationPublicReads();
     const { organizationName, ...result } = committed;
     // Firestore may retry the callback. Send exactly once, after the commit.
     if (result.invitation && result.token) {
@@ -413,7 +400,7 @@ export function createOrganizationTeam(db: Firestore = adminDb) {
       throw new OrganizationTeamError("Invitation unavailable.", 404);
     }
     const ref = orgRef(organizationId);
-    return db.runTransaction(async (tx) => {
+    const result = await db.runTransaction(async (tx) => {
       const organization = organizationFromSnapshot(await tx.get(ref));
       const invitationRef = ref.collection("invitations").doc(invitationId);
       const snapshot = await tx.get(invitationRef);
@@ -548,6 +535,8 @@ export function createOrganizationTeam(db: Firestore = adminDb) {
         accepted: true,
       };
     });
+    invalidateOrganizationPublicReads();
+    return result;
   }
   return { read, mutate, invitation };
 }

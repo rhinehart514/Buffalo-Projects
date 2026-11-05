@@ -1,0 +1,9 @@
+export const ORGANIZATIONS_COLLECTION = "organizationsV2" as const;
+export const ORGANIZATION_IDENTITY_RESOLUTIONS_COLLECTION =
+  "identityResolutionsV1" as const;
+export const ORGANIZATION_GRANTS_SUBCOLLECTION = "grants" as const;
+export const ORGANIZATION_INVITATIONS_SUBCOLLECTION = "invitations" as const;
+export const ORGANIZATION_SOURCES_SUBCOLLECTION = "sources" as const;
+export const ORGANIZATION_REVISIONS_SUBCOLLECTION = "revisions" as const;
+export const ORGANIZATION_SLUG_CLAIMS_COLLECTION =
+  "organizationSlugClaims" as const;

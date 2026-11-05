@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { adminAuth } from "@/services/firebaseAdmin";
-import * as vouchService from "@/services/vouchService";
+import * as vouchService from "@/vouches/vouchService";
 
 import { PATCH } from "./route";
 

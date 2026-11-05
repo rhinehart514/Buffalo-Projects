@@ -161,7 +161,12 @@ export function createOrganizationClaimHandler(
     let result: FindOrganizationResult;
     try {
       result = await resolved.findOrganization({ idOrSlug: identifier });
-    } catch {
+    } catch (error) {
+      console.warn(
+        "[organizations] claim record unavailable",
+        identifier,
+        error,
+      );
       return privateJson({ error: "Organization is unavailable" }, 404);
     }
     if (!result.found || !result.projection) {
@@ -255,7 +260,12 @@ export function createOrganizationClaimStatusHandler(
     let result: FindOrganizationResult;
     try {
       result = await resolved.findOrganization({ idOrSlug: identifier });
-    } catch {
+    } catch (error) {
+      console.warn(
+        "[organizations] claim record unavailable",
+        identifier,
+        error,
+      );
       return privateJson({ error: "Organization is unavailable" }, 404);
     }
     if (!result.found || !result.projection) {

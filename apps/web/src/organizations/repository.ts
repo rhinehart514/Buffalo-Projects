@@ -1,5 +1,6 @@
 import "server-only";
 
+
 import type {
   CollectionReference,
   DocumentData,
@@ -29,18 +30,17 @@ import {
   type OrganizationSourceConnectionV1,
 } from "./contracts";
 import { validateOrganizationPolicy } from "./policy";
+import {
+  ORGANIZATIONS_COLLECTION,
+  ORGANIZATION_IDENTITY_RESOLUTIONS_COLLECTION,
+  ORGANIZATION_GRANTS_SUBCOLLECTION,
+  ORGANIZATION_INVITATIONS_SUBCOLLECTION,
+  ORGANIZATION_SOURCES_SUBCOLLECTION,
+  ORGANIZATION_REVISIONS_SUBCOLLECTION,
+  ORGANIZATION_SLUG_CLAIMS_COLLECTION,
+} from "./storagePaths";
 
 import { adminDb } from "@/services/firebaseAdmin";
-
-export const ORGANIZATIONS_COLLECTION = "organizationsV2" as const;
-export const ORGANIZATION_IDENTITY_RESOLUTIONS_COLLECTION =
-  "identityResolutionsV1" as const;
-export const ORGANIZATION_GRANTS_SUBCOLLECTION = "grants" as const;
-export const ORGANIZATION_INVITATIONS_SUBCOLLECTION = "invitations" as const;
-export const ORGANIZATION_SOURCES_SUBCOLLECTION = "sources" as const;
-export const ORGANIZATION_REVISIONS_SUBCOLLECTION = "revisions" as const;
-export const ORGANIZATION_SLUG_CLAIMS_COLLECTION =
-  "organizationSlugClaims" as const;
 
 export type OrganizationRepositoryErrorCode =
   | "not_found"

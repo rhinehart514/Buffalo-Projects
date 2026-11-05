@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { stableHash } from "./graph";
 import type { Extraction, SourceDocument } from "./integrations";
 
 // Integration agents submit data-only selectors. No downloaded code, eval, shell or arbitrary headers.
@@ -85,4 +86,14 @@ export function applyRecipe(
     links: [],
     complete: false,
   };
+}
+
+export function recipeStorageId(
+  recipe: Pick<IntegrationRecipe, "id" | "sourceUrl" | "version">,
+): string {
+  return stableHash({
+    id: recipe.id,
+    source: recipe.sourceUrl,
+    version: recipe.version,
+  });
 }

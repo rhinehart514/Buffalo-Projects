@@ -3,7 +3,7 @@ import type { NextResponse } from "next/server";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { verifyNetworkSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
-import { listManagedResources } from "@/services/networkManagementService";
+import { listManagedResources } from "@/publicData/networkManagementService";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

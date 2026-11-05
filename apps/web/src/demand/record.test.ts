@@ -1,3 +1,4 @@
+import { observePublicMapSearch } from "@/map/searchObservation";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { createDemandRecorder } from "./record";
@@ -36,7 +37,7 @@ const response: PublicSearchResponse = {
   ],
   relaxations: [],
 };
-const search = { response, items: [], surface: "ask" as const };
+const search = observePublicMapSearch(response, [], "ask");
 const request = (headers: HeadersInit = { "user-agent": FIREFOX }) =>
   new Request("http://localhost/api/map/search", { method: "POST", headers });
 
@@ -86,11 +87,14 @@ it("writes the typed signal after the response, without the raw query", async ()
 });
 
 it("records a miss's redacted words, marked with where the search came from", async () => {
-  recorder()(request(), {
-    response: { ...response, query: "Welding near 14201", results: [] },
-    items: [],
-    surface: "filter",
-  });
+  recorder()(
+    request(),
+    observePublicMapSearch(
+      { ...response, query: "Welding near 14201", results: [] },
+      [],
+      "filter",
+    ),
+  );
   await tasks[0]?.();
   expect(signals[0]).toMatchObject({
     resultCount: 0,

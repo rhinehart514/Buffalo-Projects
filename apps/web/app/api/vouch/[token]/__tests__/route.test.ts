@@ -33,7 +33,7 @@ vi.mock("@/services/domainService", () => ({
   getBuilder: mockGetBuilder,
 }));
 
-vi.mock("@/services/vouchService", () => ({
+vi.mock("@/vouches/vouchService", () => ({
   getVouchByToken: mockGetVouchByToken,
   getVouchTokenState: mockGetVouchTokenState,
   isCanonicalVouchTokenPair: mockIsCanonicalVouchTokenPair,

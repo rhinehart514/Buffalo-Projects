@@ -1,5 +1,6 @@
 import "server-only";
 
+
 import { createHash } from "node:crypto";
 
 import type { DocumentSnapshot, Firestore } from "firebase-admin/firestore";
@@ -14,39 +15,28 @@ import {
   type OrganizationRecordV1,
   type OrganizationRevisionV1,
 } from "./contracts";
+import { invalidateOrganizationPublicReads } from "./invalidation";
 import { isOrganizationGrantActive } from "./policy";
+import {
+  organizationDocumentData,
+  organizationFromSnapshot,
+} from "./repository";
+import { credentialFreeHttpUrlSchema } from "./urls";
+
 import {
   ORGANIZATIONS_COLLECTION,
   ORGANIZATION_GRANTS_SUBCOLLECTION,
   ORGANIZATION_REVISIONS_SUBCOLLECTION,
   ORGANIZATION_SLUG_CLAIMS_COLLECTION,
-  organizationDocumentData,
-  organizationFromSnapshot,
-} from "./repository";
-
-import { invalidatePublicReadModel } from "@/lib/publicReadCache";
+} from "@/organizations/storagePaths";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /** Claims change public stewardship; refresh the public read model on commit. */
 async function afterOrganizationWrite<T>(write: Promise<T>): Promise<T> {
   const result = await write;
-  invalidatePublicReadModel("organizations");
+  invalidateOrganizationPublicReads();
   return result;
 }
-
-const httpUrlSchema = z
-  .string()
-  .trim()
-  .url()
-  .refine((value) => /^https?:\/\//iu.test(value), "URL must use HTTP or HTTPS")
-  .refine((value) => {
-    try {
-      const parsed = new URL(value);
-      return !parsed.username && !parsed.password;
-    } catch {
-      return false;
-    }
-  }, "URL credentials are not allowed");
 
 const timestampSchema = z
   .string()
@@ -62,7 +52,7 @@ export const organizationClaimRequestInputSchema = z
     schemaVersion: z.literal(1),
     expectedRevision: z.number().int().nonnegative(),
     reason: z.string().trim().min(1).max(2_000),
-    evidenceUrls: z.array(httpUrlSchema).max(10).default([]),
+    evidenceUrls: z.array(credentialFreeHttpUrlSchema).max(10).default([]),
   })
   .strict();
 
@@ -99,7 +89,7 @@ export const organizationClaimRequestSchema = z
     claimantEmail: z.string().email().nullable(),
     claimantEmailVerified: z.literal(true),
     reason: z.string().trim().min(1).max(2_000),
-    evidenceUrls: z.array(httpUrlSchema).max(10),
+    evidenceUrls: z.array(credentialFreeHttpUrlSchema).max(10),
     status: claimRequestStatusSchema,
     createdAt: timestampSchema,
     updatedAt: timestampSchema,

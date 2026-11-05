@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
+import { loadPublishedMapContext } from "@/composition/publicMap";
 import { seasonalEvents } from "@/events/holidayPages";
 import { HOLIDAYS_PATH } from "@/events/holidays";
 import { currentEventRecords } from "@/events/liveRecords";
@@ -123,7 +123,8 @@ function eventBrowseLinks() {
 
 export default async function EventsMapPage() {
   await syncLiveEvents();
-  const questions = eventsQuestions(getBuffaloNowProjection());
+  const context = await loadPublishedMapContext();
+  const questions = eventsQuestions(context.sourceProjection);
   return (
     <>
       <script
@@ -133,7 +134,7 @@ export default async function EventsMapPage() {
         }}
       />
       <PublicMapPage
-        field={await getPublicMapFieldProjectionWithPublishedSpaces()}
+        field={context.field()}
         browseLabel="Browse Buffalo events by topic"
         browseLinks={eventBrowseLinks()}
         questions={questions}

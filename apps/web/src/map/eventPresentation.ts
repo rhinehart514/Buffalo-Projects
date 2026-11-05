@@ -1,8 +1,9 @@
 import type { PublicMapFieldItem, PublicMapItem } from "./types";
 
+import { BUFFALO_TIME_ZONE } from "@/time/buffaloDate";
+
 type PublicMapTemporalItem = PublicMapFieldItem | PublicMapItem;
 
-const BUFFALO_TIME_ZONE = "America/New_York";
 const BUFFALO_CLOCK_FORMATTER = new Intl.DateTimeFormat("en-US", {
   timeZone: BUFFALO_TIME_ZONE,
   year: "numeric",

@@ -13,8 +13,8 @@ import { isPublicOrganization, validateOrganizationPolicy } from "./policy";
 import { eventPath, getIndexableEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { jobPath, locationName } from "@/jobs/publicIndex";
-import { getPublicJobs } from "@/jobs/read";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import { getPublicJobs } from "@/jobs/read";
 import { organizationIdentity } from "@/publicData/identity";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -30,7 +30,6 @@ export interface OrganizationProjectionOptions {
   readonly resolutions?: readonly OrganizationIdentityResolutionV1[];
   readonly connectedSources?: readonly OrganizationSourceConnectionV1[];
   readonly generatedAt?: string;
-  readonly correctionHref?: string;
 }
 
 export type OrganizationProjectionFailureReason =
@@ -237,8 +236,7 @@ function organizationProjection(
     ),
   );
   const generatedAt = options.generatedAt ?? new Date().toISOString();
-  const correctionHref =
-    options.correctionHref ?? `/organizations/${organization.slug}/corrections`;
+  const correctionHref = `/organizations/${organization.slug}/corrections`;
 
   return Object.freeze({
     schemaVersion: ORGANIZATION_CONTRACT_VERSION,

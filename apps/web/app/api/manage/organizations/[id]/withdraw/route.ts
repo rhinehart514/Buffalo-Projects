@@ -1,12 +1,8 @@
 import {
   organizationVerifiedEmailResponse,
-  authorizedOrganization,
   capabilitiesForOrganization,
-  invalidateOrganizationProjection,
   mapOrganizationError,
-  organizationActor,
   organizationRepository,
-  organizationLifecycleCommandSchema,
   unavailableResponse,
   unauthorizedResponse,
 } from "../../_shared";
@@ -14,6 +10,12 @@ import {
 import { readJsonRecord as readJsonObject } from "@/lib/http/body";
 import { verifyNetworkSubject as authenticateOrganizationSubject } from "@/lib/http/networkAuth";
 import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
+import { organizationLifecycleCommandSchema } from "@/organizations/commands";
+import { invalidateOrganizationProjection } from "@/organizations/invalidation";
+import {
+  authorizedOrganization,
+  organizationActor,
+} from "@/organizations/management";
 import type { OrganizationRepositoryMutationOptions } from "@/organizations/repository";
 
 export const dynamic = "force-dynamic";

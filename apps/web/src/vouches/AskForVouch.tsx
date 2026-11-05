@@ -3,21 +3,20 @@
 import { Link } from "next-view-transitions";
 import { useId, useState } from "react";
 
-import {
-  DEFAULT_VOUCH_EXPIRY_DAYS,
-  ownerVouchApi,
-  VOUCH_EXPIRY_CHOICES,
-  VOUCH_NOTE_MAX,
-  vouchLinkUrl,
-  type CreatedVouchLink,
-  type OwnerVouchApi,
-} from "./ownerVouchApi";
+import { ownerVouchApi, type OwnerVouchApi } from "./ownerVouchApi";
 import styles from "./Vouches.module.css";
 import { VouchLinkShare } from "./VouchLinkShare";
 
 import { Button } from "@/components/ui/Button";
 import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
+import {
+  DEFAULT_VOUCH_EXPIRY_DAYS,
+  VOUCH_EXPIRY_CHOICES,
+  VOUCH_NOTE_MAX,
+  type CreatedVouchLink,
+} from "@/vouches/contracts";
+import { vouchLinkUrl } from "@/vouches/tokenProjection";
 
 type Step =
   | { kind: "idle" }
