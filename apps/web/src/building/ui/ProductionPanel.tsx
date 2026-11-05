@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 
-import { calendarDay, weekStart } from "@/time/buffaloDate";
 import type { WorkspaceProject } from "../workspaceContracts";
 
 import type { BuildWorkspaceController } from "./client";
@@ -16,6 +15,7 @@ import {
 
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { calendarDay, weekStart } from "@/time/buffaloDate";
 
 export function ProductionPanel({
   controller,
