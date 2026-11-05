@@ -1,6 +1,9 @@
 import "server-only";
 
-import type { PresenceView, ProjectModel } from "./contracts";
+import type { PresenceView, ProjectModel } from "@buffalo/schema";
+import type { AgentTask } from "@buffalo/schema";
+import type { ProjectReference } from "@buffalo/schema";
+
 import { renderBrief, type BriefTask } from "./core";
 import {
   builderNames,
@@ -9,9 +12,7 @@ import {
   type ProjectContext,
 } from "./service";
 
-import type { AgentTask } from "@/agentDelegation/contracts";
 import { delegation } from "@/agentDelegation/service";
-import type { ProjectReference } from "@/building/contracts";
 
 export interface ProjectBrief {
   readonly text: string;

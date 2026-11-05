@@ -1,5 +1,6 @@
 "use client";
 
+import type { AgentTask } from "@buffalo/schema";
 import { useId, useState } from "react";
 
 import type {
@@ -10,7 +11,6 @@ import type {
 import { age, firstName, taskStatusLabel } from "./format";
 import styles from "./ProjectGoals.module.css";
 
-import type { AgentTask } from "@/agentDelegation/contracts";
 import { Button } from "@/components/ui/Button";
 import { RadioChoiceCard, RadioChoiceGroup } from "@/components/ui/ChoiceCard";
 import { Textarea } from "@/components/ui/Textarea";

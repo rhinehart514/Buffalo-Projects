@@ -1,3 +1,5 @@
+import type { JobPay } from "@buffalo/schema";
+
 import {
   parseLocalEventTiming,
   type LocalEventTiming,
@@ -34,7 +36,6 @@ import {
   publicLocationName,
 } from "@/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import type { JobPay } from "@/jobs/schema";
 import {
   employerPostedPayRange,
   employerStatedPay,

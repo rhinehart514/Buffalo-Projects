@@ -1,9 +1,8 @@
+import type { JobPay } from "@buffalo/schema";
 /**
  * Client-safe pieces of job trust signals: the "Always hiring" cutoff,
  * pay wording, and source wording. Server-only evidence lives in `trust.ts`.
  */
-
-import type { JobPay } from "./schema";
 
 /** A posting older than this sits under "Always hiring", not the fresh list. */
 const ALWAYS_HIRING_AFTER_DAYS = 180;

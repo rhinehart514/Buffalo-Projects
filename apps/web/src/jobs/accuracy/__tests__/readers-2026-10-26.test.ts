@@ -1,3 +1,4 @@
+import { type JobPay } from "@buffalo/schema";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +16,7 @@ import { describe, expect, it } from "vitest";
  */
 
 import type { CollectorFetcher, CollectorFetchOptions } from "../../collectors";
-import type { JobPay, NormalizedLocation } from "../../schema";
+import type { NormalizedLocation } from "../../schema";
 import { classifyJob, type ShownJob } from "../classify";
 import {
   readSource,

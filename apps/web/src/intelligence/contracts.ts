@@ -1,10 +1,9 @@
-import { z } from "zod";
-
 import {
   calendarDaySchema,
   publicUrlSchema,
   recordIdSchema,
-} from "@/building/contracts";
+} from "@buffalo/schema";
+import { z } from "zod";
 
 export const INTELLIGENCE_VERSION = "1.0.0";
 export const POLICY_VERSION = "discovery-1";

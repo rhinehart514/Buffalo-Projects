@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
+import type { ProjectReference } from "@buffalo/schema";
 import type {
   DocumentData,
   DocumentSnapshot,
@@ -30,9 +31,7 @@ import {
   type ProposalFacts,
 } from "./core";
 
-import type { ProjectReference } from "@/building/contracts";
 import { requireProjectAccess } from "@/building/store";
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import {
   builderPrivacySchema,
   resolveBuilderPrivacy,
@@ -40,6 +39,11 @@ import {
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import type { NetworkSubject } from "@/lib/http/networkAuth";
+import {
+  BuildConflict,
+  BuildForbidden,
+  BuildInvalid,
+} from "@/lib/operationErrors";
 import type { OrganizationRecordV1 } from "@/organizations/contracts";
 import { offeringSchema } from "@/organizations/offeringContracts";
 import {

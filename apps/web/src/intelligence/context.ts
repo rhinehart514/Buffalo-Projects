@@ -1,3 +1,4 @@
+import { recordIdSchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import {
@@ -6,8 +7,6 @@ import {
   type PublicCorpusReader,
 } from "./contracts";
 import { eligible } from "./retrieval";
-
-import { recordIdSchema } from "@/building/contracts";
 
 export const contextInputSchema = z
   .object({

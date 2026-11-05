@@ -1,3 +1,4 @@
+import type { JobPay } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
 import { getBuffaloNowProjection } from "./buffaloNow";
@@ -12,7 +13,7 @@ import {
 } from "./jobRoles";
 
 import { MIN_INDEXABLE_ROLE_JOBS, singularRoleName } from "@/jobs/roles";
-import type { JobPay } from "@/jobs/schema";
+
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
 const SNAPSHOT_READ_AT = new Date(

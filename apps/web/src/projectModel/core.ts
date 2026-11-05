@@ -10,7 +10,7 @@ import {
   type PresenceView,
   type ProjectGoal,
   type ProjectModel,
-} from "./contracts";
+} from "@buffalo/schema";
 
 export class ModelRuleBroken extends Error {}
 

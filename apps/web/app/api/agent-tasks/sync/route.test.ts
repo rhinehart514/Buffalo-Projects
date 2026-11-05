@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { agentTaskSchema } from "@/agentDelegation/contracts";
+import { agentTaskSchema } from "@buffalo/schema";
 import * as delegation from "@/agentDelegation/service";
 import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
 import { createFirestoreFixture } from "@/test/firestoreFixture";

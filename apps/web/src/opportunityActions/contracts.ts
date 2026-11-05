@@ -1,6 +1,5 @@
+import { publicUrlSchema } from "@buffalo/schema";
 import { z } from "zod";
-
-import { publicUrlSchema } from "@/building/contracts";
 
 export const evidenceCheckSchema = z.discriminatedUnion("kind", [
   z

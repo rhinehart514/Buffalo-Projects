@@ -1,3 +1,5 @@
+import { type JobPay } from "@buffalo/schema";
+
 import type { FirstSeenEntries } from "@/changes/firstSeen";
 import { CREDENTIALS, type Credential } from "@/jobs/credentials";
 import { skillTags } from "@/jobs/facts";
@@ -8,7 +10,7 @@ import {
   jobPath,
   publicLocationName,
 } from "@/jobs/publicIndex";
-import type { JobPay, PublishedJob } from "@/jobs/schema";
+import type { PublishedJob } from "@/jobs/schema";
 import { isItSupportTitle, traineeReadyCredentials } from "@/jobs/traineeReady";
 
 export interface EntryLevelItOpening {

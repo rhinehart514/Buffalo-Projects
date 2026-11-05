@@ -1,68 +1,13 @@
+import { ANALYSES } from "@buffalo/schema";
+import type { AnalysisKey, HandoffKind } from "@buffalo/schema";
+import { z } from "zod";
 // A handoff: one piece of work from the grid, written so any agent can do it.
 // The builder's own agent (Claude Code through `buffalo work`, OpenClaw,
 // Claudia, a webhook) picks it up, does it on the builder's machine or
 // account, and reports back. Buffalo Projects writes the brief and keeps the
 // result; it never runs the agent.
 
-import { z } from "zod";
-
 import type { ImportedProject } from "./github";
-import {
-  ANALYSES,
-  type AnalysisKey,
-  analysisKeys,
-  projectCheckSchema,
-} from "./model";
-
-export const handoffKindSchema = z.enum(["fix", "check"]);
-export type HandoffKind = z.infer<typeof handoffKindSchema>;
-
-export const handoffStatusSchema = z.enum([
-  "queued",
-  "claimed",
-  "done",
-  "failed",
-  "cancelled",
-]);
-export type HandoffStatus = z.infer<typeof handoffStatusSchema>;
-
-export interface Handoff {
-  id: string;
-  repo: string;
-  kind: HandoffKind;
-  analysis?: AnalysisKey;
-  title: string;
-  /** Markdown an agent can follow without any other context. */
-  brief: string;
-  status: HandoffStatus;
-  createdAt: string;
-  /** Who picked it up: "cli:<host>" or a connected agent's name. */
-  claimedBy?: string;
-  claimedAt?: string;
-  result?: { summary: string; url?: string; finishedAt: string };
-}
-
-export const createHandoffSchema = z.object({
-  repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
-  kind: handoffKindSchema,
-  analysis: z.enum(analysisKeys).optional(),
-  /** The problem as the grid saw it, e.g. a needs-you line. */
-  problem: z.string().trim().max(400).optional(),
-});
-
-export type CreateHandoffRequest = z.infer<typeof createHandoffSchema>;
-
-export const claimSchema = z.object({
-  agent: z.string().trim().min(1).max(60),
-});
-
-export const resultSchema = z.object({
-  status: z.enum(["done", "failed"]),
-  summary: z.string().trim().min(1).max(4000),
-  url: z.string().url().max(500).optional(),
-  /** A check run can report its cell in the same call. */
-  checks: z.array(projectCheckSchema).max(6).optional(),
-});
 
 const ANALYSIS_ASK: Record<AnalysisKey, string> = {
   rivals:

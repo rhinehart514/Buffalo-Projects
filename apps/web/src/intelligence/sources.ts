@@ -1,5 +1,7 @@
 import "server-only";
 
+import { calendarDaySchema, publicUrlSchema } from "@buffalo/schema";
+
 import {
   type Corpus,
   type Coverage,
@@ -9,7 +11,6 @@ import {
 import { sealRecord } from "./identity";
 
 import { calendarDay } from "@/building/calendar";
-import { calendarDaySchema, publicUrlSchema } from "@/building/contracts";
 import {
   readPublishedBuffalo,
   type PublishedBuffaloRead,

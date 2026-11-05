@@ -1,8 +1,7 @@
+import { type AnalysisKey, type ProjectCheck } from "@buffalo/schema";
 // Turn the team's Automation Grid results (free text per cell) into grid
 // checks. Deterministic: the cell keeps a short verdict pulled from the text,
 // and the full text stays as the detail.
-
-import type { AnalysisKey, ProjectCheck } from "./model";
 
 export interface GridData {
   projects: { slug: string; next_step?: string }[];

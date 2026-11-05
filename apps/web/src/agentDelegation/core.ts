@@ -1,6 +1,9 @@
-import type { AgentTask, AgentTaskStatus, DecideAgentTask } from "./contracts";
-
-import type { NextMove, ProjectGoal } from "@/projectModel/contracts";
+import type {
+  AgentTask,
+  AgentTaskStatus,
+  DecideAgentTask,
+} from "@buffalo/schema";
+import type { NextMove, ProjectGoal } from "@buffalo/schema";
 
 export class DelegationRuleBroken extends Error {}
 

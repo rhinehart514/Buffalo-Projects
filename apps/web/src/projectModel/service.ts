@@ -1,12 +1,5 @@
 import "server-only";
 
-import type {
-  DocumentData,
-  Firestore,
-  Transaction,
-} from "firebase-admin/firestore";
-import { z } from "zod";
-
 import {
   focusReportSchema,
   presenceSessionSchema,
@@ -16,7 +9,15 @@ import {
   type PresenceSession,
   type PresenceView,
   type ProjectModel,
-} from "./contracts";
+} from "@buffalo/schema";
+import type { ProjectReference } from "@buffalo/schema";
+import type {
+  DocumentData,
+  Firestore,
+  Transaction,
+} from "firebase-admin/firestore";
+import { z } from "zod";
+
 import {
   applyModelChanges,
   emptyModel,
@@ -25,9 +26,12 @@ import {
   type ModelAccess,
 } from "./core";
 
-import type { ProjectReference } from "@/building/contracts";
 import { requireProjectAccess, type ProjectAuthority } from "@/building/store";
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
+import {
+  BuildConflict,
+  BuildForbidden,
+  BuildInvalid,
+} from "@/lib/operationErrors";
 import { projectDocument } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
 

@@ -1,8 +1,8 @@
+import { recordIdSchema } from "@buffalo/schema";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 
-import { recordIdSchema } from "@/building/contracts";
 import { ExhibitView, PublicBuildFrame } from "@/building/ui/PublicBuildViews";
 import { getPublicExhibit } from "@/exhibits/service";
 

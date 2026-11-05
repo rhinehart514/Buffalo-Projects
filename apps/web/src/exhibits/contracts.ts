@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 import {
   projectReferenceSchema,
   publicationSchema,
@@ -7,7 +5,8 @@ import {
   recordFields,
   recordIdSchema,
   revisionInputSchema,
-} from "@/building/contracts";
+} from "@buffalo/schema";
+import { z } from "zod";
 
 export const exhibitDetailsSchema = z
   .object({

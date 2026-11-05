@@ -1,7 +1,7 @@
+import { recordIdSchema } from "@buffalo/schema";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { recordIdSchema } from "@/building/contracts";
 import {
   createIntelligenceRuntime,
   intelligenceEnabled,

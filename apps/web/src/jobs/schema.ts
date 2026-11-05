@@ -1,3 +1,4 @@
+import { FACT_ORIGINS, JobPaySchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { ONET_SOC_CODE } from "./occupations";
@@ -224,8 +225,6 @@ export type NormalizedJobPosting = JobPosting;
 
 // ━━━ Job facts ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export const FACT_ORIGINS = ["source-field", "description"] as const;
-export const PAY_PERIODS = ["hour", "day", "week", "month", "year"] as const;
 export const DEGREE_REQUIREMENTS = [
   "required",
   "preferred",
@@ -262,21 +261,6 @@ function fact<T extends z.ZodType>(value: T) {
       message: "a fact read from the description needs its quote",
     });
 }
-
-export const JobPaySchema = z
-  .strictObject({
-    min: z.number().nonnegative().nullable(),
-    max: z.number().nonnegative().nullable(),
-    period: z.enum(PAY_PERIODS),
-    currency: z.string().length(3),
-  })
-  .refine(
-    (pay) =>
-      (pay.min !== null || pay.max !== null) &&
-      (pay.min === null || pay.max === null || pay.min <= pay.max),
-    { message: "pay needs a minimum or maximum, and min <= max" },
-  );
-export type JobPay = z.infer<typeof JobPaySchema>;
 
 export const ExperienceSchema = z
   .strictObject({

@@ -1,3 +1,4 @@
+import { projectCheckSchema } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
 import type { ImportedProject } from "./github";
@@ -7,7 +8,6 @@ import {
   defaultChoice,
   leadingFailures,
   needsYou,
-  projectCheckSchema,
   stageLabel,
 } from "./model";
 

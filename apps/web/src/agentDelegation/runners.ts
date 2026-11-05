@@ -1,6 +1,5 @@
+import type { RunnerCredential, RunnerKind } from "@buffalo/schema";
 import { z } from "zod";
-
-import type { RunnerCredential, RunnerKind } from "./contracts";
 
 export interface RunnerStart {
   readonly externalId: string;

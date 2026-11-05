@@ -1,14 +1,14 @@
+import { PAY_PERIODS, type JobPay } from "@buffalo/schema";
+
 import { isTechOccupation, majorGroup, socCode } from "./occupations";
 import { isPlausiblePay } from "./payPlausibility";
 import {
-  PAY_PERIODS,
   UNSTATED,
   type Compensation,
   type DEGREE_REQUIREMENTS,
   type FACT_WORK_MODES,
   type JobClassifications,
   type JobFacts,
-  type JobPay,
   type JobPosting,
   type PublishedJob,
   type SENIORITY_LEVELS,

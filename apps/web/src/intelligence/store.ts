@@ -1,5 +1,6 @@
 import "server-only";
 
+import { recordIdSchema } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
 import { emptyWorkspace } from "./workspace";
@@ -8,9 +9,12 @@ import {
   type IntelligenceWorkspace,
 } from "./workspaceContracts";
 
-import { recordIdSchema } from "@/building/contracts";
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import {
+  BuildConflict,
+  BuildForbidden,
+  BuildInvalid,
+} from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export interface IntelligenceStore {

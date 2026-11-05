@@ -2,6 +2,8 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
+import { publicUrlSchema } from "@buffalo/schema";
+import type { workEntryIdempotentWriteSchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { createStarterArtifact } from "./artifacts";
@@ -19,22 +21,18 @@ import {
 } from "./contracts";
 import { verifyOpportunity } from "./verification";
 
-import { publicUrlSchema } from "@/building/contracts";
 import { requireProjectAccess } from "@/building/store";
-import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import type { Project } from "@/domain/projectContract";
 import { fetchPublic } from "@/lib/http/publicFetch";
+import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { getProject, getProjects } from "@/projects/repository";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import {
   createProjectIdempotent,
   type CreateProjectInput,
 } from "@/services/projectService";
-import {
-  createWorkEntryIdempotent,
-  type workEntryIdempotentWriteSchema,
-} from "@/services/workEntryService";
-import type { Project } from "@/domain/projectContract";
+import { createWorkEntryIdempotent } from "@/services/workEntryService";
 
 interface StoredJourney {
   journey: ActionJourney;

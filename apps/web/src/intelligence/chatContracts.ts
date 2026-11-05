@@ -1,8 +1,7 @@
+import { recordIdSchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { discoveryOutputSchema } from "./contracts";
-
-import { recordIdSchema } from "@/building/contracts";
 
 export const chatOutputSchema = z
   .object({

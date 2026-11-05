@@ -1,17 +1,19 @@
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import "server-only";
 
 import { createHash } from "node:crypto";
 
+import type { OwnedRecord, ProjectReference } from "@buffalo/schema";
 import type { Firestore, Transaction } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import type { OwnedRecord, ProjectReference } from "./contracts";
-
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import {
+  BuildConflict,
+  BuildForbidden,
+  BuildInvalid,
+} from "@/lib/operationErrors";
 import { projectDocument } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
-
 
 const projectAuthoritySchema = z.object({
   title: z.string(),

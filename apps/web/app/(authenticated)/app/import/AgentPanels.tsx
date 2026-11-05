@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  type CreateHandoffRequest,
+  type Handoff,
+  type AnalysisKey,
+} from "@buffalo/schema";
 import { useState } from "react";
 import { z } from "zod";
 
@@ -8,13 +13,10 @@ import { Input } from "@/components/ui/Input";
 import { getIdToken } from "@/lib/http/getIdToken";
 import {
   type ConnectAgentRequest,
-  type CreateHandoffRequest,
-  type Handoff,
   PERSONAL_AGENTS,
   type PersonalAgent,
   type PersonalAgentKey,
 } from "@/projectImport/handoffs";
-import type { AnalysisKey } from "@/projectImport/model";
 import styles from "@/projectImport/ui/ProjectGrid.module.css";
 
 export async function call<T>(

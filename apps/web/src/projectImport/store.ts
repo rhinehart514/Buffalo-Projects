@@ -1,17 +1,12 @@
 import "server-only";
 
+import { type ProjectCheck, projectCheckSchema } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import type { ImportedProject } from "./github";
 import { importGitHubProjects } from "./github";
-import {
-  checkId,
-  type ImportState,
-  type ProjectCheck,
-  type ProjectChoice,
-  projectCheckSchema,
-} from "./model";
+import { checkId, type ImportState, type ProjectChoice } from "./model";
 
 import { decryptToken, encryptToken } from "@/lib/tokenEncryption";
 import { adminDb } from "@/services/firebaseAdmin";

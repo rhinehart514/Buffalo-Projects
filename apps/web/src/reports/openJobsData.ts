@@ -1,9 +1,11 @@
+import { type JobPay } from "@buffalo/schema";
+
 import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
 import { correctJobHistory } from "@/changes/jobHistory";
 import { MIN_DAYS_LISTED_SAMPLE } from "@/changes/listingTenure";
 import { isPlausibleJobPay } from "@/jobs/payPlausibility";
 import type { PublicJob } from "@/jobs/publicJobSchema";
-import type { JobPay, Sector } from "@/jobs/schema";
+import type { Sector } from "@/jobs/schema";
 import { csvCell } from "@/lib/csvCell";
 import { todayIso } from "@/time/buffaloDate";
 

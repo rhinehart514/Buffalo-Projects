@@ -3,6 +3,7 @@ import {
   type ProjectionEvidence,
   type QueryProjection,
 } from "@buffalo/projection-contracts";
+import type { JobPay } from "@buffalo/schema";
 
 import {
   readPublishedBuffalo,
@@ -12,7 +13,6 @@ import {
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import type { LocalEventTiming } from "@/events/eventTiming";
 import type { JobSourceConfirmation } from "@/jobs/listingTrust";
-import type { JobPay } from "@/jobs/schema";
 import { createDerivedPublicOrganizationLookup } from "@/organizations/publicIndex";
 import type { PublicOpeningAttributes } from "@/queries/publicJobProjectionContract";
 import { todayIso } from "@/time/buffaloDate";

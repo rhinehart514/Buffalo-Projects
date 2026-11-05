@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { ModelChangeInput, PresenceSession } from "./contracts";
-import { modelChangeSchema } from "./contracts";
+import type { ModelChangeInput, PresenceSession } from "@buffalo/schema";
+import { modelChangeSchema } from "@buffalo/schema";
 import {
   applyModelChanges,
   detectOverlaps,

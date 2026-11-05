@@ -1,14 +1,13 @@
+import { JobPaySchema, PAY_PERIODS, type JobPay } from "@buffalo/schema";
+
 import { JOB_FACT_RULES, type JobFactRules } from "./decisionGates";
 import { descriptionHash, descriptionMarkdown } from "./description";
 import type { DescriptionFacts } from "./facts";
 import { PLAUSIBLE_PAY } from "./payPlausibility";
 import {
   ExperienceSchema,
-  JobPaySchema,
-  PAY_PERIODS,
   SKILL_REQUIREMENTS,
   type Experience,
-  type JobPay,
   type JobSkill,
 } from "./schema";
 import { JOB_SKILL_VOCABULARY } from "./skills";

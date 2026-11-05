@@ -1,3 +1,5 @@
+import { type JobPay } from "@buffalo/schema";
+
 import { sourceFieldPay } from "./facts";
 import {
   formatPay,
@@ -10,12 +12,7 @@ import {
   PLAUSIBLE_PAY,
 } from "./payPlausibility";
 import { formatCompensation } from "./publicIndex";
-import type {
-  CompensationPeriod,
-  JobPay,
-  JobSourceRun,
-  PublishedJob,
-} from "./schema";
+import type { CompensationPeriod, JobSourceRun, PublishedJob } from "./schema";
 
 /**
  * Proof a job seeker can check before applying. Every claim here is limited to

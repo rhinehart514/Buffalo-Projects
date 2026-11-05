@@ -2,14 +2,19 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
+import { publicUrlSchema } from "@buffalo/schema";
 import type { Transaction } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import { exhibitRecordSchema, type ExhibitCommand } from "./contracts";
 import { publicExhibit } from "./core";
 
-import { publicUrlSchema } from "@/building/contracts";
-import { createOwnedStore, currentPublicProject, projectFingerprint, requireProjectAccess } from "@/building/store";
+import {
+  createOwnedStore,
+  currentPublicProject,
+  projectFingerprint,
+  requireProjectAccess,
+} from "@/building/store";
 import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { askRecordSchema } from "@/projectAsks/contracts";
 import { projectAskId } from "@/projectAsks/service";

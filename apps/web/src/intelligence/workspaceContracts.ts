@@ -1,3 +1,4 @@
+import { recordIdSchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import {
@@ -6,8 +7,6 @@ import {
   recordSchema,
   judgmentSchema,
 } from "./contracts";
-
-import { recordIdSchema } from "@/building/contracts";
 
 export const intentSchema = discoverInputSchema.omit({ limit: true }).extend({
   id: recordIdSchema,

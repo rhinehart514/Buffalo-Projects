@@ -1,3 +1,5 @@
+import type { JobPay } from "@buffalo/schema";
+
 import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
 import type { JobCollectionLink } from "./jobCollections";
 
@@ -9,7 +11,6 @@ import {
   singularRoleName,
   SOC_MAJOR_GROUPS,
 } from "@/jobs/roles";
-import type { JobPay } from "@/jobs/schema";
 
 /**
  * Posted pay is summarized only per pay period: an hourly rate and a salary

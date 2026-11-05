@@ -2,12 +2,16 @@ import "server-only";
 
 import { randomBytes } from "node:crypto";
 
+import {
+  type Handoff,
+  type HandoffKind,
+  type AnalysisKey,
+  type ProjectCheck,
+} from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
 import {
-  type Handoff,
-  type HandoffKind,
   handoffBrief,
   handoffTitle,
   isSafeWebhookUrl,
@@ -15,7 +19,6 @@ import {
   type PersonalAgent,
   type PersonalAgentKey,
 } from "./handoffs";
-import type { AnalysisKey, ProjectCheck } from "./model";
 import { putChecks, readImportState } from "./store";
 
 import { BuildConflict, BuildInvalid } from "@/lib/operationErrors";

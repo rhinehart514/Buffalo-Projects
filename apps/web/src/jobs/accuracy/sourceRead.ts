@@ -1,3 +1,5 @@
+import { type JobPay } from "@buffalo/schema";
+
 import {
   CollectorError,
   employmentTypeFromText,
@@ -17,12 +19,7 @@ import {
 import { factsMarkdown, payCandidates } from "../descriptionFacts";
 import { redirectedToListing } from "../liveness";
 import { normalizeJobPosting } from "../normalize";
-import type {
-  EmploymentType,
-  JobPay,
-  JobPosting,
-  NormalizedLocation,
-} from "../schema";
+import type { EmploymentType, JobPosting, NormalizedLocation } from "../schema";
 import { statedEmploymentType } from "../statedEmploymentType";
 import type { RawJobPosting } from "../types";
 

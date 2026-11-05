@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
+import { JobPaySchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { JOB_FACT_RULES, type JobFactRules } from "./decisionGates";
@@ -15,7 +16,6 @@ import type { DescriptionFacts } from "./facts";
 import {
   DEGREE_CLASSES,
   ExperienceSchema,
-  JobPaySchema,
   SENIORITY_CLASSES,
   SKILL_REQUIREMENTS,
   SkillTagSchema,

@@ -2,9 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
-import type { DocumentData, Firestore } from "firebase-admin/firestore";
-import { z } from "zod";
-
+import type { ProjectReference } from "@buffalo/schema";
 import {
   agentConnectionRecordSchema,
   agentTaskSchema,
@@ -18,7 +16,11 @@ import {
   type RequestAgentTask,
   type RunnerCredential,
   type RunnerKind,
-} from "./contracts";
+} from "@buffalo/schema";
+import { projectModelSchema, type ProjectModel } from "@buffalo/schema";
+import type { DocumentData, Firestore } from "firebase-admin/firestore";
+import { z } from "zod";
+
 import {
   buildTaskPrompt,
   DelegationRuleBroken,
@@ -27,13 +29,12 @@ import {
 } from "./core";
 import { defaultRunners, RunnerFailed, type AgentRunner } from "./runners";
 
-import type { ProjectReference } from "@/building/contracts";
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
-import { decryptField, encryptField } from "@/lib/tokenEncryption";
 import {
-  projectModelSchema,
-  type ProjectModel,
-} from "@/projectModel/contracts";
+  BuildConflict,
+  BuildForbidden,
+  BuildInvalid,
+} from "@/lib/operationErrors";
+import { decryptField, encryptField } from "@/lib/tokenEncryption";
 import { emptyModel, markMoveTasked } from "@/projectModel/core";
 import {
   builderNames,

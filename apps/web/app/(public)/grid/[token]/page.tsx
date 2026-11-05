@@ -1,9 +1,9 @@
+import { ANALYSES } from "@buffalo/schema";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ownerForShare } from "@/projectImport/handoffStore";
 import {
-  ANALYSES,
   checkOpacity,
   choiceFor,
   isPreviewUrl,
