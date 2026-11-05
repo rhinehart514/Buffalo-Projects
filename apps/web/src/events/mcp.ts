@@ -6,7 +6,6 @@ import {
   VISION_MCP_INSTRUCTION,
 } from "@/buildSeason/mcp";
 import { EventFeedSchema, EVENT_FEEDS } from "@/events/feeds";
-import { getEventsSnapshot } from "@/events/publicIndex";
 import {
   EventsSnapshotCoverageSchema,
   PublishedEventSchema,
@@ -14,9 +13,8 @@ import {
   type PublishedEventsSnapshot,
 } from "@/events/schema";
 import { searchEvents } from "@/events/search";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
-
-const SITE_URL = "https://buffaloprojects.com";
 
 export const EVENT_SEARCH_DEFAULT_LIMIT = 10;
 export const EVENT_SEARCH_MAX_LIMIT = 50;
@@ -186,7 +184,9 @@ export function registerEventsMcpTools(
   server: McpServer,
   options: EventsMcpServerOptions = {},
 ): void {
-  const snapshot = options.snapshot ?? getEventsSnapshot();
+  const readSnapshot = async () =>
+    options.snapshot ??
+    (await (await import("./readContext")).readEventContext()).snapshot;
   const today = options.today ?? utcToday;
 
   server.registerTool(
@@ -199,7 +199,8 @@ export function registerEventsMcpTools(
       outputSchema: searchEventsMcpOutputSchema,
       annotations: READ_ONLY,
     },
-    (input) => {
+    async (input) => {
+      const snapshot = await readSnapshot();
       const from = input.from ?? today();
       const to = input.to ?? null;
       const result = searchEvents(snapshot.events, {
@@ -244,7 +245,8 @@ export function registerEventsMcpTools(
       outputSchema: getEventMcpOutputSchema,
       annotations: READ_ONLY,
     },
-    ({ id }) => {
+    async ({ id }) => {
+      const snapshot = await readSnapshot();
       const event = snapshot.events.find((candidate) => candidate.id === id);
       const result = getEventMcpOutputSchema.parse({
         event: event
@@ -279,14 +281,16 @@ export function registerEventsMcpTools(
       outputSchema: listEventSourcesMcpOutputSchema,
       annotations: READ_ONLY,
     },
-    () =>
-      jsonResult(
+    async () => {
+      const snapshot = await readSnapshot();
+      return jsonResult(
         listEventSourcesMcpOutputSchema.parse({
           checkedAt: snapshot.generatedAt,
           coverage: snapshot.coverage,
           sources: snapshot.sourceRuns,
           feeds: EVENT_FEEDS,
         }),
-      ),
+      );
+    },
   );
 }

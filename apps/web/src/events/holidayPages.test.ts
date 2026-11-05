@@ -1,3 +1,4 @@
+import { thanksgivingDay } from "@/time/buffaloDate";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -7,7 +8,6 @@ import {
   holidayThemeTitle,
   indexableHolidayPages,
   summarizeHolidayThemes,
-  thanksgivingDay,
   venueAndTown,
 } from "./holidayPages";
 import { HOLIDAY_THEMES, findHolidayTheme } from "./holidays";

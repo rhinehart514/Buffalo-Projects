@@ -1,6 +1,6 @@
 import type { ProjectAsk } from "./contracts";
 
-import { calendarDay, dayNumber } from "@/building/calendar";
+import { calendarDay, dayNumber } from "@/time/buffaloDate";
 
 export function askIsOpen(ask: ProjectAsk, now: Date): boolean {
   return (

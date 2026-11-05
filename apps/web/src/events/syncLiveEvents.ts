@@ -7,12 +7,13 @@ import { unstable_cache } from "next/cache";
 import { adoptEventRecords, type EventRecordsVersion } from "./liveRecords";
 import { EventsArtifactSchema } from "./schema";
 
+import { FirstSeenLedgerSchema } from "@/changes/firstSeen";
 import {
   readPointer,
   snapshotSource,
   type SnapshotBackend,
   type SnapshotSource,
-} from "@/data/snapshotStore";
+} from "@/data/snapshotPointer";
 
 /** Invalidated by POST /api/snapshots/revalidate after a store publish. */
 export const LIVE_EVENTS_TAG = "snapshots:events";
@@ -49,10 +50,24 @@ export async function loadPublishedEvents(
     );
   }
   const parsed = EventsArtifactSchema.parse(JSON.parse(body.toString("utf8")));
+  const ledgerFile = pointer.files.firstSeen;
+  const ledgerBody = await backend.read(ledgerFile.key);
+  if (
+    !ledgerBody ||
+    createHash("sha256").update(ledgerBody).digest("hex") !== ledgerFile.sha256
+  ) {
+    throw new Error(
+      `Snapshot ${pointer.version} first-seen file fails its checksum`,
+    );
+  }
+  const ledger = FirstSeenLedgerSchema.parse(
+    JSON.parse(ledgerBody.toString("utf8")),
+  );
   return {
     version: pointer.version,
     generatedAt: parsed.generatedAt,
     records: parsed.records,
+    firstSeen: ledger.events,
   };
 }
 

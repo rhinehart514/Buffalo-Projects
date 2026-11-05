@@ -1,3 +1,4 @@
+import { type GoogleNotification } from "./notificationContract";
 import {
   closeSync,
   existsSync,
@@ -10,7 +11,6 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import type { GoogleNotification } from "./plan";
 import {
   fileSentLog,
   lockSentLog,
@@ -223,5 +223,36 @@ describe("lockSentLog", () => {
     expect(lockSentLog(path)).not.toBeNull();
     closeSync(openSync(`${path}.lock.reclaim`, "w"));
     expect(lockSentLog(path, Date.now() + 3 * 60 * 60 * 1000)).toBeNull();
+  });
+});
+
+describe("pending notification durability", () => {
+  it("keeps unacknowledged engine work across store instances", () => {
+    const path = join(
+      mkdtempSync(join(tmpdir(), "pending-search-")),
+      "sent.jsonl",
+    );
+    const first = fileSentLog(path);
+    const notification = {
+      url: "https://buffaloprojects.com/jobs/new",
+      type: "URL_UPDATED" as const,
+      reason: "changed" as const,
+      postedAt: null,
+    };
+    first.stageGoogle?.([notification]);
+    first.stageIndexNow?.([
+      notification.url,
+      "https://buffaloprojects.com/events/next",
+    ]);
+    const resumed = fileSentLog(path);
+    expect(resumed.pendingGoogle?.()).toEqual([notification]);
+    expect(resumed.pendingIndexNow?.()).toHaveLength(2);
+    resumed.acknowledgeGoogle?.(notification.url);
+    resumed.acknowledgeIndexNow?.([notification.url]);
+    const afterAcceptance = fileSentLog(path);
+    expect(afterAcceptance.pendingGoogle?.()).toEqual([]);
+    expect(afterAcceptance.pendingIndexNow?.()).toEqual([
+      "https://buffaloprojects.com/events/next",
+    ]);
   });
 });

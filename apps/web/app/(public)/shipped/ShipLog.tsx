@@ -4,8 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { z } from "zod";
 
-import o13 from "../cohorts/october-13/October13.module.css";
-
+import presentation from "./Presentation.module.css";
 import styles from "./Shipped.module.css";
 import { ShipRow, feedbackSchema } from "./ShipRow";
 
@@ -53,11 +52,14 @@ function merge(current: readonly Ship[], incoming: readonly Ship[]): Ship[] {
 /** A row of split-flap tiles. Each tile replays its flip when its character changes. */
 function Flaps({ text, className }: { text: string; className?: string }) {
   return (
-    <span className={`${o13["flaps"]} ${className ?? ""}`} aria-hidden="true">
+    <span
+      className={`${presentation["flaps"]} ${className ?? ""}`}
+      aria-hidden="true"
+    >
       {[...text].map((char, index) => (
         <span
           key={`tile-${index}`}
-          className={o13["flap"]}
+          className={presentation["flap"]}
           data-accent={/\d/.test(char) ? true : undefined}
           style={{ "--flap": index } as CSSProperties}
         >
@@ -188,7 +190,7 @@ export function ShipLog({
   return (
     <>
       <section id="ship-log" className={styles["log"]} aria-label="Ship log">
-        <div className={o13["frame"]}>
+        <div className={presentation["frame"]}>
           {weeks.map(({ week, ships: list }) => (
             <section
               key={week}
@@ -200,7 +202,7 @@ export function ShipLog({
                   text={`TUE ${flapDate(week)}`}
                   className={styles["weekFlaps"]}
                 />
-                <p className={o13["label"]}>
+                <p className={presentation["label"]}>
                   {week === currentWeek ? "This week · " : ""}
                   {list.length} shipped
                 </p>
@@ -226,7 +228,7 @@ export function ShipLog({
         </div>
       </section>
       <section className={styles["composer"]} aria-labelledby="post-heading">
-        <div className={`${o13["frame"]} ${styles["composerFrame"]}`}>
+        <div className={`${presentation["frame"]} ${styles["composerFrame"]}`}>
           <h2 id="post-heading" className="sr-only">
             Post what you shipped
           </h2>
@@ -319,7 +321,7 @@ export function ShipLog({
           </form>
           <div className={styles["count"]}>
             <Flaps text={String(total).padStart(3, "0")} />
-            <p className={o13["label"]}>
+            <p className={presentation["label"]}>
               {total === 1 ? "thing shipped" : "things shipped"}
             </p>
           </div>

@@ -7,6 +7,8 @@ import {
   type AlertsView,
 } from "./contracts";
 
+import { getIdToken } from "@/lib/http/getIdToken";
+
 const errorSchema = z.object({ error: z.string() });
 
 /** A refused alerts request; 409 means the saved-search limit is reached. */
@@ -24,15 +26,14 @@ export class AlertsRequestError extends Error {
 export async function alertsRequest(
   mutation?: AlertsMutation,
 ): Promise<AlertsView> {
-  const { getAuth } = await import("firebase/auth");
-  const user = getAuth().currentUser;
-  if (!user) {
+  const token = await getIdToken();
+  if (!token) {
     throw new Error("Sign in to manage alerts.");
   }
   const init: RequestInit = {
     method: mutation ? "PUT" : "GET",
     headers: {
-      Authorization: `Bearer ${await user.getIdToken()}`,
+      Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
     },
     signal: AbortSignal.timeout(20000),

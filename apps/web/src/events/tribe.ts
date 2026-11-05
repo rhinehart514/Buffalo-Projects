@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { descriptionText, eventDescription } from "./description";
 import {
-  addDaysIso,
   admissionFromCost,
   isCancelledTitle,
   plainText,
@@ -10,17 +9,17 @@ import {
   type WallTime,
   wallTime,
 } from "./feedRecords";
+import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import {
-  EVENT_TIME_ZONE,
-  emptyFeedResult,
-  hostAllowed,
-  localDate,
-  type FeedParseResult,
-} from "./ics";
+import { hostAllowed } from "./sourcePlatforms";
 import { cleanVenueText } from "./venues";
 
 import { isWnyLocationText } from "@/jobs/geography";
+import {
+  BUFFALO_TIME_ZONE as EVENT_TIME_ZONE,
+  todayIso as localDate,
+} from "@/time/buffaloDate";
+import { addDays as addDaysIso } from "@/time/buffaloDate";
 
 /**
  * The Events Calendar (WordPress "tribe" plugin) publishes a documented,

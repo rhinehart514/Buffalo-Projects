@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 import { EventListView } from "../_components/EventListView";
 import {
-  SITE_URL,
   hostSlugLookup,
   listMetadata,
   listStructuredData,
@@ -10,30 +9,28 @@ import {
 import { HubAnswers, HubLinks } from "../series/_components/HubDetails";
 
 import { answersJsonLd, buildWeekendPage } from "@/events/hubPages";
-import { currentEventRecords } from "@/events/liveRecords";
-import { getPublicEvents } from "@/events/publicIndex";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
+import { readEventContext } from "@/events/readContext";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS } from "@/events/topics";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
 
 const PATH = "/events/this-weekend";
 
-function loadPage() {
+async function loadPage() {
   return buildWeekendPage(
-    getPublicEvents(),
+    (await readEventContext()).events,
     todayIso(),
-    currentEventRecords().generatedAt,
+    (await readEventContext()).snapshot.generatedAt,
     hostSlugLookup(),
   );
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  await syncLiveEvents();
-  const page = loadPage();
+  const page = await loadPage();
   return listMetadata({
     title: page.title,
     description: page.description,
@@ -43,8 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ThisWeekendPage() {
-  await syncLiveEvents();
-  const page = loadPage();
+  const page = await loadPage();
   const list = listStructuredData({
     path: PATH,
     name: page.heading,

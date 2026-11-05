@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 
 import type { EventListRow, HostSlugLookup } from "@/events/topicPages";
 import { breadcrumbList } from "@/lib/jsonLd";
+import {
+  PUBLIC_SITE_URL as SITE_URL,
+  publicPageMetadata,
+} from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { createDerivedPublicOrganizationLookup } from "@/organizations/publicIndex";
-
-export const SITE_URL = "https://buffaloprojects.com";
 
 /** Host organization pages derived from the same published events. */
 export function hostSlugLookup(): HostSlugLookup {
@@ -25,7 +27,7 @@ export function listMetadata({
   indexable: boolean;
 }): Metadata {
   const url = `${SITE_URL}${path}`;
-  return {
+  return publicPageMetadata({
     title: { absolute: title },
     description,
     alternates: { canonical: url },
@@ -45,7 +47,7 @@ export function listMetadata({
       description,
       images: [SITE_SHARE_IMAGE.url],
     },
-  };
+  });
 }
 
 /**

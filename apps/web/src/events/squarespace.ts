@@ -2,16 +2,23 @@ import { JSDOM } from "jsdom";
 import { z } from "zod";
 
 import { eventDescription } from "./description";
+import { localDateTimeRange, spansDays } from "./feedFormatting";
+import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
+import { occurrenceId } from "./identity";
 import {
-  emptyFeedResult,
-  localDate,
-  localDateTimeRange,
-  slug,
-  type FeedParseResult,
-} from "./ics";
+  rememberEventOccurrence,
+  occurrenceFromWallTimes,
+  eventWallTime,
+} from "./occurrence";
 import { EventSourceRecordSchema } from "./schema";
 import { cleanVenueText } from "./venues";
+
+import {
+  todayIso as localDate,
+  localWallMinutes,
+  addDays,
+} from "@/time/buffaloDate";
 
 /**
  * One upcoming event as a Squarespace events page lists it. Squarespace also
@@ -111,8 +118,14 @@ export function parseSquarespaceEvents(
       result.pastCount += 1;
       continue;
     }
-    const baseId = `${slug(title) || feed.id}-${startDate}`;
-    const id = ids.has(baseId) ? `${baseId}-${slug(path).slice(-8)}` : baseId;
+    const id = occurrenceId({
+      name: title,
+      feedId: feed.id,
+      startDate,
+      ids,
+      collision: "squarespace",
+      uniqueKey: path,
+    });
     ids.add(id);
     const parsed = EventSourceRecordSchema.safeParse({
       id,
@@ -136,6 +149,27 @@ export function parseSquarespaceEvents(
       description: eventDescription(description, title),
     });
     if (parsed.success) {
+      const sourceStart = start.allDay
+        ? { date: startDate, time: null }
+        : eventWallTime(start.date);
+      const sourceEnd = start.allDay
+        ? { date: addDays(localDate(end.date), -1), time: null }
+        : eventWallTime(end.date);
+      const rangeEndDate =
+        !start.allDay &&
+        spansDays(
+          sourceStart.date,
+          sourceEnd.date,
+          end.date.getTime() - start.date.getTime(),
+          localWallMinutes(start.date),
+          localWallMinutes(end.date),
+        )
+          ? sourceEnd.date
+          : null;
+      rememberEventOccurrence(
+        parsed.data,
+        occurrenceFromWallTimes(sourceStart, sourceEnd, { rangeEndDate }),
+      );
       result.records.push(parsed.data);
       result.listingText.set(
         id,

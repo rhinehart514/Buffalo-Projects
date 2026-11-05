@@ -1,10 +1,13 @@
-import { z } from "zod";
-
 import { presenceRequest } from "./auth";
 
 import { readJsonBody } from "@/lib/http/body";
 import { jsonResponse } from "@/lib/http/response";
-import { past, presenceInputSchema, upcoming } from "@/presence/model";
+import {
+  past,
+  presenceInputSchema,
+  removePresenceSchema,
+  upcoming,
+} from "@/presence/model";
 import {
   bringableProjects,
   marksFor,
@@ -45,18 +48,13 @@ export function POST(request: Request) {
   );
 }
 
-const removeSchema = z.object({
-  eventId: z.string().trim().min(1).max(200),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-});
-
 /** DELETE /api/presence?eventId=&date=: you're no longer going. */
 export function DELETE(request: Request) {
   return presenceRequest(
     request,
     async (uid) => {
       const params = new URL(request.url).searchParams;
-      const { eventId, date } = removeSchema.parse({
+      const { eventId, date } = removePresenceSchema.parse({
         eventId: params.get("eventId"),
         date: params.get("date"),
       });

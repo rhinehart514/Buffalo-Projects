@@ -1,3 +1,4 @@
+import { type PageEventFacts } from "./sourceFacts";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -8,7 +9,7 @@ import {
   summarizeEventsAudit,
   type EventAuditResult,
 } from "./accuracy";
-import type { PageEventFacts } from "./jsonLd";
+
 import type { EventSourceRecord, PublishedEvent } from "./schema";
 import type { SourcePageRead } from "./sourcePage";
 

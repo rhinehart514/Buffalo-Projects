@@ -1,8 +1,11 @@
 import type { Firestore } from "firebase-admin/firestore";
-import { z } from "zod";
 
+import {
+  StoredEventRecordSchema,
+  EVENT_RECORDS_COLLECTION,
+} from "./adminPublication";
 import type { EventFeed } from "./feeds";
-import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
+import { type EventSourceRecord } from "./schema";
 import {
   EventSourceSubmissionSchema,
   type EventSourceSubmission,
@@ -14,13 +17,6 @@ import {
  * refresh reads approved sources and admin events from here.
  */
 export const EVENT_SOURCES_COLLECTION = "eventSources";
-export const EVENT_RECORDS_COLLECTION = "eventRecords";
-
-const StoredEventRecordSchema = z.object({
-  record: EventSourceRecordSchema,
-  updatedBy: z.string().min(1),
-  updatedAt: z.iso.datetime(),
-});
 
 export type EventSourceStoreErrorCode = "not_found" | "conflict";
 

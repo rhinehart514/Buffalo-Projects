@@ -1,3 +1,7 @@
+import type { GoogleNotification } from "./notificationContract";
+
+import type { FirstSeenEntries } from "@/changes/firstSeen";
+import { eventPageDescriptors } from "@/events/pageDescriptors";
 /**
  * Which public URLs to announce to search engines after a data refresh.
  *
@@ -8,22 +12,27 @@
  * (Bing, Yandex and others) takes every indexable page that changed.
  */
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
-import { eventPath, isSearchIndexedEvent } from "@/events/publicIndex";
+import { eventPath, searchIndexedEventIds } from "@/events/publicIndex";
 import type { EventSourceRecord } from "@/events/schema";
 import { jobDeadline } from "@/jobs/facts";
 import { jobPostingStructuredData } from "@/jobs/jobPostingStructuredData";
-import { buildJobCollections, employerName, hasIndexableJobPage, isIndexableCollection, jobPath, jobSlug, publicCityName } from "@/jobs/publicIndex";
-import { isPublicJobActive } from "@/jobs/read";
+import {
+  buildJobCollections,
+  employerName,
+  hasIndexableJobPage,
+  isIndexableCollection,
+  jobPath,
+  jobSlug,
+  publicCityName,
+} from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import { isPublicJobActive } from "@/jobs/read";
 import { todayIso } from "@/time/buffaloDate";
 
 export const SEARCH_SITE_URL = "https://buffaloprojects.com";
 
 /** Google's default Indexing API publish quota per day. */
 export const GOOGLE_DAILY_PUBLISH_LIMIT = 200;
-
-/** IndexNow accepts at most this many URLs in one POST. */
-export const INDEXNOW_BATCH_LIMIT = 10_000;
 
 export interface PublishedSiteState {
   jobs: {
@@ -36,6 +45,7 @@ export interface PublishedSiteState {
   events: {
     generatedAt: string;
     records: readonly EventSourceRecord[];
+    firstSeen?: FirstSeenEntries;
   } | null;
 }
 
@@ -49,17 +59,6 @@ export const EMPTY_SITE_STATE: PublishedSiteState = {
   events: null,
 };
 
-export type GoogleNotificationType = "URL_UPDATED" | "URL_DELETED";
-
-export interface GoogleNotification {
-  url: string;
-  type: GoogleNotificationType;
-  /** Why the page is announced; for logs only. */
-  reason: "new" | "changed" | "gone" | "no-longer-indexable" | "backlog";
-  /** The posting date, which orders updates newest first. */
-  postedAt: string | null;
-}
-
 export interface SearchNotificationPlan {
   google: {
     /** At most the publish limit: updates newest first, then deletions. */
@@ -71,7 +70,7 @@ export interface SearchNotificationPlan {
     /** Every current indexable job page URL, with or without JobPosting. */
     indexable: string[];
   };
-  /** Absolute URLs for one IndexNow batch, at most INDEXNOW_BATCH_LIMIT. */
+  /** Every changed IndexNow URL; delivery batches them without dropping the remainder. */
   indexNow: string[];
   counts: {
     googleEligibleBefore: number;
@@ -172,11 +171,40 @@ function eventPages(
     generatedAt: state.generatedAt,
     today,
   });
-  return new Map(
+  const indexed = searchIndexedEventIds(snapshot.events, today);
+  const factsFor = (event: (typeof snapshot.events)[number]) => {
+    const {
+      checkedAt: _checkedAt,
+      sourceCheckedAt: _sourceCheckedAt,
+      ...facts
+    } = event;
+    return facts;
+  };
+  const facts = new Map(
     snapshot.events
-      .filter((event) => isSearchIndexedEvent(event, today))
-      .map((event) => [`${siteUrl}${eventPath(event)}`, JSON.stringify(event)]),
+      .filter((event) => indexed.has(event.id))
+      .map((event) => [
+        `${siteUrl}${eventPath(event)}`,
+        JSON.stringify(factsFor(event)),
+      ]),
   );
+  const inventory = JSON.stringify(
+    snapshot.events
+      .map(factsFor)
+      .sort((left, right) => left.id.localeCompare(right.id)),
+  );
+  for (const page of eventPageDescriptors({
+    events: snapshot.events,
+    records: state.records,
+    today,
+    firstSeen: state.firstSeen ?? {},
+  })) {
+    const url = `${siteUrl}${page.path}`;
+    if (!facts.has(url)) {
+      facts.set(url, inventory);
+    }
+  }
+  return facts;
 }
 
 /** URLs present on one side only, or whose fingerprint differs. */
@@ -279,7 +307,7 @@ export function planSearchNotifications(
     },
     indexNow: [
       ...new Set([...hubs, ...jobUrls, ...collectionUrls, ...eventUrls]),
-    ].slice(0, INDEXNOW_BATCH_LIMIT),
+    ],
     counts: {
       googleEligibleBefore: [...jobsBefore.values()].filter(
         (page) => page.jobPosting !== null,

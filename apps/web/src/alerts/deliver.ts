@@ -73,13 +73,15 @@ export async function deliverDigests(input: {
     emails: [],
   };
   for (const digest of input.digests) {
-    let delivered = true;
+    let outcome: "empty" | "no-address" | "sent" | "failed" = "empty";
     const address = input.addresses.get(digest.uid);
     if (!hasContent(digest)) {
       report.empty += 1;
     } else if (!address) {
       report.noAddress += 1;
+      outcome = "no-address";
     } else {
+      outcome = "sent";
       const links = input.links(digest.uid);
       const email = renderDigestEmail(digest, { site: input.site, ...links });
       report.emails.push({
@@ -98,7 +100,7 @@ export async function deliverDigests(input: {
           });
           report.sent += 1;
         } catch (error) {
-          delivered = false;
+          outcome = "failed";
           report.failed += 1;
           logger.error("Alert email failed", {
             uid: digest.uid,
@@ -108,7 +110,11 @@ export async function deliverDigests(input: {
       }
     }
     // A failed send is retried on the next run: its window stays open.
-    if (!dryRun && delivered && digest.checkedThrough) {
+    if (
+      !dryRun &&
+      (outcome === "empty" || outcome === "sent") &&
+      digest.checkedThrough
+    ) {
       await input.store.markChecked(digest.uid, digest.checkedThrough);
     }
   }

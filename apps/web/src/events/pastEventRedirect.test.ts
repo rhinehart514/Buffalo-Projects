@@ -1,8 +1,9 @@
+import { readEventContext } from "./readContext";
+import { collectPastEventEntries } from "./history";
 import { describe, expect, it } from "vitest";
 
 import { pastEventEntries } from "./eventLedger";
 import {
-  pastEventRedirect,
   resolvePastEventRedirect,
   type PastEventContext,
 } from "./pastEventRedirect";
@@ -160,7 +161,20 @@ describe("past event redirects", () => {
     );
   });
 
-  it("runs against live data", () => {
-    expect(pastEventRedirect("never-published-anything")).toBeNull();
+  it("runs against live data", async () => {
+    const context = await readEventContext();
+    expect(
+      resolvePastEventRedirect("never-published-anything", {
+        today: context.today,
+        events: context.events,
+        records: context.records,
+        ledger: context.firstSeen,
+        past: collectPastEventEntries(
+          context.today,
+          context.records,
+          context.firstSeen,
+        ),
+      }),
+    ).toBeNull();
   });
 });

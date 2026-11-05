@@ -1,4 +1,4 @@
-import { createEventsMcpServer } from "@/services/eventsMcpService";
+import { createEventsMcpServer } from "@/events/mcp";
 import type { PublicDataMcpRouteOptions } from "@/services/publicDataMcpRoute";
 
 export const eventsMcpRouteOptions = {

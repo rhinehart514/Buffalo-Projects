@@ -3,7 +3,8 @@
 import { useId, useState, type FormEvent } from "react";
 
 import { AlertsRequestError, requestEmailAlert } from "./client";
-import { ALERT_LAYERS, type AlertLayer } from "./contracts";
+import { ALERT_LAYERS } from "./contracts";
+import { alertLayers } from "./searchIdentity";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -48,9 +49,7 @@ export function EmailAlertForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const selected = layers.filter((layer): layer is AlertLayer =>
-      (ALERT_LAYERS as readonly string[]).includes(layer),
-    );
+    const selected = alertLayers(layers);
     const address = email.trim();
     setState({ status: "sending" });
     try {

@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import { builderFitQuestion } from "./builderFit";
+import type { FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import type { FeedParseResult } from "./ics";
 import type { FeedAttempt } from "./merge";
 import {
   RELEVANCE_CATEGORIES,

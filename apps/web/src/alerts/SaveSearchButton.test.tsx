@@ -4,11 +4,11 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import { AlertsRequestError } from "./client";
 import type { AlertsView } from "./contracts";
+import { SaveSearchButtonContent } from "./SaveSearchButton";
 import {
   PENDING_SAVE_KEY,
-  SaveSearchButtonContent,
   type SaveSearchDependencies,
-} from "./SaveSearchButton";
+} from "./saveSearchState";
 import { SaveSearchCardContent } from "./SaveSearchCard";
 
 const view: AlertsView = {

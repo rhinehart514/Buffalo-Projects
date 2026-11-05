@@ -1,4 +1,3 @@
-import { venueAddress } from "./eventStructuredData";
 import {
   HOLIDAYS_PATH,
   HOLIDAY_THEMES,
@@ -24,8 +23,11 @@ import {
 } from "./topicPages";
 import { newestCheckedAt } from "./topics";
 import { eventVenue } from "./venuePages";
+import { venueAddress } from "./venues";
 
 import { metaDescription, pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
+import { addDays } from "@/time/buffaloDate";
+import { thanksgivingDay } from "@/time/buffaloDate";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /** Event JSON-LD nodes per page: the soonest listings, each its own page's entity. */
@@ -216,12 +218,6 @@ function whenAndWhere(
 }
 
 /** Fourth Thursday of November. */
-export function thanksgivingDay(year: number): string {
-  const first = new Date(Date.UTC(year, 10, 1)).getUTCDay();
-  const firstThursday = 1 + ((4 - first + 7) % 7);
-  return `${year}-11-${String(firstThursday + 21).padStart(2, "0")}`;
-}
-
 function countAnswer(
   question: string,
   rows: readonly DatedHolidayEvent[],
@@ -367,12 +363,6 @@ function themeAnswers(
   );
   answers.push(freeAnswer(`Are there free ${many} in Buffalo?`, rows));
   return answers.filter((answer) => answer !== null);
-}
-
-function addDays(isoDate: string, days: number): string {
-  const date = new Date(`${isoDate}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
 }
 
 // --------------------------------------------------------------- theme

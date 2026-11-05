@@ -1,3 +1,4 @@
+import { addDays } from "@/time/buffaloDate";
 export interface LocalEventTiming {
   startDate: string;
   endDate: string;
@@ -51,12 +52,6 @@ function timeParts(
   const hour =
     (Number(hourText) % 12) + (meridiem.toUpperCase() === "PM" ? 12 : 0);
   return hour * 60 + Number(minuteText ?? "0");
-}
-
-function addDays(isoDate: string, days: number): string {
-  const date = new Date(`${isoDate}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
 }
 
 /**

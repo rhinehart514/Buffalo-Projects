@@ -1,7 +1,7 @@
-import { ALERT_LAYERS, type AlertLayer } from "@/alerts/contracts";
 import { renderConfirmationEmail } from "@/alerts/email";
 import { EmailSignupSchema } from "@/alerts/emailSubscriptions";
 import type { EmailAlertsStore } from "@/alerts/emailSubscriptionStore";
+import { narrowAlertLayers } from "@/alerts/searchIdentity";
 import {
   createConfirmToken,
   createEmailSubscriberToken,
@@ -100,13 +100,7 @@ export function createEmailSignupHandler(deps: EmailSignupDependencies) {
 
     const now = deps.now();
     const { intent, mode } = deps.interpret(signup.query);
-    const requested = intent.requestedLayers.filter(
-      (layer): layer is AlertLayer =>
-        (ALERT_LAYERS as readonly string[]).includes(layer),
-    );
-    const narrowed = requested.length
-      ? signup.layers.filter((layer) => requested.includes(layer))
-      : signup.layers;
+    const narrowed = narrowAlertLayers(signup.layers, intent.requestedLayers);
     const subscriberId = deps.subscriberId(signup.email);
     let outcome;
     try {
@@ -117,7 +111,7 @@ export function createEmailSignupHandler(deps: EmailSignupDependencies) {
           query: signup.query,
           intent,
           mode,
-          layers: narrowed.length ? narrowed : signup.layers,
+          layers: narrowed,
           frequency: signup.frequency,
           newSearchId: deps.newSearchId(),
         },

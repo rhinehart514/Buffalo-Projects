@@ -1,16 +1,29 @@
+import {
+  BUFFALO_TIME_ZONE,
+  todayIso,
+  thanksgivingDay,
+} from "@/time/buffaloDate";
+const FIRST_NIGHT = "2026-10-13";
+const WEEKLY_DAY = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  timeZone: "UTC",
+}).format(new Date(`${FIRST_NIGHT}T12:00:00Z`));
+
 /** Public facts for the weekly cohort night that opens on October 13, 2026. */
 export const WEEKLY_COHORT_NIGHT = {
-  firstNight: "2026-10-13",
-  day: "Tuesday",
+  firstNight: FIRST_NIGHT,
+  day: WEEKLY_DAY,
+  recurrenceDay: WEEKLY_DAY.slice(0, 2).toUpperCase(),
   hours: "6–9 pm",
   startTime: "18:00",
   endTime: "21:00",
-  timeZone: "America/New_York",
+  timeZone: BUFFALO_TIME_ZONE,
   place: "469 Franklin",
   address: "469 Franklin Street, Buffalo, NY",
   spacePath: "/spaces/469-franklin",
   cost: "Free",
   path: "/cohorts/october-13",
+  calendarDescription: `Every ${WEEKLY_DAY}, come build. Startup people and business leaders in one room. Free.`,
   calendarPath: "/cohorts/october-13/calendar.ics",
   joinPath: "/cohorts/interest",
 } as const;
@@ -31,12 +44,11 @@ function utcDay(date: string) {
 
 /** Thanksgiving, Christmas, New Year's Day and July 4th for `year`. */
 function holidays(year: number): readonly { name: string; day: number }[] {
-  const novFirst = new Date(Date.UTC(year, 10, 1)).getUTCDay();
-  const thanksgiving = 1 + ((4 - novFirst + 7) % 7) + 21;
+  const thanksgiving = Date.parse(`${thanksgivingDay(year)}T00:00:00Z`);
   return [
     { name: "New Year’s", day: Date.UTC(year, 0, 1) },
     { name: "July 4th", day: Date.UTC(year, 6, 4) },
-    { name: "Thanksgiving", day: Date.UTC(year, 10, thanksgiving) },
+    { name: "Thanksgiving", day: thanksgiving },
     { name: "Christmas", day: Date.UTC(year, 11, 25) },
   ];
 }
@@ -143,7 +155,9 @@ export function skippedCohortNights(until: string): string[] {
 
 /** Today's date in Buffalo, so the next night rolls over at local midnight. */
 export function buffaloToday(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: WEEKLY_COHORT_NIGHT.timeZone,
-  }).format(now);
+  return todayIso(now);
+}
+
+export function isCohortNightDate(date: string): boolean {
+  return upcomingCohortNights(date, 1)[0] === date;
 }

@@ -2,126 +2,32 @@ import ICAL from "ical.js";
 import { z } from "zod";
 
 import { eventDescription } from "./description";
+import { localDateTimeRange, spansDays } from "./feedFormatting";
+import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
-import { isVenueUnknown, VENUE_ON_LUMA, VENUE_ON_MEETUP } from "./venues";
+import { occurrenceId } from "./identity";
+import {
+  rememberEventOccurrence,
+  occurrenceFromWallTimes,
+  type EventWallTime,
+} from "./occurrence";
+import { EventSourceRecordSchema } from "./schema";
+import { hostAllowed, isMeetupFeed, isLumaFeed } from "./sourcePlatforms";
+import {
+  isOnline,
+  isVenueUnknown,
+  VENUE_ON_LUMA,
+  VENUE_ON_MEETUP,
+  isWnyCoordinate,
+  type StatedLocation,
+} from "./venues";
 
 import { isWnyLocationText } from "@/jobs/geography";
-
-export const EVENT_TIME_ZONE = "America/New_York";
-
-export interface FeedParseResult {
-  records: EventSourceRecord[];
-  outOfScopeCount: number;
-  cancelledCount: number;
-  pastCount: number;
-  /** Rejected by the Jev relevance gate ("classify" feeds). */
-  notRelevantCount: number;
-  /** Between the relevance gate's thresholds: held for review, not published. */
-  awaitingReviewCount: number;
-  /** Events the reader cannot represent yet, with the reason. */
-  rejected: string[];
-  /**
-   * Record id to the listing's own words (title, categories, description).
-   * Relevance quotes are checked against this text; it is never published.
-   */
-  listingText: Map<string, string>;
-  /**
-   * For AI-read records only: record id to the page text behind each field,
-   * so a person can check the model's reading before approving a source.
-   */
-  evidence?: Record<string, EventEvidence>;
-}
-
-export function emptyFeedResult(): FeedParseResult {
-  return {
-    records: [],
-    outOfScopeCount: 0,
-    cancelledCount: 0,
-    pastCount: 0,
-    notRelevantCount: 0,
-    awaitingReviewCount: 0,
-    rejected: [],
-    listingText: new Map(),
-  };
-}
-
-export type EventEvidence = Partial<
-  Record<"name" | "date" | "startTime" | "endTime" | "venue" | "url", string>
->;
-
-const dateFormat = new Intl.DateTimeFormat("en-CA", {
-  timeZone: EVENT_TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-const timeFormat = new Intl.DateTimeFormat("en-US", {
-  timeZone: EVENT_TIME_ZONE,
-  hour: "numeric",
-  minute: "2-digit",
-});
-
-export function localDate(date: Date): string {
-  return dateFormat.format(date);
-}
-
-const DAY_MS = 86_400_000;
-
-/** Minutes past midnight on the Buffalo wall clock. */
-export function localWallMinutes(date: Date): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: EVENT_TIME_ZONE,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
-  const value = (type: string) =>
-    Number(parts.find((part) => part.type === type)?.value ?? "0");
-  return value("hour") * 60 + value("minute");
-}
-
-/**
- * True when an end on a later calendar day is a separate day of the event,
- * not a late night: "7 PM to 1 AM" stays one evening, while a 48-hour game
- * jam or a 9 AM to 5 PM two-day summit is a date range.
- */
-function spansDays(
-  startDate: string,
-  endDate: string,
-  durationMs: number,
-  startMinutes: number,
-  endMinutes: number,
-): boolean {
-  if (endDate <= startDate) {
-    return false;
-  }
-  return durationMs >= DAY_MS || endMinutes > startMinutes;
-}
-
-/**
- * Matches the curated CSV phrasing: "2026-09-29 4:30 PM to 6:00 PM", or
- * "2026-10-23 7:00 PM to 2026-10-25 7:00 PM" when the event runs for days.
- */
-export function localDateTimeRange(start: Date, end: Date | null): string {
-  if (!end) {
-    return `${localDate(start)} ${timeFormat.format(start)}`;
-  }
-  const startDate = localDate(start);
-  const endDate = localDate(end);
-  if (
-    spansDays(
-      startDate,
-      endDate,
-      end.getTime() - start.getTime(),
-      localWallMinutes(start),
-      localWallMinutes(end),
-    )
-  ) {
-    return `${startDate} ${timeFormat.format(start)} to ${endDate} ${timeFormat.format(end)}`;
-  }
-  return `${startDate} ${timeFormat.format(start)} to ${timeFormat.format(end)}`;
-}
+import {
+  addDays,
+  todayIso as localDate,
+  localWallMinutes,
+} from "@/time/buffaloDate";
 
 function dateOrCadence(start: ICAL.Time, stated: ICAL.Time | null): string {
   // ical.js reports the start as the end when DTEND is absent; that states
@@ -194,29 +100,6 @@ export function decodeEntities(value: string): string {
   );
 }
 
-export function slug(value: string): string {
-  return value
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60)
-    .replace(/-+$/g, "");
-}
-
-export function hostAllowed(url: string, feed: EventFeed): boolean {
-  try {
-    const parsed = new URL(url);
-    return (
-      parsed.protocol === "https:" &&
-      feed.allowedHosts.includes(parsed.hostname)
-    );
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Luma omits URL and states it in the description instead; Trumba (25Live
  * Publisher) states the event's own page in X-TRUMBA-LINK.
@@ -277,44 +160,9 @@ function icsDescription(event: ICAL.Event, feed: EventFeed): string | null {
   return eventDescription(text, event.summary ?? undefined);
 }
 
-/** Meetup omits LOCATION entirely, so an empty location is unknown, not online. */
-export function isOnline(location: string): boolean {
-  return (
-    /^https?:\/\//i.test(location) ||
-    /\b(?:online|virtual|zoom)\b/i.test(location)
-  );
-}
-
-/** A location the platform itself stated, read from outside the ICS file. */
-export interface StatedLocation {
-  online: boolean;
-  /** "Online", a place, or a placeholder naming where the venue is stated. */
-  venue: string;
-}
-
 export interface IcsParseOptions {
   /** Luma's own location type and address, by event id (the UID before "@"). */
   locations?: ReadonlyMap<string, StatedLocation>;
-}
-
-export function isMeetupFeed(feed: EventFeed): boolean {
-  return feed.allowedHosts.some((host) => /(^|\.)meetup\.com$/.test(host));
-}
-
-export function isLumaFeed(feed: EventFeed): boolean {
-  return feed.allowedHosts.some((host) =>
-    /(^|\.)(lu\.ma|luma\.com)$/.test(host),
-  );
-}
-
-/** Western New York, generously: Erie, Niagara, and the surrounding counties. */
-export function isWnyCoordinate(latitude: number, longitude: number): boolean {
-  return (
-    latitude >= 41.95 &&
-    latitude <= 43.45 &&
-    longitude >= -79.8 &&
-    longitude <= -77.6
-  );
 }
 
 const GeoSchema = z.union([
@@ -359,17 +207,62 @@ function icsLocation(
   return { online, venue: online ? "Online" : location, geo };
 }
 
+function icalOccurrenceTime(value: ICAL.Time): EventWallTime {
+  if (value.isDate || value.zone?.tzid === "floating") {
+    return {
+      date: icalWallDate(value),
+      time: value.isDate
+        ? null
+        : `${value.hour}:${String(value.minute).padStart(2, "0")}`,
+    };
+  }
+  const date = value.toJSDate();
+  const minutes = localWallMinutes(date);
+  return {
+    date: localDate(date),
+    time: `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`,
+  };
+}
+
+function icsOccurrence(event: ICAL.Event) {
+  const start = event.startDate;
+  const end =
+    event.endDate && event.endDate.compare(start) !== 0 ? event.endDate : null;
+  const startWall = icalOccurrenceTime(start);
+  if (start.isDate) {
+    const last = end?.isDate ? end.clone() : null;
+    last?.adjust(-1, 0, 0, 0);
+    const lastWall = last ? icalOccurrenceTime(last) : null;
+    return occurrenceFromWallTimes(startWall, lastWall, {
+      rangeEndDate:
+        lastWall && lastWall.date > startWall.date ? lastWall.date : null,
+    });
+  }
+  const endWall = end ? icalOccurrenceTime(end) : null;
+  const multiDay =
+    end &&
+    endWall &&
+    spansDays(
+      startWall.date,
+      endWall.date,
+      (end.toUnixTime() - start.toUnixTime()) * 1000,
+      start.zone?.tzid === "floating"
+        ? start.hour * 60 + start.minute
+        : localWallMinutes(start.toJSDate()),
+      end.zone?.tzid === "floating"
+        ? end.hour * 60 + end.minute
+        : localWallMinutes(end.toJSDate()),
+    );
+  return occurrenceFromWallTimes(startWall, endWall, {
+    rangeEndDate: multiDay ? endWall.date : null,
+  });
+}
+
 function startDateOf(event: ICAL.Event): string {
   const start = event.startDate;
   return start.isDate || start.zone?.tzid === "floating"
     ? icalWallDate(start)
     : localDate(start.toJSDate());
-}
-
-function addDays(isoDate: string, days: number): string {
-  const date = new Date(`${isoDate}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
 }
 
 export function parseIcsFeed(
@@ -448,10 +341,14 @@ export function parseIcsFeed(
       continue;
     }
 
-    const baseId = `${slug(summary) || feed.id}-${startDate}`;
-    const id = ids.has(baseId)
-      ? `${baseId}-${slug(event.uid).slice(-8)}`
-      : baseId;
+    const id = occurrenceId({
+      name: summary,
+      feedId: feed.id,
+      startDate,
+      ids,
+      collision: "ics",
+      uniqueKey: event.uid,
+    });
     ids.add(id);
 
     const parsed = EventSourceRecordSchema.safeParse({
@@ -474,6 +371,7 @@ export function parseIcsFeed(
       description: icsDescription(event, feed),
     });
     if (parsed.success) {
+      rememberEventOccurrence(parsed.data, icsOccurrence(event));
       result.records.push(parsed.data);
       result.listingText.set(id, listingText(event));
     } else {

@@ -1,10 +1,6 @@
-import {
-  addressLine,
-  eventVenueLabel,
-  venueAddress,
-} from "@/events/eventStructuredData";
 import type { EventSourceRecord } from "@/events/schema";
 import { eventTimeLabel } from "@/events/topics";
+import { addressLine, eventVenueLabel, venueAddress } from "@/events/venues";
 import { findKnownVenue, isVenueUnknown } from "@/events/venues";
 import { metaDescription, TITLE_LIMIT } from "@/lib/searchSnippet";
 

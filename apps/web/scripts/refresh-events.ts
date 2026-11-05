@@ -1,4 +1,6 @@
 #!/usr/bin/env tsx
+import { type FeedParseResult } from "../src/events/feedResult";
+import { todayIso as localDate } from "../src/time/buffaloDate";
 /**
  * Rebuilds src/data/buffalo-events.json from the curated directory CSV, the
  * reviewed feeds in src/events/feeds.ts, and the Firestore registry: sources
@@ -43,7 +45,7 @@ import {
   eventFeedRegistry,
   type EventFeed,
 } from "../src/events/feeds";
-import { localDate, type FeedParseResult } from "../src/events/ics";
+
 import {
   mergeEventRecords,
   retainedRegistryRecords,
@@ -89,7 +91,7 @@ const reportPath = join(appRoot, "artifacts", "events-refresh-report.json");
 const extractionCache = fileExtractionCache(
   join(appRoot, ".cache", "extractions"),
 );
-const sourcePagesEnabled = process.env.EVENTS_SOURCE_PAGES !== "off";
+const sourcePagesEnabled = process.env["EVENTS_SOURCE_PAGES"] !== "off";
 const sourcePageCache = fileSourcePageCache(
   join(appRoot, ".cache", "event-source-pages.json"),
 );
@@ -182,7 +184,11 @@ async function attemptFeed(
 ): Promise<FeedAttempt> {
   const attemptedAt = now.toISOString();
   try {
-    const { result: read, page } = await readEventFeed(feed, {
+    const {
+      result: read,
+      page,
+      completeness,
+    } = await readEventFeed(feed, {
       now,
       run: jev,
       cache: extractionCache,
@@ -208,7 +214,11 @@ async function attemptFeed(
       };
     }
     if (feed.relevance === "all") {
-      return { feed, attemptedAt, outcome: { ok: true, result: read } };
+      return {
+        feed,
+        attemptedAt,
+        outcome: { ok: true, result: read, completeness },
+      };
     }
     const classified = await classifyFeedRelevance({
       result: read,
@@ -221,10 +231,11 @@ async function attemptFeed(
     if (classified.pending === 0) {
       review.set(feed.id, classified.awaitingReview);
     }
+    const outcome = classifiedFeedOutcome(read.records.length, classified);
     return {
       feed,
       attemptedAt,
-      outcome: classifiedFeedOutcome(read.records.length, classified),
+      outcome: outcome.ok ? { ...outcome, completeness } : outcome,
     };
   } catch (error) {
     return {

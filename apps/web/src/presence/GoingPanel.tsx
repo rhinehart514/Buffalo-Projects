@@ -4,45 +4,20 @@
 // tap to join them, bringing a project if you like. The mark is yours; the
 // organizer's own registration stays one link away.
 
-import { useCallback, useEffect, useState } from "react";
-import { z } from "zod";
+import { useCallback, useEffect, useState, useRef } from "react";
 
 import { currentIdToken, watchSignedIn } from "./clientAuth";
 import {
   type BringableProject,
   type EventPresence,
   type PresenceMark,
-  presenceMarkSchema,
+  eventPresenceSchema,
+  presenceOwnerSchema,
 } from "./model";
 
 import styles from "@/components/public/PublicDetail.module.css";
 
-const eventPresenceSchema: z.ZodType<EventPresence> = z.object({
-  eventId: z.string(),
-  date: z.string(),
-  going: z.number(),
-  people: z.array(
-    z.object({
-      name: z.string(),
-      handle: z.string().nullable(),
-      avatarUrl: z.string().nullable(),
-      project: z
-        .object({ title: z.string(), url: z.string().nullable() })
-        .nullable(),
-    }),
-  ),
-});
-
-const mineSchema = z.object({
-  upcoming: z.array(presenceMarkSchema),
-  projects: z.array(
-    z.object({
-      repo: z.string(),
-      title: z.string(),
-      url: z.string().nullable(),
-    }),
-  ),
-});
+const mineSchema = presenceOwnerSchema.pick({ upcoming: true, projects: true });
 
 interface Props {
   eventId: string;
@@ -61,6 +36,7 @@ function initials(name: string): string {
 }
 
 export function GoingPanel({ eventId, date, dateLabel }: Props) {
+  const authGeneration = useRef(0);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [presence, setPresence] = useState<EventPresence | null>(null);
   const [mine, setMine] = useState<PresenceMark | null>(null);
@@ -85,6 +61,7 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
   }, [eventId, date]);
 
   const loadMine = useCallback(async () => {
+    const generation = authGeneration.current;
     const token = await idToken();
     if (!token) {
       return;
@@ -97,6 +74,9 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
     }
     const parsed = mineSchema.safeParse(await response.json());
     if (!parsed.success) {
+      return;
+    }
+    if (generation !== authGeneration.current) {
       return;
     }
     const data = parsed.data;
@@ -113,6 +93,13 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
   useEffect(() => {
     void loadPublic().catch(() => undefined);
     return watchSignedIn((user) => {
+      authGeneration.current += 1;
+      setMine(null);
+      setProjects([]);
+      setProjectRepo("");
+      setVisible(true);
+      setOpen(false);
+      setNote(null);
       setSignedIn(Boolean(user));
       if (user) {
         void loadMine()
@@ -137,31 +124,34 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
       return;
     }
     setBusy(true);
-    const response = await fetch("/api/presence", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        eventId,
-        date,
-        projectRepo: projectRepo || null,
-        visible,
-      }),
-    });
-    setBusy(false);
-    if (!response.ok) {
-      // SAFETY: presence errors are {error: string}.
-      const body = (await response.json().catch(() => ({}))) as {
-        error?: string;
-      };
-      setNote(body.error ?? "That didn't save. Try again.");
-      return;
+    try {
+      const response = await fetch("/api/presence", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          eventId,
+          date,
+          projectRepo: projectRepo || null,
+          visible,
+        }),
+      });
+      if (!response.ok) {
+        // SAFETY: presence errors are {error: string}.
+        const body = (await response.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        setNote(body.error ?? "That didn't save. Try again.");
+        return;
+      }
+      setOpen(false);
+      setNote("It's on your calendar in Buffalo Projects.");
+      await Promise.all([loadMine(), loadPublic()]).catch(() => undefined);
+    } finally {
+      setBusy(false);
     }
-    setOpen(false);
-    setNote("It's on your calendar in Buffalo Projects.");
-    await Promise.all([loadMine(), loadPublic()]).catch(() => undefined);
   };
 
   const remove = async () => {
@@ -170,14 +160,20 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
       return;
     }
     setBusy(true);
-    await fetch(
-      `/api/presence?eventId=${encodeURIComponent(eventId)}&date=${date}`,
-      { method: "DELETE", headers: { Authorization: `Bearer ${token}` } },
-    );
-    setBusy(false);
-    setOpen(false);
-    setNote(null);
-    await Promise.all([loadMine(), loadPublic()]).catch(() => undefined);
+    try {
+      const response = await fetch(
+        `/api/presence?eventId=${encodeURIComponent(eventId)}&date=${date}`,
+        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (!response.ok) {
+        throw new Error("That didn't save. Try again.");
+      }
+      setOpen(false);
+      setNote(null);
+      await Promise.all([loadMine(), loadPublic()]).catch(() => undefined);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const going = presence?.going ?? 0;

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { outputDetailsSchema, productionRecordSchema } from "./contracts";
-import { productionLedger, publicOutput, validateOutputDates } from "./core";
+import { publicOutput, validateOutputDates } from "./core";
 
-import { addDays, calendarDay, weekStart } from "@/building/calendar";
+import { addDays, calendarDay, weekStart } from "@/time/buffaloDate";
 
 const now = new Date("2026-10-20T02:00:00.000Z");
 const details = outputDetailsSchema.parse({
@@ -94,16 +94,5 @@ describe("weekly production", () => {
     expect(JSON.stringify(publicOutput(record))).not.toContain(
       "sourceFingerprint",
     );
-  });
-  it("does not fabricate successful weeks or hide late recording", () => {
-    const weeks = productionLedger([record], "2026-10-05", 4, now);
-    expect(weeks.map((week) => week.status)).toEqual([
-      "missed",
-      "shipped",
-      "pending",
-      "upcoming",
-    ]);
-    expect(weeks[1]?.outputs[0]?.recordedAt).toBe(record.createdAt);
-    expect(() => productionLedger([], "2026-10-05", 53, now)).toThrow();
   });
 });

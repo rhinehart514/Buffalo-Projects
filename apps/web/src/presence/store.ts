@@ -15,7 +15,8 @@ import {
   type PublicPresence,
 } from "./model";
 
-import { findComposedEvent } from "@/composition/runtime";
+import { eventPath } from "@/events/publicIndex";
+import { readEventContext } from "@/events/readContext";
 import { gridProjects } from "@/projectImport/profileGrid";
 import { readImportState } from "@/projectImport/store";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -23,8 +24,6 @@ import { adminDb } from "@/services/firebaseAdmin";
 const MARKS = "presenceMarks";
 const CALENDARS = "presenceCalendars";
 const CALENDAR_OWNERS = "presenceCalendarOwners";
-
-export type { BringableProject };
 
 export class PresenceError extends Error {
   constructor(
@@ -65,12 +64,14 @@ export async function savePresence(
   uid: string,
   input: PresenceInput,
 ): Promise<PresenceMark> {
-  const event = findComposedEvent(input.eventId);
+  const context = await readEventContext();
+  const event = context.events.find(
+    (candidate) => candidate.id === input.eventId,
+  );
   if (!event) {
     throw new PresenceError("That event isn't listed.", 404);
   }
-  const { record, view } = event;
-  const dates = record.occurrenceDates;
+  const dates = event.occurrenceDates;
   if (!dates.includes(input.date)) {
     throw new PresenceError("That event doesn't happen on that date.", 409);
   }
@@ -93,10 +94,10 @@ export async function savePresence(
     uid,
     eventId: input.eventId,
     date: input.date,
-    eventName: view.name,
-    eventPath: view.detailPath,
-    host: view.host,
-    venue: view.venue || null,
+    eventName: event.name,
+    eventPath: eventPath(event),
+    host: event.host,
+    venue: event.venue || null,
     projectRepo: project?.repo ?? null,
     projectTitle: project?.title ?? null,
     projectUrl: project?.url ?? null,

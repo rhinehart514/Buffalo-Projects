@@ -1,3 +1,6 @@
+import "@/jobs/collectors/testRobots";
+import { publicFetcher } from "./sourceTransport";
+import { calendarCandidates } from "./adapters/ics";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -9,12 +12,10 @@ import type { JevRunner } from "@/services/jev";
 import { agreeableJev } from "@/test/fakeJev";
 
 import {
-  calendarCandidates,
   dataSourceId,
   detectEventSource,
   feedForDetectedSource,
   previewEventSource,
-  publicFetcher,
 } from "./sourceReader";
 
 const fixture = (name: string) =>

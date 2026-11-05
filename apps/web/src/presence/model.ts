@@ -1,9 +1,14 @@
+import { z } from "zod";
+
+import { addDays } from "@/time/buffaloDate";
+import {
+  escapeCalendarText as icsText,
+  foldPresenceCalendarLine as fold,
+} from "@/time/calendar";
 // Showing up: one person's mark that they are going to one night of one
 // Buffalo event, optionally bringing a project. The person owns the mark: they
 // decide whether it is shown, and any tool they hold a key for can read and
 // write it. Pure and client-safe; storage lives in store.ts.
-
-import { z } from "zod";
 
 export const presenceInputSchema = z.object({
   eventId: z.string().trim().min(1).max(200),
@@ -39,28 +44,48 @@ export const presenceMarkSchema = z.object({
 
 export type PresenceMark = z.infer<typeof presenceMarkSchema>;
 
-/** A project the person can bring: what is on their Grid. */
-export interface BringableProject {
-  repo: string;
-  title: string;
-  url: string | null;
-}
+export const bringableProjectSchema = z.object({
+  repo: z.string(),
+  title: z.string(),
+  url: z.string().nullable(),
+});
+export type BringableProject = z.infer<typeof bringableProjectSchema>;
 
-/** What anyone may read about one person going: never an email or a uid. */
-export interface PublicPresence {
-  name: string;
-  handle: string | null;
-  avatarUrl: string | null;
-  project: { title: string; url: string | null } | null;
-}
+export const publicPresenceSchema = z.object({
+  name: z.string(),
+  handle: z.string().nullable(),
+  avatarUrl: z.string().nullable(),
+  project: z
+    .object({ title: z.string(), url: z.string().nullable() })
+    .nullable(),
+});
+export type PublicPresence = z.infer<typeof publicPresenceSchema>;
 
-export interface EventPresence {
-  eventId: string;
-  date: string;
-  /** Everyone going, shown or not. */
-  going: number;
-  people: PublicPresence[];
-}
+export const eventPresenceSchema = z.object({
+  eventId: z.string(),
+  date: z.string(),
+  going: z.number(),
+  people: z.array(publicPresenceSchema),
+});
+export type EventPresence = z.infer<typeof eventPresenceSchema>;
+
+export const presenceNightsSchema = z.object({
+  upcoming: z.array(presenceMarkSchema),
+  past: z.array(presenceMarkSchema),
+});
+export const presenceOwnerSchema = presenceNightsSchema.extend({
+  projects: z.array(bringableProjectSchema),
+});
+export const removePresenceSchema = presenceInputSchema.pick({
+  eventId: true,
+  date: true,
+});
+export const presenceCalendarLinksSchema = z.object({
+  url: z.string(),
+  webcal: z.string(),
+  google: z.string(),
+});
+export type PresenceCalendarLinks = z.infer<typeof presenceCalendarLinksSchema>;
 
 /** "Thu, Nov 5" for a YYYY-MM-DD night. */
 export function nightLabel(date: string, weekday = true): string {
@@ -94,31 +119,6 @@ export function past(
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-function icsText(value: string): string {
-  return value
-    .replace(/\\/g, "\\\\")
-    .replace(/\r?\n/g, "\\n")
-    .replace(/([,;])/g, "\\$1");
-}
-
-/** Lines longer than 75 octets fold onto continuation lines (RFC 5545). */
-function fold(line: string): string {
-  const parts: string[] = [];
-  let rest = line;
-  while (rest.length > 74) {
-    parts.push(rest.slice(0, 74));
-    rest = ` ${rest.slice(74)}`;
-  }
-  parts.push(rest);
-  return parts.join("\r\n");
-}
-
-function nextDay(date: string): string {
-  const next = new Date(`${date}T12:00:00Z`);
-  next.setUTCDate(next.getUTCDate() + 1);
-  return next.toISOString().slice(0, 10).replace(/-/g, "");
-}
-
 /** A subscribable calendar of the nights a person said they are going to. */
 export function presenceCalendar(
   marks: readonly PresenceMark[],
@@ -144,7 +144,7 @@ export function presenceCalendar(
       `UID:${mark.eventId}~${mark.date}@buffaloprojects.com`,
       `DTSTAMP:${dtstamp}`,
       `DTSTART;VALUE=DATE:${mark.date.replace(/-/g, "")}`,
-      `DTEND;VALUE=DATE:${nextDay(mark.date)}`,
+      `DTEND;VALUE=DATE:${addDays(mark.date, 1).replace(/-/g, "")}`,
       `SUMMARY:${icsText(mark.eventName)}`,
       ...(mark.venue ? [`LOCATION:${icsText(mark.venue)}`] : []),
       `DESCRIPTION:${icsText(description)}`,

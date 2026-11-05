@@ -1,7 +1,12 @@
 import { OPENING_NIGHT } from "./openingNight";
-import { buffaloTimeZone, icsDateTime } from "./weeklyNightCalendar";
+import { WEEKLY_COHORT_NIGHT } from "./weeklyNight";
 
-const SITE_URL = "https://buffaloprojects.com";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import {
+  buffaloTimeZone,
+  icsDateTime,
+  escapeCalendarText,
+} from "@/time/calendar";
 
 /** One dated event for the opening, separate from the weekly series. */
 export function buildOpeningNightCalendar() {
@@ -19,7 +24,7 @@ export function buildOpeningNightCalendar() {
     `DTSTART;TZID=${timeZone}:${icsDateTime(date, startTime)}`,
     `DTEND;TZID=${timeZone}:${icsDateTime(date, endTime)}`,
     "SUMMARY:Buffalo Projects Opening Night",
-    "LOCATION:469 Franklin Street\\, Buffalo\\, NY",
+    `LOCATION:${escapeCalendarText(WEEKLY_COHORT_NIGHT.address)}`,
     "DESCRIPTION:Come celebrate the opening. See what we’ve shipped\\, meet the people behind it\\, and stay for the conversation. Free. Nothing to prepare.",
     `URL:${SITE_URL}${OPENING_NIGHT.detailPath}`,
     "END:VEVENT",

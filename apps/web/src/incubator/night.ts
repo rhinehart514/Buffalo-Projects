@@ -3,6 +3,7 @@ import {
   buffaloToday,
   upcomingCohortNights,
 } from "@/incubator/weeklyNight";
+import { buffaloEpoch } from "@/time/buffaloDate";
 
 /** Formats a YYYY-MM-DD date without shifting it across time zones. */
 export function formatDate(date: string, options: Intl.DateTimeFormatOptions) {
@@ -33,23 +34,6 @@ export const boardDate = (date: string) =>
   `${formatDate(date, { weekday: "short" })} ${formatDate(date, {
     day: "numeric",
   })} ${formatDate(date, { month: "short" })}`.toUpperCase();
-
-/** Epoch ms for a wall-clock time on `date` in Buffalo, DST included. */
-export function buffaloEpoch(date: string, time: string) {
-  const asUtc = Date.parse(`${date}T${time}:00Z`);
-  const zone = new Intl.DateTimeFormat("en-US", {
-    timeZone: WEEKLY_COHORT_NIGHT.timeZone,
-    timeZoneName: "shortOffset",
-  })
-    .formatToParts(asUtc)
-    .find(({ type }) => type === "timeZoneName")?.value;
-  const [, offsetHours = "0", offsetMinutes = "0"] =
-    /GMT([+-]\d+)(?::(\d+))?/.exec(zone ?? "") ?? [];
-  const offset =
-    Number(offsetHours) * 60 +
-    Math.sign(Number(offsetHours)) * Number(offsetMinutes);
-  return asUtc - offset * 60_000;
-}
 
 /** Where the next night stands: days away, later today, or doors open now. */
 export type NightPhase = "ahead" | "today" | "open";

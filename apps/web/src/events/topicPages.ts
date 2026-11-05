@@ -1,4 +1,3 @@
-import { eventVenueLabel } from "./eventStructuredData";
 import { eventPath, getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
@@ -24,6 +23,7 @@ import {
   type WeekBucket,
 } from "./topics";
 import { isIndexableVenue, listEventVenues, venuePath } from "./venuePages";
+import { eventVenueLabel } from "./venues";
 
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";

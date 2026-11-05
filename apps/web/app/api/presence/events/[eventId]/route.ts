@@ -1,5 +1,6 @@
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
+import { presenceInputSchema } from "@/presence/model";
 import { eventPresence } from "@/presence/store";
 import { logger } from "@/utils/logger";
 
@@ -26,7 +27,10 @@ export async function GET(
   }
   const { eventId } = await params;
   const date = new URL(request.url).searchParams.get("date") ?? "";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || eventId.length > 200) {
+  if (
+    !presenceInputSchema.shape.date.safeParse(date).success ||
+    eventId.length > 200
+  ) {
     return jsonResponse(
       { error: "Add ?date=YYYY-MM-DD for the night you mean." },
       { status: 400, headers: OPEN },

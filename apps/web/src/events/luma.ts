@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { EventFeed } from "./feeds";
-import type { StatedLocation } from "./ics";
+import type { StatedLocation } from "./venues";
 import { cleanVenueText, REGISTERED_ONLY_SUFFIX } from "./venues";
 
 /**

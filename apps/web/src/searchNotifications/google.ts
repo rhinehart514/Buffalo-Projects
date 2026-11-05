@@ -6,7 +6,7 @@ import { createSign } from "node:crypto";
 
 import { z } from "zod";
 
-import type { GoogleNotification } from "./plan";
+import { type GoogleNotification } from "./notificationContract";
 
 export const INDEXING_SCOPE = "https://www.googleapis.com/auth/indexing";
 export const INDEXING_PUBLISH_URL =

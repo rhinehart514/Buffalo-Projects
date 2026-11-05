@@ -2,12 +2,16 @@ import "server-only";
 
 import { productionRecordSchema, type ProductionCommand } from "./contracts";
 import { publicOutput, validateOutputDates } from "./core";
+import { outputSourceFingerprint } from "./sourceEvidence";
 
-import { createOwnedStore } from "@/projects/ownedRecords";
-import { currentPublicProject, projectFingerprint, requireProjectAccess } from "@/projects/authority";
 import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
+import {
+  currentPublicProject,
+  requireProjectAccess,
+} from "@/projects/authority";
+import { createPublishedStore } from "@/projects/ownedRecords";
 
-const store = createOwnedStore(
+const store = createPublishedStore(
   "weeklyProductionOutputs",
   productionRecordSchema,
 );
@@ -33,12 +37,16 @@ export async function executeProduction(
         updatedAt: now.toISOString(),
       };
       if (command.action === "withdraw") {
-        if (!current) {throw new BuildForbidden();}
+        if (!current) {
+          throw new BuildForbidden();
+        }
         return { ...current, ...meta, publication: "withdrawn" as const };
       }
       const reference =
         command.action === "save" ? command.project : current?.project;
-      if (!reference) {throw new BuildForbidden();}
+      if (!reference) {
+        throw new BuildForbidden();
+      }
       if (
         current &&
         (reference.ownerId !== current.project.ownerId ||
@@ -55,7 +63,9 @@ export async function executeProduction(
       );
       const details =
         command.action === "save" ? command.details : current?.details;
-      if (!details) {throw new BuildInvalid("Save an output before publishing");}
+      if (!details) {
+        throw new BuildInvalid("Save an output before publishing");
+      }
       try {
         validateOutputDates(details, now);
       } catch (error) {
@@ -81,7 +91,7 @@ export async function executeProduction(
           command.action === "publish"
             ? ("published" as const)
             : ("draft" as const),
-        sourceFingerprint: projectFingerprint(project),
+        sourceFingerprint: outputSourceFingerprint(project),
         approvedAt: command.action === "publish" ? now.toISOString() : null,
       };
     },
@@ -92,7 +102,12 @@ export async function listPublicOutputs(cursor: string | null) {
   const page = await store.listPublished(cursor);
   const admitted = await Promise.all(
     page.records.map(async (record) =>
-      (await currentPublicProject(record.project, record.sourceFingerprint))
+      (await currentPublicProject(
+        record.project,
+        record.sourceFingerprint,
+        undefined,
+        outputSourceFingerprint,
+      ))
         ? publicOutput(record)
         : null,
     ),
@@ -107,8 +122,14 @@ export async function getPublicOutput(id: string) {
   const record = await store.get(id);
   if (
     !record ||
-    !(await currentPublicProject(record.project, record.sourceFingerprint))
-  )
-    {return null;}
+    !(await currentPublicProject(
+      record.project,
+      record.sourceFingerprint,
+      undefined,
+      outputSourceFingerprint,
+    ))
+  ) {
+    return null;
+  }
   return publicOutput(record);
 }

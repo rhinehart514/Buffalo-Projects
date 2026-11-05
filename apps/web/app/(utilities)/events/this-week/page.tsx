@@ -7,8 +7,7 @@ import {
   listStructuredData,
 } from "../_components/topicData";
 
-import { getPublicEvents } from "@/events/publicIndex";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
+import { readEventContext } from "@/events/readContext";
 import { buildThisWeekPage } from "@/events/topicPages";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
@@ -17,13 +16,16 @@ export const revalidate = 3600;
 
 const PATH = "/events/this-week";
 
-function loadPage() {
-  return buildThisWeekPage(getPublicEvents(), todayIso(), hostSlugLookup());
+async function loadPage() {
+  return buildThisWeekPage(
+    (await readEventContext()).events,
+    todayIso(),
+    hostSlugLookup(),
+  );
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  await syncLiveEvents();
-  const page = loadPage();
+  const page = await loadPage();
   return listMetadata({
     title: page.title,
     description: page.description,
@@ -33,8 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ThisWeekPage() {
-  await syncLiveEvents();
-  const page = loadPage();
+  const page = await loadPage();
   const range = `${formatBuffaloDate(page.range.start, { weekday: "long", month: "long", day: "numeric", year: undefined })} to ${formatBuffaloDate(page.range.end, { weekday: "long", month: "long", day: "numeric", year: undefined })}`;
   return (
     <>

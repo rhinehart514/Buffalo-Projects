@@ -1,3 +1,4 @@
+import type { FirstSeenEntries } from "@/changes/firstSeen";
 import {
   EVENTS_SOURCE_GENERATED_AT,
   EVENT_SOURCE_RECORDS,
@@ -15,6 +16,7 @@ export interface EventRecordsVersion {
   /** "bundled", or the snapshot store version the records came from. */
   readonly version: string;
   readonly generatedAt: string;
+  readonly firstSeen?: FirstSeenEntries;
   readonly records: readonly EventSourceRecord[];
 }
 

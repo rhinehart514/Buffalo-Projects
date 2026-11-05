@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
-import { calendarDay, weekStart } from "../calendar";
+import { calendarDay, weekStart } from "@/time/buffaloDate";
 import type { WorkspaceProject } from "../workspaceContracts";
 
 import type { BuildWorkspaceController } from "./client";

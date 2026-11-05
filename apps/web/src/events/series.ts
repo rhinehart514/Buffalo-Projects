@@ -1,7 +1,11 @@
+import {
+  eventIdDate,
+  seriesKey,
+  sourceKey,
+  seriesSlug as slugify,
+} from "./identity";
 import { eventUpcomingDate } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
-
-import { slugify } from "@/jobs/jobSlugs";
 
 /**
  * Recurring programs: every published event one host lists under one name
@@ -49,60 +53,6 @@ export interface PastEventEntry {
   readonly date: string;
   /** `sourceKey` of the record when it is still in the records. */
   readonly sourceKey?: string | undefined;
-}
-
-function normalizedName(name: string): string {
-  return name
-    .normalize("NFKC")
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
-}
-
-/** Host and name as a source wrote them, the `isSearchIndexedEvent` key. */
-export function sourceKey(event: { host: string; name: string }): string {
-  return `${event.host.trim().toLowerCase()}|${normalizedName(event.name)}`;
-}
-
-export function seriesKey(event: PublishedEvent): string {
-  return `${event.organization.id}|${normalizedName(event.name)}`;
-}
-
-const VALID_DAY = (year: string, month: string, day: string) =>
-  Number(month) >= 1 &&
-  Number(month) <= 12 &&
-  Number(day) >= 1 &&
-  Number(day) <= 31 &&
-  Number(year) >= 2000;
-
-/**
- * Splits a feed event id into its readable base and the date it names.
- * Feed ids end in the date: "lego-club-2026-10-27", "bocc-20261027",
- * "six-2027-06-13-18-30", "lucy-darling-2026-11-14-3659b495". A year-only
- * suffix ("pitch10-2026") names no day.
- */
-export function eventIdDate(id: string): {
-  base: string;
-  date: string | null;
-} {
-  const day = /^(.+?)-(\d{4})-(\d{2})-(\d{2})(?:-[a-z0-9-]+)?$/.exec(id);
-  if (day && VALID_DAY(day[2]!, day[3]!, day[4]!)) {
-    return { base: day[1]!, date: `${day[2]}-${day[3]}-${day[4]}` };
-  }
-  const compact = /^(.+)-(\d{4})(\d{2})(\d{2})$/.exec(id);
-  if (compact && VALID_DAY(compact[2]!, compact[3]!, compact[4]!)) {
-    return {
-      base: compact[1]!,
-      date: `${compact[2]}-${compact[3]}-${compact[4]}`,
-    };
-  }
-  const year = /^(.+)-(20\d{2})$/.exec(id);
-  if (year) {
-    return { base: year[1]!, date: null };
-  }
-  return { base: id, date: null };
 }
 
 export function seriesPath(slug: string): string {

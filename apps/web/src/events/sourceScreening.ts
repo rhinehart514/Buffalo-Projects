@@ -1,5 +1,5 @@
+import { type DetectedSource } from "./readerContract";
 import type { EventSourceScreening } from "./sourceContracts";
-import type { DetectedSource } from "./sourceReader";
 
 import {
   decide,

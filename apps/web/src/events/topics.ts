@@ -1,5 +1,8 @@
 import { parseLocalEventTiming, statesEndTime } from "./eventTiming";
+import { nextOccurrenceDate } from "./occurrence";
 import type { EventRelevance, PublishedEvent } from "./schema";
+
+import { addDays, weekStart } from "@/time/buffaloDate";
 
 /**
  * A small, curated set of event topics with real search demand ("tech events
@@ -369,19 +372,12 @@ export function eventTopicPath(slug: EventTopicSlug): string {
 /** A topic or week page is worth indexing only with this many events. */
 export const MIN_INDEXABLE_TOPIC_EVENTS = 3;
 
-function addDays(isoDate: string, days: number): string {
-  const date = new Date(`${isoDate}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-
 /**
  * The Monday-to-Sunday week containing `today`, a Buffalo calendar day
  * (todayIso already resolves America/New_York).
  */
 export function buffaloWeek(today: string): { start: string; end: string } {
-  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay();
-  const start = addDays(today, -((weekday + 6) % 7));
+  const start = weekStart(today);
   return { start, end: addDays(start, 6) };
 }
 
@@ -440,19 +436,6 @@ export interface DatedTopicEvent {
   readonly date: string;
 }
 
-function occurrenceOnOrAfter(
-  event: PublishedEvent,
-  from: string,
-): string | null {
-  return (
-    event.occurrenceDates.find(
-      (date) =>
-        date >= from ||
-        (event.rangeEndDate !== null && event.rangeEndDate >= from),
-    ) ?? null
-  );
-}
-
 function byDateThenName(a: DatedTopicEvent, b: DatedTopicEvent): number {
   return (
     a.date.localeCompare(b.date) ||
@@ -470,7 +453,11 @@ export function upcomingTopicEvents(
   return events
     .filter((event) => topic.matches(event))
     .flatMap((event) => {
-      const date = occurrenceOnOrAfter(event, today);
+      const date = nextOccurrenceDate(
+        event.occurrenceDates,
+        event.rangeEndDate,
+        today,
+      );
       return date ? [{ event, date }] : [];
     })
     .sort(byDateThenName);
@@ -484,7 +471,11 @@ export function thisWeekEvents(
   const { end } = nextSevenDays(today);
   return events
     .flatMap((event) => {
-      const date = occurrenceOnOrAfter(event, today);
+      const date = nextOccurrenceDate(
+        event.occurrenceDates,
+        event.rangeEndDate,
+        today,
+      );
       return date && date <= end ? [{ event, date }] : [];
     })
     .sort(byDateThenName);

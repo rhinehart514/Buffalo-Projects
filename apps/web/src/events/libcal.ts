@@ -2,20 +2,18 @@ import { z } from "zod";
 
 import { eventDescription } from "./description";
 import {
-  addDaysIso,
   admissionFromCost,
   isCancelledTitle,
   plainText,
   pushFeedEvent,
   wallTime,
 } from "./feedRecords";
+import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import {
-  emptyFeedResult,
-  hostAllowed,
-  localDate,
-  type FeedParseResult,
-} from "./ics";
+import { hostAllowed } from "./sourcePlatforms";
+
+import { todayIso as localDate } from "@/time/buffaloDate";
+import { addDays as addDaysIso } from "@/time/buffaloDate";
 
 /**
  * Springshare LibCal's public calendar list: the JSON the library's own

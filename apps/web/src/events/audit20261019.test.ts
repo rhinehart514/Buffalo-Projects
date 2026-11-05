@@ -1,3 +1,4 @@
+import { localDateTimeRange } from "./feedFormatting";
 /**
  * Regression tests from the 2026-10-19 events trust audit
  * (founder/trust/audit-2026-10-19.md). Every fixture under
@@ -18,7 +19,7 @@ import {
 } from "./curatedCheck";
 import { dedupeEvents } from "./dedupe";
 import { EVENT_FEEDS, type EventFeed } from "./feeds";
-import { localDateTimeRange, parseIcsFeed } from "./ics";
+import { parseIcsFeed } from "./ics";
 import { readPageEventFacts } from "./jsonLd";
 import { lumaLocations } from "./luma";
 import { fillMeetupVenues } from "./meetupVenues";

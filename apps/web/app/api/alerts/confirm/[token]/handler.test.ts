@@ -1,3 +1,4 @@
+import { CONFIRM_TOKEN_MAX_AGE_SECONDS } from "@/alerts/confirmationLifetime";
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -8,10 +9,7 @@ import {
   requestSignup,
   type EmailSubscription,
 } from "@/alerts/emailSubscriptions";
-import {
-  CONFIRM_TOKEN_MAX_AGE_SECONDS,
-  createConfirmToken,
-} from "@/alerts/unsubscribeToken";
+import { createConfirmToken } from "@/alerts/unsubscribeToken";
 import { buildLocalSearchIntent } from "@/map/publicSearch";
 
 const NOW = new Date("2026-10-19T12:00:00.000Z");

@@ -3,18 +3,19 @@ import "server-only";
 import { hostSlugLookup } from "../../_components/topicData";
 
 import { eventFirstSeenAt, pastEventEntries } from "@/events/eventLedger";
-import { getPublicEvents } from "@/events/publicIndex";
+import { readEventContext } from "@/events/readContext";
 import type { PublishedEvent } from "@/events/schema";
-import { todayIso } from "@/time/buffaloDate";
 
 /** Everything a series or venue page reads, for today. */
-export function loadHubContext() {
-  const today = todayIso();
+export async function loadHubContext() {
+  const context = await readEventContext();
+  const { today } = context;
   return {
     today,
-    events: getPublicEvents(today),
-    past: pastEventEntries(today),
+    events: context.events,
+    past: pastEventEntries(today, context.records, context.firstSeen),
     hostSlug: hostSlugLookup(),
-    firstSeenAt: (event: PublishedEvent) => eventFirstSeenAt(event),
+    firstSeenAt: (event: PublishedEvent) =>
+      eventFirstSeenAt(event, context.firstSeen),
   };
 }

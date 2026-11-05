@@ -1,13 +1,11 @@
 import { z } from "zod";
 
 import { plainText, pushFeedEvent, type WallTime } from "./feedRecords";
+import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import {
-  emptyFeedResult,
-  hostAllowed,
-  localDate,
-  type FeedParseResult,
-} from "./ics";
+import { hostAllowed } from "./sourcePlatforms";
+
+import { todayIso as localDate } from "@/time/buffaloDate";
 
 /**
  * Shea's Performing Arts Center publishes its season through the public

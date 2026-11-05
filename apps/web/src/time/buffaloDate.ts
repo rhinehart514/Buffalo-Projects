@@ -1,6 +1,6 @@
 export const BUFFALO_TIME_ZONE = "America/New_York";
 
-const calendarDay = new Intl.DateTimeFormat("en-US", {
+const calendarFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: BUFFALO_TIME_ZONE,
   year: "numeric",
   month: "2-digit",
@@ -8,7 +8,7 @@ const calendarDay = new Intl.DateTimeFormat("en-US", {
 });
 
 export function todayIso(now = new Date()): string {
-  const parts = calendarDay.formatToParts(now);
+  const parts = calendarFormatter.formatToParts(now);
   const value = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? "";
   return `${value("year")}-${value("month")}-${value("day")}`;
@@ -43,4 +43,108 @@ export function formatBuffaloDate(
     year: "numeric",
     ...options,
   }).format(date);
+}
+
+export function dayNumber(day: string): number {
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(day)) {
+    throw new RangeError("Use YYYY-MM-DD");
+  }
+  const date = new Date(`${day}T00:00:00.000Z`);
+  if (
+    !Number.isFinite(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== day
+  ) {
+    throw new RangeError("Invalid calendar day");
+  }
+  return date.getTime() / 86_400_000;
+}
+
+export function addDays(day: string, count: number): string {
+  if (!Number.isInteger(count)) {
+    throw new RangeError("Days must be integers");
+  }
+  return new Date((dayNumber(day) + count) * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+/** Monday through Sunday, in Buffalo. This is the displayed operating convention. */
+export function weekStart(day: string): string {
+  const date = new Date(dayNumber(day) * 86_400_000);
+  return addDays(day, -((date.getUTCDay() + 6) % 7));
+}
+
+export function calendarDay(now: Date): string {
+  if (!Number.isFinite(now.getTime())) {
+    throw new RangeError("Invalid clock");
+  }
+  return todayIso(now);
+}
+
+const timeFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: BUFFALO_TIME_ZONE,
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/** Minutes past midnight on the Buffalo wall clock. */
+export function localWallMinutes(date: Date): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: BUFFALO_TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const value = (type: string) =>
+    Number(parts.find((part) => part.type === type)?.value ?? "0");
+  return value("hour") * 60 + value("minute");
+}
+
+export function localTimeLabel(date: Date): string {
+  return timeFormat.format(date);
+}
+
+export function clockLabel(time: string): string {
+  const [hourText = "0", minute = "00"] = time.split(":");
+  const hour = Number(hourText);
+  return `${hour % 12 || 12}:${minute.padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
+}
+
+/** Epoch ms for a wall-clock time on `date` in Buffalo, DST included. */
+export function buffaloEpoch(date: string, time: string) {
+  const asUtc = Date.parse(`${date}T${time}:00Z`);
+  const zone = new Intl.DateTimeFormat("en-US", {
+    timeZone: BUFFALO_TIME_ZONE,
+    timeZoneName: "shortOffset",
+  })
+    .formatToParts(asUtc)
+    .find(({ type }) => type === "timeZoneName")?.value;
+  const [, offsetHours = "0", offsetMinutes = "0"] =
+    /GMT([+-]\d+)(?::(\d+))?/.exec(zone ?? "") ?? [];
+  const offset =
+    Number(offsetHours) * 60 +
+    Math.sign(Number(offsetHours)) * Number(offsetMinutes);
+  return asUtc - offset * 60_000;
+}
+
+export function sourceCalendarDate(iso: string): string | null {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    return iso;
+  }
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? null : todayIso(date);
+}
+
+export function thanksgivingDay(year: number): string {
+  const first = new Date(Date.UTC(year, 10, 1)).getUTCDay();
+  const firstThursday = 1 + ((4 - first + 7) % 7);
+  return `${year}-11-${String(firstThursday + 21).padStart(2, "0")}`;
+}
+
+/** "6 pm" or "6:30 pm". */
+export function shortClockLabel(minutes: number): string {
+  const hour = Math.floor(minutes / 60) % 24;
+  const minute = minutes % 60;
+  const twelve = hour % 12 || 12;
+  return `${twelve}${minute ? `:${String(minute).padStart(2, "0")}` : ""} ${hour < 12 ? "am" : "pm"}`;
 }

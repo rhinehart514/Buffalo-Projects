@@ -1,3 +1,4 @@
+import "@/jobs/collectors/testRobots";
 import { describe, expect, it } from "vitest";
 
 import type { CollectorFetcher } from "@/jobs/collectors/types";

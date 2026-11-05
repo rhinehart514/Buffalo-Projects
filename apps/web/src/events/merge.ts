@@ -1,16 +1,18 @@
-import { eventDateRange, eventOccurrenceDates } from "./eventTiming";
+import type { FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import type { FeedParseResult } from "./ics";
+import { eventOccurrence, occurrenceIsUpcoming } from "./occurrence";
+import type { FeedCompleteness } from "./readerContract";
 import type { EventSourceRecord } from "./schema";
 import { isVenueUnknown } from "./venues";
 
+import { addDays as calendarAddDays } from "@/time/buffaloDate";
 import { todayIso } from "@/time/buffaloDate";
 
 export interface FeedAttempt {
   feed: EventFeed;
   attemptedAt: string;
   outcome:
-    | { ok: true; result: FeedParseResult }
+    | { ok: true; result: FeedParseResult; completeness?: FeedCompleteness }
     | {
         ok: false;
         error: string;
@@ -24,6 +26,7 @@ export interface FeedRun {
   feedId: string;
   organization: string;
   status: "healthy" | "retained" | "skipped" | "failed";
+  completeness?: FeedCompleteness;
   attemptedAt: string;
   observed: number;
   published: number;
@@ -123,7 +126,7 @@ export function mergeEventRecords(input: {
       // Meetup and Luma drop an event from their export once it starts, so
       // today's events are not counted as missing from a fresh read.
       const expected = previousUpcoming.filter((record) =>
-        isUpcoming(record, nextDay(today)),
+        isUpcoming(record, calendarAddDays(today, 1)),
       ).length;
       const suspiciousDrop =
         expected > 0 && result.records.length < expected * 0.7;
@@ -176,6 +179,12 @@ export function mergeEventRecords(input: {
     }
 
     const run = runs[runs.length - 1]!;
+    if (
+      attempt.outcome.ok &&
+      attempt.outcome.completeness?.kind === "partial"
+    ) {
+      run.completeness = attempt.outcome.completeness;
+    }
     for (const record of records) {
       const url = eventUrlKey(record.sourceUrl);
       const eventKey = `${url}|${record.startDate}|${record.name.toLowerCase()}|${record.dateOrCadence.match(/\b\d{1,2}(?::\d{2})?\s*(?:AM|PM)\b/i)?.[0]?.toLowerCase() ?? "all-day"}`;
@@ -215,12 +224,6 @@ export function mergeEventRecords(input: {
   };
 }
 
-function nextDay(date: string): string {
-  const next = new Date(`${date}T12:00:00Z`);
-  next.setUTCDate(next.getUTCDate() + 1);
-  return next.toISOString().slice(0, 10);
-}
-
 /**
  * A suspicious drop keeps the previous records the read no longer lists, but
  * every event the read still lists comes from the read: a retained copy must
@@ -240,9 +243,7 @@ function retainMissing(
 }
 
 function isUpcoming(record: EventSourceRecord, today: string): boolean {
-  const dates = eventOccurrenceDates(record.dateOrCadence);
-  const end = eventDateRange(record.dateOrCadence)?.endDate;
-  return dates.some((date) => date >= today) || Boolean(end && end >= today);
+  return occurrenceIsUpcoming(eventOccurrence(record), today);
 }
 
 /**

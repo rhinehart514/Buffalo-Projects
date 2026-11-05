@@ -1,4 +1,4 @@
-import { eventStructuredData, eventVenueLabel } from "./eventStructuredData";
+import { eventStructuredData } from "./eventStructuredData";
 import { eventUpcomingDate } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
@@ -32,15 +32,16 @@ import {
   venuePath,
   type EventVenue,
 } from "./venuePages";
+import { eventVenueLabel } from "./venues";
 
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { TITLE_LIMIT, metaDescription, pageTitle } from "@/lib/searchSnippet";
 import {
   organizationEntityId,
   organizationPageUrl,
 } from "@/organizations/search";
+import { addDays } from "@/time/buffaloDate";
 import { formatBuffaloDate } from "@/time/buffaloDate";
-
-const SITE_URL = "https://buffaloprojects.com";
 
 /** A question a searcher asks, answered from the listings on the page. */
 export interface EventAnswer {
@@ -488,12 +489,6 @@ export function buildVenuePage(
 }
 
 // --------------------------------------------------------------- weekend
-
-function addDays(isoDate: string, days: number): string {
-  const date = new Date(`${isoDate}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
 
 /**
  * This weekend in Buffalo: Friday through Sunday. From Monday to Thursday

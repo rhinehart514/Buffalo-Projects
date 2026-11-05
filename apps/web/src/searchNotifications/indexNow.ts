@@ -4,7 +4,7 @@
  * INDEXNOW_KEY_PATH, and each submission names that location.
  */
 import type { Fetch } from "./google";
-import { INDEXNOW_BATCH_LIMIT } from "./plan";
+export const INDEXNOW_BATCH_LIMIT = 10_000;
 
 export const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
 export const INDEXNOW_KEY_ENV = "INDEXNOW_KEY";

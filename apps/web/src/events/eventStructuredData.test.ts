@@ -1,11 +1,7 @@
+import { eventVenueLabel, venueAddress } from "./venues";
 import { describe, expect, it } from "vitest";
 
-import {
-  eventStructuredData,
-  eventVenueLabel,
-  isRestrictedEvent,
-  venueAddress,
-} from "./eventStructuredData";
+import { eventStructuredData, isRestrictedEvent } from "./eventStructuredData";
 
 const base = {
   pageUrl: "https://buffaloprojects.com/events/pitch-night",

@@ -1,10 +1,12 @@
 import { exactDuplicatePairs } from "./dedupe";
 import { eventDateRange, parseLocalEventTiming } from "./eventTiming";
-import { localDate, localWallMinutes } from "./ics";
-import { pageFactsVenue, type PageEventFacts } from "./jsonLd";
 import type { EventSourceRecord, PublishedEvent } from "./schema";
 import { matchPageEvent, type SourcePageRead } from "./sourcePage";
-import { isVenuePlaceholder, REGISTERED_ONLY_SUFFIX } from "./venues";
+import { venueErrors } from "./venues";
+import { isVenuePlaceholder, isOnlineVenue } from "./venues";
+
+import { localWallMinutes } from "@/time/buffaloDate";
+import { sourceCalendarDate } from "@/time/buffaloDate";
 
 /**
  * The automated events audit: a published event compared with its own
@@ -53,126 +55,9 @@ function hasTime(iso: string): boolean {
   return /T\d{2}:\d{2}/.test(iso);
 }
 
-function localDateOf(iso: string): string | null {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
-    return iso;
-  }
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? null : localDate(date);
-}
-
 function clock(minutes: number): string {
   const hour = Math.floor(minutes / 60);
   return `${hour % 12 || 12}:${String(minutes % 60).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
-}
-
-const ONLINE = /\b(?:online|virtual|zoom|webinar|livestream)\b/i;
-const STOPWORDS = new Set([
-  "buffalo",
-  "ny",
-  "new",
-  "york",
-  "the",
-  "at",
-  "and",
-  "of",
-  "usa",
-  "suite",
-  "floor",
-]);
-
-function words(text: string): Set<string> {
-  return new Set(
-    text
-      .toLowerCase()
-      .split(/[^a-z0-9]+/)
-      .filter((word) => word.length > 1 && !STOPWORDS.has(word)),
-  );
-}
-
-/**
- * A room with no building ("Community Room", "Meeting Room B", "Auditorium"):
- * LibCal states only the room in its JSON-LD, so it cannot contradict a
- * branch name.
- */
-const ROOM_ONLY =
-  /^(?:the\s+)?(?:[a-z]+\s+)?(?:room|auditorium|lobby|classroom|lounge)(?:\s+[a-z0-9]{1,3})?$/i;
-
-function venueErrors(ours: string, facts: PageEventFacts): EventAuditError[] {
-  const stated = pageFactsVenue(facts);
-  if (!stated) {
-    return [];
-  }
-  const oursTrimmed = ours.trim();
-  const statedPlace = facts.attendance === "online" ? null : facts.place;
-  if (!oursTrimmed) {
-    return [
-      {
-        type: "wrong-venue",
-        severity: statedPlace ? "material" : "minor",
-        ours: "(blank)",
-        source: stated,
-      },
-    ];
-  }
-  if (isVenuePlaceholder(oursTrimmed)) {
-    return [
-      {
-        type: "wrong-venue",
-        severity: "minor",
-        ours: oursTrimmed,
-        source: stated,
-      },
-    ];
-  }
-  const oursOnline = ONLINE.test(oursTrimmed);
-  const oursPlace = oursTrimmed
-    .split(/\s+and\s+/i)
-    .filter((part) => !ONLINE.test(part))
-    .join(" ");
-  if (statedPlace && !oursPlace && oursOnline) {
-    return [
-      {
-        type: "wrong-venue",
-        severity: "material",
-        ours: oursTrimmed,
-        source: stated,
-      },
-    ];
-  }
-  if (
-    !statedPlace &&
-    facts.attendance === "online" &&
-    oursPlace &&
-    !oursOnline
-  ) {
-    return [
-      {
-        type: "wrong-venue",
-        severity: "material",
-        ours: oursTrimmed,
-        source: stated,
-      },
-    ];
-  }
-  if (statedPlace && oursPlace && !ROOM_ONLY.test(statedPlace.trim())) {
-    const theirs = words(statedPlace);
-    // "Buffalo, NY (address shared with registered participants)" states the
-    // same city as a source that hides the street: both reduce to no words.
-    const ourWords = [...words(oursPlace.replace(REGISTERED_ONLY_SUFFIX, ""))];
-    const sameCityOnly = theirs.size === 0 && ourWords.length === 0;
-    if (!sameCityOnly && !ourWords.some((word) => theirs.has(word))) {
-      return [
-        {
-          type: "wrong-venue",
-          severity: "material",
-          ours: oursTrimmed,
-          source: stated,
-        },
-      ];
-    }
-  }
-  return [];
 }
 
 /** Compares one published event with one read of its source page. */
@@ -210,7 +95,11 @@ export function auditEvent(
       note: `source unreadable: ${read.reason}`,
     };
   }
-  const facts = matchPageEvent(read.events, { ...event, today }, localDateOf);
+  const facts = matchPageEvent(
+    read.events,
+    { ...event, today },
+    sourceCalendarDate,
+  );
   if (!facts?.startDate) {
     return {
       ...base,
@@ -231,7 +120,7 @@ export function auditEvent(
       source: "eventStatus EventCancelled",
     });
   }
-  const sourceDate = localDateOf(facts.startDate);
+  const sourceDate = sourceCalendarDate(facts.startDate);
   if (sourceDate && sourceDate !== event.startDate) {
     errors.push({
       type: "wrong-date",
@@ -256,7 +145,7 @@ export function auditEvent(
       });
     }
   }
-  const sourceEnd = facts.endDate ? localDateOf(facts.endDate) : null;
+  const sourceEnd = facts.endDate ? sourceCalendarDate(facts.endDate) : null;
   if (
     sourceDate &&
     sourceDate === event.startDate &&
@@ -328,7 +217,7 @@ function namesVenueOf(
   other: EventSourceRecord,
 ): boolean {
   const place = record.venue.split(",")[0]?.trim().toLowerCase() ?? "";
-  if (place.length < 4 || ONLINE.test(place) || isVenuePlaceholder(place)) {
+  if (place.length < 4 || isOnlineVenue(place) || isVenuePlaceholder(place)) {
     return false;
   }
   return `${other.name} ${other.venue}`.toLowerCase().includes(place);

@@ -9,7 +9,7 @@ import { getEventsSnapshot } from "@/events/publicIndex";
 import {
   createEventsMcpServer,
   searchEventsMcpOutputSchema,
-} from "@/services/eventsMcpService";
+} from "@/events/mcp";
 
 // The live snapshot changes daily, so these tests assert shape and
 // consistency, never counts.

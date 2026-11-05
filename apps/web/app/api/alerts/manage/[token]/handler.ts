@@ -5,7 +5,8 @@ import {
   type EmailFrequency,
 } from "@/alerts/emailSubscriptions";
 import type { EmailAlertsStore } from "@/alerts/emailSubscriptionStore";
-import { alertPage, escapeHtml, respondWithPage } from "@/alerts/pages";
+import { escapeHtml } from "@/alerts/html";
+import { alertPage, respondWithPage } from "@/alerts/pages";
 import { verifyEmailSubscriberToken } from "@/alerts/unsubscribeToken";
 import { readFormBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";

@@ -18,7 +18,7 @@ import {
   publishSnapshots,
   SNAPSHOT_FILES,
   SNAPSHOT_NAMES,
-} from "@/data/snapshotStore";
+} from "@/composition/publicReadsSnapshots";
 import { JOBS_SNAPSHOT_SCHEMA_VERSION } from "@/jobs/schema";
 
 const LATER = "2030-01-01T00:00:00.000Z";
@@ -114,7 +114,20 @@ describe("loadPublishedEvents", () => {
       version: pointer.version,
       generatedAt: LATER,
       records: [],
+      firstSeen: {},
     });
+  });
+
+  it("rejects first-seen history that does not match the same pointer's checksum", async () => {
+    const { store, pointer } = await publishedStore(LATER);
+    await store.write(
+      pointer.files.firstSeen.key,
+      Buffer.from("{}"),
+      "application/json",
+    );
+    await expect(loadPublishedEvents(store)).rejects.toThrow(
+      /first-seen file fails its checksum/u,
+    );
   });
 
   it("returns null before anything is published", async () => {

@@ -1,8 +1,7 @@
 import { buildCalendarFeed } from "./calendar-feed";
 
 import type { listPublishedCohortSessions } from "@/composition/publicCohortSessions";
-import { getEventsSnapshot, getPublicEvents } from "@/events/publicIndex";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
+import { readEventContext } from "@/events/readContext";
 import { findEventTopic } from "@/events/topics";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -10,7 +9,7 @@ export function createCalendarFeedRoute(
   listSessions: typeof listPublishedCohortSessions,
 ) {
   return async function GET(request?: Request) {
-    await syncLiveEvents();
+    const context = await readEventContext();
     // ?topic=tech narrows the feed to one event topic. Cohort sessions are
     // Buffalo Projects' own and belong only to the full calendar.
     const topicSlug = request
@@ -24,7 +23,7 @@ export function createCalendarFeedRoute(
       });
     }
     const sessions = topic ? [] : await listSessions();
-    const events = getPublicEvents();
+    const events = context.events;
     return new Response(
       buildCalendarFeed(
         [
@@ -34,7 +33,7 @@ export function createCalendarFeedRoute(
         todayIso(),
         sessions.length
           ? new Date().toISOString()
-          : getEventsSnapshot().generatedAt,
+          : context.snapshot.generatedAt,
         topic?.searchTitle,
       ),
       {

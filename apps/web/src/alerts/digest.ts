@@ -5,17 +5,15 @@ import type { SavedEventAlert } from "@/changes/alerts";
 import type { FirstSeenEntries, FirstSeenLedger } from "@/changes/firstSeen";
 import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
 import { renderBuffaloNowMap } from "@/map/data";
-import { rankPublicMapItems } from "@/map/publicSearch";
-import { type PublicSearchIntent } from "@/map/searchContract";
 import {
   interpretPublicSearchQuery,
   RERANK,
   rerankPublicSearchHits,
 } from "@/map/publicSearchJev";
+import type { PublicSearchIntent } from "@/map/searchContract";
+import { matchPublicSearch } from "@/map/searchMatching";
 import {
-  checkHits,
   hitKey,
-  searchCatalog,
   type PublicSearchHit,
   type SearchCatalog,
 } from "@/map/searchResults";
@@ -214,22 +212,12 @@ export async function matchSavedSearch(
   search: SavedSearch,
   judge: RelevanceJudge | null,
 ): Promise<SearchDigest> {
-  const catalog = searchCatalog(items);
-  const precise = checkHits(
-    catalog,
-    rankPublicMapItems(items, search.intent, search.layers),
+  const { catalog, precise, widened } = matchPublicSearch(
+    items,
     search.intent,
+    search.layers,
+    judge !== null,
   );
-  const widened = judge
-    ? checkHits(
-        catalog,
-        rankPublicMapItems(items, search.intent, search.layers, "broad").slice(
-          0,
-          RERANK.pool * RERANK.perOrganization,
-        ),
-        search.intent,
-      )
-    : [];
   const candidates = new Set([...precise, ...widened].map(hitKey));
   let kept: readonly PublicSearchHit[] = precise;
   let judged = false;

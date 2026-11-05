@@ -1,8 +1,12 @@
+import {
+  localWallMinutes as buffaloMinutes,
+  shortClockLabel as clockLabel,
+} from "@/time/buffaloDate";
 import { describe, expect, it } from "vitest";
 
 import { normalizeEventRecord } from "./pipeline";
 import type { EventSourceRecord } from "./schema";
-import { buffaloMinutes, clockLabel, selectTonight } from "./tonight";
+import { selectTonight } from "./tonight";
 
 const TODAY = "2026-10-19";
 

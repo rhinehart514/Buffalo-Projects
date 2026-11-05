@@ -4,24 +4,18 @@
 // behind you, and the two ways to take them elsewhere: a calendar you
 // subscribe to once, and the API your own agent can use.
 
-import { useEffect, useState } from "react";
-import { z } from "zod";
+import { useEffect, useState, useRef } from "react";
 
 import { currentIdToken, watchSignedIn } from "./clientAuth";
-import { nightLabel, type PresenceMark, presenceMarkSchema } from "./model";
+import {
+  nightLabel,
+  type PresenceMark,
+  presenceNightsSchema,
+  presenceCalendarLinksSchema,
+  type PresenceCalendarLinks,
+} from "./model";
 
 import { Calendar, Copy } from "@/icons";
-
-const nightsSchema = z.object({
-  upcoming: z.array(presenceMarkSchema),
-  past: z.array(presenceMarkSchema),
-});
-
-interface CalendarLinks {
-  url: string;
-  webcal: string;
-  google: string;
-}
 
 const idToken = currentIdToken;
 
@@ -50,14 +44,21 @@ function Night({ mark }: { mark: PresenceMark }) {
 }
 
 export function YourNights() {
+  const authGeneration = useRef(0);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [upcoming, setUpcoming] = useState<PresenceMark[] | null>(null);
   const [past, setPast] = useState<PresenceMark[]>([]);
-  const [links, setLinks] = useState<CalendarLinks | null>(null);
+  const [links, setLinks] = useState<PresenceCalendarLinks | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(
     () =>
       watchSignedIn((user) => {
+        authGeneration.current += 1;
+        setUpcoming(null);
+        setPast([]);
+        setLinks(null);
+        setCopied(false);
         if (user) {
           void load().catch(() => undefined);
         }
@@ -65,7 +66,17 @@ export function YourNights() {
     [],
   );
 
+  useEffect(
+    () => () => {
+      if (copyTimer.current) {
+        clearTimeout(copyTimer.current);
+      }
+    },
+    [],
+  );
+
   async function load() {
+    const generation = authGeneration.current;
     {
       const token = await idToken();
       if (!token) {
@@ -77,8 +88,11 @@ export function YourNights() {
       if (!response.ok) {
         return;
       }
-      const parsed = nightsSchema.safeParse(await response.json());
+      const parsed = presenceNightsSchema.safeParse(await response.json());
       if (!parsed.success) {
+        return;
+      }
+      if (generation !== authGeneration.current) {
         return;
       }
       setUpcoming(parsed.data.upcoming);
@@ -87,6 +101,7 @@ export function YourNights() {
   }
 
   const subscribe = async () => {
+    const generation = authGeneration.current;
     const token = await idToken();
     if (!token) {
       return;
@@ -95,8 +110,12 @@ export function YourNights() {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (response.ok) {
-      // SAFETY: our own calendar route returns CalendarLinks.
-      setLinks((await response.json()) as CalendarLinks);
+      const parsed = presenceCalendarLinksSchema.safeParse(
+        await response.json(),
+      );
+      if (parsed.success && generation === authGeneration.current) {
+        setLinks(parsed.data);
+      }
     }
   };
 
@@ -104,7 +123,10 @@ export function YourNights() {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      if (copyTimer.current) {
+        clearTimeout(copyTimer.current);
+      }
+      copyTimer.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
     }

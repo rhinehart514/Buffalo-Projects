@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-import { readPageEventFacts, type PageEventFacts } from "./jsonLd";
+import { readPageEventFacts } from "./jsonLd";
+import { type PageEventFacts } from "./sourceFacts";
+import { PageEventFactsSchema } from "./sourceFacts";
 
 import { HostThrottle, type HostLimit } from "@/jobs/collectors/hostThrottle";
 import {
@@ -11,6 +13,7 @@ import {
 import type { RobotsGuard } from "@/jobs/collectors/robots";
 import type { CollectorFetcher } from "@/jobs/collectors/types";
 import { htmlToMarkdown } from "@/services/pageText";
+import { sourceCalendarDate } from "@/time/buffaloDate";
 
 /**
  * One read of an event's own source page, shared by the Meetup venue reader,
@@ -25,23 +28,7 @@ export const SourcePageReadSchema = z.discriminatedUnion("outcome", [
     url: z.string(),
     httpStatus: z.number().int(),
     readAt: z.iso.datetime(),
-    events: z.array(
-      z.object({
-        name: z.string().nullable(),
-        url: z.string().nullable(),
-        startDate: z.string().nullable(),
-        endDate: z.string().nullable(),
-        status: z.enum([
-          "scheduled",
-          "cancelled",
-          "postponed",
-          "moved-online",
-          "other",
-        ]),
-        attendance: z.enum(["online", "offline", "mixed"]).nullable(),
-        place: z.string().nullable(),
-      }),
-    ),
+    events: z.array(PageEventFactsSchema),
     /** The page as plain text, capped; used to find a stated date. */
     text: z.string(),
   }),
@@ -200,7 +187,7 @@ export function matchPageEvent(
     sourceUrl: string;
     today?: string;
   },
-  localDateOf: (iso: string) => string | null,
+  localDateOf: (iso: string) => string | null = sourceCalendarDate,
 ): PageEventFacts | null {
   const current = (event: PageEventFacts) => {
     const start = event.startDate ? localDateOf(event.startDate) : null;

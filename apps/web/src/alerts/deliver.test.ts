@@ -166,6 +166,19 @@ describe("deliverDigests", () => {
     expect(markChecked).not.toHaveBeenCalled();
   });
 
+  it("keeps matches pending when no verified address is available", async () => {
+    const report = await deliverDigests({
+      digests: [{ ...withMatch, uid: "unverified" }],
+      store: { markChecked },
+      addresses,
+      site: SITE,
+      links: () => ({ unsubscribe: "u", manage: "m" }),
+      mailer: { send: vi.fn() },
+    });
+    expect(report).toMatchObject({ noAddress: 1, sent: 0 });
+    expect(markChecked).not.toHaveBeenCalled();
+  });
+
   it("renders a dry run into the report without sending or recording", async () => {
     const report = await deliverDigests({
       digests: [withMatch, { ...withMatch, uid: "unverified" }],

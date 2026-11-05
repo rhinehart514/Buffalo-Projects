@@ -9,9 +9,7 @@ import { holidayStructuredData } from "./_components/holidayData";
 
 import { buildHolidayHubPage } from "@/events/holidayPages";
 import { HOLIDAYS_PATH } from "@/events/holidays";
-import { currentEventRecords } from "@/events/liveRecords";
-import { getPublicEvents } from "@/events/publicIndex";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
+import { readEventContext } from "@/events/readContext";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS } from "@/events/topics";
 import { serializeJsonLd } from "@/lib/jsonLd";
@@ -19,18 +17,17 @@ import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
 
-function loadPage() {
+async function loadPage() {
   return buildHolidayHubPage(
-    getPublicEvents(),
+    (await readEventContext()).events,
     todayIso(),
-    currentEventRecords().generatedAt,
+    (await readEventContext()).snapshot.generatedAt,
     hostSlugLookup(),
   );
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  await syncLiveEvents();
-  const page = loadPage();
+  const page = await loadPage();
   return listMetadata({
     title: page.title,
     description: page.description,
@@ -40,8 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HolidayEventsPage() {
-  await syncLiveEvents();
-  const page = loadPage();
+  const page = await loadPage();
   const guides = page.themes.filter((theme) => theme.indexable);
   return (
     <>

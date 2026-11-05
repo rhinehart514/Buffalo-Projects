@@ -1,5 +1,7 @@
-import { buffaloEpoch, formatDate, monthDay } from "./night";
+import { formatDate, monthDay } from "./night";
 import { WEEKLY_COHORT_NIGHT, buffaloToday } from "./weeklyNight";
+
+import { buffaloEpoch } from "@/time/buffaloDate";
 
 const EVENT_ID = "buffalo-projects-opening-20261013";
 
@@ -12,7 +14,7 @@ const EVENT_ID = "buffalo-projects-opening-20261013";
 export const OPENING_NIGHT = {
   eventId: EVENT_ID,
   mapItemId: `event:${EVENT_ID}`,
-  date: WEEKLY_COHORT_NIGHT.firstNight,
+  date: "2026-10-13",
   startTime: WEEKLY_COHORT_NIGHT.startTime,
   endTime: WEEKLY_COHORT_NIGHT.endTime,
   hours: WEEKLY_COHORT_NIGHT.hours,

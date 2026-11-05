@@ -1,5 +1,6 @@
-import { parseLocalEventTiming, type LocalEventTiming } from "./eventTiming";
-import { eventPath, eventUpcomingDate, getPublicEvents } from "./publicIndex";
+import { type LocalEventTiming } from "./eventTiming";
+import { calendarOccurrenceTiming } from "./occurrence";
+import { eventPath, eventUpcomingDate } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 
 /** "Tonight" starts at 5 pm Buffalo time. */
@@ -33,9 +34,7 @@ function candidates(
 ): Candidate[] {
   return events.flatMap((event) => {
     const date = eventUpcomingDate(event, today);
-    const timing = date
-      ? parseLocalEventTiming(event.dateOrCadence, date)
-      : null;
+    const timing = date ? calendarOccurrenceTiming(event, date) : null;
     // A multi-day event already under way started on an earlier date.
     if (!date || !timing || timing.startDate < today) {
       return [];
@@ -104,32 +103,4 @@ export function selectTonight(
           .map(({ event }) => event),
       }
     : { kind: "none" };
-}
-
-const clock = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/New_York",
-  hour: "numeric",
-  minute: "numeric",
-  hourCycle: "h23",
-});
-
-/** Minutes after midnight in Buffalo at `now`. */
-export function buffaloMinutes(now: Date): number {
-  const parts = clock.formatToParts(now);
-  const value = (type: "hour" | "minute") =>
-    Number(parts.find((part) => part.type === type)?.value ?? 0);
-  return value("hour") * 60 + value("minute");
-}
-
-/** "6 pm" or "6:30 pm". */
-export function clockLabel(minutes: number): string {
-  const hour = Math.floor(minutes / 60) % 24;
-  const minute = minutes % 60;
-  const twelve = hour % 12 || 12;
-  return `${twelve}${minute ? `:${String(minute).padStart(2, "0")}` : ""} ${hour < 12 ? "am" : "pm"}`;
-}
-
-/** The selection for the live event index. */
-export function tonightInBuffalo(today: string, now: Date): TonightSelection {
-  return selectTonight(getPublicEvents(today), today, buffaloMinutes(now));
 }

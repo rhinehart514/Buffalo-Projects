@@ -1,7 +1,8 @@
+import { emptyFeedResult } from "./feedResult";
 import { describe, expect, it } from "vitest";
 
 import { EVENT_FEEDS } from "./feeds";
-import { emptyFeedResult } from "./ics";
+
 import { readPageEventFacts } from "./jsonLd";
 import { fillMeetupVenues } from "./meetupVenues";
 import { mergeEventRecords } from "./merge";

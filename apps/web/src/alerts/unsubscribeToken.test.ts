@@ -1,7 +1,7 @@
+import { CONFIRM_TOKEN_MAX_AGE_SECONDS } from "@/alerts/confirmationLifetime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  CONFIRM_TOKEN_MAX_AGE_SECONDS,
   createConfirmToken,
   createEmailSubscriberToken,
   createUnsubscribeToken,

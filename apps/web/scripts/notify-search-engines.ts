@@ -1,4 +1,6 @@
 #!/usr/bin/env tsx
+import { type GoogleNotification } from "../src/searchNotifications/notificationContract";
+import { FirstSeenLedgerSchema } from "../src/changes/firstSeen";
 /**
  * Tells search engines which public pages changed between two published
  * states, so new and closed job pages do not wait for a sitemap crawl.
@@ -43,11 +45,11 @@ import { EventsArtifactSchema } from "../src/events/schema";
 import { employerName, jobPath } from "../src/jobs/publicIndex";
 import { JobDescriptionsSchema } from "../src/jobs/descriptionsSchema";
 import { notifySearchEngines } from "../src/searchNotifications/notify";
-import type { GoogleNotification } from "../src/searchNotifications/plan";
+
 import {
   defaultSentLogPath,
   fileSentLog,
-  lockSentLog,
+  withSentLogTransaction,
   type SentEntry,
 } from "../src/searchNotifications/sentLog";
 import {
@@ -104,6 +106,11 @@ function siteState(read: Read): PublishedSiteState {
   const jobs = parseJobsSnapshot(JsonTextSchema.parse(read(JOBS_PATH)));
   const descriptionsText = read(DESCRIPTIONS_PATH);
   const eventsText = read(EVENTS_PATH);
+  const firstSeenText = read("src/data/first-seen.json");
+  const firstSeen =
+    firstSeenText === null
+      ? {}
+      : FirstSeenLedgerSchema.parse(JsonTextSchema.parse(firstSeenText)).events;
   const descriptions =
     descriptionsText === null
       ? []
@@ -117,7 +124,10 @@ function siteState(read: Read): PublishedSiteState {
     events:
       eventsText === null
         ? null
-        : EventsArtifactSchema.parse(JsonTextSchema.parse(eventsText)),
+        : {
+            ...EventsArtifactSchema.parse(JsonTextSchema.parse(eventsText)),
+            firstSeen,
+          },
   };
 }
 
@@ -255,35 +265,35 @@ async function main(): Promise<void> {
     `google: ${byType("URL_UPDATED")} URL_UPDATED, ${byType("URL_DELETED")} URL_DELETED, ${plan.google.deferred.length} deferred; indexnow: ${plan.indexNow.length} URLs`,
   );
 
-  const release = dryRun ? () => {} : lockSentLog(sentLogPath);
-  if (!release) {
+  const transaction = await withSentLogTransaction(
+    sentLogPath,
+    { readOnly: dryRun },
+    async (sentLog) => {
+      await notifySearchEngines(
+        plan,
+        { dryRun },
+        {
+          env: process.env,
+          fetch: (url, init) =>
+            fetch(url, { ...init, signal: AbortSignal.timeout(30_000) }),
+          fetchKeyFile: (url) =>
+            fetch(url, {
+              cache: "no-store",
+              signal: AbortSignal.timeout(15_000),
+            }),
+          log: (line) => console.log(line),
+          sentLog,
+          googleDailyLimit: dailyLimit(
+            process.env["GOOGLE_INDEXING_DAILY_LIMIT"],
+          ),
+        },
+      );
+    },
+  );
+  if (transaction.kind === "locked") {
     console.log(
       `search notifications: another run holds ${sentLogPath}.lock; skipping`,
     );
-    return;
-  }
-  try {
-    await notifySearchEngines(
-      plan,
-      { dryRun },
-      {
-        env: process.env,
-        fetch: (url, init) =>
-          fetch(url, { ...init, signal: AbortSignal.timeout(30_000) }),
-        fetchKeyFile: (url) =>
-          fetch(url, {
-            cache: "no-store",
-            signal: AbortSignal.timeout(15_000),
-          }),
-        log: (line) => console.log(line),
-        sentLog,
-        googleDailyLimit: dailyLimit(
-          process.env["GOOGLE_INDEXING_DAILY_LIMIT"],
-        ),
-      },
-    );
-  } finally {
-    release();
   }
 }
 
