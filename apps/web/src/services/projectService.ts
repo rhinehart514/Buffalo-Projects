@@ -23,11 +23,12 @@ import {
   type Transaction,
   type UpdateData,
 } from "firebase-admin/firestore";
-import { nanoid } from "nanoid";
 import { z } from "zod";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import type { Project } from "@/domain/projectContract";
 import { BuilderCapError, MAX_PROJECTS_PER_BUILDER } from "@/lib/builderCaps";
+import { generateShareToken } from "@/lib/privacy";
 import { encryptField, decryptField } from "@/lib/tokenEncryption";
 import {
   ProjectLifecycleConflictError,
@@ -39,7 +40,6 @@ import {
   projectFromSnapshot,
 } from "@/projects/repository";
 import { adminDb as defaultDatabase } from "@/services/firebaseAdmin";
-import type { Project } from "@/types/domain";
 
 // ── CRUD ─────────────────────────────────────────────────────────────
 
@@ -130,16 +130,6 @@ export const projectContentUpdateSchema = projectUpdateInputSchema
 export type ProjectContentUpdateInput = z.input<
   typeof projectContentUpdateSchema
 >;
-
-export {
-  getProject,
-  getProjectById,
-  getProjects,
-  resolveEditableProject,
-  resolveReadableProject,
-  type EditableProjectResolution,
-  type ReadableProjectResolution,
-} from "@/projects/repository";
 
 export function onboardingDefaultProjectId(builderId: string): string {
   const ownerHash = crypto
@@ -232,7 +222,7 @@ export function createProjectService(
       : projectCollection(builderId).doc();
     const now = FieldValue.serverTimestamp();
     const privacy = input.privacy;
-    const shareToken = privacy === "link" ? nanoid(21) : undefined;
+    const shareToken = privacy === "link" ? generateShareToken() : undefined;
     const createdAt = new Date();
 
     // Encrypt description if privacy is "encrypted"
@@ -479,7 +469,7 @@ export function createProjectService(
         updates["shareToken"] =
           typeof existingToken === "string" && existingToken
             ? existingToken
-            : nanoid(21);
+            : generateShareToken();
       } else if (input.privacy) {
         updates["shareToken"] = FieldValue.delete();
       }

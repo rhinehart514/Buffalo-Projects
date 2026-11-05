@@ -23,7 +23,7 @@ import { getIdToken } from "@/lib/getIdToken";
 import { profilePrivacyResponseSchema } from "@/lib/profilePrivacyResponse";
 import { emitBuilderChanged } from "@/lib/projectEvents";
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder } from "@/types/domain";
+import type { Builder } from "@/domain/builderContract";
 
 async function request(path: string, method = "GET", body?: unknown) {
   const token = await getIdToken();

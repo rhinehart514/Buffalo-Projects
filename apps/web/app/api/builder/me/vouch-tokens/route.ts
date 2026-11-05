@@ -5,7 +5,7 @@ import { z } from "zod";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { enforce } from "@/lib/rateLimit";
-import { resolveEditableProject } from "@/services/projectService";
+import { resolveEditableProject } from "@/projects/repository";
 import {
   issueVouchToken,
   listOwnerVouchTokens,

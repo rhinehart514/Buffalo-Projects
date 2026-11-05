@@ -9,7 +9,7 @@ import { z } from "zod";
 
 import { isDiscoveryOrgActive } from "@/services/discoveryOrgAccess";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { DiscoveryOrgType } from "@/types/domain";
+import type { DiscoveryOrgType } from "@/domain/builderContract";
 
 export interface DiscoveryOrg {
   type: DiscoveryOrgType | "other";

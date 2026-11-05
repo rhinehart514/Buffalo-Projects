@@ -5,7 +5,9 @@ import { toast } from "sonner";
 
 import { clientRequest, ClientRequestError } from "@/lib/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder, Project, WorkEntry } from "@/types/domain";
+import type { Builder } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
+import type { WorkEntry } from "@buffalo/schema";
 
 type ViewState =
   | "loading"

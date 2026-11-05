@@ -8,6 +8,7 @@ import {
   vouchSubmissionSchema,
   type VouchSubmission,
 } from "@buffalo/schema";
+import type { Vouch } from "@buffalo/schema";
 import {
   FieldValue,
   type DocumentData,
@@ -17,6 +18,7 @@ import {
 import { z } from "zod";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { storedDateSchema } from "@/domain/storedDate";
 import { parseVouchTokenExpiry } from "@/lib/vouchTokenExpiry";
 import {
   PersistedRecordError,
@@ -24,7 +26,6 @@ import {
 } from "@/projects/persistence";
 import { projectCollection, projectFromSnapshot } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { Vouch } from "@/types/domain";
 
 type VouchFields = Record<string, unknown>;
 type VouchUpdates = UpdateData<DocumentData>;
@@ -820,29 +821,13 @@ export interface BuilderVouchSummary {
   visible: boolean;
 }
 
-function recordData(value: unknown): Record<string, unknown> | null {
-  return typeof value === "object" && value !== null
-    ? (value as Record<string, unknown>)
-    : null;
-}
-
 function timestampToIso(value: unknown): string | null {
-  if (typeof value === "string") {
-    const parsed = new Date(value);
-    return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
-  }
-  const object = recordData(value);
-  if (!object || typeof object["toDate"] !== "function") {
+  // This moderation projection historically accepts strings or SDK timestamps.
+  if (value instanceof Date || typeof value === "number") {
     return null;
   }
-  try {
-    const date = (value as { toDate(): unknown }).toDate();
-    return date instanceof Date && !Number.isNaN(date.getTime())
-      ? date.toISOString()
-      : null;
-  } catch {
-    return null;
-  }
+  const parsed = storedDateSchema.safeParse(value);
+  return parsed.success && parsed.data ? parsed.data.toISOString() : null;
 }
 
 function asString(value: unknown): string | null {

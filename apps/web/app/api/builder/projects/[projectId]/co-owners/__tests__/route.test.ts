@@ -10,7 +10,9 @@ const { verifyBuilderSubject, resolveEditableProject, removeCoOwner, loggerError
   }));
 
 vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
-vi.mock("@/services/projectService", () => ({ resolveEditableProject }));
+vi.mock("@/projects/repository", () => ({
+resolveEditableProject
+}));
 vi.mock("@/services/projectInviteService", () => ({ removeCoOwner }));
 vi.mock("@/utils/logger", () => ({ logger: { error: loggerError } }));
 

@@ -14,7 +14,7 @@ import {
   type SkillAudience,
 } from "@/projects/skills";
 import { entry } from "@/projects/skills/__tests__/fixtures";
-import type { BuilderReadModel } from "@/types/domain";
+import type { BuilderReadModel } from "@/domain/builderContract";
 
 const at = new Date("2026-10-07T12:00:00Z");
 const owner: BuilderReadModel = {

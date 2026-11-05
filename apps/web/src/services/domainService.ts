@@ -21,19 +21,9 @@ import {
 import { isProjectVisibleOnBuilderPage } from "@/projects/repository";
 import { createBuilderWithReservedHandle } from "@/services/builderIdentityService";
 import { adminDb } from "@/services/firebaseAdmin";
-import { CLIENT_SAFE_BUILDER_KEYS } from "@/types/domain";
-import type {
-  AITool,
-  Availability,
-  Builder,
-  BuilderReadModel,
-  BuilderMode,
-  ClientSafeBuilder,
-  BuffaloSchool,
-  Project,
-  Track,
-  BuilderRole,
-} from "@/types/domain";
+import { CLIENT_SAFE_BUILDER_KEYS } from "@/domain/builderContract";
+import type { AITool, Availability, Builder, BuilderReadModel, BuilderMode, ClientSafeBuilder, BuffaloSchool, Track, BuilderRole } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
 
 // ── Helpers ─────────────────────────────────────────────────────────
 

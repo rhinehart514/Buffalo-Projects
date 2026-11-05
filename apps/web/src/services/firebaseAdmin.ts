@@ -9,40 +9,50 @@ import {
 import { getAuth, type Auth } from "firebase-admin/auth";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 
-const isFirebaseEmulatorEnabled =
-  process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] === "1" ||
-  process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"]?.toLowerCase() === "true";
+import { firebaseEmulatorConfig } from "./firebaseEnvironment";
 
-function authEmulatorHostFromUrl(url: string): string {
-  try {
-    return new URL(url).host;
-  } catch {
-    return url.replace(/^https?:\/\//, "");
-  }
+export function firebaseAdminConfiguration(
+  env: Readonly<Record<string, string | undefined>>,
+) {
+  return Object.freeze({
+    emulator: firebaseEmulatorConfig(env),
+    serviceAccountBase64: env["FIREBASE_SERVICE_ACCOUNT_BASE64"],
+    storageBucket:
+      env["NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET"]?.trim() || undefined,
+  });
 }
 
-// Clear emulator env vars when not using emulators, so the Admin SDK
-// connects to production Firestore instead of a non-running local emulator.
-if (!isFirebaseEmulatorEnabled) {
-  delete process.env["FIRESTORE_EMULATOR_HOST"];
-  delete process.env["FIREBASE_AUTH_EMULATOR_HOST"];
-  delete process.env["FIREBASE_AUTH_EMULATOR_URL"];
-  delete process.env["FIREBASE_STORAGE_EMULATOR_HOST"];
-} else {
-  process.env["FIRESTORE_EMULATOR_HOST"] ??= "localhost:8180";
-  process.env["FIREBASE_AUTH_EMULATOR_URL"] ??= "http://localhost:9099";
-  process.env["FIREBASE_AUTH_EMULATOR_HOST"] ??= authEmulatorHostFromUrl(
-    process.env["FIREBASE_AUTH_EMULATOR_URL"],
-  );
-  process.env["FIREBASE_STORAGE_EMULATOR_HOST"] ??= "localhost:9199";
-}
+const configuration = firebaseAdminConfiguration(process.env);
 
 /** Whether the Admin SDK has credentials (or an emulator) to connect with. */
 export function isFirebaseAdminConfigured(): boolean {
   return (
-    isFirebaseEmulatorEnabled ||
-    Boolean(process.env["FIREBASE_SERVICE_ACCOUNT_BASE64"])
+    configuration.emulator.enabled ||
+    Boolean(configuration.serviceAccountBase64)
   );
+}
+
+// The Admin Auth SDK reads these process variables itself, including during
+// token verification. Apply its required environment only when first used.
+let environmentApplied = false;
+function configureAdminEnvironment(): void {
+  if (environmentApplied) {
+    return;
+  }
+  const emulator = configuration.emulator;
+  for (const [key, value] of Object.entries({
+    FIRESTORE_EMULATOR_HOST: emulator.firestoreHost,
+    FIREBASE_AUTH_EMULATOR_HOST: emulator.authHost,
+    FIREBASE_AUTH_EMULATOR_URL: emulator.authUrl,
+    FIREBASE_STORAGE_EMULATOR_HOST: emulator.storageHost,
+  })) {
+    if (emulator.enabled) {
+      process.env[key] = value;
+    } else {
+      delete process.env[key];
+    }
+  }
+  environmentApplied = true;
 }
 
 type AdminServices = {
@@ -59,8 +69,15 @@ function firestoreWithSettings(app: App, preferRest = false): Firestore {
   const db = getFirestore(app);
   try {
     db.settings({ ignoreUndefinedProperties: true, preferRest });
-  } catch {
-    // Already configured / already used — safe to ignore.
+  } catch (error) {
+    if (
+      !(
+        error instanceof Error &&
+        error.message.startsWith("Firestore has already been initialized.")
+      )
+    ) {
+      throw error;
+    }
   }
   return db;
 }
@@ -73,18 +90,16 @@ function services(app: App): AdminServices {
 }
 
 function appOptions(): AppOptions {
-  const storageBucket =
-    process.env["NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET"]?.trim() || undefined;
+  const storageBucket = configuration.storageBucket;
 
-  if (isFirebaseEmulatorEnabled) {
+  if (configuration.emulator.enabled) {
     return {
-      projectId:
-        process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] ?? "demo-buffalo",
+      projectId: configuration.emulator.projectId,
       storageBucket,
     };
   }
 
-  const base64 = process.env["FIREBASE_SERVICE_ACCOUNT_BASE64"];
+  const base64 = configuration.serviceAccountBase64;
   if (!base64) {
     throw new Error("FIREBASE_SERVICE_ACCOUNT_BASE64 env var is not set");
   }
@@ -97,6 +112,7 @@ function appOptions(): AppOptions {
 }
 
 function namedApp(name: string): App {
+  configureAdminEnvironment();
   return (
     getApps().find((app) => app.name === name) ??
     (name === DEFAULT_APP_NAME
@@ -129,7 +145,7 @@ function initPublicReadDb(): Firestore {
   // The local emulator has no REST credentials to offer; it stays on gRPC.
   return firestoreWithSettings(
     namedApp(PUBLIC_READS_APP_NAME),
-    !isFirebaseEmulatorEnabled,
+    !configuration.emulator.enabled,
   );
 }
 

@@ -1,4 +1,4 @@
-import type { WorkEntry } from "@/types/domain";
+import type { WorkEntry } from "@buffalo/schema";
 
 // The hub "work log" read-model: one stream over work entries. WorkEntry is
 // the sole live work ledger (ADR 0002), so every row shares one stored shape;

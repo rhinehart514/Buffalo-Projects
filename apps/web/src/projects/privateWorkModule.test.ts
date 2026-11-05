@@ -5,7 +5,7 @@ import {
   readAuthorizedProject,
 } from "./privateWorkModule";
 
-import type { Project } from "@/types/domain";
+import type { Project } from "@/domain/projectContract";
 
 const PROJECT = {
   id: "project-1",

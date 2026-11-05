@@ -19,7 +19,8 @@ import {
   renderProjectWork,
   type ProjectWorkViewModel,
 } from "@/surfaces/projectWork";
-import type { Project, WorkEntry } from "@/types/domain";
+import type { Project } from "@/domain/projectContract";
+import type { WorkEntry } from "@buffalo/schema";
 
 const CAPABILITY_REGISTRY = createCapabilityRegistry([
   PRIVATE_PROJECTS_MODULE_MANIFEST,

@@ -7,7 +7,7 @@ import {
 import { decryptField } from "@/lib/tokenEncryption";
 import { hydrateProject, PersistedRecordError } from "@/projects/persistence";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { Project } from "@/types/domain";
+import type { Project } from "@/domain/projectContract";
 
 /** The inherited Firestore location for Projects owned by one builder. */
 export function projectCollection(

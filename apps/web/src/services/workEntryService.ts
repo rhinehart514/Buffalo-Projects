@@ -33,11 +33,8 @@ import {
 import { projectFromSnapshot } from "@/projects/repository";
 import { adminDb as defaultDatabase } from "@/services/firebaseAdmin";
 import { workEntryId } from "@/services/normalizers/ids";
-import {
-  resolveEditableProject as defaultResolveEditableProject,
-  resolveReadableProject as defaultResolveReadableProject,
-} from "@/services/projectService";
-import type { WorkEntry } from "@/types/domain";
+import { resolveEditableProject as defaultResolveEditableProject, resolveReadableProject as defaultResolveReadableProject } from "@/projects/repository";
+import type { WorkEntry } from "@buffalo/schema";
 
 export class WorkEntryAccessError extends Error {
   constructor(
@@ -177,27 +174,6 @@ export const workEntryUpdateRequestSchema = z
   .refine((value) => Object.keys(value).length > 0, {
     message: "At least one update field is required",
   });
-
-// ── Public-visibility chokepoint (the ONE place that knows the rule) ──
-//
-// "A public reader sees a work entry iff the entry is itself public AND its
-// linked project is visible to this reader." The project-visibility half of
-// that rule was once reimplemented in four places (the record page, the JSON
-// twin, proofVisibilityService, and the old workLogService). It now lives
-// here, once, in `resolveVisibleProjectIds`. Every public reader of a
-// builder's timeline MUST go through `getPublicWorkLog`, and every caller that
-// needs the visible-project set (including the public-builders list and
-// proofVisibilityService) MUST source it from `resolveVisibleProjectIds`
-// rather than re-checking `privacy`/`shareToken`/`ownerPageHidden` itself.
-
-/**
- * Resolve which of a builder's projects are visible to a public reader holding
- * an optional share `token`. A project shows if it is public, or it is
- * link-only and its `shareToken` matches the supplied token; a project the
- * owner has hidden from THEIR own record is always dropped. This is the single
- * project-visibility predicate the public surfaces share.
- */
-export { resolveVisibleProjectIds } from "@/projects/visibility";
 
 export interface WorkEntryServiceDependencies {
   readonly database: Firestore;

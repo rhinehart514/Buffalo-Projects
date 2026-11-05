@@ -17,7 +17,8 @@ import {
   resolvePublicBuilderRecord,
   type PublicBuilderReadDependencies,
 } from "@/composition/publicBuilderReads";
-import type { BuilderReadModel, Project } from "@/types/domain";
+import type { BuilderReadModel } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
 
 const getBuilderByHandle = vi.fn<PublicBuilderReadDependencies["getBuilder"]>();
 const getBuilderProjects =

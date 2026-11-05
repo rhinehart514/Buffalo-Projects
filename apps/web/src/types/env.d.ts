@@ -11,6 +11,10 @@ declare global {
       NEXT_PUBLIC_FIREBASE_EMULATOR?: string;
       NEXT_PUBLIC_ENABLE_ANALYTICS?: string;
       NEXT_PUBLIC_ANALYTICS_ID?: string;
+      NEXT_PUBLIC_POSTHOG_KEY?: string;
+      NEXT_PUBLIC_POSTHOG_HOST?: string;
+      NEXT_PUBLIC_SITE_URL?: string;
+      NEXT_PUBLIC_ENABLE_DEMOS?: string;
     }
   }
 }

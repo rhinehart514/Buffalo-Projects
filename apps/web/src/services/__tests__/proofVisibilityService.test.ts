@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
-import { resolveVisibleProjectIds } from "@/services/workEntryService";
-import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
+import { resolveVisibleProjectIds } from "@/projects/visibility";
+import type { Builder } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
+import type { Vouch, WorkEntry } from "@buffalo/schema";
 
 const now = new Date("2026-05-12T12:00:00.000Z");
 

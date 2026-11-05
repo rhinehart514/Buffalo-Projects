@@ -14,7 +14,7 @@ import {
   ProjectInviteError,
   revokeInvite,
 } from "@/services/projectInviteService";
-import { resolveEditableProject } from "@/services/projectService";
+import { resolveEditableProject } from "@/projects/repository";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 

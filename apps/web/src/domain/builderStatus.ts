@@ -1,10 +1,14 @@
-export type BuilderAccountStatus =
-  | "active"
-  | "completed"
-  | "suspended"
-  | "deleted"
-  | "disabled"
-  | "deleting";
+import { z } from "zod";
+
+export const builderAccountStatusSchema = z.enum([
+  "active",
+  "completed",
+  "suspended",
+  "deleted",
+  "disabled",
+  "deleting",
+]);
+export type BuilderAccountStatus = z.infer<typeof builderAccountStatusSchema>;
 
 export function isBuilderAccountDeleting(value: { status?: unknown }): boolean {
   return (

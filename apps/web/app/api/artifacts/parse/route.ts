@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { enforce } from "@/lib/rateLimit";
-import { parseArtifact } from "@/services/artifactParserService";
+import { parseArtifact } from "@/services/artifacts/parser";
 import { logger } from "@/utils/logger";
 
 /**

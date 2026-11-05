@@ -8,7 +8,12 @@ import {
   organizationGrantFixture,
   organizationRecordFixture,
 } from "@/organizations/testFixtures";
-import { transporter } from "@/services/emailTransport";
+import * as emailTransport from "@/services/emailTransport";
+
+const transporter = emailTransport.createSmtpTransport({});
+beforeEach(() => {
+  vi.spyOn(emailTransport, "createSmtpTransport").mockReturnValue(transporter);
+});
 import { adminDb } from "@/services/firebaseAdmin";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { logger } from "@/utils/logger";

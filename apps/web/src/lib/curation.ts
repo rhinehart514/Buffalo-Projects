@@ -1,4 +1,4 @@
-import type { Project } from "@/types/domain";
+import type { Project } from "@/domain/projectContract";
 
 export interface CuratedProjects<
   P extends Pick<Project, "curation" | "order">,

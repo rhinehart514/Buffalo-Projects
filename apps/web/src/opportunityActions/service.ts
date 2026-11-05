@@ -37,7 +37,7 @@ import {
   createWorkEntryIdempotent,
   type workEntryIdempotentWriteSchema,
 } from "@/services/workEntryService";
-import type { Project } from "@/types/domain";
+import type { Project } from "@/domain/projectContract";
 
 interface StoredJourney {
   journey: ActionJourney;

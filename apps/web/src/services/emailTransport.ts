@@ -15,30 +15,35 @@ import { logger } from "@/utils/logger";
  *   SMTP_FROM (default: "Buffalo Projects" <{SMTP_USER}>)
  */
 
-const env = process.env;
-const host = env["SMTP_HOST"] || "smtp.gmail.com";
-const port = parseInt(env["SMTP_PORT"] || "587", 10);
-const user = env["SMTP_USER"];
-const pass = env["SMTP_PASS"];
-
-if (!user || !pass) {
-  logger.warn(
-    "SMTP_USER or SMTP_PASS not set — emails will fail. Add them to .env.local or Vercel env vars.",
-  );
-}
+type Env = Readonly<Record<string, string | undefined>>;
 
 /** A slow SMTP server must fail the send, not hold the request open. */
 const SMTP_TIMEOUT_MS = 10_000;
 
-export const transporter = nodemailer.createTransport({
-  host,
-  port,
-  secure: port === 465,
-  auth: { user: user || "", pass: pass || "" },
-  connectionTimeout: SMTP_TIMEOUT_MS,
-  greetingTimeout: SMTP_TIMEOUT_MS,
-  socketTimeout: SMTP_TIMEOUT_MS,
-});
+export function createSmtpTransport(env: Env) {
+  const host = env["SMTP_HOST"] || "smtp.gmail.com";
+  const port = parseInt(env["SMTP_PORT"] || "587", 10);
+  const user = env["SMTP_USER"];
+  const pass = env["SMTP_PASS"];
+  if (!user || !pass) {
+    logger.warn(
+      "SMTP_USER or SMTP_PASS not set — emails will fail. Add them to .env.local or Vercel env vars.",
+    );
+  }
+  return nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    auth: { user: user || "", pass: pass || "" },
+    connectionTimeout: SMTP_TIMEOUT_MS,
+    greetingTimeout: SMTP_TIMEOUT_MS,
+    socketTimeout: SMTP_TIMEOUT_MS,
+  });
+}
 
-export const SMTP_FROM =
-  env["SMTP_FROM"] || `"Buffalo" <${user || "noreply@buffaloprojects.com"}>`;
+export function smtpFromAddress(env: Env): string {
+  return (
+    env["SMTP_FROM"] ||
+    `"Buffalo" <${env["SMTP_USER"] || "noreply@buffaloprojects.com"}>`
+  );
+}

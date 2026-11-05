@@ -12,7 +12,7 @@ import { listOwnedAsks } from "@/projectAsks/service";
 import { getBuilderProjects } from "@/projects/repository";
 import { getBuilder } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
-import { resolveReadableProject } from "@/services/projectService";
+import { resolveReadableProject } from "@/projects/repository";
 import { listOwnedOutputs } from "@/weeklyProduction/service";
 
 export async function loadBuildWorkspace(

@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-import { transporter } from "@/services/emailTransport";
+import * as emailTransport from "@/services/emailTransport";
+
+const transporter = emailTransport.createSmtpTransport({});
+beforeEach(() => {
+  vi.spyOn(emailTransport, "createSmtpTransport").mockReturnValue(transporter);
+});
 import * as rateLimit from "@/lib/rateLimit";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";

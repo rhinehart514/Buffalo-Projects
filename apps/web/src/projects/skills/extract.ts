@@ -9,7 +9,7 @@
 import type { EvidenceField, SkillEvidenceLine } from "./model";
 import { isCredential, SKILL_TAGS, workPattern } from "./vocabulary";
 
-import type { WorkEntry } from "@/types/domain";
+import type { WorkEntry } from "@buffalo/schema";
 
 /** The WorkEntry fields extraction reads. */
 export type EntryForSkills = Pick<

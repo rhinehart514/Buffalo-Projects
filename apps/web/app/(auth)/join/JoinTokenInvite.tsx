@@ -20,7 +20,7 @@ import {
   PasswordStrengthIndicator,
 } from "@/components/auth/PasswordStrengthIndicator";
 import { AlertCircle, Loader2 } from "@/icons";
-import { auth } from "@/services/firebase";
+import { auth } from "@/services/firebaseAuthClient";
 import { logger } from "@/utils/logger";
 
 interface TokenInfo {

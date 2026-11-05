@@ -8,15 +8,18 @@ vi.mock("@/services/domainService", () => ({
   getBuilder: vi.fn(),
 }));
 
+vi.mock("@/projects/repository", () => ({
+getProjects: vi.fn()
+}));
 vi.mock("@/services/projectService", () => ({
-  getProjects: vi.fn(),
-  createProject: vi.fn(),
+createProject: vi.fn()
 }));
 
 import { POST } from "../route";
 import { BuilderCapError } from "@/lib/builderCaps";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { createProject, getProjects } from "@/services/projectService";
+import { createProject } from "@/services/projectService";
+import { getProjects } from "@/projects/repository";
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
 

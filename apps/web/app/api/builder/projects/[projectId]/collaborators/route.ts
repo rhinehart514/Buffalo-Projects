@@ -6,10 +6,7 @@ import {
   ProjectInviteError,
   removeCollaborator,
 } from "@/services/projectInviteService";
-import {
-  resolveEditableProject,
-  resolveReadableProject,
-} from "@/services/projectService";
+import { resolveEditableProject, resolveReadableProject } from "@/projects/repository";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {

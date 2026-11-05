@@ -34,7 +34,7 @@ vi.mock("@upstash/redis", () => ({
   Redis: class MockRedis {},
 }));
 
-vi.mock("@/utils/env", () => ({
+vi.mock("@/services/rateLimitConfig", () => ({
   getRateLimitConfig: () => ({
     enabled: true,
     redisUrl: "https://redis.example",

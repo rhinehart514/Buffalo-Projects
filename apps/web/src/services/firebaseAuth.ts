@@ -12,9 +12,9 @@ import type { User as FirebaseUser, AuthError } from "firebase/auth";
 
 import { logger } from "../utils/logger";
 
-import { auth, requireFirebaseAuth } from "./firebase";
+import { auth, requireFirebaseAuth } from "./firebaseAuthClient";
 
-import type { User } from "@/types/domain";
+import type { User } from "@/domain/authUser";
 
 export type { User };
 

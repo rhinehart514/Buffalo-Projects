@@ -6,7 +6,9 @@ import {
   type PublicBuilderDirectoryDependencies,
 } from "./publicBuilderDirectory";
 
-import type { BuilderReadModel, Project, WorkEntry } from "@/types/domain";
+import type { BuilderReadModel } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
+import type { WorkEntry } from "@buffalo/schema";
 
 function builder(
   uid: string,

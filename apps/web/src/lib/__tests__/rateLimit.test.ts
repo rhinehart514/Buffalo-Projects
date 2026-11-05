@@ -17,7 +17,7 @@ const { rateLimitConfig } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/utils/env", () => ({
+vi.mock("@/services/rateLimitConfig", () => ({
   getRateLimitConfig: () => rateLimitConfig,
 }));
 

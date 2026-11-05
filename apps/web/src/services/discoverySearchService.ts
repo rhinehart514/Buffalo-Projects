@@ -22,15 +22,10 @@ import {
   type JevRunner,
 } from "@/services/jev";
 import { getVouchesForBuilder } from "@/services/vouchService";
-import type {
-  BuilderDiscoverySettings,
-  BuilderReadModel,
-  BuffaloSchool,
-  DiscoveryOrgType,
-  Project,
-  Vouch,
-} from "@/types/domain";
-import { BUFFALO_SCHOOL_LABELS } from "@/types/domain";
+import type { BuilderDiscoverySettings, BuilderReadModel, BuffaloSchool, DiscoveryOrgType } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
+import type { Vouch } from "@buffalo/schema";
+import { BUFFALO_SCHOOL_LABELS } from "@/domain/builderContract";
 import { logger } from "@/utils/logger";
 
 export type DiscoveryProjectStage =

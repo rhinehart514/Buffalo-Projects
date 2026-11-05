@@ -19,7 +19,7 @@ import {
 } from "./model";
 import { isCredential, skillLabel, workPattern } from "./vocabulary";
 
-import type { Vouch } from "@/types/domain";
+import type { Vouch } from "@buffalo/schema";
 
 export type VouchForSkills = Pick<
   Vouch,

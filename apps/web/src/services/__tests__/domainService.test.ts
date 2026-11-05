@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BuilderHydrationError } from "@/domain/builderHydration";
-import type { Builder, Project } from "@/types/domain";
+import type { Builder } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
 
 type MockData = Record<string, unknown>;
 

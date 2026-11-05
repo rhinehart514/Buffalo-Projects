@@ -16,8 +16,8 @@ const {
 vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/middleware/rateLimit", () => ({ enforceApiRateLimit }));
 vi.mock("@/services/emailTransport", () => ({
-  SMTP_FROM: "Buffalo <hello@example.com>",
-  transporter: { sendMail },
+  smtpFromAddress: () => "Buffalo <hello@example.com>",
+  createSmtpTransport: () => ({ sendMail }),
 }));
 vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: { generateVerifyAndChangeEmailLink },

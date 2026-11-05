@@ -8,11 +8,13 @@ vi.mock("@/lib/apiKeyAuth", () => ({
   verifyApiKey: vi.fn(),
 }));
 
+vi.mock("@/projects/repository", () => ({
+getProject: vi.fn(),
+resolveEditableProject: vi.fn(),
+resolveReadableProject: vi.fn()
+}));
 vi.mock("@/services/projectService", () => ({
-  getProject: vi.fn(),
-  resolveEditableProject: vi.fn(),
-  resolveReadableProject: vi.fn(),
-  updateProject: vi.fn(),
+updateProject: vi.fn()
 }));
 
 vi.mock("@/utils/logger", () => ({
@@ -25,12 +27,8 @@ import { GET, PUT } from "../route";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { ProjectWriteConflictError } from "@/projects/errors";
-import {
-  getProject,
-  resolveEditableProject,
-  resolveReadableProject,
-  updateProject,
-} from "@/services/projectService";
+import { getProject, resolveEditableProject, resolveReadableProject } from "@/projects/repository";
+import { updateProject } from "@/services/projectService";
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
 const context = { params: Promise.resolve({ projectId: "project-1" }) };

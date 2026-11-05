@@ -41,7 +41,8 @@ import {
 } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/services/vouchService";
 import { getPublicWorkLog, getWorkEntries } from "@/services/workEntryService";
-import type { BuilderReadModel, GitHubStats, Project } from "@/types/domain";
+import type { BuilderReadModel, GitHubStats } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
 
 export type PublicReadCacheScope = "public" | "private";
 

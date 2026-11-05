@@ -13,8 +13,8 @@ const { sendMail, renderCohortInterestEmail, generateToken } = vi.hoisted(
 );
 
 vi.mock("@/services/emailTransport", () => ({
-  SMTP_FROM: "Buffalo <hello@example.com>",
-  transporter: { sendMail },
+  smtpFromAddress: () => "Buffalo <hello@example.com>",
+  createSmtpTransport: () => ({ sendMail }),
 }));
 vi.mock("@/incubator/interestEmailTemplates", () => ({
   renderCohortInterestEmail,

@@ -11,7 +11,7 @@ vi.mock("node:dns/promises", () => ({
   lookup: mockLookup,
 }));
 
-vi.mock("@/lib/pinnedHttpFetch", () => ({
+vi.mock("@/lib/http/pinnedHttpFetch", () => ({
   fetchPinnedHttp: mockFetch,
 }));
 
@@ -19,9 +19,9 @@ vi.mock("@/lib/pinnedHttpFetch", () => ({
 const originalFetch = global.fetch;
 
 // ── Import under test ────────────────────────────────────────────────
-import { fetchPublic } from "@/lib/publicFetch";
+import { fetchPublic } from "@/lib/http/publicFetch";
 
-import { parseArtifact } from "../artifactParserService";
+import { parseArtifact } from "../artifacts/parser";
 
 // ── Tests ────────────────────────────────────────────────────────────
 describe("artifactParserService", () => {
@@ -117,18 +117,19 @@ describe("artifactParserService", () => {
     it("keeps an embedded GitHub repo as source evidence and enriches metadata", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
-          name: "proof-workspace",
-          description: "Reviewer-ready project pages",
-          owner: { login: "buffalo" },
-          stargazers_count: 12,
-          forks_count: 2,
-          language: "TypeScript",
-          topics: ["work"],
-          default_branch: "main",
-          private: false,
-          pushed_at: "2026-05-31T12:00:00Z",
-        }),
+        text: async () =>
+          JSON.stringify({
+            name: "proof-workspace",
+            description: "Reviewer-ready project pages",
+            owner: { login: "buffalo" },
+            stargazers_count: 12,
+            forks_count: 2,
+            language: "TypeScript",
+            topics: ["work"],
+            default_branch: "main",
+            private: false,
+            pushed_at: "2026-05-31T12:00:00Z",
+          }),
       });
 
       const result = await parseArtifact(
@@ -153,18 +154,19 @@ describe("artifactParserService", () => {
     it("does not URL-encode URL+prose pastes with em-dashes", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
-          name: "next.js",
-          description: "The React Framework",
-          owner: { login: "vercel" },
-          stargazers_count: 0,
-          forks_count: 0,
-          language: "JavaScript",
-          topics: [],
-          default_branch: "canary",
-          private: false,
-          pushed_at: "2026-05-31T12:00:00Z",
-        }),
+        text: async () =>
+          JSON.stringify({
+            name: "next.js",
+            description: "The React Framework",
+            owner: { login: "vercel" },
+            stargazers_count: 0,
+            forks_count: 0,
+            language: "JavaScript",
+            topics: [],
+            default_branch: "canary",
+            private: false,
+            pushed_at: "2026-05-31T12:00:00Z",
+          }),
       });
 
       // Regression: `new URL()` would silently accept the whole string and
@@ -320,12 +322,16 @@ describe("artifactParserService", () => {
       expect(mockFetch).toHaveBeenNthCalledWith(
         1,
         "https://example.com/start",
-        expect.objectContaining({ redirect: "manual" }),
+        expect.objectContaining({
+          resolvedAddress: { address: "93.184.216.34", family: 4 },
+        }),
       );
       expect(mockFetch).toHaveBeenNthCalledWith(
         2,
         "https://example.com/final",
-        expect.objectContaining({ redirect: "manual" }),
+        expect.objectContaining({
+          resolvedAddress: { address: "93.184.216.34", family: 4 },
+        }),
       );
     });
 
@@ -345,7 +351,9 @@ describe("artifactParserService", () => {
       expect(mockFetch).toHaveBeenCalledTimes(1);
       expect(mockFetch).toHaveBeenCalledWith(
         "https://example.com/start",
-        expect.objectContaining({ redirect: "manual" }),
+        expect.objectContaining({
+          resolvedAddress: { address: "93.184.216.34", family: 4 },
+        }),
       );
     });
 
@@ -399,18 +407,19 @@ describe("artifactParserService", () => {
     it("detects GitHub URLs", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
-          name: "test-repo",
-          description: "A test repo",
-          owner: { login: "testuser" },
-          stargazers_count: 100,
-          forks_count: 10,
-          language: "TypeScript",
-          topics: ["test"],
-          default_branch: "main",
-          private: false,
-          pushed_at: "2024-01-01T00:00:00Z",
-        }),
+        text: async () =>
+          JSON.stringify({
+            name: "test-repo",
+            description: "A test repo",
+            owner: { login: "testuser" },
+            stargazers_count: 100,
+            forks_count: 10,
+            language: "TypeScript",
+            topics: ["test"],
+            default_branch: "main",
+            private: false,
+            pushed_at: "2024-01-01T00:00:00Z",
+          }),
       });
 
       const result = await parseArtifact(
@@ -649,22 +658,23 @@ describe("artifactParserService", () => {
     it("fetches repo metadata from GitHub API", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
-          name: "awesome-repo",
-          description: "An awesome project",
-          owner: {
-            login: "developer",
-            html_url: "https://github.com/developer",
-          },
-          stargazers_count: 500,
-          forks_count: 50,
-          language: "JavaScript",
-          topics: ["web", "api"],
-          default_branch: "main",
-          private: false,
-          pushed_at: "2024-06-15T10:00:00Z",
-          html_url: "https://github.com/developer/awesome-repo",
-        }),
+        text: async () =>
+          JSON.stringify({
+            name: "awesome-repo",
+            description: "An awesome project",
+            owner: {
+              login: "developer",
+              html_url: "https://github.com/developer",
+            },
+            stargazers_count: 500,
+            forks_count: 50,
+            language: "JavaScript",
+            topics: ["web", "api"],
+            default_branch: "main",
+            private: false,
+            pushed_at: "2024-06-15T10:00:00Z",
+            html_url: "https://github.com/developer/awesome-repo",
+          }),
       });
 
       const result = await parseArtifact(
@@ -753,18 +763,19 @@ describe("artifactParserService", () => {
     it("strips www. from hostname for type detection", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: async () => ({
-          name: "repo",
-          description: "",
-          owner: { login: "user" },
-          stargazers_count: 0,
-          forks_count: 0,
-          language: null,
-          topics: [],
-          default_branch: "main",
-          private: false,
-          pushed_at: null,
-        }),
+        text: async () =>
+          JSON.stringify({
+            name: "repo",
+            description: "",
+            owner: { login: "user" },
+            stargazers_count: 0,
+            forks_count: 0,
+            language: null,
+            topics: [],
+            default_branch: "main",
+            private: false,
+            pushed_at: null,
+          }),
       });
 
       const result = await parseArtifact("https://www.github.com/user/repo");

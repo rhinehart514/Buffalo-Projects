@@ -5,13 +5,8 @@ import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { ProjectLifecycleConflictError } from "@/projects/errors";
-import {
-  getProject,
-  resolveEditableProject,
-  resolveReadableProject,
-  updateProject,
-  deleteProject,
-} from "@/services/projectService";
+import { getProject, resolveEditableProject, resolveReadableProject } from "@/projects/repository";
+import { updateProject, deleteProject } from "@/services/projectService";
 import { logger } from "@/utils/logger";
 import { createSlug } from "@/utils/slugGenerator";
 

@@ -25,7 +25,7 @@ import {
 import { getIdToken } from "@/lib/getIdToken";
 import { detectSource } from "@/lib/sourceDetection";
 import { cn } from "@/lib/utils";
-import type { ParsedArtifact } from "@/services/artifactParserService";
+import type { ParsedArtifact } from "@/services/artifacts/contract";
 import { storage } from "@/services/firebase";
 import { logger } from "@/utils/logger";
 

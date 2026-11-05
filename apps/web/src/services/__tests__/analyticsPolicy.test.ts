@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { analyticsPageUrl, isAnalyticsHostAllowed } from "../analyticsPolicy";
+import {
+  analyticsPageUrl,
+  analyticsPrivacySignal,
+  isAnalyticsHostAllowed,
+} from "../analyticsPolicy";
 import AnalyticsService from "../analyticsService";
 
 afterEach(() => {
@@ -9,6 +13,14 @@ afterEach(() => {
 });
 
 describe("analytics environment and URL policy", () => {
+  it("honors the same privacy signals for all analytics clients", () => {
+    expect(analyticsPrivacySignal({ doNotTrack: "1" })).toBe(true);
+    expect(analyticsPrivacySignal({ globalPrivacyControl: true })).toBe(true);
+    expect(
+      analyticsPrivacySignal({ doNotTrack: "0", globalPrivacyControl: false }),
+    ).toBe(false);
+  });
+
   it.each([
     "http://localhost:3000/",
     "https://preview.vercel.app/",

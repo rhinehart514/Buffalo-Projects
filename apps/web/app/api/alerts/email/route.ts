@@ -11,7 +11,8 @@ import { isTrustedReportOrigin } from "@/jobs/reports/http";
 import { enforce, GLOBAL_RATE_LIMIT_KEY, ipIdentifier } from "@/lib/rateLimit";
 import { buildLocalSearchIntent } from "@/map/publicSearch";
 import { adminDb } from "@/services/firebaseAdmin";
-import { configuredMailer, mailProvider } from "@/services/mailer";
+import { configuredMailer } from "@/services/mailer";
+import { mailProvider } from "@/services/mailConfig";
 import { getSiteUrl } from "@/utils/env";
 
 export const dynamic = "force-dynamic";

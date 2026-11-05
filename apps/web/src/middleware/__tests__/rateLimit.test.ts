@@ -43,7 +43,7 @@ function makeMocks(config: typeof disabledConfig) {
     logger: { warn: vi.fn(), error: vi.fn(), log: vi.fn(), info: vi.fn() },
   }));
 
-  vi.doMock("@/utils/env", () => ({
+  vi.doMock("@/services/rateLimitConfig", () => ({
     getRateLimitConfig: () => config,
   }));
 }

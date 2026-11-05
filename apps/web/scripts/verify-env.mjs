@@ -9,6 +9,14 @@
 import { readFileSync } from "fs";
 import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
+import {
+  firebaseClientEnvironmentKeys,
+  firebaseConfigSchema,
+} from "../src/services/firebaseEnvironment.ts";
+import {
+  mailProvider,
+  isRedactedPlaceholder,
+} from "../src/services/mailConfig.ts";
 
 // Load environment variables from .env.local manually (like Next.js does)
 const __filename = fileURLToPath(import.meta.url);
@@ -107,13 +115,22 @@ export function loadDotenvFiles(
 function runVerification() {
   loadDotenvFiles();
 
+  const firebaseConfig = Object.fromEntries(
+    Object.entries(firebaseClientEnvironmentKeys).map(([field, key]) => [
+      field,
+      process.env[key] || "",
+    ]),
+  );
+  const firebaseValidation = firebaseConfigSchema.safeParse(firebaseConfig);
+  const missingFirebase = new Set(
+    firebaseValidation.success
+      ? []
+      : firebaseValidation.error.issues.map(
+          (issue) => firebaseClientEnvironmentKeys[issue.path[0]],
+        ),
+  );
   const EXPECTED_VARS = [
-    "NEXT_PUBLIC_FIREBASE_API_KEY",
-    "NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN",
-    "NEXT_PUBLIC_FIREBASE_PROJECT_ID",
-    "NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET",
-    "NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID",
-    "NEXT_PUBLIC_FIREBASE_APP_ID",
+    ...Object.values(firebaseClientEnvironmentKeys),
     "NEXT_PUBLIC_SITE_URL",
   ];
 
@@ -219,7 +236,7 @@ function runVerification() {
   for (const varName of EXPECTED_VARS) {
     const value = process.env[varName];
 
-    if (!value) {
+    if (!value || missingFirebase.has(varName)) {
       console.log(`❌ ${varName}: MISSING`);
       hasIssues = true;
     } else if (isPlaceholderValue(value)) {
@@ -298,8 +315,20 @@ function runVerification() {
     // Resend (RESEND_API_KEY) is the primary mail provider; SMTP is required
     // only as the fallback when no Resend key is configured.
     const resendKey = process.env.RESEND_API_KEY;
+    const allowRedacted =
+      process.argv.includes("--allow-redacted") && process.env.VERCEL !== "1";
     const hasResend =
-      resendKey === "[SENSITIVE]" || !isPlaceholderValue(resendKey);
+      mailProvider(process.env) === "resend" ||
+      (allowRedacted && isRedactedPlaceholder(resendKey));
+    if (
+      resendKey?.trim() &&
+      isRedactedPlaceholder(resendKey) &&
+      !allowRedacted
+    ) {
+      reportProductionError(
+        "RESEND_API_KEY is not set. Email delivery will be unavailable.",
+      );
+    }
     for (const { name, warning } of PRODUCTION_VARS) {
       if (
         (process.env.COHORT_INTEREST_ENABLED === "false" || hasResend) &&

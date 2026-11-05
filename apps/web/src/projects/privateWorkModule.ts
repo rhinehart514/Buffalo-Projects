@@ -4,7 +4,7 @@ import {
   type BuffaloModuleManifest,
 } from "@buffalo/module-contracts";
 
-import type { Project } from "@/types/domain";
+import type { Project } from "@/domain/projectContract";
 
 export type AuthorizedProjectAccess = "owner" | "co_owner" | "collaborator";
 

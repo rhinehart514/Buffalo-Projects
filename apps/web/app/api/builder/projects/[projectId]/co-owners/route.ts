@@ -2,7 +2,7 @@
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { privateNoStoreJson as noStoreJson } from "@/lib/noStoreJson";
 import { removeCoOwner } from "@/services/projectInviteService";
-import { resolveEditableProject } from "@/services/projectService";
+import { resolveEditableProject } from "@/projects/repository";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {

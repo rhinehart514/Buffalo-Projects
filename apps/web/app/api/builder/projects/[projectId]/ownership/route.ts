@@ -5,11 +5,8 @@ import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { privateNoStoreJson as noStoreJson } from "@/lib/noStoreJson";
 import { ProjectLifecycleConflictError } from "@/projects/errors";
-import {
-  resolveEditableProject,
-  getProject,
-  setOwnerProjectSettings,
-} from "@/services/projectService";
+import { resolveEditableProject, getProject } from "@/projects/repository";
+import { setOwnerProjectSettings } from "@/services/projectService";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {

@@ -9,7 +9,12 @@ import {
 } from "./testFixtures";
 
 import * as rateLimit from "@/lib/rateLimit";
-import { transporter } from "@/services/emailTransport";
+import * as emailTransport from "@/services/emailTransport";
+
+const transporter = emailTransport.createSmtpTransport({});
+beforeEach(() => {
+  vi.spyOn(emailTransport, "createSmtpTransport").mockReturnValue(transporter);
+});
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { logger } from "@/utils/logger";
 

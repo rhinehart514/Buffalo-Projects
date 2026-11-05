@@ -27,14 +27,7 @@ import {
   validateProjectCreateInput,
 } from "@/services/projectService";
 import { createManualWorkEntry } from "@/services/workEntryService";
-import type {
-  AITool,
-  Availability,
-  BuilderDiscoverySettings,
-  BuilderMode,
-  DiscoveryOrgType,
-  Track,
-} from "@/types/domain";
+import type { AITool, Availability, BuilderDiscoverySettings, BuilderMode, DiscoveryOrgType, Track } from "@/domain/builderContract";
 import { logger } from "@/utils/logger";
 
 const AVAILABILITY_VALUES: readonly Availability[] = [

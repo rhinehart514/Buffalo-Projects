@@ -15,7 +15,7 @@ import {
   createManualWorkEntry,
   manualWorkEntryRequestSchema,
 } from "@/services/workEntryService";
-import type { WorkEntrySource } from "@/types/domain";
+import type { WorkEntrySource } from "@buffalo/schema";
 import { logger } from "@/utils/logger";
 
 function parseLimit(value: string | null): number {

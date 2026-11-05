@@ -26,7 +26,7 @@ import { clientRequest } from "@/lib/clientRequest";
 import { getIdToken } from "@/lib/getIdToken";
 import { RECENT_AUTH_REQUIRED_CODE } from "@/lib/recentAuth";
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder } from "@/types/domain";
+import type { Builder } from "@/domain/builderContract";
 import { logger } from "@/utils/logger";
 
 const SourcesSection = dynamic(() =>

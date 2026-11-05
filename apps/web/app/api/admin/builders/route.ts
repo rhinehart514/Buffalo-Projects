@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyAdmin } from "@/lib/adminAuth";
 import { listBuilders } from "@/services/domainService";
-import type { Builder } from "@/types/domain";
+import type { Builder } from "@/domain/builderContract";
 import { logger } from "@/utils/logger";
 
 /** The admin browser receives account operations data, never stored secrets. */

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import type { WorkEntrySource } from "@/types/domain";
+import type { WorkEntrySource } from "@buffalo/schema";
 import { applyWriteTrust, trustForSource } from "@/lib/writeTrust";
 
 describe("writeTrust — source → trust policy", () => {

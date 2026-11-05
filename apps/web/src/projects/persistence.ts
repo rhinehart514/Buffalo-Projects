@@ -1,6 +1,6 @@
 import { projectSchema } from "@buffalo/schema";
 
-import type { Project } from "@/types/domain";
+import type { Project } from "@/domain/projectContract";
 
 type PersistedValue =
   | string

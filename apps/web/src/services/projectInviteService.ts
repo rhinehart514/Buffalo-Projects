@@ -5,7 +5,7 @@
 
 import { createHash, randomBytes } from "crypto";
 
-import { projectRoleSchema } from "@buffalo/schema";
+import type { ProjectCollaborator } from "@buffalo/schema";
 import {
   FieldValue,
   type DocumentReference,
@@ -17,37 +17,31 @@ import { z } from "zod";
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { readLegacyBuilderWebUrl } from "@/domain/builderUrlSafety";
+import {
+  PROJECT_INVITE_EXPIRY_DAYS,
+  projectInviteSchema,
+  projectInviteKindSchema,
+} from "@/domain/projectContract";
+import type { Project, ProjectInvite, ProjectInviteKind } from "@/domain/projectContract";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import {
   PersistedRecordError,
   requirePersistedDate,
 } from "@/projects/persistence";
-import { getProject, projectFromSnapshot } from "@/projects/repository";
+import {
+  getProject,
+  projectFromSnapshot,
+  projectCollection,
+} from "@/projects/repository";
 import { getBuilder } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
-import type {
-  Project,
-  ProjectInvite,
-  ProjectInviteKind,
-  ProjectCollaborator,
-} from "@/types/domain";
 
 // ── Constants ─────────────────────────────────────────────────────────
 
 const INVITES_COLLECTION = "project_invites";
-const INVITE_EXPIRY_DAYS = 14;
 
-const persistedInviteSchema = z.object({
-  id: z.string().min(1),
-  projectId: z.string().min(1),
-  ownerId: z.string().min(1),
-  inviterId: z.string().min(1),
-  inviteToken: z.string().min(1).optional(),
-  role: projectRoleSchema,
-  kind: z.enum(["collaborator", "co_owner"]).default("collaborator"),
-  status: z.enum(["pending", "accepted", "declined", "expired", "revoked"]),
-  createdAt: z.date(),
-  respondedAt: z.date().optional(),
+const persistedInviteSchema = projectInviteSchema.extend({
+  kind: projectInviteKindSchema.default("collaborator"),
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────
@@ -57,7 +51,7 @@ function invitesRef() {
 }
 
 function projectsRef(builderId: string) {
-  return adminDb.collection("builders").doc(builderId).collection("projects");
+  return projectCollection(builderId);
 }
 
 function toInvite(doc: DocumentSnapshot): ProjectInvite | null {
@@ -102,7 +96,7 @@ export function hashInviteToken(token: string): string {
 }
 
 function isExpired(invite: ProjectInvite): boolean {
-  const expiryMs = INVITE_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
+  const expiryMs = PROJECT_INVITE_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
   return Date.now() - invite.createdAt.getTime() > expiryMs;
 }
 
@@ -560,7 +554,7 @@ const MAX_PENDING_INVITES_PER_PROJECT = 50;
 
 function expiresAtFor(createdAt: Date): Date {
   return new Date(
-    createdAt.getTime() + INVITE_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
+    createdAt.getTime() + PROJECT_INVITE_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
   );
 }
 

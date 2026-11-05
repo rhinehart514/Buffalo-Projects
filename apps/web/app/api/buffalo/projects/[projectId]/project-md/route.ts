@@ -12,12 +12,8 @@ import { z } from "zod";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { ProjectWriteConflictError } from "@/projects/errors";
-import {
-  getProject,
-  resolveEditableProject,
-  resolveReadableProject,
-  updateProject,
-} from "@/services/projectService";
+import { getProject, resolveEditableProject, resolveReadableProject } from "@/projects/repository";
+import { updateProject } from "@/services/projectService";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {

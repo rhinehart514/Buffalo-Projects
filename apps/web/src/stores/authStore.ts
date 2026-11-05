@@ -4,7 +4,8 @@ import { persist } from "zustand/middleware";
 
 import { logger } from "../utils/logger";
 
-import type { BuilderMode, User } from "@/types/domain";
+import type { BuilderMode } from "@/domain/builderContract";
+import type { User } from "@/domain/authUser";
 
 interface AuthState {
   user: User | null;
@@ -42,7 +43,7 @@ interface AuthState {
  */
 async function loadAuthService() {
   const [{ isFirebaseConfigured }, { authService }] = await Promise.all([
-    import("../services/firebase"),
+    import("../services/firebaseClientApp"),
     import("../services/firebaseAuth"),
   ]);
   return isFirebaseConfigured ? authService : null;

@@ -6,7 +6,8 @@ import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { enforce } from "@/lib/rateLimit";
 import { getBuilder } from "@/services/domainService";
-import { getProjects, createProject } from "@/services/projectService";
+import { getProjects } from "@/projects/repository";
+import { createProject } from "@/services/projectService";
 
 /**
  * GET /api/builder/projects/github-import

@@ -7,7 +7,7 @@ import {
   installAdminNetworkFixture,
   restoreAdminNetworkFixture,
 } from "@/test/adminNetworkFixture";
-import type { BuilderReadModel } from "@/types/domain";
+import type { BuilderReadModel } from "@/domain/builderContract";
 
 import { GET } from "./route";
 

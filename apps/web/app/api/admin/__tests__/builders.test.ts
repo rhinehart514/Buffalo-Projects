@@ -5,7 +5,7 @@ vi.mock("@/services/domainService", () => ({ listBuilders: vi.fn() }));
 
 import { verifyAdmin } from "@/lib/adminAuth";
 import { listBuilders } from "@/services/domainService";
-import type { Builder } from "@/types/domain";
+import type { Builder } from "@/domain/builderContract";
 import { GET } from "../../admin/builders/route";
 
 const mockAdmin: NonNullable<Awaited<ReturnType<typeof verifyAdmin>>> = {

@@ -1,8 +1,9 @@
 import type { PostHog } from "posthog-js";
 
-import { getAnalyticsConfig, isProduction } from "../utils/env";
+import { isProduction } from "../utils/env";
 import { logger } from "../utils/logger";
 
+import { getAnalyticsConfig } from "./analyticsConfig";
 import {
   ANALYTICS_CONSENT_CHANGED_EVENT,
   getStoredAnalyticsConsent,

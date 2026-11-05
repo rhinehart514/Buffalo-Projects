@@ -19,10 +19,12 @@ const {
 
 vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
+vi.mock("@/projects/repository", () => ({
+resolveEditableProject,
+getProject
+}));
 vi.mock("@/services/projectService", () => ({
-  resolveEditableProject,
-  getProject,
-  setOwnerProjectSettings,
+setOwnerProjectSettings
 }));
 vi.mock("@/utils/logger", () => ({ logger: { error: loggerError } }));
 

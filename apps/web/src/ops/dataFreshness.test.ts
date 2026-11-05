@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   checkDataFreshness,
@@ -9,7 +9,12 @@ import {
   type SnapshotAge,
 } from "./dataFreshness";
 
-import { transporter } from "@/services/emailTransport";
+import * as emailTransport from "@/services/emailTransport";
+
+const transporter = emailTransport.createSmtpTransport({});
+beforeEach(() => {
+  vi.spyOn(emailTransport, "createSmtpTransport").mockReturnValue(transporter);
+});
 
 const now = new Date("2026-10-16T15:00:00Z");
 

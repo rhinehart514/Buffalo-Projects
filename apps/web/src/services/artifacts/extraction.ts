@@ -6,29 +6,14 @@
 // Faithful by instruction: never invents projects, metrics, or links.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import type { ParsedArtifact } from "./artifactParserService";
-import { geminiGenerateJSON, isGeminiConfigured } from "./geminiClient";
+import { projectCategorySchema } from "@buffalo/schema";
+import { z } from "zod";
 
-import type { ProjectCategory } from "@/types/domain";
+import { geminiGenerateJSON, isGeminiConfigured } from "../geminiClient";
 
-const CATEGORIES: readonly ProjectCategory[] = [
-  "software",
-  "startup",
-  "design",
-  "research",
-  "ai-workflow",
-  "business",
-  "community",
-  "indie",
-  "open-source",
-  "creative",
-  "small-business",
-  "food-bev",
-  "retail",
-  "services",
-  "nonprofit",
-  "other",
-];
+import type { ParsedArtifact } from "./contract";
+
+const CATEGORIES = projectCategorySchema.options;
 
 /** MIME types Gemini can read inline for extraction. */
 const EXTRACTABLE_MIME_TYPES = [
@@ -44,10 +29,6 @@ export function isExtractableMimeType(mime: string): boolean {
   return (EXTRACTABLE_MIME_TYPES as readonly string[]).includes(mime);
 }
 
-export function isExtractionConfigured(): boolean {
-  return isGeminiConfigured();
-}
-
 const SYSTEM_INSTRUCTION = `You extract a builder's work from an uploaded document — often a résumé, a project write-up, a README, or a screenshot — into ONE structured work source for Buffalo Projects.
 
 Rules:
@@ -56,14 +37,15 @@ Rules:
 - Prefer the builder's own words for the description; keep it concrete.
 - If a field is not present in the document, return "" or [] or null. Do not guess.`;
 
-interface GeminiArtifact {
-  title?: string;
-  description?: string;
-  category?: string | null;
-  skills?: string[];
-  evidenceLinks?: string[];
-  kind?: "resume" | "project" | "document";
-}
+const geminiArtifactSchema = z.object({
+  title: z.string().nullish(),
+  description: z.string().nullish(),
+  category: z.string().nullable().optional(),
+  skills: z.array(z.unknown()).nullish(),
+  evidenceLinks: z.array(z.unknown()).nullish(),
+  kind: z.enum(["resume", "project", "document"]).optional(),
+});
+type GeminiArtifact = z.infer<typeof geminiArtifactSchema>;
 
 export interface FileExtractionInput {
   /** base64-encoded file bytes, no `data:` prefix. */
@@ -98,53 +80,31 @@ Return JSON with exactly these keys:
 
 Use only facts found in the document.`;
 
-  const out = await geminiGenerateJSON<GeminiArtifact>({
-    systemInstruction: SYSTEM_INSTRUCTION,
-    prompt,
-    file: { mimeType: input.mimeType, data: input.data },
-    maxOutputTokens: 800,
-    temperature: 0.1,
-    // Deterministic extraction — disable thinking so the full token budget
-    // goes to the JSON, not hidden reasoning (which otherwise truncates it).
-    thinkingBudget: 0,
-  });
+  const out = await geminiGenerateJSON(
+    {
+      systemInstruction: SYSTEM_INSTRUCTION,
+      prompt,
+      file: { mimeType: input.mimeType, data: input.data },
+      maxOutputTokens: 800,
+      temperature: 0.1,
+      // Deterministic extraction — disable thinking so the full token budget
+      // goes to the JSON, not hidden reasoning (which otherwise truncates it).
+      thinkingBudget: 0,
+    },
+    geminiArtifactSchema,
+  );
 
-  const title =
-    (out.title ?? "").trim().slice(0, 120) ||
-    (input.filename ?? "Uploaded work").replace(/\.[a-z0-9]+$/i, "");
-  const description = (out.description ?? "").trim().slice(0, 400);
-
-  const evidenceLinks = (
-    Array.isArray(out.evidenceLinks) ? out.evidenceLinks : []
-  )
-    .filter(
-      (u): u is string => typeof u === "string" && /^https?:\/\//i.test(u),
-    )
-    .slice(0, 6);
-
-  const skills = (Array.isArray(out.skills) ? out.skills : [])
-    .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
-    .map((s) => s.trim())
-    .slice(0, 8);
-
-  const category =
-    out.category && (CATEGORIES as readonly string[]).includes(out.category)
-      ? (out.category as ProjectCategory)
-      : undefined;
-
-  // No dedicated skills field on ParsedArtifact — surface them in the
-  // description tail when the model returned skills but no prose.
-  const finalDescription =
-    description || (skills.length ? skills.join(", ") : "");
-
+  const normalized = normalizeArtifact(out);
   return {
     type: "text",
-    title,
-    description: finalDescription,
-    sourceUrl: evidenceLinks[0],
-    evidenceLinks: evidenceLinks.length > 0 ? evidenceLinks : undefined,
-    category,
-    enriched: Boolean((out.title ?? "").trim()),
+    title:
+      normalized.title ||
+      (input.filename ?? "Uploaded work").replace(/\.[a-z0-9]+$/i, ""),
+    description: normalized.description,
+    sourceUrl: normalized.evidenceLinks?.[0],
+    evidenceLinks: normalized.evidenceLinks,
+    category: normalized.category,
+    enriched: Boolean(normalized.title),
   };
 }
 
@@ -170,36 +130,42 @@ function looksLikeGitHub(url: string | undefined): boolean {
   );
 }
 
-function toParsedArtifact(out: GeminiArtifact): ParsedArtifact | null {
+function normalizeArtifact(out: GeminiArtifact) {
   const title = (out.title ?? "").trim().slice(0, 120);
-  if (!title) {
-    return null;
-  }
   const description = (out.description ?? "").trim().slice(0, 400);
-  const evidenceLinks = (
-    Array.isArray(out.evidenceLinks) ? out.evidenceLinks : []
-  )
+  const evidenceLinks = (out.evidenceLinks ?? [])
     .filter(
-      (u): u is string => typeof u === "string" && /^https?:\/\//i.test(u),
+      (url): url is string =>
+        typeof url === "string" && /^https?:\/\//i.test(url),
     )
     .slice(0, 6);
-  const skills = (Array.isArray(out.skills) ? out.skills : [])
-    .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
-    .map((s) => s.trim())
+  const skills = (out.skills ?? [])
+    .filter(
+      (skill): skill is string =>
+        typeof skill === "string" && skill.trim().length > 0,
+    )
+    .map((skill) => skill.trim())
     .slice(0, 8);
-  const category =
-    out.category && (CATEGORIES as readonly string[]).includes(out.category)
-      ? (out.category as ProjectCategory)
-      : undefined;
-  const githubLink = evidenceLinks.find(looksLikeGitHub);
-
+  const category = projectCategorySchema.safeParse(out.category);
   return {
-    type: githubLink ? "github" : "text",
     title,
-    description: description || (skills.length ? skills.join(", ") : ""),
-    sourceUrl: githubLink ?? evidenceLinks[0],
-    evidenceLinks: evidenceLinks.length > 0 ? evidenceLinks : undefined,
-    category,
+    // ParsedArtifact has no skills field; retain the existing prose fallback.
+    description: description || skills.join(", "),
+    evidenceLinks: evidenceLinks.length ? evidenceLinks : undefined,
+    category: category.success ? category.data : undefined,
+  };
+}
+
+function toParsedArtifact(out: GeminiArtifact): ParsedArtifact | null {
+  const normalized = normalizeArtifact(out);
+  if (!normalized.title) {
+    return null;
+  }
+  const githubLink = normalized.evidenceLinks?.find(looksLikeGitHub);
+  return {
+    ...normalized,
+    type: githubLink ? "github" : "text",
+    sourceUrl: githubLink ?? normalized.evidenceLinks?.[0],
     enriched: true,
   };
 }
@@ -234,14 +200,17 @@ Return JSON with exactly this shape:
 
 One array entry per distinct project or role. Use only facts found in the document.`;
 
-  const out = await geminiGenerateJSON<{ projects?: GeminiArtifact[] }>({
-    systemInstruction: MULTI_SYSTEM_INSTRUCTION,
-    prompt,
-    file: { mimeType: input.mimeType, data: input.data },
-    maxOutputTokens: 2048,
-    temperature: 0.1,
-    thinkingBudget: 0,
-  });
+  const out = await geminiGenerateJSON(
+    {
+      systemInstruction: MULTI_SYSTEM_INSTRUCTION,
+      prompt,
+      file: { mimeType: input.mimeType, data: input.data },
+      maxOutputTokens: 2048,
+      temperature: 0.1,
+      thinkingBudget: 0,
+    },
+    z.object({ projects: z.array(geminiArtifactSchema).optional() }),
+  );
 
   const projects = Array.isArray(out.projects) ? out.projects : [];
   const seen = new Set<string>();

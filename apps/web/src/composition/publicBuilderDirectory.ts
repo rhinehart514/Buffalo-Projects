@@ -7,17 +7,11 @@ import {
 import { listPublicBuilders } from "@/services/domainService";
 import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
 import { getVouchesForBuilder } from "@/services/vouchService";
-import {
-  getWorkEntries,
-  resolveVisibleProjectIds,
-} from "@/services/workEntryService";
-import type {
-  BuilderReadModel,
-  Project,
-  ProofVisibilitySummary,
-  Vouch,
-  WorkEntry,
-} from "@/types/domain";
+import { getWorkEntries } from "@/services/workEntryService";
+import { resolveVisibleProjectIds } from "@/projects/visibility";
+import type { BuilderReadModel, ProofVisibilitySummary } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
+import type { Vouch, WorkEntry } from "@buffalo/schema";
 
 /** Anonymous-safe summary of one opted-in Builder for directory surfaces. */
 export interface PublicBuilderDirectoryEntry {

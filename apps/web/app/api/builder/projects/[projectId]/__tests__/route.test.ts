@@ -8,12 +8,14 @@ vi.mock("@/lib/apiKeyAuth", () => ({
   verifyApiKey: vi.fn(),
 }));
 
+vi.mock("@/projects/repository", () => ({
+getProject: vi.fn(),
+resolveEditableProject: vi.fn(),
+resolveReadableProject: vi.fn()
+}));
 vi.mock("@/services/projectService", () => ({
-  getProject: vi.fn(),
-  resolveEditableProject: vi.fn(),
-  resolveReadableProject: vi.fn(),
-  updateProject: vi.fn(),
-  deleteProject: vi.fn(),
+updateProject: vi.fn(),
+deleteProject: vi.fn()
 }));
 
 vi.mock("@/utils/logger", () => ({
@@ -36,13 +38,8 @@ import { ProjectLifecycleConflictError } from "@/projects/errors";
 import { DELETE, GET, PATCH } from "../route";
 import { verifyApiKey } from "@/lib/apiKeyAuth";
 import { verifyBuilderSubject } from "@/lib/networkAuth";
-import {
-  getProject,
-  deleteProject,
-  resolveEditableProject,
-  resolveReadableProject,
-  updateProject,
-} from "@/services/projectService";
+import { getProject, resolveEditableProject, resolveReadableProject } from "@/projects/repository";
+import { deleteProject, updateProject } from "@/services/projectService";
 
 const projectDates = {
   createdAt: new Date("2026-08-25T00:00:00.000Z"),

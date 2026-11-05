@@ -58,8 +58,8 @@ vi.mock("@/services/firebaseAdmin", () => ({
   },
 }));
 
-vi.mock("@/services/projectService", () => ({
-  resolveEditableProject: mockResolveEditableProject,
+vi.mock("@/projects/repository", () => ({
+resolveEditableProject: mockResolveEditableProject
 }));
 
 vi.mock("@/utils/env", () => ({

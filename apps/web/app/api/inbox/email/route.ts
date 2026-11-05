@@ -1,8 +1,8 @@
+import { resendApiKey } from "@/services/mailConfig";
 import { EVENT_SOURCE_RECORDS } from "@/data/buffalo-events";
 import {
   inboxWebhookSecret,
   isInboxEnabled,
-  resendApiKey,
 } from "@/inbox/config";
 import { createInboxWebhookHandler } from "@/inbox/intake";
 import { resendReceivedEmailFetcher } from "@/inbox/resend";

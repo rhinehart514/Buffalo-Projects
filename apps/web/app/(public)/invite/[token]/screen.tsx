@@ -16,8 +16,9 @@ import {
   CardTitle,
 } from "@/components/ui/Card";
 import { Loader2 } from "@/icons";
-import { auth } from "@/services/firebase";
-import type { Project, ProjectInviteKind, ProjectRole } from "@/types/domain";
+import { auth } from "@/services/firebaseAuthClient";
+import type { Project, ProjectInviteKind } from "@/domain/projectContract";
+import type { ProjectRole } from "@buffalo/schema";
 
 const ROLE_LABELS: Record<string, string> = {
   lead: "Lead",

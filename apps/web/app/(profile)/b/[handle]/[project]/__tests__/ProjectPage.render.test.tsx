@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import { ProjectPage } from "../ProjectPage";
 
-import type { Builder, Project, Vouch, WorkEntry } from "@/types/domain";
+import type { Builder } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
+import type { Vouch, WorkEntry } from "@buffalo/schema";
 
 const builder = {
   uid: "builder-1",

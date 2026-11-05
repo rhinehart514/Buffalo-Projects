@@ -6,6 +6,10 @@
 // Server-only: reads GEMINI_API_KEY from the environment.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+import { z } from "zod";
+
+import { readRemoteJson, readRemoteResponseText } from "./remoteResponse";
+
 import { logger } from "@/utils/logger";
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -106,7 +110,7 @@ async function geminiGenerate(opts: GeminiGenerateOptions): Promise<string> {
     });
 
     if (!res.ok) {
-      const errText = await res.text().catch(() => "");
+      const errText = (await readRemoteResponseText(res, 2_000_000)) ?? "";
       logger.error("Gemini API error", res.status, errText.slice(0, 400));
       throw new GeminiError(
         `Gemini request failed (${res.status})`,
@@ -114,13 +118,33 @@ async function geminiGenerate(opts: GeminiGenerateOptions): Promise<string> {
       );
     }
 
-    const data = (await res.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
-        finishReason?: string;
-      }>;
-      promptFeedback?: { blockReason?: string };
-    };
+    const result = await readRemoteJson(
+      res,
+      z.object({
+        candidates: z
+          .array(
+            z.object({
+              content: z
+                .object({
+                  parts: z
+                    .array(z.object({ text: z.string().optional() }))
+                    .optional(),
+                })
+                .optional(),
+              finishReason: z.string().optional(),
+            }),
+          )
+          .optional(),
+        promptFeedback: z
+          .object({ blockReason: z.string().optional() })
+          .optional(),
+      }),
+      2_000_000,
+    );
+    if (!result.ok) {
+      throw new Error("Gemini returned an invalid response");
+    }
+    const data = result.value;
 
     if (data.promptFeedback?.blockReason) {
       throw new Error(
@@ -140,14 +164,23 @@ async function geminiGenerate(opts: GeminiGenerateOptions): Promise<string> {
 /** Generate and parse JSON output. Tolerant of code fences / surrounding prose. */
 export async function geminiGenerateJSON<T>(
   opts: GeminiGenerateOptions,
+  schema: z.ZodType<T>,
 ): Promise<T> {
   const raw = await geminiGenerate(opts);
-  return parseJsonLoose<T>(raw);
+  return schema.parse(parseJsonLoose(raw));
 }
 
-function parseJsonLoose<T>(raw: string): T {
+type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
+function parseJsonLoose(raw: string): JsonValue {
   try {
-    return JSON.parse(raw) as T;
+    return z.json().parse(JSON.parse(raw));
   } catch {
     // fall through
   }
@@ -156,13 +189,13 @@ function parseJsonLoose<T>(raw: string): T {
     .replace(/```\s*$/i, "")
     .trim();
   try {
-    return JSON.parse(fenced) as T;
+    return z.json().parse(JSON.parse(fenced));
   } catch {
     // fall through
   }
   const match = /\{[\s\S]*\}/.exec(raw);
   if (match) {
-    return JSON.parse(match[0]) as T;
+    return z.json().parse(JSON.parse(match[0]));
   }
   throw new Error("Gemini returned non-JSON output");
 }

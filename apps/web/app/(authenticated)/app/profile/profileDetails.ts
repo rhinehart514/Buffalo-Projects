@@ -7,13 +7,7 @@ import {
   BuilderUrlValidationError,
   normalizeBuilderWebUrl,
 } from "@/domain/builderUrlSafety";
-import type {
-  AITool,
-  Availability,
-  Builder,
-  BuilderDiscoverySettings,
-  DiscoveryOrgType,
-} from "@/types/domain";
+import type { AITool, Availability, Builder, BuilderDiscoverySettings, DiscoveryOrgType } from "@/domain/builderContract";
 
 /**
  * The optional profile fields `PUT /api/builder` accepts beyond the

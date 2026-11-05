@@ -1,10 +1,15 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 
 import type { RefreshRunRecord } from "./refreshRunner";
 import { sendRefreshAlert } from "./refreshRunnerStore";
 
-import { transporter } from "@/services/emailTransport";
+import * as emailTransport from "@/services/emailTransport";
+
+const transporter = emailTransport.createSmtpTransport({});
+beforeEach(() => {
+  vi.spyOn(emailTransport, "createSmtpTransport").mockReturnValue(transporter);
+});
 
 const record: RefreshRunRecord = {
   runId: "run_1",

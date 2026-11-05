@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import type { FileExtractionInput } from "@/services/artifactExtractionService";
-import type { ParsedArtifact } from "@/services/artifactParserService";
+import type { FileExtractionInput } from "@/services/artifacts/extraction";
+import type { ParsedArtifact } from "@/services/artifacts/contract";
 import { GeminiError } from "@/services/geminiClient";
 import { logger } from "@/utils/logger";
 

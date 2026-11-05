@@ -5,8 +5,8 @@ import {
   type ArtifactExtractDependencies,
 } from "../handler";
 
-import { isExtractableMimeType } from "@/services/artifactExtractionService";
-import type { ParsedArtifact } from "@/services/artifactParserService";
+import { isExtractableMimeType } from "@/services/artifacts/extraction";
+import type { ParsedArtifact } from "@/services/artifacts/contract";
 import { GeminiError } from "@/services/geminiClient";
 
 const ARTIFACT: ParsedArtifact = {

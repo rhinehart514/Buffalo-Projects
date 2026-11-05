@@ -6,7 +6,8 @@ import {
   privateWorkCompositionIssues,
 } from "./privateWork";
 
-import type { Project, WorkEntry } from "@/types/domain";
+import type { Project } from "@/domain/projectContract";
+import type { WorkEntry } from "@buffalo/schema";
 
 const project = {
   id: "project-1",

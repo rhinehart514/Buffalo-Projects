@@ -22,7 +22,7 @@
 // create path already owns.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import type { WorkEntrySource } from "@/types/domain";
+import type { WorkEntrySource } from "@buffalo/schema";
 
 /**
  * Trust tiers:

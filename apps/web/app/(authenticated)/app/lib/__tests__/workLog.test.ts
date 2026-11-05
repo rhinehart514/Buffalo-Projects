@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildWorkLog, describeActor, groupLogEntries } from "../workLog";
 import type { LogEntry } from "../workLog";
-import type { WorkEntry } from "@/types/domain";
+import type { WorkEntry } from "@buffalo/schema";
 
 function workEntry(over: Partial<WorkEntry>): WorkEntry {
   return {

@@ -2,30 +2,13 @@ import "server-only";
 
 import type { OrganizationInvitationV1 } from "./contracts";
 
+import { escapeHtml } from "@/services/emailHtml";
 import { configuredMailer } from "@/services/mailer";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
 export type InvitationEmailDelivery = "sent" | "failed" | "not_configured";
 
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
-    switch (character) {
-      case "&":
-        return "&amp;";
-      case "<":
-        return "&lt;";
-      case ">":
-        return "&gt;";
-      case '"':
-        return "&quot;";
-      default:
-        return "&#39;";
-    }
-  });
-}
-
-/** The token stays in memory and the outgoing message; provider errors never enter logs. */
 export async function sendOrganizationInvitationEmail(input: {
   organizationName: string;
   invitation: Pick<

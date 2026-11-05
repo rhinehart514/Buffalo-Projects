@@ -15,7 +15,7 @@ import {
   redeemVouch,
   revokeVouchToken,
 } from "../vouchService";
-import type { Vouch } from "@/types/domain";
+import type { Vouch } from "@buffalo/schema";
 
 const submission = {
   authorName: "A witness",

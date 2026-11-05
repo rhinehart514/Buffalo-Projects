@@ -12,7 +12,7 @@ import {
   getBuilder,
   patchBuilder,
 } from "@/services/domainService";
-import type { GitHubStats } from "@/types/domain";
+import type { GitHubStats } from "@/domain/builderContract";
 import { logger } from "@/utils/logger";
 
 interface GitHubRepoSummary {

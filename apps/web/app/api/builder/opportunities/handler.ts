@@ -11,7 +11,8 @@ import { getBuilderProjects } from "@/projects/repository";
 import { projectListedSkills, type OwnSkillsView } from "@/projects/skills";
 import { skillsService } from "@/projects/skills/server";
 import { getBuilder } from "@/services/domainService";
-import type { BuilderReadModel, Project } from "@/types/domain";
+import type { BuilderReadModel } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
 import { logger } from "@/utils/logger";
 
 const NO_STORE = { "Cache-Control": "no-store" };

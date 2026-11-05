@@ -33,46 +33,6 @@ describe("env utilities", () => {
     process.env = { ...originalEnv };
   });
 
-  describe("getEnvVar", () => {
-    it("reads from process.env", async () => {
-      process.env["NEXT_PUBLIC_FIREBASE_API_KEY"] = "test-key";
-      const { getEnvVar } = await import("@/utils/env");
-      expect(getEnvVar("NEXT_PUBLIC_FIREBASE_API_KEY")).toBe("test-key");
-    });
-
-    it("normalizes VITE_ prefix to NEXT_PUBLIC_ first", async () => {
-      process.env["NEXT_PUBLIC_FIREBASE_API_KEY"] = "next-key";
-      process.env["VITE_FIREBASE_API_KEY"] = "vite-key";
-      const { getEnvVar } = await import("@/utils/env");
-      // VITE_ key should prefer NEXT_PUBLIC_ equivalent
-      expect(getEnvVar("VITE_FIREBASE_API_KEY")).toBe("next-key");
-    });
-
-    it("falls back to VITE_ when NEXT_PUBLIC_ not set", async () => {
-      process.env["VITE_FIREBASE_API_KEY"] = "vite-key";
-      const { getEnvVar } = await import("@/utils/env");
-      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-      process.env["NODE_ENV"] = "development";
-      expect(getEnvVar("VITE_FIREBASE_API_KEY")).toBe("vite-key");
-      warnSpy.mockRestore();
-    });
-
-    it("returns undefined for unset var", async () => {
-      const { getEnvVar } = await import("@/utils/env");
-      expect(getEnvVar("NONEXISTENT_VAR")).toBeUndefined();
-    });
-
-    it("also checks VITE_ fallback from NEXT_PUBLIC_ key", async () => {
-      process.env["VITE_FIREBASE_API_KEY"] = "vite-val";
-      const { getEnvVar } = await import("@/utils/env");
-      const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-      process.env["NODE_ENV"] = "development";
-      const result = getEnvVar("NEXT_PUBLIC_FIREBASE_API_KEY");
-      expect(result).toBe("vite-val");
-      warnSpy.mockRestore();
-    });
-  });
-
   describe("isDevelopment", () => {
     it("returns true when NODE_ENV is development", async () => {
       process.env["NODE_ENV"] = "development";
@@ -86,11 +46,9 @@ describe("env utilities", () => {
       expect(isDevelopment()).toBe(false);
     });
 
-    it("returns false when NODE_ENV is not set and import.meta.env.DEV is falsy", async () => {
-      // In vitest jsdom, import.meta.env.DEV may be true.
-      // We just verify it doesn't throw and returns a boolean.
+    it("returns false when NODE_ENV is not set", async () => {
       const { isDevelopment } = await import("@/utils/env");
-      expect(typeof isDevelopment()).toBe("boolean");
+      expect(isDevelopment()).toBe(false);
     });
   });
 
@@ -118,7 +76,7 @@ describe("env utilities", () => {
       process.env["NEXT_PUBLIC_FIREBASE_APP_ID"] = "1:123:web:abc";
       process.env["NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID"] = "G-XXXXX";
 
-      const { getFirebaseConfig } = await import("@/utils/env");
+      const { getFirebaseConfig } = await import("@/services/firebaseConfig");
       const config = getFirebaseConfig();
 
       expect(config.apiKey).toBe("key123");
@@ -131,7 +89,7 @@ describe("env utilities", () => {
     });
 
     it("returns empty strings when env vars not set", async () => {
-      const { getFirebaseConfig } = await import("@/utils/env");
+      const { getFirebaseConfig } = await import("@/services/firebaseConfig");
       const config = getFirebaseConfig();
       expect(config.apiKey).toBe("");
       expect(config.projectId).toBe("");
@@ -141,7 +99,7 @@ describe("env utilities", () => {
       process.env["NEXT_PUBLIC_FIREBASE_EMULATOR"] = "1";
 
       const { getFirebaseConfig, isFirebaseEmulatorEnabled } =
-        await import("@/utils/env");
+        await import("@/services/firebaseConfig");
       const config = getFirebaseConfig();
 
       expect(isFirebaseEmulatorEnabled()).toBe(true);
@@ -155,7 +113,7 @@ describe("env utilities", () => {
       process.env["NEXT_PUBLIC_FIREBASE_PROJECT_ID"] = "custom-demo";
       process.env["NEXT_PUBLIC_FIREBASE_API_KEY"] = "custom-api-key";
 
-      const { getFirebaseConfig } = await import("@/utils/env");
+      const { getFirebaseConfig } = await import("@/services/firebaseConfig");
       const config = getFirebaseConfig();
 
       expect(config.apiKey).toBe("custom-api-key");
@@ -167,7 +125,7 @@ describe("env utilities", () => {
 
   describe("getRateLimitConfig", () => {
     it("returns defaults when no env vars set", async () => {
-      const { getRateLimitConfig } = await import("@/utils/env");
+      const { getRateLimitConfig } = await import("@/services/rateLimitConfig");
       const config = getRateLimitConfig();
       expect(config.enabled).toBe(false);
       expect(config.prefix).toBe("bp::rl");
@@ -178,50 +136,50 @@ describe("env utilities", () => {
 
     it("parses window in seconds", async () => {
       process.env["RATE_LIMIT_WINDOW"] = "30s";
-      const { getRateLimitConfig } = await import("@/utils/env");
+      const { getRateLimitConfig } = await import("@/services/rateLimitConfig");
       expect(getRateLimitConfig().windowMs).toBe(30000);
     });
 
     it("parses window in minutes", async () => {
       process.env["RATE_LIMIT_WINDOW"] = "5m";
-      const { getRateLimitConfig } = await import("@/utils/env");
+      const { getRateLimitConfig } = await import("@/services/rateLimitConfig");
       expect(getRateLimitConfig().windowMs).toBe(300000);
     });
 
     it("parses window in hours", async () => {
       process.env["RATE_LIMIT_WINDOW"] = "1h";
-      const { getRateLimitConfig } = await import("@/utils/env");
+      const { getRateLimitConfig } = await import("@/services/rateLimitConfig");
       expect(getRateLimitConfig().windowMs).toBe(3600000);
     });
 
     it("parses window in milliseconds", async () => {
       process.env["RATE_LIMIT_WINDOW"] = "500ms";
-      const { getRateLimitConfig } = await import("@/utils/env");
+      const { getRateLimitConfig } = await import("@/services/rateLimitConfig");
       expect(getRateLimitConfig().windowMs).toBe(500);
     });
 
     it("defaults to 60000ms for invalid window", async () => {
       process.env["RATE_LIMIT_WINDOW"] = "invalid";
-      const { getRateLimitConfig } = await import("@/utils/env");
+      const { getRateLimitConfig } = await import("@/services/rateLimitConfig");
       expect(getRateLimitConfig().windowMs).toBe(60000);
     });
 
     it("enabled when both redis url and token present", async () => {
       process.env["UPSTASH_REDIS_REST_URL"] = "https://redis.example.com";
       process.env["UPSTASH_REDIS_REST_TOKEN"] = "token123";
-      const { getRateLimitConfig } = await import("@/utils/env");
+      const { getRateLimitConfig } = await import("@/services/rateLimitConfig");
       expect(getRateLimitConfig().enabled).toBe(true);
     });
 
     it("respects RATE_LIMIT_MAX_REQUESTS", async () => {
       process.env["RATE_LIMIT_MAX_REQUESTS"] = "50";
-      const { getRateLimitConfig } = await import("@/utils/env");
+      const { getRateLimitConfig } = await import("@/services/rateLimitConfig");
       expect(getRateLimitConfig().limit).toBe(50);
     });
 
     it("defaults limit to 10 for non-numeric value", async () => {
       process.env["RATE_LIMIT_MAX_REQUESTS"] = "abc";
-      const { getRateLimitConfig } = await import("@/utils/env");
+      const { getRateLimitConfig } = await import("@/services/rateLimitConfig");
       expect(getRateLimitConfig().limit).toBe(10);
     });
   });
@@ -263,38 +221,6 @@ describe("env utilities", () => {
       process.env["NODE_ENV"] = "development";
       const { allowDemoContent } = await import("@/utils/env");
       expect(allowDemoContent()).toBe(true);
-    });
-  });
-
-  describe("validateEnvironment", () => {
-    it("returns empty array when no validation is needed", async () => {
-      const { validateEnvironment } = await import("@/utils/env");
-      const issues = validateEnvironment();
-      expect(issues).toEqual([]);
-    });
-
-    it("reports Firebase issues in production", async () => {
-      process.env["NODE_ENV"] = "production";
-      const { validateEnvironment } = await import("@/utils/env");
-      const issues = validateEnvironment();
-      const firebaseSection = issues.find((i) => i.section === "Firebase");
-      expect(firebaseSection).toBeDefined();
-      expect(firebaseSection!.errors.length).toBeGreaterThan(0);
-    });
-
-    it("reports Firebase issues when API key is present but incomplete", async () => {
-      process.env["NEXT_PUBLIC_FIREBASE_API_KEY"] = "some-key";
-      const { validateEnvironment } = await import("@/utils/env");
-      const issues = validateEnvironment();
-      const firebaseSection = issues.find((i) => i.section === "Firebase");
-      expect(firebaseSection).toBeDefined();
-    });
-  });
-
-  describe("getGeminiApiKey", () => {
-    it("returns empty string (deprecated)", async () => {
-      const { getGeminiApiKey } = await import("@/utils/env");
-      expect(getGeminiApiKey()).toBe("");
     });
   });
 });

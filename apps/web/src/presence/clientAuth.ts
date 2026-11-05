@@ -5,7 +5,7 @@
 
 import { onAuthStateChanged, type User } from "firebase/auth";
 
-import { auth } from "@/services/firebase";
+import { auth } from "@/services/firebaseAuthClient";
 
 export async function currentIdToken(): Promise<string | null> {
   const user = auth?.currentUser;

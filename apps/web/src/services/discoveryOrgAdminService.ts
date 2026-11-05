@@ -9,7 +9,7 @@ import { z } from "zod";
 
 import { hashDiscoveryApiKey } from "@/services/discoveryOrgService";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { DiscoveryOrgType } from "@/types/domain";
+import type { DiscoveryOrgType } from "@/domain/builderContract";
 
 export interface DiscoveryOrgAdminRecord {
   id: string;

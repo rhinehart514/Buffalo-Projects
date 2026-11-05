@@ -8,7 +8,7 @@ import {
   type ProfileDetailsDraft,
 } from "./profileDetails";
 
-import type { Builder } from "@/types/domain";
+import type { Builder } from "@/domain/builderContract";
 
 const builder: Builder = {
   uid: "owner",

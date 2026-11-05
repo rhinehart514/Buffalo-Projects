@@ -1,11 +1,7 @@
+import { isRedactedPlaceholder, mailProvider } from "../mailConfig";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  configuredMailer,
-  isRedactedPlaceholder,
-  mailProvider,
-  resendMailer,
-} from "../mailer";
+import { configuredMailer, resendMailer } from "../mailer";
 
 const email = {
   to: "reader@example.com",
@@ -23,6 +19,12 @@ describe("mailProvider", () => {
     expect(mailProvider({ SMTP_USER: "u", SMTP_PASS: "p" })).toBe("smtp");
     expect(mailProvider({ SMTP_USER: "u" })).toBeNull();
     expect(mailProvider({ RESEND_API_KEY: " " })).toBeNull();
+  });
+
+  it("ignores redacted settings for the unused provider", () => {
+    expect(
+      mailProvider({ RESEND_API_KEY: "re_test", SMTP_PASS: "[SENSITIVE]" }),
+    ).toBe("resend");
   });
 
   it("has no mailer without a provider", async () => {

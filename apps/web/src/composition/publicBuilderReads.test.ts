@@ -5,7 +5,7 @@ import {
   resolveOwnerBuilderPreviewRecord,
   type PublicBuilderReadDependencies,
 } from "./publicBuilderReads";
-import type { BuilderReadModel } from "@/types/domain";
+import type { BuilderReadModel } from "@/domain/builderContract";
 
 const now = new Date("2026-09-03T12:00:00.000Z");
 

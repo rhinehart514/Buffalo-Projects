@@ -16,7 +16,7 @@ import { type HandleStatus } from "@/components/auth/HandleInput";
 import { Loader2 } from "@/icons";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { suggestHandle } from "@/lib/handle";
-import { auth } from "@/services/firebase";
+import { auth } from "@/services/firebaseAuthClient";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 

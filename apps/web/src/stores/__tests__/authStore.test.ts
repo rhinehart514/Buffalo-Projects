@@ -28,7 +28,7 @@ vi.mock("@/services/firebaseAuth", () => ({
   },
 }));
 
-vi.mock("@/services/firebase", () => ({
+vi.mock("@/services/firebaseClientApp", () => ({
   isFirebaseConfigured: true,
 }));
 

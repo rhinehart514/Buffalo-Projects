@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type * as WorkEntryServiceModule from "@/services/workEntryService";
 
 vi.mock("@/middleware/rateLimit", () => ({
   enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
@@ -35,17 +34,9 @@ vi.mock("@/services/vouchService", () => ({
   getVouchesForBuilder: vi.fn().mockResolvedValue([]),
 }));
 
-vi.mock("@/services/workEntryService", async () => {
-  const actual = await vi.importActual<typeof WorkEntryServiceModule>(
-    "@/services/workEntryService",
-  );
-  return {
-    getWorkEntries: vi.fn().mockResolvedValue([]),
-    // Use the real visibility chokepoint so the route's project filtering is
-    // exercised, not faked. It is a pure function (no Firestore access).
-    resolveVisibleProjectIds: actual.resolveVisibleProjectIds,
-  };
-});
+vi.mock("@/services/workEntryService", () => ({
+  getWorkEntries: vi.fn().mockResolvedValue([]),
+}));
 
 import { enforceApiRateLimit } from "@/middleware/rateLimit";
 import { getBuilderProjects } from "@/projects/repository";
