@@ -5,7 +5,7 @@ import {
   publicUrlSchema,
   recordIdSchema,
   revisionInputSchema,
-} from "@buffalo/schema";
+} from "./building";
 
 export const runnerKindSchema = z.enum([
   "claude-routine",

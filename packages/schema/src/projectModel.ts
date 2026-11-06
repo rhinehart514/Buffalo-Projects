@@ -5,7 +5,7 @@ import {
   projectReferenceSchema,
   recordIdSchema,
   revisionInputSchema,
-} from "@buffalo/schema";
+} from "./building";
 
 export const MAX_GOALS = 3;
 export const MAX_PARTS = 12;
