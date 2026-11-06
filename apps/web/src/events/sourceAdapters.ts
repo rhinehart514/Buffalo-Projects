@@ -18,8 +18,10 @@ export const EVENT_SOURCE_ADAPTERS = {
   page: pageAdapter,
 } satisfies Record<EventFeed["format"], EventSourceAdapter>;
 
-export const EVENT_SOURCE_DISCOVERY = Object.values(EVENT_SOURCE_ADAPTERS)
-  .filter((adapter) => adapter.discover !== undefined)
-  .sort(
-    (left, right) => (left.discoveryOrder ?? 0) - (right.discoveryOrder ?? 0),
-  );
+/** Page discovery order: structured calendars first, the text-only page reader last. */
+export const EVENT_SOURCE_DISCOVERY = [
+  tribeAdapter,
+  icsAdapter,
+  jsonldAdapter,
+  pageAdapter,
+] satisfies EventSourceAdapter[];

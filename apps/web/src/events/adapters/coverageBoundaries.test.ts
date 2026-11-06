@@ -14,7 +14,9 @@ import { allowAllRobots } from "@/lib/http/robots";
 const now = new Date("2026-09-25T12:00:00Z");
 function feed(format: EventFeed["format"]) {
   const found = EVENT_FEEDS.find((source) => source.format === format);
-  if (!found) {throw new Error(`Missing ${format} fixture`);}
+  if (!found) {
+    throw new Error(`Missing ${format} fixture`);
+  }
   return found;
 }
 
@@ -76,18 +78,16 @@ describe("event adapter boundaries", () => {
     });
   });
   it("tries structured discovery before the text-only fallback", () => {
-    expect(EVENT_SOURCE_DISCOVERY.at(-1)?.format).toBe("page");
+    expect(EVENT_SOURCE_DISCOVERY.map((adapter) => adapter.format)).toEqual([
+      "tribe",
+      "ics",
+      "jsonld",
+      "page",
+    ]);
     expect(
       EVENT_SOURCE_DISCOVERY.every(
         (adapter) => typeof adapter.discover === "function",
       ),
     ).toBe(true);
-    expect(
-      EVENT_SOURCE_DISCOVERY.map((adapter) => adapter.discoveryOrder),
-    ).toEqual(
-      [...EVENT_SOURCE_DISCOVERY.map((adapter) => adapter.discoveryOrder)].sort(
-        (a, b) => (a ?? 0) - (b ?? 0),
-      ),
-    );
   });
 });

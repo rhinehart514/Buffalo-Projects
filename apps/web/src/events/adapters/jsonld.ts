@@ -5,7 +5,6 @@ import { fetchEventText } from "../sourceTransport";
 
 export const jsonldAdapter: EventSourceAdapter = {
   format: "jsonld",
-  discoveryOrder: 2,
   accept: "text/html",
   discover(html, pageUrl) {
     return hasJsonLdEvents(html)

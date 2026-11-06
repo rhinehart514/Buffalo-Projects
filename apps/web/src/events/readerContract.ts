@@ -53,7 +53,6 @@ export interface DetectedSource {
 export interface EventSourceAdapter {
   readonly format: EventFeed["format"];
   readonly accept: string;
-  readonly discoveryOrder?: number;
   recognizes?(text: string, pageUrl: URL): boolean;
   read(
     feed: EventFeed,

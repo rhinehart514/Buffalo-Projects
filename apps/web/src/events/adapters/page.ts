@@ -6,7 +6,6 @@ import { htmlToMarkdown } from "@/services/pageText";
 
 export const pageAdapter: EventSourceAdapter = {
   format: "page",
-  discoveryOrder: 3,
   accept: "text/html",
   discover(html, pageUrl) {
     return {

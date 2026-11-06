@@ -134,7 +134,6 @@ export function calendarCandidates(html: string, pageUrl: URL): string[] {
 
 export const icsAdapter: EventSourceAdapter = {
   format: "ics",
-  discoveryOrder: 1,
   recognizes: isCalendar,
   accept: "text/calendar, */*;q=0.1",
   async read(feed, options, prefetched) {

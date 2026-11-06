@@ -75,7 +75,6 @@ async function detectTribeCalendar(
 
 export const tribeAdapter: EventSourceAdapter = {
   format: "tribe",
-  discoveryOrder: 0,
   accept: "application/json",
   discover: detectTribeCalendar,
   async read(feed, options, prefetched) {
