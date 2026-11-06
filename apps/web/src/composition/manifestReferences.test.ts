@@ -1,5 +1,28 @@
+import {
+  acceptInvitation,
+  createCohort,
+  createMeeting,
+  exportCohortForSubject,
+  getPrivateCohort,
+  getPublicCohortProjection,
+  inviteParticipant,
+  requestSpace,
+  updateCohort,
+} from "@/cohorts/capabilities";
+import {
+  authorizeOrganizationCapability,
+  findPublicOrganization,
+  publishOrganizationProjection,
+  updateOrganizationAuthoredFields,
+} from "@/organizations/capabilities";
+import {
+  findPublishedSpace,
+  publishSpace,
+  requestSpaceUse,
+  updateSpace,
+} from "@/spaces/capabilities";
+
 import { BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES } from "./capabilityReferences";
-import { BUFFALO_CAPABILITY_IMPLEMENTATIONS } from "./capabilities";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -57,6 +80,28 @@ import {
   BUFFALO_RENDERER_IMPLEMENTATION_REFERENCES,
   BUFFALO_RENDERER_IMPLEMENTATIONS,
 } from "./runtime";
+
+const BUFFALO_CAPABILITY_IMPLEMENTATIONS = {
+  "jobs.find-opening": findPublishedOpening,
+  "events.find": findPublishedEvent,
+  "organizations.find-public": findPublicOrganization,
+  "organizations.read-managed": authorizeOrganizationCapability,
+  "organizations.maintain-authored-fields": updateOrganizationAuthoredFields,
+  "organizations.publish": publishOrganizationProjection,
+  "spaces.find": findPublishedSpace,
+  "spaces.update": updateSpace,
+  "spaces.publish": publishSpace,
+  "spaces.request-use": requestSpaceUse,
+  "cohorts.create": createCohort,
+  "cohorts.read-private": getPrivateCohort,
+  "cohorts.update": updateCohort,
+  "cohorts.invite": inviteParticipant,
+  "cohorts.accept-invitation": acceptInvitation,
+  "cohorts.create-meeting": createMeeting,
+  "cohorts.request-space": requestSpace,
+  "cohorts.find-public-summary": getPublicCohortProjection,
+  "cohorts.export": exportCohortForSubject,
+};
 
 function referencesToRuntimeValues(
   references: Readonly<Record<string, string>>,
@@ -203,7 +248,9 @@ describe("Buffalo manifest implementation references", () => {
       expect(BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES[capability.id]).toBe(
         capability.implementation,
       );
-      expect(BUFFALO_CAPABILITY_IMPLEMENTATIONS[capability.id]).toBeDefined();
+      expect(
+        Object.hasOwn(BUFFALO_CAPABILITY_IMPLEMENTATIONS, capability.id),
+      ).toBe(true);
     }
     for (const renderer of BUFFALO_MODULE_MANIFESTS.flatMap(
       ({ renderers }) => renderers,

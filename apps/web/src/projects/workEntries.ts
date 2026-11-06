@@ -5,6 +5,7 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import {
+  publicUrlSchema,
   workEntryEntityIdSchema as entityIdSchema,
   workEntrySourceRefSchema as sourceRefSchema,
   workEntryIdempotentWriteSchema,
@@ -21,7 +22,7 @@ import {
   type UpdateData,
   type WithFieldValue,
 } from "firebase-admin/firestore";
-import type { z } from "zod";
+import { z } from "zod";
 
 import { requireProjectAccess } from "./authority";
 
@@ -42,6 +43,15 @@ import {
 } from "@/projects/repository";
 import { adminDb as defaultDatabase } from "@/services/firebaseAdmin";
 import { workEntryId } from "@/services/normalizers/ids";
+
+// Evidence references predate the full WorkEntry record contract.
+const workEntryEvidenceSchema = z.object({
+  title: z.string().min(1).max(200),
+  projectId: z.string(),
+  visibility: z.enum(["public", "private"]),
+  evidenceLinks: z.array(publicUrlSchema).max(12).nullish(),
+  agentDrafted: z.boolean().optional(),
+});
 
 export class WorkEntryCursorError extends Error {
   constructor() {
@@ -82,6 +92,25 @@ export function createWorkEntryService(
       .collection("builders")
       .doc(builderId)
       .collection("workEntries");
+  }
+
+  async function readWorkEntryEvidence(
+    ownerId: string,
+    ids: readonly string[],
+    transaction: Transaction | null,
+  ) {
+    const snapshots = await Promise.all(
+      [...new Set(ids)].map((id) => {
+        const ref = workEntriesRef(ownerId).doc(id);
+        return transaction ? transaction.get(ref) : ref.get();
+      }),
+    );
+    return snapshots.map((snapshot) => {
+      const parsed = workEntryEvidenceSchema.safeParse(snapshot.data());
+      return snapshot.exists && parsed.success
+        ? { ...parsed.data, workEntryId: snapshot.id }
+        : null;
+    });
   }
 
   function builderRef(builderId: string) {
@@ -661,6 +690,7 @@ export function createWorkEntryService(
     return { id: entryId, ...entry };
   }
   return {
+    readWorkEntryEvidence,
     createWorkEntryIdempotent,
     getPublicWorkLog,
     getWorkEntries,
@@ -673,6 +703,8 @@ export function createWorkEntryService(
 }
 
 const defaultWorkEntryService = createWorkEntryService();
+export const readWorkEntryEvidence =
+  defaultWorkEntryService.readWorkEntryEvidence;
 export const createWorkEntryIdempotent =
   defaultWorkEntryService.createWorkEntryIdempotent;
 export const getPublicWorkLog = defaultWorkEntryService.getPublicWorkLog;

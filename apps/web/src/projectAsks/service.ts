@@ -2,6 +2,8 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
+import type { Transaction } from "firebase-admin/firestore";
+
 import { askRecordSchema, type AskCommand } from "./contracts";
 import { askIsOpen, publicAsk, validateAskExpiry } from "./core";
 import { askSourceFingerprint } from "./sourceEvidence";
@@ -13,11 +15,20 @@ import {
   requireProjectAccess,
 } from "@/projects/authority";
 import { createPublishedStore } from "@/projects/ownedRecords";
+import { adminDb } from "@/services/firebaseAdmin";
 
 export const askStore = createPublishedStore(
   "projectAskPublications",
   askRecordSchema,
 );
+export async function readAskLinkSource(id: string, transaction: Transaction) {
+  const document = await transaction.get(
+    adminDb.collection("projectAskPublications").doc(id),
+  );
+  const parsed = askRecordSchema.safeParse(document.data());
+  return parsed.success ? { ownerId: parsed.data.ownerId } : null;
+}
+
 export async function listOwnedAsks(actorId: string) {
   return askStore.listOwner(actorId);
 }
