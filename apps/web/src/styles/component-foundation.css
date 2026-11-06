@@ -364,10 +364,6 @@
   background: hsl(var(--card));
   color: hsl(var(--card-foreground));
 }
-.ui-surface-quiet {
-  border-color: transparent;
-  background: transparent;
-}
 .ui-surface-raised {
   background: hsl(var(--surface-elevated));
 }
@@ -756,9 +752,6 @@
 }
 .ui-surface-raised {
   box-shadow: var(--ui-shadow);
-}
-.ui-surface-quiet {
-  box-shadow: none;
 }
 .ui-surface[data-padding="none"] {
   padding: 0;
