@@ -111,7 +111,7 @@ describe("holiday events hub", () => {
     );
   });
 
-  it("groups by holiday, links indexable themes, and marks up the events", async () => {
+  it("groups by date, links indexable themes, and marks up the events", async () => {
     render(await HolidayEventsPage());
     expect(
       screen.getByRole("heading", {
@@ -122,7 +122,7 @@ describe("holiday events hub", () => {
     expect(
       screen.getByRole("heading", {
         level: 2,
-        name: "Nutcracker and holiday shows · 3",
+        name: "Friday, December 4 · 1",
       }),
     ).toBeInTheDocument();
     expect(
@@ -172,6 +172,53 @@ describe("holiday theme page", () => {
     expect(screen.getByRole("link", { name: "Holidays" })).toHaveAttribute(
       "href",
       "/events/holidays",
+    );
+  });
+  it("renders a new theme with data copy, day groups, sibling links and consistent JSON-LD", async () => {
+    resetEventRecordsForTests();
+    adoptEventRecords({
+      version: "holiday-markets-test",
+      generatedAt: "2030-01-02T00:00:00.000Z",
+      records: [
+        record("market-one", "Holiday Craft Fair", "2026-11-15", "market"),
+        record("market-two", "Christmas Market", "2026-12-05", "market"),
+        record("market-three", "Holiday Bazaar", "2026-12-12", "market"),
+      ],
+    });
+    render(await HolidayThemePage(params("holiday-markets")));
+    expect(
+      screen.getByText(/3 upcoming holiday markets and craft fairs/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Saturday, December 5 · 1",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Christmas & holidays" }),
+    ).toHaveAttribute("href", "/events/holidays/christmas");
+    const graph = structuredData()["@graph"];
+    expect(graph.filter((node) => node["@type"] === "Event")).toHaveLength(3);
+    expect(graph.find((node) => node["@type"] === "ItemList")).toMatchObject({
+      numberOfItems: 3,
+    });
+    expect((await themeMetadata(params("holiday-markets"))).robots).toEqual({
+      index: true,
+      follow: true,
+    });
+  });
+
+  it("keeps an empty theme available after the season with a next-season date", async () => {
+    vi.setSystemTime(new Date("2027-02-01T17:00:00.000Z"));
+    render(await HolidayThemePage(params("tree-lightings")));
+    expect(
+      screen.getByText(/The next listing season starts November 1, 2027/),
+    ).toBeInTheDocument();
+    const metadata = await themeMetadata(params("tree-lightings"));
+    expect(metadata.robots).toEqual({ index: false, follow: true });
+    expect(metadata.alternates?.canonical).toBe(
+      "https://buffaloprojects.com/events/holidays/tree-lightings",
     );
   });
 });

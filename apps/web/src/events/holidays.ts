@@ -7,23 +7,34 @@ import type { PublishedEvent } from "./schema";
  * "Thanksgiving" mention never lands on a December page. The window is part
  * of the rule: a theme only claims an event's occurrence inside it.
  *
- * Generic "holiday" wording counts only in the title or type, never in a
- * description, where it is usually incidental ("closed for the holidays").
+ * Generic "holiday" wording counts only in the title or source category.
+ * Descriptions need a named holiday or an explicit activity such as a holiday
+ * market; closure and skipped-date sentences do not supply holiday evidence.
+ *
+ * Slugs stay stable across years and every theme is prerendered, even empty.
+ * holidayPages.ts shares the three-upcoming-event threshold between metadata,
+ * sibling links and the sitemap. Empty pages name their next listing season;
+ * browse links run October–January 6 so pages can be found before November.
  */
 export const HOLIDAY_THEME_SLUGS = [
   "thanksgiving",
   "christmas",
+  "tree-lightings",
+  "holiday-markets",
+  "holiday-lights",
+  "santa-and-kids",
   "nutcracker-and-holiday-shows",
   "new-years-eve",
   "hanukkah",
   "kwanzaa",
+  "free-holiday-events",
 ] as const;
 
 export type HolidayThemeSlug = (typeof HOLIDAY_THEME_SLUGS)[number];
 
 export type HolidayEventInput = Pick<
   PublishedEvent,
-  "name" | "type" | "description"
+  "name" | "type" | "description" | "admission"
 >;
 
 export interface HolidayTheme {
@@ -34,6 +45,7 @@ export interface HolidayTheme {
   readonly heading: string;
   /** Singular noun for counts and questions: "Thanksgiving event". */
   readonly noun: string;
+  readonly pluralNoun?: string;
   /** Search title before the year and count: "Thanksgiving Events in Buffalo". */
   readonly searchTitle: string;
   /** One sentence on what the page lists. */
@@ -57,8 +69,21 @@ function titleOrType(pattern: RegExp, event: HolidayEventInput): boolean {
   return has(pattern, event.name) || has(pattern, event.type);
 }
 
+/** Ignore sentences about closures or skipped dates, not the event itself. */
+function eventDescription(event: HolidayEventInput): string {
+  return (event.description ?? "")
+    .split(/[.!?;\n]/u)
+    .filter(
+      (sentence) =>
+        !/\b(?:closed|closures?|except|no (?:session|storytime|class)|coming down just after)\b/iu.test(
+          sentence,
+        ),
+    )
+    .join(". ");
+}
+
 function anyField(pattern: RegExp, event: HolidayEventInput): boolean {
-  return titleOrType(pattern, event) || has(pattern, event.description);
+  return titleOrType(pattern, event) || has(pattern, eventDescription(event));
 }
 
 const THANKSGIVING =
@@ -66,10 +91,12 @@ const THANKSGIVING =
 
 /** Unmistakably Christmas wherever it appears. */
 const CHRISTMAS_STRONG =
-  /\b(?:christmas|xmas|santa(?: claus)?|tree lightings?|christkindl(?:markt)?|festival of lights|holiday lights?|light shows?|winter wonderland|ugly sweater|caroling|carolers|jingle bells?|sleigh rides?|reindeer|gingerbread house|north pole|mrs\.? claus)\b/iu;
+  /\b(?:christmas|xmas|tree lightings?|christkindl(?:markt)?|festival of lights|holiday lights?|caroling|carolers|jingle bells?|mrs\.? claus)\b/iu;
 /** Holiday wording that names the season: title or type only. */
 const HOLIDAY_GENERIC =
-  /\b(?:holiday|holidays|yuletide|yule|noel|winterfest|winter festival|holiday (?:market|bazaar|fair|craft (?:fair|show)))\b/iu;
+  /\b(?:holiday|holidays|yuletide|yule|noel|holiday (?:market|bazaar|fair|craft (?:fair|show)))\b/iu;
+const HOLIDAY_ACTIVITY =
+  /\bholiday (?:markets?|bazaar|craft (?:fair|show)|celebration|program|concert|show|party|story ?time|toy drive)\b|\bcelebrate (?:the )?holidays\b/iu;
 const NOT_HOLIDAY =
   /\b(?:christmas|xmas) in (?:june|july|august)\b|\bpre-holiday\b|\bthrough the holidays\b|\bholiday (?:hours|closure|closing|schedule)\b|\bclosed for\b|\bhalloween\b/iu;
 
@@ -79,13 +106,25 @@ const PERFORMANCE =
   /\b(?:concerts?|shows?|performances?|musicals?|theat(?:re|er)|plays?|ballet|dance performance|symphony|orchestra|pops|choirs?|chorus|chorale|comedy|recitals?|sing-?alongs?|films?|movies?|screenings?|special)\b/iu;
 
 const NEW_YEARS_EVE =
-  /\b(?:new year'?s'? eve|noon year'?s'? eve|nye|new year'?s'? (?:day|party|bash|celebration|countdown|gala)|ring in the new year|ball drop|first night)\b/iu;
+  /\b(?:new year[’']?s[’']? eve|noon year[’']?s[’']? eve|nye|new year[’']?s[’']? (?:day|party|bash|celebration|countdown|gala)|ring in the new year|ball drop|first night)\b/iu;
 const OTHER_NEW_YEAR =
   /\b(?:lunar|chinese|jewish|persian|tibetan|vietnamese) new year\b|\brosh hashanah\b|\bnowruz\b|\btet\b/iu;
 
 const HANUKKAH =
   /\b(?:hanukk?ah|chanukk?ah|menorah lighting|latke (?:party|fest|festival))\b/iu;
 const KWANZAA = /\bkwanzaa\b/iu;
+const TREE_LIGHTING =
+  /\b(?:tree[- ]lightings?|lighting (?:of )?the (?:christmas )?tree)\b/iu;
+const MARKET =
+  /\b(?:markets?|markt|bazaar|craft (?:fairs?|shows?)|christkindl(?:markt)?)\b/iu;
+const HOLIDAY_LIGHTS =
+  /\b(?:(?:christmas|holiday|xmas) (?:lights?|light displays?|light shows?)|festival of lights)\b/iu;
+const SANTA =
+  /\b(?:santa(?: claus)?(?! (?:cruz|monica|fe)\b)|mrs\.? claus)\b/iu;
+const SANTA_VISIT =
+  /\b(?:(?:meet|visit|photos?|pictures?|breakfast|brunch|letters?|stories|storytime|lunch|dinner)(?: (?:and greet|a|from|to|with))? santa(?: claus)?|santa(?: claus)?(?:'s|’s)? (?:visit|arrival|storytime|photos?|workshop))\b/iu;
+const KIDS =
+  /\b(?:kids?|children'?s?|famil(?:y|ies)|preschool|story ?time|all ages)\b/iu;
 
 function isThanksgiving(event: HolidayEventInput): boolean {
   return anyField(THANKSGIVING, event);
@@ -96,7 +135,10 @@ function isChristmasSeason(event: HolidayEventInput): boolean {
     return false;
   }
   return (
-    anyField(CHRISTMAS_STRONG, event) || titleOrType(HOLIDAY_GENERIC, event)
+    anyField(CHRISTMAS_STRONG, event) ||
+    anyField(SANTA, event) ||
+    titleOrType(HOLIDAY_GENERIC, event) ||
+    anyField(HOLIDAY_ACTIVITY, event)
   );
 }
 
@@ -117,10 +159,10 @@ export const HOLIDAY_THEMES: readonly HolidayTheme[] = [
   },
   {
     slug: "christmas",
-    label: "Christmas & lights",
+    label: "Christmas & holidays",
     heading: "Christmas and holiday events",
     noun: "Christmas and holiday event",
-    searchTitle: "Christmas Events & Lights in Buffalo",
+    searchTitle: "Christmas Events in Buffalo, NY",
     summary:
       "Tree lightings, light shows, Santa visits, holiday markets and craft fairs, and other Christmas-season events.",
     window: {
@@ -128,7 +170,72 @@ export const HOLIDAY_THEMES: readonly HolidayTheme[] = [
       end: { year: 1, month: 1, day: 6 },
     },
     // A Thanksgiving event that says "holiday" belongs to Thanksgiving.
-    matches: (event) => isChristmasSeason(event) && !isThanksgiving(event),
+    matches: (event) =>
+      isChristmasSeason(event) &&
+      !isThanksgiving(event) &&
+      !anyField(HANUKKAH, event) &&
+      !anyField(KWANZAA, event),
+  },
+  {
+    slug: "tree-lightings",
+    label: "Tree lightings",
+    heading: "Tree lighting events",
+    noun: "tree lighting event",
+    searchTitle: "Tree Lightings in Buffalo, NY",
+    summary:
+      "Events whose title, description or source category names a tree lighting.",
+    window: {
+      start: { year: 0, month: 11, day: 1 },
+      end: { year: 1, month: 1, day: 6 },
+    },
+    matches: (event) => anyField(TREE_LIGHTING, event),
+  },
+  {
+    slug: "holiday-markets",
+    label: "Holiday markets & craft fairs",
+    heading: "Holiday markets and craft fairs",
+    noun: "holiday market or craft fair",
+    pluralNoun: "holiday markets and craft fairs",
+    searchTitle: "Holiday Markets & Craft Fairs in Buffalo",
+    summary:
+      "Markets, bazaars and craft fairs that organizers explicitly tie to the holiday season.",
+    window: {
+      start: { year: 0, month: 11, day: 1 },
+      end: { year: 1, month: 1, day: 6 },
+    },
+    matches: (event) => isChristmasSeason(event) && anyField(MARKET, event),
+  },
+  {
+    slug: "holiday-lights",
+    label: "Holiday lights",
+    heading: "Holiday lights displays",
+    noun: "holiday lights display",
+    searchTitle: "Holiday Lights Displays in Buffalo, NY",
+    summary:
+      "Christmas and holiday light displays and festivals of lights named by their organizers.",
+    window: {
+      start: { year: 0, month: 11, day: 1 },
+      end: { year: 1, month: 1, day: 6 },
+    },
+    matches: (event) => anyField(HOLIDAY_LIGHTS, event),
+  },
+  {
+    slug: "santa-and-kids",
+    label: "Santa & kids",
+    heading: "Santa visits and kids’ holiday events",
+    noun: "Santa visit or kids’ holiday event",
+    pluralNoun: "Santa visits and kids’ holiday events",
+    searchTitle: "Santa & Kids’ Holiday Events in Buffalo",
+    summary:
+      "Santa visits and holiday programs described as being for children or families.",
+    window: {
+      start: { year: 0, month: 11, day: 1 },
+      end: { year: 1, month: 1, day: 6 },
+    },
+    matches: (event) =>
+      titleOrType(SANTA, event) ||
+      anyField(SANTA_VISIT, event) ||
+      (isChristmasSeason(event) && anyField(KIDS, event)),
   },
   {
     slug: "nutcracker-and-holiday-shows",
@@ -189,6 +296,27 @@ export const HOLIDAY_THEMES: readonly HolidayTheme[] = [
     },
     matches: (event) => anyField(KWANZAA, event),
   },
+  {
+    slug: "free-holiday-events",
+    label: "Free holiday events",
+    heading: "Free holiday events",
+    noun: "free holiday event",
+    searchTitle: "Free Holiday Events in Buffalo, NY",
+    summary:
+      "Holiday-season events whose source explicitly states that admission is free.",
+    window: {
+      start: { year: 0, month: 11, day: 1 },
+      end: { year: 1, month: 1, day: 6 },
+    },
+    matches: (event) =>
+      event.admission === "free" &&
+      (isThanksgiving(event) ||
+        isChristmasSeason(event) ||
+        titleOrType(SHOW_TITLE, event) ||
+        anyField(HANUKKAH, event) ||
+        anyField(KWANZAA, event) ||
+        (anyField(NEW_YEARS_EVE, event) && !anyField(OTHER_NEW_YEAR, event))),
+  },
 ];
 
 export function findHolidayTheme(slug: string): HolidayTheme | null {
@@ -203,6 +331,11 @@ export function holidayThemePath(slug: HolidayThemeSlug): string {
 
 /** A theme page is indexed, and linked from the hub, at this many events. */
 export const MIN_INDEXABLE_HOLIDAY_EVENTS = 3;
+
+export function isHolidayBrowseSeason(today: string): boolean {
+  const monthDay = today.slice(5);
+  return monthDay >= "10-01" || monthDay <= "01-06";
+}
 
 function isoDay(year: number, { month, day }: MonthDay): string {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
