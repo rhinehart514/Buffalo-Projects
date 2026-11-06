@@ -74,7 +74,10 @@ if [[ ! -d "$WORKDIR/.git" ]]; then
 fi
 cd "$WORKDIR"
 git fetch --quiet --depth 50 origin "+refs/heads/main:refs/remotes/origin/main"
-git checkout --quiet -B main origin/main
+# The last run leaves its rebuilt snapshots modified here (they publish through
+# storage, not git). Force past them: a plain checkout aborts whenever main
+# changed one of those files (11/5, job-redirects.json).
+git checkout --quiet --force -B main origin/main
 git reset --quiet --hard origin/main
 
 REFRESH_LOG_FILE="$LOG" REFRESH_ARTIFACT_DIR="$LOG_DIR" \

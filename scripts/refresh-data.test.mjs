@@ -60,6 +60,52 @@ test("the Mac wrapper skips while another local refresh holds the lock", () => {
   }
 });
 
+test("the Mac wrapper checks out main over the last run's modified snapshots", () => {
+  const remote = join(home, "remote.git");
+  const seed = join(home, "seed");
+  const workdir = join(home, "dirty-checkout");
+  const git = (cwd, ...args) => {
+    const r = spawnSync("git", args, { cwd, encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout;
+  };
+  git(home, "init", "--quiet", "--bare", "--initial-branch=main", remote);
+  git(home, "init", "--quiet", "--initial-branch=main", seed);
+  git(seed, "config", "user.email", "test@example.com");
+  git(seed, "config", "user.name", "test");
+  mkdirSync(join(seed, "scripts"));
+  writeFileSync(join(seed, "scripts", "refresh-data.sh"), 'echo "entry ran"\n');
+  writeFileSync(join(seed, "data.json"), "v1\n");
+  git(seed, "add", ".");
+  git(seed, "commit", "--quiet", "-m", "v1");
+  git(seed, "push", "--quiet", remote, "main");
+  git(home, "clone", "--quiet", remote, workdir);
+  // The previous run rewrote the snapshot; main then changed the same file.
+  writeFileSync(join(workdir, "data.json"), "rebuilt locally\n");
+  writeFileSync(join(seed, "data.json"), "v2\n");
+  git(seed, "commit", "--quiet", "-am", "v2");
+  git(seed, "push", "--quiet", remote, "main");
+
+  const envFile = join(home, "dirty.env");
+  writeFileSync(envFile, "REFRESH_RUNNER=mac\n");
+  const result = spawnSync("bash", [join(scripts, "refresh-data-local.sh")], {
+    encoding: "utf8",
+    env: {
+      PATH: process.env.PATH,
+      HOME: home,
+      BUFFALO_REFRESH_ENV: envFile,
+      BUFFALO_REFRESH_DIR: workdir,
+      BUFFALO_REPO_URL: remote,
+    },
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /entry ran/);
+  assert.equal(
+    spawnSync("cat", [join(workdir, "data.json")], { encoding: "utf8" }).stdout,
+    "v2\n",
+  );
+});
+
 test("a failed source is recorded with its own output while the other runs on", () => {
   const script = `
     set -euo pipefail
