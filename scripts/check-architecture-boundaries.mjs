@@ -57,7 +57,9 @@ const KERNEL_CONTRACT_PATH_PATTERNS = [
   /^packages\/[^/]+\/src\/(?:kernel|contracts)(?:\/|$)/u,
 ];
 
-const DOMAIN_PACKAGE_EXCLUSIONS = new Set(packageArchitecturePolicy.nonDomainPackages);
+const DOMAIN_PACKAGE_EXCLUSIONS = new Set(
+  packageArchitecturePolicy.nonDomainPackages,
+);
 
 const DOMAIN_SOURCE_PATH_PATTERNS = [
   /^apps\/web\/src\/(?:domain|domains|modules|builders|jobs|events|procurement|permits|funding|training|places?|organizations?|spaces?|cohorts?)(?:\/|$)/u,
@@ -389,10 +391,41 @@ function violation(code, file, message) {
   return { code, file, message };
 }
 
-function jsonSerializationArguments(source) {
+function jsonSerializationArguments(source, root, file) {
+  const helperNames = new Set(["jsonResponse", "buildJson"]);
+  const helperCalls = new Set(helperNames);
+  const imports = /\bimport\s+([^;]*?)\s+from\s+["']([^"']+)["']/gu;
+  for (const match of source.matchAll(imports)) {
+    const importedPath = resolveImportPath(root, file, match[2]);
+    if (
+      !/^apps\/web\/src\/lib\/http\/response(?:\.[cm]?[jt]s)?$/u.test(
+        importedPath ?? "",
+      )
+    )
+      continue;
+    const namespace = /\*\s+as\s+([\w$]+)/u.exec(match[1]);
+    if (namespace) {
+      for (const name of helperNames)
+        helperCalls.add(`${namespace[1]}.${name}`);
+    }
+    const named = /\{([^}]*)\}/u.exec(match[1]);
+    for (const binding of (named?.[1] ?? "").split(",")) {
+      const [name, alias = name] = binding.trim().split(/\s+as\s+/u);
+      if (helperNames.has(name)) helperCalls.add(alias);
+    }
+  }
   const argumentsList = [];
-  const callPattern =
-    /\b(?:(?:NextResponse|Response)\s*\.\s*json|JSON\s*\.\s*stringify)\s*\(/gu;
+  const helpers = [...helperCalls]
+    .map((name) =>
+      name
+        .replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")
+        .replace(/\\\./gu, "\\s*\\.\\s*"),
+    )
+    .join("|");
+  const callPattern = new RegExp(
+    `\\b(?:(?:NextResponse|Response)\\s*\\.\\s*json|JSON\\s*\\.\\s*stringify|${helpers})\\s*\\(`,
+    "gu",
+  );
 
   for (const match of source.matchAll(callPattern)) {
     let depth = 1;
@@ -459,10 +492,10 @@ function jsonSerializationArguments(source) {
   return argumentsList;
 }
 
-function directlySerializesShareToken(source) {
+function directlySerializesShareToken(source, root, file) {
   const directProperty =
     /(?:^|[,{]\s*)(?:["']shareToken["']|shareToken)\s*(?::|,|\})/u;
-  return jsonSerializationArguments(source).some((value) =>
+  return jsonSerializationArguments(source, root, file).some((value) =>
     directProperty.test(value),
   );
 }
@@ -1197,7 +1230,7 @@ async function checkCanonicalRecordBoundaries(root, files) {
 
     if (
       !LINK_TOKEN_RESPONSE_ALLOWLIST.has(file) &&
-      directlySerializesShareToken(source)
+      directlySerializesShareToken(source, root, file)
     ) {
       violations.push(
         violation(

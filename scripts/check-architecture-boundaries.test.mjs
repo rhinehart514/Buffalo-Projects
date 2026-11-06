@@ -442,32 +442,60 @@ test("keeps credentialed MCP HTTP behind the pinned hosted adapter", async () =>
   );
 });
 
-test("keeps share credentials out of JSON except explicit owner issuance responses", async () => {
-  const root = await fixture({
-    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
-    "apps/web/app/api/builders/[handle]/route.ts":
-      "export const GET = () => NextResponse.json({ builder, shareToken });\n",
-    "apps/web/app/api/builders/safe/route.ts":
-      "export const GET = () => { getBuilderByHandle(handle, { shareToken }); return NextResponse.json({ builder }); };\n",
-    "apps/web/app/api/builder/projects/route.ts":
-      "export const POST = () => NextResponse.json({ project, shareToken });\n",
-  });
+for (const { serializer, imports = "" } of [
+  { serializer: "NextResponse.json" },
+  { serializer: "Response.json" },
+  { serializer: "JSON.stringify" },
+  {
+    serializer: "jsonResponse",
+    imports: 'import { jsonResponse } from "@/lib/http/response";',
+  },
+  {
+    serializer: "buildJson",
+    imports: 'import { buildJson } from "@/lib/http/response";',
+  },
+  {
+    serializer: "reply",
+    imports: 'import { jsonResponse as reply } from "@/lib/http/response";',
+  },
+  {
+    serializer: "reply",
+    imports:
+      'import { buildJson as reply } from "../../../src/lib/http/response";',
+  },
+  {
+    serializer: "http.jsonResponse",
+    imports: 'import * as http from "@/lib/http/response";',
+  },
+  {
+    serializer: "http.buildJson",
+    imports: 'import * as http from "@/lib/http/response";',
+  },
+]) {
+  test(`keeps share credentials out of ${serializer} except explicit owner issuance responses (${imports})`, async () => {
+    const root = await fixture({
+      "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+      "apps/web/app/api/builders/route.ts": `${imports}\nexport const GET = () => ${serializer}({ builder, shareToken });\n`,
+      "apps/web/app/api/builders/safe/route.ts": `${imports}\nexport const GET = () => { getBuilderByHandle(handle, { shareToken }); return ${serializer}({ builder }); };\n`,
+      "apps/web/app/api/builder/projects/route.ts": `${imports}\nexport const POST = () => ${serializer}({ project, shareToken });\n`,
+    });
 
-  const violations = await collectArchitectureViolations(root);
-  assert.deepEqual(
-    violations.filter(
-      (item) => item.code === "direct-share-token-serialization",
-    ),
-    [
-      {
-        code: "direct-share-token-serialization",
-        file: "apps/web/app/api/builders/[handle]/route.ts",
-        message:
-          "stored shareToken credentials cannot be serialized directly outside the explicit authenticated link-token responses",
-      },
-    ],
-  );
-});
+    const violations = await collectArchitectureViolations(root);
+    assert.deepEqual(
+      violations.filter(
+        (item) => item.code === "direct-share-token-serialization",
+      ),
+      [
+        {
+          code: "direct-share-token-serialization",
+          file: "apps/web/app/api/builders/route.ts",
+          message:
+            "stored shareToken credentials cannot be serialized directly outside the explicit authenticated link-token responses",
+        },
+      ],
+    );
+  });
+}
 
 test("rejects client Firestore imports in production while allowing tests and scripts", async () => {
   const root = await fixture({
