@@ -6,7 +6,6 @@ import {
   ProjectWriteConflictError,
 } from "@/projects/errors";
 
-// ── Hoisted mocks ────────────────────────────────────────────────────
 const {
   mockFieldValue,
   mockDocRef,
@@ -35,18 +34,15 @@ const {
     get: async () => ({ data: () => ({ count: _countValue }) }),
   };
 
-  // Shared mutable snap that get() returns
   let _snap: any = { docs: [], empty: true };
   let _snapQueue: any[] = [];
 
-  // Chainable query for subcollections
   const _subQ: Record<string, any> = {};
 
   const _whereSpy = vi.fn((..._args: any[]) => _subQ);
   const _orderBySpy = vi.fn((..._args: any[]) => _subQ);
   const _limitSpy = vi.fn((..._args: any[]) => _subQ);
 
-  // Project doc ref (for .doc(projectId) on the projects subcollection)
   const _mockDocRef: Record<string, any> = {
     id: "mock-project-id",
     get: vi.fn(async () => _docSnap),
@@ -99,14 +95,12 @@ const {
   };
   _subQ.count = () => _mockCountRef;
 
-  // Builder doc ref (for .doc(builderId) which has .collection("projects"))
   const _mockBuilderDocRef: Record<string, any> = {
     id: "mock-builder-id",
     get: _mockBuilderGet,
     collection: (..._args: any[]) => _subQ,
   };
 
-  // Top-level query for builders collection
   const _topQ: Record<string, any> = {
     doc: (..._args: any[]) => _mockBuilderDocRef,
   };
@@ -167,7 +161,6 @@ vi.mock("nanoid", () => ({
   nanoid: () => "test-share-token-21ch",
 }));
 
-// ── Import under test ────────────────────────────────────────────────
 import {
   getProjects,
   getProject,
@@ -198,7 +191,6 @@ function updateProject(
   );
 }
 
-// ── Helpers ──────────────────────────────────────────────────────────
 function makeProjectDoc(id: string, data: Record<string, any>) {
   return {
     id,
@@ -239,9 +231,6 @@ beforeEach(() => {
   setDocSnap({ exists: false, data: () => ({}) });
 });
 
-// =====================================================================
-// getProjects
-// =====================================================================
 describe("getProjects", () => {
   it("returns empty array when no projects", async () => {
     setSnap({ docs: [], empty: true });
@@ -348,9 +337,6 @@ describe("getProjects", () => {
   });
 });
 
-// =====================================================================
-// getProject
-// =====================================================================
 describe("getProject", () => {
   it("returns null when project does not exist", async () => {
     setDocSnap({ exists: false });
@@ -564,9 +550,6 @@ describe("getProject", () => {
   });
 });
 
-// =====================================================================
-// createProject
-// =====================================================================
 describe("createProject", () => {
   it("creates a basic project", async () => {
     const result = await createProject("builder-1", {
@@ -678,7 +661,6 @@ describe("createProject", () => {
   });
 
   it("sets order based on existing project count", async () => {
-    // Mock count to return 3
     mockCountRef.get = async () => ({ data: () => ({ count: 3 }) });
 
     await createProject("builder-1", { title: "Fourth Project" });
@@ -787,9 +769,6 @@ describe("createProject", () => {
   });
 });
 
-// =====================================================================
-// updateProject
-// =====================================================================
 describe("updateProject", () => {
   beforeEach(() => {
     setDocSnap({
@@ -1185,9 +1164,6 @@ describe("updateProject", () => {
   });
 });
 
-// =====================================================================
-// deleteProject
-// =====================================================================
 describe("deleteProject", () => {
   it("deletes the project", async () => {
     setDocSnap({
@@ -1240,9 +1216,6 @@ describe("deleteProject", () => {
   });
 });
 
-// =====================================================================
-// resolveEditableProject (co-ownership edit authorization)
-// =====================================================================
 describe("resolveEditableProject", () => {
   it("resolves as storage owner when the editor owns the project", async () => {
     setDocSnap({
@@ -1312,9 +1285,6 @@ describe("resolveEditableProject", () => {
   });
 });
 
-// =====================================================================
-// resolveReadableProject (credential-safe collaborator authorization)
-// =====================================================================
 describe("resolveReadableProject", () => {
   it("resolves a collaborator through the server-side membership index", async () => {
     setDocSnap({ exists: false });
@@ -1365,9 +1335,6 @@ describe("resolveReadableProject", () => {
   });
 });
 
-// =====================================================================
-// setOwnerProjectSettings (per-owner contribution + page presence)
-// =====================================================================
 describe("setOwnerProjectSettings", () => {
   beforeEach(() => {
     setDocSnap({

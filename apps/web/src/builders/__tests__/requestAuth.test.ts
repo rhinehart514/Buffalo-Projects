@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// ── Hoisted mock for firebase-admin auth ─────────────────────────────
 const {
   mockVerifyIdToken,
   mockBuilderGet,

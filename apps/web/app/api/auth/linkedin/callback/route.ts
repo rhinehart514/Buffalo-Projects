@@ -134,7 +134,6 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // ── 1. Verify CSRF state ──────────────────────────────────────────
     const storedState = request.cookies.get("linkedin_oauth_state")?.value;
     if (!storedState || storedState !== state) {
       return redirectResponse(
@@ -142,7 +141,6 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // ── 2. Exchange code for access token ─────────────────────────────
     const redirectUri = oauthRedirectUri("linkedin");
     const tokenResponse = await oauthRequest(
       "https://www.linkedin.com/oauth/v2/accessToken",
@@ -172,7 +170,6 @@ export async function GET(request: NextRequest) {
       expires_in: number;
     };
 
-    // ── 3. Fetch user profile ─────────────────────────────────────────
     const userInfoResponse = await oauthRequest(
       "https://api.linkedin.com/v2/userinfo",
       {
@@ -202,12 +199,10 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // ── 4. Find or create Firebase user ───────────────────────────────
     let firebaseUser;
     let createdFirebaseUser = false;
     const authUpdates: { displayName?: string; photoURL?: string } = {};
     try {
-      // Try to find existing user by email
       firebaseUser = await adminAuth.getUserByEmail(normalizedEmail);
 
       // Never silently merge a LinkedIn identity into an unrelated existing
@@ -228,7 +223,6 @@ export async function GET(request: NextRequest) {
         );
       }
 
-      // Update display name and photo if they've changed on LinkedIn
       if (profile.name && firebaseUser.displayName !== profile.name) {
         authUpdates.displayName = profile.name;
       }
@@ -282,7 +276,6 @@ export async function GET(request: NextRequest) {
 
     // The token was minted inside the lifecycle transaction above.
 
-    // ── 6. Redirect without putting credentials in the URL ───────────
     const completionUrl = new URL("/linkedin-complete", siteUrl);
     const returnTo = linkedinReturnPath(
       request.cookies.get(LINKEDIN_RETURN_COOKIE)?.value,
@@ -304,7 +297,6 @@ export async function GET(request: NextRequest) {
       linkedinHandoffCookieOptions(60),
     );
 
-    // Clear the CSRF cookie
     response.cookies.set("linkedin_oauth_state", "", {
       path: "/",
       maxAge: 0,

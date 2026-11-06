@@ -35,7 +35,6 @@ import type { Project } from "@/domain/projectContract";
 import { isProjectVisibleOnBuilderPage } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
 
-// ── Helpers ─────────────────────────────────────────────────────────
 
 function getTimestamp(d: unknown): number {
   if (d instanceof Date) {
@@ -76,7 +75,6 @@ export function toClientSafeBuilder(
   };
 }
 
-// ── Builders ────────────────────────────────────────────────────────
 
 /**
  * Read a builder for ordinary application use. Provider credentials are
@@ -533,7 +531,6 @@ export async function listPublicBuilders(): Promise<BuilderReadModel[]> {
     getPublicBuilderSnapshot("privacy", "public"),
     getPublicBuilderSnapshot("profilePublic", true),
   ]);
-  // Deduplicate by uid
   const seen = new Set<string>();
   const builders: BuilderReadModel[] = [];
   for (const snap of [newSnap, legacySnap]) {
@@ -564,7 +561,6 @@ export async function listPublicBuilders(): Promise<BuilderReadModel[]> {
       }
     }
   }
-  // Sort by lastActiveAt descending
   builders.sort((a, b) => {
     const aTime = getTimestamp(a.lastActiveAt);
     const bTime = getTimestamp(b.lastActiveAt);

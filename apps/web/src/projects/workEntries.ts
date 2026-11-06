@@ -1,8 +1,5 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// WORK ENTRY SERVICE
 // CRUD for owner-authored and source-backed work entries.
 // Storage: builders/{uid}/workEntries/{entryId}
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import {
   publicUrlSchema,
@@ -260,7 +257,6 @@ export function createWorkEntryService(
     }
   }
 
-  // ── Idempotent creation (canonical for v1 evidence ingestion) ────
 
   /**
    * Create a WorkEntry at a deterministic id derived from (builderId, source,
@@ -336,20 +332,9 @@ export function createWorkEntryService(
   }
 
   /**
-   * The public work-log read-model — the ONE authoritative public reader.
-   * Returns the builder's timeline as a single `WorkEntry[]`, newest first,
-   * already filtered to (a) public entries and (b) entries whose linked project
-   * is visible to this reader (unlinked entries always show). Milestone-grade
-   * entries carry a `narrative`; there is no separate milestone store to union
-   * since WorkEntry became the sole live work ledger (ADR 0002).
-   *
-   * Pass either the resolved `visibleProjectIds` set, or the raw `projects` +
-   * `token` and let the chokepoint resolve visibility. Either way the rule is
-   * applied here and nowhere else.
-   *
-   * Degrades gracefully: a failed read (e.g. a Firestore index still building)
-   * returns an empty log rather than throwing, matching the public surfaces'
-   * existing tolerance.
+   * Public entries still require admission to their linked Project. The caller
+   * supplies the reader's authorized Project ids; unlinked public entries need
+   * no Project admission. Storage failures propagate to the caller.
    */
   async function getPublicWorkLog(
     builderId: string,
@@ -369,7 +354,6 @@ export function createWorkEntryService(
       .sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime());
   }
 
-  // ── Query work entries ────────────────────────────────────────────
 
   async function getWorkEntries(
     builderId: string,
@@ -517,7 +501,6 @@ export function createWorkEntryService(
     return history.slice(0, limit);
   }
 
-  // ── Update / delete ───────────────────────────────────────────────
 
   async function updateWorkEntry(
     builderId: string,
@@ -572,7 +555,6 @@ export function createWorkEntryService(
     });
   }
 
-  // ── Create manual work entry ──────────────────────────────────────
 
   async function createManualWorkEntry(
     builderId: string,
@@ -591,11 +573,8 @@ export function createWorkEntryService(
     const occurredAt = validated.occurredAt ?? now;
     const source = validated.source ?? "manual";
     const sourceRef = validated.sourceRef;
-    // Write-trust by source (single policy, src/lib/writeTrust.ts): high-trust
-    // sources (own GitHub / own agent / cli / mcp / hand-typed) keep their
-    // requested visibility; future noisy nets (calendar/rss/webhook) fail closed
-    // to a private, agent-drafted review draft. No schema change — trust rides on
-    // visibility + agentDrafted, the existing draft→kept|discarded affordance.
+    // Low-trust sources (calendar, RSS, webhook) and unknown sources become
+    // private review drafts even when the caller requests public visibility.
     const trust = applyWriteTrust(
       source,
       validated.visibility,

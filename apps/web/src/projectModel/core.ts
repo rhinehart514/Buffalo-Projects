@@ -261,7 +261,6 @@ function pruneClosed(moves: NextMove[]): NextMove[] {
   );
 }
 
-// ── Presence ──────────────────────────────────────────────────────────────
 
 export function livePresence(
   sessions: readonly PresenceSession[],
@@ -320,7 +319,6 @@ export function presenceView(
   return { sessions: live, overlaps: detectOverlaps(live) };
 }
 
-// ── Brief ────────────────────────────────────────────────────────────────
 
 export const DEFAULT_BRIEF_CHARS = 7_000;
 

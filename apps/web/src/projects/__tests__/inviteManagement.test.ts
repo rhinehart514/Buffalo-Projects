@@ -1,7 +1,6 @@
 import type { DocumentData } from "firebase-admin/firestore";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// ── In-memory Firestore ──────────────────────────────────────────────
 // Just enough of the Admin SDK for the invite service, Project repository,
 // and routes to run unchanged: paths, equality/array-contains queries,
 // ordering, transactions, and the FieldValue transforms they write.
@@ -207,7 +206,6 @@ import {
   revokeInvite,
 } from "@/projects/invites";
 
-// ── Fixtures ─────────────────────────────────────────────────────────
 
 const OWNER = "owner-1";
 const CO_OWNER = "co-1";
@@ -293,7 +291,6 @@ beforeEach(() => {
   vi.useRealTimers();
 });
 
-// ── Service ──────────────────────────────────────────────────────────
 
 describe("createInvite", () => {
   it("lets the owner and a co-owner create invites", async () => {
@@ -513,7 +510,6 @@ describe("listProjectMembers", () => {
   });
 });
 
-// ── Routes ───────────────────────────────────────────────────────────
 
 describe("invite routes end-to-end", () => {
   it("creates via POST, lists via GET, and accepts via /api/invites/[token]", async () => {

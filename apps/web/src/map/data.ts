@@ -34,8 +34,8 @@ function projectMapField(context: PublicMapContext): PublicMapFieldProjection {
   const { generatedAt } = buffaloNow;
   const today = context.buffaloNow.data.asOf;
   const items = mapItems.map(projectPublicMapFieldItem);
-  // The map shows one item per event series, so it cites only the sources of
-  // the occurrences it shows; every job source stays cited as before.
+  // The map shows one item per event series, so cite only the sources of
+  // displayed occurrences while retaining attribution for every job source.
   const jobSources = new Set(buffaloNow.data.jobs.map((job) => job.sourceId));
   const shownSources = new Set(
     mapItems

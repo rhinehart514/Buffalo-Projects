@@ -177,7 +177,6 @@ export function useAppData(projectId?: string) {
     };
   }, [user, authLoading, fetchData]);
 
-  // Periodic 60-second silent refresh
   useEffect(() => {
     if (viewState !== "ready") {
       return;

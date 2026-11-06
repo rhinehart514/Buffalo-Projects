@@ -40,7 +40,6 @@ interface CallSpy {
   mockClear: () => void;
 }
 
-// ── Hoisted mocks ────────────────────────────────────────────────────
 // vi.mock factories are hoisted above imports, so they can only reference
 // values returned by vi.hoisted().
 const {
@@ -69,11 +68,9 @@ const {
     collection: (..._args: unknown[]) => _q,
   };
 
-  // Shared mutable snap that get() returns — tests set this via setSnap
   let _snap: MockQuerySnapshot = { docs: [], empty: true };
   let _snapQueue: Array<MockQuerySnapshot | Error> = [];
 
-  // Chainable query — every method returns the same object
   const _whereSpy = vi.fn((..._args: unknown[]): MockQuery => _q);
   const _orderBySpy = vi.fn((..._args: unknown[]): MockQuery => _q);
   const _limitSpy = vi.fn((..._args: unknown[]): MockQuery => _q);
@@ -153,7 +150,6 @@ vi.mock("@/builders/identity", () => ({
   createBuilderWithReservedHandle,
 }));
 
-// ── Import under test ────────────────────────────────────────────────
 import {
   getProjectById,
   getBuilderProjects,
@@ -170,7 +166,6 @@ import {
   getProjectOwnerCredits,
   toClientSafeBuilder,
 } from "../service";
-// ── Helpers ──────────────────────────────────────────────────────────
 function makeDocSnap(id: string, data: MockData): MockDocumentSnapshot {
   return { id, data: () => data };
 }
@@ -371,9 +366,6 @@ beforeEach(() => {
   mockDocRef.delete = vi.fn(async () => {});
 });
 
-// =====================================================================
-// getBuilder
-// =====================================================================
 describe("getBuilder", () => {
   it("returns builder when document exists", async () => {
     mockDocRef.get = vi.fn(async () => ({
@@ -502,9 +494,6 @@ describe("getBuilder", () => {
   });
 });
 
-// =====================================================================
-// getBuilderByHandle
-// =====================================================================
 describe("getBuilderByHandle", () => {
   it("uses the authoritative handle index instead of an arbitrary duplicate", async () => {
     mockDocRef.get = vi
@@ -774,9 +763,6 @@ describe("getBuilderByHandle", () => {
   });
 });
 
-// =====================================================================
-// getProjectById
-// =====================================================================
 describe("getProjectById", () => {
   it("returns a project by document id", async () => {
     mockDocRef.get = vi.fn(async () =>
@@ -899,9 +885,6 @@ describe("getBuilderProjects", () => {
   });
 });
 
-// =====================================================================
-// createBuilder
-// =====================================================================
 describe("createBuilder", () => {
   it("generates a handle from the name", async () => {
     const result = await createBuilder({
@@ -1013,9 +996,6 @@ describe("createBuilder", () => {
   });
 });
 
-// =====================================================================
-// patchBuilder
-// =====================================================================
 describe("patchBuilder", () => {
   beforeEach(() => {
     mockDocRef.get = vi.fn(async () => ({
@@ -1153,9 +1133,6 @@ describe("patchBuilder", () => {
   });
 });
 
-// =====================================================================
-// listBuilders
-// =====================================================================
 describe("listBuilders", () => {
   it("lists all builders", async () => {
     setSnap({
@@ -1173,9 +1150,6 @@ describe("listBuilders", () => {
   });
 });
 
-// =====================================================================
-// listPublicBuilders
-// =====================================================================
 describe("listPublicBuilders", () => {
   it("queries for public profiles and deduplicates results", async () => {
     setSnap({
@@ -1188,12 +1162,10 @@ describe("listPublicBuilders", () => {
       ],
     });
     const result = await listPublicBuilders();
-    // Now queries both privacy:"public" and profilePublic:true
     expect(wasCalledWith(whereSpy, "privacy", "==", "public")).toBe(true);
     expect(wasCalledWith(whereSpy, "profilePublic", "==", true)).toBe(true);
     expect(wasCalledWith(orderBySpy, "lastActiveAt", "desc")).toBe(true);
     expect(wasCalledWith(limitSpy, 100)).toBe(true);
-    // Same doc returned from both queries, should be deduplicated
     expect(result).toHaveLength(1);
   });
 

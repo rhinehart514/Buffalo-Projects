@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/Input";
 import { Surface } from "@/components/ui/Surface";
 import { cn } from "@/lib/utils";
 
-// ─── SectionCard ─────────────────────────────────────────────────────
 
 interface SectionCardProps {
   id: SettingsSectionId;
@@ -45,7 +44,6 @@ export function SectionCard({ id, title, danger, children }: SectionCardProps) {
   );
 }
 
-// ─── SettingsRow ─────────────────────────────────────────────────────
 
 interface SettingsRowProps {
   className?: string;
@@ -62,7 +60,6 @@ export function SettingsRow({ className, children }: SettingsRowProps) {
   );
 }
 
-// ─── SettingsInput ───────────────────────────────────────────────────
 
 interface SettingsInputProps {
   id: string;
@@ -97,7 +94,6 @@ export function SettingsInput({
   );
 }
 
-// ─── SettingsInlineAction ────────────────────────────────────────────
 
 interface SettingsInlineActionProps {
   children: ReactNode;

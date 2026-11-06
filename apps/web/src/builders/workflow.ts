@@ -552,7 +552,6 @@ export async function onboardBuilder(
   }
 }
 
-// ── Allowed fields for PUT updates ────────────────────────────────
 
 const ALLOWED_STRING_FIELDS = [
   "name",
@@ -586,7 +585,6 @@ export async function updateBuilderProfile(
     let requestedHandle: string | undefined;
     let requestedPrivacy: BuilderPrivacy | undefined;
 
-    // ── String fields ───────────────────────────────────────────────
     for (const field of ALLOWED_STRING_FIELDS) {
       if (field in body) {
         const val = body[field];
@@ -639,7 +637,6 @@ export async function updateBuilderProfile(
       updates["schoolName"] = schoolName;
     }
 
-    // ── Handle ──────────────────────────────────────────────────────
     if ("handle" in body && body["handle"] !== undefined) {
       if (typeof body["handle"] !== "string") {
         return workflowResult(
@@ -657,7 +654,6 @@ export async function updateBuilderProfile(
       }
     }
 
-    // ── Tags (string array, max 10) ─────────────────────────────────
     if ("tags" in body) {
       if (!Array.isArray(body["tags"])) {
         return workflowResult(
@@ -672,7 +668,6 @@ export async function updateBuilderProfile(
       updates["tags"] = tags.values;
     }
 
-    // ── Seeking types (string array, max 7) ─────────────────────────
     if ("seekingTypes" in body) {
       if (!Array.isArray(body["seekingTypes"])) {
         return workflowResult(
@@ -687,7 +682,6 @@ export async function updateBuilderProfile(
       updates["seekingTypes"] = seekingTypes.values;
     }
 
-    // ── Social links (object) ───────────────────────────────────────
     if ("socialLinks" in body && body["socialLinks"] !== undefined) {
       if (
         !body["socialLinks"] ||
@@ -717,7 +711,6 @@ export async function updateBuilderProfile(
       ] as BuilderPatch["socialLinks"];
     }
 
-    // ── Privacy ────────────────────────────────────────────────────────
     if ("privacy" in body || "profilePublic" in body) {
       const validPrivacy = ["private", "link", "public"] as const;
       const privacyValue = body["privacy"];
@@ -744,7 +737,6 @@ export async function updateBuilderProfile(
       }
     }
 
-    // ── Curated public-record theme ──────────────────────────────────
     if ("theme" in body) {
       const validThemes = ["midnight", "graphite", "lake", "indigo"] as const;
       if (
@@ -763,11 +755,9 @@ export async function updateBuilderProfile(
           : (body["theme"] as "midnight" | "graphite" | "lake");
     }
 
-    // ── Student identity fields ────────────────────────────────────
     if ("gradYear" in body) {
       const v = body["gradYear"];
       if (v === null || v === undefined) {
-        // skip
       } else if (typeof v !== "number" || v < 2020 || v > 2040) {
         return workflowResult(
           { error: "gradYear must be a number between 2020 and 2040" },
@@ -828,7 +818,6 @@ export async function updateBuilderProfile(
       );
     }
 
-    // ── Open-to flags (hiring, collaboration, mentoring, feedback) ──
     if ("openTo" in body) {
       if (!Array.isArray(body["openTo"])) {
         return workflowResult(
@@ -847,7 +836,6 @@ export async function updateBuilderProfile(
       );
     }
 
-    // ── Privacy toggles (directory / log visibility) ────────────────
     if ("showInDirectory" in body) {
       if (typeof body["showInDirectory"] !== "boolean") {
         return workflowResult(
@@ -868,7 +856,6 @@ export async function updateBuilderProfile(
       updates["logVisible"] = body["logVisible"];
     }
 
-    // ── AI discovery preferences ───────────────────────────────────
     if ("discovery" in body) {
       const discovery = sanitizeDiscoverySettings(
         body["discovery"],

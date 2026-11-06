@@ -57,7 +57,6 @@ export function WebhookSourceCard({
       const data = (await res.json()) as { hasToken?: boolean };
       setHasToken(Boolean(data.hasToken));
     } catch {
-      // Leave default — the card renders the "generate" path.
     }
   }, []);
 

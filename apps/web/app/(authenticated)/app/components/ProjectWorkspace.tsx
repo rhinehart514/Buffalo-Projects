@@ -48,7 +48,6 @@ import { AskForVouch } from "@/vouches/AskForVouch";
 // This authored Work surface renders one compiled, Project-scoped read. The
 // app layout owns persistent navigation; this component owns Project content.
 
-// ─── helpers ──────────────────────────────────────────────────────────
 
 function timeAgo(date: Date | string | undefined | null): string {
   if (!date) {
@@ -178,7 +177,6 @@ function projectSection(value: string | null): ProjectSection {
   }
 }
 
-// ─── main ─────────────────────────────────────────────────────────────
 
 export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const router = useRouter();
@@ -434,7 +432,6 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     }
   }, [projectSharePath]);
 
-  // ── loading / missing (fills the content slot; the shell supplies chrome) ──
   const retrying = viewState === "error" && retryRef.current < 4;
   if (viewState === "loading" || retrying) {
     return (

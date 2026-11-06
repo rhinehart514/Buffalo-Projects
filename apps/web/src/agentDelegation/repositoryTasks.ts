@@ -191,7 +191,6 @@ export async function cancelHandoff(
   });
 }
 
-// ── Personal agents ──────────────────────────────────────────────────────
 
 export async function listPersonalAgents(
   uid: string,

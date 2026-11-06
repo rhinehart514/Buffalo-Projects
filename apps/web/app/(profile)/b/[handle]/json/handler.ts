@@ -540,7 +540,6 @@ export function createBuilderJsonHandler(
         developerDocs: `${siteUrl}/developers`,
       },
 
-      // ── Identity ──────────────────────────────────────────────────
       handle: builder.handle,
       track: builder.track,
       tags: builder.tags,
@@ -550,7 +549,6 @@ export function createBuilderJsonHandler(
       lastActiveAt: toIso(builder.lastActiveAt),
       createdAt: agentIdentity.createdAt,
 
-      // ── Verification signals ──────────────────────────────────────
       github: visibleGithubStats
         ? {
             username: builder.githubUsername,
@@ -572,21 +570,18 @@ export function createBuilderJsonHandler(
 
       vouchCount: completedVisibleVouches.length,
 
-      // ── Organization credits ──────────────────────────────────────
       organizationCredits: organizationCreditPackets(
         organizationCredits,
         siteUrl,
         projection.profileToken,
       ),
 
-      // ── LinkedIn ──────────────────────────────────────────────────
       linkedin: builder.linkedinProfile
         ? {
             profileUrl: builder.linkedinProfile.profileUrl,
           }
         : null,
 
-      // ── Projects ──────────────────────────────────────────────────
       projects: projectPackets.map((p) => ({
         id: p.id,
         slug: p.slug,
@@ -612,7 +607,6 @@ export function createBuilderJsonHandler(
         lastActiveAt: p.lastActiveAt,
       })),
 
-      // ── Work log (recent public entries) ──────────────────────────
       workLog: visibleWorkEntries.map((w) => ({
         title: w.title,
         annotation: w.annotation ?? null,

@@ -61,7 +61,6 @@ export function AdminDashboard() {
   const [buildersLoading, setBuildersLoading] = useState(false);
   const [buildersError, setBuildersError] = useState<string | null>(null);
 
-  // Verify admin access
   useEffect(() => {
     if (!user) {
       setIsAdmin(false);
@@ -90,7 +89,6 @@ export function AdminDashboard() {
     void checkAdmin();
   }, [user]);
 
-  // Load builders when admin views account or access boundaries.
   const reloadBuilders = useCallback(async () => {
     if (!user) {
       return;
@@ -140,7 +138,6 @@ export function AdminDashboard() {
     }
   };
 
-  // ─── Builder destructive handlers ──────────────────────────────────
 
   const suspendBuilder = useCallback(async (builder: BuilderItem) => {
     try {
@@ -239,7 +236,6 @@ export function AdminDashboard() {
         />
       }
     >
-      {/* Tab strip */}
       <div className="overflow-x-auto pb-1 scrollbar-hide">
         <Surface
           as="div"

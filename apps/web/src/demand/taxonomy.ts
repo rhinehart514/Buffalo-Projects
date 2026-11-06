@@ -1,12 +1,9 @@
 import { RELEVANCE_CATEGORIES } from "@/events/schema";
 import { SEARCH_SECTORS, type SearchSector } from "@/map/publicSearch";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SEARCH DEMAND TAXONOMY
 // A fixed ballot built from the record contracts: one job intent per search
 // sector, one event intent per event relevance category, plus places, making
 // something, and "unclear". Adding a sector or category adds an intent.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 type EventCategory = (typeof RELEVANCE_CATEGORIES)[number];
 

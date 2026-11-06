@@ -4,13 +4,8 @@ import { installIcon } from "@/icons/installIcons";
 import { BUFFALO_BRAND } from "@/tokens";
 
 /**
- * PWA manifest (Next 15 Metadata API). Single source of truth — replaces the
- * former static `public/manifest.json`. Served at `/manifest.webmanifest`.
- *
- * Colors follow the inherited workspace's dark-by-default register: the canvas is the
- * `BUFFALO_BRAND.surface.primary`, used for both the
- * splash background and the chrome theme color so the install/splash never
- * flashes a white frame.
+ * Match the splash background and browser chrome to the dark canvas so the
+ * installed app never flashes a white frame on launch.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {

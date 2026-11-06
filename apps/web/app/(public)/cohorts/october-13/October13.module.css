@@ -110,7 +110,6 @@
   display: block;
 }
 
-/* Hero */
 .hero {
   padding-block: clamp(3rem, 7cqi, 5rem) clamp(4rem, 8cqi, 6rem);
 }
@@ -159,7 +158,6 @@
   gap: 0.75rem;
 }
 
-/* Sections */
 .section {
   padding-block: clamp(4rem, 8cqi, 6rem);
   border-top: 1px solid var(--rule);
@@ -172,7 +170,6 @@
   line-height: 1.05;
 }
 
-/* Schedule */
 .table {
   width: 100%;
   margin-top: 2rem;
@@ -279,7 +276,6 @@
   outline-offset: 3px;
 }
 
-/* Learn more */
 #learn-more {
   scroll-margin-top: 4.5rem;
 }
@@ -342,7 +338,6 @@
   line-height: 1.65;
 }
 
-/* Close */
 .close {
   padding-block: clamp(4rem, 8cqi, 6rem);
   border-top: 1px solid var(--rule);
@@ -409,7 +404,6 @@
   }
 }
 
-/* Motion */
 @keyframes rise-in {
   from {
     opacity: 0;

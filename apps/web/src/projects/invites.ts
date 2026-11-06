@@ -1,7 +1,4 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BUFFALO PROJECTS — PROJECT INVITE SERVICE
 // Resolve and honor legacy Project collaboration invites
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { createHash, randomBytes } from "crypto";
 
@@ -40,7 +37,6 @@ import {
 } from "@/projects/repository";
 import { adminDb } from "@/services/firebaseAdmin";
 
-// ── Constants ─────────────────────────────────────────────────────────
 
 const INVITES_COLLECTION = "project_invites";
 
@@ -48,7 +44,6 @@ const persistedInviteSchema = projectInviteSchema.extend({
   kind: projectInviteKindSchema.default("collaborator"),
 });
 
-// ── Helpers ───────────────────────────────────────────────────────────
 
 function invitesRef() {
   return adminDb.collection(INVITES_COLLECTION);
@@ -223,7 +218,6 @@ async function refreshInviteExpiry(
   });
 }
 
-// ── Public API ────────────────────────────────────────────────────────
 
 /**
  * Look up an invite by its token.
@@ -254,7 +248,6 @@ export async function getInviteByToken(
     return null;
   }
 
-  // Auto-expire
   if (invite.status === "pending" && isExpired(invite)) {
     return refreshInviteExpiry(invite.id, invite.ownerId);
   }
@@ -537,7 +530,6 @@ export async function declineInvite(
   return { success: true };
 }
 
-// ── Invite management (owner / co-owner) ─────────────────────────────
 
 /** Authority or state failure a route can map straight to an HTTP status. */
 export class ProjectInviteError extends Error {

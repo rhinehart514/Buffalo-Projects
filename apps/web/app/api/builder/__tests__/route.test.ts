@@ -15,7 +15,6 @@ const { BuilderIdentityError, changeBuilderHandle, changeBuilderPrivacy } =
     changeBuilderPrivacy: vi.fn(),
   }));
 
-// Mock dependencies before importing the route
 vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
@@ -60,7 +59,6 @@ vi.mock("@/projects/workEntries", () => ({
   }),
 }));
 
-// Firebase Admin is used for workspace creation.
 const { mockWhere, mockLimit, mockGet, mockDoc, mockSet, mockAppCollection } =
   vi.hoisted(() => {
     const mockWhere = vi.fn().mockReturnThis();

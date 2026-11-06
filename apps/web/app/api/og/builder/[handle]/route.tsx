@@ -136,7 +136,6 @@ export async function GET(
           fontFamily: "General Sans, system-ui, sans-serif",
         }}
       >
-        {/* Header */}
         <div
           style={{
             display: "flex",
@@ -177,7 +176,6 @@ export async function GET(
 
         {/* Main content */}
         <div style={{ display: "flex", gap: "40px", alignItems: "center" }}>
-          {/* Avatar */}
           {builder.avatarUrl ? (
             <img
               alt={`${builder.name} avatar`}

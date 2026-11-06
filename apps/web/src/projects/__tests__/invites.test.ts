@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// ── Hoisted mocks ────────────────────────────────────────────────────
 const {
   mockFieldValue,
   mockDocRef,
@@ -50,10 +49,8 @@ const {
     ): Promise<T> => callback(_mockTransaction),
   );
 
-  // Shared mutable snap that get() returns — tests set this via setSnap
   let _snap: any = { docs: [], empty: true };
 
-  // Chainable query for subcollections (projects)
   const _subQ: Record<string, any> = {};
 
   const _whereSpy = vi.fn((..._args: any[]) => _subQ);
@@ -66,14 +63,12 @@ const {
   _subQ.get = async () => _snap;
   _subQ.doc = (..._args: any[]) => _mockDocRef;
 
-  // Builder doc ref (for .doc(builderId) which has .collection("projects"))
   const _mockBuilderDocRef = (id: string): Record<string, any> => ({
     id,
     get: async () => _builderDocSnaps.get(id) ?? _builderDocSnap,
     collection: (..._args: any[]) => _subQ,
   });
 
-  // Top-level query for invites/builders collection
   const _topQ: Record<string, any> = {
     where: _whereSpy,
     orderBy: _orderBySpy,
@@ -82,17 +77,14 @@ const {
     doc: (id: string) => _mockBuilderDocRef(id),
   };
 
-  // Direct doc access also uses _mockDocRef
   _topQ.doc = (..._args: any[]) => _mockDocRef;
 
   const _collectionSpy = vi.fn((name: string) => {
-    // For "builders" collection, return the builder-aware query
     if (name === "builders") {
       return {
         doc: (id: string) => _mockBuilderDocRef(id),
       };
     }
-    // For "project_invites" collection, return the invite query
     return _topQ;
   });
   return {
@@ -137,7 +129,6 @@ vi.mock("@/lib/tokenEncryption", () => ({
   decryptField: (value: string) => value.replace(/^encrypted:/, ""),
 }));
 
-// ── Import under test ────────────────────────────────────────────────
 import {
   getInviteByToken,
   acceptInvite as acceptPersistedInvite,
@@ -158,7 +149,6 @@ function declineInvite(inviteId: string, expectedOwnerId = "owner-1") {
   return declinePersistedInvite(inviteId, expectedOwnerId);
 }
 
-// ── Helpers ──────────────────────────────────────────────────────────
 function makeDocSnap(id: string, data: Record<string, any>) {
   return {
     id,
@@ -259,9 +249,6 @@ beforeEach(() => {
   resetDocGet();
 });
 
-// =====================================================================
-// getInviteByToken
-// =====================================================================
 describe("getInviteByToken", () => {
   it("returns null when no invite found", async () => {
     setSnap({ docs: [], empty: true });
@@ -480,9 +467,6 @@ describe("resolvePendingInviteView", () => {
   });
 });
 
-// =====================================================================
-// acceptInvite
-// =====================================================================
 describe("acceptInvite", () => {
   it("fails when invite not found", async () => {
     setDocSnap({ exists: false });
@@ -773,9 +757,6 @@ describe("acceptInvite", () => {
   });
 });
 
-// =====================================================================
-// acceptInvite — co-ownership (kind: "co_owner")
-// =====================================================================
 describe("acceptInvite co-ownership", () => {
   it("adds the accepter to coOwnerIds (not collaborators) for a co_owner invite", async () => {
     // The mock reuses one doc snapshot for both the invite read and the
@@ -876,9 +857,6 @@ describe("acceptInvite co-ownership", () => {
   });
 });
 
-// =====================================================================
-// removeCoOwner
-// =====================================================================
 describe("removeCoOwner", () => {
   it("removes the uid from coOwnerIds and clears their contribution + presence", async () => {
     setDocSnap({
@@ -928,9 +906,6 @@ describe("removeCoOwner", () => {
   });
 });
 
-// =====================================================================
-// declineInvite
-// =====================================================================
 describe("declineInvite", () => {
   it("fails when invite not found", async () => {
     setDocSnap({ exists: false });

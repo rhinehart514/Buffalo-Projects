@@ -104,7 +104,6 @@ export type GlassFolderProps = {
 
 const recipeOf = (art: ArtPreset): ArtRecipe => ART_PRESETS[art];
 
-// ---------------------------------------------------------------------------
 // One shared painter: every folder on the page queues its art here and the
 // queue spends a few milliseconds a frame, so a row of folders never janks.
 
@@ -236,7 +235,6 @@ export function ArtCanvas({
   );
 }
 
-// ---------------------------------------------------------------------------
 // Geometry, in the folder's own units. The stage is drawn at 340 × 272 and
 // scaled to `width`, so the shapes can be fixed paths.
 
@@ -330,7 +328,6 @@ export default function GlassFolder({
       ),
     ) * k;
 
-  // ---- entrance: assemble the first time the folder is on screen ----------
   React.useEffect(() => {
     if (!appear) {
       return;
@@ -358,7 +355,6 @@ export default function GlassFolder({
     };
   }, [appear, appearDelay]);
 
-  // ---- pointer: light and parallax follow the cursor, no re-renders -------
   React.useEffect(() => {
     const el = rootRef.current;
     if (!el) {
@@ -399,12 +395,10 @@ export default function GlassFolder({
     };
   }, []);
 
-  // ---- closed files are out of the tab order ------------------------------
   React.useEffect(() => {
     filesRef.current?.toggleAttribute("inert", !open);
   }, [open]);
 
-  // ---- Escape and a press outside close whatever is open ------------------
   React.useEffect(() => {
     if (!open && !menuOpen) {
       return;
@@ -442,7 +436,6 @@ export default function GlassFolder({
     };
   }, [open, menuOpen, setOpen]);
 
-  // focus the first menu item when the menu opens
   React.useEffect(() => {
     if (menuOpen) {
       menuRef.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();

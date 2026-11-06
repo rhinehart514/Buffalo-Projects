@@ -1,10 +1,7 @@
 import "server-only";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SKILLS (server entry point)
 // The live service over Firestore, WorkEntries, Projects and Vouches. Import
 // pure types and helpers from "@/projects/skills" instead in client code.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { after } from "next/server";
 

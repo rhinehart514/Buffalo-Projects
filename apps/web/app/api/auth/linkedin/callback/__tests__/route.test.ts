@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// ── Hoisted mocks ────────────────────────────────────────────────────
 const {
   mockAdminAuth,
   mockAdminDb,
@@ -121,17 +120,14 @@ vi.mock("@/utils/logger", () => ({
   logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() },
 }));
 
-// Mock global fetch
 const _originalFetch = global.fetch;
 beforeEach(() => {
   global.fetch = mockFetch;
 });
 
-// ── Import under test ────────────────────────────────────────────────
 import { GET } from "../route";
 import { NextRequest } from "next/server";
 
-// ── Helpers ──────────────────────────────────────────────────────────
 function createMockRequest(
   searchParams: Record<string, string> = {},
   cookieValue?: string,
@@ -181,7 +177,6 @@ function mockSuccessfulTokenExchange() {
   });
 }
 
-// ── Tests ────────────────────────────────────────────────────────────
 describe("GET /api/auth/linkedin/callback", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -295,7 +290,6 @@ describe("GET /api/auth/linkedin/callback", () => {
         json: async () => ({
           sub: "linkedin-123",
           name: "No Email User",
-          // No email field
         }),
       });
 

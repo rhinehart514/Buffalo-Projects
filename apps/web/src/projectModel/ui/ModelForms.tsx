@@ -111,7 +111,6 @@ function useSubmit(apply: ApplyChanges, onDone: () => void) {
   return { saving, error, setError, submit };
 }
 
-// ── Goal ────────────────────────────────────────────────────────────────
 
 interface GoalEditorProps {
   readonly goal: ProjectGoal | null;
@@ -269,7 +268,6 @@ export function ObserveForm({ goal, apply, onClose }: ObserveFormProps) {
   );
 }
 
-// ── Goal choice ─────────────────────────────────────────────────────────
 
 interface GoalChoiceProps {
   readonly legend: string;
@@ -303,7 +301,6 @@ function GoalChoice({ legend, goals, selected, onChange }: GoalChoiceProps) {
   );
 }
 
-// ── Part ────────────────────────────────────────────────────────────────
 
 interface PartEditorProps {
   readonly part: ProjectPart | null;
@@ -429,7 +426,6 @@ export function PartEditor({ part, goals, apply, onClose }: PartEditorProps) {
   );
 }
 
-// ── Move ────────────────────────────────────────────────────────────────
 
 interface MoveComposerProps {
   readonly goals: readonly ProjectGoal[];

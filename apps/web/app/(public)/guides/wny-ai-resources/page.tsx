@@ -18,7 +18,6 @@ const TITLE = "Western New York AI learning and community resources";
 const DESCRIPTION =
   "A source-linked starting point for Buffalo and Western New York AI learning, events, communities, jobs, and beginner participation.";
 
-// Upcoming events come from the live calendar.
 export const revalidate = 3600;
 
 const PATH = GUIDE_PATHS.wnyAi;

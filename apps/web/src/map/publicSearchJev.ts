@@ -63,13 +63,10 @@ import {
 } from "@/services/jev";
 import { logger } from "@/utils/logger";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PUBLIC MAP SEARCH ON JEV
 // Code reads the words (terms, roles, places, pay, exclusions, follow-ups).
 // One Jev call settles the typed parts, whose options come from the job
 // contract's enums. A second Jev call judges the top retrieved results.
 // Both calls spend one unit of the visitor's daily AI budget together.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
  * Probability thresholds for every typed part. Sectors, work modes, schedules,

@@ -133,7 +133,6 @@ function expectRevision(
   }
 }
 
-/* ---------------------------------------------------------------- builder */
 
 async function requireActiveBuilder(
   transaction: Transaction,
@@ -291,7 +290,6 @@ export async function listOwnedEngagements(
   return queryEngagements(database, [["ownerId", actorId]]);
 }
 
-/* ----------------------------------------------------------- organization */
 
 async function authorizeOrganization(
   transaction: Transaction,
@@ -493,7 +491,6 @@ export async function listOrganizationEngagements(
   return queryEngagements(database, [["organizationId", organizationId]]);
 }
 
-/* ----------------------------------------------------------------- public */
 
 async function publicOrganization(
   database: Firestore,

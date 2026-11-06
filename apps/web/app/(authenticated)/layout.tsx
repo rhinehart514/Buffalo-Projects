@@ -89,7 +89,6 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
     }
   }, [user, loading, initialized, pathname, router, searchParams]);
 
-  // Show nothing while auth resolves or redirecting
   if (loading || !initialized) {
     return (
       <main

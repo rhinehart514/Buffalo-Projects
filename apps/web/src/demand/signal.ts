@@ -19,8 +19,6 @@ import {
 } from "@/map/searchContract";
 import type { PublicMapLayer } from "@/map/types";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SEARCH DEMAND SIGNAL
 // One public search, reduced to its typed interpretation and result count.
 // Never stored: the raw query, an IP address, a user agent, a cookie, or an
 // account. Free-text parts (terms, places) keep only words the site itself
@@ -32,7 +30,6 @@ import type { PublicMapLayer } from "@/map/types";
 // the connection, and the search's typed signature: it counts repeat searches
 // without linking one person's different searches or days.
 // Firestore: searchDemand/{autoId}, server-owned, deleted after 30 days.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const SEARCH_DEMAND_COLLECTION = "searchDemand";
 export const DEMAND_RETENTION_DAYS = 30;

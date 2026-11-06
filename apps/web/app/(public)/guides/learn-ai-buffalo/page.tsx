@@ -18,7 +18,6 @@ const TITLE = "Where beginners can learn AI with other people in Buffalo";
 const DESCRIPTION =
   "A dated guide to beginner-friendly, in-person AI learning options and independently hosted AI communities in Buffalo and Western New York.";
 
-// Upcoming events come from the live calendar.
 export const revalidate = 3600;
 
 const PATH = GUIDE_PATHS.learnAi;

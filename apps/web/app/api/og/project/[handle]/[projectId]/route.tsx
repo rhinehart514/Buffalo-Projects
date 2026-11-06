@@ -149,7 +149,6 @@ export async function GET(
           fontFamily: "General Sans, system-ui, sans-serif",
         }}
       >
-        {/* Header */}
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <span
             style={{

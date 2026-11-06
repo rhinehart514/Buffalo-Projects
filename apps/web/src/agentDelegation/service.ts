@@ -131,7 +131,6 @@ export function createDelegationService(dependencies: DelegationDependencies) {
     );
   }
 
-  // ── Agent connections ────────────────────────────────────────────────
 
   async function connectAgent(
     actorId: string,
@@ -214,7 +213,6 @@ export function createDelegationService(dependencies: DelegationDependencies) {
     );
   }
 
-  // ── Agent tasks ──────────────────────────────────────────────────────
 
   async function requestAgentTask(
     actorId: string,

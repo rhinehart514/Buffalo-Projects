@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// ── Hoisted mocks ────────────────────────────────────────────────────
 const {
   mockAdminDb,
   mockFieldValue,
@@ -113,7 +112,6 @@ vi.mock("@/services/normalizers/ids", () => ({
 }));
 
 // Import after the Firestore and Project-boundary mocks are installed.
-// ── Import under test ────────────────────────────────────────────────
 import type { Project } from "@/domain/projectContract";
 import * as projectRepository from "@/projects/repository";
 import { resolveVisibleProjectIds } from "@/projects/visibility";
@@ -135,7 +133,6 @@ const {
   deleteWorkEntry,
 } = await import("@/projects/workEntries");
 
-// Wire the standard workEntries/projects collection mock for createManualWorkEntry.
 function mockManualCollections(opts?: { entryId?: string; held?: number }) {
   mockDocRef.id = opts?.entryId ?? "entry-id";
   const held = opts?.held ?? 0;
@@ -175,7 +172,6 @@ function failNextTransaction(error: Error & { code?: number | string }) {
   });
 }
 
-// ── Helpers ──────────────────────────────────────────────────────────
 function makeWorkEntryDoc(id: string, data: Record<string, any>) {
   return {
     id,
@@ -210,7 +206,6 @@ function makeVisibilityProject(
   };
 }
 
-// ── Tests ────────────────────────────────────────────────────────────
 describe("workEntries", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -626,7 +621,6 @@ describe("workEntries", () => {
     });
   });
 
-  // ── Write-trust applied at the create path ──
   describe("createManualWorkEntry — write-trust by source", () => {
     it("keeps requested visibility for a high-trust source (agent → public)", async () => {
       const { add } = mockManualCollections();

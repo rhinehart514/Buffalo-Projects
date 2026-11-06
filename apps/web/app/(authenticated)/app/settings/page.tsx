@@ -287,7 +287,6 @@ export default function SettingsPage() {
         return;
       }
 
-      // Sign out and redirect to home
       const { getAuth, signOut } = await import("firebase/auth");
       await signOut(getAuth());
       router.replace("/");

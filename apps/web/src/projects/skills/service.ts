@@ -1,11 +1,8 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SKILLS SERVICE
 // The Builder-authorized operations over their own Skills, plus the reader
 // projection other contexts use. Evidence is always re-read from current
 // WorkEntries, so creating, editing, deleting or re-scoping an entry changes
 // the next result without a separate sync step; `refreshBuilderSkills` only
 // keeps the derived ledger current for aggregate readers.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import type { Firestore } from "firebase-admin/firestore";
 

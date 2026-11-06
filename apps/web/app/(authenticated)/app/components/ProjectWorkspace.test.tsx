@@ -154,7 +154,6 @@ describe("ProjectWorkspace authored Work surface", () => {
     expect(screen.queryByRole("button", { name: "Screenshot" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Request vouch" })).toBeNull();
     expect(screen.queryByText("What can wait")).toBeNull();
-    // The live vouch request replaces the old dead link for owners.
     expect(
       screen.getByRole("button", { name: "Ask for a vouch" }),
     ).toBeVisible();

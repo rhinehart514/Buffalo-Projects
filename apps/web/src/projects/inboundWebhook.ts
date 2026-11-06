@@ -4,7 +4,6 @@ import { createWorkEntryIdempotent } from "./workEntries";
 
 import { applyWriteTrust } from "@/lib/writeTrust";
 
-// ─── Normalize inbound payload → draft entry ─────────────────────────
 
 export interface InboundWorkItem {
   title?: unknown;

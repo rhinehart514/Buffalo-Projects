@@ -1,7 +1,4 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BUFFALO PROJECTS — PROJECT SERVICE
 // Firestore CRUD for builders/{uid}/projects/{projectId} subcollection
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import crypto from "node:crypto";
 
@@ -41,7 +38,6 @@ import {
 } from "@/projects/repository";
 import { adminDb as defaultDatabase } from "@/services/firebaseAdmin";
 
-// ── CRUD ─────────────────────────────────────────────────────────────
 
 const canonicalProjectCreateInputSchema = projectCreateInputSchema.extend({
   // The HTTP create route sanitizes custom evidence URLs, but Project
@@ -225,7 +221,6 @@ export function createProjectService(
     const shareToken = privacy === "link" ? generateShareToken() : undefined;
     const createdAt = new Date();
 
-    // Encrypt description if privacy is "encrypted"
     const description = input.description ?? "";
     const storedDescription =
       privacy === "encrypted" && description

@@ -22,13 +22,10 @@ import {
   type JevStats,
 } from "@/services/jev";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// DAILY DEMAND AGGREGATE
 // Distinct search signatures are classified once each by a Jev choice over the
 // fixed taxonomy (cached, so an unchanged signature keeps its answer). Code then
 // counts searches, visitors, and results per intent and per signature, and names
 // the signatures people keep asking for that the site cannot answer.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /** The latest report, read by the admin Demand tab. */
 export const DEMAND_REPORT_PATH = "searchDemandReports/latest";

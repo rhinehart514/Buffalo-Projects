@@ -1,9 +1,6 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SKILL VOCABULARY (Work view)
 // The Work context reads the same vocabulary Openings are tagged with, so a
 // Skill shown in work and a Skill requirement in a posting meet on one tag.
 // Credentials are carved out here: work can mention one, never show one.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { z } from "zod";
 

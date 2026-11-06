@@ -29,7 +29,6 @@ export function UsersTab({
 }: UsersTabProps) {
   return (
     <div className="flex flex-col gap-6 font-sans">
-      {/* Builders table */}
       <Card
         variant="default"
         padding="md"
