@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { eventDescription } from "./description";
 import { localDateTimeRange } from "./feedFormatting";
+import { plainText, publishedHttpsUrl } from "./feedRecords";
 import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
 import { occurrenceId } from "./identity";
@@ -18,6 +19,13 @@ import { todayIso as localDate } from "@/time/buffaloDate";
 // JSON-LD is untrusted page data: every field is optional, and a malformed
 // value reads as missing (catch) instead of hiding the rest of the event.
 const Text = z.string().trim().min(1).optional().catch(undefined);
+const Image = z.union([
+  z.string(),
+  z
+    .looseObject({ url: Text, contentUrl: Text })
+    .transform((image) => image.url ?? image.contentUrl),
+]);
+const Offer = z.looseObject({ url: Text });
 
 /** A PostalAddress or plain text, read as one line. */
 const Address = z
@@ -60,6 +68,14 @@ const EventNodeSchema = z.looseObject({
   "@id": Text,
   name: Text,
   description: Text,
+  image: z
+    .union([Image, z.array(Image)])
+    .optional()
+    .catch(undefined),
+  offers: z
+    .union([Offer, z.array(Offer)])
+    .optional()
+    .catch(undefined),
   url: Text,
   startDate: Text,
   endDate: Text,
@@ -149,16 +165,21 @@ function wallTime(value: string): string {
  * field, so nothing here needs a model or a quote check.
  */
 export function parseJsonLdEvents(
-  html: string,
+  html: string | readonly string[],
   feed: EventFeed,
   now: Date,
+  descriptions: ReadonlyMap<string, string> = new Map(),
 ): FeedParseResult {
   const today = localDate(now);
   const result = emptyFeedResult();
   const ids = new Set<string>();
+  const seen = new Set<string>();
 
-  for (const node of eventNodes(html)) {
-    const name = node.name;
+  const pages = [html].flat();
+  // Bound traversal per page: one page's metadata must never consume the
+  // traversal budget of later shows on a linked calendar.
+  for (const node of pages.flatMap(eventNodes)) {
+    const name = node.name ? plainText(node.name) : undefined;
     const label = name ?? "unnamed event";
     if (!name) {
       result.rejected.push(`${label}: no name`);
@@ -206,6 +227,12 @@ export function parseJsonLdEvents(
       continue;
     }
     const endText = node.endDate;
+    const sourceUrl = eventUrl(node, feed);
+    const key = `${sourceUrl}|${startText}|${name}`;
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
     const endFloating = Boolean(
       endText && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(endText),
     );
@@ -239,14 +266,25 @@ export function parseJsonLdEvents(
       host: feed.organization,
       venue: place,
       audience: feed.defaults.audience,
-      sourceUrl: eventUrl(node, feed),
+      sourceUrl,
       imagePath: null,
       imageAlt: null,
       imageSourceUrl: null,
+      sourceImageUrl: [node.image ?? []]
+        .flat()
+        .map(publishedHttpsUrl)
+        .find(Boolean),
+      ticketUrl: [node.offers ?? []]
+        .flat()
+        .map((offer) => publishedHttpsUrl(offer.url))
+        .find(Boolean),
       startDate,
       isRecurring: false,
       feedId: feed.id,
-      description: eventDescription(node.description, name),
+      description: eventDescription(
+        node.description ?? descriptions.get(sourceUrl),
+        name,
+      ),
     });
     if (parsed.success) {
       result.records.push(parsed.data);

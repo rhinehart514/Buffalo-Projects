@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { eventDescription } from "./description";
 import { localDateTimeRange } from "./feedFormatting";
+import { publishedHttpsUrl } from "./feedRecords";
 import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
 import { occurrenceId } from "./identity";
@@ -29,6 +30,7 @@ export const SquarespaceListingSchema = z.object({
   /** The street address from the calendar export link; the page hides it behind "(map)". */
   location: z.string().default(""),
   description: z.string(),
+  sourceImageUrl: z.string().optional(),
 });
 
 function text(node: Element | null): string {
@@ -59,6 +61,14 @@ export function readSquarespaceListings(html: string): unknown[] {
         ? (new URL(google).searchParams.get("location") ?? "").trim()
         : "",
       description: text(article.querySelector(".eventlist-description")),
+      sourceImageUrl:
+        article
+          .querySelector(".eventlist-column-thumbnail img")
+          ?.getAttribute("data-src") ??
+        article
+          .querySelector(".eventlist-column-thumbnail img")
+          ?.getAttribute("src") ??
+        undefined,
     };
   });
 }
@@ -99,7 +109,15 @@ export function parseSquarespaceEvents(
       );
       continue;
     }
-    const { title, path, dates, address, location, description } = listing.data;
+    const {
+      title,
+      path,
+      dates,
+      address,
+      location,
+      description,
+      sourceImageUrl,
+    } = listing.data;
     const [startText = "", endText = ""] = dates.split("/");
     const start = exportDate(startText);
     const end = exportDate(endText);
@@ -133,6 +151,7 @@ export function parseSquarespaceEvents(
       imagePath: null,
       imageAlt: null,
       imageSourceUrl: null,
+      sourceImageUrl: publishedHttpsUrl(sourceImageUrl),
       startDate,
       isRecurring: false,
       feedId: feed.id,

@@ -25,6 +25,8 @@ const SYSTEM_FIELDS = [
   "sourceCheckedAt",
   "admission",
   "description",
+  "sourceImageUrl",
+  "ticketUrl",
 ] as const;
 
 export const AdminEventRecordSchema = EventSourceRecordSchema.refine(

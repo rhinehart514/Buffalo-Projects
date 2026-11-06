@@ -104,6 +104,7 @@ export interface FeedEventFields {
   admission?: EventSourceRecord["admission"];
   /** The source's own description, raw (HTML allowed); absent or empty is null. */
   description?: string | null;
+  sourceImageUrl?: string | undefined;
   /** Title, categories, and summary: what the relevance check reads. */
   listing: string;
   /** Distinguishes two same-named events on one day (a matinee and an evening). */
@@ -139,6 +140,7 @@ export function pushFeedEvent(
     imagePath: null,
     imageAlt: null,
     imageSourceUrl: null,
+    sourceImageUrl: fields.sourceImageUrl,
     startDate,
     isRecurring: false,
     feedId: feed.id,
@@ -151,6 +153,23 @@ export function pushFeedEvent(
     result.listingText.set(id, fields.listing);
   } else {
     result.rejected.push(`${fields.name}: ${parsed.error.issues[0]?.message}`);
+  }
+}
+
+/** Optional published media/offer links must be HTTPS; never fetch them here. */
+export function publishedHttpsUrl(
+  value: string | undefined,
+): string | undefined {
+  if (!value) {
+    return undefined;
+  }
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password
+      ? url.toString()
+      : undefined;
+  } catch {
+    return undefined;
   }
 }
 
