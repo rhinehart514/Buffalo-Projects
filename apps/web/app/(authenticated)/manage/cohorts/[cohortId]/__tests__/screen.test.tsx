@@ -19,7 +19,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("@/lib/getIdToken", () => ({
+vi.mock("@/lib/http/getIdToken", () => ({
   getIdToken: vi.fn(async () => "cohort-token"),
 }));
 

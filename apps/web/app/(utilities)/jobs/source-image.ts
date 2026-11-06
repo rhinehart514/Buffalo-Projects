@@ -2,6 +2,7 @@ import {
   JOB_SOURCE_IMAGES,
   type JobSourceImageManifestEntry,
 } from "@/data/job-source-images";
+import { jobImageOrganizationKey } from "@/jobs/sourceImages";
 
 export interface JobsSourceImage {
   localPath: string;
@@ -12,26 +13,12 @@ export interface JobsSourceImage {
   uncertainty: string;
 }
 
-function organizationKey(value: string): string {
-  return value
-    .normalize("NFKD")
-    .toLowerCase()
-    .replaceAll("&", " and ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .replace(
-      /\b(?:corporation|corp|incorporated|inc|company|co|llc|ltd)\b$/i,
-      "",
-    )
-    .trim();
-}
-
 const IMAGE_BY_SOURCE_ID = new Map<string, JobSourceImageManifestEntry>(
   JOB_SOURCE_IMAGES.map((entry) => [entry.sourceId, entry]),
 );
 const IMAGE_BY_ORGANIZATION = new Map<string, JobSourceImageManifestEntry>();
 for (const entry of JOB_SOURCE_IMAGES) {
-  const key = organizationKey(entry.organization);
+  const key = jobImageOrganizationKey(entry.organization);
   if (key && !IMAGE_BY_ORGANIZATION.has(key)) {
     IMAGE_BY_ORGANIZATION.set(key, entry);
   }
@@ -71,7 +58,7 @@ export function sourceImageFor(
     return toSourceImage(sourceMatch, employer);
   }
 
-  const employerKey = organizationKey(employer);
+  const employerKey = jobImageOrganizationKey(employer);
   if (!employerKey) {
     return null;
   }

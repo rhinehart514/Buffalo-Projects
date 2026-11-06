@@ -6,12 +6,13 @@ import { loadSpaceRecordConnections } from "../spaceConnections";
 import { SpacePublicView } from "../SpacePublicView";
 
 import { resolvePublicSpaceProjection } from "@/composition/publicSpaces";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const runtime = "nodejs";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 
 interface Params {
   params: Promise<{ slug: string }>;
@@ -32,17 +33,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const space = await loadSpace(slug);
   if (!space) {
-    return {
+    return publicPageMetadata({
       title: "Space not found",
       robots: { index: false, follow: false },
-    };
+    });
   }
   const title = `${space.displayName} | Buffalo Projects`;
-  return {
+  return publicPageMetadata({
     title: { absolute: title },
     description: spaceDescription(space),
     alternates: { canonical: `${SITE_URL}/spaces/${space.slug}` },
-  };
+  });
 }
 
 /** Public route for operator-approved active Spaces. */

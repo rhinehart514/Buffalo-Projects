@@ -58,6 +58,15 @@ describe("credential-free Firebase Admin imports", () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
+  it("does not mutate emulator routing on import and snapshots its configuration", async () => {
+    vi.stubEnv("FIRESTORE_EMULATOR_HOST", "fixture:8180");
+    const { isFirebaseAdminConfigured } = await import("../firebaseAdmin");
+    expect(process.env["FIRESTORE_EMULATOR_HOST"]).toBe("fixture:8180");
+    expect(isFirebaseAdminConfigured()).toBe(false);
+    vi.stubEnv("FIREBASE_SERVICE_ACCOUNT_BASE64", "later-configuration");
+    expect(isFirebaseAdminConfigured()).toBe(false);
+  });
+
   it("does not initialize Admin while importing an authenticated route", async () => {
     const { GET } = await import("../../../app/api/builder/me/vouches/route");
     const response = await GET(request());

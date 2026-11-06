@@ -1,10 +1,5 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SKILL MATCHES
-// Reads a Builder's Shown skills against the Skill requirements of published
-// Openings. A match exists only when both quotes exist: the posting's quote
-// for the requirement and the Builder's own WorkEntry line. Credentials are
-// never matched from work; a posting that requires one says so plainly.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Match only when both source quotes exist: the posting's skill requirement
+// and the Builder's own WorkEntry line. Work never proves a credential.
 
 import type {
   ReachableSkill,
@@ -18,7 +13,7 @@ import {
   formatJobValue,
   jobPath,
   publicLocationName,
-} from "./publicIndex";
+} from "./publicPresentation";
 import type { PublishedJob } from "./publishedSnapshot";
 import type { JobSkill } from "./schema";
 
@@ -149,7 +144,6 @@ export function matchShownSkills(
   return scored.slice(0, limit).map(({ match }) => match);
 }
 
-// ── One step away ───────────────────────────────────────────────────────
 
 const MIN_ALONGSIDE = 3;
 

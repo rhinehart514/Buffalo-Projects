@@ -7,6 +7,9 @@ import {
   type InboxMessage,
 } from "./contracts";
 
+import { writeAdminEventRecord } from "@/events/adminPublication";
+import type { EventSourceRecord } from "@/events/schema";
+
 /**
  * Server-only Firestore persistence for Buffalo Inbox. Messages hold their
  * drafted candidates, so one transaction decides a candidate and the
@@ -46,6 +49,14 @@ export interface InboxStore {
     id: string,
     change: (message: InboxMessage) => InboxMessage,
   ): Promise<InboxMessage>;
+  approve(input: {
+    messageId: string;
+    candidateId: string;
+    record: EventSourceRecord;
+    reviewerId: string;
+    reason: string;
+    now: Date;
+  }): Promise<InboxMessage>;
   isOptedOut(routeKey: string): Promise<boolean>;
   optOut(input: {
     routeKey: string;
@@ -151,6 +162,37 @@ export function createInboxStore(db: Firestore): InboxStore {
         return next;
       });
     },
+    async approve(input) {
+      const ref = messages().doc(input.messageId);
+      return db.runTransaction(async (transaction) => {
+        const snapshot = await transaction.get(ref);
+        if (!snapshot.exists) {
+          throw new InboxStoreError("not_found", "Message not found.");
+        }
+        const next = InboxMessageSchema.parse(
+          decideCandidate(
+            InboxMessageSchema.parse(snapshot.data()),
+            input.candidateId,
+            {
+              status: "approved",
+              record: input.record,
+              reviewedBy: input.reviewerId,
+              reviewedAt: input.now.toISOString(),
+              reviewReason: input.reason,
+            },
+          ),
+        );
+        writeAdminEventRecord(
+          transaction,
+          db,
+          input.record,
+          input.reviewerId,
+          input.now,
+        );
+        transaction.set(ref, next);
+        return next;
+      });
+    },
     async isOptedOut(routeKey) {
       return (await optOuts().doc(optOutId(routeKey)).get()).exists;
     },
@@ -175,12 +217,26 @@ export function createInboxStore(db: Firestore): InboxStore {
       ].filter(
         (message) => message.content !== null && message.contentExpiresAt <= at,
       );
+      let purged = 0;
       for (const message of all) {
-        await messages()
-          .doc(message.id)
-          .set({ ...message, content: null, updatedAt: at });
+        const ref = messages().doc(message.id);
+        const changed = await db.runTransaction(async (transaction) => {
+          const snapshot = await transaction.get(ref);
+          if (!snapshot.exists) {
+            return false;
+          }
+          const current = InboxMessageSchema.parse(snapshot.data());
+          if (current.content === null || current.contentExpiresAt > at) {
+            return false;
+          }
+          transaction.update(ref, { content: null, updatedAt: at });
+          return true;
+        });
+        if (changed) {
+          purged++;
+        }
       }
-      return all.length;
+      return purged;
     },
   };
 }

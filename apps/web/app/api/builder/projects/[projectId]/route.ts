@@ -1,17 +1,17 @@
 import { projectSchema, projectUpdateInputSchema } from "@buffalo/schema";
-import { NextResponse } from "next/server";
 
-import { verifyApiKey } from "@/lib/apiKeyAuth";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { readJsonBody } from "@/lib/http/body";
+import { jsonResponse } from "@/lib/http/response";
 import { ProjectLifecycleConflictError } from "@/projects/errors";
 import {
   getProject,
   resolveEditableProject,
   resolveReadableProject,
-  updateProject,
-  deleteProject,
-} from "@/services/projectService";
+} from "@/projects/repository";
+import { updateProject, deleteProject } from "@/projects/service";
 import { logger } from "@/utils/logger";
 import { createSlug } from "@/utils/slugGenerator";
 
@@ -20,11 +20,11 @@ interface RouteContext {
 }
 
 export async function GET(request: Request, context: RouteContext) {
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -34,17 +34,14 @@ export async function GET(request: Request, context: RouteContext) {
     // are never browser-readable by collaborators.
     const resolved = await resolveReadableProject(projectId, decoded.uid);
     if (!resolved) {
-      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+      return jsonResponse({ error: "Project not found" }, { status: 404 });
     }
-    return NextResponse.json({
+    return jsonResponse({
       project: projectSchema.parse(resolved.project),
     });
   } catch (err) {
     logger.error("Error fetching project:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch project" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to fetch project" }, { status: 500 });
   }
 }
 
@@ -73,11 +70,11 @@ const ALLOWED_FIELDS = [
 
 export async function PUT(request: Request, context: RouteContext) {
   // Owner-scoped update: session (web) or API key (CLI/MCP enrichment).
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -88,15 +85,15 @@ export async function PUT(request: Request, context: RouteContext) {
     // co-owner cannot change owners or `builderId` through this route.
     const resolved = await resolveEditableProject(projectId, decoded.uid);
     if (!resolved) {
-      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+      return jsonResponse({ error: "Project not found" }, { status: 404 });
     }
     const existing = resolved.project;
 
     const parsedBody = projectUpdateInputSchema.safeParse(
-      await request.json().catch(() => undefined),
+      await readJsonBody(request).catch(() => undefined),
     );
     if (!parsedBody.success) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: "Invalid project update",
           issues: parsedBody.error.issues.map((issue) => ({
@@ -115,13 +112,13 @@ export async function PUT(request: Request, context: RouteContext) {
         const val = body[field];
         if (field === "title" && typeof val === "string") {
           if (!val.trim()) {
-            return NextResponse.json(
+            return jsonResponse(
               { error: "title cannot be empty" },
               { status: 400 },
             );
           }
           if (val.length > 500) {
-            return NextResponse.json(
+            return jsonResponse(
               { error: "title must be under 500 characters" },
               { status: 400 },
             );
@@ -129,7 +126,7 @@ export async function PUT(request: Request, context: RouteContext) {
           updates[field] = val.trim();
         } else if (field === "description" && typeof val === "string") {
           if (val.length > 2000) {
-            return NextResponse.json(
+            return jsonResponse(
               { error: "description must be under 2000 characters" },
               { status: 400 },
             );
@@ -138,7 +135,7 @@ export async function PUT(request: Request, context: RouteContext) {
         } else if (field === "privacy") {
           const valid = ["private", "link", "public", "encrypted"];
           if (typeof val !== "string" || !valid.includes(val)) {
-            return NextResponse.json(
+            return jsonResponse(
               { error: "privacy must be private, link, public, or encrypted" },
               { status: 400 },
             );
@@ -146,7 +143,7 @@ export async function PUT(request: Request, context: RouteContext) {
           updates[field] = val;
         } else if (field === "order") {
           if (typeof val !== "number" || val < 0) {
-            return NextResponse.json(
+            return jsonResponse(
               { error: "order must be a non-negative number" },
               { status: 400 },
             );
@@ -155,7 +152,7 @@ export async function PUT(request: Request, context: RouteContext) {
         } else if (field === "curation") {
           const valid = ["featured", "foreground", "quiet"];
           if (typeof val !== "string" || !valid.includes(val)) {
-            return NextResponse.json(
+            return jsonResponse(
               { error: "curation must be featured, foreground, or quiet" },
               { status: 400 },
             );
@@ -163,7 +160,7 @@ export async function PUT(request: Request, context: RouteContext) {
           updates[field] = val;
         } else if (field === "evidenceBindings") {
           if (typeof val !== "object" || val === null || Array.isArray(val)) {
-            return NextResponse.json(
+            return jsonResponse(
               { error: "evidenceBindings must be an object" },
               { status: 400 },
             );
@@ -181,7 +178,7 @@ export async function PUT(request: Request, context: RouteContext) {
           updates[field] = val;
         } else if (field === "primarySkills" || field === "proofStatements") {
           if (!Array.isArray(val)) {
-            return NextResponse.json(
+            return jsonResponse(
               { error: `${field} must be an array` },
               { status: 400 },
             );
@@ -193,7 +190,7 @@ export async function PUT(request: Request, context: RouteContext) {
             .slice(0, 12);
         } else if (field === "skillEvidence") {
           if (!Array.isArray(val)) {
-            return NextResponse.json(
+            return jsonResponse(
               { error: "skillEvidence must be an array" },
               { status: 400 },
             );
@@ -227,7 +224,7 @@ export async function PUT(request: Request, context: RouteContext) {
     }
 
     if (Object.keys(updates).length === 0) {
-      return NextResponse.json({ project: projectSchema.parse(existing) });
+      return jsonResponse({ project: projectSchema.parse(existing) });
     }
 
     await updateProject(
@@ -237,7 +234,7 @@ export async function PUT(request: Request, context: RouteContext) {
       updates,
     );
     const updated = await getProject(resolved.storageOwnerId, projectId);
-    return NextResponse.json({
+    return jsonResponse({
       project: projectSchema.parse(updated),
       // Link credentials are disclosed only in the authenticated response that
       // explicitly requests link mode. Ordinary owner reads/lists and all
@@ -248,13 +245,10 @@ export async function PUT(request: Request, context: RouteContext) {
     });
   } catch (err) {
     if (err instanceof ProjectLifecycleConflictError) {
-      return NextResponse.json({ error: err.message }, { status: 409 });
+      return jsonResponse({ error: err.message }, { status: 409 });
     }
     logger.error("Error updating project:", err);
-    return NextResponse.json(
-      { error: "Failed to update project" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to update project" }, { status: 500 });
   }
 }
 
@@ -264,7 +258,7 @@ export { PUT as PATCH };
 export async function DELETE(request: Request, context: RouteContext) {
   const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -274,10 +268,10 @@ export async function DELETE(request: Request, context: RouteContext) {
     // cannot destroy the project for everyone.
     const resolved = await resolveEditableProject(projectId, decoded.uid);
     if (!resolved) {
-      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+      return jsonResponse({ error: "Project not found" }, { status: 404 });
     }
     if (!resolved.isStorageOwner) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error:
             "Only the project owner can delete a shared project. Remove yourself as a co-owner instead.",
@@ -287,15 +281,12 @@ export async function DELETE(request: Request, context: RouteContext) {
     }
 
     await deleteProject(resolved.storageOwnerId, projectId, decoded.uid);
-    return NextResponse.json({ success: true });
+    return jsonResponse({ success: true });
   } catch (err) {
     if (err instanceof ProjectLifecycleConflictError) {
-      return NextResponse.json({ error: err.message }, { status: 409 });
+      return jsonResponse({ error: err.message }, { status: 409 });
     }
     logger.error("Error deleting project:", err);
-    return NextResponse.json(
-      { error: "Failed to delete project" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to delete project" }, { status: 500 });
   }
 }

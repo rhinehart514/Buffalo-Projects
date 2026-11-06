@@ -13,71 +13,11 @@ import {
   jobSeniority,
   jobWorkMode,
 } from "@/jobs/facts";
-import {
-  collectionSlug,
-  formatJobValue,
-  isIndexableJob,
-  jobPath,
-  publicCityName,
-  publicLocationName,
-} from "@/jobs/publicIndex";
+import { collectionSlug, formatJobValue, isIndexableJob, jobPath, publicCityName, publicLocationName } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { employerStatedPay } from "@/jobs/trust";
 
-interface JobOpeningViewFields {
-  readonly title: string;
-  readonly description: string | null;
-  readonly employer: string;
-  readonly location: string;
-  readonly city: string | null;
-  readonly region: string | null;
-  readonly country: string | null;
-  readonly compensation: string;
-  readonly employmentType: string;
-  readonly workMode: string;
-  readonly education: string;
-  readonly seniority: string;
-  readonly sector: string;
-  readonly postedAt: string | null;
-  readonly deadline: string | null;
-  readonly checkedAt: string;
-  readonly sourceId: string;
-  readonly sourceLabel: string;
-  readonly sourceUrl: string;
-  readonly continuationUrl: string | null;
-  readonly detailPath: string;
-  readonly employerPath: string;
-  readonly sectorPath: string;
-  readonly locationPath: string | null;
-  readonly indexable: boolean;
-}
-
 const nullableString = z.string().nullable();
-const jobOpeningProjectionDataSchema = z.object({
-  title: z.string().catch("Untitled opening"),
-  employer: z.string().catch("Unknown employer"),
-  location: z.string().catch("Location unavailable"),
-  description: nullableString.catch(null),
-  city: nullableString.catch(null),
-  region: nullableString.catch(null),
-  country: nullableString.catch(null),
-  compensation: z.string().catch("Not listed"),
-  employmentType: z.string().catch("Unknown"),
-  workMode: z.string().catch("Not listed"),
-  education: z.string().catch("Not listed"),
-  seniority: z.string().catch("Not listed"),
-  sector: z.string().catch("Unknown"),
-  postedAt: nullableString.catch(null),
-  deadline: nullableString.catch(null),
-  checkedAt: z.string().optional(),
-  sourceId: z.string().optional(),
-  detailPath: z.string().catch("/jobs"),
-  employerPath: z.string().catch("/jobs"),
-  sectorPath: z.string().catch("/jobs"),
-  locationPath: nullableString.catch(null),
-  indexable: z.boolean().catch(false),
-});
-
 const jobOpeningViewFieldsSchema = z.object({
   title: z.string(),
   description: nullableString,
@@ -104,7 +44,47 @@ const jobOpeningViewFieldsSchema = z.object({
   sectorPath: z.string(),
   locationPath: nullableString,
   indexable: z.boolean(),
-}) satisfies z.ZodType<JobOpeningViewFields>;
+});
+type JobOpeningViewFields = Readonly<
+  z.infer<typeof jobOpeningViewFieldsSchema>
+>;
+
+const jobOpeningProjectionDataSchema = jobOpeningViewFieldsSchema
+  .omit({
+    sourceLabel: true,
+    sourceUrl: true,
+    continuationUrl: true,
+  })
+  .extend({
+    title: jobOpeningViewFieldsSchema.shape.title.catch("Untitled opening"),
+    employer:
+      jobOpeningViewFieldsSchema.shape.employer.catch("Unknown employer"),
+    location: jobOpeningViewFieldsSchema.shape.location.catch(
+      "Location unavailable",
+    ),
+    description: jobOpeningViewFieldsSchema.shape.description.catch(null),
+    city: jobOpeningViewFieldsSchema.shape.city.catch(null),
+    region: jobOpeningViewFieldsSchema.shape.region.catch(null),
+    country: jobOpeningViewFieldsSchema.shape.country.catch(null),
+    compensation:
+      jobOpeningViewFieldsSchema.shape.compensation.catch("Not listed"),
+    employmentType:
+      jobOpeningViewFieldsSchema.shape.employmentType.catch("Unknown"),
+    workMode: jobOpeningViewFieldsSchema.shape.workMode.catch("Not listed"),
+    education: jobOpeningViewFieldsSchema.shape.education.catch("Not listed"),
+    seniority: jobOpeningViewFieldsSchema.shape.seniority.catch("Not listed"),
+    sector: jobOpeningViewFieldsSchema.shape.sector.catch("Unknown"),
+    postedAt: jobOpeningViewFieldsSchema.shape.postedAt.catch(null),
+    deadline: jobOpeningViewFieldsSchema.shape.deadline.catch(null),
+    checkedAt: jobOpeningViewFieldsSchema.shape.checkedAt.optional(),
+    sourceId: jobOpeningViewFieldsSchema.shape.sourceId.optional(),
+    detailPath: jobOpeningViewFieldsSchema.shape.detailPath.catch("/jobs"),
+    employerPath: jobOpeningViewFieldsSchema.shape.employerPath.catch("/jobs"),
+    sectorPath: jobOpeningViewFieldsSchema.shape.sectorPath.catch("/jobs"),
+    locationPath: jobOpeningViewFieldsSchema.shape.locationPath.catch(null),
+    indexable: jobOpeningViewFieldsSchema.shape.indexable.catch(false),
+  });
+
 type JobOpeningViewInput = Parameters<
   typeof jobOpeningViewFieldsSchema.safeParse
 >[0];

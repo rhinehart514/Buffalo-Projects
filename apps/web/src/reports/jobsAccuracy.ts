@@ -321,13 +321,11 @@ export function buildAccuracyReport(
   });
 }
 
-// ━━━ Text outputs ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 function percent(rate: number | null): string {
   return rate === null ? "n/a" : `${Math.round(rate * 100)}%`;
 }
 
-/** The week in Markdown, for the terminal. */
 export function accuracySummaryMarkdown(report: JobsAccuracyReport): string {
   const { counts } = report;
   const lines = [
@@ -423,7 +421,6 @@ export function sourceIssueBodies(
   });
 }
 
-// ━━━ History ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
  * One source's part of a week's sample. The manual baseline recorded totals

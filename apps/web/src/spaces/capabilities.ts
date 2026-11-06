@@ -2,6 +2,9 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
+import type { Transaction } from "firebase-admin/firestore";
+
+
 import {
   type SpaceAuthor,
   type SpaceCreateContext,
@@ -104,6 +107,7 @@ export interface CohortSpaceUseOptions extends SpaceCapabilityOptions {
   readonly authorizeCohortRequester: (
     cohortId: string,
     subjectId: string,
+    transaction?: Transaction,
   ) => Promise<boolean>;
   readonly invited?: boolean;
 }
@@ -362,7 +366,20 @@ export async function requestSpaceUseFromCohort(
     );
   }
   try {
-    return await repository.createRequest(request);
+    return await repository.createRequest(request, async (transaction) => {
+      if (
+        !(await options.authorizeCohortRequester(
+          command.cohortId,
+          context.subjectId,
+          transaction,
+        ))
+      ) {
+        throw new SpaceCapabilityError(
+          "unauthorized",
+          "The subject cannot request Space use for this Cohort",
+        );
+      }
+    });
   } catch (error) {
     return mapRepositoryError(error);
   }
@@ -431,6 +448,20 @@ export async function withdrawSpaceUseRequestForCohort(
           }),
           updatedAt: context.now ?? new Date().toISOString(),
         };
+      },
+      async (transaction) => {
+        if (
+          !(await options.authorizeCohortRequester(
+            cohortId,
+            context.subjectId,
+            transaction,
+          ))
+        ) {
+          throw new SpaceCapabilityError(
+            "unauthorized",
+            "The subject cannot withdraw Space requests for this Cohort",
+          );
+        }
       },
     );
   } catch (error) {

@@ -1,18 +1,14 @@
 import { after } from "next/server";
 
-import { type DemandSurface, type SearchDemandSignal } from "./contracts";
+import { type SearchDemandSignal } from "./contracts";
 import {
-  countRecords,
   demandSignal,
   mayRecordDemand,
-  publicVocabulary,
   SEARCH_DEMAND_COLLECTION,
 } from "./signal";
 
 import { isLikelyBot } from "@/lib/botTraffic";
-import { ipIdentifier } from "@/lib/rateLimit";
-import type { PublicSearchResponse } from "@/map/searchContract";
-import type { PublicMapItem } from "@/map/types";
+import { ipIdentifier } from "@/lib/http/rateLimit";
 import { adminDb, isFirebaseAdminConfigured } from "@/services/firebaseAdmin";
 
 interface RecorderDependencies {
@@ -22,12 +18,16 @@ interface RecorderDependencies {
   warn: (message: string) => void;
 }
 
-export interface SearchDemandInput {
-  response: PublicSearchResponse;
-  items: readonly PublicMapItem[];
-  /** An explicit Ask, or the board's type-to-filter box. */
-  surface: DemandSurface;
-}
+export type SearchDemandInput = Pick<
+  Parameters<typeof demandSignal>[0],
+  | "query"
+  | "filters"
+  | "mode"
+  | "layers"
+  | "resultCount"
+  | "vocabulary"
+  | "surface"
+>;
 
 export type RecordSearchDemand = (
   request: Request,
@@ -45,9 +45,8 @@ export function createDemandRecorder({
   warn,
 }: RecorderDependencies): RecordSearchDemand {
   return function recordSearchDemand(request, search) {
-    const { response } = search;
     if (
-      !response.query ||
+      !search.query ||
       !mayRecordDemand(request.headers) ||
       isLikelyBot(request.headers.get("user-agent")) ||
       !configured()
@@ -56,15 +55,15 @@ export function createDemandRecorder({
     }
     try {
       const signal = demandSignal({
-        filters: response.filters,
-        mode: response.mode,
-        layers: response.layers,
-        resultCount: countRecords(response.results),
-        vocabulary: publicVocabulary(search.items),
+        filters: search.filters,
+        mode: search.mode,
+        layers: search.layers,
+        resultCount: search.resultCount,
+        vocabulary: search.vocabulary,
         connection: `${ipIdentifier(request)}|${request.headers.get("user-agent") ?? ""}`,
         day: new Date().toISOString().slice(0, 10),
         surface: search.surface,
-        query: response.query,
+        query: search.query,
       });
       schedule(async () => {
         try {

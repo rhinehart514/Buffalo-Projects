@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SpaceManagementDetail } from "./screen";
 
 const mocks = vi.hoisted(() => ({ getIdToken: vi.fn() }));
-vi.mock("@/lib/getIdToken", () => ({ getIdToken: mocks.getIdToken }));
+vi.mock("@/lib/http/getIdToken", () => ({ getIdToken: mocks.getIdToken }));
 vi.mock("next/link", () => ({
   default: ({
     href,

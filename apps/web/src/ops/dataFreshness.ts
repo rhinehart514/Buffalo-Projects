@@ -4,9 +4,7 @@
  * emails the maintainers once they are older than the limit. An alert is sent
  * at most once per quiet period, so repeated calls can't flood an inbox.
  */
-import { adminEmails } from "./refreshRunner";
-
-import { configuredMailer } from "@/services/mailer";
+import { sendOperationalAlert, sendAfterQuietPeriod } from "./alerts";
 
 export const STALE_AFTER_HOURS = 36;
 export const ALERT_QUIET_HOURS = 20;
@@ -54,14 +52,12 @@ export async function checkDataFreshness(
     return { snapshots, stale: false, alert: "not-needed" };
   }
 
-  const last = await deps.lastAlertAt();
-  if (last && deps.now.getTime() - last.getTime() < ALERT_QUIET_HOURS * HOUR) {
-    return { snapshots, stale: true, alert: "already-sent" };
-  }
-  // Record first: a failed send is retried tomorrow rather than in a loop.
-  await deps.recordAlert(deps.now);
-  await deps.sendAlert(stale);
-  return { snapshots, stale: true, alert: "sent" };
+  const alert = await sendAfterQuietPeriod({
+    ...deps,
+    quietHours: ALERT_QUIET_HOURS,
+    send: () => deps.sendAlert(stale),
+  });
+  return { snapshots, stale: true, alert };
 }
 
 /**
@@ -73,24 +69,24 @@ export async function sendFreshnessAlert(
   stale: SnapshotAge[],
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<void> {
-  const to = adminEmails(env["ADMIN_EMAILS"]);
-  if (to.length === 0) {
+  const result = await sendOperationalAlert(
+    {
+      subject: "Buffalo Projects data is stale",
+      text: freshnessAlertText(stale),
+    },
+    env,
+  );
+  if (result === "no-recipients") {
     console.error(
       "Data freshness: stale snapshots and no ADMIN_EMAILS to alert",
     );
     return;
   }
-  const mailer = await configuredMailer(env);
-  if (!mailer) {
+  if (result === "no-provider") {
     throw new Error(
       "Data freshness: no mail provider (RESEND_API_KEY or SMTP_USER/SMTP_PASS) to alert",
     );
   }
-  await mailer.send({
-    to,
-    subject: "Buffalo Projects data is stale",
-    text: freshnessAlertText(stale),
-  });
 }
 
 export function freshnessAlertText(stale: SnapshotAge[]): string {

@@ -1,5 +1,7 @@
 import type { z } from "zod";
 
+import { readTextWithinLimit } from "@/lib/http/body";
+import { jsonResponse } from "@/lib/http/response";
 import {
   feedbackSubmissionSchema,
   normalizeLink,
@@ -34,7 +36,7 @@ export interface ShippedDependencies {
 }
 
 function json(body: Body, status = 200, cache = "no-store") {
-  return Response.json(body, { status, headers: { "Cache-Control": cache } });
+  return jsonResponse(body, { status, headers: { "Cache-Control": cache } });
 }
 
 /**
@@ -66,8 +68,8 @@ async function readJson(
   if (!origin || !deps.allowedOrigins.has(origin)) {
     return { refused: json({ error: "Forbidden" }, 403) };
   }
-  const raw = await request.text();
-  if (raw.length > 4000) {
+  const raw = await readTextWithinLimit(request, 4000);
+  if (raw === null) {
     return { refused: json({ error: "That's too long." }, 413) };
   }
   return { raw };

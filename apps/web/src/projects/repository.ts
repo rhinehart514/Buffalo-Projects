@@ -4,10 +4,10 @@ import {
   type Transaction,
 } from "firebase-admin/firestore";
 
+import type { Project } from "@/domain/projectContract";
 import { decryptField } from "@/lib/tokenEncryption";
 import { hydrateProject, PersistedRecordError } from "@/projects/persistence";
 import { adminDb } from "@/services/firebaseAdmin";
-import type { Project } from "@/types/domain";
 
 /** The inherited Firestore location for Projects owned by one builder. */
 export function projectCollection(
@@ -103,6 +103,26 @@ export interface ReadableProjectResolution extends EditableProjectResolution {
   access: "owner" | "co_owner" | "collaborator";
 }
 
+async function relatedProjectSnapshot(
+  actorId: string,
+  projectId: string,
+  field: "coOwnerIds" | "collaboratorIds",
+  database: Firestore,
+  transaction?: Transaction,
+  allowSlug = false,
+): Promise<{ snapshot: DocumentSnapshot; storageOwnerId: string } | null> {
+  const query = database
+    .collectionGroup("projects")
+    .where(field, "array-contains", actorId);
+  const result = transaction ? await transaction.get(query) : await query.get();
+  const snapshot = result.docs.find(
+    (doc) =>
+      doc.id === projectId || (allowSlug && doc.data()?.["slug"] === projectId),
+  );
+  const storageOwnerId = snapshot?.ref.parent.parent?.id;
+  return snapshot && storageOwnerId ? { snapshot, storageOwnerId } : null;
+}
+
 /** Resolve equal-owner editing without changing the inherited route contract. */
 export async function resolveEditableProject(
   projectId: string,
@@ -113,16 +133,17 @@ export async function resolveEditableProject(
     return { project: own, storageOwnerId: editorUid, isStorageOwner: true };
   }
 
-  const coOwned = await adminDb
-    .collectionGroup("projects")
-    .where("coOwnerIds", "array-contains", editorUid)
-    .get();
-  const match = coOwned.docs.find((doc) => doc.id === projectId);
-  const storageOwnerId = match?.ref.parent.parent?.id;
-  if (!match || !storageOwnerId) {
+  const match = await relatedProjectSnapshot(
+    editorUid,
+    projectId,
+    "coOwnerIds",
+    adminDb,
+  );
+  if (!match) {
     return null;
   }
-  const project = safeProjectFromSnapshot(match, storageOwnerId);
+  const { snapshot, storageOwnerId } = match;
+  const project = safeProjectFromSnapshot(snapshot, storageOwnerId);
   if (!project) {
     return null;
   }
@@ -152,16 +173,17 @@ export async function resolveReadableProject(
     };
   }
 
-  const collaborated = await adminDb
-    .collectionGroup("projects")
-    .where("collaboratorIds", "array-contains", viewerUid)
-    .get();
-  const match = collaborated.docs.find((doc) => doc.id === projectId);
-  const storageOwnerId = match?.ref.parent.parent?.id;
-  if (!match || !storageOwnerId) {
+  const match = await relatedProjectSnapshot(
+    viewerUid,
+    projectId,
+    "collaboratorIds",
+    adminDb,
+  );
+  if (!match) {
     return null;
   }
-  const project = safeProjectFromSnapshot(match, storageOwnerId);
+  const { snapshot, storageOwnerId } = match;
+  const project = safeProjectFromSnapshot(snapshot, storageOwnerId);
   if (!project) {
     return null;
   }
@@ -208,20 +230,14 @@ export async function resolveProjectReference(
     return { snapshot, storageOwnerId: builderId };
   }
 
-  const query = database
-    .collectionGroup("projects")
-    .where("coOwnerIds", "array-contains", builderId);
-  const coOwned = transaction
-    ? await transaction.get(query)
-    : await query.get();
-  const match = coOwned.docs.find(
-    (doc) => doc.id === projectId || doc.data()?.["slug"] === projectId,
+  return relatedProjectSnapshot(
+    builderId,
+    projectId,
+    "coOwnerIds",
+    database,
+    transaction,
+    true,
   );
-  if (!match) {
-    return null;
-  }
-  const storageOwnerId = match.ref.parent.parent?.id;
-  return storageOwnerId ? { snapshot: match, storageOwnerId } : null;
 }
 
 /**
@@ -282,4 +298,20 @@ export function isProjectVisibleOnBuilderPage(
     return false;
   }
   return (project.ownerPageVisible ?? []).includes(builderId);
+}
+
+export async function getCollaboratingProjects(
+  builderId: string,
+  database: Firestore = adminDb,
+): Promise<Project[]> {
+  const snapshot = await database
+    .collectionGroup("projects")
+    .where("collaboratorIds", "array-contains", builderId)
+    .limit(100)
+    .get();
+  return snapshot.docs.flatMap((document) => {
+    const ownerId = document.ref.parent.parent?.id;
+    const project = ownerId ? safeProjectFromSnapshot(document, ownerId) : null;
+    return project ? [project] : [];
+  });
 }

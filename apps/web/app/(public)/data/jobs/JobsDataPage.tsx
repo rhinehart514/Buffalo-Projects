@@ -1,11 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { DATA_LICENSE } from "./publicPage";
 import { SourceQualityTable } from "./SourceQualityTable";
 
 import { formatPay } from "@/jobs/listingTrust";
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { Sector } from "@/jobs/schema";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import type { JobsAccuracyWeek } from "@/reports/jobsAccuracy";
 import {
   DATA_JOBS_PATH,
@@ -20,13 +22,7 @@ import type { PublishedReport } from "@/reports/published";
 import type { SourceScorecard } from "@/reports/sourceScorecard";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
-const SITE_URL = "https://buffaloprojects.com";
-
-export const DATA_LICENSE = {
-  name: "Creative Commons Attribution 4.0",
-  short: "CC BY 4.0",
-  url: "https://creativecommons.org/licenses/by/4.0/",
-} as const;
+const SITE_URL = PUBLIC_SITE_URL;
 
 const SECTOR_LABELS: Record<Sector, string> = {
   education: "Education",

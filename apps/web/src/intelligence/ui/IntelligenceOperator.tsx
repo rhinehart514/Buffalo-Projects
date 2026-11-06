@@ -3,37 +3,14 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { coverageSchema } from "../contracts";
+import { operatorHealthSchema as healthSchema } from "../operatorContracts";
 
 import { ConfirmButton } from "./ConfirmButton";
 import "./intelligence.css";
 
-import { buildingRequest } from "@/building/ui/client";
 import { Button } from "@/components/ui/Button";
+import { authenticatedJsonRequest } from "@/lib/http/authenticatedJsonRequest";
 
-const healthSchema = z.object({
-  health: z.object({
-    sources: z.array(
-      z.object({
-        sourceId: z.string(),
-        projectedAt: z.string(),
-        status: z.string(),
-        revision: z.number(),
-        count: z.number(),
-      }),
-    ),
-    truncated: z.boolean(),
-  }),
-  coverage: z.array(coverageSchema),
-  policyVersion: z.string(),
-  questionVersion: z.string(),
-  configuredModel: z.string(),
-  modelConfigured: z.boolean(),
-  shadowEnabled: z.boolean(),
-  modelRankingEnabled: z.boolean(),
-  externalDeliveryEnabled: z.boolean(),
-  evaluatedAt: z.string(),
-});
 export function IntelligenceOperator() {
   const [health, setHealth] = useState<z.infer<typeof healthSchema> | null>(
     null,
@@ -44,7 +21,10 @@ export function IntelligenceOperator() {
   async function load() {
     try {
       setHealth(
-        await buildingRequest("/api/intelligence/operator", healthSchema),
+        await authenticatedJsonRequest(
+          "/api/intelligence/operator",
+          healthSchema,
+        ),
       );
       setError(null);
     } catch (cause) {
@@ -61,7 +41,7 @@ export function IntelligenceOperator() {
     setBusy(true);
     setError(null);
     try {
-      const response = await buildingRequest(
+      const response = await authenticatedJsonRequest(
         "/api/intelligence/operator",
         z.record(z.string(), z.unknown()),
         JSON.stringify(

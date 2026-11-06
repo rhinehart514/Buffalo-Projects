@@ -1,21 +1,22 @@
-import { NextResponse } from "next/server";
+import { manualWorkEntryRequestSchema } from "@buffalo/schema";
+import type { WorkEntrySource } from "@buffalo/schema";
 import { z, ZodError } from "zod";
 
-import { verifyApiKey } from "@/lib/apiKeyAuth";
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
+import { getBuilder } from "@/builders/service";
 import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforce } from "@/lib/rateLimit";
+import { readJsonBody } from "@/lib/http/body";
+import { enforce } from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { scheduleSkillRefresh } from "@/projects/skills/server";
-import { getBuilder } from "@/services/domainService";
 import {
+  WorkEntryCursorError,
+  WorkEntryAccessError,
   getWorkEntries,
   getOwnWorkEntriesPage,
   getAuthorizedProjectWorkEntries,
-  WorkEntryAccessError,
   createManualWorkEntry,
-  manualWorkEntryRequestSchema,
-} from "@/services/workEntryService";
-import type { WorkEntrySource } from "@/types/domain";
+} from "@/projects/workEntries";
 import { logger } from "@/utils/logger";
 
 function parseLimit(value: string | null): number {
@@ -34,11 +35,11 @@ function parseLimit(value: string | null): number {
  * Returns paginated work entries for the authenticated builder.
  */
 export async function GET(request: Request) {
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   const url = new URL(request.url);
@@ -57,7 +58,7 @@ export async function GET(request: Request) {
       (source && !source.success) ||
       (cursor && !/^[A-Za-z0-9_-]{1,256}$/.test(cursor))
     ) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Invalid work entry query" },
         { status: 400 },
       );
@@ -69,13 +70,10 @@ export async function GET(request: Request) {
         cursor,
         source: source?.success ? source.data : undefined,
       });
-      return NextResponse.json(page);
+      return jsonResponse(page);
     } catch (error) {
-      if (
-        error instanceof Error &&
-        error.message === "Invalid work entry cursor."
-      ) {
-        return NextResponse.json({ error: error.message }, { status: 400 });
+      if (error instanceof WorkEntryCursorError) {
+        return jsonResponse({ error: error.message }, { status: 400 });
       }
       throw error;
     }
@@ -85,14 +83,10 @@ export async function GET(request: Request) {
     const entries = projectId
       ? await getAuthorizedProjectWorkEntries(decoded.uid, projectId, { limit })
       : await getWorkEntries(decoded.uid, { limit });
-    return NextResponse.json({ entries });
+    return jsonResponse({ entries });
   } catch (error) {
-    if (
-      projectId &&
-      error instanceof Error &&
-      error.message === "Project not found or caller lacks view authority"
-    ) {
-      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    if (projectId && error instanceof WorkEntryAccessError) {
+      return jsonResponse({ error: "Project not found" }, { status: 404 });
     }
     throw error;
   }
@@ -106,10 +100,11 @@ export async function POST(request: Request) {
   // A Firebase session is the builder typing it themselves; an API key is an
   // integration (the MCP server / CLI) logging on the builder's behalf. The
   // auth path that succeeds decides the actor shown on the work log.
-  const session = await verifyBuilderSubject(request, { requireBuilder: true });
-  const decoded = session ?? (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
   const limited = await enforce("api.write", decoded.uid);
   if (limited) {
@@ -118,9 +113,9 @@ export async function POST(request: Request) {
 
   let body;
   try {
-    body = manualWorkEntryRequestSchema.parse(await request.json());
+    body = manualWorkEntryRequestSchema.parse(await readJsonBody(request));
   } catch (error) {
-    return NextResponse.json(
+    return jsonResponse(
       {
         error:
           error instanceof ZodError
@@ -154,11 +149,12 @@ export async function POST(request: Request) {
   // Integration writers may name themselves (mcp/cli/agent); anything else from
   // an API key defaults to "mcp". Session writes are always "manual".
   const INTEGRATION_SOURCES = ["mcp", "cli", "agent"] as const;
-  const source: WorkEntrySource = session
-    ? "manual"
-    : (INTEGRATION_SOURCES as readonly string[]).includes(body.source ?? "")
-      ? (body.source as WorkEntrySource)
-      : "mcp";
+  const source: WorkEntrySource =
+    decoded.actor === "owner"
+      ? "manual"
+      : (INTEGRATION_SOURCES as readonly string[]).includes(body.source ?? "")
+        ? (body.source as WorkEntrySource)
+        : "mcp";
   const sourceUrl = body.sourceUrl;
   const attributedEvidenceLinks = Array.from(
     new Set([...(evidenceLinks ?? []), ...(sourceUrl ? [sourceUrl] : [])]),
@@ -186,7 +182,7 @@ export async function POST(request: Request) {
     const builder = await getBuilder(decoded.uid);
     scheduleSkillRefresh(decoded.uid);
 
-    return NextResponse.json(
+    return jsonResponse(
       { entry, handle: builder?.handle ?? null },
       { status: 201 },
     );
@@ -195,16 +191,16 @@ export async function POST(request: Request) {
       return builderCapResponse(err);
     }
     if (err instanceof WorkEntryAccessError) {
-      return NextResponse.json({ error: err.message }, { status: err.status });
+      return jsonResponse({ error: err.message }, { status: err.status });
     }
     if (err instanceof ZodError) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Work entry fields are invalid" },
         { status: 400 },
       );
     }
     logger.error("Failed to create work entry:", err);
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Could not save entry. Please try again." },
       { status: 500 },
     );

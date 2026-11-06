@@ -8,11 +8,11 @@ import type { ActionOpportunity, OpportunityVerification } from "../contracts";
 import { matchesResponse, startResponse } from "./data";
 import styles from "./OpportunityActions.module.css";
 
-import { buildingRequest } from "@/building/ui/client";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
+import { authenticatedJsonRequest as buildingRequest } from "@/lib/http/authenticatedJsonRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 export function StartAction({

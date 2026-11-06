@@ -14,7 +14,7 @@ import {
   ENGAGEMENT_NOW,
 } from "@/projectEngagements/__tests__/fixtures";
 import type { ManagedResource } from "@/components/workspace/ManagedResources";
-import type { ProjectWorkProject } from "@/queries/yourWork";
+import type { ProjectWorkProject } from "@/queries/projectWorkContract";
 
 const project: ProjectWorkProject = {
   id: "p1",

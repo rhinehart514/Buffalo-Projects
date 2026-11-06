@@ -1,10 +1,9 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SKILL RESOLUTION (pure)
 // Combines the Builder's decisions with evidence re-read from their current
 // WorkEntries and Vouches. Nothing here trusts a stored copy of evidence: an
 // edited line, a deleted entry or an entry made private changes the result on
 // the next read.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+import type { Vouch } from "@buffalo/schema";
 
 import { linesOf } from "./extract";
 import {
@@ -18,8 +17,6 @@ import {
   type SuggestedSkill,
 } from "./model";
 import { isCredential, skillLabel, workPattern } from "./vocabulary";
-
-import type { Vouch } from "@/types/domain";
 
 export type VouchForSkills = Pick<
   Vouch,
@@ -193,7 +190,6 @@ export function resolveOwnSkills(input: ResolveOwnSkillsInput): OwnSkillsView {
   };
 }
 
-// ── Readers ─────────────────────────────────────────────────────────────
 
 /**
  * Who is reading a Builder's Shown skills. Every reader other than the

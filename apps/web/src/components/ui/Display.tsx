@@ -17,11 +17,8 @@ export const displayVariants = cva(
   {
     variants: {
       size: {
-        // Hero thesis — the one true display line on a page.
         xl: "text-[40px] leading-[1.0] sm:text-[58px] lg:text-[72px]",
-        // Section headline.
         lg: "text-[32px] leading-[1.04] sm:text-[44px]",
-        // Sub-section / band headline.
         md: "text-[26px] leading-[1.08] sm:text-[34px]",
       },
     },

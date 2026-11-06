@@ -4,7 +4,9 @@ import { persist } from "zustand/middleware";
 
 import { logger } from "../utils/logger";
 
-import type { BuilderMode, User } from "@/types/domain";
+import type { User } from "@/domain/authUser";
+import type { BuilderMode } from "@/domain/builderContract";
+import { setSessionCookie } from "@/lib/http/sessionCookie";
 
 interface AuthState {
   user: User | null;
@@ -42,7 +44,7 @@ interface AuthState {
  */
 async function loadAuthService() {
   const [{ isFirebaseConfigured }, { authService }] = await Promise.all([
-    import("../services/firebase"),
+    import("../services/firebaseClientApp"),
     import("../services/firebaseAuth"),
   ]);
   return isFirebaseConfigured ? authService : null;
@@ -61,7 +63,7 @@ async function requireAuthService() {
 const createAuthStore = () => {
   let initializePromise: Promise<void> | null = null;
   let unsubscribeAuth: (() => void) | null = null;
-  const baseStore: StateCreator<AuthState> = (set) => ({
+  const baseStore: StateCreator<AuthState> = (set, get) => ({
     user: null,
     loading: true,
     submitting: false,
@@ -74,7 +76,7 @@ const createAuthStore = () => {
       if (initializePromise) {
         return initializePromise;
       }
-      if (useAuthStore.getState().initialized && unsubscribeAuth) {
+      if (get().initialized && unsubscribeAuth) {
         return Promise.resolve();
       }
       initializePromise = (async () => {
@@ -93,7 +95,7 @@ const createAuthStore = () => {
 
           const { user: resolvedUser, timedOut } =
             await authService.waitForAuthInit();
-          const currentState = useAuthStore.getState();
+          const currentState = get();
 
           // Only fall back to the persisted user when Firebase timed out (slow
           // network) — keeping a valid session alive prevents redirect loops.
@@ -114,9 +116,7 @@ const createAuthStore = () => {
 
           if (zombieSession) {
             if (typeof document !== "undefined") {
-              await fetch("/api/auth/session", { method: "DELETE" }).catch(
-                () => undefined,
-              );
+              await setSessionCookie(false).catch(() => undefined);
             }
             set({
               user: null,
@@ -129,16 +129,14 @@ const createAuthStore = () => {
             // If user has a persisted session (IndexedDB), ensure the middleware
             // cookie exists BEFORE setting loading=false (which triggers redirects).
             if (user && typeof document !== "undefined") {
-              await fetch("/api/auth/session", { method: "POST" }).catch(
-                () => undefined,
-              );
+              await setSessionCookie(true);
             }
             set({ user, loading: false, initialized: true });
           }
 
           unsubscribeAuth?.();
           unsubscribeAuth = authService.onAuthStateChange((freshUser) => {
-            const currentState = useAuthStore.getState();
+            const currentState = get();
 
             // After init, clear cookie only on genuine sign-out (user → null)
             if (
@@ -147,9 +145,7 @@ const createAuthStore = () => {
               typeof document !== "undefined"
             ) {
               // Clear httpOnly cookie via API (fire-and-forget, no await in callback)
-              fetch("/api/auth/session", { method: "DELETE" }).catch(
-                () => undefined,
-              );
+              setSessionCookie(false).catch(() => undefined);
             }
 
             // A passive sign-out (token expiry mid-session) must also drop the

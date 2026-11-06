@@ -1,9 +1,6 @@
 import { delegation } from "@/agentDelegation/service";
-import {
-  buildJson,
-  projectFromQuery,
-  projectModelRequest,
-} from "@/projectModel/http";
+import { buildJson } from "@/lib/http/response";
+import { projectFromQuery, projectModelRequest } from "@/projectModel/http";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

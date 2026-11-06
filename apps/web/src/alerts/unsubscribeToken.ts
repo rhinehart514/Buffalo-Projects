@@ -1,5 +1,7 @@
 import crypto from "node:crypto";
 
+import { CONFIRM_TOKEN_MAX_AGE_SECONDS } from "./confirmationLifetime";
+
 /**
  * Signed links in alert email, all keyed by UNSUBSCRIBE_SECRET with a
  * distinct purpose each, so one kind of link can never stand in for another.
@@ -14,9 +16,6 @@ const PURPOSE = "alerts-unsubscribe";
 const EMAIL_SUBSCRIBER_PURPOSE = "alerts-email-subscriber";
 const CONFIRM_PURPOSE = "alerts-email-confirm";
 const SUBSCRIBER_ID_PURPOSE = "alerts-email-subscriber-id";
-
-/** A confirmation link works for a week; after that the visitor asks again. */
-export const CONFIRM_TOKEN_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 
 const ID = /^[A-Za-z0-9_-]{1,128}$/u;
 

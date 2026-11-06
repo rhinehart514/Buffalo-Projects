@@ -1,20 +1,22 @@
 "use client";
 
+import {
+  type CreateHandoffRequest,
+  type Handoff,
+  type AnalysisKey,
+} from "@buffalo/schema";
 import { useState } from "react";
 import { z } from "zod";
 
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { getIdToken } from "@/lib/getIdToken";
 import {
   type ConnectAgentRequest,
-  type CreateHandoffRequest,
-  type Handoff,
   PERSONAL_AGENTS,
   type PersonalAgent,
   type PersonalAgentKey,
-} from "@/projectImport/handoffs";
-import type { AnalysisKey } from "@/projectImport/model";
+} from "@/agentDelegation/repositoryHandoffs";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { getIdToken } from "@/lib/http/getIdToken";
 import styles from "@/projectImport/ui/ProjectGrid.module.css";
 
 export async function call<T>(
@@ -52,7 +54,6 @@ const CLI = "npx buffalo-projects";
 
 const errorBodySchema = z.object({ error: z.string() });
 
-// ── Share ────────────────────────────────────────────────────────────────
 
 export function ShareBar(props: {
   shareUrl: string | null;
@@ -121,7 +122,6 @@ export function ShareBar(props: {
   );
 }
 
-// ── Hand work to an agent ────────────────────────────────────────────────
 
 const STATUS_TEXT: Record<Handoff["status"], string> = {
   queued: "Waiting for your agent",
@@ -258,7 +258,6 @@ export function HandoffBox(props: {
   );
 }
 
-// ── Your agents ──────────────────────────────────────────────────────────
 
 export function AgentsSection(props: {
   agents: PersonalAgent[];

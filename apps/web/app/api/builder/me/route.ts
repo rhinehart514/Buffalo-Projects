@@ -1,144 +1,59 @@
-import { NextResponse } from "next/server";
-
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { hasRecentAuth, RECENT_AUTH_REQUIRED_CODE } from "@/lib/recentAuth";
+import { AccountDeletionOwnershipError } from "@/builders/deletion";
+import { performBuilderAccountDeletion } from "@/builders/deletionWorkflow";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { getBuilder, toClientSafeBuilder } from "@/builders/service";
+import { CACHE_CONTROL } from "@/lib/http/cache";
 import {
-  AccountDeletionOwnershipError,
-  beginAccountDeletion,
-  completeAccountDeletion,
-  deleteAccountData,
-  getAccountDeletionIntent,
-} from "@/services/accountDeletionService";
-import { getBuilder, toClientSafeBuilder } from "@/services/domainService";
-import { adminAuth } from "@/services/firebaseAdmin";
-import {
-  beginNetworkAccountDeletion,
-  completeNetworkAccountDeletion,
-  getNetworkAccountDeletionIntent,
-  NetworkIdentityDeletionOwnershipError,
-  preflightNetworkIdentityDeletion,
-  revokeAndLeaveNetworkIdentities,
-} from "@/services/networkIdentityDeletion";
+  hasRecentAuth,
+  RECENT_AUTH_REQUIRED_CODE,
+} from "@/lib/http/recentAuth";
+import { jsonResponse } from "@/lib/http/response";
+import { NetworkIdentityDeletionOwnershipError } from "@/publicData/networkIdentityDeletion";
 import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
   const decoded = await verifyBuilderSubject(request, { requireBuilder: true });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   const builder = await getBuilder(decoded.uid);
   if (!builder) {
-    return NextResponse.json({ builder: null });
+    return jsonResponse({ builder: null });
   }
 
-  return NextResponse.json({ builder: toClientSafeBuilder(builder) });
+  return jsonResponse({ builder: toClientSafeBuilder(builder) });
 }
 
 export async function DELETE(request: Request) {
   const decoded = await verifyBuilderSubject(request, { allowDeleting: true });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
   if (!hasRecentAuth(decoded)) {
-    return NextResponse.json(
+    return jsonResponse(
       {
         error: "Sign in again to delete your account.",
         code: RECENT_AUTH_REQUIRED_CODE,
       },
-      { status: 401, headers: { "Cache-Control": "private, no-store" } },
+      {
+        status: 401,
+        headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
+      },
     );
   }
 
   const confirmHeader = request.headers.get("X-Confirm-Delete");
 
   try {
-    const builder = await getBuilder(decoded.uid);
-    if (builder && confirmHeader !== builder.handle) {
-      return NextResponse.json(
-        {
-          error:
-            "Deletion requires X-Confirm-Delete header matching your handle",
-        },
-        { status: 400 },
-      );
-    }
-    const pendingNetworkIntent = await getNetworkAccountDeletionIntent(
+    const result = await performBuilderAccountDeletion(
       decoded.uid,
+      confirmHeader,
     );
-    const deletionAt =
-      pendingNetworkIntent?.requestedAt ?? new Date().toISOString();
-    const networkPlan = await preflightNetworkIdentityDeletion(decoded.uid, {
-      now: deletionAt,
-    });
-    const intent = builder
-      ? await beginAccountDeletion(decoded.uid, builder.handle)
-      : await getAccountDeletionIntent(decoded.uid);
-    if (!intent) {
-      return NextResponse.json(
-        { error: "Builder profile not found" },
-        { status: 404 },
-      );
-    }
-    if (confirmHeader !== intent.confirmedHandle) {
-      return NextResponse.json(
-        {
-          error:
-            "Deletion requires X-Confirm-Delete header matching your handle",
-        },
-        { status: 400 },
-      );
-    }
-
-    // Collect and delete every account-owned Firestore record before touching
-    // Auth. If collection discovery or a batch commit fails, Auth remains
-    // intact and the caller receives a retryable 500.
-    // Network grants and Cohort participation are shared-resource identities,
-    // so revoke/leave them before deleting the account-owned roots.
-    const networkIntent = await beginNetworkAccountDeletion(
-      decoded.uid,
-      deletionAt,
-    );
-    await revokeAndLeaveNetworkIdentities(decoded.uid, {
-      plan: networkPlan,
-      now: networkIntent.requestedAt,
-    });
-    const { firestoreDocumentsDeleted } = await deleteAccountData(
-      decoded.uid,
-      intent.confirmedHandle,
-    );
-
-    // Delete Firebase Auth user
-    try {
-      await adminAuth.deleteUser(decoded.uid);
-    } catch (error) {
-      // A previous attempt may have removed Auth after Firestore completed.
-      // The account is already gone, so keep deletion idempotent.
-      if (
-        !(
-          error &&
-          typeof error === "object" &&
-          "code" in error &&
-          error.code === "auth/user-not-found"
-        )
-      ) {
-        throw error;
-      }
-    }
-
-    await completeAccountDeletion(decoded.uid);
-    await completeNetworkAccountDeletion(decoded.uid);
-
-    logger.info("Account deleted", {
-      uid: decoded.uid,
-      handle: intent.confirmedHandle,
-      firestoreDocumentsDeleted,
-    });
-
-    return NextResponse.json({ success: true });
+    return jsonResponse(result.body, { status: result.status });
   } catch (err) {
     if (err instanceof NetworkIdentityDeletionOwnershipError) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: "Transfer resource authority before deleting your account.",
           code: err.code,
@@ -148,7 +63,7 @@ export async function DELETE(request: Request) {
       );
     }
     if (err instanceof AccountDeletionOwnershipError) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error:
             "Remove all co-owners from these Projects before deleting your account.",
@@ -160,7 +75,7 @@ export async function DELETE(request: Request) {
     }
 
     logger.error("Account deletion failed", { uid: decoded.uid, error: err });
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Account deletion failed. Please contact support." },
       { status: 500 },
     );

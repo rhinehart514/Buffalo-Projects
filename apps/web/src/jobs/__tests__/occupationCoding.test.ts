@@ -1,3 +1,5 @@
+import "@/lib/http/testRobots";
+
 import type { Questions, SystemOneRequest } from "@typesafe-ai/sdk";
 import { describe, expect, it } from "vitest";
 

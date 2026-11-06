@@ -13,6 +13,7 @@ import {
 } from "../_components/EmployerHiring";
 
 import { employerDaysListed } from "@/changes/jobHistoryLedger";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
   employerCareersDescription,
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { employer } = await params;
   const projection = getJobCollection("employer", employer);
   if (!projection) {
-    return { title: "Employer jobs not found" };
+    return publicPageMetadata({ title: "Employer jobs not found" });
   }
   const facts = employerHiringFacts(employer, projection);
   return jobCollectionMetadata(

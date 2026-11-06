@@ -3,7 +3,6 @@
    the science fair and production share one row style so the page reads as
    one list of work, not five pages stacked. */
 
-/* Jump links: one row under the hero, in page order. */
 .jump {
   border-block: 1px solid var(--rule);
 }
@@ -35,7 +34,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Sections */
 .section {
   padding-block: clamp(3rem, 7cqi, 5rem);
   border-top: 1px solid var(--rule);
@@ -163,7 +161,6 @@
   line-height: 1.5;
 }
 
-/* Ask search */
 .search {
   display: grid;
   gap: 0.5rem;
@@ -186,7 +183,6 @@
   white-space: nowrap;
 }
 
-/* Production ledger */
 .ledger {
   width: 100%;
   border-collapse: collapse;

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { revalidateSnapshots } from "./handler";
 
-import { cronAuthorized } from "@/ops/refreshRunner";
+import { cronAuthorized } from "@/lib/http/cronAuth";
 
 function request(authorization?: string): Request {
   return new Request("https://buffaloprojects.com/api/snapshots/revalidate", {

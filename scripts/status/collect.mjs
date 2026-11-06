@@ -112,8 +112,6 @@ async function section(name, probe) {
   }
 }
 
-// 1. Refresh ---------------------------------------------------------------
-
 function collectRefresh(now, repo) {
   if (!existsSync(LOG_DIR)) return { state: "unknown", reason: `no log directory at ${LOG_DIR}` };
   const days = newestLogPerDay(readdirSync(LOG_DIR));
@@ -278,8 +276,6 @@ function refreshScriptDrift(repo) {
   };
 }
 
-// 2. Data freshness --------------------------------------------------------
-
 async function collectFreshness(now, repo) {
   const alerts = [];
   const result = {};
@@ -324,8 +320,6 @@ async function collectFreshness(now, repo) {
   return { ...result, alerts };
 }
 
-// 3. Production ------------------------------------------------------------
-
 async function collectProduction(repo) {
   const token = process.env["VERCEL_TOKEN"];
   if (!token) {
@@ -364,8 +358,6 @@ async function collectProduction(repo) {
     alerts,
   };
 }
-
-// 4. Work waiting on the maintainer ---------------------------------------
 
 function collectWaiting(now, repo) {
   const result = { alerts: [] };
@@ -475,8 +467,6 @@ function collectWaiting(now, repo) {
   return result;
 }
 
-// 5. Owed setup ------------------------------------------------------------
-
 function collectSetup() {
   if (!existsSync(ENV_FILE)) {
     return { state: "red", alerts: [{ level: "red", text: `Refresh env file missing: ${ENV_FILE}` }] };
@@ -497,8 +487,6 @@ function collectSetup() {
     alerts,
   };
 }
-
-// 6. Trust -----------------------------------------------------------------
 
 function collectTrust(now, repo) {
   const dir = join(repo, "founder", "trust");
@@ -528,8 +516,6 @@ function collectTrust(now, repo) {
   }
   return { file: join(dir, newest.name), date: newest.date, ageDays, ...headline, previous: audits.slice(1).map((entry) => entry.date), alerts };
 }
-
-// 7. Usage (pluggable) -----------------------------------------------------
 
 const USAGE_PROVIDERS = [
   {
@@ -566,8 +552,6 @@ function collectUsage() {
   }
   return result;
 }
-
-// ---------------------------------------------------------------------------
 
 export async function collectStatus({ now = new Date(), fetchRemote = true } = {}) {
   const repo = resolveRepoRoot();

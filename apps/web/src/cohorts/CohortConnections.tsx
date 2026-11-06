@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Alert } from "@/components/ui/Alert";
-import { clientRequest } from "@/lib/clientRequest";
+import { clientRequest } from "@/lib/http/clientRequest";
 
 export interface MyCohort {
   cohort: {

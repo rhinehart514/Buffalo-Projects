@@ -1,19 +1,19 @@
-import { timingSafeEqual } from "node:crypto";
-
 import {
   cohortInterestSubmissionSchema,
   type CohortInterestSource,
   type CohortInterestSubmission,
 } from "@buffalo/schema";
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
   COHORT_INTEREST_UNAVAILABLE_MESSAGE,
   isCohortInterestEnabled,
 } from "@/incubator/interestAvailability";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { cronAuthorized } from "@/lib/http/cronAuth";
+import { jsonResponse } from "@/lib/http/response";
 
-/** Stores consented interest and sends the confirmation email. */
 export type RegisterCohortInterest = (
   submission: CohortInterestSubmission,
   source: CohortInterestSource,
@@ -33,13 +33,9 @@ const partnerSignup = cohortInterestSubmissionSchema
 
 /** True when the request carries 469 Franklin's shared secret. */
 function isFrom469Franklin(request: Request): boolean {
-  const secret = process.env["COHORT_INTEREST_469_FRANKLIN_SECRET"];
-  const expected = Buffer.from(`Bearer ${secret ?? ""}`);
-  const supplied = Buffer.from(request.headers.get("Authorization") ?? "");
-  return (
-    !!secret &&
-    expected.length === supplied.length &&
-    timingSafeEqual(expected, supplied)
+  return cronAuthorized(
+    request,
+    process.env["COHORT_INTEREST_469_FRANKLIN_SECRET"],
   );
 }
 
@@ -51,24 +47,21 @@ function isFrom469Franklin(request: Request): boolean {
 export function partnerSignupHandler(register: RegisterCohortInterest) {
   return async function POST(request: Request) {
     if (!isFrom469Franklin(request)) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return jsonResponse({ error: "Unauthorized" }, { status: 401 });
     }
 
     if (!isCohortInterestEnabled()) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: COHORT_INTEREST_UNAVAILABLE_MESSAGE },
-        { status: 503, headers: { "Cache-Control": "no-store" } },
+        { status: 503, headers: { "Cache-Control": CACHE_CONTROL.noStore } },
       );
     }
 
     const parsed = partnerSignup.safeParse(
-      await request.json().catch(() => null),
+      await readJsonBody(request).catch(() => null),
     );
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Invalid submission" },
-        { status: 400 },
-      );
+      return jsonResponse({ error: "Invalid submission" }, { status: 400 });
     }
 
     return register(parsed.data, "469_franklin");

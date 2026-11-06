@@ -1,10 +1,8 @@
-import {
-  authenticatedBuildRequest,
-  buildJson,
-  readBuildBody,
-} from "@/building/http";
+import { authenticatedBuildRequest } from "@/building/http";
 import { exhibitCommandSchema } from "@/exhibits/contracts";
 import { executeExhibit, listOwnedExhibits } from "@/exhibits/service";
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

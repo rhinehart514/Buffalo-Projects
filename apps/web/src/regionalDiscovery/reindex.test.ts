@@ -256,9 +256,7 @@ describe("observation-backed projection rebuilding", () => {
       titleField: "headline",
       localityFields: ["city"],
     };
-    store.db
-      .prepare("INSERT INTO recipes VALUES(?,?,?,?,?,?)")
-      .run("learned", sourceA, 1, JSON.stringify(recipe), obs.id, 0);
+    store.registerRecipe(recipe, obs.id);
     expect(rebuildProjections(engine)).toMatchObject({
       records: 1,
       versions: 1,

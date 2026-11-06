@@ -1,16 +1,19 @@
 import { z } from "zod";
 
-import { buildJson, readBuildBody } from "@/building/http";
 import { POLICY_VERSION, QUESTION_VERSION } from "@/intelligence/contracts";
 import { privateIntelligenceRequest } from "@/intelligence/http";
 import {
   createKnowledgeStore,
   refreshKnowledge,
 } from "@/intelligence/knowledgeStore";
+import { operatorHealthSchema } from "@/intelligence/operatorContracts";
+import { intelligenceActivation } from "@/intelligence/policy";
 import { JEV_MODEL } from "@/intelligence/providers/jev";
 import { runDueWatches } from "@/intelligence/runtime";
 import { createPublicCorpusReader } from "@/intelligence/sources";
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
 import { isJevConfigured } from "@/services/jev";
 
 export const dynamic = "force-dynamic";
@@ -33,18 +36,20 @@ export function GET(request: Request) {
       createKnowledgeStore().health(),
       createPublicCorpusReader().read(new Date()),
     ]);
-    return buildJson({
-      health,
-      coverage: corpus.coverage,
-      policyVersion: POLICY_VERSION,
-      questionVersion: QUESTION_VERSION,
-      configuredModel: JEV_MODEL,
-      modelConfigured: isJevConfigured(),
-      shadowEnabled: process.env["BUFFALO_JEV_SHADOW_ENABLED"] === "1",
-      modelRankingEnabled: false,
-      externalDeliveryEnabled: false,
-      evaluatedAt: new Date().toISOString(),
-    });
+    return buildJson(
+      operatorHealthSchema.parse({
+        health,
+        coverage: corpus.coverage,
+        policyVersion: POLICY_VERSION,
+        questionVersion: QUESTION_VERSION,
+        configuredModel: JEV_MODEL,
+        modelConfigured: isJevConfigured(),
+        shadowEnabled: intelligenceActivation().shadowEnabled,
+        modelRankingEnabled: intelligenceActivation().modelRankingEnabled,
+        externalDeliveryEnabled: false,
+        evaluatedAt: new Date().toISOString(),
+      }),
+    );
   });
 }
 export function POST(request: Request) {

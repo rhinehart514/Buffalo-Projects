@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { buildPublishedEventsSnapshot } from "./pipeline";
 import {
   getEventsSnapshot,
-  eventSeriesKey,
   eventUpcomingDate,
   findPublicEvent,
   getPublicEvents,
@@ -61,8 +60,8 @@ describe("public events index", () => {
 
     expect(recurring).toBeDefined();
     expect(dated).toBeDefined();
-    expect(eventSeriesKey(recurring!)).toBe(eventSeriesKey(dated!));
-    expect(new Set(infosec.map(eventSeriesKey)).size).toBe(1);
+    expect(recurring!.seriesId).toBe(dated!.seriesId);
+    expect(new Set(infosec.map((event) => event.seriesId)).size).toBe(1);
     expect(eventUpcomingDate(recurring!, "2026-08-17")).toBe("2026-09-16");
   });
 });

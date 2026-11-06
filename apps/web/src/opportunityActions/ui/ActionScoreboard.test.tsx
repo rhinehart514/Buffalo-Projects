@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { ActionScoreboard } from "./ActionScoreboard";
 
-import type { buildingRequest } from "@/building/ui/client";
+import type { authenticatedJsonRequest as buildingRequest } from "@/lib/http/authenticatedJsonRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 function setActor(uid?: string) {

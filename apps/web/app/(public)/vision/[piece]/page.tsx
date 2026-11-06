@@ -8,6 +8,7 @@ import {
   BUILD_SEASON_PIECE_TITLES,
   type BuildSeasonPieceId,
 } from "@/buildSeason/pieces";
+import { publicPageMetadata } from "@/lib/publicPages";
 
 interface Props {
   params: Promise<{ piece: string }>;
@@ -28,7 +29,7 @@ function pieceId(value: string): BuildSeasonPieceId {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const piece = pieceId((await params).piece);
   const title = BUILD_SEASON_PIECE_TITLES[piece];
-  return {
+  return publicPageMetadata({
     ...buildSeasonMetadata,
     title: { absolute: `${title} · Vision · Buffalo Projects` },
     // One page, six ways in: search sees only /vision.
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description:
         "What Buffalo Projects is building. Get told when it's ready.",
     },
-  };
+  });
 }
 
 export default async function BuildSeasonPiecePage({ params }: Props) {

@@ -1,12 +1,6 @@
 /**
- * Buffalo Projects - Semantic Color Tokens
- *
- * Maps primitive colors to specific use cases and contexts.
- * USE THESE in components, not the primitives.
- *
- * Product identity: evidence workspace with restrained neutral ink.
- *
- * @see primitives/colors.ts for raw color values
+ * Component-facing color roles derived from primitives.
+ * @see ../primitives/colors.ts
  */
 
 import { COLOR_PRIMITIVES } from "../primitives/colors";
@@ -43,29 +37,22 @@ export const PUBLIC_EDITORIAL = {
   },
 } as const;
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BACKGROUND COLORS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 export const BACKGROUND = {
-  // Canvas - app background
   canvas: COLOR_PRIMITIVES.neutral[0],
 
   // Surface layers for inspectable project and evidence workspaces.
   surface: {
-    base: COLOR_PRIMITIVES.neutral[50], // #111111
-    secondary: COLOR_PRIMITIVES.neutral[100], // #171717
+    base: COLOR_PRIMITIVES.neutral[50],
+    secondary: COLOR_PRIMITIVES.neutral[100],
     elevated: COLOR_PRIMITIVES.neutral[150], // translucent elevated
   },
 
-  // Interactive backgrounds
   interactive: {
     default: COLOR_PRIMITIVES.neutral[100],
     hover: "rgba(255, 255, 255, 0.04)",
     active: "rgba(255, 255, 255, 0.05)",
   },
 
-  // Semantic backgrounds.
   primary: {
     default: COLOR_PRIMITIVES.neutral[950],
     hover: COLOR_PRIMITIVES.neutral[800],
@@ -101,7 +88,6 @@ export const BACKGROUND = {
     glow: COLOR_PRIMITIVES.semantic.infoGlow,
   },
 
-  // Dividers.
   divider: {
     default: COLOR_PRIMITIVES.divider.default,
     strong: COLOR_PRIMITIVES.divider.strong,
@@ -109,14 +95,9 @@ export const BACKGROUND = {
   },
 } as const;
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TEXT COLORS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 export const TEXT = {
-  // Default text hierarchy.
-  primary: COLOR_PRIMITIVES.neutral[900], // #F5F5F5
-  secondary: COLOR_PRIMITIVES.neutral[600], // #A3A3A3
+  primary: COLOR_PRIMITIVES.neutral[900],
+  secondary: COLOR_PRIMITIVES.neutral[600],
   tertiary: COLOR_PRIMITIVES.neutral[500],
   quaternary: COLOR_PRIMITIVES.neutral[400],
   disabled: COLOR_PRIMITIVES.neutral[400],
@@ -124,13 +105,11 @@ export const TEXT = {
   // Inverse text (on dark backgrounds when in light mode, vice versa)
   inverse: COLOR_PRIMITIVES.neutral[0],
 
-  // Semantic text colors.
   success: COLOR_PRIMITIVES.blue[400], // lifted clear blue for text on dark surfaces
-  warning: COLOR_PRIMITIVES.amber[500], // #D99126
-  error: COLOR_PRIMITIVES.red[500], // #C76060
+  warning: COLOR_PRIMITIVES.amber[500],
+  error: COLOR_PRIMITIVES.red[500],
   info: COLOR_PRIMITIVES.neutral[700],
 
-  // Interactive text (neutral primary)
   link: {
     default: COLOR_PRIMITIVES.neutral[900],
     hover: COLOR_PRIMITIVES.neutral[800],
@@ -138,24 +117,17 @@ export const TEXT = {
     visited: COLOR_PRIMITIVES.neutral[700],
   },
 
-  // On colored backgrounds
   onPrimary: COLOR_PRIMITIVES.neutral[1000],
   onSuccess: COLOR_PRIMITIVES.neutral[1000],
   onWarning: COLOR_PRIMITIVES.neutral[0],
   onError: COLOR_PRIMITIVES.neutral[1000],
 } as const;
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BORDER COLORS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 export const BORDER = {
-  // Default borders
   default: COLOR_PRIMITIVES.neutral[200],
   subtle: "rgba(255, 255, 255, 0.08)",
   strong: COLOR_PRIMITIVES.neutral[300],
 
-  // Interactive borders
   interactive: {
     default: COLOR_PRIMITIVES.neutral[200],
     hover: COLOR_PRIMITIVES.neutral[300],
@@ -163,17 +135,12 @@ export const BORDER = {
     active: COLOR_PRIMITIVES.neutral[800],
   },
 
-  // Semantic borders
   primary: COLOR_PRIMITIVES.neutral[900],
   success: COLOR_PRIMITIVES.blue[400], // lifted Buffalo blue (live/active)
   warning: COLOR_PRIMITIVES.amber[500],
   error: COLOR_PRIMITIVES.red[600],
   info: COLOR_PRIMITIVES.neutral[700],
 } as const;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// ICON COLORS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const ICON = {
   primary: COLOR_PRIMITIVES.neutral[1000],
@@ -182,9 +149,8 @@ export const ICON = {
   disabled: COLOR_PRIMITIVES.neutral[400],
   inverse: COLOR_PRIMITIVES.neutral[0],
 
-  // Semantic icons.
   success: COLOR_PRIMITIVES.blue[400], // lifted clear blue for icons on dark surfaces
-  warning: COLOR_PRIMITIVES.amber[500], // #D99126
-  error: COLOR_PRIMITIVES.red[500], // #C76060
+  warning: COLOR_PRIMITIVES.amber[500],
+  error: COLOR_PRIMITIVES.red[500],
   info: COLOR_PRIMITIVES.neutral[700],
 } as const;

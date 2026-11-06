@@ -1,3 +1,9 @@
+import {
+  ownerWorkEntriesResponseSchema,
+  type JsonParser,
+  type OwnerWorkEntry as WorkEntryLite,
+} from "@buffalo/schema";
+import { readCliSession, updateCliSession } from "./cliSession.js";
 import { execFile } from "node:child_process";
 import { homedir } from "node:os";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -18,33 +24,12 @@ import {
   readConfig,
   readState,
 } from "./cliWorkspace.js";
-import { boundedFetch } from "./http.js";
+import {
+  boundedFetch,
+  createHttpProjectReadRepository,
+} from "@buffalo/project-client";
 
 const execFileAsync = promisify(execFile);
-
-interface WorkEntryLite {
-  id?: string;
-  title?: string;
-  annotation?: string;
-  source?: string;
-  occurredAt?: string;
-  createdAt?: string;
-  projectId?: string;
-}
-
-interface ProjectLite {
-  id: string;
-  title?: string;
-  privacy?: string;
-  projectUrlStatus?: string;
-  stage?: string;
-}
-
-interface SessionMarker {
-  lastSha?: string;
-  branch?: string;
-  sessionId?: string;
-}
 
 function isErrnoException(value: unknown): value is NodeJS.ErrnoException {
   return value instanceof Error && "code" in value;
@@ -52,6 +37,7 @@ function isErrnoException(value: unknown): value is NodeJS.ErrnoException {
 
 /** Authenticated GET against the hosted API; null on any failure. */
 async function getJson<T>(
+  schema: JsonParser<T>,
   baseUrl: string,
   path: string,
   token: string,
@@ -63,8 +49,7 @@ async function getJson<T>(
     if (!res.ok) {
       return null;
     }
-    // SAFETY: each caller supplies the endpoint response contract it consumes.
-    return (await res.json()) as T;
+    return schema.parse(await res.json());
   } catch {
     return null;
   }
@@ -93,8 +78,6 @@ function entryWhen(entry: WorkEntryLite): string {
   return `${Math.floor(days / 30)}mo ago`;
 }
 
-// ── buffalo context ──────────────────────────────────────────────────────
-//
 // Print the builder's record as a compact memory block. Designed to be the
 // SessionStart hook output (injected into the agent's context), so it MUST
 // fail quiet and always exit 0 — a memory read may never block a session.
@@ -111,16 +94,16 @@ export async function contextCommand(options: CliOptions): Promise<number> {
 
   const limit = options.limit && options.limit > 0 ? options.limit : 15;
   const [entriesData, projectsData] = await Promise.all([
-    getJson<{ entries: WorkEntryLite[] }>(
+    getJson(
+      ownerWorkEntriesResponseSchema,
       baseUrl,
       `/api/builder/work-entries?limit=${limit}`,
       token,
     ),
-    getJson<{ projects: ProjectLite[] }>(
-      baseUrl,
-      "/api/builder/projects",
-      token,
-    ),
+    createHttpProjectReadRepository({ baseUrl, token })
+      .list()
+      .then((projects) => ({ projects }))
+      .catch(() => null),
   ]);
   const entries = entriesData?.entries ?? [];
   const projects = projectsData?.projects ?? [];
@@ -165,8 +148,6 @@ export async function contextCommand(options: CliOptions): Promise<number> {
   return 0;
 }
 
-// ── buffalo recall ─────────────────────────────────────────────────────
-//
 // "Have I done this before?" — search your own work log for relevant past
 // entries. A term-overlap rank over the recent record; no server search needed.
 export async function recallCommand(
@@ -185,7 +166,8 @@ export async function recallCommand(
     throw notConnectedError(baseUrl);
   }
 
-  const data = await getJson<{ entries: WorkEntryLite[] }>(
+  const data = await getJson(
+    ownerWorkEntriesResponseSchema,
     baseUrl,
     "/api/builder/work-entries?limit=200",
     token,
@@ -230,16 +212,10 @@ export async function recallCommand(
   return 0;
 }
 
-// ── buffalo log-session ────────────────────────────────────────────────
-//
 // The deterministic Stop-hook capture: log the local commits made since the
 // last run, so a coding session's shipped work lands without anyone calling a
 // tool. Fail quiet + exit 0 so a hook never blocks the agent. Honest by design
 // — if no new commits, it logs nothing (never fabricates activity).
-function sessionMarkerPath(): string {
-  return cwdPath(".buffalo", "session.json");
-}
-
 async function readSessionCommits(
   sinceSha: string | undefined,
 ): Promise<{ sha: string; subject: string }[] | null> {
@@ -305,8 +281,7 @@ export async function logSessionCommand(options: CliOptions): Promise<number> {
   let lastSha: string | undefined;
   const branch = await currentGitBranch();
   try {
-    const raw = await readFile(sessionMarkerPath(), "utf8");
-    const marker: SessionMarker = JSON.parse(raw);
+    const marker = await readCliSession();
     lastSha =
       branch && marker.branch === branch && isString(marker.lastSha)
         ? marker.lastSha
@@ -370,19 +345,11 @@ export async function logSessionCommand(options: CliOptions): Promise<number> {
 
   if (lastSuccessfulSha) {
     try {
-      await mkdir(dirname(sessionMarkerPath()), { recursive: true });
-      // session.json also holds the agent session id from `buffalo brief`.
-      let existing: SessionMarker = {};
-      try {
-        existing = JSON.parse(await readFile(sessionMarkerPath(), "utf8"));
-      } catch {
-        existing = {};
-      }
-      await writeFile(
-        sessionMarkerPath(),
-        JSON.stringify({ ...existing, lastSha: lastSuccessfulSha, branch }),
-        "utf8",
-      );
+      await updateCliSession((current) => ({
+        ...current,
+        lastSha: lastSuccessfulSha,
+        branch,
+      }));
     } catch {
       // A missing marker just means the next run re-checks from HEAD — safe,
       // because the API dedupes by operationId.
@@ -397,8 +364,6 @@ export async function logSessionCommand(options: CliOptions): Promise<number> {
   return 0;
 }
 
-// ── buffalo hooks ──────────────────────────────────────────────────────
-//
 // Wire the self-loop into Claude Code: SessionStart injects your record as
 // memory, Stop logs the session's commits. Merges into existing settings
 // without clobbering other hooks. `--git` also installs a post-commit hook.

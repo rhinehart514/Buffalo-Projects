@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { checkDensity, draftProject, suggestEvidence } from "./projects";
 import {
-  checkDensity,
   classifyProjectSyncState,
   decideProjectPull,
   decideProjectPush,
-  draftProject,
-  hostedRequestError,
-  suggestEvidence,
-} from "./index";
+} from "./sync";
+import { hostedRequestError } from "../../project-client/src/hosted";
 
 function response(status: number, headers: Record<string, string> = {}) {
   return {
@@ -35,9 +33,7 @@ describe("hostedRequestError", () => {
     expect(hostedRequestError(response(429), "save work").kind).toBe(
       "rate_limited",
     );
-    expect(hostedRequestError(response(418), "save work").kind).toBe(
-      "unknown",
-    );
+    expect(hostedRequestError(response(418), "save work").kind).toBe("unknown");
   });
 });
 
@@ -90,7 +86,11 @@ describe("project sync decisions", () => {
       decideProjectPush({ remoteHash: "new", lastPulledHash: "old" }).ok,
     ).toBe(false);
     expect(
-      decideProjectPush({ remoteHash: "new", lastPulledHash: "old", force: true }),
+      decideProjectPush({
+        remoteHash: "new",
+        lastPulledHash: "old",
+        force: true,
+      }),
     ).toEqual({ ok: true });
     expect(
       decideProjectPull({

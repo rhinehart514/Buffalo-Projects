@@ -1,9 +1,8 @@
-import { revalidatePath, revalidateTag } from "next/cache";
 import type { NextResponse } from "next/server";
 import { ZodError, z } from "zod";
 
-import { CohortCapabilityError } from "@/cohorts/capabilities";
 import type { CohortMeetingV1 } from "@/cohorts/contracts";
+import { CohortCapabilityError } from "@/cohorts/errors";
 import { CohortPolicyError } from "@/cohorts/policy";
 import {
   CohortRepositoryError,
@@ -12,9 +11,8 @@ import {
 } from "@/cohorts/repository";
 import type { CohortSpaceRequest } from "@/cohorts/spaceRequests";
 import { createCohortSpaceRequests } from "@/composition/cohortSpaceRequests";
-import { verifyNetworkSubject, type NetworkSubject } from "@/lib/networkAuth";
-import { privateNoStoreJson } from "@/lib/noStoreJson";
-import { invalidatePublicReadModel } from "@/lib/publicReadCache";
+import { type NetworkSubject } from "@/lib/http/networkAuth";
+import { privateNoStoreJson } from "@/lib/http/noStoreJson";
 import { OrganizationCapabilityError } from "@/organizations/capabilities";
 import { SpaceCapabilityError } from "@/spaces/capabilities";
 
@@ -24,12 +22,6 @@ export function getCohortRepository(): CohortRepository {
 }
 
 export { createCohortSpaceRequests };
-
-export async function authenticateCohortSubject(
-  request: Request,
-): Promise<NetworkSubject | null> {
-  return verifyNetworkSubject(request);
-}
 
 export function unauthorizedResponse(): NextResponse {
   return privateNoStoreJson({ error: "Authentication required" }, 401);
@@ -59,38 +51,6 @@ export function privateUnavailableResponse(): NextResponse {
   return privateNoStoreJson({ error: "Cohort is unavailable" }, 404);
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted request data before field access.
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-export async function readJsonRecord(
-  request: Request,
-): Promise<Record<string, unknown>> {
-  let value: unknown;
-  try {
-    value = await request.json();
-  } catch {
-    throw new ZodError([
-      {
-        code: "custom",
-        path: [],
-        message: "Request body must be valid JSON",
-      },
-    ]);
-  }
-  if (!isRecord(value)) {
-    throw new ZodError([
-      {
-        code: "custom",
-        path: [],
-        message: "Request body must be a JSON object",
-      },
-    ]);
-  }
-  return value;
-}
-
 export function expectedRevisionFrom(body: Record<string, unknown>): number {
   return z.number().int().positive().parse(body["expectedRevision"]);
 }
@@ -109,32 +69,6 @@ export function dataResponse(data: unknown, status = 200): NextResponse {
 }
 
 /** Revalidate exact private/public projection keys after a committed write. */
-export function invalidateCohortProjection(
-  cohortId: string,
-  slug?: string | null,
-): void {
-  try {
-    invalidatePublicReadModel("cohortSessions");
-    revalidateTag(`cohort:${cohortId}`);
-    revalidatePath("/", "page");
-    revalidatePath("/events", "page");
-    revalidatePath("/api/cohorts");
-    revalidatePath("/api/cohorts/sessions");
-    revalidatePath("/events/calendar.ics");
-    revalidatePath("/cohorts/[slug]", "page");
-    revalidatePath("/organizations/[slug]", "page");
-    revalidatePath("/spaces/[slug]", "page");
-    revalidateTag(`cohort-public:${cohortId}`);
-    revalidatePath(`/api/cohorts/${cohortId}/public`);
-    revalidatePath(`/api/cohorts/${cohortId}`);
-    if (slug) {
-      revalidatePath(`/cohorts/${slug}`);
-    }
-  } catch {
-    // Dynamic route handlers and unit tests may have no cache context.
-  }
-}
-
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Route failures are normalized into a safe response at this boundary.
 export function mapCohortError(error: unknown): NextResponse {
   if (error instanceof OrganizationCapabilityError) {

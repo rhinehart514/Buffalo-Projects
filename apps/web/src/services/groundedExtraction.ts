@@ -1,10 +1,7 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// GROUNDED EXTRACTION
 // Every published value is an exact span of its source. Code proposes the
-// spans and Jev picks among them (src/services/propose.ts); this module holds
+// spans and Jev picks among them (./propose.ts); this module holds
 // the quote check that confirms a span is really in the source, and the
 // content-hash cache that keeps each decision stable between runs.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -37,7 +34,7 @@ export interface ExtractionCache {
   write(key: string, value: CachedJsonValue): Promise<void>;
 }
 
-/** One JSON file per decision; CI persists the directory between runs. */
+/** One JSON file per decision; callers supply the persistent cache directory. */
 export function fileExtractionCache(directory: string): ExtractionCache {
   const path = (key: string) => join(directory, `${key}.json`);
   return {

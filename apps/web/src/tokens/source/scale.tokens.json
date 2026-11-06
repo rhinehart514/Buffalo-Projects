@@ -36,6 +36,21 @@
     },
     "page": {
       "$value": "350ms"
+    },
+    "settleMicro": {
+      "$value": "120ms"
+    },
+    "settleEnter": {
+      "$value": "320ms"
+    },
+    "settleExit": {
+      "$value": "200ms"
+    },
+    "settleMove": {
+      "$value": "300ms"
+    },
+    "settle": {
+      "$value": "420ms"
     }
   },
   "easing": {
@@ -72,6 +87,9 @@
     },
     "elastic": {
       "$value": "cubic-bezier(0.22, 1, 0.36, 1)"
+    },
+    "settleEnter": {
+      "$value": "cubic-bezier(0.2, 0.8, 0.2, 1)"
     }
   },
   "delay": {
@@ -301,6 +319,30 @@
     },
     "8": {
       "$value": "8px"
+    }
+  },
+  "brandBorder": {
+    "$type": "string",
+    "default": {
+      "$value": "rgba(214, 232, 245, 0.13)"
+    },
+    "hover": {
+      "$value": "rgba(214, 232, 245, 0.18)"
+    },
+    "strong": {
+      "$value": "rgba(220, 236, 248, 0.25)"
+    },
+    "accent": {
+      "$value": "rgba(81, 171, 246, 0.38)"
+    }
+  },
+  "brandAccentOverlay": {
+    "$type": "string",
+    "subtle": {
+      "$value": "rgba(81, 171, 246, 0.1)"
+    },
+    "glow": {
+      "$value": "rgba(81, 171, 246, 0.24)"
     }
   }
 }

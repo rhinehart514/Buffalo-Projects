@@ -1,33 +1,32 @@
 import type { Metadata } from "next";
 
-import {
-  AI_GUIDE_TEXT_REVIEWED_AT,
-  formatGuideDate,
-  upcomingTechEvents,
-} from "../_components/guideDates";
 import { GuidePage } from "../_components/GuidePage";
 import { UpcomingTechEvents } from "../_components/UpcomingTechEvents";
+import { GUIDE_PATHS } from "../publicPages";
 
-import { syncLiveEvents } from "@/events/syncLiveEvents";
+import {
+  formatGuideDate,
+  upcomingTechEvents,
+} from "@/components/public/guides/guideDates";
+import { AI_GUIDE_TEXT_REVIEWED_AT } from "@/components/public/guides/guideReviews";
+import { readEventContext } from "@/events/readContext";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
+import { publicPageMetadata } from "@/lib/publicPages";
 
 const TITLE = "Where beginners can learn AI with other people in Buffalo";
 const DESCRIPTION =
   "A dated guide to beginner-friendly, in-person AI learning options and independently hosted AI communities in Buffalo and Western New York.";
 
-// Upcoming events come from the live calendar.
 export const revalidate = 3600;
 
-const PATH = "/guides/learn-ai-buffalo";
+const PATH = GUIDE_PATHS.learnAi;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  alternates: {
-    canonical: "https://buffaloprojects.com/guides/learn-ai-buffalo",
-  },
-};
+  path: PATH,
+});
 
 const faqs = [
   {
@@ -47,8 +46,8 @@ const faqs = [
 ] as const;
 
 export default async function LearnAiBuffaloGuide() {
-  await syncLiveEvents();
-  const upcoming = upcomingTechEvents();
+  const context = await readEventContext();
+  const upcoming = upcomingTechEvents(undefined, context.today, context.events);
   const reviewedAt = AI_GUIDE_TEXT_REVIEWED_AT[PATH];
   return (
     <GuidePage

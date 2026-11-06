@@ -1,26 +1,26 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
-import { nextStepsRequest } from "./client";
+import { loadNextStepsRequest } from "./client";
 import { useNextSteps } from "./useNextSteps";
 
 const auth = vi.hoisted(() => ({ user: { uid: "first" }, loading: true }));
 vi.mock("@/stores/authStore", () => ({
   useAuthStore: (selector: (s: typeof auth) => unknown) => selector(auth),
 }));
-vi.mock("./client", () => ({ nextStepsRequest: vi.fn() }));
+vi.mock("./client", () => ({ loadNextStepsRequest: vi.fn() }));
 beforeEach(() => {
   vi.clearAllMocks();
   auth.user = { uid: "first" };
   auth.loading = true;
 });
 it("waits for Firebase authentication before loading account saves", async () => {
-  vi.mocked(nextStepsRequest).mockResolvedValue({
+  vi.mocked(loadNextStepsRequest).mockResolvedValue({
     intention: { text: "Find work", projectId: null },
     items: [],
   });
   const { result, rerender } = renderHook(() => useNextSteps());
-  expect(nextStepsRequest).not.toHaveBeenCalled();
+  expect(loadNextStepsRequest).not.toHaveBeenCalled();
   auth.loading = false;
   rerender();
   await waitFor(() =>
@@ -29,7 +29,7 @@ it("waits for Firebase authentication before loading account saves", async () =>
 });
 it("does not expose one account’s direction while a different account loads", async () => {
   auth.loading = false;
-  vi.mocked(nextStepsRequest).mockResolvedValueOnce({
+  vi.mocked(loadNextStepsRequest).mockResolvedValueOnce({
     intention: { text: "Private direction", projectId: null },
     items: [],
   });
@@ -45,7 +45,7 @@ it("does not expose one account’s direction while a different account loads", 
 
 it("does not expose the previous account after the next account load fails", async () => {
   auth.loading = false;
-  vi.mocked(nextStepsRequest)
+  vi.mocked(loadNextStepsRequest)
     .mockResolvedValueOnce({
       intention: { text: "First account direction", projectId: null },
       items: [

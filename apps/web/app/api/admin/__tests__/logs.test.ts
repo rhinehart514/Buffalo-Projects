@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/adminAuth", () => ({
+vi.mock("@/lib/http/adminAuth", () => ({
   verifyAdmin: vi.fn(),
 }));
 
@@ -28,7 +28,7 @@ vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: { verifyIdToken: vi.fn() },
 }));
 
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
 import { logger } from "@/utils/logger";
 import { GET } from "../logs/route";
 
@@ -140,7 +140,6 @@ describe("GET /api/admin/logs", () => {
 
     expect(res.status).toBe(503);
     expect(data).toEqual({
-
       error: "Logs temporarily unavailable",
       retryable: true,
     });

@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/adminAuth", () => ({ verifyAdmin: vi.fn() }));
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/lib/http/adminAuth", () => ({ verifyAdmin: vi.fn() }));
+vi.mock("@/builders/service", () => ({
   listBuilders: vi.fn(),
 }));
 
-import { verifyAdmin } from "@/lib/adminAuth";
-import { listBuilders } from "@/services/domainService";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { listBuilders } from "@/builders/service";
 import { GET } from "./route";
 
 const secretBearingBuilder = {

@@ -9,30 +9,29 @@ import { jobHistory } from "@/changes/jobHistoryLedger";
 import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
 import { getIndexableEvents } from "@/events/publicIndex";
-import { getPublicJobs } from "@/jobs/publicIndex";
+import { getPublicJobs } from "@/jobs/read";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { newRoleIds, organizationRecordEvents } from "@/organizations/activity";
 import { organizationBenchmarks } from "@/organizations/benchmarks";
 import {
-  findPublicOrganization,
-  type FindOrganizationResult,
-} from "@/organizations/capabilities";
-import {
   organizationChanges,
   type OrganizationChanges,
 } from "@/organizations/changes";
+import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import { OrganizationTeamError } from "@/organizations/managementErrors";
 import { publicOrganizationOffering } from "@/organizations/offeringContracts";
 import { createOrganizationOfferings } from "@/organizations/offerings";
+import { loadOrganizationPage } from "@/organizations/pageRead";
 import {
   isIndexableOrganization,
-  ORGANIZATION_SITE_URL,
   organizationEntityId,
   organizationPageUrl,
   organizationTitle,
 } from "@/organizations/search";
 import { organizationDescription } from "@/organizations/summary";
-import { OrganizationTeamError } from "@/organizations/team";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { listOrganizationCredits } from "@/projectEngagements/service";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
@@ -42,21 +41,13 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-function organizationResult(
-  result: FindOrganizationResult,
-): NonNullable<FindOrganizationResult["projection"]> | null {
-  return result.found ? result.projection : null;
-}
-
-const loadOrganization = cache(async (slug: string) => {
-  return organizationResult(await findPublicOrganization({ idOrSlug: slug }));
-});
+const loadOrganization = loadOrganizationPage;
 
 const loadOrganizationSpaces = cache(listOrganizationPublicSpaceLinks);
 
 /** The employer job collection that lists this organization's roles. */
 function employerJobsHref(
-  jobs: NonNullable<FindOrganizationResult["projection"]>["jobs"],
+  jobs: OrganizationPublicProjectionV1["jobs"],
 ): string | null {
   const hrefs = new Set(jobs.map((job) => job.href));
   return (
@@ -69,15 +60,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const projection = await loadOrganization(slug);
   if (!projection) {
-    return {
+    return publicPageMetadata({
       title: "Organization not found",
       robots: { index: false, follow: false },
-    };
+    });
   }
   const url = organizationPageUrl(projection.organization.slug);
   const description = metaDescription(organizationDescription(projection));
   const title = pageTitle(organizationTitle(projection));
-  return {
+  return publicPageMetadata({
     title: { absolute: title },
     description,
     alternates: { canonical: url },
@@ -91,7 +82,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "en_US",
     },
     twitter: { card: "summary_large_image", title, description },
-  };
+  });
 }
 
 export function createOrganizationPage(
@@ -180,10 +171,10 @@ export function createOrganizationPage(
           ],
         },
         breadcrumbList([
-          { name: "Buffalo Projects", url: ORGANIZATION_SITE_URL },
+          { name: "Buffalo Projects", url: PUBLIC_SITE_URL },
           {
             name: "Organizations",
-            url: `${ORGANIZATION_SITE_URL}/organizations`,
+            url: `${PUBLIC_SITE_URL}/organizations`,
           },
           { name: organization.displayName, url: pageUrl },
         ]),

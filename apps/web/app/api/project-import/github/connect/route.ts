@@ -1,11 +1,9 @@
-import { NextResponse } from "next/server";
-
 import {
-  OAUTH_STATE_COOKIE,
-  OAUTH_STATE_MAX_AGE_MS,
-  signOAuthState,
-} from "@/lib/oauthState";
-import { buildJson, projectImportRequest } from "@/projectImport/http";
+  oauthConnectionResponse,
+  oauthRedirectUri,
+} from "@/lib/http/oauthConnection";
+import { buildJson } from "@/lib/http/response";
+import { projectImportRequest } from "@/projectImport/http";
 import { clearGitHubImportToken } from "@/projectImport/store";
 
 export const dynamic = "force-dynamic";
@@ -28,28 +26,21 @@ export function GET(request: Request) {
         buildJson({ error: "GitHub isn't configured here" }, 503),
       );
     }
-    const site = process.env["NEXT_PUBLIC_SITE_URL"] || "http://localhost:3000";
-    // GitHub accepts a redirect_uri below the registered callback path.
-    const redirectUri = `${process.env["GITHUB_REDIRECT_URI"] || `${site}/api/github/callback`}/import`;
-    const { state, nonce } = signOAuthState({ uid, returnTo: "/app/import" });
-    const params = new URLSearchParams({
-      client_id: clientId,
-      redirect_uri: redirectUri,
-      scope: process.env["GITHUB_IMPORT_SCOPE"] || "repo read:org",
-      state,
-    });
-    const response = NextResponse.json({
-      url: `https://github.com/login/oauth/authorize?${params.toString()}`,
-    });
-    response.cookies.set(OAUTH_STATE_COOKIE.github, nonce, {
-      path: "/",
-      maxAge: OAUTH_STATE_MAX_AGE_MS / 1000,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      httpOnly: true,
-    });
-    response.headers.set("Cache-Control", "private, no-store");
-    return Promise.resolve(response);
+    return Promise.resolve(
+      oauthConnectionResponse(request, {
+        provider: "github",
+        uid,
+        returnTo: "/app/import",
+        endpoint: "https://github.com/login/oauth/authorize",
+        parameters: {
+          client_id: clientId,
+          redirect_uri: oauthRedirectUri("github", true),
+          scope: process.env["GITHUB_IMPORT_SCOPE"] || "repo read:org",
+        },
+        format: "json",
+        private: true,
+      }),
+    );
   });
 }
 

@@ -1,6 +1,6 @@
 import type { DiscoveryInput, IntelligenceRecord } from "./contracts";
 
-import { calendarDay } from "@/building/calendar";
+import { calendarDay } from "@/time/buffaloDate";
 
 const stopWords = new Set(
   "a an the i me my we us our to of in on for and or is it with at from want looking find something help buffalo local trying would like can get into this that make happen".split(

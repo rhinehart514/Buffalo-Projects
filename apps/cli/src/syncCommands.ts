@@ -1,3 +1,4 @@
+import { createProjectRequest } from "@buffalo/project-client";
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
@@ -23,14 +24,8 @@ import {
 } from "@buffalo/schema";
 import type { CliOptions } from "./cliOptions.js";
 import { createHttpProjectSyncRepository } from "./hostedRepositories.js";
-import { boundedFetch } from "./http.js";
 import { lintProject } from "./localCommands.js";
-import {
-  displayUrl,
-  ok,
-  printJson,
-  printJsonOr,
-} from "./cliOutput.js";
+import { displayUrl, ok, printJson, printJsonOr } from "./cliOutput.js";
 import {
   cwdPath,
   exists,
@@ -514,36 +509,33 @@ async function createHostedProjectForPush(
   const project = projectSchema.parse(projectFromMarkdown(markdown));
   const operationId = createHash("sha256")
     .update(
-      ["buffalo-cli-project", cwdPath(), project.title, project.githubRepoUrl ?? ""].join("\n"),
+      [
+        "buffalo-cli-project",
+        cwdPath(),
+        project.title,
+        project.githubRepoUrl ?? "",
+      ].join("\n"),
     )
     .digest("hex");
-  const headers = new Headers({
-    "content-type": "application/json",
-    "Idempotency-Key": `mcp:${operationId}`,
-  });
-  if (token) headers.set("authorization", `Bearer ${token}`);
-  const response = await boundedFetch(
-    `${baseUrl.replace(/\/+$/g, "")}/api/builder/projects`,
-    {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        title: project.title,
-        description: project.description || undefined,
-        privacy: project.privacy,
-        stage: project.stage,
-        category: project.category,
-        primarySkills: (project.primarySkills ?? []).slice(0, 8),
-        proofStatements: (project.proofStatements ?? []).slice(0, 4),
-        currentAsk: project.currentAsk,
-        projectUrl: project.projectUrl,
-        githubRepoUrl: project.githubRepoUrl,
-        coverImageUrl: project.coverImageUrl,
-        evidenceBindings: {
-          customUrls: project.evidenceBindings?.customUrls ?? [],
-        },
-      }),
-    },
+  const response = await createProjectRequest(
+    { baseUrl, token },
+    JSON.stringify({
+      title: project.title,
+      description: project.description || undefined,
+      privacy: project.privacy,
+      stage: project.stage,
+      category: project.category,
+      primarySkills: (project.primarySkills ?? []).slice(0, 8),
+      proofStatements: (project.proofStatements ?? []).slice(0, 4),
+      currentAsk: project.currentAsk,
+      projectUrl: project.projectUrl,
+      githubRepoUrl: project.githubRepoUrl,
+      coverImageUrl: project.coverImageUrl,
+      evidenceBindings: {
+        customUrls: project.evidenceBindings?.customUrls ?? [],
+      },
+    }),
+    `mcp:${operationId}`,
   );
   if (!response.ok) {
     throw new Error(
@@ -620,7 +612,7 @@ export async function pushProject(options: CliOptions): Promise<number> {
 
   const localHash = hash(markdown);
   const pushed = repository
-      ? await repository.write(markdown, {
+    ? await repository.write(markdown, {
         force: options.force,
         lastPulledHash,
       })

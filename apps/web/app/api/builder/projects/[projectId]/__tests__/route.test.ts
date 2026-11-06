@@ -1,17 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/lib/apiKeyAuth", () => ({
+vi.mock("@/lib/http/apiKeyAuth", () => ({
   verifyApiKey: vi.fn(),
 }));
 
-vi.mock("@/services/projectService", () => ({
+vi.mock("@/projects/repository", () => ({
   getProject: vi.fn(),
   resolveEditableProject: vi.fn(),
   resolveReadableProject: vi.fn(),
+}));
+vi.mock("@/projects/service", () => ({
   updateProject: vi.fn(),
   deleteProject: vi.fn(),
 }));
@@ -32,17 +34,17 @@ vi.mock("@/utils/slugGenerator", () => ({
   ),
 }));
 
-import { ProjectLifecycleConflictError } from "@/projects/errors";
 import { DELETE, GET, PATCH } from "../route";
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { verifyApiKey } from "@/lib/http/apiKeyAuth";
+import { ProjectLifecycleConflictError } from "@/projects/errors";
 import {
   getProject,
-  deleteProject,
   resolveEditableProject,
   resolveReadableProject,
-  updateProject,
-} from "@/services/projectService";
+} from "@/projects/repository";
+import { deleteProject, updateProject } from "@/projects/service";
 
 const projectDates = {
   createdAt: new Date("2026-08-25T00:00:00.000Z"),

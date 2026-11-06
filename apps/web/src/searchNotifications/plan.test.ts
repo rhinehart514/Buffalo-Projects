@@ -1,13 +1,13 @@
+import type { EventSourceRecord } from "@/events/schema";
 import { describe, expect, it } from "vitest";
 
 import {
   EMPTY_SITE_STATE,
-  GOOGLE_DAILY_PUBLISH_LIMIT,
   planSearchNotifications,
   type PublishedSiteState,
 } from "./plan";
 
-import { jobPath } from "@/jobs/publicIndex";
+import { jobPath } from "@/jobs/publicPresentation";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJob,
@@ -179,7 +179,6 @@ describe("planSearchNotifications", () => {
     const plan = planSearchNotifications(state(closed), state(opened));
     const { notifications, deferred } = plan.google;
 
-    expect(GOOGLE_DAILY_PUBLISH_LIMIT).toBe(200);
     expect(notifications).toHaveLength(200);
     expect(notifications.every((item) => item.type === "URL_UPDATED")).toBe(
       true,
@@ -235,5 +234,54 @@ describe("planSearchNotifications", () => {
 
     expect(plan.google.notifications).toHaveLength(2);
     expect(plan.counts.googleEligibleBefore).toBe(0);
+  });
+});
+
+const eventFixture: EventSourceRecord = {
+  id: "fixture-evening-2026-10-15",
+  name: "Technology community evening",
+  eventFamily: "Fixture organizer",
+  type: "technology meetup",
+  status: "upcoming",
+  dateOrCadence: "2026-10-15 6:00 PM to 8:00 PM",
+  host: "Fixture organizer",
+  venue: "Buffalo, NY",
+  audience: "everyone",
+  sourceUrl: "https://example.org/evening",
+  imagePath: null,
+  imageAlt: null,
+  imageSourceUrl: null,
+  startDate: "2026-10-15",
+  isRecurring: false,
+  feedId: null,
+};
+
+describe("event search notifications", () => {
+  it("finds indexable event changes in the supplied states without a live-index prerequisite", () => {
+    const after = {
+      ...state([]),
+      events: { generatedAt: GENERATED_AT, records: [eventFixture] },
+    };
+    const plan = planSearchNotifications(state([]), after, { siteUrl: SITE });
+    expect(plan.indexNow).toContain(`${SITE}/events/${eventFixture.id}`);
+    expect(plan.indexNow).toContain(`${SITE}/events`);
+  });
+  it("does not reannounce identical facts after a successful source recheck", () => {
+    const before = {
+      ...state([]),
+      events: { generatedAt: GENERATED_AT, records: [eventFixture] },
+    };
+    const after = {
+      ...state([]),
+      events: {
+        generatedAt: "2026-10-14T18:00:00.000Z",
+        records: [
+          { ...eventFixture, sourceCheckedAt: "2026-10-14T18:00:00.000Z" },
+        ],
+      },
+    };
+    expect(
+      planSearchNotifications(before, after, { siteUrl: SITE }).indexNow,
+    ).toEqual([]);
   });
 });

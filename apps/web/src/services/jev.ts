@@ -1,10 +1,7 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// JEV DECISIONS
 // TypeSafe's Jev answers typed questions (choice, score, yes/no) with
 // calibrated probabilities. It decides; it never supplies a published fact.
 // Questions are built from the same zod enums the records use, answers are
 // parsed with zod, and code acts on confidence through explicit gates.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { createHash } from "node:crypto";
 

@@ -1,5 +1,5 @@
 import { parseLocalEventTiming } from "./eventTiming";
-import type { EventFeed } from "./feeds";
+import { eventSourcePriority, type EventFeed } from "./feeds";
 import { overlay } from "./merge";
 import type { EventSourceRecord } from "./schema";
 import { isVenueUnknown, streetKey } from "./venues";
@@ -104,7 +104,7 @@ export function sameEventRequest(a: EventSourceRecord, b: EventSourceRecord) {
  * Which record survives a merge. A structured feed (ics, Squarespace) states
  * its facts directly; a page source's facts are spans of the page that Jev
  * picked from code's candidates; a curated row is hand-typed and can go stale. Ties go to the feed
- * listed first in EVENT_FEEDS. A curated loser still lends its id, host,
+ * with the reviewed source priority (registry-only sources retain their existing order). A curated loser still lends its id, host,
  * family, type, audience, and image, exactly as a URL match does.
  */
 export function eventAuthority(
@@ -115,7 +115,10 @@ export function eventAuthority(
     if (index === -1) {
       return 0;
     }
-    return (feeds[index]!.format === "page" ? 1_000 : 2_000) - index;
+    return (
+      (feeds[index]!.format === "page" ? 1_000 : 2_000) -
+      (eventSourcePriority(feeds[index]!.id) ?? index)
+    );
   };
 }
 
@@ -190,7 +193,6 @@ function exactKeys(record: EventSourceRecord, today: string): string[] {
   return keys;
 }
 
-/** Pairs of records from different sources that share an exact key. */
 export function exactDuplicatePairs(
   records: readonly EventSourceRecord[],
   today: string,
@@ -242,7 +244,6 @@ export async function dedupeEvents(input: {
   };
   const authority = eventAuthority(input.feeds);
   const byId = new Map(input.records.map((record) => [record.id, record]));
-  // Loser (or renamed winner) id -> the id it now lives under.
   const movedTo = new Map<string, string>();
   const root = (id: string): string => {
     let current = id;
@@ -297,7 +298,6 @@ export async function dedupeEvents(input: {
     });
   }
 
-  // Pairs code already merged never wait on Jev.
   const pairs = eventCandidatePairs(input.records, input.today).filter(
     (pair) => root(pair.left.id) !== root(pair.right.id),
   );

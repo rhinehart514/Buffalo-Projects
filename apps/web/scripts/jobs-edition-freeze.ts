@@ -12,12 +12,11 @@ import { atomicJsonWrite, atomicWrite } from "./atomic-write";
 import { JobHistorySchema } from "../src/changes/jobHistory";
 import {
   buildJobsEdition,
-  correctEditionSnapshot,
+  prepareJobsEditionSnapshot,
   EditionSnapshotSchema,
   jobsEditionCsv,
   JobsEditionSchema,
   type JobsEdition,
-  withoutPausedSources,
 } from "../src/reports/jobsEdition";
 import {
   renderJobsEditionFiles,
@@ -81,12 +80,9 @@ export async function freezeJobsEdition({
       readFileSync(join(appRoot, "src", "data", "job-history.json"), "utf8"),
     ),
   );
-  const corrected = correctEditionSnapshot(
+  const { snapshot, excludedSources } = prepareJobsEditionSnapshot(
     EditionSnapshotSchema.parse(JSON.parse(snapshotJson)),
     verified,
-  );
-  const { snapshot, excludedSources } = withoutPausedSources(
-    corrected,
     publishedOn,
   );
   const report = buildJobsEdition(snapshot, {

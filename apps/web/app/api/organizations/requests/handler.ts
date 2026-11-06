@@ -1,10 +1,9 @@
-import { createHash } from "node:crypto";
-
 import { z } from "zod";
 
-import { verifyNetworkSubject } from "@/lib/networkAuth";
-import { privateNoStoreJson as json } from "@/lib/noStoreJson";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { readTextWithinLimit } from "@/lib/http/body";
+import { verifyNetworkSubject } from "@/lib/http/networkAuth";
+import { privateNoStoreJson as json } from "@/lib/http/noStoreJson";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import {
   createOrganizationClaimRequestStore,
@@ -12,6 +11,10 @@ import {
 } from "@/organizations/claimRequests";
 import { parseOrganizationRecord } from "@/organizations/contracts";
 import { createOrganizationRepository } from "@/organizations/repository";
+import {
+  requestedOrganizationKey,
+  requestedOrganizationIdentity,
+} from "@/organizations/requestIdentity";
 
 const inputSchema = z
   .object({
@@ -33,14 +36,6 @@ const inputSchema = z
   })
   .strict();
 
-const normalize = (value: string) =>
-  value
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
 function defaults() {
   return {
     authenticate: verifyNetworkSubject,
@@ -59,15 +54,11 @@ export function createOrganizationRequestHandler(
     try {
       const subject = await deps.authenticate(request);
       if (!subject) {
-        return json(
-          {  error: "Sign in to submit your request." },
-          401,
-        );
+        return json({ error: "Sign in to submit your request." }, 401);
       }
       if (!subject.email || !subject.emailVerified) {
         return json(
           {
-
             error: "Verify your email before submitting your request.",
           },
           403,
@@ -80,12 +71,12 @@ export function createOrganizationRequestHandler(
       if (!limit.allowed) {
         return (
           limit.response ??
-          json({  error: "Too many requests. Try again later." }, 429)
+          json({ error: "Too many requests. Try again later." }, 429)
         );
       }
-      const raw = await request.text();
-      if (raw.length > 10000) {
-        return json({  error: "Request is too large." }, 413);
+      const raw = await readTextWithinLimit(request, 10000);
+      if (raw === null) {
+        return json({ error: "Request is too large." }, 413);
       }
       let input: z.infer<typeof inputSchema>;
       try {
@@ -93,29 +84,24 @@ export function createOrganizationRequestHandler(
       } catch {
         return json(
           {
-
             error:
               "Enter an organization name, a valid website, and your connection to the organization (at least 10 characters).",
           },
           400,
         );
       }
-      const key = normalize(input.name);
+      const key = requestedOrganizationKey(input.name);
       if (!key) {
-        return json(
-          {  error: "Enter a searchable organization name." },
-          400,
-        );
+        return json({ error: "Enter a searchable organization name." }, 400);
       }
       const match = (await deps.listPublic()).find((p) =>
         [p.organization.displayName, ...p.organization.aliases].some(
-          (name) => normalize(name) === key,
+          (name) => requestedOrganizationKey(name) === key,
         ),
       );
       if (match) {
         return json(
           {
-
             error:
               "This organization already has a page. Open it to request access.",
             href: `/organizations/${encodeURIComponent(match.organization.slug)}`,
@@ -123,8 +109,7 @@ export function createOrganizationRequestHandler(
           409,
         );
       }
-      const slug = key.replaceAll(" ", "-").slice(0, 100);
-      const id = `requested-${createHash("sha256").update(key).digest("hex").slice(0, 24)}`;
+      const { id, slug } = requestedOrganizationIdentity(input.name);
       const prior = await deps.store.getForSubject(id, subject.uid);
       if (prior) {
         if (prior.status === "pending") {
@@ -132,7 +117,6 @@ export function createOrganizationRequestHandler(
         }
         return json(
           {
-
             error:
               "Your previous request has been reviewed. Check your organizations or find the public page before submitting again.",
           },
@@ -142,7 +126,6 @@ export function createOrganizationRequestHandler(
       if (await deps.repository.getBySlug(slug)) {
         return json(
           {
-
             error:
               "An organization with this name is already listed or awaiting review. Check the directory or try again after review.",
           },
@@ -187,7 +170,6 @@ export function createOrganizationRequestHandler(
       ) {
         return json(
           {
-
             error:
               "This organization already has a request or record. Check the directory before trying again.",
           },
@@ -196,7 +178,6 @@ export function createOrganizationRequestHandler(
       }
       return json(
         {
-
           error:
             "Your request could not be saved. Your details are still here; please try again.",
         },

@@ -1,3 +1,5 @@
+import "@/lib/http/testRobots";
+
 import { describe, expect, it } from "vitest";
 
 import { NO_CLASSIFICATIONS, publishedJob } from "../facts";

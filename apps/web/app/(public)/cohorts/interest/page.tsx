@@ -2,19 +2,19 @@ import type { CohortGroup } from "@buffalo/schema";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { CohortInterestForm } from "../../_components/CohortInterestForm";
-
 import styles from "./CohortSignup.module.css";
 
 import { NextNightDate } from "@/components/public/cohort/NextNightDate";
 import { isCohortInterestEnabled } from "@/incubator/interestAvailability";
+import { publicPageMetadata } from "@/lib/publicPages";
+import { CohortInterestForm } from "@/map/CohortInterestForm";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: "Register interest in Cohorts | Buffalo Projects" },
   description:
     "Buffalo Projects cohorts meet every Tuesday, 6–9 pm, at 469 Franklin. Free; just come. Register interest for updates.",
   alternates: { canonical: "/cohorts/interest" },
-};
+});
 
 export default async function CohortSignupPage({
   searchParams,

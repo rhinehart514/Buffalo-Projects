@@ -14,7 +14,7 @@ import type { ProjectBriefView } from "./api";
 import { ProjectGoals } from "./ProjectGoals";
 import { useProjectBrief } from "./useProjectBrief";
 
-import type { AgentTask } from "@/agentDelegation/contracts";
+import type { AgentTask } from "@buffalo/schema";
 import { mockAuth } from "@/test/setup/firebase-mocks";
 
 const NOW = new Date("2026-10-05T12:00:00.000Z");

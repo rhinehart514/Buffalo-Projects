@@ -1,3 +1,4 @@
+import { PUBLIC_SITE_URL, publicPageUrl } from "./publicPages";
 import { SITE_SAME_AS } from "./siteIdentity";
 
 /**
@@ -41,9 +42,9 @@ export function breadcrumbList(steps: readonly BreadcrumbStep[]) {
  */
 export const BUFFALO_PROJECTS_ORGANIZATION = {
   "@type": "Organization",
-  "@id": "https://buffaloprojects.com/#organization",
+  "@id": publicPageUrl("/#organization"),
   name: "Buffalo Projects",
-  url: "https://buffaloprojects.com",
+  url: PUBLIC_SITE_URL,
   sameAs: SITE_SAME_AS,
 } as const;
 
@@ -87,7 +88,7 @@ export function collectionPageJsonLd(page: {
     name: page.name,
     description: page.description,
     inLanguage: "en-US",
-    isPartOf: { "@id": "https://buffaloprojects.com/#website" },
+    isPartOf: { "@id": publicPageUrl("/#website") },
     publisher: BUFFALO_PROJECTS_ORGANIZATION,
     mainEntity: {
       "@type": "ItemList",
@@ -96,7 +97,7 @@ export function collectionPageJsonLd(page: {
         "@type": "ListItem",
         position: index + 1,
         name: entry.name,
-        url: new URL(entry.url, "https://buffaloprojects.com").href,
+        url: new URL(entry.url, PUBLIC_SITE_URL).href,
       })),
     },
   };
@@ -117,7 +118,7 @@ export function webPageJsonLd(page: {
     name: page.name,
     description: page.description,
     inLanguage: "en-US",
-    isPartOf: { "@id": "https://buffaloprojects.com/#website" },
+    isPartOf: { "@id": publicPageUrl("/#website") },
     publisher: BUFFALO_PROJECTS_ORGANIZATION,
     ...(page.dateModified ? { dateModified: page.dateModified } : undefined),
   };

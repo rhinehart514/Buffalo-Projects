@@ -1,9 +1,7 @@
-import type { WorkEntry } from "@/types/domain";
+import type { WorkEntry } from "@buffalo/schema";
 
-// The hub "work log" read-model: one stream over work entries. WorkEntry is
-// the sole live work ledger (ADR 0002), so every row shares one stored shape;
-// milestone-grade entries carry a narrative rather than living in a separate
-// collection.
+// WorkEntry is the sole work ledger; milestone narratives stay on those same
+// entries so the hub never joins a second timeline.
 
 export type LogActorKind = "you" | "github" | "agent" | "cli";
 
@@ -99,12 +97,6 @@ function toDate(value: unknown): Date {
   return new Date(0);
 }
 
-/**
- * Build the reverse-chronological hub log from work entries. Because WorkEntry
- * is the sole live work ledger (ADR 0002), it is the one stored shape—
- * milestone-grade entries carry a `narrative`, so there is no separate
- * milestone list to union.
- */
 export function buildWorkLog(workEntries: WorkEntry[]): LogEntry[] {
   return workEntries
     .map((entry) => ({
@@ -128,9 +120,6 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
  * week"; everything older groups by month ("May 2026"). Input is assumed
  * sorted newest-first (buildWorkLog guarantees it), so groups emit in that
  * order and entries within a group keep it. `now` is injected for testability.
- *
- * Replaces the previous flat `.slice(0, 12)` cap, which silently hid a
- * builder's older work — the full stream is the point of the log.
  */
 export function groupLogEntries(
   entries: LogEntry[],

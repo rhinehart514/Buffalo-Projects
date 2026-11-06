@@ -10,40 +10,29 @@ import { ESSAY } from "./why/essay";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { flapDate, monthDay, nightTime, nextNight } from "@/incubator/night";
-import {
-  WEEKLY_COHORT_NIGHT,
-  buffaloToday,
-  upcomingTuesdays,
-} from "@/incubator/weeklyNight";
+import { WEEKLY_COHORT_NIGHT, upcomingTuesdays } from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { todayIso } from "@/time/buffaloDate";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 const TITLE = "Buffalo Founder & Builder Cohorts on Tuesdays";
 const DESCRIPTION =
   "Free Tuesday cohorts in Buffalo for founders, project builders, and business leaders. Every Tuesday, 6–9 pm at 469 Franklin. Bring work or an idea.";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  alternates: { canonical: `${SITE_URL}${WEEKLY_COHORT_NIGHT.path}` },
-  openGraph: {
+  path: WEEKLY_COHORT_NIGHT.path,
+  share: {
     title: TITLE,
     description: DESCRIPTION,
-    url: `${SITE_URL}${WEEKLY_COHORT_NIGHT.path}`,
-    siteName: "Buffalo Projects",
-    images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630 }],
-    type: "website",
+    image: { url: `${SITE_URL}/og-image.png`, width: 1200, height: 630 },
     locale: "en_US",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: [`${SITE_URL}/og-image.png`],
-  },
-};
+});
 
 const NIGHTS_SHOWN = 8;
 const { hours, place, address, day, cost } = WEEKLY_COHORT_NIGHT;
@@ -100,7 +89,7 @@ function JoinAction() {
 }
 
 export default function October13Page() {
-  const today = buffaloToday();
+  const today = todayIso();
   const firstTuesday = upcomingTuesdays(today, 1)[0];
   const scheduleStart =
     firstTuesday?.date === today && !firstTuesday.holiday

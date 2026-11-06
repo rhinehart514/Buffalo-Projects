@@ -1,9 +1,9 @@
 import { defineQueryProjection } from "@buffalo/projection-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ProjectFieldCapabilityCatalog } from "@/queries/projectFieldCandidates";
+import type { ProjectFieldCapabilityCatalog } from "@/intelligence/projectField/candidates";
 import type { JevRunner } from "@/services/jev";
-import { FIT_CHOICES } from "@/services/projectFieldInterpreter";
+import { FIT_CHOICES } from "@/intelligence/projectField/interpreter";
 import { choiceAnswer, fakeJev, scoreAnswer } from "@/test/fakeJev";
 
 import { createProjectFieldHandler } from "./handler";

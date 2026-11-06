@@ -28,7 +28,6 @@ export function AvatarUpload({
   const [progress, setProgress] = useState(0);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  // Cleanup blob URL on unmount
   useEffect(() => {
     return () => {
       if (previewUrl) {
@@ -46,28 +45,23 @@ export function AvatarUpload({
       return;
     }
 
-    // Validate file type
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
       toast.error("Please select a JPG, PNG, or WebP image.");
       return;
     }
 
-    // Validate file size
     if (file.size > MAX_FILE_SIZE) {
       toast.error("Image must be under 2MB.");
       return;
     }
 
-    // Revoke previous blob URL if exists
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
     }
 
-    // Create preview
     const objectUrl = URL.createObjectURL(file);
     setPreviewUrl(objectUrl);
 
-    // Upload to Firebase Storage
     uploadAvatar(file);
   };
 
@@ -107,7 +101,6 @@ export function AvatarUpload({
             try {
               const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
               onUploadComplete(downloadUrl);
-              // Clear preview to show canonical URL
               if (previewUrl) {
                 URL.revokeObjectURL(previewUrl);
               }
@@ -142,7 +135,6 @@ export function AvatarUpload({
       className="flex flex-wrap items-center gap-4 font-sans"
       aria-busy={uploading}
     >
-      {/* Hidden file input */}
       <input
         ref={inputRef}
         type="file"
@@ -152,7 +144,6 @@ export function AvatarUpload({
         aria-label="Upload avatar"
       />
 
-      {/* Clickable avatar preview */}
       <Button
         type="button"
         variant="ghost"
@@ -178,14 +169,12 @@ export function AvatarUpload({
           </div>
         )}
 
-        {/* Hover overlay */}
         {!uploading && (
           <div className="absolute inset-0 flex items-center justify-center bg-background/70 opacity-0 transition-opacity group-hover:opacity-100">
             <Camera className="size-5 text-foreground" strokeWidth={1.5} />
           </div>
         )}
 
-        {/* Upload progress overlay */}
         {uploading && (
           <div className="absolute inset-0 flex items-center justify-center bg-background/75">
             <div className="text-center">

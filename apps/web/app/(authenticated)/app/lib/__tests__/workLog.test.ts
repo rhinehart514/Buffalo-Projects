@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildWorkLog, describeActor, groupLogEntries } from "../workLog";
 import type { LogEntry } from "../workLog";
-import type { WorkEntry } from "@/types/domain";
+import type { WorkEntry } from "@buffalo/schema";
 
 function workEntry(over: Partial<WorkEntry>): WorkEntry {
   return {
@@ -18,8 +18,7 @@ function workEntry(over: Partial<WorkEntry>): WorkEntry {
   };
 }
 
-// A milestone-grade entry post storage convergence: a work entry carrying a
-// shipped/learned/next narrative.
+// Milestone narratives are stored on WorkEntries, alongside ordinary updates.
 function narrativeEntry(over: Partial<WorkEntry>): WorkEntry {
   return workEntry({
     narrative: { shipped: "Shipped a thing", learned: "", next: "" },

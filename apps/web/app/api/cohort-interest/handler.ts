@@ -5,7 +5,6 @@ import {
   type CohortInterestSource,
   type CohortInterestSubmission,
 } from "@buffalo/schema";
-import { NextResponse } from "next/server";
 
 import {
   saveCohortInterestPlanning,
@@ -16,52 +15,28 @@ import {
   isCohortInterestEnabled,
 } from "@/incubator/interestAvailability";
 import { sendCohortInterestVerification } from "@/incubator/interestEmail";
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { isTrustedSiteOrigin } from "@/lib/http/origin";
+import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
 function success(planningToken = randomBytes(32).toString("base64url")) {
-  return NextResponse.json(
+  return jsonResponse(
     { success: true, planningToken },
-    { headers: { "Cache-Control": "private, no-store" } },
+    { headers: { "Cache-Control": CACHE_CONTROL.privateNoStore } },
   );
 }
 
-function originOf(value: string): string | null {
-  try {
-    return new URL(value).origin;
-  } catch {
-    return null;
-  }
-}
-
-function trustedOrigins(request: Request): Set<string> {
-  const origins = new Set<string>();
-  const configuredOrigin = originOf(getSiteUrl());
-  if (configuredOrigin) {
-    origins.add(configuredOrigin);
-  }
-
-  // In development/test the request URL is the local source of truth. In
-  // production, only the configured public origin is accepted, so an
-  // untrusted Host/forwarded header cannot turn this into a CSRF bypass.
-  if (process.env.NODE_ENV !== "production") {
-    const requestOrigin = originOf(request.url);
-    if (requestOrigin) {
-      origins.add(requestOrigin);
-    }
-  }
-
-  return origins;
-}
-
 export function isSameOriginCohortInterestRequest(request: Request): boolean {
-  const origin = request.headers.get("origin");
-  if (!origin) {
-    return false;
-  }
-  const requestOrigin = originOf(origin);
-  return requestOrigin !== null && trustedOrigins(request).has(requestOrigin);
+  return isTrustedSiteOrigin(
+    request,
+    getSiteUrl(),
+    process.env.NODE_ENV === "production",
+    true,
+  );
 }
 
 export async function handleCohortInterestPost(
@@ -69,25 +44,25 @@ export async function handleCohortInterestPost(
   source: CohortInterestSource,
 ) {
   if (!isSameOriginCohortInterestRequest(request)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return jsonResponse({ error: "Forbidden" }, { status: 403 });
   }
 
   if (!isCohortInterestEnabled()) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: COHORT_INTEREST_UNAVAILABLE_MESSAGE },
-      { status: 503, headers: { "Cache-Control": "no-store" } },
+      { status: 503, headers: { "Cache-Control": CACHE_CONTROL.noStore } },
     );
   }
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = await readJsonBody(request);
   } catch {
-    return NextResponse.json({ error: "Invalid submission" }, { status: 400 });
+    return jsonResponse({ error: "Invalid submission" }, { status: 400 });
   }
 
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return NextResponse.json({ error: "Invalid submission" }, { status: 400 });
+    return jsonResponse({ error: "Invalid submission" }, { status: 400 });
   }
   const fields = body as {
     accessNeeds?: unknown;
@@ -135,7 +110,7 @@ export async function handleCohortInterestPost(
   };
   const parsed = cohortInterestSubmissionSchema.safeParse(submission);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid submission" }, { status: 400 });
+    return jsonResponse({ error: "Invalid submission" }, { status: 400 });
   }
 
   const limited = await enforce(
@@ -155,7 +130,7 @@ export async function handleCohortInterestPost(
       return success();
     } catch (error) {
       logger.error("Failed to save cohort planning", error);
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Could not save right now" },
         { status: 500 },
       );
@@ -177,17 +152,11 @@ export async function registerCohortInterest(
   try {
     result = await submitCohortInterest(submission, source);
     if (!result.ok) {
-      return NextResponse.json(
-        { error: "Invalid submission" },
-        { status: 400 },
-      );
+      return jsonResponse({ error: "Invalid submission" }, { status: 400 });
     }
   } catch (error) {
     logger.error("Failed to save cohort interest", error);
-    return NextResponse.json(
-      { error: "Could not save right now" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Could not save right now" }, { status: 500 });
   }
 
   if (result.shouldSendVerification) {
@@ -201,9 +170,9 @@ export async function registerCohortInterest(
       }
     } catch (error) {
       logger.error("Failed to send cohort interest verification", error);
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Could not send confirmation email" },
-        { status: 503, headers: { "Cache-Control": "no-store" } },
+        { status: 503, headers: { "Cache-Control": CACHE_CONTROL.noStore } },
       );
     }
   }

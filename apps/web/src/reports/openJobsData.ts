@@ -1,9 +1,16 @@
+import { type JobPay } from "@buffalo/schema";
+
 import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
 import { correctJobHistory } from "@/changes/jobHistory";
+import {
+  sourceFirstCollected as sourceStarts,
+  closedSpanDays as spanDays,
+} from "@/changes/listedSpans";
 import { MIN_DAYS_LISTED_SAMPLE } from "@/changes/listingTenure";
+import { admittedPayFact } from "@/jobs/payFactAdmission";
 import { isPlausibleJobPay } from "@/jobs/payPlausibility";
 import type { PublicJob } from "@/jobs/publicJobSchema";
-import type { JobPay, Sector } from "@/jobs/schema";
+import type { Sector } from "@/jobs/schema";
 import { csvCell } from "@/lib/csvCell";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -17,8 +24,6 @@ import { todayIso } from "@/time/buffaloDate";
 export const DATA_JOBS_PATH = "/data/jobs";
 export const LIVE_JOBS_CSV_PATH = "/data/jobs/jobs.csv";
 export const JOB_HISTORY_CSV_PATH = "/data/jobs/history.csv";
-
-const DAY_MS = 86_400_000;
 
 export const LIVE_JOBS_CSV_HEADINGS = [
   "id",
@@ -153,14 +158,11 @@ export function previewRows(
     .sort((left, right) => right.length - left.length)
     .slice(0, count)
     .map((jobs) => [...jobs].sort(newestFirst)[0]!)
-    .map(({ job, scope }) => ({
+    .map(({ job }) => ({
       id: job.id,
       title: job.title,
       employer: job.employer ?? job.source.organization,
-      place:
-        scope === "remote-us"
-          ? "Remote (US)"
-          : (job.location.city ?? job.location.region ?? "Not stated"),
+      place: job.location.city ?? job.location.region ?? "Not stated",
       sector: job.sector,
       pay: statedPay(job),
     }));
@@ -178,12 +180,7 @@ function csv(headings: readonly string[], rows: readonly Cell[][]): string {
  * or hiring-system fact that passes the plausibility check. Never an estimate.
  */
 export function statedPay(job: PublicJob) {
-  const pay = job.facts.pay;
-  return pay &&
-    (pay.origin === "source-field" || pay.quote) &&
-    isPlausibleJobPay(pay.value)
-    ? pay.value
-    : null;
+  return admittedPayFact(job.facts.pay);
 }
 
 /**
@@ -227,19 +224,6 @@ export function liveJobsCsv(
   );
 }
 
-/** When each source was first read: its earliest listing in the history. */
-function sourceStarts(history: JobHistory): Map<string, string> {
-  const starts = new Map<string, string>();
-  for (const record of Object.values(history.jobs)) {
-    const listed = record.intervals[0]?.listedAt;
-    const current = starts.get(record.sourceId);
-    if (listed && (!current || Date.parse(listed) < Date.parse(current))) {
-      starts.set(record.sourceId, listed);
-    }
-  }
-  return starts;
-}
-
 /**
  * One row per listed span: a posting taken down and listed again has two.
  * `listed_when_source_first_read` marks spans already up the first time we
@@ -254,15 +238,8 @@ export function jobHistoryCsv(raw: JobHistory): string {
     return record.intervals.map((interval, index) => {
       const atSourceStart =
         index === 0 && interval.listedAt === starts.get(record.sourceId);
-      const days =
-        interval.removedAt === null || atSourceStart
-          ? null
-          : Math.round(
-              ((Date.parse(interval.removedAt) -
-                Date.parse(interval.listedAt)) /
-                DAY_MS) *
-                10,
-            ) / 10;
+      const duration = spanDays(record, starts, index);
+      const days = duration === null ? null : Math.round(duration * 10) / 10;
       return [
         key,
         record.sourceId,
@@ -351,15 +328,10 @@ function closedSpanDays(
   record: JobHistoryRecord,
   starts: Map<string, string>,
 ): number[] {
-  return record.intervals.flatMap((interval, index) =>
-    interval.removedAt === null ||
-    (index === 0 && interval.listedAt === starts.get(record.sourceId))
-      ? []
-      : [
-          (Date.parse(interval.removedAt) - Date.parse(interval.listedAt)) /
-            DAY_MS,
-        ],
-  );
+  return record.intervals.flatMap((_, index) => {
+    const days = spanDays(record, starts, index);
+    return days === null ? [] : [days];
+  });
 }
 
 export function openJobsSummary(input: {

@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
-
-import { OrganizationTeamError } from "@/organizations/team";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { httpResponse, redirectResponse } from "@/lib/http/response";
+import { OrganizationTeamError } from "@/organizations/managementErrors";
 
 interface OfferingGoDependencies {
   /** Null when allowed; otherwise the limiter's refusal. */
@@ -23,32 +23,32 @@ export function createOfferingGoHandler({
   ) {
     const limited = await limit(request);
     if (limited) {
-      return new Response("Too many clicks. Try again in a few minutes.", {
+      return httpResponse("Too many clicks. Try again in a few minutes.", {
         status: limited.status,
         headers: {
-          "Cache-Control": "no-store",
+          "Cache-Control": CACHE_CONTROL.noStore,
           "Retry-After": limited.headers.get("Retry-After") ?? "60",
         },
       });
     }
     try {
       const { idOrSlug, offeringId } = await params;
-      return NextResponse.redirect(await follow(idOrSlug, offeringId), {
+      return redirectResponse(await follow(idOrSlug, offeringId), {
         status: 303,
         headers: {
-          "Cache-Control": "no-store",
+          "Cache-Control": CACHE_CONTROL.noStore,
           "Referrer-Policy": "no-referrer",
           "X-Robots-Tag": "noindex",
         },
       });
     } catch (error) {
-      return new Response(
+      return httpResponse(
         error instanceof OrganizationTeamError
           ? error.message
           : "This offering could not be opened. Try again.",
         {
           status: error instanceof OrganizationTeamError ? error.status : 503,
-          headers: { "Cache-Control": "no-store" },
+          headers: { "Cache-Control": CACHE_CONTROL.noStore },
         },
       );
     }

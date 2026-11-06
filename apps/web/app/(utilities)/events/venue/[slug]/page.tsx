@@ -3,11 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { EventListView } from "../../_components/EventListView";
-import {
-  SITE_URL,
-  listMetadata,
-  listStructuredData,
-} from "../../_components/topicData";
+import { listMetadata, listStructuredData } from "../../_components/topicData";
 import { loadHubContext } from "../../series/_components/hubData";
 import {
   HubAnswers,
@@ -16,7 +12,6 @@ import {
 } from "../../series/_components/HubDetails";
 
 import { answersJsonLd, buildVenuePage } from "@/events/hubPages";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS } from "@/events/topics";
 import {
@@ -25,6 +20,7 @@ import {
   listEventVenues,
 } from "@/events/venuePages";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 
 // Venues come and go with the data; a slug nobody lists is a 404.
 export const dynamicParams = true;
@@ -34,15 +30,15 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  const { events, today } = loadHubContext();
+export async function generateStaticParams() {
+  const { events, today } = await loadHubContext();
   return listEventVenues(events, today)
     .filter(isIndexableVenue)
     .map((venue) => ({ slug: venue.slug }));
 }
 
-function loadPage(slug: string) {
-  const context = loadHubContext();
+async function loadPage(slug: string) {
+  const context = await loadHubContext();
   const venue = findVenue(slug, context.events, context.today);
   return venue
     ? buildVenuePage(
@@ -56,8 +52,7 @@ function loadPage(slug: string) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await syncLiveEvents();
-  const page = loadPage((await params).slug);
+  const page = await loadPage((await params).slug);
   if (!page) {
     return {
       title: "Venue not found",
@@ -73,8 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EventVenuePage({ params }: Props) {
-  await syncLiveEvents();
-  const page = loadPage((await params).slug);
+  const page = await loadPage((await params).slug);
   if (!page) {
     notFound();
   }

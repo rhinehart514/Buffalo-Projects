@@ -1,21 +1,19 @@
 import { z } from "zod";
 
 import { eventDescription } from "./description";
+import { localDateTimeRange } from "./feedFormatting";
+import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import {
-  emptyFeedResult,
-  localDateTimeRange,
-  slug,
-  hostAllowed,
-  isOnline,
-  localDate,
-  type FeedParseResult,
-} from "./ics";
+import { occurrenceId } from "./identity";
 import { EventSourceRecordSchema } from "./schema";
+import type { PageEventFacts } from "./sourceFacts";
+import { hostAllowed } from "./sourcePlatforms";
+import { isOnline } from "./venues";
 import { cleanVenueText } from "./venues";
 
-import { parseJsonScriptPayloads } from "@/jobs/collectors/jsonld";
 import { isWnyLocationText } from "@/jobs/geography";
+import { parseJsonScriptPayloads } from "@/lib/http/jsonScriptPayloads";
+import { todayIso as localDate } from "@/time/buffaloDate";
 
 // JSON-LD is untrusted page data: every field is optional, and a malformed
 // value reads as missing (catch) instead of hiding the rest of the event.
@@ -213,11 +211,13 @@ export function parseJsonLdEvents(
     );
     const end = endText && !dateOnly && !endFloating ? new Date(endText) : null;
 
-    const baseId = `${slug(name) || feed.id}-${startDate}`;
-    let id = baseId;
-    for (let suffix = 2; ids.has(id); suffix += 1) {
-      id = `${baseId}-${suffix}`;
-    }
+    const id = occurrenceId({
+      name,
+      feedId: feed.id,
+      startDate,
+      ids,
+      collision: "jsonld",
+    });
     ids.add(id);
 
     const parsed = EventSourceRecordSchema.safeParse({
@@ -255,19 +255,6 @@ export function parseJsonLdEvents(
     }
   }
   return result;
-}
-
-/** What one event page's own structured data states about an event. */
-export interface PageEventFacts {
-  name: string | null;
-  url: string | null;
-  /** The raw schema.org startDate and endDate text. */
-  startDate: string | null;
-  endDate: string | null;
-  status: "scheduled" | "cancelled" | "postponed" | "moved-online" | "other";
-  attendance: "online" | "offline" | "mixed" | null;
-  /** The in-person place, cleaned; null when the page names none. */
-  place: string | null;
 }
 
 function statusOf(value: string | undefined): PageEventFacts["status"] {
@@ -328,21 +315,6 @@ export function readPageEventFacts(html: string): PageEventFacts[] {
   });
 }
 
-/**
- * The venue line the facts support: "Online", the place, or "Online and" the
- * place for a hybrid event. Null when the page states no location.
- */
-export function pageFactsVenue(facts: PageEventFacts): string | null {
-  if (facts.attendance === "online" || facts.status === "moved-online") {
-    return "Online";
-  }
-  if (facts.attendance === "mixed") {
-    return facts.place ? `Online and ${facts.place}` : "Online";
-  }
-  return facts.place;
-}
-
-/** True when the page carries at least one schema.org Event. */
 export function hasJsonLdEvents(html: string): boolean {
   return eventNodes(html).length > 0;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
+import { loadPublishedMapContext } from "@/composition/publicMap";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -8,10 +8,13 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
+import {
+  PUBLIC_SITE_URL as SITE_URL,
+  publicPageMetadata,
+} from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { jobsQuestions, mapFaqPage } from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobBrowseLinks } from "@/queries/jobCollections";
 import {
   jobFacetHeading,
@@ -20,12 +23,11 @@ import {
 
 export const revalidate = 3600;
 
-const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Buffalo NY Jobs & WNY Careers | Buffalo Projects";
 const DESCRIPTION =
   "Find jobs in Buffalo, NY and Western New York. Explore openings by employer, location, and field, then apply directly through the original job listing.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/jobs` },
@@ -45,24 +47,7 @@ export const metadata: Metadata = {
     images: [SITE_SHARE_IMAGE.url],
   },
   robots: { index: true, follow: true },
-};
-
-const jobsProjection = getBuffaloNowProjection();
-
-const ITEM_LIST = {
-  "@type": "ItemList",
-  "@id": `${SITE_URL}/jobs#list`,
-  url: `${SITE_URL}/jobs`,
-  name: TITLE,
-  description: DESCRIPTION,
-  numberOfItems: jobsProjection.data.jobs.length,
-  itemListElement: jobsProjection.data.jobs.slice(0, 50).map((job, index) => ({
-    "@type": "ListItem",
-    position: index + 1,
-    name: job.title,
-    url: `${SITE_URL}${job.detailPath}`,
-  })),
-};
+});
 
 /** The live index behind this page, for Google Dataset Search. */
 const DATASET = {
@@ -86,14 +71,33 @@ const DATASET = {
   },
 };
 
-const QUESTIONS = jobsQuestions(jobsProjection);
-
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@graph": [ITEM_LIST, DATASET, mapFaqPage(QUESTIONS, `${SITE_URL}/jobs`)],
-};
-
 export default async function JobsMapPage() {
+  const context = await loadPublishedMapContext();
+  const jobsProjection = context.sourceProjection;
+  const ITEM_LIST = {
+    "@type": "ItemList",
+    "@id": `${SITE_URL}/jobs#list`,
+    url: `${SITE_URL}/jobs`,
+    name: TITLE,
+    description: DESCRIPTION,
+    numberOfItems: jobsProjection.data.jobs.length,
+    itemListElement: jobsProjection.data.jobs
+      .slice(0, 50)
+      .map((job, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: job.title,
+        url: `${SITE_URL}${job.detailPath}`,
+      })),
+  };
+
+  const QUESTIONS = jobsQuestions(jobsProjection);
+
+  const JSON_LD = {
+    "@context": "https://schema.org",
+    "@graph": [ITEM_LIST, DATASET, mapFaqPage(QUESTIONS, `${SITE_URL}/jobs`)],
+  };
+
   return (
     <>
       <script
@@ -103,7 +107,7 @@ export default async function JobsMapPage() {
         }}
       />
       <PublicMapPage
-        field={await getPublicMapFieldProjectionWithPublishedSpaces()}
+        field={context.field()}
         browseLabel="Browse Buffalo jobs by field, town, employer and role"
         browseLinks={[
           { href: "/new-this-week", label: "New jobs this week" },

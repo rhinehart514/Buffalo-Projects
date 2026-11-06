@@ -2,7 +2,7 @@ import {
   createOutboundRedirect,
   recordOutboundClick,
   resolveOutboundDestination,
-} from "@/lib/outboundClicks";
+} from "@/adapters/outboundClicks";
 
 /**
  * Sends a person to a listing's source and counts the click in an aggregate

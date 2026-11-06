@@ -1,33 +1,34 @@
+import { type JobPay } from "@buffalo/schema";
+
 import {
-  CollectorError,
-  employmentTypeFromText,
-  extractJsonLdJobPostingsWithEvidence,
   fetchGreenhousePostingWithMetadata,
-  fetchTextWithStatus,
-  fetchWorkdayPosting,
+  type GreenhouseMetadataField,
+} from "../collectors/greenhouse";
+import { employmentTypeFromText } from "../collectors/http";
+import { readInforPosting } from "../collectors/infor";
+import { extractJsonLdJobPostingsWithEvidence } from "../collectors/jsonld";
+import {
   postingFields,
   postingPageFacts,
   postingPageStatedFacts,
-  readInforPosting,
-  recruitFrontStatedPay,
-  ukgPostingFromHtml,
-  type CollectorFetchOptions,
-  type GreenhouseMetadataField,
-} from "../collectors";
+} from "../collectors/peopleadmin";
+import { recruitFrontStatedPay } from "../collectors/recruitfront";
+import { ukgPostingFromHtml } from "../collectors/ukg";
+import { fetchWorkdayPosting } from "../collectors/workday";
 import { factsMarkdown, payCandidates } from "../descriptionFacts";
 import { redirectedToListing } from "../liveness";
 import { normalizeJobPosting } from "../normalize";
-import type {
-  EmploymentType,
-  JobPay,
-  JobPosting,
-  NormalizedLocation,
-} from "../schema";
+import type { EmploymentType, JobPosting, NormalizedLocation } from "../schema";
 import { statedEmploymentType } from "../statedEmploymentType";
 import type { RawJobPosting } from "../types";
 
 import type { UnverifiableReason } from "./schema";
 
+import {
+  CollectorError,
+  fetchTextWithStatus,
+} from "@/lib/http/collectionTransport";
+import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { htmlToText } from "@/services/pageText";
 import { moneyCandidates } from "@/services/propose";
 

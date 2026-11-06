@@ -1,11 +1,6 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// INBOX EXTRACTION
-// Reads events from a sanitized email with the same page reader the daily
-// refresh uses for plain pages (pageEvents.ts): code proposes quoted spans,
-// Jev picks among them, code parses every value. Each draft is then checked
-// against the email text, flagged for anything a reviewer must confirm, and
-// compared with published events. Drafts are never published from here.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Reuse events/pageEvents.ts so every drafted field is parsed from quoted email
+// text. Flag uncertain publicness and possible duplicates for admin review;
+// extraction never grants permission to publish.
 
 import {
   InboxEvidenceSchema,
@@ -17,12 +12,12 @@ import { INBOX_BASE_URL, linkedHosts } from "./sanitize";
 
 import { eventCandidatePairs } from "@/events/dedupe";
 import type { EventFeed } from "@/events/feeds";
-import { localDate } from "@/events/ics";
 import { pageBlocks } from "@/events/pageBlocks";
 import { readPageEvents } from "@/events/pageEvents";
 import type { EventSourceRecord } from "@/events/schema";
 import { isQuoted } from "@/services/groundedExtraction";
 import type { JevRunner, JevStats } from "@/services/jev";
+import { todayIso as localDate } from "@/time/buffaloDate";
 
 /** Name used for a community tip until the reviewer names the host. */
 export const TIP_HOST = "Community tip";

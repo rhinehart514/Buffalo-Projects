@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { jobsEditionMonthLabel as monthLabel } from "./jobsEditionPaths";
+
 import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
 import {
   isTechRecord,
@@ -98,14 +100,6 @@ export interface TechPulseIdentity {
   publishedOn: string;
   rebuiltOn: string;
   sourceCommit: string;
-}
-
-function monthLabel(edition: string): string {
-  return new Date(`${edition}-01T12:00:00Z`).toLocaleString("en-US", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
 }
 
 function lastDayOf(edition: string): string {

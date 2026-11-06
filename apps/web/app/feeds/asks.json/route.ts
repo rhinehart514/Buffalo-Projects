@@ -1,6 +1,7 @@
-import { recordIdSchema } from "@/building/contracts";
-import { buildJson } from "@/building/http";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { recordIdSchema } from "@buffalo/schema";
+
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import { buildJson } from "@/lib/http/response";
 import { askJsonFeed } from "@/projectAsks/core";
 import { listPublicAsks } from "@/projectAsks/service";
 
@@ -8,16 +9,18 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export async function GET(request: Request) {
   const rate = await enforceApiRateLimit(request);
-  if (!rate.allowed)
-    {return rate.response ?? buildJson({ error: "Rate limited" }, 429);}
+  if (!rate.allowed) {
+    return rate.response ?? buildJson({ error: "Rate limited" }, 429);
+  }
   const params = new URL(request.url).searchParams;
   const cursor = params.get("cursor");
   const query = params.get("query") ?? "";
   if (
     (cursor && !recordIdSchema.safeParse(cursor).success) ||
     query.length > 120
-  )
-    {return buildJson({ error: "Invalid query" }, 400);}
+  ) {
+    return buildJson({ error: "Invalid query" }, 400);
+  }
   try {
     const page = await listPublicAsks(cursor, query);
     const feed = askJsonFeed(page.asks, page.nextCursor);

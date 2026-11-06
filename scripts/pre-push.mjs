@@ -6,6 +6,7 @@
 // since the remote (or origin/main for a new branch). The full gate is
 // `pnpm verify`; set LEFTHOOK=0 to bypass in an emergency.
 
+import { checkPlan } from "./check-plan.mjs";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -81,6 +82,12 @@ function main() {
     return;
   }
 
+  const head = git(["rev-parse", "HEAD"]);
+  if (refs.some((ref) => !ref.deletes && ref.localSha !== head)) {
+    throw new Error(
+      "pre-push: check out each pushed revision and push it separately so the gate validates the files being pushed.",
+    );
+  }
   const base = comparisonBase(refs);
   const changed = base
     ? (git(["diff", "--name-only", `${base}...HEAD`]) ?? "")
@@ -96,35 +103,8 @@ function main() {
   );
 
   const started = Date.now();
-  run("typecheck", "pnpm", ["typecheck"]);
-  run("workspace lint", "pnpm", ["lint:workspace"]);
-  run("anti-slop ratchet", "pnpm", ["lint:anti-slop"]);
-
-  const touches = (prefix) =>
-    !changed || changed.some((file) => file.startsWith(prefix));
-  const changedArgs = base ? ["--changed", base] : [];
-  if (touches("apps/web/") || touches("packages/")) {
-    run("web unit tests related to the change", "pnpm", [
-      "--filter",
-      "@buffalo/web",
-      "exec",
-      "vitest",
-      "run",
-      "--fileParallelism",
-      ...changedArgs,
-      "--passWithNoTests",
-    ]);
-  }
-  if (touches("packages/") || touches("apps/cli/") || touches("apps/mcp/")) {
-    run("package unit tests related to the change", "pnpm", [
-      "exec",
-      "vitest",
-      "run",
-      "--config",
-      "vitest.packages.config.ts",
-      ...changedArgs,
-      "--passWithNoTests",
-    ]);
+  for (const step of checkPlan("push", { relatedTo: base, changed })) {
+    run(step.name, ...step.run);
   }
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   process.stdout.write(

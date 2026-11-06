@@ -20,6 +20,7 @@
 //
 // Usage: node scripts/vercel-build.mjs [--gate-only] [--plan]
 
+import { checkPlan } from "./check-plan.mjs";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
 import { dirname, resolve } from "node:path";
@@ -27,15 +28,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** What scripts/refresh-data.sh commits; keep the two lists in step. */
-export const DATA_FILES = [
-  "apps/web/src/data/jobs-snapshot.json",
-  "apps/web/src/data/job-descriptions.json",
-  "apps/web/src/data/buffalo-events.json",
-  "apps/web/src/data/first-seen.json",
-  "apps/web/src/data/job-history.json",
-  "apps/web/src/data/job-redirects.json",
-];
+import { DATA_FILES } from "./snapshot-files.mjs";
+
+export { DATA_FILES };
 
 const SHA = /^[0-9a-f]{40}$/u;
 
@@ -58,7 +53,7 @@ export function planGate(env, diff) {
     return {
       mode: "build",
       reason:
-        "pre-push already ran the suites and next build typechecks; set BUFFALO_DEPLOY_GATE=full to rerun them here",
+        "build-only default; local release checks are required separately; set BUFFALO_DEPLOY_GATE=full to run the suites here",
     };
   }
   const previous = env.VERCEL_GIT_PREVIOUS_SHA ?? "";
@@ -158,48 +153,7 @@ export function testWorkers(
 }
 
 export function gateSteps(workers = testWorkers(), relatedTo = null) {
-  const related = relatedTo
-    ? ["--changed", relatedTo, "--passWithNoTests"]
-    : [];
-  return [
-    { name: "typecheck", run: ["pnpm", ["typecheck"]] },
-    { name: "lint", run: ["pnpm", ["lint"]] },
-    { name: "script tests", run: ["pnpm", ["test:scripts"]], isolated: true },
-    {
-      name: "web unit tests",
-      run: [
-        "pnpm",
-        [
-          "--filter",
-          "@buffalo/web",
-          "exec",
-          "vitest",
-          "run",
-          "--fileParallelism",
-          `--maxWorkers=${workers}`,
-          "--minWorkers=1",
-          ...related,
-        ],
-      ],
-      isolated: true,
-    },
-    {
-      name: "package unit tests",
-      run: [
-        "pnpm",
-        [
-          "exec",
-          "vitest",
-          "run",
-          "--config",
-          "vitest.packages.config.ts",
-          `--maxWorkers=${workers}`,
-          "--minWorkers=1",
-        ],
-      ],
-      isolated: true,
-    },
-  ];
+  return checkPlan("deploy", { workers, relatedTo });
 }
 
 export const BUILD_STEP = {

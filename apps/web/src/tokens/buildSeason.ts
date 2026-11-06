@@ -1,17 +1,18 @@
+import { GENERATED_RAMPS } from "./generated/colors";
+
 /**
  * Build Season palette: the colors the /vision page shaders draw with.
  * The logo blue is the rocket tile's #2196F3, not the UI accent.
  */
 export const BUILD_SEASON_COLORS = {
-  night: "#0A0C0C",
-  paper: "#F4F1EA",
-  ink: "#0E0E0C",
-  logoBlue: "#2196F3",
-  trailBlue: "#51ABF6",
-  flap: "#2B302E",
-  idleRocket: "#171B1A",
-  /** Secondary text on paper, as in the confirmation email. */
-  faint: "#6B6963",
+  night: GENERATED_RAMPS.buildSeason.night.toUpperCase(),
+  paper: GENERATED_RAMPS.buildSeason.paper.toUpperCase(),
+  ink: GENERATED_RAMPS.buildSeason.ink.toUpperCase(),
+  logoBlue: GENERATED_RAMPS.buildSeason.logoBlue.toUpperCase(),
+  trailBlue: GENERATED_RAMPS.buildSeason.trailBlue.toUpperCase(),
+  flap: GENERATED_RAMPS.buildSeason.flap.toUpperCase(),
+  idleRocket: GENERATED_RAMPS.buildSeason.idleRocket.toUpperCase(),
+  faint: GENERATED_RAMPS.buildSeason.faint.toUpperCase(),
 } as const;
 
 /**

@@ -1,13 +1,13 @@
 import {
-  authenticateOrganizationSubject,
   organizationVerifiedEmailResponse,
-  authorizedOrganization,
   organizationRepository,
 } from "../../_shared";
 
 import { createOrganizationEmbedHandlers } from "@/embeds/organizationManagement";
 import { writeOrganizationEmbedConfiguration } from "@/embeds/organizationManagementRepository";
 import { FirestoreEmbedConfigurationRepository } from "@/embeds/repository";
+import { verifyNetworkSubject as authenticateOrganizationSubject } from "@/lib/http/networkAuth";
+import { authorizedOrganization } from "@/organizations/management";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -54,5 +54,5 @@ export async function PUT(
       return verification;
     }
   }
-  return handlers.PUT(request, (await params).id);
+  return handlers.PUT(request, (await params).id, subject);
 }

@@ -1,18 +1,19 @@
 import { vouchSubmissionSchema } from "@buffalo/schema";
-import { NextResponse } from "next/server";
 
+import { getBuilder } from "@/builders/service";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
-import { verifyNetworkSubject } from "@/lib/networkAuth";
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { readJsonBody } from "@/lib/http/body";
+import { verifyNetworkSubject } from "@/lib/http/networkAuth";
+import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { getProjectById } from "@/projects/repository";
-import { getBuilder } from "@/services/domainService";
+import { logger } from "@/utils/logger";
 import {
   getVouchByToken,
   getVouchTokenState,
   redeemVouch,
-} from "@/services/vouchService";
-import { logger } from "@/utils/logger";
+} from "@/vouches/vouchService";
 
 interface Params {
   params: Promise<{ token: string }>;
@@ -29,21 +30,21 @@ export async function GET(request: Request, { params }: Params) {
   try {
     const vouch = await getVouchByToken(token);
     if (!vouch) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Vouch not found", reason: "expired" },
         { status: 404 },
       );
     }
     const tokenState = await getVouchTokenState(token, vouch);
     if (tokenState.state === "missing") {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Vouch link not found", reason: "missing" },
         { status: 404 },
       );
     }
     const builder = await getBuilder(vouch.builderId);
     if (!builder || isBuilderAccountDisabled(builder)) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Vouch not found", reason: "missing" },
         { status: 404 },
       );
@@ -59,7 +60,7 @@ export async function GET(request: Request, { params }: Params) {
         : null;
     const witnessNote = tokenState.note ?? null;
     if (tokenState.state === "expired" || tokenState.state === "revoked") {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: "Vouch link expired",
           reason: tokenState.state,
@@ -72,7 +73,7 @@ export async function GET(request: Request, { params }: Params) {
       );
     }
     if (vouch.completedAt) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: "Vouch already submitted",
           reason: "already_submitted",
@@ -85,7 +86,7 @@ export async function GET(request: Request, { params }: Params) {
       );
     }
 
-    return NextResponse.json({
+    return jsonResponse({
       builderName: builder?.name ?? "a Buffalo Builder",
       builderAvatarUrl: builder?.avatarUrl ?? null,
       projectName,
@@ -94,10 +95,7 @@ export async function GET(request: Request, { params }: Params) {
     });
   } catch (err) {
     logger.error("Error fetching vouch:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch vouch" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to fetch vouch" }, { status: 500 });
   }
 }
 
@@ -112,10 +110,10 @@ export async function POST(request: Request, { params }: Params) {
   try {
     const vouch = await getVouchByToken(token);
     if (!vouch) {
-      return NextResponse.json({ error: "Vouch not found" }, { status: 404 });
+      return jsonResponse({ error: "Vouch not found" }, { status: 404 });
     }
     if (vouch.completedAt) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "This vouch has already been submitted" },
         { status: 400 },
       );
@@ -123,13 +121,13 @@ export async function POST(request: Request, { params }: Params) {
 
     const tokenState = await getVouchTokenState(token, vouch);
     if (tokenState.state === "missing") {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "This vouch link is no longer active", reason: "missing" },
         { status: 404 },
       );
     }
     if (tokenState.state === "expired" || tokenState.state === "revoked") {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: "This vouch link is no longer active. Ask for a fresh link.",
           reason: tokenState.state,
@@ -138,7 +136,7 @@ export async function POST(request: Request, { params }: Params) {
       );
     }
     if (tokenState.state === "redeemed") {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: "This vouch has already been submitted",
           reason: "already_submitted",
@@ -152,7 +150,7 @@ export async function POST(request: Request, { params }: Params) {
     if (request.headers.has("Authorization")) {
       const subject = await verifyNetworkSubject(request);
       if (subject?.uid === vouch.builderId) {
-        return NextResponse.json(
+        return jsonResponse(
           {
             error:
               "You can't vouch for your own work. Send this link to someone who saw it.",
@@ -164,10 +162,10 @@ export async function POST(request: Request, { params }: Params) {
     }
 
     const submission = vouchSubmissionSchema.safeParse(
-      await request.json().catch(() => null),
+      await readJsonBody(request).catch(() => null),
     );
     if (!submission.success) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Invalid vouch submission", reason: "invalid_submission" },
         { status: 400 },
       );
@@ -176,13 +174,13 @@ export async function POST(request: Request, { params }: Params) {
     const redemption = await redeemVouch(token, vouch.id, submission.data);
     if (!redemption.ok) {
       if (redemption.reason === "invalid_submission") {
-        return NextResponse.json(
+        return jsonResponse(
           { error: "Invalid vouch submission", reason: redemption.reason },
           { status: 400 },
         );
       }
       if (redemption.reason === "invalid_token") {
-        return NextResponse.json(
+        return jsonResponse(
           {
             error: "This vouch link is no longer active. Ask for a fresh link.",
             reason: "invalid_token",
@@ -191,7 +189,7 @@ export async function POST(request: Request, { params }: Params) {
         );
       }
       // Lost the race to a concurrent submit (or a retry after a partial write).
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: "This vouch has already been submitted",
           reason: "already_submitted",
@@ -205,7 +203,7 @@ export async function POST(request: Request, { params }: Params) {
       publicProfilesOpen() && builder?.handle
         ? `/b/${builder.handle}${vouch.projectId ? `/${vouch.projectId}` : ""}`
         : null;
-    return NextResponse.json({
+    return jsonResponse({
       success: true,
       builderName: builder?.name ?? "the builder",
       projectId: vouch.projectId ?? null,
@@ -213,9 +211,6 @@ export async function POST(request: Request, { params }: Params) {
     });
   } catch (err) {
     logger.error("Error submitting vouch:", err);
-    return NextResponse.json(
-      { error: "Failed to submit vouch" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to submit vouch" }, { status: 500 });
   }
 }

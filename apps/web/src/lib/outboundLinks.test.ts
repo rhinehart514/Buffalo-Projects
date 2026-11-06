@@ -8,7 +8,7 @@ import {
 
 import snapshot from "@/data/jobs-snapshot.json";
 import { getPublicEvents } from "@/events/publicIndex";
-import { jobSlug } from "@/jobs/publicIndex";
+import { jobSlug } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
 function roundTrip(path: string) {

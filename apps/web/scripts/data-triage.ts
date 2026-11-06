@@ -16,14 +16,12 @@ import { fileURLToPath } from "node:url";
 
 import type { ZodType } from "zod";
 
+import { EventsRefreshReportSchema } from "../src/events/refreshReport";
+import { JobsRefreshReportSchema } from "../src/jobs/refreshReport";
 import { fileExtractionCache } from "../src/services/groundedExtraction";
 import { emptyJevStats, isJevConfigured, jevRunner } from "../src/services/jev";
 import { renderTriageMarkdown } from "../src/triage/markdown";
-import {
-  EventsRefreshReportSchema,
-  JobsRefreshReportSchema,
-  selectTriageCases,
-} from "../src/triage/reports";
+import { selectTriageCases } from "../src/triage/reports";
 import { triageCases } from "../src/triage/triage";
 
 import { atomicJsonWrite, atomicWrite } from "./atomic-write";
@@ -42,10 +40,7 @@ function readReport<T>(name: string, schema: ZodType<T>): T | null {
 
 async function main(): Promise<void> {
   const jobs = readReport("jobs-refresh-report.json", JobsRefreshReportSchema);
-  const events = readReport(
-    "events-refresh-report.json",
-    EventsRefreshReportSchema,
-  );
+  const events = readReport("events-refresh-report.json");
   if (!jobs && !events) {
     throw new Error("No refresh reports found in artifacts/");
   }

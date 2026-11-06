@@ -2,17 +2,15 @@ import "server-only";
 
 import { z } from "zod";
 
-import { chatOutputSchema, type ChatOutput } from "./chatContracts";
+import {
+  chatOutputSchema,
+  chatAnswerSchema,
+  type ChatOutput,
+} from "./chatContracts";
 import type { DiscoveryOutput } from "./contracts";
 
 const gatewayUrl = "https://ai-gateway.vercel.sh/v1/chat/completions";
 const defaultModel = "google/gemini-2.5-flash";
-const answerSchema = z
-  .object({
-    answer: z.string().min(1).max(2400),
-    citations: z.array(z.string()).max(8),
-  })
-  .strict();
 const gatewayResponseSchema = z
   .object({
     choices: z
@@ -84,8 +82,7 @@ export async function answerWithGateway(
 
   const allowedIds = new Set(discovery.matches.map((match) => match.record.id));
   const model = process.env["BUFFALO_CHAT_MODEL"] || defaultModel;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12_000);
+  const signal = AbortSignal.timeout(12_000);
   try {
     const response = await fetcher(gatewayUrl, {
       method: "POST",
@@ -96,7 +93,7 @@ export async function answerWithGateway(
         "X-Vercel-AI-App-Url": "https://buffaloprojects.com/chat",
       },
       redirect: "error",
-      signal: controller.signal,
+      signal,
       body: JSON.stringify({
         model,
         stream: false,
@@ -107,19 +104,7 @@ export async function answerWithGateway(
           json_schema: {
             name: "buffalo_chat_answer",
             strict: true,
-            schema: {
-              type: "object",
-              additionalProperties: false,
-              properties: {
-                answer: { type: "string", maxLength: 2400 },
-                citations: {
-                  type: "array",
-                  maxItems: 8,
-                  items: { type: "string" },
-                },
-              },
-              required: ["answer", "citations"],
-            },
+            schema: z.toJSONSchema(chatAnswerSchema, { target: "draft-7" }),
           },
         },
         messages: [
@@ -153,7 +138,7 @@ export async function answerWithGateway(
       return localAnswer(discovery);
     }
     const payload = await readGatewayResponse(response);
-    const generated = answerSchema.parse(
+    const generated = chatAnswerSchema.parse(
       JSON.parse(payload.choices[0]!.message.content),
     );
     return chatOutputSchema.parse({
@@ -165,7 +150,5 @@ export async function answerWithGateway(
     });
   } catch {
     return localAnswer(discovery);
-  } finally {
-    clearTimeout(timer);
   }
 }

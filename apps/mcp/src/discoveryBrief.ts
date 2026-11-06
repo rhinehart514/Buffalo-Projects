@@ -53,8 +53,6 @@ export function buildResumeBriefFromInventory(
   ).length;
   const audience = audienceFrame(audienceInput);
   const strongest = candidates.slice(0, 6);
-  // Aggregate the real accomplishment signal (commit subjects) across the
-  // strongest projects, deduped — this is what the co-pilot synthesizes from.
   const recentWork = [
     ...new Set(strongest.flatMap((candidate) => candidate.recentWork ?? [])),
   ].slice(0, 10);
@@ -88,8 +86,7 @@ export function buildResumeBriefFromInventory(
       title: candidate.title,
       summary: candidate.resumeSummary ?? candidate.summary,
       bullets: candidate.resumeBullets ?? [],
-      // Raw synthesis fuel: actual shipped work + README prose. The co-pilot
-      // turns these into polished, accomplishment-first bullets (see synthesis).
+      // Synthesis must use actual commits and README evidence.
       recentWork: candidate.recentWork ?? [],
       readmeExcerpt: candidate.localSignals?.readmeExcerpt ?? null,
       evidence: {

@@ -3,12 +3,12 @@
  * treatments. Product CSS consumes roles; color values live in this palette.
  */
 :root {
-  --build-season-page-night: #0a0c0c;
-  --build-season-page-paper: #f4f1ea;
-  --build-season-page-ink: #0e0e0c;
-  --build-season-page-blue: #2196f3;
+  --build-season-page-night: var(--color-buildSeason-night);
+  --build-season-page-paper: var(--color-buildSeason-paper);
+  --build-season-page-ink: var(--color-buildSeason-ink);
+  --build-season-page-blue: var(--color-buildSeason-logoBlue);
   --build-season-page-muted: #a9a69e;
-  --build-season-page-faint: #6b6963;
+  --build-season-page-faint: var(--color-buildSeason-faint);
   --build-season-page-field: #1a1f1d;
   --build-season-label-color: #8a918e;
   --build-season-hero-after-background: linear-gradient(
@@ -21,10 +21,10 @@
     rgb(10 12 12 / 96%) 50%,
     rgb(10 12 12 / 0%)
   );
-  --build-season-page-flapsSmall-leaf: #2b302e;
+  --build-season-page-flapsSmall-leaf: var(--color-buildSeason-flap);
   --build-season-input-placeholder-color: #6b726f;
   --build-season-error-color: #ff9e7a;
-  --build-season-page-flapsCount-leaf: #2b302e;
+  --build-season-page-flapsCount-leaf: var(--color-buildSeason-flap);
   --build-season-pileCopy-source-color: #6f746f;
   --build-season-application-box-shadow:
     0 1px 2px rgb(0 0 0 / 30%), 0 10px 24px rgb(0 0 0 / 35%);
@@ -40,12 +40,12 @@
   --build-season-sheetClose-hover-background: rgb(10 12 12 / 70%);
   --build-season-toggle-background: rgb(244 241 234 / 8%);
   --build-season-note-color: #5e6461;
-  --build-season-page-flapsDate-leaf: #2b302e;
+  --build-season-page-flapsDate-leaf: var(--color-buildSeason-flap);
   --build-season-role-color: #c9c6be;
   --build-season-memberCard-box-shadow: 0 18px 40px rgb(0 0 0 / 50%);
   --build-season-memberMeta-color: rgb(244 241 234 / 82%);
   --build-season-endCard-endOpens-color: rgb(244 241 234 / 59%);
-  --build-season-endTileBlank-background: #2b302e;
+  --build-season-endTileBlank-background: var(--color-buildSeason-flap);
   --build-season-endTileChar-after-background: rgb(0 0 0 / 55%);
   --build-season-dockLink-background: rgb(14 17 16 / 72%);
   --build-season-dockLink-box-shadow:

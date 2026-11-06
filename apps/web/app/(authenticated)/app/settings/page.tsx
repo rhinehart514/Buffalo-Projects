@@ -22,11 +22,11 @@ import { DeleteAccountDialog } from "./sections/DeleteAccountDialog";
 
 import { Button } from "@/components/ui/Button";
 import { PageHeader, PageShell } from "@/components/ui/Surface";
-import { clientRequest } from "@/lib/clientRequest";
-import { getIdToken } from "@/lib/getIdToken";
-import { RECENT_AUTH_REQUIRED_CODE } from "@/lib/recentAuth";
+import type { Builder } from "@/domain/builderContract";
+import { clientRequest } from "@/lib/http/clientRequest";
+import { getIdToken } from "@/lib/http/getIdToken";
+import { RECENT_AUTH_REQUIRED_CODE } from "@/lib/http/recentAuth";
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
 const SourcesSection = dynamic(() =>
@@ -287,7 +287,6 @@ export default function SettingsPage() {
         return;
       }
 
-      // Sign out and redirect to home
       const { getAuth, signOut } = await import("firebase/auth");
       await signOut(getAuth());
       router.replace("/");

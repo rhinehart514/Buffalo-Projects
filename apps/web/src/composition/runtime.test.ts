@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { getPublicEvents } from "@/events/publicIndex";
-import { getPublicJobs, jobSlug } from "@/jobs/publicIndex";
+import { jobSlug } from "@/jobs/publicPresentation";
+import { getPublicJobs } from "@/jobs/read";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { buildOrganizationPublicProjection } from "@/organizations/projections";
 import { getPublicOrganizations } from "@/organizations/publicIndex";
@@ -11,6 +12,7 @@ import {
   BUFFALO_MODULE_MANIFESTS,
   buffaloCompositionIssues,
   compileOrganizationObject,
+  compilePublishedEventObject,
   findComposedEvent,
   findComposedJob,
 } from "./runtime";
@@ -115,6 +117,23 @@ describe("Buffalo module composition root", () => {
       status: expected.status,
       checkedAt: expected.checkedAt,
       detailPath: `/events/${expected.id}`,
+    });
+  });
+  it("compiles captured event facts without looking up a newer global version", () => {
+    const original = getPublicEvents()[0];
+    if (!original) {
+      throw new Error("Expected a published event fixture");
+    }
+    const captured = {
+      ...original,
+      name: "Captured event name",
+      host: "Captured host",
+      venue: "Captured venue",
+    };
+    const composed = compilePublishedEventObject(captured);
+    expect(composed).toMatchObject({
+      ok: true,
+      view: { name: captured.name, host: captured.host, venue: captured.venue },
     });
   });
 });

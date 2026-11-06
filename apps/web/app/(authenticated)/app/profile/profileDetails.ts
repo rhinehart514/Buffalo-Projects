@@ -3,17 +3,17 @@ import {
   PROFILE_THEMES,
   type ProfileTheme,
 } from "@/constants/profileThemes";
-import {
-  BuilderUrlValidationError,
-  normalizeBuilderWebUrl,
-} from "@/domain/builderUrlSafety";
 import type {
   AITool,
   Availability,
   Builder,
   BuilderDiscoverySettings,
   DiscoveryOrgType,
-} from "@/types/domain";
+} from "@/domain/builderContract";
+import {
+  BuilderUrlValidationError,
+  normalizeBuilderWebUrl,
+} from "@/domain/builderUrlSafety";
 
 /**
  * The optional profile fields `PUT /api/builder` accepts beyond the

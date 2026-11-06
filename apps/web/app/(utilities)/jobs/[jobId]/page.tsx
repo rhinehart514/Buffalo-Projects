@@ -38,13 +38,15 @@ import {
   type SkillRequirement,
 } from "@/jobs/postingSkills";
 import {
-  collectionSlug,
-  employerName,
   findKnownJob,
   getKnownJobSlugs,
-  INDEXABLE_EMPLOYER_COLLECTIONS,
-  jobPath,
+  readJobCollections,
 } from "@/jobs/publicIndex";
+import {
+  collectionSlug,
+  employerName,
+  jobPath,
+} from "@/jobs/publicPresentation";
 import {
   isIndexableJobPage,
   jobDescriptionHtml,
@@ -56,6 +58,10 @@ import { rolePath } from "@/jobs/roles";
 import { employerStatedPay, jobSourceConfirmation } from "@/jobs/trust";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
+import {
+  PUBLIC_SITE_URL as SITE_URL,
+  publicPageMetadata,
+} from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
@@ -65,8 +71,6 @@ import {
 } from "@/organizations/search";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
-
-const SITE_URL = "https://buffaloprojects.com";
 
 export const dynamicParams = false;
 export const revalidate = 3600;
@@ -165,15 +169,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!composed) {
     const known = findKnownJob(jobId);
     if (known && !isJobEvidenceCurrent(known.checkedAt)) {
-      return {
+      return publicPageMetadata({
         title: `${known.title ?? "Job listing"} — source check pending`,
         robots: { index: false, follow: true },
-      };
+      });
     }
-    return {
+    return publicPageMetadata({
       title: "Opening not found",
       robots: { index: false, follow: false },
-    };
+    });
   }
   const { view } = composed;
   const pay = employerStatedPay(composed.record);
@@ -185,7 +189,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
   const description = descriptionFor(view, pay, distinctions.facts);
   const url = `${SITE_URL}${view.detailPath}`;
-  return {
+  return publicPageMetadata({
     title: { absolute: title },
     description,
     alternates: { canonical: url },
@@ -212,7 +216,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       images: [SITE_SHARE_IMAGE.url],
     },
-  };
+  });
 }
 
 /** A known route whose source evidence aged out: explain it, never offer apply. */
@@ -283,7 +287,7 @@ export default async function JobDetailPage({ params }: Props) {
   )?.projection.organization;
   const applyAt = compiledJob.continuationUrl;
   const pageUrl = `${SITE_URL}${compiledJob.detailPath}`;
-  const employerCollection = INDEXABLE_EMPLOYER_COLLECTIONS.find(
+  const employerCollection = readJobCollections().indexableEmployers.find(
     (collection) =>
       collection.slug === collectionSlug(employerName(composed.record)),
   );

@@ -1,9 +1,12 @@
+import {
+  FORTY_THREE_NORTH_ACCESS,
+  FORTY_THREE_NORTH_SOURCE,
+} from "../sourceRegistry";
 import type {
   RawCompensation,
   RawCompensationPeriod,
   RawJobPosting,
 } from "../types";
-import { normalizeSafeUrl } from "../urlSafety";
 
 import {
   arrayValue,
@@ -14,31 +17,36 @@ import {
   collectorResult,
   isGoneDetail,
   employmentTypeFromText,
-  fetchJsonWithStatus,
-  fetchTextWithStatus,
   locationInput,
   recordValue,
   safeImageReference,
   stringField,
   stringValue,
   workModeFromText,
-  CollectorError,
 } from "./http";
 import {
-  DEFAULT_MAX_RESPONSE_BYTES,
   type CollectorDetailFailure,
   type CollectorEvidence,
-  type CollectorFailure,
-  type CollectorFetchOptions,
   type CollectorResult,
   type ConsiderCollectorConfig,
 } from "./types";
 
-export const CONSIDER_JOBS_ENDPOINT =
-  "https://jobs.43north.org/api-boards/search-jobs/";
-export const CONSIDER_SOURCE_URL = "https://jobs.43north.org/jobs";
-export const CONSIDER_BOARD_ID = "forge-buffalo";
-export const CONSIDER_PARENT_SLUG = "forge-buffalo";
+import { type CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  fetchJsonWithStatus,
+  fetchTextWithStatus,
+  CollectorError,
+} from "@/lib/http/collectionTransport";
+import {
+  DEFAULT_MAX_RESPONSE_BYTES,
+  type CollectorFetchOptions,
+} from "@/lib/http/collectionTypes";
+import { normalizeSafeUrl } from "@/lib/http/collectionUrl";
+
+export const CONSIDER_JOBS_ENDPOINT = FORTY_THREE_NORTH_ACCESS.endpoint;
+export const CONSIDER_SOURCE_URL = FORTY_THREE_NORTH_SOURCE.sourceUrl;
+export const CONSIDER_BOARD_ID = FORTY_THREE_NORTH_ACCESS.boardId;
+export const CONSIDER_PARENT_SLUG = FORTY_THREE_NORTH_ACCESS.parentSlug;
 export const CONSIDER_DEFAULT_PAGE_SIZE = 50;
 export const CONSIDER_DEFAULT_MAX_PAGES = 6;
 export const CONSIDER_MAX_PAGES = 8;
@@ -48,43 +56,8 @@ export const CONSIDER_MAX_PAGES = 8;
  * exact allowlist: an application URL supplied by a portfolio job cannot
  * widen the collector's fetch surface at runtime.
  */
-export const CONSIDER_ALLOWED_APPLY_HOSTS = [
-  "ats.rippling.com",
-  "bechamo.com",
-  "bettermynd.breezy.hr",
-  "careers.rich.com",
-  "confirmo.recruitee.com",
-  "founderssoftware.com",
-  "helmux.com",
-  "hypercare.applytojobs.ca",
-  "indeed.com",
-  "infiuss.com",
-  "job-boards.greenhouse.io",
-  "jobs.43north.org",
-  "jobs.ashbyhq.com",
-  "jobs.dayforcehcm.com",
-  "jobs.gem.com",
-  "jobs.lever.co",
-  "peeva.co",
-  "recruiting.paylocity.com",
-  "secure.plum.io",
-  "verivend.com",
-  "wellfound.com",
-  "workforcenow.adp.com",
-  "www.airexpert.net",
-  "www.appone.com",
-  "www.arcaindustries.com",
-  "www.goveggies.com",
-  "www.heronai.com",
-  "www.linkedin.com",
-  "www.odoo.com",
-  "www.otrafy.com",
-  "www.postprocess.com",
-  "www.signos.com",
-  "www.studiolabs.com",
-  "www.tytoonline.com",
-  "yamumedia.com",
-] as const;
+export const CONSIDER_ALLOWED_APPLY_HOSTS =
+  FORTY_THREE_NORTH_ACCESS.allowedApplyHosts;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /**
@@ -179,7 +152,7 @@ async function establishConsiderSession(
 ): Promise<ConsiderSession> {
   const response = await fetchTextWithStatus(sourceUrl, {
     ...options,
-    allowedHosts: ["jobs.43north.org"],
+    allowedHosts: FORTY_THREE_NORTH_ACCESS.allowedSourceHosts,
     allowedHostRelation: "exact",
     headers: {
       Accept: "text/html, application/xhtml+xml",
@@ -694,7 +667,7 @@ export async function collectConsiderJobsResult(
         CONSIDER_JOBS_ENDPOINT,
         {
           ...options,
-          allowedHosts: ["jobs.43north.org"],
+          allowedHosts: FORTY_THREE_NORTH_ACCESS.allowedSourceHosts,
           allowedHostRelation: "exact" as const,
           method: "POST",
           maxResponseBytes:

@@ -47,82 +47,6 @@ export const projectPrivacySchema = z.enum([
   "encrypted",
 ]);
 
-export const workEntrySourceSchema = z.enum([
-  "github_commit",
-  "github_release",
-  "github_pr",
-  "github_issue",
-  "manual",
-  "mcp",
-  "cli",
-  "agent",
-  "rss",
-  "webhook",
-  "calendar",
-  "linear",
-]);
-
-export const workEntryVisibilitySchema = z.enum(["public", "private"]);
-
-export const workEntryExtractionConfidenceSchema = z.enum([
-  "high",
-  "medium",
-  "low",
-]);
-
-// Optional milestone-style narrative folded onto a work entry when WorkEntry
-// became the sole live work ledger (ADR 0002). When present, the entry is a
-// "milestone-grade" update rather than a bare log line.
-export const workEntryNarrativeSchema = z.object({
-  shipped: z.string(),
-  learned: z.string(),
-  next: z.string(),
-});
-
-export const workEntryMetricSchema = z.object({
-  label: z.string().min(1),
-  value: z.number(),
-  unit: z.enum(["usd", "count", "percent"]),
-});
-
-export const workEntryGithubDataSchema = z.object({
-  sha: z.string().optional(),
-  repoName: z.string(),
-  repoUrl: z.string(),
-  message: z.string().optional(),
-  releaseTag: z.string().optional(),
-  releaseName: z.string().optional(),
-});
-
-// The converged work-entry contract — the single stored shape behind the
-// record's timeline. Milestones fold in via the optional narrative/metric/
-// evidence fields; nothing required was added, so plain log entries written
-// before convergence stay valid.
-export const workEntrySchema = z.object({
-  id: z.string().min(1),
-  builderId: z.string().min(1),
-  projectId: z.string().optional(),
-  // Read compatibility for WorkEntries written by the retired raw-event
-  // pipeline. New writers use source/sourceRef directly.
-  rawEventIds: z.array(z.string()).optional(),
-  extractionConfidence: workEntryExtractionConfidenceSchema.optional(),
-  source: workEntrySourceSchema,
-  githubData: workEntryGithubDataSchema.optional(),
-  annotation: z.string().optional(),
-  title: z.string(),
-  visibility: workEntryVisibilitySchema,
-  dateKey: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  narrative: workEntryNarrativeSchema.optional(),
-  metric: workEntryMetricSchema.optional(),
-  evidenceLinks: z.array(z.string()).optional(),
-  photoUrls: z.array(z.string()).optional(),
-  sourceRef: z.string().optional(),
-  agentDrafted: z.boolean().optional(),
-  editDiffPct: z.number().optional(),
-  occurredAt: z.coerce.date(),
-  createdAt: z.coerce.date(),
-});
-
 export const projectRoleSchema = z.enum([
   "lead",
   "developer",
@@ -255,9 +179,7 @@ export const projectSchema = z.object({
   ownerContributions: optionalFromNull(z.record(z.string(), z.string())),
   ownerPageHidden: optionalFromNull(z.array(z.string())),
   ownerPageVisible: optionalFromNull(z.array(z.string())),
-  // Curation placement from the synthesis session / owner toolbar. Drives the
-  // calm-register record layout (featured → foreground grid → quiet strip).
-  // Independent of privacy; rank within a tier is `order`.
+  // Curation controls placement and order independently of privacy.
   curation: optionalFromNull(projectCurationSchema),
   openRoles: optionalFromNull(z.array(projectRoleSchema)),
   createdAt: z.coerce.date(),
@@ -329,12 +251,8 @@ export const projectJsonSchema = z.toJSONSchema(projectSchema, {
   unrepresentable: "any",
 });
 
-// A vouch is a named witness's on-the-record attestation for a builder. It is
-// created PENDING (only the token + builder are known) and filled in when the
-// voucher redeems the token — so the voucher-supplied fields are
-// `string | null`: null while pending, non-empty once submitted. This is the
-// single authoritative shape; the loose interface that used to live in
-// apps/web/src/types/domain.ts is gone and re-exports this.
+// Vouches start pending with only a token and builder. Voucher-supplied fields
+// stay null until redemption; submitted statements must be non-empty.
 export const vouchSchema = z.object({
   id: z.string().min(1),
   builderId: z.string().min(1),
@@ -435,15 +353,6 @@ export const vouchSubmissionSchema = z
 export type ProjectCategory = z.infer<typeof projectCategorySchema>;
 export type ProjectStage = z.infer<typeof projectStageSchema>;
 export type ProjectPrivacy = z.infer<typeof projectPrivacySchema>;
-export type WorkEntrySource = z.infer<typeof workEntrySourceSchema>;
-export type WorkEntryExtractionConfidence = z.infer<
-  typeof workEntryExtractionConfidenceSchema
->;
-export type WorkEntryVisibility = z.infer<typeof workEntryVisibilitySchema>;
-export type WorkEntryNarrative = z.infer<typeof workEntryNarrativeSchema>;
-export type WorkEntryMetric = z.infer<typeof workEntryMetricSchema>;
-export type WorkEntryGithubData = z.infer<typeof workEntryGithubDataSchema>;
-export type WorkEntry = z.infer<typeof workEntrySchema>;
 export type ProjectRole = z.infer<typeof projectRoleSchema>;
 export type ProjectTemplateType = z.infer<typeof projectTemplateTypeSchema>;
 export type ProjectCuration = z.infer<typeof projectCurationSchema>;
@@ -457,3 +366,27 @@ export type EvidenceBindings = z.infer<typeof evidenceBindingsSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Vouch = z.infer<typeof vouchSchema>;
 export type VouchSubmission = z.output<typeof vouchSubmissionSchema>;
+
+export * from "./building";
+export * from "./projectModel";
+export * from "./agentDelegation";
+
+export * from "./ownerClient";
+
+export * from "./ownerTools";
+
+export * from "./projectText";
+
+export * from "./workEntryWrites";
+
+export * from "./workEntry";
+
+export * from "./velocity";
+
+export * from "./projectImport";
+
+export * from "./jobPay";
+
+export * from "./mcpResponses";
+
+export * from "./discoverySearch";

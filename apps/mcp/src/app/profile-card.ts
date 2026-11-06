@@ -1,3 +1,4 @@
+import { velocityDataSchema, type VelocityData } from "@buffalo/schema/velocity";
 /**
  * Buffalo Projects profile card — iframe-side script (MCP Apps, SEP-1865).
  *
@@ -15,23 +16,6 @@ import {
   type McpUiHostContext,
 } from "@modelcontextprotocol/ext-apps";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-
-interface VelocityBuilder {
-  name?: string;
-  handle?: string;
-  headline?: string;
-  profileUrl?: string;
-  vouchCount?: number;
-}
-
-interface VelocityData {
-  days?: number;
-  totalEntries?: number;
-  activeDays?: number;
-  byDay?: Record<string, number>;
-  latest?: Array<{ title?: unknown; dateKey?: unknown }>;
-  builder?: VelocityBuilder;
-}
 
 const root = document.getElementById("root") as HTMLElement;
 
@@ -83,7 +67,10 @@ function localDateKey(date: Date): string {
  * the brand-blue intensity scale. Levels are relative to the busiest day in
  * the window (1–4); zero-count days stay neutral.
  */
-function renderHeatmap(byDay: Record<string, number>, days: number): HTMLElement {
+function renderHeatmap(
+  byDay: Record<string, number>,
+  days: number,
+): HTMLElement {
   const heatmap = el("div", "heatmap");
   const today = new Date();
   const start = new Date(today);
@@ -136,7 +123,6 @@ function render(data: VelocityData): void {
   const profileUrl = asText(builder.profileUrl);
   const vouchCount = asCount(builder.vouchCount);
 
-  // Identity — only what exists.
   if (name || handle || headline || profileUrl) {
     const head = el("div", "card-head");
     const identity = el("div", "identity");
@@ -161,7 +147,6 @@ function render(data: VelocityData): void {
     card.appendChild(head);
   }
 
-  // Velocity — stats line plus heatmap, only when real entries exist.
   const totalEntries = asCount(data.totalEntries);
   const activeDays = asCount(data.activeDays);
   const days = asCount(data.days);
@@ -193,7 +178,6 @@ function render(data: VelocityData): void {
     card.appendChild(velocity);
   }
 
-  // Latest entry + vouches — single meta rows, omitted when absent.
   const latest = Array.isArray(data.latest) ? data.latest[0] : undefined;
   const latestTitle = latest ? asText(latest.title) : undefined;
   const latestDate = latest ? asText(latest.dateKey) : undefined;
@@ -223,7 +207,6 @@ function render(data: VelocityData): void {
     card.appendChild(meta);
   }
 
-  // Footer: product wordmark + the real public record URL when it exists.
   const foot = el("div", "card-foot");
   foot.appendChild(el("span", "wordmark", "Buffalo Projects"));
   if (profileUrl) {
@@ -238,7 +221,7 @@ function render(data: VelocityData): void {
 
 function extractVelocity(result: CallToolResult): VelocityData | null {
   if (isRecord(result.structuredContent)) {
-    return result.structuredContent as VelocityData;
+    return velocityDataSchema.safeParse(result.structuredContent).data ?? null;
   }
   // Fallback for hosts that only forward content blocks: the tool's second
   // text block is the full JSON payload.
@@ -247,10 +230,10 @@ function extractVelocity(result: CallToolResult): VelocityData | null {
       try {
         const parsed: unknown = JSON.parse(block.text);
         if (isRecord(parsed)) {
-          return parsed as VelocityData;
+          return velocityDataSchema.safeParse(parsed).data ?? null;
         }
       } catch {
-        // Not JSON — keep looking.
+        // Hosts may send prose before the structured payload.
       }
     }
   }
@@ -272,7 +255,10 @@ function handleHostContextChanged(ctx: McpUiHostContext): void {
   }
 }
 
-const app = new App({ name: "Buffalo Projects profile card", version: "0.1.0" });
+const app = new App({
+  name: "Buffalo Projects profile card",
+  version: "0.1.0",
+});
 
 app.ontoolresult = (result) => {
   const data = extractVelocity(result as CallToolResult);
@@ -290,12 +276,3 @@ void app.connect().then(() => {
     handleHostContextChanged(ctx);
   }
 });
-
-// Verification hook: lets a local harness render the card with a known
-// payload (screenshot/smoke checks) without speaking the host protocol.
-declare global {
-  interface Window {
-    __buffaloRenderProfileCard?: (data: VelocityData) => void;
-  }
-}
-window.__buffaloRenderProfileCard = render;

@@ -10,6 +10,7 @@ import {
 import { getJobRoles, roleSearchName, roleTitle } from "../../_lib/roles";
 
 import { roleDaysListed } from "@/changes/jobHistoryLedger";
+import { publicPageMetadata } from "@/lib/publicPages";
 import {
   formatPostedAmount,
   relatedRoleLinks,
@@ -51,7 +52,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const role = findRole(slug);
   const projection = getJobCollection("role", slug);
   if (!role || !projection) {
-    return { title: "Role not found", robots: { index: false, follow: true } };
+    return publicPageMetadata({
+      title: "Role not found",
+      robots: { index: false, follow: true },
+    });
   }
   const searchName = roleSearchName(role);
   const named = searchName
@@ -60,14 +64,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = `${role.openings} current ${named} opening${role.openings === 1 ? "" : "s"} at ${role.employers} Buffalo and WNY employer${role.employers === 1 ? "" : "s"}.${payClause(role)} Apply through each original listing.`;
   // Robots follow role.indexable, as the sitemap does: the collection rule
   // (3 openings) would index 3–4 opening roles the sitemap leaves out.
-  return {
+  return publicPageMetadata({
     ...jobCollectionMetadata(
       projection,
       roleTitleWithPay(role, searchName, roleTitle(role)),
       description,
     ),
     robots: { index: role.indexable, follow: true },
-  };
+  });
 }
 
 export default async function RoleJobsPage({ params }: Props) {

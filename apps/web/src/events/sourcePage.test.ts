@@ -1,10 +1,11 @@
+import "@/lib/http/testRobots";
+import { type PageEventFacts } from "./sourceFacts";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { PageEventFacts } from "./jsonLd";
 import {
   matchPageEvent,
   sourcePageReader,
@@ -13,8 +14,8 @@ import {
 } from "./sourcePage";
 import { fileSourcePageCache } from "./sourcePageFileCache";
 
-import { HostThrottle } from "@/jobs/collectors/hostThrottle";
-import type { CollectorFetcher } from "@/jobs/collectors/types";
+import { HostThrottle } from "@/lib/http/hostThrottle";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 
 const URL = "https://example.org/events/hack-night";
 const PAGE = `<html><head><script type="application/ld+json">${JSON.stringify({

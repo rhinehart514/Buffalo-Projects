@@ -1,14 +1,11 @@
 import { z } from "zod";
 
-import type { PublicSearchIntent } from "@/map/publicSearch";
+import { PublicSearchIntentSchema } from "@/map/searchContract";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SAVED-SEARCH ALERTS
 // Firestore (server-owned; browsers go through /api/alerts):
 //   builders/{uid}/savedSearches/{searchId}   SavedSearch
 //   builders/{uid}/privateContext/alerts      AlertPreferences
 // No preferences document means no email: alerts are opt-in.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const MAX_SAVED_SEARCHES = 10;
 
@@ -22,43 +19,10 @@ export type AlertLayer = (typeof ALERT_LAYERS)[number];
 export const DIGEST_FREQUENCIES = ["daily", "weekly", "off"] as const;
 export type DigestFrequency = (typeof DIGEST_FREQUENCIES)[number];
 
-const layer = z.enum(["job", "event", "place"]);
-
-/**
- * The interpreted intent exactly as search produced it. `satisfies` keeps
- * this in step with `PublicSearchIntent`: a field added there fails tsc here.
- */
-export const SavedSearchIntentSchema = z.object({
-  query: z.string(),
-  semanticQuery: z.string(),
-  goal: z.enum(["find", "make"]),
-  requestedLayers: z.array(layer),
-  summary: z.string(),
-  terms: z.array(z.string()),
-  roleTerms: z.array(z.string()),
-  locations: z.array(z.string()),
-  sectors: z.array(z.string()),
-  workModes: z.array(z.string()),
-  employmentTypes: z.array(z.string()),
-  excludedTerms: z.array(z.string()),
-  minimumAnnualPay: z.number().nullable(),
-  entryLevel: z.boolean(),
-  noDegree: z.boolean(),
-  beginnerFriendly: z.boolean(),
-  criteria: z.array(
-    z.object({
-      id: z.string(),
-      label: z.string(),
-      value: z.string(),
-      strength: z.enum(["required", "preferred"]),
-    }),
-  ),
-}) satisfies z.ZodType<PublicSearchIntent>;
-
 export const SavedSearchSchema = z.object({
   id: z.string().min(1),
   query: z.string().min(1).max(240),
-  intent: SavedSearchIntentSchema,
+  intent: PublicSearchIntentSchema,
   /** `jev` when Jev interpreted the query; `local` is upgraded by the digest. */
   mode: z.enum(["jev", "local"]),
   layers: z.array(z.enum(ALERT_LAYERS)).min(1),

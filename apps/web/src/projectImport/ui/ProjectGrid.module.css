@@ -73,7 +73,6 @@
   text-underline-offset: 3px;
 }
 
-/* Front door */
 
 .door {
   display: flex;
@@ -151,7 +150,6 @@
   color: var(--ink);
 }
 
-/* Header */
 
 .head {
   display: flex;
@@ -171,7 +169,6 @@
   text-align: left;
 }
 
-/* Grid */
 
 .grid {
   display: flex;
@@ -355,7 +352,6 @@
   background: var(--bg);
 }
 
-/* Lists below the grid */
 
 .section {
   color: var(--ink);
@@ -415,7 +411,6 @@
   color: var(--muted);
 }
 
-/* Inspector */
 
 .inspector {
   display: flex;

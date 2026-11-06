@@ -17,13 +17,13 @@ import {
   SEARCH_WORK_MODES,
   type PublicSearchConversationTurn,
   type PublicSearchDecision,
-  type PublicSearchIntent,
   type PublicSearchMode,
   type SearchEmploymentType,
   type SearchSector,
   type SearchWorkMode,
 } from "./publicSearch";
 import { JUDGEABLE_CRITERIA, type JudgeableCriterion } from "./searchChecks";
+import type { PublicSearchIntent } from "./searchContract";
 import {
   clarification,
   type ClarificationAnswers,
@@ -35,17 +35,18 @@ import {
   criterionLabel,
   isRemovableCriterion,
 } from "./searchContract";
+import { matchPublicSearch } from "./searchMatching";
+import { SEARCH_RETRIEVAL } from "./searchPolicy";
 import {
   checkHits,
   groupSearchResults,
   hitKey,
-  searchCatalog,
   type PublicSearchHit,
   type SearchCatalog,
 } from "./searchResults";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
-import { checkRateLimit, GLOBAL_RATE_LIMIT_KEY } from "@/lib/rateLimit";
+import { checkRateLimit, GLOBAL_RATE_LIMIT_KEY } from "@/lib/http/rateLimit";
 import {
   choiceAnswerSchema,
   choiceFromEnum,
@@ -62,13 +63,10 @@ import {
 } from "@/services/jev";
 import { logger } from "@/utils/logger";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PUBLIC MAP SEARCH ON JEV
 // Code reads the words (terms, roles, places, pay, exclusions, follow-ups).
 // One Jev call settles the typed parts, whose options come from the job
 // contract's enums. A second Jev call judges the top retrieved results.
 // Both calls spend one unit of the visitor's daily AI budget together.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
  * Probability thresholds for every typed part. Sectors, work modes, schedules,
@@ -103,12 +101,7 @@ export const INTERPRETATION_GATES = {
  * `jevWeight * relevance + (1 - jevWeight) * deterministic`.
  */
 export const RERANK = {
-  pool: 40,
-  /**
-   * Postings judged per organization, so one large employer with a hundred
-   * equally matching openings cannot fill the whole judged pool.
-   */
-  perOrganization: 3,
+  ...SEARCH_RETRIEVAL,
   jevWeight: 0.6,
   /** On relevance 0..1: 0.25 is rubric level 1, 0.5 level 2, 0.75 level 3. */
   relevance: { accept: 0.6, reject: 0.25 },
@@ -784,12 +777,13 @@ export async function searchPublicMap(
     applyClarifications(interpreted.intent, clarified),
     search.removed ?? [],
   );
-  const catalog = searchCatalog(items);
-  let hits = checkHits(
-    catalog,
-    rankPublicMapItems(items, intent, search.layers),
+  const { catalog, precise, widened } = matchPublicSearch(
+    items,
     intent,
+    search.layers,
+    interpreted.mode === "jev" && Boolean(jev.run),
   );
+  let hits = precise;
   if (interpreted.mode === "jev" && jev.run) {
     try {
       hits = await rerankPublicSearchHits(
@@ -797,14 +791,7 @@ export async function searchPublicMap(
         hits,
         intent,
         jev.run,
-        checkHits(
-          catalog,
-          rankPublicMapItems(items, intent, search.layers, "broad").slice(
-            0,
-            RERANK.pool * RERANK.perOrganization,
-          ),
-          intent,
-        ),
+        widened,
       );
     } catch (error) {
       logger.warn("Jev rerank failed; keeping the deterministic order", {

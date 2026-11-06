@@ -9,11 +9,9 @@ import { z } from "zod";
 
 import {
   configuredRunner,
-  cronAuthorized,
   hashCallbackToken,
   leaseBusy,
   recordScheduleOwner,
-  safeEqual,
   type RefreshRunRecord,
 } from "./refreshRunner";
 import type { RefreshStores } from "./refreshRunnerStore";
@@ -23,7 +21,9 @@ import {
   type SandboxPlan,
 } from "./refreshSandbox";
 
-import { buildJson } from "@/building/http";
+import { readJsonBody } from "@/lib/http/body";
+import { cronAuthorized, safeEqual } from "@/lib/http/cronAuth";
+import { buildJson } from "@/lib/http/response";
 
 export interface RefreshCronDependencies {
   env: Record<string, string | undefined>;
@@ -126,7 +126,14 @@ export async function handleRefreshCron(
       finishedAt: deps.now().toISOString(),
       reason: `Sandbox launch failed: ${error instanceof Error ? error.message : String(error)}`,
     };
-    await stores.runs.save(failed).catch(() => undefined);
+    await stores.runs
+      .save(failed)
+      .catch((saveError) =>
+        console.error(
+          "Refresh runner: could not persist launch failure",
+          saveError,
+        ),
+      );
     await deps.alert(failed);
     return buildJson(
       { runner, launched: false, runId, error: "Launch failed" },
@@ -158,7 +165,9 @@ export async function handleRefreshComplete(
   request: Request,
   deps: RefreshCompleteDependencies,
 ): Promise<Response> {
-  const parsed = CompleteBody.safeParse(await request.json().catch(() => null));
+  const parsed = CompleteBody.safeParse(
+    await readJsonBody(request).catch(() => null),
+  );
   if (!parsed.success) {
     return buildJson({ error: "Unauthorized" }, 401);
   }

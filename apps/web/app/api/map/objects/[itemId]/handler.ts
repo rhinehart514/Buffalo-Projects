@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
-
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 import type { PublicMapObjectInspectorProjection } from "@/map/projections";
 
 const PUBLIC_MAP_ID = /^[a-z0-9][a-z0-9:.-]{1,180}$/u;
@@ -18,25 +18,25 @@ export function createPublicMapObjectHandler({
 }: PublicMapObjectDependencies) {
   return async function getPublicMapObject(itemId: string): Promise<Response> {
     if (!PUBLIC_MAP_ID.test(itemId)) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Invalid public Map identity" },
         {
           status: 400,
-          headers: { "Cache-Control": "private, no-store" },
+          headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
         },
       );
     }
     const projection = await getProjection(itemId);
     if (!projection) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Public Map object not found" },
         {
           status: 404,
-          headers: { "Cache-Control": "private, no-store" },
+          headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
         },
       );
     }
-    return NextResponse.json(projection, {
+    return jsonResponse(projection, {
       headers: {
         "Cache-Control":
           "public, max-age=300, s-maxage=300, stale-while-revalidate=3600",

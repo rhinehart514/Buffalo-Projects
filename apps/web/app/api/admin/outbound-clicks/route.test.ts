@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./route";
 
 import { OUTBOUND_CLICK_WINDOW_DAYS } from "@/lib/outboundClickReport";
-import { OUTBOUND_CLICKS_COLLECTION } from "@/lib/outboundClicks";
+import { OUTBOUND_CLICKS_COLLECTION } from "@/adapters/outboundClicks";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { todayIso } from "@/time/buffaloDate";
 

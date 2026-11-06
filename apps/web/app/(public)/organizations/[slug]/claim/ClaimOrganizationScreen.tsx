@@ -9,7 +9,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Surface } from "@/components/ui/Surface";
 import { Textarea } from "@/components/ui/Textarea";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
 type ClaimState =

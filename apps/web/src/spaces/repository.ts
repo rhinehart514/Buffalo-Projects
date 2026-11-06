@@ -5,6 +5,7 @@ import {
   type DocumentReference,
   type DocumentSnapshot,
   type Firestore,
+  type Transaction,
   Timestamp,
 } from "firebase-admin/firestore";
 
@@ -533,13 +534,17 @@ export class SpaceRepository {
   }
 
   /** Create once by stable id. Retries return the original request and never overwrite a decision. */
-  async createRequest(request: SpaceUseRequestV1): Promise<SpaceUseRequestV1> {
+  async createRequest(
+    request: SpaceUseRequestV1,
+    authorize?: (transaction: Transaction) => Promise<void>,
+  ): Promise<SpaceUseRequestV1> {
     const trusted = parseSpaceUseRequest(request);
     const reference = spaceRequestCollection(trusted.spaceId, this.db).doc(
       trusted.id,
     );
     let result = trusted;
     await this.db.runTransaction(async (transaction) => {
+      await authorize?.(transaction);
       const snapshot = await transaction.get(reference);
       if (!snapshot.exists) {
         transaction.create(reference, trusted);
@@ -575,12 +580,14 @@ export class SpaceRepository {
     requestId: string,
     expectedUpdatedAt: string,
     decide: (request: SpaceUseRequestV1) => SpaceUseRequestV1,
+    authorize?: (transaction: Transaction) => Promise<void>,
   ): Promise<SpaceUseRequestV1> {
     const reference = spaceRequestCollection(spaceId, this.db).doc(
       requestId.trim(),
     );
     let decided: SpaceUseRequestV1 | null = null;
     await this.db.runTransaction(async (transaction) => {
+      await authorize?.(transaction);
       const snapshot = await transaction.get(reference);
       if (!snapshot.exists) {
         throw new SpaceRepositoryError(

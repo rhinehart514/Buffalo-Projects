@@ -1,3 +1,4 @@
+import type { VelocityBuilder } from "@buffalo/schema";
 import { createHash } from "node:crypto";
 import { localDateString } from "@buffalo/projectmd";
 import { z } from "zod";
@@ -23,12 +24,7 @@ export function stableWorkOperationId(
   return `mcp:${createHash("sha256").update(stable).digest("hex").slice(0, 24)}`;
 }
 
-export type WorkSourceBucket =
-  | "github"
-  | "mcp"
-  | "cli"
-  | "agent"
-  | "manual";
+export type WorkSourceBucket = "github" | "mcp" | "cli" | "agent" | "manual";
 
 export function sourceBucket(source: string | undefined): WorkSourceBucket {
   if (source === "github_commit" || source === "github_release") {
@@ -69,14 +65,6 @@ interface BuilderResponse {
 
 interface VouchCountResponse {
   count?: unknown;
-}
-
-interface VelocityBuilder {
-  name?: string;
-  handle?: string;
-  headline?: string;
-  profileUrl?: string;
-  vouchCount?: number;
 }
 
 function isString(value: unknown): value is string {
@@ -137,12 +125,11 @@ export function summarizeVelocity(
       isString(entry.source) ? entry.source : undefined,
     );
     bySource[bucket] = (bySource[bucket] ?? 0) + 1;
-    const date =
-      isString(entry.dateKey)
-        ? entry.dateKey
-        : (entryDate(entry.occurredAt) ?? entryDate(entry.createdAt))
-            ?.toISOString()
-            .slice(0, 10);
+    const date = isString(entry.dateKey)
+      ? entry.dateKey
+      : (entryDate(entry.occurredAt) ?? entryDate(entry.createdAt))
+          ?.toISOString()
+          .slice(0, 10);
     if (date) {
       byDay[date] = (byDay[date] ?? 0) + 1;
     }

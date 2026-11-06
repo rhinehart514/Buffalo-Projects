@@ -1,4 +1,3 @@
-import { venueAddress } from "./eventStructuredData";
 import {
   HOLIDAYS_PATH,
   HOLIDAY_THEMES,
@@ -24,8 +23,11 @@ import {
 } from "./topicPages";
 import { newestCheckedAt } from "./topics";
 import { eventVenue } from "./venuePages";
+import { venueAddress } from "./venues";
 
 import { metaDescription, pageTitle, TITLE_LIMIT } from "@/lib/searchSnippet";
+import { addDays } from "@/time/buffaloDate";
+import { thanksgivingDay } from "@/time/buffaloDate";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 /** Event JSON-LD nodes per page: the soonest listings, each its own page's entity. */
@@ -152,7 +154,6 @@ export function summarizeHolidayThemes(
   });
 }
 
-// ------------------------------------------------------------ answers
 
 /** Every date in the window for each event the pattern names, by title. */
 function whenAndWhere(
@@ -216,12 +217,6 @@ function whenAndWhere(
 }
 
 /** Fourth Thursday of November. */
-export function thanksgivingDay(year: number): string {
-  const first = new Date(Date.UTC(year, 10, 1)).getUTCDay();
-  const firstThursday = 1 + ((4 - first + 7) % 7);
-  return `${year}-11-${String(firstThursday + 21).padStart(2, "0")}`;
-}
-
 function countAnswer(
   question: string,
   rows: readonly DatedHolidayEvent[],
@@ -369,13 +364,6 @@ function themeAnswers(
   return answers.filter((answer) => answer !== null);
 }
 
-function addDays(isoDate: string, days: number): string {
-  const date = new Date(`${isoDate}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-
-// --------------------------------------------------------------- theme
 
 export interface HolidayThemePageModel {
   readonly theme: HolidayTheme;
@@ -450,7 +438,6 @@ export function buildHolidayThemePage(
   };
 }
 
-// ----------------------------------------------------------------- hub
 
 /**
  * Every seasonal event once, under the most specific theme it fits: a
@@ -573,7 +560,6 @@ export function buildHolidayHubPage(
   };
 }
 
-// ------------------------------------------------------------- sitemap
 
 /** The hub and theme pages a sitemap should list: only indexable ones. */
 export function indexableHolidayPages(

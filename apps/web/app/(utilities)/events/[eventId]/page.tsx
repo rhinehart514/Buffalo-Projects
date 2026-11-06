@@ -16,31 +16,31 @@ import { OutboundLink } from "@/components/common/OutboundLink";
 import { PublicDetail } from "@/components/public/PublicDetail";
 import styles from "@/components/public/PublicDetail.module.css";
 import {
-  findComposedEvent,
+  compilePublishedEventObject,
+  type ComposedEventObject,
   findComposedOrganization,
 } from "@/composition/runtime";
-import {
-  eventStructuredData,
-  eventVenueLabel,
-} from "@/events/eventStructuredData";
+import { eventStructuredData } from "@/events/eventStructuredData";
 import { eventDateRange } from "@/events/eventTiming";
-import { pastEventRedirect } from "@/events/pastEventRedirect";
-import {
-  eventUpcomingDate,
-  getPublicEvents,
-  isSearchIndexedEvent,
-} from "@/events/publicIndex";
+import { collectPastEventEntries } from "@/events/history";
+import { resolvePastEventRedirect } from "@/events/pastEventRedirect";
+import { eventUpcomingDate } from "@/events/publicIndex";
+import { readEventContext } from "@/events/readContext";
 import { RELEVANCE_CATEGORY_LABELS } from "@/events/schema";
 import { seriesForEvent, seriesPath } from "@/events/series";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
 import {
   eventTimeLabel,
   eventTopicPath,
   eventTopicsFor,
 } from "@/events/topics";
 import { venueForEvent, venuePath } from "@/events/venuePages";
+import { eventVenueLabel } from "@/events/venues";
 import { breadcrumbList } from "@/lib/jsonLd";
 import { outboundPathForDetail } from "@/lib/outboundLinks";
+import {
+  PUBLIC_SITE_URL as SITE_URL,
+  publicPageMetadata,
+} from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   organizationEntityId,
@@ -51,9 +51,7 @@ import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPublicSpaceForEvent } from "@/spaces/eventLinkage";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
-const SITE_URL = "https://buffaloprojects.com";
-
-// Events published since the build render on first visit (syncLiveEvents);
+// Events published since the build render on first visit (readEventContext);
 // an id nobody published is still a 404.
 export const dynamicParams = true;
 export const revalidate = 3600;
@@ -62,7 +60,7 @@ interface Props {
   params: Promise<{ eventId: string }>;
 }
 
-type ComposedEvent = NonNullable<ReturnType<typeof findComposedEvent>>;
+type ComposedEvent = ComposedEventObject;
 
 /** The occurrence a page is about: the next one, else the first published. */
 function pageDate(record: ComposedEvent["record"], today: string) {
@@ -139,8 +137,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { eventId } = await params;
-  await syncLiveEvents();
-  const composed = findComposedEvent(eventId);
+  const context = await readEventContext();
+  const composed = composeEvent(
+    context.events.find((event) => event.id === eventId),
+  );
   if (!composed) {
     return {
       title: "Event not found",
@@ -157,39 +157,47 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     today,
   });
   const description = eventDescription(composed, today);
-  const url = `${SITE_URL}${view.detailPath}`;
-  return {
+  return publicPageMetadata({
+    path: view.detailPath,
     title: { absolute: title },
     description,
-    alternates: { canonical: url },
-    // The sitemap lists exactly the events this rule indexes: the earliest
-    // upcoming occurrence of each program.
-    robots: { index: isSearchIndexedEvent(composed.record), follow: true },
+    robots: {
+      index: context.searchIndexedEvents.some(
+        (event) => event.id === record.id,
+      ),
+      follow: true,
+    },
     openGraph: {
-      title,
-      description,
-      url,
-      siteName: "Buffalo Projects",
-      type: "website",
-      locale: "en_US",
       images: view.imagePath ? [view.imagePath] : [SITE_SHARE_IMAGE],
     },
-    twitter: {
-      card: "summary_large_image",
+    share: {
       title,
       description,
-      images: view.imagePath ? [view.imagePath] : [SITE_SHARE_IMAGE.url],
+      image: view.imagePath ? { url: view.imagePath } : SITE_SHARE_IMAGE,
+      locale: "en_US",
     },
-  };
+  });
 }
 
 export default async function EventDetailPage({ params }: Props) {
   const { eventId } = await params;
-  await syncLiveEvents();
-  const composed = findComposedEvent(eventId);
+  const context = await readEventContext();
+  const composed = composeEvent(
+    context.events.find((event) => event.id === eventId),
+  );
   if (!composed) {
     // A past event keeps its rankings by moving to its series or topic.
-    const target = pastEventRedirect(eventId);
+    const target = resolvePastEventRedirect(eventId, {
+      today: context.today,
+      events: context.events,
+      records: context.records,
+      ledger: context.firstSeen,
+      past: collectPastEventEntries(
+        context.today,
+        context.records,
+        context.firstSeen,
+      ),
+    });
     if (target) {
       permanentRedirect(target);
     }
@@ -206,21 +214,13 @@ export default async function EventDetailPage({ params }: Props) {
   const host = hostOrganization?.projection.organization;
   const pageUrl = `${SITE_URL}${view.detailPath}`;
   const today = todayIso();
-  const upcomingDate =
-    view.occurrenceDates.find(
-      (date) =>
-        date >= today ||
-        Boolean(
-          eventDateRange(view.dateOrCadence)?.endDate &&
-          eventDateRange(view.dateOrCadence)!.endDate >= today,
-        ),
-    ) ?? null;
+  const upcomingDate = eventUpcomingDate(record, today);
   const ownDescription = sourceDescription(record);
   const place = eventPlace(view.venue, view.name, view.host);
   const time = upcomingDate
     ? eventTimeLabel(view.dateOrCadence, upcomingDate)
     : null;
-  const publicEvents = getPublicEvents(today);
+  const publicEvents = context.events;
   const related = relatedEvents(record, publicEvents, today);
   const series = seriesForEvent(record, publicEvents, today);
   const venuePage = venueForEvent(record, publicEvents, today);
@@ -489,4 +489,17 @@ function RelatedList({
       ))}
     </nav>
   );
+}
+
+function composeEvent(
+  record: ComposedEvent["record"] | undefined,
+): ComposedEvent | null {
+  if (!record) {
+    return null;
+  }
+  const compiled = compilePublishedEventObject(record);
+  if (!compiled.ok) {
+    throw new Error(`Published Event failed composition: ${compiled.message}`);
+  }
+  return { record, surface: compiled.surface, view: compiled.view };
 }

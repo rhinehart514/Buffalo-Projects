@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/services/firebaseAdmin", () => ({ adminDb: {}, adminAuth: {} }));
-vi.mock("@/middleware/rateLimit", () => ({ enforceApiRateLimit: vi.fn() }));
+vi.mock("@/lib/http/requestRateLimit", () => ({
+  enforceApiRateLimit: vi.fn(),
+}));
 vi.mock("@/organizations/capabilities", () => ({
   listPublicOrganizationProjections: vi.fn(),
 }));

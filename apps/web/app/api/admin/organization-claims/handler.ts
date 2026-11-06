@@ -1,7 +1,11 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 import {
   createOrganizationClaimRequestStore,
   OrganizationClaimRequestError,
@@ -26,11 +30,11 @@ const reviewCommandSchema = z
   .strict();
 
 function jsonError(error: string, status: number): NextResponse {
-  return NextResponse.json(
-    {  error },
+  return jsonResponse(
+    { error },
     {
       status,
-      headers: { "Cache-Control": "private, no-store" },
+      headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
     },
   );
 }
@@ -93,13 +97,16 @@ export function createListOrganizationClaimsHandler(
   return async function list(request: Request): Promise<Response> {
     const admin = await resolved.authenticate(request);
     if (!admin) {
-      return jsonError("Unauthorized", request.headers.has("Authorization") ? 403 : 401);
+      return jsonError(
+        "Unauthorized",
+        adminRejectionStatus(request, "credential-present"),
+      );
     }
     try {
       const claims = await resolved.store.listPending(100);
-      return NextResponse.json(
+      return jsonResponse(
         { ok: true, claims: claims.map(safeClaim) },
-        { headers: { "Cache-Control": "private, no-store" } },
+        { headers: { "Cache-Control": CACHE_CONTROL.privateNoStore } },
       );
     } catch (error) {
       return reviewError(
@@ -119,12 +126,15 @@ export function createReviewOrganizationClaimHandler(
   ): Promise<Response> {
     const admin = await resolved.authenticate(request);
     if (!admin) {
-      return jsonError("Unauthorized", request.headers.has("Authorization") ? 403 : 401);
+      return jsonError(
+        "Unauthorized",
+        adminRejectionStatus(request, "credential-present"),
+      );
     }
     let rawCommand: unknown;
     let identifier: string;
     try {
-      rawCommand = await request.json();
+      rawCommand = await readJsonBody(request);
       identifier = decodeURIComponent(requestId);
     } catch {
       return jsonError("Review decision is invalid", 400);
@@ -142,7 +152,7 @@ export function createReviewOrganizationClaimHandler(
         reason: command.reason,
         now: resolved.now(),
       });
-      return NextResponse.json(
+      return jsonResponse(
         {
           ok: true,
           claim: safeClaim(result.request),
@@ -162,7 +172,7 @@ export function createReviewOrganizationClaimHandler(
             : null,
           changed: result.changed,
         },
-        { headers: { "Cache-Control": "private, no-store" } },
+        { headers: { "Cache-Control": CACHE_CONTROL.privateNoStore } },
       );
     } catch (error) {
       return reviewError(

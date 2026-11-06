@@ -7,29 +7,16 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * DropdownMenu — the menu primitives currently used by the product, built on
- * Base UI's Menu primitive.
- *
- * Base UI's part names and render-prop model are adapted under the hood:
- *
- * - Radix `Root`        → `Menu.Root`
- * - Radix `Trigger`     → `Menu.Trigger`        (`asChild` → Base UI `render`)
- * - Radix `Content`     → `Menu.Portal` + `Menu.Positioner` + `Menu.Popup`
- *   (Radix's `align` / `sideOffset` move onto the Positioner)
- * - Radix `Item`        → `Menu.Item`           (`onSelect` → `onClick`)
- *
- * Styling selectors are rewired from Radix's `data-[state=open|closed]`
- * to Base UI's `data-[starting-style]` / `data-[ending-style]` so the dark,
- * hairline look and the calm enter/exit motion are preserved.
+ * Preserve the menu's `asChild` and `onSelect` caller contracts while Base UI
+ * owns focus, dismissal and positioning. Popup motion uses Base UI's
+ * `data-[starting-style]` / `data-[ending-style]` attributes.
  */
 
 function DropdownMenu(props: ComponentProps<typeof MenuPrimitive.Root>) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
 }
 
-// Radix exposed a standalone Portal part; Base UI portals each surface
-// internally (Content renders its own Portal). Kept as a transparent
-// pass-through so consumers importing `DropdownMenuPortal` still compile.
+// Content owns its portal; this wrapper preserves the caller-facing composition API.
 function DropdownMenuPortal({ children }: { children?: ReactNode }) {
   return <>{children}</>;
 }

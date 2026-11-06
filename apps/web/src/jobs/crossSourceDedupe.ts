@@ -1,6 +1,6 @@
 import { JOB_DECISION_GATES } from "./decisionGates";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "./refresh";
 import type { PublishedJob } from "./schema";
+import { FORTY_THREE_NORTH_SOURCE_ID } from "./sourceRegistry";
 
 import {
   candidatePairs,

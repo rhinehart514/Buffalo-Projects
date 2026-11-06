@@ -21,8 +21,8 @@ import {
   type ShipSubmission,
 } from "./shipLog";
 
-import { buffaloToday } from "@/incubator/weeklyNight";
 import { adminDb } from "@/services/firebaseAdmin";
+import { todayIso } from "@/time/buffaloDate";
 
 /** gRPC FAILED_PRECONDITION: the composite index is missing or building. */
 const FAILED_PRECONDITION = 9;
@@ -87,7 +87,7 @@ export async function addShip(
     ask: submission.ask || null,
     name: submission.name || null,
     link: normalizeLink(submission.link),
-    week: shipWeek(buffaloToday(now)),
+    week: shipWeek(todayIso(now)),
     createdAt: now.toISOString(),
   };
   await reference.create({ ...ship, hidden: false });

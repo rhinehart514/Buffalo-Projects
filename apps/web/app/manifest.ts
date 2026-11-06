@@ -1,15 +1,11 @@
 import type { MetadataRoute } from "next";
 
+import { installIcon } from "@/icons/installIcons";
 import { BUFFALO_BRAND } from "@/tokens";
 
 /**
- * PWA manifest (Next 15 Metadata API). Single source of truth — replaces the
- * former static `public/manifest.json`. Served at `/manifest.webmanifest`.
- *
- * Colors follow the inherited workspace's dark-by-default register: the canvas is the
- * midnight `#0E1929` (BUFFALO_BRAND.surface.primary), used for both the
- * splash background and the chrome theme color so the install/splash never
- * flashes a white frame.
+ * Match the splash background and browser chrome to the dark canvas so the
+ * installed app never flashes a white frame on launch.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -24,27 +20,9 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait-primary",
     categories: ["productivity", "business"],
     icons: [
-      // Adaptive (maskable) + plain (any) variants at each install size. Next's
-      // typed Manifest requires one purpose per entry, so the former
-      // "any maskable" string is split rather than space-joined.
-      {
-        src: "/icons/icon-192.png",
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: "/icons/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "maskable",
-      },
-      {
-        src: "/icons/icon-1024.png",
-        sizes: "1024x1024",
-        type: "image/png",
-        purpose: "any",
-      },
+      installIcon(192, "any"),
+      installIcon(512, "maskable"),
+      installIcon(1024, "any"),
     ],
     shortcuts: [
       {

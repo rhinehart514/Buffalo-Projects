@@ -95,7 +95,9 @@ describe("POST /api/map/search", () => {
       expect.any(Request),
       expect.objectContaining({
         surface: "ask",
-        response: expect.objectContaining({ query: "beginner build event" }),
+        query: "beginner build event",
+        resultCount: 1,
+        vocabulary: expect.any(Set),
       }),
     );
   });

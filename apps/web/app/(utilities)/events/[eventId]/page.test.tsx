@@ -1,27 +1,45 @@
+import { z } from "zod";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import EventDetailPage from "./page";
 
 import * as runtime from "@/composition/runtime";
+import * as eventRead from "@/events/readContext";
+import * as eventCapabilities from "@/events/capabilities";
+import type { PublishedEvent } from "@/events/schema";
 import { getPublicEvents } from "@/events/publicIndex";
 import * as eventLinkage from "@/spaces/eventLinkage";
 
 let eventId: string;
+let fixtureRecord: PublishedEvent;
 let relevance: { category: "technology"; quote: string } | undefined;
 let restoreSpies: Array<() => void> = [];
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-09-25T12:00:00.000Z"));
   eventId = getPublicEvents()[0]!.id;
-  const composed = runtime.findComposedEvent(eventId)!;
+  const context = await eventRead.readEventContext();
+  fixtureRecord = context.events.find((event) => event.id === eventId)!;
   const eventSpy = vi
-    .spyOn(runtime, "findComposedEvent")
-    .mockImplementation(() => ({
-      ...composed,
-      record: { ...composed.record, relevance },
-    }));
+    .spyOn(eventRead, "readEventContext")
+    .mockImplementation(() =>
+      Promise.resolve({
+        ...context,
+        events: context.events.map((event) =>
+          event.id === eventId ? { ...fixtureRecord, relevance } : event,
+        ),
+      }),
+    );
+  const capabilitySpy = vi
+    .spyOn(eventCapabilities, "findPublishedEvent")
+    .mockImplementation((input) => {
+      const { id } = z.object({ id: z.string() }).parse(input);
+      return id === eventId
+        ? { ...fixtureRecord, relevance }
+        : (context.events.find((event) => event.id === id) ?? null);
+    });
   const organizationSpy = vi
     .spyOn(runtime, "findComposedOrganization")
     .mockResolvedValue(null);
@@ -30,6 +48,7 @@ beforeEach(() => {
     .mockReturnValue(null);
   restoreSpies = [
     () => eventSpy.mockRestore(),
+    () => capabilitySpy.mockRestore(),
     () => organizationSpy.mockRestore(),
     () => spaceSpy.mockRestore(),
   ];
@@ -41,11 +60,7 @@ afterEach(() => {
 });
 
 function withVenue(venue: string, name: string) {
-  const base = runtime.findComposedEvent(eventId)!;
-  vi.mocked(runtime.findComposedEvent).mockReturnValue({
-    ...base,
-    view: { ...base.view, venue, name },
-  });
+  fixtureRecord = { ...fixtureRecord, venue, name, place: null };
 }
 
 async function renderPage() {
@@ -104,11 +119,7 @@ describe("event detail page", () => {
     sourceCheckedAt?: string;
     feedId: string | null;
   }) {
-    const base = runtime.findComposedEvent(eventId)!;
-    vi.mocked(runtime.findComposedEvent).mockReturnValue({
-      ...base,
-      record: { ...base.record, ...fields },
-    });
+    fixtureRecord = { ...fixtureRecord, ...fields };
   }
 
   function lastChecked() {
@@ -147,14 +158,10 @@ describe("event detail page", () => {
 
   it("shows the organizer's description as the body when the record has one", async () => {
     relevance = undefined;
-    const base = runtime.findComposedEvent(eventId)!;
-    vi.mocked(runtime.findComposedEvent).mockReturnValue({
-      ...base,
-      record: {
-        ...base.record,
-        description: "Build anything you can imagine with LEGO bricks.",
-      } as typeof base.record,
-    });
+    fixtureRecord = {
+      ...fixtureRecord,
+      description: "Build anything you can imagine with LEGO bricks.",
+    };
     await renderPage();
     expect(screen.getByText("About this event")).toBeInTheDocument();
     expect(

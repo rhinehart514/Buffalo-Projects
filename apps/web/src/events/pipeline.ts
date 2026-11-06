@@ -1,18 +1,16 @@
-import { eventDateRange, eventOccurrenceDates } from "./eventTiming";
+import { eventSeriesId } from "./identity";
+import { eventOccurrence, occurrenceIsUpcoming } from "./occurrence";
 import type {
   EventSourceRecord,
   PublishedEvent,
   PublishedEventsSnapshot,
 } from "./schema";
-import { isVenuePlaceholder } from "./venues";
+import { eventPlace } from "./venues";
 
 import {
-  canonicalIdentityKey,
   organizationIdentity,
-  placeIdentity,
   PUBLIC_IDENTITY_REGISTRY,
   sourceIdentity,
-  type PlaceIdentity,
   type PublicIdentityRegistry,
   type SourceIdentity,
 } from "@/publicData/identity";
@@ -29,44 +27,6 @@ function required(value: string, label: string): string {
   return normalized;
 }
 
-function eventSeriesId(record: EventSourceRecord): string {
-  if (
-    record.eventFamily === "WNY Venture Association" &&
-    /company presentation forums?/i.test(record.name)
-  ) {
-    return "wnyva-company-presentation-forum";
-  }
-  if (record.eventFamily === "Infosec 716" && /\bmeetup\b/i.test(record.name)) {
-    return "infosec-716-meetup";
-  }
-  if (/campus connect happy hour/i.test(record.name)) {
-    return "bnmc-campus-connect-happy-hour";
-  }
-  return (
-    canonicalIdentityKey(record.eventFamily || record.name).replace(
-      /\s+/g,
-      "-",
-    ) || record.id
-  );
-}
-
-function eventPlace(
-  venue: string,
-  sourceId: string,
-  registry: PublicIdentityRegistry,
-): PlaceIdentity | null {
-  const label = venue.trim();
-  if (
-    !label ||
-    /\b(?:online|virtual|zoom)\b/i.test(label) ||
-    /shared with registered participants/i.test(label) ||
-    isVenuePlaceholder(label)
-  ) {
-    return null;
-  }
-  return placeIdentity(label, { sourceId }, registry);
-}
-
 export function normalizeEventRecord(
   record: EventSourceRecord,
   checkedAt: string,
@@ -78,8 +38,7 @@ export function normalizeEventRecord(
   const id = required(record.id, "a stable id");
   const host = required(record.host, "a source owner");
   const sourceUrl = required(record.sourceUrl, "an official source URL");
-  const dates = eventOccurrenceDates(record.dateOrCadence);
-  const range = eventDateRange(record.dateOrCadence);
+  const occurrence = eventOccurrence(record);
   const source = sourceIdentity(host, sourceUrl, registry);
   return {
     ...record,
@@ -87,11 +46,11 @@ export function normalizeEventRecord(
     name: required(record.name, "a name"),
     host,
     sourceUrl,
-    // A hand-curated row read successfully this run (or earlier) carries its
-    // own time; otherwise the snapshot time stands, as before.
+    // Preserve a curated row's last successful read; snapshot generation
+    // time is only a fallback when no source read was recorded.
     checkedAt: record.sourceCheckedAt ?? checkedAt,
-    occurrenceDates: dates,
-    rangeEndDate: range?.endDate ?? null,
+    occurrenceDates: [...occurrence.dates],
+    rangeEndDate: occurrence.rangeEndDate,
     seriesId: eventSeriesId(record),
     source,
     organization: organizationIdentity(host, registry),
@@ -103,10 +62,9 @@ function inactive(event: PublishedEvent, today: string): boolean {
   if (/\b(?:archive|past|stale|inactive|closed)\b/i.test(event.status)) {
     return true;
   }
-  return !event.occurrenceDates.some(
-    (date) =>
-      date >= today ||
-      (event.rangeEndDate !== null && event.rangeEndDate >= today),
+  return !occurrenceIsUpcoming(
+    { dates: event.occurrenceDates, rangeEndDate: event.rangeEndDate },
+    today,
   );
 }
 

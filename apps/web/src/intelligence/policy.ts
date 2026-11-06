@@ -8,7 +8,7 @@ import {
 import { stateHash } from "./identity";
 import type { Candidate } from "./retrieval";
 
-import { calendarDay } from "@/building/calendar";
+import { calendarDay } from "@/time/buffaloDate";
 
 export { POLICY_VERSION };
 export function baselineJudgment(
@@ -85,5 +85,28 @@ export function decide(
     gaps,
     judgment,
     disposition: review ? "review" : "inspect",
+  };
+}
+
+export const DISCONNECTED_KINDS = [
+  "organization",
+  "program",
+  "procurement",
+  "resource",
+  "project",
+] as const;
+
+export function intelligenceEnabled(): boolean {
+  return process.env["BUFFALO_INTELLIGENCE_ENABLED"] === "1";
+}
+export function intelligenceActivation() {
+  const allowedSourceIds = (process.env["BUFFALO_JEV_ALLOWED_SOURCE_IDS"] ?? "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+  return {
+    allowedSourceIds,
+    shadowEnabled: process.env["BUFFALO_JEV_SHADOW_ENABLED"] === "1",
+    modelRankingEnabled: process.env["BUFFALO_JEV_MCP_RANKING_ENABLED"] === "1",
   };
 }

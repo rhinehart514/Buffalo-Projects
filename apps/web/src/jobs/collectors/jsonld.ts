@@ -1,3 +1,4 @@
+import { organizationMatches } from "../employerIdentity";
 import type {
   RawCompensation,
   RawJobPosting,
@@ -11,13 +12,9 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
-  CollectorError,
   employmentTypeFromText,
   externalIdFromUrl,
-  fetchTextWithStatus,
-  hostPolicyForUrl,
   locationInput,
-  organizationMatches,
   recordValue,
   safeImageReference,
   stringField,
@@ -25,11 +22,18 @@ import {
   workModeFromText,
 } from "./http";
 import type {
-  CollectorFetchOptions,
   JsonLdCollectorConfig,
   JsonLdExtractionOptions,
   CollectorResult,
 } from "./types";
+
+import {
+  CollectorError,
+  fetchTextWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { parseJsonScriptPayloads } from "@/lib/http/jsonScriptPayloads";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -55,32 +59,6 @@ function isJobPosting(value: JsonRecord): boolean {
       typeof candidate === "string" &&
       candidate.toLowerCase().includes("jobposting"),
   );
-}
-
-/** Every parseable application/ld+json block on a page. */
-export function parseJsonScriptPayloads(html: string): unknown[] {
-  const payloads: unknown[] = [];
-  const scriptPattern = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
-  let match: RegExpExecArray | null;
-  while ((match = scriptPattern.exec(html)) !== null) {
-    const attributes = match[1] ?? "";
-    if (!/\btype\s*=\s*["']application\/ld\+json["']/i.test(attributes)) {
-      continue;
-    }
-    const body = (match[2] ?? "")
-      .trim()
-      .replace(/^<!--\s*/, "")
-      .replace(/\s*-->$/, "");
-    if (!body) {
-      continue;
-    }
-    try {
-      payloads.push(JSON.parse(body) as unknown);
-    } catch {
-      // One malformed JSON-LD block must not hide valid blocks on the page.
-    }
-  }
-  return payloads;
 }
 
 function collectJobPostingNodes(

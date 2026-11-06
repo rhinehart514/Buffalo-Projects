@@ -7,14 +7,17 @@ import {
 import {
   arrayValue,
   employmentTypeFromText,
-  fetchJson,
-  fetchTextWithStatus,
-  hostPolicyForUrl,
   recordValue,
   stringField,
 } from "./http";
-import { parseJsonScriptPayloads } from "./jsonld";
-import type { CollectorFetchOptions } from "./types";
+
+import {
+  fetchJson,
+  fetchTextWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { parseJsonScriptPayloads } from "@/lib/http/jsonScriptPayloads";
 
 const GREENHOUSE_HOSTS = new Set([
   "job-boards.greenhouse.io",

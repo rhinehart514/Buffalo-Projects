@@ -11,7 +11,7 @@
   --mono: var(--font-bs-mono), ui-monospace, monospace;
 
   position: relative;
-  margin-top: -3.5rem;
+  margin-top: calc(-1 * var(--bp-public-nav-height));
   background: var(--night);
   color: var(--paper);
   font-family: var(--font-inter), sans-serif;
@@ -102,7 +102,6 @@
   font-size: 15px;
 }
 
-/* Controls */
 .input {
   min-width: 0;
   height: 44px;
@@ -167,7 +166,6 @@
   );
 }
 
-/* The pile */
 .pile,
 .flip,
 .list {
@@ -366,7 +364,6 @@
   letter-spacing: 0.04em;
 }
 
-/* The flip */
 .flipInner {
   position: relative;
   display: flex;
@@ -649,7 +646,6 @@
   text-transform: uppercase;
 }
 
-/* The list */
 .listInner {
   position: relative;
   display: flex;

@@ -2,16 +2,14 @@ import { JSDOM } from "jsdom";
 import { z } from "zod";
 
 import { eventDescription } from "./description";
+import { localDateTimeRange } from "./feedFormatting";
+import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import {
-  emptyFeedResult,
-  localDate,
-  localDateTimeRange,
-  slug,
-  type FeedParseResult,
-} from "./ics";
+import { occurrenceId } from "./identity";
 import { EventSourceRecordSchema } from "./schema";
 import { cleanVenueText } from "./venues";
+
+import { todayIso as localDate } from "@/time/buffaloDate";
 
 /**
  * One upcoming event as a Squarespace events page lists it. Squarespace also
@@ -37,7 +35,6 @@ function text(node: Element | null): string {
   return (node?.textContent ?? "").replace(/\s+/g, " ").trim();
 }
 
-/** Reads the raw listings; the shape is checked by the zod schema, not here. */
 export function readSquarespaceListings(html: string): unknown[] {
   const { document } = new JSDOM(html).window;
   if (!document.querySelector(".eventlist")) {
@@ -111,8 +108,14 @@ export function parseSquarespaceEvents(
       result.pastCount += 1;
       continue;
     }
-    const baseId = `${slug(title) || feed.id}-${startDate}`;
-    const id = ids.has(baseId) ? `${baseId}-${slug(path).slice(-8)}` : baseId;
+    const id = occurrenceId({
+      name: title,
+      feedId: feed.id,
+      startDate,
+      ids,
+      collision: "squarespace",
+      uniqueKey: path,
+    });
     ids.add(id);
     const parsed = EventSourceRecordSchema.safeParse({
       id,

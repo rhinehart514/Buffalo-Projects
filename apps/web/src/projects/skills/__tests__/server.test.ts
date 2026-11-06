@@ -1,17 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  createSkillsService,
   refreshBuilderSkillsAfterWorkChange,
   scheduleSkillRefresh,
 } from "../server";
 
-describe("skill ledger refresh after a WorkEntry change", () => {
-  it("refreshes the changed Builder's ledger", async () => {
-    const service = { refreshBuilderSkills: vi.fn(async () => undefined) };
-    await refreshBuilderSkillsAfterWorkChange("builder-1", service);
-    expect(service.refreshBuilderSkills).toHaveBeenCalledWith("builder-1");
-  });
+import { createFirestoreFixture } from "@/test/firestoreFixture";
 
+import { entry } from "./fixtures";
+
+describe("skill ledger refresh after a WorkEntry change", () => {
   it("never fails the write that triggered it", async () => {
     const service = {
       refreshBuilderSkills: vi.fn(async () => {
@@ -28,11 +27,41 @@ describe("skill ledger refresh after a WorkEntry change", () => {
     consoleError.mockRestore();
   });
 
-  it("runs immediately outside a request scope", async () => {
-    const service = { refreshBuilderSkills: vi.fn(async () => undefined) };
-    scheduleSkillRefresh("builder-2", service);
+  it("refreshes the persisted ledger outside a request scope after evidence becomes private", async () => {
+    const fixture = createFirestoreFixture();
+    fixture.seed("builders/owner", { status: "active" });
+    fixture.seed("builders/other", { status: "active" });
+    let evidence = entry({
+      id: "solder",
+      title: "Soldered a board",
+      visibility: "public",
+    });
+    const service = createSkillsService({
+      database: fixture.db,
+      readEntries: async () => [evidence],
+      readProjects: async () => [],
+      readVouches: async () => [],
+      now: () => new Date("2026-11-05T12:00:00Z"),
+    });
+    await service.applySkillCommand("owner", {
+      action: "confirm",
+      skill: "soldering",
+    });
+    const path = "builders/owner/skillLedger/current";
+    expect(fixture.values.get(path)?.shown).toMatchObject([
+      { skill: "soldering", hasPublicEvidence: true },
+    ]);
+
+    evidence = { ...evidence, visibility: "private" };
+    scheduleSkillRefresh("owner", service);
+
     await vi.waitFor(() =>
-      expect(service.refreshBuilderSkills).toHaveBeenCalledWith("builder-2"),
+      expect(fixture.values.get(path)?.shown).toMatchObject([
+        { skill: "soldering", hasPublicEvidence: false },
+      ]),
+    );
+    expect(fixture.values.has("builders/other/skillLedger/current")).toBe(
+      false,
     );
   });
 });

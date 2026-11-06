@@ -9,15 +9,15 @@ import {
   collectorFailure,
   collectorResult,
   employmentTypeFromText,
+} from "./http";
+import type { CollectorResult, StateJobsNyCollectorConfig } from "./types";
+
+import type { CollectorFailure } from "@/lib/http/collectionFailure";
+import {
   fetchTextWithStatus,
   hostPolicyForUrl,
-} from "./http";
-import type {
-  CollectorFailure,
-  CollectorFetchOptions,
-  CollectorResult,
-  StateJobsNyCollectorConfig,
-} from "./types";
+} from "@/lib/http/collectionTransport";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 /**
  * StateJobsNY (statejobs.ny.gov), the NYS Department of Civil Service's

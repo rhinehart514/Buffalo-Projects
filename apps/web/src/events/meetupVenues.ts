@@ -1,7 +1,9 @@
-import { localDate, type FeedParseResult } from "./ics";
-import { pageFactsVenue } from "./jsonLd";
+import { type FeedParseResult } from "./feedResult";
 import { matchPageEvent, type SourcePageReader } from "./sourcePage";
+import { pageFactsVenue } from "./venues";
 import { VENUE_ON_MEETUP } from "./venues";
+
+import { todayIso as localDate } from "@/time/buffaloDate";
 
 export interface MeetupVenueStats {
   /** Event pages consulted (cached or fetched). */

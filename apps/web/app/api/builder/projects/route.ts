@@ -3,28 +3,25 @@ import {
   projectSchema,
   projectsResponseSchema,
 } from "@buffalo/schema";
-import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 
-import { verifyApiKey } from "@/lib/apiKeyAuth";
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforce } from "@/lib/rateLimit";
+import { readJsonBody } from "@/lib/http/body";
+import { enforce } from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { getBuilderProjects } from "@/projects/repository";
-import {
-  createProject,
-  createProjectIdempotent,
-} from "@/services/projectService";
+import { createProject, createProjectIdempotent } from "@/projects/service";
 import { logger } from "@/utils/logger";
 import { createSlug, withRandomSuffix } from "@/utils/slugGenerator";
 
 export async function GET(request: Request) {
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -32,13 +29,10 @@ export async function GET(request: Request) {
     // only Projects stored under their own Builder document. Public page
     // presence remains a separate projection concern.
     const projects = await getBuilderProjects(decoded.uid);
-    return NextResponse.json(projectsResponseSchema.parse({ projects }));
+    return jsonResponse(projectsResponseSchema.parse({ projects }));
   } catch (err) {
     logger.error("Error fetching projects:", err);
-    return NextResponse.json(
-      { error: "Failed to fetch projects" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to fetch projects" }, { status: 500 });
   }
 }
 
@@ -46,11 +40,11 @@ export async function POST(request: Request) {
   // Owner-scoped: a session is the builder in the web app; an API key is the
   // CLI/MCP acting on the builder's behalf (e.g. `buffalo scan`). Either may
   // create projects for their own account.
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
   const limited = await enforce("api.write", decoded.uid);
   if (limited) {
@@ -59,10 +53,10 @@ export async function POST(request: Request) {
 
   try {
     const parsedBody = projectCreateInputSchema.safeParse(
-      await request.json().catch(() => undefined),
+      await readJsonBody(request).catch(() => undefined),
     );
     if (!parsedBody.success) {
-      return NextResponse.json(
+      return jsonResponse(
         {
           error: "Invalid project data",
           issues: parsedBody.error.issues.map((issue) => ({
@@ -79,7 +73,7 @@ export async function POST(request: Request) {
       operationId &&
       (operationId.length > 200 || !/^mcp:[a-f0-9]{64}$/.test(operationId))
     ) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Invalid idempotency key" },
         { status: 400 },
       );
@@ -112,7 +106,7 @@ export async function POST(request: Request) {
       ? await createProjectIdempotent(decoded.uid, projectInput, operationId)
       : await createProject(decoded.uid, projectInput);
 
-    return NextResponse.json(
+    return jsonResponse(
       {
         project: projectSchema.parse(project),
         // Creation is the one owner-only response that reveals a new link
@@ -128,15 +122,9 @@ export async function POST(request: Request) {
       return builderCapResponse(err);
     }
     if (err instanceof ZodError) {
-      return NextResponse.json(
-        { error: "Invalid project data" },
-        { status: 400 },
-      );
+      return jsonResponse({ error: "Invalid project data" }, { status: 400 });
     }
     logger.error("Error creating project:", err);
-    return NextResponse.json(
-      { error: "Failed to create project" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to create project" }, { status: 500 });
   }
 }

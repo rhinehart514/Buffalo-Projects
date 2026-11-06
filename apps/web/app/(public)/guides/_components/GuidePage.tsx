@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { formatGuideDate, guideModifiedAt } from "./guideDates";
-
+import {
+  formatGuideDate,
+  guideModifiedAt,
+} from "@/components/public/guides/guideDates";
 import reading from "@/components/public/PublicReading.module.css";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
 

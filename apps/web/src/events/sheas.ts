@@ -1,13 +1,11 @@
 import { z } from "zod";
 
 import { plainText, pushFeedEvent, type WallTime } from "./feedRecords";
+import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import {
-  emptyFeedResult,
-  hostAllowed,
-  localDate,
-  type FeedParseResult,
-} from "./ics";
+import { hostAllowed } from "./sourcePlatforms";
+
+import { todayIso as localDate } from "@/time/buffaloDate";
 
 /**
  * Shea's Performing Arts Center publishes its season through the public
@@ -86,13 +84,11 @@ function showType(slugs: readonly string[], fallback: string): string {
   return fallback;
 }
 
-/** "01/09/2027" to "2027-01-09". */
 function isoDate(value: string): string | null {
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
   return match ? `${match[3]}-${match[1]}-${match[2]}` : null;
 }
 
-/** "8:00 pm" to "20:00". */
 function clock(value: string): string | null {
   const match = /^(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?$/i.exec(value.trim());
   if (!match) {

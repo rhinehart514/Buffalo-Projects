@@ -6,12 +6,11 @@ import {
   describeDemandSignature,
 } from "./aggregate";
 import { DemandReportSchema } from "./contracts";
+import { countRecords, publicVocabulary } from "@/map/searchObservation";
 import {
-  countRecords,
   demandSignature,
   demandSignal,
   mayRecordDemand,
-  publicVocabulary,
   demandSignatureKey,
 } from "./signal";
 import { SearchDemandSignalSchema, type SearchDemandSignal } from "./contracts";

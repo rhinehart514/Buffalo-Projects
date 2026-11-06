@@ -15,7 +15,7 @@ import {
 } from "@buffalo/projectmd";
 import { projectSchema, type ProjectTemplateType } from "@buffalo/schema";
 import type { CliOptions } from "./cliOptions.js";
-import { boundedFetch } from "./http.js";
+import { boundedFetch } from "@buffalo/project-client";
 import {
   hostedActionError,
   notConnectedError,
@@ -290,14 +290,7 @@ export async function addMilestone(
   return 0;
 }
 
-/**
- * Log one shipped thing straight to the hosted Buffalo work page from the
- * terminal — the CLI half of "your work logs itself". Posts a WorkEntry with
- * source "cli" (rendered "via buffalo push" on the log), so it shows up
- * attributed to the terminal, not as a hand-typed entry. Unlike `add
- * milestone`, this does not touch the local project.md — it appends to the
- * living record directly.
- */
+/** Append hosted work with CLI provenance, without changing local project.md. */
 export async function logWork(
   title: string,
   options: CliOptions,

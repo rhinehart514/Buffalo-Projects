@@ -25,27 +25,33 @@ export function noulAnswer(value: number) {
   return { type: "noul", noul: value };
 }
 
-export function scoreAnswer(value: number) {
-  return {
+export function scoreAnswer(value: number, criteria?: readonly string[]) {
+  const result = {
     type: "score",
     score: value,
     confidence: 0.9,
-    probabilities: { 0: 0, 1: 0, 2: 0, 3: 0 },
+    probabilities: criteria
+      ? Object.fromEntries(
+          criteria.map((_, index) => [index, index === value ? 0.9 : 0]),
+        )
+      : { 0: 0, 1: 0, 2: 0, 3: 0 },
   };
+  return criteria ? { ...result, legend: { ...criteria } } : result;
 }
 
 export function choiceAnswer<const L extends string>(
   labels: readonly L[],
   chosen: L,
+  confidence = 0.9,
 ) {
   return {
     type: "choice",
     choice: chosen,
-    confidence: 0.9,
+    confidence,
     probabilities: Object.fromEntries(
       labels.map((label) => [
         label,
-        label === chosen ? 0.9 : 0.1 / (labels.length - 1),
+        label === chosen ? confidence : (1 - confidence) / (labels.length - 1),
       ]),
     ),
   };

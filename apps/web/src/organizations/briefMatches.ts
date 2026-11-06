@@ -1,7 +1,8 @@
 import type { BriefMatch } from "./briefMatchContract";
 import type { PublicOrganizationOffering } from "./offeringContracts";
 
-import { contentWords, type MatchSource } from "@/jobs/projectMatches";
+import { contentWords } from "@/jobs/projectMatches";
+import type { MatchSource } from "@/projects/matchingEvidence";
 import { isCredential, skillPattern, type ShownSkill } from "@/projects/skills";
 
 export interface PublishedBrief {

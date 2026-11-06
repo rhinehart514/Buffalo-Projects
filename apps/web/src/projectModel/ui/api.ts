@@ -1,45 +1,25 @@
-import { z } from "zod";
-
+import type { ProjectReference } from "@buffalo/schema";
 import {
   agentTaskSchema,
   runnerKindSchema,
   type AgentTask,
   type DecideAgentTask,
-} from "@/agentDelegation/contracts";
-import type { ProjectReference } from "@/building/contracts";
-import { getIdToken } from "@/lib/getIdToken";
+} from "@buffalo/schema";
 import {
-  presenceSessionSchema,
   projectModelSchema,
   type ModelChangeInput,
   type ProjectModel,
-} from "@/projectModel/contracts";
+} from "@buffalo/schema";
+import { z } from "zod";
+
+import { projectBriefSchema } from "../briefContract";
+
+import { authenticatedFetch } from "@/lib/http/clientFetch";
 
 // The browser reads the same brief an agent reads at session start, so the
 // owner and their agents look at one Project model, one ranked order.
 
-const briefSchema = z.object({
-  text: z.string(),
-  context: z.object({
-    reference: z.object({ ownerId: z.string(), projectId: z.string() }),
-    title: z.string(),
-    access: z.enum(["edit", "read"]),
-    ownerIds: z.array(z.string()),
-  }),
-  model: projectModelSchema,
-  presence: z.object({
-    sessions: z.array(presenceSessionSchema),
-    overlaps: z.array(
-      z.object({
-        sessionIds: z.tuple([z.string(), z.string()]),
-        path: z.string(),
-      }),
-    ),
-  }),
-  tasks: z.array(agentTaskSchema),
-  names: z.record(z.string(), z.string()),
-});
-export type ProjectBriefView = z.infer<typeof briefSchema>;
+export type ProjectBriefView = z.infer<typeof projectBriefSchema>;
 
 const connectionSchema = z.object({
   id: z.string(),
@@ -70,15 +50,7 @@ async function authorizedFetch(
   path: string,
   init?: RequestInit,
 ): Promise<Response | null> {
-  const token = await getIdToken();
-  if (!token) {
-    return null;
-  }
-  const headers = new Headers({ Authorization: `Bearer ${token}` });
-  if (init?.body) {
-    headers.set("Content-Type", "application/json");
-  }
-  return fetch(path, { ...init, headers });
+  return authenticatedFetch(path, init);
 }
 
 async function errorMessage(
@@ -123,7 +95,7 @@ export async function readProjectBrief(projectId: string): Promise<BriefRead> {
       }
       return { kind: "error", message };
     }
-    const parsed = briefSchema.safeParse(await response.json());
+    const parsed = projectBriefSchema.safeParse(await response.json());
     return parsed.success
       ? { kind: "ready", brief: parsed.data }
       : {

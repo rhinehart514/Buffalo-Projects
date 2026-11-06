@@ -1,5 +1,8 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import { z } from "zod";
+
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 
 const BUFFALO_NEIGHBORHOODS_SOURCE =
   "https://data.buffalony.gov/resource/ekfg-mtu8.geojson?$limit=100";
@@ -69,19 +72,19 @@ export async function GET(): Promise<NextResponse> {
     });
 
     if (!response.ok) {
-      return NextResponse.json(EMPTY_FEATURE_COLLECTION, {
-        headers: { "Cache-Control": "no-store" },
+      return jsonResponse(EMPTY_FEATURE_COLLECTION, {
+        headers: { "Cache-Control": CACHE_CONTROL.noStore },
       });
     }
 
     const data: unknown = await response.json();
     if (!isFeatureCollection(data)) {
-      return NextResponse.json(EMPTY_FEATURE_COLLECTION, {
-        headers: { "Cache-Control": "no-store" },
+      return jsonResponse(EMPTY_FEATURE_COLLECTION, {
+        headers: { "Cache-Control": CACHE_CONTROL.noStore },
       });
     }
 
-    return NextResponse.json(
+    return jsonResponse(
       {
         type: "FeatureCollection",
         features: data.features.flatMap((feature) => {
@@ -98,8 +101,8 @@ export async function GET(): Promise<NextResponse> {
       },
     );
   } catch {
-    return NextResponse.json(EMPTY_FEATURE_COLLECTION, {
-      headers: { "Cache-Control": "no-store" },
+    return jsonResponse(EMPTY_FEATURE_COLLECTION, {
+      headers: { "Cache-Control": CACHE_CONTROL.noStore },
     });
   }
 }

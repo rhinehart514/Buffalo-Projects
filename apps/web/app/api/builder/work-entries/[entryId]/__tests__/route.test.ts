@@ -1,26 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type * as WorkEntryService from "@/services/workEntryService";
+import type * as WorkEntryService from "@/projects/workEntries";
 
-vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject: vi.fn() }));
-vi.mock("@/services/workEntryService", async (importOriginal) => ({
+vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject: vi.fn() }));
+vi.mock("@/projects/workEntries", async (importOriginal) => ({
   ...(await importOriginal<typeof WorkEntryService>()),
   deleteWorkEntry: vi.fn(),
   updateWorkEntry: vi.fn(),
 }));
 
 import { PATCH } from "../route";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { scheduleSkillRefresh } from "@/projects/skills/server";
 import * as SkillsServer from "@/projects/skills/server";
 
 vi.spyOn(SkillsServer, "scheduleSkillRefresh").mockImplementation(
   () => undefined,
 );
-import {
-  updateWorkEntry,
-  WorkEntryAccessError,
-} from "@/services/workEntryService";
+import { updateWorkEntry, WorkEntryAccessError } from "@/projects/workEntries";
 
 const context = { params: Promise.resolve({ entryId: "entry-1" }) };
 

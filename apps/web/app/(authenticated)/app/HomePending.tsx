@@ -15,8 +15,9 @@ import { Button } from "@/components/ui/Button";
 import type { ManagedResource } from "@/components/workspace/ManagedResources";
 import type { BriefMatch } from "@/organizations/briefMatchContract";
 import type { ProjectEngagement } from "@/projectEngagements/contracts";
-import type { ProjectWorkProject } from "@/queries/yourWork";
-import { isOpenLink, type OwnerVouchLink } from "@/vouches/ownerVouchApi";
+import type { ProjectWorkProject } from "@/queries/projectWorkContract";
+import { type OwnerVouchLink } from "@/vouches/contracts";
+import { isOpenLink } from "@/vouches/tokenProjection";
 
 const EMPTY_ORGANIZATIONS: readonly ManagedResource[] = [];
 

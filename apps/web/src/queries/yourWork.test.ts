@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { compileProjectWorkProjection } from "./yourWork";
 
-import type { WorkEntry } from "@/types/domain";
+import type { WorkEntry } from "@buffalo/schema";
 
 const authorized = {
   project: {

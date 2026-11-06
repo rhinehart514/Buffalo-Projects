@@ -8,7 +8,7 @@ import {
   NEW_THIS_WEEK_LIMITS,
   selectNewThisWeek,
   type NewThisWeek,
-} from "@/changes/newThisWeek";
+} from "@/queries/newThisWeek";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 

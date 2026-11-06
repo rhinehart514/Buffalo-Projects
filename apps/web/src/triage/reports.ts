@@ -1,71 +1,8 @@
-import { z } from "zod";
+import type { z } from "zod";
 
-import { COMPLETENESS_FIELDS } from "@/jobs/completeness";
-
-/** The parts of artifacts/jobs-refresh-report.json that triage reads. */
-export const JobsRefreshReportSchema = z.object({
-  generatedAt: z.string(),
-  validationErrors: z.array(z.string()),
-  sourceRuns: z.array(
-    z.object({
-      sourceId: z.string(),
-      organization: z.string(),
-      collector: z.string(),
-      status: z.enum(["healthy", "partial", "retained", "failed", "not-run"]),
-      lastSuccessfulAt: z.string().nullable(),
-      observed: z.number(),
-      published: z.number(),
-      previous: z.number(),
-      reason: z.string().nullable(),
-    }),
-  ),
-  /** Absent in reports from before 2026-10-26. */
-  completenessDrift: z
-    .array(
-      z.object({
-        sourceId: z.string(),
-        organization: z.string().nullable(),
-        field: z.enum(COMPLETENESS_FIELDS),
-        previousShare: z.number(),
-        currentShare: z.number(),
-        previousPostings: z.number(),
-        currentPostings: z.number(),
-      }),
-    )
-    .optional(),
-});
-
-/** The parts of artifacts/events-refresh-report.json that triage reads. */
-export const EventsRefreshReportSchema = z.object({
-  generatedAt: z.string(),
-  feedRuns: z.array(
-    z.object({
-      feedId: z.string(),
-      organization: z.string(),
-      status: z.enum(["healthy", "retained", "skipped", "failed"]),
-      observed: z.number(),
-      published: z.number(),
-      rejected: z.array(z.string()),
-      reason: z.string().nullable(),
-    }),
-  ),
-  /** The hand-curated re-check; absent in reports from before 2026-10-19. */
-  curatedChecks: z
-    .object({
-      flagged: z.array(
-        z.object({
-          id: z.string(),
-          name: z.string(),
-          sourceUrl: z.string(),
-          flags: z.array(z.object({ kind: z.string(), detail: z.string() })),
-          action: z.enum(["hidden", "kept"]),
-          heldBack: z.string().nullable(),
-          checkedAt: z.string().nullable(),
-        }),
-      ),
-    })
-    .optional(),
-});
+import { curatedCheckStatus } from "@/events/curatedCheck";
+import type { EventsRefreshReportSchema } from "@/events/refreshReport";
+import type { JobsRefreshReportSchema } from "@/jobs/refreshReport";
 
 export type JobsRefreshReport = z.infer<typeof JobsRefreshReportSchema>;
 export type EventsRefreshReport = z.infer<typeof EventsRefreshReportSchema>;
@@ -145,20 +82,12 @@ export function selectTriageCases(
   // mismatch is "partial" (the public row may be wrong), and an unreadable
   // page or a held-back removal is "retained" (still shown as before).
   for (const check of events?.curatedChecks?.flagged ?? []) {
-    const mismatch = check.flags.some((flag) =>
-      /mismatch|not-found/.test(flag.kind),
-    );
     cases.push({
       pipeline: "events",
       sourceId: check.id,
       organization: check.name,
       collector: "curated-check",
-      status:
-        check.action === "hidden"
-          ? "failed"
-          : mismatch
-            ? "partial"
-            : "retained",
+      status: curatedCheckStatus(check),
       observed: 1,
       published: check.action === "hidden" ? 0 : 1,
       previous: null,

@@ -17,10 +17,11 @@ import {
   outcomeReviewSchema,
 } from "./service";
 
-import { buildJson, readBuildBody } from "@/building/http";
-import { BuildForbidden, BuildInvalid } from "@/building/store";
-import { verifyAdmin } from "@/lib/adminAuth";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { readBuildBody } from "@/lib/http/body";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import { buildJson, httpResponse } from "@/lib/http/response";
+import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 
 export interface ActionRouteContext {
   params: Promise<{ id: string }>;
@@ -88,7 +89,7 @@ export function createOpportunityHandlers(
     starter: (request: Request, context: ActionRouteContext) =>
       ports.authorize(request, async (owner) => {
         const artifact = await ports.starter(owner, (await context.params).id);
-        return new Response(artifact.content, {
+        return httpResponse(artifact.content, {
           headers: {
             "Content-Type": artifact.mimeType,
             "Content-Disposition": `attachment; filename="${artifact.filename.replace(/[^A-Za-z0-9_.-]/g, "_")}"`,
@@ -114,7 +115,10 @@ export function createOpportunityHandlers(
       }
       try {
         return buildJson({ scoreboard: await ports.scoreboard() });
-      } catch {
+      } catch (error) {
+        console.error("[opportunity-actions] scoreboard read failed", {
+          error,
+        });
         return buildJson({ error: "Scoreboard temporarily unavailable" }, 503);
       }
     },

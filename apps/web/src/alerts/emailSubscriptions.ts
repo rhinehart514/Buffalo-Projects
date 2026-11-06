@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { CONFIRM_TOKEN_MAX_AGE_SECONDS } from "./confirmationLifetime";
 import {
   ALERT_LAYERS,
   MAX_SAVED_SEARCHES,
@@ -7,19 +8,18 @@ import {
   type AlertLayer,
   type SavedSearch,
 } from "./contracts";
+import { sameAlertQuery } from "./searchIdentity";
 import type { Subscriber } from "./store";
 
-import type { PublicSearchIntent, PublicSearchMode } from "@/map/publicSearch";
+import type { PublicSearchMode } from "@/map/publicSearch";
+import type { PublicSearchIntent } from "@/map/searchContract";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// EMAIL-ONLY ALERTS
 // Firestore (server-owned; browsers go through /api/alerts/email):
 //   alertEmailSubscriptions/{subscriberId}   EmailSubscription
 // The id is an HMAC of the address (`emailSubscriberId`). Double opt-in:
 // every search starts pending and is mailed only after its own confirmation
 // link is clicked, because the person asking has proven nothing about the
 // inbox. Unsubscribing removes the address and every search.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const EMAIL_SUBSCRIPTIONS_COLLECTION = "alertEmailSubscriptions";
 
@@ -37,7 +37,7 @@ export const CONFIRMATION_LIMIT = {
 
 const DAY_MS = 86_400_000;
 /** Unconfirmed searches older than the confirmation link are dropped. */
-const PENDING_TTL_MS = 7 * DAY_MS;
+const PENDING_TTL_MS = CONFIRM_TOKEN_MAX_AGE_SECONDS * 1000;
 
 export const EmailSearchSchema = SavedSearchSchema.extend({
   /** The cadence chosen with this search; it becomes the address's on confirm. */
@@ -90,10 +90,6 @@ export const EmailSignupSchema = z.object({
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
-
-const sameQuery = (left: string, right: string) =>
-  left.trim().replace(/\s+/gu, " ").toLowerCase() ===
-  right.trim().replace(/\s+/gu, " ").toLowerCase();
 
 export interface SignupRequest {
   email: string;
@@ -151,7 +147,7 @@ export function requestSignup(
       Date.parse(search.createdAt) > nowMs - PENDING_TTL_MS,
   );
   const existing = searches.find((search) =>
-    sameQuery(search.query, request.query),
+    sameAlertQuery(search.query, request.query),
   );
   if (existing?.confirmedAt && base.status === "active") {
     return { next: null, outcome: { kind: "already-active" } };

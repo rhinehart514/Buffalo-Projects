@@ -6,7 +6,6 @@ vi.mock("@/services/linearService", () => ({
   fetchLinearViewer: vi.fn(),
   registerLinearWebhook: vi.fn(),
   storeLinearCredentials: vi.fn(),
-  storeLinearWebhookLookup: vi.fn(),
 }));
 
 vi.mock("@/utils/logger", () => ({
@@ -17,13 +16,12 @@ import {
   createLinearCallbackHandler,
   type LinearCallbackDependencies,
 } from "../handler";
-import { OAUTH_STATE_COOKIE, signOAuthState } from "@/lib/oauthState";
+import { OAUTH_STATE_COOKIE, signOAuthState } from "@/lib/http/oauthState";
 import {
   exchangeLinearCode,
   fetchLinearViewer,
   registerLinearWebhook,
   storeLinearCredentials,
-  storeLinearWebhookLookup,
 } from "@/services/linearService";
 
 const getBuilder = vi.fn<LinearCallbackDependencies["getBuilder"]>();
@@ -65,7 +63,6 @@ describe("GET /api/linear/callback", () => {
       secret: "webhook-secret",
     });
     vi.mocked(storeLinearCredentials).mockResolvedValue(undefined);
-    vi.mocked(storeLinearWebhookLookup).mockResolvedValue(undefined);
     getBuilder.mockResolvedValue({ status: "active" });
   });
 

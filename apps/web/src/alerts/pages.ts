@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { escapeHtml } from "./html";
+
 import { BUFFALO_BRAND, PUBLIC_EDITORIAL } from "@/tokens";
 
 // The plain pages behind links in alert email: confirm, manage, unsubscribe.
@@ -12,15 +14,6 @@ const responseHeaders = {
   "Referrer-Policy": "no-referrer",
   "X-Robots-Tag": "noindex",
 };
-
-export function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 /** `title` and `message` are plain text; `action` is trusted markup. */
 export function alertPage(

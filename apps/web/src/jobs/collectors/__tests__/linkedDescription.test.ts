@@ -1,7 +1,9 @@
+import "@/lib/http/testRobots";
+
 import { describe, expect, it } from "vitest";
 
 import { linkedPosting } from "../linkedDescription";
-import type { CollectorFetcher } from "../types";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 
 const linkedPostingDescription = async (
   ...args: Parameters<typeof linkedPosting>

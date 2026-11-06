@@ -1,10 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  meetsPasswordRules,
-  PasswordStrengthIndicator,
-} from "./PasswordStrengthIndicator";
+import { meetsPasswordRules } from "@/auth/passwordPolicy";
+import { PasswordStrengthIndicator } from "./PasswordStrengthIndicator";
 
 describe("auth field contracts", () => {
   it("announces password strength and keeps requirements textual", () => {

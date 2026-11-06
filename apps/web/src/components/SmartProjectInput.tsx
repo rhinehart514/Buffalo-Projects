@@ -1,10 +1,5 @@
 "use client";
 
-import {
-  getDownloadURL,
-  ref as storageRef,
-  uploadBytesResumable,
-} from "firebase/storage";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { toast } from "sonner";
 
@@ -22,11 +17,15 @@ import {
   LockKeyhole,
   Upload,
 } from "@/icons";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { detectSource } from "@/lib/sourceDetection";
 import { cn } from "@/lib/utils";
-import type { ParsedArtifact } from "@/services/artifactParserService";
-import { storage } from "@/services/firebase";
+import {
+  createProjectFromArtifact,
+  intakeCoverOwner,
+  uploadIntakeCover,
+} from "@/projects/intake";
+import type { ParsedArtifact } from "@/services/artifacts/contract";
 import { logger } from "@/utils/logger";
 
 /** Accepts an idea, link, or file and creates a private Project for continued work. */
@@ -131,72 +130,13 @@ export function SmartProjectInput({
   ): Promise<void> => {
     setError("");
     setBusy({ label: "Creating your project…" });
-    const token = await getIdToken();
-    if (!token) {
-      reportError("Sign in required.");
-      setBusy(null);
-      return;
+    const result = await createProjectFromArtifact(artifact, extras);
+    if (result.error) {
+      reportError(result.error);
     }
-    const isGithub = artifact.type === "github";
-    const title = artifact.title?.trim() || "Untitled project — give it a name";
-    const res = await fetch("/api/builder/projects", {
-      method: "POST",
-      signal: AbortSignal.timeout(20000),
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title,
-        description: artifact.description?.trim() || undefined,
-        githubRepoUrl: isGithub ? artifact.sourceUrl : undefined,
-        projectUrl: !isGithub ? artifact.sourceUrl : undefined,
-        privacy: "private",
-        primarySkills: (artifact.metadata?.topics ?? []).slice(0, 8),
-        evidenceBindings: {
-          customUrls: (artifact.evidenceLinks ?? []).filter(Boolean),
-        },
-        ...(artifact.category ? { category: artifact.category } : {}),
-        ...(extras?.coverImageUrl
-          ? { coverImageUrl: extras.coverImageUrl }
-          : {}),
-      }),
-    });
-    if (!res.ok) {
-      reportError(
-        res.status === 429
-          ? "Rate limit hit — wait a minute and try again."
-          : "Couldn't create the project. Try again.",
-      );
-      setBusy(null);
-      return;
+    if (result.created) {
+      setCreated(result.created);
     }
-    const data = (await res.json().catch(() => ({}))) as {
-      project?: { id?: string };
-    };
-    const id = data.project?.id ?? null;
-    // The log is the product's spine — a created project must appear there,
-    // not only in the projects filter. Non-blocking; the project exists
-    // either way.
-    if (id) {
-      void fetch("/api/builder/work-entries", {
-        method: "POST",
-        signal: AbortSignal.timeout(20000),
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          title: `Added ${title}`,
-          projectId: id,
-          sourceUrl: artifact.sourceUrl || undefined,
-          visibility: "private",
-        }),
-      }).catch((err) =>
-        logger.error("Log entry for created project failed:", err),
-      );
-    }
-    setCreated({ id, title });
     setBusy(null);
   };
 
@@ -276,39 +216,16 @@ export function SmartProjectInput({
           reportError("Image must be under 10MB.");
           return;
         }
-        if (!storage) {
-          reportError("Storage is not available.");
-          return;
-        }
-        const { getAuth } = await import("firebase/auth");
-        const uid = getAuth().currentUser?.uid;
-        if (!uid) {
-          reportError("Sign in required.");
+        const uploadOwner = await intakeCoverOwner();
+        if (uploadOwner.error) {
+          reportError(uploadOwner.error);
           return;
         }
         setLocalImage(URL.createObjectURL(file));
-        // Upload (becomes the cover) and AI-read (names it) in parallel.
         setBusy({ label: "Uploading…" });
-        const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-        const stamp = Date.now();
-        const path = `project-images/${uid}/pending-${stamp}/${stamp}.${ext}`;
-        const upload = (async () => {
-          const task = uploadBytesResumable(storageRef(storage, path), file, {
-            contentType: file.type,
-          });
-          await new Promise<void>((resolve, reject) => {
-            task.on(
-              "state_changed",
-              (snap) =>
-                setBusy({
-                  label: `Uploading ${Math.round((snap.bytesTransferred / snap.totalBytes) * 100)}%…`,
-                }),
-              reject,
-              () => resolve(),
-            );
-          });
-          return getDownloadURL(task.snapshot.ref);
-        })();
+        const upload = uploadIntakeCover(file, uploadOwner.owner!, (percent) =>
+          setBusy({ label: `Uploading ${percent}%…` }),
+        );
         const extracted = (async (): Promise<ParsedArtifact | null> => {
           if (file.size > MAX_EXTRACT_FILE_SIZE) {
             // Too large to read with AI; the cover still uploads and the
@@ -404,7 +321,6 @@ export function SmartProjectInput({
         return;
       }
 
-      // Text-like file: read locally, parse like a paste.
       setBusy({ label: "Reading…" });
       const text = await file.text().catch(() => "");
       if (!text.trim()) {

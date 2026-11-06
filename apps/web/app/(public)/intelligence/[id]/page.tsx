@@ -1,18 +1,17 @@
+import { recordIdSchema } from "@buffalo/schema";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { recordIdSchema } from "@/building/contracts";
-import {
-  createIntelligenceRuntime,
-  intelligenceEnabled,
-} from "@/intelligence/runtime";
+import { intelligenceEnabled } from "@/intelligence/policy";
+import { createIntelligenceRuntime } from "@/intelligence/runtime";
+import { publicPageMetadata } from "@/lib/publicPages";
 import "@/intelligence/ui/intelligence.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Source-backed connections",
   robots: { index: false, follow: false },
-};
+});
 export default async function ContextPage({
   params,
 }: {

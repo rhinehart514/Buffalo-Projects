@@ -11,7 +11,7 @@ import { ProductionPanel } from "./ProductionPanel";
 import { ResponsesPanel } from "./ResponsesPanel";
 import "./building.css";
 
-import { buildAreaHref } from "@/building/buildArea";
+import { buildAreaHref } from "@/components/public/buildArea";
 import { Button } from "@/components/ui/Button";
 
 type Section = "build" | "ask" | "exhibit" | "responses" | "production";

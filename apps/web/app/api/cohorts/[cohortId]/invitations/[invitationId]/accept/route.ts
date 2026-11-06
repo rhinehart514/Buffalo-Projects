@@ -1,18 +1,18 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
-  authenticateCohortSubject,
   dataResponse,
-  invalidateCohortProjection,
   mapCohortError,
-  readJsonRecord,
   requestIdFrom,
   unauthorizedResponse,
 } from "../../../../../manage/cohorts/_shared";
 
 import { acceptInvitation } from "@/cohorts/capabilities";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
+import { readJsonRecord } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -41,16 +41,16 @@ export async function POST(
   try {
     const cohort = await repository.getCohort(cohortId);
     if (!cohort) {
-      return NextResponse.json(
-        {  error: "Cohort invitation is unavailable" },
+      return jsonResponse(
+        { error: "Cohort invitation is unavailable" },
         { status: 404 },
       );
     }
     const body = await readJsonRecord(request);
     const token = z.string().trim().min(1).max(500).parse(body["token"]);
     if (!subject.email || !subject.emailVerified) {
-      return NextResponse.json(
-        {  error: "A verified email account is required" },
+      return jsonResponse(
+        { error: "A verified email account is required" },
         { status: 400 },
       );
     }

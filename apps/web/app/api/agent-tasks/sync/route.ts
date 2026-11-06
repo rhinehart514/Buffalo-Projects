@@ -1,12 +1,10 @@
+import { projectReferenceSchema, recordIdSchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { delegation } from "@/agentDelegation/service";
-import { projectReferenceSchema, recordIdSchema } from "@/building/contracts";
-import {
-  buildJson,
-  projectModelRequest,
-  readBuildBody,
-} from "@/projectModel/http";
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
+import { projectModelRequest } from "@/projectModel/http";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

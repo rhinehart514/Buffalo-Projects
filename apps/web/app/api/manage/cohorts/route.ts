@@ -1,11 +1,8 @@
 import {
-  authenticateCohortSubject,
   dataResponse,
   getCohortRepository,
   hasVerifiedEmail,
-  invalidateCohortProjection,
   mapCohortError,
-  readJsonRecord,
   requestIdFrom,
   unauthorizedResponse,
   unverifiedEmailResponse,
@@ -17,9 +14,12 @@ import {
   type CohortGrantRole,
   type CohortRecordV1,
 } from "@/cohorts/contracts";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
 import { hasExactCohortScopes, isGrantActive } from "@/cohorts/policy";
 import { nextScheduledMeeting } from "@/cohorts/repository";
-import { enforce } from "@/lib/rateLimit";
+import { readJsonRecord } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
+import { enforce } from "@/lib/http/rateLimit";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

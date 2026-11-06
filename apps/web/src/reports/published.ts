@@ -1,12 +1,12 @@
 import { jobsEditionPath } from "./jobsEditionPaths";
 
 import { JOBS_EDITION_INDEX } from "@/data/reports/jobsEditionIndex";
+import { TECH_PULSE_REPORT_INDEX } from "@/data/reports/techPulseReportIndex";
 
 /**
- * Every published report, newest first. Kept free of report data so the
- * footer can link the newest one without shipping editions to the browser:
- * monthly jobs editions come from the generated index, which carries only
- * these fields. published.test.ts checks it against the frozen editions.
+ * Published reports, newest first. The generated index carries only metadata
+ * so the footer can link the newest report without bundling full editions.
+ * published.test.ts checks the metadata against the frozen artifacts.
  */
 export interface PublishedReport {
   readonly path: string;
@@ -27,20 +27,9 @@ const JOBS_REPORTS: readonly PublishedReport[] = JOBS_EDITION_INDEX.map(
   }),
 );
 
-const OTHER_REPORTS: readonly PublishedReport[] = [
-  {
-    path: "/reports/tech-hiring-pulse/2026-09",
-    title: "WNY Tech Hiring Pulse, September 2026 baseline",
-    publishedOn: "2026-10-11",
-    summary:
-      "Tech job postings across Buffalo and Western New York employers, with occupations, seniority, pay disclosure, and work arrangement.",
-    csvPath: "/reports/tech-hiring-pulse-2026-09.csv",
-  },
-];
-
 export const PUBLISHED_REPORTS: readonly PublishedReport[] = [
   ...JOBS_REPORTS,
-  ...OTHER_REPORTS,
+  ...TECH_PULSE_REPORT_INDEX,
 ].sort((left, right) => right.publishedOn.localeCompare(left.publishedOn));
 
 export const LATEST_REPORT = PUBLISHED_REPORTS[0]!;

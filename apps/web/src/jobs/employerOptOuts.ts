@@ -1,4 +1,4 @@
-import { canonicalEmployer } from "./normalize";
+import { canonicalEmployer } from "./employerIdentity";
 
 /**
  * Employers who asked us not to list their jobs. Matched on the canonical

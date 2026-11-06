@@ -4,20 +4,9 @@ import * as maplibregl from "maplibre-gl";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 
+import { itemGeometries } from "./geometryValues";
 import { createMarkerImage } from "./mapMarkers";
 import type { PublicMapFieldItem, PublicMapGeometry } from "./types";
-
-export function itemGeometries(
-  item: PublicMapFieldItem | undefined,
-): PublicMapGeometry[] {
-  if (!item) {
-    return [];
-  }
-  if (item.mapPlacements?.length) {
-    return item.mapPlacements.map((placement) => placement.geometry);
-  }
-  return item.geometry ? [item.geometry] : [];
-}
 
 function focusMapItem(
   map: MapLibreMap,

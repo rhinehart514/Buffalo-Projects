@@ -2,7 +2,7 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as delegation from "@/agentDelegation/service";
-import { BuildConflict } from "@/building/store";
+import { BuildConflict } from "@/lib/operationErrors";
 import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
@@ -33,7 +33,7 @@ beforeEach(() => vi.clearAllMocks());
 afterAll(() => vi.restoreAllMocks());
 
 async function sampleTask() {
-  const { agentTaskSchema } = await import("@/agentDelegation/contracts");
+  const { agentTaskSchema } = await import("@buffalo/schema");
   const at = "2026-10-05T12:00:00.000Z";
   return agentTaskSchema.parse({
     id: "task_1",

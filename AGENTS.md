@@ -12,6 +12,8 @@ Buffalo Projects helps people in Buffalo and WNY find opportunities (jobs, event
 - Preserve owner-controlled Projects, private WorkEntries, source provenance and independently operated Spaces. Public reads never gain private authority.
 - Show only what a source says. Pay appears only when the employer posted it. Nothing inferred about an organization goes public without its say.
 - Build complete, tested changes inside the owning module. Coordinate edits to shared schemas, public MCP composition, navigation, Firebase rules and the refresh or build scripts.
+- Before creating a file or folder, find its owner in the Domain ownership table of the [codebase map](docs/architecture/codebase.md). If nothing fits, add the row (and any storage-owner rule in `scripts/check-architecture-boundaries.mjs`) in the same change. `lib/`, `services/` and `utils/` hold infrastructure; don't park domain code there.
+- Lint debt only goes down. `pnpm lint:workspace` fails when an anti-slop total or the suppression count rises above main. Remove the finding, or explain it with a commit trailer such as `Anti-slop-growth: no-module-mocking +1 -- <why>`.
 - No hosted CI. Lefthook checks on commit and push, and `pnpm verify` is the gate for `main`. **Merging to `main` deploys to production.** Report the gate summary, including any SKIP.
 - Don't merge, deploy, change secrets, touch production data, send outside messages or make partner commitments without explicit authorization.
 - Keep docs and tests with the behavior they describe. Record checks that didn't run and failures you observed. Never invent successful verification.

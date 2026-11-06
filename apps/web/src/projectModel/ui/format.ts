@@ -1,5 +1,5 @@
-import type { AgentTaskStatus } from "@/agentDelegation/contracts";
-import type { ProjectGoal } from "@/projectModel/contracts";
+import type { AgentTaskStatus } from "@buffalo/schema";
+import type { ProjectGoal } from "@buffalo/schema";
 
 const DAY_MS = 86_400_000;
 

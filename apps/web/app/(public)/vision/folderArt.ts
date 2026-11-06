@@ -27,7 +27,6 @@ export type ArtRecipe = {
   veins?: number;
 };
 
-// #region art
 export const ART_PRESETS: Record<ArtPreset, ArtRecipe> =
   BUILD_SEASON_FOLDER_ART;
 
@@ -325,4 +324,3 @@ export function createArtJob(
 export function fanSlot(index: number, count: number): number {
   return count <= 1 ? 0 : (index / (count - 1)) * 2 - 1;
 }
-// #endregion

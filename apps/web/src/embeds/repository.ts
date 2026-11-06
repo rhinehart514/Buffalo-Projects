@@ -13,7 +13,7 @@ import { adminDb } from "@/services/firebaseAdmin";
 
 export const EMBED_CONFIGURATIONS_COLLECTION = "embedConfigurationsV1" as const;
 
-function configurationDocumentId(
+export function configurationDocumentId(
   resourceType: EmbedResourceType,
   resourceId: string,
 ): string {

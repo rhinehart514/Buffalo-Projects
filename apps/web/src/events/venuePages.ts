@@ -1,10 +1,9 @@
-import { venueAddress } from "./eventStructuredData";
+import { seriesSlug as slugify } from "./identity";
 import { eventUpcomingDate } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import type { DatedTopicEvent } from "./topics";
+import { venueAddress } from "./venues";
 import { findKnownVenue } from "./venues";
-
-import { slugify } from "@/jobs/jobSlugs";
 
 /**
  * Venue pages: one per place with enough upcoming events that someone would

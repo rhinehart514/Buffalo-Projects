@@ -1,6 +1,8 @@
+import "@/lib/http/testRobots";
+
 import { describe, it, expect } from "vitest";
 import { collectOracleJobsResult } from "../oracle";
-import { allowAllRobots } from "../robots";
+import { allowAllRobots } from "@/lib/http/robots";
 const config = {
   host: "example.fa.us2.oraclecloud.com",
   siteNumber: "CX_1",

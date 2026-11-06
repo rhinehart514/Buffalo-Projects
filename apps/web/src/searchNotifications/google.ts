@@ -6,7 +6,7 @@ import { createSign } from "node:crypto";
 
 import { z } from "zod";
 
-import type { GoogleNotification } from "./plan";
+import { type GoogleNotification } from "./notificationContract";
 
 export const INDEXING_SCOPE = "https://www.googleapis.com/auth/indexing";
 export const INDEXING_PUBLISH_URL =
@@ -46,7 +46,6 @@ const ServiceAccountJsonSchema = z
   })
   .pipe(ServiceAccountSchema);
 
-/** The service account from base64 JSON, if the variable is set and valid. */
 export function readServiceAccount(
   encoded: string | undefined,
 ): ServiceAccountRead {

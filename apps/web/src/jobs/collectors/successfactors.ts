@@ -8,18 +8,21 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
-  CollectorError,
-  fetchTextWithStatus,
-  hostPolicyForUrl,
   workModeFromText,
 } from "./http";
 import {
-  type CollectorFailure,
-  type CollectorFetchOptions,
   type CollectorResult,
   type SuccessFactorsRssCollectorConfig,
 } from "./types";
 import { feedTimestamp, sourceTotalFromHtml } from "./xml";
+
+import { type CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  CollectorError,
+  fetchTextWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 /** "Showing 1 to 25 of 152 Jobs" (tile layout) or "Results 1 – 25 of 84". */
 const SEARCH_TOTAL_PATTERN =

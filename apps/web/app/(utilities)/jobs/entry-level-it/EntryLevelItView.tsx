@@ -5,16 +5,16 @@ import styles from "../_components/JobCollectionPage.module.css";
 import local from "./EntryLevelItView.module.css";
 
 import { CREDENTIALS } from "@/jobs/credentials";
+import { formatPay } from "@/jobs/listingTrust";
 import { MAX_TRAINEE_EXPERIENCE_YEARS } from "@/jobs/traineeReady";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import {
-  formatPay,
   type EntryLevelItJobs,
   type EntryLevelItOpening,
 } from "@/queries/entryLevelItJobs";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
-const SITE_URL = "https://buffaloprojects.com";
 export const ENTRY_LEVEL_IT_PATH = "/jobs/entry-level-it";
 /** Below this many openings the page says the list is thin. */
 const LOW_COUNT = 5;

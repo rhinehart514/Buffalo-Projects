@@ -1,6 +1,7 @@
+import "@/lib/http/testRobots";
 import { describe, expect, it } from "vitest";
 
-import type { CollectorFetcher } from "@/jobs/collectors/types";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 
 import { admissionFromCost, wallDateOrCadence } from "./feedRecords";
 import { EVENT_FEEDS, type EventFeed } from "./feeds";

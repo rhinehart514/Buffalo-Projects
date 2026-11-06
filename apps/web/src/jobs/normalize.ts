@@ -1,9 +1,18 @@
+import { canonicalizeText, canonicalEmployer } from "./employerIdentity";
 import { isWnyLocationText, trailingWnyPlace, usStateCode } from "./geography";
 import {
   normalizeImageProvenance,
   normalizeImageReviewState,
 } from "./imageMetadata";
 import { isPlausiblePay, roundToCents } from "./payPlausibility";
+import { ANNUAL_FACTOR } from "./payUnits";
+import {
+  OpportunityKindSchema,
+  SectorSchema,
+  SourceTierSchema,
+  EmploymentTypeSchema,
+  WorkModeSchema,
+} from "./schema";
 import type {
   Compensation,
   CompensationPeriod,
@@ -26,6 +35,7 @@ import type {
   RawJobSource,
   RawLocation,
 } from "./types";
+import { normalizedLocationWorkMode } from "./workMode";
 
 const UNKNOWN_SOURCE_ID = "unknown";
 
@@ -79,56 +89,9 @@ export function stableJobId(
   return sourcePart && externalPart ? `${sourcePart}:${externalPart}` : null;
 }
 
-const HTML_ENTITY_REPLACEMENTS: Readonly<Record<string, string>> = {
-  "&amp;": "&",
-  "&nbsp;": " ",
-  "&quot;": '"',
-  "&#39;": "'",
-  "&apos;": "'",
-};
-
-function decodeSmallHtmlEntitySet(value: string): string {
-  return value.replace(/&(?:amp|nbsp|quot|#39|apos);/gi, (entity) => {
-    const replacement = HTML_ENTITY_REPLACEMENTS[entity.toLowerCase()];
-    return replacement ?? entity;
-  });
-}
-
-/**
- * Canonicalize human text for comparison only. The returned value is not a
- * display title and must not replace the source title shown to a user.
- */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector text remains untrusted until canonicalized here.
-export function canonicalizeText(value: unknown): string | null {
-  const trimmed = trimOrNull(value);
-  if (!trimmed) {
-    return null;
-  }
-
-  const withoutMarkup = decodeSmallHtmlEntitySet(
-    trimmed.replace(/<[^>]*>/g, " "),
-  );
-  const withoutDiacritics = withoutMarkup
-    .normalize("NFKD")
-    .replace(/\p{Diacritic}/gu, "");
-  const canonical = withoutDiacritics
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^\p{Letter}\p{Number}]+/gu, " ")
-    .trim()
-    .replace(/\s+/g, " ");
-
-  return canonical.length > 0 ? canonical : null;
-}
-
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector titles remain untrusted until canonicalized here.
 export function canonicalTitle(value: unknown): string | null {
-  return canonicalizeText(value);
-}
-
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Collector employer names remain untrusted until canonicalized here.
-export function canonicalEmployer(value: unknown): string | null {
-  return canonicalizeText(value);
+  return canonicalizeText(trimOrNull(value));
 }
 
 export function titleEmployerFingerprint(
@@ -138,7 +101,7 @@ export function titleEmployerFingerprint(
   employer: unknown,
 ): string | null {
   const titlePart = canonicalTitle(title);
-  const employerPart = canonicalEmployer(employer);
+  const employerPart = canonicalEmployer(trimOrNull(employer));
 
   if (!titlePart && !employerPart) {
     return null;
@@ -148,31 +111,8 @@ export function titleEmployerFingerprint(
 }
 
 function normalizeWorkMode(value: unknown): WorkMode {
-  switch (value) {
-    case "onsite":
-    case "hybrid":
-    case "remote":
-      return value;
-    default:
-      return "unknown";
-  }
-}
-
-function detectWorkMode(value: string | null): WorkMode {
-  if (!value) {
-    return "unknown";
-  }
-
-  if (/\bremote\b/i.test(value)) {
-    return "remote";
-  }
-  if (/\bhybrid\b/i.test(value)) {
-    return "hybrid";
-  }
-  if (/\bon[- ]?site\b/i.test(value)) {
-    return "onsite";
-  }
-  return "unknown";
+  const parsed = WorkModeSchema.safeParse(value);
+  return parsed.success ? parsed.data : "unknown";
 }
 
 const COUNTRIES = {
@@ -282,7 +222,7 @@ function parseLocationString(
     };
   }
 
-  const workMode = detectWorkMode(display);
+  const workMode = normalizedLocationWorkMode(display);
   // A posting listing several places is described by its WNY place.
   const places = display.split(";");
   const place = places.find(isWnyLocationText) ?? places[0] ?? display;
@@ -388,7 +328,7 @@ export function normalizeLocation(
   const workMode =
     explicitWorkMode !== "unknown"
       ? explicitWorkMode
-      : (parsed?.workMode ?? detectWorkMode(display));
+      : (parsed?.workMode ?? normalizedLocationWorkMode(display));
 
   const generatedDisplay =
     display ??
@@ -579,15 +519,6 @@ function inferredPeriod(
   return "unknown";
 }
 
-const ANNUAL_FACTOR: Partial<Record<CompensationPeriod, number>> = {
-  hour: 2080,
-  day: 260,
-  week: 52,
-  month: 12,
-  semester: 2,
-  year: 1,
-};
-
 /** Periods whose plausible band, scaled to a year, is the yearly band. */
 const ANNUAL_CHECKED = new Set<CompensationPeriod>(["hour", "day", "week"]);
 
@@ -600,7 +531,7 @@ function isPublishableRate(
   if (currency === null || !isPlausiblePay(min, max, period)) {
     return false;
   }
-  const factor = ANNUAL_FACTOR[period];
+  const factor = period === "unknown" ? undefined : ANNUAL_FACTOR[period];
   return (
     !ANNUAL_CHECKED.has(period) ||
     factor === undefined ||
@@ -618,7 +549,7 @@ function compensationAnnualization(
   max: number | null,
   provenance: CompensationProvenance,
 ): Pick<Compensation, "annualMin" | "annualMax" | "annualization"> {
-  const factor = ANNUAL_FACTOR[period];
+  const factor = period === "unknown" ? undefined : ANNUAL_FACTOR[period];
 
   if (factor === undefined || (min === null && max === null)) {
     return { annualMin: null, annualMax: null, annualization: "not_available" };
@@ -769,19 +700,8 @@ export function normalizeCompensation(
 }
 
 function normalizeOpportunityKind(value: unknown): OpportunityKind {
-  switch (value) {
-    case "job":
-    case "internship":
-    case "apprenticeship":
-    case "civil_service_job":
-    case "civil_service_exam":
-    case "training":
-    case "contract":
-    case "temporary":
-      return value;
-    default:
-      return "unknown";
-  }
+  const parsed = OpportunityKindSchema.safeParse(value);
+  return parsed.success ? parsed.data : "unknown";
 }
 
 /**
@@ -811,58 +731,18 @@ function postingOpportunityKind(
 }
 
 function normalizeSector(value: unknown): Sector {
-  switch (value) {
-    case "education":
-    case "healthcare":
-    case "public_service":
-    case "arts_culture":
-    case "nonprofit_community":
-    case "finance_insurance":
-    case "professional_services":
-    case "technology":
-    case "manufacturing":
-    case "construction_trades":
-    case "energy_utilities":
-    case "logistics_transportation":
-    case "retail_hospitality_food":
-    case "media":
-    case "training_apprenticeship":
-    case "multi_sector_board":
-      return value;
-    default:
-      return "unknown";
-  }
+  const parsed = SectorSchema.safeParse(value);
+  return parsed.success ? parsed.data : "unknown";
 }
 
 function normalizeSourceTier(value: unknown): SourceTier {
-  switch (value) {
-    case "canonical-employer":
-    case "official-public":
-    case "official-program":
-    case "staffing-agency":
-    case "local-board":
-    case "secondary":
-      return value;
-    default:
-      return "unknown";
-  }
+  const parsed = SourceTierSchema.safeParse(value);
+  return parsed.success ? parsed.data : "unknown";
 }
 
 function normalizeEmploymentType(value: unknown): EmploymentType {
-  switch (value) {
-    case "full_time":
-    case "part_time":
-    case "temporary":
-    case "seasonal":
-    case "contract":
-    case "internship":
-    case "fellowship":
-    case "per_diem":
-    case "civil_service":
-      return value;
-    default:
-      return "unknown";
-  }
+  const parsed = EmploymentTypeSchema.safeParse(value);
+  return parsed.success ? parsed.data : "unknown";
 }
 
 /**

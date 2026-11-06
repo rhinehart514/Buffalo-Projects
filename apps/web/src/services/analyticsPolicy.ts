@@ -40,11 +40,16 @@ export function analyticsPageUrl(value: string, baseUrl: string): string {
   }
 }
 
-export function analyticsPrivacySignal(): boolean {
-  return (
-    typeof navigator !== "undefined" &&
-    (navigator.doNotTrack === "1" ||
-      ("globalPrivacyControl" in navigator &&
-        navigator.globalPrivacyControl === true))
-  );
+export interface AnalyticsPrivacySignals {
+  doNotTrack?: string | null;
+  globalPrivacyControl?: boolean;
+}
+
+export function analyticsPrivacySignal(
+  signals: AnalyticsPrivacySignals | undefined = typeof navigator ===
+  "undefined"
+    ? undefined
+    : navigator,
+): boolean {
+  return signals?.doNotTrack === "1" || signals?.globalPrivacyControl === true;
 }

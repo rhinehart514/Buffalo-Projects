@@ -10,14 +10,6 @@ import { responseForParticipant } from "@/projectAsks/responseProjection";
 import { adminDb } from "@/services/firebaseAdmin";
 import { productionRecordSchema } from "@/weeklyProduction/contracts";
 
-export const BUILDING_ACCOUNT_LINKS = [
-  { collection: "weeklyProductionOutputs", fields: ["ownerId"] },
-  { collection: "rollingBuildCycles", fields: ["ownerId"] },
-  { collection: "projectAskPublications", fields: ["ownerId"] },
-  { collection: "projectExhibits", fields: ["ownerId"] },
-  { collection: "projectAskResponses", fields: ["ownerId", "recipientId"] },
-] as const;
-
 export const buildExportSectionSchema = z.enum([
   "outputs",
   "cycles",
@@ -35,6 +27,18 @@ const exportSources = {
   sent: { collection: "projectAskResponses", field: "ownerId" },
   received: { collection: "projectAskResponses", field: "recipientId" },
 } as const;
+export const BUILDING_ACCOUNT_LINKS = [
+  ...new Set(Object.values(exportSources).map((source) => source.collection)),
+].map((collection) => ({
+  collection,
+  fields: [
+    ...new Set(
+      Object.values(exportSources)
+        .filter((source) => source.collection === collection)
+        .map((source) => source.field),
+    ),
+  ],
+}));
 const exportRecordSchema = z.union([
   productionRecordSchema,
   cycleRecordSchema,

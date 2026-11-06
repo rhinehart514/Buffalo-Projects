@@ -2,19 +2,17 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
+import type { ProjectReference } from "@buffalo/schema";
 import type {
-  DocumentData,
   DocumentSnapshot,
   Firestore,
   Transaction,
 } from "firebase-admin/firestore";
-import { z } from "zod";
 
 import {
   engagementRoleLabels,
   engagementSchema,
   type BuilderEngagementCommand,
-  type EngagementBrief,
   type EngagementRole,
   type OrganizationEngagementCommand,
   type ProjectEngagement,
@@ -30,33 +28,29 @@ import {
   type ProposalFacts,
 } from "./core";
 
-import type { ProjectReference } from "@/building/contracts";
+import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import type { NetworkSubject } from "@/lib/http/networkAuth";
 import {
   BuildConflict,
   BuildForbidden,
   BuildInvalid,
-  requireProjectAccess,
-} from "@/building/store";
-import {
-  builderPrivacySchema,
-  resolveBuilderPrivacy,
-} from "@/domain/builderPrivacy";
-import { isBuilderAccountDisabled } from "@/domain/builderStatus";
-import { publicProfilesOpen } from "@/domain/publicProfiles";
-import type { NetworkSubject } from "@/lib/networkAuth";
+} from "@/lib/operationErrors";
 import type { OrganizationRecordV1 } from "@/organizations/contracts";
-import { offeringSchema } from "@/organizations/offeringContracts";
+import { OrganizationTeamError } from "@/organizations/managementErrors";
 import {
-  authorizeOrganizationOperation,
   isPublicOrganization,
   type OrganizationOperation,
 } from "@/organizations/policy";
+import { readOpenOrganizationBrief } from "@/organizations/publishedOfferings";
+import { organizationFromSnapshot } from "@/organizations/repository";
+import { ORGANIZATIONS_COLLECTION } from "@/organizations/storagePaths";
+import { readOrganizationAuthority } from "@/organizations/transactionAuthority";
+import { requireProjectAccess } from "@/projects/authority";
 import {
-  ORGANIZATIONS_COLLECTION,
-  organizationFromSnapshot,
-  parseGrantSnapshot,
-} from "@/organizations/repository";
-import { OrganizationTeamError } from "@/organizations/team";
+  projectCreditSourceSchema,
+  publicCreditOwnerIsPublic,
+  publicProjectCreditPath,
+} from "@/projects/publicCredits";
 import {
   resolveProjectReference,
   isProjectVisibleOnBuilderPage,
@@ -139,7 +133,6 @@ function expectRevision(
   }
 }
 
-/* ---------------------------------------------------------------- builder */
 
 async function requireActiveBuilder(
   transaction: Transaction,
@@ -167,42 +160,6 @@ async function readPublicOrganization(
   return organization && isPublicOrganization(organization)
     ? organization
     : null;
-}
-
-/** The brief exactly as published now; draft edits never reach a builder. */
-async function readOpenBrief(
-  transaction: Transaction,
-  database: Firestore,
-  organizationId: string,
-  offeringId: string,
-  now: Date,
-): Promise<EngagementBrief> {
-  const snapshot = await transaction.get(
-    database
-      .collection(ORGANIZATIONS_COLLECTION)
-      .doc(organizationId)
-      .collection("offerings")
-      .doc(offeringId),
-  );
-  const stored = snapshot.exists
-    ? offeringSchema.safeParse(snapshot.data())
-    : null;
-  if (!stored?.success || stored.data.state === "closed") {
-    throw new BuildInvalid("This brief is no longer open");
-  }
-  const published = stored.data.publishedFields;
-  if (!published || published.kind !== "project") {
-    throw new BuildInvalid("This brief is no longer open");
-  }
-  if (published.deadline && Date.parse(published.deadline) <= now.getTime()) {
-    throw new BuildInvalid("This brief's deadline has passed");
-  }
-  return {
-    offeringId,
-    title: published.title,
-    description: published.description,
-    deadline: published.deadline,
-  };
 }
 
 /** Domain rules surface through each adapter's own error type. */
@@ -256,12 +213,13 @@ export async function executeBuilderEngagement(
         database,
       );
       const brief = command.offeringId
-        ? await readOpenBrief(
+        ? await readOpenOrganizationBrief(
             transaction,
             database,
             organization.id,
             command.offeringId,
             now,
+            (message) => new BuildInvalid(message),
           )
         : null;
       const facts: ProposalFacts = {
@@ -332,7 +290,6 @@ export async function listOwnedEngagements(
   return queryEngagements(database, [["ownerId", actorId]]);
 }
 
-/* ----------------------------------------------------------- organization */
 
 async function authorizeOrganization(
   transaction: Transaction,
@@ -344,43 +301,23 @@ async function authorizeOrganization(
   if (!organizationId || organizationId.includes("/")) {
     throw new OrganizationTeamError("Organization unavailable.", 404);
   }
-  const root = database
-    .collection(ORGANIZATIONS_COLLECTION)
-    .doc(organizationId);
-  const [organizationSnapshot, grantSnapshots] = await Promise.all([
-    transaction.get(root),
-    transaction.get(root.collection("grants")),
-  ]);
-  const organization = organizationFromSnapshot(organizationSnapshot);
-  const grants = grantSnapshots.docs
-    .map((snapshot) => parseGrantSnapshot(snapshot, organizationId))
-    .filter((grant) => grant !== null);
+  const { organization, decision } = await readOrganizationAuthority(
+    transaction,
+    database,
+    organizationId,
+    { subjectId: subject.uid, kind: "person" },
+    operation,
+  );
   const writing = operation !== "read";
   if (
     !organization ||
     (writing && !subject.emailVerified) ||
-    !authorizeOrganizationOperation({
-      actor: { subjectId: subject.uid, kind: "person" },
-      organizationId,
-      grants,
-      operation,
-    }).allowed
+    !decision.allowed
   ) {
     throw new OrganizationTeamError("Organization unavailable.", 404);
   }
   return organization;
 }
-
-const builderHandleSchema = z.object({ handle: z.string().min(1) });
-
-const publicProjectSchema = z.object({
-  title: z.string(),
-  privacy: z.enum(["public", "private", "link", "encrypted"]),
-  slug: z.string().nullish(),
-  coOwnerIds: z.array(z.string()).optional(),
-  ownerPageVisible: z.array(z.string()).optional(),
-  ownerPageHidden: z.array(z.string()).optional(),
-});
 
 /** Accepts a full or relative public Project link: /b/{handle}/{project}. */
 export function parseProjectPath(
@@ -440,14 +377,14 @@ async function resolvePublicProject(
   );
   const snapshot = resolved?.snapshot;
   const project = snapshot?.exists
-    ? publicProjectSchema.safeParse(snapshot.data())
+    ? projectCreditSourceSchema.safeParse(snapshot.data())
     : null;
   if (
     !resolved ||
     !snapshot ||
     !project?.success ||
     project.data.privacy !== "public" ||
-    !ownerProfileIsPublic(builder.data() ?? {}) ||
+    !publicCreditOwnerIsPublic(builder.data() ?? {}) ||
     !isProjectVisibleOnBuilderPage(
       { ...project.data, builderId: resolved.storageOwnerId },
       builder.id,
@@ -554,77 +491,6 @@ export async function listOrganizationEngagements(
   return queryEngagements(database, [["organizationId", organizationId]]);
 }
 
-/* ----------------------------------------------------------------- public */
-
-const ownerPrivacyFieldsSchema = z.object({
-  privacy: builderPrivacySchema.optional().catch(undefined),
-  profilePublic: z.boolean().optional().catch(undefined),
-  showInDirectory: z.boolean().optional().catch(undefined),
-});
-
-function ownerProfileIsPublic(ownerData: DocumentData): boolean {
-  const fields = ownerPrivacyFieldsSchema.safeParse(ownerData);
-  return (
-    publicProfilesOpen() &&
-    fields.success &&
-    resolveBuilderPrivacy(
-      fields.data.privacy,
-      fields.data.profilePublic === true,
-    ) === "public"
-  );
-}
-
-/**
- * Public and listed. An owner who opted out of the directory is not surfaced
- * on Organization pages either, even with a public profile.
- */
-function ownerProfileIsPublicAndListed(ownerData: DocumentData): boolean {
-  const fields = ownerPrivacyFieldsSchema.safeParse(ownerData);
-  return (
-    fields.success &&
-    fields.data.showInDirectory !== false &&
-    ownerProfileIsPublic(ownerData)
-  );
-}
-
-/**
- * The public path of a Project whose credit may be shown. Readers that have
- * not already passed the profile's own visibility check (an Organization page)
- * also require the owner's profile to be public and listed in the directory,
- * so a link-only, private, or unlisted profile's work never surfaces there.
- */
-async function publicProjectPath(
-  database: Firestore,
-  ownerId: string,
-  projectId: string,
-  options: { requirePublicOwner: boolean },
-  preloaded?: readonly [DocumentSnapshot, DocumentSnapshot],
-): Promise<string | null> {
-  const [owner, project] =
-    preloaded ??
-    (await Promise.all([
-      database.collection("builders").doc(ownerId).get(),
-      projectDocument(ownerId, projectId, database).get(),
-    ]));
-  const ownerData = owner.data() ?? {};
-  const handle = builderHandleSchema.safeParse(ownerData);
-  const parsed = project.exists
-    ? publicProjectSchema.safeParse(project.data())
-    : null;
-  if (
-    !owner.exists ||
-    !handle.success ||
-    isBuilderAccountDisabled(ownerData) ||
-    (options.requirePublicOwner && !ownerProfileIsPublicAndListed(ownerData)) ||
-    !parsed?.success ||
-    parsed.data.privacy !== "public"
-  ) {
-    return null;
-  }
-  return `/b/${encodeURIComponent(handle.data.handle)}/${encodeURIComponent(
-    parsed.data.slug || projectId,
-  )}`;
-}
 
 async function publicOrganization(
   database: Firestore,
@@ -694,11 +560,11 @@ export async function listOrganizationCredits(
     records.map(async (record, index) => {
       const owner = byPath.get(references[index * 2]?.path ?? "");
       const project = byPath.get(references[index * 2 + 1]?.path ?? "");
-      const path = await publicProjectPath(
+      const path = await publicProjectCreditPath(
         database,
         record.ownerId,
         record.projectId,
-        { requirePublicOwner: true },
+        "directory",
         owner && project ? [owner, project] : undefined,
       );
       return path ? credit(record, organization, path) : null;
@@ -712,11 +578,11 @@ export async function listProjectCredits(
   database: Firestore = adminDb,
 ): Promise<PublicEngagementCredit[]> {
   // The Project page already admitted this reader, including link tokens.
-  const path = await publicProjectPath(
+  const path = await publicProjectCreditPath(
     database,
     project.ownerId,
     project.projectId,
-    { requirePublicOwner: false },
+    "admitted-project",
   );
   if (!path) {
     return [];
@@ -756,7 +622,7 @@ export async function listProjectCreditsForHandle(
   }
   const resolved = await resolveProjectReference(owner.id, projectId, database);
   const visible = resolved
-    ? publicProjectSchema.safeParse(resolved.snapshot.data())
+    ? projectCreditSourceSchema.safeParse(resolved.snapshot.data())
     : null;
   if (
     !resolved ||
@@ -824,9 +690,12 @@ export async function listProfileCredits(
       if (!paths.has(projectKey)) {
         paths.set(
           projectKey,
-          publicProjectPath(database, record.ownerId, record.projectId, {
-            requirePublicOwner: false,
-          }),
+          publicProjectCreditPath(
+            database,
+            record.ownerId,
+            record.projectId,
+            "admitted-project",
+          ),
         );
       }
       if (!organizations.has(record.organizationId)) {

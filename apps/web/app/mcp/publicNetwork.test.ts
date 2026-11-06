@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import type { PublicNetworkMcpReader } from "@/networkMcp";
+import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
 import type { OrganizationPublicRepository } from "@/organizations/capabilities";
 import {
   ORGANIZATION_NOW,
@@ -10,7 +10,7 @@ import {
   organizationSourceFixture,
 } from "@/organizations/testFixtures";
 
-import { createPublicNetworkMcpServer } from "./publicNetwork";
+import { createPublicNetworkMcpServer } from "@/networkMcp/publicServer";
 import { handlePublicMcpRequest } from "./handler";
 
 type JsonRpcRequest = {

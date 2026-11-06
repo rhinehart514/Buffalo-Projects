@@ -1,14 +1,12 @@
+import { locatePublicPlaces } from "@/publicData/placeResolver";
 import {
   filterPublicMapFieldItems,
   projectPublicMapFieldItem,
 } from "./projections";
 import { describe, expect, it } from "vitest";
 
-import {
-  buildPublicMapItems,
-  locatePublicPlaces,
-  readPublicMapView,
-} from "./publicMap";
+import { buildPublicMapItems } from "./publicMap";
+import { readPublicMapView } from "./view";
 import { buildPublicMapFeatureCollections } from "./mapGeometry";
 import type { PublicMapItem } from "./types";
 
@@ -381,6 +379,28 @@ describe("public map boundary", () => {
       "Designer",
       "Engineer",
     ]);
+    for (const [path, expectedPath] of [
+      ["explicit-page", "/organizations/explicit-page"],
+      ["/organizations/explicit-page", "/organizations/explicit-page"],
+      ["/organizations/", "/organizations/example-works"],
+      ["", "/organizations/example-works"],
+    ] satisfies [string, string][]) {
+      const [projected] = buildPublicMapItems({
+        jobs: [
+          {
+            ...shared,
+            id: "designer",
+            title: "Designer",
+            applicationUrl: "https://example.com/jobs/designer",
+            detailPath: "/jobs/designer",
+            organizationPath: path,
+          },
+        ],
+        events: [],
+      });
+      expect(projected?.organizationPath).toBe(expectedPath);
+    }
+
     expect(
       filterPublicMapFieldItems(records.map(projectPublicMapFieldItem), {
         query: "engineer",

@@ -2,23 +2,25 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { spaceIndexPage } from "./publicPages";
 import { SpaceDirectory } from "./SpaceDirectory";
 import styles from "./Spaces.module.css";
 
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { collectionPageJsonLd, serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 const OPERATOR_SITE = OPEN_COHORT_INTEREST.operatorSite;
 const DESCRIPTION =
   "Browse operator-published Spaces in Buffalo and Western New York, with the capabilities, access, and participation routes each place chooses to share.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: "Spaces in Buffalo | Buffalo Projects" },
   description: DESCRIPTION,
-  alternates: { canonical: `${SITE_URL}/spaces` },
-};
+  path: spaceIndexPage.path,
+});
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

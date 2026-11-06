@@ -1,18 +1,21 @@
 import { createHash, randomBytes } from "crypto";
 
 import { FieldValue, type DocumentReference } from "firebase-admin/firestore";
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
-import { API_KEY_LIFETIME_MS } from "@/lib/apiKeyAuth";
 import {
   isCliAuthorizationCode,
   isCliCodeChallenge,
   isCliLoginState,
   safeCliCallbackUrl,
 } from "@/lib/cliLogin";
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { API_KEY_LIFETIME_MS } from "@/lib/http/apiKeyAuth";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -42,9 +45,9 @@ function privateJson(
   body: CliExchangeResponse,
   status = 200,
 ): NextResponse<CliExchangeResponse> {
-  return NextResponse.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
   });
 }
 
@@ -75,7 +78,7 @@ function isUnexpired(value: unknown): value is string {
  */
 export async function POST(request: Request) {
   const parsed = CliExchangeRequest.safeParse(
-    await request.json().catch(() => null),
+    await readJsonBody(request).catch(() => null),
   );
   if (!parsed.success) {
     return privateJson({ error: "Invalid CLI exchange request" }, 400);

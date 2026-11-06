@@ -1,5 +1,6 @@
 "use client";
 
+import type { AgentTask } from "@buffalo/schema";
 import { useId, useState } from "react";
 
 import type {
@@ -10,7 +11,6 @@ import type {
 import { age, firstName, taskStatusLabel } from "./format";
 import styles from "./ProjectGoals.module.css";
 
-import type { AgentTask } from "@/agentDelegation/contracts";
 import { Button } from "@/components/ui/Button";
 import { RadioChoiceCard, RadioChoiceGroup } from "@/components/ui/ChoiceCard";
 import { Textarea } from "@/components/ui/Textarea";
@@ -24,7 +24,6 @@ const RUNNER_LABEL: Readonly<Record<AgentTask["runner"], string>> = {
   fake: "Test runner",
 };
 
-// ── Hand to an agent ────────────────────────────────────────────────────
 
 export interface HandOffChoice {
   readonly connection: ProjectAgentConnection;
@@ -175,7 +174,6 @@ export function HandOffPicker({
   );
 }
 
-// ── Agents now ──────────────────────────────────────────────────────────
 
 interface AgentsNowProps {
   readonly presence: ProjectBriefView["presence"];
@@ -253,7 +251,6 @@ export function AgentsNow({ presence, names, ownerIds, now }: AgentsNowProps) {
   );
 }
 
-// ── Prompts waiting ─────────────────────────────────────────────────────
 
 interface TaskLinksProps {
   readonly task: AgentTask;
@@ -381,7 +378,6 @@ export function PromptsWaiting({
   );
 }
 
-// ── History ─────────────────────────────────────────────────────────────
 
 interface TaskHistoryProps {
   readonly tasks: readonly AgentTask[];

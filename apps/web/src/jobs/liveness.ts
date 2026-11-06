@@ -1,10 +1,13 @@
-import { CollectorError, fetchTextWithStatus } from "./collectors/http";
-import type { CollectorFetchOptions } from "./collectors/types";
 import { JOB_DECISION_GATES } from "./decisionGates";
 import type { PublishedJob } from "./schema";
 
 import type { LivenessStrikes } from "@/changes/firstSeen";
 import { jobKey } from "@/changes/jobs";
+import {
+  CollectorError,
+  fetchTextWithStatus,
+} from "@/lib/http/collectionTransport";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import type { ExtractionCache } from "@/services/groundedExtraction";
 import {
   decide,
@@ -198,8 +201,8 @@ async function checkJob(
 }
 
 /**
- * Checks each job's posting. `descriptionGone` holds jobs whose linked
- * description already answered 404/410 this run; they are not fetched again.
+ * Checks each posting unless an earlier source observation already established
+ * its liveness this run.
  */
 export async function checkJobLiveness(
   jobs: readonly PublishedJob[],
@@ -207,20 +210,26 @@ export async function checkJobLiveness(
     run: JevRunner | null;
     cache?: ExtractionCache;
     fetch?: CollectorFetchOptions;
-    descriptionGone?: ReadonlySet<string>;
+    observations?: ReadonlyMap<
+      string,
+      Pick<LivenessCheck, "signal" | "evidence">
+    >;
   },
 ): Promise<{ checks: LivenessCheck[]; stats: JevStats }> {
   const stats = emptyJevStats();
-  const checks = await mapLimited(jobs, FETCH_CONCURRENCY, (job) =>
-    options.descriptionGone?.has(jobKey(job))
-      ? Promise.resolve(checkResult(job, "dead", "description-gone"))
+  const checks = await mapLimited(jobs, FETCH_CONCURRENCY, (job) => {
+    const observation = options.observations?.get(jobKey(job));
+    return observation
+      ? Promise.resolve(
+          checkResult(job, observation.signal, observation.evidence),
+        )
       : checkJob(job, {
           run: options.run,
           cache: options.cache,
           stats,
           fetch: options.fetch ?? {},
-        }),
-  );
+        });
+  });
   return { checks, stats };
 }
 

@@ -1,10 +1,8 @@
 import "server-only";
 
-import { BuildForbidden } from "@/building/store";
-import { projectModelRequest } from "@/projectModel/http";
-import { projectModelEnabledFor } from "@/projectModel/service";
-
-export { buildJson, readBuildBody } from "@/projectModel/http";
+import { builderRequest } from "@/builders/request";
+import { BuildForbidden } from "@/lib/operationErrors";
+import { projectModelEnabledFor } from "@/projects/agentAccess";
 
 /**
  * Open to every signed-in builder. PROJECT_IMPORT_ALLOWLIST_ONLY=1 narrows it
@@ -22,12 +20,22 @@ export function projectImportRequest(
   request: Request,
   operation: (actorId: string) => Promise<Response>,
 ): Promise<Response> {
-  return projectModelRequest(request, async (actorId) => {
-    if (!(await projectImportEnabledFor(actorId))) {
-      throw new BuildForbidden(
-        "Your projects grid isn't open to this account yet",
-      );
-    }
-    return operation(actorId);
-  });
+  return builderRequest(
+    request,
+    async (actorId) => {
+      if (!(await projectImportEnabledFor(actorId))) {
+        throw new BuildForbidden(
+          "Your projects grid isn't open to this account yet",
+        );
+      }
+      return operation(actorId);
+    },
+    {
+      credentials: "session-or-key",
+      discloseForbidden: true,
+      invalidMessage: "Invalid request",
+      unavailableMessage: "Unable to complete this operation.",
+      logPrefix: "[project-model] operation failed",
+    },
+  );
 }

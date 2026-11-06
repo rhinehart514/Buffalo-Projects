@@ -18,9 +18,16 @@ export const accountCapabilityBoundary = {
     "Builder-side evidence does not establish access, eligibility, referrals, external Results, or authority over source-owned Jobs, Events, services, and decisions.",
 } as const;
 
+export const buffaloResourceUris = {
+  project: "buffalo://schema/project",
+  templates: "buffalo://templates/{type}",
+  examples: "buffalo://examples/{type}",
+  rubric: "buffalo://rubric",
+} as const;
+
 export const buffaloResources = {
-  "buffalo://schema/project": projectJsonSchema,
-  "buffalo://templates/{type}": projectTemplates,
-  "buffalo://examples/{type}": projectExamples,
-  "buffalo://rubric": densityRubric,
+  [buffaloResourceUris.project]: projectJsonSchema,
+  [buffaloResourceUris.templates]: projectTemplates,
+  [buffaloResourceUris.examples]: projectExamples,
+  [buffaloResourceUris.rubric]: densityRubric,
 } as const;

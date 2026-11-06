@@ -3,6 +3,8 @@ import { z } from "zod";
 import { DEMAND_INTENTS } from "./taxonomy";
 
 import {
+  PublicMapLayerSchema,
+  PublicSearchModeSchema,
   SEARCH_EMPLOYMENT_TYPES,
   SEARCH_GOALS,
   SEARCH_SECTORS,
@@ -15,11 +17,11 @@ export const MAX_ZERO_RESULT_TEXT = 80;
 export const DEMAND_SURFACES = ["ask", "filter"] as const;
 export type DemandSurface = (typeof DEMAND_SURFACES)[number];
 
-const layer = z.enum(["job", "event", "place"]);
+const layer = PublicMapLayerSchema;
 
 export const SearchDemandSignalSchema = z.object({
   day: z.iso.date(),
-  mode: z.enum(["jev", "local"]),
+  mode: PublicSearchModeSchema,
   /** Layers the search covered. */
   layers: z.array(layer),
   goal: z.enum(SEARCH_GOALS),
@@ -52,18 +54,7 @@ export const SearchDemandSignalSchema = z.object({
 export type SearchDemandSignal = z.infer<typeof SearchDemandSignalSchema>;
 
 /** The typed signature of a search: what two searches share when they ask the same. */
-export type DemandSignature = Omit<
-  SearchDemandSignal,
-  | "day"
-  | "mode"
-  | "layers"
-  | "resultCount"
-  | "visitorBucket"
-  | "surface"
-  | "zeroResultText"
->;
-
-const DemandSignatureSchema = SearchDemandSignalSchema.omit({
+export const DemandSignatureSchema = SearchDemandSignalSchema.omit({
   day: true,
   mode: true,
   layers: true,
@@ -72,6 +63,8 @@ const DemandSignatureSchema = SearchDemandSignalSchema.omit({
   surface: true,
   zeroResultText: true,
 });
+
+export type DemandSignature = z.infer<typeof DemandSignatureSchema>;
 
 const intent = z.enum(DEMAND_INTENTS);
 

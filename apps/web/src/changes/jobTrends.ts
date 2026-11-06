@@ -1,7 +1,8 @@
 import type { JobHistory, JobHistoryRecord } from "./jobHistory";
+import { sourceFirstCollected, closedSpanDays } from "./listedSpans";
 
-import { ANNUAL_FACTOR } from "@/jobs/facts";
 import { isTechOccupation } from "@/jobs/occupations";
+import { ANNUAL_FACTOR } from "@/jobs/payUnits";
 import { todayIso } from "@/time/buffaloDate";
 
 /** Buffalo calendar dates, both inclusive: `2026-09-01` to `2026-09-30`. */
@@ -151,7 +152,6 @@ const listedAt = (
   Date.parse(interval.listedAt) <= time &&
   (interval.removedAt === null || Date.parse(interval.removedAt) > time);
 
-/** One span's opening, classified. */
 type Opening = "opened" | "reopened" | "onboarded";
 
 interface PostingInRange {
@@ -186,14 +186,7 @@ export function jobTrends(
     .filter((snapshot) => inRange.has(buffaloDay(snapshot)))
     .map(Date.parse);
 
-  const sourceFirstSeen = new Map<string, string>();
-  for (const record of Object.values(history.jobs)) {
-    const first = record.intervals[0]?.listedAt;
-    const seen = sourceFirstSeen.get(record.sourceId);
-    if (first && (!seen || Date.parse(first) < Date.parse(seen))) {
-      sourceFirstSeen.set(record.sourceId, first);
-    }
-  }
+  const sourceFirstSeen = sourceFirstCollected(history);
 
   const postings: PostingInRange[] = Object.values(history.jobs)
     .filter(where)
@@ -218,9 +211,7 @@ export function jobTrends(
         if (end !== null && inRange.has(buffaloDay(end))) {
           posting.closings.push({
             day: buffaloDay(end),
-            daysOpen: onboarded
-              ? null
-              : (Date.parse(end) - Date.parse(start)) / DAY_MS,
+            daysOpen: closedSpanDays(record, sourceFirstSeen, index),
           });
         }
       });

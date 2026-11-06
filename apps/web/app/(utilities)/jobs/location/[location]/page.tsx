@@ -14,6 +14,7 @@ import {
   topEmployers,
 } from "../../_lib/collections";
 
+import { publicPageMetadata } from "@/lib/publicPages";
 import {
   type BuffaloNowProjection,
   getBuffaloNowProjection,
@@ -75,7 +76,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { location } = await params;
   const projection = getJobCollection("location", location);
   if (!projection) {
-    return { title: "Location jobs not found" };
+    return publicPageMetadata({ title: "Location jobs not found" });
   }
   const title = townJobsTitle(projection);
   const description = `${locationSummary(projection)} Apply through each original listing.`;

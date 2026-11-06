@@ -1,11 +1,11 @@
+import "@/lib/http/testRobots";
+
 import { describe, expect, it } from "vitest";
 
 import { collectConfiguredSource } from "../acquisition";
-import {
-  JOB_COLLECTOR_CONFIGS,
-  type RuntimeCollectorConfig,
-} from "../collectorConfigs";
-import type { CollectorFetcher } from "../collectors/types";
+import { JOB_COLLECTOR_CONFIGS } from "../collectorConfigs";
+import type { RuntimeCollectorConfig } from "../collectorTypes";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 
 const offline: CollectorFetcher = async () => {
   throw new Error("offline");

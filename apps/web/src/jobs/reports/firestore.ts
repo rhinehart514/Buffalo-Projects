@@ -5,7 +5,6 @@ import { createJobReportStore } from "./store";
 
 import { adminDb } from "@/services/firebaseAdmin";
 
-/** The production store, backed by the Admin SDK. */
 export const jobReportStore = createJobReportStore({
   add: async (record) => {
     await adminDb.collection(JOB_REPORTS_COLLECTION).add(record);

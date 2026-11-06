@@ -1,9 +1,12 @@
 import { JSDOM } from "jsdom";
 
 import { eventDescription } from "./description";
+import { type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import { slug, type FeedParseResult } from "./ics";
+import { occurrenceId } from "./identity";
 import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
+
+import { clockLabel } from "@/time/buffaloDate";
 
 /**
  * Shared by the readers of JSON event APIs (The Events Calendar, LibCal,
@@ -16,19 +19,6 @@ export function plainText(value: string): string {
   return (JSDOM.fragment(`<p>${value}</p>`).textContent ?? "")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-export function addDaysIso(isoDate: string, days: number): string {
-  const date = new Date(`${isoDate}T12:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-
-/** "19:30" or "19:30:00" to "7:30 PM". */
-export function clockLabel(time: string): string {
-  const [hourText = "0", minute = "00"] = time.split(":");
-  const hour = Number(hourText);
-  return `${hour % 12 || 12}:${minute.padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
 }
 
 export interface WallTime {
@@ -120,7 +110,6 @@ export interface FeedEventFields {
   uniqueKey: string;
 }
 
-/** Validates one event into the feed result, or records why it can't be. */
 export function pushFeedEvent(
   result: FeedParseResult,
   ids: Set<string>,
@@ -128,13 +117,14 @@ export function pushFeedEvent(
   fields: FeedEventFields,
 ): void {
   const startDate = fields.start.date;
-  const baseId = `${slug(fields.name) || feed.id}-${startDate}`;
-  let id = ids.has(baseId)
-    ? `${baseId}-${slug(fields.uniqueKey).slice(-8) || "2"}`
-    : baseId;
-  for (let suffix = 2; ids.has(id); suffix += 1) {
-    id = `${baseId}-${suffix}`;
-  }
+  const id = occurrenceId({
+    name: fields.name,
+    feedId: feed.id,
+    startDate,
+    ids,
+    collision: "api",
+    uniqueKey: fields.uniqueKey,
+  });
   const parsed = EventSourceRecordSchema.safeParse({
     id,
     name: fields.name,

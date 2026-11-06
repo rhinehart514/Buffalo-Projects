@@ -1,70 +1,23 @@
 import { projectsResponseSchema } from "@buffalo/schema";
-import { z } from "zod";
 
-import { authorizedRequest, clientRequest } from "@/lib/clientRequest";
+import {
+  createdLinkSchema,
+  ownerLinksResponseSchema,
+  ownerVouchesResponseSchema,
+  type CreatedVouchLink,
+  type CreateVouchLinkInput,
+  type OwnerVouch,
+  type OwnerVouchLink,
+  type VouchProject,
+} from "./contracts";
+
+import { authorizedRequest, clientRequest } from "@/lib/http/clientRequest";
 
 /**
  * The signed-in builder's side of vouches: asking for one, seeing who
  * answered, and withdrawing a link nobody has used yet. Every response is
  * parsed here so the screens never trust an unchecked payload.
  */
-
-export const VOUCH_EXPIRY_CHOICES = [7, 30, 90] as const;
-export const DEFAULT_VOUCH_EXPIRY_DAYS = 30;
-export const VOUCH_NOTE_MAX = 200;
-
-const createdLinkSchema = z.object({
-  token: z.string().min(1),
-  url: z.string().min(1),
-  expiresAt: z.string(),
-});
-export type CreatedVouchLink = z.infer<typeof createdLinkSchema>;
-
-const ownerLinkSchema = z.object({
-  id: z.string(),
-  token: z.string().nullable(),
-  projectId: z.string().nullable(),
-  note: z.string().nullable(),
-  createdAt: z.string().nullable(),
-  expiresAt: z.string().nullable(),
-  redeemed: z.boolean(),
-  revoked: z.boolean(),
-});
-export type OwnerVouchLink = z.infer<typeof ownerLinkSchema>;
-const ownerLinksResponseSchema = z.object({
-  tokens: z.array(ownerLinkSchema),
-});
-
-const ownerVouchSchema = z.object({
-  id: z.string(),
-  projectId: z.string().nullable(),
-  status: z.enum(["pending", "completed"]),
-  completedAt: z.string().nullable(),
-  authorName: z.string().nullable(),
-  authorRole: z.string().nullable(),
-  relationship: z.string().nullable(),
-  contribution: z.string().nullable(),
-  outcome: z.string().nullable(),
-  text: z.string().nullable(),
-  // Older servers omit it; absent means the vouch was never hidden.
-  visible: z.boolean().default(true),
-});
-export type OwnerVouch = z.infer<typeof ownerVouchSchema>;
-const ownerVouchesResponseSchema = z.object({
-  vouches: z.array(ownerVouchSchema),
-});
-
-export interface VouchProject {
-  id: string;
-  title: string;
-  privacy: "private" | "link" | "public" | "encrypted";
-}
-
-export interface CreateVouchLinkInput {
-  projectId: string;
-  note: string;
-  expiresInDays: number;
-}
 
 export interface OwnerVouchApi {
   createLink: (input: CreateVouchLinkInput) => Promise<CreatedVouchLink>;
@@ -116,19 +69,6 @@ export const ownerVouchApi: OwnerVouchApi = {
       .projects.map(({ id, title, privacy }) => ({ id, title, privacy }));
   },
 };
-
-/** A link the witness can still open: not used, not turned off, not expired. */
-export function isOpenLink(link: OwnerVouchLink, nowMs: number): boolean {
-  if (link.redeemed || link.revoked || !link.token || !link.expiresAt) {
-    return false;
-  }
-  return Date.parse(link.expiresAt) > nowMs;
-}
-
-/** The address a witness opens. Built from the current origin so it matches. */
-export function vouchLinkUrl(origin: string, token: string): string {
-  return `${origin}/vouch/${encodeURIComponent(token)}`;
-}
 
 /** Plain-language answer to "who can see this vouch?" */
 export function vouchVisibility(

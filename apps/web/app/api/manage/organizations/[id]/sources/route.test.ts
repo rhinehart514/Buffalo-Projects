@@ -16,7 +16,7 @@ import {
   organizationRecordFixture,
 } from "@/organizations/testFixtures";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
-import type { NetworkSubject } from "@/lib/networkAuth";
+import type { NetworkSubject } from "@/lib/http/networkAuth";
 
 import {
   createOrganizationSourceHandlers,

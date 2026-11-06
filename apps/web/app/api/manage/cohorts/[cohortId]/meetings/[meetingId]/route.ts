@@ -1,12 +1,9 @@
 import {
-  authenticateCohortSubject,
   dataResponse,
   expectedRevisionFrom,
   getCohortRepository,
-  invalidateCohortProjection,
   mapCohortError,
   privateMeetingView,
-  readJsonRecord,
   requestIdFrom,
   unauthorizedResponse,
 } from "../../../_shared";
@@ -16,6 +13,9 @@ import {
   cohortMeetingStatusSchema,
   cohortMeetingUpdateSchema,
 } from "@/cohorts/contracts";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
+import { readJsonRecord } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

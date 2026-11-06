@@ -13,9 +13,7 @@ import {
   HOLIDAY_THEME_SLUGS,
   findHolidayTheme,
 } from "@/events/holidays";
-import { currentEventRecords } from "@/events/liveRecords";
-import { getPublicEvents } from "@/events/publicIndex";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
+import { readEventContext } from "@/events/readContext";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS } from "@/events/topics";
 import { serializeJsonLd } from "@/lib/jsonLd";
@@ -32,22 +30,21 @@ export function generateStaticParams() {
   return HOLIDAY_THEME_SLUGS.map((theme) => ({ theme }));
 }
 
-function loadPage(slug: string) {
+async function loadPage(slug: string) {
   const theme = findHolidayTheme(slug);
   return theme
     ? buildHolidayThemePage(
         theme,
-        getPublicEvents(),
+        (await readEventContext()).events,
         todayIso(),
-        currentEventRecords().generatedAt,
+        (await readEventContext()).snapshot.generatedAt,
         hostSlugLookup(),
       )
     : null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await syncLiveEvents();
-  const page = loadPage((await params).theme);
+  const page = await loadPage((await params).theme);
   if (!page) {
     return {
       title: "Holiday not found",
@@ -63,8 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function HolidayThemePage({ params }: Props) {
-  await syncLiveEvents();
-  const page = loadPage((await params).theme);
+  const page = await loadPage((await params).theme);
   if (!page) {
     notFound();
   }

@@ -1,13 +1,13 @@
 import { createArtifactExtractHandler } from "./handler";
 
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforce } from "@/lib/rateLimit";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { enforce } from "@/lib/http/rateLimit";
 import {
   extractArtifactFromFile,
   extractArtifactsFromFile,
   isExtractableMimeType,
-  isExtractionConfigured,
-} from "@/services/artifactExtractionService";
+} from "@/services/artifacts/extraction";
+import { isGeminiConfigured as isExtractionConfigured } from "@/services/geminiClient";
 
 export const POST = createArtifactExtractHandler({
   authenticate: verifyBuilderSubject,

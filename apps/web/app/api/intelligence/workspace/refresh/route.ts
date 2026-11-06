@@ -1,8 +1,9 @@
-import { buildJson, readBuildBody } from "@/building/http";
 import { privateIntelligenceRequest } from "@/intelligence/http";
 import { createIntelligenceRuntime } from "@/intelligence/runtime";
 import { refreshSchema } from "@/intelligence/workspaceContracts";
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

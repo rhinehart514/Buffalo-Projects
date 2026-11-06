@@ -45,23 +45,26 @@ export type SavedOpportunityImportResult = z.infer<
   typeof savedOpportunityImportResultSchema
 >;
 export type Intention = z.infer<typeof intentionSchema>;
-export interface SavedOpportunity {
-  id: string;
-  kind: "job" | "event" | "venue";
-  title: string;
-  organization: string;
-  summary: string;
-  location: string;
-  facts: string[];
-  href: string;
-  savedAt: string;
-  projectId: string | null;
-  note: string;
-}
-export interface NextStepsData {
-  intention: Intention;
-  items: SavedOpportunity[];
-}
+export const savedOpportunitySchema = z.object({
+  id: z.string(),
+  kind: z.enum(["job", "event", "venue"]),
+  title: z.string(),
+  organization: z.string(),
+  summary: z.string(),
+  location: z.string(),
+  facts: z.array(z.string()),
+  href: z.string(),
+  savedAt: z.string(),
+  projectId: z.string().nullable(),
+  note: z.string(),
+});
+export type SavedOpportunity = z.infer<typeof savedOpportunitySchema>;
+export const nextStepsDataSchema = z.object({
+  intention: intentionSchema,
+  items: z.array(savedOpportunitySchema),
+});
+export const nextStepsAcknowledgementSchema = z.object({ ok: z.literal(true) });
+export type NextStepsData = z.infer<typeof nextStepsDataSchema>;
 export const emptyNextSteps: NextStepsData = {
   intention: { text: "", projectId: null },
   items: [],

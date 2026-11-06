@@ -1,5 +1,7 @@
+import { CONFIRM_TOKEN_MAX_AGE_SECONDS } from "@/alerts/confirmationLifetime";
 import type { EmailAlertsStore } from "@/alerts/emailSubscriptionStore";
-import { alertPage, escapeHtml, respondWithPage } from "@/alerts/pages";
+import { escapeHtml } from "@/alerts/html";
+import { alertPage, respondWithPage } from "@/alerts/pages";
 import {
   createEmailSubscriberToken,
   verifyConfirmToken,
@@ -23,7 +25,7 @@ function notValid(expired: boolean) {
     alertPage(
       expired ? "This link has expired" : "This link is not valid",
       expired
-        ? "Confirmation links work for 7 days. Nothing was turned on. Save the search again to get a new link."
+        ? `Confirmation links work for ${CONFIRM_TOKEN_MAX_AGE_SECONDS / 86_400} days. Nothing was turned on. Save the search again to get a new link.`
         : "Nothing was turned on.",
       home(),
     ),

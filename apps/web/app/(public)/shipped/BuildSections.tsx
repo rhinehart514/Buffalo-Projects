@@ -1,16 +1,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import o13 from "../cohorts/october-13/October13.module.css";
-
 import styles from "./BuildArea.module.css";
+import presentation from "./Presentation.module.css";
 
 import {
   BUILD_AREA_PARAMS,
   BUILD_AREA_PATH,
   BUILD_AREA_SECTIONS,
   buildAreaHref,
-} from "@/building/buildArea";
+} from "@/components/public/buildArea";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import type { listPublicExhibits } from "@/exhibits/service";
@@ -66,11 +65,10 @@ function sectionCount(data: BuildAreaData, id: string): number | null {
   return null;
 }
 
-/** Jump links under the hero, one per section, in page order. */
 export function BuildAreaJump({ data }: { data: BuildAreaData }) {
   return (
     <nav aria-label="Build area" className={styles["jump"]}>
-      <div className={`${o13["frame"]} ${styles["jumpRow"]}`}>
+      <div className={`${presentation["frame"]} ${styles["jumpRow"]}`}>
         {BUILD_AREA_SECTIONS.map((section) => {
           const count = sectionCount(data, section.id);
           return (
@@ -106,9 +104,9 @@ function Section({
       className={styles["section"]}
       aria-labelledby={`${id}-title`}
     >
-      <div className={o13["frame"]}>
+      <div className={presentation["frame"]}>
         <header className={styles["head"]}>
-          <p className={o13["label"]}>{label}</p>
+          <p className={presentation["label"]}>{label}</p>
           <h2 id={`${id}-title`} className={styles["title"]}>
             {title}
           </h2>
@@ -165,7 +163,7 @@ function AsksSection({
         action={`${BUILD_AREA_PATH}#asks`}
         role="search"
       >
-        <label htmlFor="ask-query" className={o13["label"]}>
+        <label htmlFor="ask-query" className={presentation["label"]}>
           Search asks and offers
         </label>
         <div className={styles["searchRow"]}>
@@ -413,7 +411,6 @@ function ProductionSection({ outputs }: { outputs: Loaded<OutputPage> }) {
   );
 }
 
-/** Asks, exhibits, the science fair and production, below the ship log. */
 export function BuildSections({ data }: { data: BuildAreaData }) {
   return (
     <>

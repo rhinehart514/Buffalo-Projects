@@ -1,6 +1,6 @@
 import { JSDOM } from "jsdom";
 
-import { CollectorError } from "./http";
+import { CollectorError } from "@/lib/http/collectionTransport";
 
 /** Parse an RSS/Atom document with jsdom's XML parser. */
 export function parseXmlDocument(xml: string): Document {

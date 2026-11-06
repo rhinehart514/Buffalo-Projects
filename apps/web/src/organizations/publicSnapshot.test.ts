@@ -1,10 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  findPublicOrganization,
-  listPublicOrganizationProjections,
-  type OrganizationPublicRepository,
-} from "./capabilities";
+import { findPublicOrganization, listPublicOrganizationProjections, type OrganizationPublicRepository } from "./capabilities";
 import {
   loadOrganizationPublicSnapshot,
   organizationSnapshotReads,

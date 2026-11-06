@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  MAX_GAPS,
+  type ModelChangeInput,
+  type ProjectGoal,
+  type ProjectPart,
+} from "@buffalo/schema";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 
 import { newRecordId } from "./api";
@@ -9,12 +15,6 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
-import {
-  MAX_GAPS,
-  type ModelChangeInput,
-  type ProjectGoal,
-  type ProjectPart,
-} from "@/projectModel/contracts";
 
 /** Sends changes at the current revision; resolves to an error message or null. */
 export type ApplyChanges = (
@@ -111,7 +111,6 @@ function useSubmit(apply: ApplyChanges, onDone: () => void) {
   return { saving, error, setError, submit };
 }
 
-// ── Goal ────────────────────────────────────────────────────────────────
 
 interface GoalEditorProps {
   readonly goal: ProjectGoal | null;
@@ -269,7 +268,6 @@ export function ObserveForm({ goal, apply, onClose }: ObserveFormProps) {
   );
 }
 
-// ── Goal choice ─────────────────────────────────────────────────────────
 
 interface GoalChoiceProps {
   readonly legend: string;
@@ -303,7 +301,6 @@ function GoalChoice({ legend, goals, selected, onChange }: GoalChoiceProps) {
   );
 }
 
-// ── Part ────────────────────────────────────────────────────────────────
 
 interface PartEditorProps {
   readonly part: ProjectPart | null;
@@ -429,7 +426,6 @@ export function PartEditor({ part, goals, apply, onClose }: PartEditorProps) {
   );
 }
 
-// ── Move ────────────────────────────────────────────────────────────────
 
 interface MoveComposerProps {
   readonly goals: readonly ProjectGoal[];

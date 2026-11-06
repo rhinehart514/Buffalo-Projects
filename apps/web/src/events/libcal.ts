@@ -2,20 +2,18 @@ import { z } from "zod";
 
 import { eventDescription } from "./description";
 import {
-  addDaysIso,
   admissionFromCost,
   isCancelledTitle,
   plainText,
   pushFeedEvent,
   wallTime,
 } from "./feedRecords";
+import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
-import {
-  emptyFeedResult,
-  hostAllowed,
-  localDate,
-  type FeedParseResult,
-} from "./ics";
+import { hostAllowed } from "./sourcePlatforms";
+
+import { todayIso as localDate } from "@/time/buffaloDate";
+import { addDays as addDaysIso } from "@/time/buffaloDate";
 
 /**
  * Springshare LibCal's public calendar list: the JSON the library's own
@@ -54,7 +52,6 @@ export const LibCalPageSchema = z.looseObject({
   results: z.array(z.unknown()),
 });
 
-/** The calendar id the feed URL names (`c=12898`). */
 export function libCalCalendarId(feed: EventFeed): string {
   const id = new URL(feed.url).searchParams.get("c");
   if (!id) {
@@ -73,7 +70,6 @@ export function libCalDayUrl(feed: EventFeed, date: string, page: number) {
   return url.toString();
 }
 
-/** Every day the read covers, today first. */
 export function libCalDays(feed: EventFeed, now: Date): string[] {
   const today = localDate(now);
   const count = feed.horizonDays ?? LIBCAL_DEFAULT_HORIZON_DAYS;
@@ -92,7 +88,6 @@ export function readLibCalPage(text: string): LibCalPage {
   return parsed.data;
 }
 
-/** Pages a day needs, from the first page's total. */
 export function libCalPageCount(firstPage: LibCalPage): number {
   return Math.min(
     LIBCAL_MAX_PAGES_PER_DAY,

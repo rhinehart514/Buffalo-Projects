@@ -1,9 +1,13 @@
 import crypto from "crypto";
 
 import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
 
 import { authReturnPath } from "@/lib/authReturnPath";
+import {
+  oauthCookieOptions,
+  oauthRedirectUri,
+} from "@/lib/http/oauthConnection";
+import { redirectResponse } from "@/lib/http/response";
 import {
   LINKEDIN_RETURN_COOKIE,
   linkedinReturnCookieOptions,
@@ -51,17 +55,15 @@ export function GET(request: NextRequest) {
   if (returnTo && isResourceAccessRedirect(returnTo)) {
     const signIn = new URL("/signin", request.nextUrl.origin);
     signIn.searchParams.set("redirect", returnTo);
-    return NextResponse.redirect(signIn);
+    return redirectResponse(signIn);
   }
 
   const clientId = process.env["LINKEDIN_CLIENT_ID"];
   if (!clientId) {
-    return NextResponse.redirect(getLinkedInFallbackUrl(request));
+    return redirectResponse(getLinkedInFallbackUrl(request));
   }
 
-  const siteUrl =
-    process.env["NEXT_PUBLIC_SITE_URL"] || "http://localhost:3000";
-  const redirectUri = `${siteUrl}/api/auth/linkedin/callback`;
+  const redirectUri = oauthRedirectUri("linkedin");
 
   // CSRF protection: random state token verified in callback
   const state = crypto.randomBytes(16).toString("hex");
@@ -74,18 +76,12 @@ export function GET(request: NextRequest) {
     state,
   });
 
-  const response = NextResponse.redirect(
+  const response = redirectResponse(
     `https://www.linkedin.com/oauth/v2/authorization?${params.toString()}`,
   );
 
   // Store state in a short-lived, httpOnly cookie for CSRF verification
-  response.cookies.set("linkedin_oauth_state", state, {
-    path: "/",
-    maxAge: 600, // 10 minutes
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-  });
+  response.cookies.set("linkedin_oauth_state", state, oauthCookieOptions());
 
   response.cookies.set(
     LINKEDIN_RETURN_COOKIE,

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { normalizeEventRecord } from "./pipeline";
 import type { EventSourceRecord } from "./schema";
-import { buffaloMinutes, clockLabel, selectTonight } from "./tonight";
+import { selectTonight } from "./tonight";
 
 const TODAY = "2026-10-19";
 
@@ -71,21 +71,5 @@ describe("selectTonight", () => {
     expect(selectTonight([events[0]!], TODAY, 23 * 60)).toEqual({
       kind: "none",
     });
-  });
-});
-
-describe("clock helpers", () => {
-  it("reads Buffalo wall-clock minutes across daylight saving", () => {
-    expect(buffaloMinutes(new Date("2026-10-19T22:30:00.000Z"))).toBe(
-      18 * 60 + 30,
-    );
-    expect(buffaloMinutes(new Date("2026-12-01T23:00:00.000Z"))).toBe(18 * 60);
-  });
-
-  it("labels times the way the cohort pages do", () => {
-    expect(clockLabel(18 * 60)).toBe("6 pm");
-    expect(clockLabel(17 * 60 + 30)).toBe("5:30 pm");
-    expect(clockLabel(9 * 60 + 5)).toBe("9:05 am");
-    expect(clockLabel(0)).toBe("12 am");
   });
 });

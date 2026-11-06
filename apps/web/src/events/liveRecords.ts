@@ -1,3 +1,4 @@
+import type { FirstSeenEntries } from "@/changes/firstSeen";
 import {
   EVENTS_SOURCE_GENERATED_AT,
   EVENT_SOURCE_RECORDS,
@@ -15,16 +16,17 @@ export interface EventRecordsVersion {
   /** "bundled", or the snapshot store version the records came from. */
   readonly version: string;
   readonly generatedAt: string;
+  readonly firstSeen?: FirstSeenEntries;
   readonly records: readonly EventSourceRecord[];
 }
 
-const BUNDLED: EventRecordsVersion = {
+export const BUNDLED_EVENT_RECORDS: EventRecordsVersion = {
   version: "bundled",
   generatedAt: EVENTS_SOURCE_GENERATED_AT,
   records: EVENT_SOURCE_RECORDS,
 };
 
-let current: EventRecordsVersion = BUNDLED;
+let current: EventRecordsVersion = BUNDLED_EVENT_RECORDS;
 
 export function currentEventRecords(): EventRecordsVersion {
   return current;
@@ -46,7 +48,6 @@ export function adoptEventRecords(next: EventRecordsVersion): boolean {
   return true;
 }
 
-/** Tests only: back to the bundled copy. */
 export function resetEventRecordsForTests(): void {
-  current = BUNDLED;
+  current = BUNDLED_EVENT_RECORDS;
 }

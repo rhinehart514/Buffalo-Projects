@@ -1,14 +1,24 @@
 // @vitest-environment node
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import * as runtime from "@/intelligence/runtime";
-import * as rateLimit from "@/middleware/rateLimit";
+import * as rateLimit from "@/lib/http/requestRateLimit";
 
 type Runtime = ReturnType<typeof runtime.createIntelligenceRuntime>;
 const inspect = vi.fn<Runtime["inspect"]>();
 vi.spyOn(rateLimit, "enforceApiRateLimit").mockResolvedValue({ allowed: true });
 // SAFETY: the route only calls inspect on the runtime.
-vi.spyOn(runtime, "createIntelligenceRuntime").mockReturnValue({ inspect } as Runtime);
+vi.spyOn(runtime, "createIntelligenceRuntime").mockReturnValue({
+  inspect,
+} as Runtime);
 const { GET } = await import("./route");
 const url = "https://buffaloprojects.com/api/intelligence/context";
 
@@ -35,7 +45,10 @@ describe("/api/intelligence/context", () => {
     inspect.mockResolvedValueOnce({ record: null, related: [] });
     const response = await GET(new Request(`${url}?id=job-1`));
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ record: null, related: [] });
+    await expect(response.json()).resolves.toEqual({
+      record: null,
+      related: [],
+    });
     expect(inspect).toHaveBeenCalledWith({ id: "job-1", limit: 6 });
   });
 });

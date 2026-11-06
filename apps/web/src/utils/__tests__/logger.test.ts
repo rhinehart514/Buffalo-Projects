@@ -25,11 +25,13 @@ describe("logger", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+    localStorage.clear();
   });
 
   describe("in development mode", () => {
     async function getDevLogger() {
-      process.env["NODE_ENV"] = "development";
+      vi.stubEnv("NODE_ENV", "development");
       const mod = await import("@/utils/logger");
       return mod.logger;
     }
@@ -88,7 +90,7 @@ describe("logger", () => {
 
   describe("in production mode", () => {
     async function getProdLogger() {
-      process.env["NODE_ENV"] = "production";
+      vi.stubEnv("NODE_ENV", "production");
       const mod = await import("@/utils/logger");
       return mod;
     }
@@ -136,7 +138,6 @@ describe("logger", () => {
 
     it("logger.metric caps at 100 entries", async () => {
       const { logger } = await getProdLogger();
-      // Pre-fill with 100 entries
       const existing = Array.from({ length: 100 }, (_, i) => ({
         name: `metric-${i}`,
         value: i,
@@ -148,81 +149,7 @@ describe("logger", () => {
 
       const stored = JSON.parse(localStorage.getItem("buffalo-metrics")!);
       expect(stored).toHaveLength(100);
-      // Oldest was shifted out, newest is present
       expect(stored[stored.length - 1].name).toBe("overflow");
-    });
-  });
-
-  describe("setErrorReporter", () => {
-    it("calls reporter on error in production", async () => {
-      process.env["NODE_ENV"] = "production";
-      const { logger, setErrorReporter } = await import("@/utils/logger");
-      const reporter = vi.fn();
-      setErrorReporter(reporter);
-
-      logger.error("test error");
-
-      expect(reporter).toHaveBeenCalledTimes(1);
-      expect(reporter).toHaveBeenCalledWith(
-        expect.objectContaining({
-          message: "test error",
-          environment: "production",
-          timestamp: expect.any(String),
-        }),
-      );
-    });
-
-    it("includes Error stack in report", async () => {
-      process.env["NODE_ENV"] = "production";
-      const { logger, setErrorReporter } = await import("@/utils/logger");
-      const reporter = vi.fn();
-      setErrorReporter(reporter);
-
-      const err = new Error("boom");
-      logger.error(err);
-
-      expect(reporter).toHaveBeenCalledWith(
-        expect.objectContaining({
-          message: "boom",
-          stack: expect.stringContaining("boom"),
-        }),
-      );
-    });
-
-    it("includes metadata objects in report", async () => {
-      process.env["NODE_ENV"] = "production";
-      const { logger, setErrorReporter } = await import("@/utils/logger");
-      const reporter = vi.fn();
-      setErrorReporter(reporter);
-
-      logger.error("fail", { userId: "123" });
-
-      expect(reporter).toHaveBeenCalledWith(
-        expect.objectContaining({
-          metadata: { userId: "123" },
-        }),
-      );
-    });
-
-    it("handles async reporter errors gracefully", async () => {
-      process.env["NODE_ENV"] = "production";
-      const { logger, setErrorReporter } = await import("@/utils/logger");
-      const reporter = vi.fn().mockRejectedValue(new Error("reporter down"));
-      setErrorReporter(reporter);
-
-      // Should not throw
-      expect(() => logger.error("test")).not.toThrow();
-    });
-
-    it("handles sync reporter errors gracefully", async () => {
-      process.env["NODE_ENV"] = "production";
-      const { logger, setErrorReporter } = await import("@/utils/logger");
-      const reporter = vi.fn().mockImplementation(() => {
-        throw new Error("reporter crashed");
-      });
-      setErrorReporter(reporter);
-
-      expect(() => logger.error("test")).not.toThrow();
     });
   });
 });

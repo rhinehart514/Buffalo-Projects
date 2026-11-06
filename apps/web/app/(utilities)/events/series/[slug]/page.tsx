@@ -4,11 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { EventListView } from "../../_components/EventListView";
-import {
-  SITE_URL,
-  listMetadata,
-  listStructuredData,
-} from "../../_components/topicData";
+import { listMetadata, listStructuredData } from "../../_components/topicData";
 import { loadHubContext } from "../_components/hubData";
 import {
   HubAnswers,
@@ -19,10 +15,10 @@ import {
 
 import { answersJsonLd, buildSeriesPage } from "@/events/hubPages";
 import { findSeries, listSeriesSummaries } from "@/events/series";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS, eventTopicsFor } from "@/events/topics";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 
 // Series appear and end with the data; a slug nobody lists is a 404.
@@ -33,15 +29,15 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  const { events, today, past } = loadHubContext();
+export async function generateStaticParams() {
+  const { events, today, past } = await loadHubContext();
   return listSeriesSummaries(events, today, past)
     .filter((summary) => summary.indexable)
     .map((summary) => ({ slug: summary.series.slug }));
 }
 
-function loadPage(slug: string) {
-  const context = loadHubContext();
+async function loadPage(slug: string) {
+  const context = await loadHubContext();
   const series = findSeries(slug, context.events, context.today);
   if (!series) {
     return null;
@@ -58,8 +54,7 @@ function loadPage(slug: string) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await syncLiveEvents();
-  const page = loadPage((await params).slug);
+  const page = await loadPage((await params).slug);
   if (!page) {
     return {
       title: "Event series not found",
@@ -75,8 +70,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EventSeriesPage({ params }: Props) {
-  await syncLiveEvents();
-  const page = loadPage((await params).slug);
+  const page = await loadPage((await params).slug);
   if (!page) {
     notFound();
   }

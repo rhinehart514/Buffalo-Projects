@@ -1,6 +1,7 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { getImageProps } from "next/image";
 
+import { mapGeometryLocationKey, markerInitials } from "./geometryValues";
 import styles from "./PublicMapCanvas.module.css";
 import type { PublicMapFieldItem, PublicMapGeometry } from "./types";
 
@@ -38,15 +39,6 @@ export function keepMarkerInsideMapFrame(
 
   element.dataset["edgeHidden"] = String(!contained);
   element.tabIndex = contained ? 0 : -1;
-}
-
-export function mapGeometryLocationKey(geometry: PublicMapGeometry): string {
-  return [
-    geometry.precision,
-    geometry.coordinates[0].toFixed(5),
-    geometry.coordinates[1].toFixed(5),
-    geometry.precision === "area" ? geometry.label : "",
-  ].join(":");
 }
 
 export interface MapAreaGroup {
@@ -106,19 +98,6 @@ export function buildMapAreaGroups(
   }
 
   return [...groups.values()];
-}
-
-function markerInitials(item: PublicMapFieldItem): string {
-  const name = item.kind === "job" ? item.title : item.organization;
-  return (
-    name
-      .replace(/^Hosted by\s+/i, "")
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((word) => word[0]?.toLocaleUpperCase() ?? "")
-      .join("") || "•"
-  );
 }
 
 export function randomMemberId(group: MapAreaGroup): string | null {

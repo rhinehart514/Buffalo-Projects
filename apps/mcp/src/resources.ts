@@ -1,3 +1,4 @@
+import { buffaloResourceUris, buffaloResources } from "./constants.js";
 import { densityRubric } from "@buffalo/density";
 import { examplesForTemplate, projectTemplates } from "@buffalo/projectmd";
 import { projectJsonSchema } from "@buffalo/schema";
@@ -9,29 +10,35 @@ export type BuffaloResource =
   | ReturnType<typeof examplesForTemplate>
   | null;
 
+function resourceType(uri: string, template: string): string | null {
+  const prefix = template.replace("{type}", "");
+  const type = uri.startsWith(prefix) ? uri.slice(prefix.length) : "";
+  return type && !type.includes("/") ? type : null;
+}
+
 export function readBuffaloResource(uri: string): BuffaloResource {
-  if (uri === "buffalo://schema/project") {
-    return projectJsonSchema;
+  if (uri === buffaloResourceUris.project) {
+    return buffaloResources[buffaloResourceUris.project];
   }
 
-  if (uri === "buffalo://rubric") {
-    return densityRubric;
+  if (uri === buffaloResourceUris.rubric) {
+    return buffaloResources[buffaloResourceUris.rubric];
   }
 
-  const templateMatch = /^buffalo:\/\/templates\/([^/]+)$/.exec(uri);
+  const templateMatch = resourceType(uri, buffaloResourceUris.templates);
 
   if (templateMatch) {
-    const templateType = templateMatch[1] as keyof typeof projectTemplates;
+    const templateType = templateMatch as keyof typeof projectTemplates;
 
-    return projectTemplates[templateType] ?? null;
+    return (
+      buffaloResources[buffaloResourceUris.templates][templateType] ?? null
+    );
   }
 
-  const examplesMatch = /^buffalo:\/\/examples\/([^/]+)$/.exec(uri);
+  const examplesMatch = resourceType(uri, buffaloResourceUris.examples);
 
   if (examplesMatch) {
-    return examplesForTemplate(
-      examplesMatch[1] as keyof typeof projectTemplates,
-    );
+    return examplesForTemplate(examplesMatch as keyof typeof projectTemplates);
   }
 
   return null;

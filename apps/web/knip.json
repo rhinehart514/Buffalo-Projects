@@ -22,7 +22,6 @@
     "@buffalo/projectmd",
     "@buffalo/projection-contracts",
     "@buffalo/schema",
-    "@buffalo/scanner",
     "@buffalo/surface-runtime",
     "tw-animate-css"
   ],

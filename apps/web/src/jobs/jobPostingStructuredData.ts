@@ -241,7 +241,6 @@ export function jobPostingStructuredData(
     jobLocationType: remote ? "TELECOMMUTE" : undefined,
     applicantLocationRequirements: remote ? applicants : undefined,
     baseSalary: baseSalary(job),
-    // Applications continue on the employer's own listing.
     directApply: false,
     url: pageUrl,
   };

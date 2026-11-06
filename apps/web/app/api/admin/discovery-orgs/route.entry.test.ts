@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
 
-import * as adminService from "@/services/discoveryOrgAdminService";
+import * as adminService from "@/discovery/discoveryOrgAdminService";
 import { adminAuth } from "@/services/firebaseAdmin";
 
 const list = vi.spyOn(adminService, "listDiscoveryOrgsForAdmin").mockResolvedValue([]);

@@ -1,7 +1,7 @@
-import { timingSafeEqual } from "node:crypto";
-
-import { buildJson } from "@/building/http";
-import { intelligenceEnabled, runDueWatches } from "@/intelligence/runtime";
+import { intelligenceEnabled } from "@/intelligence/policy";
+import { runDueWatches } from "@/intelligence/runtime";
+import { cronAuthorized } from "@/lib/http/cronAuth";
+import { buildJson } from "@/lib/http/response";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -13,14 +13,7 @@ export async function GET(request: Request) {
   ) {
     return buildJson({ error: "Not available" }, 404);
   }
-  const secret = process.env["CRON_SECRET"];
-  const expected = Buffer.from(`Bearer ${secret ?? ""}`);
-  const supplied = Buffer.from(request.headers.get("Authorization") ?? "");
-  if (
-    !secret ||
-    expected.length !== supplied.length ||
-    !timingSafeEqual(expected, supplied)
-  ) {
+  if (!cronAuthorized(request)) {
     return buildJson({ error: "Unauthorized" }, 401);
   }
   try {

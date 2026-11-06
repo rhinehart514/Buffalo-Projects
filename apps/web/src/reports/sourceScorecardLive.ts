@@ -1,4 +1,4 @@
-import { JOBS_ACCURACY_HISTORY } from "./editions";
+import { JOBS_ACCURACY_HISTORY } from "./accuracyHistory";
 import { buildSourceScorecard, type SourceScorecard } from "./sourceScorecard";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";

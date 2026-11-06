@@ -1,12 +1,9 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SKILL PERSISTENCE
 // builders/{uid}/skillDecisions/{encodeURIComponent(skill)}: the Builder's
 //   decisions (confirm, "Not me", audiences). The only stored truth.
 // builders/{uid}/skillLedger/current: a derived index of current Shown skills
 //   for server-side aggregate readers. Rebuilt from WorkEntries; never read
 //   as evidence and never trusted for visibility.
 // Firestore rules deny every client; only these server paths touch them.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { createHash } from "node:crypto";
 

@@ -1,18 +1,17 @@
-import { NextResponse } from "next/server";
-
+import { getBuilder } from "@/builders/service";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { oauthSiteUrl, oauthRedirectUri } from "@/lib/http/oauthConnection";
 import {
   OAUTH_STATE_COOKIE,
   sanitizeOAuthReturnPath,
   verifyOAuthState,
-} from "@/lib/oauthState";
-import { getBuilder } from "@/services/domainService";
+} from "@/lib/http/oauthState";
+import { redirectResponse } from "@/lib/http/response";
 import {
   exchangeLinearCode,
   fetchLinearViewer,
   registerLinearWebhook,
   storeLinearCredentials,
-  storeLinearWebhookLookup,
 } from "@/services/linearService";
 import { logger } from "@/utils/logger";
 
@@ -40,8 +39,7 @@ export function createLinearCallbackHandler(
     const code = url.searchParams.get("code");
     const state = url.searchParams.get("state");
     const oauthError = url.searchParams.get("error");
-    const siteUrl =
-      process.env["NEXT_PUBLIC_SITE_URL"] || "http://localhost:3000";
+    const siteUrl = oauthSiteUrl();
 
     let returnPath = "/app/settings";
     const landing = (params: Record<string, string>): string => {
@@ -53,12 +51,12 @@ export function createLinearCallbackHandler(
     };
 
     if (oauthError) {
-      return NextResponse.redirect(
+      return redirectResponse(
         `${siteUrl}/app/settings?linear=error&reason=denied`,
       );
     }
     if (!code || !state) {
-      return NextResponse.redirect(
+      return redirectResponse(
         `${siteUrl}/app/settings?linear=error&reason=missing_params`,
       );
     }
@@ -71,7 +69,7 @@ export function createLinearCallbackHandler(
       ?.slice(OAUTH_STATE_COOKIE.linear.length + 1);
     const verified = verifyOAuthState(state, cookieNonce);
     if (!verified) {
-      return NextResponse.redirect(
+      return redirectResponse(
         landing({ linear: "error", reason: "invalid_state" }),
       );
     }
@@ -82,15 +80,14 @@ export function createLinearCallbackHandler(
         siteUrl,
       );
       if (!safeReturnPath) {
-        return NextResponse.redirect(
+        return redirectResponse(
           `${siteUrl}/app/settings?linear=error&reason=invalid_state`,
         );
       }
       returnPath = safeReturnPath;
     }
 
-    const redirectUri =
-      process.env["LINEAR_REDIRECT_URI"] || `${siteUrl}/api/linear/callback`;
+    const redirectUri = oauthRedirectUri("linear");
     const webhookUrl = `${siteUrl}/api/linear/webhook`;
 
     try {
@@ -98,14 +95,14 @@ export function createLinearCallbackHandler(
       // account before exchanging the code or writing credentials to it.
       const builder = await dependencies.getBuilder(uid);
       if (!builder || isBuilderAccountDisabled(builder)) {
-        return NextResponse.redirect(
+        return redirectResponse(
           landing({ linear: "error", reason: "account_unavailable" }),
         );
       }
 
       const accessToken = await exchangeLinearCode(code, redirectUri);
       if (!accessToken) {
-        return NextResponse.redirect(
+        return redirectResponse(
           landing({ linear: "error", reason: "token_failed" }),
         );
       }
@@ -129,14 +126,9 @@ export function createLinearCallbackHandler(
         credentials.webhookSecret = webhook.secret;
       }
 
-      await Promise.all([
-        storeLinearCredentials(uid, credentials),
-        webhook
-          ? storeLinearWebhookLookup(uid, webhook.secret)
-          : Promise.resolve(),
-      ]);
+      await storeLinearCredentials(uid, credentials);
 
-      const successResponse = NextResponse.redirect(
+      const successResponse = redirectResponse(
         landing(
           webhook
             ? { linear: "connected" }
@@ -150,7 +142,7 @@ export function createLinearCallbackHandler(
       return successResponse;
     } catch (err) {
       logger.error("Linear OAuth callback failed:", err);
-      return NextResponse.redirect(
+      return redirectResponse(
         landing({ linear: "error", reason: "exchange_failed" }),
       );
     }

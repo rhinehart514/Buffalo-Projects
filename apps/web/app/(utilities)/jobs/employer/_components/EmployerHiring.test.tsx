@@ -51,6 +51,7 @@ function topsJob(
   title: string,
   city: string,
   pay: string | null,
+  postedPay: BuffaloNowJob["postedPay"],
 ): BuffaloNowJob {
   return {
     id,
@@ -61,6 +62,7 @@ function topsJob(
     location: `${city}, NY, US`,
     city,
     pay,
+    postedPay,
     deadline: null,
     applicationUrl: `https://careers.northeastgrocery.com/Tops/job/${id}/`,
     sourceId: "tops",
@@ -78,21 +80,33 @@ function topsJob(
 }
 
 const JOBS: readonly BuffaloNowJob[] = [
-  topsJob("a", "Store Associate #224 Maple Road", "Amherst", "$16.00 an hour"),
+  topsJob("a", "Store Associate #224 Maple Road", "Amherst", "$16.00 an hour", {
+    min: 16,
+    max: 16,
+    period: "hour",
+    currency: "USD",
+  }),
   topsJob(
     "b",
     "Part Time Cake Decorators Clerk Store #224",
     "Amherst",
     "$16.00 an hour",
+    { min: 16, max: 16, period: "hour", currency: "USD" },
   ),
   topsJob(
     "c",
     "Store Associate #42 University Plaza",
     "Amherst",
     "$16.50 an hour",
+    { min: 16.5, max: 16.5, period: "hour", currency: "USD" },
   ),
-  topsJob("d", "Staff Pharmacist", "Amherst", "$55.00–$72.00 an hour"),
-  topsJob("e", "Store Associate #76 Seneca St.", "Buffalo", null),
+  topsJob("d", "Staff Pharmacist", "Amherst", "$55.00–$72.00 an hour", {
+    min: 55,
+    max: 72,
+    period: "hour",
+    currency: "USD",
+  }),
+  topsJob("e", "Store Associate #76 Seneca St.", "Buffalo", null, null),
 ];
 
 const BUFFALO_NOW: BuffaloNowProjection = {

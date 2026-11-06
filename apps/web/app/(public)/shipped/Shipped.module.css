@@ -9,7 +9,6 @@
   --board-muted: color-mix(in oklab, var(--on-ink) 62%, transparent);
 }
 
-/* Hero */
 .hero {
   padding-block: clamp(3rem, 7cqi, 5rem) clamp(3rem, 6cqi, 4.5rem);
 }
@@ -44,7 +43,6 @@
   line-height: 1.55;
 }
 
-/* Composer: a dark board with one big line to fill in. */
 .composer {
   /* Tiles on the dark board need a lighter leaf to read as tiles. */
   --tile: color-mix(in oklab, var(--on-ink) 9%, var(--board));
@@ -189,7 +187,6 @@
   color: var(--board-muted);
 }
 
-/* Log */
 .log {
   padding-block: clamp(3rem, 7cqi, 5rem);
   scroll-margin-top: 3.5rem;
@@ -351,7 +348,6 @@
   display: block;
 }
 
-/* Foot */
 .foot {
   padding-block: 2.5rem 4rem;
   border-top: 1px solid var(--rule);
@@ -401,7 +397,6 @@
   }
 }
 
-/* Motion */
 @keyframes flip {
   from {
     opacity: 0;

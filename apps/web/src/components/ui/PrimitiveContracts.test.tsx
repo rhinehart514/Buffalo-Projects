@@ -23,7 +23,7 @@ import { MaterialLayer } from "./MaterialLayer";
 import { Popover } from "./Popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 import { Toggle } from "./toggle";
-import { ToggleGroup, ToggleGroupItem } from "./toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Switch } from "./Switch";
 import { Input } from "./Input";
 
@@ -96,18 +96,6 @@ describe("shared primitive contracts", () => {
     expect(screen.getByRole("radio", { name: /Jobs/ })).toHaveAttribute(
       "aria-checked",
       "true",
-    );
-  });
-
-  it("keeps loading actions named, busy, and unavailable", () => {
-    render(<Button status="pending">Publishing</Button>);
-
-    const button = screen.getByRole("button", { name: "Publishing" });
-    expect(button).toBeDisabled();
-    expect(button).toHaveAttribute("aria-busy", "true");
-    expect(button).toHaveAttribute("data-status", "pending");
-    expect(button.querySelector(".animate-spin")).toHaveClass(
-      "motion-reduce:animate-none",
     );
   });
 

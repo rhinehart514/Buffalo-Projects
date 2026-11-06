@@ -1,9 +1,7 @@
 import { generateCohortInterestConfirmationToken } from "@/incubator/interestConfirmationToken";
-import {
-  renderCohortInterestEmail,
-  type CohortInterestEmailTemplate,
-} from "@/incubator/interestEmailTemplates";
-import { configuredMailer, mailProvider } from "@/services/mailer";
+import { renderCohortInterestVerification } from "@/incubator/interestEmailTemplates";
+import { mailProvider } from "@/services/mailConfig";
+import { configuredMailer } from "@/services/mailer";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -23,8 +21,7 @@ function canSendEmail(): boolean {
 
 async function send(
   email: string,
-  template: CohortInterestEmailTemplate,
-  data: Record<string, unknown>,
+  confirmUrl: string,
 ): Promise<CohortInterestEmailResult> {
   const mailer = await configuredMailer();
   if (!mailer) {
@@ -32,7 +29,7 @@ async function send(
     return { sent: false, error: "mail_not_configured" };
   }
 
-  const rendered = renderCohortInterestEmail(template, data);
+  const rendered = renderCohortInterestVerification(confirmUrl);
   try {
     await mailer.send({
       to: email,
@@ -51,8 +48,8 @@ async function send(
 }
 
 /**
- * Send the direct intake acknowledgment. Delivery failure is reported but does
- * not reject, so a saved interest is never converted into a public API error.
+ * Delivery failure returns a result rather than rejecting, so saving
+ * interest does not become an API error when its verification email fails.
  */
 export async function sendCohortInterestVerification({
   id,
@@ -74,5 +71,5 @@ export async function sendCohortInterestVerification({
     return { sent: false, error: "signing_not_configured" };
   }
   const confirmUrl = `${getSiteUrl()}/api/cohort-interest/confirm/${token}`;
-  return send(email, "cohort.interestVerify", { confirmUrl });
+  return send(email, confirmUrl);
 }

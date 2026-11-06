@@ -13,7 +13,7 @@ const { verifySubject, repository } = vi.hoisted(() => {
   return { verifySubject: vi.fn(), repository };
 });
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyNetworkSubject: verifySubject,
 }));
 

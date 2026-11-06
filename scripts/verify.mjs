@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Local merge gate. GitHub Actions is retired; run this before merging to main
-// (Vercel deploys main as soon as it moves).
+// Run this local gate before merging to main; every main update deploys to Vercel.
 //
 //   pnpm verify        full gate: audit, check:deep, changed-file coverage,
 //                      production build, public and analytics E2E
@@ -11,6 +10,7 @@
 // are reported as SKIP with the reason; anything else that fails is FAIL and
 // the command exits non-zero.
 
+import { checkPlan } from "./check-plan.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -23,7 +23,7 @@ const args = new Set(process.argv.slice(2));
 const quick = args.has("--quick");
 const keepGoing = args.has("--keep-going");
 
-// Mirrors the retired CI job: synthetic public Firebase config, never real keys.
+// Synthetic public Firebase configuration keeps verification independent of live keys.
 const SYNTHETIC_PUBLIC_ENV = {
   NEXT_PUBLIC_FIREBASE_API_KEY: "AIzaSyCiSyntheticCiKey00000000000000000",
   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "buffalo-projects-ci.firebaseapp.com",
@@ -38,9 +38,8 @@ const ANALYTICS_ENV = {
   NEXT_PUBLIC_ANALYTICS_ID: "G-9LTTRJB5YD",
 };
 
-// CI never had .env.local. Next and verify-env.mjs only fill variables that
-// are unset, so blanking every .env.local key keeps live credentials (Firebase
-// Admin, Upstash, AI keys) out of the build and E2E servers.
+// Next and verify-env.mjs fill only unset variables. Blank .env.local keys so
+// live credentials cannot reach the verification build or E2E servers.
 function blankLocalSecrets() {
   const blanked = {};
   for (const file of [".env.local", "apps/web/.env.local"]) {
@@ -98,28 +97,7 @@ function buildSkipReason() {
 
 const pnpm = (...commandArgs) => ["pnpm", commandArgs];
 
-const QUICK_STEPS = [
-  { name: "typecheck", run: pnpm("typecheck") },
-  { name: "lint", run: pnpm("lint") },
-  { name: "script tests", run: pnpm("test:scripts") },
-  {
-    // Without coverage, files run in parallel (~1.5 min instead of ~8). The
-    // serial, coverage-instrumented run stays in check:deep.
-    name: "web unit tests",
-    run: pnpm(
-      "--filter",
-      "@buffalo/web",
-      "exec",
-      "vitest",
-      "run",
-      "--fileParallelism",
-    ),
-  },
-  {
-    name: "package unit tests",
-    run: pnpm("exec", "vitest", "run", "--config", "vitest.packages.config.ts"),
-  },
-];
+const QUICK_STEPS = checkPlan("quick");
 
 const FULL_STEPS = [
   {

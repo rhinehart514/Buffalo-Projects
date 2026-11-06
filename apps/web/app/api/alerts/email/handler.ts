@@ -1,12 +1,16 @@
-import { ALERT_LAYERS, type AlertLayer } from "@/alerts/contracts";
 import { renderConfirmationEmail } from "@/alerts/email";
 import { EmailSignupSchema } from "@/alerts/emailSubscriptions";
 import type { EmailAlertsStore } from "@/alerts/emailSubscriptionStore";
+import { narrowAlertLayers } from "@/alerts/searchIdentity";
 import {
   createConfirmToken,
   createEmailSubscriberToken,
 } from "@/alerts/unsubscribeToken";
-import type { PublicSearchIntent, PublicSearchMode } from "@/map/publicSearch";
+import { readTextWithinLimit } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
+import type { PublicSearchMode } from "@/map/publicSearch";
+import type { PublicSearchIntent } from "@/map/searchContract";
 import { oneClickUnsubscribeHeaders, type Mailer } from "@/services/mailer";
 import { logger } from "@/utils/logger";
 
@@ -21,9 +25,9 @@ export const EMAIL_ALERTS_OFF =
 type Body = typeof CHECK_EMAIL | { error: string; code?: string };
 
 function json(body: Body, status: number): Response {
-  return Response.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
   });
 }
 
@@ -62,8 +66,8 @@ export function createEmailSignupHandler(deps: EmailSignupDependencies) {
     if (!deps.enabled()) {
       return json({ error: EMAIL_ALERTS_OFF, code: "EMAIL_ALERTS_OFF" }, 503);
     }
-    const raw = await request.text();
-    if (raw.length > MAX_BODY_BYTES) {
+    const raw = await readTextWithinLimit(request, MAX_BODY_BYTES);
+    if (raw === null) {
       return json({ error: "Check the fields and try again." }, 413);
     }
     let body: unknown;
@@ -96,13 +100,7 @@ export function createEmailSignupHandler(deps: EmailSignupDependencies) {
 
     const now = deps.now();
     const { intent, mode } = deps.interpret(signup.query);
-    const requested = intent.requestedLayers.filter(
-      (layer): layer is AlertLayer =>
-        (ALERT_LAYERS as readonly string[]).includes(layer),
-    );
-    const narrowed = requested.length
-      ? signup.layers.filter((layer) => requested.includes(layer))
-      : signup.layers;
+    const narrowed = narrowAlertLayers(signup.layers, intent.requestedLayers);
     const subscriberId = deps.subscriberId(signup.email);
     let outcome;
     try {
@@ -113,7 +111,7 @@ export function createEmailSignupHandler(deps: EmailSignupDependencies) {
           query: signup.query,
           intent,
           mode,
-          layers: narrowed.length ? narrowed : signup.layers,
+          layers: narrowed,
           frequency: signup.frequency,
           newSearchId: deps.newSearchId(),
         },

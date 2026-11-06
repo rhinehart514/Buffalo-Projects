@@ -1,9 +1,9 @@
 import type { DocumentReference } from "firebase-admin/firestore";
 
-import { buildJson } from "@/building/http";
 import { currentEventRecords } from "@/events/liveRecords";
 import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { buildJson } from "@/lib/http/response";
 import { checkDataFreshness, sendFreshnessAlert } from "@/ops/dataFreshness";
 import {
   checkDeployLag,

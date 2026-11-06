@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import o13 from "../cohorts/october-13/October13.module.css";
-
 import { BuildAreaJump, BuildSections, loadSection } from "./BuildSections";
+import presentation from "./Presentation.module.css";
 import { ShipLog } from "./ShipLog";
 import styles from "./Shipped.module.css";
 
@@ -14,21 +13,23 @@ import {
 } from "@/building/buildAreaParams";
 import { listPublicExhibits } from "@/exhibits/service";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
+import {
+  PUBLIC_SITE_URL as SITE_URL,
+  publicPageMetadata,
+} from "@/lib/publicPages";
 import { listPublicAsks } from "@/projectAsks/service";
 import { listShips } from "@/shipped/repository";
 import { shipWeek, type Ship } from "@/shipped/shipLog";
 import { logger } from "@/utils/logger";
 import { listPublicOutputs } from "@/weeklyProduction/service";
 
-const SITE_URL = "https://buffaloprojects.com";
 const TITLE =
   "Shipped: one thing a week, and feedback on it | Buffalo Projects";
-const DESCRIPTION =
-  "Ship one thing a week and get feedback on it. See what Buffalo is building and what it needs help with, and show yours on Tuesday nights at 469 Franklin.";
+const DESCRIPTION = `Ship one thing a week and get feedback on it. See what Buffalo is building and what it needs help with, and show yours on ${WEEKLY_COHORT_NIGHT.day} nights at ${WEEKLY_COHORT_NIGHT.place}.`;
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: {
@@ -44,7 +45,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
   },
-};
+});
 
 const WORD = "SHIPPED";
 
@@ -74,23 +75,23 @@ export default async function ShippedPage({
   const build = { asks, askQuery, exhibits, outputs };
 
   return (
-    <article className={`${o13["page"]} ${styles["shipped"]}`}>
+    <article className={`${presentation["page"]} ${styles["shipped"]}`}>
       <header className={styles["hero"]}>
-        <div className={o13["frame"]}>
-          <p className={o13["label"]}>
+        <div className={presentation["frame"]}>
+          <p className={presentation["label"]}>
             Every week · {WEEKLY_COHORT_NIGHT.day}s at{" "}
             {WEEKLY_COHORT_NIGHT.place}
           </p>
-          <h1 className={`${o13["board"]} ${styles["word"]}`}>
+          <h1 className={`${presentation["board"]} ${styles["word"]}`}>
             <span className="sr-only">Shipped</span>
-            <span className={o13["flaps"]} aria-hidden="true">
+            <span className={presentation["flaps"]} aria-hidden="true">
               {[...WORD].map((char, index) => (
                 <span
                   key={`${char}-${index}`}
-                  className={o13["flap"]}
+                  className={presentation["flap"]}
                   style={{ "--flap": index } as CSSProperties}
                 >
-                  <span className={o13["char"]}>{char}</span>
+                  <span className={presentation["char"]}>{char}</span>
                 </span>
               ))}
             </span>
@@ -116,12 +117,15 @@ export default async function ShippedPage({
       <BuildSections data={build} />
 
       <footer className={styles["foot"]}>
-        <div className={`${o13["frame"]} ${styles["footRow"]}`}>
+        <div className={`${presentation["frame"]} ${styles["footRow"]}`}>
           <p className={styles["muted"]}>
             {WEEKLY_COHORT_NIGHT.day}s, {WEEKLY_COHORT_NIGHT.hours},{" "}
             {WEEKLY_COHORT_NIGHT.address}. Free.
           </p>
-          <Link className={o13["textLink"]} href={WEEKLY_COHORT_NIGHT.path}>
+          <Link
+            className={presentation["textLink"]}
+            href={WEEKLY_COHORT_NIGHT.path}
+          >
             About Tuesday nights <span aria-hidden="true">→</span>
           </Link>
         </div>

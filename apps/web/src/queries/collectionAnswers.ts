@@ -1,3 +1,5 @@
+import type { BuffaloNowJob } from "./buffaloNow";
+
 import {
   formatPayRange,
   postedPayRanges,
@@ -84,18 +86,11 @@ export function collectionAnswers(
         : `Not right now. ${count(facts.fullTime, "opening is", "openings are")} full-time${unstated ? `, and ${count(unstated, "listing doesn't", "listings don't")} say` : ""}.`,
     });
   }
-  const pay = postedPayRanges(jobs);
-  if (pay.length) {
+  const payAnswer = collectionPayAnswer(jobs, facts.listingsWithPay);
+  if (payAnswer) {
     answers.push({
       question: `How much do jobs ${scope} pay?`,
-      answer: `${facts.listingsWithPay.toLocaleString("en-US")} of ${count(jobs.length, "listing")} post pay. ${pay
-        .map(
-          (range) =>
-            `${range.period === "hour" ? "Hourly roles" : "Salaried roles"} post ${formatPayRange(range)}`,
-        )
-        .join(
-          ". ",
-        )}. Pay shown is the employer's own posted range, never an estimate.`,
+      answer: payAnswer,
     });
   }
   const roles = options.roles ? topRoles(projection) : [];
@@ -107,8 +102,27 @@ export function collectionAnswers(
   }
   answers.push({
     question: "How do I apply?",
-    answer:
-      "Pick an opening below and choose Apply at source. The application happens on the employer's own hiring site.",
+    answer: COLLECTION_APPLICATION_ANSWER,
   });
   return answers;
+}
+
+export const COLLECTION_APPLICATION_ANSWER =
+  "Pick an opening below and choose Apply at source. The application happens on the employer's own hiring site.";
+
+export function collectionPayAnswer(
+  jobs: readonly BuffaloNowJob[],
+  listingsWithPay: number,
+): string | null {
+  const pay = postedPayRanges(jobs);
+  return pay.length
+    ? `${listingsWithPay.toLocaleString("en-US")} of ${count(jobs.length, "listing")} post pay. ${pay
+        .map(
+          (range) =>
+            `${range.period === "hour" ? "Hourly roles" : "Salaried roles"} post ${formatPayRange(range)}`,
+        )
+        .join(
+          ". ",
+        )}. Pay shown is the employer's own posted range, never an estimate.`
+    : null;
 }

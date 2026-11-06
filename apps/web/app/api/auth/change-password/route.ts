@@ -1,8 +1,11 @@
 import { z } from "zod";
 
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { noStoreJson } from "@/lib/noStoreJson";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { readJsonBody } from "@/lib/http/body";
+import { rateLimitResponse } from "@/lib/http/limiterVerdict";
+import { noStoreJson } from "@/lib/http/noStoreJson";
+import { hasRecentAuth } from "@/lib/http/recentAuth";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { adminAuth } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -22,8 +25,9 @@ const changePasswordBodySchema = z.object({ newPassword: z.string() });
  */
 export async function POST(request: Request) {
   const rateLimit = await enforceApiRateLimit(request);
-  if (!rateLimit.allowed && rateLimit.response) {
-    return rateLimit.response;
+  const rejected = rateLimitResponse(rateLimit);
+  if (rejected) {
+    return rejected;
   }
 
   const decoded = await verifyBuilderSubject(request);
@@ -31,16 +35,13 @@ export async function POST(request: Request) {
     return noStoreJson({ error: "Incorrect current password." }, 401);
   }
 
-  const FIVE_MIN = 5 * 60;
-  const nowSec = Math.floor(Date.now() / 1000);
-  const authTime = z.number().safeParse(decoded.authTime);
-  if (!authTime.success || nowSec - authTime.data > FIVE_MIN) {
+  if (!hasRecentAuth(decoded)) {
     return noStoreJson({ error: "Incorrect current password." }, 401);
   }
 
   let submitted: unknown;
   try {
-    submitted = await request.json();
+    submitted = await readJsonBody(request);
   } catch {
     return noStoreJson({ error: "Invalid body" }, 400);
   }

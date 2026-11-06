@@ -15,16 +15,14 @@ import {
   type PublicPresence,
 } from "./model";
 
-import { findComposedEvent } from "@/composition/runtime";
-import { gridProjects } from "@/projectImport/profileGrid";
-import { readImportState } from "@/projectImport/store";
+import { eventPath } from "@/events/publicIndex";
+import { readEventContext } from "@/events/readContext";
+import { readBringableProjects } from "@/projectImport/bringableProjects";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const MARKS = "presenceMarks";
 const CALENDARS = "presenceCalendars";
 const CALENDAR_OWNERS = "presenceCalendarOwners";
-
-export type { BringableProject };
 
 export class PresenceError extends Error {
   constructor(
@@ -38,15 +36,7 @@ export class PresenceError extends Error {
 export async function bringableProjects(
   uid: string,
 ): Promise<BringableProject[]> {
-  const state = await readImportState(uid);
-  if (!state) {
-    return [];
-  }
-  return gridProjects(state, "owner").map(({ project, title }) => ({
-    repo: project.fullName,
-    title,
-    url: project.liveUrl,
-  }));
+  return readBringableProjects(uid);
 }
 
 function toMark(data: DocumentData | undefined): PresenceMark {
@@ -60,17 +50,18 @@ const faceSchema = z.object({
 const calendarOwnerSchema = z.object({ token: z.string().min(1) });
 const calendarSchema = z.object({ uid: z.string().min(1) });
 
-/** Mark the person going to one night of a published event. */
 export async function savePresence(
   uid: string,
   input: PresenceInput,
 ): Promise<PresenceMark> {
-  const event = findComposedEvent(input.eventId);
+  const context = await readEventContext();
+  const event = context.events.find(
+    (candidate) => candidate.id === input.eventId,
+  );
   if (!event) {
     throw new PresenceError("That event isn't listed.", 404);
   }
-  const { record, view } = event;
-  const dates = record.occurrenceDates;
+  const dates = event.occurrenceDates;
   if (!dates.includes(input.date)) {
     throw new PresenceError("That event doesn't happen on that date.", 409);
   }
@@ -93,10 +84,10 @@ export async function savePresence(
     uid,
     eventId: input.eventId,
     date: input.date,
-    eventName: view.name,
-    eventPath: view.detailPath,
-    host: view.host,
-    venue: view.venue || null,
+    eventName: event.name,
+    eventPath: eventPath(event),
+    host: event.host,
+    venue: event.venue || null,
     projectRepo: project?.repo ?? null,
     projectTitle: project?.title ?? null,
     projectUrl: project?.url ?? null,
@@ -149,8 +140,7 @@ async function faces(uids: string[]): Promise<Map<string, BuilderFace>> {
     const avatar = face.data.avatarUrl ?? null;
     found.set(doc.id, {
       name: face.data.name,
-      // Handles stay out of the public list while builder profiles are
-      // being rebuilt; the field is there for when they return.
+      // Public presence omits profile handles even when the builder has one.
       handle: null,
       avatarUrl: avatar?.startsWith("https://") ? avatar : null,
     });

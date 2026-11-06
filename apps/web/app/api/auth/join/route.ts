@@ -1,5 +1,4 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
@@ -9,18 +8,23 @@ import {
 } from "./inviteClaim";
 import { isInviteExpired } from "./inviteExpiry";
 
-import { privateNoStoreJson as noStoreJson } from "@/lib/noStoreJson";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
-import { BuilderIdentityError } from "@/services/builderIdentityService";
-import { createBuilder } from "@/services/domainService";
+import { passwordRuleError } from "@/auth/passwordPolicy";
+import { BuilderIdentityError } from "@/builders/identity";
+import { createBuilder } from "@/builders/service";
+import { readJsonBody } from "@/lib/http/body";
+import { rateLimitResponse } from "@/lib/http/limiterVerdict";
+import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
-const joinBodySchema = z.object({
-  token: z.string().min(1).max(500),
-  password: z.string().min(1).max(1024),
-}).strict();
-
+const joinBodySchema = z
+  .object({
+    token: z.string().min(1).max(500),
+    password: z.string().min(1).max(1024),
+  })
+  .strict();
 
 function normalizeTrack(track: string): "builder" | "operator" {
   if (track === "active-founder") {
@@ -34,15 +38,16 @@ function normalizeTrack(track: string): "builder" | "operator" {
 
 export async function GET(request: Request) {
   const rateLimit = await enforceApiRateLimit(request);
-  if (!rateLimit.allowed && rateLimit.response) {
-    return rateLimit.response;
+  const rejected = rateLimitResponse(rateLimit);
+  if (rejected) {
+    return rejected;
   }
 
   const { searchParams } = new URL(request.url);
   const token = searchParams.get("token");
 
   if (!token) {
-    return NextResponse.json({ error: "Token required" }, { status: 400 });
+    return jsonResponse({ error: "Token required" }, { status: 400 });
   }
 
   const snapshot = await adminDb
@@ -52,7 +57,7 @@ export async function GET(request: Request) {
     .get();
 
   if (snapshot.empty) {
-    return NextResponse.json({ error: "Invalid token" }, { status: 404 });
+    return jsonResponse({ error: "Invalid token" }, { status: 404 });
   }
 
   const appDoc = snapshot.docs[0]!;
@@ -79,13 +84,14 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const rateLimit = await enforceApiRateLimit(request);
-  if (!rateLimit.allowed && rateLimit.response) {
-    return rateLimit.response;
+  const rejected = rateLimitResponse(rateLimit);
+  if (rejected) {
+    return rejected;
   }
 
   let rawBody: unknown;
   try {
-    rawBody = await request.json();
+    rawBody = await readJsonBody(request);
   } catch {
     return noStoreJson({ error: "Invalid JSON body" }, 400);
   }
@@ -96,30 +102,9 @@ export async function POST(request: Request) {
   const { token, password } = parsed.data;
 
   try {
-
-    if (password.length < 8) {
-      return NextResponse.json(
-        { error: "Password must be at least 8 characters" },
-        { status: 400 },
-      );
-    }
-    if (!/[A-Z]/.test(password)) {
-      return NextResponse.json(
-        { error: "Password must contain an uppercase letter" },
-        { status: 400 },
-      );
-    }
-    if (!/[a-z]/.test(password)) {
-      return NextResponse.json(
-        { error: "Password must contain a lowercase letter" },
-        { status: 400 },
-      );
-    }
-    if (!/[0-9]/.test(password)) {
-      return NextResponse.json(
-        { error: "Password must contain a number" },
-        { status: 400 },
-      );
+    const passwordError = passwordRuleError(password);
+    if (passwordError) {
+      return jsonResponse({ error: passwordError }, { status: 400 });
     }
 
     const snapshot = await adminDb
@@ -129,7 +114,7 @@ export async function POST(request: Request) {
       .get();
 
     if (snapshot.empty) {
-      return NextResponse.json({ error: "Invalid token" }, { status: 404 });
+      return jsonResponse({ error: "Invalid token" }, { status: 404 });
     }
 
     const appDoc = snapshot.docs[0]!;
@@ -228,12 +213,12 @@ export async function POST(request: Request) {
   } catch (err) {
     const code = z.object({ code: z.string() }).safeParse(err);
     if (code.success && code.data.code === "auth/email-already-exists") {
-      return noStoreJson({ error: "An account already uses this email. Sign in instead." }, 409);
+      return noStoreJson(
+        { error: "An account already uses this email. Sign in instead." },
+        409,
+      );
     }
     logger.error("Join error:", err);
-    return noStoreJson(
-      { error: "Failed to create account" },
-      500,
-    );
+    return noStoreJson({ error: "Failed to create account" }, 500);
   }
 }

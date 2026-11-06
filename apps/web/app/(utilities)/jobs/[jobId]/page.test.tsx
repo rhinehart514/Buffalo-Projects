@@ -10,12 +10,8 @@ import { listedAtSourceStart } from "@/changes/listingTenure";
 import historyJson from "@/data/job-history.json";
 import { MAX_JOB_EVIDENCE_AGE_MS } from "@/jobs/activeEvidence";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
-import {
-  employerName,
-  findKnownJob,
-  getKnownJobSlugs,
-  jobSlug,
-} from "@/jobs/publicIndex";
+import { findKnownJob, getKnownJobSlugs } from "@/jobs/publicIndex";
+import { employerName, jobSlug } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
 /** Job pages state their whole title, not a template. */

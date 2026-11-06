@@ -1,9 +1,6 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SPAN CHOICE
 // Code proposes candidate spans of a source; Jev chooses one of them or
 // "none". A choice, not a yes/no per span, because yes/no questions are
 // answered independently and several plausible spans all score high.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { z } from "zod";
 

@@ -1,20 +1,9 @@
 import { execFileSync } from "node:child_process";
-import {
-  mkdtempSync,
-  mkdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  candidateToProjectInput,
-  discoverProjectRoots,
-  scanCodebase,
-  scanProjects,
-  type ScanCandidate,
-} from "./scan";
+import { discoverProjectRoots, scanCodebase, scanProjects } from "./scan";
 
 const temporaryRoots: string[] = [];
 
@@ -52,7 +41,7 @@ function git(root: string, args: string[]): void {
   execFileSync("git", args, { cwd: root, stdio: "ignore" });
 }
 
-describe("project discovery and conversion", () => {
+describe("project discovery", () => {
   it("discovers marked child projects but does not descend into their internals", () => {
     const root = makeRoot();
     mkdirSync(join(root, "one", "nested"), { recursive: true });
@@ -86,31 +75,6 @@ describe("project discovery and conversion", () => {
       join(root, "projects", "one"),
       join(root, "projects", "two"),
     ]);
-  });
-
-  it("creates a link-only project body and filters unsafe evidence URLs", () => {
-    const candidate: ScanCandidate = {
-      key: "project",
-      title: "A".repeat(600),
-      summary: "B".repeat(2200),
-      groupingKind: "repo-root",
-      sourcePaths: ["."],
-      evidenceUrls: ["https://example.com/demo", "file:///private/notes"],
-      githubRepoUrl: "https://github.com/example/project",
-      skills: ["TypeScript", "React", "Git", "Product", "Design", "Writing", "Research", "Ops", "Extra"],
-      languages: ["TypeScript"],
-      recency: { lastCommitAt: null, commitCount: 0 },
-      activity: 1,
-    };
-
-    expect(candidateToProjectInput(candidate)).toEqual({
-      title: "A".repeat(500),
-      description: "B".repeat(2000),
-      privacy: "link",
-      primarySkills: ["TypeScript", "React", "Git", "Product", "Design", "Writing", "Research", "Ops"],
-      githubRepoUrl: "https://github.com/example/project",
-      evidenceBindings: { customUrls: ["https://example.com/demo"] },
-    });
   });
 
   it("extracts safe metadata while excluding generated and secret files", async () => {
@@ -207,9 +171,15 @@ describe("project discovery and conversion", () => {
       scripts: { test: "vitest" },
     });
     writeText(join(root, "apps", "web", "app.tsx"), "export default null;\n");
-    writeText(join(root, "apps", "api", "server.ts"), "export const api = true;\n");
+    writeText(
+      join(root, "apps", "api", "server.ts"),
+      "export const api = true;\n",
+    );
 
-    const result = await scanCodebase({ cwd: root, now: new Date("2026-08-25") });
+    const result = await scanCodebase({
+      cwd: root,
+      now: new Date("2026-08-25"),
+    });
 
     expect(result.candidates).toHaveLength(1);
     expect(result.candidates[0]).toMatchObject({
@@ -248,7 +218,10 @@ describe("project discovery and conversion", () => {
       );
     }
 
-    const result = await scanCodebase({ cwd: root, now: new Date("2026-08-25") });
+    const result = await scanCodebase({
+      cwd: root,
+      now: new Date("2026-08-25"),
+    });
 
     expect(result.candidates.map((candidate) => candidate.title)).toEqual([
       "Alpha",
@@ -263,13 +236,19 @@ describe("project discovery and conversion", () => {
     git(root, ["config", "user.name", "Scanner Test"]);
     git(root, ["config", "user.email", "scanner@example.com"]);
     git(root, ["remote", "add", "origin", "https://github.com/acme/mono.git"]);
-    for (const [path, name] of [["apps/web", "web"], ["apps/admin", "admin"]]) {
+    for (const [path, name] of [
+      ["apps/web", "web"],
+      ["apps/admin", "admin"],
+    ]) {
       writeJson(join(root, path, "package.json"), { name });
       writeText(join(root, path, "index.ts"), "export const app = true;\n");
     }
     git(root, ["add", "."]);
     git(root, ["commit", "--quiet", "-m", "Add web and admin apps"]);
-    const result = await scanProjects({ cwd: join(root, "apps"), now: new Date() });
+    const result = await scanProjects({
+      cwd: join(root, "apps"),
+      now: new Date(),
+    });
 
     expect(result.candidates.map((candidate) => candidate.key)).toEqual(
       expect.arrayContaining([
@@ -278,9 +257,11 @@ describe("project discovery and conversion", () => {
       ]),
     );
     expect(result.candidates).toHaveLength(2);
-    expect(result.candidates.every((candidate) => candidate.recency.commitCount === 1)).toBe(
-      true,
-    );
+    expect(
+      result.candidates.every(
+        (candidate) => candidate.recency.commitCount === 1,
+      ),
+    ).toBe(true);
   });
 
   it("groups loose role-named folders and preserves never-list, dedupe, and cap decisions", async () => {
@@ -296,7 +277,10 @@ describe("project discovery and conversion", () => {
       writeText(join(root, name, "index.ts"), "export const ready = true;\n");
     }
 
-    const grouped = await scanCodebase({ cwd: root, now: new Date("2026-08-25") });
+    const grouped = await scanCodebase({
+      cwd: root,
+      now: new Date("2026-08-25"),
+    });
     expect(grouped.candidates).toHaveLength(1);
     expect(grouped.candidates[0]?.groupingKind).toBe("repo-root");
     expect(grouped.skipped).toContainEqual({
@@ -320,21 +304,24 @@ describe("project discovery and conversion", () => {
       maxCandidates: 2,
     });
 
-    expect(separate.candidates.map((candidate) => candidate.title).sort()).toEqual([
-      "Alpha",
-      "Gamma",
-    ]);
-    expect(separate.candidates.find((candidate) => candidate.title === "Alpha")?.dedupe).toEqual({
+    expect(
+      separate.candidates.map((candidate) => candidate.title).sort(),
+    ).toEqual(["Alpha", "Gamma"]);
+    expect(
+      separate.candidates.find((candidate) => candidate.title === "Alpha")
+        ?.dedupe,
+    ).toEqual({
       matchedExisting: true,
       reason: "title",
     });
-    expect(separate.candidates.find((candidate) => candidate.title === "Gamma")?.dedupe).toEqual({
+    expect(
+      separate.candidates.find((candidate) => candidate.title === "Gamma")
+        ?.dedupe,
+    ).toEqual({
       matchedExisting: true,
       reason: "repo-url",
     });
-    expect(separate.skipped).toEqual([
-      { reason: "never-list", count: 1 },
-    ]);
+    expect(separate.skipped).toEqual([{ reason: "never-list", count: 1 }]);
   });
 
   it("reads recent meaningful git work and normalizes a GitHub remote", async () => {
@@ -368,7 +355,9 @@ describe("project discovery and conversion", () => {
     expect(candidate?.githubRepoUrl).toBe("https://github.com/acme/scanner");
     expect(candidate?.recency.commitCount).toBe(3);
     expect(candidate?.recentWork).toContain("Add durable evidence summary");
-    expect(candidate?.recentWork).not.toContain("chore: refresh package metadata");
+    expect(candidate?.recentWork).not.toContain(
+      "chore: refresh package metadata",
+    );
   });
 
   it("scans a container of project roots and caps the merged result", async () => {

@@ -1,12 +1,10 @@
-import type { Project } from "@buffalo/schema";
+import {
+  isProjectPlaceholder,
+  type Project,
+  type ProjectHintDimension,
+} from "@buffalo/schema";
 
-export type DensityDimensionId =
-  | "clarity"
-  | "evidence"
-  | "specificity"
-  | "recency"
-  | "skills"
-  | "outcomes";
+export type DensityDimensionId = ProjectHintDimension;
 
 export type DensityStatus = "strong" | "medium" | "missing";
 
@@ -46,7 +44,7 @@ interface DensityCheck {
   strength: string;
   gap: string;
   suggestedFix: string;
-  passes: (project: Project) => boolean;
+  passes: (project: Project, now: number) => boolean;
   partial?: (project: Project) => boolean;
 }
 
@@ -56,22 +54,26 @@ function isPlaceholder(value: string | undefined | null): boolean {
   const text = value?.trim().toLowerCase() ?? "";
 
   return (
-    !text ||
-    text.startsWith("add ") ||
-    text.startsWith("write one sentence") ||
-    text.includes("add the strongest") ||
-    text.includes("concrete action or artifact")
+    !text || text.includes("add the strongest") || isProjectPlaceholder(text)
   );
 }
 
-function meaningfulText(value: string | undefined | null, minLength: number): boolean {
+function meaningfulText(
+  value: string | undefined | null,
+  minLength: number,
+): boolean {
   const text = value?.trim() ?? "";
 
   return !isPlaceholder(text) && text.length >= minLength;
 }
 
-function meaningfulList(values: string[] | undefined, minimum: number): boolean {
-  return (values?.filter((value) => !isPlaceholder(value)).length ?? 0) >= minimum;
+function meaningfulList(
+  values: string[] | undefined,
+  minimum: number,
+): boolean {
+  return (
+    (values?.filter((value) => !isPlaceholder(value)).length ?? 0) >= minimum
+  );
 }
 
 const checks: DensityCheck[] = [
@@ -99,9 +101,10 @@ const checks: DensityCheck[] = [
     passes: (project: Project) =>
       Boolean(
         !isPlaceholder(project.projectUrl) ||
-          !isPlaceholder(project.githubRepoUrl) ||
-          !isPlaceholder(project.coverImageUrl) ||
-          (project.evidence?.filter((item) => !isPlaceholder(item.source)).length ?? 0) > 0,
+        !isPlaceholder(project.githubRepoUrl) ||
+        !isPlaceholder(project.coverImageUrl) ||
+        (project.evidence?.filter((item) => !isPlaceholder(item.source))
+          .length ?? 0) > 0,
       ),
   },
   {
@@ -126,8 +129,8 @@ const checks: DensityCheck[] = [
     suggestedFix:
       "For each skill, attach a project action or artifact that shows it.",
     passes: (project: Project) =>
-      (project.skillEvidence?.filter((item) => !isPlaceholder(item.evidence)).length ?? 0) > 0 ||
-      meaningfulList(project.primarySkills, 3),
+      (project.skillEvidence?.filter((item) => !isPlaceholder(item.evidence))
+        .length ?? 0) > 0 || meaningfulList(project.primarySkills, 3),
     partial: (project: Project) => meaningfulList(project.primarySkills, 1),
   },
   {
@@ -171,9 +174,9 @@ const checks: DensityCheck[] = [
     strength: "Recent enough to trust",
     gap: "Update the project so viewers know it is still alive.",
     suggestedFix: "Add a dated milestone or recent artifact.",
-    passes: (project: Project) =>
+    passes: (project: Project, now: number) =>
       (project.milestones?.length ?? 0) > 0 ||
-      Date.now() - project.lastActiveAt.getTime() <= 1000 * 60 * 60 * 24 * 45,
+      now - project.lastActiveAt.getTime() <= 1000 * 60 * 60 * 24 * 45,
   },
 ];
 
@@ -187,16 +190,23 @@ export const densityRubric = checks.map((check) => ({
   suggestedFix: check.suggestedFix,
 }));
 
-export function scoreProjectDensity(project: Project): DensityReport {
+export function scoreProjectDensity(
+  project: Project,
+  now = Date.now(),
+): DensityReport {
   const strengths: string[] = [];
   const gaps: string[] = [];
   const dimensionMap = new Map<DensityDimensionId, DensityDimensionReport>();
   let score = 0;
 
   for (const check of checks) {
-    const passed = check.passes(project);
+    const passed = check.passes(project, now);
     const partial = !passed && check.partial?.(project) === true;
-    const earned = passed ? check.points : partial ? Math.floor(check.points / 2) : 0;
+    const earned = passed
+      ? check.points
+      : partial
+        ? Math.floor(check.points / 2)
+        : 0;
     score += earned;
 
     const existing = dimensionMap.get(check.id) ?? {
@@ -212,7 +222,7 @@ export function scoreProjectDensity(project: Project): DensityReport {
     existing.score += earned;
     existing.maxScore += check.points;
 
-    if (check.passes(project)) {
+    if (passed) {
       strengths.push(check.strength);
     } else {
       gaps.push(check.gap);
@@ -227,16 +237,19 @@ export function scoreProjectDensity(project: Project): DensityReport {
     dimensionMap.set(check.id, existing);
   }
 
-  const dimensions: DensityDimensionReport[] = [...dimensionMap.values()].map((dimension) => {
-    const ratio = dimension.maxScore > 0 ? dimension.score / dimension.maxScore : 0;
-    const status: DensityStatus =
-      ratio >= 0.8 ? "strong" : ratio >= 0.45 ? "medium" : "missing";
+  const dimensions: DensityDimensionReport[] = [...dimensionMap.values()].map(
+    (dimension) => {
+      const ratio =
+        dimension.maxScore > 0 ? dimension.score / dimension.maxScore : 0;
+      const status: DensityStatus =
+        ratio >= 0.8 ? "strong" : ratio >= 0.45 ? "medium" : "missing";
 
-    return {
-      ...dimension,
-      status,
-    };
-  });
+      return {
+        ...dimension,
+        status,
+      };
+    },
+  );
   const normalizedScore = Math.max(0, Math.min(100, score));
   const gapItems = dimensions.flatMap((dimension) => dimension.gaps);
 

@@ -9,7 +9,7 @@ const { acceptInvitationSpy, cohort, repository, verifySubjectSpy } =
     verifySubjectSpy: vi.fn(),
   }));
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyNetworkSubject: verifySubjectSpy,
 }));
 

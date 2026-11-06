@@ -1,11 +1,9 @@
+import { projectCheckSchema } from "@buffalo/schema";
 import { z } from "zod";
 
-import {
-  buildJson,
-  projectImportRequest,
-  readBuildBody,
-} from "@/projectImport/http";
-import { projectCheckSchema } from "@/projectImport/model";
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
+import { projectImportRequest } from "@/projectImport/http";
 import { putChecks } from "@/projectImport/store";
 
 export const dynamic = "force-dynamic";

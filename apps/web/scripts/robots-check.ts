@@ -18,16 +18,9 @@
 import { collectConfiguredSource } from "../src/jobs/acquisition";
 import { AUTOMATED_COLLECTOR_CONFIGS } from "../src/jobs/collectorConfigs";
 import { collectConsiderJobsResult } from "../src/jobs/collectors/consider";
-import {
-  createRobotsGuard,
-  robotsRefusalMessage,
-  type RobotsGuard,
-} from "../src/jobs/collectors/robots";
-import {
-  DEFAULT_USER_AGENT,
-  type CollectorFetcher,
-} from "../src/jobs/collectors/types";
-import { FORTY_THREE_NORTH_SOURCE_ID } from "../src/jobs/refresh";
+import { createRobotsGuard, robotsRefusalMessage, type RobotsGuard } from "@/lib/http/robots";
+import { DEFAULT_USER_AGENT, type CollectorFetcher } from "@/lib/http/collectionTypes";
+import { FORTY_THREE_NORTH_SOURCE_ID } from "../src/jobs/sourceRegistry";
 import { EVENT_FEEDS } from "../src/events/feeds";
 import { readEventFeed } from "../src/events/sourceReader";
 

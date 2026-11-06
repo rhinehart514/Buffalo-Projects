@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 
-import { getPublicMapFieldProjectionWithPublishedSpaces } from "@/composition/publicMap";
+import { loadPublishedMapContext } from "@/composition/publicMap";
 import { seasonalEvents } from "@/events/holidayPages";
 import { HOLIDAYS_PATH } from "@/events/holidays";
-import { currentEventRecords } from "@/events/liveRecords";
-import { getPublicEvents } from "@/events/publicIndex";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
+import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { summarizeTopics } from "@/events/topicPages";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -13,6 +11,10 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
+import {
+  PUBLIC_SITE_URL as SITE_URL,
+  publicPageMetadata,
+} from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   eventsQuestions,
@@ -20,17 +22,15 @@ import {
   type MapQuestion,
 } from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
-import { todayIso } from "@/time/buffaloDate";
+import type { BuffaloNowProjection } from "@/queries/buffaloNow";
 
 export const revalidate = 3600;
 
-const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Buffalo Events: Things to Do in Buffalo & WNY";
 const DESCRIPTION =
   "Upcoming Buffalo and WNY events: concerts, theater, museum and library programs, family events, tech meetups and startup nights, each linked to its organizer.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   openGraph: {
@@ -50,10 +50,13 @@ export const metadata: Metadata = {
   },
   alternates: { canonical: `${SITE_URL}/events` },
   robots: { index: true, follow: true },
-};
+});
 
-function itemListJsonLd(questions: readonly MapQuestion[]) {
-  const eventsProjection = getBuffaloNowProjection();
+function itemListJsonLd(
+  questions: readonly MapQuestion[],
+  eventsProjection: BuffaloNowProjection,
+  eventContext: EventReadContext,
+) {
   const itemList = {
     "@type": "ItemList",
     "@id": `${SITE_URL}/events#list`,
@@ -86,7 +89,7 @@ function itemListJsonLd(questions: readonly MapQuestion[]) {
     ],
     isAccessibleForFree: true,
     spatialCoverage: WESTERN_NEW_YORK,
-    dateModified: currentEventRecords().generatedAt,
+    dateModified: eventContext.snapshot.generatedAt,
     creator: BUFFALO_PROJECTS_ORGANIZATION,
     license: EVENTS_DATA_LICENSE_URL,
     measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
@@ -103,9 +106,7 @@ function itemListJsonLd(questions: readonly MapQuestion[]) {
 }
 
 /** This week first, then each topic that has upcoming events. */
-function eventBrowseLinks() {
-  const events = getPublicEvents();
-  const today = todayIso();
+function eventBrowseLinks({ events, today }: EventReadContext) {
   const holidays = seasonalEvents(events, today).some(
     (section) => section.rows.length > 0,
   );
@@ -122,20 +123,28 @@ function eventBrowseLinks() {
 }
 
 export default async function EventsMapPage() {
-  await syncLiveEvents();
-  const questions = eventsQuestions(getBuffaloNowProjection());
+  const eventContext = await readEventContext();
+  const context = await loadPublishedMapContext(
+    eventContext.today,
+    undefined,
+    undefined,
+    eventContext,
+  );
+  const questions = eventsQuestions(context.sourceProjection);
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(itemListJsonLd(questions)),
+          __html: serializeJsonLd(
+            itemListJsonLd(questions, context.sourceProjection, eventContext),
+          ),
         }}
       />
       <PublicMapPage
-        field={await getPublicMapFieldProjectionWithPublishedSpaces()}
+        field={context.field()}
         browseLabel="Browse Buffalo events by topic"
-        browseLinks={eventBrowseLinks()}
+        browseLinks={eventBrowseLinks(eventContext)}
         questions={questions}
       />
     </>

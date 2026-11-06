@@ -1,8 +1,8 @@
 import { createAlertsHandlers } from "./handler";
 
 import { firestoreAlertsStore } from "@/alerts/store";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforce } from "@/lib/rateLimit";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { enforce } from "@/lib/http/rateLimit";
 import {
   interpretPublicSearchQuery,
   publicSearchJev,

@@ -77,7 +77,6 @@ export function eventDescription(
   return text === null ? null : clipDescription(text);
 }
 
-/** eventDescription before the length limit. */
 export function descriptionText(
   raw: string | null | undefined,
   name?: string,

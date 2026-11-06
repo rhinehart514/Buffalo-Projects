@@ -1,4 +1,4 @@
-import { hostedRequestError } from "@buffalo/core/hosted";
+import { hostedRequestError } from "@buffalo/project-client";
 import { projectTemplateTypes } from "@buffalo/projectmd";
 import type { CliOptions } from "./cliOptions.js";
 
@@ -9,7 +9,7 @@ export function usage(): string {
     "Usage:",
     "  buffalo check [path] [--url <url>] [--days <n>] [--markdown] [--json]   (no account: stage, site health, what shipped, one next step)",
     "  buffalo check --all [dir] [--days <n>] [--json]   (every project under dir, one row each)",
-    "  buffalo work [--watch] [--dry-run] [--agent \"<cmd {prompt}>\"] [--roots a,b]   (do the work queued on your grid with Claude Code here)",
+    '  buffalo work [--watch] [--dry-run] [--agent "<cmd {prompt}>"] [--roots a,b]   (do the work queued on your grid with Claude Code here)',
     "  buffalo init [--template <type>] [--json]",
     "  buffalo new --from <example-id> [--json]",
     "  buffalo login [--json]",
@@ -72,8 +72,7 @@ export function printJsonOr<T>(
   renderText();
 }
 
-// Calm, legible confirmations mirror the landing demo: plain text stays
-// readable when piped or run in CI. Machine output never routes through here.
+// Machine output bypasses these confirmations so piped JSON stays parseable.
 export function ok(title: string, details: string[] = []): void {
   console.log(`\n  ✓ ${title}`);
   for (const detail of details) {

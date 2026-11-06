@@ -1,21 +1,16 @@
+import { type JobPay } from "@buffalo/schema";
+
+import { employerDisplayKey } from "./employerIdentity";
 import { sourceFieldPay } from "./facts";
+import { formatCompensation } from "./formatCompensation";
 import {
   formatPay,
   inEmployerWording,
   type JobSourceConfirmation,
 } from "./listingTrust";
-import {
-  isPlausibleJobPay,
-  isPlausiblePay,
-  PLAUSIBLE_PAY,
-} from "./payPlausibility";
-import { formatCompensation } from "./publicIndex";
-import type {
-  CompensationPeriod,
-  JobPay,
-  JobSourceRun,
-  PublishedJob,
-} from "./schema";
+import { admittedPayFact } from "./payFactAdmission";
+import { isPlausiblePay, PLAUSIBLE_PAY } from "./payPlausibility";
+import type { CompensationPeriod, JobSourceRun, PublishedJob } from "./schema";
 
 /**
  * Proof a job seeker can check before applying. Every claim here is limited to
@@ -63,20 +58,10 @@ export function jobSourceConfirmation(
     sourceName,
     sourceIsEmployer:
       job.source.organization === null ||
-      normalizeName(job.source.organization) === normalizeName(employer),
+      employerDisplayKey(job.source.organization) ===
+        employerDisplayKey(employer),
     sourceUrl: job.source.sourceUrl ?? job.source.url ?? null,
   };
-}
-
-/** "Calspan LLC" and "Calspan" are the same employer: legal suffixes drop. */
-function normalizeName(value: string): string {
-  return value
-    .toLocaleLowerCase()
-    .replace(
-      /[,.]?\s+(?:inc|llc|l\.l\.c|corp|corporation|co|company|ltd|lp|llp|pllc|pc)\.?$/u,
-      "",
-    )
-    .replace(/[^a-z0-9]+/g, "");
 }
 
 const STATED_PERIOD =
@@ -155,12 +140,8 @@ export function employerStatedPay(
       }
     }
   }
-  const stated = job.facts.pay;
-  return stated &&
-    (stated.origin === "source-field" || stated.quote) &&
-    isPlausibleJobPay(stated.value)
-    ? formatPay(stated.value)
-    : null;
+  const stated = admittedPayFact(job.facts.pay);
+  return stated ? formatPay(stated) : null;
 }
 
 /**
@@ -179,10 +160,5 @@ export function employerPostedPayRange(
   if (field) {
     return field.value;
   }
-  const stated = job.facts.pay;
-  return stated &&
-    (stated.origin === "source-field" || stated.quote) &&
-    isPlausibleJobPay(stated.value)
-    ? stated.value
-    : null;
+  return admittedPayFact(job.facts.pay);
 }

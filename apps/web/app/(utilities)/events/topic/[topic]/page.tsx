@@ -12,8 +12,7 @@ import { HubLinks } from "../../series/_components/HubDetails";
 
 import { seasonalEvents } from "@/events/holidayPages";
 import { HOLIDAYS_PATH } from "@/events/holidays";
-import { getPublicEvents } from "@/events/publicIndex";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
+import { readEventContext } from "@/events/readContext";
 import { buildTopicPage, topicLink } from "@/events/topicPages";
 import {
   EVENT_TOPICS,
@@ -35,16 +34,20 @@ export function generateStaticParams() {
   return EVENT_TOPIC_SLUGS.map((topic) => ({ topic }));
 }
 
-function loadPage(slug: string) {
+async function loadPage(slug: string) {
   const topic = findEventTopic(slug);
   return topic
-    ? buildTopicPage(topic, getPublicEvents(), todayIso(), hostSlugLookup())
+    ? buildTopicPage(
+        topic,
+        (await readEventContext()).events,
+        todayIso(),
+        hostSlugLookup(),
+      )
     : null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await syncLiveEvents();
-  const page = loadPage((await params).topic);
+  const page = await loadPage((await params).topic);
   if (!page) {
     return {
       title: "Event topic not found",
@@ -60,8 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EventTopicPage({ params }: Props) {
-  await syncLiveEvents();
-  const page = loadPage((await params).topic);
+  const page = await loadPage((await params).topic);
   if (!page) {
     notFound();
   }
@@ -69,9 +71,10 @@ export default async function EventTopicPage({ params }: Props) {
   const path = eventTopicPath(topic.slug);
   const heading = topic.searchTitle;
   const calendarPath = `/events/calendar.ics?topic=${topic.slug}`;
-  const holidays = seasonalEvents(getPublicEvents(), todayIso()).some(
-    (section) => section.rows.length > 0,
-  );
+  const holidays = seasonalEvents(
+    (await readEventContext()).events,
+    todayIso(),
+  ).some((section) => section.rows.length > 0);
   return (
     <>
       <script

@@ -1,5 +1,6 @@
 import type { JobHistory, JobHistoryRecord } from "./jobHistory";
 import { jobTrends } from "./jobTrends";
+import { sourceFirstCollected } from "./listedSpans";
 
 import { todayIso } from "@/time/buffaloDate";
 
@@ -53,26 +54,6 @@ export function medianDaysListed(
         since,
       }
     : null;
-}
-
-const sourceStarts = new WeakMap<JobHistory, Map<string, string>>();
-
-/** When each source was first collected: its earliest listing in the history. */
-function sourceFirstCollected(history: JobHistory): Map<string, string> {
-  const cached = sourceStarts.get(history);
-  if (cached) {
-    return cached;
-  }
-  const starts = new Map<string, string>();
-  for (const record of Object.values(history.jobs)) {
-    const listed = record.intervals[0]?.listedAt;
-    const current = starts.get(record.sourceId);
-    if (listed && (!current || Date.parse(listed) < Date.parse(current))) {
-      starts.set(record.sourceId, listed);
-    }
-  }
-  sourceStarts.set(history, starts);
-  return starts;
 }
 
 /**

@@ -1,3 +1,6 @@
+import "@/lib/http/testRobots";
+
+import { type JobPay } from "@buffalo/schema";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,8 +17,11 @@ import { describe, expect, it } from "vitest";
  * are the responses as captured that day, trimmed.
  */
 
-import type { CollectorFetcher, CollectorFetchOptions } from "../../collectors";
-import type { JobPay, NormalizedLocation } from "../../schema";
+import type {
+  CollectorFetcher,
+  CollectorFetchOptions,
+} from "@/lib/http/collectionTypes";
+import type { NormalizedLocation } from "../../schema";
 import { classifyJob, type ShownJob } from "../classify";
 import {
   readSource,
@@ -388,7 +394,7 @@ describe("RecruitFront reader", () => {
           title: "Substitute Building Maintenance Mechanics",
           location: place("Angola", "14006"),
           postedAt: "2026-07-21",
-          // The posting's "Appointment: Temporary", read since 2026-10-26.
+    // The posting's explicit appointment field states a temporary role.
           employmentType: "temporary",
           pay: hourly(21.36),
         }),

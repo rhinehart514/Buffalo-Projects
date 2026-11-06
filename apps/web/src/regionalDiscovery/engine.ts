@@ -6,13 +6,15 @@ import { gzipSync } from "node:zlib";
 import { z } from "zod";
 
 import { acquireSource, type AcquisitionResult } from "./acquire";
-import { prioritizeLinks, normalizedTitle } from "./frontier";
-import { canonicalUrl, resolveRecord, stableHash } from "./graph";
+import { prioritizeLinks } from "./frontier";
+import { canonicalUrl, stableHash } from "./graph";
 import {
+  EXTRACTOR_REVISION,
   extractDocument,
   type Extraction,
   type SourceDocument,
 } from "./integrations";
+import { projectObservation } from "./projectionWriter";
 import { applyRecipe, recipeSchema } from "./recipes";
 import type { DiscoveryStore } from "./store";
 
@@ -99,7 +101,7 @@ export class RegionalDiscoveryEngine {
     store.db
       .prepare("INSERT OR IGNORE INTO metadata VALUES('region',?)")
       .run(region.id);
-    const extractorRevision = "2026-11-04.2";
+    const extractorRevision = EXTRACTOR_REVISION;
     const previousRevision = store.db
       .prepare("SELECT value FROM metadata WHERE key='extractor-revision'")
       .get();
@@ -220,9 +222,7 @@ export class RegionalDiscoveryEngine {
     const runId = randomUUID();
     // Lease is durable across processes and expires after bounded cycles; a second worker cannot race publication.
     this.store.transaction(() => {
-      const row = this.store.db
-        .prepare("SELECT value FROM metadata WHERE key='cycle-lease'")
-        .get();
+      const row = this.store.cycleLease();
       if (
         row &&
         Number(
@@ -233,9 +233,7 @@ export class RegionalDiscoveryEngine {
       ) {
         throw new Error("Discovery cycle already running");
       }
-      this.store.db
-        .prepare("INSERT OR REPLACE INTO metadata VALUES('cycle-lease',?)")
-        .run(json({ runId, until: started + 3600000 }));
+      this.store.setCycleLease(runId, started + 3600000);
       this.store.db
         .prepare("INSERT INTO runs(id,started_at) VALUES(?,?)")
         .run(runId, new Date(started).toISOString());
@@ -355,7 +353,7 @@ export class RegionalDiscoveryEngine {
         this.store.transaction(() => {
           this.store.db
             .prepare(
-              "INSERT INTO observations VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+              "INSERT INTO observations (id,run_id,source_url,observed_at,status,http_status,content_hash,blob_path,mechanism,complete,bytes,duration_ms,requests,reason) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             )
             .run(
               observationId,
@@ -374,7 +372,9 @@ export class RegionalDiscoveryEngine {
               error ?? null,
             );
           this.store.db
-            .prepare("INSERT INTO observation_context VALUES(?,?,?)")
+            .prepare(
+              "INSERT INTO observation_context (observation_id,response_url,content_type) VALUES(?,?,?)",
+            )
             .run(observationId, result.url, result.contentType ?? "");
           if (extraction) {
             summary.ok++;
@@ -394,56 +394,29 @@ export class RegionalDiscoveryEngine {
                 );
               }
             }
-            const observedIds = new Set<string>();
-            for (const record of extraction.records) {
-              if (/(?:^|[/#:])Person$/i.test(record.type)) {
-                continue;
-              }
-              const resolved = resolveRecord(
-                record,
-                result.url,
-                this.region.terms,
-              );
-              if (observedIds.has(resolved.id)) {
-                continue;
-              }
-              observedIds.add(resolved.id);
-              if (!resolved.inRegion) {
-                summary.outsideRegion++;
-                continue;
-              }
-              const known = this.store.db
-                .prepare("SELECT hash FROM records WHERE id=?")
-                .get(resolved.id);
-              const baselineMatch = baselineUrls.has(resolved.canonicalUrl);
-              const titlePotentialMatch = baselineTitles.has(
-                normalizedTitle(record.title),
-              );
-              const comparison = baselineMatch
-                ? 1
-                : titlePotentialMatch
-                  ? 2
-                  : 0;
-              const previousSourceVersion = this.store.db
-                .prepare(
-                  "SELECT v.hash FROM versions v JOIN observations o ON o.id=v.observation_id WHERE v.record_id=? AND o.source_url=? ORDER BY o.observed_at DESC,o.rowid DESC LIMIT 1",
-                )
-                .get(resolved.id, source.url);
-              const change = previousSourceVersion
-                ? previousSourceVersion["hash"] === resolved.hash
-                  ? "unchanged"
-                  : "changed"
-                : known
-                  ? "corroborating"
-                  : "first-observed";
+            const projection = projectObservation(this.store, {
+              records: extraction.records,
+              responseUrl: result.url,
+              sourceUrl: source.url,
+              observedAt: result.observedAt,
+              observationId,
+              regionId: this.region.id,
+              regionTerms: this.region.terms,
+              baselineUrls,
+              baselineTitles,
+              replaceCanonicalUrl: false,
+            });
+            summary.outsideRegion += projection.outsideRegion;
+            for (const record of projection.records) {
+              const { change, comparison } = record;
               if (change === "first-observed") {
                 summary.newRecords++;
                 if (comparison === 0) {
                   gain++;
                 }
-                if (baselineMatch) {
+                if (comparison === 1) {
                   summary.baselineMatches++;
-                } else if (titlePotentialMatch) {
+                } else if (comparison === 2) {
                   summary.possibleDuplicates++;
                 } else {
                   summary.comparisonUnseen++;
@@ -456,57 +429,6 @@ export class RegionalDiscoveryEngine {
               }
               summary.types[record.type] =
                 (summary.types[record.type] ?? 0) + 1;
-              this.store.db
-                .prepare(
-                  `INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
-                source_url=excluded.source_url,type=excluded.type,title=excluded.title,hash=excluded.hash,data=excluded.data,locality=excluded.locality,last_seen=excluded.last_seen,baseline_match=excluded.baseline_match`,
-                )
-                .run(
-                  resolved.id,
-                  this.region.id,
-                  source.url,
-                  resolved.canonicalUrl,
-                  record.type,
-                  record.title,
-                  resolved.hash,
-                  json(record.data),
-                  json(resolved.localityEvidence),
-                  result.observedAt,
-                  result.observedAt,
-                  comparison,
-                );
-              this.store.db
-                .prepare("INSERT OR IGNORE INTO versions VALUES(?,?,?,?,?)")
-                .run(
-                  resolved.id,
-                  observationId,
-                  resolved.hash,
-                  json(record.data),
-                  change,
-                );
-              for (const entity of resolved.entities) {
-                this.store.db
-                  .prepare("INSERT OR IGNORE INTO entities VALUES(?,?,?,?,?)")
-                  .run(
-                    entity.id,
-                    entity.name ?? null,
-                    entity.url ?? null,
-                    entity.identifier ?? null,
-                    entity.basis,
-                  );
-              }
-              for (const edge of resolved.relationships) {
-                this.store.db
-                  .prepare("INSERT OR IGNORE INTO edges VALUES(?,?,?,?,?,?)")
-                  .run(
-                    edge.subject,
-                    edge.predicate,
-                    edge.object,
-                    edge.status,
-                    edge.evidencePath,
-                    observationId,
-                  );
-              }
             }
             if (source.depth < (options.maxDepth ?? 4)) {
               for (const link of prioritizeLinks(extraction.links).slice(
@@ -590,11 +512,7 @@ export class RegionalDiscoveryEngine {
         .run(summary.endedAt, json(summary), runId);
       return summary;
     } finally {
-      this.store.db
-        .prepare(
-          "DELETE FROM metadata WHERE key='cycle-lease' AND json_extract(value,'$.runId')=?",
-        )
-        .run(runId);
+      this.store.releaseCycleLease(runId);
     }
   }
   report(limit = 25) {

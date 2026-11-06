@@ -26,15 +26,7 @@ interface HandleInputProps {
   autoFocus?: boolean;
 }
 
-/**
- * Handle input with live availability check (400ms debounce) and a status
- * indicator inside the input. No public URL is shown — the handle is the
- * account/workspace identifier, and public links are not live yet.
- *
- * The availability logic lives in {@link useHandleAvailability}; this is the
- * compact form-field rendering. The join flow renders the same hook as the
- * larger HandleClaimer.
- */
+/** Compact handle field; shares debounced availability checks with HandleClaimer. */
 export function HandleInput({
   value,
   onChange,

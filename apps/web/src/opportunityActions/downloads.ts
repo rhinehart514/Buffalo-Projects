@@ -2,7 +2,7 @@ import { createStarterArtifact } from "./artifacts";
 import { getOpportunity } from "./catalog";
 import { verifyOpportunity } from "./verification";
 
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 
 interface DownloadPorts {
   readonly limit: (

@@ -1,47 +1,59 @@
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
-
 import { describe, expect, it } from "vitest";
 
-const appRoot = resolve(process.cwd(), "app");
+import { createFirestoreCohortRepository } from "@/cohorts/repository";
+import { createPublicReader } from "@/networkMcp/publicReader";
+import { createFirestoreFixture } from "@/test/firestoreFixture";
 
-function routeExists(relativePath: string): boolean {
-  return existsSync(resolve(appRoot, relativePath));
+function setup(visibility: "private" | "public-summary") {
+  const fixture = createFirestoreFixture();
+  fixture.seed("cohortsV2/cohort:one", {
+    schemaVersion: 1,
+    id: "cohort:one",
+    slug: "one-cohort",
+    name: "One Cohort",
+    lifecycle: "active",
+    visibility,
+    convenerOrganizationId: null,
+    purpose: "Continue useful work together.",
+    cadence: null,
+    nextMeeting: null,
+    acceptedSpaceIds: [],
+    createdAt: "2026-09-02T12:00:00.000Z",
+    updatedAt: "2026-09-02T12:00:00.000Z",
+    revision: 1,
+  });
+  return createPublicReader({
+    cohortRepository: createFirestoreCohortRepository(fixture.db),
+  });
 }
 
-describe("Organization, Space, and Cohort route contract", () => {
-  it("backs every advertised public object route with an App Router entry", () => {
-    expect(routeExists("(public)/organizations/[slug]/page.tsx")).toBe(true);
-    expect(
-      routeExists("(public)/organizations/[slug]/corrections/page.tsx"),
-    ).toBe(true);
-    expect(routeExists("(public)/spaces/[slug]/page.tsx")).toBe(true);
-    expect(routeExists("(public)/cohorts/[slug]/page.tsx")).toBe(true);
+describe("public Cohort route handoffs", () => {
+  it("uses the owner-published summary as the correction handoff for both ID and slug lookups", async () => {
+    const reader = setup("public-summary");
+    for (const idOrSlug of ["cohort:one", "one-cohort"]) {
+      const identity = await reader.resolveCanonicalIdentity({
+        kind: "cohort",
+        idOrSlug,
+      });
+      expect(identity).toEqual({
+        canonical: { kind: "cohort", id: "cohort:one" },
+        detailsUrl: "https://buffaloprojects.com/cohorts/one-cohort",
+        correctionUrl: "https://buffaloprojects.com/cohorts/one-cohort",
+      });
+    }
   });
 
-  it("backs every management handoff with a dedicated resource page", () => {
+  it("withholds canonical identity and route handoffs for a private Cohort", async () => {
+    const reader = setup("private");
     expect(
-      routeExists("(authenticated)/manage/organizations/[id]/page.tsx"),
-    ).toBe(true);
-    expect(
-      routeExists("(authenticated)/manage/spaces/[spaceId]/page.tsx"),
-    ).toBe(true);
-    expect(
-      routeExists("(authenticated)/manage/cohorts/[cohortId]/page.tsx"),
-    ).toBe(true);
-    expect(
-      routeExists(
-        "(authenticated)/manage/cohorts/[cohortId]/invitations/[invitationId]/page.tsx",
-      ),
-    ).toBe(true);
-  });
-
-  it("does not advertise a nonexistent public Cohort correction workflow", () => {
-    const source = readFileSync(
-      resolve(appRoot, "mcp/publicNetwork.ts"),
-      "utf8",
-    );
-    expect(source).not.toContain("/cohorts/${cohort.slug}/corrections");
-    expect(source).not.toContain("/cohorts/${cohort.id}/corrections");
+      await reader.resolveCanonicalIdentity({
+        kind: "cohort",
+        idOrSlug: "one-cohort",
+      }),
+    ).toEqual({
+      canonical: null,
+      detailsUrl: null,
+      correctionUrl: null,
+    });
   });
 });

@@ -8,39 +8,19 @@ import {
   type SurfaceFailure,
 } from "@buffalo/surface-runtime";
 
-import {
-  acceptInvitation,
-  createCohort,
-  createMeeting,
-  exportCohortForSubject,
-  getPrivateCohort,
-  getPublicCohortProjection,
-  inviteParticipant,
-  requestSpace,
-  updateCohort,
-} from "@/cohorts/capabilities";
+import { BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES } from "./capabilityReferences";
+
 import { COHORTS_MODULE_MANIFEST } from "@/cohorts/manifest";
 import { findPublishedEvent } from "@/events/capabilities";
 import { EVENTS_MODULE_MANIFEST } from "@/events/module";
 import type { PublishedEvent } from "@/events/schema";
 import { findPublishedOpening } from "@/jobs/capabilities";
 import { JOBS_MODULE_MANIFEST } from "@/jobs/module";
-import { jobSlug } from "@/jobs/publicIndex";
+import { jobSlug } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
-import {
-  authorizeOrganizationCapability,
-  findPublicOrganization,
-  publishOrganizationProjection,
-  updateOrganizationAuthoredFields,
-} from "@/organizations/capabilities";
+import { findPublicOrganization } from "@/organizations/capabilities";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import { ORGANIZATIONS_MODULE_MANIFEST } from "@/organizations/manifest";
-import {
-  findPublishedSpace,
-  publishSpace,
-  requestSpaceUse,
-  updateSpace,
-} from "@/spaces/capabilities";
 import { SPACES_MODULE_MANIFEST } from "@/spaces/manifest";
 import {
   isEventObjectViewModel,
@@ -85,87 +65,6 @@ const BUFFALO_SURFACE_RUNTIME = createSurfaceRuntime(BUFFALO_RENDERERS);
  * composition root. A module descriptor can name an implementation without
  * turning that string into an unrestricted dynamic import.
  */
-const AUTHORED_CAPABILITIES = Object.freeze({
-  "jobs.find-opening": {
-    implementation: "jobs/capabilities#findPublishedOpening",
-    run: findPublishedOpening,
-  },
-  "events.find": {
-    implementation: "events/capabilities#findPublishedEvent",
-    run: findPublishedEvent,
-  },
-  "organizations.find-public": {
-    implementation: "organizations/capabilities#findPublicOrganization",
-    run: findPublicOrganization,
-  },
-  "organizations.read-managed": {
-    implementation:
-      "organizations/capabilities#authorizeOrganizationCapability",
-    run: authorizeOrganizationCapability,
-  },
-  "organizations.maintain-authored-fields": {
-    implementation:
-      "organizations/capabilities#updateOrganizationAuthoredFields",
-    run: updateOrganizationAuthoredFields,
-  },
-  "organizations.publish": {
-    implementation: "organizations/capabilities#publishOrganizationProjection",
-    run: publishOrganizationProjection,
-  },
-  "spaces.find": {
-    implementation: "spaces/capabilities#findPublishedSpace",
-    run: findPublishedSpace,
-  },
-  "spaces.update": {
-    implementation: "spaces/capabilities#updateSpace",
-    run: updateSpace,
-  },
-  "spaces.publish": {
-    implementation: "spaces/capabilities#publishSpace",
-    run: publishSpace,
-  },
-  "spaces.request-use": {
-    implementation: "spaces/capabilities#requestSpaceUse",
-    run: requestSpaceUse,
-  },
-  "cohorts.create": {
-    implementation: "cohorts/capabilities#createCohort",
-    run: createCohort,
-  },
-  "cohorts.read-private": {
-    implementation: "cohorts/capabilities#getPrivateCohort",
-    run: getPrivateCohort,
-  },
-  "cohorts.update": {
-    implementation: "cohorts/capabilities#updateCohort",
-    run: updateCohort,
-  },
-  "cohorts.invite": {
-    implementation: "cohorts/capabilities#inviteParticipant",
-    run: inviteParticipant,
-  },
-  "cohorts.accept-invitation": {
-    implementation: "cohorts/capabilities#acceptInvitation",
-    run: acceptInvitation,
-  },
-  "cohorts.create-meeting": {
-    implementation: "cohorts/capabilities#createMeeting",
-    run: createMeeting,
-  },
-  "cohorts.request-space": {
-    implementation: "cohorts/capabilities#requestSpace",
-    run: requestSpace,
-  },
-  "cohorts.find-public-summary": {
-    implementation: "cohorts/capabilities#getPublicCohortProjection",
-    run: getPublicCohortProjection,
-  },
-  "cohorts.export": {
-    implementation: "cohorts/capabilities#exportCohortForSubject",
-    run: exportCohortForSubject,
-  },
-} as const);
-
 const AUTHORED_RENDERERS = Object.freeze({
   "jobs.opening-object-renderer": {
     reference: "surfaces/jobs#renderJobOpeningObject",
@@ -181,31 +80,9 @@ const AUTHORED_RENDERERS = Object.freeze({
   },
 } as const);
 
-type CapabilityBinding =
-  (typeof AUTHORED_CAPABILITIES)[keyof typeof AUTHORED_CAPABILITIES];
 type RendererBinding =
   (typeof AUTHORED_RENDERERS)[keyof typeof AUTHORED_RENDERERS];
 
-export const BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES: Readonly<
-  Record<string, ContractReference>
-> = Object.freeze(
-  Object.fromEntries(
-    Object.entries(AUTHORED_CAPABILITIES).map(([id, binding]) => [
-      id,
-      binding.implementation,
-    ]),
-  ),
-);
-export const BUFFALO_CAPABILITY_IMPLEMENTATIONS: Readonly<
-  Record<string, CapabilityBinding["run"]>
-> = Object.freeze(
-  Object.fromEntries(
-    Object.entries(AUTHORED_CAPABILITIES).map(([id, binding]) => [
-      id,
-      binding.run,
-    ]),
-  ),
-);
 export const BUFFALO_RENDERER_IMPLEMENTATION_REFERENCES: Readonly<
   Record<string, ContractReference>
 > = Object.freeze(
@@ -232,11 +109,12 @@ export function buffaloCompositionIssues(): readonly string[] {
   const issues: string[] = [];
   for (const capability of BUFFALO_CAPABILITY_REGISTRY.discover()) {
     const implementationReference =
-      BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES[capability.id];
+      BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES[
+        capability.id as keyof typeof BUFFALO_CAPABILITY_IMPLEMENTATION_REFERENCES
+      ];
     if (
       !implementationReference ||
-      implementationReference !== capability.implementation ||
-      !(capability.id in BUFFALO_CAPABILITY_IMPLEMENTATIONS)
+      implementationReference !== capability.implementation
     ) {
       issues.push(`Unresolved capability ${capability.id}`);
     }
@@ -407,15 +285,8 @@ export function compilePublishedJobObject(
 function compilePublishedEventSurface(
   event: PublishedEvent,
 ): CompiledProjection {
-  const admission = findPublishedEvent({ id: event.id });
-  if (!admission) {
-    return unauthorized("events.event");
-  }
   const result = BUFFALO_SURFACE_RUNTIME.compile(
-    projectEvent(
-      admission,
-      publicPermission(`events.public-index:${admission.id}`),
-    ),
+    projectEvent(event, publicPermission(`events.public-index:${event.id}`)),
   );
   if (!result.ok) {
     return result;
@@ -492,7 +363,7 @@ export async function findComposedOrganization(
 
 /** Resolve the registered capability and compile its authored Object surface. */
 export function findComposedJob(slug: string): ComposedJobObject | null {
-  const found = AUTHORED_CAPABILITIES["jobs.find-opening"].run({ slug });
+  const found = findPublishedOpening({ slug });
   if (!found.found) {
     return null;
   }
@@ -509,7 +380,7 @@ export function findComposedJob(slug: string): ComposedJobObject | null {
 
 /** Resolve the registered capability and compile its authored Object surface. */
 export function findComposedEvent(id: string): ComposedEventObject | null {
-  const event = AUTHORED_CAPABILITIES["events.find"].run({ id });
+  const event = findPublishedEvent({ id });
   if (!event) {
     return null;
   }

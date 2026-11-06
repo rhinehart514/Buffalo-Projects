@@ -48,6 +48,10 @@ import {
   isGrantActive,
   normalizeInvitationAddress,
 } from "./policy";
+import {
+  meetingInvalidatesPublication,
+  sessionPublications,
+} from "./sessionPublication";
 
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -1747,17 +1751,9 @@ export class FirestoreCohortRepository implements CohortRepository {
       const updatedCohort = bumpCohort(cohort, { nextMeeting }, timestamp);
       transaction.set(cohortDocument(cohortId, this.db), updatedCohort);
       transaction.set(ref, updated);
-      const publicationChanged =
-        updated.title !== current.title ||
-        updated.startsAt !== current.startsAt ||
-        updated.endsAt !== current.endsAt ||
-        updated.provider !== current.provider ||
-        updated.location !== current.location;
-      if (publicationChanged || updated.status !== "scheduled") {
+      if (meetingInvalidatesPublication(current, updated)) {
         transaction.delete(
-          cohortDocument(cohortId, this.db)
-            .collection("sessionPublications")
-            .doc(meetingId),
+          sessionPublications(cohortDocument(cohortId, this.db)).doc(meetingId),
         );
       }
       writeRevision(

@@ -1,15 +1,11 @@
 import "server-only";
 
-import type { Firestore, Transaction } from "firebase-admin/firestore";
+import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { CohortCapabilityError } from "./capabilities";
-import {
-  cohortGrantSchema,
-  cohortIdSchema,
-  cohortRecordSchema,
-} from "./contracts";
-import { hasExactCohortScopes, isGrantActive } from "./policy";
+import { requireCohortAuthority } from "./authority";
+import { cohortIdSchema } from "./contracts";
+import { CohortCapabilityError } from "./errors";
 import { cohortDocument } from "./repository";
 
 import { adminDb } from "@/services/firebaseAdmin";
@@ -41,38 +37,6 @@ export type CohortWorkView = CohortWorkInput & {
   canWithdraw: boolean;
 };
 
-/** Recheck membership inside the transaction that reads or changes shared material. */
-async function authorize(
-  transaction: Transaction,
-  db: Firestore,
-  cohortId: string,
-  subjectId: string,
-  writing = false,
-) {
-  const ref = cohortDocument(cohortIdSchema.parse(cohortId), db);
-  const [parent, grants] = await Promise.all([
-    transaction.get(ref),
-    transaction.get(ref.collection("grants")),
-  ]);
-  const grant = grants.docs
-    .map((doc) => cohortGrantSchema.parse(doc.data()))
-    .find(
-      (item) =>
-        item.resourceId === cohortId &&
-        item.subjectId === subjectId &&
-        isGrantActive(item) &&
-        hasExactCohortScopes(item),
-    );
-  if (!parent.exists || !grant) {
-    throw new CohortCapabilityError("unavailable", "Cohort is unavailable");
-  }
-  const cohort = cohortRecordSchema.parse(parent.data());
-  if (writing && cohort.lifecycle === "closed") {
-    throw new CohortCapabilityError("forbidden", "This cohort is closed");
-  }
-  return ref;
-}
-
 export async function listCohortWork(
   cohortId: string,
   subjectId: string,
@@ -80,7 +44,12 @@ export async function listCohortWork(
   options: { all?: boolean } = {},
 ): Promise<CohortWorkView[]> {
   return db.runTransaction(async (transaction) => {
-    const ref = await authorize(transaction, db, cohortId, subjectId);
+    const { ref } = await requireCohortAuthority(
+      transaction,
+      db,
+      cohortId,
+      subjectId,
+    );
     const query = ref.collection("work").orderBy("createdAt", "desc");
     const snapshot = await transaction.get(
       options.all ? query : query.limit(100),
@@ -104,7 +73,13 @@ export async function shareCohortWork(
 ) {
   const value = cohortWorkInputSchema.parse(input);
   return db.runTransaction(async (transaction) => {
-    const ref = await authorize(transaction, db, cohortId, subjectId, true);
+    const { ref } = await requireCohortAuthority(
+      transaction,
+      db,
+      cohortId,
+      subjectId,
+      { writing: true },
+    );
     const target = ref.collection("work").doc(value.id);
     const [existing, withdrawn] = await Promise.all([
       transaction.get(target),

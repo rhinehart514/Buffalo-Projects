@@ -1,4 +1,4 @@
-import { CollectorError } from "./http";
+import { CollectorError } from "@/lib/http/collectionTransport";
 
 /** Strict, bounded parser for Workable's attribute-free source/job XML dialect.
  * CDATA is lexed before tags, so embedded markup never changes structure.

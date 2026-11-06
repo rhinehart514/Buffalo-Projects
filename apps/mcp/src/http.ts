@@ -6,17 +6,17 @@ import {
   type ServerResponse,
 } from "node:http";
 import type { AddressInfo } from "node:net";
-import { HostedRequestError } from "@buffalo/core/hosted";
+import { HostedRequestError } from "@buffalo/project-client";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
-import {
-  buffaloMcpPackage,
-  createBuffaloMcpServer,
-  withHostedRequestContext,
-} from "./index.js";
+import { buffaloMcpPackage } from "./constants.js";
+import { createBuffaloMcpServer } from "./server.js";
+import { withHostedRequestContext } from "./context.js";
 import { resolveBaseUrl } from "./context.js";
-import { createHttpProjectReadRepository } from "./hostedRepositories.js";
-import { hostedFetch } from "./hosted.js";
+import {
+  createHttpProjectReadRepository,
+  httpTimeoutMs,
+} from "@buffalo/project-client";
 import {
   credentialsMatch,
   createHttpSecurityConfig,
@@ -82,7 +82,8 @@ async function validateBuilderCredential(
     await withHostedRequestContext({ token, baseUrl }, () =>
       createHttpProjectReadRepository({
         baseUrl,
-        fetchImpl: (request, init) => hostedFetch(String(request), init),
+        token,
+        timeoutMs: httpTimeoutMs(process.env["BUFFALO_HTTP_TIMEOUT_MS"]),
       }).list(),
     );
     return "valid";

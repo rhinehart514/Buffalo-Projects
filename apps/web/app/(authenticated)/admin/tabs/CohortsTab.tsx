@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { CohortInterestWire } from "./cohortTypes";
 import { InterestsSection } from "./InterestsSection";
 
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { logger } from "@/utils/logger";
 
 export function CohortsTab() {

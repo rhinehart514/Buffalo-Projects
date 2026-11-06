@@ -1,25 +1,36 @@
+function postingJson(html: string): string | null {
+  const marker = html.indexOf(DETAIL_MARKER);
+  const json =
+    marker < 0 ? null : jsonObjectAt(html, marker + DETAIL_MARKER.length);
+  return json;
+}
+
 import { z } from "zod";
 
 import type { RawJobPosting, RawLocation } from "../types";
 
+import { jsonObjectAt } from "./embeddedJson";
 import {
   boundedInteger,
   buildSource,
   canonicalUrl,
   collectorFailure,
   collectorResult,
+  stringValue,
+} from "./http";
+import {
+  type CollectorResult,
+  type UkgRecruitingCollectorConfig,
+} from "./types";
+
+import { type CollectorFailure } from "@/lib/http/collectionFailure";
+import {
   CollectorError,
   fetchJsonWithStatus,
   fetchTextWithStatus,
   hostPolicyForUrl,
-  stringValue,
-} from "./http";
-import {
-  type CollectorFailure,
-  type CollectorFetchOptions,
-  type CollectorResult,
-  type UkgRecruitingCollectorConfig,
-} from "./types";
+} from "@/lib/http/collectionTransport";
+import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 const addressSchema = z.object({
   City: z.string().nullish(),
@@ -63,40 +74,9 @@ function detailUrl(config: UkgRecruitingCollectorConfig, id: string): string {
   return `${boardRoot(config)}/OpportunityDetail?opportunityId=${encodeURIComponent(id)}`;
 }
 
-/** The balanced JSON object that starts at `start`, honoring strings. */
-function jsonObjectAt(text: string, start: number): string | null {
-  if (text[start] !== "{") {
-    return null;
-  }
-  let depth = 0;
-  let inString = false;
-  for (let index = start; index < text.length; index += 1) {
-    const char = text[index];
-    if (inString) {
-      if (char === "\\") {
-        index += 1;
-      } else if (char === '"') {
-        inString = false;
-      }
-    } else if (char === '"') {
-      inString = true;
-    } else if (char === "{") {
-      depth += 1;
-    } else if (char === "}") {
-      depth -= 1;
-      if (depth === 0) {
-        return text.slice(start, index + 1);
-      }
-    }
-  }
-  return null;
-}
-
 /** The posting object embedded in a UKG opportunity detail page. */
 function ukgDetailFromHtml(html: string): UkgDetail | null {
-  const marker = html.indexOf(DETAIL_MARKER);
-  const json =
-    marker < 0 ? null : jsonObjectAt(html, marker + DETAIL_MARKER.length);
+  const json = postingJson(html);
   if (!json) {
     return null;
   }
@@ -176,9 +156,7 @@ const embeddedPostingSchema = opportunitySchema.extend({
 function embeddedPosting(
   html: string,
 ): z.infer<typeof embeddedPostingSchema> | null {
-  const marker = html.indexOf(DETAIL_MARKER);
-  const json =
-    marker < 0 ? null : jsonObjectAt(html, marker + DETAIL_MARKER.length);
+  const json = postingJson(html);
   if (!json) {
     return null;
   }
@@ -245,16 +223,15 @@ async function fetchDetail(
  * UKG Pro Recruiting (formerly UltiPro) public job board. Pages the board's
  * `LoadSearchResults` JSON with Top/Skip and proves completeness against its
  * `totalCount`; each opportunity page supplies the full description and the
- * original posting date. Pay and
- * deadlines are left to the description text.
+ * original posting date. Pay and deadlines are left to the description text.
  *
  * Unusable where robots.txt forbids the search: UKG's recruiting hosts
  * (recruiting.ultipro.com, *.rec.pro.ukg.net) all serve `Disallow: /`,
  * `Allow: *\/JobBoard/`, `Disallow: *\/JobBoardView` as of 2026-10-26, and
  * the board page loads its listings only from `JobBoardView/LoadSearchResults`
- * (no sitemap or feed under `JobBoard/` answers). The robots guard in
- * http.ts refuses that request, so on those hosts this collector fails with
- * `robots_disallowed` before reading anything; ECMC and People Inc. are
+ * (no sitemap or feed under `JobBoard/` answers). The shared robots guard in
+ * lib/http/collectionTransport.ts refuses that request, so this collector fails
+ * with `robots_disallowed` before reading anything; ECMC and People Inc. are
  * paused in pausedSources.ts for that reason. Opportunity pages stay
  * allowed, so `ukgPostingFromHtml` still serves single-posting reads.
  */

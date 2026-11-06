@@ -1,0 +1,8 @@
+{
+  "jobs": "jobs-snapshot.json",
+  "descriptions": "job-descriptions.json",
+  "events": "buffalo-events.json",
+  "firstSeen": "first-seen.json",
+  "jobHistory": "job-history.json",
+  "jobRedirects": "job-redirects.json"
+}

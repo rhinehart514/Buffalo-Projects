@@ -1,3 +1,4 @@
+import { resultSchema } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
 import type { ImportedProject } from "./github";
@@ -5,8 +6,7 @@ import {
   agentSetupPrompt,
   handoffBrief,
   isSafeWebhookUrl,
-  resultSchema,
-} from "./handoffs";
+} from "@/agentDelegation/repositoryHandoffs";
 
 const project: ImportedProject = {
   fullName: "rhinehart514/RodentRadar",

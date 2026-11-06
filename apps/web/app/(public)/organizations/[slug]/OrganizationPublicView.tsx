@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import { UnderConstruction } from "../../_components/UnderConstruction";
 
 import { LakeContours } from "./LakeContours";
 import styles from "./OrganizationRecord.module.css";
 
+import { UnderConstruction } from "@/components/public/UnderConstruction";
 import { managedResourceHref } from "@/lib/managedResourceRoutes";
 import type { OrganizationBenchmarks } from "@/organizations/benchmarks";
 import type { OrganizationChanges } from "@/organizations/changes";

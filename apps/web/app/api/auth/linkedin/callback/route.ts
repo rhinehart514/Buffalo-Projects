@@ -1,8 +1,13 @@
 import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { readLegacyBuilderWebUrl } from "@/domain/builderUrlSafety";
+import {
+  oauthSiteUrl,
+  oauthRedirectUri,
+  oauthRequest,
+} from "@/lib/http/oauthConnection";
+import { redirectResponse } from "@/lib/http/response";
 import {
   LINKEDIN_HANDOFF_COOKIE,
   linkedinHandoffCookieOptions,
@@ -108,8 +113,7 @@ async function finalizeLinkedInSignIn(
  *  6. Hand the token to the client through a short-lived HTTP-only cookie
  */
 export async function GET(request: NextRequest) {
-  const siteUrl =
-    process.env["NEXT_PUBLIC_SITE_URL"] || "http://localhost:3000";
+  const siteUrl = oauthSiteUrl();
 
   try {
     const { searchParams } = request.nextUrl;
@@ -119,28 +123,26 @@ export async function GET(request: NextRequest) {
 
     // LinkedIn returned an error (user denied, etc.)
     if (error) {
-      return NextResponse.redirect(
+      return redirectResponse(
         `${siteUrl}${signInErrorPath("linkedin_denied")}`,
       );
     }
 
     if (!code || !state) {
-      return NextResponse.redirect(
+      return redirectResponse(
         `${siteUrl}${signInErrorPath("linkedin_missing_code")}`,
       );
     }
 
-    // ── 1. Verify CSRF state ──────────────────────────────────────────
     const storedState = request.cookies.get("linkedin_oauth_state")?.value;
     if (!storedState || storedState !== state) {
-      return NextResponse.redirect(
+      return redirectResponse(
         `${siteUrl}${signInErrorPath("linkedin_invalid_state")}`,
       );
     }
 
-    // ── 2. Exchange code for access token ─────────────────────────────
-    const redirectUri = `${siteUrl}/api/auth/linkedin/callback`;
-    const tokenResponse = await fetch(
+    const redirectUri = oauthRedirectUri("linkedin");
+    const tokenResponse = await oauthRequest(
       "https://www.linkedin.com/oauth/v2/accessToken",
       {
         method: "POST",
@@ -158,7 +160,7 @@ export async function GET(request: NextRequest) {
     if (!tokenResponse.ok) {
       const err = await tokenResponse.text();
       logger.error("LinkedIn token exchange failed:", err);
-      return NextResponse.redirect(
+      return redirectResponse(
         `${siteUrl}${signInErrorPath("linkedin_token_failed")}`,
       );
     }
@@ -168,8 +170,7 @@ export async function GET(request: NextRequest) {
       expires_in: number;
     };
 
-    // ── 3. Fetch user profile ─────────────────────────────────────────
-    const userInfoResponse = await fetch(
+    const userInfoResponse = await oauthRequest(
       "https://api.linkedin.com/v2/userinfo",
       {
         headers: { Authorization: `Bearer ${tokenData.access_token}` },
@@ -178,7 +179,7 @@ export async function GET(request: NextRequest) {
 
     if (!userInfoResponse.ok) {
       logger.error("LinkedIn userinfo failed:", await userInfoResponse.text());
-      return NextResponse.redirect(
+      return redirectResponse(
         `${siteUrl}${signInErrorPath("linkedin_profile_failed")}`,
       );
     }
@@ -186,24 +187,22 @@ export async function GET(request: NextRequest) {
     const profile = (await userInfoResponse.json()) as LinkedInUserInfo;
 
     if (!profile.sub || !profile.email || profile.email_verified !== true) {
-      return NextResponse.redirect(
+      return redirectResponse(
         `${siteUrl}${signInErrorPath("linkedin_unverified_email")}`,
       );
     }
 
     const normalizedEmail = profile.email.trim().toLowerCase();
     if (!normalizedEmail) {
-      return NextResponse.redirect(
+      return redirectResponse(
         `${siteUrl}${signInErrorPath("linkedin_unverified_email")}`,
       );
     }
 
-    // ── 4. Find or create Firebase user ───────────────────────────────
     let firebaseUser;
     let createdFirebaseUser = false;
     const authUpdates: { displayName?: string; photoURL?: string } = {};
     try {
-      // Try to find existing user by email
       firebaseUser = await adminAuth.getUserByEmail(normalizedEmail);
 
       // Never silently merge a LinkedIn identity into an unrelated existing
@@ -219,12 +218,11 @@ export async function GET(request: NextRequest) {
         | undefined;
       const existingLinkedInSub = existingProfileData?.["linkedinSub"];
       if (existingLinkedInSub !== profile.sub) {
-        return NextResponse.redirect(
+        return redirectResponse(
           `${siteUrl}${signInErrorPath("linkedin_email_exists")}`,
         );
       }
 
-      // Update display name and photo if they've changed on LinkedIn
       if (profile.name && firebaseUser.displayName !== profile.name) {
         authUpdates.displayName = profile.name;
       }
@@ -278,7 +276,6 @@ export async function GET(request: NextRequest) {
 
     // The token was minted inside the lifecycle transaction above.
 
-    // ── 6. Redirect without putting credentials in the URL ───────────
     const completionUrl = new URL("/linkedin-complete", siteUrl);
     const returnTo = linkedinReturnPath(
       request.cookies.get(LINKEDIN_RETURN_COOKIE)?.value,
@@ -287,7 +284,7 @@ export async function GET(request: NextRequest) {
     if (returnTo) {
       completionUrl.searchParams.set("redirect", returnTo);
     }
-    const response = NextResponse.redirect(completionUrl);
+    const response = redirectResponse(completionUrl);
     response.cookies.set(
       LINKEDIN_RETURN_COOKIE,
       "",
@@ -300,7 +297,6 @@ export async function GET(request: NextRequest) {
       linkedinHandoffCookieOptions(60),
     );
 
-    // Clear the CSRF cookie
     response.cookies.set("linkedin_oauth_state", "", {
       path: "/",
       maxAge: 0,
@@ -312,8 +308,6 @@ export async function GET(request: NextRequest) {
     return response;
   } catch (err) {
     logger.error("LinkedIn OAuth error:", err);
-    return NextResponse.redirect(
-      `${siteUrl}${signInErrorPath("linkedin_failed")}`,
-    );
+    return redirectResponse(`${siteUrl}${signInErrorPath("linkedin_failed")}`);
   }
 }

@@ -1,0 +1,36 @@
+import { listPublicOrganizationProjections } from "./capabilities";
+import { isIndexableOrganization, organizationLastModified } from "./search";
+
+import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import type { PublicPageDescriptor } from "@/lib/publicPages";
+
+export function organizationIndexPage(): PublicPageDescriptor {
+  return {
+    path: "/organizations",
+    lastModified: "2026-10-19",
+    changeFrequency: "monthly",
+    priority: 0.7,
+    discovery: {
+      llms: {
+        label: "Organization index",
+        description:
+          "Source-backed Organization pages at /organizations/{slug}, with JSON at /api/organizations/{idOrSlug}. Stewardship requests at /organizations/{slug}/claim are reviewed and never grant access automatically.",
+      },
+      agents: { label: "Organization index" },
+    },
+  };
+}
+
+export async function organizationPublicPages(): Promise<
+  PublicPageDescriptor[]
+> {
+  const organizations = await listPublicOrganizationProjections().catch(
+    () => [],
+  );
+  return organizations.filter(isIndexableOrganization).map((projection) => ({
+    path: `/organizations/${projection.organization.slug}`,
+    lastModified: organizationLastModified(projection, FIRST_SEEN_LEDGER),
+    changeFrequency: "weekly",
+    priority: 0.6,
+  }));
+}

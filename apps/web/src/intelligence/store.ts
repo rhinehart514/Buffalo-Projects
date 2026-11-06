@@ -1,16 +1,21 @@
 import "server-only";
 
+import { recordIdSchema } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
 import { emptyWorkspace } from "./workspace";
+import { WORKSPACE_LIMITS } from "./workspaceContracts";
 import {
   workspaceSchema,
   type IntelligenceWorkspace,
 } from "./workspaceContracts";
 
-import { recordIdSchema } from "@/building/contracts";
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/building/store";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import {
+  BuildConflict,
+  BuildForbidden,
+  BuildInvalid,
+} from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export interface IntelligenceStore {
@@ -111,7 +116,7 @@ export function createIntelligenceStore(
         .collectionGroup("intelligenceWorkspaces")
         .where("nextDueAt", "<=", now.toISOString())
         .orderBy("nextDueAt")
-        .limit(Math.max(1, Math.min(limit, 5)))
+        .limit(Math.max(1, Math.min(limit, WORKSPACE_LIMITS.dueWatches)))
         .get();
       return snapshot.docs.flatMap((document) => {
         const parts = document.ref.path.split("/");

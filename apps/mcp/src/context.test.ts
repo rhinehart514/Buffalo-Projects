@@ -40,8 +40,39 @@ describe("hosted request context", () => {
     );
   });
 
-  it("does not leak request context outside the callback", () => {
+  it("keeps overlapping asynchronous builders isolated and releases their context", async () => {
+    process.env["BUFFALO_TOKEN"] = "env-token";
+    const observed = await Promise.all(
+      ["builder-a", "builder-b"].map((token) =>
+        withHostedRequestContext(
+          { token, baseUrl: `https://${token}.example` },
+          async () => {
+            await Promise.resolve();
+            return { token: resolveToken(), baseUrl: resolveBaseUrl() };
+          },
+        ),
+      ),
+    );
+    expect(observed).toEqual([
+      { token: "builder-a", baseUrl: "https://builder-a.example" },
+      { token: "builder-b", baseUrl: "https://builder-b.example" },
+    ]);
     expect(contextToken()).toBeUndefined();
     expect(contextBaseUrl()).toBeUndefined();
+    expect(resolveToken()).toBe("env-token");
+  });
+
+  it("restores the outer builder after a nested request fails", async () => {
+    await withHostedRequestContext({ token: "outer" }, async () => {
+      await expect(
+        withHostedRequestContext({ token: "inner" }, async () => {
+          await Promise.resolve();
+          expect(resolveToken()).toBe("inner");
+          throw new Error("request failed");
+        }),
+      ).rejects.toThrow("request failed");
+      expect(resolveToken()).toBe("outer");
+    });
+    expect(contextToken()).toBeUndefined();
   });
 });

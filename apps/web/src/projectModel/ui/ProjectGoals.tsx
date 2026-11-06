@@ -1,5 +1,13 @@
 "use client";
 
+import type { AgentTask } from "@buffalo/schema";
+import {
+  MAX_GOALS,
+  MAX_PARTS,
+  type NextMove,
+  type ProjectGoal,
+  type ProjectPart,
+} from "@buffalo/schema";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -38,18 +46,10 @@ import {
 import styles from "./ProjectGoals.module.css";
 import type { ProjectBriefController } from "./useProjectBrief";
 
-import type { AgentTask } from "@/agentDelegation/contracts";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Chip";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Plus, Users } from "@/icons";
-import {
-  MAX_GOALS,
-  MAX_PARTS,
-  type NextMove,
-  type ProjectGoal,
-  type ProjectPart,
-} from "@/projectModel/contracts";
 import { rankMoves } from "@/projectModel/core";
 
 type Editing =

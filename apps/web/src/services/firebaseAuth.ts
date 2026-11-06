@@ -12,26 +12,12 @@ import type { User as FirebaseUser, AuthError } from "firebase/auth";
 
 import { logger } from "../utils/logger";
 
-import { auth, requireFirebaseAuth } from "./firebase";
+import { auth, requireFirebaseAuth } from "./firebaseAuthClient";
 
-import type { User } from "@/types/domain";
+import type { User } from "@/domain/authUser";
+import { setSessionCookie } from "@/lib/http/sessionCookie";
 
 export type { User };
-
-/**
- * Set or clear the buffalo-auth session cookie via server-side Set-Cookie header.
- * Cookie is httpOnly so it must be set/cleared via API route.
- */
-async function setSessionCookie(active: boolean): Promise<void> {
-  try {
-    await fetch("/api/auth/session", {
-      method: active ? "POST" : "DELETE",
-    });
-  } catch (_err) {
-    // Cookie is httpOnly - client-side fallback not possible
-    logger.warn("Failed to update session cookie via API");
-  }
-}
 
 class FirebaseAuthService {
   private static instance: FirebaseAuthService;
@@ -81,9 +67,7 @@ class FirebaseAuthService {
   }
 
   private createUserFromFirebase(firebaseUser: FirebaseUser): User {
-    // Firebase Auth owns authentication identity. Product identity lives on
-    // Builder and is loaded through /api/builder; do not merge the retired
-    // users/{uid} profile copy back over provider-owned fields.
+    // Firebase Auth owns authentication identity; Builder product data comes from /api/builder.
     return {
       uid: firebaseUser.uid,
       email: firebaseUser.email,
@@ -126,7 +110,7 @@ class FirebaseAuthService {
       }
 
       const user = this.createUserFromFirebase(firebaseUser);
-      await setSessionCookie(true).catch(() => undefined);
+      await setSessionCookie(true);
 
       return user;
     } catch (error) {
@@ -156,7 +140,6 @@ class FirebaseAuthService {
         emailVerified: firebaseUser.emailVerified,
       };
 
-      // Set httpOnly cookie via API (must await for cookie to be set before navigation)
       await setSessionCookie(true);
       return basicUser;
     } catch (error) {
@@ -168,7 +151,6 @@ class FirebaseAuthService {
   async signOut(): Promise<void> {
     try {
       const authInstance = requireFirebaseAuth();
-      // Clear session cookie (server-side for reliability)
       await setSessionCookie(false);
       await signOut(authInstance);
     } catch (error) {
@@ -193,8 +175,7 @@ class FirebaseAuthService {
       return null;
     }
 
-    // This is synchronous and might not have Firestore data
-    // For complete user data, use onAuthStateChange
+    // This is provider identity only; product fields come from /api/builder.
     return {
       uid: authInstance.currentUser.uid,
       email: authInstance.currentUser.email,

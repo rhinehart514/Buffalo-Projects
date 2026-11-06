@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Chip";
 import { FilterToggle, FilterToggleGroup } from "@/components/ui/Filter";
 import { Eye, EyeOff, ShieldCheck } from "@/icons";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { cn } from "@/lib/utils";
 import { logger } from "@/utils/logger";
 
@@ -68,7 +68,6 @@ export function VouchesTab() {
 
   const toggleVisibility = async (vouch: AdminVouch) => {
     const nextVisible = !vouch.visible;
-    // Optimistic update
     setVouches((prev) =>
       prev.map((v) => (v.id === vouch.id ? { ...v, visible: nextVisible } : v)),
     );
@@ -92,7 +91,6 @@ export function VouchesTab() {
       toast.success(nextVisible ? "Vouch shown" : "Vouch hidden");
     } catch (err) {
       logger.error("Failed to update vouch visibility:", err);
-      // Revert
       setVouches((prev) =>
         prev.map((v) =>
           v.id === vouch.id ? { ...v, visible: vouch.visible } : v,

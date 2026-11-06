@@ -1,10 +1,6 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// EMAIL SANITIZING
-// Reduces a received email to the Markdown the event reader needs and nothing
-// more: no images or tracking pixels, no tracking parameters or click
-// wrappers, no unsubscribe or footer blocks, no forwarder header, and no
-// email addresses or phone numbers. Pure code; no model.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Reduces received email to Markdown without tracking pixels, click wrappers,
+// footer blocks, forwarder headers, email addresses or phone numbers. This
+// sanitized text is the only email content the event reader receives.
 
 import { JSDOM } from "jsdom";
 
@@ -266,7 +262,7 @@ export function linkedHosts(markdown: string): string[] {
         hosts.add(url.hostname);
       }
     } catch {
-      // Not a URL.
+      // Malformed links provide no host evidence.
     }
   }
   return [...hosts];

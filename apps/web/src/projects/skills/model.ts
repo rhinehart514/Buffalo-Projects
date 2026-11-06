@@ -1,17 +1,13 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SKILL MODEL (Work context)
 // Two independent axes:
 //   strength   suggested → shown → vouched   (what the evidence supports)
 //   audience   who may see a Shown skill      (what the Builder chose)
 // "Shared" is never a strength. A Shown skill belongs to the Builder, never to
 // a Project or Organization, and is an Evidence claim, not a certification.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { z } from "zod";
 
 import { skillTagSchema } from "./vocabulary";
 
-// ── Audience axis ───────────────────────────────────────────────────────
 
 /** An empty audience list means Only me. Sharing never changes entry visibility. */
 export const skillAudienceSchema = z.discriminatedUnion("kind", [
@@ -64,7 +60,6 @@ const storedAudiencesSchema = z
     ),
   );
 
-// ── Evidence ────────────────────────────────────────────────────────────
 
 /** Which part of a WorkEntry a line was read from. `narrative.next` is intent, never evidence. */
 export const evidenceFieldSchema = z.enum([
@@ -119,7 +114,6 @@ export const skillVouchSchema = z
   .strict();
 export type SkillVouch = z.infer<typeof skillVouchSchema>;
 
-// ── Persisted decisions ────────────────────────────────────────────────
 
 /**
  * The Builder's own decisions about one Skill. This is the only skill state
@@ -149,7 +143,6 @@ export function emptyDecision(skill: string, now: string): SkillDecision {
   };
 }
 
-// ── Views ───────────────────────────────────────────────────────────────
 
 export const skillStrengthSchema = z.enum(["shown", "vouched"]);
 
@@ -211,7 +204,6 @@ export const ownSkillsViewSchema = z
   .strict();
 export type OwnSkillsView = z.infer<typeof ownSkillsViewSchema>;
 
-// ── Commands ────────────────────────────────────────────────────────────
 
 const entryIdSchema = z.string().trim().min(1).max(256);
 

@@ -5,10 +5,8 @@ import {
 } from "@buffalo/module-contracts";
 
 /**
- * The Jobs adapter describes the existing source-backed public index without
- * moving its collectors, publication gate, or read projections. The contract
- * references intentionally name the current implementation seams; they are
- * not new runtime entry points.
+ * Describe Jobs' source-backed public index. Manifest references identify
+ * owning implementations; consumers invoke capabilities through the runtime.
  */
 export const JOBS_MODULE_MANIFEST = defineBuffaloModule({
   contractVersion: BUFFALO_MODULE_CONTRACT_VERSION,

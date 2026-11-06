@@ -1,3 +1,5 @@
+import "@/lib/http/testRobots";
+
 import { describe, expect, it } from "vitest";
 
 import { isoWeek, stratifiedSample, type SampleCandidate } from "../sample";

@@ -1,74 +1,91 @@
-import { BUFFALO_BRAND } from "@/tokens/brand";
-import { PUBLIC_EDITORIAL } from "@/tokens/semantic/colors";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/incubator/interestToken", () => ({
-  verifyCohortInterestRemovalToken: vi.fn(),
-}));
+import { generateCohortInterestRemovalToken } from "@/incubator/interestToken";
+import { generateCohortInterestConfirmationToken } from "@/incubator/interestConfirmationToken";
+
+const { removed } = vi.hoisted(() => ({ removed: new Set<string>() }));
 vi.mock("@/incubator/interest", () => ({
-  unsubscribeCohortInterest: vi.fn(),
-}));
-vi.mock("@/utils/env", () => ({
-  getSiteUrl: vi.fn(() => "https://buffaloprojects.com"),
-}));
-vi.mock("@/utils/logger", () => ({
-  logger: { error: vi.fn() },
+  unsubscribeCohortInterest: async (id: string) => {
+    removed.add(id);
+    return true;
+  },
 }));
 
 import { GET, POST } from "../route";
-import { verifyCohortInterestRemovalToken } from "@/incubator/interestToken";
-import { unsubscribeCohortInterest } from "@/incubator/interest";
 
-const params = { params: Promise.resolve({ token: "signed-token" }) };
+const NOW = new Date("2026-11-05T12:00:00Z");
+const params = (token: string) => ({ params: Promise.resolve({ token }) });
+const request = (method = "GET") =>
+  new Request("https://buffaloprojects.com", { method });
 
 describe("/api/cohort-interest/unsubscribe/[token]", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    vi.mocked(verifyCohortInterestRemovalToken).mockReturnValue({
-      valid: true,
-      interestId: "ci_1",
-    });
-    vi.mocked(unsubscribeCohortInterest).mockResolvedValue(true);
+    removed.clear();
+    vi.stubEnv("COHORT_INTEREST_SECRET", "fixture-signing-secret");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://buffaloprojects.com");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
   });
 
-  it("does not unsubscribe on an email-scanner GET", async () => {
-    const response = await GET(new Request("http://localhost"), params);
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  it("does not unsubscribe on an email-scanner GET and keeps the confirmation private", async () => {
+    const token = generateCohortInterestRemovalToken("ci_1");
+    const response = await GET(request(), params(token));
     const html = await response.text();
 
     expect(response.status).toBe(200);
     expect(html).toContain("Remove cohort interest?");
-    expect(html).toContain('method="post"');
-    expect(html).toContain(`background: ${BUFFALO_BRAND.accent.primary}`);
-    expect(html).toContain(`color: ${BUFFALO_BRAND.accent.foreground}`);
-    expect(html).toContain(`background:${PUBLIC_EDITORIAL.canvas}`);
-    expect(unsubscribeCohortInterest).not.toHaveBeenCalled();
+    expect(html).toContain(
+      `method="post" action="/api/cohort-interest/unsubscribe/${token}"`,
+    );
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(removed.size).toBe(0);
   });
 
-  it("unsubscribes only after an explicit POST", async () => {
-    const response = await POST(
-      new Request("http://localhost", { method: "POST" }),
-      params,
-    );
-    const html = await response.text();
-
+  it("removes only the interest identified by a valid signed POST", async () => {
+    const token = generateCohortInterestRemovalToken("ci_1");
+    const response = await POST(request("POST"), params(token));
     expect(response.status).toBe(200);
-    expect(unsubscribeCohortInterest).toHaveBeenCalledWith("ci_1");
-    expect(html).toContain("Interest removed");
-    expect(html).toContain("register again anytime");
+    expect([...removed]).toEqual(["ci_1"]);
+    expect(await response.text()).toContain("Interest removed");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
   });
 
-  it("rejects an expired token without changing state", async () => {
-    vi.mocked(verifyCohortInterestRemovalToken).mockReturnValue({
-      valid: false,
-      error: "expired",
-    });
+  it.each(["GET", "POST"])(
+    "rejects expired tokens on %s without changing state",
+    async (method) => {
+      const token = generateCohortInterestRemovalToken("ci_1");
+      vi.setSystemTime(new Date("2027-11-06T12:00:00Z"));
+      const handler = method === "GET" ? GET : POST;
+      const response = await handler(request(method), params(token));
+      expect(response.status).toBe(410);
+      expect(await response.text()).toContain("This link has expired");
+      expect(removed.size).toBe(0);
+    },
+  );
 
-    const response = await POST(
-      new Request("http://localhost", { method: "POST" }),
-      params,
-    );
-
-    expect(response.status).toBe(410);
-    expect(unsubscribeCohortInterest).not.toHaveBeenCalled();
+  it("rejects a forged interest ID and a confirmation token as removal authority", async () => {
+    const valid = generateCohortInterestRemovalToken("ci_1");
+    const forged = Buffer.from(
+      Buffer.from(valid, "base64url")
+        .toString("utf8")
+        .replace("ci_1", "ci_other"),
+    ).toString("base64url");
+    for (const token of [
+      forged,
+      generateCohortInterestConfirmationToken("ci_1"),
+      "malformed",
+    ]) {
+      const response = await POST(request("POST"), params(token));
+      expect(response.status).toBe(400);
+      expect(await response.text()).toContain("This link is not valid");
+    }
+    expect(removed.size).toBe(0);
   });
 });

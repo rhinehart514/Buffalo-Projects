@@ -1,11 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type * as WorkEntryServiceModule from "@/services/workEntryService";
 
-vi.mock("@/middleware/rateLimit", () => ({
+vi.mock("@/lib/http/requestRateLimit", () => ({
   enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   listPublicBuilders: vi.fn(),
 }));
 
@@ -31,27 +30,19 @@ vi.mock("@/projects/repository", () => ({
 }));
 
 // oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical Vouch boundary.
-vi.mock("@/services/vouchService", () => ({
+vi.mock("@/vouches/vouchService", () => ({
   getVouchesForBuilder: vi.fn().mockResolvedValue([]),
 }));
 
-vi.mock("@/services/workEntryService", async () => {
-  const actual = await vi.importActual<typeof WorkEntryServiceModule>(
-    "@/services/workEntryService",
-  );
-  return {
-    getWorkEntries: vi.fn().mockResolvedValue([]),
-    // Use the real visibility chokepoint so the route's project filtering is
-    // exercised, not faked. It is a pure function (no Firestore access).
-    resolveVisibleProjectIds: actual.resolveVisibleProjectIds,
-  };
-});
+vi.mock("@/projects/workEntries", () => ({
+  getWorkEntries: vi.fn().mockResolvedValue([]),
+}));
 
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { getBuilderProjects } from "@/projects/repository";
-import { listPublicBuilders } from "@/services/domainService";
-import { getVouchesForBuilder } from "@/services/vouchService";
-import { getWorkEntries } from "@/services/workEntryService";
+import { listPublicBuilders } from "@/builders/service";
+import { getVouchesForBuilder } from "@/vouches/vouchService";
+import { getWorkEntries } from "@/projects/workEntries";
 import { GET } from "../route";
 
 function makeGetRequest(): Request {

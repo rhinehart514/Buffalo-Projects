@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SmartProjectInput } from "./SmartProjectInput";
 
-vi.mock("@/lib/getIdToken", () => ({ getIdToken: async () => "test-token" }));
+vi.mock("@/lib/http/getIdToken", () => ({ getIdToken: async () => "test-token" }));
 vi.mock("@/services/firebase", () => ({ storage: null }));
 afterEach(() => vi.unstubAllGlobals());
 

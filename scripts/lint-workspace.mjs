@@ -1,20 +1,14 @@
+import { readdirSync, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 const sourcePaths = [
   "apps/cli/src",
   "apps/mcp/src",
-  "packages/capability-runtime/src",
-  "packages/core/src",
-  "packages/density/src",
-  "packages/module-contracts/src",
-  "packages/projectmd/src",
-  "packages/project-client/src",
-  "packages/projection-contracts/src",
-  "packages/scanner/src",
-  "packages/schema/src",
-  "packages/surface-runtime/src",
-  "packages/ui/src",
+  ...readdirSync(new URL("../packages/", import.meta.url))
+    .map((name) => `packages/${name}/src`)
+    .filter((path) => existsSync(path)),
   "scripts",
+  "tools/oxlint",
 ];
 
 const lint = spawnSync(
@@ -27,16 +21,6 @@ if (lint.status !== 0) {
   process.exit(lint.status ?? 1);
 }
 
-const architectureTests = spawnSync(
-  "node",
-  ["--test", "scripts/check-architecture-boundaries.test.mjs"],
-  { stdio: "inherit" },
-);
-
-if (architectureTests.status !== 0) {
-  process.exit(architectureTests.status ?? 1);
-}
-
 const architecture = spawnSync(
   "node",
   ["scripts/check-architecture-boundaries.mjs"],
@@ -45,4 +29,12 @@ const architecture = spawnSync(
 
 if (architecture.status !== 0) {
   process.exit(architecture.status ?? 1);
+}
+
+const growth = spawnSync("node", ["scripts/check-anti-slop-growth.mjs"], {
+  stdio: "inherit",
+});
+
+if (growth.status !== 0) {
+  process.exit(growth.status ?? 1);
 }

@@ -1,9 +1,13 @@
 import { isIP } from "node:net";
 
-import { createRobotsGuard, MAX_ROBOTS_BYTES } from "../jobs/collectors/robots";
-import type { RobotsGuard } from "../jobs/collectors/robotsTypes";
-import { fetchPinnedHttp } from "../lib/pinnedHttpFetch";
-import { isSafeRemoteUrl, resolvePublicAddresses } from "../lib/publicFetch";
+import { fetchPinnedHttp } from "@/lib/http/pinnedHttpFetch";
+import {
+  isSafeRemoteUrl,
+  resolvePublicAddresses,
+} from "@/lib/http/publicFetch";
+import { createRobotsGuard, MAX_ROBOTS_BYTES } from "@/lib/http/robots";
+import type { RobotsGuard } from "@/lib/http/robotsTypes";
+
 
 export interface AcquisitionResult {
   url: string;

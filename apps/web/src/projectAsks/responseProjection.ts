@@ -1,4 +1,9 @@
-import type { AskResponse } from "./contracts";
+import { responseRecordSchema, type AskResponse } from "./contracts";
+
+export const responseViewSchema = responseRecordSchema.omit({
+  ownerId: true,
+  recipientId: true,
+});
 
 /** Private participants see the exchange, not each other's internal account identifiers. */
 export function responseForParticipant(response: AskResponse) {

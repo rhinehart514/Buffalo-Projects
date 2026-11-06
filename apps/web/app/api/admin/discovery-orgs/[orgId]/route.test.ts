@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { adminAuth } from "@/services/firebaseAdmin";
-import * as discoveryService from "@/services/discoveryOrgAdminService";
+import * as discoveryService from "@/discovery/discoveryOrgAdminService";
 
 import { PATCH } from "./route";
 

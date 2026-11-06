@@ -7,7 +7,7 @@ import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import {
   createOutboundRedirect,
   resolveOutboundDestination,
-} from "@/lib/outboundClicks";
+} from "@/adapters/outboundClicks";
 
 const BROWSER =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 Chrome/130 Safari/537.36";

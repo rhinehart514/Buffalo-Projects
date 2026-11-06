@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { logger } from "@/utils/logger";
@@ -60,18 +61,40 @@ describe("Gemini client", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(
-      geminiGenerateJSON<{ ok: boolean }>({
-        prompt: "Read this file",
-        systemInstruction: "Return only JSON",
-        file: { mimeType: "application/pdf", data: "base64-pdf" },
-        maxOutputTokens: 300,
-        temperature: 0,
-        thinkingBudget: 0,
-      }),
+      geminiGenerateJSON(
+        {
+          prompt: "Read this file",
+          systemInstruction: "Return only JSON",
+          file: { mimeType: "application/pdf", data: "base64-pdf" },
+          maxOutputTokens: 300,
+          temperature: 0,
+          thinkingBudget: 0,
+        },
+        z.json(),
+      ),
     ).resolves.toEqual({ ok: true });
 
-    const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toContain("configured-model:generateContent");
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      contents: [
+        {
+          parts: [
+            {
+              inline_data: { mime_type: "application/pdf", data: "base64-pdf" },
+            },
+            { text: "Read this file" },
+          ],
+        },
+      ],
+      systemInstruction: { parts: [{ text: "Return only JSON" }] },
+      generationConfig: {
+        responseMimeType: "application/json",
+        maxOutputTokens: 300,
+        temperature: 0,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    });
   });
 
   it("uses the default model and always requests JSON for the JSON API", async () => {
@@ -85,9 +108,12 @@ describe("Gemini client", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(
-      geminiGenerateJSON<{ value: number }>({
-        prompt: "Return a number",
-      }),
+      geminiGenerateJSON(
+        {
+          prompt: "Return a number",
+        },
+        z.json(),
+      ),
     ).resolves.toEqual({ value: 42 });
 
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
@@ -118,7 +144,7 @@ describe("Gemini client", () => {
     );
 
     await expect(
-      geminiGenerateJSON<{ value: number }>({ prompt: "JSON" }),
+      geminiGenerateJSON({ prompt: "JSON" }, z.json()),
     ).resolves.toEqual(expect.objectContaining({ value: expect.any(Number) }));
   });
 
@@ -126,9 +152,9 @@ describe("Gemini client", () => {
     delete process.env["GEMINI_API_KEY"];
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    await expect(geminiGenerateJSON({ prompt: "JSON" })).rejects.toThrow(
-      "GEMINI_API_KEY not set",
-    );
+    await expect(
+      geminiGenerateJSON({ prompt: "JSON" }, z.json()),
+    ).rejects.toThrow("GEMINI_API_KEY not set");
     expect(fetchMock).not.toHaveBeenCalled();
 
     process.env["GEMINI_API_KEY"] = "test-gemini-key";
@@ -137,7 +163,9 @@ describe("Gemini client", () => {
       "fetch",
       vi.fn().mockResolvedValue(response({ error: "rate limited" }, 429)),
     );
-    await expect(geminiGenerateJSON({ prompt: "JSON" })).rejects.toMatchObject(
+    await expect(
+      geminiGenerateJSON({ prompt: "JSON" }, z.json()),
+    ).rejects.toMatchObject(
       new GeminiError("Gemini request failed (429)", 429),
     );
   });
@@ -157,14 +185,14 @@ describe("Gemini client", () => {
       .mockResolvedValueOnce(response({ candidates: [] }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(geminiGenerateJSON({ prompt: "unsafe" })).rejects.toThrow(
-      "Gemini blocked input: SAFETY",
-    );
-    await expect(geminiGenerateJSON({ prompt: "bad" })).rejects.toThrow(
-      "Gemini returned non-JSON output",
-    );
-    await expect(geminiGenerateJSON({ prompt: "empty" })).rejects.toThrow(
-      "Gemini returned non-JSON output",
-    );
+    await expect(
+      geminiGenerateJSON({ prompt: "unsafe" }, z.json()),
+    ).rejects.toThrow("Gemini blocked input: SAFETY");
+    await expect(
+      geminiGenerateJSON({ prompt: "bad" }, z.json()),
+    ).rejects.toThrow("Gemini returned non-JSON output");
+    await expect(
+      geminiGenerateJSON({ prompt: "empty" }, z.json()),
+    ).rejects.toThrow("Gemini returned non-JSON output");
   });
 });

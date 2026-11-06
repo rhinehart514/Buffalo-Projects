@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CohortInterestForm } from "../CohortInterestForm";
+import { CohortInterestForm } from "@/map/CohortInterestForm";
 
 const originalFetch = global.fetch;
 

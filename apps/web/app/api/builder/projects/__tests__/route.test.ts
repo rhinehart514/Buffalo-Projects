@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/lib/apiKeyAuth", () => ({
+vi.mock("@/lib/http/apiKeyAuth", () => ({
   verifyApiKey: vi.fn(),
 }));
 
-vi.mock("@/services/projectService", () => ({
+vi.mock("@/projects/service", () => ({
   createProject: vi.fn(),
   createProjectIdempotent: vi.fn(),
 }));
@@ -30,14 +30,11 @@ vi.mock("@/utils/slugGenerator", () => ({
   withRandomSuffix: vi.fn((value: string) => `${value}-abc123`),
 }));
 
-import { verifyApiKey } from "@/lib/apiKeyAuth";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { BuilderCapError } from "@/lib/builderCaps";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+import { verifyApiKey } from "@/lib/http/apiKeyAuth";
 import * as projectRepository from "@/projects/repository";
-import {
-  createProject,
-  createProjectIdempotent,
-} from "@/services/projectService";
+import { createProject, createProjectIdempotent } from "@/projects/service";
 
 const getBuilderProjects = vi.spyOn(projectRepository, "getBuilderProjects");
 const { GET, POST } = await import("../route");

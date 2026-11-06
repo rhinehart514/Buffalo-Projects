@@ -1,9 +1,6 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BOT AND PREFETCH TRAFFIC
 // Measurement (outbound click counts, search demand) counts people. These
 // checks decide whether a request is worth counting; they never decide
 // whether it is served.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
  * Crawlers, link unfurlers, monitors, HTTP libraries and browser automation.

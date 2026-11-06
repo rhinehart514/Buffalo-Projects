@@ -27,7 +27,6 @@ const SYSTEM_FIELDS = [
   "description",
 ] as const;
 
-/** Validation for admin events, shared by the browser form and the API. */
 export const AdminEventRecordSchema = EventSourceRecordSchema.refine(
   (record) =>
     (Object.keys(ADMIN_EVENT_FIXED) as FixedField[]).every(

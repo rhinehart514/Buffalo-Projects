@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { findReportedJob } from "./published";
 
-import { employerName, getKnownJobSlugs, jobSlug } from "@/jobs/publicIndex";
+import { getKnownJobSlugs } from "@/jobs/publicIndex";
+import { employerName, jobSlug } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
 describe("findReportedJob", () => {

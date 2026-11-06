@@ -5,9 +5,10 @@ import { gunzipSync } from "node:zlib";
 import { z } from "zod";
 
 import type { RegionalDiscoveryEngine } from "./engine";
-import { prioritizeLinks, normalizedTitle } from "./frontier";
-import { canonicalUrl, resolveRecord, stableHash } from "./graph";
+import { prioritizeLinks } from "./frontier";
+import { canonicalUrl, stableHash } from "./graph";
 import { extractDocument, type SourceDocument } from "./integrations";
+import { projectObservation } from "./projectionWriter";
 import { applyRecipe, recipeSchema } from "./recipes";
 
 export interface ReindexSummary {
@@ -49,9 +50,7 @@ export function rebuildProjections(
 ): ReindexSummary {
   const { store } = engine;
   return store.transaction(() => {
-    const lease = store.db
-      .prepare("SELECT value FROM metadata WHERE key='cycle-lease'")
-      .get();
+    const lease = store.cycleLease();
     if (lease) {
       const leaseResult = z
         .object({ until: z.number().finite() })
@@ -143,11 +142,11 @@ export function rebuildProjections(
       }
       const recipeMatch = /^recipe:(.+):v(\d+)$/.exec(mechanism);
       const recipe = recipeMatch
-        ? store.db
-            .prepare(
-              "SELECT definition FROM recipes WHERE id=? AND version=? AND source_url=?",
-            )
-            .get(recipeMatch[1] ?? "", Number(recipeMatch[2]), sourceUrl)
+        ? store.retainedRecipe(
+            recipeMatch[1] ?? "",
+            Number(recipeMatch[2]),
+            sourceUrl,
+          )
         : undefined;
       if (recipeMatch && !recipe) {
         throw new Error(
@@ -170,95 +169,18 @@ export function rebuildProjections(
           }
         }
       }
-      const observedIds = new Set<string>();
-      for (const record of extraction.records) {
-        if (/(?:^|[/#:])Person$/i.test(record.type)) {
-          continue;
-        }
-        const graph = resolveRecord(record, doc.url, engine.region.terms);
-        if (!graph.inRegion || observedIds.has(graph.id)) {
-          continue;
-        }
-        observedIds.add(graph.id);
-        const known = store.db
-          .prepare("SELECT id FROM records WHERE id=?")
-          .get(graph.id);
-        const previousSource = store.db
-          .prepare(
-            `SELECT v.hash FROM versions v
-          JOIN observations o ON o.id=v.observation_id
-          WHERE v.record_id=? AND o.source_url=? ORDER BY o.observed_at DESC,o.rowid DESC LIMIT 1`,
-          )
-          .get(graph.id, sourceUrl);
-        const change = previousSource
-          ? previousSource["hash"] === graph.hash
-            ? "unchanged"
-            : "changed"
-          : known
-            ? "corroborating"
-            : "first-observed";
-        const baselineMatch = baselineUrls.has(
-          canonicalUrl(graph.canonicalUrl) ?? graph.canonicalUrl,
-        );
-        store.db
-          .prepare(
-            `INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
-          source_url=excluded.source_url,canonical_url=excluded.canonical_url,type=excluded.type,title=excluded.title,
-          hash=excluded.hash,data=excluded.data,locality=excluded.locality,last_seen=excluded.last_seen,baseline_match=excluded.baseline_match`,
-          )
-          .run(
-            graph.id,
-            engine.region.id,
-            sourceUrl,
-            graph.canonicalUrl,
-            record.type,
-            record.title,
-            graph.hash,
-            JSON.stringify(record.data),
-            JSON.stringify(graph.localityEvidence),
-            observedAt,
-            observedAt,
-            baselineMatch
-              ? 1
-              : (engine.getBaseline()?.recordTitles ?? []).includes(
-                    normalizedTitle(record.title),
-                  )
-                ? 2
-                : 0,
-          );
-        store.db
-          .prepare("INSERT INTO versions VALUES(?,?,?,?,?)")
-          .run(
-            graph.id,
-            observationId,
-            graph.hash,
-            JSON.stringify(record.data),
-            change,
-          );
-        for (const entity of graph.entities) {
-          store.db
-            .prepare("INSERT OR IGNORE INTO entities VALUES(?,?,?,?,?)")
-            .run(
-              entity.id,
-              entity.name ?? null,
-              entity.url ?? null,
-              entity.identifier ?? null,
-              entity.basis,
-            );
-        }
-        for (const edge of graph.relationships) {
-          store.db
-            .prepare("INSERT OR IGNORE INTO edges VALUES(?,?,?,?,?,?)")
-            .run(
-              edge.subject,
-              edge.predicate,
-              edge.object,
-              edge.status,
-              edge.evidencePath,
-              observationId,
-            );
-        }
-      }
+      projectObservation(store, {
+        records: extraction.records,
+        responseUrl: doc.url,
+        sourceUrl,
+        observedAt,
+        observationId,
+        regionId: engine.region.id,
+        regionTerms: engine.region.terms,
+        baselineUrls,
+        baselineTitles: new Set(engine.getBaseline()?.recordTitles ?? []),
+        replaceCanonicalUrl: true,
+      });
     }
     const count = (table: string) =>
       Number(

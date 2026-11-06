@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server";
-
-import { verifyAdmin } from "@/lib/adminAuth";
 import {
   BuilderAccountLifecycleError,
   softDeleteBuilderAccount,
-} from "@/services/builderAccountLifecycleService";
+} from "@/builders/accountLifecycle";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { jsonResponse } from "@/lib/http/response";
 import { logger } from "@/utils/logger";
 
 /**
@@ -19,9 +19,9 @@ export async function DELETE(
 ) {
   const admin = await verifyAdmin(request);
   if (!admin) {
-    return NextResponse.json(
-      {  error: "Unauthorized" },
-      { status: request.headers.has("Authorization") ? 403 : 401 },
+    return jsonResponse(
+      { error: "Unauthorized" },
+      { status: adminRejectionStatus(request, "credential-present") },
     );
   }
 
@@ -30,19 +30,16 @@ export async function DELETE(
   try {
     await softDeleteBuilderAccount(uid, admin.uid);
 
-    return NextResponse.json({
+    return jsonResponse({
       ok: true,
       data: { uid, status: "deleted" },
     });
   } catch (err) {
     if (err instanceof BuilderAccountLifecycleError) {
       const status = err.code === "BUILDER_NOT_FOUND" ? 404 : 409;
-      return NextResponse.json({  error: err.message }, { status });
+      return jsonResponse({ error: err.message }, { status });
     }
     logger.error("Error soft-deleting builder:", err);
-    return NextResponse.json(
-      {  error: "Failed to delete builder" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to delete builder" }, { status: 500 });
   }
 }

@@ -1,10 +1,8 @@
-import { modelChangeRequestSchema } from "@/projectModel/contracts";
-import {
-  buildJson,
-  projectFromQuery,
-  projectModelRequest,
-  readBuildBody,
-} from "@/projectModel/http";
+import { modelChangeRequestSchema } from "@buffalo/schema";
+
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
+import { projectFromQuery, projectModelRequest } from "@/projectModel/http";
 import { changeProjectModel, readProjectModel } from "@/projectModel/service";
 
 export const dynamic = "force-dynamic";

@@ -11,7 +11,6 @@ import {
   JOBS_CURL,
   JOBS_MCP_URL,
   JOBS_NEXT_PAGE_CURL,
-  JOBS_PARAMETERS,
   MCP_CURL,
   PRESENCE_READ_CURL,
   PRESENCE_WRITE_CURL,
@@ -24,6 +23,7 @@ import { ReportListing } from "./ReportListing";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { Surface } from "@/components/ui/Surface";
+import { JOBS_PARAMETERS } from "@/jobs/restParameters";
 
 const cliPackageName = cliPackage.name;
 const mcpPackageName = mcpPackage.name;

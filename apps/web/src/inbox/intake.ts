@@ -17,7 +17,7 @@ import { signatureHeaders, verifySignature } from "./signature";
 import type { InboxStore } from "./store";
 
 import type { EventSourceRecord } from "@/events/schema";
-import { noStoreJson } from "@/lib/noStoreJson";
+import { noStoreJson } from "@/lib/http/noStoreJson";
 import type { OrganizationRecordV1 } from "@/organizations/contracts";
 import type { JevRunner } from "@/services/jev";
 
@@ -42,7 +42,9 @@ export interface InboxWebhookDependencies {
   ) => Promise<OrganizationRecordV1 | null>;
   /** Null without TYPESAFE_API_KEY: messages wait as pending extraction. */
   readonly jev: JevRunner | null;
-  readonly published: () => readonly EventSourceRecord[];
+  readonly published: () =>
+    | readonly EventSourceRecord[]
+    | Promise<readonly EventSourceRecord[]>;
   /** Returns a 429 response when a route is over budget. */
   readonly limit: (key: string) => Promise<Response | null>;
   readonly log: (message: string, detail: InboxLogDetail) => void;
@@ -68,7 +70,6 @@ function authResult(value: string | null | undefined): string | null {
   return value ? value.slice(0, 40) : null;
 }
 
-/** Applies an extraction to a stored message. */
 export async function extractMessage(
   message: InboxMessage,
   dependencies: Pick<InboxWebhookDependencies, "jev" | "published">,
@@ -87,7 +88,7 @@ export async function extractMessage(
       route: message.route,
       now,
       run: dependencies.jev,
-      published: dependencies.published(),
+      published: await dependencies.published(),
     });
     if (extraction.candidates === null) {
       return {
@@ -116,6 +117,26 @@ export async function extractMessage(
       updatedAt: now.toISOString(),
     };
   }
+}
+
+export function applyExtraction(
+  current: InboxMessage,
+  original: InboxMessage,
+  extracted: InboxMessage,
+): InboxMessage {
+  if (
+    current.status !== "pending_extraction" ||
+    current.updatedAt !== original.updatedAt
+  ) {
+    return current;
+  }
+  return {
+    ...current,
+    status: extracted.status,
+    candidates: extracted.candidates,
+    extractionNote: extracted.extractionNote,
+    updatedAt: extracted.updatedAt,
+  };
 }
 
 function newMessage(
@@ -255,7 +276,9 @@ export function createInboxWebhookHandler(
         return noStoreJson({ ok: true, duplicate: true });
       }
       const extracted = await extractMessage(message, dependencies, now);
-      await dependencies.store.update(id, () => extracted);
+      await dependencies.store.update(id, (current) =>
+        applyExtraction(current, message, extracted),
+      );
       return noStoreJson(
         {
           ok: true,

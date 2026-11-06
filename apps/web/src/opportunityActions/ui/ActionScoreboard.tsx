@@ -8,8 +8,8 @@ import type { ActionScoreboard as ActionScoreboardData } from "../contracts";
 import { scoreboardResponse } from "./data";
 import styles from "./OpportunityActions.module.css";
 
-import { buildingRequest } from "@/building/ui/client";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { authenticatedJsonRequest as buildingRequest } from "@/lib/http/authenticatedJsonRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 const measures = [

@@ -49,10 +49,7 @@ export function Bento({
 }
 
 const bentoTileVariants = cva(
-  // The expressive register: tiles are OBJECTS, not telemetry cards. A quiet
-  // hairline and one restrained depth step keep the object legible without
-  // making a wall of cards float. Column spans are LITERAL classes so Tailwind
-  // keeps them.
+  // Keep column spans as literal classes so Tailwind includes them in the build.
   "flex min-h-[10.5rem] flex-col overflow-hidden rounded-control border border-border",
   {
     variants: {
@@ -84,9 +81,7 @@ const bentoTileVariants = cva(
         // (foreground ink / background paper) so it stays a bold inverted
         // object in BOTH themes. Color from contrast, never a gradient.
         dark: "bg-foreground text-background shadow-[var(--bp-shadow-control)]",
-        // Image / media tile — the artifact fills it; depth, no inner padding.
         media: "bg-muted shadow-[var(--bp-shadow-control)]",
-        // No chrome at all — caller owns the full surface.
         bare: "border-0 shadow-none",
       },
       padding: {

@@ -16,7 +16,7 @@ vi.mock("@/stores/authStore", () => ({
   useAuthStore: (select: (s: { user: { uid: string } }) => unknown) =>
     select({ user: { uid: "owner" } }),
 }));
-vi.mock("@/lib/getIdToken", () => ({ getIdToken: async () => "token" }));
+vi.mock("@/lib/http/getIdToken", () => ({ getIdToken: async () => "token" }));
 vi.mock("./AvatarUpload", () => ({
   AvatarUpload: () => <span>Photo upload</span>,
 }));

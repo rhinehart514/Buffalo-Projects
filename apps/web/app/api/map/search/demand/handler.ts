@@ -1,9 +1,13 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { recordSearchDemand, type RecordSearchDemand } from "@/demand/record";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { nextResponse } from "@/lib/http/response";
+import { filterPublicMapFieldItems, projectPublicMapFieldItem } from "@/map/projections";
 import { LOCAL_ONLY_JEV, searchPublicMap } from "@/map/publicSearchJev";
 import { PublicMapLayerSchema } from "@/map/searchContract";
+import { observePublicMapSearch } from "@/map/searchObservation";
 import type { PublicMapItem } from "@/map/types";
 
 const MAX_BODY_BYTES = 1_024;
@@ -44,9 +48,9 @@ export function createSearchDemandBeaconHandler({
   record = recordSearchDemand,
 }: SearchDemandBeaconDependencies) {
   return async function handleSearchDemandBeacon(request: Request) {
-    const done = new NextResponse(null, {
+    const done = nextResponse(null, {
       status: 204,
-      headers: { "Cache-Control": "no-store" },
+      headers: { "Cache-Control": CACHE_CONTROL.noStore },
     });
     const contentLength = Number(request.headers.get("content-length") ?? 0);
     if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
@@ -54,7 +58,7 @@ export function createSearchDemandBeaconHandler({
     }
     let rawBody: unknown;
     try {
-      rawBody = await request.json();
+      rawBody = await readJsonBody(request);
     } catch {
       return done;
     }
@@ -69,7 +73,9 @@ export function createSearchDemandBeaconHandler({
       // A filter search never spends Jev.
       LOCAL_ONLY_JEV,
     );
-    record(request, { response, items, surface: "filter" });
+    const observation = observePublicMapSearch(response, items, "filter");
+    const visible = filterPublicMapFieldItems(items.map(projectPublicMapFieldItem), parsed.data);
+    record(request, { ...observation, resultCount: visible.reduce((total, item) => total + item.recordCount, 0) });
     return done;
   };
 }

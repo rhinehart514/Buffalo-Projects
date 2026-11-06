@@ -7,7 +7,7 @@ import {
   mockOnAuthStateChanged,
   mockUser,
 } from "@/test/setup/firebase-mocks";
-import { OwnerPrivateGate } from "../OwnerPrivateGate";
+import { OwnerPrivateGate } from "@/profile/OwnerPrivateGate";
 
 type TestUser = { getIdToken: () => Promise<string> };
 
@@ -44,6 +44,12 @@ function setCurrentUser(user: TestUser | null) {
   gateMocks.currentUser = user;
   mockAuth.currentUser = user;
 }
+
+const subscribeToAuth = async (onUser: (user: TestUser | null) => void) => {
+  queueMicrotask(() => onUser(gateMocks.currentUser));
+  return () => {};
+};
+const readToken = async () => gateMocks.currentUser?.getIdToken() ?? null;
 
 describe("OwnerPrivateGate", () => {
   beforeEach(() => {
@@ -86,7 +92,7 @@ describe("OwnerPrivateGate", () => {
     const fetchMock = vi.mocked(global.fetch);
 
     render(
-      <OwnerPrivateGate>
+      <OwnerPrivateGate subscribeToAuth={subscribeToAuth} readToken={readToken}>
         <p>Not found content</p>
       </OwnerPrivateGate>,
     );
@@ -106,7 +112,7 @@ describe("OwnerPrivateGate", () => {
     );
 
     render(
-      <OwnerPrivateGate>
+      <OwnerPrivateGate subscribeToAuth={subscribeToAuth} readToken={readToken}>
         <p>Not found content</p>
       </OwnerPrivateGate>,
     );
@@ -137,7 +143,7 @@ describe("OwnerPrivateGate", () => {
       .mockResolvedValueOnce(Response.json({ ok: true }));
 
     render(
-      <OwnerPrivateGate>
+      <OwnerPrivateGate subscribeToAuth={subscribeToAuth} readToken={readToken}>
         <p>Not found content</p>
       </OwnerPrivateGate>,
     );
@@ -177,7 +183,7 @@ describe("OwnerPrivateGate", () => {
       );
 
     render(
-      <OwnerPrivateGate>
+      <OwnerPrivateGate subscribeToAuth={subscribeToAuth} readToken={readToken}>
         <p>Not found content</p>
       </OwnerPrivateGate>,
     );

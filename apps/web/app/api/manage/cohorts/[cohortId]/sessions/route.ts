@@ -1,20 +1,21 @@
 import { z } from "zod";
 
 import {
-  authenticateCohortSubject,
   getCohortRepository,
-  invalidateCohortProjection,
   dataResponse,
   mapCohortError,
   unauthorizedResponse,
 } from "../../_shared";
 
 import { getPrivateCohort } from "@/cohorts/capabilities";
-import { cohortDocument } from "@/cohorts/repository";
+import { invalidateCohortProjection } from "@/cohorts/invalidation";
+import { sessionPublicationSchema } from "@/cohorts/sessionPublication";
 import {
   publishCohortSession,
-  sessionPublicationSchema,
+  listSessionPublications,
 } from "@/cohorts/sessions";
+import { readJsonBody } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -30,7 +31,7 @@ export async function POST(request: Request, { params }: Params) {
     await publishCohortSession(
       (await params).cohortId,
       subject.uid,
-      sessionPublicationSchema.parse(await request.json()),
+      sessionPublicationSchema.parse(await readJsonBody(request)),
     );
     invalidateCohortProjection((await params).cohortId);
     return dataResponse({ published: true });
@@ -47,7 +48,7 @@ export async function DELETE(request: Request, { params }: Params) {
     const input = z
       .object({ meetingId: z.string().min(1) })
       .strict()
-      .parse(await request.json());
+      .parse(await readJsonBody(request));
     await publishCohortSession((await params).cohortId, subject.uid, {
       ...input,
       withdraw: true,
@@ -70,12 +71,7 @@ export async function GET(request: Request, { params }: Params) {
       { repository: getCohortRepository(), subjectId: subject.uid },
       cohortId,
     );
-    const snapshot = await cohortDocument(cohortId)
-      .collection("sessionPublications")
-      .get();
-    return dataResponse(
-      snapshot.docs.map((doc) => sessionPublicationSchema.parse(doc.data())),
-    );
+    return dataResponse(await listSessionPublications(cohortId));
   } catch (error) {
     return mapCohortError(error);
   }

@@ -17,7 +17,7 @@ import { ArrowRight, X } from "@/icons";
 
 const CohortInterestForm = dynamic(
   () =>
-    import("../../app/(public)/_components/CohortInterestForm").then(
+    import("@/map/CohortInterestForm").then(
       (module) => module.CohortInterestForm,
     ),
   { loading: () => <p role="status">Loading signup…</p> },

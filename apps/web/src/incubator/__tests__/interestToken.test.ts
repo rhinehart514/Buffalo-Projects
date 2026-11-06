@@ -7,13 +7,13 @@ import {
 
 describe("cohort interest removal token", () => {
   beforeEach(() => {
-    process.env["COHORT_INTEREST_SECRET"] = "test-interest-secret";
+    vi.stubEnv("COHORT_INTEREST_SECRET", "test-interest-secret");
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-07-31T12:00:00Z"));
   });
 
   afterEach(() => {
-    delete process.env["COHORT_INTEREST_SECRET"];
+    vi.unstubAllEnvs();
     vi.useRealTimers();
   });
 
@@ -32,7 +32,8 @@ describe("cohort interest removal token", () => {
     const decoded = Buffer.from(token, "base64url").toString("utf8");
     const parts = decoded.split(":");
     const signature = parts.at(-1) ?? "";
-    parts[parts.length - 1] = `${signature.slice(0, -1)}x`;
+    parts[parts.length - 1] =
+      `${signature[0] === "x" ? "y" : "x"}${signature.slice(1)}`;
     const tampered = Buffer.from(parts.join(":"), "utf8").toString("base64url");
 
     expect(verifyCohortInterestRemovalToken(tampered)).toEqual({

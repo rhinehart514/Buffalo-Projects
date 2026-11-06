@@ -5,20 +5,21 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   formatVouchDate,
-  isOpenLink,
   ownerVouchApi,
-  vouchLinkUrl,
   vouchVisibility,
-  type OwnerVouch,
   type OwnerVouchApi,
-  type OwnerVouchLink,
-  type VouchProject,
 } from "./ownerVouchApi";
 import styles from "./Vouches.module.css";
 
 import { Button } from "@/components/ui/Button";
 import { ArrowRight } from "@/icons";
 import { copyText } from "@/lib/shareLink";
+import {
+  type OwnerVouch,
+  type OwnerVouchLink,
+  type VouchProject,
+} from "@/vouches/contracts";
+import { isOpenLink, vouchLinkUrl } from "@/vouches/tokenProjection";
 
 interface PanelData {
   links: OwnerVouchLink[];

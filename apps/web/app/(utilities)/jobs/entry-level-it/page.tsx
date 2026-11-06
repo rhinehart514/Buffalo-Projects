@@ -4,11 +4,10 @@ import { ENTRY_LEVEL_IT_PATH, EntryLevelItView } from "./EntryLevelItView";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { findCredential } from "@/jobs/credentials";
-import {
-  MIN_INDEXABLE_COLLECTION_JOBS,
-  getPublicJobs,
-} from "@/jobs/publicIndex";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
+import { getPublicJobs } from "@/jobs/read";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 
@@ -30,10 +29,9 @@ export function generateMetadata(): Metadata {
     getPublicJobs(),
     FIRST_SEEN_LEDGER.jobs,
   );
-  return {
+  return publicPageMetadata({
     title: { absolute: TITLE },
     description: META_DESCRIPTION,
-    // Credential filters share the one canonical list.
     alternates: { canonical: url },
     robots: { index: total >= MIN_INDEXABLE_COLLECTION_JOBS, follow: true },
     openGraph: {
@@ -51,7 +49,7 @@ export function generateMetadata(): Metadata {
       description: META_DESCRIPTION,
       images: [SITE_SHARE_IMAGE.url],
     },
-  };
+  });
 }
 
 export default async function EntryLevelItJobsPage({ searchParams }: Props) {

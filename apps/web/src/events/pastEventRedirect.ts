@@ -1,21 +1,14 @@
-import "server-only";
-
-import { pastEventEntries, recordLastDate } from "./eventLedger";
-import { currentEventRecords } from "./liveRecords";
-import { getPublicEvents } from "./publicIndex";
+import { recordLastDate } from "./history";
+import { eventIdDate, sourceKey } from "./identity";
 import type { EventSourceRecord, PublishedEvent } from "./schema";
 import {
-  eventIdDate,
   listEventSeries,
   listSeriesSummaries,
-  sourceKey,
   type PastEventEntry,
 } from "./series";
 import { eventTopicPath, eventTopicsFor } from "./topics";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
-import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
-import { todayIso } from "@/time/buffaloDate";
 
 export interface PastEventContext {
   readonly today: string;
@@ -94,17 +87,4 @@ export function resolvePastEventRedirect(
         )
       : undefined;
   return topic ? eventTopicPath(topic.slug) : "/events";
-}
-
-/** `resolvePastEventRedirect` against today's live data. */
-export function pastEventRedirect(id: string): string | null {
-  const today = todayIso();
-  const records = currentEventRecords().records;
-  return resolvePastEventRedirect(id, {
-    today,
-    events: getPublicEvents(today),
-    records,
-    ledger: FIRST_SEEN_LEDGER.events,
-    past: pastEventEntries(today, records),
-  });
 }

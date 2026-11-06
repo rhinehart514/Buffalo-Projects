@@ -1,11 +1,13 @@
+import { type JobPay } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
-import { formatPay, getEntryLevelItJobs } from "./entryLevelItJobs";
+import { getEntryLevelItJobs } from "./entryLevelItJobs";
+import { formatPay } from "@/jobs/listingTrust";
 
 import { findCredential } from "@/jobs/credentials";
 import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
-import type { JobPay, PublishedJob } from "@/jobs/schema";
+import type { PublishedJob } from "@/jobs/schema";
 
 function job(
   id: string,

@@ -32,7 +32,7 @@ describe("retired job redirect inputs", () => {
   it("points roles only at indexable role pages and lists hub slugs", () => {
     const inputs = retiredJobRedirectInputs({
       history,
-      projection: getBuffaloNowProjection(),
+      jobs: getBuffaloNowProjection().data.jobs,
       liveSlugs: getKnownJobSlugs(),
       snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
     });

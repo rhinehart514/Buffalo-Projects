@@ -1,4 +1,6 @@
-import type { CollectorFetcher } from "../types";
+import "@/lib/http/testRobots";
+
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 import { collectFindlyJobsResult } from "../findly";
 import { collectInforLandmarkJobsResult } from "../infor";
 import {

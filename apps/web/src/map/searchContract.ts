@@ -1,8 +1,5 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PUBLIC SEARCH CONTRACT
 // The zod shapes shared by /api/map/search, the map UI, and the MCP tools.
 // Types are inferred from these schemas; nothing restates them by hand.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { z } from "zod";
 
@@ -83,7 +80,6 @@ export const PublicSearchRelevanceSchema = z.object({
 });
 export type PublicSearchRelevance = z.infer<typeof PublicSearchRelevanceSchema>;
 
-// ━━━ Why this matched ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const CHECK_CRITERIA = [
   "sector",
@@ -115,7 +111,6 @@ export const CriterionCheckSchema = z.object({
 });
 export type CriterionCheck = z.infer<typeof CriterionCheckSchema>;
 
-// ━━━ Results ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const score = z.number().int().min(1).max(100);
 
@@ -189,7 +184,6 @@ export const PublicSearchResultSchema = z.discriminatedUnion("kind", [
 export type PublicSearchResult = z.infer<typeof PublicSearchResultSchema>;
 export type OrganizationResult = z.infer<typeof OrganizationResultSchema>;
 
-// ━━━ Clarifying questions ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
  * The one-tap answers a person can give when Jev was unsure about a decision
@@ -250,7 +244,6 @@ export function clarification(id: ClarificationId): Clarification {
   };
 }
 
-// ━━━ Interpreted filters ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /** What the search understood, as typed filters an agent can read or reuse. */
 export const PublicSearchFiltersSchema = z.object({
@@ -270,7 +263,6 @@ export const PublicSearchFiltersSchema = z.object({
 });
 export type PublicSearchFilters = z.infer<typeof PublicSearchFiltersSchema>;
 
-// ━━━ Request and response ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const PublicSearchTurnSchema = z
   .object({
@@ -329,3 +321,24 @@ export const PublicSearchResponseSchema = z.object({
   ),
 });
 export type PublicSearchResponse = z.infer<typeof PublicSearchResponseSchema>;
+
+export const PublicSearchIntentSchema = z.object({
+  query: z.string(),
+  semanticQuery: z.string(),
+  goal: z.enum(SEARCH_GOALS),
+  requestedLayers: z.array(PublicMapLayerSchema),
+  summary: z.string(),
+  terms: z.array(z.string()),
+  roleTerms: z.array(z.string()),
+  locations: z.array(z.string()),
+  sectors: z.array(z.string()),
+  workModes: z.array(z.string()),
+  employmentTypes: z.array(z.string()),
+  excludedTerms: z.array(z.string()),
+  minimumAnnualPay: z.number().nullable(),
+  entryLevel: z.boolean(),
+  noDegree: z.boolean(),
+  beginnerFriendly: z.boolean(),
+  criteria: z.array(PublicSearchCriterionSchema),
+});
+export type PublicSearchIntent = z.infer<typeof PublicSearchIntentSchema>;

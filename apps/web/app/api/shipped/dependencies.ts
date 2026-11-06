@@ -1,11 +1,13 @@
 import type { ShippedDependencies } from "./handler";
 
+import { CACHE_CONTROL } from "@/lib/http/cache";
 import {
   enforce,
   GLOBAL_RATE_LIMIT_KEY,
   ipIdentifier,
   type RateLimitClass,
-} from "@/lib/rateLimit";
+} from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { addFeedback, addShip, listShips } from "@/shipped/repository";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
@@ -31,12 +33,12 @@ export async function enforceShippedWeeklyCap(
   if (!limited || limited.status !== 429) {
     return limited;
   }
-  return Response.json(
+  return jsonResponse(
     { error: "The ship log is full for this week. Try again next week." },
     {
       status: 429,
       headers: {
-        "Cache-Control": "no-store",
+        "Cache-Control": CACHE_CONTROL.noStore,
         "Retry-After": limited.headers.get("Retry-After") ?? "3600",
       },
     },

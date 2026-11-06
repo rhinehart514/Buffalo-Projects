@@ -3,3 +3,5 @@
 export * from "./scan.js";
 export { readGit, recencyFor, recentWorkFor } from "./gitSignals.js";
 export type { GitCommit, GitData } from "./gitSignals.js";
+
+export * from "./repositoryIdentity.js";

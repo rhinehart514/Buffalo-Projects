@@ -14,7 +14,7 @@ const { CapabilityError, getPrivateCohortSpy, repository, verifySubjectSpy } =
     };
   });
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/lib/http/networkAuth", () => ({
   verifyNetworkSubject: verifySubjectSpy,
 }));
 
@@ -27,8 +27,9 @@ vi.mock("@/cohorts/repository", () => ({
   },
 }));
 
+vi.mock("@/cohorts/errors", () => ({ CohortCapabilityError: CapabilityError }));
+
 vi.mock("@/cohorts/capabilities", () => ({
-  CohortCapabilityError: CapabilityError,
   getPrivateCohort: getPrivateCohortSpy,
 }));
 

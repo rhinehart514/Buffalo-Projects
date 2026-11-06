@@ -1,17 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/lib/apiKeyAuth", () => ({
+vi.mock("@/lib/http/apiKeyAuth", () => ({
   verifyApiKey: vi.fn(),
 }));
 
-vi.mock("@/services/projectService", () => ({
+vi.mock("@/projects/repository", () => ({
   getProject: vi.fn(),
   resolveEditableProject: vi.fn(),
   resolveReadableProject: vi.fn(),
+}));
+vi.mock("@/projects/service", () => ({
   updateProject: vi.fn(),
 }));
 
@@ -22,15 +24,16 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 import { GET, PUT } from "../route";
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { verifyApiKey } from "@/lib/http/apiKeyAuth";
 import { ProjectWriteConflictError } from "@/projects/errors";
 import {
   getProject,
   resolveEditableProject,
   resolveReadableProject,
-  updateProject,
-} from "@/services/projectService";
+} from "@/projects/repository";
+import { updateProject } from "@/projects/service";
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
 const context = { params: Promise.resolve({ projectId: "project-1" }) };
@@ -265,7 +268,9 @@ describe("/api/buffalo/projects/[projectId]/project-md", () => {
   });
 
   it("routes co-owner reads and writes through the storage-home Project", async () => {
-    vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: "co-owner" } as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({
+      uid: "co-owner",
+    } as any);
     vi.mocked(resolveReadableProject).mockResolvedValueOnce({
       project: existingProject,
       storageOwnerId: "storage-owner",
@@ -299,7 +304,9 @@ describe("/api/buffalo/projects/[projectId]/project-md", () => {
   });
 
   it("allows collaborator reads but denies collaborator writes", async () => {
-    vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: "collaborator" } as any);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({
+      uid: "collaborator",
+    } as any);
     vi.mocked(resolveReadableProject).mockResolvedValueOnce({
       project: existingProject,
       storageOwnerId: "builder-1",

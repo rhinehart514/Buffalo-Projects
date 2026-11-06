@@ -1,3 +1,5 @@
+import { z } from "zod";
+import { type GoogleNotification } from "./notificationContract";
 import { createVerify, generateKeyPairSync } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
@@ -16,7 +18,7 @@ import {
   type KeyFileFetch,
 } from "./indexNow";
 import { notifySearchEngines, type NotifyDependencies } from "./notify";
-import type { GoogleNotification, SearchNotificationPlan } from "./plan";
+import type { SearchNotificationPlan } from "./plan";
 import type { SentEntry, SentLog } from "./sentLog";
 
 const SITE = "https://buffaloprojects.com";
@@ -316,6 +318,27 @@ describe("notifySearchEngines", () => {
       keyLocation: `${SITE}/indexnow-key.txt`,
       urlList: PLAN.indexNow,
     });
+  });
+
+  it("delivers every IndexNow URL in bounded batches", async () => {
+    const network = recorder();
+    const urls = Array.from(
+      { length: 10_001 },
+      (_, index) => `${SITE}/events/fixture-${index}`,
+    );
+    const outcome = await notifySearchEngines(
+      { ...PLAN, indexNow: urls },
+      { dryRun: false },
+      deps({ INDEXNOW_KEY: KEY }, network),
+    );
+    expect(outcome.indexNow).toBe("sent");
+    expect(network.calls).toHaveLength(2);
+    const delivered = network.calls.flatMap(
+      (call) =>
+        z.object({ urlList: z.array(z.string()) }).parse(JSON.parse(call.body))
+          .urlList,
+    );
+    expect(delivered).toEqual(urls);
   });
 
   it("skips IndexNow when the live site does not serve the key yet", async () => {

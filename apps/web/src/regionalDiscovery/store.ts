@@ -2,6 +2,8 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
+import { recipeStorageId, type IntegrationRecipe } from "./recipes";
+
 export class DiscoveryStore {
   readonly db: DatabaseSync;
   constructor(path: string) {
@@ -43,6 +45,75 @@ export class DiscoveryStore {
       CREATE INDEX IF NOT EXISTS record_url ON records(canonical_url);
       CREATE INDEX IF NOT EXISTS observation_run ON observations(run_id);
     `);
+  }
+  cycleLease() {
+    return this.db
+      .prepare("SELECT value FROM metadata WHERE key='cycle-lease'")
+      .get();
+  }
+  setCycleLease(runId: string, until: number) {
+    this.db
+      .prepare(
+        "INSERT OR REPLACE INTO metadata (key,value) VALUES('cycle-lease',?)",
+      )
+      .run(JSON.stringify({ runId, until }));
+  }
+  releaseCycleLease(runId: string) {
+    this.db
+      .prepare(
+        "DELETE FROM metadata WHERE key='cycle-lease' AND json_extract(value,'$.runId')=?",
+      )
+      .run(runId);
+  }
+  pendingTask(id: string) {
+    return this.db
+      .prepare("SELECT * FROM tasks WHERE id=? AND status='pending'")
+      .get(id);
+  }
+  taskEvidence(id: string, sourceUrl: string) {
+    return this.db
+      .prepare("SELECT * FROM observations WHERE id=? AND source_url=?")
+      .get(id, sourceUrl);
+  }
+  resolveTask(id: string, result: string) {
+    this.db
+      .prepare("UPDATE tasks SET status='resolved',result=? WHERE id=?")
+      .run(result, id);
+  }
+  sourceDepth(url: string): number {
+    return Number(
+      this.db.prepare("SELECT depth FROM sources WHERE url=?").get(url)?.[
+        "depth"
+      ] ?? 0,
+    );
+  }
+  scheduleSourceReview(url: string, nextDue: number, reason: string) {
+    this.db
+      .prepare("UPDATE sources SET next_due=?,last_error=? WHERE url=?")
+      .run(nextDue, reason, url);
+  }
+  registerRecipe(recipe: IntegrationRecipe, observationId: string) {
+    this.db
+      .prepare(
+        "INSERT INTO recipes (id,source_url,version,definition,observation_id,verified_runs) VALUES(?,?,?,?,?,0)",
+      )
+      .run(
+        recipeStorageId(recipe),
+        recipe.sourceUrl,
+        recipe.version,
+        JSON.stringify(recipe),
+        observationId,
+      );
+    this.db
+      .prepare("UPDATE sources SET next_due=0 WHERE url=?")
+      .run(recipe.sourceUrl);
+  }
+  retainedRecipe(id: string, version: number, sourceUrl: string) {
+    return this.db
+      .prepare(
+        "SELECT definition FROM recipes WHERE id=? AND version=? AND source_url=?",
+      )
+      .get(recipeStorageId({ id, version, sourceUrl }), version, sourceUrl);
   }
   transaction<T>(fn: () => T): T {
     this.db.exec("BEGIN IMMEDIATE");

@@ -8,6 +8,7 @@ import {
   outcomeSchema,
   workspaceSchema,
   workspaceViewSchema,
+  WORKSPACE_LIMITS,
   type refreshSchema,
   type SavedIntent,
   type workspaceCommandSchema,
@@ -18,14 +19,16 @@ import { ConfirmButton } from "./ConfirmButton";
 import { DiscoverySearch } from "./DiscoverySearch";
 import "./intelligence.css";
 
-import { buildingRequest } from "@/building/ui/client";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
+import { authenticatedJsonRequest } from "@/lib/http/authenticatedJsonRequest";
 import { useAuthStore } from "@/stores/authStore";
 
-type WithoutRevision<T> = T extends object ? Omit<T, "expectedRevision"> : never;
+type WithoutRevision<T> = T extends object
+  ? Omit<T, "expectedRevision">
+  : never;
 /** A workspace write; the current revision is added when it is sent. */
 type WorkspaceMutation = WithoutRevision<
   z.input<typeof workspaceCommandSchema> | z.input<typeof refreshSchema>
@@ -80,17 +83,15 @@ function IntentEditor({
     </form>
   );
 }
-type WorkspaceRequest = typeof buildingRequest;
+type WorkspaceRequest = typeof authenticatedJsonRequest;
 export function IntelligenceWorkspace({
-  send = buildingRequest,
+  send = authenticatedJsonRequest,
 }: {
   /** Authenticated transport; tests pass a fake. */
   send?: WorkspaceRequest;
 }) {
   const uid = useAuthStore((state) => state.user?.uid);
-  return (
-    <WorkspaceSession key={uid ?? "signed-out"} uid={uid} send={send} />
-  );
+  return <WorkspaceSession key={uid ?? "signed-out"} uid={uid} send={send} />;
 }
 function WorkspaceSession({
   uid,
@@ -145,11 +146,7 @@ function WorkspaceSession({
       mounted.current = false;
     };
   }, [load, uid]);
-  async function mutate(
-    body: WorkspaceMutation,
-    success: string,
-    path = "/api/intelligence/workspace",
-  ) {
+  async function mutate(body: WorkspaceMutation, success: string) {
     if (!view || writing.current) {
       return;
     }
@@ -159,7 +156,9 @@ function WorkspaceSession({
     setMessage(null);
     try {
       await send(
-        path,
+        "intentId" in body
+          ? "/api/intelligence/workspace/refresh"
+          : "/api/intelligence/workspace",
         acknowledgement,
         JSON.stringify({ ...body, expectedRevision: view.workspace.revision }),
       );
@@ -205,7 +204,12 @@ function WorkspaceSession({
       if (!mounted.current) {
         return;
       }
-      const intent = result.workspace.intents.at(-1);
+      const priorIds = new Set(
+        view.workspace.intents.map((intent) => intent.id),
+      );
+      const intent = result.workspace.intents.find(
+        (intent) => !priorIds.has(intent.id),
+      );
       if (intent) {
         try {
           await send(
@@ -307,7 +311,6 @@ function WorkspaceSession({
                         void mutate(
                           { intentId: intent.id },
                           "Matches checked. Open the source before acting.",
-                          "/api/intelligence/workspace/refresh",
                         );
                       }}
                     >
@@ -500,10 +503,11 @@ function WorkspaceSession({
             <h2>Your context, your control</h2>
             <p>{view.privacy}</p>
             <p className="intel-note">
-              Retention is bounded to 20 intentions, 100 match references, and
-              200 reported outcomes. Export includes everything still retained.
-              Account deletion removes this workspace with your other
-              owner-controlled data.
+              Retention is bounded to {WORKSPACE_LIMITS.intents} intentions,{" "}
+              {WORKSPACE_LIMITS.receipts} match references, and
+              {WORKSPACE_LIMITS.outcomes} reported outcomes. Export includes
+              everything still retained. Account deletion removes this workspace
+              with your other owner-controlled data.
             </p>
             <div className="intel-actions">
               <Button

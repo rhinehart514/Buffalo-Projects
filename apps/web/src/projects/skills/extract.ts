@@ -1,15 +1,12 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SKILL EXTRACTION (deterministic)
 // Reads a Builder's own WorkEntries with the shared vocabulary patterns and
 // keeps the exact line each Skill was read from. Mentioning a tool is not
 // showing the skill: a line counts only when it describes the Builder doing
 // the work. Pure and idempotent: same entries in, same lines out.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+import type { WorkEntry } from "@buffalo/schema";
 
 import type { EvidenceField, SkillEvidenceLine } from "./model";
 import { isCredential, SKILL_TAGS, workPattern } from "./vocabulary";
-
-import type { WorkEntry } from "@/types/domain";
 
 /** The WorkEntry fields extraction reads. */
 export type EntryForSkills = Pick<

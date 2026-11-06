@@ -33,19 +33,21 @@ import {
   Pencil,
   Terminal,
 } from "@/icons";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { emitProjectsChanged } from "@/lib/projectEvents";
 import { NextStepsSummary } from "@/next-steps/NextSteps";
 import { ProjectOrganizations } from "@/projectEngagements/ui/ProjectOrganizations";
 import { ProjectGoals } from "@/projectModel/ui/ProjectGoals";
 import { useProjectBrief } from "@/projectModel/ui/useProjectBrief";
-import type { ProjectWorkEntry, ProjectWorkProject } from "@/queries/yourWork";
+import type {
+  ProjectWorkEntry,
+  ProjectWorkProject,
+} from "@/queries/projectWorkContract";
 import { AskForVouch } from "@/vouches/AskForVouch";
 
 // This authored Work surface renders one compiled, Project-scoped read. The
 // app layout owns persistent navigation; this component owns Project content.
 
-// ─── helpers ──────────────────────────────────────────────────────────
 
 function timeAgo(date: Date | string | undefined | null): string {
   if (!date) {
@@ -175,7 +177,6 @@ function projectSection(value: string | null): ProjectSection {
   }
 }
 
-// ─── main ─────────────────────────────────────────────────────────────
 
 export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const router = useRouter();
@@ -431,7 +432,6 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     }
   }, [projectSharePath]);
 
-  // ── loading / missing (fills the content slot; the shell supplies chrome) ──
   const retrying = viewState === "error" && retryRef.current < 4;
   if (viewState === "loading" || retrying) {
     return (

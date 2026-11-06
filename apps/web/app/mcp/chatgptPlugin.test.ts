@@ -12,14 +12,14 @@ import {
   discoveryAppOutputSchema,
   discoveryAppResourceUri,
 } from "@/adapters/mcp/discoveryApp";
-import { createEventsMcpServer } from "@/services/eventsMcpService";
-import { createJobsMcpServer } from "@/services/jobsMcpService";
+import { createEventsMcpServer } from "@/events/mcp";
+import { createJobsMcpServer } from "@/jobs/jobsMcpService";
 import { buildPublishedEventsSnapshot } from "@/events/pipeline";
-import { getPublishedJobById } from "@/services/jobSearchService";
+import { getPublishedJobById } from "@/jobs/jobSearchService";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import { publishedJob } from "@/jobs/facts";
 import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
-import type { PublicNetworkMcpReader } from "@/networkMcp";
+import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
 import { runPluginAcceptance } from "../../scripts/chatgpt-plugin-smoke.mjs";
 
 // Synthetic renderer inventory uses its real public-reader injection seam.
@@ -240,7 +240,6 @@ describe("ChatGPT discovery plugin HTTP acceptance", () => {
     ]) {
       const legacy = await connect(factory);
       const list = await legacy.client.listTools();
-      // Each standalone alias also carries the shared vision tool.
       expect(list.tools).toHaveLength(4);
       for (const tool of list.tools) {
         expect(

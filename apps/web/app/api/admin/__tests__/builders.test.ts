@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/adminAuth", () => ({ verifyAdmin: vi.fn() }));
-vi.mock("@/services/domainService", () => ({ listBuilders: vi.fn() }));
+vi.mock("@/lib/http/adminAuth", () => ({ verifyAdmin: vi.fn() }));
+vi.mock("@/builders/service", () => ({ listBuilders: vi.fn() }));
 
-import { verifyAdmin } from "@/lib/adminAuth";
-import { listBuilders } from "@/services/domainService";
-import type { Builder } from "@/types/domain";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { listBuilders } from "@/builders/service";
+import type { Builder } from "@/domain/builderContract";
 import { GET } from "../../admin/builders/route";
 
 const mockAdmin: NonNullable<Awaited<ReturnType<typeof verifyAdmin>>> = {

@@ -1,10 +1,10 @@
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { findCredential } from "@/jobs/credentials";
-import { getPublicJobs } from "@/jobs/publicIndex";
+import { formatPay } from "@/jobs/listingTrust";
+import { getPublicJobs } from "@/jobs/read";
 import { csvCell } from "@/lib/csvCell";
-import { formatPay, getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
-
-const SITE_URL = "https://buffaloprojects.com";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 
 const cell = csvCell;
 

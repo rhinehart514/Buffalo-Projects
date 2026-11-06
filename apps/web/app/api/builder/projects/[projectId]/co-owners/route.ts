@@ -1,14 +1,12 @@
-
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { privateNoStoreJson as noStoreJson } from "@/lib/noStoreJson";
-import { removeCoOwner } from "@/services/projectInviteService";
-import { resolveEditableProject } from "@/services/projectService";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
+import { removeCoOwner } from "@/projects/invites";
+import { resolveEditableProject } from "@/projects/repository";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {
   params: Promise<{ projectId: string }>;
 }
-
 
 /**
  * DELETE /api/builder/projects/[projectId]/co-owners?uid=X

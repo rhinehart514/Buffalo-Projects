@@ -1,8 +1,8 @@
 import { createSearchDemandBeaconHandler } from "./handler";
 
 import { getPublicMapItemsWithPublishedSessions } from "@/composition/publicMap";
-import { checkRateLimit, ipIdentifier } from "@/lib/rateLimit";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { checkRateLimit, ipIdentifier } from "@/lib/http/rateLimit";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

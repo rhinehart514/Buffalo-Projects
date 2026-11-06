@@ -1,22 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilder: vi.fn(),
 }));
 
-vi.mock("@/services/projectService", () => ({
+vi.mock("@/projects/repository", () => ({
   getProjects: vi.fn(),
+}));
+vi.mock("@/projects/service", () => ({
   createProject: vi.fn(),
 }));
 
 import { POST } from "../route";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { BuilderCapError } from "@/lib/builderCaps";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { createProject, getProjects } from "@/services/projectService";
+import { getProjects } from "@/projects/repository";
+import { createProject } from "@/projects/service";
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
 

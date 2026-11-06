@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { intelligenceEnabled } from "@/intelligence/runtime";
+import { intelligenceEnabled } from "@/intelligence/policy";
 import { DiscoverySearch } from "@/intelligence/ui/DiscoverySearch";
+import { publicPageMetadata } from "@/lib/publicPages";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Find a way forward in Buffalo",
   robots: { index: false, follow: false },
-};
+});
 export default function IntelligencePage() {
   if (!intelligenceEnabled()) {
     notFound();

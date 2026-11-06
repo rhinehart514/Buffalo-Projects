@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createDiscoveryOrgHandlers } from "./handler";
-import type * as AdminService from "@/services/discoveryOrgAdminService";
+import type * as AdminService from "@/discovery/discoveryOrgAdminService";
 
 const verifyAdmin = vi.fn<() => Promise<boolean>>();
 const createDiscoveryOrg = vi.fn<typeof AdminService.createDiscoveryOrg>();

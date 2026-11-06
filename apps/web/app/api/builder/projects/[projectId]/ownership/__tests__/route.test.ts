@@ -17,11 +17,13 @@ const {
   loggerError: vi.fn(),
 }));
 
-vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
-vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey }));
-vi.mock("@/services/projectService", () => ({
+vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/lib/http/apiKeyAuth", () => ({ verifyApiKey }));
+vi.mock("@/projects/repository", () => ({
   resolveEditableProject,
   getProject,
+}));
+vi.mock("@/projects/service", () => ({
   setOwnerProjectSettings,
 }));
 vi.mock("@/utils/logger", () => ({ logger: { error: loggerError } }));
@@ -68,7 +70,10 @@ function project(overrides: Record<string, unknown> = {}) {
 describe("PATCH /api/builder/projects/[projectId]/ownership", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    verifyBuilderSubject.mockResolvedValue({ uid: "co-1", email: "co@example.com" });
+    verifyBuilderSubject.mockResolvedValue({
+      uid: "co-1",
+      email: "co@example.com",
+    });
     verifyApiKey.mockResolvedValue(null);
     resolveEditableProject.mockResolvedValue({
       storageOwnerId: "owner-1",

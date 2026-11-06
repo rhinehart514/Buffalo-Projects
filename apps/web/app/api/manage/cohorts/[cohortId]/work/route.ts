@@ -1,5 +1,4 @@
 import {
-  authenticateCohortSubject,
   dataResponse,
   mapCohortError,
   unauthorizedResponse,
@@ -11,6 +10,8 @@ import {
   shareCohortWork,
   withdrawCohortWork,
 } from "@/cohorts/work";
+import { readJsonBody } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -39,7 +40,7 @@ export async function POST(request: Request, { params }: Params) {
     await shareCohortWork(
       (await params).cohortId,
       subject.uid,
-      cohortWorkInputSchema.parse(await request.json()),
+      cohortWorkInputSchema.parse(await readJsonBody(request)),
     );
     return dataResponse({ saved: true }, 201);
   } catch (error) {

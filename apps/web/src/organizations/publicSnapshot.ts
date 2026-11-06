@@ -50,7 +50,12 @@ async function readSourceIndex(
     records.map(async (record) => {
       try {
         sources[record.id] = await repository.listSourceConnections(record.id);
-      } catch {
+      } catch (error) {
+        console.warn(
+          "[organizations] source connections unavailable",
+          record.id,
+          error,
+        );
         malformedOrganizationIds.push(record.id);
       }
     }),

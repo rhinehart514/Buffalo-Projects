@@ -2,13 +2,6 @@ import { z } from "zod";
 
 import { OutboundKindSchema } from "./outboundLinks";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// OUTBOUND CLICK READ-BACK
-// Folds the per-listing daily counters (`outboundClicks/{kind:id:day}`) into
-// clicks per day by kind and link, and the most-clicked listings, for the
-// admin Clicks tab.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 export const OUTBOUND_CLICK_WINDOW_DAYS = 30;
 const TOP_LISTINGS = 25;
 /** A day this many times the window's median is flagged for a look. */

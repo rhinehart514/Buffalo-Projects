@@ -4,7 +4,7 @@ import {
   sanitizeOAuthReturnPath,
   signOAuthState,
   verifyOAuthState,
-} from "../oauthState";
+} from "@/lib/http/oauthState";
 
 describe("OAuth return paths", () => {
   beforeEach(() => {

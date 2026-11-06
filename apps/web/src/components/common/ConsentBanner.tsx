@@ -11,14 +11,11 @@ import {
   CardTitle,
 } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
+import { getAnalyticsConfig } from "@/services/analyticsConfig";
 import { ANALYTICS_CONSENT_CHANGED_EVENT } from "@/services/analyticsConsent";
 import AnalyticsService from "@/services/analyticsService";
 
-const analyticsEnabled =
-  process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "true" ||
-  process.env.NEXT_PUBLIC_ENABLE_ANALYTICS === "1" ||
-  process.env["VITE_ENABLE_ANALYTICS"] === "true" ||
-  process.env["VITE_ENABLE_ANALYTICS"] === "1";
+const analyticsEnabled = getAnalyticsConfig().enabled;
 
 /**
  * Server-rendered so first-time visitors see it in the first paint instead of

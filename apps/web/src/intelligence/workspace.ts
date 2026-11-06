@@ -2,13 +2,14 @@ import { randomUUID } from "node:crypto";
 
 import type { DiscoveryOutput } from "./contracts";
 import { stateHash } from "./identity";
+import { WORKSPACE_LIMITS } from "./workspaceContracts";
 import {
   workspaceSchema,
   type IntelligenceWorkspace,
   type WorkspaceCommand,
 } from "./workspaceContracts";
 
-import { BuildForbidden, BuildInvalid } from "@/building/store";
+import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 
 export function emptyWorkspace(
   ownerId: string,
@@ -43,9 +44,9 @@ export function applyWorkspaceCommand(
       if (command.id && !prior) {
         throw new BuildForbidden();
       }
-      if (!prior && next.intents.length >= 20) {
+      if (!prior && next.intents.length >= WORKSPACE_LIMITS.intents) {
         throw new BuildInvalid(
-          "Keep at most 20 saved intentions. Remove one before adding another.",
+          `Keep at most ${WORKSPACE_LIMITS.intents} saved intentions. Remove one before adding another.`,
         );
       }
       const intent = {
@@ -94,19 +95,7 @@ export function applyWorkspaceCommand(
       if (!receipt) {
         throw new BuildForbidden();
       }
-      const prior = next.outcomes.find(
-        (outcome) =>
-          outcome.id === command.eventId ||
-          (outcome.receiptId === command.receiptId &&
-            outcome.action === command.outcome),
-      );
-      if (prior) {
-        if (
-          prior.receiptId !== command.receiptId ||
-          prior.action !== command.outcome
-        ) {
-          throw new BuildInvalid("That outcome identifier is already in use");
-        }
+      if (isOutcomeReplay(current, command)) {
         return current;
       }
       if (command.outcome === "saved" || command.outcome === "dismissed") {
@@ -122,7 +111,7 @@ export function applyWorkspaceCommand(
           evidence: "self_reported" as const,
           recordedAt: time,
         },
-      ].slice(-200);
+      ].slice(-WORKSPACE_LIMITS.outcomes);
       break;
     }
     case "clear":
@@ -176,8 +165,8 @@ export function applyDiscovery(
     });
   }
   intent.checkedAt = now.toISOString();
-  next.receipts = next.receipts.slice(-100);
-  next.seen = [...seen.values()].slice(-500);
+  next.receipts = next.receipts.slice(-WORKSPACE_LIMITS.receipts);
+  next.seen = [...seen.values()].slice(-WORKSPACE_LIMITS.seen);
   next.updatedAt = now.toISOString();
   next.nextDueAt = new Date(now.getTime() + 5 * 60_000).toISOString();
   next.checkCursor++;

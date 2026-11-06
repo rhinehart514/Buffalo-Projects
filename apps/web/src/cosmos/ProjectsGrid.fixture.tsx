@@ -1,9 +1,8 @@
 "use client";
 
-import { ProjectsGrid } from "../../app/(profile)/b/[handle]/components/ProjectsGrid";
-
 import matches from "./projectsGridMatches.json";
 
+import { ProjectsGrid } from "@/profile/components/ProjectsGrid";
 import type { GridMatches, ProfileGridRow } from "@/projectImport/profileGrid";
 
 // Real rows from Jacob's GitHub import (Oct 28) and daily commits (Oct 8 to

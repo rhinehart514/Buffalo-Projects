@@ -14,16 +14,16 @@ import { ProfileDetailsFields } from "./ProfileDetailsFields";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import type { Builder } from "@/domain/builderContract";
 import {
   resolveBuilderPrivacy,
   type BuilderPrivacy,
 } from "@/domain/builderPrivacy";
 import { ArrowRight, ArrowUpRight } from "@/icons";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { profilePrivacyResponseSchema } from "@/lib/profilePrivacyResponse";
 import { emitBuilderChanged } from "@/lib/projectEvents";
 import { useAuthStore } from "@/stores/authStore";
-import type { Builder } from "@/types/domain";
 
 async function request(path: string, method = "GET", body?: unknown) {
   const token = await getIdToken();

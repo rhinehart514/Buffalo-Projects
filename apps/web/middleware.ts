@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 import { retiredJobRedirectUrl } from "@/jobs/retiredJobRedirects";
 import { retiredJobRedirectTable } from "@/jobs/retiredJobRedirectTable";
-import { legacyBuildAreaRedirect } from "@/building/buildArea";
+import { legacyBuildAreaRedirect } from "@/components/public/buildArea";
 import { legacyJobsEditionPath } from "@/reports/jobsEditionPaths";
 
 // ============================================

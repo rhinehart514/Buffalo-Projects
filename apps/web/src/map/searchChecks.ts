@@ -1,18 +1,15 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// WHY THIS MATCHED
 // Code checks each typed criterion of the interpreted request against what a
 // posting or listing states (a posting fact, a hiring-system field, or a Jev
 // classification past its gate). Soft criteria nobody stated stay "unknown"
 // here; the search judges them with Jev afterward.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import {
   formatSearchValue,
   listingWelcomesBeginners,
   locationMatches,
   openingEntryLevel,
-  type PublicSearchIntent,
 } from "./publicSearch";
+import type { PublicSearchIntent } from "./searchContract";
 import type { CriterionCheck } from "./searchContract";
 import type { PublicMapItem, PublicMapOpening } from "./types";
 

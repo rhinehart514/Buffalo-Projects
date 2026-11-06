@@ -3,7 +3,7 @@ import {
   techPulseMetadata,
 } from "../_components/TechPulseReport";
 
-import { TECH_PULSE_EDITIONS } from "@/reports/editions";
+import { TECH_PULSE_EDITIONS } from "@/reports/techPulseEditions";
 
 const LATEST = TECH_PULSE_EDITIONS[0]!;
 

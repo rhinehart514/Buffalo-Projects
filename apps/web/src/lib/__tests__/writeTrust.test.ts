@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import type { WorkEntrySource } from "@/types/domain";
+import type { WorkEntrySource } from "@buffalo/schema";
 import { applyWriteTrust, trustForSource } from "@/lib/writeTrust";
 
 describe("writeTrust — source → trust policy", () => {
@@ -20,8 +20,7 @@ describe("writeTrust — source → trust policy", () => {
     );
 
     it("fails closed to 'draft' for an unknown / future noisy source", () => {
-      // Future nets (calendar/rss/webhook) are not yet in the enum; until a
-      // later agent adds them + a row here, they must default to draft.
+      // Imported Calendar and webhook entries require owner review before publication.
       expect(trustForSource("calendar" as WorkEntrySource)).toBe("draft");
       expect(trustForSource("webhook" as WorkEntrySource)).toBe("draft");
     });

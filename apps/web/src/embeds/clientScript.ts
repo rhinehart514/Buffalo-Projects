@@ -1,10 +1,12 @@
+import { EMBED_RESOURCE_ID_PATTERN } from "./contracts";
+
 /**
  * A dependency-free loader for the supported Web Component form.  The script
  * only reads public resource identifiers; it has no authentication or admin
  * configuration channel.
  */
 export const EMBED_CLIENT_SCRIPT = `(() => {
-  const idPattern = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+  const idPattern = ${EMBED_RESOURCE_ID_PATTERN};
   const types = new Set(["organization", "space", "cohort"]);
   const script = document.currentScript;
   const scriptUrl = script instanceof HTMLScriptElement ? new URL(script.src, document.baseURI) : null;

@@ -1,15 +1,12 @@
 import { JSDOM } from "jsdom";
 
-import {
-  arrayValue,
-  parseJsonScriptPayloads,
-  recordValue,
-  stringField,
-} from "../collectors";
+import { arrayValue, recordValue, stringField } from "../collectors/http";
 import { isPlausiblePay } from "../payPlausibility";
 import type { CompensationPeriod } from "../schema";
 
 import type { ObservedPosting } from "./sourceRead";
+
+import { parseJsonScriptPayloads } from "@/lib/http/jsonScriptPayloads";
 
 /**
  * Checks the live Buffalo Projects job page, not the snapshot behind it. The
@@ -93,7 +90,6 @@ function amount(
 ): number | null {
   for (const key of keys) {
     const found = value?.[key];
-    // Number.isFinite is false for anything that is not a finite number.
     if (Number.isFinite(found)) {
       return Number(found);
     }

@@ -1,9 +1,15 @@
+import type { Transaction } from "firebase-admin/firestore";
+
+import { requireCohortAuthority } from "@/cohorts/authority";
+import { CohortCapabilityError } from "@/cohorts/errors";
+import type { CohortOperation } from "@/cohorts/policy";
 import type {
   CohortSpaceRequest,
   CreateSpaceRequest,
   SpaceRequests,
   WithdrawSpaceRequest,
 } from "@/cohorts/spaceRequests";
+import { adminDb } from "@/services/firebaseAdmin";
 import {
   listSpaceUseRequestsForCohort,
   requestSpaceUseFromCohort,
@@ -29,15 +35,31 @@ function projectRequest(request: SpaceUseRequestV1): CohortSpaceRequest {
   };
 }
 
-function authorizesExactRequest(
+async function authorizesCohortRequest(
   cohortId: string,
   subjectId: string,
-  expectedCohortId: string,
-  expectedSubjectId: string,
+  operation: CohortOperation,
+  transaction?: Transaction,
 ): Promise<boolean> {
-  return Promise.resolve(
-    cohortId === expectedCohortId && subjectId === expectedSubjectId,
-  );
+  try {
+    if (transaction) {
+      await requireCohortAuthority(transaction, adminDb, cohortId, subjectId, {
+        operation,
+      });
+    } else {
+      await adminDb.runTransaction((current) =>
+        requireCohortAuthority(current, adminDb, cohortId, subjectId, {
+          operation,
+        }),
+      );
+    }
+    return true;
+  } catch (error) {
+    if (error instanceof CohortCapabilityError) {
+      return false;
+    }
+    throw error;
+  }
 }
 
 async function create(input: CreateSpaceRequest) {
@@ -57,12 +79,12 @@ async function create(input: CreateSpaceRequest) {
       now: input.requestedAt,
     },
     {
-      authorizeCohortRequester: (cohortId, subjectId) =>
-        authorizesExactRequest(
+      authorizeCohortRequester: (cohortId, subjectId, transaction) =>
+        authorizesCohortRequest(
           cohortId,
           subjectId,
-          input.cohortId,
-          input.subjectId,
+          "request-space",
+          transaction,
         ),
     },
   );
@@ -74,12 +96,12 @@ async function list(cohortId: string, subjectId: string) {
     cohortId,
     { subjectId },
     {
-      authorizeCohortRequester: (candidateCohortId, candidateSubjectId) =>
-        authorizesExactRequest(
-          candidateCohortId,
-          candidateSubjectId,
+      authorizeCohortRequester: (cohortId, subjectId, transaction) =>
+        authorizesCohortRequest(
           cohortId,
           subjectId,
+          "read-private",
+          transaction,
         ),
     },
   );
@@ -94,12 +116,12 @@ async function withdraw(input: WithdrawSpaceRequest) {
     input.expectedUpdatedAt,
     { subjectId: input.subjectId, now: input.withdrawnAt },
     {
-      authorizeCohortRequester: (cohortId, subjectId) =>
-        authorizesExactRequest(
+      authorizeCohortRequester: (cohortId, subjectId, transaction) =>
+        authorizesCohortRequest(
           cohortId,
           subjectId,
-          input.cohortId,
-          input.subjectId,
+          "cancel-space-request",
+          transaction,
         ),
     },
   );

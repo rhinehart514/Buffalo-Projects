@@ -2,50 +2,17 @@
 // Projects: which ones show, the checks an agent has run on each, and what
 // needs the owner first. Pure and client-safe; storage lives in store.ts.
 
+import { type AnalysisKey, type ProjectCheck } from "@buffalo/schema";
 import { z } from "zod";
 
-import type { DeployMark, ImportedProject } from "./github";
-
-/** The founder pack an owner's own agent runs, one column each on the grid. */
-export const ANALYSES = [
-  { key: "rivals", label: "Rivals" },
-  { key: "buyers", label: "Buyers" },
-  { key: "pricing", label: "Pricing" },
-  { key: "economics", label: "Economics" },
-  { key: "board", label: "Board" },
-  { key: "smoke", label: "Smoke" },
-] as const;
-
-export type AnalysisKey = (typeof ANALYSES)[number]["key"];
-export const analysisKeys = ANALYSES.map((analysis) => analysis.key) as [
-  AnalysisKey,
-  ...AnalysisKey[],
-];
+import {
+  importedProjectSchema,
+  type DeployMark,
+  type ImportedProject,
+} from "./github";
 
 /** Older than this, a check shows grey until it is run again. */
 export const CHECK_STALE_DAYS = 30;
-
-export const projectCheckSchema = z.object({
-  /** owner/repo, as GitHub names it. */
-  repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
-  analysis: z.enum(analysisKeys),
-  /** The cell: a few words, e.g. "50% buy" or "Fund if". */
-  verdict: z.string().trim().min(1).max(24),
-  tone: z.enum(["yes", "if", "no"]),
-  /** 0..1 when the verdict is a measure; omitted when it is a word. */
-  value: z.number().min(0).max(1).optional(),
-  /** What the inspector shows: the finding in a sentence or three. */
-  detail: z.string().trim().max(1200).default(""),
-  /** Where it came from, shown as the footnote. */
-  source: z.string().trim().max(200).default(""),
-  /** True when buyers or numbers were simulated, so the page says so. */
-  simulated: z.boolean().default(false),
-  nextStep: z.string().trim().max(200).optional(),
-  runAt: z.string().datetime(),
-  runBy: z.string().trim().max(60).default("your agent"),
-});
-
-export type ProjectCheck = z.infer<typeof projectCheckSchema>;
 
 export const projectChoiceSchema = z.object({
   show: z.boolean(),
@@ -59,15 +26,18 @@ export const projectChoiceSchema = z.object({
 
 export type ProjectChoice = z.infer<typeof projectChoiceSchema>;
 
-export interface ImportState {
-  login: string;
-  importedAt: string;
-  source: "oauth" | "push";
-  projects: ImportedProject[];
-  choices: Record<string, ProjectChoice>;
-  /** Present while a public, read-only link to the grid exists. */
-  shareToken?: string | null;
-}
+export const importStateSchema = z.object({
+  login: z.string(),
+  importedAt: z.string(),
+  source: z.enum(["oauth", "push"]),
+  projects: z.array(importedProjectSchema),
+  choices: z.record(z.string(), projectChoiceSchema).default({}),
+  shareToken: z.string().nullish(),
+});
+export type ImportState = Omit<
+  z.infer<typeof importStateSchema>,
+  "projects"
+> & { projects: ImportedProject[] };
 
 export function checkId(repo: string, analysis: AnalysisKey): string {
   return `${repo.replace("/", "~")}~${analysis}`;

@@ -7,12 +7,8 @@ import {
   collectorFailure,
   collectorResult,
   employmentTypeFromText,
-  fetchTextWithStatus,
-  hostPolicyForUrl,
 } from "./http";
 import {
-  type CollectorFailure,
-  type CollectorFetchOptions,
   type CollectorResult,
   type PeopleAdminAtomCollectorConfig,
 } from "./types";
@@ -24,6 +20,13 @@ import {
   xmlChildText,
   xmlChildren,
 } from "./xml";
+
+import { type CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  fetchTextWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 /** The portal's search heading: "View Results (286)". */
 const SEARCH_TOTAL_PATTERN = /View Results\s*\(\s*([\d,]+)\s*\)/i;

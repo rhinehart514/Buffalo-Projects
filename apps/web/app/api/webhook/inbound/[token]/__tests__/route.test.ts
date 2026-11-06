@@ -7,8 +7,8 @@ const { resolveToken, normalizeItem, createDraft } = vi.hoisted(() => ({
   createDraft: vi.fn(),
 }));
 
-vi.mock("@/services/webhookService", () => ({
-  builderIdForWebhookToken: resolveToken,
+vi.mock("@/builders/webhookTokens", () => ({ builderIdForWebhookToken: resolveToken }));
+vi.mock("@/projects/inboundWebhook", () => ({
   normalizeInboundItem: normalizeItem,
   createDraftFromInbound: createDraft,
 }));

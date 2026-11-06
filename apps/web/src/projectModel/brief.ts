@@ -1,17 +1,20 @@
 import "server-only";
 
-import type { PresenceView, ProjectModel } from "./contracts";
+import type { PresenceView, ProjectModel } from "@buffalo/schema";
+import type { AgentTask } from "@buffalo/schema";
+import type { ProjectReference } from "@buffalo/schema";
+
 import { renderBrief, type BriefTask } from "./core";
 import {
   builderNames,
-  readPresence,
-  readProjectModel,
+  requireProjectContext,
+  readProjectStateInTransaction,
   type ProjectContext,
 } from "./service";
 
-import type { AgentTask } from "@/agentDelegation/contracts";
-import { delegation } from "@/agentDelegation/service";
-import type { ProjectReference } from "@/building/contracts";
+import { taskIsOpen } from "@/agentDelegation/lifecycle";
+import { readProjectAgentTasks } from "@/agentDelegation/taskReads";
+import { adminDb } from "@/services/firebaseAdmin";
 
 export interface ProjectBrief {
   readonly text: string;
@@ -30,19 +33,27 @@ export async function readProjectBrief(
   budgetChars?: number,
   now: Date = new Date(),
 ): Promise<ProjectBrief> {
-  const service = await delegation();
-  const [{ context, model }, presence, tasks] = await Promise.all([
-    readProjectModel(actorId, reference),
-    readPresence(actorId, reference),
-    service.listAgentTasks(actorId, reference),
-  ]);
+  const { context, model, presence, tasks } = await adminDb.runTransaction(
+    async (transaction) => {
+      const context = await requireProjectContext(
+        transaction,
+        reference,
+        actorId,
+      );
+      const [state, tasks] = await Promise.all([
+        readProjectStateInTransaction(transaction, reference, adminDb, now),
+        readProjectAgentTasks(transaction, reference, adminDb),
+      ]);
+      return { context, ...state, tasks };
+    },
+  );
   const names = await builderNames([
     ...context.ownerIds,
     ...presence.sessions.map((session) => session.builderId),
     ...tasks.map((task) => task.connectionOwnerId),
   ]);
   const openTasks: BriefTask[] = tasks
-    .filter((task) => service.taskIsOpen(task))
+    .filter((task) => taskIsOpen(task))
     .map((task) => ({
       moveId: task.moveId,
       status: task.status,

@@ -1,3 +1,6 @@
+import { GENERATED_RAMPS } from "./generated/colors";
+import { GENERATED_SCALES } from "./generated/scales";
+
 /**
  * Buffalo Projects Brand Tokens
  *
@@ -14,72 +17,53 @@
  * </button>
  */
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BUFFALO PROJECTS BRAND COLORS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 export const BUFFALO_BRAND = {
   /**
    * Primary Accent - clear Buffalo blue.
    * Used for focus, selection, links, and primary action.
    */
   accent: {
-    primary: "#51ABF6",
-    foreground: "#202624",
-    hover: "#64B5F6",
-    active: "#1E88E5",
-    light: "#E3F2FD",
-    dark: "#0D47A1",
-    subtle: "rgba(81, 171, 246, 0.1)",
-    glow: "rgba(81, 171, 246, 0.24)",
+    primary: GENERATED_RAMPS.blue[500].toUpperCase(),
+    foreground: GENERATED_RAMPS.editorial.accentInk.toUpperCase(),
+    hover: GENERATED_RAMPS.blue[300].toUpperCase(),
+    active: GENERATED_RAMPS.blue[600].toUpperCase(),
+    light: GENERATED_RAMPS.blue[50].toUpperCase(),
+    dark: GENERATED_RAMPS.blue[900].toUpperCase(),
+    subtle: GENERATED_SCALES.brandAccentOverlay.subtle,
+    glow: GENERATED_SCALES.brandAccentOverlay.glow,
   },
 
   /**
    * Surface system for dense project and evidence workspaces.
    */
   surface: {
-    primary: "#17191B",
-    secondary: "#1D2022",
-    elevated: "#292D30",
-    hover: "#232629",
+    primary: GENERATED_RAMPS.brandSurface.primary.toUpperCase(),
+    secondary: GENERATED_RAMPS.brandSurface.secondary.toUpperCase(),
+    elevated: GENERATED_RAMPS.brandSurface.elevated.toUpperCase(),
+    hover: GENERATED_RAMPS.brandSurface.hover.toUpperCase(),
   },
 
-  /**
-   * Text Colors
-   * Text hierarchy.
-   */
   text: {
-    primary: "#F2F4F3",
-    secondary: "#B4BCB8",
-    tertiary: "#929D96",
-    inverse: "#101C2F",
+    primary: GENERATED_RAMPS.brandText.primary.toUpperCase(),
+    secondary: GENERATED_RAMPS.brandText.secondary.toUpperCase(),
+    tertiary: GENERATED_RAMPS.brandText.tertiary.toUpperCase(),
+    inverse: GENERATED_RAMPS.brandText.inverse.toUpperCase(),
   },
 
   /**
    * Borders for workspace and translucent material layers.
    */
   border: {
-    default: "rgba(214, 232, 245, 0.13)",
-    hover: "rgba(214, 232, 245, 0.18)",
-    strong: "rgba(220, 236, 248, 0.25)",
-    accent: "rgba(81, 171, 246, 0.38)",
+    default: GENERATED_SCALES.brandBorder.default,
+    hover: GENERATED_SCALES.brandBorder.hover,
+    strong: GENERATED_SCALES.brandBorder.strong,
+    accent: GENERATED_SCALES.brandBorder.accent,
   },
 
-  /**
-   * Semantic Colors
-   * Semantic status colors.
-   */
   status: {
-    success: "#51ABF6", // clear Buffalo blue — live/active/done
-    warning: "#D99126",
-    error: "#C76060",
-    info: "#B4BCB8",
+    success: GENERATED_RAMPS.blue[500].toUpperCase(), // clear Buffalo blue — live/active/done
+    warning: GENERATED_RAMPS.amber[500].toUpperCase(),
+    error: GENERATED_RAMPS.red[500].toUpperCase(),
+    info: GENERATED_RAMPS.brandText.secondary.toUpperCase(),
   },
 } as const;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CONVENIENCE EXPORTS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-export const BUFFALO_ACCENT = BUFFALO_BRAND.accent.primary;
-export const BUFFALO_BLUE = "#51ABF6";

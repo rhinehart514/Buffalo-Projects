@@ -34,7 +34,6 @@ import {
  * `decisionGates.ts`.
  */
 
-// ━━━ Questions ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const DEGREE_QUESTION = choiceFromEnum(
   "What does this job posting state about needing a college degree?",
@@ -147,7 +146,6 @@ export function classificationInput(job: PublishedJob): ClassificationInput {
   };
 }
 
-// ━━━ Answers ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const AnswersSchema = z.object({
   degree: choiceAnswerSchema(DEGREE_CLASSES).optional(),
@@ -232,7 +230,6 @@ export async function classifyJob(
     : gateClassification(parseClassificationAnswers(answers));
 }
 
-// ━━━ Refresh ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const MAX_JEV_IN_FLIGHT = 20;
 

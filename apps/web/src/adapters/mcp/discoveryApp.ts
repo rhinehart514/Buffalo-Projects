@@ -3,15 +3,11 @@ import { z } from "zod";
 
 import { discoveryCardHtml } from "./generated/discovery-card-html";
 
-import { getEventsSnapshot } from "@/events/publicIndex";
+import { AgentEventSchema, type EventsMcpServerOptions } from "@/events/mcp";
 import { searchEvents } from "@/events/search";
+import { getPublishedJobById } from "@/jobs/jobSearchService";
+import { AgentJobSchema, toAgentJob } from "@/jobs/jobsMcpService";
 import type { PublicJob } from "@/jobs/publicJobSchema";
-import {
-  AgentEventSchema,
-  type EventsMcpServerOptions,
-} from "@/services/eventsMcpService";
-import { getPublishedJobById } from "@/services/jobSearchService";
-import { AgentJobSchema, toAgentJob } from "@/services/jobsMcpService";
 import { todayIso } from "@/time/buffaloDate";
 
 export const discoveryAppResourceUri =
@@ -131,7 +127,10 @@ export function registerDiscoveryAppTools(
           return job?.id === id ? toAgentJob(job) : null;
         }),
       );
-      const snapshot = options.events?.snapshot ?? getEventsSnapshot();
+      const snapshot =
+        options.events?.snapshot ??
+        (await (await import("@/events/readContext")).readEventContext())
+          .snapshot;
       const from = (options.events?.today ?? todayIso)();
       const events = input.events.map((id) => {
         const candidate = snapshot.events.find((event) => event.id === id);
@@ -154,7 +153,7 @@ export function registerDiscoveryAppTools(
                 nextDate: match.nextDate,
               }),
               // Legacy Events snapshots stamp artifact generation, not source observation.
-              // Preserve unknown source checks until the owning ingestion repair ships.
+              // Keep source checks unknown when the snapshot provides no observation time.
               checkedAt: null,
               detailUrl: `https://buffaloprojects.com/events/${encodeURIComponent(id)}`,
               nextDate: match.nextDate,

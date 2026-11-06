@@ -39,7 +39,10 @@ import {
 import { firestoreEmailAlertsStore } from "../src/alerts/emailSubscriptionStore";
 import { configuredMailer, type Mailer } from "../src/services/mailer";
 import { firestoreAlertsStore, type Subscriber } from "../src/alerts/store";
-import type { SavedEventAlert } from "../src/changes/alerts";
+import {
+  SavedEventAlertSchema,
+  type SavedEventAlert,
+} from "../src/changes/alerts";
 import { FirstSeenLedgerSchema } from "../src/changes/firstSeen";
 import { buildLocalSearchIntent } from "../src/map/publicSearch";
 import { getBuffaloNowProjection } from "../src/queries/buffaloNow";
@@ -55,21 +58,6 @@ const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LEDGER_PATH = join(appRoot, "src", "data", "first-seen.json");
 const CHANGES_PATH = join(appRoot, "artifacts", "data-changes.json");
 const OUTPUT_PATH = join(appRoot, "artifacts", "alerts-digest.json");
-
-const facts = z.object({
-  dateOrCadence: z.string(),
-  venue: z.string(),
-  status: z.string(),
-});
-const SavedEventAlertSchema = z.object({
-  kinds: z.array(z.enum(["moved", "venue-changed", "cancelled", "withdrawn"])),
-  savedItemId: z.templateLiteral(["event:", z.string()]),
-  currentEventId: z.string().nullable(),
-  name: z.string(),
-  before: facts.nullable(),
-  after: facts.nullable(),
-  sourceUrl: z.string(),
-}) satisfies z.ZodType<SavedEventAlert>;
 
 /** A hand-written subscriber for dry runs: plain queries, read like a new save. */
 const SampleSubscribersSchema = z.array(

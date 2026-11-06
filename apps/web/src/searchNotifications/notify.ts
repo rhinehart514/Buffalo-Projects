@@ -13,10 +13,12 @@ import {
 import {
   buildIndexNowPayload,
   INDEXNOW_KEY_ENV,
+  INDEXNOW_BATCH_LIMIT,
   readIndexNowKey,
   submitIndexNow,
   type KeyFileFetch,
 } from "./indexNow";
+import type { GoogleNotification } from "./notificationContract";
 import { SEARCH_SITE_URL, type SearchNotificationPlan } from "./plan";
 import { scheduleGoogleBatch, type SentLog } from "./sentLog";
 
@@ -46,10 +48,27 @@ async function notifyGoogle(
   deps: NotifyDependencies,
 ): Promise<NotifyOutcome["google"]> {
   const sentLog = deps.sentLog;
+  const changed = [...plan.google.notifications, ...plan.google.deferred];
+  let pending: GoogleNotification[] = [];
+  try {
+    // Retain the diff even when missing credentials make this run skip delivery.
+    if (!dryRun) {
+      sentLog?.stageGoogle?.(changed);
+    }
+    pending = sentLog?.pendingGoogle?.() ?? [];
+  } catch (error) {
+    deps.log(`google: pending notification store failed: ${String(error)}`);
+    return "failed";
+  }
+  const changes = [
+    ...new Map(
+      [...pending, ...changed].map((item) => [item.url, item]),
+    ).values(),
+  ];
   const batch = sentLog
     ? scheduleGoogleBatch(
         {
-          changes: [...plan.google.notifications, ...plan.google.deferred],
+          changes,
           eligible: plan.google.eligible,
           indexable: new Set(plan.google.indexable),
           sent: sentLog.read(),
@@ -92,7 +111,7 @@ async function notifyGoogle(
       notifications,
       token,
       deps.fetch,
-      ({ url, type, postedAt, reason }) =>
+      ({ url, type, postedAt, reason }) => {
         sentLog?.append([
           {
             url,
@@ -101,7 +120,9 @@ async function notifyGoogle(
             postedAt,
             reason,
           },
-        ]),
+        ]);
+        sentLog?.acknowledgeGoogle?.(url);
+      },
     );
     deps.log(
       `google: published ${result.sent}/${notifications.length}, ${result.failed.length} failed, ${deferred.length} over the daily limit`,
@@ -125,10 +146,25 @@ async function notifyIndexNow(
   deps: NotifyDependencies,
   siteUrl: string,
 ): Promise<NotifyOutcome["indexNow"]> {
+  let urls: string[];
+  try {
+    if (!dryRun) {
+      deps.sentLog?.stageIndexNow?.(plan.indexNow);
+    }
+    urls = [
+      ...new Set([
+        ...(deps.sentLog?.pendingIndexNow?.() ?? []),
+        ...plan.indexNow,
+      ]),
+    ];
+  } catch (error) {
+    deps.log(`indexnow: pending notification store failed: ${String(error)}`);
+    return "failed";
+  }
   const key = readIndexNowKey(deps.env[INDEXNOW_KEY_ENV]);
   if (dryRun) {
-    deps.log(`indexnow: would submit ${plan.indexNow.length} URLs`);
-    for (const url of plan.indexNow) {
+    deps.log(`indexnow: would submit ${urls.length} URLs`);
+    for (const url of urls) {
       deps.log(`  ${url}`);
     }
     return "dry-run";
@@ -137,22 +173,32 @@ async function notifyIndexNow(
     deps.log(`indexnow: ${INDEXNOW_KEY_ENV} is not set or invalid; skipping`);
     return "skipped";
   }
-  if (plan.indexNow.length === 0) {
+  if (!urls.length) {
     deps.log("indexnow: no changed URLs to submit");
     return "sent";
   }
-  try {
-    const result = await submitIndexNow(
-      buildIndexNowPayload(plan.indexNow, key, siteUrl),
-      deps.fetch,
-      deps.fetchKeyFile,
-    );
-    deps.log(`indexnow: ${result.message}`);
-    return result.status !== null && result.status < 300 ? "sent" : "failed";
-  } catch (error) {
-    deps.log(`indexnow: ${String(error)}`);
-    return "failed";
+  let failed = false;
+  for (let offset = 0; offset < urls.length; offset += INDEXNOW_BATCH_LIMIT) {
+    const batch = urls.slice(offset, offset + INDEXNOW_BATCH_LIMIT);
+    try {
+      const payload = buildIndexNowPayload(batch, key, siteUrl);
+      const result = await submitIndexNow(
+        payload,
+        deps.fetch,
+        deps.fetchKeyFile,
+      );
+      deps.log(`indexnow: ${result.message}`);
+      if (result.status !== null && result.status < 300) {
+        deps.sentLog?.acknowledgeIndexNow?.(payload.urlList);
+      } else {
+        failed = true;
+      }
+    } catch (error) {
+      deps.log(`indexnow: ${String(error)}`);
+      failed = true;
+    }
   }
+  return failed ? "failed" : "sent";
 }
 
 export async function notifySearchEngines(

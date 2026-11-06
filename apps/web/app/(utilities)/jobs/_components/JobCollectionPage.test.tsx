@@ -242,7 +242,6 @@ describe("JobCollectionPage", () => {
     const fresh = screen.getByRole("list", { name: "Lakeside Health jobs" });
     expect(fresh).toHaveTextContent("General Duty Nurse — 2 openings");
     expect(fresh).not.toHaveTextContent("Lecturer Pool");
-    // Each requisition keeps its own page inside the card.
     expect(
       screen.getByRole("link", { name: "Opening posted October 2" }),
     ).toHaveAttribute("href", "/jobs/nurse-1");
@@ -267,7 +266,6 @@ describe("JobCollectionPage", () => {
       screen.getByRole("list", { name: "Lakeside Health jobs: always hiring" }),
     ).toHaveTextContent("Lecturer Pool");
 
-    // Every requisition stays in the structured list, fresh ones first.
     const itemList = itemListSchema.parse(
       JSON.parse(
         container.querySelector('script[type="application/ld+json"]')
@@ -358,7 +356,6 @@ describe("JobCollectionPage", () => {
     expect(container).toHaveTextContent(
       "275 more openings are not listed here.",
     );
-    // The compact rows are the newest of the rest.
     const compact = screen.getByRole("list", {
       name: "Jobs in Buffalo: 375 more",
     });

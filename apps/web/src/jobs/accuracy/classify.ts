@@ -1,8 +1,9 @@
+import { type JobPay } from "@buffalo/schema";
+
 import { canonicalTitle } from "../normalize";
 import { isPlausibleJobPay } from "../payPlausibility";
 import type {
   EmploymentType,
-  JobPay,
   NormalizedLocation,
   PublishedJob,
 } from "../schema";

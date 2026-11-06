@@ -4,8 +4,7 @@ import { SurfaceProviders } from "../surface-providers";
 
 import { PublicUtilityNav } from "./PublicUtilityNav";
 
-import ConsentBanner from "@/components/common/ConsentBanner";
-import { PublicAnalytics } from "@/components/common/PublicAnalytics";
+import { PublicMeasurement } from "@/components/common/PublicMeasurement";
 
 /**
  * Standalone public utilities own their full viewport without inheriting the
@@ -20,8 +19,7 @@ export default function PublicUtilitiesLayout({
   return (
     <SurfaceProviders>
       <div className="bp-system min-h-screen bg-[var(--bp-field)] text-[var(--bp-text)]">
-        <PublicAnalytics />
-        <ConsentBanner />
+        <PublicMeasurement />
         <PublicUtilityNav />
         <div id="main-content">{children}</div>
       </div>

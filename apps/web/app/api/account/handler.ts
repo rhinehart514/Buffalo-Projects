@@ -1,35 +1,30 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyNetworkSubject } from "@/lib/networkAuth";
-import { hasRecentAuth, RECENT_AUTH_REQUIRED_CODE } from "@/lib/recentAuth";
+import { AccountDeletionOwnershipError } from "@/builders/deletion";
+import { performAccountDeletion } from "@/builders/deletionWorkflow";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { verifyNetworkSubject } from "@/lib/http/networkAuth";
 import {
-  AccountDeletionOwnershipError,
-  beginAccountDeletion,
-  completeAccountDeletion,
-  deleteAccountData,
-  getAccountDeletionIntent,
-} from "@/services/accountDeletionService";
-import { getBuilder } from "@/services/domainService";
-import { adminAuth } from "@/services/firebaseAdmin";
+  hasRecentAuth,
+  RECENT_AUTH_REQUIRED_CODE,
+} from "@/lib/http/recentAuth";
+import { jsonResponse } from "@/lib/http/response";
 import {
-  beginNetworkAccountDeletion,
-  completeNetworkAccountDeletion,
   getNetworkAccountDeletionIntent,
   NetworkIdentityDeletionError,
   NetworkIdentityDeletionOwnershipError,
-  preflightNetworkIdentityDeletion,
-  revokeAndLeaveNetworkIdentities,
-} from "@/services/networkIdentityDeletion";
+} from "@/publicData/networkIdentityDeletion";
 import { logger } from "@/utils/logger";
 
 export const ACCOUNT_DELETION_CONFIRMATION = "DELETE MY ACCOUNT" as const;
 
 // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Response serialization is the final JSON boundary for validated route data.
 function privateJson(body: unknown, status = 200): NextResponse {
-  return NextResponse.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
   });
 }
 
@@ -43,7 +38,7 @@ async function confirmationFromRequest(
   try {
     const parsed = z
       .object({ confirmation: z.string() })
-      .safeParse(await request.json());
+      .safeParse(await readJsonBody(request));
     return parsed.success ? parsed.data.confirmation.trim() : null;
   } catch {
     return null;
@@ -101,68 +96,7 @@ export async function deleteAccount(request: Request): Promise<Response> {
   }
 
   try {
-    // Authority transfer is a read-only global gate. Do not create either
-    // deletion marker or mutate Builder state while a shared aggregate would
-    // be left without an owner/operator/convener.
-    const pendingNetworkIntent = await getNetworkAccountDeletionIntent(
-      subject.uid,
-    );
-    const deletionAt =
-      pendingNetworkIntent?.requestedAt ?? new Date().toISOString();
-    const plan = await preflightNetworkIdentityDeletion(subject.uid, {
-      now: deletionAt,
-    });
-
-    // Existing Builder accounts retain their stricter shared-Project barrier
-    // and legacy deletion marker. A network-only account never enters this
-    // branch and therefore never needs a handle or profile.
-    const builder = await getBuilder(subject.uid);
-    const legacyIntent = builder
-      ? await beginAccountDeletion(subject.uid, builder.handle)
-      : await getAccountDeletionIntent(subject.uid);
-    const intent = await beginNetworkAccountDeletion(subject.uid, deletionAt);
-
-    const network = await revokeAndLeaveNetworkIdentities(subject.uid, {
-      now: intent.requestedAt,
-      plan,
-    });
-    const account = await deleteAccountData(
-      subject.uid,
-      legacyIntent?.confirmedHandle,
-    );
-
-    try {
-      await adminAuth.deleteUser(subject.uid);
-    } catch (error) {
-      // A retry after Auth succeeded must still be treated as terminal.
-      if (
-        !(
-          error &&
-          typeof error === "object" &&
-          "code" in error &&
-          error.code === "auth/user-not-found"
-        )
-      ) {
-        throw error;
-      }
-    }
-
-    await completeNetworkAccountDeletion(subject.uid);
-    if (legacyIntent) {
-      await completeAccountDeletion(subject.uid);
-    }
-
-    logger.info("Network account deleted", {
-      uid: subject.uid,
-      grantsRevoked: network.grantsRevoked,
-      participantsLeft: network.participantsLeft,
-      firestoreDocumentsDeleted: account.firestoreDocumentsDeleted,
-    });
-    return privateJson({
-      success: true,
-      network,
-      firestoreDocumentsDeleted: account.firestoreDocumentsDeleted,
-    });
+    return privateJson(await performAccountDeletion(subject.uid));
   } catch (error) {
     if (error instanceof NetworkIdentityDeletionOwnershipError) {
       return privateJson(

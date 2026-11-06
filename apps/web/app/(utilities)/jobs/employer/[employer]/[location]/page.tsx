@@ -10,6 +10,10 @@ import {
 } from "../../_components/EmployerHiring";
 
 import { possessive } from "@/jobs/listingTrust";
+import {
+  PUBLIC_SITE_URL as SITE_URL,
+  publicPageMetadata,
+} from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import {
   employerHiringFacts,
@@ -29,8 +33,6 @@ interface Props {
 
 export const revalidate = 3600;
 
-const SITE_URL = "https://buffaloprojects.com";
-
 // Share computation between metadata and rendering, without caching across requests.
 const getCollection = cache((employer: string, location: string) =>
   getEmployerLocationCollection(employer, location, getBuffaloNowProjection()),
@@ -47,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { employer, location } = await params;
   const found = getCollection(employer, location);
   if (!found) {
-    return { title: "Employer jobs not found" };
+    return publicPageMetadata({ title: "Employer jobs not found" });
   }
   const { projection, town } = found;
   const facts = employerHiringFacts(employer, projection);

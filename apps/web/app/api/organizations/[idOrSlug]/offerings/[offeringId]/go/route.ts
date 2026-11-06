@@ -1,6 +1,6 @@
 import { createOfferingGoHandler } from "./handler";
 
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
+import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { createOrganizationOfferings } from "@/organizations/offerings";
 export const dynamic = "force-dynamic";
 

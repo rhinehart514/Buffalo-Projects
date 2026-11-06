@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useClipboard } from "@/components/common/useClipboard";
 
 /** Copies a citation; the text stays selectable on the page without it. */
 export function CopyCitation({
@@ -12,18 +12,9 @@ export function CopyCitation({
   label: string;
   className?: string;
 }) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useClipboard();
   return (
-    <button
-      type="button"
-      className={className}
-      onClick={() => {
-        void navigator.clipboard?.writeText(text).then(() => {
-          setCopied(true);
-          window.setTimeout(() => setCopied(false), 2000);
-        });
-      }}
-    >
+    <button type="button" className={className} onClick={() => void copy(text)}>
       <span aria-live="polite">{copied ? "Copied" : label}</span>
     </button>
   );

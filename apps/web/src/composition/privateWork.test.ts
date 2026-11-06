@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   compilePrivateProjectWork,
   composePrivateWorkIndex,
-  privateWorkCompositionIssues,
 } from "./privateWork";
 
-import type { Project, WorkEntry } from "@/types/domain";
+import type { Project } from "@/domain/projectContract";
+import type { WorkEntry } from "@buffalo/schema";
 
 const project = {
   id: "project-1",
@@ -32,10 +32,6 @@ const entry = {
 } satisfies WorkEntry;
 
 describe("private Work application composition", () => {
-  it("resolves every manifest reference through static registrations", () => {
-    expect(privateWorkCompositionIssues()).toEqual([]);
-  });
-
   it("compiles the authorized module read through a Project projection into an authored Work view", () => {
     const result = compilePrivateProjectWork({
       viewerId: "owner-1",

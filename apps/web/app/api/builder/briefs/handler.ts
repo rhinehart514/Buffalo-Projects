@@ -1,18 +1,23 @@
-import { NextResponse } from "next/server";
-
-import type { MatchSource } from "@/jobs/projectMatches";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { getBuilder } from "@/builders/service";
+import type { BuilderReadModel } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { rateLimitResponse } from "@/lib/http/limiterVerdict";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import { jsonResponse } from "@/lib/http/response";
 import { matchBriefs, type PublishedBrief } from "@/organizations/briefMatches";
 import { readPublishedBriefs } from "@/organizations/publicBriefs";
+import {
+  builderMatchSources,
+  type MatchSource,
+} from "@/projects/matchingEvidence";
 import { getBuilderProjects } from "@/projects/repository";
 import type { ShownSkill } from "@/projects/skills";
 import { skillsService } from "@/projects/skills/server";
-import { getBuilder } from "@/services/domainService";
-import type { BuilderReadModel, Project } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
-const NO_STORE = { "Cache-Control": "no-store" };
+const NO_STORE = { "Cache-Control": CACHE_CONTROL.noStore };
 export interface BriefsDependencies {
   enforceRateLimit: typeof enforceApiRateLimit;
   authenticate: (request: Request) => Promise<{ uid: string } | null>;
@@ -53,27 +58,7 @@ export function createBriefsDependencies(
         sources.getBuilder(uid),
         sources.getBuilderProjects(uid),
       ]);
-      return [
-        ...projects.map((project) => ({
-          projectId: project.id,
-          title: project.title,
-          text: [
-            project.title,
-            project.description,
-            project.currentAsk,
-            ...(project.primarySkills ?? []),
-          ],
-        })),
-        ...(builder
-          ? [
-              {
-                projectId: null,
-                title: "Your introduction",
-                text: [builder.oneLiner, ...builder.tags],
-              },
-            ]
-          : []),
-      ];
+      return builderMatchSources(builder, projects, false);
     },
     readBriefs: sources.readBriefs,
     readSkills: async (uid) => (await sources.readOwnSkills(uid)).shown,
@@ -96,12 +81,13 @@ export async function handleBriefs(
   dependencies: BriefsDependencies = liveDependencies,
 ): Promise<Response> {
   const limit = await dependencies.enforceRateLimit(request);
-  if (!limit.allowed && limit.response) {
-    return limit.response;
+  const rejected = rateLimitResponse(limit);
+  if (rejected) {
+    return rejected;
   }
   const caller = await dependencies.authenticate(request);
   if (!caller) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Unauthorized" },
       { status: 401, headers: NO_STORE },
     );
@@ -115,13 +101,13 @@ export async function handleBriefs(
         return [];
       }),
     ]);
-    return NextResponse.json(
+    return jsonResponse(
       { matches: matchBriefs(sources, briefs, Date.now(), 4, shown) },
       { headers: NO_STORE },
     );
   } catch (cause) {
     dependencies.reportError(cause);
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Could not read project briefs" },
       { status: 503, headers: NO_STORE },
     );

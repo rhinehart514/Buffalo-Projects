@@ -11,7 +11,7 @@ import path from "node:path";
 
 import { z } from "zod";
 
-import { AI_GUIDE_TEXT_REVIEWED_AT } from "../app/(public)/guides/_components/guideReviews";
+import { AI_GUIDE_TEXT_REVIEWED_AT } from "@/components/public/guides/guideReviews";
 import { checkFreshness, FRESHNESS_RULES } from "../src/ops/contentFreshness";
 
 const DATA = path.resolve(import.meta.dirname, "../src/data");

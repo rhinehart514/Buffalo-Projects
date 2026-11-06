@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { Children, isValidElement } from "react";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -20,13 +19,12 @@ import { GET as getPublicFacts } from "../.well-known/buffalo.json/route";
 import { GET as getAgentsGuide } from "../agents.md/route";
 import { GET as getLlmsText } from "../llms.txt/route";
 import manifest from "../manifest";
+import PublicMapLandingPage from "../(map)/page";
+
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import sitemap from "../sitemap";
 
 const llmsText = await getLlmsText().text();
-const homepageSource = readFileSync(
-  resolve(process.cwd(), "app/(map)/page.tsx"),
-  "utf8",
-);
 // SAFETY: the route serializes its own PUBLIC_FACTS literal, and the assertions
 // below fail if any of these fields are missing.
 const machineManifest = (await getPublicFacts().json()) as {
@@ -426,10 +424,33 @@ describe("public discovery metadata", () => {
     expect(machineManifest.current_status.jobs).toContain(
       PUBLIC_JOBS_MACHINE_STATUS,
     );
-    expect(homepageSource).toContain(
-      "dateModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt",
+    const homepage = await PublicMapLandingPage();
+    const jsonLd = Children.toArray(homepage.props.children).flatMap(
+      (child) => {
+        if (
+          !isValidElement<{
+            type?: string;
+            dangerouslySetInnerHTML?: { __html: string };
+          }>(child) ||
+          child.type !== "script" ||
+          child.props.type !== "application/ld+json"
+        ) {
+          return [];
+        }
+        return [
+          JSON.parse(child.props.dangerouslySetInnerHTML?.__html ?? "null"),
+        ];
+      },
     );
-    expect(homepageSource).toContain('from "@/jobs/publishedSnapshot"');
+    expect(
+      jsonLd.flatMap((document) => document["@graph"] ?? []),
+    ).toContainEqual(
+      expect.objectContaining({
+        "@type": "WebPage",
+        "@id": "https://buffaloprojects.com/#webpage",
+        dateModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+      }),
+    );
   });
 
   it("points agents at the read-only Jobs and Events MCP servers", () => {

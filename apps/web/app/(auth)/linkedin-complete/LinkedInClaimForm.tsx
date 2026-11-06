@@ -40,7 +40,6 @@ export function LinkedInClaimForm({
 }: LinkedInClaimFormProps) {
   return (
     <>
-      {/* Avatar */}
       <div className="mb-6 flex flex-col items-center gap-1.5">
         {avatarUrl ? (
           <img

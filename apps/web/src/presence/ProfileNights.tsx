@@ -1,6 +1,3 @@
-// The nights a builder chose to show on their page: where they're going next,
-// what they're bringing, and where they've been. Same compact dark rows as the
-// projects grid above it.
 
 import { nightLabel, type PresenceMark, past, upcoming } from "./model";
 

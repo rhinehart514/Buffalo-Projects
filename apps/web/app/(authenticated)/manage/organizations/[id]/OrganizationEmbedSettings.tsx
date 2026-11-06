@@ -7,16 +7,12 @@ import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Textarea } from "@/components/ui/Textarea";
 import {
-  embedConfigurationSchema,
-  type EmbedConfigurationV1,
-} from "@/embeds/contracts";
-import { getIdToken } from "@/lib/getIdToken";
+  organizationEmbedSettingsSchema as settingsSchema,
+  type OrganizationEmbedSettings as Settings,
+  type OrganizationEmbedCommand,
+} from "@/embeds/organizationManagementContract";
+import { getIdToken } from "@/lib/http/getIdToken";
 
-const settingsSchema = z.object({
-  organizationId: z.string(),
-  revision: z.number().int().nonnegative(),
-  configuration: embedConfigurationSchema.nullable(),
-});
 const errorSchema = z.object({ error: z.string().optional() });
 
 function escapeHtml(value: string): string {
@@ -25,12 +21,6 @@ function escapeHtml(value: string): string {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-}
-
-interface Settings {
-  readonly organizationId: string;
-  readonly revision: number;
-  readonly configuration: EmbedConfigurationV1 | null;
 }
 
 export function OrganizationEmbedSettings({
@@ -123,7 +113,7 @@ export function OrganizationEmbedSettings({
                 .filter(Boolean)
             : (settings.configuration?.allowedOrigins ?? []),
           theme: settings.configuration?.theme ?? "system",
-        }),
+        } satisfies OrganizationEmbedCommand),
       });
       if (!response.ok) {
         const failure = errorSchema.safeParse(await response.json());

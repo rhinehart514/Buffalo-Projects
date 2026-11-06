@@ -17,8 +17,19 @@ export type AuthorityKind =
   | "decision_owner"
   | "operator";
 
-export type SurfaceFamily = "start" | "explore" | "object" | "work";
-export type SurfaceState = "first_use" | "return" | "supervisory";
+export const SURFACE_FAMILY_VALUES = [
+  "start",
+  "explore",
+  "object",
+  "work",
+] as const;
+export type SurfaceFamily = (typeof SURFACE_FAMILY_VALUES)[number];
+export const SURFACE_STATE_VALUES = [
+  "first_use",
+  "return",
+  "supervisory",
+] as const;
+export type SurfaceState = (typeof SURFACE_STATE_VALUES)[number];
 
 interface VersionedDefinition {
   id: ContractId;
@@ -83,10 +94,11 @@ export interface BuffaloModuleManifest {
   evaluations: readonly EvaluationDefinition[];
 }
 
-const SEMVER = /^\d+\.\d+\.\d+$/u;
-const CONTRACT_ID = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/u;
+export const SEMVER = /^\d+\.\d+\.\d+$/u;
+export const CONTRACT_ID = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/u;
 const MODULE_ID = /^[a-z][a-z0-9-]*$/u;
-const CONTRACT_REFERENCE = /^[a-zA-Z0-9_./-]+#[a-zA-Z_$][a-zA-Z0-9_$]*$/u;
+export const CONTRACT_REFERENCE =
+  /^[a-zA-Z0-9_./-]+#[a-zA-Z_$][a-zA-Z0-9_$]*$/u;
 const MANIFEST_KEYS = new Set([
   "contractVersion",
   "id",
@@ -149,17 +161,8 @@ const STATE_CLASSES = new Set<StateClass>([
   "private_project",
   "read_projection",
 ]);
-const SURFACE_FAMILIES = new Set<SurfaceFamily>([
-  "start",
-  "explore",
-  "object",
-  "work",
-]);
-const SURFACE_STATES = new Set<SurfaceState>([
-  "first_use",
-  "return",
-  "supervisory",
-]);
+const SURFACE_FAMILIES = new Set<SurfaceFamily>(SURFACE_FAMILY_VALUES);
+const SURFACE_STATES = new Set<SurfaceState>(SURFACE_STATE_VALUES);
 
 export class InvalidModuleManifestError extends Error {
   readonly issues: readonly string[];
@@ -216,55 +219,62 @@ function isObject(value: unknown): value is object {
   return typeof value === "object" && value !== null;
 }
 
-function checkSerializable<T>(
+export function visitSerializable<T>(
   value: T,
   path: string,
-  issues: string[],
-  seen: WeakSet<object> = new WeakSet(),
+  report: (
+    path: string,
+    kind: "cycle" | "object" | "value",
+    type: string,
+  ) => void,
+  active: WeakSet<object> = new WeakSet(),
 ): void {
   if (
     value === null ||
     isString(value) ||
     isBoolean(value) ||
     isFiniteNumber(value)
-  ) {
+  )
     return;
-  }
-  if (Array.isArray(value)) {
-    if (seen.has(value)) {
-      issues.push(`${path} must not contain circular references`);
-      return;
-    }
-    seen.add(value);
-    value.forEach((item, index) =>
-      checkSerializable(item, `${path}[${index}]`, issues, seen),
+  if (!isObject(value)) {
+    report(
+      path,
+      "value",
+      Object.prototype.toString.call(value).slice(8, -1).toLowerCase(),
     );
-    seen.delete(value);
     return;
   }
-  if (isObject(value)) {
-    if (seen.has(value)) {
-      issues.push(`${path} must not contain circular references`);
-      return;
-    }
-    seen.add(value);
-    const prototype = Object.getPrototypeOf(value);
-    if (prototype !== Object.prototype && prototype !== null) {
-      issues.push(`${path} must contain only plain serializable objects`);
-      seen.delete(value);
-      return;
-    }
-    for (const [key, item] of Object.entries(value)) {
-      checkSerializable(item, `${path}.${key}`, issues, seen);
-    }
-    seen.delete(value);
+  if (active.has(value)) {
+    report(path, "cycle", "");
     return;
   }
-  const typeName = Object.prototype.toString
-    .call(value)
-    .slice(8, -1)
-    .toLowerCase();
-  issues.push(`${path} contains a non-serializable ${typeName}`);
+  active.add(value);
+  if (Array.isArray(value)) {
+    value.forEach((item, index) =>
+      visitSerializable(item, `${path}[${index}]`, report, active),
+    );
+  } else if (
+    Object.getPrototypeOf(value) !== Object.prototype &&
+    Object.getPrototypeOf(value) !== null
+  ) {
+    report(path, "object", "");
+  } else {
+    for (const [key, item] of Object.entries(value))
+      visitSerializable(item, `${path}.${key}`, report, active);
+  }
+  active.delete(value);
+}
+
+function checkSerializable<T>(value: T, path: string, issues: string[]): void {
+  visitSerializable(value, path, (at, kind, type) => {
+    issues.push(
+      kind === "cycle"
+        ? `${at} must not contain circular references`
+        : kind === "object"
+          ? `${at} must contain only plain serializable objects`
+          : `${at} contains a non-serializable ${type}`,
+    );
+  });
 }
 
 function checkAllowedKeys(
@@ -330,10 +340,7 @@ function checkManifestFields(
       }
       for (const field of STRING_ARRAY_FIELDS_BY_COLLECTION[collectionName]) {
         const value = definition[field];
-        if (
-          !Array.isArray(value) ||
-          value.some((entry) => !isString(entry))
-        ) {
+        if (!Array.isArray(value) || value.some((entry) => !isString(entry))) {
           issues.push(`${path}.${field} must be an array of strings`);
         }
       }
@@ -344,7 +351,9 @@ function checkManifestFields(
   return true;
 }
 
-export function validateBuffaloModuleManifest<T>(manifest: T): readonly string[] {
+export function validateBuffaloModuleManifest<T>(
+  manifest: T,
+): readonly string[] {
   const issues: string[] = [];
   checkSerializable(manifest, "manifest", issues);
   if (!checkManifestFields(manifest, issues)) {

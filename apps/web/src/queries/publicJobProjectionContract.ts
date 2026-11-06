@@ -1,13 +1,4 @@
-import type { z } from "zod";
-
-import type { PublicJobAttributesSchema } from "@/jobs/publicJobSchema";
 import { EmploymentTypeSchema, SECTORS, WORK_MODES } from "@/jobs/schema";
-
-/** Published job attributes available to public query projections. */
-export type PublicOpeningAttributes = Omit<
-  z.infer<typeof PublicJobAttributesSchema>,
-  "builderFit"
->;
 
 /** Search facets come from the published job contract, excluding unknowns. */
 export const SEARCH_SECTORS = SECTORS.filter(

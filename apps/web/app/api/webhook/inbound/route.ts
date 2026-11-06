@@ -1,6 +1,6 @@
-import { POST as postWithPathToken } from "./[token]/route";
+import { handleInbound } from "./handler";
 
-import { noStoreJson } from "@/lib/noStoreJson";
+import { noStoreJson } from "@/lib/http/noStoreJson";
 
 /**
  * POST /api/webhook/inbound
@@ -16,5 +16,5 @@ export async function POST(request: Request) {
   if (!token) {
     return noStoreJson({ error: "Unauthorized" }, 401);
   }
-  return postWithPathToken(request, { params: Promise.resolve({ token }) });
+  return handleInbound(request, token);
 }

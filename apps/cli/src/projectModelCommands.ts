@@ -1,3 +1,24 @@
+import { retryProjectModelChange } from "@buffalo/project-client";
+import { parseGitRemote } from "@buffalo/scanner";
+import { readCliSession, updateCliSession } from "./cliSession.js";
+import type { JsonParser } from "@buffalo/schema";
+import {
+  ownerBriefResponseSchema,
+  ownerModelResponseSchema,
+  ownerPresenceSchema,
+  ownerTasksResponseSchema,
+  ownerTaskResponseSchema,
+  ownerConnectionsResponseSchema,
+  ownerConnectionResponseSchema,
+} from "@buffalo/schema";
+import type { RunnerCredential } from "@buffalo/schema";
+import type {
+  OwnerTask as AgentTask,
+  ModelChangeInput as ModelChange,
+  OwnerModelResponse as ModelResponse,
+  OwnerModel as ProjectModel,
+  ProjectReference,
+} from "@buffalo/schema";
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -20,7 +41,7 @@ import {
   readConfig,
   readState,
 } from "./cliWorkspace.js";
-import { boundedFetch } from "./http.js";
+import { createAuthenticatedFetch } from "@buffalo/project-client";
 import {
   baselineFromBrief,
   buildGoalObserve,
@@ -34,34 +55,19 @@ import {
   focusSummary,
   ledgerPartChanges,
   newMoveId,
-  parseGitRemote,
   parseHookInput,
   parsePorcelainPaths,
   pickConnection,
   resolveSessionId,
-  type AgentConnection,
-  type AgentTask,
   type FocusState,
   type HookInput,
-  type ModelChange,
-  type ModelResponse,
-  type PresenceView,
-  type ProjectContext,
-  type ProjectModel,
-  type ProjectReference,
 } from "./projectModelCore.js";
 
 const execFileAsync = promisify(execFile);
 
-type RunnerCredential =
-  | { runner: "claude-routine"; routineId: string; token: string }
-  | { runner: "cursor-cloud"; apiKey: string };
-
 /** Hooks run on every prompt; a slow network may never stall the agent. */
 const HOOK_TIMEOUT_MS = 1_500;
 const STDIN_WAIT_MS = 300;
-
-// ── Shared plumbing ────────────────────────────────────────────────────
 
 interface ApiSession {
   baseUrl: string;
@@ -82,6 +88,7 @@ interface ErrorBody {
 }
 
 async function apiRequest<T>(
+  schema: JsonParser<T>,
   api: ApiSession,
   method: "GET" | "POST" | "DELETE",
   path: string,
@@ -94,10 +101,9 @@ async function apiRequest<T>(
     headers.set("content-type", "application/json");
   }
   try {
-    const response = await boundedFetch(
-      `${api.baseUrl.replace(/\/+$/g, "")}${path}`,
+    const response = await createAuthenticatedFetch({ ...api, timeoutMs })(
+      path,
       { method, headers, body },
-      { timeoutMs },
     );
     if (!response.ok) {
       let detail: string | undefined;
@@ -109,7 +115,7 @@ async function apiRequest<T>(
       }
       return { ok: false, status: response.status, response, detail };
     }
-    const data: T = await response.json();
+    const data = schema.parse(await response.json());
     return { ok: true, data };
   } catch {
     return { ok: false, status: 0, response: null };
@@ -134,7 +140,9 @@ function failureError(
     });
   }
   return new CliActionError({
-    error: failure.detail ?? `Buffalo refused to ${action} (HTTP ${failure.status}).`,
+    error:
+      failure.detail ??
+      `Buffalo refused to ${action} (HTTP ${failure.status}).`,
     next:
       failure.status === 403 || failure.status === 404
         ? "Check the Project id in .buffalo/state.json (or pass --project <id>) and that you own or edit it."
@@ -144,13 +152,14 @@ function failureError(
 }
 
 async function mustRequest<T>(
+  schema: JsonParser<T>,
   api: ApiSession,
   action: string,
   method: "GET" | "POST" | "DELETE",
   path: string,
   body?: string,
 ): Promise<T> {
-  const result = await apiRequest<T>(api, method, path, body);
+  const result = await apiRequest(schema, api, method, path, body);
   if (!result.ok) {
     throw failureError(result, action, api.baseUrl);
   }
@@ -211,24 +220,15 @@ export function optionValues(argv: readonly string[], name: string): string[] {
   return values;
 }
 
-function optionValue(argv: readonly string[], name: string): string | undefined {
+function optionValue(
+  argv: readonly string[],
+  name: string,
+): string | undefined {
   return optionValues(argv, name)[0];
-}
-
-// ── Local session files ────────────────────────────────────────────────
-
-function sessionFilePath(): string {
-  return cwdPath(".buffalo", "session.json");
 }
 
 function focusStatePath(): string {
   return cwdPath(".buffalo", "focus-state.json");
-}
-
-interface SessionFile {
-  sessionId?: string;
-  lastSha?: string;
-  branch?: string;
 }
 
 async function readJsonFile<T>(path: string, fallback: T): Promise<T> {
@@ -276,7 +276,7 @@ async function readHookStdin(): Promise<HookInput> {
 }
 
 async function sessionIdFor(hook: HookInput): Promise<string> {
-  const file = await readJsonFile<SessionFile>(sessionFilePath(), {});
+  const file = await readCliSession();
   const resolved = resolveSessionId({
     hookSessionId: hook.sessionId,
     envSessionId: process.env["CLAUDE_SESSION_ID"],
@@ -284,11 +284,14 @@ async function sessionIdFor(hook: HookInput): Promise<string> {
     generate: () => `cli-${randomUUID()}`,
   });
   if (resolved.persist) {
-    // session.json also holds log-session's commit marker; keep its fields.
-    await writeJsonFile(sessionFilePath(), {
-      ...file,
-      sessionId: resolved.sessionId,
-    });
+    try {
+      await updateCliSession((current) => ({
+        ...current,
+        sessionId: resolved.sessionId,
+      }));
+    } catch {
+      // Session persistence is optional for prompt hooks.
+    }
   }
   return resolved.sessionId;
 }
@@ -311,20 +314,9 @@ async function originRepo(): Promise<string | null> {
   return url ? parseGitRemote(url) : null;
 }
 
-// ── buffalo brief ──────────────────────────────────────────────────────
-//
 // The Project's live model as a SessionStart block: goals, parts, open moves,
 // who else is working, and tasks waiting on this person. Fails quiet and exits
 // 0 like `buffalo context` — a brief may never block a session.
-
-interface BriefResponse {
-  text: string;
-  context: ProjectContext;
-  model: ProjectModel | null;
-  presence: PresenceView;
-  tasks: AgentTask[];
-  names: Record<string, string>;
-}
 
 export async function briefCommand(
   argv: readonly string[],
@@ -348,14 +340,19 @@ export async function briefCommand(
       String(Math.min(20_000, Math.max(1_000, Math.round(budget)))),
     ]);
   }
-  const result = await apiRequest<BriefResponse>(
+  const result = await apiRequest(
+    ownerBriefResponseSchema,
     api,
     "GET",
     `/api/project-model/brief?${query(projectId, extra)}`,
   );
   if (!result.ok) {
     if (options.json) {
-      printJson({ ok: false, error: result.detail ?? "brief_unavailable", status: result.status });
+      printJson({
+        ok: false,
+        error: result.detail ?? "brief_unavailable",
+        status: result.status,
+      });
     }
     return 0;
   }
@@ -379,14 +376,8 @@ export async function briefCommand(
   return 0;
 }
 
-// ── buffalo focus ──────────────────────────────────────────────────────
-//
 // The UserPromptSubmit hook: report what this session is touching, then print
 // only what changed since the last prompt. Silent when nothing changed.
-
-interface TasksResponse {
-  tasks: AgentTask[];
-}
 
 async function referenceFor(
   api: ApiSession,
@@ -397,7 +388,8 @@ async function referenceFor(
   if (cached.projectId === projectId && cached.reference) {
     return cached.reference;
   }
-  const result = await apiRequest<ModelResponse>(
+  const result = await apiRequest(
+    ownerModelResponseSchema,
     api,
     "GET",
     `/api/project-model?${query(projectId)}`,
@@ -422,15 +414,25 @@ export async function focusCommand(
     const sessionId = await sessionIdFor(hook);
     const stored = await readJsonFile<FocusState>(focusStatePath(), {});
     const previous = stored.projectId === projectId ? stored : {};
-    const reference = await referenceFor(api, projectId, previous, HOOK_TIMEOUT_MS);
+    const reference = await referenceFor(
+      api,
+      projectId,
+      previous,
+      HOOK_TIMEOUT_MS,
+    );
     if (!reference) {
       return 0;
     }
-    const status = await gitOutput(["status", "--porcelain", "--untracked-files=all"]);
+    const status = await gitOutput([
+      "status",
+      "--porcelain",
+      "--untracked-files=all",
+    ]);
     const paths = status ? parsePorcelainPaths(status) : [];
     const [presence, tasks] = await Promise.all([
       summary
-        ? apiRequest<PresenceView>(
+        ? apiRequest(
+            ownerPresenceSchema,
             api,
             "POST",
             "/api/project-model/focus",
@@ -445,14 +447,16 @@ export async function focusCommand(
             }),
             HOOK_TIMEOUT_MS,
           )
-        : apiRequest<PresenceView>(
+        : apiRequest(
+            ownerPresenceSchema,
             api,
             "GET",
             `/api/project-model/focus?${query(projectId, [["ownerId", reference.ownerId]])}`,
             undefined,
             HOOK_TIMEOUT_MS,
           ),
-      apiRequest<TasksResponse>(
+      apiRequest(
+        ownerTasksResponseSchema,
         api,
         "GET",
         `/api/agent-tasks?${query(projectId, [["ownerId", reference.ownerId]])}`,
@@ -481,7 +485,12 @@ export async function focusCommand(
       return 0;
     }
     if (diff.lines.length) {
-      console.log(["# Buffalo Projects — since your last prompt", ...diff.lines.map((line) => `- ${line}`)].join("\n"));
+      console.log(
+        [
+          "# Buffalo Projects — since your last prompt",
+          ...diff.lines.map((line) => `- ${line}`),
+        ].join("\n"),
+      );
     }
   } catch {
     // A coordination notice is optional; the prompt must always go through.
@@ -489,8 +498,6 @@ export async function focusCommand(
   return 0;
 }
 
-// ── buffalo goal | part | move ─────────────────────────────────────────
-//
 // Each edit reads the model's revision, posts the change, and on a 409
 // (someone else wrote first) rebuilds the change on the fresh model once.
 
@@ -500,29 +507,31 @@ async function changeModel(
   action: string,
   build: (model: ProjectModel) => ModelChange[],
 ): Promise<ModelResponse> {
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    const current = await mustRequest<ModelResponse>(
-      api,
-      "read the Project model",
-      "GET",
-      `/api/project-model?${query(projectId)}`,
-    );
-    const changes = build(current.model);
-    const result = await apiRequest<ModelResponse>(api, "POST", "/api/project-model",
-      JSON.stringify({
-        project: current.context.reference,
-        expectedRevision: current.model.revision,
-        changes,
-      }),
-    );
-    if (result.ok) {
-      return result.data;
-    }
-    if (result.status !== 409 || attempt === 1) {
-      throw failureError(result, action, api.baseUrl);
-    }
-  }
-  throw new CliActionError({ error: `Could not ${action}.` });
+  const { result } = await retryProjectModelChange(
+    () =>
+      mustRequest(
+        ownerModelResponseSchema,
+        api,
+        "read the Project model",
+        "GET",
+        `/api/project-model?${query(projectId)}`,
+      ),
+    (current) =>
+      apiRequest(
+        ownerModelResponseSchema,
+        api,
+        "POST",
+        "/api/project-model",
+        JSON.stringify({
+          project: current.context.reference,
+          expectedRevision: current.model.revision,
+          changes: build(current.model),
+        }),
+      ),
+    (response) => !response.ok && response.status === 409,
+  );
+  if (!result.ok) throw failureError(result, action, api.baseUrl);
+  return result.data;
 }
 
 function modelSummary(model: ProjectModel): string[] {
@@ -640,7 +649,10 @@ export async function modelCommand(
   options: CliOptions,
 ): Promise<number> {
   if (subcommand !== "import-ledger") {
-    printUsageError(options, "Usage: buffalo model import-ledger [PRODUCT_MODEL.md]");
+    printUsageError(
+      options,
+      "Usage: buffalo model import-ledger [PRODUCT_MODEL.md]",
+    );
     return 1;
   }
   const path = rest[0] ?? "PRODUCT_MODEL.md";
@@ -651,8 +663,13 @@ export async function modelCommand(
   return await runModelEdit(
     options,
     "import the ledger",
-    (model) => ledgerPartChanges(markdown, model.parts.map((part) => part.id)),
-    (model) => `Imported ${model.parts.filter((part) => part.id.startsWith("ledger-")).length} parts from ${path}`,
+    (model) =>
+      ledgerPartChanges(
+        markdown,
+        model.parts.map((part) => part.id),
+      ),
+    (model) =>
+      `Imported ${model.parts.filter((part) => part.id.startsWith("ledger-")).length} parts from ${path}`,
   );
 }
 
@@ -695,13 +712,6 @@ export async function moveCommand(
   return 1;
 }
 
-// ── buffalo agent ──────────────────────────────────────────────────────
-
-interface ConnectionsResponse {
-  connections: AgentConnection[];
-  claudeRoutinePrompt?: string;
-}
-
 export async function agentCommand(
   subcommand: string | undefined,
   rest: string[],
@@ -712,7 +722,8 @@ export async function agentCommand(
     "Usage: buffalo agent connect claude-routine --routine <id> --token <t> --repo owner/name [--label <name>] | buffalo agent connect cursor --key <k> --repo owner/name | buffalo agent list";
   if (subcommand === "list") {
     const api = await requireConnection(options);
-    const data = await mustRequest<ConnectionsResponse>(
+    const data = await mustRequest(
+      ownerConnectionsResponseSchema,
       api,
       "list your agent connections",
       "GET",
@@ -723,7 +734,9 @@ export async function agentCommand(
       return 0;
     }
     if (!data.connections.length) {
-      console.log("No agents connected. Try `buffalo agent connect claude-routine --routine <id> --token <t> --repo owner/name`.");
+      console.log(
+        "No agents connected. Try `buffalo agent connect claude-routine --routine <id> --token <t> --repo owner/name`.",
+      );
       return 0;
     }
     for (const connection of data.connections) {
@@ -775,7 +788,8 @@ export async function agentCommand(
   const label =
     optionValue(argv, "--label") ??
     `${runner === "claude-routine" ? "Claude routine" : "Cursor"} · ${repos[0]}`;
-  const created = await mustRequest<{ connection: AgentConnection }>(
+  const created = await mustRequest(
+    ownerConnectionResponseSchema,
     api,
     "connect the agent",
     "POST",
@@ -784,27 +798,41 @@ export async function agentCommand(
   );
   let prompt: string | undefined;
   if (credential.runner === "claude-routine") {
-    const listed = await apiRequest<ConnectionsResponse>(api, "GET", "/api/agent-connections");
+    const listed = await apiRequest(
+      ownerConnectionsResponseSchema,
+      api,
+      "GET",
+      "/api/agent-connections",
+    );
     prompt = listed.ok ? listed.data.claudeRoutinePrompt : undefined;
   }
   if (options.json) {
-    printJson({ ok: true, connection: created.connection, claudeRoutinePrompt: prompt });
+    printJson({
+      ok: true,
+      connection: created.connection,
+      claudeRoutinePrompt: prompt,
+    });
     return 0;
   }
   ok(`Agent connected: ${created.connection.label}`, [
     `id ${created.connection.id} · ${created.connection.repos.join(", ")}`,
   ]);
   if (prompt) {
-    console.log("\n  Paste this as the routine's prompt so it accepts Buffalo tasks:\n");
+    console.log(
+      "\n  Paste this as the routine's prompt so it accepts Buffalo tasks:\n",
+    );
     console.log(prompt);
   }
   return 0;
 }
 
-// ── buffalo task ───────────────────────────────────────────────────────
-
 async function myBuilderId(api: ApiSession): Promise<string | undefined> {
-  const mine = await apiRequest<ConnectionsResponse>(api, "GET", "/api/agent-connections");
+  const mine = await apiRequest(
+    ownerConnectionsResponseSchema,
+    api,
+    "GET",
+    "/api/agent-connections",
+  );
   if (mine.ok && mine.data.connections[0]) {
     return mine.data.connections[0].builderId;
   }
@@ -821,7 +849,8 @@ async function readTasks(
   api: ApiSession,
   projectId: string,
 ): Promise<AgentTask[]> {
-  const data = await mustRequest<TasksResponse>(
+  const data = await mustRequest(
+    ownerTasksResponseSchema,
     api,
     "list agent tasks",
     "GET",
@@ -834,7 +863,8 @@ async function projectReference(
   api: ApiSession,
   projectId: string,
 ): Promise<ProjectReference> {
-  const data = await mustRequest<ModelResponse>(
+  const data = await mustRequest(
+    ownerModelResponseSchema,
     api,
     "read the Project",
     "GET",
@@ -864,7 +894,8 @@ export async function taskCommand(
       const reference = await projectReference(api, projectId);
       await Promise.all(
         mineStarted.map((task) =>
-          apiRequest<{ task: AgentTask }>(
+          apiRequest(
+            ownerTaskResponseSchema,
             api,
             "POST",
             "/api/agent-tasks/sync",
@@ -879,7 +910,9 @@ export async function taskCommand(
       return 0;
     }
     if (!tasks.length) {
-      console.log("No agent tasks on this Project. Send one with `buffalo task request <moveId>`.");
+      console.log(
+        "No agent tasks on this Project. Send one with `buffalo task request <moveId>`.",
+      );
       return 0;
     }
     for (const task of tasks) {
@@ -903,7 +936,8 @@ export async function taskCommand(
     const projectId = await requireProjectId(options);
     const [reference, projectConnections, me] = await Promise.all([
       projectReference(api, projectId),
-      mustRequest<ConnectionsResponse>(
+      mustRequest(
+        ownerConnectionsResponseSchema,
         api,
         "list this Project's agents",
         "GET",
@@ -924,7 +958,8 @@ export async function taskCommand(
       });
     }
     const note = options.note;
-    const created = await mustRequest<{ task: AgentTask }>(
+    const created = await mustRequest(
+      ownerTaskResponseSchema,
       api,
       "request the agent task",
       "POST",
@@ -942,14 +977,17 @@ export async function taskCommand(
       printJson({ ok: true, task: created.task });
       return 0;
     }
-    ok(`Task ${created.task.id} ${created.task.status}`, [
-      `"${created.task.moveText}" → ${connection.label} on ${repo}`,
-      created.task.status === "proposed"
-        ? connection.builderId === me
-          ? `Start it with \`buffalo task start ${created.task.id}\`.`
-          : "Waiting for the agent's owner to start it."
-        : "",
-    ].filter(Boolean));
+    ok(
+      `Task ${created.task.id} ${created.task.status}`,
+      [
+        `"${created.task.moveText}" → ${connection.label} on ${repo}`,
+        created.task.status === "proposed"
+          ? connection.builderId === me
+            ? `Start it with \`buffalo task start ${created.task.id}\`.`
+            : "Waiting for the agent's owner to start it."
+          : "",
+      ].filter(Boolean),
+    );
     return 0;
   }
 
@@ -985,7 +1023,8 @@ export async function taskCommand(
       summary: returned ? options.note || undefined : undefined,
       note: returned ? undefined : options.note || undefined,
     };
-    const decided = await mustRequest<{ task: AgentTask }>(
+    const decided = await mustRequest(
+      ownerTaskResponseSchema,
       api,
       `${subcommand} the task`,
       "POST",
@@ -996,7 +1035,9 @@ export async function taskCommand(
       printJson({ ok: true, task: decided.task });
       return 0;
     }
-    ok(`Task ${decided.task.id} ${decided.task.status}`, [taskLine(decided.task).trim()]);
+    ok(`Task ${decided.task.id} ${decided.task.status}`, [
+      taskLine(decided.task).trim(),
+    ]);
     return 0;
   }
 

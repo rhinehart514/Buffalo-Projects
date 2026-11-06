@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
-import { ProjectPage } from "./ProjectPage";
-
+import { resolveRetiredHandle } from "@/builders/service";
 import { resolvePublicProjectRecord } from "@/composition/publicBuilderReads";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata } from "@/lib/publicPages";
+import { ProjectPage } from "@/profile/project/ProjectPage";
+import { projectUrl, projectOgImageUrl } from "@/profile/sharing";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { listProjectCreditsForHandle } from "@/projectEngagements/service";
-import { resolveRetiredHandle } from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {
@@ -31,28 +32,6 @@ const getCachedProjectPageData = cache(
     }),
 );
 
-function projectUrl(
-  siteUrl: string,
-  handle: string,
-  projectPath: string,
-  token?: string,
-) {
-  return `${siteUrl}/b/${handle}/${projectPath}${
-    token ? `?token=${encodeURIComponent(token)}` : ""
-  }`;
-}
-
-function projectOgImageUrl(
-  siteUrl: string,
-  handle: string,
-  projectPath: string,
-  token?: string,
-) {
-  return `${siteUrl}/api/og/project/${handle}/${projectPath}${
-    token ? `?token=${encodeURIComponent(token)}` : ""
-  }`;
-}
-
 export async function generateMetadata({
   params,
   searchParams,
@@ -67,7 +46,7 @@ export async function generateMetadata({
     "identity",
   );
   if (result.status !== "found") {
-    return { title: "Project Not Found" };
+    return publicPageMetadata({ title: "Project Not Found" });
   }
   const { builder, project, projectPath, routeToken, cacheScope } =
     result.value;
@@ -80,7 +59,7 @@ export async function generateMetadata({
   const pageUrl = projectUrl(siteUrl, handle, projectPath, routeToken);
   const ogImage = projectOgImageUrl(siteUrl, handle, projectPath, routeToken);
 
-  return {
+  return publicPageMetadata({
     title,
     description,
     openGraph: {
@@ -101,7 +80,7 @@ export async function generateMetadata({
     ...(cacheScope === "private"
       ? { robots: { index: false, follow: false } }
       : {}),
-  };
+  });
 }
 
 export default async function ProjectDetailPage({

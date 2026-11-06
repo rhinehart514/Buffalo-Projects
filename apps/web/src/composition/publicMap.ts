@@ -1,14 +1,9 @@
 import { listPublishedCohortSessions } from "@/composition/publicCohortSessions";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
+import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { boundedRead } from "@/lib/boundedRead";
-import {
-  getPublicMapFieldProjection,
-  renderBuffaloNowMap,
-  getPublicMapObjectInspectorProjection,
-  getPublicMapObjectInspectorProjections,
-} from "@/map/data";
+import { createPublicMapContext } from "@/map/data";
 import type { PublicMapSpaceReference } from "@/map/types";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPublicSpacesIndex } from "@/spaces/publicIndex";
 import { todayIso } from "@/time/buffaloDate";
 
@@ -51,63 +46,58 @@ async function loadPublicSpaceReferences(sources: PublicMapSources) {
   return spacesByPlaceId;
 }
 
-/** Both public Map payloads resolve Space references through the same composition. */
+export async function loadPublishedMapContext(
+  today = todayIso(),
+  generatedAt = new Date().toISOString(),
+  sources: PublicMapSources = liveSources,
+  eventContext?: EventReadContext,
+) {
+  const capturedEvents = eventContext ?? (await readEventContext(today));
+  const [spaces, sessions] = await Promise.all([
+    loadPublicSpaceReferences(sources),
+    loadSessions(sources),
+  ]);
+  return createPublicMapContext(
+    today,
+    generatedAt,
+    spaces,
+    sessions,
+    capturedEvents.events,
+  );
+}
+
 export async function getPublicMapFieldProjectionWithPublishedSpaces(
   today = todayIso(),
   generatedAt = new Date().toISOString(),
   sources: PublicMapSources = liveSources,
 ) {
-  return getPublicMapFieldProjection(
-    today,
-    generatedAt,
-    await loadPublicSpaceReferences(sources),
-    await loadSessions(sources),
-  );
+  return (await loadPublishedMapContext(today, generatedAt, sources)).field();
 }
 
 export async function getPublicMapObjectInspectorWithPublishedSpaces(
   itemId: string,
   sources: PublicMapSources = liveSources,
 ) {
-  const generatedAt = new Date().toISOString();
-  return getPublicMapObjectInspectorProjection(
-    itemId,
-    todayIso(),
-    generatedAt,
-    await loadPublicSpaceReferences(sources),
-    await loadSessions(sources),
+  return (
+    (await loadPublishedMapContext(undefined, undefined, sources))
+      .inspectors([itemId])
+      .get(itemId) ?? null
   );
 }
 
-/** Resolve several Map identities with one read of published Spaces and sessions. */
 export async function getPublicMapObjectInspectorsWithPublishedSpaces(
   itemIds: readonly string[],
   sources: PublicMapSources = liveSources,
 ) {
-  const [spaces, sessions] = await Promise.all([
-    loadPublicSpaceReferences(sources),
-    loadSessions(sources),
-  ]);
-  return getPublicMapObjectInspectorProjections(
-    itemIds,
-    todayIso(),
-    new Date().toISOString(),
-    spaces,
-    sessions,
-  );
+  return (
+    await loadPublishedMapContext(undefined, undefined, sources)
+  ).inspectors(itemIds);
 }
 
-/** Search and initial Map discovery use the same published sessions and Space identities. */
 export async function getPublicMapItemsWithPublishedSessions(
   sources: PublicMapSources = liveSources,
 ) {
-  const now = new Date().toISOString();
-  const [spaces, sessions] = await Promise.all([
-    loadPublicSpaceReferences(sources),
-    loadSessions(sources),
-  ]);
-  return renderBuffaloNowMap(
-    getBuffaloNowProjection(todayIso(), now, sessions),
-    spaces,
-  );
+  return [
+    ...(await loadPublishedMapContext(undefined, undefined, sources)).items,
+  ];
 }

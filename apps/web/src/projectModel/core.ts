@@ -10,7 +10,7 @@ import {
   type PresenceView,
   type ProjectGoal,
   type ProjectModel,
-} from "./contracts";
+} from "@buffalo/schema";
 
 export class ModelRuleBroken extends Error {}
 
@@ -162,21 +162,6 @@ function applyOne(
   }
 }
 
-/** Marks a move as handed to an agent; used by agent delegation. */
-export function markMoveTasked(
-  model: ProjectModel,
-  moveId: string,
-): ProjectModel {
-  return {
-    ...model,
-    moves: model.moves.map((move) =>
-      move.id === moveId && move.status === "open"
-        ? { ...move, status: "tasked" }
-        : move,
-    ),
-  };
-}
-
 export function assertModelRules(model: ProjectModel): void {
   if (model.goals.length > MAX_GOALS) {
     throw new ModelRuleBroken(`A Project has at most ${MAX_GOALS} goals`);
@@ -276,7 +261,6 @@ function pruneClosed(moves: NextMove[]): NextMove[] {
   );
 }
 
-// ── Presence ──────────────────────────────────────────────────────────────
 
 export function livePresence(
   sessions: readonly PresenceSession[],
@@ -335,7 +319,6 @@ export function presenceView(
   return { sessions: live, overlaps: detectOverlaps(live) };
 }
 
-// ── Brief ────────────────────────────────────────────────────────────────
 
 export const DEFAULT_BRIEF_CHARS = 7_000;
 

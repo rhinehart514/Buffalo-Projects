@@ -62,7 +62,6 @@
   }
 }
 
-/* Hero */
 .hero {
   padding-block: clamp(4rem, 10cqi, 7rem) clamp(2.5rem, 5cqi, 3.5rem);
 }
@@ -110,7 +109,6 @@
   color: var(--ink);
 }
 
-/* Body */
 .body {
   padding-bottom: clamp(4rem, 9cqi, 7rem);
 }
@@ -298,7 +296,6 @@
   display: inline-block;
 }
 
-/* The drawing */
 .drawing {
   margin-block: 1.5rem;
 }
@@ -318,7 +315,6 @@
   font-size: 0.9375rem;
 }
 
-/* Costs collapsing */
 .collapse {
   margin-block: 0.5rem 1rem;
   border-top: 1px solid var(--rule);
@@ -351,7 +347,6 @@
   letter-spacing: -0.02em;
 }
 
-/* Monday to Wednesday */
 .flip {
   display: grid;
   gap: 1.75rem;
@@ -408,7 +403,6 @@
   inset: -0.875rem -2rem;
 }
 
-/* Things that exist */
 .body .things {
   display: grid;
   gap: 0.75rem;
@@ -421,7 +415,6 @@
   display: block;
 }
 
-/* Invitation */
 .invite {
   scroll-margin-top: 3.5rem;
   padding-block: clamp(4rem, 8cqi, 6rem);
@@ -479,7 +472,6 @@
   }
 }
 
-/* Motion */
 @keyframes rise-slow {
   from {
     opacity: 0;

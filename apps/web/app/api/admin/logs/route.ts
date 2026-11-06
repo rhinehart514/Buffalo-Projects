@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import type { QuerySnapshot, Timestamp } from "firebase-admin/firestore";
-import { NextResponse } from "next/server";
 
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -25,9 +26,9 @@ const VALID_CATEGORIES = new Set(["auth", "cron", "webhook", "error"]);
 export async function GET(request: Request) {
   const admin = await verifyAdmin(request);
   if (!admin) {
-    return NextResponse.json(
-      {  error: "Unauthorized" },
-      { status: request.headers.has("Authorization") ? 403 : 401 },
+    return jsonResponse(
+      { error: "Unauthorized" },
+      { status: adminRejectionStatus(request, "credential-present") },
     );
   }
 
@@ -37,10 +38,7 @@ export async function GET(request: Request) {
     const cursor = searchParams.get("cursor");
 
     if (category && !VALID_CATEGORIES.has(category)) {
-      return NextResponse.json(
-        {  error: "Invalid category" },
-        { status: 400 },
-      );
+      return jsonResponse({ error: "Invalid category" }, { status: 400 });
     }
 
     let query = adminDb
@@ -67,9 +65,8 @@ export async function GET(request: Request) {
         hasCursor: Boolean(cursor),
         error: err,
       });
-      return NextResponse.json(
+      return jsonResponse(
         {
-
           error: "Logs temporarily unavailable",
           retryable: true,
         },
@@ -116,15 +113,12 @@ export async function GET(request: Request) {
       nextCursor = tsToISO(lastDoc.data()["createdAt"]);
     }
 
-    return NextResponse.json({
+    return jsonResponse({
       ok: true,
       data: { logs, nextCursor },
     });
   } catch (err) {
     logger.error("Error querying system logs:", err);
-    return NextResponse.json(
-      {  error: "Failed to query logs" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to query logs" }, { status: 500 });
   }
 }

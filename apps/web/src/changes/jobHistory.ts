@@ -1,3 +1,4 @@
+import { JobPaySchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { jobKey } from "./jobs";
@@ -7,12 +8,7 @@ import { isEmployerOptedOut } from "@/jobs/employerOptOuts";
 import { mayCarryEstimatedPay, samePay } from "@/jobs/estimatedPay";
 import { sourceFieldPay } from "@/jobs/facts";
 import { countsInWnyLaborMarket } from "@/jobs/jobScope";
-import {
-  CompensationSchema,
-  JobPaySchema,
-  OccupationSchema,
-  UNSTATED,
-} from "@/jobs/schema";
+import { CompensationSchema, OccupationSchema, UNSTATED } from "@/jobs/schema";
 
 /**
  * Every posting any committed jobs snapshot has listed, with when it was

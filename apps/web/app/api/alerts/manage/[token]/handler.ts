@@ -5,8 +5,12 @@ import {
   type EmailFrequency,
 } from "@/alerts/emailSubscriptions";
 import type { EmailAlertsStore } from "@/alerts/emailSubscriptionStore";
-import { alertPage, escapeHtml, respondWithPage } from "@/alerts/pages";
+import { escapeHtml } from "@/alerts/html";
+import { alertPage, respondWithPage } from "@/alerts/pages";
 import { verifyEmailSubscriberToken } from "@/alerts/unsubscribeToken";
+import { readFormBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { httpResponse } from "@/lib/http/response";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -103,7 +107,7 @@ export function createManageHandlers(deps: ManageDependencies) {
     if (!subscriberId) {
       return invalid();
     }
-    const form = await request.formData().catch(() => null);
+    const form = await readFormBody(request).catch(() => null);
     const action = form?.get("action");
     const now = deps.now();
     try {
@@ -134,11 +138,11 @@ export function createManageHandlers(deps: ManageDependencies) {
       );
     }
     // Back to the list, so a refresh never repeats the change.
-    return new Response(null, {
+    return httpResponse(null, {
       status: 303,
       headers: {
         Location: `${getSiteUrl()}/api/alerts/manage/${encodeURIComponent(token)}`,
-        "Cache-Control": "no-store",
+        "Cache-Control": CACHE_CONTROL.noStore,
       },
     });
   }

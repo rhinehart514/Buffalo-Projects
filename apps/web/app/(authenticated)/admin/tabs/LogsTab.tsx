@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Chip";
 import { FilterToggle, FilterToggleGroup } from "@/components/ui/Filter";
 import { ScrollText } from "@/icons";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { logger } from "@/utils/logger";
 
 interface AdminLog {

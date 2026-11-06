@@ -2,6 +2,12 @@
 
 export { BUFFALO_BRAND } from "./brand";
 
-export { BACKGROUND, BORDER, ICON, PUBLIC_EDITORIAL, TEXT } from "./semantic";
+export {
+  BACKGROUND,
+  BORDER,
+  ICON,
+  PUBLIC_EDITORIAL,
+  TEXT,
+} from "./semantic/colors";
 
-export { COLOR_PRIMITIVES } from "./primitives";
+export { COLOR_PRIMITIVES } from "./primitives/colors";

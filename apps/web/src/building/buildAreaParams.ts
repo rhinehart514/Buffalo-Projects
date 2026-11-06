@@ -1,7 +1,7 @@
+import { recordIdSchema } from "@buffalo/schema";
 import { z } from "zod";
 
-import { BUILD_AREA_PARAMS } from "./buildArea";
-import { recordIdSchema } from "./contracts";
+import { BUILD_AREA_PARAMS } from "@/components/public/buildArea";
 
 type BuildAreaParamName =
   (typeof BUILD_AREA_PARAMS)[keyof typeof BUILD_AREA_PARAMS];

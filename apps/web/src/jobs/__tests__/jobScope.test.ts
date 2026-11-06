@@ -1,3 +1,5 @@
+import "@/lib/http/testRobots";
+
 import { describe, expect, it } from "vitest";
 
 import { COVERAGE_LOG } from "../coverageLog";

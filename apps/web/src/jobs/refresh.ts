@@ -10,14 +10,16 @@ import {
   type PublishedJob,
   type PublishedJobsSnapshot,
 } from "./schema";
-import { normalizeSafeUrl } from "./urlSafety";
+import { FORTY_THREE_NORTH_SOURCE_ID } from "./sourceRegistry";
+import { canonicalListingKey } from "./urlIdentity";
 
 import { jobKey, type JobRemoval, type JobRemovalReason } from "@/changes/jobs";
+import type { CollectorFailure } from "@/lib/http/collectionFailure";
+import { normalizeSafeUrl } from "@/lib/http/collectionUrl";
 import { validateSourceLedgerRuns } from "@/publicData/sourceLedger";
 
-export const FORTY_THREE_NORTH_SOURCE_ID = "43north-jobs-43north-org-jobs";
-
 export interface CollectedSourcePartition {
+  failures?: readonly CollectorFailure[];
   sourceId: string;
   organization: string;
   collector: string;
@@ -76,29 +78,6 @@ function timestamp(value: string | null | undefined): number | null {
   }
   const parsed = new Date(value).getTime();
   return Number.isNaN(parsed) ? null : parsed;
-}
-
-export function canonicalListingKey(
-  value: string | null | undefined,
-): string | null {
-  if (!value) {
-    return null;
-  }
-  try {
-    const url = new URL(value);
-    url.hash = "";
-    for (const key of [...url.searchParams.keys()]) {
-      if (/^(?:utm_|fbclid$|gclid$|msclkid$|ref$|source$)/i.test(key)) {
-        url.searchParams.delete(key);
-      }
-    }
-    url.searchParams.sort();
-    url.hostname = url.hostname.toLowerCase().replace(/^www\./, "");
-    url.pathname = url.pathname.replace(/\/{2,}/g, "/").replace(/\/$/, "");
-    return `${url.hostname}${url.pathname}${url.search}`.toLowerCase();
-  } catch {
-    return null;
-  }
 }
 
 function jobIdentity(job: PublishedJob): string {
@@ -202,11 +181,7 @@ function publishableJob(job: PublishedJob): boolean {
  * The 43North board also lists portfolio roles in Pakistan, India, and
  * Canada (43 on 2026-10-16), which no public surface shows.
  */
-export function isRegionalJob(job: PublishedJob): boolean {
-  return isInCoverage(job);
-}
-
-function lastCheckedAt(jobs: readonly PublishedJob[]): number | null {
+export function lastCheckedAt(jobs: readonly PublishedJob[]): number | null {
   const values = jobs
     .map((job) => timestamp(job.checkedAt))
     .filter((value): value is number => value !== null);
@@ -388,11 +363,16 @@ export function applyCollectedPartition(
   previousJobs: readonly PublishedJob[],
   partition: CollectedSourcePartition,
   now: Date,
-): { jobs: PublishedJob[]; run: JobSourceRun; removals: JobRemovalReasons } {
+): {
+  jobs: PublishedJob[];
+  run: JobSourceRun;
+  removals: JobRemovalReasons;
+  requiresReview: boolean;
+} {
   const previous = sourceJobs(previousJobs, partition.sourceId);
   const gone = new Set(partition.goneJobIds);
   const safeJobs = dedupePublishedJobs(
-    partition.jobs.filter(publishableJob).filter(isRegionalJob),
+    partition.jobs.filter(publishableJob).filter(isInCoverage),
   );
   const complete = partition.status === "complete";
   const noOpenings = partition.authoritative && partition.observed === 0;
@@ -414,7 +394,7 @@ export function applyCollectedPartition(
     dropReason === null;
   const removals: JobRemovalReasons = new Map();
   noteClosed(removals, previous.filter(isGone), "detail-gone", now);
-  const outside = (job: PublishedJob) => !isRegionalJob(job);
+  const outside = (job: PublishedJob) => !isInCoverage(job);
   noteClosed(removals, previous.filter(outside), "outside-region", now);
 
   if (healthy) {
@@ -429,6 +409,7 @@ export function applyCollectedPartition(
     );
     return {
       removals,
+      requiresReview: false,
       jobs: safeJobs,
       run: {
         sourceId: partition.sourceId,
@@ -463,6 +444,7 @@ export function applyCollectedPartition(
       ? `${failure}; dropped ${listed.length} retained postings: no successful scan in ${MAX_RETAINED_SOURCE_AGE_DAYS} days`
       : failure;
   return {
+    requiresReview: dropReason !== null,
     removals,
     jobs: retained,
     run: {

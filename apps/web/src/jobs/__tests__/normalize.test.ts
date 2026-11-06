@@ -1,5 +1,6 @@
+import "@/lib/http/testRobots";
+
 import {
-  canonicalEmployer,
   canonicalTitle,
   duplicateClusteringKey,
   normalizeCompensation,
@@ -8,6 +9,7 @@ import {
   stableJobId,
   trimOrNull,
 } from "../normalize";
+import { canonicalEmployer } from "../employerIdentity";
 
 describe("job normalization", () => {
   it("trims optional strings and creates a stable source/external ID", () => {

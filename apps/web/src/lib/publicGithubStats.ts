@@ -1,4 +1,5 @@
-import type { GitHubStats, Project } from "@/types/domain";
+import type { GitHubStats } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
 
 type ProjectWithRepo = Pick<Project, "githubRepoUrl">;
 

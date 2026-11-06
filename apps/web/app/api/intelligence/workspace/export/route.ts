@@ -1,6 +1,6 @@
-import { buildJson } from "@/building/http";
 import { privateIntelligenceRequest } from "@/intelligence/http";
 import { createIntelligenceRuntime } from "@/intelligence/runtime";
+import { buildJson } from "@/lib/http/response";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

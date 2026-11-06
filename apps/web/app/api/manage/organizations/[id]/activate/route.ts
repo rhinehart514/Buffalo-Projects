@@ -1,23 +1,17 @@
 import {
-  authenticateOrganizationSubject,
   organizationVerifiedEmailResponse,
-  authoredFields,
-  authorizedOrganization,
-  invalidateOrganizationProjection,
   mapOrganizationError,
-  organizationActor,
   organizationRepository,
-  readJsonObject,
-  organizationUpdateCommandSchema,
   unavailableResponse,
   unauthorizedResponse,
 } from "../../_shared";
 
-import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
-import { parseOrganizationRecord } from "@/organizations/contracts";
-import { canPublishOrganization } from "@/organizations/policy";
-import { buildOrganizationPublicProjection } from "@/organizations/projections";
-import type { OrganizationRepositoryMutationOptions } from "@/organizations/repository";
+import { readJsonRecord as readJsonObject } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateOrganizationSubject } from "@/lib/http/networkAuth";
+import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
+import { activateOrganization } from "@/organizations/activation";
+import { organizationUpdateCommandSchema } from "@/organizations/commands";
+import { invalidateOrganizationProjection } from "@/organizations/invalidation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -53,63 +47,26 @@ export async function POST(
   const { id } = await params;
   const repository = organizationRepository();
   try {
-    const managed = await authorizedOrganization(
-      id,
-      subject,
-      "withdraw",
-      repository,
-    );
-    if (!managed || managed.role !== "owner") {
+    const result = await activateOrganization(id, subject, command, repository);
+    if (result.status === "unavailable") {
       return unavailableResponse();
     }
-    if (managed.record.lifecycle !== "inactive") {
+    if (result.status === "not-inactive") {
       return privateJson(
         { error: "Organization is not an inactive draft" },
         409,
       );
     }
-    if (managed.record.revision !== command.expectedRevision) {
+    if (result.status === "revision-conflict") {
       return privateJson(
         { error: "Organization changed; reload before retrying" },
         409,
       );
     }
-
-    const now = new Date().toISOString();
-    const updates = authoredFields(command);
-    const candidateInput = {
-      ...managed.record,
-      ...updates,
-      lifecycle: "active",
-      updatedAt: now,
-      revision: managed.record.revision + 1,
-    };
-    const candidate = parseOrganizationRecord(candidateInput);
-    const grants = await repository.listGrants(managed.record.id);
-    if (
-      !canPublishOrganization(organizationActor(subject), candidate, grants)
-    ) {
+    if (result.status === "not-publishable") {
       return privateJson({ error: "Organization is not publishable" }, 422);
     }
-    const changedFields = ["lifecycle", ...Object.keys(updates)].filter(
-      (field, index, fields) => fields.indexOf(field) === index,
-    );
-    const saveOptions = {
-      actorId: subject.uid,
-      expectedRevision: command.expectedRevision,
-      reason: command.reason,
-      changedFields,
-      requestId: command.requestId,
-    } satisfies OrganizationRepositoryMutationOptions;
-    const organization = await repository.save(candidate, saveOptions);
-    const [connectedSources, resolutions] = await Promise.all([
-      repository.listSourceConnections(organization.id),
-      repository.listIdentityResolutions(),
-    ]);
-    const projection = buildOrganizationPublicProjection(organization, {
-      connectedSources,
-      resolutions,
-    });
+    const { organization, projection } = result;
     invalidateOrganizationProjection(organization);
     return privateJson({
       ok: true,

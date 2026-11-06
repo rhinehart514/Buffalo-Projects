@@ -1,4 +1,3 @@
-import { eventVenueLabel } from "./eventStructuredData";
 import { eventPath, getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
@@ -24,11 +23,11 @@ import {
   type WeekBucket,
 } from "./topics";
 import { isIndexableVenue, listEventVenues, venuePath } from "./venuePages";
+import { eventVenueLabel } from "./venues";
 
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
-/** Resolves an event's host organization to its public page slug. */
 export type HostSlugLookup = (organizationId: string) => string | null;
 
 export interface TopicLink {
@@ -298,7 +297,6 @@ export interface TopicSummary extends TopicLink {
   readonly lastModified: string | undefined;
 }
 
-/** Every topic with its upcoming count, for the hub, footer, and sitemap. */
 export function summarizeTopics(
   events: readonly PublishedEvent[],
   today: string,

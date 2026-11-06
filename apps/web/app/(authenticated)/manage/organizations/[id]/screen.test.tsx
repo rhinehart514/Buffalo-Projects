@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { mockAuth } from "@/test/setup/firebase-mocks";
 import { useAuthStore } from "@/stores/authStore";
-import type { User } from "@/types/domain";
+import type { User } from "@/domain/authUser";
 import type {
   OrganizationPublicProjectionV1,
   OrganizationRecordV1,

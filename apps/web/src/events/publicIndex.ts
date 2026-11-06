@@ -1,4 +1,7 @@
+import { searchSeriesKey } from "./identity";
+import type { EventRecordsVersion } from "./liveRecords";
 import { currentEventRecords } from "./liveRecords";
+import { nextOccurrenceDate } from "./occurrence";
 import {
   assertValidPublishedEventsSnapshot,
   buildPublishedEventsSnapshot,
@@ -19,8 +22,10 @@ let cached: {
   snapshot: ReturnType<typeof buildPublishedEventsSnapshot>;
 } | null = null;
 
-export function getEventsSnapshot(today = todayIso()) {
-  const source = currentEventRecords();
+export function getEventsSnapshot(
+  today = todayIso(),
+  source: EventRecordsVersion = currentEventRecords(),
+) {
   if (cached?.today === today && cached.version === source.version) {
     return cached.snapshot;
   }
@@ -43,12 +48,6 @@ export function getIndexableEvents(today = todayIso()): PublishedEvent[] {
   );
 }
 
-let searchPages: {
-  today: string;
-  version: string;
-  ids: ReadonlySet<string>;
-} | null = null;
-
 /**
  * Upcoming events that get their own place in search. Programs that repeat
  * under one title from one host (a library storytime at every branch, eight
@@ -56,41 +55,27 @@ let searchPages: {
  * indexed and listed in the sitemap: hundreds of near-identical pages read as
  * thin and draw crawl away from the rest of the site.
  */
-export function isSearchIndexedEvent(
-  event: PublishedEvent,
-  today = todayIso(),
-): boolean {
-  const version = currentEventRecords().version;
-  if (searchPages?.today !== today || searchPages.version !== version) {
-    const earliest = new Map<string, { id: string; date: string }>();
-    for (const candidate of getPublicEvents(today)) {
-      const date = eventUpcomingDate(candidate, today);
-      if (!date) {
-        continue;
-      }
-      const key = `${candidate.host.trim().toLowerCase()}|${candidate.name.trim().toLowerCase()}`;
-      const current = earliest.get(key);
-      if (
-        !current ||
-        date < current.date ||
-        (date === current.date && candidate.id < current.id)
-      ) {
-        earliest.set(key, { id: candidate.id, date });
-      }
+export function searchIndexedEventIds(
+  events: readonly PublishedEvent[],
+  today: string,
+): ReadonlySet<string> {
+  const earliest = new Map<string, { id: string; date: string }>();
+  for (const candidate of events) {
+    const date = eventUpcomingDate(candidate, today);
+    if (!date) {
+      continue;
     }
-    searchPages = {
-      today,
-      version,
-      ids: new Set([...earliest.values()].map((entry) => entry.id)),
-    };
+    const key = searchSeriesKey(candidate);
+    const current = earliest.get(key);
+    if (
+      !current ||
+      date < current.date ||
+      (date === current.date && candidate.id < current.id)
+    ) {
+      earliest.set(key, { id: candidate.id, date });
+    }
   }
-  return searchPages.ids.has(event.id);
-}
-
-export function getSearchIndexedEvents(today = todayIso()): PublishedEvent[] {
-  return getPublicEvents(today).filter((event) =>
-    isSearchIndexedEvent(event, today),
-  );
+  return new Set([...earliest.values()].map((entry) => entry.id));
 }
 
 export function findPublicEvent(id: string): PublishedEvent | null {
@@ -105,18 +90,7 @@ export function eventUpcomingDate(
   event: PublishedEvent,
   today = todayIso(),
 ): string | null {
-  return (
-    event.occurrenceDates.find(
-      (date) =>
-        date >= today ||
-        (event.rangeEndDate !== null && event.rangeEndDate >= today),
-    ) ?? null
-  );
-}
-
-/** Stable series identity for source records that publish dated occurrences. */
-export function eventSeriesKey(event: PublishedEvent): string {
-  return event.seriesId;
+  return nextOccurrenceDate(event.occurrenceDates, event.rangeEndDate, today);
 }
 
 export function isIndexableEvent(

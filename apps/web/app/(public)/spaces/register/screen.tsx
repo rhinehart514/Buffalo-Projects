@@ -20,7 +20,7 @@ export function SpaceRegistration() {
     setPending(true);
     setError("");
     try {
-      const { auth } = await import("@/services/firebase");
+      const { auth } = await import("@/services/firebaseAuthClient");
       await auth?.authStateReady();
       const token = await auth?.currentUser?.getIdToken();
       if (!token) {

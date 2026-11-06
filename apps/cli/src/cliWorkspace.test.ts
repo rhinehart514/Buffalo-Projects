@@ -30,10 +30,7 @@ describe("CLI workspace state helpers", () => {
 
     expect(loginBaseUrl(emptyOptions, {})).toBe(defaultHostedBaseUrl);
     expect(
-      loginBaseUrl(
-        { ...emptyOptions, remote: "https://example.test" },
-        {},
-      ),
+      loginBaseUrl({ ...emptyOptions, remote: "https://example.test" }, {}),
     ).toBe("https://example.test");
     expect(
       resolveRemotePath(emptyOptions, {
@@ -61,5 +58,36 @@ describe("CLI workspace state helpers", () => {
         remoteHash: null,
       }),
     ).toBe("project-1");
+  });
+});
+
+describe("shared CLI session updates", () => {
+  it("preserves both writers' fields under concurrent updates", async () => {
+    const { mkdtemp, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { vi } = await import("vitest");
+    const { readCliSession, updateCliSession } =
+      await import("./cliSession.js");
+    const directory = await mkdtemp(join(tmpdir(), "buffalo-session-"));
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(directory);
+    try {
+      await Promise.all([
+        updateCliSession((current) => ({ ...current, sessionId: "session-1" })),
+        updateCliSession((current) => ({
+          ...current,
+          lastSha: "commit-1",
+          branch: "main",
+        })),
+      ]);
+      expect(await readCliSession()).toEqual({
+        sessionId: "session-1",
+        lastSha: "commit-1",
+        branch: "main",
+      });
+    } finally {
+      cwd.mockRestore();
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 });

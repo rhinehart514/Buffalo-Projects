@@ -1,4 +1,6 @@
-import type { CompensationPeriod, JobPay } from "./schema";
+import { type JobPay } from "@buffalo/schema";
+
+import type { CompensationPeriod } from "./schema";
 
 /**
  * The range a real rate falls in, per pay period. A value outside it is a

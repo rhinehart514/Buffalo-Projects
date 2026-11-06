@@ -1,33 +1,11 @@
 import { WEEKLY_COHORT_NIGHT, skippedCohortNights } from "./weeklyNight";
 
-const SITE_URL = "https://buffaloprojects.com";
-
-export function icsDateTime(date: string, time: string) {
-  return `${date.replaceAll("-", "")}T${time.replace(":", "")}00`;
-}
-
-/** The America/New_York VTIMEZONE every Buffalo Projects calendar file carries. */
-export function buffaloTimeZone(timeZone: string) {
-  return [
-    "BEGIN:VTIMEZONE",
-    `TZID:${timeZone}`,
-    "BEGIN:DAYLIGHT",
-    "TZOFFSETFROM:-0500",
-    "TZOFFSETTO:-0400",
-    "TZNAME:EDT",
-    "DTSTART:19700308T020000",
-    "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU",
-    "END:DAYLIGHT",
-    "BEGIN:STANDARD",
-    "TZOFFSETFROM:-0400",
-    "TZOFFSETTO:-0500",
-    "TZNAME:EST",
-    "DTSTART:19701101T020000",
-    "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU",
-    "END:STANDARD",
-    "END:VTIMEZONE",
-  ];
-}
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import {
+  buffaloTimeZone,
+  icsDateTime,
+  escapeCalendarText,
+} from "@/time/calendar";
 
 /** One recurring event for the weekly cohort night. */
 export function buildWeeklyNightCalendar() {
@@ -44,14 +22,14 @@ export function buildWeeklyNightCalendar() {
     "DTSTAMP:20261102T000000Z",
     `DTSTART;TZID=${timeZone}:${icsDateTime(firstNight, startTime)}`,
     `DTEND;TZID=${timeZone}:${icsDateTime(firstNight, endTime)}`,
-    "RRULE:FREQ=WEEKLY;BYDAY=TU",
-    // Holiday weeks are skipped; list three years of them as exceptions.
+    `RRULE:FREQ=WEEKLY;BYDAY=${WEEKLY_COHORT_NIGHT.recurrenceDay}`,
+    // Include three years of cancellations so subscribers see holiday and one-off gaps.
     ...skippedCohortNights("2029-12-31").map(
       (date) => `EXDATE;TZID=${timeZone}:${icsDateTime(date, startTime)}`,
     ),
     "SUMMARY:Buffalo Projects Cohorts",
-    "LOCATION:469 Franklin Street\\, Buffalo\\, NY",
-    "DESCRIPTION:Every Tuesday\\, come build. Startup people and business leaders in one room. Free.",
+    `LOCATION:${escapeCalendarText(WEEKLY_COHORT_NIGHT.address)}`,
+    `DESCRIPTION:${escapeCalendarText(WEEKLY_COHORT_NIGHT.calendarDescription)}`,
     `URL:${SITE_URL}${WEEKLY_COHORT_NIGHT.path}`,
     "END:VEVENT",
     "END:VCALENDAR",

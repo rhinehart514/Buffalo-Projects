@@ -1,8 +1,12 @@
 import type { NextResponse } from "next/server";
 
-import { verifyNetworkSubject, type NetworkSubject } from "@/lib/networkAuth";
-import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { readJsonBody } from "@/lib/http/body";
+import {
+  verifyNetworkSubject,
+  type NetworkSubject,
+} from "@/lib/http/networkAuth";
+import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import {
   findPublicOrganization,
   type FindOrganizationInput,
@@ -59,7 +63,7 @@ async function readClaimCommand(
 ): Promise<OrganizationClaimRequestInput> {
   let value: unknown;
   try {
-    value = await request.json();
+    value = await readJsonBody(request);
   } catch {
     throw new Error("Request body must be valid JSON");
   }
@@ -157,7 +161,12 @@ export function createOrganizationClaimHandler(
     let result: FindOrganizationResult;
     try {
       result = await resolved.findOrganization({ idOrSlug: identifier });
-    } catch {
+    } catch (error) {
+      console.warn(
+        "[organizations] claim record unavailable",
+        identifier,
+        error,
+      );
       return privateJson({ error: "Organization is unavailable" }, 404);
     }
     if (!result.found || !result.projection) {
@@ -251,7 +260,12 @@ export function createOrganizationClaimStatusHandler(
     let result: FindOrganizationResult;
     try {
       result = await resolved.findOrganization({ idOrSlug: identifier });
-    } catch {
+    } catch (error) {
+      console.warn(
+        "[organizations] claim record unavailable",
+        identifier,
+        error,
+      );
       return privateJson({ error: "Organization is unavailable" }, 404);
     }
     if (!result.found || !result.projection) {

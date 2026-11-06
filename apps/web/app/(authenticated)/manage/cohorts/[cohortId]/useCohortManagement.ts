@@ -14,7 +14,7 @@ import {
   authorizedRequest,
   clientRequest,
   ClientRequestError,
-} from "@/lib/clientRequest";
+} from "@/lib/http/clientRequest";
 import { cohortInvitationHref } from "@/lib/managedResourceRoutes";
 
 type CohortRole = "convener" | "facilitator" | "participant";

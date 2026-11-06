@@ -218,7 +218,14 @@ if (!middleware.includes("legacyBuildAreaRedirect(request.nextUrl)")) {
     "Middleware must redirect the old Build index URLs into /shipped sections.",
   );
 }
-if (!sitemapSource.includes('"/shipped"')) {
+const shippedPageSource = readFileSync(
+  join(appRoot, "src/shipped/publicPage.ts"),
+  "utf8",
+);
+if (
+  !shippedPageSource.includes('path: "/shipped"') ||
+  !sitemapSource.includes("shippedIndexPage()")
+) {
   failures.push("The Build area (/shipped) belongs in the sitemap.");
 }
 

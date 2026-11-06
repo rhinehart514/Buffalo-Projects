@@ -1,20 +1,13 @@
 import "server-only";
 
+import { PUBLISHED_JOB_DESCRIPTIONS } from "./descriptionStore";
 import type { PublishedJob } from "./schema";
-
-import descriptionsJson from "@/data/job-descriptions.json";
-
-// publishedDescriptions validates this file at build; only the text is read here.
-let texts: ReadonlyMap<string, string> | null = null;
 
 /** The posting's full text as the source sent it (markdown), or null. */
 export function jobDescriptionText(
   job: Pick<PublishedJob, "id">,
 ): string | null {
-  texts ??= new Map(
-    descriptionsJson.descriptions.map(({ id, text }) => [id, text]),
-  );
-  return job.id ? (texts.get(job.id) ?? null) : null;
+  return job.id ? (PUBLISHED_JOB_DESCRIPTIONS.get(job.id) ?? null) : null;
 }
 
 /**

@@ -1,0 +1,122 @@
+import { createHmac } from "node:crypto";
+
+import { z } from "zod";
+
+import { createConfiguredProcessSalt } from "@/lib/configuredProcessSalt";
+import { ipIdentifier } from "@/lib/http/rateLimit";
+
+const mcpUsageSalt = createConfiguredProcessSalt("JOB_REPORT_IP_SALT");
+
+/**
+ * One structured log line per JSON-RPC request to a public MCP endpoint, so
+ * usage can be split by caller and client instead of read off request counts.
+ * Logs the method, tool name, the client's self-reported name and version,
+ * and a keyed hash of the caller's rate-limit bucket. Tool arguments and the
+ * raw address are never logged. `pnpm mcp:usage` reads these lines back.
+ */
+export const MCP_USAGE_LOG_PREFIX = "[mcp-usage]";
+
+export interface McpUsageEvent {
+  endpoint: string;
+  method: string;
+  tool: string | null;
+  client: string | null;
+  clientVersion: string | null;
+  userAgent: string | null;
+  caller: string;
+  country: string | null;
+}
+
+type McpUsageContext = Omit<
+  McpUsageEvent,
+  "method" | "tool" | "client" | "clientVersion"
+>;
+
+const clipped = (max: number) =>
+  z
+    .string()
+    .min(1)
+    .transform((value) => value.slice(0, max));
+
+// Notifications carry no id and responses carry no method; neither is logged.
+const RequestMessageSchema = z.object({
+  id: z.union([z.string(), z.number(), z.null()]),
+  method: clipped(80),
+  params: z
+    .object({
+      name: clipped(80).optional(),
+      clientInfo: z
+        .object({
+          name: clipped(80).optional(),
+          version: clipped(40).optional(),
+        })
+        .optional(),
+    })
+    .optional(),
+});
+
+const BodySchema = z.union([z.array(z.unknown()), z.unknown()]);
+
+function clip(value: string | null, max: number): string | null {
+  return value ? value.slice(0, max) : null;
+}
+
+/** A short keyed hash: stable for one caller, never reversible to an address. */
+export function hashMcpCaller(identifier: string, salt: string): string {
+  return createHmac("sha256", salt)
+    .update(`mcp-caller:${identifier}`)
+    .digest("hex")
+    .slice(0, 12);
+}
+
+/** Requests in a raw JSON-RPC body; unparseable bodies describe nothing. */
+export function describeMcpMessages(
+  raw: string,
+  context: McpUsageContext,
+): McpUsageEvent[] {
+  let parsed;
+  try {
+    parsed = BodySchema.parse(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+  const messages = Array.isArray(parsed) ? parsed : [parsed];
+  return messages.flatMap((message) => {
+    const request = RequestMessageSchema.safeParse(message);
+    if (!request.success) {
+      return [];
+    }
+    const { method, params } = request.data;
+    return [
+      {
+        ...context,
+        method,
+        tool: method === "tools/call" ? (params?.name ?? null) : null,
+        client: params?.clientInfo?.name ?? null,
+        clientVersion: params?.clientInfo?.version ?? null,
+      },
+    ];
+  });
+}
+
+/** Never throws; usage logging must not break a request. */
+export async function logMcpUsage(
+  request: Request,
+  endpoint: string,
+): Promise<void> {
+  try {
+    const events = describeMcpMessages(await request.clone().text(), {
+      endpoint,
+      userAgent: clip(request.headers.get("user-agent"), 120),
+      caller: hashMcpCaller(ipIdentifier(request), mcpUsageSalt()),
+      country: clip(request.headers.get("x-vercel-ip-country"), 4),
+    });
+    for (const event of events) {
+      // Production usage record read back by `pnpm mcp:usage`; logger.info is dev-only.
+      // eslint-disable-next-line no-console
+      console.info(MCP_USAGE_LOG_PREFIX, JSON.stringify(event));
+    }
+  } catch {
+    // A body that cannot be read is rejected by the transport; nothing to record.
+  }
+}

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { meetsPasswordRules } from "@/auth/passwordPolicy";
 import { EmailVerificationPrompt } from "@/components/auth/EmailVerificationPrompt";
 import {
   AuthAlert,
@@ -13,10 +14,7 @@ import {
   AuthTextLink,
   FocusShell,
 } from "@/components/auth/FocusShell";
-import {
-  meetsPasswordRules,
-  PasswordStrengthIndicator,
-} from "@/components/auth/PasswordStrengthIndicator";
+import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
 import { authContext } from "@/lib/authContext";
 import { builderProfileStartPath } from "@/lib/builderProfileGuard";
 import { useAuthStore } from "@/stores/authStore";

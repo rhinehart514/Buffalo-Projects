@@ -4,7 +4,7 @@ import type { GridFinders, GridMatches } from "./profileGrid";
 
 import { getEventsSnapshot } from "@/events/publicIndex";
 import { searchEvents } from "@/events/search";
-import { searchPublishedJobs } from "@/services/jobSearchService";
+import { searchPublishedJobs } from "@/jobs/jobSearchService";
 import { todayIso } from "@/time/buffaloDate";
 
 const SHOWN = 5;

@@ -29,7 +29,7 @@ import {
   opportunitiesResponseSchema,
   type Opportunities,
 } from "@/jobs/projectMatchContract";
-import { clientRequest, ClientRequestError } from "@/lib/clientRequest";
+import { clientRequest, ClientRequestError } from "@/lib/http/clientRequest";
 import {
   BUILDER_CHANGED_EVENT,
   PROJECTS_CHANGED_EVENT,

@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 
+import { publicPage } from "./publicPage";
 import { DevelopersScreen } from "./screen";
 
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 
 export const revalidate = 300;
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 const SITE_NAME = "Buffalo Projects";
 
 const TITLE = "Buffalo Jobs and Events API and MCP";
 const DESCRIPTION =
   "Free Buffalo and Western New York jobs and events data: a JSON API, MCP servers for Claude and ChatGPT, and open CSV files. No key needed.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: `${TITLE} | ${SITE_NAME}` },
   description: DESCRIPTION,
   openGraph: {
@@ -31,10 +33,8 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
   },
-  alternates: {
-    canonical: `${SITE_URL}/developers`,
-  },
-};
+  path: publicPage.path,
+});
 
 export default function DevelopersPage() {
   return <DevelopersScreen />;

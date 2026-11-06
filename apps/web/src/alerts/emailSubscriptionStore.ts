@@ -18,7 +18,8 @@ import {
 } from "./emailSubscriptions";
 import type { Subscriber } from "./store";
 
-import type { PublicSearchIntent, PublicSearchMode } from "@/map/publicSearch";
+import type { PublicSearchMode } from "@/map/publicSearch";
+import type { PublicSearchIntent } from "@/map/searchContract";
 import { logger } from "@/utils/logger";
 
 /** Email-only alert subscriptions; every write applies a pure transition. */
@@ -78,7 +79,6 @@ export function firestoreEmailAlertsStore(db: Firestore): EmailAlertsStore {
   // Resolved per call, so building the store never touches Firebase.
   const collection = () => db.collection(EMAIL_SUBSCRIPTIONS_COLLECTION);
 
-  /** Read, transform, and write one subscription in a transaction. */
   async function update<T>(
     subscriberId: string,
     change: (current: EmailSubscription | null) => {

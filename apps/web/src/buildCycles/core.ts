@@ -1,6 +1,6 @@
 import type { BuildCycle } from "./contracts";
 
-import { addDays, calendarDay, dayNumber } from "@/building/calendar";
+import { addDays, calendarDay, dayNumber } from "@/time/buffaloDate";
 
 export function cycleProgress(cycle: BuildCycle, now: Date) {
   const today = calendarDay(now);

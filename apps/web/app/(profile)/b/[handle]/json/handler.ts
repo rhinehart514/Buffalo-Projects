@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { toPublicClientGitHubStats } from "@/composition/publicBuilderProjection";
 import {
   resolvePublicBuilderRecord,
   type PublicBuilderRecordProjection,
@@ -7,13 +9,12 @@ import {
 } from "@/composition/publicBuilderReads";
 import type {
   PublicBuilderClient,
-  PublicGitHubStats,
   PublicProjectClient,
   PublicVouchClient,
   PublicWorkEntryClient,
 } from "@/composition/publicBuilderTypes";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
 import { toIsoDate as toIso } from "@/lib/toIsoDate";
+import { withProfileToken } from "@/profile/sharing";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { getSiteUrl } from "@/utils/env";
 
@@ -50,9 +51,10 @@ function projectPageUrl(
   token?: string,
 ) {
   const routeToken = project.privacy === "link" ? token : undefined;
-  return `${siteUrl}/b/${handle}/${projectPath(project)}${
-    routeToken ? `?token=${encodeURIComponent(routeToken)}` : ""
-  }`;
+  return withProfileToken(
+    `${siteUrl}/b/${handle}/${projectPath(project)}`,
+    routeToken,
+  );
 }
 
 function actorForSource(source: PublicWorkEntryClient["source"]) {
@@ -105,41 +107,6 @@ function publicSocialLinks(links: PublicBuilderClient["socialLinks"]) {
       : undefined),
     ...(links.github !== undefined ? { github: links.github } : undefined),
     ...(links.website !== undefined ? { website: links.website } : undefined),
-  };
-}
-
-function publicGithubStats(stats: PublicGitHubStats | null) {
-  if (!stats) {
-    return null;
-  }
-  return {
-    commitActivity: [...stats.commitActivity],
-    languages: { ...stats.languages },
-    totalStars: stats.totalStars,
-    totalForks: stats.totalForks,
-    repoCount: stats.repoCount,
-    topRepos: stats.topRepos.map((repo) => ({
-      name: repo.name,
-      url: repo.url,
-      stars: repo.stars,
-      forks: repo.forks,
-      language: repo.language,
-      description: repo.description,
-      updatedAt: repo.updatedAt,
-    })),
-    recentCommits: stats.recentCommits.map((commit) => ({
-      message: commit.message,
-      date: commit.date,
-      repo: commit.repo,
-      sha: commit.sha,
-    })),
-    releases: stats.releases.map((release) => ({
-      tag: release.tag,
-      name: release.name,
-      date: release.date,
-      repo: release.repo,
-    })),
-    syncedAt: stats.syncedAt,
   };
 }
 
@@ -573,7 +540,6 @@ export function createBuilderJsonHandler(
         developerDocs: `${siteUrl}/developers`,
       },
 
-      // ── Identity ──────────────────────────────────────────────────
       handle: builder.handle,
       track: builder.track,
       tags: builder.tags,
@@ -583,11 +549,10 @@ export function createBuilderJsonHandler(
       lastActiveAt: toIso(builder.lastActiveAt),
       createdAt: agentIdentity.createdAt,
 
-      // ── Verification signals ──────────────────────────────────────
       github: visibleGithubStats
         ? {
             username: builder.githubUsername,
-            ...publicGithubStats(visibleGithubStats),
+            ...toPublicClientGitHubStats(visibleGithubStats),
           }
         : null,
 
@@ -605,21 +570,18 @@ export function createBuilderJsonHandler(
 
       vouchCount: completedVisibleVouches.length,
 
-      // ── Organization credits ──────────────────────────────────────
       organizationCredits: organizationCreditPackets(
         organizationCredits,
         siteUrl,
         projection.profileToken,
       ),
 
-      // ── LinkedIn ──────────────────────────────────────────────────
       linkedin: builder.linkedinProfile
         ? {
             profileUrl: builder.linkedinProfile.profileUrl,
           }
         : null,
 
-      // ── Projects ──────────────────────────────────────────────────
       projects: projectPackets.map((p) => ({
         id: p.id,
         slug: p.slug,
@@ -645,7 +607,6 @@ export function createBuilderJsonHandler(
         lastActiveAt: p.lastActiveAt,
       })),
 
-      // ── Work log (recent public entries) ──────────────────────────
       workLog: visibleWorkEntries.map((w) => ({
         title: w.title,
         annotation: w.annotation ?? null,

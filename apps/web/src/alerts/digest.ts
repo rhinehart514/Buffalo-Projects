@@ -4,20 +4,15 @@ import type { Subscriber } from "./store";
 import type { SavedEventAlert } from "@/changes/alerts";
 import type { FirstSeenEntries, FirstSeenLedger } from "@/changes/firstSeen";
 import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
-import { renderBuffaloNowMap } from "@/map/data";
-import {
-  rankPublicMapItems,
-  type PublicSearchIntent,
-} from "@/map/publicSearch";
 import {
   interpretPublicSearchQuery,
   RERANK,
   rerankPublicSearchHits,
 } from "@/map/publicSearchJev";
+import type { PublicSearchIntent } from "@/map/searchContract";
+import { matchPublicSearch, publicSearchInventory } from "@/map/searchMatching";
 import {
-  checkHits,
   hitKey,
-  searchCatalog,
   type PublicSearchHit,
   type SearchCatalog,
 } from "@/map/searchResults";
@@ -26,13 +21,10 @@ import type { BuffaloNowProjection } from "@/queries/buffaloNow";
 import type { JevRunner } from "@/services/jev";
 import { logger } from "@/utils/logger";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SAVED-SEARCH DIGEST
 // New records come from the first-seen ledger (the typed diff folded over
 // time). Each saved search's stored intent filters them with the same ranker
 // Map search uses; Jev then judges every surviving candidate, and only
 // confident fits reach an inbox.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const DAY_MS = 86_400_000;
 
@@ -153,7 +145,7 @@ export function newMapItems(
 ): PublicMapItem[] {
   const jobs = presentSince(ledger.jobs, since);
   const events = presentSince(ledger.events, since);
-  return renderBuffaloNowMap({
+  return publicSearchInventory({
     ...projection,
     data: {
       ...projection.data,
@@ -216,22 +208,12 @@ export async function matchSavedSearch(
   search: SavedSearch,
   judge: RelevanceJudge | null,
 ): Promise<SearchDigest> {
-  const catalog = searchCatalog(items);
-  const precise = checkHits(
-    catalog,
-    rankPublicMapItems(items, search.intent, search.layers),
+  const { catalog, precise, widened } = matchPublicSearch(
+    items,
     search.intent,
+    search.layers,
+    judge !== null,
   );
-  const widened = judge
-    ? checkHits(
-        catalog,
-        rankPublicMapItems(items, search.intent, search.layers, "broad").slice(
-          0,
-          RERANK.pool * RERANK.perOrganization,
-        ),
-        search.intent,
-      )
-    : [];
   const candidates = new Set([...precise, ...widened].map(hitKey));
   let kept: readonly PublicSearchHit[] = precise;
   let judged = false;

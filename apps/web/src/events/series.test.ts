@@ -1,9 +1,9 @@
+import { eventIdDate } from "./identity";
 import { describe, expect, it } from "vitest";
 
 import { getPublicEvents } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
-  eventIdDate,
   listEventSeries,
   listSeriesSummaries,
   pastOccurrences,

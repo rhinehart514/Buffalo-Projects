@@ -1,3 +1,11 @@
+import {
+  SURFACE_FAMILY_VALUES,
+  SURFACE_STATE_VALUES,
+  CONTRACT_ID as CONTRACT_ID_PATTERN,
+  SEMVER as SEMVER_PATTERN,
+  CONTRACT_REFERENCE as REFERENCE_PATTERN,
+  visitSerializable,
+} from "@buffalo/module-contracts";
 import type {
   AuthorityKind,
   ContractId,
@@ -121,18 +129,8 @@ export interface SurfaceProjectionInput {
   data?: ProjectionData;
 }
 
-export const SURFACE_FAMILIES: readonly SurfaceFamily[] = [
-  "start",
-  "explore",
-  "object",
-  "work",
-] as const;
-
-export const SURFACE_STATES: readonly SurfaceState[] = [
-  "first_use",
-  "return",
-  "supervisory",
-] as const;
+export const SURFACE_FAMILIES: readonly SurfaceFamily[] = SURFACE_FAMILY_VALUES;
+export const SURFACE_STATES: readonly SurfaceState[] = SURFACE_STATE_VALUES;
 
 const SURFACE_RANK: Readonly<Record<SurfaceFamily, number>> = {
   start: 0,
@@ -141,9 +139,6 @@ const SURFACE_RANK: Readonly<Record<SurfaceFamily, number>> = {
   work: 3,
 };
 
-const CONTRACT_ID_PATTERN = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/u;
-const SEMVER_PATTERN = /^\d+\.\d+\.\d+$/u;
-const REFERENCE_PATTERN = /^[a-zA-Z0-9_./-]+#[a-zA-Z_$][a-zA-Z0-9_$]*$/u;
 const AUTHORITY_KINDS = new Set<string>([
   "person",
   "organization",
@@ -240,14 +235,6 @@ function nonEmptyString(value: unknown): value is string {
   return isString(value) && value.trim().length > 0;
 }
 
-function isBoolean(value: unknown): value is boolean {
-  return typeof value === "boolean";
-}
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
-}
-
 function isSerializableRecord(
   value: SerializableValue,
 ): value is { readonly [key: string]: SerializableValue } {
@@ -258,49 +245,16 @@ function uniqueStrings(values: readonly string[]): boolean {
   return new Set(values).size === values.length;
 }
 
-function checkSerializable<T>(
-  value: T,
-  path: string,
-  issues: string[],
-  active: WeakSet<object> = new WeakSet(),
-): void {
-  if (
-    value === null ||
-    isString(value) ||
-    isBoolean(value) ||
-    isFiniteNumber(value)
-  ) {
-    return;
-  }
-
-  if (!isRecord(value)) {
-    const typeName = Object.prototype.toString
-      .call(value)
-      .slice(8, -1)
-      .toLowerCase();
-    issues.push(`${path} contains a non-serializable ${typeName}`);
-    return;
-  }
-
-  if (active.has(value)) {
-    issues.push(`${path} contains a cyclic value`);
-    return;
-  }
-  active.add(value);
-
-  if (Array.isArray(value)) {
-    value.forEach((item, index) =>
-      checkSerializable(item, `${path}[${index}]`, issues, active),
+function checkSerializable<T>(value: T, path: string, issues: string[]): void {
+  visitSerializable(value, path, (at, kind, type) => {
+    issues.push(
+      kind === "cycle"
+        ? `${at} contains a cyclic value`
+        : kind === "object"
+          ? `${at} must contain only plain serializable objects`
+          : `${at} contains a non-serializable ${type}`,
     );
-  } else if (!isPlainRecord(value)) {
-    issues.push(`${path} must contain only plain serializable objects`);
-  } else {
-    for (const [key, item] of Object.entries(value)) {
-      checkSerializable(item, `${path}.${key}`, issues, active);
-    }
-  }
-
-  active.delete(value);
+  });
 }
 
 function cloneSerializable(value: ProjectionData): ProjectionData;

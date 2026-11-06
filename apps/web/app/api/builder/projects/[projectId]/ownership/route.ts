@@ -1,15 +1,12 @@
 import { projectSchema } from "@buffalo/schema";
 import { z } from "zod";
 
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { privateNoStoreJson as noStoreJson } from "@/lib/noStoreJson";
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
+import { readJsonBody } from "@/lib/http/body";
+import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
 import { ProjectLifecycleConflictError } from "@/projects/errors";
-import {
-  resolveEditableProject,
-  getProject,
-  setOwnerProjectSettings,
-} from "@/services/projectService";
+import { resolveEditableProject, getProject } from "@/projects/repository";
+import { setOwnerProjectSettings } from "@/projects/service";
 import { logger } from "@/utils/logger";
 
 interface RouteContext {
@@ -21,7 +18,6 @@ const ownershipSettingsSchema = z.object({
   hidden: z.boolean().optional(),
 });
 
-
 /**
  * Update the CALLER's own co-ownership settings on a shared project:
  *   - `contribution`: their credit blurb ("Frontend + design").
@@ -32,9 +28,9 @@ const ownershipSettingsSchema = z.object({
  * can never change another owner's contribution or visibility here.
  */
 export async function PATCH(request: Request, context: RouteContext) {
-  const decoded =
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request));
+  const decoded = await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
   if (!decoded) {
     return noStoreJson({ error: "Unauthorized" }, 401);
   }
@@ -48,7 +44,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     let parsedBody: unknown;
     try {
-      parsedBody = await request.json();
+      parsedBody = await readJsonBody(request);
     } catch {
       return noStoreJson({ error: "Invalid JSON body" }, 400);
     }

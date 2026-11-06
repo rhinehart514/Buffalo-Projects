@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
 
-vi.mock("@/middleware/rateLimit", () => ({
+vi.mock("@/lib/http/requestRateLimit", () => ({
   enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilderByHandle: vi.fn(),
 }));
 
@@ -30,14 +30,14 @@ vi.mock("@/projects/repository", () => ({
 }));
 
 // oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical Vouch boundary.
-vi.mock("@/services/vouchService", () => ({
+vi.mock("@/vouches/vouchService", () => ({
   getVouchesForBuilder: vi.fn(),
 }));
 
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { getBuilderProjects } from "@/projects/repository";
-import { getBuilderByHandle } from "@/services/domainService";
-import { getVouchesForBuilder } from "@/services/vouchService";
+import { getBuilderByHandle } from "@/builders/service";
+import { getVouchesForBuilder } from "@/vouches/vouchService";
 import { GET } from "../route";
 
 const params = { params: Promise.resolve({ handle: "jordan" }) };

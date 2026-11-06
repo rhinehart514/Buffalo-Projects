@@ -1,13 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { verifyBuilderSubject, getCalendarCredentials, clearCalendarCredentials } =
-  vi.hoisted(() => ({
-    verifyBuilderSubject: vi.fn(),
-    getCalendarCredentials: vi.fn(),
-    clearCalendarCredentials: vi.fn(),
-  }));
+const {
+  verifyBuilderSubject,
+  getCalendarCredentials,
+  clearCalendarCredentials,
+} = vi.hoisted(() => ({
+  verifyBuilderSubject: vi.fn(),
+  getCalendarCredentials: vi.fn(),
+  clearCalendarCredentials: vi.fn(),
+}));
 
-vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/services/calendarService", () => ({
   getCalendarCredentials,
   clearCalendarCredentials,

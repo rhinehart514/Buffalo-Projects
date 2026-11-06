@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import styles from "./NewThisWeekView.module.css";
 
-import { NEW_THIS_WEEK_LIMITS, type NewThisWeek } from "@/changes/newThisWeek";
+import { NEW_THIS_WEEK_LIMITS, type NewThisWeek } from "@/queries/newThisWeek";
 
 function formatDay(value: string): string {
   return new Intl.DateTimeFormat("en-US", {

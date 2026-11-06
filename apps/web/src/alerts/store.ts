@@ -10,7 +10,9 @@ import {
   type SavedSearch,
 } from "./contracts";
 
-import type { PublicSearchIntent, PublicSearchMode } from "@/map/publicSearch";
+import type { PublicSearchMode } from "@/map/publicSearch";
+import type { PublicSearchIntent } from "@/map/searchContract";
+import { savedOpportunityOwners } from "@/next-steps/savedOwners";
 import { logger } from "@/utils/logger";
 
 /** Everything the digest needs to know about one person, minus their address. */
@@ -49,7 +51,6 @@ export interface AlertsStore {
   recipients(uids: readonly string[]): Promise<Map<string, string>>;
 }
 
-const IN_QUERY_LIMIT = 30;
 const GET_USERS_LIMIT = 100;
 
 function chunks<T>(values: readonly T[], size: number): T[][] {
@@ -157,17 +158,11 @@ export function firestoreAlertsStore(db: Firestore, auth: Auth): AlertsStore {
           entry(uid).searches.push(search);
         }
       }
-      for (const ids of chunks([...new Set(savedEventIds)], IN_QUERY_LIMIT)) {
-        const owners = await db
-          .collectionGroup("savedOpportunities")
-          .where("id", "in", ids)
-          .get();
-        for (const doc of owners.docs) {
-          const uid = doc.ref.parent.parent?.id;
-          if (uid) {
-            entry(uid).saved.push(doc.id);
-          }
-        }
+      for (const { uid, id } of await savedOpportunityOwners(
+        db,
+        savedEventIds,
+      )) {
+        entry(uid).saved.push(id);
       }
       const uids = [...byUid.keys()];
       const refs = uids.map(preferences);

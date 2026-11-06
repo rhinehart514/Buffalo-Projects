@@ -1,27 +1,34 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { EVENT_SOURCE_RECORDS } from "@/data/buffalo-events";
+import { canUseAdminEventId } from "@/events/adminPublication";
+import { readEventContext } from "@/events/readContext";
 import { AdminEventRecordSchema, recordFormErrors } from "@/events/recordForm";
 import {
   createEventSourceStore,
   type EventSourceStore,
 } from "@/events/sourceStore";
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { readJsonBody } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
 
 export interface AdminEventDependencies {
   readonly authenticate: (request: Request) => Promise<{ uid: string } | null>;
   readonly store: EventSourceStore;
   /** Ids already published by the CSV or a feed, which an admin event may not take. */
-  readonly publishedIds: () => ReadonlySet<string>;
+  readonly publishedIds: () =>
+    | ReadonlySet<string>
+    | Promise<ReadonlySet<string>>;
   readonly now: () => Date;
 }
 
 function json<T>(body: T, status = 200): NextResponse<T> {
-  return NextResponse.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "private, no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.privateNoStore },
   });
 }
 
@@ -32,14 +39,18 @@ function productionDependencies(): AdminEventDependencies {
       return admin ? { uid: admin.uid } : null;
     },
     store: createEventSourceStore(adminDb),
-    publishedIds: () =>
-      new Set(EVENT_SOURCE_RECORDS.map((record) => record.id)),
+    publishedIds: async () =>
+      new Set((await readEventContext()).records.map((record) => record.id)),
     now: () => new Date(),
   };
 }
 
-const unauthorized = (request: Request) => json({  error: "Unauthorized" }, request.headers.has("Authorization") ? 403 : 401);
-const failed = () => json({  error: "Event operation failed" }, 500);
+const unauthorized = (request: Request) =>
+  json(
+    { error: "Unauthorized" },
+    adminRejectionStatus(request, "credential-present"),
+  );
+const failed = () => json({ error: "Event operation failed" }, 500);
 
 /**
  * One-off events written through the admin form. They are validated with the
@@ -70,15 +81,14 @@ export function createAdminEventHandlers(
       }
       let body: unknown;
       try {
-        body = await request.json();
+        body = await readJsonBody(request);
       } catch {
-        return json({  error: "Request body must be JSON" }, 400);
+        return json({ error: "Request body must be JSON" }, 400);
       }
       const parsed = AdminEventRecordSchema.safeParse(body);
       if (!parsed.success) {
         return json(
           {
-
             error: "Event is invalid",
             fieldErrors: recordFormErrors(parsed.error),
           },
@@ -87,14 +97,15 @@ export function createAdminEventHandlers(
       }
       try {
         const existing = await dependencies.store.listEventRecords();
-        const ownIds = new Set(existing.map((record) => record.id));
         if (
-          !ownIds.has(parsed.data.id) &&
-          dependencies.publishedIds().has(parsed.data.id)
+          !canUseAdminEventId(
+            parsed.data.id,
+            existing,
+            await dependencies.publishedIds(),
+          )
         ) {
           return json(
             {
-
               error: "Event is invalid",
               fieldErrors: {
                 id: "Another published event already uses this id",
@@ -122,7 +133,7 @@ export function createAdminEventHandlers(
         .regex(/^[a-z0-9][a-z0-9-]*$/)
         .safeParse(decodeURIComponent(eventId));
       if (!id.success) {
-        return json({  error: "Event id is invalid" }, 400);
+        return json({ error: "Event id is invalid" }, 400);
       }
       try {
         await dependencies.store.deleteEventRecord(id.data);

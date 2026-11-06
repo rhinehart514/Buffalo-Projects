@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { create } from "zustand";
 
 import { cohortRoomSchema, type CohortRoom } from "@/incubator/cohortRoom";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 
 const OUTSIDE: CohortRoom = { joined: false, members: 0 };

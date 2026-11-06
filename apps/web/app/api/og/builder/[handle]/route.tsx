@@ -1,11 +1,12 @@
 import { ImageResponse } from "next/og";
 
+import { getBuilderByHandle } from "@/builders/service";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
+import { CACHE_CONTROL } from "@/lib/http/cache";
 import { OG_THEME } from "@/lib/ogTheme";
 import { getBuilderProjects } from "@/projects/repository";
-import { getBuilderByHandle } from "@/services/domainService";
-import { getVouchesForBuilder } from "@/services/vouchService";
 import { getSiteUrl } from "@/utils/env";
+import { getVouchesForBuilder } from "@/vouches/vouchService";
 
 const baseUrl = getSiteUrl();
 const PUBLIC_CACHE_CONTROL =
@@ -13,7 +14,7 @@ const PUBLIC_CACHE_CONTROL =
 // A token-bearing card describes a link-only profile: never share-cache it or
 // let a crawler index it.
 const PRIVATE_HEADERS = {
-  "Cache-Control": "private, no-store",
+  "Cache-Control": CACHE_CONTROL.privateNoStore,
   "X-Robots-Tag": "noindex, nofollow",
 };
 
@@ -135,7 +136,6 @@ export async function GET(
           fontFamily: "General Sans, system-ui, sans-serif",
         }}
       >
-        {/* Header */}
         <div
           style={{
             display: "flex",
@@ -176,7 +176,6 @@ export async function GET(
 
         {/* Main content */}
         <div style={{ display: "flex", gap: "40px", alignItems: "center" }}>
-          {/* Avatar */}
           {builder.avatarUrl ? (
             <img
               alt={`${builder.name} avatar`}

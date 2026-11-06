@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import styles from "./About.module.css";
+import { publicPage } from "./publicPage";
 
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   SITE_DISAMBIGUATION,
@@ -13,15 +15,15 @@ import {
   SITE_SUMMARY,
 } from "@/lib/siteIdentity";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 const ABOUT_DESCRIPTION = SITE_SUMMARY;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: {
     absolute: "About Buffalo Projects | Free Buffalo Jobs & Events Map",
   },
   description: ABOUT_DESCRIPTION,
-  alternates: { canonical: `${SITE_URL}/about` },
+  path: publicPage.path,
   openGraph: {
     images: [SITE_SHARE_IMAGE],
     title: "About Buffalo Projects",
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
     siteName: "Buffalo Projects",
     type: "website",
   },
-};
+});
 
 export default function AboutPage() {
   const schema = {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import type { UpcomingTechEvents as Upcoming } from "./guideDates";
+import type { UpcomingTechEvents as Upcoming } from "@/components/public/guides/guideDates";
 
 /** The next few tech and AI events, read from the live calendar. */
 export function UpcomingTechEvents({

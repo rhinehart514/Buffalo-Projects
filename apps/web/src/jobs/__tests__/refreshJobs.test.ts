@@ -1,0 +1,131 @@
+import { CollectorError } from "@/lib/http/collectionTransport";
+import { JobsRefreshReportSchema } from "../refreshReport";
+import "@/lib/http/testRobots";
+
+import { describe, expect, it, vi } from "vitest";
+
+import { JOB_COLLECTOR_CONFIGS } from "../collectorConfigs";
+import { refreshJobs, type JobsRefreshInput } from "../refreshJobs";
+import { JOBS_SNAPSHOT_SCHEMA_VERSION } from "../schema";
+
+const collect = vi.fn<NonNullable<JobsRefreshInput["collectSource"]>>();
+
+const source = JOB_COLLECTOR_CONFIGS[0]!;
+const NOW = new Date("2026-11-05T12:00:00.000Z");
+
+function input(): JobsRefreshInput {
+  return {
+    collectSource: collect,
+    now: NOW,
+    options: {
+      sourceId: source.sourceId,
+      baselineDir: null,
+      dryRun: true,
+      validateOnly: false,
+      acceptGrowth: false,
+      acceptDrop: false,
+    },
+    existing: null,
+    ledger: null,
+    previousDescriptions: [],
+    run: null,
+    extractionCache: {
+      read: vi.fn().mockResolvedValue(undefined),
+      write: vi.fn(),
+    },
+  };
+}
+
+function collected(waits: number) {
+  return {
+    status: "complete",
+    failures: [],
+    detailFailures: [],
+    goneDetails: [],
+    evidence: { rateLimitWaits: waits, rateLimitWaitMs: waits * 1000 },
+    jobs: [
+      {
+        externalId: "REQ/123",
+        title: "Technician",
+        employer: "Advance Auto Parts",
+        applicationUrl: "https://example.com/REQ/123?source=board",
+        location: "Buffalo, NY",
+        description: "Maintain equipment.",
+        freshness: "current",
+      },
+    ],
+  };
+}
+
+describe("jobs refresh use case", () => {
+  it("returns a matching snapshot and sidecar without writing artifacts or leaking rate-limit state across runs", async () => {
+    collect
+      .mockResolvedValueOnce(collected(2))
+      .mockResolvedValueOnce(collected(0));
+    const first = await refreshJobs(input());
+    const second = await refreshJobs(input());
+    const id = `${source.sourceId}:req-123`;
+    expect(first.report.validationErrors).toEqual([]);
+    expect(first.report.published).toBe(false);
+    expect(first.snapshot).toMatchObject({
+      schemaVersion: JOBS_SNAPSHOT_SCHEMA_VERSION,
+      generatedAt: NOW.toISOString(),
+      jobs: [
+        {
+          id,
+          applicationUrl: "https://example.com/REQ/123?source=board",
+          description: null,
+        },
+      ],
+    });
+    expect(first.descriptions).toMatchObject({
+      generatedAt: NOW.toISOString(),
+      descriptions: [{ id, text: "Maintain equipment." }],
+    });
+    expect(first.snapshot?.coverage.activePostingCount).toBe(1);
+    expect(first.snapshot?.sourceRuns[0]?.published).toBe(1);
+    expect(first.report.rateLimitWaits).toEqual({
+      [source.sourceId]: { waits: 2, waitMs: 2000 },
+    });
+    expect(second.report.rateLimitWaits).toEqual({});
+    expect(second.snapshot).toEqual(first.snapshot);
+    expect(second.descriptions).toEqual(first.descriptions);
+  });
+
+  it("validates an existing generation without collecting sources or reading descriptions", async () => {
+    collect.mockResolvedValueOnce(collected(0));
+    const generated = await refreshJobs(input());
+    collect.mockClear();
+    const args = input();
+    args.options.validateOnly = true;
+    args.existing = generated.snapshot;
+    const checked = await refreshJobs(args);
+    expect(checked.report.mode).toBe("validate");
+    expect(checked.report.validationErrors).toEqual([]);
+    expect(checked.snapshot).toBeNull();
+    expect(collect).not.toHaveBeenCalled();
+  });
+  it("retains structured acquisition failures in diagnostics without changing snapshot source runs", async () => {
+    collect.mockRejectedValueOnce(
+      new CollectorError(
+        "Collector request timed out after 45000ms",
+        "timeout",
+      ),
+    );
+    const result = await refreshJobs(input());
+    expect(result.report.sourceFailures?.[source.sourceId]).toEqual([
+      {
+        kind: "listing",
+        code: "timeout",
+        message: "Collector request timed out after 45000ms",
+        httpStatus: null,
+        url: null,
+        externalId: null,
+      },
+    ]);
+    expect(JobsRefreshReportSchema.parse(result.report).sourceFailures).toEqual(
+      result.report.sourceFailures,
+    );
+    expect(result.snapshot?.sourceRuns[0]).not.toHaveProperty("failures");
+  });
+});

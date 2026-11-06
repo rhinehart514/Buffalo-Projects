@@ -13,11 +13,11 @@ const {
   sendMail: vi.fn(),
 }));
 
-vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
-vi.mock("@/middleware/rateLimit", () => ({ enforceApiRateLimit }));
+vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/lib/http/requestRateLimit", () => ({ enforceApiRateLimit }));
 vi.mock("@/services/emailTransport", () => ({
-  SMTP_FROM: "Buffalo <hello@example.com>",
-  transporter: { sendMail },
+  smtpFromAddress: () => "Buffalo <hello@example.com>",
+  createSmtpTransport: () => ({ sendMail }),
 }));
 vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: { generateVerifyAndChangeEmailLink },

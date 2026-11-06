@@ -1,7 +1,9 @@
 import { z } from "zod";
 
+import { readTextWithinLimit } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
 import { importedProjectSchema } from "@/projectImport/github";
-import { buildJson, projectImportRequest } from "@/projectImport/http";
+import { projectImportRequest } from "@/projectImport/http";
 import { saveImport } from "@/projectImport/store";
 
 export const dynamic = "force-dynamic";
@@ -25,8 +27,8 @@ export function POST(request: Request) {
     if (length > MAX_BYTES) {
       return buildJson({ error: "Snapshot is too large" }, 413);
     }
-    const text = await request.text();
-    if (text.length > MAX_BYTES) {
+    const text = await readTextWithinLimit(request, MAX_BYTES);
+    if (text === null) {
       return buildJson({ error: "Snapshot is too large" }, 413);
     }
     const parsed = bodySchema.safeParse(JSON.parse(text));

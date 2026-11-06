@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { claudeRoutineRunner, cursorCloudRunner, fakeRunner } from "./runners";
 import { createDelegationService, type ReviewDraftWriter } from "./service";
 
-import { BuildForbidden, BuildInvalid } from "@/building/store";
+import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
 import { changeProjectModel, readProjectModel } from "@/projectModel/service";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 
@@ -336,5 +336,56 @@ describe("runners", () => {
       artifactUrl: "https://github.com/a/b/pull/7",
       summary: null,
     });
+  });
+});
+
+describe("transactional agent results", () => {
+  it("does not create a review draft when the expected task revision is stale", async () => {
+    const env = setup();
+    await seedModel(env.fixture.db);
+    const connection = await env.service.connectAgent("jacob", {
+      label: "Owner agent",
+      repos: ["rhinehart514/Buffalo-Projects"],
+      credential: { runner: "fake" },
+    });
+    const task = await env.service.requestAgentTask("jacob", {
+      project,
+      moveId: "m-email",
+      connectionOwnerId: "jacob",
+      connectionId: connection.id,
+      repo: "rhinehart514/Buffalo-Projects",
+    });
+    await expect(
+      env.service.decideAgentTask("jacob", {
+        project,
+        taskId: task.id,
+        expectedRevision: task.revision - 1,
+        decision: "returned",
+        artifactUrl: "https://github.com/rhinehart514/Buffalo-Projects/pull/1",
+      }),
+    ).rejects.toThrow("This task changed");
+    expect(env.written).toEqual([]);
+  });
+
+  it("rejects a stored model that belongs to a different Project", async () => {
+    const env = setup();
+    await seedModel(env.fixture.db);
+    const key = "builders/jacob/projects/bp/projectModel/current";
+    const model = env.fixture.values.get(key)!;
+    env.fixture.seed(key, { ...model, projectId: "another-project" });
+    const connection = await env.service.connectAgent("jacob", {
+      label: "Owner agent",
+      repos: ["rhinehart514/Buffalo-Projects"],
+      credential: { runner: "fake" },
+    });
+    await expect(
+      env.service.requestAgentTask("jacob", {
+        project,
+        moveId: "m-email",
+        connectionOwnerId: "jacob",
+        connectionId: connection.id,
+        repo: "rhinehart514/Buffalo-Projects",
+      }),
+    ).rejects.toThrow("Stored Project model is unreadable");
   });
 });

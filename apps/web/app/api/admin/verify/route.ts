@@ -1,8 +1,7 @@
-import { NextResponse } from "next/server";
-
-import { verifyAdmin } from "@/lib/adminAuth";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { jsonResponse } from "@/lib/http/response";
 
 export async function GET(request: Request) {
   const admin = await verifyAdmin(request);
-  return NextResponse.json({ isAdmin: !!admin });
+  return jsonResponse({ isAdmin: !!admin });
 }

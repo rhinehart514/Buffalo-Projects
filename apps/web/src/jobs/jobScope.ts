@@ -1,10 +1,14 @@
-import { JOB_COLLECTOR_CONFIGS } from "./collectorConfigs";
+import { isUsCountry } from "./geography";
 import {
   hasRegionalEvidence,
   isWnyLocationText,
   usStateCode,
   type ListingPlace,
 } from "./geography";
+import {
+  isRegisteredWnyCompany,
+  WNY_PORTFOLIO_BOARD_PREFIX,
+} from "./sourceRegistry";
 
 /**
  * Which postings Buffalo Projects lists, and which of them count as Western
@@ -32,7 +36,6 @@ export interface ScopedListing {
  * The 43North board lists openings at 43North portfolio companies only, and
  * 43North requires the companies it invests in to operate in Buffalo.
  */
-export const WNY_PORTFOLIO_BOARD_PREFIX = "43north-jobs-";
 
 /**
  * The employer registry: every source in `collectorConfigs.ts` is an
@@ -40,19 +43,11 @@ export const WNY_PORTFOLIO_BOARD_PREFIX = "43north-jobs-";
  * Together with the 43North board this is the coverage universe; additions
  * and removals are logged in `coverageLog.ts`.
  */
-const REGISTRY_SOURCE_IDS: ReadonlySet<string> = new Set(
-  JOB_COLLECTOR_CONFIGS.map(
-    (config) =>
-      ("sourceId" in config ? config.sourceId : undefined) ??
-      config.canonicalSourceId,
-  ),
-);
-
 /** True when a source's employers are WNY companies (see the two lists above). */
 export function isWnyCompanySource(sourceId: string): boolean {
   return (
     sourceId.startsWith(WNY_PORTFOLIO_BOARD_PREFIX) ||
-    REGISTRY_SOURCE_IDS.has(sourceId)
+    isRegisteredWnyCompany(sourceId)
   );
 }
 
@@ -67,7 +62,6 @@ function locationText({
     .join("; ");
 }
 
-const US_COUNTRY = /^(?:us|usa|united states(?: of america)?)$/iu;
 const NAMES_UNITED_STATES = /\bunited states\b/iu;
 /** Upper case only, so "us" in running text does not count. */
 const NAMES_US = /\bU\.?S\.?A?\b/u;
@@ -92,7 +86,7 @@ function isRemote(listing: ScopedListing): boolean {
 export function isUsEligible(location: ScopedListing["location"]): boolean {
   const country = location.country?.trim();
   if (country) {
-    return US_COUNTRY.test(country);
+    return isUsCountry(country);
   }
   const text = locationText(location);
   if (NAMES_UNITED_STATES.test(text) || NAMES_US.test(text)) {

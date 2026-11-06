@@ -1,23 +1,25 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import type { BuffaloNowProjection } from "@/queries/buffaloNow";
-import { compileProjectBrief } from "@/queries/projectBrief";
-import {
-  compileProjectField,
-  type CompiledProjectField,
-} from "@/queries/projectField";
+import { compileProjectBrief } from "@/intelligence/projectField/brief";
 import {
   compileProjectFieldCandidates,
   selectProjectFieldCandidates,
   type ProjectFieldCapabilityCatalog,
-} from "@/queries/projectFieldCandidates";
+} from "@/intelligence/projectField/candidates";
+import {
+  compileProjectField,
+  MAX_PROJECT_FIELD_CANDIDATES,
+  type CompiledProjectField,
+} from "@/intelligence/projectField/compiler";
+import { interpretAndCompileProjectField } from "@/intelligence/projectField/interpreter";
+import { readTextWithinLimit } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
+import type { BuffaloNowProjection } from "@/queries/buffaloNow";
 import type { JevRunner } from "@/services/jev";
-import { interpretAndCompileProjectField } from "@/services/projectFieldInterpreter";
 
 const MAX_BODY_BYTES = 4_096;
 const MAX_INTENT_LENGTH = 2_000;
-const MAX_CANDIDATES = 24;
 
 const projectFieldRequestSchema = z
   .object({
@@ -62,7 +64,7 @@ function withDeadline(run: JevRunner, signal: AbortSignal): JevRunner {
 }
 
 const PRIVATE_RESPONSE_HEADERS = {
-  "Cache-Control": "private, no-store",
+  "Cache-Control": CACHE_CONTROL.privateNoStore,
   Pragma: "no-cache",
   "X-Content-Type-Options": "nosniff",
 } as const;
@@ -79,7 +81,7 @@ function errorResponse(
   code: string,
   message: string,
 ): Response {
-  return NextResponse.json(
+  return jsonResponse(
     { error: { code, message } },
     { status, headers: PRIVATE_RESPONSE_HEADERS },
   );
@@ -98,40 +100,6 @@ function emptyProjectField(
     changes: [],
     interpretation: { matches: [], meaningfulChanges: [], moves: [] },
   });
-}
-
-async function readBoundedBody(request: Request): Promise<string | null> {
-  if (!request.body) {
-    return "";
-  }
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let receivedBytes = 0;
-
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) {
-      break;
-    }
-    receivedBytes += value.byteLength;
-    if (receivedBytes > MAX_BODY_BYTES) {
-      try {
-        await reader.cancel();
-      } catch {
-        // The request has already been rejected; cancellation is best effort.
-      }
-      return null;
-    }
-    chunks.push(value);
-  }
-
-  const body = new Uint8Array(receivedBytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    body.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return new TextDecoder().decode(body);
 }
 
 export function createProjectFieldHandler({
@@ -164,7 +132,11 @@ export function createProjectFieldHandler({
 
     let rawBody: unknown;
     try {
-      const rawText = await readBoundedBody(request);
+      const rawText = await readTextWithinLimit(
+        request,
+        MAX_BODY_BYTES,
+        "bytes",
+      );
       if (rawText === null) {
         return errorResponse(
           413,
@@ -202,7 +174,7 @@ export function createProjectFieldHandler({
       const candidates = selectProjectFieldCandidates(
         admitted,
         parsed.data.intent,
-        MAX_CANDIDATES,
+        MAX_PROJECT_FIELD_CANDIDATES,
       );
       if (candidates.length > 0 && !jev) {
         throw new Error("TYPESAFE_API_KEY is not set");
@@ -234,7 +206,7 @@ export function createProjectFieldHandler({
           String(Math.ceil(rateLimit.reset / 1_000)),
         );
       }
-      return NextResponse.json(
+      return jsonResponse(
         {
           contextId,
           projections: {

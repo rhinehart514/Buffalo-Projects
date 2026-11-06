@@ -1,14 +1,11 @@
-import {
-  actorForSubject,
-  authenticatedSubject,
-  authorizedSpace,
-  errorBody,
-  invalidateSpaceProjection,
-  mutationCommandSchema,
-  privateJson,
-} from "../../_lib";
+import { errorBody, privateJson } from "../../_lib";
 
+import { readJsonBody } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";
 import { withdrawSpace } from "@/spaces/capabilities";
+import { mutationCommandSchema } from "@/spaces/commands";
+import { invalidateSpaceProjection } from "@/spaces/invalidation";
+import { actorForSubject, authorizedSpace } from "@/spaces/management";
 import { createSpaceRepository } from "@/spaces/repository";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +21,7 @@ export async function POST(request: Request, { params }: Params) {
   if (!subject) {
     return privateJson({ error: "Unauthorized" }, 401);
   }
-  const raw: unknown = await request.json().catch(() => null);
+  const raw: unknown = await readJsonBody(request).catch(() => null);
   const parsed = mutationCommandSchema.safeParse(raw);
   if (!parsed.success) {
     return privateJson({ error: "Invalid Space withdrawal command" }, 400);

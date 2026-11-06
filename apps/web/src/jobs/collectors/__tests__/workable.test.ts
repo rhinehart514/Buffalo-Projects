@@ -1,3 +1,5 @@
+import "@/lib/http/testRobots";
+
 import { describe, expect, it, vi } from "vitest";
 
 import { collectWorkableJobsResult, WORKABLE_FEED_URL } from "../workable";

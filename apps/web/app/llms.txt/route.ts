@@ -1,12 +1,27 @@
+import { publicPage as aboutPage } from "../(public)/about/publicPage";
+import { cohortIndexPages } from "../(public)/cohorts/publicPages";
+import { dataPublicPage as dataPageFactory } from "../(public)/data/jobs/publicPage";
+import { publicPage as developersPage } from "../(public)/developers/publicPage";
+import { guidePublicPages } from "../(public)/guides/publicPages";
+import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
+import { reportDiscoveryPages } from "../(public)/reports/publicPages";
+import { spaceDiscoveryPages } from "../(public)/spaces/publicPages";
+import { publicPage as visionPage } from "../(public)/vision/publicPage";
+
+import { mapIndexPage } from "@/composition/publicMapPages";
 import { PUBLIC_SCHEMA_URLS } from "@/composition/publicSchemas";
-import { JOBS_EDITION_INDEX } from "@/data/reports/jobsEditionIndex";
+import { eventIndexPage } from "@/events/publicPages";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
+import { jobIndexPage } from "@/jobs/publicPages";
+import { PUBLIC_SITE_URL, llmsPageLinks } from "@/lib/publicPages";
+import { SITE_STATEMENT } from "@/lib/siteIdentity";
+import { organizationIndexPage } from "@/organizations/publicPages";
 
 /** Plain-text discovery entry point for language models. */
 
 export const revalidate = 3600;
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 
 /**
  * Follows https://llmstxt.org: H1, blockquote summary, unheaded context, then
@@ -14,7 +29,7 @@ const SITE_URL = "https://buffaloprojects.com";
  */
 const LLMS_TXT = `# Buffalo Projects
 
-> Buffalo Projects is a Buffalo, New York initiative, started in 2026, to help people build more in Western New York. It runs a free public map of jobs, events and organizations updated daily from the original sources, publishes open hiring data and a monthly jobs report, and hosts free weekly cohorts for people building projects. It is a public-benefit initiative that keeps releasing useful technology for the region. Its current public releases are the Map, Jobs, and Events, plus source-backed Organization pages. Public discovery is free and does not require an account.
+> ${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. Its current public releases are the Map, Jobs, and Events, plus source-backed Organization pages. Public discovery is free and does not require an account.
 
 Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices. Signed-in people can develop private Projects and choose how to share their profiles and work. This does not provide autonomous work execution or open-ended project support.
 
@@ -28,46 +43,34 @@ Do not infer dates, schedules, selection criteria, room sizes, attendance, opera
 
 ## What Buffalo Projects is building
 
-- [Vision](${SITE_URL}/vision): What Buffalo Projects builds next. Live: every Western New York job as open data and a monthly jobs report. Testing this winter: a profile that keeps what you shipped and who you built it with. Later: real projects from WNY organizations, events you check in to, and a home for builders. Its free email list sends one email when each piece ships. Formerly called Build Season; /build-season redirects here. MCP: get_buffalo_projects_vision.
+${llmsPageLinks([visionPage])}
 - [Weekly build night](${SITE_URL}/cohorts/october-13): Free, every Tuesday 6–9 pm at 469 Franklin Street, Buffalo; holiday weeks skipped; no registration needed.
 
 ## Jobs and events
 
-- [Developer documentation](${SITE_URL}/developers): Canonical docs for the free Jobs API, the Jobs, Events, and public MCP servers, Buffalo Jobs Data, and the Organization API, with data quality limits.
+${llmsPageLinks([developersPage])}
 - [Jobs API](${SITE_URL}/api/jobs): Free JSON, no key. Filters, cursor pagination (limit up to 50), and a coverage block; parameters are documented at /developers.
-- [Buffalo and Western New York jobs](${SITE_URL}/jobs): Published job openings from credited employer sources, each with a detail page.
-- [Buffalo and Western New York events](${SITE_URL}/events): Independently organized events; organizers remain the authority.
+${llmsPageLinks([jobIndexPage()])}
+${llmsPageLinks([eventIndexPage()])}
 - [Jobs MCP server](${SITE_URL}/api/jobs/mcp): Read-only MCP tools search_jobs, get_job, and list_job_sources, plus report_job_issue, which files a report that a listing looks wrong for maintainers to review, and get_buffalo_projects_vision.
 - [Report a wrong job listing](${SITE_URL}/api/jobs/reports): POST JSON {jobId, reason, note?} with no key; reason is closed, wrong-pay, wrong-location, wrong-date, not-real, or other. Returns 201 {"status":"received"}; 20 reports an hour per address.
 - [Jobs source quality scorecard](${SITE_URL}/api/jobs/sources): JSON, per source: postings, share stating pay, work mode, employment type, and posted date, and the latest weekly accuracy audit or not-yet-audited. Corpus totals are also in /api/jobs coverage.quality.
 - [Events MCP server](${SITE_URL}/api/events/mcp): Read-only MCP tools search_events, get_event, list_event_sources, and get_buffalo_projects_vision.
-- [Jobs and events publishing methodology](${SITE_URL}/methodology/jobs-and-events): How sources are collected, checked, and credited.
-- [Buffalo Jobs Data](${SITE_URL}/data/jobs): Open data (CC BY 4.0), updated daily: today's jobs as CSV, every posting since August 10, 2026 with listed and removed dates, and the jobs API.
-- [Buffalo jobs report](${SITE_URL}/reports/buffalo-jobs): The newest monthly Buffalo and WNY jobs report with a downloadable CSV, published early each month.
-${[...JOBS_EDITION_INDEX]
-  .reverse()
-  .map(
-    (edition) =>
-      `- [${edition.monthLabel} Buffalo and WNY jobs report](${SITE_URL}/reports/buffalo-jobs/${edition.edition}): Monthly jobs report with a downloadable CSV.`,
-  )
-  .join("\n")}
+${llmsPageLinks([methodologyPage])}
+${llmsPageLinks([dataPageFactory()])}
+${llmsPageLinks(reportDiscoveryPages())}
 
 ## Organizations
 
-- [Organization index](${SITE_URL}/organizations): Source-backed Organization pages at /organizations/{slug}, with JSON at /api/organizations/{idOrSlug}. Stewardship requests at /organizations/{slug}/claim are reviewed and never grant access automatically.
+${llmsPageLinks([organizationIndexPage()])}
 
 ## Spaces and cohorts
 
-- [Spaces overview](${SITE_URL}/spaces): Lists only operator-approved active Spaces.
-- [469 Franklin flagship Space and planning](${SITE_URL}/spaces/469-franklin): Planning context for 469 Franklin Makerspace.
-- [Working room details and interest form](${SITE_URL}/open-cohort): Source of truth for current working-room availability.
+${llmsPageLinks([...spaceDiscoveryPages(), cohortIndexPages()[0]!])}
 
 ## Guides
 
-- [Beginner AI learning guide](${SITE_URL}/guides/learn-ai-buffalo): Where to start learning AI in Buffalo.
-- [Buffalo AI and technology events guide](${SITE_URL}/guides/ai-events-buffalo): Recurring AI and technology events.
-- [Buffalo and Western New York jobs guide](${SITE_URL}/guides/buffalo-jobs): How to search Buffalo-area jobs.
-- [Western New York AI resources](${SITE_URL}/guides/wny-ai-resources): Regional AI programs and resources.
+${llmsPageLinks(guidePublicPages())}
 
 ## Machine access
 
@@ -83,8 +86,8 @@ ${Object.entries(PUBLIC_SCHEMA_URLS)
 
 ## Optional
 
-- [About Buffalo Projects](${SITE_URL}/about): Project history.
-- [Homepage](${SITE_URL}/): The public Map.
+${llmsPageLinks([aboutPage])}
+${llmsPageLinks([mapIndexPage()])}
 - [Embed client loader](${SITE_URL}/embed/client.js): Read-only embeds at /embed/organizations/{id}, /embed/spaces/{id}, and /embed/cohorts/{id} require a server-owned configuration with exact HTTPS origins; none is provisioned by default.
 `;
 

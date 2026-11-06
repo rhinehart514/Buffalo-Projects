@@ -13,8 +13,8 @@ const {
   revokeRefreshTokens: vi.fn(),
 }));
 
-vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject }));
-vi.mock("@/middleware/rateLimit", () => ({ enforceApiRateLimit }));
+vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/lib/http/requestRateLimit", () => ({ enforceApiRateLimit }));
 vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: { updateUser, revokeRefreshTokens },
 }));

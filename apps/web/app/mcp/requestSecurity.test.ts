@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { PRODUCTION_SITE_ORIGINS } from "@/lib/productionOrigins";
-import { assertPublicMcpOrigin, publicMcpOrigins, boundedPublicMcpRequest, PUBLIC_MCP_BODY_LIMIT } from "./requestSecurity";
+import { assertPublicMcpOrigin, publicMcpOrigins, boundedPublicMcpRequest, PUBLIC_MCP_BODY_LIMIT } from "@/lib/http/mcpRequest";
 import { deletePublicMcpResponse, getPublicMcpResponse, optionsPublicMcpResponse } from "./handler";
 
 function request(body = "{}", headers: HeadersInit = {}) {

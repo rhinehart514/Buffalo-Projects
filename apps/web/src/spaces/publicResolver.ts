@@ -6,11 +6,7 @@ import type {
   PublicSpaceProjection,
   SpacePlaceProjection,
 } from "./projections";
-import {
-  getOperatorControlledSpaceProjections,
-  getPublicSpaceProjectionBySlug,
-  resolveSpacePlace,
-} from "./publicIndex";
+import { resolveSpacePlace } from "./publicIndex";
 import { createPublicSpaceRepository } from "./publicSnapshot";
 import type { SpaceRepository } from "./repository";
 
@@ -40,20 +36,28 @@ export interface PublicSpaceResolverDependencies {
 
 const DEFAULT_PUBLIC_SPACE_READ_DEADLINE_MS = 1_500;
 
-async function resolvePublicOperator(
+export async function resolvePublicOperator(
   organizationId: string,
   repository?: OrganizationPublicRepository,
 ): Promise<OrganizationIdentity | null> {
-  const result = await findPublicOrganization(
-    { idOrSlug: organizationId },
-    repository,
-  );
-  return result.found
-    ? {
-        id: result.projection.organization.id,
-        name: result.projection.organization.displayName,
-      }
-    : null;
+  try {
+    const result = await findPublicOrganization(
+      { idOrSlug: organizationId },
+      repository,
+    );
+    return result.found
+      ? {
+          id: result.projection.organization.id,
+          name: result.projection.organization.displayName,
+        }
+      : null;
+  } catch (error) {
+    console.error("[spaces] public operator read failed", {
+      organizationId,
+      error,
+    });
+    return null;
+  }
 }
 
 function withMemoizedOperators(
@@ -78,16 +82,6 @@ function withMemoizedOperators(
       return read;
     },
   };
-}
-
-function checkedInProjection(identifier: string): PublicSpaceProjection | null {
-  return (
-    getPublicSpaceProjectionBySlug(identifier) ??
-    getOperatorControlledSpaceProjections().find(
-      (space) => space.id === identifier,
-    ) ??
-    null
-  );
 }
 
 /**
@@ -185,12 +179,11 @@ export async function resolvePublicSpaceProjection(
     deadlineMs,
   );
   if (recordRead.status !== "resolved") {
-    // Checked-in projections remain available during a datastore outage.
-    return checkedInProjection(identifier);
+    return null;
   }
   const record: SpaceRecordV1 | null = recordRead.value;
   if (!record) {
-    return checkedInProjection(identifier);
+    return null;
   }
 
   return resolvePublicSpaceRecordProjection(
@@ -210,7 +203,7 @@ export async function listPublicSpaceProjections(
     dependencies.readDeadlineMs ?? DEFAULT_PUBLIC_SPACE_READ_DEADLINE_MS;
   const recordsRead = await boundedRead(repository.list(), deadlineMs);
   if (recordsRead.status !== "resolved") {
-    return getOperatorControlledSpaceProjections();
+    return [];
   }
   const records: readonly SpaceRecordV1[] = recordsRead.value;
   // Spaces share operators: resolve each Organization once per list read.

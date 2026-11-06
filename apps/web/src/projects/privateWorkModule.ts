@@ -4,7 +4,9 @@ import {
   type BuffaloModuleManifest,
 } from "@buffalo/module-contracts";
 
-import type { Project } from "@/types/domain";
+import { projectRelationship } from "./relationships";
+
+import type { Project } from "@/domain/projectContract";
 
 export type AuthorizedProjectAccess = "owner" | "co_owner" | "collaborator";
 
@@ -28,18 +30,13 @@ export function readAuthorizedProject({
   viewerId,
   project,
 }: AuthorizedProjectReadInput): AuthorizedProjectRead | null {
-  if (project.builderId === viewerId) {
-    return Object.freeze({ project, access: "owner", canEdit: true });
-  }
-  if ((project.coOwnerIds ?? []).includes(viewerId)) {
-    return Object.freeze({ project, access: "co_owner", canEdit: true });
-  }
-  const collaboratorIds = new Set([
-    ...(project.collaboratorIds ?? []),
-    ...(project.collaborators ?? []).map(({ builderId }) => builderId),
-  ]);
-  if (collaboratorIds.has(viewerId)) {
-    return Object.freeze({ project, access: "collaborator", canEdit: false });
+  const access = projectRelationship(project.builderId, project, viewerId);
+  if (access) {
+    return Object.freeze({
+      project,
+      access,
+      canEdit: access !== "collaborator",
+    });
   }
   return null;
 }
@@ -59,7 +56,7 @@ export const PRIVATE_PROJECTS_MODULE_MANIFEST = defineBuffaloModule({
         "A durable owner-controlled undertaking with explicit edit and read relationships.",
       stateClass: "private_project",
       canonicalOwner: "projects/repository#resolveReadableProject",
-      schema: "types/domain#Project",
+      schema: "domain/projectContract#Project",
     },
   ],
   sources: [],

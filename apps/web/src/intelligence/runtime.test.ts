@@ -58,7 +58,7 @@ describe("intelligence runtime judgment activation", () => {
 
     const result = await runtime.discover(
       { ...fixtureInput, allowExternalProcessing: true },
-      { judgment: "mcp_rank" },
+      { judgment: "rank" },
     );
 
     expect(result.mode).toBe("typesafe");

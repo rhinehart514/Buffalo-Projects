@@ -8,6 +8,7 @@ import {
   getPartTimeTown,
 } from "../../_facets/FacetJobsPage";
 
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobCollectionSlugs } from "@/queries/jobCollections";
 import { listPartTimeTowns } from "@/queries/jobFacets";
@@ -17,8 +18,6 @@ interface Props {
 }
 
 export const revalidate = 3600;
-
-const SITE_URL = "https://buffaloprojects.com";
 
 /** Towns worth prebuilding; any other town with a part-time opening renders on request. */
 export function generateStaticParams() {

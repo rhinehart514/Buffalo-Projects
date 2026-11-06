@@ -88,8 +88,14 @@ export function invalidatePublicReadModel(
   for (const part of selected) {
     try {
       revalidateTag(PUBLIC_READ_MODEL_TAGS[part]);
-    } catch {
-      // Unit tests and scripts have no Next cache context.
+    } catch (error) {
+      if (!(error instanceof Error) || !isMissingCacheContext(error)) {
+        console.error(
+          "[public-read-cache] invalidation failed",
+          part,
+          error instanceof Error ? error.name : "UnknownError",
+        );
+      }
     }
   }
 }

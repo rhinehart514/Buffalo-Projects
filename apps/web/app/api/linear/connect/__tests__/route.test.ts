@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
@@ -12,8 +12,9 @@ vi.mock("@/services/linearService", () => ({
 }));
 
 import { GET } from "../route";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { OAUTH_STATE_COOKIE, verifyOAuthState } from "@/lib/oauthState";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { OAUTH_STATE_COOKIE, verifyOAuthState } from "@/lib/http/oauthState";
 
 describe("GET /api/linear/connect", () => {
   beforeEach(() => {
@@ -21,7 +22,9 @@ describe("GET /api/linear/connect", () => {
     vi.stubEnv("LINEAR_CLIENT_ID", "linear-client-id");
     vi.stubEnv("OAUTH_STATE_SECRET", "oauth-state-secret");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://buffaloprojects.com");
-    vi.mocked(verifyBuilderSubject).mockResolvedValue({ uid: "builder-1" } as never);
+    vi.mocked(verifyBuilderSubject).mockResolvedValue({
+      uid: "builder-1",
+    } as never);
   });
 
   afterEach(() => {

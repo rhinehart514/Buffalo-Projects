@@ -1,7 +1,4 @@
-import { NextResponse } from "next/server";
-
 import {
-  authenticateCohortSubject,
   getCohortRepository,
   mapCohortError,
   unauthorizedResponse,
@@ -9,6 +6,8 @@ import {
 
 import { exportCohortForSubject } from "@/cohorts/capabilities";
 import { listCohortWork } from "@/cohorts/work";
+import { verifyNetworkSubject as authenticateCohortSubject } from "@/lib/http/networkAuth";
+import { jsonResponse } from "@/lib/http/response";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -39,7 +38,7 @@ export async function GET(
     )
       .filter((item) => data.exportedRole === "convener" || item.canWithdraw)
       .map(({ canWithdraw: _canWithdraw, ...item }) => item);
-    return NextResponse.json(
+    return jsonResponse(
       { ...data, data: { ...data.data, sharedWork } },
       {
         headers: {

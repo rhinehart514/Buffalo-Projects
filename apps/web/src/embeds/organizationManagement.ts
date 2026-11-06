@@ -2,44 +2,15 @@ import { z } from "zod";
 
 import {
   embedConfigurationSchema,
-  embedThemeSchema,
   type EmbedConfigurationV1,
 } from "./contracts";
-import { normalizeExactHttpsOrigin } from "./origins";
+import {
+  organizationEmbedCommandSchema,
+  type OrganizationEmbedCommand,
+  type OrganizationEmbedSettings,
+} from "./organizationManagementContract";
 
-import type { NetworkSubject } from "@/lib/networkAuth";
-
-const exactOriginSchema = z
-  .string()
-  .trim()
-  .refine(
-    (value) => normalizeExactHttpsOrigin(value) !== null,
-    "Use an exact HTTPS origin, such as https://example.org, without a path.",
-  )
-  .transform((value) => new URL(value).origin);
-
-export const organizationEmbedCommandSchema = z
-  .object({
-    expectedOrganizationRevision: z.number().int().nonnegative(),
-    expectedUpdatedAt: z.string().datetime().nullable(),
-    enabled: z.boolean(),
-    allowedOrigins: z.array(exactOriginSchema).max(32),
-    theme: embedThemeSchema,
-  })
-  .strict()
-  .superRefine((value, context) => {
-    if (value.enabled && value.allowedOrigins.length === 0) {
-      context.addIssue({
-        code: "custom",
-        path: ["allowedOrigins"],
-        message: "Add the website where the embed will appear.",
-      });
-    }
-  });
-
-export type OrganizationEmbedCommand = z.infer<
-  typeof organizationEmbedCommandSchema
->;
+import type { NetworkSubject } from "@/lib/http/networkAuth";
 
 export class OrganizationEmbedConflict extends Error {}
 export class OrganizationEmbedUnavailable extends Error {}
@@ -98,13 +69,9 @@ export function prepareOrganizationEmbedConfiguration(
 }
 
 function json(
-  body: {
-    ok: boolean;
-    error?: string;
-    organizationId?: string;
-    revision?: number;
-    configuration?: EmbedConfigurationV1 | null;
-  },
+  body:
+    | ({ ok: true } & OrganizationEmbedSettings)
+    | { ok: false; error: string },
   status = 200,
 ): Response {
   return Response.json(body, {
@@ -123,8 +90,12 @@ export function createOrganizationEmbedHandlers(
     request: Request,
     identifier: string,
     mutate: boolean,
+    authenticatedSubject?: NetworkSubject | null,
   ): Promise<Response> {
-    const subject = await dependencies.authenticate(request);
+    const subject =
+      authenticatedSubject === undefined
+        ? await dependencies.authenticate(request)
+        : authenticatedSubject;
     if (!subject) {
       return json(
         { ok: false, error: "Sign in to manage website settings." },
@@ -189,7 +160,10 @@ export function createOrganizationEmbedHandlers(
   return {
     GET: (request: Request, identifier: string) =>
       handle(request, identifier, false),
-    PUT: (request: Request, identifier: string) =>
-      handle(request, identifier, true),
+    PUT: (
+      request: Request,
+      identifier: string,
+      subject?: NetworkSubject | null,
+    ) => handle(request, identifier, true, subject),
   };
 }

@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { buildJson } from "@/building/http";
 import { publicIntelligenceRequest } from "@/intelligence/http";
 import { createKnowledgeStore } from "@/intelligence/knowledgeStore";
+import { buildJson } from "@/lib/http/response";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

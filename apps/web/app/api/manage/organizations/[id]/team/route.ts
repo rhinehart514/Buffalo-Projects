@@ -1,14 +1,11 @@
-import {
-  authenticateOrganizationSubject,
-  unauthorizedResponse,
-  mapOrganizationError,
-  readJsonObject,
-} from "../../_shared";
+import { unauthorizedResponse, mapOrganizationError } from "../../_shared";
 
-import { privateNoStoreJson as privateJson } from "@/lib/noStoreJson";
+import { readJsonRecord as readJsonObject } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticateOrganizationSubject } from "@/lib/http/networkAuth";
+import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
+import { OrganizationTeamError } from "@/organizations/managementErrors";
 import {
   createOrganizationTeam,
-  OrganizationTeamError,
   teamCommandSchema,
 } from "@/organizations/team";
 import { organizationTeamMemberView } from "@/organizations/teamPresentation";

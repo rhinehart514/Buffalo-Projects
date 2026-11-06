@@ -1,20 +1,23 @@
-import { NextResponse } from "next/server";
-
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { getBuilder } from "@/builders/service";
+import type { BuilderReadModel } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
 import type { Opportunities } from "@/jobs/projectMatchContract";
-import { matchJobs, type MatchSource } from "@/jobs/projectMatches";
-import { getPublicJobs } from "@/jobs/publicIndex";
+import { matchJobs } from "@/jobs/projectMatches";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
+import { getPublicJobs } from "@/jobs/read";
 import { matchShownSkills, reachableSkills } from "@/jobs/skillMatches";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { rateLimitResponse } from "@/lib/http/limiterVerdict";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import { jsonResponse } from "@/lib/http/response";
+import { builderMatchSources } from "@/projects/matchingEvidence";
 import { getBuilderProjects } from "@/projects/repository";
 import { projectListedSkills, type OwnSkillsView } from "@/projects/skills";
 import { skillsService } from "@/projects/skills/server";
-import { getBuilder } from "@/services/domainService";
-import type { BuilderReadModel, Project } from "@/types/domain";
 import { logger } from "@/utils/logger";
 
-const NO_STORE = { "Cache-Control": "no-store" };
+const NO_STORE = { "Cache-Control": CACHE_CONTROL.noStore };
 
 export type ProjectForMatching = Pick<
   Project,
@@ -49,31 +52,6 @@ const liveDependencies: OpportunitiesDependencies = {
   reportError: (cause) => logger.error("Error matching opportunities:", cause),
 };
 
-function sourcesFor(
-  introduction: IntroductionForMatching | null,
-  projects: readonly ProjectForMatching[],
-): MatchSource[] {
-  const sources: MatchSource[] = projects.map((project) => ({
-    projectId: project.id,
-    title: project.title,
-    text: [
-      project.title,
-      project.description,
-      project.currentAsk,
-      project.category,
-      ...(project.primarySkills ?? []),
-    ],
-  }));
-  if (introduction) {
-    sources.push({
-      projectId: null,
-      title: "Your introduction",
-      text: [introduction.oneLiner, ...introduction.tags],
-    });
-  }
-  return sources;
-}
-
 function projectListedByTag(
   projects: readonly ProjectForMatching[],
 ): Map<string, { id: string; title: string }> {
@@ -101,13 +79,14 @@ export async function handleOpportunities(
   dependencies: OpportunitiesDependencies = liveDependencies,
 ): Promise<Response> {
   const rateLimit = await dependencies.enforceRateLimit(request);
-  if (!rateLimit.allowed && rateLimit.response) {
-    return rateLimit.response;
+  const rejected = rateLimitResponse(rateLimit);
+  if (rejected) {
+    return rejected;
   }
 
   const caller = await dependencies.authenticate(request);
   if (!caller) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Unauthorized" },
       { status: 401, headers: NO_STORE },
     );
@@ -124,7 +103,10 @@ export async function handleOpportunities(
     ]);
     const jobs = dependencies.readJobs();
     const body: Opportunities = {
-      matches: matchJobs(sourcesFor(introduction, projects), jobs),
+      matches: matchJobs(
+        builderMatchSources(introduction, projects, true),
+        jobs,
+      ),
       openings: jobs.length,
       skillMatches: matchShownSkills(skills?.shown ?? [], jobs),
       reachable: reachableSkills({
@@ -138,10 +120,10 @@ export async function handleOpportunities(
     if (new URL(request.url).searchParams.get("includeSkills") === "1") {
       body.skills = skills;
     }
-    return NextResponse.json(body, { headers: NO_STORE });
+    return jsonResponse(body, { headers: NO_STORE });
   } catch (cause) {
     dependencies.reportError(cause);
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Could not read opportunities" },
       { status: 500, headers: NO_STORE },
     );

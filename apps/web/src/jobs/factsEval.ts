@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, rmSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { JobPaySchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { JOB_FACT_RULES, type JobFactRules } from "./decisionGates";
@@ -11,21 +12,17 @@ import {
   selectJobFacts,
   type JobFactScores,
 } from "./descriptionFacts";
+import { evaluationRecordings } from "./evaluationRecordings";
 import type { DescriptionFacts } from "./facts";
 import {
   DEGREE_CLASSES,
   ExperienceSchema,
-  JobPaySchema,
   SENIORITY_CLASSES,
   SKILL_REQUIREMENTS,
   SkillTagSchema,
   WORK_MODE_CLASSES,
 } from "./schema";
 
-import {
-  fileExtractionCache,
-  type ExtractionCache,
-} from "@/services/groundedExtraction";
 import { emptyJevStats, type JevRunner, type JevStats } from "@/services/jev";
 
 /**
@@ -123,7 +120,6 @@ export function assignSplits(
   return splits;
 }
 
-// ━━━ Scoring ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const FACT_FIELDS = ["pay", "experience", "deadline", "skills"] as const;
 export type FactField = (typeof FACT_FIELDS)[number];
@@ -161,7 +157,6 @@ function comparablePay(pay: ExpectedFacts["pay"]) {
       };
 }
 
-/** Whether two values of a scalar fact are the same fact. */
 export function sameFact(
   field: Exclude<FactField, "skills">,
   a: ExpectedFacts["pay" | "experience" | "deadline"],
@@ -258,7 +253,6 @@ export function predictionOf(facts: DescriptionFacts): Predicted {
   };
 }
 
-// ━━━ Calibration ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export interface CalibrationBucket {
   label: string;
@@ -338,7 +332,6 @@ export function calibrationTable(
   });
 }
 
-// ━━━ Running ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export interface FixtureResult {
   fixture: JobFactsFixture;
@@ -383,18 +376,7 @@ export async function runJobFactsEval(
 ): Promise<JobFactsEvalResult> {
   const directory = options.directory ?? JOB_FACTS_FIXTURE_DIR;
   const rules = options.rules ?? JOB_FACT_RULES;
-  const recordingsDirectory = join(directory, "recordings");
-  const recordings = fileExtractionCache(recordingsDirectory);
-  const live = options.run !== undefined;
-  if (live) {
-    rmSync(recordingsDirectory, { recursive: true, force: true });
-  }
-  const cache: ExtractionCache = live
-    ? {
-        read: () => Promise.resolve(undefined),
-        write: (key, value) => recordings.write(key, value),
-      }
-    : recordings;
+  const cache = evaluationRecordings(directory, options.run !== undefined);
   const stats = emptyJevStats();
 
   const fixtures = loadJobFactsFixtures(directory);
@@ -446,7 +428,6 @@ export async function runJobFactsEval(
   };
 }
 
-// ━━━ Tuning ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const FLOORS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
 const MARGINS = [0, 0.05, 0.1, 0.15, 0.2, 0.3];

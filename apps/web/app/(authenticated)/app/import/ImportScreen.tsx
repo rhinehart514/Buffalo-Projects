@@ -1,23 +1,26 @@
 "use client";
 
+import {
+  type Handoff,
+  ANALYSES,
+  type AnalysisKey,
+  type ProjectCheck,
+} from "@buffalo/schema";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { AgentsSection, call, HandoffBox, ShareBar } from "./AgentPanels";
 
+import type { PersonalAgent } from "@/agentDelegation/repositoryHandoffs";
 import { Button } from "@/components/ui/Button";
 import type { DeployMark, ImportedProject } from "@/projectImport/github";
-import type { Handoff, PersonalAgent } from "@/projectImport/handoffs";
 import {
   ago,
-  ANALYSES,
-  type AnalysisKey,
   checkAgeDays,
   checkOpacity,
   choiceFor,
   type ImportState,
   isPreviewUrl,
   needsYou,
-  type ProjectCheck,
   type ProjectChoice,
   stageLabel,
 } from "@/projectImport/model";

@@ -8,7 +8,7 @@ import {
   type FormEvent,
 } from "react";
 
-import { authorizedRequest, ClientRequestError } from "@/lib/clientRequest";
+import { authorizedRequest, ClientRequestError } from "@/lib/http/clientRequest";
 import { readSpaceManagementPreview } from "@/spaces/managementPreview";
 
 export interface Capability {

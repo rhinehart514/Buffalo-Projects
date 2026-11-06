@@ -29,43 +29,6 @@ export function deployMark(state: string | undefined): DeployMark {
   return "p";
 }
 
-export interface ImportedProject {
-  fullName: string;
-  name: string;
-  owner: string;
-  ownerIsOrg: boolean;
-  private: boolean;
-  description: string | null;
-  topics: string[];
-  languages: string[];
-  liveUrl: string | null;
-  liveUrlSource: "homepage" | "deployment" | "pages" | null;
-  liveStatus: number | null;
-  lastDeploy: { environment: string; state: string; at: string } | null;
-  /** Up to 12 recent production deploys, newest first: s success, f failure, p pending, i inactive. */
-  deployHistory: DeployMark[];
-  /** The site's own icon, read from its home page when it answered. */
-  iconUrl: string | null;
-  lastCommit: {
-    sha: string;
-    message: string;
-    at: string;
-    author: string | null;
-  } | null;
-  pushedAt: string;
-  commits30d: number;
-  /** True when the 30-day count hit the one-page cap (100). */
-  commitsCapped: boolean;
-  agentCommits30d: number;
-  activeDays30d: number;
-  /** Commits per day for the last 30 days, oldest first. Absent on imports before Nov 2026. */
-  commitsByDay?: number[];
-  people: string[];
-  agents: string[];
-  stage: ImportStage;
-  findings: string[];
-}
-
 const commitSchema = z.object({
   sha: z.string(),
   message: z.string(),
@@ -105,7 +68,11 @@ export const importedProjectSchema = z.object({
   agents: z.array(z.string().max(40)).max(20),
   stage: z.enum(["quiet", "building", "live"]),
   findings: z.array(z.string().max(300)).max(20),
-}) satisfies z.ZodType<ImportedProject>;
+});
+export type ImportedProject = Omit<
+  z.output<typeof importedProjectSchema>,
+  "commitsByDay"
+> & { commitsByDay?: number[] };
 
 /** 30 daily counts ending today (UTC), oldest first. */
 export function commitsByDay(
@@ -253,6 +220,8 @@ async function mapLimit<T, R>(
   return results;
 }
 
+export class GitHubImportUnavailable extends Error {}
+
 export async function importGitHubProjects(
   options: GitHubImportOptions,
 ): Promise<ImportedProject[]> {
@@ -272,6 +241,9 @@ export async function importGitHubProjects(
       signal: AbortSignal.timeout(15_000),
     });
     if (!response.ok) {
+      if (path.startsWith("/user/repos?")) {
+        throw new GitHubImportUnavailable("GitHub repository listing failed");
+      }
       return null;
     }
     // SAFETY: T names the documented shape of this GitHub REST endpoint; every

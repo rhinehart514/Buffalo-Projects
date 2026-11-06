@@ -13,7 +13,7 @@ vi.mock("next/og", () => ({
   },
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilderByHandle: vi.fn(),
 }));
 
@@ -28,7 +28,7 @@ vi.mock("@/utils/env", () => ({
 
 import { GET } from "../route";
 import { getProjectById } from "@/projects/repository";
-import { getBuilderByHandle } from "@/services/domainService";
+import { getBuilderByHandle } from "@/builders/service";
 
 const params = {
   params: Promise.resolve({ handle: "jordan", projectId: "project-1" }),

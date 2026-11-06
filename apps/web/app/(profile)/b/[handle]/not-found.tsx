@@ -1,6 +1,6 @@
 import RootNotFound from "../../../not-found";
 
-import { OwnerPrivateGate } from "./OwnerPrivateGate";
+import { OwnerPrivateGate } from "@/profile/OwnerPrivateGate";
 
 /**
  * /b/[handle] not-found boundary. page.tsx calls notFound() for missing and

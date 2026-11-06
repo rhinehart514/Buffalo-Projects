@@ -2,15 +2,15 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 
 import { createPublicMcpServer } from "./publicServer";
+
+import { syncLiveEvents } from "@/events/syncLiveEvents";
 import {
   assertPublicMcpOrigin,
   boundedPublicMcpRequest,
   PublicMcpRequestError,
-} from "./requestSecurity";
-
-import { syncLiveEvents } from "@/events/syncLiveEvents";
+} from "@/lib/http/mcpRequest";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
-import { logMcpUsage } from "@/lib/mcpUsage";
+import { logMcpUsage } from "@/ops/mcpUsage";
 
 const RESPONSE_HEADERS = {
   "Cache-Control": "private, no-store",

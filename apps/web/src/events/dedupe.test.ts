@@ -234,6 +234,9 @@ describe("duplicate judge", () => {
     const rank = eventAuthority(EVENT_FEEDS);
     expect(rank(wnylc)).toBeGreaterThan(rank(pageClinic));
     expect(rank(pageClinic)).toBeGreaterThan(rank(curatedClinic));
+    const reordered = eventAuthority([...EVENT_FEEDS].reverse());
+    expect(reordered(wnylc)).toBe(rank(wnylc));
+    expect(reordered(pageClinic)).toBe(rank(pageClinic));
   });
 });
 

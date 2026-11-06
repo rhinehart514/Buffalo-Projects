@@ -1,6 +1,6 @@
 # robots.txt
 
-Every job and event read checks the source's robots.txt first, in code. The check lives in `apps/web/src/jobs/collectors/robots.ts` and runs inside `fetchTextWithStatus` (`collectors/http.ts`), which every collector, the events feed and page readers, the liveness check and the accuracy audit fetch through. A new source cannot skip it.
+Every job and event read checks the source's robots.txt first, in code. The check lives in `apps/web/src/lib/http/robots.ts` and runs inside `fetchTextWithStatus` (`apps/web/src/lib/http/collectionTransport.ts`), which every collector, the events feed and page readers, the liveness check and the accuracy audit fetch through. A new source cannot skip it.
 
 ## What the guard does
 
@@ -16,7 +16,7 @@ Redirects a fetch follows on its own are not rechecked; adapters that follow red
 
 ## When a source is blocked
 
-Do not change the collector, its URL or the user agent to get around a rule. Either find an endpoint the same robots.txt allows (iCIMS portals read `/sitemap.xml` because `/jobs/search` is disallowed; SuccessFactors sites read `/search/` and each `/job/` page because the `/services/` RSS feed is disallowed), ask the employer for permission or a feed, or pause the source: add it to `apps/web/src/jobs/pausedSources.ts` (which takes its postings down at once) and move its record to `excludedFromP0` in `gtm/jobs-research/wave4-p0-collector-configs.json`.
+Do not change the collector, its URL or the user agent to get around a rule. Either find an endpoint the same robots.txt allows (iCIMS portals read `/sitemap.xml` because `/jobs/search` is disallowed; SuccessFactors sites read `/search/` and each `/job/` page because the `/services/` RSS feed is disallowed), ask the employer for permission or a feed, or pause the source: set its `paused` entry in `apps/web/src/jobs/sourceDefinitions.json` to `{ "pausedOn": "YYYY-MM-DD", "reason": "the source’s robots rule" }`, then run `node apps/web/scripts/generate-job-collector-configs.mjs` from the repository root and commit the definition and generated config together. `pausedSources.ts` derives its read-only list from this definition, taking those postings out of public reads; the generator omits paused collectors. `gtm/jobs-research/wave4-p0-collector-configs.json` is historical research, not runtime registration.
 
 ## Check every active source
 

@@ -1,17 +1,13 @@
-import { NextResponse } from "next/server";
-
 import type { CohortPublicSummaryV1 } from "@/cohorts/projections";
+import { jsonResponse } from "@/lib/http/response";
 
 /** Public summaries only. Private Cohorts are not discoverable here. */
 export async function handlePublicCohorts(
   list: () => Promise<readonly CohortPublicSummaryV1[]>,
 ): Promise<Response> {
   try {
-    return NextResponse.json({ ok: true, data: await list() });
+    return jsonResponse({ ok: true, data: await list() });
   } catch {
-    return NextResponse.json(
-      { error: "Cohorts are unavailable" },
-      { status: 503 },
-    );
+    return jsonResponse({ error: "Cohorts are unavailable" }, { status: 503 });
   }
 }

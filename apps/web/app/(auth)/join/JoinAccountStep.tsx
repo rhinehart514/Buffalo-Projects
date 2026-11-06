@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import { JoinPrivacyNote } from "./JoinShared";
 
+import { meetsPasswordRules } from "@/auth/passwordPolicy";
 import {
   AuthAlert,
   AuthAlertPresence,
@@ -13,10 +14,7 @@ import {
   AuthTextLink,
 } from "@/components/auth/FocusShell";
 import { HandleClaimer } from "@/components/auth/HandleClaimer";
-import {
-  meetsPasswordRules,
-  PasswordStrengthIndicator,
-} from "@/components/auth/PasswordStrengthIndicator";
+import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
 import type { HandleStatus } from "@/components/auth/useHandleAvailability";
 import { Surface } from "@/components/ui/Surface";
 import { suggestHandle } from "@/lib/handle";

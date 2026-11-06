@@ -19,6 +19,8 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
+  renameSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -26,10 +28,11 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 
 import {
-  GOOGLE_DAILY_PUBLISH_LIMIT,
   type GoogleNotification,
   type GoogleNotificationType,
-} from "./plan";
+} from "./notificationContract";
+import { GoogleNotificationSchema } from "./notificationContract";
+import { GOOGLE_DAILY_PUBLISH_LIMIT } from "./policy";
 
 export const SENT_LOG_ENV = "SEARCH_NOTIFY_SENT_LOG";
 
@@ -49,6 +52,12 @@ export type SentEntry = z.infer<typeof SentEntrySchema>;
 export interface SentLog {
   read(): SentEntry[];
   append(entries: readonly SentEntry[]): void;
+  pendingGoogle?(): GoogleNotification[];
+  stageGoogle?(notifications: readonly GoogleNotification[]): void;
+  acknowledgeGoogle?(url: string): void;
+  pendingIndexNow?(): string[];
+  stageIndexNow?(urls: readonly string[]): void;
+  acknowledgeIndexNow?(urls: readonly string[]): void;
 }
 
 export function defaultSentLogPath(
@@ -60,23 +69,89 @@ export function defaultSentLogPath(
   );
 }
 
+const PendingNotificationsSchema = z.object({
+  google: z.array(GoogleNotificationSchema),
+  indexNow: z.array(z.string()),
+});
+
 /** One JSON entry per line. Unreadable lines are skipped, not fatal. */
 export function fileSentLog(path: string): SentLog {
+  const pendingPath = `${path}.pending.json`;
+  const readPending = () =>
+    existsSync(pendingPath)
+      ? PendingNotificationsSchema.parse(
+          JSON.parse(readFileSync(pendingPath, "utf8")),
+        )
+      : { google: [], indexNow: [] };
+  const writePending = (
+    pending: z.infer<typeof PendingNotificationsSchema>,
+  ) => {
+    mkdirSync(dirname(path), { recursive: true });
+    const temporary = `${pendingPath}.${process.pid}.tmp`;
+    writeFileSync(temporary, JSON.stringify(pending));
+    renameSync(temporary, pendingPath);
+  };
   return {
+    pendingGoogle: () => readPending().google,
+    stageGoogle(notifications) {
+      if (!notifications.length) {
+        return;
+      }
+      const pending = readPending();
+      const google = new Map(
+        [...pending.google, ...notifications].map((item) => [item.url, item]),
+      );
+      writePending({ ...pending, google: [...google.values()] });
+    },
+    acknowledgeGoogle(url) {
+      const pending = readPending();
+      writePending({
+        ...pending,
+        google: pending.google.filter((item) => item.url !== url),
+      });
+    },
+    pendingIndexNow: () => readPending().indexNow,
+    stageIndexNow(urls) {
+      if (!urls.length) {
+        return;
+      }
+      const pending = readPending();
+      writePending({
+        ...pending,
+        indexNow: [...new Set([...pending.indexNow, ...urls])],
+      });
+    },
+    acknowledgeIndexNow(urls) {
+      const pending = readPending();
+      const accepted = new Set(urls);
+      writePending({
+        ...pending,
+        indexNow: pending.indexNow.filter((url) => !accepted.has(url)),
+      });
+    },
     read() {
       if (!existsSync(path)) {
         return [];
       }
       return readFileSync(path, "utf8")
         .split("\n")
-        .flatMap((line) => {
+        .flatMap((line, index) => {
           if (!line.trim()) {
             return [];
           }
           try {
             const parsed = SentEntrySchema.safeParse(JSON.parse(line));
-            return parsed.success ? [parsed.data] : [];
+            if (parsed.success) {
+              return [parsed.data];
+            }
+            console.warn(
+              `Search sent log: ignored invalid entry at ${path}:${index + 1}`,
+            );
+            return [];
           } catch {
+            console.warn(
+              `Search sent log: ignored malformed entry at ${path}:${index + 1}`,
+            );
             return [];
           }
         });
@@ -97,7 +172,6 @@ export function fileSentLog(path: string): SentLog {
 /** Older than this, a lock is from a run that died, not one in progress. */
 const STALE_LOCK_MS = 2 * 60 * 60 * 1000;
 
-/** Creates `path` only if it does not exist; false when it already does. */
 function createExclusive(path: string): boolean {
   try {
     closeSync(openSync(path, "wx"));
@@ -113,7 +187,8 @@ function createExclusive(path: string): boolean {
 function isStale(path: string, now: number): boolean {
   try {
     return now - statSync(path).mtimeMs > STALE_LOCK_MS;
-  } catch {
+  } catch (error) {
+    console.warn("Search sent log: could not inspect lock age", error);
     return false;
   }
 }
@@ -151,7 +226,6 @@ export function lockSentLog(
   }
 }
 
-/** The last type Google accepted for each URL. */
 export function lastSentTypes(
   entries: readonly SentEntry[],
 ): Map<string, GoogleNotificationType> {
@@ -201,9 +275,8 @@ export interface GoogleBatchInput {
  *
  * The limit is what is left of today's quota after earlier runs. Deletions
  * and never-sent pages are derived from the log, so whatever is deferred
- * comes back on the next run. A changed page that was already sent is only
- * re-sent while the change is in the day's diff; the sitemap and IndexNow
- * cover the rest.
+ * comes back on the next run. Delivery's pending queue retains changed
+ * pages until accepted, even after they leave the diff.
  */
 export function scheduleGoogleBatch(
   { changes, eligible, indexable, sent }: GoogleBatchInput,
@@ -274,4 +347,20 @@ export function scheduleGoogleBatch(
     deferred: [...priority, ...backlog].filter((item) => !chosen.has(item)),
     backlogRemaining: backlog.length - fromBacklog.length,
   };
+}
+
+export async function withSentLogTransaction<T>(
+  path: string,
+  options: { readOnly: boolean },
+  run: (log: SentLog) => Promise<T>,
+): Promise<{ kind: "locked" } | { kind: "complete"; value: T }> {
+  const release = options.readOnly ? () => undefined : lockSentLog(path);
+  if (!release) {
+    return { kind: "locked" };
+  }
+  try {
+    return { kind: "complete", value: await run(fileSentLog(path)) };
+  } finally {
+    release();
+  }
 }

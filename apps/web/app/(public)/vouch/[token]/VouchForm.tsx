@@ -12,7 +12,7 @@ import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
-import { getIdToken } from "@/lib/getIdToken";
+import { getIdToken } from "@/lib/http/getIdToken";
 import { logger } from "@/utils/logger";
 
 type Status =
@@ -80,7 +80,6 @@ export function VouchForm({ token }: { token: string }) {
   const [authorRole, setAuthorRole] = useState("");
   const [fieldError, setFieldError] = useState("");
 
-  // Fetch vouch info
   useEffect(() => {
     if (!token) {
       return;
@@ -197,7 +196,6 @@ export function VouchForm({ token }: { token: string }) {
     }
   };
 
-  // Ambient neutral glow shared by all states (except expired).
   const ambientGlow = (
     <div
       aria-hidden
@@ -269,7 +267,6 @@ export function VouchForm({ token }: { token: string }) {
     );
   }
 
-  // ── Ready / submitting — the form ───────────────────────────────────
   const contributionWarn = contribution.length >= 160;
   const contributionDanger = contribution.length >= CONTRIBUTION_MAX;
   const outcomeWarn = outcome.length >= 240;

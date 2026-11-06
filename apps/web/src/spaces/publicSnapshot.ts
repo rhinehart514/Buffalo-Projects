@@ -39,7 +39,13 @@ export async function loadSpacePublicSnapshot(
       .map(async (record) => {
         try {
           grants[record.id] = await repository.listGrants(record.id);
-        } catch {
+        } catch (error) {
+          if (
+            !(error instanceof SpaceRepositoryError) ||
+            error.code !== "invalid-child"
+          ) {
+            throw error;
+          }
           malformed.push(record.id);
         }
       }),

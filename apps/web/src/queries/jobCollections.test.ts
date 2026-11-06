@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import * as jobsRead from "@/jobs/publicRead";
+import { publishedJob } from "@/jobs/facts";
+import { normalizeJobPosting } from "@/jobs/normalize";
+import { describe, expect, it, vi } from "vitest";
 
-import { parseActiveDeadline } from "@/jobs/activeEvidence";
-import { jobPath, readPublicJobs } from "@/jobs/publicIndex";
+import { jobPath } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
-import { todayIso } from "@/time/buffaloDate";
 
 import { getBuffaloNowProjection } from "./buffaloNow";
 import {
@@ -125,47 +126,67 @@ describe("public Job collection projections", () => {
   });
 
   it("never lists a posting whose page closed earlier the same day", () => {
-    // Buffalo Now reads postings as of a calendar date; the job route and the
-    // redirect table read the clock. A deadline that passed overnight must
-    // drop from hubs as it drops from its own route.
-    const snapshotAt = new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt).getTime();
-    // Noon in Buffalo the day after its deadline. Pick the first dated posting
-    // the calendar-date read still holds then, so the case survives each day's
-    // data instead of depending on which posting happens to sort first.
-    const readAtFor = (job: (typeof PUBLISHED_JOBS_SNAPSHOT.jobs)[number]) =>
-      new Date(
-        parseActiveDeadline(job.deadline)!.timestamp + 16 * 60 * 60 * 1_000,
+    const readAt = "2026-08-11T16:00:00.000Z";
+    const makeJob = (id: string, deadline: string | null) =>
+      publishedJob(
+        normalizeJobPosting({
+          source: {
+            sourceId: "test-source",
+            organization: "Test Employer",
+            sourceUrl: "https://example.com/careers",
+            sourceTier: "canonical-employer",
+            sector: "manufacturing",
+            geography: "Buffalo, NY",
+            platform: "Test ATS",
+            verifiedAt: "2026-08-10",
+          },
+          sourceId: "test-source",
+          externalId: id,
+          title: `Technician ${id}`,
+          employer: "Test Employer",
+          url: `https://example.com/jobs/${id}`,
+          applicationUrl: `https://example.com/jobs/${id}`,
+          location: "Buffalo, NY",
+          opportunityKind: "job",
+          sector: "manufacturing",
+          sourceTier: "canonical-employer",
+          freshness: "current",
+          deadline,
+        }),
+        "2026-08-10T12:00:00.000Z",
+        "checked-at-source",
       );
-    const projectionAt = (readAt: Date) =>
-      getBuffaloNowProjection(todayIso(readAt), readAt.toISOString());
-    const closing = PUBLISHED_JOBS_SNAPSHOT.jobs
-      .filter((job) => {
-        const deadline = parseActiveDeadline(job.deadline);
-        return deadline?.dateOnly && deadline.timestamp >= snapshotAt;
-      })
-      .slice(0, 25)
-      .find((job) =>
-        projectionAt(readAtFor(job)).data.jobs.some(
-          (held) => held.detailPath === jobPath(job),
-        ),
+    const closing = makeJob("closing", "2026-08-10");
+    const current = makeJob("current", null);
+    const read = jobsRead.readPublishedJobs;
+    const spy = vi
+      .spyOn(jobsRead, "readPublishedJobs")
+      .mockImplementation((at) =>
+        read(at, {
+          ...PUBLISHED_JOBS_SNAPSHOT,
+          generatedAt: "2026-08-10T12:00:00.000Z",
+          jobs: [closing, current],
+          sourceRuns: [],
+        }),
       );
-    if (!closing) {
-      throw new Error("Expected a posting with a dated deadline");
-    }
-    const readAt = readAtFor(closing);
-    const now = projectionAt(readAt);
-    const live = new Set(readPublicJobs(readAt).jobs.map(jobPath));
-    expect(live.has(jobPath(closing))).toBe(false);
-    // The calendar-date read still holds it, which is what hubs must not show.
-    expect(
-      now.data.jobs.some((job) => job.detailPath === jobPath(closing)),
-    ).toBe(true);
-
-    for (const kind of ["employer", "location", "sector", "role"] as const) {
-      for (const slug of listJobCollectionSlugs(kind, now)) {
-        const jobs = getJobCollectionProjection(kind, slug, now)!.data.jobs;
-        expect(jobs.every((job) => live.has(job.detailPath))).toBe(true);
+    try {
+      const now = getBuffaloNowProjection("2026-08-11", readAt);
+      expect(now.data.jobs.map((job) => job.detailPath)).toEqual([
+        jobPath(current),
+      ]);
+      spy.mockClear();
+      for (const kind of ["employer", "location", "sector"] as const) {
+        const slugs = listJobCollectionSlugs(kind, now);
+        expect(slugs).toHaveLength(1);
+        expect(
+          getJobCollectionProjection(kind, slugs[0]!, now)?.data.jobs.map(
+            (job) => job.detailPath,
+          ),
+        ).toEqual([jobPath(current)]);
       }
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
     }
   });
 });

@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
-import ConsentBanner from "@/components/common/ConsentBanner";
-import { PublicAnalytics } from "@/components/common/PublicAnalytics";
+import { PublicMeasurement } from "@/components/common/PublicMeasurement";
 import { PublicShellFooter } from "@/components/public/PublicShellFooter";
 import { PublicShellNav } from "@/components/public/PublicShellNav";
 import { PublicThemeProvider } from "@/components/public/PublicThemeProvider";
@@ -14,15 +13,14 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     // overflow-x-clip (not hidden) tames horizontal bleed WITHOUT creating a
     // scroll container — `hidden` would silently break `position: sticky`.
     <PublicThemeProvider className="bp-system relative flex min-h-screen flex-col overflow-x-clip bg-background text-foreground selection:bg-foreground/10">
-      <PublicAnalytics />
-      <ConsentBanner />
+      <PublicMeasurement />
       <PublicShellNav />
       {/* pt-14 clears the fixed nav (h-14). Pages that want full-bleed under
           the nav opt out locally with -mt-14, the same contract as before. */}
       <main
         id="main-content"
         data-public-layout-main
-        className="relative z-10 flex-1 overflow-x-clip pt-14 print:pt-0"
+        className="relative z-10 flex-1 overflow-x-clip pt-[var(--bp-public-nav-height)] print:pt-0"
       >
         {children}
       </main>

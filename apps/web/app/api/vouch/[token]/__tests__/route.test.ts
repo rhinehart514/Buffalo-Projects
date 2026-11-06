@@ -29,11 +29,11 @@ const {
   ),
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilder: mockGetBuilder,
 }));
 
-vi.mock("@/services/vouchService", () => ({
+vi.mock("@/vouches/vouchService", () => ({
   getVouchByToken: mockGetVouchByToken,
   getVouchTokenState: mockGetVouchTokenState,
   isCanonicalVouchTokenPair: mockIsCanonicalVouchTokenPair,
@@ -56,7 +56,7 @@ vi.mock("@/services/firebaseAdmin", () => ({
   },
 }));
 
-vi.mock("@/lib/rateLimit", () => ({
+vi.mock("@/lib/http/rateLimit", () => ({
   enforce: mockEnforce,
   ipIdentifier: vi.fn(() => "ip:1.2.3.4"),
 }));

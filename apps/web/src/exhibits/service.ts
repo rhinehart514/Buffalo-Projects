@@ -3,34 +3,26 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 import type { Transaction } from "firebase-admin/firestore";
-import { z } from "zod";
+import type { z } from "zod";
 
 import { exhibitRecordSchema, type ExhibitCommand } from "./contracts";
 import { publicExhibit } from "./core";
+import { exhibitSourceFingerprint } from "./sourceEvidence";
 
-import { publicUrlSchema } from "@/building/contracts";
+import { BuildForbidden, BuildInvalid } from "@/lib/operationErrors";
+import { projectAskId, readAskLinkSource } from "@/projectAsks/service";
 import {
-  BuildForbidden,
-  BuildInvalid,
-  createOwnedStore,
   currentPublicProject,
-  projectFingerprint,
   requireProjectAccess,
-} from "@/building/store";
-import { askRecordSchema } from "@/projectAsks/contracts";
-import { projectAskId } from "@/projectAsks/service";
-import { adminDb } from "@/services/firebaseAdmin";
+} from "@/projects/authority";
+import { createPublishedStore } from "@/projects/ownedRecords";
+import { readWorkEntryEvidence } from "@/projects/workEntries";
 
-const store = createOwnedStore("projectExhibits", exhibitRecordSchema);
-const sourceEvidenceSchema = z.object({
-  title: z.string().min(1).max(200),
-  projectId: z.string(),
-  visibility: z.enum(["public", "private"]),
-  evidenceLinks: z.array(publicUrlSchema).max(12).nullish(),
-  agentDrafted: z.boolean().optional(),
-});
-
-function evidenceFingerprint(evidence: z.infer<typeof sourceEvidenceSchema>) {
+const store = createPublishedStore("projectExhibits", exhibitRecordSchema);
+function evidenceFingerprint(evidence: {
+  title: string;
+  evidenceLinks?: string[] | null;
+}) {
   return createHash("sha256")
     .update(
       JSON.stringify({
@@ -48,35 +40,23 @@ async function loadEvidence(
   transaction: Transaction | null,
   requirePublic: boolean,
 ) {
-  const snapshots = await Promise.all(
-    [...new Set(ids)].map(async (id) => {
-      const ref = adminDb
-        .collection("builders")
-        .doc(ownerId)
-        .collection("workEntries")
-        .doc(id);
-      return transaction ? transaction.get(ref) : ref.get();
-    }),
-  );
-  return snapshots.map((snapshot) => {
-    const parsed = sourceEvidenceSchema.safeParse(snapshot.data());
+  const sources = await readWorkEntryEvidence(ownerId, ids, transaction);
+  return sources.map((source) => {
     if (
-      !snapshot.exists ||
-      !parsed.success ||
-      parsed.data.projectId !== projectId ||
+      !source ||
+      source.projectId !== projectId ||
       (requirePublic &&
-        (parsed.data.visibility !== "public" ||
-          parsed.data.agentDrafted === true))
+        (source.visibility !== "public" || source.agentDrafted === true))
     ) {
       throw new BuildInvalid(
         "Selected work evidence is missing, private, unapproved or belongs to another Project",
       );
     }
     return {
-      workEntryId: snapshot.id,
-      title: parsed.data.title,
-      links: parsed.data.evidenceLinks ?? [],
-      fingerprint: evidenceFingerprint(parsed.data),
+      workEntryId: source.workEntryId,
+      title: source.title,
+      links: source.evidenceLinks ?? [],
+      fingerprint: evidenceFingerprint(source),
     };
   });
 }
@@ -143,11 +123,8 @@ export async function executeExhibit(actorId: string, command: ExhibitCommand) {
             "The follow-up ask must belong to this Project",
           );
         }
-        const askDocument = await transaction.get(
-          adminDb.collection("projectAskPublications").doc(askId),
-        );
-        const ask = askRecordSchema.safeParse(askDocument.data());
-        if (!ask.success || ask.data.ownerId !== actorId) {
+        const ask = await readAskLinkSource(askId, transaction);
+        if (!ask || ask.ownerId !== actorId) {
           throw new BuildInvalid("Save the Project ask before linking it");
         }
       }
@@ -158,7 +135,7 @@ export async function executeExhibit(actorId: string, command: ExhibitCommand) {
           );
         }
         if (
-          current.sourceFingerprint !== projectFingerprint(project) ||
+          current.sourceFingerprint !== exhibitSourceFingerprint(project) ||
           JSON.stringify(evidence) !== JSON.stringify(current.evidence)
         ) {
           throw new BuildInvalid(
@@ -182,7 +159,7 @@ export async function executeExhibit(actorId: string, command: ExhibitCommand) {
           command.action === "publish"
             ? ("published" as const)
             : ("draft" as const),
-        sourceFingerprint: projectFingerprint(project),
+        sourceFingerprint: exhibitSourceFingerprint(project),
         approvedAt: command.action === "publish" ? now : null,
       };
     },
@@ -194,7 +171,12 @@ async function resolvePublicExhibit(
 ) {
   if (
     record.publication !== "published" ||
-    !(await currentPublicProject(record.project, record.sourceFingerprint))
+    !(await currentPublicProject(
+      record.project,
+      record.sourceFingerprint,
+      undefined,
+      exhibitSourceFingerprint,
+    ))
   ) {
     return null;
   }

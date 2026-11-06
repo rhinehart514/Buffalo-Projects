@@ -1,3 +1,5 @@
+import "@/lib/http/testRobots";
+
 import { parseSunyDiscovery } from "../sunyDiscovery";
 
 const row = (

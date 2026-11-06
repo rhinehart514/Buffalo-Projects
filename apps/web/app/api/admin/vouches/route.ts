@@ -1,9 +1,9 @@
-import { NextResponse } from "next/server";
-
-import { verifyAdmin } from "@/lib/adminAuth";
-import { getBuilder } from "@/services/domainService";
-import { listVouchesForModeration } from "@/services/vouchService";
+import { getBuilder } from "@/builders/service";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { jsonResponse } from "@/lib/http/response";
 import { logger } from "@/utils/logger";
+import { listVouchesForModeration } from "@/vouches/vouchService";
 
 const PAGE_SIZE = 50;
 
@@ -19,9 +19,9 @@ const PAGE_SIZE = 50;
 export async function GET(request: Request) {
   const admin = await verifyAdmin(request);
   if (!admin) {
-    return NextResponse.json(
-      {  error: "Unauthorized" },
-      { status: request.headers.has("Authorization") ? 403 : 401 },
+    return jsonResponse(
+      { error: "Unauthorized" },
+      { status: adminRejectionStatus(request, "credential-present") },
     );
   }
 
@@ -34,7 +34,6 @@ export async function GET(request: Request) {
       limit: PAGE_SIZE,
     });
 
-    // Join builder handles using acceleratorService
     const builderIds = Array.from(
       new Set(
         page.vouches
@@ -63,15 +62,12 @@ export async function GET(request: Request) {
         : null,
     }));
 
-    return NextResponse.json({
+    return jsonResponse({
       ok: true,
       data: { vouches, nextCursor: page.nextCursor },
     });
   } catch (err) {
     logger.error("Error listing vouches:", err);
-    return NextResponse.json(
-      {  error: "Failed to list vouches" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to list vouches" }, { status: 500 });
   }
 }

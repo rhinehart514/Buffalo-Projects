@@ -8,7 +8,7 @@ import {
 } from "../openingNight";
 import { buildOpeningNightCalendar } from "../openingNightCalendar";
 
-import { getPublicMapFieldProjection } from "@/map/data";
+import { createPublicMapContext } from "@/map/data";
 import { getPublicEvents } from "@/events/publicIndex";
 
 const at = (iso: string) => Date.parse(iso);
@@ -56,10 +56,9 @@ describe("the opening as a published event", () => {
   });
 
   it("lands on the Map at 469 Franklin Street", () => {
-    const item = getPublicMapFieldProjection(
-      "2026-10-06",
-      "2026-10-06T16:00:00Z",
-    ).data.items.find((candidate) => candidate.id === OPENING_NIGHT.mapItemId);
+    const item = createPublicMapContext("2026-10-06", "2026-10-06T16:00:00Z")
+      .field()
+      .data.items.find((candidate) => candidate.id === OPENING_NIGHT.mapItemId);
     expect(item?.geometry).toMatchObject({
       precision: "address",
       label: "469 Franklin Street",

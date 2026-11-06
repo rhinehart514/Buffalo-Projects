@@ -1,20 +1,17 @@
 import "server-only";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SKILLS (server entry point)
 // The live service over Firestore, WorkEntries, Projects and Vouches. Import
 // pure types and helpers from "@/projects/skills" instead in client code.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { after } from "next/server";
 
 import { createSkillsService } from "./service";
 
 import { getBuilderProjects } from "@/projects/repository";
+import { getWorkEntries } from "@/projects/workEntries";
 import { adminDb } from "@/services/firebaseAdmin";
-import { getVouchesForBuilder } from "@/services/vouchService";
-import { getWorkEntries } from "@/services/workEntryService";
 import { logger } from "@/utils/logger";
+import { getVouchesForBuilder } from "@/vouches/vouchService";
 
 export {
   createSkillRepository,

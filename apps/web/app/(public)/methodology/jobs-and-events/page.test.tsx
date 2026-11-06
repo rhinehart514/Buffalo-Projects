@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import MethodologyPage from "./page";
 
 import { COVERAGE_LOG } from "@/jobs/coverageLog";
-import { REMOTE_US_LABEL } from "@/jobs/publicIndex";
+import { REMOTE_US_LABEL } from "@/jobs/publicPresentation";
 import { correctionLog } from "@/reports/corrections";
 
 describe("jobs methodology coverage", () => {

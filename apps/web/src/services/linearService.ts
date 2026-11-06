@@ -1,37 +1,30 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// LINEAR SERVICE
-//
 // Linear is the cleanest webhook source: high-signal, narrow slice. A
 // builder connects Linear once (OAuth), and on connect we AUTO-REGISTER a
 // webhook (Linear's GraphQL `webhookCreate`) pointed at our endpoint. When
 // an issue is completed or updated, Linear pushes a signed payload; we
 // verify the signature, normalize, and create `source: "linear"` entries
 // idempotently. Linear is clean → write-trust auto-keeps it (no draft).
-//
 // HONESTY: we only create an entry from a REAL Linear event we received and
 // verified. Idempotency rides on the Linear entity id (issue id / the
 // webhook delivery's data id) so retries and re-deliveries are safe noops.
-//
-// CREDENTIAL STORAGE (no shared-schema edit): Linear creds live as untyped
-// fields on the builder Firestore doc — `linearAccessToken` (encrypted),
-// `linearConnectedAt`, `linearWebhookId`, `linearWebhookSecret` (encrypted),
-// `linearWorkspaceId`. We read/write the raw doc directly here rather than
-// through the ordinary Builder profile patch, so integration credentials
-// cannot cross that allowlisted write boundary.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Linear credentials are encrypted fields on the Builder document. Read and
+// write them here, outside the allowlisted profile patch boundary, so they
+// cannot become ordinary browser profile data.
 
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 
 import { FieldValue } from "firebase-admin/firestore";
+import { z } from "zod";
 
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { readRemoteJson } from "@/lib/http/responseBody";
 import { decryptToken, encryptToken } from "@/lib/tokenEncryption";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const LINEAR_OAUTH_TOKEN_URL = "https://api.linear.app/oauth/token";
 const LINEAR_GRAPHQL_URL = "https://api.linear.app/graphql";
-
-// ── Stored credential shape (untyped on the builder doc) ─────────────
+const LINEAR_TIMEOUT_MS = 10_000;
+const MAX_LINEAR_RESPONSE_BYTES = 1_000_000;
 
 export interface LinearCredentials {
   linearAccessToken?: string; // encrypted
@@ -148,21 +141,6 @@ export async function findBuilderByLinearWebhookId(
   };
 }
 
-/**
- * No-op kept for the connect flow's symmetry: the webhook id is the lookup
- * key (stored in `storeLinearCredentials`), so no separate lookup record is
- * needed. Left as a named step so the callback reads top-to-bottom.
- */
-export function storeLinearWebhookLookup(
-  _builderId: string,
-  _plaintextSecret: string,
-): Promise<void> {
-  // Intentionally empty — see findBuilderByLinearWebhookId.
-  void _builderId;
-  void _plaintextSecret;
-  return Promise.resolve();
-}
-
 export function openLinearAccessToken(creds: LinearCredentials): string | null {
   if (!creds.linearAccessToken) {
     return null;
@@ -187,8 +165,6 @@ export function openLinearWebhookSecret(
   }
 }
 
-// ── OAuth ────────────────────────────────────────────────────────────
-
 export async function exchangeLinearCode(
   code: string,
   redirectUri: string,
@@ -199,6 +175,7 @@ export async function exchangeLinearCode(
     throw new Error("Linear OAuth not configured");
   }
   const res = await fetch(LINEAR_OAUTH_TOKEN_URL, {
+    signal: AbortSignal.timeout(LINEAR_TIMEOUT_MS),
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -212,18 +189,22 @@ export async function exchangeLinearCode(
   if (!res.ok) {
     return null;
   }
-  const data = (await res.json()) as { access_token?: string };
-  return data.access_token ?? null;
+  const result = await readRemoteJson(
+    res,
+    z.object({ access_token: z.string().optional() }),
+    MAX_LINEAR_RESPONSE_BYTES,
+  );
+  return result.ok ? (result.value.access_token ?? null) : null;
 }
-
-// ── GraphQL: workspace lookup + auto-register webhook ────────────────
 
 async function linearGraphQL<T>(
   accessToken: string,
   query: string,
+  schema: z.ZodType<T>,
   variables?: Record<string, unknown>,
 ): Promise<T | null> {
   const res = await fetch(LINEAR_GRAPHQL_URL, {
+    signal: AbortSignal.timeout(LINEAR_TIMEOUT_MS),
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -234,19 +215,29 @@ async function linearGraphQL<T>(
   if (!res.ok) {
     return null;
   }
-  const json = (await res.json()) as { data?: T; errors?: unknown };
-  if (json.errors) {
+  const result = await readRemoteJson(
+    res,
+    z.object({ data: schema.nullish(), errors: z.unknown().optional() }),
+    MAX_LINEAR_RESPONSE_BYTES,
+  );
+  if (!result.ok || result.value.errors) {
     return null;
   }
-  return json.data ?? null;
+  return result.value.data ?? null;
 }
 
 export async function fetchLinearViewer(
   accessToken: string,
 ): Promise<{ workspaceId?: string; workspaceName?: string } | null> {
-  const data = await linearGraphQL<{
-    organization?: { id?: string; name?: string };
-  }>(accessToken, `query { organization { id name } }`);
+  const data = await linearGraphQL(
+    accessToken,
+    `query { organization { id name } }`,
+    z.object({
+      organization: z
+        .object({ id: z.string().optional(), name: z.string().optional() })
+        .optional(),
+    }),
+  );
   if (!data?.organization) {
     return null;
   }
@@ -269,13 +260,19 @@ export async function registerLinearWebhook(
   webhookUrl: string,
 ): Promise<{ webhookId: string; secret: string } | null> {
   const secret = randomBytes(24).toString("hex");
-  const data = await linearGraphQL<{
-    webhookCreate?: { success?: boolean; webhook?: { id?: string } };
-  }>(
+  const data = await linearGraphQL(
     accessToken,
     `mutation WebhookCreate($input: WebhookCreateInput!) {
       webhookCreate(input: $input) { success webhook { id } }
     }`,
+    z.object({
+      webhookCreate: z
+        .object({
+          success: z.boolean().optional(),
+          webhook: z.object({ id: z.string().optional() }).optional(),
+        })
+        .optional(),
+    }),
     {
       input: {
         url: webhookUrl,
@@ -298,19 +295,18 @@ export async function deleteLinearWebhook(
   accessToken: string,
   webhookId: string,
 ): Promise<boolean> {
-  const data = await linearGraphQL<{
-    webhookDelete?: { success?: boolean };
-  }>(
+  const data = await linearGraphQL(
     accessToken,
     `mutation WebhookDelete($id: String!) {
       webhookDelete(id: $id) { success }
     }`,
+    z.object({
+      webhookDelete: z.object({ success: z.boolean().optional() }).optional(),
+    }),
     { id: webhookId },
   );
   return Boolean(data?.webhookDelete?.success);
 }
-
-// ── Webhook signature verification ───────────────────────────────────
 
 /**
  * Verify a Linear webhook signature. Linear signs the raw request body with
@@ -334,8 +330,6 @@ export function verifyLinearSignature(
     return false;
   }
 }
-
-// ── Linear webhook payload normalization ─────────────────────────────
 
 /** The slice of a Linear webhook payload we read. */
 export interface LinearWebhookPayload {

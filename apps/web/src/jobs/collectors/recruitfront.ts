@@ -10,16 +10,16 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
-  fetchTextWithStatus,
-  hostPolicyForUrl,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
-import type {
-  CollectorFailure,
-  CollectorFetchOptions,
-  CollectorResult,
-  RecruitFrontCollectorConfig,
-} from "./types";
+import type { CollectorResult, RecruitFrontCollectorConfig } from "./types";
+
+import type { CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  fetchTextWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 /**
  * RecruitFront, the applicant system many New York school districts and

@@ -3,7 +3,7 @@
 import type { BuildWorkspaceController } from "./client";
 import { TextField, valueOf } from "./Fields";
 
-import { buildAreaHref } from "@/building/buildArea";
+import { buildAreaHref } from "@/components/public/buildArea";
 import { Button } from "@/components/ui/Button";
 
 export function ResponsesPanel({

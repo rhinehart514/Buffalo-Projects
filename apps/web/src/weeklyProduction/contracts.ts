@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 import {
   calendarDaySchema,
   projectReferenceSchema,
@@ -8,7 +6,8 @@ import {
   recordFields,
   recordIdSchema,
   revisionInputSchema,
-} from "@/building/contracts";
+} from "@buffalo/schema";
+import { z } from "zod";
 
 export const outputDetailsSchema = z
   .object({

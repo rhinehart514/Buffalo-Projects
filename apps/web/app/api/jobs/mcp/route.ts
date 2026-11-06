@@ -1,9 +1,7 @@
-import { jobReportStore } from "@/jobs/reports/firestore";
-import { findReportedJob } from "@/jobs/reports/published";
-import { jobReportSalt } from "@/jobs/reports/store";
-import { enforce, ipIdentifier } from "@/lib/rateLimit";
-import { createJobsMcpServer } from "@/services/jobsMcpService";
-import { createPublicDataMcpRoute } from "@/services/publicDataMcpRoute";
+import { createPublicDataMcpRoute } from "@/composition/publicDataMcpRoute";
+import { createJobsMcpServer } from "@/jobs/jobsMcpService";
+import { publicJobReporting } from "@/jobs/reports/reporting";
+import { ipIdentifier } from "@/lib/http/rateLimit";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -28,11 +26,7 @@ const route = createPublicDataMcpRoute({
     createJobsMcpServer({
       reports: {
         identifier: ipIdentifier(request),
-        limit: (identifier) => enforce("api.job-report-public", identifier),
-        findJob: (jobId) => findReportedJob(jobId),
-        save: (record) => jobReportStore.save(record),
-        salt: () => jobReportSalt(),
-        now: () => new Date(),
+        ...publicJobReporting(),
       },
     }),
 });

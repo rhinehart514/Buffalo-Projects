@@ -16,7 +16,7 @@ import { type HandleStatus } from "@/components/auth/HandleInput";
 import { Loader2 } from "@/icons";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { suggestHandle } from "@/lib/handle";
-import { auth } from "@/services/firebase";
+import { auth } from "@/services/firebaseAuthClient";
 import { useAuthStore } from "@/stores/authStore";
 import { logger } from "@/utils/logger";
 
@@ -42,7 +42,7 @@ function LinkedInCompleteInner() {
   const [handleStatus, setHandleStatus] = useState<HandleStatus>("idle");
   const [submitting, setSubmitting] = useState(false);
 
-  // Step 1: exchange the HTTP-only callback handoff for a custom token.
+  // The HTTP-only callback cookie keeps the custom token out of the redirect URL.
   useEffect(() => {
     const firebaseAuth = auth;
     if (!firebaseAuth) {
@@ -60,7 +60,6 @@ function LinkedInCompleteInner() {
         signInWithCustomToken(firebaseAuth, customToken),
       )
       .then(() => {
-        // Set session cookie via API
         return fetch("/api/auth/session", { method: "POST" });
       })
       .then(() => setTokenExchangeDone(true))
@@ -70,7 +69,6 @@ function LinkedInCompleteInner() {
       });
   }, []);
 
-  // Step 2: load builder profile to determine if handle already set
   useEffect(() => {
     if (!tokenExchangeDone || !user) {
       return;
@@ -154,7 +152,6 @@ function LinkedInCompleteInner() {
         setSubmitting(false);
         return;
       }
-      // Create or update builder profile, then set handle
       const exists = profile != null;
       const method = exists ? "PUT" : "POST";
       const body = exists

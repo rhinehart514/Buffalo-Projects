@@ -1,66 +1,104 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-const { sendMail, renderCohortInterestEmail, generateToken } = vi.hoisted(
-  () => ({
-    sendMail: vi.fn(),
-    renderCohortInterestEmail: vi.fn(() => ({
-      subject: "subject",
-      html: "<p>body</p>",
-      text: "body",
-    })),
-    generateToken: vi.fn(() => "signed-token"),
-  }),
-);
-
-vi.mock("@/services/emailTransport", () => ({
-  SMTP_FROM: "Buffalo <hello@example.com>",
-  transporter: { sendMail },
-}));
-vi.mock("@/incubator/interestEmailTemplates", () => ({
-  renderCohortInterestEmail,
-}));
-vi.mock("@/incubator/interestConfirmationToken", () => ({
-  generateCohortInterestConfirmationToken: generateToken,
-}));
-vi.mock("@/utils/env", () => ({
-  getSiteUrl: vi.fn(() => "https://buffaloprojects.com"),
-}));
-vi.mock("@/utils/logger", () => ({
-  logger: { info: vi.fn(), error: vi.fn() },
-}));
+import { z } from "zod";
 
 import { sendCohortInterestVerification } from "../interestEmail";
+import { verifyCohortInterestConfirmationToken } from "../interestConfirmationToken";
+import { verifyCohortInterestRemovalToken } from "../interestToken";
+
+const outgoingSchema = z.object({
+  to: z.array(z.string()),
+  subject: z.string(),
+  html: z.string(),
+  text: z.string(),
+});
 
 describe("cohort interest notification service", () => {
+  const deliveries: z.infer<typeof outgoingSchema>[] = [];
+  let deliveryStatus = 200;
+
   beforeEach(() => {
-    vi.clearAllMocks();
-    process.env["SMTP_USER"] = "smtp-user";
-    process.env["SMTP_PASS"] = "smtp-pass";
-    sendMail.mockResolvedValue({ messageId: "message-1" });
+    deliveries.length = 0;
+    deliveryStatus = 200;
+    vi.stubEnv("RESEND_API_KEY", "fixture-resend-key");
+    vi.stubEnv("SMTP_USER", "");
+    vi.stubEnv("SMTP_PASS", "");
+    vi.stubEnv("COHORT_INTEREST_SECRET", "fixture-signing-secret");
+    vi.stubEnv("UNSUBSCRIBE_SECRET", "");
+    vi.stubEnv("SESSION_SECRET", "");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://buffaloprojects.com");
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      if (url !== "https://api.resend.com/emails") {
+        throw new Error(`Unexpected network request: ${url}`);
+      }
+      deliveries.push(outgoingSchema.parse(JSON.parse(String(init.body))));
+      return new Response("{}", { status: deliveryStatus });
+    });
   });
 
   afterEach(() => {
-    delete process.env["SMTP_USER"];
-    delete process.env["SMTP_PASS"];
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
-  it("sends mailbox verification with an opaque confirmation link", async () => {
-    const result = await sendCohortInterestVerification({
-      id: "ci_1",
-      email: "builder@example.com",
-    });
+  it("delivers a real signed mailbox-confirmation link and explains that registration is pending", async () => {
+    await expect(
+      sendCohortInterestVerification({
+        id: "ci_1",
+        email: "builder@example.com",
+      }),
+    ).resolves.toEqual({ sent: true });
 
-    expect(result).toEqual({ sent: true });
-    expect(generateToken).toHaveBeenCalledWith("ci_1");
-    expect(renderCohortInterestEmail).toHaveBeenCalledWith(
-      "cohort.interestVerify",
-      {
-        confirmUrl:
-          "https://buffaloprojects.com/api/cohort-interest/confirm/signed-token",
-      },
+    expect(deliveries).toHaveLength(1);
+    const delivered = deliveries[0]!;
+    expect(delivered.to).toEqual(["builder@example.com"]);
+    expect(delivered.subject).toBe("Confirm your interest — Buffalo Projects");
+    const link = delivered.text.match(
+      /https:\/\/buffaloprojects\.com\/api\/cohort-interest\/confirm\/([A-Za-z0-9_-]+)/,
     );
-    expect(sendMail).toHaveBeenCalledWith(
-      expect.objectContaining({ to: "builder@example.com" }),
-    );
+    expect(link).not.toBeNull();
+    expect(verifyCohortInterestConfirmationToken(link![1]!)).toEqual({
+      valid: true,
+      interestId: "ci_1",
+    });
+    expect(verifyCohortInterestRemovalToken(link![1]!)).toMatchObject({
+      valid: false,
+    });
+    expect(delivered.html).toContain(link![0]!);
+    expect(delivered.text).toContain("before Buffalo Projects registers");
+    expect(delivered.text).not.toContain("Your interest is registered.");
+    expect(link![0]).not.toContain("builder@example.com");
+  });
+
+  it("returns delivery failure without rejecting the saved registration", async () => {
+    deliveryStatus = 503;
+    await expect(
+      sendCohortInterestVerification({
+        id: "ci_1",
+        email: "builder@example.com",
+      }),
+    ).resolves.toEqual({ sent: false, error: "Resend returned 503" });
+    expect(deliveries).toHaveLength(1);
+  });
+
+  it("skips delivery when no provider is configured", async () => {
+    vi.stubEnv("RESEND_API_KEY", "");
+    await expect(
+      sendCohortInterestVerification({
+        id: "ci_1",
+        email: "builder@example.com",
+      }),
+    ).resolves.toEqual({ sent: false, error: "mail_not_configured" });
+    expect(deliveries).toEqual([]);
+  });
+
+  it("does not send an unsigned confirmation when signing is unavailable", async () => {
+    vi.stubEnv("COHORT_INTEREST_SECRET", "");
+    await expect(
+      sendCohortInterestVerification({
+        id: "ci_1",
+        email: "builder@example.com",
+      }),
+    ).resolves.toEqual({ sent: false, error: "signing_not_configured" });
+    expect(deliveries).toEqual([]);
   });
 });

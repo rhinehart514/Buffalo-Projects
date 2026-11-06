@@ -1,6 +1,5 @@
 import type { SystemOneRequest } from "@typesafe-ai/sdk";
 
-import { MAX_JEV_IN_FLIGHT } from "./classify";
 import { JOB_DECISION_GATES } from "./decisionGates";
 import { descriptionMarkdown } from "./description";
 import {
@@ -133,7 +132,6 @@ export async function codeOccupation(
   return answers === null ? null : gateOccupation(proposal.candidates, answers);
 }
 
-// ━━━ Refresh ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export interface JobOccupationReport {
   /** Jobs whose title matched some O*NET title, and those that matched none. */
@@ -198,49 +196,55 @@ export async function refreshJobOccupations(
     classified: { ...job.classified, occupation },
   });
 
-  const results = await mapLimited(jobs, MAX_JEV_IN_FLIGHT, async (job) => {
-    const previous = previousById.get(job.id) ?? job.classified.occupation;
-    if (!job.title?.trim()) {
-      return withOccupation(job, previous);
-    }
-    try {
-      const decision = await codeOccupation(occupationInput(job), {
-        run: options.run,
-        cache: options.cache,
-        stats,
-      });
-      if (decision === undefined) {
-        report.unmatched += 1;
-        return withOccupation(job, null);
-      }
-      report.proposed += 1;
-      if (decision === null) {
-        report.kept += 1;
+  const results = await mapLimited(
+    jobs,
+    MAX_OCCUPATIONS_IN_FLIGHT,
+    async (job) => {
+      const previous = previousById.get(job.id) ?? job.classified.occupation;
+      if (!job.title?.trim()) {
         return withOccupation(job, previous);
       }
-      report.gates[decision.outcome] += 1;
-      const code = decision.classified.value?.code;
-      if (code) {
-        report.coded += 1;
-        const group = majorGroup(code);
-        report.majorGroups[group] = (report.majorGroups[group] ?? 0) + 1;
-        report.techJobs += isTechOccupation(code) ? 1 : 0;
-      } else if (decision.choice === NONE && decision.outcome === "accept") {
-        report.none += 1;
+      try {
+        const decision = await codeOccupation(occupationInput(job), {
+          run: options.run,
+          cache: options.cache,
+          stats,
+        });
+        if (decision === undefined) {
+          report.unmatched += 1;
+          return withOccupation(job, null);
+        }
+        report.proposed += 1;
+        if (decision === null) {
+          report.kept += 1;
+          return withOccupation(job, previous);
+        }
+        report.gates[decision.outcome] += 1;
+        const code = decision.classified.value?.code;
+        if (code) {
+          report.coded += 1;
+          const group = majorGroup(code);
+          report.majorGroups[group] = (report.majorGroups[group] ?? 0) + 1;
+          report.techJobs += isTechOccupation(code) ? 1 : 0;
+        } else if (decision.choice === NONE && decision.outcome === "accept") {
+          report.none += 1;
+        }
+        return withOccupation(job, decision.classified);
+      } catch (error) {
+        report.failed += 1;
+        if (report.failureSamples.length < 20) {
+          report.failureSamples.push(
+            `${job.id}: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
+        return withOccupation(job, previous);
       }
-      return withOccupation(job, decision.classified);
-    } catch (error) {
-      report.failed += 1;
-      if (report.failureSamples.length < 20) {
-        report.failureSamples.push(
-          `${job.id}: ${error instanceof Error ? error.message : String(error)}`,
-        );
-      }
-      return withOccupation(job, previous);
-    }
-  });
+    },
+  );
 
   Object.assign(report, stats);
   report.wallMs = Date.now() - started;
   return { jobs: results, report };
 }
+
+const MAX_OCCUPATIONS_IN_FLIGHT = 20;

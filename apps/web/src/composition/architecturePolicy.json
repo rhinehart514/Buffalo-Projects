@@ -1,0 +1,279 @@
+[
+  [
+    "apps/web/app/(utilities)/jobs/[jobId]/page.tsx",
+    {
+      "required": [
+        {
+          "name": "findComposedJob"
+        }
+      ],
+      "forbidden": [
+        "compileBuffaloSurface("
+      ],
+      "forbiddenImports": [
+        {
+          "from": "@/jobs/publicIndex",
+          "names": [
+            "findPublicJob"
+          ]
+        }
+      ]
+    }
+  ],
+  [
+    "apps/web/app/(utilities)/events/[eventId]/page.tsx",
+    {
+      "required": [
+        {
+          "name": "readEventContext",
+          "from": "@/events/readContext"
+        },
+        {
+          "name": "compilePublishedEventObject"
+        }
+      ],
+      "forbidden": [
+        "compileBuffaloSurface("
+      ],
+      "forbiddenImports": [
+        {
+          "from": "@/events/publicIndex",
+          "names": [
+            "findPublicEvent"
+          ]
+        }
+      ]
+    }
+  ],
+  [
+    "apps/web/src/map/data.ts",
+    {
+      "from": "@/queries/buffaloNow",
+      "required": [
+        {
+          "name": "getBuffaloNowProjection"
+        }
+      ],
+      "forbidden": [
+        "compileBuffaloSurface("
+      ],
+      "forbiddenImports": [
+        {
+          "from": "@/composition/runtime",
+          "names": [
+            "compilePublishedJobExplore",
+            "compilePublishedEventExplore"
+          ]
+        },
+        {
+          "from": "@/jobs/publicIndex",
+          "names": [
+            "getPublicJobs"
+          ]
+        },
+        {
+          "from": "@/events/publicIndex",
+          "names": [
+            "PUBLIC_EVENTS"
+          ]
+        }
+      ]
+    }
+  ],
+  [
+    "apps/web/app/(map)/jobs/page.tsx",
+    {
+      "from": "@/composition/publicMap",
+      "required": [
+        {
+          "name": "loadPublishedMapContext"
+        }
+      ],
+      "forbidden": [
+        "compileBuffaloSurface("
+      ]
+    }
+  ],
+  [
+    "apps/web/app/(map)/events/page.tsx",
+    {
+      "from": "@/composition/publicMap",
+      "required": [
+        {
+          "name": "loadPublishedMapContext"
+        },
+        {
+          "name": "readEventContext",
+          "from": "@/events/readContext"
+        }
+      ],
+      "forbidden": [
+        "compileBuffaloSurface("
+      ],
+      "forbiddenImports": [
+        {
+          "from": "@/events/publicIndex",
+          "names": [
+            "getPublicEvents"
+          ]
+        },
+        {
+          "from": "@/events/liveRecords",
+          "names": [
+            "currentEventRecords"
+          ]
+        },
+        {
+          "from": "@/events/syncLiveEvents",
+          "names": [
+            "syncLiveEvents"
+          ]
+        }
+      ]
+    }
+  ],
+  [
+    "apps/web/app/(utilities)/jobs/employer/[employer]/page.tsx",
+    {
+      "from": "../../_lib/collections",
+      "required": [
+        {
+          "name": "getJobCollection"
+        }
+      ],
+      "forbidden": [
+        "getPublicJobs("
+      ]
+    }
+  ],
+  [
+    "apps/web/app/(utilities)/jobs/location/[location]/page.tsx",
+    {
+      "from": "../../_lib/collections",
+      "required": [
+        {
+          "name": "getJobCollection"
+        }
+      ],
+      "forbidden": [
+        "getPublicJobs("
+      ]
+    }
+  ],
+  [
+    "apps/web/app/(utilities)/jobs/sector/[sector]/page.tsx",
+    {
+      "from": "../../_lib/collections",
+      "required": [
+        {
+          "name": "getJobCollection"
+        }
+      ],
+      "forbidden": [
+        "getPublicJobs("
+      ]
+    }
+  ],
+  [
+    "apps/web/app/(utilities)/jobs/_lib/collections.ts",
+    {
+      "from": "@/queries/jobCollections",
+      "required": [
+        {
+          "name": "getJobCollectionProjection"
+        }
+      ],
+      "forbidden": [
+        "getPublicJobs("
+      ]
+    }
+  ],
+  [
+    "apps/web/app/api/project-field/route.ts",
+    {
+      "from": "@/composition/projectField",
+      "required": [
+        {
+          "name": "getProjectFieldCapabilityCatalog"
+        }
+      ],
+      "forbidden": [
+        "PUBLIC_JOBS",
+        "PUBLIC_EVENTS"
+      ]
+    }
+  ],
+  [
+    "apps/web/app/(authenticated)/app/HomeScreen.tsx",
+    {
+      "from": "@/composition/privateWork",
+      "required": [
+        {
+          "name": "composePrivateWorkIndex"
+        }
+      ],
+      "forbidden": [
+        "compileBuffaloSurface("
+      ]
+    }
+  ],
+  [
+    "apps/web/app/(authenticated)/app/components/ProjectWorkspace.tsx",
+    {
+      "from": "@/composition/privateWork",
+      "required": [
+        {
+          "name": "compilePrivateProjectWork"
+        }
+      ],
+      "forbidden": [
+        "compileBuffaloSurface("
+      ]
+    }
+  ],
+  [
+    "apps/web/app/(profile)/b/[handle]/page.tsx",
+    {
+      "from": "@/composition/publicBuilderReads",
+      "required": [
+        {
+          "name": "resolvePublicBuilderRecord"
+        }
+      ],
+      "forbidden": [
+        "getBuilderByHandle(",
+        "getBuilderProjects("
+      ]
+    }
+  ],
+  [
+    "apps/web/app/(profile)/b/[handle]/[project]/page.tsx",
+    {
+      "from": "@/composition/publicBuilderReads",
+      "required": [
+        {
+          "name": "resolvePublicProjectRecord"
+        }
+      ],
+      "forbidden": [
+        "getBuilderByHandle(",
+        "getProjectById("
+      ]
+    }
+  ],
+  [
+    "apps/web/app/(profile)/b/[handle]/json/route.ts",
+    {
+      "from": "@/composition/publicBuilderReads",
+      "required": [
+        {
+          "name": "resolvePublicBuilderRecord"
+        }
+      ],
+      "forbidden": [
+        "getBuilderByHandle(",
+        "getBuilderProjects("
+      ]
+    }
+  ]
+]

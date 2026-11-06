@@ -14,8 +14,8 @@ const { verifyAdminMock, softDeleteBuilderAccountMock, LifecycleError } =
     },
   }));
 
-vi.mock("@/lib/adminAuth", () => ({ verifyAdmin: verifyAdminMock }));
-vi.mock("@/services/builderAccountLifecycleService", () => ({
+vi.mock("@/lib/http/adminAuth", () => ({ verifyAdmin: verifyAdminMock }));
+vi.mock("@/builders/accountLifecycle", () => ({
   BuilderAccountLifecycleError: LifecycleError,
   softDeleteBuilderAccount: softDeleteBuilderAccountMock,
 }));

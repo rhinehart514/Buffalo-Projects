@@ -1,12 +1,8 @@
-import {
-  authenticatedSubject,
-  authorizedSpace,
-  errorBody,
-  privateJson,
-  spaceRequestResponse,
-} from "../../_lib";
+import { errorBody, privateJson, spaceRequestResponse } from "../../_lib";
 
+import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";
 import { listReadableSpaceRequests } from "@/spaces/capabilities";
+import { authorizedSpace } from "@/spaces/management";
 import { createSpaceRepository } from "@/spaces/repository";
 
 export const dynamic = "force-dynamic";

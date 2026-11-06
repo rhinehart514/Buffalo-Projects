@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createTokenReader } from "../getIdToken";
+import { createTokenReader } from "@/lib/http/getIdToken";
 describe("canonical client session token", () => {
   it("returns null when Firebase is unavailable rather than querying a default app", async () => {
     const read = createTokenReader(async () => null);

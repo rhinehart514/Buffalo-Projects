@@ -5,6 +5,11 @@ import {
 } from "@buffalo/projection-contracts";
 import type { WorkEntrySource, WorkEntryVisibility } from "@buffalo/schema";
 
+import type {
+  ProjectWorkProject,
+  ProjectWorkProjectionData,
+} from "./projectWorkContract";
+
 export type ProjectWorkAccess = "owner" | "co_owner" | "collaborator";
 
 export interface ProjectWorkSource {
@@ -34,48 +39,6 @@ export interface ProjectWorkEntrySource {
   readonly occurredAt: Date | string;
   readonly evidenceLinks: readonly string[];
   readonly githubMessage: string | null;
-}
-
-export interface ProjectWorkProject {
-  readonly id: string;
-  readonly ownerId: string;
-  readonly title: string;
-  readonly description: string;
-  readonly slug: string | null;
-  readonly privacy: ProjectWorkSource["privacy"];
-  readonly access: ProjectWorkAccess;
-  readonly canEdit: boolean;
-  readonly order: number;
-  readonly projectUrl: string | null;
-  readonly githubRepoUrl: string | null;
-  readonly coverImageUrl: string | null;
-  readonly currentAsk: string | null;
-  readonly proofStatements: readonly string[];
-  readonly metricLabel: string | null;
-  readonly metricValue: string | null;
-  readonly lastActiveAt: string;
-}
-
-export interface ProjectWorkEntry {
-  readonly id: string;
-  readonly title: string;
-  readonly source: WorkEntrySource;
-  readonly visibility: WorkEntryVisibility;
-  readonly occurredAt: string;
-  readonly evidenceLinks: readonly string[];
-  readonly githubMessage: string | null;
-}
-
-export interface ProjectWorkSibling {
-  readonly id: string;
-  readonly title: string;
-  readonly order: number;
-}
-
-export interface ProjectWorkProjectionData {
-  readonly project: ProjectWorkProject;
-  readonly entries: readonly ProjectWorkEntry[];
-  readonly siblings: readonly ProjectWorkSibling[];
 }
 
 export type ProjectWorkProjection = QueryProjection<

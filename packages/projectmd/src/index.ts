@@ -1,4 +1,9 @@
 import {
+  isProjectPlaceholder,
+  inferProjectEvidenceType,
+  type ProjectHintDimension,
+} from "@buffalo/schema";
+import {
   projectCategorySchema,
   projectStageSchema,
   projectTemplateTypeSchema,
@@ -12,23 +17,8 @@ import {
   type SkillEvidence,
 } from "@buffalo/schema";
 
-export type ProjectMarkdownHintDimension =
-  | "clarity"
-  | "evidence"
-  | "specificity"
-  | "recency"
-  | "skills"
-  | "outcomes";
-
-export const projectTemplateTypes = [
-  "engineering",
-  "lab",
-  "business-case",
-  "creative",
-  "community",
-  "hackathon",
-  "generic",
-] as const satisfies readonly ProjectTemplateType[];
+export type ProjectMarkdownHintDimension = ProjectHintDimension;
+export const projectTemplateTypes = projectTemplateTypeSchema.options;
 
 interface TemplateDefinition {
   label: string;
@@ -427,16 +417,6 @@ function unique(values: Array<string | undefined>): string[] {
   return [...new Set(values.map(compact).filter(Boolean))];
 }
 
-function isPlaceholder(value: string): boolean {
-  const text = value.trim().toLowerCase();
-
-  return (
-    text.startsWith("add ") ||
-    text.startsWith("write one sentence") ||
-    text.includes("concrete action or artifact")
-  );
-}
-
 function slugify(value: string): string {
   return compact(value)
     .toLowerCase()
@@ -581,31 +561,9 @@ function explicitEvidenceUrls(sections: Map<string, string[]>): string[] {
   });
 }
 
-function inferEvidenceType(source: string): ProjectEvidence["type"] {
-  const lower = source.toLowerCase();
-
-  if (lower.includes("github.com")) {
-    return "repo";
-  }
-  if (lower.includes("loom.com")) {
-    return "loom";
-  }
-  if (lower.endsWith(".pdf")) {
-    return "pdf";
-  }
-  if (/\.(png|jpg|jpeg|gif|webp)$/i.test(lower)) {
-    return "screenshot";
-  }
-  if (/^https?:\/\//i.test(source)) {
-    return "link";
-  }
-
-  return "file";
-}
-
 function sectionEvidence(sections: Map<string, string[]>): ProjectEvidence[] {
   return sectionBullets(sections, ["evidence"])
-    .filter((line) => !isPlaceholder(line))
+    .filter((line) => !isProjectPlaceholder(line))
     .filter((line) => !line.includes("<!-- project-field -->"))
     .map((line, index) => {
       const explicit =
@@ -624,7 +582,7 @@ function sectionEvidence(sections: Map<string, string[]>): ProjectEvidence[] {
         id: `evidence-${index + 1}`,
         type: explicit
           ? (explicit[1]!.toLowerCase() as ProjectEvidence["type"])
-          : inferEvidenceType(source),
+          : inferProjectEvidenceType(source, "file"),
         source,
         caption:
           trailingCaption ||
@@ -641,7 +599,7 @@ function sectionMilestones(
   sections: Map<string, string[]>,
 ): ProjectMilestone[] {
   return sectionBullets(sections, ["milestones", "timeline"])
-    .filter((line) => !isPlaceholder(line))
+    .filter((line) => !isProjectPlaceholder(line))
     .map((line, index) => {
       const dateMatch = /^(\d{4}-\d{2}-\d{2})\s+[-:]\s+(.+)$/.exec(line);
 
@@ -685,7 +643,7 @@ function sectionSkillEvidence(
       if (separator > 0) {
         const skill = bullet.slice(0, separator).trim();
         const proof = bullet.slice(separator + 1).trim();
-        if (skill && proof && !isPlaceholder(bullet)) {
+        if (skill && proof && !isProjectPlaceholder(bullet)) {
           evidence.push({ skill, evidence: proof, source });
         }
       }
@@ -859,12 +817,12 @@ export function projectFromMarkdown(
     "what this shows",
     "proof",
     "outcomes",
-  ]).filter((value) => !isPlaceholder(value));
+  ]).filter((value) => !isProjectPlaceholder(value));
   const primarySkills = sectionBullets(sections, [
     "skills demonstrated",
     "skills backed by evidence",
   ])
-    .filter((value) => !isPlaceholder(value))
+    .filter((value) => !isProjectPlaceholder(value))
     .filter((value) => !value.includes(":"))
     .map((line) => line.split(/[|:]/)[0]?.trim() ?? line);
   const skillEvidence = sectionSkillEvidence(sections);
@@ -940,7 +898,9 @@ export function projectFromMarkdown(
     builderId: options.builderId ?? "local-builder",
     slug: slugify(title),
     title,
-    description: isPlaceholder(parsedDescription) ? "" : parsedDescription,
+    description: isProjectPlaceholder(parsedDescription)
+      ? ""
+      : parsedDescription,
     templateType: parsedTemplateType.success
       ? parsedTemplateType.data
       : undefined,
@@ -951,7 +911,7 @@ export function projectFromMarkdown(
       ...primarySkills,
       ...skillEvidence.map((item) => item.skill),
     ]),
-    currentAsk: isPlaceholder(currentAsk) ? undefined : currentAsk,
+    currentAsk: isProjectPlaceholder(currentAsk) ? undefined : currentAsk,
     proofStatements,
     skillEvidence,
     projectUrl,

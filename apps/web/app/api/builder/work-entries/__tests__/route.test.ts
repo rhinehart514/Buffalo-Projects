@@ -1,6 +1,7 @@
+import { WorkEntryAccessError } from "@/projects/workEntries";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type * as WorkEntryService from "@/services/workEntryService";
 
 // The whole point of this route is *attribution*: a Firebase session is the
 // builder typing it themselves (source "manual"); a bp_ API key is an
@@ -8,34 +9,36 @@ import type * as WorkEntryService from "@/services/workEntryService";
 // (source "mcp"/"cli"/"agent"). These tests pin that contract so MCP/CLI work
 // can never silently collapse into a passive-looking "added by you" entry.
 
-vi.mock("@/lib/networkAuth", () => ({ verifyBuilderSubject: vi.fn() }));
-vi.mock("@/lib/apiKeyAuth", () => ({ verifyApiKey: vi.fn() }));
-vi.mock("@/services/workEntryService", async (importOriginal) => ({
+vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject: vi.fn() }));
+vi.mock("@/lib/http/apiKeyAuth", () => ({ verifyApiKey: vi.fn() }));
+vi.mock("@/projects/workEntries", async (importOriginal) => ({
   ...(await importOriginal<typeof WorkEntryService>()),
   createManualWorkEntry: vi.fn(),
   getAuthorizedProjectWorkEntries: vi.fn(),
   getWorkEntries: vi.fn(),
   getOwnWorkEntriesPage: vi.fn(),
 }));
-vi.mock("@/services/domainService", () => ({ getBuilder: vi.fn() }));
+vi.mock("@/builders/service", () => ({ getBuilder: vi.fn() }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 import { GET, POST } from "../route";
-import { BuilderCapError } from "@/lib/builderCaps";
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { scheduleSkillRefresh } from "@/projects/skills/server";
-import * as SkillsServer from "@/projects/skills/server";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 
 vi.spyOn(SkillsServer, "scheduleSkillRefresh").mockImplementation(
   () => undefined,
 );
-import { getBuilder } from "@/services/domainService";
+import { getBuilder } from "@/builders/service";
+import { BuilderCapError } from "@/lib/builderCaps";
+import { verifyApiKey } from "@/lib/http/apiKeyAuth";
+import * as SkillsServer from "@/projects/skills/server";
+import { scheduleSkillRefresh } from "@/projects/skills/server";
+import type * as WorkEntryService from "@/projects/workEntries";
 import {
   createManualWorkEntry,
   getAuthorizedProjectWorkEntries,
   getWorkEntries,
   getOwnWorkEntriesPage,
-} from "@/services/workEntryService";
+} from "@/projects/workEntries";
 
 const builder = { uid: "builder-1", email: "builder@example.com" };
 
@@ -87,7 +90,10 @@ describe("GET /api/builder/work-entries — Project history", () => {
 
   it("does not disclose whether an inaccessible Project exists", async () => {
     vi.mocked(getAuthorizedProjectWorkEntries).mockRejectedValue(
-      new Error("Project not found or caller lacks view authority"),
+      new WorkEntryAccessError(
+        "Project not found or caller lacks view authority",
+        404,
+      ),
     );
 
     const res = await GET(getRequest("?projectId=private-project"));

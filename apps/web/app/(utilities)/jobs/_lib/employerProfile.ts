@@ -1,19 +1,7 @@
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
-
-const SITE_URL = "https://buffaloprojects.com";
-
-/** "Rich Products Corporation" and "Rich Products" name one employer. */
-function employerKey(value: string): string {
-  return value
-    .normalize("NFKD")
-    .toLowerCase()
-    .replaceAll("&", " and ")
-    .replace(/[^a-z0-9]+/gu, " ")
-    .trim()
-    .replace(/\b(?:corporation|corp|incorporated|inc|company|co|llc|ltd)$/u, "")
-    .trim();
-}
+import { jobImageOrganizationKey } from "@/jobs/sourceImages";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 
 // Audited images of the employer's own mark. An ATS vendor's logo or a
 // careers-page photo is not the employer's logo.
@@ -21,7 +9,10 @@ const LOGO_KIND = /(?:^|-)(?:logo|wordmark|mark)$/u;
 const LOGOS = new Map(
   JOB_SOURCE_IMAGES.filter(
     (image) => LOGO_KIND.test(image.kind) && !image.kind.startsWith("ats-"),
-  ).map((image) => [employerKey(image.organization), image.localPath]),
+  ).map((image) => [
+    jobImageOrganizationKey(image.organization),
+    image.localPath,
+  ]),
 );
 
 /**
@@ -31,7 +22,7 @@ const LOGOS = new Map(
  * employer listed on it.
  */
 export function employerLogoUrl(employer: string): string | null {
-  const path = LOGOS.get(employerKey(employer));
+  const path = LOGOS.get(jobImageOrganizationKey(employer));
   return path ? `${SITE_URL}${path}` : null;
 }
 
@@ -51,6 +42,7 @@ export function employerSameAs(
   const ownSource =
     job.sourceTier === "canonical-employer" &&
     Boolean(job.employer && organization) &&
-    employerKey(job.employer!) === employerKey(organization!);
+    jobImageOrganizationKey(job.employer!) ===
+      jobImageOrganizationKey(organization!);
   return ownSource ? (careersUrl ?? sourceUrl ?? null) : null;
 }

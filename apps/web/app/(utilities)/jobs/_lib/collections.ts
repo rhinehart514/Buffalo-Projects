@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 
 import { collectionHoldsIndex } from "@/changes/jobHistoryLedger";
-import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicIndex";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";

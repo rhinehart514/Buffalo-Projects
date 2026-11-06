@@ -16,8 +16,10 @@ import { createBuilderJsonHandler } from "../handler";
 import {
   resolvePublicBuilderRecord,
   type PublicBuilderReadDependencies,
+  type PublicBuilderRecordProjection,
 } from "@/composition/publicBuilderReads";
-import type { BuilderReadModel, Project } from "@/types/domain";
+import type { BuilderReadModel } from "@/domain/builderContract";
+import type { Project } from "@/domain/projectContract";
 
 const getBuilderByHandle = vi.fn<PublicBuilderReadDependencies["getBuilder"]>();
 const getBuilderProjects =
@@ -67,6 +69,91 @@ const builtFor = {
   projectPath: "/b/jordan/room-booking",
   creditedAt: "2026-10-07T15:00:00.000Z",
 };
+
+describe("GET /b/[handle]/json GitHub wire bytes", () => {
+  const stats = {
+    commitActivity: [0, 1, 2],
+    languages: { TypeScript: 2 },
+    totalStars: 3,
+    totalForks: 1,
+    repoCount: 1,
+    topRepos: [
+      {
+        name: "public-repo",
+        url: "https://github.com/jordan/public-repo",
+        stars: 3,
+        forks: 1,
+        language: null,
+        description: null,
+        updatedAt: "2026-05-12T12:00:00.000Z",
+        privateField: "must not leak",
+      },
+    ],
+    recentCommits: [
+      {
+        message: 'Ship JSON "bytes"',
+        date: "2026-05-12T12:00:00.000Z",
+        repo: "public-repo",
+        sha: "abc123",
+        privateField: "must not leak",
+      },
+    ],
+    releases: [
+      {
+        tag: "v1",
+        name: "First release",
+        date: "2026-05-12T12:00:00.000Z",
+        repo: "public-repo",
+        privateField: "must not leak",
+      },
+    ],
+    syncedAt: "2026-05-12T12:00:00.000Z",
+    privateField: "must not leak",
+  };
+
+  it.each(["with username", "without username", "without stats"])(
+    "preserves the complete response %s",
+    async (scenario) => {
+      const record: PublicBuilderRecordProjection = {
+        builder: {
+          name: "Jordan Builder",
+          handle: "jordan",
+          track: "builder",
+          tags: [],
+          ...(scenario === "with username"
+            ? { githubUsername: "jordan" }
+            : undefined),
+          ...(scenario === "without stats"
+            ? undefined
+            : { githubStats: stats }),
+        },
+        privacy: "public",
+        profileUrl: "https://buffalo.test/b/jordan",
+        jsonUrl: "https://buffalo.test/b/jordan/json",
+        cacheScope: "public",
+        agentIdentity: { seekingTypes: [], metric: null, createdAt: null },
+        projects: [],
+        vouches: [],
+        workEntries: [],
+        ownerCreditsByProject: {},
+        organizationCredits: [],
+      };
+      const handler = createBuilderJsonHandler(async () => ({
+        status: "found",
+        value: record,
+      }));
+      const response = await handler(
+        new Request("https://buffalo.test/b/jordan/json"),
+        params,
+      );
+
+      expect(response.status).toBe(200);
+      const body = await response.text();
+      expect(body).not.toContain("must not leak");
+      expect(body).toMatchSnapshot();
+    },
+  );
+});
 
 describe("GET /b/[handle]/json organization credits", () => {
   beforeEach(() => {

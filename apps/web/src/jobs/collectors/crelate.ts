@@ -5,19 +5,12 @@ import type { RawJobPosting, RawLocation } from "../types";
 import {
   buildSource,
   canonicalUrl,
-  CollectorError,
   collectorFailure,
   collectorResult,
-  fetchTextWithStatus,
-  hostPolicyForUrl,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
-import type {
-  CollectorFailure,
-  CollectorFetchOptions,
-  CollectorResult,
-  CollectorSourceOptions,
-} from "./types";
+import { conflictingWnyPlaces, regionalFallbackLocation } from "./locality";
+import type { CollectorResult, CollectorSourceOptions } from "./types";
 import {
   feedTimestamp,
   htmlText,
@@ -26,6 +19,14 @@ import {
   xmlChildren,
   xmlChildText,
 } from "./xml";
+
+import type { CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  CollectorError,
+  fetchTextWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 /** A location a source gave as one line of text rather than parts. */
 function isLocationText(location: string | RawLocation): location is string {
@@ -233,20 +234,7 @@ export async function collectCrelateJobsResult(
       const description = xmlChildText(item, "description");
       const text = description ? htmlText(description) : "";
       // Preserve conflicting source statements without choosing a precise town.
-      const statedPlaces = [
-        ...text.matchAll(
-          /\b([A-Z][a-z]+(?: [A-Z][a-z]+)?),\s*(?:NY|New York)\b/gu,
-        ),
-      ].map((match) => match[0]);
-      const city = location.split(",")[0]?.trim().toLowerCase();
-      const conflicts = statedPlaces.filter(
-        (place) =>
-          isWnyLocationText(place) &&
-          place.split(",")[0]?.toLowerCase() !== city,
-      );
-      if (detailCity && detailCity.toLowerCase() !== city) {
-        conflicts.push(detailCity);
-      }
+      const conflicts = conflictingWnyPlaces(location, text, detailCity);
       if (conflicts.length) {
         notes.push(
           `${id}: feed location ${location}; description also states ${[...new Set(conflicts)].join("; ")}; precise locality withheld`,
@@ -261,13 +249,7 @@ export async function collectCrelateJobsResult(
         applicationUrl: url,
         description,
         location: conflicts.length
-          ? {
-              raw: location,
-              display: "Western New York",
-              region: "NY",
-              country: "US",
-              city: null,
-            }
+          ? regionalFallbackLocation(location)
           : location,
         postedAt:
           detailPostedAt ?? feedTimestamp(xmlChildText(item, "pubDate")),

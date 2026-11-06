@@ -12,6 +12,7 @@ import styles from "./FacetJobsPage.module.css";
 
 import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { BreadcrumbStep } from "@/lib/jsonLd";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { hiringFaqPage } from "@/queries/employerCareers";
 import {
@@ -28,8 +29,6 @@ import {
   listIndexableJobFacetPages,
 } from "@/queries/jobFacets";
 
-const SITE_URL = "https://buffaloprojects.com";
-
 // Share computation between metadata and rendering, without caching across requests.
 export const getBuffaloNow = cache(() => getBuffaloNowProjection());
 export const getFacetPage = cache((facet: JobFacet) =>
@@ -45,7 +44,6 @@ export interface HubLink {
   readonly count?: number;
 }
 
-/** A short list of links between job hubs, under a small heading. */
 export function JobHubLinks({
   title,
   links,
@@ -87,7 +85,6 @@ const FACET_LINK_LABELS: Readonly<Record<JobFacet, string>> = {
   internships: "Internships",
 };
 
-/** The Buffalo-wide facet pages search engines may list, as links. */
 export function indexableFacetLinks(
   except: JobFacet | null = null,
 ): readonly HubLink[] {

@@ -72,7 +72,7 @@ export function registerIntelligenceTools(
   const run =
     options.discover ??
     ((input) =>
-      createIntelligenceRuntime().discover(input, { judgment: "mcp_rank" }));
+      createIntelligenceRuntime().discover(input, { judgment: "rank" }));
   server.registerTool(
     "discover_buffalo",
     {

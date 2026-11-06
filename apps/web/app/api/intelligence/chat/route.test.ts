@@ -1,16 +1,26 @@
 // @vitest-environment node
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import * as gateway from "@/intelligence/gateway";
 import * as runtime from "@/intelligence/runtime";
-import * as rateLimit from "@/middleware/rateLimit";
+import * as rateLimit from "@/lib/http/requestRateLimit";
 import { jsonRequest } from "@/test/buildRouteAccess";
 
 type Runtime = ReturnType<typeof runtime.createIntelligenceRuntime>;
 const discover = vi.fn<Runtime["discover"]>();
 vi.spyOn(rateLimit, "enforceApiRateLimit").mockResolvedValue({ allowed: true });
 // SAFETY: the route only calls discover on the runtime.
-vi.spyOn(runtime, "createIntelligenceRuntime").mockReturnValue({ discover } as Runtime);
+vi.spyOn(runtime, "createIntelligenceRuntime").mockReturnValue({
+  discover,
+} as Runtime);
 const answer = vi.spyOn(gateway, "answerWithGateway");
 const { POST } = await import("./route");
 const url = "https://buffaloprojects.com/api/intelligence/chat";
@@ -30,7 +40,9 @@ describe("/api/intelligence/chat", () => {
   });
 
   it("rejects invalid discovery requests", async () => {
-    expect((await POST(jsonRequest(url, JSON.stringify({ request: "x" })))).status).toBe(400);
+    expect(
+      (await POST(jsonRequest(url, JSON.stringify({ request: "x" })))).status,
+    ).toBe(400);
     expect(discover).not.toHaveBeenCalled();
   });
 
@@ -39,7 +51,10 @@ describe("/api/intelligence/chat", () => {
     answer.mockResolvedValueOnce({ answer: "No matches yet", matches: [] });
     const response = await POST(jsonRequest(url, body));
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ answer: "No matches yet", matches: [] });
+    await expect(response.json()).resolves.toEqual({
+      answer: "No matches yet",
+      matches: [],
+    });
     expect(discover).toHaveBeenCalledWith(
       expect.objectContaining({ request: "robotics mentors", limit: 8 }),
     );

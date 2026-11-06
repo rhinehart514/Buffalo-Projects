@@ -1,11 +1,12 @@
-import { NextResponse } from "next/server";
-
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import type { CohortRoom } from "@/incubator/cohortRoom";
 import { countCohortMembers, isCohortMember } from "@/incubator/interest";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { enforceApiRateLimit } from "@/middleware/rateLimit";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { rateLimitResponse } from "@/lib/http/limiterVerdict";
+import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
+import { jsonResponse } from "@/lib/http/response";
 
-const NO_STORE = { "Cache-Control": "no-store" };
+const NO_STORE = { "Cache-Control": CACHE_CONTROL.noStore };
 
 export interface CohortRoomDependencies {
   enforceRateLimit: (
@@ -39,13 +40,14 @@ export async function handleCohortRoom(
   dependencies: CohortRoomDependencies = liveDependencies,
 ): Promise<Response> {
   const rateLimit = await dependencies.enforceRateLimit(request);
-  if (!rateLimit.allowed && rateLimit.response) {
-    return rateLimit.response;
+  const rejected = rateLimitResponse(rateLimit);
+  if (rejected) {
+    return rejected;
   }
 
   const caller = await dependencies.authenticate(request);
   if (!caller) {
-    return NextResponse.json(
+    return jsonResponse(
       { error: "Unauthorized" },
       { status: 401, headers: NO_STORE },
     );
@@ -59,5 +61,5 @@ export async function handleCohortRoom(
     dependencies.countMembers(),
   ]);
   const body: CohortRoom = { joined, members };
-  return NextResponse.json(body, { headers: NO_STORE });
+  return jsonResponse(body, { headers: NO_STORE });
 }

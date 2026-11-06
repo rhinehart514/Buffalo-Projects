@@ -4,20 +4,11 @@ import "@testing-library/jest-dom";
 
 import type * as NextLinkModule from "next/link";
 
-import {
-  allowAllRobots,
-  setDefaultRobotsGuard,
-} from "../jobs/collectors/robots";
-
 import { clearLiveServiceKeys } from "./live-service-env";
 
 // Unit tests never talk to live AI or admin services, whatever the shell or a
 // local env file holds. Tests opt in per case with vi.stubEnv.
 clearLiveServiceKeys();
-
-// Collector tests inject their own fetcher and never reach a real
-// robots.txt; tests of the guard pass one with `robots:` explicitly.
-setDefaultRobotsGuard(allowAllRobots);
 
 const originalStderrWrite = process.stderr.write.bind(process.stderr);
 const suppressedStderrPatterns = [/Could not parse CSS stylesheet/];
@@ -38,7 +29,6 @@ process.stderr.write = ((chunk, encoding, callback) => {
   return originalStderrWrite(chunk, encoding as never, callback);
 }) as typeof process.stderr.write;
 
-// Cleanup after each test
 afterEach(() => {
   cleanup();
 });
@@ -61,7 +51,6 @@ vi.mock("next-view-transitions", async () => {
   };
 });
 
-// Ensure localStorage is available in Node test environment
 const createMemoryStorage = (): Storage => {
   const store = new Map<string, string>();
 
@@ -111,7 +100,6 @@ if (typeof window !== "undefined") {
   });
 }
 
-// Mock IntersectionObserver
 global.IntersectionObserver = vi.fn().mockImplementation(
   (): IntersectionObserver =>
     ({
@@ -125,7 +113,6 @@ global.IntersectionObserver = vi.fn().mockImplementation(
     }) as unknown as IntersectionObserver,
 );
 
-// Mock ResizeObserver
 class MockResizeObserver {
   observe = vi.fn();
   unobserve = vi.fn();

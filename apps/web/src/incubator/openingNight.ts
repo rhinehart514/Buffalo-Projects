@@ -1,5 +1,8 @@
-import { buffaloEpoch, formatDate, monthDay } from "./night";
-import { WEEKLY_COHORT_NIGHT, buffaloToday } from "./weeklyNight";
+import { formatDate, monthDay } from "./night";
+import { WEEKLY_COHORT_NIGHT } from "./weeklyNight";
+
+import { todayIso } from "@/time/buffaloDate";
+import { buffaloEpoch } from "@/time/buffaloDate";
 
 const EVENT_ID = "buffalo-projects-opening-20261013";
 
@@ -12,7 +15,7 @@ const EVENT_ID = "buffalo-projects-opening-20261013";
 export const OPENING_NIGHT = {
   eventId: EVENT_ID,
   mapItemId: `event:${EVENT_ID}`,
-  date: WEEKLY_COHORT_NIGHT.firstNight,
+  date: "2026-10-13",
   startTime: WEEKLY_COHORT_NIGHT.startTime,
   endTime: WEEKLY_COHORT_NIGHT.endTime,
   hours: WEEKLY_COHORT_NIGHT.hours,
@@ -34,13 +37,12 @@ export function openingNightPhase(now = Date.now()): OpeningNightPhase | null {
   if (now >= buffaloEpoch(date, endTime)) {
     return null;
   }
-  if (buffaloToday(new Date(now)) !== date) {
+  if (todayIso(new Date(now)) !== date) {
     return "ahead";
   }
   return now >= buffaloEpoch(date, startTime) ? "open" : "today";
 }
 
-/** "In 7 days", "Tomorrow", "Tonight", or "Happening now". */
 export function openingNightCountdown(
   phase: OpeningNightPhase,
   now = Date.now(),
@@ -53,13 +55,12 @@ export function openingNightCountdown(
   }
   const days = Math.round(
     (Date.parse(`${OPENING_NIGHT.date}T12:00:00Z`) -
-      Date.parse(`${buffaloToday(new Date(now))}T12:00:00Z`)) /
+      Date.parse(`${todayIso(new Date(now))}T12:00:00Z`)) /
       86_400_000,
   );
   return days === 1 ? "Tomorrow" : `In ${days} days`;
 }
 
-/** "Tue, Oct 13 · 6–9 pm" */
 export const openingNightWhen = `${formatDate(OPENING_NIGHT.date, {
   weekday: "short",
 })}, ${monthDay(OPENING_NIGHT.date)} · ${OPENING_NIGHT.hours}`;

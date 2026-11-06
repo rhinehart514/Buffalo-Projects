@@ -20,9 +20,7 @@ export const FailureCauseSchema = z.enum(FAILURE_CAUSES);
 export type FailureCause = z.infer<typeof FailureCauseSchema>;
 
 export interface RunbookStep {
-  /** What the cause means, shown as the likely cause. */
   summary: string;
-  /** What a person does about it. */
   step: string;
   /**
    * Report text that evidences this cause. Evidence quotes are always these

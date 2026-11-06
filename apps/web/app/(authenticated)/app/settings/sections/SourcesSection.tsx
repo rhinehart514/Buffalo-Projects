@@ -160,7 +160,6 @@ export function SourcesSection({
         record. Nothing is published without your action.
       </p>
 
-      {/* ── GitHub — highest-value, lowest-friction for a new builder ── */}
       <SettingsRow>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
@@ -199,7 +198,6 @@ export function SourcesSection({
         </div>
       </SettingsRow>
 
-      {/* ── MCP — let your AI co-pilot write your record ── */}
       <SettingsRow>
         <div className="flex flex-col gap-3">
           <ConnectionHeader

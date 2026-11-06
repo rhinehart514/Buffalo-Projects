@@ -1,19 +1,11 @@
-import {
-  actorForSubject,
-  authoredSpacePatch,
-  authenticatedSubject,
-  authorizedSpaceOperator,
-  authorizedSpace,
-  errorBody,
-  invalidateSpaceProjection,
-  privateJson,
-  resolveSpaceRecord,
-  spacePatchSchema,
-  spaceUpdateCommandSchema,
-} from "../_lib";
+import { errorBody, privateJson } from "../_lib";
 
 import { resolveEvidenceBackedSpacePlace } from "@/composition/publicSpaces";
-import { updateSpace } from "@/spaces/capabilities";
+import { readJsonBody } from "@/lib/http/body";
+import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";
+import { spaceUpdateCommandSchema } from "@/spaces/commands";
+import { invalidateSpaceProjection } from "@/spaces/invalidation";
+import { readManagedSpace, updateManagedSpace } from "@/spaces/management";
 import { assessSpacePublication } from "@/spaces/policy";
 import { createSpaceRepository } from "@/spaces/repository";
 
@@ -34,28 +26,7 @@ export async function GET(request: Request, { params }: Params) {
   const { spaceId } = await params;
   const repository = createSpaceRepository();
   try {
-    let managed;
-    try {
-      managed = await authorizedSpace(spaceId, subject, "read", repository);
-    } catch {
-      const record = await resolveSpaceRecord(spaceId, repository);
-      if (!record) {
-        throw Object.assign(new Error("Space not found"), {
-          code: "not-found",
-        });
-      }
-      const operator = await authorizedSpaceOperator(record, subject);
-      if (!operator) {
-        throw Object.assign(new Error("Space not found"), {
-          code: "unauthorized",
-        });
-      }
-      managed = {
-        record,
-        grants: await repository.listGrants(record.id),
-        role: "operator-steward" as const,
-      };
-    }
+    const managed = await readManagedSpace(spaceId, subject, repository);
     return privateJson({
       space: managed.record,
       role: managed.role,
@@ -77,7 +48,7 @@ export async function PATCH(request: Request, { params }: Params) {
     return privateJson({ error: "Unauthorized" }, 401);
   }
 
-  const raw: unknown = await request.json().catch(() => null);
+  const raw: unknown = await readJsonBody(request).catch(() => null);
   const parsed = spaceUpdateCommandSchema.safeParse(raw);
   if (!parsed.success) {
     return privateJson({ error: "Invalid Space update" }, 400);
@@ -86,28 +57,11 @@ export async function PATCH(request: Request, { params }: Params) {
   const { spaceId } = await params;
   const repository = createSpaceRepository();
   try {
-    const managed = await authorizedSpace(spaceId, subject, "edit", repository);
-    const record = managed.record;
-    const grants = managed.grants;
-    const { expectedRevision, reason, requestId, ...rawPatch } = parsed.data;
-    const patch = authoredSpacePatch(
-      record,
-      spacePatchSchema.parse(rawPatch),
-      actorForSubject(subject),
-      new Date().toISOString(),
-    );
-    const updated = await updateSpace(
-      record.id,
-      patch,
-      {
-        subjectId: subject.uid,
-        grants,
-        actor: actorForSubject(subject),
-        expectedRevision,
-        reason,
-        ...(requestId ? { requestId } : {}),
-      },
-      { repository },
+    const updated = await updateManagedSpace(
+      spaceId,
+      subject,
+      parsed.data,
+      repository,
     );
     invalidateSpaceProjection(updated);
     return privateJson({

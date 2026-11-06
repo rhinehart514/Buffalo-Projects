@@ -1,4 +1,5 @@
 import {
+  EMBED_RESOURCE_ID_PATTERN,
   embedConfigurationSchema,
   isEmbedProjectionForConfiguration,
   parsePublicEmbedProjection,
@@ -12,8 +13,6 @@ import {
   normalizeExactHttpsOrigins,
 } from "./origins";
 import { renderEmbedDocument, renderEmbedErrorDocument } from "./render";
-
-const RESOURCE_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 
 function response(
   body: string,
@@ -64,7 +63,7 @@ export async function createEmbedResponse({
   resourceId,
   dependencies,
 }: CreateEmbedResponseInput): Promise<Response> {
-  if (request.method !== "GET" || !RESOURCE_ID_PATTERN.test(resourceId)) {
+  if (request.method !== "GET" || !EMBED_RESOURCE_ID_PATTERN.test(resourceId)) {
     return unavailable(404);
   }
 
@@ -74,7 +73,8 @@ export async function createEmbedResponse({
       resourceType,
       resourceId,
     );
-  } catch {
+  } catch (error) {
+    console.warn("[embed] configuration unavailable", error);
     return unavailable(503);
   }
 
@@ -125,7 +125,8 @@ export async function createEmbedResponse({
       },
       requestOrigin: origin.origin,
     });
-  } catch {
+  } catch (error) {
+    console.warn("[embed] projection unavailable", error);
     return unavailable(503, allowedOrigins);
   }
 

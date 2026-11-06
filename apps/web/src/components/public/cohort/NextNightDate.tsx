@@ -6,9 +6,8 @@ import { longDate, nightTime } from "@/incubator/night";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 
 /**
- * " Next one: Tuesday, October 20." by the visitor's clock, so cohort copy
- * never names a night that has passed. Renders nothing on the server, where
- * cached pages can't know today's date.
+ * The next night by the visitor's clock. Server output stays empty because
+ * a cached page cannot know the visitor's current date.
  */
 export function NextNightDate({ prefix = "Next one:" }: { prefix?: string }) {
   const night = useNextNight();

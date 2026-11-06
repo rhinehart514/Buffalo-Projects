@@ -1,16 +1,17 @@
 import { vi } from "vitest";
 
-import * as adminAuth from "@/lib/adminAuth";
-import * as networkAuth from "@/lib/networkAuth";
-import * as rateLimit from "@/middleware/rateLimit";
+import * as builderAuth from "@/builders/requestAuth";
+import * as adminAuth from "@/lib/http/adminAuth";
+import type { NetworkSubject } from "@/lib/http/networkAuth";
+import * as rateLimit from "@/lib/http/requestRateLimit";
 
-export const routeBuilder: networkAuth.NetworkSubject = {
+export const routeBuilder: NetworkSubject = {
   uid: "builder-1",
   email: "builder@example.org",
   emailVerified: true,
   isAdmin: false,
 };
-export const routeOperator: networkAuth.NetworkSubject = {
+export const routeOperator: NetworkSubject = {
   ...routeBuilder,
   isAdmin: true,
 };
@@ -22,7 +23,7 @@ export function stubBuildRouteAccess() {
       .spyOn(rateLimit, "enforceApiRateLimit")
       .mockResolvedValue({ allowed: true }),
     subject: vi
-      .spyOn(networkAuth, "verifyBuilderSubject")
+      .spyOn(builderAuth, "verifyBuilderSubject")
       .mockResolvedValue(routeBuilder),
     admin: vi.spyOn(adminAuth, "verifyAdmin").mockResolvedValue(null),
   };

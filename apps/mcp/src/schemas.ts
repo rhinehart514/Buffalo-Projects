@@ -1,14 +1,14 @@
+import {
+  projectTemplateTypeSchema,
+  projectModelChangeSchema,
+  mcpProjectReferenceSchema as projectReferenceSchema,
+} from "@buffalo/schema";
 import { z } from "zod";
 
-export const templateTypeSchema = z.enum([
-  "engineering",
-  "lab",
-  "business-case",
-  "creative",
-  "community",
-  "hackathon",
-  "generic",
-]);
+const recordIdSchema = projectReferenceSchema.shape.projectId;
+const modelText = (max: number) => z.string().trim().min(1).max(max);
+
+export const templateTypeSchema = projectTemplateTypeSchema;
 
 export const inlineProjectInputSchema = z.object({
   project: z.record(z.string(), z.unknown()).optional(),
@@ -122,19 +122,7 @@ export const buildEvidenceGraphInputSchema = findProjectsInputSchema.extend({
 });
 
 export const addProjectsInputSchema = hostedReadInputSchema.extend({
-  projects: z
-    .array(
-      z.object({
-        title: z.string().min(1).max(500),
-        description: z.string().max(2000).optional(),
-        primarySkills: z.array(z.string()).optional(),
-        githubRepoUrl: z.string().url().optional(),
-        evidenceUrls: z.array(z.string().url()).optional(),
-        sourceKey: z.string().optional(),
-      }),
-    )
-    .min(1)
-    .max(25),
+  projects: previewProjectWritesInputSchema.shape.projects,
 });
 
 export const updateProjectInputSchema = hostedReadInputSchema.extend({
@@ -146,89 +134,6 @@ export const updateProjectInputSchema = hostedReadInputSchema.extend({
   githubRepoUrl: z.string().url().optional(),
   evidenceUrls: z.array(z.string().url()).optional(),
 });
-
-// Project model. These mirror the hosted contracts in
-// apps/web/src/projectModel/contracts.ts and apps/web/src/agentDelegation/
-// contracts.ts so a bad change fails here with a readable message instead of
-// a generic 400 from the server.
-const recordIdSchema = z
-  .string()
-  .min(1)
-  .max(128)
-  .regex(/^[A-Za-z0-9_-]+$/u, "Use letters, numbers, - or _");
-const modelText = (max: number) => z.string().trim().min(1).max(max);
-const calendarDaySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u, "Use YYYY-MM-DD");
-
-export const projectReferenceSchema = z
-  .object({ ownerId: recordIdSchema, projectId: recordIdSchema })
-  .strict();
-
-export const projectModelChangeSchema = z.discriminatedUnion("kind", [
-  z
-    .object({
-      kind: z.literal("setGoal"),
-      goal: z
-        .object({
-          id: recordIdSchema,
-          title: modelText(120),
-          unit: modelText(40),
-          target: z.number().finite(),
-          targetDate: calendarDaySchema.nullable(),
-          current: z.number().finite().nullable().optional(),
-        })
-        .strict(),
-    })
-    .strict(),
-  z
-    .object({
-      kind: z.literal("observeGoal"),
-      goalId: recordIdSchema,
-      value: z.number().finite(),
-      observedBy: z.enum(["owner", "observation"]).optional(),
-    })
-    .strict(),
-  z.object({ kind: z.literal("removeGoal"), goalId: recordIdSchema }).strict(),
-  z
-    .object({
-      kind: z.literal("setPart"),
-      part: z
-        .object({
-          id: recordIdSchema,
-          name: modelText(80),
-          state: modelText(80).nullable(),
-          progress: z.number().int().min(0).max(100).nullable(),
-          gaps: z.array(modelText(240)).max(6),
-          goalIds: z.array(recordIdSchema).max(3),
-        })
-        .strict(),
-    })
-    .strict(),
-  z.object({ kind: z.literal("removePart"), partId: recordIdSchema }).strict(),
-  z
-    .object({
-      kind: z.literal("proposeMove"),
-      move: z
-        .object({
-          id: recordIdSchema,
-          text: modelText(200),
-          why: modelText(400).nullable().optional(),
-          goalIds: z.array(recordIdSchema).min(1).max(3),
-          proposedVia: modelText(40).nullable().optional(),
-        })
-        .strict(),
-    })
-    .strict(),
-  z
-    .object({
-      kind: z.literal("closeMove"),
-      moveId: recordIdSchema,
-      outcome: z.enum(["done", "dropped"]),
-    })
-    .strict(),
-  z
-    .object({ kind: z.literal("setAmbition"), text: modelText(600).nullable() })
-    .strict(),
-]);
 
 export const projectBriefInputSchema = hostedReadInputSchema.extend({
   projectId: recordIdSchema,

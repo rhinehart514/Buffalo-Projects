@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { DATA_LICENSE, JobsDataPage } from "./JobsDataPage";
+import { JobsDataPage } from "./JobsDataPage";
+import { DATA_LICENSE } from "./publicPage";
 
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -8,8 +9,9 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
-import { JOBS_ACCURACY_HISTORY } from "@/reports/editions";
+import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
 import { latestPublishedWeek } from "@/reports/jobsAccuracy";
 import {
   DATA_JOBS_PATH,
@@ -24,7 +26,7 @@ import { publishedSourceScorecard } from "@/reports/sourceScorecardLive";
 /** Rebuilt with each deploy; the daily refresh deploys new data. */
 export const dynamic = "force-static";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 const URL = `${SITE_URL}${DATA_JOBS_PATH}`;
 const TITLE = "Buffalo Jobs Data: every WNY job posting, open";
 
@@ -37,7 +39,7 @@ function description(): string {
 
 export function generateMetadata(): Metadata {
   const text = description();
-  return {
+  return publicPageMetadata({
     title: { absolute: TITLE },
     description: text,
     alternates: { canonical: URL },
@@ -54,7 +56,7 @@ export function generateMetadata(): Metadata {
       title: "Buffalo Jobs Data",
       description: text,
     },
-  };
+  });
 }
 
 export default function Page() {

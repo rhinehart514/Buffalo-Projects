@@ -1,3 +1,10 @@
+import { repoFromRemote } from "@buffalo/scanner";
+import type { JsonParser } from "@buffalo/schema";
+import {
+  handoffsResponseSchema,
+  handoffErrorSchema,
+  type HandoffReport,
+} from "@buffalo/schema";
 // `buffalo work`: take work queued on your Buffalo Projects grid and do it
 // with the agent already on this machine.
 //
@@ -21,43 +28,34 @@ import type { CliOptions } from "./cliOptions.js";
 import { optionValue } from "./cliOptions.js";
 import { CliActionError, printJson } from "./cliOutput.js";
 import { loginBaseUrl, readAuthToken, readConfig } from "./cliWorkspace.js";
-import { boundedFetch } from "./http.js";
+import { createAuthenticatedFetch } from "@buffalo/project-client";
 
 const run = promisify(execFile);
-
-export interface Handoff {
-  id: string;
-  repo: string;
-  kind: "fix" | "check";
-  title: string;
-  brief: string;
-  status: string;
-}
-
-/** What `buffalo work` reports for one handoff; mirrors the web result schema. */
-interface HandoffReport {
-  status: "done" | "failed";
-  summary: string;
-  url?: string;
-}
 
 interface Api {
   baseUrl: string;
   token: string;
 }
 
-const DEFAULT_ROOTS = ["Desktop", "code", "Code", "Projects", "projects", "dev", "src", "GitHub", "repos", "work"];
+const DEFAULT_ROOTS = [
+  "Desktop",
+  "code",
+  "Code",
+  "Projects",
+  "projects",
+  "dev",
+  "src",
+  "GitHub",
+  "repos",
+  "work",
+];
 const SELF_REPORT_NOTE =
   "\n\n---\nYou're running under `buffalo work` in the repository's checkout. Don't call the report URL; when you finish, end with a short summary of what you found and changed, and the draft PR URL if you opened one. `buffalo work` reports it.";
 
-/** "git@github.com:Owner/Repo.git" or "https://github.com/owner/repo" → "owner/repo". */
-export function repoFromRemote(remote: string): string | null {
-  const match = /github\.com[:/]([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/i.exec(remote.trim());
-  return match ? `${match[1]}/${match[2]}`.toLowerCase() : null;
-}
-
 /** Every git checkout up to two levels under the given roots, keyed by owner/repo. Worktrees and copies keep the first found. */
-export async function findCheckouts(roots: string[]): Promise<Map<string, string>> {
+export async function findCheckouts(
+  roots: string[],
+): Promise<Map<string, string>> {
   const found = new Map<string, string>();
   const visit = async (dir: string, depth: number) => {
     let entries: string[];
@@ -68,7 +66,11 @@ export async function findCheckouts(roots: string[]): Promise<Map<string, string
     }
     if (entries.includes(".git")) {
       try {
-        const { stdout } = await run("git", ["-C", dir, "config", "--get", "remote.origin.url"], { timeout: 5_000 });
+        const { stdout } = await run(
+          "git",
+          ["-C", dir, "config", "--get", "remote.origin.url"],
+          { timeout: 5_000 },
+        );
         const repo = repoFromRemote(stdout);
         if (repo && !found.has(repo)) found.set(repo, dir);
       } catch {
@@ -95,13 +97,24 @@ export async function findCheckouts(roots: string[]): Promise<Map<string, string
 }
 
 /** The command to run. Default: Claude Code, non-interactive, allowed to edit files in the checkout. */
-export function agentCommand(template: string | undefined, prompt: string): { command: string; args: string[]; shell: boolean } {
+export function agentCommand(
+  template: string | undefined,
+  prompt: string,
+): { command: string; args: string[]; shell: boolean } {
   if (!template) {
-    return { command: "claude", args: ["-p", prompt, "--permission-mode", "acceptEdits"], shell: false };
+    return {
+      command: "claude",
+      args: ["-p", prompt, "--permission-mode", "acceptEdits"],
+      shell: false,
+    };
   }
   // A custom template runs through the shell; the prompt goes in as an
   // environment variable so its text is never parsed as shell syntax.
-  return { command: template.replaceAll("{prompt}", '"$BUFFALO_HANDOFF_PROMPT"'), args: [], shell: true };
+  return {
+    command: template.replaceAll("{prompt}", '"$BUFFALO_HANDOFF_PROMPT"'),
+    args: [],
+    shell: true,
+  };
 }
 
 export function prUrlIn(output: string): string | undefined {
@@ -109,6 +122,7 @@ export function prUrlIn(output: string): string | undefined {
 }
 
 async function api<T>(
+  schema: JsonParser<T>,
   session: Api,
   method: "GET" | "POST",
   path: string,
@@ -121,10 +135,11 @@ async function api<T>(
     headers.set("content-type", "application/json");
     init.body = body;
   }
-  const response = await boundedFetch(`${session.baseUrl.replace(/\/+$/, "")}${path}`, init);
-  // SAFETY: each caller names the JSON its /api/project-import route returns,
-  // and only reads fields it then checks; a non-JSON body becomes null.
-  const data = (await response.json().catch(() => null)) as T | null;
+  const response = await createAuthenticatedFetch(session)(path, init);
+  const data = await response
+    .json()
+    .then((value) => schema.parse(value))
+    .catch(() => null);
   return { status: response.status, data };
 }
 
@@ -163,60 +178,118 @@ function runAgent(
   });
 }
 
-export async function workCommand(argv: string[], options: CliOptions): Promise<number> {
+export async function workCommand(
+  argv: string[],
+  options: CliOptions,
+): Promise<number> {
   const config = await readConfig();
   const token = await readAuthToken(config);
   const baseUrl = loginBaseUrl(options, config);
   if (!token) {
-    throw new CliActionError({ error: "Not signed in to Buffalo Projects.", next: "Run `buffalo login` first.", baseUrl });
+    throw new CliActionError({
+      error: "Not signed in to Buffalo Projects.",
+      next: "Run `buffalo login` first.",
+      baseUrl,
+    });
   }
   const session: Api = { baseUrl, token };
   const watch = argv.includes("--watch");
   const forMinutes = Number(optionValue(argv, "--for") ?? 120);
   const timeoutMinutes = Number(optionValue(argv, "--timeout") ?? 30);
   const template = optionValue(argv, "--agent");
-  const roots = (optionValue(argv, "--roots")?.split(",") ?? [process.cwd(), ...DEFAULT_ROOTS.map((root) => join(homedir(), root))]).filter(Boolean);
+  const roots = (
+    optionValue(argv, "--roots")?.split(",") ?? [
+      process.cwd(),
+      ...DEFAULT_ROOTS.map((root) => join(homedir(), root)),
+    ]
+  ).filter(Boolean);
   const me = `cli:${hostname().split(".")[0]}`;
   const deadline = Date.now() + forMinutes * 60_000;
   const seen = new Set<string>();
   const results: { id: string; title: string; outcome: string }[] = [];
 
-  if (!options.json) console.log(`Looking for your repositories under ${roots.length} folders…`);
+  if (!options.json)
+    console.log(`Looking for your repositories under ${roots.length} folders…`);
   const checkouts = await findCheckouts(roots);
   if (!options.json) console.log(`Found ${checkouts.size} checkouts.`);
 
   for (;;) {
-    const listed = await api<{ handoffs: Handoff[]; error?: string }>(session, "GET", "/api/project-import/handoffs?status=queued");
+    const listed = await api(
+      handoffsResponseSchema,
+      session,
+      "GET",
+      "/api/project-import/handoffs?status=queued",
+    );
     if (listed.status === 401) {
-      throw new CliActionError({ error: "Buffalo Projects didn't accept your sign-in.", next: "Run `buffalo login` again.", baseUrl, status: 401 });
+      throw new CliActionError({
+        error: "Buffalo Projects didn't accept your sign-in.",
+        next: "Run `buffalo login` again.",
+        baseUrl,
+        status: 401,
+      });
     }
     if (listed.status >= 400 || !listed.data) {
-      throw new CliActionError({ error: listed.data?.error ?? `The grid answered ${listed.status}.`, baseUrl, status: listed.status });
+      throw new CliActionError({
+        error: listed.data?.error ?? `The grid answered ${listed.status}.`,
+        baseUrl,
+        status: listed.status,
+      });
     }
-    const queue = listed.data.handoffs.filter((handoff) => !seen.has(handoff.id));
+    const queue = listed.data.handoffs.filter(
+      (handoff) => !seen.has(handoff.id),
+    );
 
     for (const handoff of queue) {
       seen.add(handoff.id);
       const dir = checkouts.get(handoff.repo.toLowerCase());
       if (!dir) {
-        results.push({ id: handoff.id, title: handoff.title, outcome: `skipped: no checkout of ${handoff.repo} found` });
-        if (!options.json) console.log(`· ${handoff.title}: no checkout of ${handoff.repo} on this machine (use --roots).`);
+        results.push({
+          id: handoff.id,
+          title: handoff.title,
+          outcome: `skipped: no checkout of ${handoff.repo} found`,
+        });
+        if (!options.json)
+          console.log(
+            `· ${handoff.title}: no checkout of ${handoff.repo} on this machine (use --roots).`,
+          );
         continue;
       }
       if (options.dryRun) {
-        results.push({ id: handoff.id, title: handoff.title, outcome: `would run in ${dir}` });
-        if (!options.json) console.log(`· ${handoff.title}: would run in ${dir}`);
+        results.push({
+          id: handoff.id,
+          title: handoff.title,
+          outcome: `would run in ${dir}`,
+        });
+        if (!options.json)
+          console.log(`· ${handoff.title}: would run in ${dir}`);
         continue;
       }
-      const claim = await api<{ error?: string }>(session, "POST", `/api/project-import/handoffs/${handoff.id}/claim`, JSON.stringify({ agent: me }));
+      const claim = await api(
+        handoffErrorSchema,
+        session,
+        "POST",
+        `/api/project-import/handoffs/${handoff.id}/claim`,
+        JSON.stringify({ agent: me }),
+      );
       if (claim.status >= 400) {
-        results.push({ id: handoff.id, title: handoff.title, outcome: `skipped: ${claim.data?.error ?? "someone else took it"}` });
+        results.push({
+          id: handoff.id,
+          title: handoff.title,
+          outcome: `skipped: ${claim.data?.error ?? "someone else took it"}`,
+        });
         continue;
       }
       if (!options.json) console.log(`\n→ ${handoff.title}\n  in ${dir}\n`);
       const prompt = handoff.brief + SELF_REPORT_NOTE;
-      const outcome = await runAgent(agentCommand(template, prompt), dir, prompt, timeoutMinutes * 60_000);
-      const summary = outcome.output.trim().slice(-3_500) || "The agent finished without output.";
+      const outcome = await runAgent(
+        agentCommand(template, prompt),
+        dir,
+        prompt,
+        timeoutMinutes * 60_000,
+      );
+      const summary =
+        outcome.output.trim().slice(-3_500) ||
+        "The agent finished without output.";
       const url = prUrlIn(outcome.output);
       const result: HandoffReport = {
         status: outcome.code === 0 ? "done" : "failed",
@@ -225,10 +298,24 @@ export async function workCommand(argv: string[], options: CliOptions): Promise<
       if (url) {
         result.url = url;
       }
-      const report = await api(session, "POST", `/api/project-import/handoffs/${handoff.id}/result`, JSON.stringify(result));
-      const label = outcome.code === 0 ? "done" : `failed (exit ${outcome.code})`;
-      results.push({ id: handoff.id, title: handoff.title, outcome: report.status < 400 ? label : `${label}, report not saved` });
-      if (!options.json) console.log(`\n${outcome.code === 0 ? "✓" : "✗"} ${handoff.title}: ${label}${url ? ` ${url}` : ""}`);
+      const report = await api(
+        handoffErrorSchema,
+        session,
+        "POST",
+        `/api/project-import/handoffs/${handoff.id}/result`,
+        JSON.stringify(result),
+      );
+      const label =
+        outcome.code === 0 ? "done" : `failed (exit ${outcome.code})`;
+      results.push({
+        id: handoff.id,
+        title: handoff.title,
+        outcome: report.status < 400 ? label : `${label}, report not saved`,
+      });
+      if (!options.json)
+        console.log(
+          `\n${outcome.code === 0 ? "✓" : "✗"} ${handoff.title}: ${label}${url ? ` ${url}` : ""}`,
+        );
     }
 
     if (!watch || Date.now() >= deadline) break;
@@ -238,7 +325,9 @@ export async function workCommand(argv: string[], options: CliOptions): Promise<
   if (options.json) {
     printJson({ ok: true, results });
   } else if (results.length === 0) {
-    console.log("Nothing queued. Queue work from your grid with “Fix with your agent”.");
+    console.log(
+      "Nothing queued. Queue work from your grid with “Fix with your agent”.",
+    );
   }
   return results.some((result) => result.outcome.startsWith("failed")) ? 1 : 0;
 }

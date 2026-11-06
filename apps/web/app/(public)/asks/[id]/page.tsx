@@ -1,6 +1,6 @@
+import { recordIdSchema } from "@buffalo/schema";
 import { notFound } from "next/navigation";
 
-import { recordIdSchema } from "@/building/contracts";
 import { AskResponseForm } from "@/building/ui/AskResponseForm";
 import { PublicBuildFrame } from "@/building/ui/PublicBuildViews";
 import { getPublicAsk } from "@/projectAsks/service";

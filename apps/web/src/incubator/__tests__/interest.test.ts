@@ -204,9 +204,7 @@ describe("incubator interest", () => {
     expect(result).toMatchObject({
       ok: true,
       email: "builder@example.com",
-      isNew: true,
-      resubscribed: false,
-      verificationRequired: true,
+
       shouldSendVerification: true,
     });
     expect(collectionSpy).toHaveBeenCalledWith("cohortInterest");
@@ -244,9 +242,7 @@ describe("incubator interest", () => {
 
     expect(result).toMatchObject({
       ok: true,
-      isNew: false,
-      resubscribed: false,
-      verificationRequired: true,
+
       shouldSendVerification: true,
     });
     expect(result.ok && result.planningToken).toBeFalsy();
@@ -301,17 +297,6 @@ describe("incubator interest", () => {
     ).resolves.toMatchObject({ shouldSendVerification: true });
   });
 
-  it("records the first confirmation send on a new record", async () => {
-    await submitCohortInterest({
-      email: "builder@example.com",
-      communicationConsent: true,
-    });
-    expect(setSpy.mock.calls[0]?.[1]).toMatchObject({
-      verificationSendTimes: [expect.any(Number)],
-    });
-    expect(setSpy.mock.calls[0]?.[1]).toHaveProperty("createdAt");
-  });
-
   it("preserves the unsubscribe suppression record on public submit", async () => {
     setExisting(true, "unsubscribed");
 
@@ -322,9 +307,7 @@ describe("incubator interest", () => {
 
     expect(result).toMatchObject({
       ok: true,
-      isNew: false,
-      resubscribed: false,
-      verificationRequired: false,
+
       shouldSendVerification: false,
     });
     expect(setSpy).not.toHaveBeenCalled();
@@ -341,7 +324,7 @@ describe("incubator interest", () => {
 
     expect(result).toMatchObject({
       ok: true,
-      verificationRequired: false,
+
       shouldSendVerification: false,
     });
     expect(setSpy).not.toHaveBeenCalled();

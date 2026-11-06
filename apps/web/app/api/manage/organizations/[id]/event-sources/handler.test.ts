@@ -4,8 +4,8 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { createEventSourceStore } from "@/events/sourceStore";
-import type { CollectorFetcher } from "@/jobs/collectors/types";
-import type { NetworkSubject } from "@/lib/networkAuth";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
+import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { createOrganizationRepository } from "@/organizations/repository";
 import {
   ORGANIZATION_ACTOR,

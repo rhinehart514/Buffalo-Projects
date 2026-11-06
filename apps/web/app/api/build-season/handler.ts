@@ -6,6 +6,10 @@ import {
   type BuildSeasonNotifyWhen,
   type BuildSeasonPieceId,
 } from "@/buildSeason/pieces";
+import { readTextWithinLimit } from "@/lib/http/body";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { isTrustedSiteOrigin } from "@/lib/http/origin";
+import { jsonResponse } from "@/lib/http/response";
 
 const inputSchema = z
   .object({
@@ -51,9 +55,9 @@ export interface BuildSeasonSignupDeps {
 type Reply = { error: string } | { status: "received" };
 
 function reply(body: Reply, status: number) {
-  return Response.json(body, {
+  return jsonResponse(body, {
     status,
-    headers: { "Cache-Control": "no-store" },
+    headers: { "Cache-Control": CACHE_CONTROL.noStore },
   });
 }
 
@@ -69,12 +73,9 @@ function parseJson(raw: string): { ok: true; value: unknown } | { ok: false } {
 export function createBuildSeasonSignupHandler(deps: BuildSeasonSignupDeps) {
   return async function handle(request: Request): Promise<Response> {
     try {
-      const origin = request.headers.get("origin");
-      const allowed = new Set([deps.siteOrigin]);
-      if (deps.allowRequestOrigin) {
-        allowed.add(new URL(request.url).origin);
-      }
-      if (!origin || !allowed.has(origin)) {
+      if (
+        !isTrustedSiteOrigin(request, deps.siteOrigin, !deps.allowRequestOrigin)
+      ) {
         return reply({ error: "Forbidden" }, 403);
       }
 
@@ -82,8 +83,8 @@ export function createBuildSeasonSignupHandler(deps: BuildSeasonSignupDeps) {
       if (limited) {
         return limited;
       }
-      const raw = await request.text();
-      if (raw.length > 4000) {
+      const raw = await readTextWithinLimit(request, 4000);
+      if (raw === null) {
         return reply({ error: "Request is too long." }, 413);
       }
       const json = parseJson(raw);

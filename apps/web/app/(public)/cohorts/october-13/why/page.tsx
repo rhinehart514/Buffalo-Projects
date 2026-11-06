@@ -14,21 +14,22 @@ import { ButtonLink } from "@/components/ui/Button";
 import {
   WEEKLY_COHORT_NIGHT,
   WEEKLY_MEETING_TIME,
-  buffaloToday,
   upcomingTuesdays,
 } from "@/incubator/weeklyNight";
 import { BUFFALO_PROJECTS_ORGANIZATION, serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { todayIso } from "@/time/buffaloDate";
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 const TITLE = `${ESSAY.title} | Buffalo Projects`;
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: ESSAY.dek,
   authors: [{ name: ESSAY.author }],
-  alternates: { canonical: `${SITE_URL}${ESSAY.path}` },
+  path: ESSAY.path,
   openGraph: {
     title: ESSAY.title,
     description: ESSAY.dek,
@@ -45,12 +46,10 @@ export const metadata: Metadata = {
     description: ESSAY.dek,
     images: [`${SITE_URL}/og-image.png`],
   },
-};
+});
 
 export default function EssayPage() {
-  const next = upcomingTuesdays(buffaloToday(), 1).find(
-    ({ holiday }) => !holiday,
-  );
+  const next = upcomingTuesdays(todayIso(), 1).find(({ holiday }) => !holiday);
   const lastIndex = ESSAY.paragraphs.length - 1;
   const structuredData = {
     "@context": "https://schema.org",

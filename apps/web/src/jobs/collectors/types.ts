@@ -1,111 +1,15 @@
 import type { Freshness, OpportunityKind, Sector, SourceTier } from "../schema";
 import type { RawJobPosting, RawJobSource } from "../types";
 
-import type { HostThrottle } from "./hostThrottle";
-import type { RobotsGuard } from "./robotsTypes";
+import type { CollectorFailure } from "@/lib/http/collectionFailure";
 
-export const DEFAULT_USER_AGENT = "BuffaloProjectsJobsCollector/1.0";
-export const DEFAULT_TIMEOUT_MS = 10_000;
-export const DEFAULT_MAX_RESPONSE_BYTES = 5 * 1024 * 1024;
 export const DEFAULT_MAX_PAGES = 10;
-
-export type CollectorFailureCode =
-  | "timeout"
-  | "aborted"
-  | "http"
-  | "response_too_large"
-  | "invalid_json"
-  | "invalid_response"
-  | "invalid_url"
-  | "unapproved_host"
-  /** The source's robots.txt disallows the URL for our user agent. */
-  | "robots_disallowed"
-  /** The source's robots.txt answered 5xx/429 or not at all: rules unknown. */
-  | "robots_unavailable"
-  | "organization_mismatch"
-  | "truncated"
-  | "fetch";
-
-export type CollectorFailureKind =
-  | "listing"
-  | "detail"
-  | "organization"
-  | "response";
-
-export interface CollectorFailure {
-  kind: CollectorFailureKind;
-  code: CollectorFailureCode;
-  message: string;
-  httpStatus: number | null;
-  url: string | null;
-  externalId: string | null;
-}
 
 export interface CollectorDetailFailure extends CollectorFailure {
   kind: "detail";
 }
 
 export type CollectorStatus = "complete" | "partial" | "failed";
-
-/** Minimal response contract so tests can inject a small fake without a DOM. */
-export interface CollectorResponse {
-  ok: boolean;
-  status: number;
-  statusText?: string;
-  /** Final URL when the underlying fetch implementation exposes redirects. */
-  url?: string;
-  headers?: {
-    get(name: string): string | null;
-    getSetCookie?(): string[];
-  };
-  body?: unknown;
-  text(): Promise<string>;
-}
-
-export type CollectorFetcher = (
-  input: string,
-  init?: RequestInit,
-) => Promise<CollectorResponse>;
-
-export interface CollectorFetchOptions {
-  fetcher?: CollectorFetcher;
-  timeoutMs?: number;
-  maxResponseBytes?: number;
-  userAgent?: string;
-  signal?: AbortSignal;
-  headers?: HeadersInit;
-  /** Internal adapters derive this from immutable source/ATS configuration. */
-  allowedHosts?: readonly string[];
-  allowedHostRelation?: "exact" | "subdomain";
-  /** Extra attempts after a transient failure; defaults to 1. */
-  retries?: number;
-  retryDelayMs?: number;
-  /** Per-host limits; defaults to the process-wide shared throttle. */
-  throttle?: HostThrottle;
-  /** Counts HTTP 429 back-offs taken on this source's behalf. */
-  rateLimit?: RateLimitWaits;
-  /**
-   * Decides each URL against the host's robots.txt before it is fetched;
-   * defaults to the process-wide guard (see robots.ts).
-   */
-  robots?: RobotsGuard;
-}
-
-export interface RateLimitWaits {
-  waits: number;
-  waitMs: number;
-}
-
-export interface CollectorRequestOptions extends CollectorFetchOptions {
-  method?: string;
-  body?: BodyInit | null;
-  headers?: HeadersInit;
-  /**
-   * `"manual"` hands a 3xx back to the adapter with its headers instead of
-   * following it, for boards that set session cookies on a redirect.
-   */
-  redirect?: RequestRedirect;
-}
 
 /** Structured source evidence retained alongside a collector result. */
 export interface CollectorEvidence {

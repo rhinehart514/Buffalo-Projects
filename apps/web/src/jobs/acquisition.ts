@@ -1,28 +1,12 @@
-import type { RuntimeCollectorConfig } from "./collectorConfigs";
-import {
-  collectCrelateJobsResult,
-  collectFindlyJobsResult,
-  collectGreenhouseJobsResult,
-  collectHaleyJobsResult,
-  collectIcimsCareerSiteJobsResult,
-  collectIcimsPortalJobsResult,
-  collectInforLandmarkJobsResult,
-  collectJsonLdJobsResult,
-  collectLeverJobsResult,
-  collectPaylocityJobsResult,
-  collectPeopleAdminAtomJobsResult,
-  collectPinpointJobsResult,
-  collectWorkableJobsResult,
-  collectRecruitFrontJobsResult,
-  collectStateJobsNyJobsResult,
-  collectSuccessFactorsRssJobsResult,
-  collectUkgRecruitingJobsResult,
-  collectWordPressRestJobsResult,
-  collectWorkdayJobsResult,
-  type CollectorFetchOptions,
-  type CollectorResult,
-} from "./collectors";
-import { isWnyLocationText } from "./geography";
+import { JOB_COLLECTORS } from "./collectorAdapters";
+import type { CollectorResult } from "./collectors/types";
+import type {
+  RuntimeCollectorConfig,
+  JobAdapter,
+  CollectorConfigByAdapter,
+} from "./collectorTypes";
+
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 const DEFAULT_ACQUISITION_OPTIONS: CollectorFetchOptions = {
   timeoutMs: 45_000,
@@ -55,59 +39,15 @@ export async function collectConfiguredSource(
   return result;
 }
 
-async function collectWithAdapter(
-  config: RuntimeCollectorConfig,
+async function collectWithAdapter<A extends JobAdapter>(
+  config: RuntimeCollectorConfig<A>,
   options: CollectorFetchOptions,
 ): Promise<CollectorResult> {
-  switch (config.adapter) {
-    case "haley-rss":
-      return await collectHaleyJobsResult(config, options);
-    case "pinpoint-postings-json":
-      return await collectPinpointJobsResult(
-        {
-          ...config,
-          listingInScope: (location) =>
-            Boolean(
-              location &&
-              /,\s*(?:NY|New York)\b/i.test(location) &&
-              isWnyLocationText(location),
-            ),
-        },
-        options,
-      );
-    case "workable-xml-stream":
-      return await collectWorkableJobsResult(config, options);
-    case "crelate-rss":
-      return await collectCrelateJobsResult(config, options);
-    case "workday-cxs":
-      return await collectWorkdayJobsResult(config, options);
-    case "greenhouse-board-api":
-      return await collectGreenhouseJobsResult(config, options);
-    case "lever-postings-api":
-      return await collectLeverJobsResult(config, options);
-    case "successfactors-rss":
-      return await collectSuccessFactorsRssJobsResult(config, options);
-    case "peopleadmin-atom":
-      return await collectPeopleAdminAtomJobsResult(config, options);
-    case "wordpress-rest":
-      return await collectWordPressRestJobsResult(config, options);
-    case "ukg-pro-recruiting":
-      return await collectUkgRecruitingJobsResult(config, options);
-    case "icims-portal":
-      return await collectIcimsPortalJobsResult(config, options);
-    case "icims-career-site":
-      return await collectIcimsCareerSiteJobsResult(config, options);
-    case "infor-landmark-jobs":
-      return await collectInforLandmarkJobsResult(config, options);
-    case "findly-search-api":
-      return await collectFindlyJobsResult(config, options);
-    case "statejobsny-vacancy-table":
-      return await collectStateJobsNyJobsResult(config, options);
-    case "recruitfront-board":
-      return await collectRecruitFrontJobsResult(config, options);
-    case "paylocity-board":
-      return await collectPaylocityJobsResult(config, options);
-    case "jsonld":
-      return await collectJsonLdJobsResult(config, options);
-  }
+  const collectors: {
+    [K in JobAdapter]: (
+      config: CollectorConfigByAdapter[K],
+      options: CollectorFetchOptions,
+    ) => Promise<CollectorResult>;
+  } = JOB_COLLECTORS;
+  return collectors[config.adapter](config, options);
 }

@@ -1,8 +1,6 @@
-import {
-  authenticatedBuildRequest,
-  buildJson,
-  readBuildBody,
-} from "@/building/http";
+import { authenticatedBuildRequest } from "@/building/http";
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
 import { responseCommandSchema } from "@/projectAsks/contracts";
 import { executeAskResponse, listAskResponses } from "@/projectAsks/responses";
 

@@ -7,6 +7,21 @@ const analyticsMocks = vi.hoisted(() => ({
 }));
 
 vi.mock("firebase/analytics", () => analyticsMocks);
+vi.mock("firebase/auth", () => ({
+  getAuth: vi.fn(() => ({ app: { name: "[DEFAULT]" } })),
+  connectAuthEmulator: vi.fn(),
+}));
+vi.mock("firebase/storage", () => ({
+  getStorage: vi.fn(() => ({ app: { name: "[DEFAULT]" } })),
+  connectStorageEmulator: vi.fn(),
+}));
+
+async function loadFirebase() {
+  const app = await import("../firebaseClientApp");
+  const auth = await import("../firebaseAuthClient");
+  const storage = await import("../firebase");
+  return { ...app, ...auth, ...storage };
+}
 
 const firebaseEnv = {
   NEXT_PUBLIC_FIREBASE_API_KEY: `AIza${"a".repeat(35)}`,
@@ -28,8 +43,16 @@ describe("Firebase client analytics initialization", () => {
     localStorage.clear();
   });
 
-  it("does not start Firebase Analytics without explicit opt-in", async () => {
+  it("can initialize Storage without initializing Auth", async () => {
+    const { getAuth } = await import("firebase/auth");
+    const { getStorage } = await import("firebase/storage");
     await import("../firebase");
+    expect(getStorage).toHaveBeenCalledOnce();
+    expect(getAuth).not.toHaveBeenCalled();
+  });
+
+  it("does not start Firebase Analytics without explicit opt-in", async () => {
+    await loadFirebase();
 
     expect(analyticsMocks.isSupported).not.toHaveBeenCalled();
     expect(analyticsMocks.getAnalytics).not.toHaveBeenCalled();
@@ -38,7 +61,7 @@ describe("Firebase client analytics initialization", () => {
   it("does not start Firebase Analytics before consent", async () => {
     process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"] = "true";
 
-    await import("../firebase");
+    await loadFirebase();
 
     expect(analyticsMocks.isSupported).not.toHaveBeenCalled();
     expect(analyticsMocks.getAnalytics).not.toHaveBeenCalled();
@@ -48,11 +71,10 @@ describe("Firebase client analytics initialization", () => {
     process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"] = "true";
     localStorage.setItem("buffalo-analytics-consent", "granted");
 
-    const firebase = await import("../firebase");
+    const firebase = await loadFirebase();
 
     expect(analyticsMocks.isSupported).not.toHaveBeenCalled();
     expect(analyticsMocks.getAnalytics).not.toHaveBeenCalled();
-    expect(firebase.analytics).toBeNull();
     expect(firebase.auth).not.toBeNull();
     expect(firebase.storage).not.toBeNull();
   });
@@ -63,7 +85,7 @@ describe("Firebase client analytics initialization", () => {
     process.env["NEXT_PUBLIC_FIREBASE_API_KEY"] =
       "AIza-test-public-browser-key";
 
-    await import("../firebase");
+    await loadFirebase();
 
     expect(analyticsMocks.isSupported).not.toHaveBeenCalled();
     expect(analyticsMocks.getAnalytics).not.toHaveBeenCalled();
@@ -79,7 +101,7 @@ describe("Firebase client configuration", () => {
   });
 
   it("hands out Auth once the config is complete", async () => {
-    const firebase = await import("../firebase");
+    const firebase = await loadFirebase();
 
     expect(firebase.isFirebaseConfigured).toBe(true);
     expect(firebase.requireFirebaseAuth()).toBe(firebase.auth);
@@ -89,7 +111,7 @@ describe("Firebase client configuration", () => {
     vi.stubEnv("NODE_ENV", "development");
     vi.stubEnv("NEXT_PUBLIC_FIREBASE_APP_ID", "");
 
-    const firebase = await import("../firebase");
+    const firebase = await loadFirebase();
 
     expect(firebase.isFirebaseConfigured).toBe(false);
     expect(firebase.auth).toBeNull();
@@ -103,7 +125,7 @@ describe("Firebase client configuration", () => {
     vi.stubEnv("NODE_ENV", "test");
     vi.stubEnv("NEXT_PUBLIC_FIREBASE_APP_ID", "");
 
-    await expect(import("../firebase")).rejects.toThrow(
+    await expect(loadFirebase()).rejects.toThrow(
       "Missing required Firebase configuration: appId",
     );
   });
@@ -111,7 +133,7 @@ describe("Firebase client configuration", () => {
   it("disables Firebase on a placeholder key outside production", async () => {
     vi.stubEnv("NEXT_PUBLIC_FIREBASE_API_KEY", "your_api_key_here");
 
-    const firebase = await import("../firebase");
+    const firebase = await loadFirebase();
 
     expect(firebase.isFirebaseConfigured).toBe(false);
   });
@@ -119,13 +141,11 @@ describe("Firebase client configuration", () => {
   it("rejects a placeholder or malformed key in production", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("NEXT_PUBLIC_FIREBASE_API_KEY", "your_api_key_here");
-    await expect(import("../firebase")).rejects.toThrow(
-      "placeholder values detected",
-    );
+    await expect(loadFirebase()).rejects.toThrow("placeholder values detected");
 
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_FIREBASE_API_KEY", "not-a-google-key");
-    await expect(import("../firebase")).rejects.toThrow(
+    await expect(loadFirebase()).rejects.toThrow(
       "Invalid Firebase API key format",
     );
   });
@@ -135,7 +155,7 @@ describe("Firebase client configuration", () => {
     vi.stubEnv("NEXT_PUBLIC_FIREBASE_API_KEY", "");
     vi.stubEnv("FIREBASE_STORAGE_EMULATOR_HOST", "127.0.0.1:9199");
 
-    const firebase = await import("../firebase");
+    const firebase = await loadFirebase();
 
     expect(firebase.isFirebaseConfigured).toBe(true);
     expect(firebase.auth).not.toBeNull();

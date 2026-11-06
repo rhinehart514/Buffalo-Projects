@@ -10,9 +10,9 @@ import {
 } from "./journal";
 import { fromPublishedBuffalo } from "./sources";
 
-import { calendarDay } from "@/building/calendar";
 import { readPublishedBuffalo } from "@/composition/publicReads";
 import { adminDb } from "@/services/firebaseAdmin";
+import { calendarDay } from "@/time/buffaloDate";
 
 export function createKnowledgeStore(database: Firestore = adminDb) {
   const states = database.collection("intelligenceSourceState");
@@ -94,7 +94,6 @@ export function createKnowledgeStore(database: Firestore = adminDb) {
     },
   };
 }
-/** Incremental identity/version comparison over the existing Jobs and Events pipeline. */
 export async function refreshKnowledge(
   dryRun: boolean,
   now: Date = new Date(),

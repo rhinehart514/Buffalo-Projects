@@ -1,21 +1,13 @@
-import type { BuffaloNowEvent } from "@/queries/buffaloNow";
-import type { PublicOpeningAttributes } from "@/queries/publicJobProjectionContract";
+import type { ResolvedPublicPlace } from "@/publicData/placeResolver";
+import type { BuffaloNowEvent, BuffaloNowJob } from "@/queries/buffaloNow";
 
 type LocalEventTiming = BuffaloNowEvent["timing"];
 
 export type PublicMapItemKind = "job" | "event" | "venue";
 export type PublicMapObjectType = "organization" | "event" | "place";
-export type PublicMapPrecision = "address" | "area";
 export type PublicMapLayer = "job" | "event" | "place";
 
-export interface PublicMapGeometry {
-  coordinates: readonly [longitude: number, latitude: number];
-  precision: PublicMapPrecision;
-  label: string;
-  provider: "openstreetmap-nominatim" | "us-census-geocoder" | "curated-area";
-  confidence: number;
-  verifiedAt: string;
-}
+export type PublicMapGeometry = ResolvedPublicPlace;
 
 export interface PublicMapImage {
   src: string;
@@ -41,7 +33,7 @@ export interface PublicMapOpening {
   employmentType: string;
   annualMinimumPay: number | null;
   /** Work mode, degree, and seniority with where each came from. */
-  attributes: PublicOpeningAttributes;
+  attributes: NonNullable<BuffaloNowJob["attributes"]>;
   /** Accepted Jev builder fit from 0 to 1, or null when unknown. */
   builderFit: number | null;
   /** Skill, tool, and license tags read from the posting. */

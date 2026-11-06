@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import type * as ProjectRepositoryModule from "@/projects/repository";
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilder: vi.fn(),
   getBuilderByHandle: vi.fn(),
   getProjectOwnerCredits: vi.fn(async () => []),
@@ -14,11 +14,11 @@ vi.mock("@/projects/repository", async (importActual) => ({
 }));
 
 // oxlint-disable-next-line anti-slop/no-module-mocking -- The route test isolates the canonical Vouch boundary.
-vi.mock("@/services/vouchService", () => ({
+vi.mock("@/vouches/vouchService", () => ({
   getVouchesForBuilder: vi.fn(),
 }));
 
-vi.mock("@/services/workEntryService", () => ({
+vi.mock("@/projects/workEntries", () => ({
   getWorkEntries: vi.fn(),
   getPublicWorkLog: vi.fn(),
 }));
@@ -30,9 +30,9 @@ vi.mock("@/utils/env", () => ({
 
 import ProjectDetailPage, { generateMetadata } from "../page";
 import { getProjectById } from "@/projects/repository";
-import { getBuilderByHandle } from "@/services/domainService";
-import { getVouchesForBuilder } from "@/services/vouchService";
-import { getWorkEntries } from "@/services/workEntryService";
+import { getBuilderByHandle } from "@/builders/service";
+import { getVouchesForBuilder } from "@/vouches/vouchService";
+import { getWorkEntries } from "@/projects/workEntries";
 
 const baseProps = {
   params: Promise.resolve({ handle: "jordan", project: "project-1" }),

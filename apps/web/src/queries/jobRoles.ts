@@ -1,4 +1,6 @@
-import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
+import type { JobPay } from "@buffalo/schema";
+
+import type { BuffaloNowJob } from "./buffaloNow";
 import type { JobCollectionLink } from "./jobCollections";
 
 import { majorGroup } from "@/jobs/occupations";
@@ -9,7 +11,6 @@ import {
   singularRoleName,
   SOC_MAJOR_GROUPS,
 } from "@/jobs/roles";
-import type { JobPay } from "@/jobs/schema";
 
 /**
  * Posted pay is summarized only per pay period: an hourly rate and a salary
@@ -157,9 +158,9 @@ function summarize(group: RoleGroup): JobRoleSummary {
 }
 
 /** Every role with a current opening, most openings first. */
-export function listJobRoles(
-  projection: BuffaloNowProjection,
-): readonly JobRoleSummary[] {
+export function listJobRoles(projection: {
+  data: { jobs: readonly BuffaloNowJob[] };
+}): readonly JobRoleSummary[] {
   return roleGroups(projection.data.jobs)
     .map(summarize)
     .sort(

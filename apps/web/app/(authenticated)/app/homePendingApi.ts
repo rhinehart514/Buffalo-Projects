@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { ManagedResource } from "@/components/workspace/ManagedResources";
-import { clientRequest } from "@/lib/clientRequest";
+import { clientRequest } from "@/lib/http/clientRequest";
 import {
   briefMatchesResponseSchema,
   type BriefMatch,
@@ -10,8 +10,9 @@ import {
   engagementSchema,
   type ProjectEngagement,
 } from "@/projectEngagements/contracts";
-import type { ProjectWorkProject } from "@/queries/yourWork";
-import { ownerVouchApi, type OwnerVouchLink } from "@/vouches/ownerVouchApi";
+import type { ProjectWorkProject } from "@/queries/projectWorkContract";
+import { type OwnerVouchLink } from "@/vouches/contracts";
+import { ownerVouchApi } from "@/vouches/ownerVouchApi";
 
 const engagementsResponseSchema = z.object({
   engagements: z.array(engagementSchema),

@@ -1,16 +1,13 @@
-import { readdirSync, readFileSync, rmSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { z } from "zod";
 
 import { calibration, type CalibrationBucket } from "./classificationEval";
+import { evaluationRecordings } from "./evaluationRecordings";
 import { gateOccupation, occupationRequest } from "./occupationCoding";
 import { isTechOccupation } from "./occupations";
 
-import {
-  fileExtractionCache,
-  type ExtractionCache,
-} from "@/services/groundedExtraction";
 import {
   decide,
   emptyJevStats,
@@ -115,18 +112,7 @@ export async function runOccupationEval(
   } = {},
 ): Promise<OccupationEvalResult> {
   const directory = options.directory ?? JOB_OCCUPATION_FIXTURE_DIR;
-  const recordingsDirectory = join(directory, "recordings");
-  const recordings = fileExtractionCache(recordingsDirectory);
-  const live = options.run !== undefined;
-  if (live) {
-    rmSync(recordingsDirectory, { recursive: true, force: true });
-  }
-  const cache: ExtractionCache = live
-    ? {
-        read: () => Promise.resolve(undefined),
-        write: (key, value) => recordings.write(key, value),
-      }
-    : recordings;
+  const cache = evaluationRecordings(directory, options.run !== undefined);
   const stats = emptyJevStats();
 
   const results: OccupationCaseResult[] = [];

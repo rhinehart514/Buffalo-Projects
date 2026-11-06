@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
-
-import { verifyAdmin } from "@/lib/adminAuth";
-import { listBuilders } from "@/services/domainService";
-import type { Builder } from "@/types/domain";
+import { listBuilders } from "@/builders/service";
+import type { Builder } from "@/domain/builderContract";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { jsonResponse } from "@/lib/http/response";
 import { logger } from "@/utils/logger";
 
 /** The admin browser receives account operations data, never stored secrets. */
@@ -30,17 +30,17 @@ function toAdminBuilder(builder: Builder) {
 export async function GET(request: Request) {
   const admin = await verifyAdmin(request);
   if (!admin) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return jsonResponse(
+      { error: "Unauthorized" },
+      { status: adminRejectionStatus(request, "unauthorized") },
+    );
   }
 
   try {
     const builders = await listBuilders();
-    return NextResponse.json(builders.map(toAdminBuilder));
+    return jsonResponse(builders.map(toAdminBuilder));
   } catch (err) {
     logger.error("Error listing builders:", err);
-    return NextResponse.json(
-      { error: "Failed to list builders" },
-      { status: 500 },
-    );
+    return jsonResponse({ error: "Failed to list builders" }, { status: 500 });
   }
 }

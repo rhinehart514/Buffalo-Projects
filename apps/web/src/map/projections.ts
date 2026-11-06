@@ -8,19 +8,9 @@ import type {
   PublicMapItem,
   PublicMapLayer,
 } from "./types";
+import { publicMapItemLayers } from "./view";
 
 import type { BuffaloNowProjectionData } from "@/queries/buffaloNow";
-
-function fieldItemLayers(item: PublicMapFieldItem): readonly PublicMapLayer[] {
-  if (item.layers) {
-    return item.layers;
-  }
-  return item.kind === "job"
-    ? ["job"]
-    : item.kind === "event"
-      ? ["event"]
-      : ["place"];
-}
 
 export interface PublicMapFieldData {
   readonly asOf: string;
@@ -163,7 +153,7 @@ export function filterPublicMapFieldItems(
   const layers = new Set(view.layers);
   const query = searchTerms(view.query);
   return items.flatMap((item) => {
-    if (!fieldItemLayers(item).some((layer) => layers.has(layer))) {
+    if (!publicMapItemLayers(item).some((layer) => layers.has(layer))) {
       return [];
     }
     return query.length === 0 ||

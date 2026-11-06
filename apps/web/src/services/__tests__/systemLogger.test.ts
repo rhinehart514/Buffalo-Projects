@@ -1,89 +1,105 @@
-// oxlint-disable anti-slop/no-module-mocking -- isolate best-effort Firestore logging and local failure reporting.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockAdd, mockError } = vi.hoisted(() => ({
-  mockAdd: vi.fn(async () => ({ id: "log-1" })),
-  mockError: vi.fn(),
-}));
-
-vi.mock("firebase-admin/firestore", () => ({
-  FieldValue: {
-    serverTimestamp: () => "SERVER_TIMESTAMP",
-  },
-}));
-
-vi.mock("@/services/firebaseAdmin", () => ({
-  adminDb: {
-    collection: vi.fn(() => ({ add: mockAdd })),
-  },
-}));
-
-vi.mock("@/utils/logger", () => ({
-  logger: { error: mockError },
-}));
-
+import { adminDb } from "@/services/firebaseAdmin";
+import { createFirestoreFixture } from "@/test/firestoreFixture";
+import { logger } from "@/utils/logger";
 import { systemLogger } from "../systemLogger";
 
-async function flushLogWrite(): Promise<void> {
-  await vi.waitFor(() => expect(mockAdd).toHaveBeenCalled());
-}
+let fixture: ReturnType<typeof createFirestoreFixture>;
+
+beforeEach(() => {
+  fixture = createFirestoreFixture();
+  Object.defineProperty(adminDb, "collection", {
+    configurable: true,
+    value: fixture.db.collection,
+  });
+});
+afterEach(() => {
+  Reflect.deleteProperty(adminDb, "collection");
+  vi.restoreAllMocks();
+});
 
 describe("systemLogger", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockAdd.mockResolvedValue({ id: "log-1" });
-  });
-
-  it("writes structured categories and redacts credential-like context fields", async () => {
+  it("persists structured auth logs with credentials redacted", async () => {
     systemLogger.auth("warn", "Admin access denied", {
       uid: "builder-1",
       password: "should-not-persist",
       accessToken: "token-value",
       authorization: "Bearer secret",
+      cookie: "session-cookie",
+      apiKey: "api-key",
       safe: "kept",
     });
-    await flushLogWrite();
-
-    expect(mockAdd).toHaveBeenCalledWith({
-      category: "auth",
-      level: "warn",
-      message: "Admin access denied",
-      context: {
-        uid: "builder-1",
-        password: "[redacted]",
-        accessToken: "[redacted]",
-        authorization: "[redacted]",
-        safe: "kept",
-      },
-      createdAt: "SERVER_TIMESTAMP",
-    });
-  });
-
-  it("routes cron, webhook, and error entries with their levels", async () => {
-    systemLogger.cron("info", "refresh complete", { count: 3 });
-    systemLogger.webhook("error", "delivery failed", { provider: "github" });
-    systemLogger.error("unexpected failure", { requestId: "request-1" });
-    await vi.waitFor(() => expect(mockAdd).toHaveBeenCalledTimes(3));
-
-    expect(mockAdd.mock.calls.map(([entry]) => entry)).toEqual([
-      expect.objectContaining({ category: "cron", level: "info" }),
-      expect.objectContaining({ category: "webhook", level: "error" }),
-      expect.objectContaining({ category: "error", level: "error" }),
+    await vi.waitFor(() => expect(fixture.values.size).toBe(1));
+    const logs = await fixture.db.collection("systemLogs").get();
+    expect(logs.docs.map((doc) => doc.data())).toEqual([
+      expect.objectContaining({
+        category: "auth",
+        level: "warn",
+        message: "Admin access denied",
+        context: {
+          uid: "builder-1",
+          password: "[redacted]",
+          accessToken: "[redacted]",
+          authorization: "[redacted]",
+          cookie: "[redacted]",
+          apiKey: "[redacted]",
+          safe: "kept",
+        },
+      }),
     ]);
   });
 
-  it("does not surface Firestore failures and reports malformed context failures locally", async () => {
-    mockAdd.mockRejectedValueOnce(new Error("system log unavailable"));
-
-    systemLogger.error("write failed", { circular: "value" });
-    await vi.waitFor(() => expect(mockError).toHaveBeenCalled());
-
-    expect(mockError).toHaveBeenCalledWith(
-      "systemLogger.write.failed",
-      expect.objectContaining({
-        entry: expect.objectContaining({ message: "write failed" }),
-        error: expect.any(Error),
-      }),
+  it("preserves categories and levels in the stored log entries", async () => {
+    systemLogger.cron("info", "refresh complete", { count: 3 });
+    systemLogger.webhook("error", "delivery failed", { provider: "github" });
+    systemLogger.error("unexpected failure", { requestId: "request-1" });
+    await vi.waitFor(() => expect(fixture.values.size).toBe(3));
+    const logs = await fixture.db.collection("systemLogs").get();
+    expect(logs.docs.map((doc) => doc.data())).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          category: "cron",
+          level: "info",
+          message: "refresh complete",
+          context: { count: 3 },
+        }),
+        expect.objectContaining({
+          category: "webhook",
+          level: "error",
+          message: "delivery failed",
+          context: { provider: "github" },
+        }),
+        expect.objectContaining({
+          category: "error",
+          level: "error",
+          message: "unexpected failure",
+          context: { requestId: "request-1" },
+        }),
+      ]),
     );
+  });
+
+  it("reports storage failure locally without throwing into the caller", async () => {
+    const error = vi.spyOn(logger, "error").mockImplementation(() => {});
+    Object.defineProperty(adminDb, "collection", {
+      configurable: true,
+      value: () => {
+        throw new Error("system log unavailable");
+      },
+    });
+    expect(() =>
+      systemLogger.error("write failed", { requestId: "request-1" }),
+    ).not.toThrow();
+    await vi.waitFor(() =>
+      expect(error).toHaveBeenCalledWith(
+        "systemLogger.write.failed",
+        expect.objectContaining({
+          entry: expect.objectContaining({ message: "write failed" }),
+          error: expect.any(Error),
+        }),
+      ),
+    );
+    expect(fixture.values.size).toBe(0);
   });
 });

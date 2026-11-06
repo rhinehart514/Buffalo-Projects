@@ -3,6 +3,7 @@ import "server-only";
 import { inspectContext, type ContextInput } from "./context";
 import { discoverInputSchema, type PublicCorpusReader } from "./contracts";
 import { discover } from "./discover";
+import { intelligenceActivation } from "./policy";
 import { createJevProvider } from "./providers/jev";
 import { createPublicCorpusReader } from "./sources";
 import { createIntelligenceStore, type IntelligenceStore } from "./store";
@@ -11,6 +12,7 @@ import {
   applyWorkspaceCommand,
   isOutcomeReplay,
 } from "./workspace";
+import { WORKSPACE_LIMITS } from "./workspaceContracts";
 import {
   workspaceCommandSchema,
   workspaceViewSchema,
@@ -18,12 +20,13 @@ import {
   type WorkspaceView,
 } from "./workspaceContracts";
 
-import { BuildConflict, BuildForbidden, BuildInvalid } from "@/building/store";
+import {
+  BuildConflict,
+  BuildForbidden,
+  BuildInvalid,
+} from "@/lib/operationErrors";
 import { jevRunner } from "@/services/jev";
 
-export function intelligenceEnabled(): boolean {
-  return process.env["BUFFALO_INTELLIGENCE_ENABLED"] === "1";
-}
 export function createIntelligenceRuntime(
   options: {
     reader?: PublicCorpusReader;
@@ -35,19 +38,13 @@ export function createIntelligenceRuntime(
   const store = options.store ?? createIntelligenceStore();
   const clock = options.now ?? (() => new Date());
   function providerOptions(allowProvider: boolean, mode: "shadow" | "rank") {
-    const allowedSourceIds = (
-      process.env["BUFFALO_JEV_ALLOWED_SOURCE_IDS"] ?? ""
-    )
-      .split(",")
-      .map((value) => value.trim())
-      .filter(Boolean);
+    const activation = intelligenceActivation();
+    const allowedSourceIds = activation.allowedSourceIds;
     const enabled =
       allowProvider &&
-      process.env[
-        mode === "rank"
-          ? "BUFFALO_JEV_MCP_RANKING_ENABLED"
-          : "BUFFALO_JEV_SHADOW_ENABLED"
-      ] === "1" &&
+      (mode === "rank"
+        ? activation.modelRankingEnabled
+        : activation.shadowEnabled) &&
       allowedSourceIds.length > 0;
     // Interactive discovery: one retry inside a six-second attempt budget.
     const run = enabled
@@ -63,10 +60,10 @@ export function createIntelligenceRuntime(
     },
     async discover(
       input: Parameters<typeof discover>[0],
-      options: { judgment?: "baseline" | "mcp_rank" } = {},
+      options: { judgment?: "baseline" | "rank" } = {},
     ) {
       const provider =
-        options.judgment === "mcp_rank"
+        options.judgment === "rank"
           ? providerOptions(true, "rank")
           : { mode: "baseline" as const };
       return discover(input, { reader, now: clock, ...provider });
@@ -154,7 +151,7 @@ export function createIntelligenceRuntime(
             workspace.externalBudget.day === day
               ? workspace.externalBudget.reserved
               : 0;
-          if (reserved >= 20) {
+          if (reserved >= WORKSPACE_LIMITS.externalReviewsPerDay) {
             throw new BuildInvalid(
               "Daily external-review budget reached. Local discovery is still available.",
             );
@@ -188,7 +185,7 @@ export function createIntelligenceRuntime(
       };
     },
     async due() {
-      return store.due(clock(), 5);
+      return store.due(clock(), WORKSPACE_LIMITS.dueWatches);
     },
     async defer(ownerId: string) {
       await store.defer(ownerId, new Date(clock().getTime() + 30 * 60_000));
@@ -229,7 +226,7 @@ export async function runDueWatches() {
     scanned: owners.length,
     completed,
     failed,
-    limit: 5,
+    limit: WORKSPACE_LIMITS.dueWatches,
     delivery: "private_in_app_only",
     paidCalls: 0,
   };

@@ -1,11 +1,18 @@
-import { eventDateRange, eventOccurrenceDates } from "./eventTiming";
 import type { EventFeed } from "./feeds";
-import { isMeetupFeed, localDate } from "./ics";
-import { pageFactsVenue } from "./jsonLd";
 import { eventUrlKey, type FeedRun } from "./merge";
+import { eventOccurrence, occurrenceIsUpcoming } from "./occurrence";
+import type {
+  CuratedCheckFlagKind,
+  CuratedCheckFlag,
+  CuratedCheckReport,
+} from "./refreshReport";
 import type { EventSourceRecord } from "./schema";
 import { matchPageEvent, type SourcePageRead } from "./sourcePage";
-import { isVenueUnknown } from "./venues";
+import { isMeetupFeed } from "./sourcePlatforms";
+import { venueFlag } from "./venues";
+import { pageFactsVenue } from "./venues";
+
+import { sourceCalendarDate } from "@/time/buffaloDate";
 
 /**
  * Hand-curated rows (no feed) are re-read on every refresh: the cited page is
@@ -26,35 +33,10 @@ import { isVenueUnknown } from "./venues";
  * not every event being removed.
  */
 
-export type CuratedCheckFlagKind =
-  | "gone"
-  | "cancelled"
-  | "unlisted"
-  | "date-mismatch"
-  | "date-not-found"
-  | "venue-mismatch"
-  | "fetch-failed";
-
-export interface CuratedCheckFlag {
-  kind: CuratedCheckFlagKind;
-  /** Plain words a person can check against the source. */
-  detail: string;
-}
-
-export interface CuratedCheck {
-  id: string;
-  name: string;
-  sourceUrl: string;
+export interface CuratedCheck extends CuratedCheckReport {
   startDate: string | null;
   outcome: SourcePageRead["outcome"];
   httpStatus: number | null;
-  flags: CuratedCheckFlag[];
-  /** "hidden": shown no more as upcoming; "kept": published unchanged. */
-  action: "hidden" | "kept";
-  /** Why a removal signal did not hide the row, when it did not. */
-  heldBack: string | null;
-  /** Set only when the source page answered. */
-  checkedAt: string | null;
 }
 
 /** What a group's calendar said this run, for the "no longer listed" check. */
@@ -84,11 +66,7 @@ export function isUpcomingCurated(
   record: EventSourceRecord,
   today: string,
 ): boolean {
-  const end = eventDateRange(record.dateOrCadence)?.endDate;
-  return (
-    eventOccurrenceDates(record.dateOrCadence).some((date) => date >= today) ||
-    Boolean(end && end >= today)
-  );
+  return occurrenceIsUpcoming(eventOccurrence(record), today);
 }
 
 /** Calendars of Meetup groups that published a fresh, complete read. */
@@ -120,14 +98,6 @@ export function groupListings(
     });
   }
   return listings;
-}
-
-function localDateOf(iso: string): string | null {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
-    return iso;
-  }
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? null : localDate(date);
 }
 
 const MONTHS = [
@@ -169,75 +139,6 @@ export function textStatesDate(text: string, isoDate: string): boolean {
   ).test(lower);
 }
 
-const STOPWORDS = new Set([
-  "buffalo",
-  "ny",
-  "new",
-  "york",
-  "the",
-  "at",
-  "and",
-  "of",
-  "usa",
-  "us",
-  "suite",
-  "floor",
-  "room",
-]);
-
-function placeWords(text: string): Set<string> {
-  return new Set(
-    text
-      .toLowerCase()
-      .split(/[^a-z0-9]+/)
-      .filter((word) => word.length > 1 && !STOPWORDS.has(word)),
-  );
-}
-
-const ONLINE = /\b(?:online|virtual|zoom|webinar|livestream)\b/i;
-
-function venueFlag(
-  ours: string,
-  stated: string | null,
-): CuratedCheckFlag | null {
-  if (!stated || isVenueUnknown(ours)) {
-    return null;
-  }
-  const oursOnline = ONLINE.test(ours);
-  const statedOnline = ONLINE.test(stated);
-  const oursPlace = ours
-    .split(/\s+and\s+/i)
-    .filter((part) => !ONLINE.test(part))
-    .join(" ");
-  const statedPlace = stated
-    .split(/\s+and\s+/i)
-    .filter((part) => !ONLINE.test(part))
-    .join(" ");
-  if (statedOnline && !statedPlace && oursPlace && !oursOnline) {
-    return {
-      kind: "venue-mismatch",
-      detail: `listed at "${ours}"; the source says it is online`,
-    };
-  }
-  if (statedPlace && !oursPlace && oursOnline) {
-    return {
-      kind: "venue-mismatch",
-      detail: `listed as online; the source gives "${stated}"`,
-    };
-  }
-  if (statedPlace && oursPlace) {
-    const theirs = placeWords(statedPlace);
-    const shared = [...placeWords(oursPlace)].some((word) => theirs.has(word));
-    if (!shared) {
-      return {
-        kind: "venue-mismatch",
-        detail: `listed at "${ours}"; the source gives "${stated}"`,
-      };
-    }
-  }
-  return null;
-}
-
 /** Compares one curated row with its source page. Pure; no network. */
 export function checkCuratedRecord(
   record: EventSourceRecord,
@@ -274,9 +175,11 @@ export function checkCuratedRecord(
     const facts = matchPageEvent(
       read.events,
       { ...record, today: context.today },
-      localDateOf,
+      sourceCalendarDate,
     );
-    const pageDate = facts?.startDate ? localDateOf(facts.startDate) : null;
+    const pageDate = facts?.startDate
+      ? sourceCalendarDate(facts.startDate)
+      : null;
     pageConfirmsDate = pageDate === record.startDate;
     if (
       facts?.status === "cancelled" &&
@@ -435,4 +338,20 @@ export function curatedRowsToCheck(
         ? record.isRecurring
         : isUpcomingCurated(record, today)),
   );
+}
+
+export function curatedCheckStatus(
+  check: Pick<CuratedCheck, "action" | "flags">,
+): "failed" | "partial" | "retained" {
+  if (check.action === "hidden") {
+    return "failed";
+  }
+  return check.flags.some(
+    (flag) =>
+      flag.kind === "date-mismatch" ||
+      flag.kind === "venue-mismatch" ||
+      flag.kind === "date-not-found",
+  )
+    ? "partial"
+    : "retained";
 }

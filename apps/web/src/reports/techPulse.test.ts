@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { TECH_PULSE_EDITIONS } from "./editions";
+import { TECH_PULSE_EDITIONS } from "./techPulseEditions";
 import {
   buildTechPulseEdition,
   pulsePeriod,

@@ -1,13 +1,11 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SEARCH RESULTS
 // Search ranks postings, events, and places one by one. People read jobs by
 // employer, so matching postings are grouped under their organization, whose
 // map marker stays the result's identity.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { eventTimePresentation } from "./eventPresentation";
-import type { PublicSearchIntent, RankedHit } from "./publicSearch";
+import type { RankedHit } from "./publicSearch";
 import { listingChecks, postingChecks } from "./searchChecks";
+import type { PublicSearchIntent } from "./searchContract";
 import type {
   CriterionCheck,
   OrganizationResult,

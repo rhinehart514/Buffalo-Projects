@@ -1,9 +1,3 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SYSTEM LOGGER
-// Server-side logger that writes to systemLogs collection for admin visibility.
-// Use for auth failures, API errors, admin actions, and cron results.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 import { FieldValue } from "firebase-admin/firestore";
 import { after } from "next/server";
 
@@ -55,9 +49,8 @@ async function writeSystemLog(entry: SystemLogEntry): Promise<void> {
 }
 
 /**
- * Inside a request, after() keeps the function alive until the write settles
- * instead of letting the platform freeze it mid-write. Outside a request
- * (scripts, tests) the write runs fire-and-forget as before.
+ * after() keeps request work alive until logging settles. Scripts and tests
+ * run the best-effort write without awaiting it.
  */
 function scheduleSystemLog(entry: SystemLogEntry): void {
   try {
@@ -67,11 +60,7 @@ function scheduleSystemLog(entry: SystemLogEntry): void {
   }
 }
 
-// Convenience methods
 export const systemLogger = {
-  /**
-   * Log authentication-related events (failures, suspicious activity).
-   */
   auth(
     level: SystemLogLevel,
     message: string,
@@ -80,9 +69,6 @@ export const systemLogger = {
     scheduleSystemLog({ category: "auth", level, message, context });
   },
 
-  /**
-   * Log cron job results and failures.
-   */
   cron(
     level: SystemLogLevel,
     message: string,
@@ -91,9 +77,6 @@ export const systemLogger = {
     scheduleSystemLog({ category: "cron", level, message, context });
   },
 
-  /**
-   * Log webhook processing events.
-   */
   webhook(
     level: SystemLogLevel,
     message: string,
@@ -102,9 +85,6 @@ export const systemLogger = {
     scheduleSystemLog({ category: "webhook", level, message, context });
   },
 
-  /**
-   * Log API errors and unexpected failures.
-   */
   error(message: string, context?: Record<string, unknown>): void {
     scheduleSystemLog({
       category: "error",

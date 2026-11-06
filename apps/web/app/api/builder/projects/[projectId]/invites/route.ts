@@ -1,20 +1,20 @@
 import { projectRoleSchema } from "@buffalo/schema";
 import { z } from "zod";
 
-import { verifyApiKey } from "@/lib/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
-import { privateNoStoreJson as noStoreJson } from "@/lib/noStoreJson";
-import { enforce } from "@/lib/rateLimit";
-import { getBuilder } from "@/services/domainService";
-import { sendProjectInviteEmail } from "@/services/projectInviteEmail";
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
+import { getBuilder } from "@/builders/service";
+import { readJsonBody } from "@/lib/http/body";
+import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
+import { enforce } from "@/lib/http/rateLimit";
+import { sendProjectInviteEmail } from "@/projects/inviteEmail";
 import {
   createInvite,
   listInvites,
   listProjectMembers,
   ProjectInviteError,
   revokeInvite,
-} from "@/services/projectInviteService";
-import { resolveEditableProject } from "@/services/projectService";
+} from "@/projects/invites";
+import { resolveEditableProject } from "@/projects/repository";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 
@@ -31,10 +31,9 @@ const createInviteSchema = z
   .strict();
 
 async function authenticate(request: Request) {
-  return (
-    (await verifyBuilderSubject(request, { requireBuilder: true })) ??
-    (await verifyApiKey(request))
-  );
+  return await selectBuilderIdentity(request, "session-or-key", {
+    requireBuilder: true,
+  });
 }
 
 function inviteErrorResponse(err: ProjectInviteError) {
@@ -106,7 +105,7 @@ export async function POST(request: Request, context: RouteContext) {
 
     let rawBody: unknown;
     try {
-      rawBody = await request.json();
+      rawBody = await readJsonBody(request);
     } catch {
       return noStoreJson({ error: "Invalid JSON body" }, 400);
     }

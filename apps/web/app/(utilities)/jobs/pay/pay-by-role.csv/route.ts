@@ -2,12 +2,12 @@ import { getJobRoles } from "../../_lib/roles";
 
 import { ONET_RELEASE } from "@/jobs/occupations";
 import { csvCell } from "@/lib/csvCell";
+import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { payByRole } from "@/queries/jobRoles";
 import { todayIso } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
 
-const SITE_URL = "https://buffaloprojects.com";
 // The CC BY 4.0 credit for the O*NET titles and codes in each row.
 const OCCUPATION_SOURCE = `${ONET_RELEASE} by USDOL/ETA, CC BY 4.0, modified by Buffalo Projects`;
 

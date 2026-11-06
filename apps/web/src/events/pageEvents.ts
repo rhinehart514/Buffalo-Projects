@@ -1,17 +1,15 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PAGE EVENTS
 // Reads events from a page with no calendar feed or event markup. Code splits
 // the page into blocks and proposes candidate spans; Jev decides which blocks
 // are events and picks among the spans; code parses every value it publishes
 // from the picked span and computes monthly dates itself.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-import type { EventFeed } from "./feeds";
 import {
   emptyFeedResult,
   type EventEvidence,
   type FeedParseResult,
-} from "./ics";
+} from "./feedResult";
+import type { EventFeed } from "./feeds";
+import { occurrenceId } from "./identity";
 import { pageBlocks } from "./pageBlocks";
 import {
   blockCandidates,
@@ -30,22 +28,10 @@ import {
   type JevRunner,
   type JevStats,
 } from "@/services/jev";
-
-const dateFormat = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "America/New_York",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
+import { clockLabel, todayIso } from "@/time/buffaloDate";
 
 /** How far ahead a monthly rule is expanded into dated records. */
 const HORIZON_DAYS = 90;
-
-function hourLabel(value: string): string {
-  const [hours = 0, minutes = 0] = value.split(":").map(Number);
-  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
-  return `${hour12}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
-}
 
 /** Dates in the next `days` days that match "the Nth weekday of the month". */
 export function monthlyOccurrences(
@@ -83,15 +69,6 @@ export function monthlyOccurrences(
     }
   }
   return results;
-}
-
-function slug(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60)
-    .replace(/-+$/g, "");
 }
 
 function blockLabel(block: PageBlock, candidates: BlockCandidates): string {
@@ -136,7 +113,7 @@ function blockRecords(
   }
   const time = picks.time?.value ?? null;
   const times = time
-    ? ` ${hourLabel(time.start)}${time.end ? ` to ${hourLabel(time.end)}` : ""}`
+    ? ` ${clockLabel(time.start)}${time.end ? ` to ${clockLabel(time.end)}` : ""}`
     : "";
   const fieldQuotes: EventEvidence = { name: picks.title.span };
   if (picks.time) {
@@ -159,7 +136,12 @@ function blockRecords(
       continue;
     }
     const parsed = EventSourceRecordSchema.safeParse({
-      id: `${slug(picks.title.value)}-${date}`,
+      id: occurrenceId({
+        name: picks.title.value,
+        feedId: feed.id,
+        startDate: date,
+        collision: "page",
+      }),
       name: picks.title.value,
       eventFamily: feed.defaults.eventFamily,
       type: feed.defaults.type,
@@ -209,7 +191,7 @@ export async function readPageEvents(input: {
   concurrency?: number;
 }): Promise<PageEventsRead> {
   const { feed, now } = input;
-  const today = dateFormat.format(now);
+  const today = todayIso(now);
   const asked = pageBlocks(input.markdown, now)
     .map((block) => ({
       block,

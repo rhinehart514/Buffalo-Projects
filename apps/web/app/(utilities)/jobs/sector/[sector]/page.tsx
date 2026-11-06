@@ -9,6 +9,7 @@ import {
   topEmployers,
 } from "../../_lib/collections";
 
+import { publicPageMetadata } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { collectionAnswers } from "@/queries/collectionAnswers";
 import { hiringFaqPage } from "@/queries/employerCareers";
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { sector } = await params;
   const projection = getJobCollection("sector", sector);
   if (!projection) {
-    return { title: "Sector jobs not found" };
+    return publicPageMetadata({ title: "Sector jobs not found" });
   }
   const collection = projection.data.collection;
   const label = collection.label;

@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
-
 import { boundedRead } from "@/lib/boundedRead";
+import { CACHE_CONTROL } from "@/lib/http/cache";
+import { jsonResponse } from "@/lib/http/response";
 import { adminDb, isFirebaseAdminConfigured } from "@/services/firebaseAdmin";
 
 export const dynamic = "force-dynamic";
@@ -17,9 +17,9 @@ const FIRESTORE_DEADLINE_MS = 1_500;
 export async function GET(request: Request): Promise<Response> {
   const deep = new URL(request.url).searchParams.get("deep") === "1";
   if (!deep) {
-    return NextResponse.json(
+    return jsonResponse(
       { status: "ok" },
-      { headers: { "Cache-Control": "no-store" } },
+      { headers: { "Cache-Control": CACHE_CONTROL.noStore } },
     );
   }
 
@@ -32,7 +32,7 @@ export async function GET(request: Request): Promise<Response> {
       ).status
     : "unconfigured";
   const healthy = firestore === "resolved";
-  return NextResponse.json(
+  return jsonResponse(
     {
       status: healthy ? "ok" : "degraded",
       firestore: healthy ? "ok" : firestore,

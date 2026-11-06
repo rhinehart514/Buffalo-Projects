@@ -27,59 +27,18 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { scoreBuilderFit } from "../src/events/builderFit";
 import { parseCuratedEvents } from "../src/events/curated";
-import {
-  applyCuratedChecks,
-  checkCuratedRecord,
-  curatedRowsToCheck,
-  decideCuratedActions,
-  groupListings,
-  type CuratedCheck,
-} from "../src/events/curatedCheck";
-import { dedupeEvents } from "../src/events/dedupe";
-import {
-  EVENT_FEEDS,
-  eventFeedRegistry,
-  type EventFeed,
-} from "../src/events/feeds";
-import { localDate, type FeedParseResult } from "../src/events/ics";
-import {
-  mergeEventRecords,
-  retainedRegistryRecords,
-  type FeedAttempt,
-} from "../src/events/merge";
-import {
-  EventsArtifactSchema,
-  type EventSourceRecord,
-} from "../src/events/schema";
-import {
-  classifiedFeedOutcome,
-  classifyFeedRelevance,
-  type AwaitingReview,
-} from "../src/events/relevance";
-import {
-  emptyMeetupVenueStats,
-  type MeetupVenueStats,
-} from "../src/events/meetupVenues";
+import { refreshEvents, type RegistryRead } from "../src/events/refreshEvents";
+import { EventsArtifactSchema } from "../src/events/schema";
 import { sourcePageReader } from "../src/events/sourcePage";
 import { fileSourcePageCache } from "../src/events/sourcePageFileCache";
-import { readEventFeed } from "../src/events/sourceReader";
 import { createEventSourceStore } from "../src/events/sourceStore";
 import {
   adminDb,
   isFirebaseAdminConfigured,
 } from "../src/services/firebaseAdmin";
 import { fileExtractionCache } from "../src/services/groundedExtraction";
-import {
-  addJevStats,
-  emptyJevStats,
-  jevRunner,
-  mapLimited,
-  type JevRunner,
-  type JevStats,
-} from "../src/services/jev";
-
+import { jevRunner, type JevRunner } from "../src/services/jev";
 import { atomicJsonWrite } from "./atomic-write";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -89,7 +48,7 @@ const reportPath = join(appRoot, "artifacts", "events-refresh-report.json");
 const extractionCache = fileExtractionCache(
   join(appRoot, ".cache", "extractions"),
 );
-const sourcePagesEnabled = process.env.EVENTS_SOURCE_PAGES !== "off";
+const sourcePagesEnabled = process.env["EVENTS_SOURCE_PAGES"] !== "off";
 const sourcePageCache = fileSourcePageCache(
   join(appRoot, ".cache", "event-source-pages.json"),
 );
@@ -101,9 +60,6 @@ const sourcePages = sourcePageReader({
   cache: sourcePageCache,
   maxReads: MAX_SOURCE_PAGE_READS,
 });
-
-/** TypeSafe's list price for Jev, input and output alike. */
-const JEV_USD_PER_MILLION_TOKENS = 0.04;
 
 /** Live Jev call durations, for the report. */
 const jevLatenciesMs: number[] = [];
@@ -119,27 +75,6 @@ const jev: JevRunner | null = liveJev
       }
     }
   : null;
-
-function percentile(values: readonly number[], share: number): number | null {
-  const sorted = [...values].sort((left, right) => left - right);
-  const value =
-    sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))];
-  return value === undefined ? null : Math.round(value);
-}
-
-function jevCost(stats: JevStats): number {
-  return (
-    ((stats.inputTokens + stats.outputTokens) * JEV_USD_PER_MILLION_TOKENS) /
-    1_000_000
-  );
-}
-
-interface RegistryRead {
-  status: "read" | "skipped" | "failed";
-  reason: string | null;
-  approvedFeeds: EventFeed[];
-  eventRecords: EventSourceRecord[];
-}
 
 async function readRegistry(): Promise<RegistryRead> {
   const empty = { approvedFeeds: [], eventRecords: [] };
@@ -166,283 +101,28 @@ async function readRegistry(): Promise<RegistryRead> {
   }
 }
 
-interface Stats {
-  pageEvents: JevStats;
-  relevance: JevStats;
-  quotes: JevStats;
-  meetupVenues: MeetupVenueStats;
-  lumaFailures: string[];
-}
-
-async function attemptFeed(
-  feed: EventFeed,
-  now: Date,
-  stats: Stats,
-  review: Map<string, AwaitingReview[]>,
-): Promise<FeedAttempt> {
-  const attemptedAt = now.toISOString();
-  try {
-    const { result: read, page } = await readEventFeed(feed, {
-      now,
-      run: jev,
-      cache: extractionCache,
-      stats: stats.pageEvents,
-      enrich: sourcePagesEnabled
-        ? {
-            pages: sourcePages,
-            meetup: stats.meetupVenues,
-            lumaFailures: stats.lumaFailures,
-          }
-        : undefined,
-    });
-    // Publishing the decided blocks alone would silently drop the rest.
-    if (page && page.pending > 0) {
-      return {
-        feed,
-        attemptedAt,
-        outcome: {
-          ok: false,
-          skipped: true,
-          error: `TYPESAFE_API_KEY is not set; ${page.pending} of ${page.blocks} page blocks await a decision`,
-        },
-      };
-    }
-    if (feed.relevance === "all") {
-      return { feed, attemptedAt, outcome: { ok: true, result: read } };
-    }
-    const classified = await classifyFeedRelevance({
-      result: read,
-      feed,
-      run: jev,
-      cache: extractionCache,
-      stats: stats.relevance,
-      quoteStats: stats.quotes,
-    });
-    if (classified.pending === 0) {
-      review.set(feed.id, classified.awaitingReview);
-    }
-    return {
-      feed,
-      attemptedAt,
-      outcome: classifiedFeedOutcome(read.records.length, classified),
-    };
-  } catch (error) {
-    return {
-      feed,
-      attemptedAt,
-      outcome: {
-        ok: false,
-        error: error instanceof Error ? error.message : String(error),
-      },
-    };
-  }
-}
-
-interface CuratedRecheck {
-  records: EventSourceRecord[];
-  status: "read" | "skipped";
-  checked: number;
-  read: number;
-  gone: number;
-  failed: number;
-  hidden: number;
-  /** Every row with a flag, for the triage output. */
-  flagged: CuratedCheck[];
-}
-
-/**
- * Re-reads the cited page of every upcoming or recurring curated row still
- * unclaimed by a feed, hides confirmed removals, and returns the flags.
- */
-async function recheckCurated(input: {
-  records: EventSourceRecord[];
-  previous: readonly EventSourceRecord[];
-  feeds: readonly EventFeed[];
-  runs: Parameters<typeof groupListings>[1];
-  attempts: readonly FeedAttempt[];
-  today: string;
-}): Promise<CuratedRecheck> {
-  const empty = {
-    checked: 0,
-    read: 0,
-    gone: 0,
-    failed: 0,
-    hidden: 0,
-    flagged: [],
-  };
-  if (!sourcePagesEnabled) {
-    return { records: input.records, status: "skipped", ...empty };
-  }
-  const recordsByFeed = new Map(
-    input.attempts.flatMap((attempt) =>
-      attempt.outcome.ok
-        ? [[attempt.feed.id, attempt.outcome.result.records] as const]
-        : [],
-    ),
-  );
-  const groups = groupListings(input.feeds, input.runs, recordsByFeed);
-  const rows = curatedRowsToCheck(input.records, input.today);
-  const reads = await mapLimited(rows, 6, (row) => sourcePages(row.sourceUrl));
-  const checks = decideCuratedActions(
-    rows.map((row, index) =>
-      checkCuratedRecord(row, reads[index]!, { today: input.today, groups }),
-    ),
-  );
-  return {
-    records: applyCuratedChecks(input.records, checks, input.previous),
-    status: "read",
-    checked: checks.length,
-    read: checks.filter((check) => check.outcome === "read").length,
-    gone: checks.filter((check) => check.outcome === "gone").length,
-    failed: checks.filter((check) => check.outcome === "failed").length,
-    hidden: checks.filter((check) => check.action === "hidden").length,
-    flagged: checks.filter((check) => check.flags.length > 0),
-  };
-}
-
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
   const now = new Date();
   const csvRecords = parseCuratedEvents(readFileSync(csvPath, "utf8"), (path) =>
     existsSync(join(appRoot, "public", path.slice(1))),
   );
-  const csvIds = new Set(csvRecords.map((record) => record.id));
   const registry = await readRegistry();
-  const registryRejected: string[] = [];
-  // Admin-form events are curated rows that live in Firestore instead of git.
-  const adminRecords = registry.eventRecords.filter((record) => {
-    if (csvIds.has(record.id)) {
-      registryRejected.push(`${record.id}: id is already a curated CSV row`);
-      return false;
-    }
-    return true;
-  });
-  const curated = [...csvRecords, ...adminRecords];
-  const { feeds, rejected } = eventFeedRegistry(registry.approvedFeeds);
-  registryRejected.push(...rejected);
-  const previous = EventsArtifactSchema.parse(
-    JSON.parse(readFileSync(artifactPath, "utf8")),
-  ).records;
-  const stats: Stats = {
-    pageEvents: emptyJevStats(),
-    relevance: emptyJevStats(),
-    quotes: emptyJevStats(),
-    meetupVenues: emptyMeetupVenueStats(),
-    lumaFailures: [],
-  };
-  const dedupeStats = emptyJevStats();
-  const builderFitStats = emptyJevStats();
-  const awaitingReview = new Map<string, AwaitingReview[]>();
-  const attempts = await Promise.all(
-    feeds.map((feed) => attemptFeed(feed, now, stats, awaitingReview)),
-  );
-  const merged = mergeEventRecords({ curated, attempts, previous });
-  const { runs } = merged;
-  const curatedChecks = await recheckCurated({
-    records: merged.records,
-    previous,
-    feeds,
-    runs,
-    attempts,
-    today: localDate(now),
-  });
-  merged.records = curatedChecks.records;
-  const retained =
-    registry.status === "read"
-      ? []
-      : retainedRegistryRecords({
-          previous,
-          published: merged.records,
-          csvIds,
-          codeFeedIds: new Set(EVENT_FEEDS.map((feed) => feed.id)),
-        });
-  const { records: deduped, report: dedupe } = await dedupeEvents({
-    records: [...merged.records, ...retained],
-    feeds,
-    curatedIds: new Set(curated.map((record) => record.id)),
-    today: localDate(now),
-    run: jev,
-    cache: extractionCache,
-    stats: dedupeStats,
-  });
-  const { records, unscored } = await scoreBuilderFit({
-    records: deduped,
-    previous,
-    run: jev,
-    cache: extractionCache,
-    stats: builderFitStats,
-  });
-  const jevTotal = emptyJevStats();
-  for (const part of [
-    stats.pageEvents,
-    stats.relevance,
-    stats.quotes,
-    dedupeStats,
-    builderFitStats,
-  ]) {
-    addJevStats(jevTotal, part);
-  }
-  for (const merge of dedupe.merges) {
-    const run = runs.find(
-      (candidate) => candidate.feedId === merge.loser.feedId,
-    );
-    if (run) {
-      run.published -= 1;
-    }
-  }
-  const artifact = EventsArtifactSchema.parse({
-    generatedAt: now.toISOString(),
-    records,
-  });
-
-  atomicJsonWrite(reportPath, {
-    generatedAt: artifact.generatedAt,
+  const { artifact, report, failed } = await refreshEvents({
+    csvRecords,
+    previous: EventsArtifactSchema.parse(
+      JSON.parse(readFileSync(artifactPath, "utf8")),
+    ).records,
+    registry,
+    now,
     mode: dryRun ? "dry-run" : "refresh",
-    curatedRecordCount: csvRecords.length,
-    registry: {
-      status: registry.status,
-      reason: registry.reason,
-      approvedSourceCount: registry.approvedFeeds.length,
-      adminEventCount: adminRecords.length,
-      retainedRecordCount: retained.length,
-      rejected: registryRejected,
-    },
-    feedRecordCount: records.filter((record) => record.feedId !== null).length,
-    publishedRecordCount: records.length,
-    jev: {
-      configured: liveJev !== null,
-      pageEvents: stats.pageEvents,
-      relevance: stats.relevance,
-      relevanceQuotes: stats.quotes,
-      dedupe: dedupeStats,
-      builderFit: builderFitStats,
-      total: jevTotal,
-      latencyMs: {
-        p50: percentile(jevLatenciesMs, 0.5),
-        p95: percentile(jevLatenciesMs, 0.95),
-      },
-      estimatedCostUsd: Number(jevCost(jevTotal).toFixed(4)),
-    },
-    awaitingReview: Object.fromEntries(awaitingReview),
-    builderFitUnscored: unscored,
-    dedupe,
-    sourcePages: {
-      enabled: sourcePagesEnabled,
-      networkReads: sourcePages.reads(),
-      meetupVenues: stats.meetupVenues,
-      lumaFailures: stats.lumaFailures,
-    },
-    curatedChecks: {
-      status: curatedChecks.status,
-      checked: curatedChecks.checked,
-      read: curatedChecks.read,
-      gone: curatedChecks.gone,
-      failed: curatedChecks.failed,
-      hidden: curatedChecks.hidden,
-      flagged: curatedChecks.flagged,
-    },
-    feedRuns: runs,
+    run: jev,
+    cache: extractionCache,
+    sourcePagesEnabled,
+    sourcePages,
+    jevLatenciesMs,
   });
+  atomicJsonWrite(reportPath, report);
   if (sourcePagesEnabled) {
     sourcePageCache.save(now);
   }
@@ -450,6 +130,16 @@ async function main(): Promise<void> {
     atomicJsonWrite(artifactPath, artifact);
   }
 
+  const {
+    feedRuns: runs,
+    dedupe,
+    curatedChecks,
+    builderFitUnscored: unscored,
+  } = report;
+  const stats = {
+    meetupVenues: report.sourcePages.meetupVenues,
+    lumaFailures: report.sourcePages.lumaFailures,
+  };
   for (const run of runs) {
     const relevance =
       run.notRelevant + run.awaitingReview + run.awaitingClassification > 0
@@ -465,23 +155,21 @@ async function main(): Promise<void> {
   );
   const venues = stats.meetupVenues;
   console.log(
-    `source pages: ${sourcePages.reads()} fetched; Meetup venues ${venues.filled} filled, ${venues.unavailable} "Venue on Meetup", ${venues.cancelled} cancelled; Luma item lists ${stats.lumaFailures.length ? `failed for ${stats.lumaFailures.join("; ")}` : "read"}`,
+    `source pages: ${report.sourcePages.networkReads} fetched; Meetup venues ${venues.filled} filled, ${venues.unavailable} "Venue on Meetup", ${venues.cancelled} cancelled; Luma item lists ${stats.lumaFailures.length ? `failed for ${stats.lumaFailures.join("; ")}` : "read"}`,
   );
   console.log(
     `curated re-check ${curatedChecks.status}: ${curatedChecks.checked} rows, ${curatedChecks.read} read, ${curatedChecks.gone} gone, ${curatedChecks.failed} unreadable, ${curatedChecks.hidden} hidden, ${curatedChecks.flagged.length} flagged`,
   );
   console.log(
-    `jev: ${jevTotal.calls} calls, ${jevTotal.cacheHits} cache hits, ${jevTotal.inputTokens + jevTotal.outputTokens} tokens, p50 ${percentile(jevLatenciesMs, 0.5) ?? "-"}ms p95 ${percentile(jevLatenciesMs, 0.95) ?? "-"}ms, ~$${jevCost(jevTotal).toFixed(4)}; ${unscored} records without a builder-fit score`,
+    `jev: ${report.jev.total.calls} calls, ${report.jev.total.cacheHits} cache hits, ${report.jev.total.inputTokens + report.jev.total.outputTokens} tokens, p50 ${report.jev.latencyMs.p50 ?? "-"}ms p95 ${report.jev.latencyMs.p95 ?? "-"}ms, ~$${report.jev.estimatedCostUsd.toFixed(4)}; ${unscored} records without a builder-fit score`,
   );
   console.log(
-    `registry ${registry.status}: ${registry.approvedFeeds.length} approved sources, ${adminRecords.length} admin events${registry.reason ? ` (${registry.reason}; kept ${retained.length} previous records)` : ""}`,
+    `registry ${report.registry.status}: ${report.registry.approvedSourceCount} approved sources, ${report.registry.adminEventCount} admin events${report.registry.reason ? ` (${report.registry.reason}; kept ${report.registry.retainedRecordCount} previous records)` : ""}`,
   );
   console.log(
-    `${records.length} records (${csvRecords.length} curated) ${dryRun ? "[dry run]" : `-> ${artifactPath}`}`,
+    `${artifact.records.length} records (${csvRecords.length} curated) ${dryRun ? "[dry run]" : `-> ${artifactPath}`}`,
   );
-  if (
-    runs.every((run) => run.status === "failed" || run.status === "skipped")
-  ) {
+  if (failed) {
     process.exitCode = 1;
   }
 }

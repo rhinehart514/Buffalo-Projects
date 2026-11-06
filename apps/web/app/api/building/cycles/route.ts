@@ -1,10 +1,8 @@
 import { cycleCommandSchema } from "@/buildCycles/contracts";
 import { executeBuildCycle, listBuildCycles } from "@/buildCycles/service";
-import {
-  authenticatedBuildRequest,
-  buildJson,
-  readBuildBody,
-} from "@/building/http";
+import { authenticatedBuildRequest } from "@/building/http";
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

@@ -5,7 +5,7 @@ import {
   readAuthorizedProject,
 } from "./privateWorkModule";
 
-import type { Project } from "@/types/domain";
+import type { Project } from "@/domain/projectContract";
 
 const PROJECT = {
   id: "project-1",
@@ -60,6 +60,24 @@ describe("private Projects module", () => {
   it("fails closed when the viewer has no explicit Project relationship", () => {
     expect(
       readAuthorizedProject({ viewerId: "stranger", project: PROJECT }),
+    ).toBeNull();
+  });
+  it("does not grant access from an old collaborator display row alone", () => {
+    expect(
+      readAuthorizedProject({
+        viewerId: "legacy",
+        project: {
+          ...PROJECT,
+          collaborators: [
+            {
+              builderId: "legacy",
+              role: "developer",
+              joinedAt: new Date(),
+              invitedBy: "owner-1",
+            },
+          ],
+        },
+      }),
     ).toBeNull();
   });
 });

@@ -15,18 +15,17 @@ const { BuilderIdentityError, changeBuilderHandle, changeBuilderPrivacy } =
     changeBuilderPrivacy: vi.fn(),
   }));
 
-// Mock dependencies before importing the route
-vi.mock("@/lib/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/services/builderIdentityService", () => ({
+vi.mock("@/builders/identity", () => ({
   BuilderIdentityError,
   changeBuilderHandle,
   changeBuilderPrivacy,
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilder: vi.fn(),
   createBuilder: vi.fn(),
   patchBuilder: vi.fn(),
@@ -44,7 +43,7 @@ vi.mock("@/services/domainService", () => ({
   }),
 }));
 
-vi.mock("@/services/projectService", () => ({
+vi.mock("@/projects/service", () => ({
   ensureOnboardingDefaultProject: vi
     .fn()
     .mockResolvedValue({ id: "proj-1", title: "My Project" }),
@@ -52,7 +51,7 @@ vi.mock("@/services/projectService", () => ({
   updateProject: vi.fn().mockResolvedValue(undefined),
 }));
 
-vi.mock("@/services/workEntryService", () => ({
+vi.mock("@/projects/workEntries", () => ({
   createManualWorkEntry: vi.fn().mockResolvedValue({
     id: "entry-1",
     title: "Launch Kit",
@@ -60,7 +59,6 @@ vi.mock("@/services/workEntryService", () => ({
   }),
 }));
 
-// Firebase Admin is used for workspace creation.
 const { mockWhere, mockLimit, mockGet, mockDoc, mockSet, mockAppCollection } =
   vi.hoisted(() => {
     const mockWhere = vi.fn().mockReturnThis();
@@ -90,18 +88,19 @@ vi.mock("@/services/firebaseAdmin", () => ({
 }));
 
 import { GET, POST, PUT } from "../route";
-import { verifyBuilderSubject } from "@/lib/networkAuth";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import {
   getBuilder,
   createBuilder,
   patchBuilder,
   toClientSafeBuilder,
-} from "@/services/domainService";
+} from "@/builders/service";
 import {
   ensureOnboardingDefaultProject,
   validateProjectCreateInput,
-} from "@/services/projectService";
-import { createManualWorkEntry } from "@/services/workEntryService";
+} from "@/projects/service";
+import { createManualWorkEntry } from "@/projects/workEntries";
 
 const mockUser = {
   uid: "user-1",

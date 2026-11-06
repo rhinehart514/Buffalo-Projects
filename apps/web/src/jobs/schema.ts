@@ -1,3 +1,20 @@
+import {
+  OPPORTUNITY_KINDS,
+  SECTORS,
+  SOURCE_TIERS,
+  WORK_MODES,
+  COMPENSATION_PERIODS,
+  SENIORITY_LEVELS,
+} from "@buffalo/schema";
+export {
+  OPPORTUNITY_KINDS,
+  SECTORS,
+  SOURCE_TIERS,
+  WORK_MODES,
+  COMPENSATION_PERIODS,
+  SENIORITY_LEVELS,
+};
+import { FACT_ORIGINS, JobPaySchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import { ONET_SOC_CODE } from "./occupations";
@@ -10,56 +27,17 @@ import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
  * published snapshot is parsed against it when it loads.
  */
 
-export const OPPORTUNITY_KINDS = [
-  "job",
-  "internship",
-  "apprenticeship",
-  "civil_service_job",
-  "civil_service_exam",
-  "training",
-  "contract",
-  "temporary",
-  "unknown",
-] as const;
 export const OpportunityKindSchema = z.enum(OPPORTUNITY_KINDS);
 export type OpportunityKind = z.infer<typeof OpportunityKindSchema>;
 
-export const SECTORS = [
-  "education",
-  "healthcare",
-  "public_service",
-  "arts_culture",
-  "nonprofit_community",
-  "finance_insurance",
-  "professional_services",
-  "technology",
-  "manufacturing",
-  "construction_trades",
-  "energy_utilities",
-  "logistics_transportation",
-  "retail_hospitality_food",
-  "media",
-  "training_apprenticeship",
-  "multi_sector_board",
-  "unknown",
-] as const;
 export const SectorSchema = z.enum(SECTORS);
 export type Sector = z.infer<typeof SectorSchema>;
 
-export const SOURCE_TIERS = [
-  "canonical-employer",
-  "official-public",
-  "official-program",
-  "staffing-agency",
-  "local-board",
-  "secondary",
-  "unknown",
-] as const;
 export const SourceTierSchema = z.enum(SOURCE_TIERS);
 export type SourceTier = z.infer<typeof SourceTierSchema>;
 
 /** `unknown` is a real value: never infer a mode the source did not state. */
-export const WORK_MODES = ["onsite", "hybrid", "remote", "unknown"] as const;
+
 export const WorkModeSchema = z.enum(WORK_MODES);
 export type WorkMode = z.infer<typeof WorkModeSchema>;
 
@@ -112,15 +90,6 @@ export type CompensationProvenance = z.infer<
   typeof CompensationProvenanceSchema
 >;
 
-export const COMPENSATION_PERIODS = [
-  "hour",
-  "day",
-  "week",
-  "month",
-  "year",
-  "semester",
-  "unknown",
-] as const;
 export const CompensationPeriodSchema = z.enum(COMPENSATION_PERIODS);
 export type CompensationPeriod = z.infer<typeof CompensationPeriodSchema>;
 
@@ -222,24 +191,14 @@ export const JobPostingSchema = z.strictObject({
 export type JobPosting = z.infer<typeof JobPostingSchema>;
 export type NormalizedJobPosting = JobPosting;
 
-// ━━━ Job facts ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export const FACT_ORIGINS = ["source-field", "description"] as const;
-export const PAY_PERIODS = ["hour", "day", "week", "month", "year"] as const;
 export const DEGREE_REQUIREMENTS = [
   "required",
   "preferred",
   "not_required",
 ] as const;
 export const FACT_WORK_MODES = ["onsite", "hybrid", "remote"] as const;
-export const SENIORITY_LEVELS = [
-  "intern",
-  "entry",
-  "mid",
-  "senior",
-  "lead",
-  "executive",
-] as const;
+
 /** How a posting asks for a skill: required, preferred, or only mentioned in the duties. */
 export const SKILL_REQUIREMENTS = [
   "required",
@@ -262,21 +221,6 @@ function fact<T extends z.ZodType>(value: T) {
       message: "a fact read from the description needs its quote",
     });
 }
-
-export const JobPaySchema = z
-  .strictObject({
-    min: z.number().nonnegative().nullable(),
-    max: z.number().nonnegative().nullable(),
-    period: z.enum(PAY_PERIODS),
-    currency: z.string().length(3),
-  })
-  .refine(
-    (pay) =>
-      (pay.min !== null || pay.max !== null) &&
-      (pay.min === null || pay.max === null || pay.min <= pay.max),
-    { message: "pay needs a minimum or maximum, and min <= max" },
-  );
-export type JobPay = z.infer<typeof JobPaySchema>;
 
 export const ExperienceSchema = z
   .strictObject({
@@ -323,7 +267,6 @@ export const JobFactsSchema = z.strictObject({
 });
 export type JobFacts = z.infer<typeof JobFactsSchema>;
 
-// ━━━ Job classifications ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
  * Labels Jev chooses between: each fact enum plus "unstated", which is also
@@ -363,16 +306,13 @@ export const JobClassificationsSchema = z.strictObject({
   /** 0 (unrelated) to 1 (core work for people building projects, companies, or tech). */
   builderFit: decision(z.number().min(0).max(1).nullable()).nullable(),
   /**
-   * Null value: Jev chose none of the proposed occupations, or its choice
-   * fell below the gate. The default lets the committed snapshot, written
-   * before occupations existed, parse until the next refresh writes the
-   * field; remove it then.
+   * Null value: Jev chose no proposed occupation, or its choice fell below
+   * the gate. Default null also admits historical snapshots without this field.
    */
   occupation: decision(OccupationSchema.nullable()).nullable().default(null),
 });
 export type JobClassifications = z.infer<typeof JobClassificationsSchema>;
 
-// ━━━ Published snapshot ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const JOBS_SNAPSHOT_SCHEMA_VERSION = 4 as const;
 

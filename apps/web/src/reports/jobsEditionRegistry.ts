@@ -1,13 +1,10 @@
 import type { JobsEdition } from "./jobsEdition";
 
 /**
- * The monthly jobs editions are registered in two generated files under
- * src/data/reports, rewritten whenever an edition is frozen
- * (scripts/freeze-jobs-report.ts, scripts/monthly-jobs-edition.ts):
- *
- *   jobsEditionFiles.ts  imports every jobs-YYYY-MM.json for the report pages
- *   jobsEditionIndex.ts  the few fields lists and the footer need, so they
- *                        never ship the editions themselves to the browser
+ * Monthly editions have two registries under apps/web/src/data/reports,
+ * rewritten by apps/web/scripts/{freeze-jobs-report,monthly-jobs-edition}.ts.
+ * jobsEditionFiles.ts imports full editions for report pages; jobsEditionIndex.ts
+ * carries only metadata so lists and the footer never bundle the editions.
  */
 
 export interface JobsEditionIndexEntry {

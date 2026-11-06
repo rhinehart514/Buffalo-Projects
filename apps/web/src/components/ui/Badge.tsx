@@ -1,7 +1,3 @@
-/**
- * Badge - compact metadata, proof, status, and filter labels.
- */
-
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentPropsWithoutRef } from "react";
 
@@ -34,13 +30,11 @@ export const badgeVariants = cva("ui-badge", {
       sm: "ui-size-sm",
       xs: "ui-size-sm",
     },
-    shape: { default: "", circle: "" },
   },
   defaultVariants: {
     variant: "primary",
     appearance: "default",
     size: "md",
-    shape: "default",
   },
 });
 
@@ -56,7 +50,6 @@ export function Badge({
   variant,
   size,
   appearance,
-  shape,
   logo,
   children,
   ...props
@@ -67,10 +60,7 @@ export function Badge({
       data-variant={variant ?? "primary"}
       data-appearance={appearance ?? "default"}
       data-size={size ?? "md"}
-      className={cn(
-        badgeVariants({ variant, size, appearance, shape }),
-        className,
-      )}
+      className={cn(badgeVariants({ variant, size, appearance }), className)}
       {...props}
     >
       {logo ? <SourceMark source={logo} /> : null}

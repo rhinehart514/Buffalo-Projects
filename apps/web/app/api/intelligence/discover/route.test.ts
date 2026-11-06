@@ -1,15 +1,27 @@
 // @vitest-environment node
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import * as runtime from "@/intelligence/runtime";
-import * as rateLimit from "@/middleware/rateLimit";
+import * as rateLimit from "@/lib/http/requestRateLimit";
 import { jsonRequest } from "@/test/buildRouteAccess";
 
 type Runtime = ReturnType<typeof runtime.createIntelligenceRuntime>;
 const discover = vi.fn<Runtime["discover"]>();
-const limit = vi.spyOn(rateLimit, "enforceApiRateLimit").mockResolvedValue({ allowed: true });
+const limit = vi
+  .spyOn(rateLimit, "enforceApiRateLimit")
+  .mockResolvedValue({ allowed: true });
 // SAFETY: the route only calls discover on the runtime.
-vi.spyOn(runtime, "createIntelligenceRuntime").mockReturnValue({ discover } as Runtime);
+vi.spyOn(runtime, "createIntelligenceRuntime").mockReturnValue({
+  discover,
+} as Runtime);
 const { POST } = await import("./route");
 const url = "https://buffaloprojects.com/api/intelligence/discover";
 const body = JSON.stringify({ request: "hardware grants", limit: 3 });

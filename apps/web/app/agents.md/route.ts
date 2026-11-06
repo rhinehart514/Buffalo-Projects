@@ -1,5 +1,17 @@
-import { JOBS_EDITION_INDEX } from "@/data/reports/jobsEditionIndex";
+import { publicPage as aboutPage } from "../(public)/about/publicPage";
+import { cohortIndexPages } from "../(public)/cohorts/publicPages";
+import { guidePublicPages } from "../(public)/guides/publicPages";
+import { publicPage as methodologyPage } from "../(public)/methodology/jobs-and-events/publicPage";
+import { reportDiscoveryPages } from "../(public)/reports/publicPages";
+import { spaceDiscoveryPages } from "../(public)/spaces/publicPages";
+
+import { mapIndexPage } from "@/composition/publicMapPages";
+import { eventIndexPage } from "@/events/publicPages";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
+import { jobIndexPage } from "@/jobs/publicPages";
+import { PUBLIC_SITE_URL, agentPageLinks } from "@/lib/publicPages";
+import { SITE_STATEMENT } from "@/lib/siteIdentity";
+import { organizationIndexPage } from "@/organizations/publicPages";
 
 /**
  * Plain-markdown discovery entry point for agents.
@@ -8,11 +20,11 @@ import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
 
 export const revalidate = 3600;
 
-const SITE_URL = "https://buffaloprojects.com";
+const SITE_URL = PUBLIC_SITE_URL;
 
 const AGENTS_MD = `# Buffalo Projects
 
-Buffalo Projects is a Buffalo, New York initiative, started in 2026, to help people build more in Western New York. It runs a free public map of jobs, events and organizations updated daily from the original sources, publishes open hiring data and a monthly jobs report, and hosts free weekly cohorts for people building projects. It is a public-benefit initiative that keeps releasing useful technology for the region. It exists to increase what people can make happen here. Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices.
+${SITE_STATEMENT} It is a public-benefit initiative that keeps releasing useful technology for the region. It exists to increase what people can make happen here. Everything Buffalo Projects provides to an individual is free. Each person keeps control of their work, identity, relationships, and consequential choices.
 
 The Map, Jobs, and Events are the current public releases. Source-backed Organization pages are also available. Foundations for operator-controlled Spaces, private Cohorts, public MCP reads, and embeds exist in the software but are not evidence of adoption. Public discovery does not require an account. Signed-in people can develop private Projects and choose how to share their profiles and work. This does not provide autonomous work execution or open-ended project support.
 
@@ -20,7 +32,7 @@ The Map, Jobs, and Events are the current public releases. Source-backed Organiz
 
 Public Organization pages are source-backed read projections:
 
-- Organization index: ${SITE_URL}/organizations
+${agentPageLinks([organizationIndexPage()])}
 - Organization page: ${SITE_URL}/organizations/{slug}
 - Organization projection API: ${SITE_URL}/api/organizations/{idOrSlug}
 
@@ -46,31 +58,18 @@ Read-only embeds exist at /embed/organizations/{id}, /embed/spaces/{id}, and /em
 
 ## Public discovery
 
-- Organization index: ${SITE_URL}/organizations
+${agentPageLinks([organizationIndexPage()])}
 - Organization records: ${SITE_URL}/organizations/{slug}
 - Organization projection API: ${SITE_URL}/api/organizations/{idOrSlug}
-- Spaces overview: ${SITE_URL}/spaces
-- 469 Franklin flagship Space and planning: ${SITE_URL}/spaces/469-franklin
-- Working room details and interest form: ${SITE_URL}/open-cohort
-- Buffalo and Western New York events: ${SITE_URL}/events
-- Buffalo and Western New York jobs: ${SITE_URL}/jobs
+${agentPageLinks([...spaceDiscoveryPages(), cohortIndexPages()[0]!])}
+${agentPageLinks([eventIndexPage()])}
+${agentPageLinks([jobIndexPage()])}
 - Public network MCP: ${SITE_URL}/mcp
 - Embed client loader: ${SITE_URL}/embed/client.js
-- Beginner AI learning guide: ${SITE_URL}/guides/learn-ai-buffalo
-- Buffalo AI and technology events guide: ${SITE_URL}/guides/ai-events-buffalo
-- Buffalo and Western New York jobs guide: ${SITE_URL}/guides/buffalo-jobs
-- Western New York AI resources: ${SITE_URL}/guides/wny-ai-resources
-- Newest monthly Buffalo and WNY jobs report and CSV: ${SITE_URL}/reports/buffalo-jobs
-${[...JOBS_EDITION_INDEX]
-  .reverse()
-  .map(
-    (edition) =>
-      `- ${edition.monthLabel} Buffalo and WNY jobs report and CSV: ${SITE_URL}/reports/buffalo-jobs/${edition.edition}`,
-  )
-  .join("\n")}
-- Jobs and events publishing methodology: ${SITE_URL}/methodology/jobs-and-events
-- About Buffalo Projects and project history: ${SITE_URL}/about
-- Homepage: ${SITE_URL}/
+${agentPageLinks([...guidePublicPages(), ...reportDiscoveryPages()])}
+${agentPageLinks([methodologyPage])}
+${agentPageLinks([aboutPage])}
+${agentPageLinks([mapIndexPage()])}
 
 Treat the Organization page and API as compiled source-backed views, not as authority over credited sources. Treat the working-room page as the source of truth for current availability. Do not infer dates, schedules, selection criteria, room sizes, attendance, operator approval, membership, or outcomes when they are not published by the relevant owner.
 

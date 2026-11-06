@@ -1,14 +1,15 @@
+import { PAY_PERIODS, type JobPay } from "@buffalo/schema";
+
 import { isTechOccupation, majorGroup, socCode } from "./occupations";
 import { isPlausiblePay } from "./payPlausibility";
+import { ANNUAL_FACTOR } from "./payUnits";
 import {
-  PAY_PERIODS,
   UNSTATED,
   type Compensation,
   type DEGREE_REQUIREMENTS,
   type FACT_WORK_MODES,
   type JobClassifications,
   type JobFacts,
-  type JobPay,
   type JobPosting,
   type PublishedJob,
   type SENIORITY_LEVELS,
@@ -153,7 +154,6 @@ export function publishedJob(
   };
 }
 
-// ━━━ Reads used by search and filters ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
  * Where a value came from: "posting" is a hiring-system field; "classified"
@@ -225,14 +225,6 @@ export function builderFit(job: PublishedJob): number | null {
 export function factWorkMode(job: PublishedJob): WorkMode {
   return jobWorkMode(job)?.value ?? job.workMode;
 }
-
-export const ANNUAL_FACTOR: Record<JobPay["period"], number> = {
-  hour: 2080,
-  day: 260,
-  week: 52,
-  month: 12,
-  year: 1,
-};
 
 /** Disclosed minimum pay converted to a year (2080 hours), or null. */
 export function annualMinimumPay(job: PublishedJob): number | null {

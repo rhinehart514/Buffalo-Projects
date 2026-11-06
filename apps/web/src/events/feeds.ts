@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+export const EVENT_SOURCE_FORMATS = [
+  "ics",
+  "squarespace",
+  "jsonld",
+  "tribe",
+  "libcal",
+  "sheas",
+  "page",
+] as const;
+
 /**
  * One contract for an event source, whether it is a reviewed feed in this file
  * or an organizer-submitted source an admin approved (stored in Firestore).
@@ -10,7 +20,7 @@ export const EventFeedSchema = z.object({
   id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
   organization: z.string().min(1),
   format: z
-    .enum(["ics", "squarespace", "jsonld", "tribe", "libcal", "sheas", "page"])
+    .enum(EVENT_SOURCE_FORMATS)
     .describe(
       '"ics", "squarespace", "jsonld" (schema.org Event markup), "tribe" (the WordPress The Events Calendar REST API), "libcal" (Springshare LibCal\'s public calendar list), and "sheas" (Shea\'s performances API) are read by code. "page" has none of these, so code proposes quoted spans of the page and Jev picks among them.',
     ),
@@ -132,277 +142,393 @@ function tribeCalendar(
   };
 }
 
-export const EVENT_FEEDS: readonly EventFeed[] = [
-  lumaCalendar("luma-techbuffalo", "TechBuffalo", "cal-TyteaMcDPJRH2TO", {
-    eventFamily: "TechBuffalo",
-    type: "tech community event",
-    audience: "WNY technology professionals and builders",
-  }),
-  lumaCalendar("luma-43north", "43North", "cal-cFu6Hm3l6iSO10h", {
-    eventFamily: "43North events",
-    type: "startup ecosystem event",
-    audience: "founders, startup operators, and builders",
-  }),
-  lumaCalendar("luma-launch-ny", "Launch NY", "cal-nUnSotb14sVxm4h", {
-    eventFamily: "Launch NY",
-    type: "startup support workshop",
-    audience: "Upstate New York founders and startups",
-  }),
-  meetupGroup("buffalogamespace", "Buffalo Game Space", {
-    eventFamily: "Buffalo Game Space",
-    type: "game developer meetup",
-    audience: "game developers, artists, and players",
-  }),
-  meetupGroup("infosec-716", "Infosec 716", {
-    eventFamily: "Infosec 716",
-    type: "security community meetup",
-    audience: "security practitioners and students",
-  }),
-  meetupGroup("buffalo-code-coffee", "Buffalo Code and Coffee", {
-    eventFamily: "Buffalo Code and Coffee",
-    type: "developer meetup",
-    audience: "software developers of all levels",
-  }),
-  meetupGroup(
-    "buffalo-startup-founder-101",
-    "Founder Institute / Startup Founder 101",
-    {
-      eventFamily: "Founder Institute / Meetup",
-      type: "founder education meetup",
-      audience: "aspiring and early-stage founders",
-    },
-  ),
-  meetupGroup("buffalo-rust-meetup", "Buffalo Rust Meetup", {
-    eventFamily: "Buffalo Rust Meetup",
-    type: "programming language meetup",
-    audience: "Rust developers",
-  }),
-  meetupGroup("buffalo-wordpress", "Buffalo WordPress Meetup", {
-    eventFamily: "Buffalo WordPress Meetup",
-    type: "web developer meetup",
-    audience: "WordPress developers and site builders",
-  }),
+const EVENT_SOURCE_DEFINITIONS: readonly {
+  priority: number;
+  feed: EventFeed;
+}[] = [
   {
-    id: "page-erie-county-business-events",
-    organization: "Erie County Business Hub",
-    format: "page",
-    url: "https://www3.erie.gov/businesshub/call-action-community-business-events",
-    allowedHosts: ["www3.erie.gov"],
-    scope: "all",
-    relevance: "all",
-    defaults: {
-      eventFamily: "Erie County community business events",
-      type: "small business support session",
-      audience: "small business owners and entrepreneurs",
+    priority: 0,
+    feed: lumaCalendar(
+      "luma-techbuffalo",
+      "TechBuffalo",
+      "cal-TyteaMcDPJRH2TO",
+      {
+        eventFamily: "TechBuffalo",
+        type: "tech community event",
+        audience: "WNY technology professionals and builders",
+      },
+    ),
+  },
+  {
+    priority: 1,
+    feed: lumaCalendar("luma-43north", "43North", "cal-cFu6Hm3l6iSO10h", {
+      eventFamily: "43North events",
+      type: "startup ecosystem event",
+      audience: "founders, startup operators, and builders",
+    }),
+  },
+  {
+    priority: 2,
+    feed: lumaCalendar("luma-launch-ny", "Launch NY", "cal-nUnSotb14sVxm4h", {
+      eventFamily: "Launch NY",
+      type: "startup support workshop",
+      audience: "Upstate New York founders and startups",
+    }),
+  },
+  {
+    priority: 3,
+    feed: meetupGroup("buffalogamespace", "Buffalo Game Space", {
+      eventFamily: "Buffalo Game Space",
+      type: "game developer meetup",
+      audience: "game developers, artists, and players",
+    }),
+  },
+  {
+    priority: 4,
+    feed: meetupGroup("infosec-716", "Infosec 716", {
+      eventFamily: "Infosec 716",
+      type: "security community meetup",
+      audience: "security practitioners and students",
+    }),
+  },
+  {
+    priority: 5,
+    feed: meetupGroup("buffalo-code-coffee", "Buffalo Code and Coffee", {
+      eventFamily: "Buffalo Code and Coffee",
+      type: "developer meetup",
+      audience: "software developers of all levels",
+    }),
+  },
+  {
+    priority: 6,
+    feed: meetupGroup(
+      "buffalo-startup-founder-101",
+      "Founder Institute / Startup Founder 101",
+      {
+        eventFamily: "Founder Institute / Meetup",
+        type: "founder education meetup",
+        audience: "aspiring and early-stage founders",
+      },
+    ),
+  },
+  {
+    priority: 7,
+    feed: meetupGroup("buffalo-rust-meetup", "Buffalo Rust Meetup", {
+      eventFamily: "Buffalo Rust Meetup",
+      type: "programming language meetup",
+      audience: "Rust developers",
+    }),
+  },
+  {
+    priority: 8,
+    feed: meetupGroup("buffalo-wordpress", "Buffalo WordPress Meetup", {
+      eventFamily: "Buffalo WordPress Meetup",
+      type: "web developer meetup",
+      audience: "WordPress developers and site builders",
+    }),
+  },
+  {
+    priority: 9,
+    feed: {
+      id: "page-erie-county-business-events",
+      organization: "Erie County Business Hub",
+      format: "page",
+      url: "https://www3.erie.gov/businesshub/call-action-community-business-events",
+      allowedHosts: ["www3.erie.gov"],
+      scope: "all",
+      relevance: "all",
+      defaults: {
+        eventFamily: "Erie County community business events",
+        type: "small business support session",
+        audience: "small business owners and entrepreneurs",
+      },
     },
   },
   {
-    id: "ub-calendar",
-    organization: "University at Buffalo",
-    format: "ics",
-    // Active Data Calendar export; "60days" is the longest window it accepts
-    // ("2months" redirects to an error page). About 1,900 events.
-    url: "https://calendar.buffalo.edu/page/ical/?duration=60days",
-    allowedHosts: ["calendar.buffalo.edu"],
-    scope: "all",
-    relevance: "classify",
-    defaults: {
-      eventFamily: "University at Buffalo events",
-      type: "university event",
-      audience: "UB students, researchers, and the Buffalo community",
+    priority: 10,
+    feed: {
+      id: "ub-calendar",
+      organization: "University at Buffalo",
+      format: "ics",
+      // Active Data Calendar export; "60days" is the longest window it accepts
+      // ("2months" redirects to an error page). About 1,900 events.
+      url: "https://calendar.buffalo.edu/page/ical/?duration=60days",
+      allowedHosts: ["calendar.buffalo.edu"],
+      scope: "all",
+      relevance: "classify",
+      defaults: {
+        eventFamily: "University at Buffalo events",
+        type: "university event",
+        audience: "UB students, researchers, and the Buffalo community",
+      },
     },
   },
   {
-    id: "libcal-buffalo-erie-library",
-    organization: "Buffalo & Erie County Public Library",
-    format: "libcal",
-    // The day list the library's own calendar page loads. The ICS export
-    // stops at 500 events counted from about a month back, so it never
-    // reached next week; this reads every program, one day at a time, at
-    // the 10-second Crawl-delay in buffalolib.libcal.com/robots.txt.
-    url: "https://buffalolib.libcal.com/ajax/calendar/list?c=12898",
-    allowedHosts: ["buffalolib.libcal.com"],
-    scope: "all",
-    relevance: "classify",
-    horizonDays: 30,
-    crawlDelaySeconds: 10,
-    defaults: {
-      eventFamily: "Buffalo & Erie County Public Library programs",
-      type: "library program",
-      audience: "Erie County residents",
-    },
-  },
-  {
-    id: "squarespace-wnylc",
-    organization: "Western New York Law Center",
-    format: "squarespace",
-    // The HTML event list, not ?format=json: robots.txt disallows format=json.
-    url: "https://www.wnylc.com/news-events",
-    allowedHosts: ["www.wnylc.com"],
-    scope: "all",
-    relevance: "classify",
-    defaults: {
-      eventFamily: "Western New York Law Center clinics",
-      type: "legal clinic",
-      audience: "Buffalo residents and small business owners",
-    },
-  },
-  {
-    id: "25live-buffalo-state",
-    organization: "Buffalo State University",
-    format: "ics",
-    // 25Live Publisher (formerly Trumba). The export holds 500 events
-    // running years ahead, so the next 90 days are complete; each event's
-    // page on suny.buffalostate.edu is its X-TRUMBA-LINK.
-    url: "https://25livepub.collegenet.com/calendars/buffalo-state-events.ics",
-    allowedHosts: ["25livepub.collegenet.com", "suny.buffalostate.edu"],
-    scope: "all",
-    relevance: "classify",
-    maxEvents: 500,
-    horizonDays: 90,
-    defaults: {
-      eventFamily: "Buffalo State events",
-      type: "campus event",
-      audience: "Buffalo State students and the Buffalo community",
-    },
-  },
-  {
-    id: "sheas-performing-arts",
-    organization: "Shea's Performing Arts Center",
-    format: "sheas",
-    // The WordPress REST list sheas.org itself uses; _fields keeps it small.
-    url: "https://www.sheas.org/wp-json/wp/v2/performances?per_page=100&_fields=link,title,class_list,theatre,performances,show_details_top",
-    allowedHosts: ["www.sheas.org"],
-    scope: "all",
-    relevance: "all",
-    defaults: {
-      eventFamily: "Shea's Performing Arts Center",
-      type: "stage performance",
-      audience: "theatergoers",
-    },
-  },
-  tribeCalendar("bpo", "Buffalo Philharmonic Orchestra", "bpo.org", {
-    eventFamily: "Buffalo Philharmonic Orchestra",
-    type: "orchestra concert",
-    audience: "concertgoers",
-  }),
-  tribeCalendar("kleinhans", "Kleinhans Music Hall", "kleinhansbuffalo.org", {
-    eventFamily: "Kleinhans Music Hall",
-    type: "concert",
-    audience: "concertgoers",
-  }),
-  tribeCalendar(
-    "buffalo-iron-works",
-    "Buffalo Iron Works",
-    "buffaloironworks.com",
-    {
-      eventFamily: "Buffalo Iron Works",
-      type: "live music show",
-      audience: "live music fans",
-    },
-  ),
-  tribeCalendar("buffalo-zoo", "Buffalo Zoo", "buffalozoo.org", {
-    eventFamily: "Buffalo Zoo",
-    type: "zoo event",
-    audience: "families and zoo visitors",
-  }),
-  tribeCalendar(
-    "explore-and-more",
-    "Explore & More Children's Museum",
-    "exploreandmore.org",
-    {
-      eventFamily: "Explore & More Children's Museum",
-      type: "children's museum program",
-      audience: "kids and families",
-    },
-    {
+    priority: 11,
+    feed: {
+      id: "libcal-buffalo-erie-library",
+      organization: "Buffalo & Erie County Public Library",
+      format: "libcal",
+      // The day list the library's own calendar page loads. The ICS export
+      // stops at 500 events counted from about a month back, so it never
+      // reached next week; this reads every program, one day at a time, at
+      // the 10-second Crawl-delay in buffalolib.libcal.com/robots.txt.
+      url: "https://buffalolib.libcal.com/ajax/calendar/list?c=12898",
+      allowedHosts: ["buffalolib.libcal.com"],
+      scope: "all",
+      relevance: "classify",
+      horizonDays: 30,
       crawlDelaySeconds: 10,
-      defaultVenue:
-        "Explore & More Children's Museum, 130 Main Street, Buffalo, NY 14202",
+      defaults: {
+        eventFamily: "Buffalo & Erie County Public Library programs",
+        type: "library program",
+        audience: "Erie County residents",
+      },
     },
-  ),
-  tribeCalendar(
-    "buffalo-history-museum",
-    "Buffalo History Museum",
-    "buffalohistory.org",
-    {
-      eventFamily: "Buffalo History Museum",
-      type: "history museum program",
-      audience: "history lovers and museum visitors",
-    },
-    // robots.txt disallows every URL with a query string ("Disallow: /*?"),
-    // so only the bare endpoint's first page: the next ten events.
-    { crawlDelaySeconds: 3, firstPageOnly: true },
-  ),
-  tribeCalendar("riviera-theatre", "Riviera Theatre", "rivieratheatre.org", {
-    eventFamily: "Riviera Theatre",
-    type: "live show",
-    audience: "concertgoers and theatergoers",
-  }),
-  tribeCalendar(
-    "irish-classical-theatre",
-    "Irish Classical Theatre Company",
-    "irishclassical.com",
-    {
-      eventFamily: "Irish Classical Theatre Company",
-      type: "theater performance",
-      audience: "theatergoers",
-    },
-    // Same robots.txt rules as the History Museum: no query strings and a
-    // 3-second Crawl-delay, so the bare endpoint's first ten performances.
-    { crawlDelaySeconds: 3, firstPageOnly: true },
-  ),
-  tribeCalendar(
-    "buffalo-riverworks",
-    "Buffalo RiverWorks",
-    "buffaloriverworks.com",
-    {
-      eventFamily: "Buffalo RiverWorks",
-      type: "live event",
-      audience: "concertgoers and visitors",
-    },
-  ),
-  tribeCalendar(
-    "sportsmens-tavern",
-    "Sportsmen's Tavern",
-    "sportsmensbuffalo.com",
-    {
-      eventFamily: "Sportsmen's Tavern",
-      type: "live music show",
-      audience: "live music fans",
-    },
-  ),
-  tribeCalendar("wny-book-arts", "WNY Book Arts Center", "wnybookarts.org", {
-    eventFamily: "WNY Book Arts Center",
-    type: "book arts workshop",
-    audience: "artists, makers, and the curious",
-  }),
-  tribeCalendar(
-    "buffalo-naval-park",
-    "Buffalo and Erie County Naval & Military Park",
-    "buffalonavalpark.org",
-    {
-      eventFamily: "Buffalo Naval Park",
-      type: "museum event",
-      audience: "families and history lovers",
-    },
-  ),
+  },
   {
-    id: "squarespace-road-less-traveled",
-    organization: "Road Less Traveled Productions",
-    format: "squarespace",
-    // The HTML event list: robots.txt disallows ?format=json and ?format=ical.
-    url: "https://www.roadlesstraveledproductions.org/calendar",
-    allowedHosts: ["www.roadlesstraveledproductions.org"],
-    scope: "all",
-    relevance: "all",
-    defaults: {
-      eventFamily: "Road Less Traveled Productions",
-      type: "theater performance",
-      audience: "theatergoers",
+    priority: 12,
+    feed: {
+      id: "squarespace-wnylc",
+      organization: "Western New York Law Center",
+      format: "squarespace",
+      // The HTML event list, not ?format=json: robots.txt disallows format=json.
+      url: "https://www.wnylc.com/news-events",
+      allowedHosts: ["www.wnylc.com"],
+      scope: "all",
+      relevance: "classify",
+      defaults: {
+        eventFamily: "Western New York Law Center clinics",
+        type: "legal clinic",
+        audience: "Buffalo residents and small business owners",
+      },
+    },
+  },
+  {
+    priority: 13,
+    feed: {
+      id: "25live-buffalo-state",
+      organization: "Buffalo State University",
+      format: "ics",
+      // 25Live Publisher (formerly Trumba). The export holds 500 events
+      // running years ahead, so the next 90 days are complete; each event's
+      // page on suny.buffalostate.edu is its X-TRUMBA-LINK.
+      url: "https://25livepub.collegenet.com/calendars/buffalo-state-events.ics",
+      allowedHosts: ["25livepub.collegenet.com", "suny.buffalostate.edu"],
+      scope: "all",
+      relevance: "classify",
+      maxEvents: 500,
+      horizonDays: 90,
+      defaults: {
+        eventFamily: "Buffalo State events",
+        type: "campus event",
+        audience: "Buffalo State students and the Buffalo community",
+      },
+    },
+  },
+  {
+    priority: 14,
+    feed: {
+      id: "sheas-performing-arts",
+      organization: "Shea's Performing Arts Center",
+      format: "sheas",
+      // The WordPress REST list sheas.org itself uses; _fields keeps it small.
+      url: "https://www.sheas.org/wp-json/wp/v2/performances?per_page=100&_fields=link,title,class_list,theatre,performances,show_details_top",
+      allowedHosts: ["www.sheas.org"],
+      scope: "all",
+      relevance: "all",
+      defaults: {
+        eventFamily: "Shea's Performing Arts Center",
+        type: "stage performance",
+        audience: "theatergoers",
+      },
+    },
+  },
+  {
+    priority: 15,
+    feed: tribeCalendar("bpo", "Buffalo Philharmonic Orchestra", "bpo.org", {
+      eventFamily: "Buffalo Philharmonic Orchestra",
+      type: "orchestra concert",
+      audience: "concertgoers",
+    }),
+  },
+  {
+    priority: 16,
+    feed: tribeCalendar(
+      "kleinhans",
+      "Kleinhans Music Hall",
+      "kleinhansbuffalo.org",
+      {
+        eventFamily: "Kleinhans Music Hall",
+        type: "concert",
+        audience: "concertgoers",
+      },
+    ),
+  },
+  {
+    priority: 17,
+    feed: tribeCalendar(
+      "buffalo-iron-works",
+      "Buffalo Iron Works",
+      "buffaloironworks.com",
+      {
+        eventFamily: "Buffalo Iron Works",
+        type: "live music show",
+        audience: "live music fans",
+      },
+    ),
+  },
+  {
+    priority: 18,
+    feed: tribeCalendar("buffalo-zoo", "Buffalo Zoo", "buffalozoo.org", {
+      eventFamily: "Buffalo Zoo",
+      type: "zoo event",
+      audience: "families and zoo visitors",
+    }),
+  },
+  {
+    priority: 19,
+    feed: tribeCalendar(
+      "explore-and-more",
+      "Explore & More Children's Museum",
+      "exploreandmore.org",
+      {
+        eventFamily: "Explore & More Children's Museum",
+        type: "children's museum program",
+        audience: "kids and families",
+      },
+      {
+        crawlDelaySeconds: 10,
+        defaultVenue:
+          "Explore & More Children's Museum, 130 Main Street, Buffalo, NY 14202",
+      },
+    ),
+  },
+  {
+    priority: 20,
+    feed: tribeCalendar(
+      "buffalo-history-museum",
+      "Buffalo History Museum",
+      "buffalohistory.org",
+      {
+        eventFamily: "Buffalo History Museum",
+        type: "history museum program",
+        audience: "history lovers and museum visitors",
+      },
+      // robots.txt disallows every URL with a query string ("Disallow: /*?"),
+      // so only the bare endpoint's first page: the next ten events.
+      { crawlDelaySeconds: 3, firstPageOnly: true },
+    ),
+  },
+  {
+    priority: 21,
+    feed: tribeCalendar(
+      "riviera-theatre",
+      "Riviera Theatre",
+      "rivieratheatre.org",
+      {
+        eventFamily: "Riviera Theatre",
+        type: "live show",
+        audience: "concertgoers and theatergoers",
+      },
+    ),
+  },
+  {
+    priority: 22,
+    feed: tribeCalendar(
+      "irish-classical-theatre",
+      "Irish Classical Theatre Company",
+      "irishclassical.com",
+      {
+        eventFamily: "Irish Classical Theatre Company",
+        type: "theater performance",
+        audience: "theatergoers",
+      },
+      // Same robots.txt rules as the History Museum: no query strings and a
+      // 3-second Crawl-delay, so the bare endpoint's first ten performances.
+      { crawlDelaySeconds: 3, firstPageOnly: true },
+    ),
+  },
+  {
+    priority: 23,
+    feed: tribeCalendar(
+      "buffalo-riverworks",
+      "Buffalo RiverWorks",
+      "buffaloriverworks.com",
+      {
+        eventFamily: "Buffalo RiverWorks",
+        type: "live event",
+        audience: "concertgoers and visitors",
+      },
+    ),
+  },
+  {
+    priority: 24,
+    feed: tribeCalendar(
+      "sportsmens-tavern",
+      "Sportsmen's Tavern",
+      "sportsmensbuffalo.com",
+      {
+        eventFamily: "Sportsmen's Tavern",
+        type: "live music show",
+        audience: "live music fans",
+      },
+    ),
+  },
+  {
+    priority: 25,
+    feed: tribeCalendar(
+      "wny-book-arts",
+      "WNY Book Arts Center",
+      "wnybookarts.org",
+      {
+        eventFamily: "WNY Book Arts Center",
+        type: "book arts workshop",
+        audience: "artists, makers, and the curious",
+      },
+    ),
+  },
+  {
+    priority: 26,
+    feed: tribeCalendar(
+      "buffalo-naval-park",
+      "Buffalo and Erie County Naval & Military Park",
+      "buffalonavalpark.org",
+      {
+        eventFamily: "Buffalo Naval Park",
+        type: "museum event",
+        audience: "families and history lovers",
+      },
+    ),
+  },
+  {
+    priority: 27,
+    feed: {
+      id: "squarespace-road-less-traveled",
+      organization: "Road Less Traveled Productions",
+      format: "squarespace",
+      // The HTML event list: robots.txt disallows ?format=json and ?format=ical.
+      url: "https://www.roadlesstraveledproductions.org/calendar",
+      allowedHosts: ["www.roadlesstraveledproductions.org"],
+      scope: "all",
+      relevance: "all",
+      defaults: {
+        eventFamily: "Road Less Traveled Productions",
+        type: "theater performance",
+        audience: "theatergoers",
+      },
     },
   },
 ];
+
+export const EVENT_FEEDS: readonly EventFeed[] = EVENT_SOURCE_DEFINITIONS.map(
+  (source) => source.feed,
+);
+
+export function eventSourcePriority(feedId: string): number | undefined {
+  return EVENT_SOURCE_DEFINITIONS.find((source) => source.feed.id === feedId)
+    ?.priority;
+}
 
 /**
  * Reviewed code feeds plus admin-approved data sources. A data source may not

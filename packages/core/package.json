@@ -3,13 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "exports": {
-    "./hosted": {
-      "types": "./dist/hosted.d.ts",
-      "default": "./dist/hosted.js"
-    },
     "./projects": {
       "types": "./dist/projects.d.ts",
       "default": "./dist/projects.js"
@@ -17,10 +11,6 @@
     "./sync": {
       "types": "./dist/sync.d.ts",
       "default": "./dist/sync.js"
-    },
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
     }
   },
   "scripts": {

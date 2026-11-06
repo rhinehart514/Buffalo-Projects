@@ -1,3 +1,12 @@
+import type { EventAuditError } from "./auditErrors";
+import type { CuratedCheckFlag } from "./refreshReport";
+import type { PageEventFacts } from "./sourceFacts";
+
+import {
+  placeIdentity,
+  type PlaceIdentity,
+  type PublicIdentityRegistry,
+} from "@/publicData/identity";
 /**
  * Venue wording shared by every reader. A placeholder says where the venue is
  * stated instead of leaving the field blank or guessing a place.
@@ -556,7 +565,6 @@ export const KNOWN_VENUES: readonly KnownVenue[] = [
   },
 ];
 
-/** Lowercase, accents and curly quotes folded, spacing collapsed. */
 function venueKey(value: string): string {
   return value
     .normalize("NFD")
@@ -624,4 +632,369 @@ export const ZIP_CITIES: ReadonlyMap<string, string> = (() => {
 /** The town for a WNY ZIP code, or null when no cited address states it. */
 export function cityForZip(zip: string | undefined): string | null {
   return zip ? (ZIP_CITIES.get(zip) ?? null) : null;
+}
+
+const ONLINE_VENUE = /\b(?:online|zoom|virtual|webinar|livestream)\b/iu;
+/** A street line such as "1 Seneca Street"; matches job location parsing. */
+const STREET_LINE = /^\d+[A-Za-z]?\s+\S/u;
+const REGION_LINE = /^NY(?:\s+(\d{5}))?$/iu;
+/** "Buffalo NY 14214" written as one part. */
+const CITY_REGION_LINE = /^([A-Za-z][A-Za-z .'-]*?)\s+NY(?:\s+(\d{5}))?$/iu;
+/** A ZIP written alone: "Buffalo Iron Works, 49 Illinois Street, 14203". */
+const ZIP_LINE = /^(\d{5})(?:-\d{4})?$/u;
+/** A city name after the street; rejects "Suite 5" and "2nd Floor". */
+const CITY_LINE = /^(?!(?:suite|room|floor|unit)\b)[A-Za-z][A-Za-z .'-]*$/iu;
+/** A place the host keeps undisclosed is not a location a searcher can use. */
+const UNDISCLOSED_VENUE =
+  /shared with registered participants|\bTB[AD]\b|^Venue on (?:Meetup|Luma)$/iu;
+
+/**
+ * Reads the published venue text into a PostalAddress. Only Western New York
+ * events are published, so the region and country are always known. The
+ * street, city, and ZIP come from the host's own words, then from the known
+ * venue the text names (an address copied from the venue's official page),
+ * then the city from the ZIP. Nothing is guessed.
+ */
+export function venueAddress(venue: string, host?: string) {
+  let streetAddress: string | undefined;
+  let addressLocality: string | undefined;
+  let postalCode: string | undefined;
+  const parts = venue.split(",").map((value) => value.trim());
+  for (const [index, part] of parts.entries()) {
+    const region = REGION_LINE.exec(part);
+    const cityRegion = region ? null : CITY_REGION_LINE.exec(part);
+    const zip = ZIP_LINE.exec(part);
+    if (region) {
+      postalCode = region[1] ?? postalCode;
+      // "…, Buffalo, NY 14203": the city sits just before the state.
+      const before = parts[index - 1];
+      if (!addressLocality && before && CITY_LINE.test(before)) {
+        addressLocality = before;
+      }
+    } else if (cityRegion && index > 0) {
+      addressLocality ??= cityRegion[1];
+      postalCode = cityRegion[2] ?? postalCode;
+    } else if (zip) {
+      postalCode ??= zip[1];
+    } else if (!streetAddress && STREET_LINE.test(part)) {
+      const inBuffalo = /\s+Buffalo$/iu.exec(part);
+      streetAddress = inBuffalo ? part.slice(0, inBuffalo.index) : part;
+      addressLocality = inBuffalo ? "Buffalo" : undefined;
+    } else if (streetAddress && !addressLocality && CITY_LINE.test(part)) {
+      addressLocality = part;
+    }
+  }
+  const known = streetAddress ? null : findKnownVenue(venue, host);
+  if (known) {
+    streetAddress = known.streetAddress;
+    addressLocality ??= known.addressLocality;
+    postalCode ??= known.postalCode;
+  }
+  addressLocality ??= cityForZip(postalCode) ?? undefined;
+  return {
+    "@type": "PostalAddress",
+    streetAddress,
+    addressLocality,
+    addressRegion: "NY",
+    postalCode,
+    addressCountry: "US",
+  };
+}
+
+/** "160 Delaware Rd., Kenmore, NY 14217", or null without a street. */
+export function addressLine(
+  address: ReturnType<typeof venueAddress>,
+): string | null {
+  if (!address.streetAddress) {
+    return null;
+  }
+  const region = address.postalCode ? `NY ${address.postalCode}` : "NY";
+  return [address.streetAddress, address.addressLocality, region]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/**
+ * The venue a page can show: "Online" for online-only listings (including a
+ * venue-less listing whose own name says it's virtual), the published venue
+ * otherwise, or null when the source gives no place at all.
+ */
+export function eventVenueLabel(venue: string, name: string): string | null {
+  const trimmed = venue.trim();
+  if (!trimmed) {
+    return ONLINE_VENUE.test(name) ? "Online" : null;
+  }
+  const parts = trimmed.split(/\s+and\s+/iu);
+  return parts.every((part) => ONLINE_VENUE.test(part)) ? "Online" : trimmed;
+}
+
+/** Splits "Online and Tri-Main, 2495 Main Street" into its online and in-person parts. */
+export function eventLocation(
+  venue: string,
+  registrationUrl: string,
+  host: string | undefined,
+) {
+  const parts = venue.split(/\s+and\s+/iu).map((part) => part.trim());
+  const inPerson = parts.filter((part) => part && !ONLINE_VENUE.test(part));
+  const online = parts.some((part) => ONLINE_VENUE.test(part));
+  const virtual = { "@type": "VirtualLocation", url: registrationUrl };
+  const placeName = inPerson.join(" and ");
+  const place = {
+    "@type": "Place",
+    name: placeName,
+    address: venueAddress(placeName, host),
+  };
+  if (online && inPerson.length > 0) {
+    return {
+      eventAttendanceMode: "https://schema.org/MixedEventAttendanceMode",
+      location: [virtual, place],
+    };
+  }
+  if (online) {
+    return {
+      eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+      location: virtual,
+    };
+  }
+  return {
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: place,
+  };
+}
+
+/** True when the venue names a physical place someone can go to. */
+export function hasPhysicalVenue(venue: string): boolean {
+  return venue
+    .split(/\s+and\s+/iu)
+    .map((part) => part.trim())
+    .some(
+      (part) =>
+        part && !ONLINE_VENUE.test(part) && !UNDISCLOSED_VENUE.test(part),
+    );
+}
+
+export function eventPlace(
+  venue: string,
+  sourceId: string,
+  registry: PublicIdentityRegistry,
+): PlaceIdentity | null {
+  const label = venue.trim();
+  if (
+    !label ||
+    /\b(?:online|virtual|zoom)\b/i.test(label) ||
+    /shared with registered participants/i.test(label) ||
+    isVenuePlaceholder(label)
+  ) {
+    return null;
+  }
+  return placeIdentity(label, { sourceId }, registry);
+}
+
+/** Meetup omits LOCATION entirely, so an empty location is unknown, not online. */
+export function isOnline(location: string): boolean {
+  return (
+    /^https?:\/\//i.test(location) ||
+    /\b(?:online|virtual|zoom)\b/i.test(location)
+  );
+}
+
+/**
+ * The venue line the facts support: "Online", the place, or "Online and" the
+ * place for a hybrid event. Null when the page states no location.
+ */
+export function pageFactsVenue(facts: PageEventFacts): string | null {
+  if (facts.attendance === "online" || facts.status === "moved-online") {
+    return "Online";
+  }
+  if (facts.attendance === "mixed") {
+    return facts.place ? `Online and ${facts.place}` : "Online";
+  }
+  return facts.place;
+}
+
+const ONLINE = /\b(?:online|virtual|zoom|webinar|livestream)\b/i;
+const STOPWORDS = new Set([
+  "buffalo",
+  "ny",
+  "new",
+  "york",
+  "the",
+  "at",
+  "and",
+  "of",
+  "usa",
+  "suite",
+  "floor",
+]);
+
+function venueWords(
+  text: string,
+  policy: "audit" | "curated" = "audit",
+): Set<string> {
+  return new Set(
+    text
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(
+        (word) =>
+          word.length > 1 &&
+          !STOPWORDS.has(word) &&
+          (policy === "audit" || (word !== "us" && word !== "room")),
+      ),
+  );
+}
+
+/**
+ * A room with no building ("Community Room", "Meeting Room B", "Auditorium"):
+ * LibCal states only the room in its JSON-LD, so it cannot contradict a
+ * branch name.
+ */
+const ROOM_ONLY =
+  /^(?:the\s+)?(?:[a-z]+\s+)?(?:room|auditorium|lobby|classroom|lounge)(?:\s+[a-z0-9]{1,3})?$/i;
+
+export function venueErrors(
+  ours: string,
+  facts: PageEventFacts,
+): EventAuditError[] {
+  const stated = pageFactsVenue(facts);
+  if (!stated) {
+    return [];
+  }
+  const oursTrimmed = ours.trim();
+  const statedPlace = facts.attendance === "online" ? null : facts.place;
+  if (!oursTrimmed) {
+    return [
+      {
+        type: "wrong-venue",
+        severity: statedPlace ? "material" : "minor",
+        ours: "(blank)",
+        source: stated,
+      },
+    ];
+  }
+  if (isVenuePlaceholder(oursTrimmed)) {
+    return [
+      {
+        type: "wrong-venue",
+        severity: "minor",
+        ours: oursTrimmed,
+        source: stated,
+      },
+    ];
+  }
+  const oursOnline = ONLINE.test(oursTrimmed);
+  const oursPlace = oursTrimmed
+    .split(/\s+and\s+/i)
+    .filter((part) => !ONLINE.test(part))
+    .join(" ");
+  if (statedPlace && !oursPlace && oursOnline) {
+    return [
+      {
+        type: "wrong-venue",
+        severity: "material",
+        ours: oursTrimmed,
+        source: stated,
+      },
+    ];
+  }
+  if (
+    !statedPlace &&
+    facts.attendance === "online" &&
+    oursPlace &&
+    !oursOnline
+  ) {
+    return [
+      {
+        type: "wrong-venue",
+        severity: "material",
+        ours: oursTrimmed,
+        source: stated,
+      },
+    ];
+  }
+  if (statedPlace && oursPlace && !ROOM_ONLY.test(statedPlace.trim())) {
+    const theirs = venueWords(statedPlace);
+    // "Buffalo, NY (address shared with registered participants)" states the
+    // same city as a source that hides the street: both reduce to no words.
+    const ourWords = [
+      ...venueWords(oursPlace.replace(REGISTERED_ONLY_SUFFIX, "")),
+    ];
+    const sameCityOnly = theirs.size === 0 && ourWords.length === 0;
+    if (!sameCityOnly && !ourWords.some((word) => theirs.has(word))) {
+      return [
+        {
+          type: "wrong-venue",
+          severity: "material",
+          ours: oursTrimmed,
+          source: stated,
+        },
+      ];
+    }
+  }
+  return [];
+}
+
+export function venueFlag(
+  ours: string,
+  stated: string | null,
+): CuratedCheckFlag | null {
+  if (!stated || isVenueUnknown(ours)) {
+    return null;
+  }
+  const oursOnline = ONLINE.test(ours);
+  const statedOnline = ONLINE.test(stated);
+  const oursPlace = ours
+    .split(/\s+and\s+/i)
+    .filter((part) => !ONLINE.test(part))
+    .join(" ");
+  const statedPlace = stated
+    .split(/\s+and\s+/i)
+    .filter((part) => !ONLINE.test(part))
+    .join(" ");
+  if (statedOnline && !statedPlace && oursPlace && !oursOnline) {
+    return {
+      kind: "venue-mismatch",
+      detail: `listed at "${ours}"; the source says it is online`,
+    };
+  }
+  if (statedPlace && !oursPlace && oursOnline) {
+    return {
+      kind: "venue-mismatch",
+      detail: `listed as online; the source gives "${stated}"`,
+    };
+  }
+  if (statedPlace && oursPlace) {
+    const theirs = venueWords(statedPlace, "curated");
+    const shared = [...venueWords(oursPlace, "curated")].some((word) =>
+      theirs.has(word),
+    );
+    if (!shared) {
+      return {
+        kind: "venue-mismatch",
+        detail: `listed at "${ours}"; the source gives "${stated}"`,
+      };
+    }
+  }
+  return null;
+}
+
+export function isOnlineVenue(value: string): boolean {
+  return ONLINE.test(value);
+}
+
+/** A location the platform itself stated, read from outside the ICS file. */
+export interface StatedLocation {
+  online: boolean;
+  /** "Online", a place, or a placeholder naming where the venue is stated. */
+  venue: string;
+}
+
+/** Western New York, generously: Erie, Niagara, and the surrounding counties. */
+export function isWnyCoordinate(latitude: number, longitude: number): boolean {
+  return (
+    latitude >= 41.95 &&
+    latitude <= 43.45 &&
+    longitude >= -79.8 &&
+    longitude <= -77.6
+  );
 }

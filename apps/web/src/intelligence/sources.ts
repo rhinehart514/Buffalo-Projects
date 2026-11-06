@@ -1,5 +1,7 @@
 import "server-only";
 
+import { calendarDaySchema, publicUrlSchema } from "@buffalo/schema";
+
 import {
   type Corpus,
   type Coverage,
@@ -7,20 +9,23 @@ import {
   type PublicCorpusReader,
 } from "./contracts";
 import { sealRecord } from "./identity";
+import { DISCONNECTED_KINDS } from "./policy";
 
-import { calendarDay } from "@/building/calendar";
-import { calendarDaySchema, publicUrlSchema } from "@/building/contracts";
 import {
-  readPublishedBuffalo,
+  readPublishedEvents,
+  readPublishedEvent,
   type PublishedBuffaloRead,
 } from "@/composition/publicReads";
 import {
   listPublicSpaceProjections,
   resolvePublicSpaceProjection,
 } from "@/composition/publicSpaces";
+import { readEventContext } from "@/events/readContext";
 import { getPublicExhibit, listPublicExhibits } from "@/exhibits/service";
+import { readPublishedJobs, readPublishedJob } from "@/jobs/publicRead";
 import { getPublicAsk, listPublicAsks } from "@/projectAsks/service";
 import type { PublicSpaceProjection } from "@/spaces/projections";
+import { calendarDay } from "@/time/buffaloDate";
 import { getPublicOutput, listPublicOutputs } from "@/weeklyProduction/service";
 
 const site = "https://buffaloprojects.com";
@@ -301,7 +306,20 @@ function fromSpace(space: PublicSpaceProjection): IntelligenceRecord | null {
   });
 }
 export interface SourceDependencies {
-  published?: typeof readPublishedBuffalo;
+  jobs?: (
+    now: Date,
+  ) => readonly PublishedJob[] | Promise<readonly PublishedJob[]>;
+  events?: (
+    today: string,
+  ) => readonly PublishedEvent[] | Promise<readonly PublishedEvent[]>;
+  getJob?: (
+    id: string,
+    now: Date,
+  ) => PublishedJob | null | Promise<PublishedJob | null>;
+  getEvent?: (
+    id: string,
+    today: string,
+  ) => PublishedEvent | null | Promise<PublishedEvent | null>;
   listAsks?: typeof listPublicAsks;
   getAsk?: typeof getPublicAsk;
   listExhibits?: typeof listPublicExhibits;
@@ -315,7 +333,16 @@ export function createPublicCorpusReader(
   dependencies: SourceDependencies = {},
 ): PublicCorpusReader {
   const sources = {
-    published: dependencies.published ?? readPublishedBuffalo,
+    jobs: dependencies.jobs ?? ((now: Date) => readPublishedJobs(now).jobs),
+    events:
+      dependencies.events ??
+      (async (today: string) =>
+        readPublishedEvents(today, (await readEventContext(today)).events)),
+    getJob: dependencies.getJob ?? readPublishedJob,
+    getEvent:
+      dependencies.getEvent ??
+      (async (id: string, today: string) =>
+        readPublishedEvent(id, today, (await readEventContext(today)).events)),
     listAsks: dependencies.listAsks ?? listPublicAsks,
     getAsk: dependencies.getAsk ?? getPublicAsk,
     listExhibits: dependencies.listExhibits ?? listPublicExhibits,
@@ -327,7 +354,12 @@ export function createPublicCorpusReader(
   };
   return {
     async read(now): Promise<Corpus> {
-      const records = fromPublishedBuffalo(sources.published(calendarDay(now)));
+      const jobs = await sources.jobs(now);
+      const events = await sources.events(calendarDay(now));
+      const records = [
+        ...jobs.map(fromPublishedJob),
+        ...events.map(fromPublishedEvent),
+      ].filter((record) => record !== null);
       const coverage: Coverage[] = ["job", "event"].map((kind) => ({
         kind: kind as "job" | "event",
         status: "available",
@@ -420,13 +452,7 @@ export function createPublicCorpusReader(
           }
         }),
       );
-      for (const kind of [
-        "organization",
-        "program",
-        "procurement",
-        "resource",
-        "project",
-      ] as const) {
+      for (const kind of DISCONNECTED_KINDS) {
         coverage.push({
           kind,
           status: "not_connected",
@@ -460,18 +486,15 @@ export function createPublicCorpusReader(
           });
           return value ? fromSpace(value) : null;
         }
-        // Seal only the record asked about; sealing the whole snapshot for
-        // each of a shortlist's rechecks took most of a minute.
         case "job": {
-          const job = sources
-            .published(calendarDay(now))
-            .jobs.find((value) => value.id === record.domainId);
+          const job = await sources.getJob(record.domainId, now);
           return job ? fromPublishedJob(job) : null;
         }
         case "event": {
-          const event = sources
-            .published(calendarDay(now))
-            .events.find((value) => value.id === record.domainId);
+          const event = await sources.getEvent(
+            record.domainId,
+            calendarDay(now),
+          );
           return event ? fromPublishedEvent(event) : null;
         }
         default:

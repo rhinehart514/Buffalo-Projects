@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { getPublicMapItems } from "./data";
+import { createPublicMapContext } from "./data";
 import {
   publicSearchJev,
   searchPublicMap,
@@ -110,7 +110,8 @@ export async function findWhatMatters(
   dependencies: FindWhatMattersDependencies = {},
 ): Promise<FindWhatMattersOutput> {
   const input = findWhatMattersInputSchema.parse(rawInput);
-  const getItems = dependencies.getItems ?? getPublicMapItems;
+  const getItems =
+    dependencies.getItems ?? (() => createPublicMapContext().items);
   const siteUrl = dependencies.siteUrl ?? SITE_URL;
   const layers: PublicMapLayer[] = input.kinds ?? ["job", "event", "place"];
 

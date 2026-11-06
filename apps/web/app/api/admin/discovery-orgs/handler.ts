@@ -1,11 +1,13 @@
-import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { verifyAdmin } from "@/lib/adminAuth";
 import {
   createDiscoveryOrg,
   listDiscoveryOrgsForAdmin,
-} from "@/services/discoveryOrgAdminService";
+} from "@/discovery/discoveryOrgAdminService";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { readJsonBody } from "@/lib/http/body";
+import { jsonResponse } from "@/lib/http/response";
 import { logger } from "@/utils/logger";
 
 const createSchema = z
@@ -37,16 +39,16 @@ export function createDiscoveryOrgHandlers({
 }: Partial<Dependencies> = {}) {
   async function GET(request: Request) {
     if (!(await isAdmin(request))) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Unauthorized" },
-        { status: request.headers.has("Authorization") ? 403 : 401 },
+        { status: adminRejectionStatus(request, "credential-present") },
       );
     }
     try {
-      return NextResponse.json({ orgs: await list() });
+      return jsonResponse({ orgs: await list() });
     } catch (error) {
       logger.error("Failed to list Discovery organizations:", error);
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Could not load Discovery organizations" },
         { status: 500 },
       );
@@ -55,29 +57,29 @@ export function createDiscoveryOrgHandlers({
 
   async function POST(request: Request) {
     if (!(await isAdmin(request))) {
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Unauthorized" },
-        { status: request.headers.has("Authorization") ? 403 : 401 },
+        { status: adminRejectionStatus(request, "credential-present") },
       );
     }
     try {
       const parsed = createSchema.safeParse(
-        await request.json().catch(() => null),
+        await readJsonBody(request).catch(() => null),
       );
       if (!parsed.success) {
-        return NextResponse.json(
+        return jsonResponse(
           {
             error: "Check the organization name, type, domain, and query limit",
           },
           { status: 400 },
         );
       }
-      return NextResponse.json(await create(parsed.data), {
+      return jsonResponse(await create(parsed.data), {
         status: 201,
       });
     } catch (error) {
       logger.error("Failed to create Discovery organization:", error);
-      return NextResponse.json(
+      return jsonResponse(
         { error: "Could not create the Discovery organization" },
         { status: 500 },
       );

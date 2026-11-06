@@ -28,6 +28,7 @@ import {
   type EventOrder,
   type EventTimeScope,
 } from "./eventPresentation";
+import { itemGeometries, mapGeometryLocationKey } from "./geometryValues";
 import { MapNavigation } from "./MapNavigation";
 import type { MapQuestion } from "./mapQuestions";
 import { MapSearchResults } from "./MapSearchResults";
@@ -249,25 +250,11 @@ function groupMixedResults(
   return groups.filter((group) => group.items.length > 0);
 }
 
-function itemMapGeometries(
-  item: Pick<PublicMapFieldItem, "geometry" | "mapPlacements">,
-) {
-  if (item.mapPlacements?.length) {
-    return item.mapPlacements.map((placement) => placement.geometry);
-  }
-  return item.geometry ? [item.geometry] : [];
-}
-
 function mapSectionKey(item: PublicMapFieldItem): string {
-  const geometries = itemMapGeometries(item);
-  if (geometries.length !== 1) {
-    return item.id;
-  }
-  const geometry = geometries[0]!;
-  const [longitude, latitude] = geometry.coordinates;
-  return geometry.precision === "area"
-    ? `area:${longitude.toFixed(5)}:${latitude.toFixed(5)}:${geometry.label}`
-    : `address:${longitude.toFixed(5)}:${latitude.toFixed(5)}`;
+  const geometries = itemGeometries(item);
+  return geometries.length === 1
+    ? mapGeometryLocationKey(geometries[0]!)
+    : item.id;
 }
 
 function shuffledIds(items: readonly PublicMapFieldItem[]): string[] {
@@ -470,7 +457,7 @@ function isInsideBounds(
   if (!bounds) {
     return true;
   }
-  const geometries = itemMapGeometries(item);
+  const geometries = itemGeometries(item);
   if (!geometries.length) {
     return true;
   }
@@ -487,7 +474,7 @@ function prioritizeNearbyItems(
   items: readonly PublicMapFieldItem[],
 ): PublicMapFieldItem[] {
   const rank = (item: PublicMapFieldItem): number => {
-    const hasAddress = itemMapGeometries(item).some(
+    const hasAddress = itemGeometries(item).some(
       (geometry) => geometry.precision === "address",
     );
     if (item.kind === "venue") {
@@ -539,7 +526,7 @@ function ResultRow({
   const reduce = useReducedMotion();
   // Server-rendered rows paint at once; only rows that arrive later animate.
   const [arrives] = useState(hydrated);
-  const geometries = itemMapGeometries(item);
+  const geometries = itemGeometries(item);
   const hasAddress = geometries.some(
     (geometry) => geometry.precision === "address",
   );
@@ -713,7 +700,7 @@ function Inspector({
 }) {
   const reduce = useReducedMotion();
   const present = useIsPresent();
-  const geometries = itemMapGeometries(item);
+  const geometries = itemGeometries(item);
   const placementCount = geometries.length;
   const primaryGeometry = geometries[0] ?? null;
   const precision =
@@ -1375,7 +1362,7 @@ export function PublicMapShell({
           }))
           .filter(
             ({ item, presentation }) =>
-              itemMapGeometries(item).some(
+              itemGeometries(item).some(
                 (geometry) => geometry.precision === "address",
               ) &&
               (presentation?.state === "happening" ||

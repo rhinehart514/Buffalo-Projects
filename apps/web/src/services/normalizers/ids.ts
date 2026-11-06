@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-import type { WorkEntrySource } from "@/types/domain";
+import type { WorkEntrySource } from "@buffalo/schema";
 
 /**
  * Deterministic WorkEntry id: `hash(builderId + source + sourceRef)`.

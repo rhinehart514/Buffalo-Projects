@@ -1,4 +1,5 @@
 import type { Digest, DigestEntry } from "./digest";
+import { escapeHtml } from "./html";
 
 import type { SavedEventAlert, SavedEventAlertKind } from "@/changes/alerts";
 import { EMAIL_THEME as EMAIL } from "@/tokens/email";
@@ -18,15 +19,6 @@ export interface DigestLinks {
   unsubscribe: string;
   /** Absolute URL where this recipient changes what they get. */
   manage: string;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
 
 function subjectFor(hasMatches: boolean, hasAlerts: boolean): string {

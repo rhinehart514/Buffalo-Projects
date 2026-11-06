@@ -5,7 +5,7 @@ import {
   techPulseMetadata,
 } from "../../_components/TechPulseReport";
 
-import { TECH_PULSE_EDITIONS } from "@/reports/editions";
+import { TECH_PULSE_EDITIONS } from "@/reports/techPulseEditions";
 
 export const dynamicParams = false;
 
