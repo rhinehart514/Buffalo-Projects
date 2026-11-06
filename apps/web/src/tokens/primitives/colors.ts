@@ -1,35 +1,18 @@
 /**
- * Buffalo Projects - Primitive Color Tokens
+ * Raw values for semantic tokens; components should use the semantic roles.
+ * Ramps are generated from ../source/color.tokens.json by scripts/build-tokens.mjs.
+ * Edit the JSON source, not the generated ramp values. Overlays remain authored here.
  *
- * Raw color values - DO NOT use directly in components.
- * These are the foundation for semantic tokens.
- *
- * Product identity: evidence workspace with restrained neutral ink.
- *
- * The color RAMPS (neutral, blue, status) are GENERATED from the design-token
- * source of truth at `src/tokens/source/color.tokens.json` and compiled by
- * `scripts/build-tokens.mjs` (run `pnpm tokens:build`). The neutral ramp is
- * authored in OKLCH so its lightness steps are perceptually even and carry the
- * 220 cool-paper tint; never hand-edit ramp hex here — edit the JSON source.
- *
- * The divider and semantic muted groups below are derived overlays and remain
- * hand-authored.
- *
- * @see ../source/color.tokens.json for the ramp source of truth
- * @see ../generated/colors.ts for the compiled ramps
- * @see semantic/colors.ts for component-specific color mappings
+ * @see ../source/color.tokens.json
+ * @see ../generated/colors.ts
+ * @see ../semantic/colors.ts
  */
 
 import { GENERATED_RAMPS } from "../generated/colors";
 
 export const COLOR_PRIMITIVES = {
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // GENERATED RAMPS (source: color.tokens.json)
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  // Cool-paper neutral. canvas neutral[0], surface neutral[50], elevated
-  // neutral[150]. Even OKLCH L steps; 400 = quaternary/disabled, 500 =
-  // tertiary (distinct — the old 400==500 dead step is fixed).
+  // Even OKLCH lightness steps keep disabled and tertiary text distinct.
   neutral: GENERATED_RAMPS.neutral,
 
   // The single chromatic accent (clear Buffalo blue #51ABF6). live / active / done /
@@ -46,41 +29,29 @@ export const COLOR_PRIMITIVES = {
   // Warning — muted repair amber. Real status only.
   amber: GENERATED_RAMPS.amber,
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // SEMANTIC MUTED/GLOW TOKENS
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   semantic: {
-    successMuted: "rgba(81, 171, 246, 0.1)", // #51ABF61A — clear Buffalo blue
-    successGlow: "rgba(81, 171, 246, 0.4)", // #51ABF666 — clear Buffalo blue
-    warningMuted: "rgba(217, 145, 38, 0.1)", // #D991261A
-    warningGlow: "rgba(217, 145, 38, 0.4)", // #D9912666
-    dangerMuted: "rgba(199, 96, 96, 0.1)", // #C760601A
-    dangerGlow: "rgba(199, 96, 96, 0.4)", // #C7606066
+    successMuted: "rgba(81, 171, 246, 0.1)",
+    successGlow: "rgba(81, 171, 246, 0.4)",
+    warningMuted: "rgba(217, 145, 38, 0.1)",
+    warningGlow: "rgba(217, 145, 38, 0.4)",
+    dangerMuted: "rgba(199, 96, 96, 0.1)",
+    dangerGlow: "rgba(199, 96, 96, 0.4)",
     infoMuted: "rgba(255, 255, 255, 0.08)",
     infoGlow: "rgba(255, 255, 255, 0.2)",
   },
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // DIVIDER TOKENS
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   divider: {
-    default: "rgba(255, 255, 255, 0.04)", // #FFFFFF0A
-    strong: "rgba(255, 255, 255, 0.08)", // #FFFFFF14
+    default: "rgba(255, 255, 255, 0.04)",
+    strong: "rgba(255, 255, 255, 0.08)",
     light: "rgba(255, 255, 255, 0.05)", // #FFFFFF0C — border-light
   },
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // GLOW TOKENS
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   glow: {
     neutral: "rgba(255, 255, 255, 0.08)",
     muted: "rgba(255, 255, 255, 0.06)",
     accent: "rgba(255, 255, 255, 0.08)",
   },
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // SPECIAL COLORS
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   special: {
     transparent: "transparent",
     current: "currentColor",

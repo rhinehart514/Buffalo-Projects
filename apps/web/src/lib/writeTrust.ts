@@ -1,26 +1,5 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// WRITE TRUST BY SOURCE
-//
-// One source-of-truth policy for how much a write is trusted by *where it came
-// from*. High-trust sources (the builder's own connected GitHub, their own
-// agent typing into the record) land KEPT. Low-trust / noisy sources (future
-// Calendar / RSS / generic inbound webhook nets, built by other agents) land as
-// DRAFTS the owner reviews — keep or discard — so the record never fills itself
-// with noise the builder didn't sign off on.
-//
-// WHY A POLICY, NOT INLINE BRANCHES: the noisy nets (webhook / Calendar / RSS)
-// are built LATER by other agents. By centralising trust here, those sources
-// inherit the correct default automatically — a new source just adds one line
-// to `SOURCE_TRUST` and gets the right draft/keep behaviour for free.
-//
-// HOW "DRAFT" IS EXPRESSED (no schema change): a draft is an entry forced to
-// `visibility: "private"` and flagged `agentDrafted: true`. That is the
-// existing draft→kept|discarded affordance: a private,
-// agent-drafted entry surfaces for review; the owner KEEPS it (publishes /
-// confirms) or DISCARDS it (deletes). We deliberately do NOT add a new
-// `WorkEntrySource` enum value or a new status field — trust rides on fields the
-// create path already owns.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Imported or unrecognized sources require owner review: force private visibility
+// and mark them agent-drafted. Trusted sources still default to private.
 
 import type { WorkEntrySource } from "@buffalo/schema";
 
@@ -33,29 +12,7 @@ import type { WorkEntrySource } from "@buffalo/schema";
  */
 export type WriteTrust = "keep" | "draft";
 
-/**
- * The source → trust table. ANY source not listed here defaults to "draft"
- * (fail-closed: an unknown / future noisy net should never silently auto-keep).
- *
- * Current sources (the only `WorkEntrySource` values that exist today):
- *   github_commit  → keep   (own connected GitHub; self-evidencing)
- *   github_release → keep   (own connected GitHub; self-evidencing)
- *   agent          → keep   (the builder's OWN agent writing their record)
- *   cli            → keep   (the builder's OWN terminal via their token)
- *   mcp            → keep   (the builder's OWN AI co-pilot via their token)
- *   manual         → keep   (the builder typed it themselves — fully trusted)
- *
- * Future noisy nets (NOT built here; other agents add them and they inherit
- * "draft" automatically by being absent, but we name the intended ones so the
- * next agent's wiring is unambiguous):
- *   "calendar"  → draft  (legacy imported record; owner confirms)
- *   "rss"       → draft  (legacy imported feed record; owner confirms)
- *   "webhook"   → draft  (universal inbound aggregator; untrusted by default)
- *
- * NOTE: those future values are NOT yet in `WorkEntrySource`. When a later
- * agent adds them to the shared enum, they must also add the row here — until
- * then the default-draft fallback covers them.
- */
+/** Explicitly reviewed source trust; unrecognized sources default to draft. */
 const SOURCE_TRUST: Record<WorkEntrySource, WriteTrust> = {
   github_commit: "keep",
   github_release: "keep",

@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Local merge gate. GitHub Actions is retired; run this before merging to main
-// (Vercel deploys main as soon as it moves).
+// Run this local gate before merging to main; every main update deploys to Vercel.
 //
 //   pnpm verify        full gate: audit, check:deep, changed-file coverage,
 //                      production build, public and analytics E2E
@@ -24,7 +23,7 @@ const args = new Set(process.argv.slice(2));
 const quick = args.has("--quick");
 const keepGoing = args.has("--keep-going");
 
-// Mirrors the retired CI job: synthetic public Firebase config, never real keys.
+// Synthetic public Firebase configuration keeps verification independent of live keys.
 const SYNTHETIC_PUBLIC_ENV = {
   NEXT_PUBLIC_FIREBASE_API_KEY: "AIzaSyCiSyntheticCiKey00000000000000000",
   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: "buffalo-projects-ci.firebaseapp.com",
@@ -39,9 +38,8 @@ const ANALYTICS_ENV = {
   NEXT_PUBLIC_ANALYTICS_ID: "G-9LTTRJB5YD",
 };
 
-// CI never had .env.local. Next and verify-env.mjs only fill variables that
-// are unset, so blanking every .env.local key keeps live credentials (Firebase
-// Admin, Upstash, AI keys) out of the build and E2E servers.
+// Next and verify-env.mjs fill only unset variables. Blank .env.local keys so
+// live credentials cannot reach the verification build or E2E servers.
 function blankLocalSecrets() {
   const blanked = {};
   for (const file of [".env.local", "apps/web/.env.local"]) {

@@ -1,8 +1,3 @@
-/**
- * Shared handle validation utilities.
- * Used by both signup and join flows.
- */
-
 const HANDLE_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
 
 const RESERVED_HANDLES = new Set([

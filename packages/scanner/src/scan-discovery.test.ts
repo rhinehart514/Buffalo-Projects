@@ -5,17 +5,7 @@ import { join } from "node:path";
 import { discoverProjectRoots, scanProjects } from "./index";
 import { describe, expect, it } from "vitest";
 
-/**
- * Discovery answers "which folders here are projects?" before the per-repo
- * scanner ever runs. The bugs these tests lock down both came from the CLI
- * skipping discovery and scanning a *container* folder (a home/dev directory)
- * as if it were one repo:
- *   1. real projects inside were grabbed as bare folders, never looked into;
- *   2. generic home folders (Desktop/Documents/Downloads) surfaced as projects
- *      purely because they held a few stray source files.
- * Discovery keys off real project markers, not source-file counts, so neither
- * happens.
- */
+/** Project discovery requires a root marker so home folders with stray source stay out. */
 
 async function layout(files: Record<string, string>): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "scan-discovery-"));
@@ -39,7 +29,6 @@ describe("discoverProjectRoots", () => {
 
   it("finds marked projects inside a container and ignores unmarked folders", async () => {
     const root = await layout({
-      // Two real projects (each has a manifest).
       "alpha/package.json": JSON.stringify({ name: "alpha" }),
       "alpha/index.ts": "export const a = 1;\n",
       "beta/pyproject.toml": "[project]\nname = 'beta'\n",

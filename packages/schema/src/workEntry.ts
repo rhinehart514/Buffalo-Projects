@@ -23,9 +23,7 @@ export const workEntryExtractionConfidenceSchema = z.enum([
   "low",
 ]);
 
-// Optional milestone-style narrative folded onto a work entry when WorkEntry
-// became the sole live work ledger (ADR 0002). When present, the entry is a
-// "milestone-grade" update rather than a bare log line.
+// Optional narrative distinguishes a milestone-grade update from a bare log line.
 export const workEntryNarrativeSchema = z.object({
   shipped: z.string(),
   learned: z.string(),
@@ -47,10 +45,7 @@ export const workEntryGithubDataSchema = z.object({
   releaseName: z.string().optional(),
 });
 
-// The converged work-entry contract — the single stored shape behind the
-// record's timeline. Milestones fold in via the optional narrative/metric/
-// evidence fields; nothing required was added, so plain log entries written
-// before convergence stay valid.
+// Narrative, metric and evidence stay optional so plain log entries remain valid.
 export const workEntrySchema = z.object({
   id: z.string().min(1),
   builderId: z.string().min(1),

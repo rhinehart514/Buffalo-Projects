@@ -8,8 +8,6 @@ import { storedDateSchema } from "./storedDate";
 import { PROFILE_THEMES } from "@/constants/profileThemes";
 export type { BuilderPrivacy } from "./builderPrivacy";
 
-// ── Tracks ──────────────────────────────────────────────────────────
-
 export const trackSchema = z.enum(["builder", "operator"]);
 export type Track = z.infer<typeof trackSchema>;
 
@@ -18,8 +16,6 @@ export type BuilderRole = z.infer<typeof builderRoleSchema>;
 
 export const builderModeSchema = z.enum(["solo", "alumni"]);
 export type BuilderMode = z.infer<typeof builderModeSchema>;
-
-// ── Buffalo, NY anchor ─────────────────────────────────────────────
 
 export const buffaloSchoolSchema = z.enum([
   "ub",
@@ -80,15 +76,11 @@ export interface ProofVisibilitySummary {
   latestActivityAt?: Date;
 }
 
-// ── Integration Stats ────────────────────────────────────────────
-
 export type GitHubStats = NonNullable<z.infer<typeof githubStatsSchema>>;
 
 export type LinkedInProfile = NonNullable<
   z.infer<typeof builderDocumentSchema.shape.linkedinProfile>
 >;
-
-// ── Student Identity ────────────────────────────────────────────────
 
 export const availabilitySchema = z.enum([
   "internship",
@@ -113,8 +105,6 @@ export const aiToolSchema = z.enum([
   "other",
 ]);
 export type AITool = z.infer<typeof aiToolSchema>;
-
-// ── Builder ─────────────────────────────────────────────────────────
 
 /**
  * Server-only secret fields on a Builder. Segregated into their own schema

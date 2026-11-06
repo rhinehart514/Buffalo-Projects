@@ -23,11 +23,6 @@ import { ANIMATIONS } from "@/lib/animations";
 import { vtStyle } from "@/lib/continuity";
 import { cn } from "@/lib/utils";
 
-/**
- * FocusShell — single-purpose centered solid card on void.
- *
- * centered logo above card, fine print below.
- */
 export function FocusShell({
   children,
   fineprint,

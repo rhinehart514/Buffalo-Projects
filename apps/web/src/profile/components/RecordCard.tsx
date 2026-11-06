@@ -1,39 +1,10 @@
 "use client";
 
 /**
- * RecordCard — the public builder record's project/evidence object.
- *
- * It is artifact-agnostic and belongs to the `/b/[handle]` feature rather than
- * the shared behavior-primitive boundary. Other surfaces can converge on its
- * anatomy after they prove the same product need; location does not imply a
- * universal component contract.
- *
- * Register (decided 2026-06-16): a RecordCard is a CONTENT
- * OBJECT, so it lives in the Bento expressive register — it composes on
- * `BentoTile` for the layered-shadow + inset-highlight depth, never the flat
- * Surface/Card hairline doctrine. The `featured` variant is the one monumental
- * focal a surface owns (UXandIA Part 2/5): editorial Display-scale title, the
- * artifact filling the frame, `min-h-[22rem]` — the thing that looms while the
- * rest stays quiet.
- *
- * Status is NEUTRAL FACT only — live / public / private / agent-active /
- * last-shipped. No readiness/grade vocabulary ("Ready to send", "Needs proof",
- * "Weak evidence") ever crosses into this object; scoring a builder's work is
- * not ours to do.
- *
- * Depth opens IN PLACE (UXandIA Part 1.4): the disclosure is an
- * `aria-expanded` toggle that expands the card to a state-strip focal over
- * typed, dated evidence sections — never a forward-nav chevron to a sibling
- * page. The `mode` flip ('tend' | 'preview') is the same object showing its
- * edit affordances or its send-preview face.
- *
- * Artifact-agnostic: an evidence entry is a doc, a hardware photo, a civic
- * outcome, a commit, a release, a named witness — each carries its own kind so
- * non-code work renders with equal weight and never silently falls back to a
- * "file" glyph (the moat is artifact-agnosticism).
- *
- * No-filler: a section with nothing real to say renders as nothing, never as
- * system copy.
+ * Builder-owned evidence card for `/b/[handle]`, with in-place disclosure.
+ * Status reports visibility and liveness, never a quality grade. Evidence
+ * keeps its kind, date and source so non-code work receives equal treatment.
+ * Empty sections render nothing; the caller owns publication and editing.
  */
 
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
@@ -65,10 +36,6 @@ import { ANIMATIONS } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import { monogram } from "@/profile/presentation";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// FEATURE CONTRACTS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 /** How prominent this object sits. `featured` is the one monumental focal. */
 export type RecordCardVariant =
   | "featured"
@@ -82,9 +49,9 @@ export type RecordCardVariant =
  */
 export type RecordCardStatus =
   | "live" // the work has a reachable live URL
-  | "public" // visible to anyone
-  | "private" // owner-only
-  | "link-only" // visible to anyone with the link
+  | "public"
+  | "private"
+  | "link-only"
   | "agent-active"; // an agent/source wrote to this record recently
 
 /** The surface's edit-in-place face: tend its affordances, or preview the send. */
@@ -132,7 +99,6 @@ export interface RecordProvenance {
 }
 
 export interface RecordCardProps {
-  // ── Identity ──────────────────────────────────────────────────────
   /** The work's title. Routed through Display at editorial scale on featured. */
   title: string;
   /**
@@ -143,11 +109,9 @@ export interface RecordCardProps {
   /** Owner + source provenance for this object. */
   provenance?: RecordProvenance;
 
-  // ── Artifact ──────────────────────────────────────────────────────
   /** Cover artifact. On `featured` it fills the frame behind a legibility scrim. */
   coverImageUrl?: string;
 
-  // ── Evidence ──────────────────────────────────────────────────────
   /** The typed, dated evidence/work entries the expanded body reveals. */
   evidence?: RecordEvidenceEntry[];
   /**
@@ -161,11 +125,9 @@ export interface RecordCardProps {
   /** Skills / tags read as inspectable signal, not chrome. */
   skills?: string[];
 
-  // ── Neutral state ─────────────────────────────────────────────────
   /** Neutral visibility/liveness facts. Never a quality grade. */
   status?: RecordCardStatus[];
 
-  // ── Mode + disclosure (edit-in-place; depth opens in place) ───────
   /** The edit-in-place face. Defaults to 'preview'. */
   mode?: RecordCardMode;
   /**
@@ -180,7 +142,6 @@ export interface RecordCardProps {
    */
   defaultOpen?: boolean;
 
-  // ── Composition ───────────────────────────────────────────────────
   variant?: RecordCardVariant;
   /**
    * The shared view-transition name (e.g. `vt-project-${id}`) so the
@@ -192,7 +153,6 @@ export interface RecordCardProps {
   /** Tend-mode editor body the caller injects into the expanded region. */
   tendBody?: ReactNode;
 
-  // ── Render states (the matrix) ────────────────────────────────────
   /**
    * Whole-tile interactive: the card gains the shared hover-lift, the one
    * rationed-blue `--ring` focus-visible ring, and a momentary active press —
@@ -212,10 +172,6 @@ export interface RecordCardProps {
   className?: string;
   style?: CSSProperties;
 }
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// STATUS — neutral facts only
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const STATUS_LABEL: Record<RecordCardStatus, string> = {
   live: "Live",
@@ -277,10 +233,6 @@ function StatusStrip({
     </div>
   );
 }
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// EVIDENCE — artifact-agnostic, typed glyph per kind (never a file fallback)
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const EVIDENCE_ICON: Record<RecordEvidenceKind, LucideIcon> = {
   commit: GitCommitHorizontal,
@@ -350,14 +302,6 @@ function EvidenceItem({ entry }: { entry: RecordEvidenceEntry }) {
   );
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// AVATAR / MONOGRAM
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// EXPANDED REGION — the in-place disclosure (depth opens here, no teleport)
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 function ExpandedRegion({
   id,
   evidence,
@@ -374,7 +318,6 @@ function ExpandedRegion({
   reduce: boolean;
 }) {
   const count = evidenceCount ?? evidence?.length ?? 0;
-  // The state-strip focal that crowns the typed dated sections below it.
   return (
     <m.div
       id={id}
@@ -434,10 +377,6 @@ function ExpandedRegion({
   );
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// DISCLOSURE TOGGLE — aria-expanded, never a forward-nav chevron
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 function DisclosureToggle({
   expanded,
   onToggle,
@@ -489,10 +428,6 @@ function DisclosureToggle({
   );
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// RECORDCARD
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 export function RecordCard({
   title,
   claim,
@@ -539,7 +474,6 @@ export function RecordCard({
   const compact = variant === "compact-row";
   const embedded = variant === "embedded";
   const hasCover = Boolean(coverImageUrl);
-  // On featured the cover fills the frame; the header text sits on the scrim.
   const onMedia = featured && hasCover;
 
   // The expanded body is meaningful only when there is something to disclose.
@@ -557,7 +491,6 @@ export function RecordCard({
   }
   Object.assign(bentoStyle, style);
 
-  // ── Shared visual contract via BentoTile (the expressive register) ──
   const tone = onMedia ? "media" : featured ? "raised" : "panel";
   // Whole-tile interactivity (hover-lift + `--ring` focus + active press)
   // routes through BentoTile's interactive variant — but never while disabled,
@@ -584,7 +517,6 @@ export function RecordCard({
     style: bentoStyle,
   } satisfies ComponentProps<typeof BentoTile>;
 
-  // ── State: error ────────────────────────────────────────────────
   if (error) {
     return (
       <BentoTile {...sharedTileProps} tone="panel">
@@ -598,7 +530,6 @@ export function RecordCard({
     );
   }
 
-  // ── State: loading (compose Skeleton-grade placeholders) ────────────
   if (loading) {
     return (
       <BentoTile {...sharedTileProps} tone={onMedia ? "panel" : tone}>
@@ -618,12 +549,10 @@ export function RecordCard({
     );
   }
 
-  // ── State: empty (caller owns the honest, monumental invitation) ────
   if (empty) {
     return <BentoTile {...sharedTileProps}>{empty}</BentoTile>;
   }
 
-  // ── Compact row — dense-list register; no cover, no disclosure ──────
   if (compact) {
     return (
       <BentoTile {...sharedTileProps}>
@@ -645,7 +574,6 @@ export function RecordCard({
     );
   }
 
-  // ── The header — identity, claim, status, provenance ────────────────
   const header = (
     <div className={cn("relative flex flex-col", onMedia && "mt-auto")}>
       {/* Eyebrow only on featured (the focal earns it); on media it's white. */}
@@ -708,7 +636,6 @@ export function RecordCard({
     </div>
   );
 
-  // ── Provenance + disclosure footer ──────────────────────────────────
   const footer = (
     <div
       className={cn(
@@ -772,7 +699,6 @@ export function RecordCard({
     </div>
   );
 
-  // ── Cover (featured + media) ────────────────────────────────────────
   const cover = onMedia ? (
     <>
       <img

@@ -16,13 +16,9 @@ import { PUBLIC_SEARCH_AI_DAILY_LIMIT } from "@/lib/publicSearchPolicy";
 import { logger } from "@/utils/logger";
 
 /**
- *
- * Each class maps to its own Upstash limiter keyed by (class, identifier).
- * Identifier is usually decoded.uid for authed routes, IP for public ones.
- *
- * `enforceApiRateLimit` in src/lib/http/requestRateLimit.ts stays as the global
- * middleware-level limiter for generic api.* routes. This module gives
- * per-endpoint granularity.
+ * Per-endpoint budgets complement the middleware limiter in requestRateLimit.ts.
+ * Each class selects Firestore or Upstash; Redis failures fall back to a local
+ * budget for writes while plain reads retain the middleware budget.
  */
 
 export type RateLimitClass =
@@ -54,7 +50,6 @@ export type RateLimitClass =
   | "api.shipped-global-week" // ship log posts, all visitors
   | "api.shipped-feedback-global-week" // ship log replies, all visitors
   | "api.alerts-email-global-day" // alert confirmation emails, all visitors
-  // Per-identity creation and click budgets.
   | "api.vouch-issue" // 20/day per Builder
   | "api.cohort-create" // 10/day per subject
   | "api.offering-click" // 60/hour per IP
@@ -67,7 +62,6 @@ export type RateLimitClass =
 /** The identifier for classes that meter everyone together. */
 export const GLOBAL_RATE_LIMIT_KEY = "global";
 
-/** A positive integer from the environment, or the fallback. */
 function envLimit(name: string, fallback: number): number {
   const parsed = Number.parseInt(process.env[name] ?? "", 10);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
@@ -340,12 +334,7 @@ const CLASS_CONFIG: Record<RateLimitClass, ClassConfig> = {
  * unavailable. In production these always meter through Firestore.
  */
 
-/**
- * Plain reads are the only classes that stay open when Redis is absent or
- * failing; the generic middleware limiter still bounds them. Every other class
- * (writes, admin, OAuth, creation budgets) falls back to a process-local
- * budget rather than allowing the request.
- */
+/** Redis-backed writes use a local fallback; plain reads retain the middleware budget. */
 
 const warnedUnconfigured = new Set<RateLimitClass>();
 

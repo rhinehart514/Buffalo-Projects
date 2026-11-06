@@ -222,7 +222,6 @@ export function SmartProjectInput({
           return;
         }
         setLocalImage(URL.createObjectURL(file));
-        // Upload (becomes the cover) and AI-read (names it) in parallel.
         setBusy({ label: "Uploading…" });
         const upload = uploadIntakeCover(file, uploadOwner.owner!, (percent) =>
           setBusy({ label: `Uploading ${percent}%…` }),
@@ -322,7 +321,6 @@ export function SmartProjectInput({
         return;
       }
 
-      // Text-like file: read locally, parse like a paste.
       setBusy({ label: "Reading…" });
       const text = await file.text().catch(() => "");
       if (!text.trim()) {

@@ -1,26 +1,10 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// OAUTH STATE — signed + session-bound CSRF state for OAuth round-trips.
-//
-// The `state` parameter on an OAuth authorize/callback round-trip is the only
-// thing that ties the callback back to the user who started it. The legacy
-// GitHub connection once put a plain `base64url(JSON{uid,ts})` in `state` and the
-// callback trusted `decoded.uid` verbatim — anyone could forge a state for any
-// uid and link their OAuth identity (or token) onto another account.
-//
-// This helper closes that with two independent checks:
-//   1. HMAC signature (keyed by OAUTH_STATE_SECRET) — the payload, including
-//      `uid`, cannot be forged or tampered with off-server.
-//   2. A random `nonce` echoed in an httpOnly cookie — the callback only
-//      proceeds if the signed nonce matches the cookie set when the flow began,
-//      so a state minted in one browser can't be replayed against another
-//      (CSRF / login-fixation binding). Mirrors the LinkedIn callback's cookie
-//      check, but adds the signature so `uid` itself is trustworthy.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Signed state prevents forged account IDs; a cookie-bound nonce prevents
+// replaying an OAuth flow in another browser. Both checks are required.
 
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 
 /** OAuth round-trips must complete within this window. */
-export const OAUTH_STATE_MAX_AGE_MS = 10 * 60 * 1000; // 10 minutes
+export const OAUTH_STATE_MAX_AGE_MS = 10 * 60 * 1000;
 
 /** Cookie name carrying the nonce for each provider's in-flight OAuth state. */
 export const OAUTH_STATE_COOKIE = {

@@ -211,7 +211,6 @@ export function createBuilderProofPage(
     // not milestones.
     const visibleWorkEntries = workEntries.filter((entry) => !entry.narrative);
     const contactLink = getContactLink(builder);
-    // Freshness and who stands behind the page, from public evidence only.
     const pulse = personPulse({
       builder,
       projects,
@@ -221,7 +220,6 @@ export function createBuilderProofPage(
       nowMs: now.getTime(),
     });
 
-    // ── Curation tiers ───────────────────────────────────────────────
     // The record reads by curation, not raw order: the strongest project leads
     // as the featured tile; the rest fill the bento as their own tiles. Absence
     // of an explicit `featured` mark falls back to the strongest foreground
@@ -232,7 +230,6 @@ export function createBuilderProofPage(
       quiet: quietProjects,
     } = curateProjects(projects);
     const featuredProject = curatedFeatured ?? foregroundProjects[0] ?? null;
-    // Every other project becomes its own tile — never the featured one twice.
     const otherProjects = [...foregroundProjects, ...quietProjects].filter(
       (p) => p.id !== featuredProject?.id,
     );
@@ -252,10 +249,7 @@ export function createBuilderProofPage(
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
         />
-        {/* The public-layout <main> already adds pt-14 to clear the floating
-          nav; a second large top pad here pushed identity below the fold on
-          a sent link. Keep generous bottom breathing room, lead with the
-          subject up top. */}
+        {/* The public layout already clears the floating nav; avoid a second top offset. */}
         <div className="relative mx-auto flex max-w-[1180px] flex-col gap-10 px-6 pb-14 pt-6 sm:pb-20 sm:pt-8 md:gap-12 md:px-8 md:pb-28 md:pt-10">
           <div className="flex flex-col gap-10 md:gap-12">
             <UnderConstruction kind="builder" />

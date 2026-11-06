@@ -78,7 +78,6 @@
   }
 }
 
-/* Departures board */
 .panel {
   display: grid;
   width: min(23.5rem, calc(100vw - 2rem));

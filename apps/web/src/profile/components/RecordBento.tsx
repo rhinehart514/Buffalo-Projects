@@ -1,7 +1,5 @@
 "use client";
 
-/** Public personal page: an introduction, selected work, and supporting context. */
-
 import { m, useReducedMotion } from "motion/react";
 import { Link } from "next-view-transitions";
 import { useState, type ReactNode } from "react";
@@ -102,7 +100,6 @@ export function RecordBento({
   const reduce = useReducedMotion() ?? false;
   const aboutLine = strongLine(builder.bio, 24);
   const links = outboundLinks(builder);
-  // Up to three named witnesses, rendered as the canonical proof ledger.
   const ledgerVouches = vouches.slice(0, 3);
   const pulse =
     serverPulse ??
@@ -413,10 +410,7 @@ function GithubShipFocal({
         className="mt-6 h-20"
       />
 
-      {/* The proof numbers as the canonical card=layout×material StatCard: the
-          counts are the solid-panel default (split × solid); active weeks is a
-          ratio, so it reads as the meter layout — the showcase of the new card
-          system, fed by real ship-signal. */}
+      {/* Active weeks is a ratio; the remaining facts are counts. */}
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatCard label="commits" value={cadence.total} />
         <StatCard
@@ -495,10 +489,6 @@ function CadenceTile({ cadence }: { cadence: CadenceModel }) {
   );
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// OUTBOUND LINKS — collapsed into one compact tile
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 /** Outbound links as one quiet row under the identity, not a box of their own. */
 function LinkRow({ links }: { links: LinkTileData[] }) {
   return (
@@ -530,10 +520,6 @@ function LinkRow({ links }: { links: LinkTileData[] }) {
   );
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// VOUCH LEDGER — named witnesses as the canonical proof ledger
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 function VouchLedger({ vouches }: { vouches: readonly PublicVouchClient[] }) {
   const groups: ProofLedgerGroup[] = [
     {
@@ -560,13 +546,6 @@ function VouchLedger({ vouches }: { vouches: readonly PublicVouchClient[] }) {
   ];
   return <ProofLedgerCard groups={groups} />;
 }
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// OWNER PUBLISH PROMPT — wired into the live body, client-gated on handle
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /** A signed-in viewer who can mint an ID token, or null when signed out. */
 export function OwnerPublishPrompt({
@@ -607,10 +586,6 @@ export function OwnerPublishPrompt({
     </BentoTile>
   );
 }
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// FEATURED + PROJECT RECORDS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 function FeaturedRecord({
   project,
@@ -728,10 +703,6 @@ function OpenWorkLink({
   );
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// IDENTITY ROW — name at editorial display scale
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 function RecordIdentityRow({
   builder,
   children,
@@ -792,10 +763,6 @@ function RecordIdentityRow({
   );
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// AVATAR — with broken-image fallback to the monogram
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 function Avatar({ src, name }: { src?: string; name: string }) {
   const [broken, setBroken] = useState(false);
   const ring = "shadow-[var(--bp-shadow-control)] ring-1 ring-border/60";
@@ -826,10 +793,6 @@ function Avatar({ src, name }: { src?: string; name: string }) {
   );
 }
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// ENTRANCE — one-shot settle item (reduced-motion renders in place)
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 const staggerSettle = {
   initial: { opacity: 0, y: 8 },
   animate: {
@@ -841,10 +804,6 @@ const staggerSettle = {
     },
   },
 };
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// LOCAL HELPERS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 function projectHref(
   project: PublicProjectClient,

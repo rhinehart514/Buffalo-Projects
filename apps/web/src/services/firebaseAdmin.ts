@@ -121,12 +121,7 @@ function namedApp(name: string): App {
   );
 }
 
-/**
- * Services take the App handle explicitly. Production revalidations and
- * after() callbacks threw "The default Firebase app does not exist" from
- * no-argument getAuth()/getFirestore() lookups; holding the handle we found
- * or created removes that second registry lookup.
- */
+/** Hold the App handle so deferred callbacks avoid a second default-app registry lookup. */
 function initAdmin(): AdminServices {
   return services(namedApp(DEFAULT_APP_NAME));
 }

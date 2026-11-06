@@ -16,7 +16,6 @@ import { YouMenu } from "./YouMenu";
 import { Button } from "@/components/ui/Button";
 import { ChevronDown } from "@/icons";
 
-/** Minimal public navigation for Buffalo Projects and its public utilities. */
 export function PublicShellNav({
   position = "fixed",
   material,

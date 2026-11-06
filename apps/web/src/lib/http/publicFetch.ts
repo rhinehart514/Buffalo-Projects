@@ -1,9 +1,6 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PUBLIC FETCH
 // Server-side fetch for user-supplied URLs. Every hop is checked against
 // private, loopback, link-local, and metadata addresses, then connected to
 // the exact address that was checked, so DNS cannot rebind in between.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { lookup } from "node:dns/promises";
 

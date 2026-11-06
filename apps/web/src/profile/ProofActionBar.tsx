@@ -1,12 +1,6 @@
 "use client";
 
-/**
- * ProofActionBar — the public CTA row on a work record.
- *
- * One primary action (Contact, or Copy link if no contact channel),
- * one Share dropdown, one QR trigger. Replaces the previous loose
- * cluster of six chips that gave none of them visual priority.
- */
+/** Public work actions: contact (or copy link), share, and QR. */
 
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
@@ -48,7 +42,6 @@ export function ProofActionBar({
   density = "hero",
 }: ProofActionBarProps) {
   const [qrOpen, setQrOpen] = useState(false);
-  // Generated lazily the first time the QR dialog opens.
   const qrSrc = useQrCodeDataUrl(profileUrl, qrOpen);
 
   const handleCopyLink = useCallback(async () => {

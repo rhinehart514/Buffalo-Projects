@@ -26,8 +26,6 @@ import {
   type GitData,
 } from "./gitSignals.js";
 
-// ── Public types ───────────────────────────────────────────────────────
-
 export type ScanGroupingKind =
   | "workspace-package"
   | "top-level-dir"
@@ -101,8 +99,6 @@ export interface ScanOptions {
 type JsonPrimitive = string | number | boolean | null;
 type JsonValue = JsonPrimitive | JsonValue[] | JsonObject;
 type JsonObject = { readonly [key: string]: JsonValue };
-
-// ── Heuristic tables ───────────────────────────────────────────────────
 
 const EXCLUDED_DIRS = new Set([
   "node_modules",
@@ -234,8 +230,6 @@ const DEP_SKILLS = new Map(
   } satisfies Record<string, string>),
 );
 
-// ── Small fs/git helpers ───────────────────────────────────────────────
-
 async function isDir(path: string): Promise<boolean> {
   try {
     return (await stat(path)).isDirectory();
@@ -321,8 +315,6 @@ async function walk(root: string, maxFiles = 6000): Promise<string[]> {
   return out;
 }
 
-// ── Inference helpers ──────────────────────────────────────────────────
-
 function humanize(name: string): string {
   return name
     .replace(/[-_]+/g, " ")
@@ -339,9 +331,9 @@ function humanize(name: string): string {
  */
 function usableReadmeTitle(raw: string): string | undefined {
   const value = raw
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, "") // images
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // links → their text
-    .replace(/[`*_~]/g, "") // inline code / emphasis
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_~]/g, "")
     .replace(/\s+/g, " ")
     .trim();
   if (!value || value.length > 80) {
@@ -638,8 +630,6 @@ function computeActivity(
   return Math.round(score);
 }
 
-// ── Candidate construction ─────────────────────────────────────────────
-
 async function buildCandidate(opts: {
   root: string;
   dirAbs: string;
@@ -784,8 +774,6 @@ async function buildCandidate(opts: {
     activity: computeActivity(recency, hasManifest, hasReadme, now),
   };
 }
-
-// ── Workspace discovery ────────────────────────────────────────────────
 
 async function workspaceGlobs(root: string): Promise<string[]> {
   const globs: string[] = [];
@@ -1199,8 +1187,6 @@ function collapseWorkspaceCandidates(
   };
 }
 
-// ── Entry point ────────────────────────────────────────────────────────
-
 export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
   const now = options.now ?? new Date();
   const maxCandidates = options.maxCandidates ?? 25;
@@ -1337,7 +1323,6 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
           })
         : built;
 
-    // 3. Repo-root fallback when nothing else grouped.
     if (raw.filter(Boolean).length === 0) {
       raw = [
         await buildCandidate({
@@ -1356,7 +1341,6 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
 
   let candidates = raw.filter((c): c is ScanCandidate => c !== null);
 
-  // Never-list filtering (explicit builder choice).
   const beforeIgnore = candidates.length;
   candidates = candidates.filter(
     (c) =>
@@ -1372,7 +1356,6 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
     });
   }
 
-  // Dedupe flagging vs the account (flag, never drop).
   for (const c of candidates) {
     const repoMatch = c.githubRepoUrl && existingRepoUrls.has(c.githubRepoUrl);
     const titleMatch = existingTitles.has(c.title.trim().toLowerCase());
@@ -1383,7 +1366,6 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
     }
   }
 
-  // Sort by activity (ordering only), then cap.
   candidates.sort((a, b) => b.activity - a.activity);
   if (candidates.length > maxCandidates) {
     skipped.push({
@@ -1401,8 +1383,6 @@ export async function scanCodebase(options: ScanOptions): Promise<ScanResult> {
     skipped,
   };
 }
-
-// ── Project-root discovery ─────────────────────────────────────────────
 
 function hasProjectMarker(dirAbs: string): boolean {
   return PROJECT_MARKERS.some((name) => existsSync(join(dirAbs, name)));

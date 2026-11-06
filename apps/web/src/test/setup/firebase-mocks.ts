@@ -1,15 +1,6 @@
-/**
- * Firebase Mock Setup for Vitest
- *
- * This file provides mock implementations of Firebase modules for testing.
- * It's automatically loaded before tests run via vitest.config.ts setupFiles.
- */
+/** Firebase test doubles installed by vitest.config.ts setupFiles. */
 
 import { vi } from "vitest";
-
-// ============================================================================
-// Firestore Mocks
-// ============================================================================
 
 export const mockFirestoreDoc: any = {
   id: "mock-doc-id",
@@ -46,7 +37,6 @@ class MockTimestamp {
 
 export const mockFirestoreTimestamp = MockTimestamp;
 
-// Mock Firestore functions
 export const mockCollection = vi.fn(() => mockFirestoreCollection);
 export const mockDoc = vi.fn(() => mockFirestoreDoc);
 export const mockGetDoc = vi.fn(async () => mockFirestoreDoc);
@@ -63,11 +53,7 @@ export const mockQuery = vi.fn((collection) => collection);
 export const mockWhere = vi.fn(() => ({}));
 export const mockOrderBy = vi.fn(() => ({}));
 export const mockLimit = vi.fn(() => ({}));
-export const mockOnSnapshot = vi.fn(() => vi.fn()); // Returns unsubscribe function
-
-// ============================================================================
-// Auth Mocks
-// ============================================================================
+export const mockOnSnapshot = vi.fn(() => vi.fn());
 
 export const mockUser = {
   uid: "test-user-id",
@@ -83,7 +69,7 @@ export const mockAuth: any = {
   authStateReady: vi.fn(async () => undefined),
   onAuthStateChanged: vi.fn((callback) => {
     callback(mockUser);
-    return vi.fn(); // Unsubscribe function
+    return vi.fn();
   }),
 };
 
@@ -93,12 +79,8 @@ export const mockSignInWithEmailAndPassword = vi.fn(async () => ({
 export const mockSignOut = vi.fn(() => Promise.resolve());
 export const mockOnAuthStateChanged = vi.fn((_auth, callback) => {
   callback(mockUser);
-  return vi.fn(); // Unsubscribe
+  return vi.fn();
 });
-
-// ============================================================================
-// Storage Mocks
-// ============================================================================
 
 export const mockStorageRef = {
   fullPath: "mock/path",
@@ -111,10 +93,6 @@ export const mockGetDownloadURL = vi.fn(
   async () => "https://example.com/mock-download-url",
 );
 export const mockDeleteObject = vi.fn(() => Promise.resolve());
-
-// ============================================================================
-// Firebase App Mocks
-// ============================================================================
 
 export const mockFirebaseApp = {
   name: "[DEFAULT]",
@@ -130,11 +108,6 @@ export const mockInitializeApp = vi.fn(() => mockFirebaseApp);
 export const mockGetApp = vi.fn(() => mockFirebaseApp);
 export const mockGetApps = vi.fn(() => [mockFirebaseApp]);
 
-// ============================================================================
-// Set up global mocks
-// ============================================================================
-
-// Mock firebase/firestore
 vi.mock("firebase/firestore", () => ({
   getFirestore: vi.fn(() => ({ type: "firestore" })),
   collection: mockCollection,
@@ -154,7 +127,6 @@ vi.mock("firebase/firestore", () => ({
   serverTimestamp: () => mockFirestoreTimestamp.now(),
 }));
 
-// Mock firebase/auth
 vi.mock("firebase/auth", () => ({
   getAuth: vi.fn(() => mockAuth),
   signInWithEmailAndPassword: mockSignInWithEmailAndPassword,
@@ -162,7 +134,6 @@ vi.mock("firebase/auth", () => ({
   onAuthStateChanged: mockOnAuthStateChanged,
 }));
 
-// Mock firebase/storage
 vi.mock("firebase/storage", () => ({
   getStorage: vi.fn(() => ({ type: "storage" })),
   ref: mockRef,
@@ -171,16 +142,11 @@ vi.mock("firebase/storage", () => ({
   deleteObject: mockDeleteObject,
 }));
 
-// Mock firebase/app
 vi.mock("firebase/app", () => ({
   initializeApp: mockInitializeApp,
   getApp: mockGetApp,
   getApps: mockGetApps,
 }));
-
-// ============================================================================
-// Helper functions for tests
-// ============================================================================
 
 /**
  * Configure mock Auth to have no user (signed out)

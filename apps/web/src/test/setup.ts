@@ -29,7 +29,6 @@ process.stderr.write = ((chunk, encoding, callback) => {
   return originalStderrWrite(chunk, encoding as never, callback);
 }) as typeof process.stderr.write;
 
-// Cleanup after each test
 afterEach(() => {
   cleanup();
 });
@@ -52,7 +51,6 @@ vi.mock("next-view-transitions", async () => {
   };
 });
 
-// Ensure localStorage is available in Node test environment
 const createMemoryStorage = (): Storage => {
   const store = new Map<string, string>();
 
@@ -102,7 +100,6 @@ if (typeof window !== "undefined") {
   });
 }
 
-// Mock IntersectionObserver
 global.IntersectionObserver = vi.fn().mockImplementation(
   (): IntersectionObserver =>
     ({
@@ -116,7 +113,6 @@ global.IntersectionObserver = vi.fn().mockImplementation(
     }) as unknown as IntersectionObserver,
 );
 
-// Mock ResizeObserver
 class MockResizeObserver {
   observe = vi.fn();
   unobserve = vi.fn();

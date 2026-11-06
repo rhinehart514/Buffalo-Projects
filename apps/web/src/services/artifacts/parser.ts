@@ -8,12 +8,9 @@ import {
 } from "./providers";
 import { parseText, firstHeading } from "./text";
 import { titleFromUrl } from "./urlTitle";
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// ARTIFACT PARSER SERVICE
 // Parses a raw input string (URL, GitHub repo, Notion, social, plain text)
 // into a structured artifact descriptor for an authenticated Builder. Every
 // remote hop is public-address validated and pinned before connecting.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 function isValidUrl(input: string): URL | null {
   try {
@@ -74,8 +71,6 @@ function detectType(url: URL): ArtifactType {
   }
   return "url";
 }
-
-// ─── OG Tag Extraction ───────────────────────────────────────────────
 
 async function parseTextWithEmbeddedSource(
   input: string,
@@ -140,8 +135,6 @@ async function parseTextWithEmbeddedSource(
   };
 }
 
-// ─── Main Entry Point ────────────────────────────────────────────────
-
 export async function parseArtifact(input: string): Promise<ParsedArtifact> {
   const trimmed = input.trim();
   const parsed = isValidUrl(trimmed);
@@ -165,7 +158,6 @@ export async function parseArtifact(input: string): Promise<ParsedArtifact> {
   if (type === "github") {
     const repoPath = parseGitHubPath(parsed);
     if (!repoPath) {
-      // Just a github.com link without owner/repo
       const og = await fetchOgTags(trimmed);
       const enriched = Boolean(og.title && og.title !== trimmed);
       return {
@@ -189,7 +181,6 @@ export async function parseArtifact(input: string): Promise<ParsedArtifact> {
     };
   }
 
-  // notion, social, url — all use OG scrape
   const og = await fetchOgTags(trimmed);
   const enriched = Boolean(og.title && og.title !== trimmed);
   return {

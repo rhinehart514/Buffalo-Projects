@@ -1,6 +1,4 @@
-/* The "being rebuilt" blueprint: a profile or organization page draws itself
-   block by block, holds, then resets. Ported from
-   output/profiles/under-construction/construct.glsl. Sizes are CSS pixels. */
+/* Decorative blueprint animation; all sizes are CSS pixels. */
 export const CONSTRUCTION_SHADER = `precision highp float;
 
 uniform vec2 u_res;

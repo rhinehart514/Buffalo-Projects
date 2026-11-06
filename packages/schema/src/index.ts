@@ -179,9 +179,7 @@ export const projectSchema = z.object({
   ownerContributions: optionalFromNull(z.record(z.string(), z.string())),
   ownerPageHidden: optionalFromNull(z.array(z.string())),
   ownerPageVisible: optionalFromNull(z.array(z.string())),
-  // Curation placement from the synthesis session / owner toolbar. Drives the
-  // calm-register record layout (featured → foreground grid → quiet strip).
-  // Independent of privacy; rank within a tier is `order`.
+  // Curation controls placement and order independently of privacy.
   curation: optionalFromNull(projectCurationSchema),
   openRoles: optionalFromNull(z.array(projectRoleSchema)),
   createdAt: z.coerce.date(),
@@ -253,12 +251,8 @@ export const projectJsonSchema = z.toJSONSchema(projectSchema, {
   unrepresentable: "any",
 });
 
-// A vouch is a named witness's on-the-record attestation for a builder. It is
-// created PENDING (only the token + builder are known) and filled in when the
-// voucher redeems the token — so the voucher-supplied fields are
-// `string | null`: null while pending, non-empty once submitted. This is the
-// single authoritative shape; the loose interface that used to live in
-// apps/web/src/types/domain.ts is gone and re-exports this.
+// Vouches start pending with only a token and builder. Voucher-supplied fields
+// stay null until redemption; submitted statements must be non-empty.
 export const vouchSchema = z.object({
   id: z.string().min(1),
   builderId: z.string().min(1),

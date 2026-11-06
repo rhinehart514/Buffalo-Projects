@@ -37,7 +37,6 @@ import { useAuthStore } from "../authStore";
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
-  // Reset store state between tests
   useAuthStore.setState({
     user: null,
     loading: false,
@@ -48,7 +47,6 @@ beforeEach(() => {
 });
 
 describe("authStore", () => {
-  // ─── Initial State ──────────────────────────────────────────────
 
   it("has correct initial state", () => {
     const state = useAuthStore.getState();
@@ -56,8 +54,6 @@ describe("authStore", () => {
     expect(state.loading).toBe(false);
     expect(state.error).toBeNull();
   });
-
-  // ─── Initialize ─────────────────────────────────────────────────
 
   it("initializes with waitForAuthInit and subscribes to changes", async () => {
     mocks.waitForAuthInit.mockResolvedValueOnce({
@@ -129,8 +125,6 @@ describe("authStore", () => {
     expect(mocks.onAuthStateChange).toHaveBeenCalledTimes(1);
   });
 
-  // ─── Zombie session handling ────────────────────────────────────
-
   it("clears a persisted user when Firebase authoritatively reports no user", async () => {
     // Stale session survived in zustand but Firebase resolved to null.
     useAuthStore.setState({
@@ -168,8 +162,6 @@ describe("authStore", () => {
     expect(useAuthStore.getState().builderHandle).toBe("kept-handle");
   });
 
-  // ─── Sign In ────────────────────────────────────────────────────
-
   it("signs in and updates state", async () => {
     mocks.signIn.mockResolvedValueOnce(mockUser);
     const store = useAuthStore.getState();
@@ -196,8 +188,6 @@ describe("authStore", () => {
     );
     expect(useAuthStore.getState().error).toBe("Sign in failed");
   });
-
-  // ─── Sign Up ────────────────────────────────────────────────────
 
   it("signs up and sets user", async () => {
     mocks.register.mockResolvedValueOnce(mockUser);
@@ -234,10 +224,7 @@ describe("authStore", () => {
     expect(useAuthStore.getState().submitting).toBe(false);
   });
 
-  // ─── Sign Out ───────────────────────────────────────────────────
-
   it("signs out and clears user", async () => {
-    // First set a user
     useAuthStore.setState({ user: mockUser as any });
     mocks.signOut.mockResolvedValueOnce(undefined);
     await useAuthStore.getState().signOut();
@@ -253,15 +240,11 @@ describe("authStore", () => {
     expect(useAuthStore.getState().error).toBe("Network error");
   });
 
-  // ─── Clear Error ────────────────────────────────────────────────
-
   it("clears error", () => {
     useAuthStore.setState({ error: "some error" });
     useAuthStore.getState().clearError();
     expect(useAuthStore.getState().error).toBeNull();
   });
-
-  // ─── Persistence ────────────────────────────────────────────────
 
   it("persists user to localStorage via zustand persist", async () => {
     mocks.signIn.mockResolvedValueOnce(mockUser);

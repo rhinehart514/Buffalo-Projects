@@ -6,15 +6,9 @@
    HSL-channel vars from tokens.generated.css, imported in app/layout.tsx. */
 @import "./theme.generated.css";
 
-/* v4 community port of tailwindcss-animate — supplies animate-in / fade-in-0 /
-   zoom-in-95 / slide-in-from-* and the data-[state=open|closed]: variants that
-   CommandMenu and DropdownMenu rely on. */
+/* Tailwind v4 animation utilities used by popup and disclosure surfaces. */
 @import "tw-animate-css";
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   BUFFALO PROJECTS
-   Evidence workspace. Inspectable project objects. Restrained action.
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 /* Legacy v3 theme/content/darkMode — semantic color, radius, shadow, and
    keyframe maps still live here and resolve to the CSS variables defined
@@ -111,9 +105,8 @@
     --glow-muted: 0 0% 0% / 0.04;
     --glow-accent: 207.272727 90.163934% 64.117647% / 0.08;
 
-    /* Precision register (2026-09-02): compact controls use tighter geometry;
-       progressively larger surfaces earn progressively larger corners. Pills
-       remain reserved for selection and circular controls. */
+    /* Compact controls use tight corners; larger surfaces earn larger radii.
+     * Pills are reserved for selection and circular controls. */
     --radius: var(--bp-radius);
     --radius-sm: var(--bp-radius);
     --radius-md: var(--bp-radius);
@@ -185,24 +178,19 @@
     --primary-foreground: 0 0% 100%;
     --primary-hover: 207.3684 91.4439% 36.6667%;
 
-    /* Secondary surfaces */
     --secondary: var(--neutral-150);
     --secondary-foreground: var(--neutral-900);
 
-    /* Muted / subdued */
     --muted: var(--neutral-150);
     --muted-foreground: var(--neutral-600);
 
-    /* Accent */
     --accent: var(--neutral-200);
     --accent-foreground: var(--neutral-900);
 
-    /* Text hierarchy */
     --foreground-secondary: var(--neutral-600);
     --foreground-muted: var(--neutral-500) / 0.33;
     --text-tertiary: var(--neutral-500);
 
-    /* Surface variants */
     --surface: var(--neutral-50);
     --surface-elevated: var(--neutral-150);
     --surface-hover: var(--neutral-200);
@@ -238,11 +226,9 @@
     --divider-strong: 0 0% 100% / 0.08;
     --border-light: 0 0% 100% / 0.05;
 
-    /* Navigation */
     --nav-active: var(--neutral-900);
     --nav-active-text: var(--neutral-0);
 
-    /* Low-emphasis glow effects */
     --glow-neutral: 0 0% 100% / 0.06;
     --glow-muted: 0 0% 100% / 0.05;
     --glow-accent: var(--blue-400) / 0.12;
@@ -258,7 +244,6 @@
     --radius-overlay: var(--bp-radius);
     --radius-shell: var(--bp-radius);
 
-    /* Sidebar / dock */
     --sidebar-background: 0 0% 100% / 0.04;
     --sidebar-foreground: var(--neutral-900);
     --sidebar-primary: var(--neutral-900);
@@ -268,7 +253,6 @@
     --sidebar-border: 0 0% 100% / 0.063;
     --sidebar-ring: var(--neutral-700);
 
-    /* Semantic tokens (VA audit additions) */
     --primary-subtle: var(--blue-400) / 0.08;
     --skeleton: 0 0% 100% / 0.03;
   }
@@ -595,13 +579,9 @@
     outline-offset: 2px;
   }
 
-  /* Text fields show focus through their own quiet field chrome (Input
-     primitive border / composer), never the global ring. Browsers match
-     :focus-visible on text inputs even on mouse click, so the global ring
-     painted a detached blue box on EVERY click across the app. Buttons,
-     links, and other interactive controls keep the ring for keyboard
-     wayfinding. (Founder call 2026-06-15: the blue click-outline read as
-     garbage; keyboard a11y on real controls is preserved.) */
+  /* Text fields own their focus border. Browsers match :focus-visible on text
+   * inputs even after a pointer click, so the global ring would duplicate that
+   * treatment. Buttons and links retain the keyboard focus ring. */
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible,
@@ -853,7 +833,6 @@
   animation: fadeIn 0.3s cubic-bezier(0, 0, 0.58, 1) forwards;
 }
 
-/* Landing: evidence intake motion */
 
 .buffalo-public-nav-shell {
   position: relative;
@@ -875,7 +854,6 @@
   opacity: 0.68;
 }
 
-/* ─── Vouch page (/vouch/[token]) ──────────────────────────────────── */
 
 @keyframes vouchSuccess {
   from {

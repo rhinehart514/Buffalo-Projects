@@ -8,7 +8,6 @@ describe("env utilities", () => {
 
   beforeEach(() => {
     vi.resetModules();
-    // Clean relevant env vars
     delete process.env["NODE_ENV"];
     delete process.env["NEXT_PUBLIC_FIREBASE_API_KEY"];
     delete process.env["NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN"];

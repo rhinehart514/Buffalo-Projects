@@ -1,10 +1,5 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// ARTIFACT EXTRACTION SERVICE
-// Gemini-backed extraction of an uploaded document (résumé, project doc,
-// README, screenshot) into one structured work source. Distinct from
-// artifactParserService, which is pure fetch/heuristic on text + URLs.
-// Faithful by instruction: never invents projects, metrics, or links.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Gemini reads uploaded documents and images; parser.ts handles text and URLs.
+// Extraction instructions prohibit invented projects, metrics or links.
 
 import { projectCategorySchema } from "@buffalo/schema";
 import { z } from "zod";
@@ -108,7 +103,6 @@ Use only facts found in the document.`;
   };
 }
 
-// ── Multi-candidate extraction ────────────────────────────────────────
 // A résumé or portfolio usually holds several distinct projects/roles. The
 // single-artifact path above collapses them to the most significant one; this
 // path returns each as its own candidate so the builder can pick which to keep.

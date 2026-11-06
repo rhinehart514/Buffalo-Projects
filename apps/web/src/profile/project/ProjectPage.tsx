@@ -45,7 +45,6 @@ const VISIBILITY_LABEL: Record<string, string> = {
   private: "Private",
 };
 
-// ── One continuous-panel section. Hairline divider, never a nested card. ──
 function PanelSection({
   label,
   count,
@@ -71,7 +70,6 @@ function PanelSection({
   );
 }
 
-// ── Evidence link — Mono, machine-readable. Matches the tend-mode idiom. ──
 function EvidenceLink({
   href,
   label,
@@ -169,20 +167,8 @@ function formatGitHubDate(value: string): string {
 }
 
 /**
- * ProjectPage — the public, read-mode expanded project detail.
- *
- * Per REDESIGN-VISUAL "Expanded project detail" + the calm register: ONE
- * continuous panel, hairline dividers NOT nested cards. It mirrors the
- * authed `ProjectDetailPanel` (tend mode) but read-only:
- *   identity (live dot bound to projectUrlStatus, title, one facts line) →
- *   description → For-AI affordance → chosen framing → evidence links (Mono) →
- *   work signals → per-project work-log (actor + source; agent = Bot glyph) →
- *   GitHub activity → witnessed work (vouches, only if present).
- *
- * No filler: every section gates on real content. A sparse project renders a
- * smaller, honest page. Blue is rationed to truth (the live dot, the agent
- * Bot glyph). General Sans carries all public information, including source
- * URLs and fixed-width values, while keeping technical meaning in the copy.
+ * Public Project detail. Sections require real content, organization credits
+ * require both parties' consent, and source links retain their provenance.
  */
 export function ProjectPage({
   builder,
@@ -207,7 +193,6 @@ export function ProjectPage({
     ? project.proofStatements
     : [];
 
-  // Evidence: live URL + repo (project + bound) + sanitized custom URLs.
   const customUrls = sanitizeEvidenceUrls(project.evidenceBindings?.customUrls);
   const evidence: Array<{ label: string; href: string; live?: boolean }> = [];
   if (project.projectUrl) {

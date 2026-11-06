@@ -44,7 +44,7 @@ export async function verifyApiKey(
     return null;
   }
 
-  const apiKey = authHeader.slice(7); // strip "Bearer "
+  const apiKey = authHeader.slice(7);
   const hash = createHash("sha256").update(apiKey).digest("hex");
 
   try {

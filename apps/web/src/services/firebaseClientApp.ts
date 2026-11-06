@@ -7,7 +7,6 @@ import { logger } from "@/utils/logger";
 
 export const firebaseConfig = getFirebaseConfig();
 
-// Opt-in flag to force emulator usage in dev/test
 export const useEmulator = isFirebaseEmulatorEnabled();
 
 const validateFirebaseConfig = () => {

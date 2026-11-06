@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// ── Hoisted mocks ─────────────────────────────────────────────────
 const mocks = vi.hoisted(() => {
   const mockFirebaseUser = {
     uid: "fb-uid-123",
@@ -53,7 +52,6 @@ vi.mock("../../utils/logger", () => ({
   },
 }));
 
-// Import AFTER mocks are set up
 import { authService } from "../firebaseAuth";
 
 beforeEach(() => {
@@ -107,7 +105,6 @@ describe("FirebaseAuthService", () => {
       "Your account changed",
     );
   });
-  // ─── Register ───────────────────────────────────────────────────
 
   it("registers a new Auth user without creating a duplicate profile document", async () => {
     mocks.createUserWithEmailAndPassword.mockResolvedValue({
@@ -126,19 +123,16 @@ describe("FirebaseAuthService", () => {
       },
     );
 
-    // Creates user with email/password
     expect(mocks.createUserWithEmailAndPassword).toHaveBeenCalledWith(
       mocks.mockAuth,
       "test@example.com",
       "password123",
     );
 
-    // Updates display name
     expect(mocks.updateProfile).toHaveBeenCalledWith(mocks.mockFirebaseUser, {
       displayName: "Jane Doe",
     });
 
-    // Returns user object
     expect(result.uid).toBe("fb-uid-123");
     expect(result.email).toBe("test@example.com");
   });
@@ -168,8 +162,6 @@ describe("FirebaseAuthService", () => {
     expect(mocks.updateProfile).not.toHaveBeenCalled();
   });
 
-  // ─── Sign In ────────────────────────────────────────────────────
-
   it("signs in without mutating a duplicate profile document", async () => {
     mocks.signInWithEmailAndPassword.mockResolvedValue({
       user: mocks.mockFirebaseUser,
@@ -186,8 +178,6 @@ describe("FirebaseAuthService", () => {
     expect(result.uid).toBe("fb-uid-123");
   });
 
-  // ─── Sign Out ───────────────────────────────────────────────────
-
   it("signs out via Firebase Auth", async () => {
     mocks.signOut.mockResolvedValue(undefined);
 
@@ -195,8 +185,6 @@ describe("FirebaseAuthService", () => {
 
     expect(mocks.signOut).toHaveBeenCalledWith(mocks.mockAuth);
   });
-
-  // ─── Reset Password ─────────────────────────────────────────────
 
   it("sends password reset email", async () => {
     mocks.sendPasswordResetEmail.mockResolvedValue(undefined);
@@ -208,8 +196,6 @@ describe("FirebaseAuthService", () => {
       "test@example.com",
     );
   });
-
-  // ─── Error Mapping ──────────────────────────────────────────────
 
   it("maps auth/user-not-found to friendly error", async () => {
     mocks.signInWithEmailAndPassword.mockRejectedValue({
@@ -325,15 +311,11 @@ describe("FirebaseAuthService", () => {
     ).rejects.toThrow("Some unknown error");
   });
 
-  // ─── Auth State Change ──────────────────────────────────────────
-
   it("onAuthStateChange registers and returns unsubscribe function", () => {
     const callback = vi.fn();
     const unsub = authService.onAuthStateChange(callback);
     expect(typeof unsub).toBe("function");
   });
-
-  // ─── getCurrentUser ─────────────────────────────────────────────
 
   it("returns current user synchronously", () => {
     const user = authService.getCurrentUser();
@@ -347,8 +329,6 @@ describe("FirebaseAuthService", () => {
     expect(user).toBeNull();
   });
 
-  // ─── isAuthenticated ────────────────────────────────────────────
-
   it("returns true when user is signed in", () => {
     expect(authService.isAuthenticated()).toBe(true);
   });
@@ -357,8 +337,6 @@ describe("FirebaseAuthService", () => {
     mocks.mockAuth.currentUser = null;
     expect(authService.isAuthenticated()).toBe(false);
   });
-
-  // ─── waitForAuthInit ────────────────────────────────────────────
 
   it("resolves with user on auth init", async () => {
     const unsub = vi.fn();

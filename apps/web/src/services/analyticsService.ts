@@ -122,7 +122,6 @@ class AnalyticsService {
     }
   }
 
-  // Initialize Google Analytics
   private static initializeGA() {
     const windowRef = analyticsWindow;
     if (!windowRef || typeof document === "undefined") {
@@ -191,7 +190,6 @@ class AnalyticsService {
     });
   }
 
-  // Initialize PostHog
   private static async initializePostHog(revision: number) {
     const windowRef = analyticsWindow;
     if (!windowRef) {
@@ -253,7 +251,6 @@ class AnalyticsService {
     );
   }
 
-  // Identify user
   static identify(userId: string, properties?: UserProperties) {
     if (!this.canCollect()) {
       return;
@@ -266,7 +263,6 @@ class AnalyticsService {
     }
 
     try {
-      // Google Analytics
       if (analyticsWindow?.gtag) {
         const config = getAnalyticsConfig();
         analyticsWindow.gtag("config", config.analyticsId, {
@@ -275,7 +271,6 @@ class AnalyticsService {
         });
       }
 
-      // PostHog
       if (analyticsWindow?.posthog) {
         analyticsWindow.posthog.identify(userId, properties);
       }
@@ -284,7 +279,6 @@ class AnalyticsService {
     }
   }
 
-  // Track event
   static track(eventName: string, properties?: AnalyticsProperties) {
     if (!this.canCollect()) {
       return;
@@ -310,13 +304,11 @@ class AnalyticsService {
     this.sendEvent(event);
   }
 
-  // Send event to analytics services
   private static sendEvent(event: AnalyticsEvent) {
     if (!this.canCollect()) {
       return;
     }
     try {
-      // Google Analytics
       if (analyticsWindow?.gtag) {
         analyticsWindow.gtag("event", event.name, {
           event_category: "engagement",
@@ -326,7 +318,6 @@ class AnalyticsService {
         });
       }
 
-      // PostHog
       if (analyticsWindow?.posthog) {
         analyticsWindow.posthog.capture(event.name, event.properties);
       }
@@ -367,7 +358,6 @@ class AnalyticsService {
     });
   }
 
-  // Track tool usage
   static trackToolUsage(
     toolName: string,
     action: string,
@@ -379,7 +369,6 @@ class AnalyticsService {
     });
   }
 
-  // Track AI interactions
   static trackAI(
     action: string,
     section?: string,
@@ -391,7 +380,6 @@ class AnalyticsService {
     });
   }
 
-  // Track conversion events
   static trackConversion(
     type: string,
     value?: number,
@@ -404,7 +392,6 @@ class AnalyticsService {
     }
   }
 
-  // Track errors
   static trackError(error: Error, context?: AnalyticsProperties) {
     this.track("error", {
       message: error.message,
@@ -413,7 +400,6 @@ class AnalyticsService {
     });
   }
 
-  // Flush queued events
   private static flushQueue() {
     while (this.queue.length > 0) {
       const event = this.queue.shift();
@@ -423,7 +409,6 @@ class AnalyticsService {
     }
   }
 
-  // Set user properties
   static setUserProperties(properties: UserProperties) {
     if (!this.canCollect()) {
       return;
@@ -433,7 +418,6 @@ class AnalyticsService {
     }
   }
 
-  // Track timing
   static trackTiming(category: string, variable: string, time: number) {
     const payload: TimingProperties = {
       category,
@@ -444,7 +428,6 @@ class AnalyticsService {
     this.track("timing_complete", payload);
   }
 
-  // Track feature usage
   static trackFeature(featureName: string, used: boolean = true) {
     this.track("feature_usage", {
       feature: featureName,
@@ -452,7 +435,6 @@ class AnalyticsService {
     });
   }
 
-  // Session recording control
   static startSessionRecording() {
     if (!this.canCollect()) {
       return;
@@ -468,7 +450,6 @@ class AnalyticsService {
     }
   }
 
-  // Reset analytics (on logout)
   static reset() {
     this.userId = null;
 
@@ -477,7 +458,6 @@ class AnalyticsService {
     }
   }
 
-  // Consent management
   static getConsentState(): AnalyticsConsentState {
     return this.consentDenied ? "denied" : getStoredAnalyticsConsent();
   }
@@ -496,7 +476,6 @@ class AnalyticsService {
       window.dispatchEvent(new Event(ANALYTICS_CONSENT_CHANGED_EVENT));
     }
 
-    // Initialize or stop analytics based on consent
     if (granted) {
       void this.initialize().then(() => {
         if (typeof window !== "undefined") {
@@ -504,7 +483,6 @@ class AnalyticsService {
         }
       });
     } else {
-      // Disable tracking
       this.initialized = false;
       this.userId = null;
       const id = getAnalyticsConfig().analyticsId;
@@ -529,7 +507,6 @@ class AnalyticsService {
   }
 }
 
-// Auto-initialize on import if in production and consent is granted
 if (isProduction()) {
   const consent = AnalyticsService.getConsentState();
   if (consent === "granted") {

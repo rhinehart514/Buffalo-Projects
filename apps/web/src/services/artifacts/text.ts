@@ -2,14 +2,14 @@ import type { ParsedArtifact } from "./contract";
 
 function stripInlineMarkdown(s: string): string {
   return s
-    .replace(/`([^`]+)`/g, "$1") // `code`
-    .replace(/\*\*([^*]+)\*\*/g, "$1") // **bold**
-    .replace(/\*([^*]+)\*/g, "$1") // *italic*
-    .replace(/_([^_]+)_/g, "$1") // _italic_
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // [text](url) → text
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, "") // ![alt](img) → (drop)
-    .replace(/^\s{0,3}#{1,6}\s+/, "") // leading heading hashes
-    .replace(/^\s*[-*+]\s+/, "") // leading bullet
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/_([^_]+)_/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/^\s{0,3}#{1,6}\s+/, "")
+    .replace(/^\s*[-*+]\s+/, "")
     .replace(/\s{2,}/g, " ")
     .trim();
 }
@@ -38,9 +38,9 @@ function firstParagraph(input: string): string {
     const line = raw.trim();
     if (HEADING_RE.test(raw)) {
       if (started) {
-        break; // next heading ends the opening paragraph
+        break;
       }
-      continue; // skip headings before content
+      continue;
     }
     if (line === "") {
       if (started) {
@@ -49,7 +49,7 @@ function firstParagraph(input: string): string {
       continue;
     }
     if (/^([-=*_])\1{2,}$/.test(line) || /^\s*!\[/.test(line)) {
-      continue; // horizontal rules / badge images
+      continue;
     }
     out.push(stripInlineMarkdown(line));
     started = true;
@@ -105,7 +105,6 @@ export function parseText(input: string): ParsedArtifact {
     };
   }
 
-  // No heading: first sentence is the title, the rest the description.
   const flat = stripInlineMarkdown(trimmed);
   const sentenceEnd = flat.search(/[.!?]\s/);
   if (sentenceEnd === -1) {

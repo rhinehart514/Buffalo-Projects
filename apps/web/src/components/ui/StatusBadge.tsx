@@ -1,7 +1,3 @@
-/**
- * StatusBadge - status indicators for proof, workflow, and system state.
- */
-
 "use client";
 
 import type { ComponentPropsWithoutRef } from "react";

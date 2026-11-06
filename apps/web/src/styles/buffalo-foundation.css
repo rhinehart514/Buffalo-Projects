@@ -46,7 +46,6 @@ body:has(.bp-system[data-material="workspace"]) {
   --surface-elevated: 0 0% 100%;
   --surface-hover: 45 11.7647% 93.3333%;
 
-  /* Color roles */
   --bp-field: #faf9f6;
   --bp-field-secondary: #f0efec;
   --bp-surface: #ffffff;
@@ -84,7 +83,6 @@ body:has(.bp-system[data-material="workspace"]) {
   --bp-warning-surface: rgb(143 85 17 / 10%);
   --bp-destructive-surface: rgb(163 55 55 / 9%);
 
-  /* Material roles */
   --bp-shadow-overlay: 0 20px 56px rgb(16 42 54 / 14%);
   --bp-shadow-floating: 0 16px 42px rgb(16 42 54 / 12%);
   --bp-shadow-control: 0 1px 3px rgb(16 42 54 / 6%);
@@ -97,7 +95,6 @@ body:has(.bp-system[data-material="workspace"]) {
   --bp-radius-frame: var(--bp-radius);
   --bp-radius-overlay: var(--bp-radius);
 
-  /* Map identity roles */
   --bp-map-mark-surface: rgb(255 253 247 / 96%);
   --bp-map-mark-artwork: #ffffff;
   --bp-map-mark-border: rgb(16 42 54 / 24%);
@@ -106,7 +103,6 @@ body:has(.bp-system[data-material="workspace"]) {
   --bp-map-anchor-size: 3rem;
   --bp-map-event: #d9553d;
 
-  /* Spatial roles */
   --bp-space-1: 0.5rem;
   --bp-space-2: 0.5rem;
   --bp-space-3: 1rem;
@@ -124,7 +120,6 @@ body:has(.bp-system[data-material="workspace"]) {
   --bp-rail-width: 13.5rem;
   --bp-inspector-width: 19rem;
 
-  /* Type roles */
   /* Inter is shared across every text role. */
   --bp-type-display: var(--font-inter), sans-serif;
   --bp-type-interface: var(--font-inter), sans-serif;
@@ -139,7 +134,6 @@ body:has(.bp-system[data-material="workspace"]) {
   --bp-leading-display: 0.98;
   --bp-leading-body: 1.55;
 
-  /* Motion and stack roles */
   --bp-motion-fast: var(--bp-motion-micro);
   --bp-motion-state: var(--bp-motion-move);
   --bp-motion-layer: var(--bp-motion-settle);

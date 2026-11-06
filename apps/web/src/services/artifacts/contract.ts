@@ -1,7 +1,5 @@
 import type { ProjectCategory } from "@buffalo/schema";
 
-// ─── Types ───────────────────────────────────────────────────────────
-
 export type ArtifactType =
   | "github"
   | "devpost"
@@ -40,5 +38,3 @@ export interface ParsedArtifact {
    */
   enriched?: boolean;
 }
-
-// ─── Type Detection ──────────────────────────────────────────────────

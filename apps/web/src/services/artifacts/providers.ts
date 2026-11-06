@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-
 import type { ParsedArtifact, GitHubMetadata } from "./contract";
 import { titleFromUrl } from "./urlTitle";
 
@@ -91,10 +90,6 @@ function extractOgFromHtml(html: string, fallbackUrl: string): OgData {
   return { title: title.trim(), description: description.trim(), imageUrl };
 }
 
-// ─── GitHub Parser ───────────────────────────────────────────────────
-
-// ─── Devpost Project Extraction ──────────────────────────────────────
-
 /** True for a Devpost project page (devpost.com/software/<slug>). */
 export function isDevpostProjectUrl(url: URL): boolean {
   const host = url.hostname.toLowerCase().replace(/^www\./, "");
@@ -143,7 +138,6 @@ function extractDevpostLinks(html: string): string[] {
     }
   };
 
-  // The "Try it out" links live in a nav/ul tagged app-links.
   const appLinksBlock =
     /class="[^"]*app-links[^"]*"[\s\S]*?<\/(?:nav|ul)>/i.exec(html)?.[0];
   if (appLinksBlock) {
@@ -270,7 +264,6 @@ export async function fetchGitHubRepo(
     );
 
     if (!res || !res.ok) {
-      // Fall back to OG scrape
       const og = await fetchOgTags(`https://github.com/${owner}/${repo}`);
       const meta: GitHubMetadata = {
         owner,
@@ -330,7 +323,5 @@ export async function fetchGitHubRepo(
     clearTimeout(timer);
   }
 }
-
-// ─── Plain Text Parser ───────────────────────────────────────────────
 
 /** Strip common inline markdown so a heading/sentence reads as clean prose. */

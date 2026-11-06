@@ -17,10 +17,6 @@ import { GENERATED_SCALES } from "./generated/scales";
  * </button>
  */
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// BUFFALO PROJECTS BRAND COLORS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 export const BUFFALO_BRAND = {
   /**
    * Primary Accent - clear Buffalo blue.
@@ -47,10 +43,6 @@ export const BUFFALO_BRAND = {
     hover: GENERATED_RAMPS.brandSurface.hover.toUpperCase(),
   },
 
-  /**
-   * Text Colors
-   * Text hierarchy.
-   */
   text: {
     primary: GENERATED_RAMPS.brandText.primary.toUpperCase(),
     secondary: GENERATED_RAMPS.brandText.secondary.toUpperCase(),
@@ -68,10 +60,6 @@ export const BUFFALO_BRAND = {
     accent: GENERATED_SCALES.brandBorder.accent,
   },
 
-  /**
-   * Semantic Colors
-   * Semantic status colors.
-   */
   status: {
     success: GENERATED_RAMPS.blue[500].toUpperCase(), // clear Buffalo blue — live/active/done
     warning: GENERATED_RAMPS.amber[500].toUpperCase(),

@@ -23,7 +23,6 @@ export interface ProofLedgerCardProps extends Omit<CardProps, "children"> {
   groups: ProofLedgerGroup[];
 }
 
-/** A sectioned, authoritative record of vouches and evidence. */
 export function ProofLedgerCard({
   groups,
   variant = "proof",

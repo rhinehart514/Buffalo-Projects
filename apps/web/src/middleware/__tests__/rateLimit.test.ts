@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// ── Hoisted values ───────────────────────────────────────────────────
 const { mockLimit, mockRatelimit, mockSlidingWindow } = vi.hoisted(() => ({
   mockLimit: vi.fn(),
   mockRatelimit: vi.fn(),

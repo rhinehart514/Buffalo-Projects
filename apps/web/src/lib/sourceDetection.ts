@@ -1,6 +1,5 @@
 import { FileText, Github, Link2, Linkedin, MessageSquare } from "@/icons";
 
-// ── Live source detection ─────────────────────────────────────────────
 // Client-side detection of what the builder typed into the paste box. Used
 // for the honest text marker under the input: reflect the
 // detected source with a marker; never fake generation activity).

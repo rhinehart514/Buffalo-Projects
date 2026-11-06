@@ -6,13 +6,7 @@ import { join } from "node:path";
 import { scanCodebase } from "./index";
 import { describe, expect, it } from "vitest";
 
-/**
- * The scan engine answers one factual question: "is this a distinct, real
- * project?" The bug these tests lock down is over-splitting — a monorepo's
- * `web`/`api` surfaces showing up as separate projects instead of one. The
- * guardrail is the opposite: a container repo of genuinely independent efforts
- * must NOT be merged. No quality judgment is involved here, only grouping.
- */
+/** Product surfaces group together; independent efforts in a container remain separate. */
 
 async function fixture(layout: Record<string, string>) {
   const root = await mkdtemp(join(tmpdir(), "scan-grouping-"));

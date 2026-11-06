@@ -1,25 +1,7 @@
 /**
- * The "Settle" motion language — authored, not borrowed.
- *
- * Identity: motion decelerates and arrives. Zero overshoot, calm precision.
- * Every movement marks a *real* state change and then comes to rest, like
- * telemetry resolving into place. No bounce, no breathing, no looping. The
- * only liveliness is `emphasize`, reserved for genuine success, used rarely.
- *
- * The vocabulary is five intent-named tokens — `enter`, `exit`, `move`,
- * `settle`, `emphasize` — named by *what they mean*, so meaning is enforced
- * and the shape (fade / slide / flip) is an implementation detail.
- * Each ships a `prefers-reduced-motion` path (opacity-only or instant).
- *
- * Older shape-named variants and the decorative hover/bounce set
- * are kept below as thin DEPRECATED back-compat aliases that map onto the
- * calm equivalents; new code should reach for the five intent tokens.
- *
- * Ambient surfaces may remain active only when the visual itself is the
- * product surface and reduced motion is respected. Controls, loading states,
- * and content chrome never loop.
- * Everything else marks a real state change and then settles. Success is the
- * single quarantined `emphasize` spring — never confetti, never a pulse.
+ * Motion marks a real state change, then settles. Each intent has an
+ * opacity-only or instant reduced-motion path; `emphasize` alone permits
+ * overshoot for a real success. Only ambient product visuals may loop.
  */
 
 import type { Transition, Variants } from "motion/react";
@@ -27,21 +9,14 @@ import type { Transition, Variants } from "motion/react";
 import { EASE, DURATION } from "@/tokens/motion";
 import { COLOR_PRIMITIVES } from "@/tokens/primitives/colors";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// EASING CURVES
 // Settle: enter decelerates hard, exit accelerates away, move is symmetric.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export { EASE };
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SPRING PHYSICS
 // `default`/`gentle`/`snappy` settle cleanly (no overshoot). Exactly one
 // bouncy spring exists — `bouncy` — quarantined for `emphasize` only.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const SPRING = {
-  // Default — settles cleanly, no bounce.
   default: {
     type: "spring" as const,
     stiffness: 300,
@@ -49,7 +24,6 @@ export const SPRING = {
     mass: 1,
   },
 
-  // Gentle — slower, more graceful (longer content).
   gentle: {
     type: "spring" as const,
     stiffness: 200,
@@ -57,8 +31,7 @@ export const SPRING = {
     mass: 1,
   },
 
-  // Snappy — the one designed gesture exception: swipe-to-dismiss (STACK §0).
-  // Settles, no overshoot.
+  // Reserved for swipe-to-dismiss; settles without overshoot.
   snappy: {
     type: "spring" as const,
     stiffness: 400,
@@ -76,10 +49,6 @@ export const SPRING = {
   },
 } as const;
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// DURATIONS (seconds) — one place for the Settle timing scale.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 export { DURATION };
 
 // Small travel distances (px) — motion is felt, not flung.
@@ -88,16 +57,12 @@ const TRAVEL = {
   settle: 8,
 } as const;
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// THE FIVE INTENT TOKENS — the authored "Settle" API.
-//
 // Each token exposes:
 //   .transition       — the framer Transition for the full-motion path
 //   .variants         — initial / animate / exit Variants
 //   .reduced          — the prefers-reduced-motion Variants (opacity / instant)
 //   .resolve(reduced) — pick .variants or .reduced for a given RM boolean
 // Spread `.variants` onto a motion element, or call `.resolve(prefersReduced)`.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 type IntentToken = {
   transition: Transition;
@@ -222,15 +187,10 @@ export const emphasize: IntentToken = withResolve(
   },
 );
 
-/** All five intent tokens, keyed by intent. */
 export const MOTION = { enter, exit, move, settle, emphasize } as const;
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// THE THREE GESTURES — the only sanctioned product motions.
-//
 // These do NOT introduce new timing. They COMPOSE the five intent tokens
 // above into the three named feelings the product is allowed to express:
-//
 //   CATCH      work enters the record, lands, and settles with weight; the
 //              trust marker confirms blue then settles neutral. (Signature.)
 //   CONTINUITY a record/project element persists + morphs across surfaces —
@@ -238,11 +198,9 @@ export const MOTION = { enter, exit, move, settle, emphasize } as const;
 //              naming convention. (No framer variant; the browser drives it.)
 //   REVEAL     scattered pieces resolve into one record / a through-line; a
 //              real stat settles straight to its TRUE value (never counts up);
-//              one blue underline draws once. (See <ThroughLine/>.)
 // Every gesture is transform + opacity (+ a one-shot color tween on the trust
 // marker only), spring/ease-out, interruptible, with a reduced-motion answer.
 // The feeling to protect: relief + pride — caught, at rest, seen. Not confetti.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 // The trust-marker color arc, in token primitives (framer tweens hex, not CSS
 // vars). Blue = the live/active signal (`--success` is brand blue); neutral =
@@ -327,16 +285,8 @@ const revealToken: IntentToken = withResolve(
 );
 
 /**
- * GESTURES — the three sanctioned motions, composed from the intent tokens.
- * Reach for these (not raw springs) when building a surface, so the three
- * feelings stay single-sourced and identical everywhere.
- *
- *   GESTURES.catch        IntentToken for a record entry landing + settling.
- *   GESTURES.catchTrustMarker  the blue→neutral marker arc that pairs with it.
- *   GESTURES.reveal       IntentToken for a stat/line resolving to rest.
- *   GESTURES.throughLineUnderline  the one blue underline that draws once.
- * Continuity is not here — it is a view-transition convention, not a framer
- * variant. See `lib/continuity.ts`.
+ * Compose record arrivals and evidence reveals from the intent tokens.
+ * Continuity uses browser view-transition names from `lib/continuity.ts`.
  */
 export const GESTURES = {
   catch: catchToken,
@@ -348,48 +298,31 @@ export const GESTURES = {
     prefersReduced ? throughLineUnderlineReduced : throughLineUnderline,
 } as const;
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// TRANSITIONS — named transition objects (kept; mapped onto Settle timing).
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-// Primary page/section transition — easeOut, decelerate to rest.
 export const butterTransition: Transition = {
   duration: DURATION.enter,
   ease: EASE.out,
 };
 
-// Card/element entrance.
 export const cardTransition: Transition = enterTransition;
 
-// Modal entrance.
 export const modalTransition: Transition = enterTransition;
 
-// Modal exit — faster, easeIn.
 export const modalExitTransition: Transition = exitTransition;
 
-// Micro interactions — quiet and quick.
 export const microTransition: Transition = {
   duration: DURATION.micro,
   ease: EASE.out,
 };
 
-// Hover states.
 export const hoverTransition: Transition = {
   duration: 0.2,
   ease: EASE.out,
 };
 
-// Spring-based (settles cleanly).
 const springTransition: Transition = SPRING.default;
 
 // Snappy spring — the swipe-to-dismiss gesture exception only.
 const snapTransition: Transition = SPRING.snappy;
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// STAGGER CONTAINERS — orchestration variants kept for list reveals.
-// The shape-named single-item variants (fadeIn/slideUp/slideDown/scaleIn/
-// one-off entrance helpers were retired into the five intent tokens.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const staggerContainer: Variants = {
   initial: {},
@@ -435,14 +368,6 @@ const staggerItemInView: Variants = {
   },
 };
 
-// The decorative hover set (lift/scale/glow/magnetic) and `numberFlip` were
-// removed by the Settle cleanup ledger — use `settle` for landing values and
-// quiet opacity-dip press feedback for interaction.
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// LOADING — `shimmer` is a single sweep. `spin` and `pulse` were removed.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 // Single sweep — does NOT repeat. Mark a load resolving once, then rest.
 const shimmer: Variants = {
   initial: { backgroundPosition: "200% 0" },
@@ -454,15 +379,6 @@ const shimmer: Variants = {
     },
   },
 };
-
-// `pulse` and `bounceIn` were removed by the Settle cleanup ledger (no looping
-// affordances; success belongs to `emphasize`). The shape-named presets
-// (pageEntrance/cardEntrance/modalEntrance/dropdownEntrance/buttonInteraction/
-// pop) were retired into the five intent tokens.
-
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// UTILITY FUNCTIONS
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const getStaggerDelay = (index: number, baseDelay = 0.06) => ({
   transition: {
@@ -488,16 +404,11 @@ const createEase = (duration: number, ease: readonly number[]): Transition => ({
   ease: ease as unknown as Transition["ease"],
 });
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CONSOLIDATED EXPORT
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 export const ANIMATIONS = {
   spring: SPRING,
   ease: EASE,
   duration: DURATION,
 
-  // The authored Settle vocabulary — reach for these first.
   motion: MOTION,
   enter,
   exit,
@@ -505,7 +416,6 @@ export const ANIMATIONS = {
   settle,
   emphasize,
 
-  // The four sanctioned product gestures (composed from the intent tokens).
   gestures: GESTURES,
 
   variants: {

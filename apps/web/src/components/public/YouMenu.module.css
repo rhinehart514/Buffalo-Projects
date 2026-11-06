@@ -1,4 +1,3 @@
-/* Who you are, your Tuesday, where you go — three layers, one accent. */
 .panel {
   display: grid;
   width: min(23rem, calc(100vw - 2rem));

@@ -1,10 +1,7 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// GEMINI CLIENT
 // Thin REST wrapper over the Gemini generateContent API. No SDK dependency —
 // just fetch, so it works in any server runtime. Supports structured JSON
 // output and inline file input (PDF / images) for document extraction.
 // Server-only: reads GEMINI_API_KEY from the environment.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import { z } from "zod";
 
@@ -181,7 +178,6 @@ function parseJsonLoose(raw: string): JsonValue {
   try {
     return z.json().parse(JSON.parse(raw));
   } catch {
-    // fall through
   }
   const fenced = raw
     .replace(/^```(?:json)?\s*/i, "")
@@ -190,7 +186,6 @@ function parseJsonLoose(raw: string): JsonValue {
   try {
     return z.json().parse(JSON.parse(fenced));
   } catch {
-    // fall through
   }
   const match = /\{[\s\S]*\}/.exec(raw);
   if (match) {

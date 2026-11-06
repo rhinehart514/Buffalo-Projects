@@ -1,9 +1,5 @@
 "use client";
 
-// The projects grid on a builder's page, drawn to the compact dark frame in
-// output/profiles/profiles-rethink.pen (gV067): 12px type, 40px rows,
-// borderless ghost controls, and back-burner work apart with a dashed edge.
-
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import {
@@ -48,8 +44,6 @@ type Choice = {
 type Panel = "jobs" | "events";
 type View = "all" | "backBurner";
 
-// The frame's dark tokens: canvas #121514, surface #191D1C, raise #222726,
-// ink #ECEDE9, ink-2 #A2AAA6, line #2B312F, edge #6A736F, accent #5AB0F7.
 const ink = "text-[#ECEDE9]";
 const ink2 = "text-[#A2AAA6]";
 

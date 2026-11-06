@@ -7,13 +7,7 @@ import { Linkedin } from "@/icons";
 import { authReturnPath } from "@/lib/authReturnPath";
 import { cn } from "@/lib/utils";
 
-/**
- * LinkedIn sign-in button — primary auth CTA.
- *
- * Beats email/password through accent + size without turning into a loud fill.
- *
- * Redirects to /api/auth/linkedin which starts the OAuth flow.
- */
+/** Starts LinkedIn OAuth through /api/auth/linkedin. */
 export function LinkedInButton({
   label = "Continue with LinkedIn",
   className,

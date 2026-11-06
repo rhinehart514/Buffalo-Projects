@@ -1,8 +1,5 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CANDIDATE PAIRS
 // Deterministic blocking and token overlap that proposes records which might
 // be duplicates across sources. It only proposes; a judge decides.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const BASE_STOPWORDS = [
   "a",

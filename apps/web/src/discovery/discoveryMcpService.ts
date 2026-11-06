@@ -389,8 +389,6 @@ export async function callDiscoveryMcpTool(
     return {
       ...publicProjectPayload(project),
       evidence: projectEvidence(project, projectVouches.length),
-      // Milestone-grade entries are work entries carrying a narrative (storage
-      // convergence). Surface those as the project's top updates for agents.
       // Agent-drafted entries await the Builder's approval; never surface them.
       topMilestones: workEntries
         .filter((entry) => entry.narrative && entry.agentDrafted !== true)

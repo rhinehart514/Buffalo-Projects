@@ -18,12 +18,8 @@ interface MotionProviderProps {
 }
 
 export function MotionProvider({ children }: MotionProviderProps) {
-  // `"user"` lets framer read `(prefers-reduced-motion)` directly — SSR-safe and
-  // with no first-frame race (the old state+effect path rendered one frame of
-  // full motion before the effect corrected it). It also auto-suppresses any
-  // ungoverned transform gestures (e.g. `whileTap` scale) for reduced-motion
-  // users. Note: transform/layout only — token opacity reduced paths still
-  // come from each intent token's `.reduced` variant.
+  // Motion reads the user preference without a first-frame effect race and suppresses
+  // transform/layout gestures. Opacity paths still come from each token's `.reduced` variant.
   return (
     <LazyMotion features={loadFeatures} strict>
       <MotionConfig

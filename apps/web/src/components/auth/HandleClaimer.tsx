@@ -26,14 +26,7 @@ interface HandleClaimerProps {
   autoFocus?: boolean;
 }
 
-/**
- * The signature handle claimer for the join flow: the handle rendered inline
- * with an "@" affordance, explicit availability, and one-click
- * suggestions. Same availability backend as HandleInput (via
- * {@link useHandleAvailability}) — just the larger, commit-first presentation.
- * Themed with the repo's tokens. No public URL is shown here: the handle is the
- * account/workspace identifier, and public links are not live yet.
- */
+/** Inline handle claimer for the join flow; shares availability checks with HandleInput. */
 export function HandleClaimer({
   value,
   onChange,
@@ -58,7 +51,6 @@ export function HandleClaimer({
     onStatusChange?.(status);
   }, [status, onStatusChange]);
 
-  // Auto-size the input to its content so the handle reads as one line.
   useEffect(() => {
     if (measureRef.current) {
       setWidth(Math.max(70, measureRef.current.offsetWidth + 4));

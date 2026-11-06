@@ -1,5 +1,3 @@
-// ── Display-name formatting ─────────────────────────────────────────
-
 /**
  * Formats a builder's stored name for display. The work record is the link
  * people send, so the heading must never read as a fake person.
@@ -30,8 +28,6 @@ export function formatDisplayName(name: string): string {
   // A real multi-word lowercase name — Title-case it.
   return trimmed.replace(/\b\p{L}/gu, (ch) => ch.toUpperCase());
 }
-
-// ── Content helpers ─────────────────────────────────────────────────
 
 export function getContactLink(builder: {
   socialLinks?: {

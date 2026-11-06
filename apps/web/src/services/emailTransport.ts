@@ -3,16 +3,8 @@ import nodemailer from "nodemailer";
 import { logger } from "@/utils/logger";
 
 /**
- * SMTP fallback transport. Senders use `configuredMailer()` in ./mailer,
- * which picks Resend when RESEND_API_KEY is set and this transport otherwise.
- * Credentials come from environment variables — never hardcode.
- *
- * Required env vars:
- *   SMTP_HOST (default: smtp.gmail.com)
- *   SMTP_PORT (default: 587)
- *   SMTP_USER
- *   SMTP_PASS
- *   SMTP_FROM (default: "Buffalo Projects" <{SMTP_USER}>)
+ * SMTP fallback for configuredMailer(). Configuration is supplied by the caller;
+ * SMTP_USER and SMTP_PASS authenticate, while host and port have defaults.
  */
 
 type Env = Readonly<Record<string, string | undefined>>;

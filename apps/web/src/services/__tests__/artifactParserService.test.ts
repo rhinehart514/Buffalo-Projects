@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-// ── Hoisted mocks ────────────────────────────────────────────────────
 const { mockFetch, mockLookup } = vi.hoisted(() => ({
   mockFetch: vi.fn(),
   mockLookup: vi.fn(),
@@ -15,15 +14,12 @@ vi.mock("@/lib/http/pinnedHttpFetch", () => ({
   fetchPinnedHttp: mockFetch,
 }));
 
-// Save original fetch
 const originalFetch = global.fetch;
 
-// ── Import under test ────────────────────────────────────────────────
 import { fetchPublic } from "@/lib/http/publicFetch";
 
 import { parseArtifact } from "../artifacts/parser";
 
-// ── Tests ────────────────────────────────────────────────────────────
 describe("artifactParserService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -625,7 +621,6 @@ describe("artifactParserService", () => {
 
       const result = await parseArtifact("https://example.com/page");
 
-      // No longer the silent URL-as-title; a human-ish fallback + enriched flag.
       expect(result.title).toBe("page (example.com)");
       expect(result.enriched).toBe(false);
     });
@@ -748,7 +743,6 @@ describe("artifactParserService", () => {
       const result = await parseArtifact("https://github.com/someuser");
 
       expect(result.type).toBe("github");
-      // Should fall back to OG scrape since no repo
       expect(result.metadata).toBeUndefined();
     });
   });

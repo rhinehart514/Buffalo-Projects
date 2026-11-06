@@ -18,15 +18,10 @@ function getKey(): Buffer {
       "Missing OAUTH_ENCRYPTION_KEY or SESSION_SECRET for token encryption",
     );
   }
-  // Derive a 32-byte key via SHA-256 hash (handles keys of any length)
   return createHash("sha256").update(raw).digest();
 }
 
-/**
- * Derive a per-user encryption key using HMAC(server_key, uid).
- * Each user gets a unique key — browsing Firestore directly shows ciphertext,
- * and even with the server secret you can't bulk-decrypt without each user's UID.
- */
+/** Bind field ciphertext to the UID so another account's derived key cannot decrypt it. */
 function getUserKey(uid: string): Buffer {
   const serverKey = getKey();
   return createHmac("sha256", serverKey).update(uid).digest();
@@ -47,7 +42,6 @@ export function encryptToken(plaintext: string): string {
   ]);
   const authTag = cipher.getAuthTag();
 
-  // Concatenate: IV + ciphertext + authTag
   return Buffer.concat([iv, encrypted, authTag]).toString("base64");
 }
 
@@ -69,8 +63,6 @@ export function decryptToken(ciphertext: string): string {
     "utf8",
   );
 }
-
-// ── Per-user project field encryption ─────────────────────────────
 
 /**
  * Encrypt a project field for a specific user.

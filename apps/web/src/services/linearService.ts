@@ -1,24 +1,15 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// LINEAR SERVICE
-//
 // Linear is the cleanest webhook source: high-signal, narrow slice. A
 // builder connects Linear once (OAuth), and on connect we AUTO-REGISTER a
 // webhook (Linear's GraphQL `webhookCreate`) pointed at our endpoint. When
 // an issue is completed or updated, Linear pushes a signed payload; we
 // verify the signature, normalize, and create `source: "linear"` entries
 // idempotently. Linear is clean → write-trust auto-keeps it (no draft).
-//
 // HONESTY: we only create an entry from a REAL Linear event we received and
 // verified. Idempotency rides on the Linear entity id (issue id / the
 // webhook delivery's data id) so retries and re-deliveries are safe noops.
-//
-// CREDENTIAL STORAGE (no shared-schema edit): Linear creds live as untyped
-// fields on the builder Firestore doc — `linearAccessToken` (encrypted),
-// `linearConnectedAt`, `linearWebhookId`, `linearWebhookSecret` (encrypted),
-// `linearWorkspaceId`. We read/write the raw doc directly here rather than
-// through the ordinary Builder profile patch, so integration credentials
-// cannot cross that allowlisted write boundary.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// Linear credentials are encrypted fields on the Builder document. Read and
+// write them here, outside the allowlisted profile patch boundary, so they
+// cannot become ordinary browser profile data.
 
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 
@@ -34,8 +25,6 @@ const LINEAR_OAUTH_TOKEN_URL = "https://api.linear.app/oauth/token";
 const LINEAR_GRAPHQL_URL = "https://api.linear.app/graphql";
 const LINEAR_TIMEOUT_MS = 10_000;
 const MAX_LINEAR_RESPONSE_BYTES = 1_000_000;
-
-// ── Stored credential shape (untyped on the builder doc) ─────────────
 
 export interface LinearCredentials {
   linearAccessToken?: string; // encrypted
@@ -176,8 +165,6 @@ export function openLinearWebhookSecret(
   }
 }
 
-// ── OAuth ────────────────────────────────────────────────────────────
-
 export async function exchangeLinearCode(
   code: string,
   redirectUri: string,
@@ -209,8 +196,6 @@ export async function exchangeLinearCode(
   );
   return result.ok ? (result.value.access_token ?? null) : null;
 }
-
-// ── GraphQL: workspace lookup + auto-register webhook ────────────────
 
 async function linearGraphQL<T>(
   accessToken: string,
@@ -323,8 +308,6 @@ export async function deleteLinearWebhook(
   return Boolean(data?.webhookDelete?.success);
 }
 
-// ── Webhook signature verification ───────────────────────────────────
-
 /**
  * Verify a Linear webhook signature. Linear signs the raw request body with
  * HMAC-SHA256 keyed by the webhook secret and sends it as the
@@ -347,8 +330,6 @@ export function verifyLinearSignature(
     return false;
   }
 }
-
-// ── Linear webhook payload normalization ─────────────────────────────
 
 /** The slice of a Linear webhook payload we read. */
 export interface LinearWebhookPayload {

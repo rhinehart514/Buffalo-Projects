@@ -428,11 +428,7 @@ export function defaultRobotsGuard(fetcher?: CollectorFetcher): RobotsGuard {
   return guard;
 }
 
-/**
- * Replaces the default guard for every request (null restores it). The
- * unit-test setup installs `allowAllRobots` so tests never reach a real
- * robots.txt. Returns the override it replaced.
- */
+/** Replace the process-wide guard (null restores it); return the previous override. */
 export function setDefaultRobotsGuard(
   guard: RobotsGuard | null,
 ): RobotsGuard | null {

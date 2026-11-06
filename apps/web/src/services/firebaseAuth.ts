@@ -67,9 +67,7 @@ class FirebaseAuthService {
   }
 
   private createUserFromFirebase(firebaseUser: FirebaseUser): User {
-    // Firebase Auth owns authentication identity. Product identity lives on
-    // Builder and is loaded through /api/builder; do not merge the retired
-    // users/{uid} profile copy back over provider-owned fields.
+    // Firebase Auth owns authentication identity; Builder product data comes from /api/builder.
     return {
       uid: firebaseUser.uid,
       email: firebaseUser.email,
@@ -142,7 +140,6 @@ class FirebaseAuthService {
         emailVerified: firebaseUser.emailVerified,
       };
 
-      // Set httpOnly cookie via API (must await for cookie to be set before navigation)
       await setSessionCookie(true);
       return basicUser;
     } catch (error) {
@@ -154,7 +151,6 @@ class FirebaseAuthService {
   async signOut(): Promise<void> {
     try {
       const authInstance = requireFirebaseAuth();
-      // Clear session cookie (server-side for reliability)
       await setSessionCookie(false);
       await signOut(authInstance);
     } catch (error) {
@@ -179,8 +175,7 @@ class FirebaseAuthService {
       return null;
     }
 
-    // This is synchronous and might not have Firestore data
-    // For complete user data, use onAuthStateChange
+    // This is provider identity only; product fields come from /api/builder.
     return {
       uid: authInstance.currentUser.uid,
       email: authInstance.currentUser.email,

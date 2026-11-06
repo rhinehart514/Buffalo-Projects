@@ -61,18 +61,13 @@ interface PageShellProps extends ComponentPropsWithoutRef<"div"> {
   ambient?: "proof" | "none";
   contentClassName?: string;
   /**
-   * Desktop navigation rail (e.g. `Rail`). When provided, PageShell owns the
-   * responsive switch: the rail shows on `md+` and the content column flows
-   * beside it. When omitted, PageShell keeps its legacy `md:pl-6` gutter so a
-   * nav rendered by the route layout (today's `SidebarDock`) still gets room.
-   */
+ * With `nav`, PageShell owns the responsive rail and content spacing. Without
+ * it, retain the centered gutter for navigation supplied by a route layout.
+ */
   nav?: ReactNode;
   /** Page header — typically `<PageHeader …/>`. Renders above `children`. */
   header?: ReactNode;
-  /**
-   * Mobile primary-action dock (`MobileActionDock`). Fixed to the thumb zone,
-   * `md:hidden` by its own styles. Rendered outside the content column.
-   */
+  /** Mobile action content renders outside the content column; callers own positioning. */
   mobileDock?: ReactNode;
 }
 
@@ -90,9 +85,7 @@ export function PageShell({
     <div
       data-slot="page-shell-content"
       className={cn(
-        // The content column. With no `nav`, keep the legacy centered gutter
-        // (the route layout owns the rail). With a `nav`, the flex parent owns
-        // spacing, so drop the auto-margins and the left gutter.
+        // Route-owned navigation needs the centered gutter; an inline nav uses flex spacing.
         "relative z-10 w-full px-6 py-6 sm:px-6 sm:py-6",
         nav ? "min-w-0 flex-1" : "mx-auto max-w-[1180px] md:pl-6",
         contentClassName,

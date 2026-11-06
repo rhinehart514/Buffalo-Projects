@@ -1,7 +1,3 @@
-/**
- * Badge - compact metadata, proof, status, and filter labels.
- */
-
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentPropsWithoutRef } from "react";
 

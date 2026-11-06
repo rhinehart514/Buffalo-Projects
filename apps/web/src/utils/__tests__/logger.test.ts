@@ -136,7 +136,6 @@ describe("logger", () => {
 
     it("logger.metric caps at 100 entries", async () => {
       const { logger } = await getProdLogger();
-      // Pre-fill with 100 entries
       const existing = Array.from({ length: 100 }, (_, i) => ({
         name: `metric-${i}`,
         value: i,
@@ -148,7 +147,6 @@ describe("logger", () => {
 
       const stored = JSON.parse(localStorage.getItem("buffalo-metrics")!);
       expect(stored).toHaveLength(100);
-      // Oldest was shifted out, newest is present
       expect(stored[stored.length - 1].name).toBe("overflow");
     });
   });

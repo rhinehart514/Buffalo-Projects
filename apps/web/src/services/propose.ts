@@ -1,11 +1,8 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PROPOSE AND PICK
 // Code proposes candidate spans from a text; Jev picks among them. Jev cannot
 // write or quote, so every value that reaches a record is parsed by code from
 // an exact span of the source. Generators find the spans, `scoreCandidates`
 // asks Jev one yes/no question per span (plus an optional preference and an
 // optional typed choice), and a typed selection rule decides what publishes.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import type { JsonValue, Questions } from "@typesafe-ai/sdk";
 import * as chrono from "chrono-node";
@@ -124,8 +121,6 @@ export function numberCandidates<M extends object>(
   }));
 }
 
-// ━━━ Money ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 const AMOUNT = String.raw`(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?\s?(k|K|million|billion|M|B)?\b`;
 // The upper bound may drop its "$" ("$136,000-170,000"), and a unit may sit
 // between the bounds ("$55/hour - $65/hour").
@@ -184,8 +179,6 @@ export function moneyCandidates(
   }
   return numberCandidates(source, spans, limit);
 }
-
-// ━━━ Years ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const NUMBER_WORDS = [
   "zero",
@@ -258,8 +251,6 @@ export function yearsCandidates(
   return numberCandidates(source, spans, limit);
 }
 
-// ━━━ Vocabulary terms ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
 export interface VocabularyTerm {
   /** The tag published when this term is picked. */
   tag: string;
@@ -303,8 +294,6 @@ export function termCandidates(
   }
   return numberCandidates(source, disjoint, limit);
 }
-
-// ━━━ Dates ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export interface DateCandidate extends Candidate {
   /** The calendar date the phrase names, as YYYY-MM-DD. */
@@ -350,8 +339,6 @@ export function dateCandidates(
   }
   return numberCandidates(source, spans, limit);
 }
-
-// ━━━ Asking Jev ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /** A typed question asked about every candidate, e.g. its pay period. */
 export interface CandidateChoice<L extends readonly [string, ...string[]]> {
@@ -478,8 +465,6 @@ export async function scoreCandidates<
     };
   });
 }
-
-// ━━━ Picking ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
  * Decides from Jev's probabilities. The winner must reach `floor` and lead

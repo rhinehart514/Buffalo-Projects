@@ -51,7 +51,6 @@ describe("getLimiter", () => {
     getLimiter("api.agent");
     getLimiter("api.agent");
     getLimiter("api.agent");
-    // No assertion needed — just exercising the cache hit branch.
     expect(getLimiter("api.agent")).toBeNull();
   });
 });
@@ -90,7 +89,6 @@ describe("checkRateLimit (fail-open when Upstash absent)", () => {
 
   it("returns the right window per class", async () => {
     const oauth = await checkRateLimit("api.oauth-callback", "uid-1");
-    // resetEpochMs should be ~1 hour ahead for oauth-callback
     const deltaMs = oauth.resetEpochMs - Date.now();
     expect(deltaMs).toBeGreaterThan(3500_000);
     expect(deltaMs).toBeLessThan(3700_000);
