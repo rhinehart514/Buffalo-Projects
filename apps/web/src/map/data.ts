@@ -29,31 +29,6 @@ export function renderBuffaloNowMap(
   });
 }
 
-/** Build the compact, public-safe payload consumed by the accountless map. */
-export function getPublicMapItems(
-  today = todayIso(),
-  generatedAt = new Date().toISOString(),
-): PublicMapItem[] {
-  return [...createPublicMapContext(today, generatedAt).items];
-}
-
-/** Compile the compact public field sent across the initial RSC boundary. */
-export function getPublicMapFieldProjection(
-  today = todayIso(),
-  generatedAt = new Date().toISOString(),
-  spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
-  additionalEvents: readonly BuffaloNowEvent[] = [],
-): PublicMapFieldProjection {
-  return projectMapField(
-    createPublicMapContext(
-      today,
-      generatedAt,
-      spacesByPlaceId,
-      additionalEvents,
-    ),
-  );
-}
-
 function projectMapField(context: PublicMapContext): PublicMapFieldProjection {
   const { buffaloNow, items: mapItems } = context;
   const { generatedAt } = buffaloNow;
@@ -93,44 +68,6 @@ function projectMapField(context: PublicMapContext): PublicMapFieldProjection {
       jobsEvidence: buffaloNow.data.jobsEvidence,
     },
   });
-}
-
-/** Resolve one already-public Map identity into its full Inspector read model. */
-export function getPublicMapObjectInspectorProjection(
-  itemId: string,
-  today = todayIso(),
-  generatedAt = new Date().toISOString(),
-  spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
-  additionalEvents: readonly BuffaloNowEvent[] = [],
-): PublicMapObjectInspectorProjection | null {
-  return (
-    getPublicMapObjectInspectorProjections(
-      [itemId],
-      today,
-      generatedAt,
-      spacesByPlaceId,
-      additionalEvents,
-    ).get(itemId) ?? null
-  );
-}
-
-/** Resolve several Map identities against one compiled Buffalo Now read. */
-export function getPublicMapObjectInspectorProjections(
-  itemIds: readonly string[],
-  today = todayIso(),
-  generatedAt = new Date().toISOString(),
-  spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
-  additionalEvents: readonly BuffaloNowEvent[] = [],
-): ReadonlyMap<string, PublicMapObjectInspectorProjection | null> {
-  return projectMapInspectors(
-    createPublicMapContext(
-      today,
-      generatedAt,
-      spacesByPlaceId,
-      additionalEvents,
-    ),
-    itemIds,
-  );
 }
 
 function projectMapInspectors(
@@ -190,34 +127,41 @@ export function createPublicMapContext(
   spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
   additionalEvents: readonly BuffaloNowEvent[] = [],
 ): PublicMapContext {
-  const buffaloNow = getBuffaloNowProjection(
-    today,
-    generatedAt,
-    additionalEvents,
-  );
-  const sourceEvents = additionalEvents.length
-    ? buffaloNow.data.events.slice(0, -additionalEvents.length)
-    : buffaloNow.data.events;
-  const sourceIds = new Set([
-    ...buffaloNow.data.jobs.map((job) => job.sourceId),
-    ...sourceEvents.map((event) => event.sourceId),
-  ]);
-  const sourceProjection: BuffaloNowProjection = {
-    ...buffaloNow,
-    evidence: buffaloNow.evidence.filter((entry) =>
-      sourceIds.has(entry.sourceId),
-    ),
+  const sourceProjection = getBuffaloNowProjection(today, generatedAt);
+  const events = [
+    ...sourceProjection.data.events,
+    ...additionalEvents.map((event) => ({ ...event })),
+  ];
+  const evidence = [
+    ...sourceProjection.evidence,
+    ...additionalEvents.map((event) => ({
+      sourceId: event.sourceId,
+      observedAt: event.checkedAt.includes("T")
+        ? event.checkedAt
+        : new Date(`${event.checkedAt}T00:00:00.000Z`).toISOString(),
+    })),
+  ];
+  const buffaloNow: BuffaloNowProjection = defineQueryProjection({
+    ...sourceProjection,
+    evidence: [
+      ...new Map(
+        evidence.map((entry) => [
+          `${entry.sourceId}:${entry.observedAt}`,
+          entry,
+        ]),
+      ).values(),
+    ],
     data: {
-      ...buffaloNow.data,
-      events: sourceEvents,
+      ...sourceProjection.data,
+      events,
       counts: {
-        ...buffaloNow.data.counts,
+        ...sourceProjection.data.counts,
         upcomingEvents: new Set(
-          sourceEvents.map((event) => event.seriesKey || event.id),
+          events.map((event) => event.seriesKey || event.id),
         ).size,
       },
     },
-  };
+  });
   const sourceIdsByItem = new Map<string, readonly string[]>();
   const items = renderBuffaloNowMap(
     buffaloNow,

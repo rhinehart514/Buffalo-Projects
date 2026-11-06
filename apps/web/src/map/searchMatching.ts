@@ -1,7 +1,7 @@
 import { renderBuffaloNowMap } from "./data";
 import { rankPublicMapItems } from "./publicSearch";
-import { RERANK } from "./publicSearchJev";
 import type { PublicSearchIntent } from "./searchContract";
+import { SEARCH_RETRIEVAL } from "./searchPolicy";
 import { checkHits, searchCatalog } from "./searchResults";
 import type { PublicMapItem, PublicMapLayer } from "./types";
 
@@ -24,7 +24,7 @@ export function matchPublicSearch(
         catalog,
         rankPublicMapItems(items, intent, layers, "broad").slice(
           0,
-          RERANK.pool * RERANK.perOrganization,
+          SEARCH_RETRIEVAL.pool * SEARCH_RETRIEVAL.perOrganization,
         ),
         intent,
       )
