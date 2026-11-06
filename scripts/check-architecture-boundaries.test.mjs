@@ -464,6 +464,10 @@ for (const { serializer, imports = "" } of [
       'import { buildJson as reply } from "../../../src/lib/http/response";',
   },
   {
+    serializer: "$reply",
+    imports: 'import { jsonResponse as $reply } from "@/lib/http/response";',
+  },
+  {
     serializer: "http.jsonResponse",
     imports: 'import * as http from "@/lib/http/response";',
   },

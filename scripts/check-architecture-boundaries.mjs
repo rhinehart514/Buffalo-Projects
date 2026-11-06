@@ -423,7 +423,7 @@ function jsonSerializationArguments(source, root, file) {
     )
     .join("|");
   const callPattern = new RegExp(
-    `\\b(?:(?:NextResponse|Response)\\s*\\.\\s*json|JSON\\s*\\.\\s*stringify|${helpers})\\s*\\(`,
+    `(?<![\\w$])(?:(?:NextResponse|Response)\\s*\\.\\s*json|JSON\\s*\\.\\s*stringify|${helpers})\\s*\\(`,
     "gu",
   );
 
