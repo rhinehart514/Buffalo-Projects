@@ -69,8 +69,6 @@ const execFileAsync = promisify(execFile);
 const HOOK_TIMEOUT_MS = 1_500;
 const STDIN_WAIT_MS = 300;
 
-// ── Shared plumbing ────────────────────────────────────────────────────
-
 interface ApiSession {
   baseUrl: string;
   token: string;
@@ -229,8 +227,6 @@ function optionValue(
   return optionValues(argv, name)[0];
 }
 
-// ── Local session files ────────────────────────────────────────────────
-
 function focusStatePath(): string {
   return cwdPath(".buffalo", "focus-state.json");
 }
@@ -318,8 +314,6 @@ async function originRepo(): Promise<string | null> {
   return url ? parseGitRemote(url) : null;
 }
 
-// ── buffalo brief ──────────────────────────────────────────────────────
-//
 // The Project's live model as a SessionStart block: goals, parts, open moves,
 // who else is working, and tasks waiting on this person. Fails quiet and exits
 // 0 like `buffalo context` — a brief may never block a session.
@@ -382,8 +376,6 @@ export async function briefCommand(
   return 0;
 }
 
-// ── buffalo focus ──────────────────────────────────────────────────────
-//
 // The UserPromptSubmit hook: report what this session is touching, then print
 // only what changed since the last prompt. Silent when nothing changed.
 
@@ -506,8 +498,6 @@ export async function focusCommand(
   return 0;
 }
 
-// ── buffalo goal | part | move ─────────────────────────────────────────
-//
 // Each edit reads the model's revision, posts the change, and on a 409
 // (someone else wrote first) rebuilds the change on the fresh model once.
 
@@ -722,8 +712,6 @@ export async function moveCommand(
   return 1;
 }
 
-// ── buffalo agent ──────────────────────────────────────────────────────
-
 export async function agentCommand(
   subcommand: string | undefined,
   rest: string[],
@@ -837,8 +825,6 @@ export async function agentCommand(
   }
   return 0;
 }
-
-// ── buffalo task ───────────────────────────────────────────────────────
 
 async function myBuilderId(api: ApiSession): Promise<string | undefined> {
   const mine = await apiRequest(

@@ -43,8 +43,6 @@ interface ProjectEnrichment {
   currentAsk?: string;
 }
 
-// ── buffalo scan ────────────────────────────────────────────────────────
-//
 // Detect the distinct projects in a codebase and add the ones you choose.
 // Reflects what you built — it does NOT judge quality. Candidates are ranked
 // by recency/activity only; you curate (use / skip / never). Chosen ones are
@@ -564,7 +562,6 @@ export async function scanCommand(options: CliOptions): Promise<number> {
     throw notConnectedError(baseUrl);
   }
 
-  // Existing projects → dedupe signal (best-effort).
   let existingRepoUrls: string[] = [];
   let existingTitles: string[] = [];
   if (token) {
@@ -579,7 +576,6 @@ export async function scanCommand(options: CliOptions): Promise<number> {
     }
   }
 
-  // Never-list = local ∪ remote.
   const ignoreKeys = [
     ...new Set([
       ...(await readLocalIgnore()),
@@ -632,7 +628,6 @@ export async function scanCommand(options: CliOptions): Promise<number> {
   let toNever: ScanCandidate[] = [];
 
   if (!interactive) {
-    // Non-TTY / --yes: take every non-deduped candidate.
     toCreate = result.candidates.filter((c) => !c.dedupe);
   } else {
     clack.intro("buffalo scan");
@@ -677,7 +672,6 @@ export async function scanCommand(options: CliOptions): Promise<number> {
     }
   }
 
-  // Create chosen projects (link-only).
   const created: { title: string; projectId: string; url: string }[] = [];
   for (const candidate of toCreate) {
     const project = await createHostedProject(
@@ -692,7 +686,6 @@ export async function scanCommand(options: CliOptions): Promise<number> {
     });
   }
 
-  // Persist never-list (local + remote).
   let remoteSynced = true;
   if (toNever.length > 0) {
     const allNever = [...ignoreKeys, ...toNever.map((c) => c.key)];

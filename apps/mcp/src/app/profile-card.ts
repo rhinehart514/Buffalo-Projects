@@ -123,7 +123,6 @@ function render(data: VelocityData): void {
   const profileUrl = asText(builder.profileUrl);
   const vouchCount = asCount(builder.vouchCount);
 
-  // Identity — only what exists.
   if (name || handle || headline || profileUrl) {
     const head = el("div", "card-head");
     const identity = el("div", "identity");
@@ -148,7 +147,6 @@ function render(data: VelocityData): void {
     card.appendChild(head);
   }
 
-  // Velocity — stats line plus heatmap, only when real entries exist.
   const totalEntries = asCount(data.totalEntries);
   const activeDays = asCount(data.activeDays);
   const days = asCount(data.days);
@@ -180,7 +178,6 @@ function render(data: VelocityData): void {
     card.appendChild(velocity);
   }
 
-  // Latest entry + vouches — single meta rows, omitted when absent.
   const latest = Array.isArray(data.latest) ? data.latest[0] : undefined;
   const latestTitle = latest ? asText(latest.title) : undefined;
   const latestDate = latest ? asText(latest.dateKey) : undefined;
@@ -210,7 +207,6 @@ function render(data: VelocityData): void {
     card.appendChild(meta);
   }
 
-  // Footer: product wordmark + the real public record URL when it exists.
   const foot = el("div", "card-foot");
   foot.appendChild(el("span", "wordmark", "Buffalo Projects"));
   if (profileUrl) {
@@ -237,7 +233,7 @@ function extractVelocity(result: CallToolResult): VelocityData | null {
           return velocityDataSchema.safeParse(parsed).data ?? null;
         }
       } catch {
-        // Not JSON — keep looking.
+        // Hosts may send prose before the structured payload.
       }
     }
   }

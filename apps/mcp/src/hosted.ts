@@ -100,9 +100,6 @@ export async function authStatus(input: z.infer<typeof authStatusInputSchema>) {
     };
   } catch (error) {
     const kind = error instanceof HostedRequestError ? error.kind : "unknown";
-    // Map the failure to a status the co-pilot can act on, instead of the old
-    // ambiguous "token-present-but-not-verified" that hid firewall blocks behind
-    // what looked like an auth problem.
     const hostedTools =
       kind === "firewall"
         ? "blocked-by-firewall"

@@ -78,8 +78,6 @@ function entryWhen(entry: WorkEntryLite): string {
   return `${Math.floor(days / 30)}mo ago`;
 }
 
-// ── buffalo context ──────────────────────────────────────────────────────
-//
 // Print the builder's record as a compact memory block. Designed to be the
 // SessionStart hook output (injected into the agent's context), so it MUST
 // fail quiet and always exit 0 — a memory read may never block a session.
@@ -150,8 +148,6 @@ export async function contextCommand(options: CliOptions): Promise<number> {
   return 0;
 }
 
-// ── buffalo recall ─────────────────────────────────────────────────────
-//
 // "Have I done this before?" — search your own work log for relevant past
 // entries. A term-overlap rank over the recent record; no server search needed.
 export async function recallCommand(
@@ -216,8 +212,6 @@ export async function recallCommand(
   return 0;
 }
 
-// ── buffalo log-session ────────────────────────────────────────────────
-//
 // The deterministic Stop-hook capture: log the local commits made since the
 // last run, so a coding session's shipped work lands without anyone calling a
 // tool. Fail quiet + exit 0 so a hook never blocks the agent. Honest by design
@@ -370,8 +364,6 @@ export async function logSessionCommand(options: CliOptions): Promise<number> {
   return 0;
 }
 
-// ── buffalo hooks ──────────────────────────────────────────────────────
-//
 // Wire the self-loop into Claude Code: SessionStart injects your record as
 // memory, Stop logs the session's commits. Merges into existing settings
 // without clobbering other hooks. `--git` also installs a post-commit hook.

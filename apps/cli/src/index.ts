@@ -53,8 +53,7 @@ interface CliErrorOutput {
   status?: number;
   baseUrl?: string;
 }
-// ── The self-loop: memory (read) + session capture (write) ──────────────
-//
+
 // The same record that fills from your work is your agent's memory of you.
 // `buffalo context` injects it at session start (read); `buffalo log-session`
 // captures the session's commits at session end (write). `buffalo hooks install`

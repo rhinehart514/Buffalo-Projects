@@ -1,6 +1,3 @@
-// Pure pieces of the Project-model commands: session identity, git parsing,
-// focus diffing, and model-change building. No I/O here, so every rule the
-// hooks depend on is testable without a network or a repository.
 import { isString, recordIdSchema } from "@buffalo/schema";
 import type {
   ProjectReference,
@@ -17,10 +14,6 @@ type PresenceSession = PresenceView["sessions"][number];
 
 const RECORD_ID_PATTERN = /^[A-Za-z0-9_-]+$/u;
 const MAX_RECORD_ID = 128;
-
-// ── API contracts the CLI consumes ─────────────────────────────────────
-
-// ── Session identity ───────────────────────────────────────────────────
 
 /** Fold any host session id into the server's record-id alphabet. */
 export function sanitizeRecordId(value: string | undefined): string | null {
@@ -113,8 +106,6 @@ export function focusSummary(
   return collapsed ? collapsed.slice(0, 160) : null;
 }
 
-// ── Git ────────────────────────────────────────────────────────────────
-
 /** Changed paths from `git status --porcelain`, renames reported by their new path. */
 export function parsePorcelainPaths(stdout: string, max = 20): string[] {
   const paths: string[] = [];
@@ -137,8 +128,6 @@ export function parsePorcelainPaths(stdout: string, max = 20): string[] {
   }
   return paths;
 }
-
-// ── Focus diffing ──────────────────────────────────────────────────────
 
 export interface FocusState {
   reference?: ProjectReference;
@@ -280,8 +269,6 @@ export function baselineFromBrief(
 function capitalize(value: string): string {
   return value ? `${value[0]?.toUpperCase() ?? ""}${value.slice(1)}` : value;
 }
-
-// ── Model changes ──────────────────────────────────────────────────────
 
 export class ChangeInputError extends Error {}
 
@@ -483,8 +470,6 @@ export function pickConnection(
     null
   );
 }
-
-// ── Ledger import ────────────────────────────────────────────────────────
 
 interface LedgerCoverage {
   area?: string;

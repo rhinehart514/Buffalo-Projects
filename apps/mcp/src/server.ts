@@ -48,7 +48,6 @@ export function createBuffaloMcpServer(
     }
   }
 
-  // MCP Apps adds an inline profile card while retaining the text response.
   registerAppTool(
     server,
     "buffalo.get_work_summary",

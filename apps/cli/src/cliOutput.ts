@@ -72,8 +72,7 @@ export function printJsonOr<T>(
   renderText();
 }
 
-// Calm, legible confirmations mirror the landing demo: plain text stays
-// readable when piped or run in CI. Machine output never routes through here.
+// Machine output bypasses these confirmations so piped JSON stays parseable.
 export function ok(title: string, details: string[] = []): void {
   console.log(`\n  ✓ ${title}`);
   for (const detail of details) {

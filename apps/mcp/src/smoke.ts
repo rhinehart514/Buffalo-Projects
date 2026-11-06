@@ -373,7 +373,6 @@ const refresh = await buffaloTools["buffalo.refresh_projects"].handler({
 const ignored = await buffaloTools["buffalo.ignore_projects"].handler({
   keys: [inventory.candidates[0]!.sourceKey],
 });
-// ── MCP Apps (SEP-1865) wire-format checks ──────────────────────────
 // Run a real client against the real server in-process and verify what an
 // MCP Apps host (Claude/ChatGPT) would see: the tool advertises its ui://
 // resource, the resource serves the self-contained HTML view, and the tool
@@ -491,8 +490,6 @@ assert(
 );
 await appsClient.close();
 await appsServer.close();
-
-// ── Streamable-HTTP transport boot ───────────────────────────────────
 // Boot the real HTTP entrypoint, drive it with a real MCP client over
 // Streamable-HTTP, and prove: (1) the server boots and accepts a live MCP
 // session; (2) the /health probe answers; (3) auth is enforced per request —
