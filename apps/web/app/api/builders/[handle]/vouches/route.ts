@@ -1,33 +1,17 @@
-import { getBuilderByHandle } from "@/builders/service";
-import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
-import { publicProfilesOpen } from "@/domain/publicProfiles";
+import { readPublicBuilder } from "@/builders/publicAdmission";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { toIsoDate } from "@/lib/toIsoDate";
 import {
-  getBuilderProjects,
-  isProjectVisibleOnBuilderPage,
-} from "@/projects/repository";
-import { isProjectPubliclyVisible } from "@/projects/visibility";
+  visibleBuilderProjects,
+  hasVisibleProjectScope,
+} from "@/projects/publicBuilderScope";
+import { getBuilderProjects } from "@/projects/repository";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
 
 interface Params {
   params: Promise<{ handle: string }>;
-}
-
-function isProjectVisible(
-  project: Awaited<ReturnType<typeof getBuilderProjects>>[number],
-  token?: string,
-) {
-  return isProjectPubliclyVisible(project, token);
-}
-
-function hasVisibleProjectScope(
-  projectId: string | undefined,
-  visibleProjectIds: Set<string>,
-) {
-  return !projectId || visibleProjectIds.has(projectId);
 }
 
 export async function GET(request: Request, { params }: Params) {
@@ -41,23 +25,13 @@ export async function GET(request: Request, { params }: Params) {
   const url = new URL(request.url);
   const shareToken = url.searchParams.get("token") ?? undefined;
 
-  if (!publicProfilesOpen()) {
-    return jsonResponse({ error: "Builder not found" }, { status: 404 });
-  }
-  const builder = await getBuilderByHandle(handle, { shareToken });
-  if (!builder) {
-    return jsonResponse({ error: "Builder not found" }, { status: 404 });
-  }
-
-  const privacy = resolveBuilderPrivacy(
-    builder.privacy,
-    (builder as unknown as { profilePublic?: boolean }).profilePublic,
+  const builder = await readPublicBuilder(
+    handle,
+    shareToken,
+    undefined,
+    "legacy-api",
   );
-  if (privacy === "private") {
-    return jsonResponse({ error: "Builder not found" }, { status: 404 });
-  }
-
-  if (privacy === "link" && !shareToken) {
+  if (!builder) {
     return jsonResponse({ error: "Builder not found" }, { status: 404 });
   }
 
@@ -66,10 +40,9 @@ export async function GET(request: Request, { params }: Params) {
     getVouchesForBuilder(builder.uid),
   ]);
   const visibleProjectIds = new Set(
-    projects
-      .filter((project) => isProjectVisible(project, shareToken))
-      .filter((project) => isProjectVisibleOnBuilderPage(project, builder.uid))
-      .map((project) => project.id),
+    visibleBuilderProjects(builder.uid, projects, shareToken).map(
+      (project) => project.id,
+    ),
   );
 
   const publicVouches = vouches

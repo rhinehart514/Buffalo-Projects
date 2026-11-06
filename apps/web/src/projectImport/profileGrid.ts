@@ -6,13 +6,7 @@
 // page, the owner API and the tests all build rows the same way.
 
 import type { DeployMark, ImportedProject } from "./github";
-import {
-  choiceFor,
-  hasOwnDomain,
-  isPreviewUrl,
-  type ImportState,
-  stageLabel,
-} from "./model";
+import { choiceFor, isPreviewUrl, type ImportState, stageLabel } from "./model";
 
 export interface GridMatch {
   id: string;
@@ -177,12 +171,4 @@ export async function profileGridRows(
     }),
   );
   return rows.sort((a, b) => rank(a) - rank(b));
-}
-
-/** Whether a site has its own name, so the grid can lead with it. */
-export function siteLabel(row: Pick<ProfileGridRow, "liveUrl">): string | null {
-  if (!row.liveUrl || !hasOwnDomain(row.liveUrl)) {
-    return null;
-  }
-  return new URL(row.liveUrl).hostname.replace(/^www\./, "");
 }

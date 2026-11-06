@@ -1,25 +1,14 @@
-import { getBuilderByHandle, getProjectOwnerCredits } from "@/builders/service";
-import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
-import { publicProfilesOpen } from "@/domain/publicProfiles";
+import { readPublicBuilder } from "@/builders/publicAdmission";
+import { getProjectOwnerCredits } from "@/builders/service";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { filterGithubStatsToVisibleProjects } from "@/lib/publicGithubStats";
-import {
-  getBuilderProjects,
-  isProjectVisibleOnBuilderPage,
-} from "@/projects/repository";
-import { isProjectPubliclyVisible } from "@/projects/visibility";
+import { visibleBuilderProjects } from "@/projects/publicBuilderScope";
+import { getBuilderProjects } from "@/projects/repository";
 
 interface Params {
   params: Promise<{ handle: string }>;
-}
-
-function isProjectVisible(
-  project: Awaited<ReturnType<typeof getBuilderProjects>>[number],
-  token?: string,
-) {
-  return isProjectPubliclyVisible(project, token);
 }
 
 export async function GET(request: Request, { params }: Params) {
@@ -33,31 +22,21 @@ export async function GET(request: Request, { params }: Params) {
   const url = new URL(request.url);
   const shareToken = url.searchParams.get("token") ?? undefined;
 
-  if (!publicProfilesOpen()) {
-    return jsonResponse({ error: "Builder not found" }, { status: 404 });
-  }
-  const builder = await getBuilderByHandle(handle, { shareToken });
+  const builder = await readPublicBuilder(
+    handle,
+    shareToken,
+    undefined,
+    "legacy-api",
+  );
   if (!builder) {
     return jsonResponse({ error: "Builder not found" }, { status: 404 });
   }
 
-  const privacy = resolveBuilderPrivacy(
-    builder.privacy,
-    (builder as unknown as { profilePublic?: boolean }).profilePublic,
-  );
-  if (privacy === "private") {
-    return jsonResponse({ error: "Builder not found" }, { status: 404 });
-  }
-
-  if (privacy === "link" && !shareToken) {
-    return jsonResponse({ error: "Builder not found" }, { status: 404 });
-  }
-
   const projects = await getBuilderProjects(builder.uid);
-  const publicProjects = projects.filter(
-    (p) =>
-      isProjectVisible(p, shareToken) &&
-      isProjectVisibleOnBuilderPage(p, builder.uid),
+  const publicProjects = visibleBuilderProjects(
+    builder.uid,
+    projects,
+    shareToken,
   );
   const publicGithubStats = filterGithubStatsToVisibleProjects(
     builder.githubStats,

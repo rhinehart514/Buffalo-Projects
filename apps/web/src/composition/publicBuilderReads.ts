@@ -1,3 +1,4 @@
+import { readPublicBuilder } from "@/builders/publicAdmission";
 import {
   getBuilderByHandle,
   getProjectOwnerCredits,
@@ -34,6 +35,10 @@ import {
   canReadPublicProjectPage,
 } from "@/projects/publicAdmission";
 import {
+  visibleBuilderProjects,
+  hasVisibleProjectScope,
+} from "@/projects/publicBuilderScope";
+import {
   getBuilderProjects,
   getProjectById,
   isProjectVisibleOnBuilderPage,
@@ -41,10 +46,7 @@ import {
 import type { ShownSkill, SkillReader } from "@/projects/skills";
 import { shareSkillsRoom } from "@/projects/skills/readers";
 import { skillsService } from "@/projects/skills/server";
-import {
-  hasActiveProjectShareToken,
-  resolveVisibleProjectIds,
-} from "@/projects/visibility";
+import { hasActiveProjectShareToken } from "@/projects/visibility";
 import { getPublicWorkLog, getWorkEntries } from "@/projects/workEntries";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
 
@@ -179,30 +181,6 @@ function identityProjection(
   return projection;
 }
 
-function visibleProjectIdsFor(
-  builderId: string,
-  projects: readonly Project[],
-  token?: string,
-): Set<string> {
-  const admitted = resolveVisibleProjectIds(builderId, [...projects], token);
-  return new Set(
-    projects
-      .filter(
-        (project) =>
-          admitted.has(project.id) &&
-          isProjectVisibleOnBuilderPage(project, builderId),
-      )
-      .map((project) => project.id),
-  );
-}
-
-function hasProjectScope(
-  projectId: string | undefined,
-  visibleProjectIds: ReadonlySet<string>,
-): boolean {
-  return !projectId || visibleProjectIds.has(projectId);
-}
-
 function publicOwnerCredits(
   credits: readonly ProjectOwnerCredit[],
 ): readonly PublicOwnerCredit[] {
@@ -230,7 +208,11 @@ async function fullBuilderRecordProjection(
       dependencies.getProjects(builder.uid),
       dependencies.getVouches(builder.uid),
     ]);
-    const visibleIds = visibleProjectIdsFor(builder.uid, projects, input.token);
+    const visibleIds = new Set(
+      visibleBuilderProjects(builder.uid, projects, input.token).map(
+        (project) => project.id,
+      ),
+    );
     const visibleProjects = projects.filter((project) =>
       visibleIds.has(project.id),
     );
@@ -239,7 +221,7 @@ async function fullBuilderRecordProjection(
       limit: 50,
     });
     const visibleVouches = vouches.filter((vouch) =>
-      hasProjectScope(vouch.projectId, visibleIds),
+      hasVisibleProjectScope(vouch.projectId, visibleIds),
     );
     // Audience membership is checked from current records. It never grants access
     // to private entries or to another project's evidence.
@@ -370,25 +352,17 @@ export async function resolvePublicBuilderRecord(
     PublicBuilderIdentityProjection | PublicBuilderRecordProjection
   >
 > {
-  if (!publicProfilesOpen()) {
-    return { status: "not-found" };
-  }
   let builder: BuilderReadModel | null;
   try {
-    builder = await dependencies.getBuilder(input.handle, {
-      shareToken: input.token,
-    });
+    builder = await readPublicBuilder(
+      input.handle,
+      input.token,
+      dependencies.getBuilder,
+    );
   } catch {
     return { status: "unavailable", cause: "identity" };
   }
   if (!builder) {
-    return { status: "not-found" };
-  }
-  const privacy = resolveBuilderPrivacy(builder.privacy);
-  if (
-    privacy === "private" ||
-    (privacy === "link" && !activeProfileShareToken(builder, input.token))
-  ) {
     return { status: "not-found" };
   }
   if (input.mode === "identity") {

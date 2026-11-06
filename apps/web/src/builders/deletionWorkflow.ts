@@ -17,36 +17,40 @@ import {
 import { adminAuth } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
-export async function performAccountDeletion(uid: string) {
-  // Authority transfer is a read-only global gate. Do not create either
-  // deletion marker or mutate Builder state while a shared aggregate would
-  // be left without an owner/operator/convener.
-  const pendingNetworkIntent = await getNetworkAccountDeletionIntent(uid);
-  const deletionAt =
-    pendingNetworkIntent?.requestedAt ?? new Date().toISOString();
-  const plan = await preflightNetworkIdentityDeletion(uid, {
-    now: deletionAt,
-  });
+async function prepareNetworkDeletion(uid: string) {
+  // Authority transfer is a read-only global gate. Neither marker is written
+  // while a shared aggregate would be left without an owner/operator/convener.
+  const pending = await getNetworkAccountDeletionIntent(uid);
+  const deletionAt = pending?.requestedAt ?? new Date().toISOString();
+  const plan = await preflightNetworkIdentityDeletion(uid, { now: deletionAt });
+  return { deletionAt, plan };
+}
 
-  // Existing Builder accounts retain their stricter shared-Project barrier
-  // and legacy deletion marker. A network-only account never enters this
-  // branch and therefore never needs a handle or profile.
-  const builder = await getBuilder(uid);
-  const legacyIntent = builder
-    ? await beginAccountDeletion(uid, builder.handle)
-    : await getAccountDeletionIntent(uid);
-  const intent = await beginNetworkAccountDeletion(uid, deletionAt);
+async function prepareLegacyDeletion(
+  uid: string,
+  builder: Awaited<ReturnType<typeof getBuilder>>,
+) {
+  return builder
+    ? beginAccountDeletion(uid, builder.handle)
+    : getAccountDeletionIntent(uid);
+}
 
+async function executeAccountDeletion(
+  uid: string,
+  preparation: Awaited<ReturnType<typeof prepareNetworkDeletion>>,
+  confirmedHandle?: string,
+) {
+  const intent = await beginNetworkAccountDeletion(uid, preparation.deletionAt);
   const network = await revokeAndLeaveNetworkIdentities(uid, {
     now: intent.requestedAt,
-    plan,
+    plan: preparation.plan,
   });
-  const account = await deleteAccountData(uid, legacyIntent?.confirmedHandle);
-
+  // Firestore discovery and deletion must finish before Auth is removed.
+  const account = await deleteAccountData(uid, confirmedHandle);
   try {
     await adminAuth.deleteUser(uid);
   } catch (error) {
-    // A retry after Auth succeeded must still be treated as terminal.
+    // A retry after Auth succeeded is terminal as well.
     if (
       !z.object({ code: z.literal("auth/user-not-found") }).safeParse(error)
         .success
@@ -54,12 +58,22 @@ export async function performAccountDeletion(uid: string) {
       throw error;
     }
   }
+  return { network, account };
+}
 
+export async function performAccountDeletion(uid: string) {
+  const preparation = await prepareNetworkDeletion(uid);
+  const builder = await getBuilder(uid);
+  const legacyIntent = await prepareLegacyDeletion(uid, builder);
+  const { network, account } = await executeAccountDeletion(
+    uid,
+    preparation,
+    legacyIntent?.confirmedHandle,
+  );
   await completeNetworkAccountDeletion(uid);
   if (legacyIntent) {
     await completeAccountDeletion(uid);
   }
-
   logger.info("Network account deleted", {
     uid,
     grantsRevoked: network.grantsRevoked,
@@ -89,15 +103,8 @@ export async function performBuilderAccountDeletion(
       { status: 400 },
     );
   }
-  const pendingNetworkIntent = await getNetworkAccountDeletionIntent(uid);
-  const deletionAt =
-    pendingNetworkIntent?.requestedAt ?? new Date().toISOString();
-  const networkPlan = await preflightNetworkIdentityDeletion(uid, {
-    now: deletionAt,
-  });
-  const intent = builder
-    ? await beginAccountDeletion(uid, builder.handle)
-    : await getAccountDeletionIntent(uid);
+  const preparation = await prepareNetworkDeletion(uid);
+  const intent = await prepareLegacyDeletion(uid, builder);
   if (!intent) {
     return deletionResult(
       { error: "Builder profile not found" },
@@ -113,34 +120,9 @@ export async function performBuilderAccountDeletion(
     );
   }
 
-  // Collect and delete every account-owned Firestore record before touching
-  // Auth. If collection discovery or a batch commit fails, Auth remains
-  // intact and the caller receives a retryable 500.
-  // Network grants and Cohort participation are shared-resource identities,
-  // so revoke/leave them before deleting the account-owned roots.
-  const networkIntent = await beginNetworkAccountDeletion(uid, deletionAt);
-  await revokeAndLeaveNetworkIdentities(uid, {
-    plan: networkPlan,
-    now: networkIntent.requestedAt,
-  });
-  const { firestoreDocumentsDeleted } = await deleteAccountData(
-    uid,
-    intent.confirmedHandle,
-  );
-
-  // Delete Firebase Auth user
-  try {
-    await adminAuth.deleteUser(uid);
-  } catch (error) {
-    // A previous attempt may have removed Auth after Firestore completed.
-    // The account is already gone, so keep deletion idempotent.
-    if (
-      !z.object({ code: z.literal("auth/user-not-found") }).safeParse(error)
-        .success
-    ) {
-      throw error;
-    }
-  }
+  const {
+    account: { firestoreDocumentsDeleted },
+  } = await executeAccountDeletion(uid, preparation, intent.confirmedHandle);
 
   await completeAccountDeletion(uid);
   await completeNetworkAccountDeletion(uid);

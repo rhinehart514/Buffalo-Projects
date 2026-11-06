@@ -317,12 +317,11 @@ export function createProjectService(
     return createProjectRecord(builderId, data);
   }
 
-  async function createProjectIdempotent(
+  async function createOrReadReservedProject(
     builderId: string,
     data: CreateProjectInput,
-    operationId: string,
+    reservedId: string,
   ): Promise<Project> {
-    const reservedId = `mcp-${crypto.createHash("sha256").update(operationId).digest("hex").slice(0, 32)}`;
     const existing = await readProject(builderId, reservedId);
     if (existing) {
       return existing;
@@ -345,37 +344,24 @@ export function createProjectService(
     }
   }
 
-  /**
-   * Create-or-return the reserved onboarding Project. The stable path turns a
-   * failed multi-step onboarding attempt into repair work instead of a second
-   * Project on retry.
-   */
+  async function createProjectIdempotent(
+    builderId: string,
+    data: CreateProjectInput,
+    operationId: string,
+  ): Promise<Project> {
+    const reservedId = `mcp-${crypto.createHash("sha256").update(operationId).digest("hex").slice(0, 32)}`;
+    return createOrReadReservedProject(builderId, data, reservedId);
+  }
+
   async function ensureOnboardingDefaultProject(
     builderId: string,
     data: CreateProjectInput,
   ): Promise<Project> {
-    const reservedId = onboardingDefaultProjectId(builderId);
-    const existing = await readProject(builderId, reservedId);
-    if (existing) {
-      return existing;
-    }
-
-    try {
-      return await createProjectRecord(builderId, data, reservedId);
-    } catch (error) {
-      const parsed = z
-        .object({ code: z.union([z.number(), z.string()]) })
-        .safeParse(error);
-      const code = parsed.success ? parsed.data.code : undefined;
-      if (code !== 6 && code !== "already-exists") {
-        throw error;
-      }
-      const raced = await readProject(builderId, reservedId);
-      if (!raced) {
-        throw error;
-      }
-      return raced;
-    }
+    return createOrReadReservedProject(
+      builderId,
+      data,
+      onboardingDefaultProjectId(builderId),
+    );
   }
 
   async function updateProject(

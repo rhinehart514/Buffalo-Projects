@@ -162,21 +162,6 @@ function applyOne(
   }
 }
 
-/** Marks a move as handed to an agent; used by agent delegation. */
-export function markMoveTasked(
-  model: ProjectModel,
-  moveId: string,
-): ProjectModel {
-  return {
-    ...model,
-    moves: model.moves.map((move) =>
-      move.id === moveId && move.status === "open"
-        ? { ...move, status: "tasked" }
-        : move,
-    ),
-  };
-}
-
 export function assertModelRules(model: ProjectModel): void {
   if (model.goals.length > MAX_GOALS) {
     throw new ModelRuleBroken(`A Project has at most ${MAX_GOALS} goals`);
