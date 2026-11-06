@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { EventsRefreshReportSchema } from "./refreshReport";
 import { emptyFeedResult } from "./feedResult";
 import { EVENT_FEEDS } from "./feeds";
 import { refreshEvents, type RefreshEventsInput } from "./refreshEvents";
@@ -104,6 +105,9 @@ describe("Events refresh publication", () => {
     expect(result.report.builderFitUnscored).toBe(1);
     expect(result.report.curatedChecks.status).toBe("skipped");
     expect(result.failed).toBe(true);
+    expect(EventsRefreshReportSchema.safeParse(result.report).success).toBe(
+      true,
+    );
     expect(digest(result)).toBe(
       "10bc8093b7eb54873dc513b7fd5b3b12472275cf9906ce97af7d2e7f671865bf",
     );
@@ -139,6 +143,9 @@ describe("Events refresh publication", () => {
     expect(result.artifact.records[0]?.builderFit).toBe(2);
     expect(result.report.builderFitUnscored).toBe(0);
     expect(result.failed).toBe(false);
+    expect(EventsRefreshReportSchema.safeParse(result.report).success).toBe(
+      true,
+    );
     expect(digest(result)).toBe(
       "2e276aca58259e91288e40677543d56d746dd7c9e52fc20196a87ec227f4ddb4",
     );
@@ -170,6 +177,9 @@ describe("Events refresh publication", () => {
     expect(result.artifact.records[0]?.status).toBe("inactive");
     expect(result.report.dedupe.merges).toEqual([]);
     expect(result.report.sourcePages.networkReads).toBe(1);
+    expect(EventsRefreshReportSchema.safeParse(result.report).success).toBe(
+      true,
+    );
     expect(digest(result)).toBe(
       "d2215249362a539c48b06c08bed21684e8f7ec35b45da26d260034137cdaf619",
     );

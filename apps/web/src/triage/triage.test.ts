@@ -9,11 +9,7 @@ import {
   WORKDAY_429_REPORT,
 } from "./__fixtures__/reports";
 import { renderTriageMarkdown } from "./markdown";
-import {
-  JobsRefreshReportSchema,
-  selectTriageCases,
-  type TriageCase,
-} from "./reports";
+import { selectTriageCases, type TriageCase } from "./reports";
 import {
   FAILURE_CAUSES,
   RUNBOOK,
@@ -22,6 +18,7 @@ import {
 } from "./runbook";
 import { triageCase, triageCases } from "./triage";
 
+import { JobsRefreshReportSchema } from "@/jobs/refreshReport";
 import { emptyJevStats, type JevRunner } from "@/services/jev";
 
 const cases = selectTriageCases(JOBS_REPORT, EVENTS_REPORT);

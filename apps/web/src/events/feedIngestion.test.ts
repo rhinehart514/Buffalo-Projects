@@ -7,6 +7,8 @@ import { parseCuratedEvents } from "./curated";
 import { EVENT_FEEDS, type EventFeed } from "./feeds";
 import { eventOccurrence, calendarOccurrenceTiming } from "./occurrence";
 import { parseIcsFeed } from "./ics";
+import { buildPublishedEventsSnapshot } from "./pipeline";
+import { EventsArtifactSchema } from "./schema";
 import { eventUrlKey, mergeEventRecords } from "./merge";
 import type { EventSourceRecord } from "./schema";
 import { parseSquarespaceEvents } from "./squarespace";
@@ -80,11 +82,48 @@ describe("calendar feed ingestion", () => {
       dateOrCadence: "2026-10-01 6:00 PM to 8:00 PM",
     });
   });
-  it("keeps an unstated source end separate from calendar fallback duration", () => {
-    const text = ["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", "UID:no-end", "SUMMARY:Maker Evening", "DTSTART:20261001T180000", "LOCATION:Buffalo, NY", "URL:https://buffalolib.libcal.com/event/125", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-    const record = parseIcsFeed(text, feed("libcal-buffalo-erie-library"), NOW).records[0]!;
-    expect(eventOccurrence(record).statedTiming).toMatchObject({ startDate: "2026-10-01", startMinutes: 18 * 60, endMinutes: null });
-    expect(calendarOccurrenceTiming(record, "2026-10-01")).toMatchObject({ endMinutes: 19 * 60 });
+  it("preserves an unstated end through merge, artifact validation and publication", () => {
+    const text = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "BEGIN:VEVENT",
+      "UID:no-end",
+      "SUMMARY:Maker Evening",
+      "DTSTART:20261001T180000",
+      "LOCATION:Buffalo, NY",
+      "URL:https://buffalolib.libcal.com/event/125",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const source = feed("libcal-buffalo-erie-library");
+    const parsed = parseIcsFeed(text, source, NOW);
+    const merged = mergeEventRecords({
+      curated: [],
+      previous: [],
+      attempts: [
+        {
+          feed: source,
+          attemptedAt: NOW.toISOString(),
+          outcome: { ok: true, result: parsed },
+        },
+      ],
+    });
+    const artifact = EventsArtifactSchema.parse({
+      generatedAt: NOW.toISOString(),
+      records: merged.records,
+    });
+    const record = buildPublishedEventsSnapshot(artifact.records, {
+      generatedAt: artifact.generatedAt,
+      today: "2026-09-25",
+    }).events[0]!;
+    expect(record.dateOrCadence).toBe("2026-10-01 6:00 PM");
+    expect(eventOccurrence(record)).toEqual({
+      dates: ["2026-10-01"],
+      rangeEndDate: null,
+    });
+    expect(calendarOccurrenceTiming(record, "2026-10-01")).toMatchObject({
+      endMinutes: 19 * 60,
+    });
   });
 
   it("turns a Luma feed into upcoming WNY or online records", () => {

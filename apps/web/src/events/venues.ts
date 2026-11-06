@@ -1,5 +1,5 @@
 import type { EventAuditError } from "./accuracy";
-import type { CuratedCheckFlag } from "./curatedCheck";
+import type { CuratedCheckFlag } from "./refreshReport";
 import type { PageEventFacts } from "./sourceFacts";
 
 import {

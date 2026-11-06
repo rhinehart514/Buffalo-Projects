@@ -2,6 +2,7 @@ import type { FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
 import { eventOccurrence, occurrenceIsUpcoming } from "./occurrence";
 import type { FeedCompleteness } from "./readerContract";
+import type { EventFeedRunReport } from "./refreshReport";
 import type { EventSourceRecord } from "./schema";
 import { isVenueUnknown } from "./venues";
 
@@ -22,14 +23,9 @@ export interface FeedAttempt {
       };
 }
 
-export interface FeedRun {
-  feedId: string;
-  organization: string;
-  status: "healthy" | "retained" | "skipped" | "failed";
+export interface FeedRun extends EventFeedRunReport {
   completeness?: FeedCompleteness;
   attemptedAt: string;
-  observed: number;
-  published: number;
   outOfScope: number;
   cancelled: number;
   past: number;
@@ -39,8 +35,6 @@ export interface FeedRun {
   awaitingReview: number;
   /** "classify" feeds: events with no Jev decision (Jev unavailable). */
   awaitingClassification: number;
-  rejected: string[];
-  reason: string | null;
 }
 
 /** Collapses host aliases and tracking noise so one event has one URL key. */

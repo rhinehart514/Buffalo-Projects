@@ -4,7 +4,6 @@ import { eventDescription } from "./description";
 import { type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
 import { occurrenceId } from "./identity";
-import { rememberEventOccurrence, occurrenceFromWallTimes } from "./occurrence";
 import { EventSourceRecordSchema, type EventSourceRecord } from "./schema";
 
 import { clockLabel } from "@/time/buffaloDate";
@@ -149,25 +148,6 @@ export function pushFeedEvent(
   });
   if (parsed.success) {
     ids.add(id);
-    const end =
-      fields.end &&
-      (fields.end.date > fields.start.date ||
-        (fields.end.date === fields.start.date &&
-          fields.end.time !== null &&
-          fields.start.time !== null &&
-          fields.end.time > fields.start.time))
-        ? fields.end
-        : null;
-    const rangeEndDate =
-      end &&
-      end.date > fields.start.date &&
-      (fields.start.time === null || end.time !== null)
-        ? end.date
-        : null;
-    rememberEventOccurrence(
-      parsed.data,
-      occurrenceFromWallTimes(fields.start, end, { rangeEndDate }),
-    );
     result.records.push(parsed.data);
     result.listingText.set(id, fields.listing);
   } else {

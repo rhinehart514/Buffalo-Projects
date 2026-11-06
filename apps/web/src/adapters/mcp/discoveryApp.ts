@@ -4,7 +4,6 @@ import { z } from "zod";
 import { discoveryCardHtml } from "./generated/discovery-card-html";
 
 import { AgentEventSchema, type EventsMcpServerOptions } from "@/events/mcp";
-import { getEventsSnapshot } from "@/events/publicIndex";
 import { searchEvents } from "@/events/search";
 import { getPublishedJobById } from "@/jobs/jobSearchService";
 import { AgentJobSchema, toAgentJob } from "@/jobs/jobsMcpService";
@@ -128,7 +127,10 @@ export function registerDiscoveryAppTools(
           return job?.id === id ? toAgentJob(job) : null;
         }),
       );
-      const snapshot = options.events?.snapshot ?? getEventsSnapshot();
+      const snapshot =
+        options.events?.snapshot ??
+        (await (await import("@/events/readContext")).readEventContext())
+          .snapshot;
       const from = (options.events?.today ?? todayIso)();
       const events = input.events.map((id) => {
         const candidate = snapshot.events.find((event) => event.id === id);

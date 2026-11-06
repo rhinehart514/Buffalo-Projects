@@ -13,7 +13,6 @@ import {
 } from "./feedResult";
 import type { EventFeed } from "./feeds";
 import { occurrenceId } from "./identity";
-import { rememberEventOccurrence, occurrenceFromWallTimes } from "./occurrence";
 import { pageBlocks } from "./pageBlocks";
 import {
   blockCandidates,
@@ -167,19 +166,6 @@ function blockRecords(
     } else if (evidence[parsed.data.id]) {
       result.rejected.push(`${label}: listed twice on ${date}`);
     } else {
-      rememberEventOccurrence(
-        parsed.data,
-        occurrenceFromWallTimes(
-          { date, time: time?.start ?? null },
-          time?.end ? { date, time: time.end } : null,
-          {
-            rangeEndDate: null,
-            recurrence: picks.rule !== null,
-            inferOvernight: true,
-            recurrenceEvidence: picks.rule?.span,
-          },
-        ),
-      );
       result.records.push(parsed.data);
       evidence[parsed.data.id] = { ...fieldQuotes, date: dateQuote };
     }

@@ -1,6 +1,11 @@
 import type { EventFeed } from "./feeds";
 import { eventUrlKey, type FeedRun } from "./merge";
 import { eventOccurrence, occurrenceIsUpcoming } from "./occurrence";
+import type {
+  CuratedCheckFlagKind,
+  CuratedCheckFlag,
+  CuratedCheckReport,
+} from "./refreshReport";
 import type { EventSourceRecord } from "./schema";
 import { matchPageEvent, type SourcePageRead } from "./sourcePage";
 import { isMeetupFeed } from "./sourcePlatforms";
@@ -28,35 +33,10 @@ import { sourceCalendarDate } from "@/time/buffaloDate";
  * not every event being removed.
  */
 
-export type CuratedCheckFlagKind =
-  | "gone"
-  | "cancelled"
-  | "unlisted"
-  | "date-mismatch"
-  | "date-not-found"
-  | "venue-mismatch"
-  | "fetch-failed";
-
-export interface CuratedCheckFlag {
-  kind: CuratedCheckFlagKind;
-  /** Plain words a person can check against the source. */
-  detail: string;
-}
-
-export interface CuratedCheck {
-  id: string;
-  name: string;
-  sourceUrl: string;
+export interface CuratedCheck extends CuratedCheckReport {
   startDate: string | null;
   outcome: SourcePageRead["outcome"];
   httpStatus: number | null;
-  flags: CuratedCheckFlag[];
-  /** "hidden": shown no more as upcoming; "kept": published unchanged. */
-  action: "hidden" | "kept";
-  /** Why a removal signal did not hide the row, when it did not. */
-  heldBack: string | null;
-  /** Set only when the source page answered. */
-  checkedAt: string | null;
 }
 
 /** What a group's calendar said this run, for the "no longer listed" check. */

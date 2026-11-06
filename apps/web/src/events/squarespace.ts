@@ -2,23 +2,14 @@ import { JSDOM } from "jsdom";
 import { z } from "zod";
 
 import { eventDescription } from "./description";
-import { localDateTimeRange, spansDays } from "./feedFormatting";
+import { localDateTimeRange } from "./feedFormatting";
 import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
 import { occurrenceId } from "./identity";
-import {
-  rememberEventOccurrence,
-  occurrenceFromWallTimes,
-  eventWallTime,
-} from "./occurrence";
 import { EventSourceRecordSchema } from "./schema";
 import { cleanVenueText } from "./venues";
 
-import {
-  todayIso as localDate,
-  localWallMinutes,
-  addDays,
-} from "@/time/buffaloDate";
+import { todayIso as localDate } from "@/time/buffaloDate";
 
 /**
  * One upcoming event as a Squarespace events page lists it. Squarespace also
@@ -149,27 +140,6 @@ export function parseSquarespaceEvents(
       description: eventDescription(description, title),
     });
     if (parsed.success) {
-      const sourceStart = start.allDay
-        ? { date: startDate, time: null }
-        : eventWallTime(start.date);
-      const sourceEnd = start.allDay
-        ? { date: addDays(localDate(end.date), -1), time: null }
-        : eventWallTime(end.date);
-      const rangeEndDate =
-        !start.allDay &&
-        spansDays(
-          sourceStart.date,
-          sourceEnd.date,
-          end.date.getTime() - start.date.getTime(),
-          localWallMinutes(start.date),
-          localWallMinutes(end.date),
-        )
-          ? sourceEnd.date
-          : null;
-      rememberEventOccurrence(
-        parsed.data,
-        occurrenceFromWallTimes(sourceStart, sourceEnd, { rangeEndDate }),
-      );
       result.records.push(parsed.data);
       result.listingText.set(
         id,

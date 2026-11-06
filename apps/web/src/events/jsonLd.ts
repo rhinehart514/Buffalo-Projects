@@ -1,15 +1,10 @@
 import { z } from "zod";
 
 import { eventDescription } from "./description";
-import { localDateTimeRange, spansDays } from "./feedFormatting";
+import { localDateTimeRange } from "./feedFormatting";
 import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
 import { occurrenceId } from "./identity";
-import {
-  rememberEventOccurrence,
-  occurrenceFromWallTimes,
-  eventWallTime,
-} from "./occurrence";
 import { EventSourceRecordSchema } from "./schema";
 import type { PageEventFacts } from "./sourceFacts";
 import { hostAllowed } from "./sourcePlatforms";
@@ -18,7 +13,7 @@ import { cleanVenueText } from "./venues";
 
 import { isWnyLocationText } from "@/jobs/geography";
 import { parseJsonScriptPayloads } from "@/lib/http/jsonScriptPayloads";
-import { todayIso as localDate, localWallMinutes } from "@/time/buffaloDate";
+import { todayIso as localDate } from "@/time/buffaloDate";
 
 // JSON-LD is untrusted page data: every field is optional, and a malformed
 // value reads as missing (catch) instead of hiding the rest of the event.
@@ -254,41 +249,6 @@ export function parseJsonLdEvents(
       description: eventDescription(node.description, name),
     });
     if (parsed.success) {
-      const sourceStart = dateOnly
-        ? { date: startDate, time: null }
-        : floating
-          ? { date: startDate, time: startText.slice(11, 16) }
-          : eventWallTime(start!);
-      const sourceEnd = dateOnly
-        ? endText && /^\d{4}-\d{2}-\d{2}$/.test(endText) && endText > startDate
-          ? { date: endText, time: null }
-          : null
-        : floating
-          ? endFloating && endText
-            ? { date: endText.slice(0, 10), time: endText.slice(11, 16) }
-            : null
-          : end && !Number.isNaN(end.getTime())
-            ? eventWallTime(end)
-            : null;
-      const rangeEndDate = dateOnly
-        ? (sourceEnd?.date ?? null)
-        : !floating &&
-            sourceEnd &&
-            start &&
-            end &&
-            spansDays(
-              sourceStart.date,
-              sourceEnd.date,
-              end.getTime() - start.getTime(),
-              localWallMinutes(start),
-              localWallMinutes(end),
-            )
-          ? sourceEnd.date
-          : null;
-      rememberEventOccurrence(
-        parsed.data,
-        occurrenceFromWallTimes(sourceStart, sourceEnd, { rangeEndDate }),
-      );
       result.records.push(parsed.data);
     } else {
       result.rejected.push(`${label}: ${parsed.error.issues[0]?.message}`);

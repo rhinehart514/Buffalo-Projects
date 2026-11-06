@@ -6,11 +6,6 @@ import { localDateTimeRange, spansDays } from "./feedFormatting";
 import { emptyFeedResult, type FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
 import { occurrenceId } from "./identity";
-import {
-  rememberEventOccurrence,
-  occurrenceFromWallTimes,
-  type EventWallTime,
-} from "./occurrence";
 import { EventSourceRecordSchema } from "./schema";
 import { hostAllowed, isMeetupFeed, isLumaFeed } from "./sourcePlatforms";
 import {
@@ -23,11 +18,7 @@ import {
 } from "./venues";
 
 import { isWnyLocationText } from "@/jobs/geography";
-import {
-  addDays,
-  todayIso as localDate,
-  localWallMinutes,
-} from "@/time/buffaloDate";
+import { addDays, todayIso as localDate } from "@/time/buffaloDate";
 
 function dateOrCadence(start: ICAL.Time, stated: ICAL.Time | null): string {
   // ical.js reports the start as the end when DTEND is absent; that states
@@ -207,57 +198,6 @@ function icsLocation(
   return { online, venue: online ? "Online" : location, geo };
 }
 
-function icalOccurrenceTime(value: ICAL.Time): EventWallTime {
-  if (value.isDate || value.zone?.tzid === "floating") {
-    return {
-      date: icalWallDate(value),
-      time: value.isDate
-        ? null
-        : `${value.hour}:${String(value.minute).padStart(2, "0")}`,
-    };
-  }
-  const date = value.toJSDate();
-  const minutes = localWallMinutes(date);
-  return {
-    date: localDate(date),
-    time: `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`,
-  };
-}
-
-function icsOccurrence(event: ICAL.Event) {
-  const start = event.startDate;
-  const end =
-    event.endDate && event.endDate.compare(start) !== 0 ? event.endDate : null;
-  const startWall = icalOccurrenceTime(start);
-  if (start.isDate) {
-    const last = end?.isDate ? end.clone() : null;
-    last?.adjust(-1, 0, 0, 0);
-    const lastWall = last ? icalOccurrenceTime(last) : null;
-    return occurrenceFromWallTimes(startWall, lastWall, {
-      rangeEndDate:
-        lastWall && lastWall.date > startWall.date ? lastWall.date : null,
-    });
-  }
-  const endWall = end ? icalOccurrenceTime(end) : null;
-  const multiDay =
-    end &&
-    endWall &&
-    spansDays(
-      startWall.date,
-      endWall.date,
-      (end.toUnixTime() - start.toUnixTime()) * 1000,
-      start.zone?.tzid === "floating"
-        ? start.hour * 60 + start.minute
-        : localWallMinutes(start.toJSDate()),
-      end.zone?.tzid === "floating"
-        ? end.hour * 60 + end.minute
-        : localWallMinutes(end.toJSDate()),
-    );
-  return occurrenceFromWallTimes(startWall, endWall, {
-    rangeEndDate: multiDay ? endWall.date : null,
-  });
-}
-
 function startDateOf(event: ICAL.Event): string {
   const start = event.startDate;
   return start.isDate || start.zone?.tzid === "floating"
@@ -371,7 +311,6 @@ export function parseIcsFeed(
       description: icsDescription(event, feed),
     });
     if (parsed.success) {
-      rememberEventOccurrence(parsed.data, icsOccurrence(event));
       result.records.push(parsed.data);
       result.listingText.set(id, listingText(event));
     } else {

@@ -1,54 +1,8 @@
-import { z } from "zod";
+import type { z } from "zod";
 
 import { curatedCheckStatus } from "@/events/curatedCheck";
-import { JobsRefreshReportSchema } from "@/jobs/refreshReport";
-
-/** The parts of artifacts/events-refresh-report.json that triage reads. */
-export const EventsRefreshReportSchema = z.object({
-  generatedAt: z.string(),
-  feedRuns: z.array(
-    z.object({
-      feedId: z.string(),
-      organization: z.string(),
-      status: z.enum(["healthy", "retained", "skipped", "failed"]),
-      observed: z.number(),
-      published: z.number(),
-      rejected: z.array(z.string()),
-      reason: z.string().nullable(),
-    }),
-  ),
-  /** The hand-curated re-check; absent in reports from before 2026-10-19. */
-  curatedChecks: z
-    .object({
-      flagged: z.array(
-        z.object({
-          id: z.string(),
-          name: z.string(),
-          sourceUrl: z.string(),
-          flags: z.array(
-            z.object({
-              kind: z.enum([
-                "gone",
-                "cancelled",
-                "unlisted",
-                "date-mismatch",
-                "date-not-found",
-                "venue-mismatch",
-                "fetch-failed",
-              ]),
-              detail: z.string(),
-            }),
-          ),
-          action: z.enum(["hidden", "kept"]),
-          heldBack: z.string().nullable(),
-          checkedAt: z.string().nullable(),
-        }),
-      ),
-    })
-    .optional(),
-});
-
-export { JobsRefreshReportSchema };
+import type { EventsRefreshReportSchema } from "@/events/refreshReport";
+import type { JobsRefreshReportSchema } from "@/jobs/refreshReport";
 
 export type JobsRefreshReport = z.infer<typeof JobsRefreshReportSchema>;
 export type EventsRefreshReport = z.infer<typeof EventsRefreshReportSchema>;
