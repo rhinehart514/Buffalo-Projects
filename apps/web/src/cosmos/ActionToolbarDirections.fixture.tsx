@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { FilterToggle, FilterToggleGroup } from "@/components/ui/Filter";
 import { Input } from "@/components/ui/Input";
-import { ToggleGroup, ToggleGroupItem } from "@/cosmos/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ArrowUpDown, Map, Plus, Search } from "@/icons";
 
 type Collection = "all" | "jobs" | "events";

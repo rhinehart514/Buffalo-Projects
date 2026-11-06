@@ -17,7 +17,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import AnalyticsService from "@/services/analyticsService";
-import "./buildSeasonSurfaces.css";
+import "@/tokens/buildSeasonSurfaces.css";
 
 export interface Piece {
   id: BuildSeasonPieceId;

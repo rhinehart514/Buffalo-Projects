@@ -23,7 +23,7 @@ import { MaterialLayer } from "./MaterialLayer";
 import { Popover } from "./Popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 import { Toggle } from "./toggle";
-import { ToggleGroup, ToggleGroupItem } from "@/cosmos/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Switch } from "./Switch";
 import { Input } from "./Input";
 
