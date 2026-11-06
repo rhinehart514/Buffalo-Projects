@@ -1314,13 +1314,13 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/services/webhookService.ts",
+        "file": "apps/web/src/projects/inboundWebhook.ts",
         "context": "...(item.url ? { evidenceLinks: [item.url] } : {}),",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/webhookService.ts",
+        "file": "apps/web/src/projects/inboundWebhook.ts",
         "context": "return { title, occurredAt, sourceRef, ...(url ? { url } : {}) };",
         "message": "This conditional spread hides property omission behind an empty object. Build the object in separate statements and add the property only when present.",
         "count": 1
@@ -1484,55 +1484,55 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "const _mockBuilderDocRef = (id: string): Record<string, any> => ({",
         "message": "The explicit open dictionary type on return value of `_mockBuilderDocRef` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "const _mockDocRef: Record<string, any> = {",
         "message": "The explicit open dictionary type on binding `_mockDocRef` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "const _topQ: Record<string, any> = {",
         "message": "The explicit open dictionary type on binding `_topQ` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "const _mockBuilderDocRef: Record<string, any> = {",
         "message": "The explicit open dictionary type on binding `_mockBuilderDocRef` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "const _mockDocRef: Record<string, any> = {",
         "message": "The explicit open dictionary type on binding `_mockDocRef` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "const _topQ: Record<string, any> = {",
         "message": "The explicit open dictionary type on binding `_topQ` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "{",
         "message": "The explicit open dictionary type on binding `docsByOwner` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "const _mockCollectionRef: Record<string, any> = {",
         "message": "The explicit open dictionary type on binding `_mockCollectionRef` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "const _mockDocRef: Record<string, any> = {",
         "message": "The explicit open dictionary type on binding `_mockDocRef` discards known type evidence. Keep inference, validate with `satisfies`, or use a named owner contract.",
         "count": 1
@@ -1997,7 +1997,7 @@
       },
       {
         "file": "apps/web/app/api/artifacts/parse/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2045,7 +2045,7 @@
       },
       {
         "file": "apps/web/app/api/buffalo/projects/[projectId]/project-md/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2069,7 +2069,7 @@
       },
       {
         "file": "apps/web/app/api/builder/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2105,7 +2105,7 @@
       },
       {
         "file": "apps/web/app/api/builder/api-key/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2123,7 +2123,7 @@
       },
       {
         "file": "apps/web/app/api/builder/me/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2159,7 +2159,7 @@
       },
       {
         "file": "apps/web/app/api/builder/next-steps/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2183,7 +2183,7 @@
       },
       {
         "file": "apps/web/app/api/builder/projects/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2213,7 +2213,7 @@
       },
       {
         "file": "apps/web/app/api/builder/projects/[projectId]/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2243,7 +2243,7 @@
       },
       {
         "file": "apps/web/app/api/builder/projects/github-import/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2273,7 +2273,7 @@
       },
       {
         "file": "apps/web/app/api/builder/work-entries/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({ verifyBuilderSubject: vi.fn() }));",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({ verifyBuilderSubject: vi.fn() }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2297,7 +2297,7 @@
       },
       {
         "file": "apps/web/app/api/builder/work-entries/[entryId]/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({ verifyBuilderSubject: vi.fn() }));",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({ verifyBuilderSubject: vi.fn() }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2423,13 +2423,13 @@
       },
       {
         "file": "apps/web/app/api/github/connect/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({ verifyBuilderSubject }));",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({ verifyBuilderSubject }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
         "file": "apps/web/app/api/google/connect/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({ verifyBuilderSubject }));",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({ verifyBuilderSubject }));",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2489,7 +2489,7 @@
       },
       {
         "file": "apps/web/app/api/linear/connect/__tests__/route.test.ts",
-        "context": "vi.mock(\"@/lib/http/networkAuth\", () => ({",
+        "context": "vi.mock(\"@/builders/requestAuth\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
@@ -2788,7 +2788,7 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/lib/__tests__/auth.test.ts",
+        "file": "apps/web/src/builders/__tests__/requestAuth.test.ts",
         "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
@@ -3118,43 +3118,43 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "vi.mock(\"@/lib/tokenEncryption\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "vi.mock(\"firebase-admin/firestore\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "vi.mock(\"@/lib/tokenEncryption\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "vi.mock(\"firebase-admin/firestore\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "vi.mock(\"nanoid\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
@@ -3166,31 +3166,31 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/webhookService.test.ts",
+        "file": "apps/web/src/builders/__tests__/webhookTokens.test.ts",
         "context": "vi.mock(\"@/services/firebaseAdmin\", () => {",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/webhookService.test.ts",
+        "file": "apps/web/src/projects/__tests__/inboundWebhook.test.ts",
         "context": "vi.mock(\"@/projects/workEntries\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "vi.mock(\"@/services/firebaseAdmin\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "vi.mock(\"@/services/normalizers/ids\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "vi.mock(\"firebase-admin/firestore\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
@@ -4280,13 +4280,13 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/jobs/collectors/http.ts",
+        "file": "apps/web/src/lib/http/collectionTransport.ts",
         "context": "(host) => typeof host !== \"string\" || host.trim().length === 0,",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/src/jobs/collectors/http.ts",
+        "file": "apps/web/src/lib/http/collectionTransport.ts",
         "context": "if (response.url !== undefined && typeof response.url !== \"string\") {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
@@ -4298,7 +4298,7 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/jobs/collectors/http.ts",
+        "file": "apps/web/src/lib/http/collectionTransport.ts",
         "context": "return typeof value === \"number\" && Number.isFinite(value) && value > 0",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
@@ -4400,7 +4400,7 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/jobs/urlSafety.ts",
+        "file": "apps/web/src/lib/http/collectionUrl.ts",
         "context": "if (typeof value !== \"string\") {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
@@ -4574,7 +4574,7 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "if (typeof write[\"status\"] === \"string\") {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
@@ -4814,7 +4814,7 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/services/proofVisibilityService.ts",
+        "file": "apps/web/src/composition/proofVisibility.ts",
         "context": "if (typeof value === \"object\" && \"toDate\" in value) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
@@ -4856,31 +4856,31 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/services/webhookService.ts",
+        "file": "apps/web/src/projects/inboundWebhook.ts",
         "context": "if (typeof body.url === \"string\" && body.url.trim()) {",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/webhookService.ts",
+        "file": "apps/web/src/projects/inboundWebhook.ts",
         "context": "typeof body.occurredAt === \"number\"",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/webhookService.ts",
+        "file": "apps/web/src/projects/inboundWebhook.ts",
         "context": "typeof body.occurredAt === \"string\" ||",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/webhookService.ts",
+        "file": "apps/web/src/projects/inboundWebhook.ts",
         "context": "typeof body.sourceRef === \"string\" ? body.sourceRef.trim() : \"\";",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/webhookService.ts",
+        "file": "apps/web/src/projects/inboundWebhook.ts",
         "context": "typeof body.title === \"string\" ? body.title.trim().slice(0, 200) : \"\";",
         "message": "A `typeof` check narrows a representation without establishing its contract. Parse input at its I/O boundary, then branch on the domain value.",
         "count": 1
@@ -5524,7 +5524,7 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/jobs/collectors/http.ts",
+        "file": "apps/web/src/lib/http/collectionTransport.ts",
         "context": "let rejectExternal: ((reason?: unknown) => void) | null = null;",
         "message": "Parameter `reason` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
         "count": 1
@@ -5680,7 +5680,7 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/jobs/urlSafety.ts",
+        "file": "apps/web/src/lib/http/collectionUrl.ts",
         "context": "value: unknown,",
         "message": "Parameter `value` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
         "count": 2
@@ -5788,7 +5788,7 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "(_ref: unknown, data: Record<string, unknown>) =>",
         "message": "Parameter `_ref` leaves input unparsed. Accept a named domain type; run the expected schema or parser at the I/O boundary before calling this function.",
         "count": 1
@@ -6488,109 +6488,109 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "(_ref: unknown, data: Record<string, unknown>) =>",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "const _mockBuilderDocRef = (id: string): Record<string, any> => ({",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "const _mockDocRef: Record<string, any> = {",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "const _subQ: Record<string, any> = {};",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "const _topQ: Record<string, any> = {",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "const writes: Record<string, unknown>[] = [];",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "function makeDocSnap(id: string, data: Record<string, any>) {",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectInviteService.test.ts",
+        "file": "apps/web/src/projects/__tests__/invites.test.ts",
         "context": "function makePendingInvite(overrides: Record<string, any> = {}) {",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "const _mockBuilderDocRef: Record<string, any> = {",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "const _mockDocRef: Record<string, any> = {",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "const _subQ: Record<string, any> = {};",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "const _topQ: Record<string, any> = {",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "data: Record<string, unknown>,",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 3
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "function makeProjectData(overrides: Record<string, any> = {}) {",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "function makeProjectDoc(id: string, data: Record<string, any>) {",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "ref: { create: (data: Record<string, unknown>) => Promise<void> },",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "ref: { set: (data: Record<string, unknown>) => Promise<void> },",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "ref: { update: (data: Record<string, unknown>) => Promise<void> },",
         "message": "This dictionary's unknown value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
@@ -6620,31 +6620,31 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "const _mockCollectionRef: Record<string, any> = {",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "const _mockDocRef: Record<string, any> = {",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "const _mockQuery: Record<string, any> = {};",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "const queriesByOwner: Record<string, Record<string, any>> = {};",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "function makeWorkEntryDoc(id: string, data: Record<string, any>) {",
         "message": "This dictionary's any value type gives callers no concrete value contract. Use an owner/schema-derived value type; parse external payloads before insertion.",
         "count": 1
@@ -8626,31 +8626,31 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/projectService.test.ts",
+        "file": "apps/web/src/projects/__tests__/repositoryAndService.test.ts",
         "context": "updateProject(\"builder-1\", \"proj-1\", {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "createWorkEntryIdempotent(\"builder-1\", \"stable-ref\", data as never),",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "mockAdminDb.collection = vi.fn(() => ({",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 2
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "mockAdminDb.collection = vi.fn((name: string) => {",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
       },
       {
-        "file": "apps/web/src/services/__tests__/workEntryService.test.ts",
+        "file": "apps/web/src/projects/__tests__/workEntries.test.ts",
         "context": "ref.get ? ref.get() : (_docSnap as T),",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
@@ -8842,7 +8842,7 @@
         "count": 2
       },
       {
-        "file": "apps/web/src/services/proofVisibilityService.ts",
+        "file": "apps/web/src/composition/proofVisibility.ts",
         "context": "const converted = (value as { toDate: () => Date }).toDate();",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
@@ -8872,7 +8872,7 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/services/webhookService.ts",
+        "file": "apps/web/src/builders/webhookTokens.ts",
         "context": "(snap.data() as { webhookTokenHash?: string })?.webhookTokenHash,",
         "message": "This type assertion has no `SAFETY:` justification. State the checked invariant immediately before the assertion or its containing statement.",
         "count": 1
@@ -9772,7 +9772,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/src/lib/http/builderRequest.ts",
+      "file": "apps/web/src/lib/http/operationError.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-unknown-parameters"
@@ -10032,7 +10032,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/src/services/__tests__/projectInviteManagement.test.ts",
+      "file": "apps/web/src/projects/__tests__/inviteManagement.test.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"
@@ -10042,7 +10042,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/src/services/__tests__/projectInviteManagement.test.ts",
+      "file": "apps/web/src/projects/__tests__/inviteManagement.test.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"
@@ -10052,7 +10052,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/src/services/__tests__/projectInviteManagement.test.ts",
+      "file": "apps/web/src/projects/__tests__/inviteManagement.test.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"
@@ -10062,7 +10062,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/src/services/__tests__/projectInviteManagement.test.ts",
+      "file": "apps/web/src/projects/__tests__/inviteManagement.test.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"
@@ -10072,7 +10072,7 @@
       "count": 1
     },
     {
-      "file": "apps/web/src/services/__tests__/projectInviteManagement.test.ts",
+      "file": "apps/web/src/projects/__tests__/inviteManagement.test.ts",
       "directive": "oxlint-disable-next-line",
       "rules": [
         "anti-slop/no-module-mocking"
