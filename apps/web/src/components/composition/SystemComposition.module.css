@@ -10,19 +10,6 @@
   color: var(--bp-text);
 }
 
-:where(.rail) {
-  position: sticky;
-  z-index: var(--bp-layer-sticky);
-  top: 0;
-  grid-area: rail;
-  min-width: 0;
-  height: 100dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-inline-end: 1px solid var(--bp-border-strong);
-  background: var(--bp-field);
-}
-
 :where(.frame) {
   grid-area: frame;
   min-width: 0;
@@ -40,11 +27,6 @@
   overscroll-behavior: contain;
   border-inline-start: 1px solid var(--bp-border-strong);
   background: var(--bp-surface);
-}
-
-:where(.viewport) {
-  min-width: 0;
-  container: specimen / inline-size;
 }
 
 :where(.inset) {
@@ -66,25 +48,5 @@
   :where(.field) {
     display: block;
     padding-block-end: var(--bp-padding);
-  }
-
-  :where(.rail) {
-    position: fixed;
-    inset: auto 0 0;
-    z-index: var(--bp-layer-sticky);
-    width: auto;
-    height: calc(4.5rem + env(safe-area-inset-bottom));
-    padding-block-end: var(--bp-padding);
-    border-block-start: 1px solid var(--bp-border-strong);
-    border-inline-end: 0;
-    background: var(--bp-surface-translucent);
-    backdrop-filter: blur(var(--bp-blur-overlay));
-  }
-}
-
-@media (max-width: 720px) and (prefers-reduced-transparency: reduce) {
-  :where(.rail) {
-    background: var(--bp-surface);
-    backdrop-filter: none;
   }
 }

@@ -102,7 +102,7 @@
   height: 20%;
 }
 .note {
-  --sketch-note-paper: #fff;
+  --sketch-note-paper: var(--bp-on-signal);
   position: absolute;
   left: 15%;
   top: 15%;

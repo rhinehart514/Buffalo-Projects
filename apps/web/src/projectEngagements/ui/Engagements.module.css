@@ -112,19 +112,3 @@
   font-weight: 600;
   color: hsl(var(--foreground-secondary));
 }
-.credits {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.credits li {
-  font-size: 14px;
-  line-height: 20px;
-  overflow-wrap: anywhere;
-}
-.credits a {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
