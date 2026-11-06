@@ -10,7 +10,7 @@ import * as builderDirectory from "@/composition/publicBuilderDirectory";
 import { adminDb } from "@/services/firebaseAdmin";
 import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { PUBLIC_JOBS_MACHINE_STATUS } from "@/jobs/publicMetadata";
-import { INDEXABLE_CITY_COLLECTIONS } from "@/jobs/publicIndex";
+import { readJobCollections } from "@/jobs/publicIndex";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { listJobRoles } from "@/queries/jobRoles";
 import { listEmployerLocationPages } from "@/queries/employerCareers";
@@ -48,10 +48,13 @@ const machineManifest = (await getPublicFacts().json()) as {
 afterEach(() => {
   Reflect.deleteProperty(adminDb, "collection");
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 describe("public discovery metadata", () => {
   it("indexes current public discovery without noindex routes", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt));
     const entries = await sitemap();
 
     expect(entries.some((entry) => entry.url.endsWith("/events"))).toBe(true);
@@ -124,7 +127,7 @@ describe("public discovery metadata", () => {
       .map((entry) => /\/jobs\/location\/([a-z0-9-]+)$/.exec(entry.url)?.[1])
       .filter((slug): slug is string => Boolean(slug));
     expect(locationSlugs).toEqual(
-      INDEXABLE_CITY_COLLECTIONS.map((collection) => collection.slug),
+      readJobCollections().indexableCities.map((collection) => collection.slug),
     );
     // Each employer's towns with enough openings of their own.
     const employerTowns = entries
@@ -451,6 +454,38 @@ describe("public discovery metadata", () => {
         dateModified: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
       }),
     );
+  });
+
+  it("links the homepage to regional job types and the Amherst/Getzville pilot hubs", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt));
+    const homepage = await PublicMapLandingPage();
+    const browse = Children.toArray(homepage.props.children).flatMap((child) =>
+      isValidElement<{
+        browseLabel?: string;
+        browseLinks?: readonly { href: string; label: string }[];
+      }>(child) && child.props.browseLinks
+        ? [child.props]
+        : [],
+    );
+    expect(browse).toHaveLength(1);
+    expect(browse[0]?.browseLabel).toBe("Browse Buffalo jobs");
+    const paths = browse[0]!.browseLinks!.map((link) => link.href);
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        "/jobs",
+        "/jobs/part-time",
+        "/jobs/full-time/amherst",
+        "/jobs/full-time/getzville",
+      ]),
+    );
+    expect(
+      paths.every((path) =>
+        /^\/jobs(?:\/(?:part-time|remote|no-degree|internships)|\/(?:part-time|full-time)\/(?:amherst|getzville))?$/u.test(
+          path,
+        ),
+      ),
+    ).toBe(true);
   });
 
   it("points agents at the read-only Jobs and Events MCP servers", () => {

@@ -6,12 +6,12 @@ import { JobCollectionPage } from "../../_components/JobCollectionPage";
 import {
   type HubLink,
   JobHubLinks,
+  indexableFacetLinks,
   OnetAttribution,
 } from "../../_facets/FacetJobsPage";
 import {
   getJobCollection,
   jobCollectionMetadata,
-  topEmployers,
 } from "../../_lib/collections";
 
 import { publicPageMetadata } from "@/lib/publicPages";
@@ -19,7 +19,11 @@ import {
   type BuffaloNowProjection,
   getBuffaloNowProjection,
 } from "@/queries/buffaloNow";
-import { collectionAnswers } from "@/queries/collectionAnswers";
+import {
+  collectionAnswers,
+  collectionEmployerLinks,
+  collectionSummary,
+} from "@/queries/collectionAnswers";
 import { hiringFaqPage } from "@/queries/employerCareers";
 import {
   type JobCollectionProjection,
@@ -29,6 +33,7 @@ import {
   listEmployerTownLinks,
   listIndexableTownHubs,
   listPartTimeTowns,
+  listFullTimeTowns,
   townJobsTitle,
   townPlaceName,
 } from "@/queries/jobFacets";
@@ -50,28 +55,6 @@ function placeName(projection: JobCollectionProjection): string {
   return townPlaceName(collection.label, jobs);
 }
 
-/** States the schedule split from each source's employment type, never a guess. */
-function locationSummary(projection: JobCollectionProjection): string {
-  const { jobs, facts } = projection.data;
-  const count = jobs.length.toLocaleString("en-US");
-  const place = placeName(projection);
-  const plural = jobs.length === 1 ? "" : "s";
-  const openings =
-    facts.fullTime === jobs.length
-      ? `${count} current full-time opening${plural} in ${place}.`
-      : facts.partTime === jobs.length
-        ? `${count} current part-time opening${plural} in ${place}.`
-        : facts.fullTime || facts.partTime
-          ? `${count} current opening${plural} in ${place}: ${facts.fullTime} full-time, ${facts.partTime} part-time.`
-          : `${count} current opening${plural} in ${place}.`;
-  const employers = topEmployers(projection);
-  return `${openings} ${
-    employers.length === 1
-      ? `All from ${employers[0]}.`
-      : `Employers include ${employers.join(", ")}.`
-  }`;
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { location } = await params;
   const projection = getJobCollection("location", location);
@@ -79,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return publicPageMetadata({ title: "Location jobs not found" });
   }
   const title = townJobsTitle(projection);
-  const description = `${locationSummary(projection)} Apply through each original listing.`;
+  const description = `${projection.data.jobs.length.toLocaleString("en-US")} jobs in ${placeName(projection)} from ${projection.data.facts.employers.toLocaleString("en-US")} ${projection.data.facts.employers === 1 ? "employer" : "employers"}. Compare full-time and part-time openings, employer-posted pay and apply at source.`;
   return jobCollectionMetadata(projection, title, description);
 }
 
@@ -100,11 +83,15 @@ export default async function LocationJobsPage({ params }: Props) {
     <JobCollectionPage
       eyebrow="Buffalo Projects / Jobs / Location"
       title={`Jobs in ${place}`}
-      description={`${locationSummary(projection)} Listed where the posting's location names ${collection.label}.`}
+      description={`${collectionSummary(projection)} Listed where the posting's location names ${collection.label}.`}
       projection={projection}
       canonicalPath={canonicalPath}
       intro={
         <>
+          <JobHubLinks
+            title="Employers with the most openings"
+            links={collectionEmployerLinks(projection.data.jobs)}
+          />
           <CollectionAnswers
             title={`Jobs in ${place}: common questions`}
             answers={answers}
@@ -169,6 +156,19 @@ function townHubLinks(
           },
         ]
       : []),
+    ...listFullTimeTowns(buffaloNow)
+      .filter((town) => town.slug === slug && town.indexable)
+      .map((town) => ({
+        href: town.path,
+        label: `Full-time jobs in ${label}`,
+        count: town.count,
+      })),
+    ...indexableFacetLinks()
+      .filter((link) => !link.href.endsWith("part-time"))
+      .map((link) => ({
+        ...link,
+        label: `${link.label} across Buffalo & WNY`,
+      })),
     ...listEmployerTownLinks(slug, buffaloNow).map((link) => ({
       ...link,
       label: `${link.label} jobs in ${label}`,
