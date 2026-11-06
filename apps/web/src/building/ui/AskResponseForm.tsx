@@ -3,11 +3,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 
-import { buildingRequest } from "./client";
 import { TextField, valueOf } from "./Fields";
 
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { authenticatedJsonRequest } from "@/lib/http/authenticatedJsonRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 const responseSchema = z.object({
@@ -29,7 +29,7 @@ export function AskResponseForm({ askId }: { askId: string }) {
     setBusy(true);
     setError(null);
     try {
-      await buildingRequest(
+      await authenticatedJsonRequest(
         "/api/building/responses",
         responseSchema,
         JSON.stringify({

@@ -8,46 +8,7 @@ import {
   type BuildWorkspaceData,
 } from "../workspaceContracts";
 
-import { authenticatedFetch } from "@/lib/http/clientFetch";
-
-const failureSchema = z.object({ error: z.string().optional() });
-export type WorkspaceFetch = (
-  url: string,
-  init?: RequestInit,
-) => Promise<Response>;
-
-export async function buildingRequest<T>(
-  url: string,
-  schema: z.ZodType<T>,
-  body?: string,
-  method = "POST",
-  fetcher: WorkspaceFetch = fetch,
-  signal?: AbortSignal,
-): Promise<T> {
-  const response = await authenticatedFetch(
-    url,
-    {
-      method: body === undefined ? "GET" : method,
-      body,
-      signal,
-      cache: "no-store",
-    },
-    { json: true, fetcher: (_input, init) => fetcher(url, init) },
-  );
-  if (!response) {
-    throw new Error("Sign in again to continue. Your saved work is unchanged.");
-  }
-  const payload: unknown = await response.json();
-  if (!response.ok) {
-    const failure = failureSchema.safeParse(payload);
-    throw new Error(
-      failure.success && failure.data.error
-        ? failure.data.error
-        : `Request failed (${response.status})`,
-    );
-  }
-  return schema.parse(payload);
-}
+import { authenticatedJsonRequest } from "@/lib/http/authenticatedJsonRequest";
 
 const acknowledgementSchema = z.object({});
 export interface BuildWorkspaceController {
@@ -80,7 +41,7 @@ export function useBuildWorkspace(): BuildWorkspaceController {
       setLoading(true);
     }
     try {
-      const result = await buildingRequest(
+      const result = await authenticatedJsonRequest(
         "/api/building/workspace",
         buildWorkspaceSchema,
       );
@@ -118,7 +79,7 @@ export function useBuildWorkspace(): BuildWorkspaceController {
       setError(null);
       setMessage(null);
       try {
-        await buildingRequest(path, acknowledgementSchema, body, method);
+        await authenticatedJsonRequest(path, acknowledgementSchema, body, method);
         if (mounted.current) {
           setMessage(success);
         }

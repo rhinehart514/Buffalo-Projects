@@ -18,11 +18,11 @@ import type {
 import { briefResponse, journeysResponse, progressResponse } from "./data";
 import styles from "./OpportunityActions.module.css";
 
-import { buildingRequest } from "@/building/ui/client";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { NativeSelect } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
+import { authenticatedJsonRequest as buildingRequest } from "@/lib/http/authenticatedJsonRequest";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { useAuthStore } from "@/stores/authStore";
 

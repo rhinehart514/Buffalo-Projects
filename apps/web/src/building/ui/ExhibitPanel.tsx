@@ -8,7 +8,7 @@ import {
   type WorkspaceProject,
 } from "../workspaceContracts";
 
-import { buildingRequest, type BuildWorkspaceController } from "./client";
+import type { BuildWorkspaceController } from "./client";
 import {
   CheckField,
   ChoiceField,
@@ -19,6 +19,7 @@ import {
 
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { authenticatedJsonRequest } from "@/lib/http/authenticatedJsonRequest";
 
 export function ExhibitPanel({
   controller,
@@ -45,7 +46,7 @@ export function ExhibitPanel({
     const controller = new AbortController();
     setEntries([]);
     setEvidenceError(null);
-    void buildingRequest(
+    void authenticatedJsonRequest(
       `/api/builder/work-entries?projectId=${encodeURIComponent(project.id)}&limit=100`,
       workspaceEvidenceSchema,
       undefined,

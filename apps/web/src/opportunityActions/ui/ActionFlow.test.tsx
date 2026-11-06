@@ -15,7 +15,7 @@ import type { ActionJourney, OpportunityVerification } from "../contracts";
 import { ActionWorkspace } from "./ActionWorkspace";
 import { StartAction } from "./StartAction";
 
-import type { buildingRequest } from "@/building/ui/client";
+import type { authenticatedJsonRequest as buildingRequest } from "@/lib/http/authenticatedJsonRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 function setActor(uid?: string) {
