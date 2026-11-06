@@ -30,3 +30,11 @@ const architecture = spawnSync(
 if (architecture.status !== 0) {
   process.exit(architecture.status ?? 1);
 }
+
+const growth = spawnSync("node", ["scripts/check-anti-slop-growth.mjs"], {
+  stdio: "inherit",
+});
+
+if (growth.status !== 0) {
+  process.exit(growth.status ?? 1);
+}
