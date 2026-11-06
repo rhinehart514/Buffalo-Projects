@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Tag } from "@/components/ui/Chip";
+import { Tag } from "@/components/ui/Tag";
 
 const colorRoles = [
   ["Field", "var(--bp-field)"],

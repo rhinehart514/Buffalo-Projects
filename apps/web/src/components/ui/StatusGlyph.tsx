@@ -1,23 +1,16 @@
-"use client";
-
-import type { ComponentPropsWithoutRef } from "react";
+// StatusGlyph renders only status artwork; Badge and Tag render text labels.
+import type { ComponentPropsWithRef } from "react";
 
 import { cn } from "@/lib/utils";
 
-export type TelemetryTone =
-  | "live"
-  | "done"
-  | "building"
-  | "queued"
-  | "failed"
-  | "idle";
+type StatusTone = "live" | "done" | "building" | "queued" | "failed" | "idle";
 
-interface StatusGlyphProps extends ComponentPropsWithoutRef<"span"> {
-  status: TelemetryTone;
+interface StatusGlyphProps extends ComponentPropsWithRef<"span"> {
+  status: StatusTone;
   size?: "sm" | "md" | "lg";
 }
 
-const GLYPH_COLORS: Record<TelemetryTone, string> = {
+const GLYPH_COLORS: Record<StatusTone, string> = {
   live: "text-success",
   done: "text-success",
   building: "text-warning",

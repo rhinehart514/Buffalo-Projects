@@ -64,7 +64,7 @@ function CodeBlock({ code, label }: { code: string; label: string }) {
       <Button
         type="button"
         variant="ghost"
-        size="icon-sm"
+        size="icon"
         aria-label={`Copy ${label}`}
         onClick={() => copy(code, label)}
         className="absolute right-1.5 top-1.5"
@@ -254,7 +254,7 @@ export function SourcesSection({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   aria-label="Copy API key"
                   onClick={() => copy(apiKey, "Key")}
                 >

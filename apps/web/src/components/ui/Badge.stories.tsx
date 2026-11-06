@@ -1,8 +1,8 @@
 import type { Story } from "@ladle/react";
 
 import { Badge } from "./Badge";
-import { RemovableTag } from "./Chip";
-import { StatusGlyph } from "./StatusBadge";
+import { Tag } from "./Tag";
+import { StatusGlyph } from "./StatusGlyph";
 
 export const Variants: Story = () => (
   <div className="flex flex-wrap items-center gap-2">
@@ -10,7 +10,6 @@ export const Variants: Story = () => (
     <Badge variant="secondary">Secondary</Badge>
     <Badge variant="success">Success</Badge>
     <Badge variant="warning">Warning</Badge>
-    <Badge variant="info">Info</Badge>
     <Badge variant="outline">Outline</Badge>
     <Badge variant="destructive">Destructive</Badge>
   </div>
@@ -28,9 +27,6 @@ export const Appearance: Story = () => (
       <Badge variant="warning" appearance="light">
         Warning light
       </Badge>
-      <Badge variant="info" appearance="light">
-        Info light
-      </Badge>
       <Badge variant="destructive" appearance="light">
         Destructive light
       </Badge>
@@ -44,9 +40,6 @@ export const Appearance: Story = () => (
       </Badge>
       <Badge variant="warning" appearance="outline">
         Warning outline
-      </Badge>
-      <Badge variant="info" appearance="outline">
-        Info outline
       </Badge>
       <Badge variant="destructive" appearance="outline">
         Destructive outline
@@ -62,9 +55,6 @@ export const Appearance: Story = () => (
       <Badge variant="warning" appearance="ghost">
         Warning ghost
       </Badge>
-      <Badge variant="info" appearance="ghost">
-        Info ghost
-      </Badge>
       <Badge variant="destructive" appearance="ghost">
         Destructive ghost
       </Badge>
@@ -74,7 +64,6 @@ export const Appearance: Story = () => (
 
 export const Sizes: Story = () => (
   <div className="flex flex-wrap items-center gap-2">
-    <Badge size="xs">Extra small</Badge>
     <Badge size="sm">Small</Badge>
     <Badge size="md">Medium</Badge>
     <Badge size="lg">Large</Badge>
@@ -91,9 +80,9 @@ export const WithAffordances: Story = () => (
       <StatusGlyph status="building" size="sm" />
       Missing source
     </Badge>
-    <RemovableTag size="sm" onRemove={() => {}}>
+    <Tag size="sm" onRemove={() => {}}>
       Source
-    </RemovableTag>
+    </Tag>
     <span className="inline-flex items-center gap-2 text-sm text-foreground-secondary">
       <StatusGlyph status="live" size="sm" /> Autosaved
     </span>

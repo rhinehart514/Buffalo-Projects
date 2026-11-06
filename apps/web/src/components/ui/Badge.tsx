@@ -1,10 +1,9 @@
+// Badge carries semantic tones and optional source artwork; Tag uses the separate compact label treatment.
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 
 import { SourceMark, type SourceMarkName } from "@/icons/SourceMark";
 import { cn } from "@/lib/utils";
-
-export type BadgeLogo = SourceMarkName;
 
 export const badgeVariants = cva("ui-badge", {
   variants: {
@@ -13,7 +12,6 @@ export const badgeVariants = cva("ui-badge", {
       secondary: "ui-badge-secondary",
       success: "ui-tone-success",
       warning: "ui-tone-warning",
-      info: "ui-badge-secondary",
       destructive: "ui-tone-danger",
       outline: "ui-badge-outline",
     },
@@ -26,9 +24,7 @@ export const badgeVariants = cva("ui-badge", {
     size: {
       lg: "ui-size-md",
       md: "ui-size-sm",
-      default: "ui-size-sm",
       sm: "ui-size-sm",
-      xs: "ui-size-sm",
     },
   },
   defaultVariants: {
@@ -40,9 +36,9 @@ export const badgeVariants = cva("ui-badge", {
 
 export interface BadgeProps
   extends
-    Omit<ComponentPropsWithoutRef<"span">, "color">,
+    Omit<ComponentPropsWithRef<"span">, "color">,
     VariantProps<typeof badgeVariants> {
-  logo?: BadgeLogo;
+  logo?: SourceMarkName;
 }
 
 export function Badge({

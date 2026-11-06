@@ -2,13 +2,13 @@
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { useId } from "react";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import { Check, Minus } from "@/icons";
 import { cn } from "@/lib/utils";
 
 export interface CheckboxProps extends Omit<
-  ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>,
+  ComponentPropsWithRef<typeof CheckboxPrimitive.Root>,
   "children"
 > {
   label?: ReactNode;

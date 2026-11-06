@@ -6,8 +6,9 @@ import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Tag } from "@/components/ui/Chip";
-import { FilterToggle, FilterToggleGroup } from "@/components/ui/Filter";
+import { FilterToggleGroup } from "@/components/ui/Filter";
+import { Tag } from "@/components/ui/Tag";
+import { Toggle } from "@/components/ui/toggle";
 import { ScrollText } from "@/icons";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { logger } from "@/utils/logger";
@@ -85,11 +86,12 @@ export function LogsTab() {
           value={category ?? "all"}
           onValueChange={(next) => setCategory(next === "all" ? null : next)}
         >
-          <FilterToggle value="all" type="button" size="sm">
+          <Toggle variant="filter" value="all" type="button" size="sm">
             All
-          </FilterToggle>
+          </Toggle>
           {categories.map((c) => (
-            <FilterToggle
+            <Toggle
+              variant="filter"
               key={c}
               value={c}
               type="button"
@@ -97,7 +99,7 @@ export function LogsTab() {
               className="capitalize"
             >
               {c}
-            </FilterToggle>
+            </Toggle>
           ))}
         </FilterToggleGroup>
       </div>

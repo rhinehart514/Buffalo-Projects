@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/Card";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { Tag, ToggleChip } from "@/components/ui/Chip";
 import { RadioChoiceCard, RadioChoiceGroup } from "@/components/ui/ChoiceCard";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import {
@@ -24,7 +23,9 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Select } from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
+import { Tag } from "@/components/ui/Tag";
 import { Textarea } from "@/components/ui/Textarea";
+import { Toggle } from "@/components/ui/toggle";
 import { ArrowRight, Check, Settings } from "@/icons";
 
 function Section({
@@ -209,8 +210,10 @@ export default function Components() {
           />
         </RadioChoiceGroup>
         <div className="flex flex-wrap gap-2">
-          <ToggleChip defaultPressed>Jobs</ToggleChip>
-          <ToggleChip>Events</ToggleChip>
+          <Toggle variant="chip" defaultPressed>
+            Jobs
+          </Toggle>
+          <Toggle variant="chip">Events</Toggle>
           <Tag>Buffalo</Tag>
         </div>
         <div className="flex items-center justify-between gap-6 border-t border-border pt-6">

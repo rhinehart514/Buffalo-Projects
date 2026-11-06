@@ -1,25 +1,71 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { RemovableTag, Tag, ToggleChip } from "./Chip";
+import { Toggle } from "./toggle";
+import { Tag } from "./Tag";
 import {
   CheckboxChoiceCard,
   RadioChoiceCard,
   RadioChoiceGroup,
 } from "./ChoiceCard";
-import { FilterToggle, FilterToggleGroup } from "./Filter";
+import { FilterToggleGroup } from "./Filter";
 import { SegmentedControl } from "./SegmentedControl";
 
 describe("selection component contracts", () => {
+  it("preserves the filter and chip treatments through one toggle API", async () => {
+    const user = userEvent.setup();
+    const ref = createRef<HTMLButtonElement>();
+    render(
+      <>
+        <Toggle variant="filter" ref={ref} className="caller-filter">
+          All sources
+        </Toggle>
+        <Toggle variant="filter" size="sm">
+          Open now
+        </Toggle>
+        <Toggle variant="chip" disabled>
+          Verified
+        </Toggle>
+      </>,
+    );
+
+    const filter = screen.getByRole("button", { name: "All sources" });
+    expect(ref.current).toBe(filter);
+    expect(filter).toHaveAttribute("data-slot", "filter-toggle");
+    expect(filter).toHaveClass(
+      "ui-selection",
+      "h-auto",
+      "p-6",
+      "ui-size-md",
+      "text-sm",
+      "caller-filter",
+    );
+    const small = screen.getByRole("button", { name: "Open now" });
+    expect(small).toHaveClass("ui-size-sm");
+    expect(small).not.toHaveClass("text-sm");
+    const chip = screen.getByRole("button", { name: "Verified" });
+    expect(chip).toHaveAttribute("data-slot", "toggle-chip");
+    expect(chip).toHaveClass(
+      "ui-tag",
+      "ui-selection",
+      "h-auto",
+      "p-6",
+      "ui-size-sm",
+    );
+    expect(chip).toBeDisabled();
+    await user.click(filter);
+    expect(filter).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("keeps labels distinct from interactive selection", async () => {
     const user = userEvent.setup();
 
     render(
       <>
         <Tag>Buffalo</Tag>
-        <ToggleChip>Jobs</ToggleChip>
+        <Toggle variant="chip">Jobs</Toggle>
       </>,
     );
 
@@ -36,9 +82,9 @@ describe("selection component contracts", () => {
     const onRemove = vi.fn();
 
     render(
-      <RemovableTag onRemove={onRemove} removeLabel="Remove TypeScript">
+      <Tag onRemove={onRemove} removeLabel="Remove TypeScript">
         TypeScript
-      </RemovableTag>,
+      </Tag>,
     );
 
     await user.click(screen.getByRole("button", { name: "Remove TypeScript" }));
@@ -113,8 +159,12 @@ describe("selection component contracts", () => {
       const [filter, setFilter] = useState("all");
       return (
         <FilterToggleGroup value={filter} onValueChange={setFilter}>
-          <FilterToggle value="all">All</FilterToggle>
-          <FilterToggle value="open">Open now</FilterToggle>
+          <Toggle variant="filter" value="all">
+            All
+          </Toggle>
+          <Toggle variant="filter" value="open">
+            Open now
+          </Toggle>
         </FilterToggleGroup>
       );
     }

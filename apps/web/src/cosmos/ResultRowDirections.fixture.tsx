@@ -53,7 +53,7 @@ function Row({ density }: { density: "editorial" | "compact" | "selected" }) {
           aria-label={saved ? "Remove from saved items" : "Save this opening"}
           aria-pressed={saved}
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           onClick={() => setSaved((current) => !current)}
           className={
             saved

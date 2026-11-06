@@ -1,5 +1,6 @@
+// MaterialLayer owns translucent overlay depth without ui-surface geometry; Card and Surface are opaque boundaries.
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -19,7 +20,7 @@ const materialLayerVariants = cva(
 
 export interface MaterialLayerProps
   extends
-    ComponentPropsWithoutRef<"div">,
+    ComponentPropsWithRef<"div">,
     VariantProps<typeof materialLayerVariants> {
   children: ReactNode;
 }

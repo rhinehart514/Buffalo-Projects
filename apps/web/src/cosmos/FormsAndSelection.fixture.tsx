@@ -9,11 +9,12 @@ import {
   RadioChoiceGroup,
 } from "@/components/ui/ChoiceCard";
 import { Field } from "@/components/ui/Field";
-import { FilterToggle, FilterToggleGroup } from "@/components/ui/Filter";
+import { FilterToggleGroup } from "@/components/ui/Filter";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Switch } from "@/components/ui/Switch";
 import { Textarea } from "@/components/ui/Textarea";
+import { Toggle } from "@/components/ui/toggle";
 
 function FormsAndSelection() {
   const [route, setRoute] = useState("make");
@@ -143,18 +144,26 @@ function FormsAndSelection() {
           onValueChange={setFilter}
           aria-label="Record type"
         >
-          <FilterToggle value="all">All</FilterToggle>
-          <FilterToggle value="jobs">Jobs</FilterToggle>
-          <FilterToggle value="events">Events</FilterToggle>
+          <Toggle variant="filter" value="all">
+            All
+          </Toggle>
+          <Toggle variant="filter" value="jobs">
+            Jobs
+          </Toggle>
+          <Toggle variant="filter" value="events">
+            Events
+          </Toggle>
         </FilterToggleGroup>
         <div className="flex flex-wrap gap-2">
-          <FilterToggle defaultPressed size="sm">
+          <Toggle variant="filter" defaultPressed size="sm">
             Open now
-          </FilterToggle>
-          <FilterToggle size="sm">This week</FilterToggle>
-          <FilterToggle size="sm" disabled>
+          </Toggle>
+          <Toggle variant="filter" size="sm">
+            This week
+          </Toggle>
+          <Toggle variant="filter" size="sm" disabled>
             Verified owner
-          </FilterToggle>
+          </Toggle>
         </div>
       </section>
     </main>
