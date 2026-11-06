@@ -12,8 +12,10 @@
 !apps/web/.env.test
 
 # Local review builds and source archives are not served by Next.js.
+# Root-anchored: a bare `artifacts` also dropped apps/web/app/api/artifacts
+# and apps/web/src/services/artifacts from every deploy.
 **/tmp
-artifacts
+/artifacts
 
 # Separate campaigns, design references, and local review outputs.
 campaigns
