@@ -174,13 +174,6 @@
         "count": 1
       },
       {
-        "file": "app/(public)/early-access/SourceSketch.module.css",
-        "value": "#fff",
-        "context": "--sketch-note-paper: #fff;",
-        "sample": "--sketch-note-paper: #fff;",
-        "count": 1
-      },
-      {
         "file": "app/(public)/early-access/styles.module.css",
         "value": "#17649e",
         "context": "--blue-ink: #17649e;",
@@ -189,23 +182,9 @@
       },
       {
         "file": "app/(public)/early-access/styles.module.css",
-        "value": "#202624",
-        "context": "--ink: #202624;",
-        "sample": "--ink: #202624;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/styles.module.css",
         "value": "#344540",
         "context": "background: #344540;",
         "sample": "background: #344540;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/styles.module.css",
-        "value": "#51abf6",
-        "context": "--blue: #51abf6;",
-        "sample": "--blue: #51abf6;",
         "count": 1
       },
       {
@@ -234,13 +213,6 @@
         "value": "#dce2df",
         "context": "--line: #dce2df;",
         "sample": "--line: #dce2df;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/early-access/styles.module.css",
-        "value": "#faf9f6",
-        "context": "--paper: #faf9f6;",
-        "sample": "--paper: #faf9f6;",
         "count": 1
       },
       {
@@ -364,48 +336,6 @@
       },
       {
         "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#fff",
-        "context": "background: #fff;",
-        "sample": "background: #fff;",
-        "count": 5
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#fff",
-        "context": "border-color: #fff;",
-        "sample": "border-color: #fff;",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#fff",
-        "context": "color: #fff !important;",
-        "sample": "color: #fff !important;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#fff",
-        "context": "color: #fff;",
-        "sample": "color: #fff;",
-        "count": 9
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#fff",
-        "context": "outline-color: #fff;",
-        "sample": "outline-color: #fff;",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
-        "value": "#fff",
-        "context": "text-decoration-color: #fff;",
-        "sample": "text-decoration-color: #fff;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
         "value": "rgb(11 27 63 / 0.1)",
         "context": "--rule: rgb(11 27 63 / 0.1);",
         "sample": "--rule: rgb(11 27 63 / 0.1);",
@@ -514,27 +444,6 @@
         "value": "#e2ded4",
         "context": "--uc-rule: #e2ded4;",
         "sample": "--uc-rule: #e2ded4;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/UnderConstruction.module.css",
-        "value": "#f4f1ea",
-        "context": "--uc-paper: #f4f1ea;",
-        "sample": "--uc-paper: #f4f1ea;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/UnderConstruction.module.css",
-        "value": "#fff",
-        "context": "background: #fff;",
-        "sample": "background: #fff;",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/UnderConstruction.module.css",
-        "value": "#fff",
-        "context": "color: #fff;",
-        "sample": "color: #fff;",
         "count": 1
       },
       {
@@ -998,372 +907,6 @@
         "context": "label: \"Store #224 Maple Road\",",
         "sample": "label: \"Store #224 Maple Road\",",
         "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#075b9f",
-        "context": "--bp-signal-ink: #075b9f;",
-        "sample": "--bp-signal-ink: #075b9f;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#187255",
-        "context": "--bp-success: #187255;",
-        "sample": "--bp-success: #187255;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#202624",
-        "context": "--bp-text: #202624;",
-        "sample": "--bp-text: #202624;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#51abf6",
-        "context": "--bp-blue: #51abf6;",
-        "sample": "--bp-blue: #51abf6;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#5c6561",
-        "context": "--bp-text-faint: #5c6561;",
-        "sample": "--bp-text-faint: #5c6561;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#5c6561",
-        "context": "--bp-text-muted: #5c6561;",
-        "sample": "--bp-text-muted: #5c6561;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#64b5f6",
-        "context": "--bp-signal-selected: #64b5f6;",
-        "sample": "--bp-signal-selected: #64b5f6;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#8f5511",
-        "context": "--bp-warning: #8f5511;",
-        "sample": "--bp-warning: #8f5511;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#a33737",
-        "context": "--bp-destructive: #a33737;",
-        "sample": "--bp-destructive: #a33737;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#d9553d",
-        "context": "--bp-map-event: #d9553d;",
-        "sample": "--bp-map-event: #d9553d;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#dcecf2",
-        "context": "--bp-winter-sky: #dcecf2;",
-        "sample": "--bp-winter-sky: #dcecf2;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#e9e8e1",
-        "context": "--bp-surface-pressed: #e9e8e1;",
-        "sample": "--bp-surface-pressed: #e9e8e1;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#f0efec",
-        "context": "--bp-field-secondary: #f0efec;",
-        "sample": "--bp-field-secondary: #f0efec;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#f2f1eb",
-        "context": "--bp-surface-hover: #f2f1eb;",
-        "sample": "--bp-surface-hover: #f2f1eb;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#f8fafc",
-        "context": "--bp-field-secondary: #f8fafc;",
-        "sample": "--bp-field-secondary: #f8fafc;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#f8fafc",
-        "context": "--bp-field: #f8fafc;",
-        "sample": "--bp-field: #f8fafc;",
-        "count": 3
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#f8fafc",
-        "context": "--bp-surface: #f8fafc;",
-        "sample": "--bp-surface: #f8fafc;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#faf9f6",
-        "context": "--bp-field: #faf9f6;",
-        "sample": "--bp-field: #faf9f6;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#ffffff",
-        "context": "--bp-map-mark-artwork: #ffffff;",
-        "sample": "--bp-map-mark-artwork: #ffffff;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#ffffff",
-        "context": "--bp-on-signal: #ffffff;",
-        "sample": "--bp-on-signal: #ffffff;",
-        "count": 2
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#ffffff",
-        "context": "--bp-surface-raised: #ffffff;",
-        "sample": "--bp-surface-raised: #ffffff;",
-        "count": 2
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "#ffffff",
-        "context": "--bp-surface: #ffffff;",
-        "sample": "--bp-surface: #ffffff;",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(143 85 17 / 10%)",
-        "context": "--bp-warning-surface: rgb(143 85 17 / 10%);",
-        "sample": "--bp-warning-surface: rgb(143 85 17 / 10%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(16 28 47 / 10%)",
-        "context": "--bp-border-soft: rgb(16 28 47 / 10%);",
-        "sample": "--bp-border-soft: rgb(16 28 47 / 10%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(16 28 47 / 14%)",
-        "context": "--bp-border: rgb(16 28 47 / 14%);",
-        "sample": "--bp-border: rgb(16 28 47 / 14%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(16 28 47 / 28%)",
-        "context": "--bp-border-strong: rgb(16 28 47 / 28%);",
-        "sample": "--bp-border-strong: rgb(16 28 47 / 28%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(16 42 54 / 10%)",
-        "context": "--bp-shadow-hover: 0 8px 22px rgb(16 42 54 / 10%);",
-        "sample": "--bp-shadow-hover: 0 8px 22px rgb(16 42 54 / 10%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(16 42 54 / 12%)",
-        "context": "--bp-map-mark-shadow: 0 2px 5px rgb(16 42 54 / 12%);",
-        "sample": "--bp-map-mark-shadow: 0 2px 5px rgb(16 42 54 / 12%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(16 42 54 / 12%)",
-        "context": "--bp-shadow-floating: 0 16px 42px rgb(16 42 54 / 12%);",
-        "sample": "--bp-shadow-floating: 0 16px 42px rgb(16 42 54 / 12%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(16 42 54 / 14%)",
-        "context": "--bp-shadow-overlay: 0 20px 56px rgb(16 42 54 / 14%);",
-        "sample": "--bp-shadow-overlay: 0 20px 56px rgb(16 42 54 / 14%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(16 42 54 / 24%)",
-        "context": "--bp-map-mark-border: rgb(16 42 54 / 24%);",
-        "sample": "--bp-map-mark-border: rgb(16 42 54 / 24%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(16 42 54 / 6%)",
-        "context": "--bp-shadow-control: 0 1px 3px rgb(16 42 54 / 6%);",
-        "sample": "--bp-shadow-control: 0 1px 3px rgb(16 42 54 / 6%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(163 55 55 / 9%)",
-        "context": "--bp-destructive-surface: rgb(163 55 55 / 9%);",
-        "sample": "--bp-destructive-surface: rgb(163 55 55 / 9%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(24 114 85 / 9%)",
-        "context": "--bp-success-surface: rgb(24 114 85 / 9%);",
-        "sample": "--bp-success-surface: rgb(24 114 85 / 9%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(248 250 252 / 88%)",
-        "context": "--bp-surface-translucent-soft: rgb(248 250 252 / 88%);",
-        "sample": "--bp-surface-translucent-soft: rgb(248 250 252 / 88%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(248 250 252 / 92%)",
-        "context": "--bp-surface-translucent: rgb(248 250 252 / 92%);",
-        "sample": "--bp-surface-translucent: rgb(248 250 252 / 92%);",
-        "count": 2
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(248 250 252 / 97%)",
-        "context": "--bp-surface-translucent-strong: rgb(248 250 252 / 97%);",
-        "sample": "--bp-surface-translucent-strong: rgb(248 250 252 / 97%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(251 250 246 / 88%)",
-        "context": "--bp-surface-translucent-soft: rgb(251 250 246 / 88%);",
-        "sample": "--bp-surface-translucent-soft: rgb(251 250 246 / 88%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(255 253 247 / 96%)",
-        "context": "--bp-map-mark-surface: rgb(255 253 247 / 96%);",
-        "sample": "--bp-map-mark-surface: rgb(255 253 247 / 96%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(255 255 255 / 76%)",
-        "context": "--bp-surface-highlight: rgb(255 255 255 / 76%);",
-        "sample": "--bp-surface-highlight: rgb(255 255 255 / 76%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(255 255 255 / 91%)",
-        "context": "--bp-surface-translucent: rgb(255 255 255 / 91%);",
-        "sample": "--bp-surface-translucent: rgb(255 255 255 / 91%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(255 255 255 / 96%)",
-        "context": "--bp-surface-translucent-strong: rgb(255 255 255 / 96%);",
-        "sample": "--bp-surface-translucent-strong: rgb(255 255 255 / 96%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(81 171 246 / 11%)",
-        "context": "--bp-signal-soft: rgb(81 171 246 / 11%);",
-        "sample": "--bp-signal-soft: rgb(81 171 246 / 11%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(81 171 246 / 30%)",
-        "context": "--bp-shadow-focus: 0 0 0 3px rgb(81 171 246 / 30%);",
-        "sample": "--bp-shadow-focus: 0 0 0 3px rgb(81 171 246 / 30%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(81 171 246 / 32%)",
-        "context": "--bp-border-signal: rgb(81 171 246 / 32%);",
-        "sample": "--bp-border-signal: rgb(81 171 246 / 32%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/buffalo-foundation.css",
-        "value": "rgb(81 171 246 / 6%)",
-        "context": "--bp-signal-faint: rgb(81 171 246 / 6%);",
-        "sample": "--bp-signal-faint: rgb(81 171 246 / 6%);",
-        "count": 1
-      },
-      {
-        "file": "src/styles/globals.css",
-        "value": "#51ABF6",
-        "context": "/* Live/active/done signal — clear Buffalo blue #51ABF6. */",
-        "sample": "/* Live/active/done signal — clear Buffalo blue #51ABF6. */",
-        "count": 1
-      },
-      {
-        "file": "src/styles/globals.css",
-        "value": "hsl(0 0% 0% / 0.35)",
-        "context": "box-shadow: 0 8px 24px hsl(0 0% 0% / 0.35);",
-        "sample": "box-shadow: 0 8px 24px hsl(0 0% 0% / 0.35);",
-        "count": 1
-      }
-    ],
-    "legacy React wrapper pattern": [
-      {
-        "file": "src/components/ui/Sidebar.tsx",
-        "value": "React.forwardRef<",
-        "context": "const SidebarContent = React.forwardRef<",
-        "sample": "const SidebarContent = React.forwardRef<",
-        "count": 1
-      },
-      {
-        "file": "src/components/ui/Sidebar.tsx",
-        "value": "React.forwardRef<",
-        "context": "const SidebarFooter = React.forwardRef<",
-        "sample": "const SidebarFooter = React.forwardRef<",
-        "count": 1
-      },
-      {
-        "file": "src/components/ui/Sidebar.tsx",
-        "value": "React.forwardRef<",
-        "context": "const SidebarGroup = React.forwardRef<",
-        "sample": "const SidebarGroup = React.forwardRef<",
-        "count": 1
-      },
-      {
-        "file": "src/components/ui/Sidebar.tsx",
-        "value": "React.forwardRef<",
-        "context": "const SidebarHeader = React.forwardRef<",
-        "sample": "const SidebarHeader = React.forwardRef<",
-        "count": 1
       }
     ],
     "native product control": [
@@ -1549,15 +1092,6 @@
         "value": ":focus-visible {\n  outline: none",
         "context": ".globalComposer input:focus-visible {",
         "sample": ".globalComposer input:focus-visible {",
-        "count": 1
-      }
-    ],
-    "ui primitive data-slot missing": [
-      {
-        "file": "src/components/ui/Sidebar.tsx",
-        "value": "Sidebar.tsx",
-        "context": "owned UI primitive has no stable data-slot",
-        "sample": "owned UI primitive has no stable data-slot",
         "count": 1
       }
     ]
