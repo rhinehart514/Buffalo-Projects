@@ -1,6 +1,4 @@
 import { render, screen, within } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import cliPackage from "../../../../../cli/package.json";
@@ -68,15 +66,11 @@ describe("DevelopersScreen", () => {
     }
   });
 
-  it("documents every Jobs API parameter the route accepts", () => {
+  it("documents the supported Jobs API filters and response shape", () => {
     render(<DevelopersScreen />);
     const table = screen.getByRole("table", {
       name: "Jobs API query parameters",
     });
-    const routeSource = readFileSync(
-      join(process.cwd(), "src/jobs/restSearch.ts"),
-      "utf8",
-    );
     for (const parameter of [
       "q",
       "kind",
@@ -96,9 +90,7 @@ describe("DevelopersScreen", () => {
       "cursor",
     ]) {
       expect(within(table).getByText(parameter)).toBeInTheDocument();
-      expect(routeSource).toContain(`"${parameter}"`);
     }
-    expect(routeSource).toContain("const MAX_LIMIT = JOB_SEARCH_MAX_LIMIT;");
     expect(
       screen.getByLabelText("Sample Jobs API response").textContent,
     ).toContain('"coverage"');

@@ -32,8 +32,6 @@ const entry = {
 } satisfies WorkEntry;
 
 describe("private Work application composition", () => {
-  it("resolves every manifest reference through static registrations", () => {});
-
   it("compiles the authorized module read through a Project projection into an authored Work view", () => {
     const result = compilePrivateProjectWork({
       viewerId: "owner-1",

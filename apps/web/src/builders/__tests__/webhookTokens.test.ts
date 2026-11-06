@@ -1,67 +1,81 @@
-import { createHash } from "crypto";
+import { createHash } from "node:crypto";
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-const { mockWhere, mockGet, mockLimit } = vi.hoisted(() => ({
-  mockWhere: vi.fn(),
-  mockGet: vi.fn(),
-  mockLimit: vi.fn(),
-}));
-vi.mock("@/services/firebaseAdmin", () => {
-  const query = { where: mockWhere, limit: mockLimit, get: mockGet };
-  mockWhere.mockReturnValue(query);
-  mockLimit.mockReturnValue(query);
-  return { adminDb: { collection: () => query } };
+import {
+  builderIdForWebhookToken,
+  hasWebhookToken,
+  mintWebhookToken,
+} from "../webhookTokens";
+
+import { adminDb } from "@/services/firebaseAdmin";
+import { createFirestoreFixture } from "@/test/firestoreFixture";
+
+let fixture: ReturnType<typeof createFirestoreFixture>;
+
+beforeEach(() => {
+  fixture = createFirestoreFixture();
+  Object.defineProperty(adminDb, "collection", {
+    configurable: true,
+    value: fixture.db.collection,
+  });
 });
-import { builderIdForWebhookToken } from "../webhookTokens";
+afterEach(() => {
+  Reflect.deleteProperty(adminDb, "collection");
+});
 
-describe("builderIdForWebhookToken (auth)", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockWhere.mockReturnValue({
-      where: mockWhere,
-      limit: mockLimit,
-      get: mockGet,
-    });
-    mockLimit.mockReturnValue({
-      where: mockWhere,
-      limit: mockLimit,
-      get: mockGet,
-    });
+describe("Builder webhook credentials", () => {
+  it("rejects other credential kinds even when their hash is stored", async () => {
+    for (const token of ["bp_notawebhook", ""]) {
+      fixture.seed("builders/owner", {
+        status: "active",
+        webhookTokenHash: createHash("sha256").update(token).digest("hex"),
+      });
+      expect(await builderIdForWebhookToken(token)).toBeNull();
+    }
   });
 
-  it("rejects tokens without the wh_ prefix without touching the db", async () => {
-    expect(await builderIdForWebhookToken("bp_notawebhook")).toBeNull();
-    expect(await builderIdForWebhookToken("")).toBeNull();
-    expect(mockGet).not.toHaveBeenCalled();
-  });
-
-  it("looks up by hashed token and returns the builder id", async () => {
-    const token = "wh_deadbeef";
-    const hash = createHash("sha256").update(token).digest("hex");
-    mockGet.mockResolvedValue({
-      empty: false,
-      docs: [{ id: "builder-9", data: () => ({ status: "active" }) }],
+  it("authenticates only the Builder whose stored hash matches", async () => {
+    fixture.seed("builders/other", {
+      status: "active",
+      webhookTokenHash: createHash("sha256").update("wh_other").digest("hex"),
     });
+    fixture.seed("builders/owner", { status: "active" });
+    const token = await mintWebhookToken("owner");
 
-    const uid = await builderIdForWebhookToken(token);
-    expect(uid).toBe("builder-9");
-    expect(mockWhere).toHaveBeenCalledWith("webhookTokenHash", "==", hash);
+    expect(token).toMatch(/^wh_[a-f0-9]{32}$/);
+    expect(fixture.values.get("builders/owner")).toEqual({
+      status: "active",
+      webhookTokenHash: createHash("sha256").update(token).digest("hex"),
+    });
+    expect(await builderIdForWebhookToken(token)).toBe("owner");
+    expect(await builderIdForWebhookToken("wh_other")).toBe("other");
+    expect(await builderIdForWebhookToken(`${token}x`)).toBeNull();
   });
 
-  it("returns null when no builder matches", async () => {
-    mockGet.mockResolvedValue({ empty: true, docs: [] });
+  it("rotates a credential without leaving the previous token usable", async () => {
+    fixture.seed("builders/owner", { status: "active" });
+    expect(await hasWebhookToken("owner")).toBe(false);
+    const previous = await mintWebhookToken("owner");
+    expect(await hasWebhookToken("owner")).toBe(true);
+    const current = await mintWebhookToken("owner");
+
+    expect(await builderIdForWebhookToken(previous)).toBeNull();
+    expect(await builderIdForWebhookToken(current)).toBe("owner");
+  });
+
+  it("returns null for an unknown webhook token", async () => {
     expect(await builderIdForWebhookToken("wh_nobody")).toBeNull();
   });
 
   it.each(["suspended", "deleted", "disabled"])(
-    "rejects a matching token for a %s builder",
+    "revokes authentication when the matching Builder becomes %s",
     async (status) => {
-      mockGet.mockResolvedValue({
-        empty: false,
-        docs: [{ id: "builder-9", data: () => ({ status }) }],
-      });
-      expect(await builderIdForWebhookToken("wh_disabled")).toBeNull();
+      fixture.seed("builders/owner", { status: "active" });
+      const token = await mintWebhookToken("owner");
+      expect(await builderIdForWebhookToken(token)).toBe("owner");
+      await fixture.db.doc("builders/owner").update({ status });
+      expect(await builderIdForWebhookToken(token)).toBeNull();
     },
   );
 });

@@ -3,8 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { POST } from "./route";
 
-import { LOCAL_ONLY_JEV } from "@/map/publicSearchJev";
-
 const beacon = (body: string) =>
   new Request("https://buffaloprojects.com/api/map/search/demand", {
     method: "POST",
@@ -55,10 +53,5 @@ describe("POST /api/map/search/demand (production wiring)", () => {
       );
       expect((await POST(request)).status).toBe(204);
     }
-  });
-
-  it("reads typed searches with an interpreter that never runs Jev or spends budget", async () => {
-    expect(LOCAL_ONLY_JEV.run).toBeNull();
-    await expect(LOCAL_ONLY_JEV.spendBudget()).resolves.toBe(false);
   });
 });

@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const {
   mockAdminDb,
-  mockFieldValue,
   mockWorkEntriesQuery,
   mockCollectionRef,
   mockDocRef,
@@ -12,11 +11,6 @@ const {
   resolveReadableProject,
   setDocSnap,
 } = vi.hoisted(() => {
-  const _mockFieldValue = {
-    serverTimestamp: () => "SERVER_TIMESTAMP",
-    delete: () => ({ _delete: true }),
-  };
-
   let _snap: any = { docs: [], empty: true };
   let _docSnap: any = { exists: false };
 
@@ -81,7 +75,6 @@ const {
 
   return {
     mockAdminDb: _mockAdminDb,
-    mockFieldValue: _mockFieldValue,
     mockWorkEntriesQuery: _mockQuery,
     mockCollectionRef: _mockCollectionRef,
     mockDocRef: _mockDocRef,
@@ -98,30 +91,17 @@ const {
   };
 });
 
-vi.mock("firebase-admin/firestore", () => ({
-  FieldValue: mockFieldValue,
-}));
-
 vi.mock("@/services/firebaseAdmin", () => ({
   adminDb: mockAdminDb,
 }));
 
-vi.mock("@/services/normalizers/ids", () => ({
-  workEntryId: (builderId: string, source: string, ref: string) =>
-    `${builderId}-${source}-${ref}`,
-}));
+import { FieldValue } from "firebase-admin/firestore";
 
-// Import after the Firestore and Project-boundary mocks are installed.
 import type { Project } from "@/domain/projectContract";
-import * as projectRepository from "@/projects/repository";
+import { createWorkEntryService } from "@/projects/workEntries";
 import { resolveVisibleProjectIds } from "@/projects/visibility";
+import { adminDb } from "@/services/firebaseAdmin";
 
-vi.spyOn(projectRepository, "resolveEditableProject").mockImplementation(
-  resolveEditableProject,
-);
-vi.spyOn(projectRepository, "resolveReadableProject").mockImplementation(
-  resolveReadableProject,
-);
 const {
   createWorkEntryIdempotent,
   createManualWorkEntry,
@@ -131,7 +111,11 @@ const {
   getAuthorizedProjectWorkEntries,
   updateWorkEntry,
   deleteWorkEntry,
-} = await import("@/projects/workEntries");
+} = createWorkEntryService({
+  database: adminDb,
+  resolveEditableProject,
+  resolveReadableProject,
+});
 
 function mockManualCollections(opts?: { entryId?: string; held?: number }) {
   mockDocRef.id = opts?.entryId ?? "entry-id";
@@ -293,7 +277,7 @@ describe("workEntries", () => {
         },
       );
 
-      expect(result.id).toBe("builder-1-github_commit-commit-abc");
+      expect(result.id).toBe("we_92a98814f07353912444e08c126f6f81");
       expect(result.created).toBe(true);
       expect(mockTransaction.create).toHaveBeenCalledWith(
         mockDocRef,
@@ -327,13 +311,13 @@ describe("workEntries", () => {
           projectId: "project-1",
         }),
       ).resolves.toEqual({
-        id: "builder-1-github_commit-commit-linked",
+        id: "we_dd4745e47f3816d970975128dd108742",
         created: true,
       });
 
       expect(mockTransaction.create).toHaveBeenCalledTimes(1);
       expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
-        lastActiveAt: "SERVER_TIMESTAMP",
+        lastActiveAt: FieldValue.serverTimestamp(),
       });
       expect(runTransactionSpy).toHaveBeenCalledTimes(1);
     });
@@ -488,10 +472,10 @@ describe("workEntries", () => {
         sourceRef: "mcp:stable-op",
       });
 
-      expect(result.id).toBe("builder-1-mcp-mcp:stable-op");
+      expect(result.id).toBe("we_de578dd3392ccbfb52db02cd3fb93d52");
       expect(result.title).toBe("Existing MCP work");
       expect(mockCollectionRef.doc).toHaveBeenCalledWith(
-        "builder-1-mcp-mcp:stable-op",
+        "we_de578dd3392ccbfb52db02cd3fb93d52",
       );
       expect(add).not.toHaveBeenCalled();
     });
@@ -515,7 +499,7 @@ describe("workEntries", () => {
       });
 
       expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
-        lastActiveAt: "SERVER_TIMESTAMP",
+        lastActiveAt: FieldValue.serverTimestamp(),
       });
       expect(runTransactionSpy).toHaveBeenCalledTimes(1);
     });
@@ -1120,7 +1104,7 @@ describe("workEntries", () => {
 
       expect(mockTransaction.update).toHaveBeenCalledTimes(1);
       expect(mockTransaction.update).toHaveBeenCalledWith(mockDocRef, {
-        projectId: { _delete: true },
+        projectId: FieldValue.delete(),
       });
     });
 
@@ -1147,7 +1131,7 @@ describe("workEntries", () => {
 
       expect(mockTransaction.update).toHaveBeenCalledTimes(2);
       expect(mockTransaction.update).toHaveBeenLastCalledWith(mockDocRef, {
-        lastActiveAt: "SERVER_TIMESTAMP",
+        lastActiveAt: FieldValue.serverTimestamp(),
       });
       expect(runTransactionSpy).toHaveBeenCalledTimes(1);
     });
