@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { jobPath } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
+import { getJobFacetPage, getPartTimeTownPage } from "./jobFacets";
 import { getBuffaloNowProjection } from "./buffaloNow";
 import {
   getJobCollectionProjection,
@@ -86,7 +87,7 @@ describe("public Job collection projections", () => {
       jobs.filter((job) => job.employmentType === "part_time").length,
     );
     const towns = relatedGroups.find(
-      (group) => group.title === "Other towns hiring",
+      (group) => group.title === "Nearby towns hiring",
     );
     expect(towns?.links.length).toBeGreaterThan(0);
     expect(
@@ -148,6 +149,7 @@ describe("public Job collection projections", () => {
           applicationUrl: `https://example.com/jobs/${id}`,
           location: "Buffalo, NY",
           opportunityKind: "job",
+          employmentType: "part_time",
           sector: "manufacturing",
           sourceTier: "canonical-employer",
           freshness: "current",
@@ -183,6 +185,14 @@ describe("public Job collection projections", () => {
             (job) => job.detailPath,
           ),
         ).toEqual([jobPath(current)]);
+      }
+      for (const page of [
+        getJobFacetPage("part-time", now),
+        getPartTimeTownPage("buffalo", now),
+      ]) {
+        expect(page?.projection.data.jobs.map((job) => job.detailPath)).toEqual(
+          [jobPath(current)],
+        );
       }
       expect(spy).not.toHaveBeenCalled();
     } finally {

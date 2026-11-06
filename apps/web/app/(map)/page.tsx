@@ -16,6 +16,10 @@ import {
 } from "@/lib/siteIdentity";
 import { homeQuestions, mapFaqPage } from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
+import {
+  jobFacetHeading,
+  listIndexableJobFacetPages,
+} from "@/queries/jobFacets";
 
 export const revalidate = 3600;
 const SITE_NAME = "Buffalo Projects";
@@ -124,7 +128,21 @@ export default async function PublicMapLandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <PublicMapPage field={context.field()} questions={questions} />
+      <PublicMapPage
+        field={context.field()}
+        questions={questions}
+        browseLabel="Browse Buffalo jobs"
+        browseLinks={[
+          { href: "/jobs", label: "All Buffalo and WNY jobs" },
+          ...listIndexableJobFacetPages(context.sourceProjection)
+            .filter(
+              (page) =>
+                page.town === null ||
+                ["amherst", "getzville"].includes(page.town.slug),
+            )
+            .map((page) => ({ href: page.path, label: jobFacetHeading(page) })),
+        ]}
+      />
     </>
   );
 }

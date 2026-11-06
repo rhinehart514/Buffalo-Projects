@@ -5,6 +5,9 @@ import { getJobCollectionProjection } from "./jobCollections";
 import {
   getJobFacetPage,
   getPartTimeTownPage,
+  getFullTimeTownPage,
+  listFullTimeTowns,
+  jobFacetDescription,
   isInternship,
   jobFacetAnswers,
   jobFacetTitle,
@@ -147,7 +150,8 @@ describe("job facet words", () => {
     const firstAnswers = new Set<string>();
     for (const page of pages) {
       const answers = jobFacetAnswers(page);
-      expect(answers.length).toBeGreaterThanOrEqual(3);
+      // Hiring and applying are always answerable; omit pay Q&A below the sample floor.
+      expect(answers.length).toBeGreaterThanOrEqual(2);
       for (const entry of answers) {
         expect(`${entry.question} ${entry.answer}`).not.toMatch(
           /undefined|NaN|null/u,
@@ -186,4 +190,89 @@ describe("job facet words", () => {
       }
     }
   });
+});
+
+describe("bounded full-time town pilot", () => {
+  it("indexes at five stated full-time openings and never expands to other towns", () => {
+    const jobs = Array.from({ length: 5 }, (_, i) =>
+      job({
+        id: `pilot-${i}`,
+        detailPath: `/jobs/pilot-${i}`,
+        city: "Amherst",
+        location: "Amherst, NY",
+        locationPath: "/jobs/location/amherst",
+        employmentType: "full_time",
+      }),
+    );
+    expect(
+      getFullTimeTownPage("amherst", withJobs(jobs.slice(0, 4)))?.projection
+        .data.collection.indexable,
+    ).toBe(false);
+    const projection = withJobs(jobs);
+    const page = getFullTimeTownPage("amherst", projection)!;
+    expect(page.path).toBe("/jobs/full-time/amherst");
+    expect(page.projection.data.collection.indexable).toBe(true);
+    expect(jobFacetTitle(page)).toBe(
+      "Full-Time Jobs in Amherst, NY: 5 openings",
+    );
+    expect(getFullTimeTownPage("buffalo", projection)).toBeNull();
+    expect(
+      getFullTimeTownPage(
+        "amherst",
+        withJobs(
+          jobs.map((entry) => ({ ...entry, employmentType: "unknown" })),
+        ),
+      ),
+    ).toBeNull();
+    expect(listFullTimeTowns(projection).map((town) => town.slug)).toEqual([
+      "amherst",
+    ]);
+    expect(
+      listIndexableJobFacetPages(projection).map((entry) => entry.path),
+    ).toContain(page.path);
+    expect(
+      listIndexableJobFacetPages(projection).map((entry) => entry.path),
+    ).not.toContain("/jobs/full-time");
+  });
+
+  it("keeps every facet description within 160 characters and includes the page scope", () => {
+    for (const page of listIndexableJobFacetPages(now)) {
+      expect(jobFacetDescription(page).length).toBeLessThanOrEqual(160);
+      expect(jobFacetDescription(page)).toContain(page.titlePlace);
+    }
+  });
+});
+
+it("links the two schedules within a pilot town and keeps nearby towns relevant", () => {
+  const openings = (town: string, type: string, count: number) =>
+    Array.from({ length: count }, (_, i) =>
+      job({
+        id: `${town}-${type}-${i}`,
+        detailPath: `/jobs/${town}-${type}-${i}`,
+        city: town,
+        location: `${town}, NY`,
+        locationPath: `/jobs/location/${town.toLowerCase()}`,
+        employmentType: type,
+      }),
+    );
+  const projection = withJobs([
+    ...openings("Amherst", "part_time", 5),
+    ...openings("Amherst", "full_time", 5),
+    ...openings("Getzville", "part_time", 5),
+    ...openings("Olean", "part_time", 20),
+  ]);
+  const partTime = getPartTimeTownPage("amherst", projection)!;
+  const fullTime = getFullTimeTownPage("amherst", projection)!;
+  const links = (page: typeof partTime) =>
+    page.projection.data.relatedGroups
+      .flatMap((group) => group.links)
+      .map((link) => link.href);
+  expect(links(partTime)).toContain(fullTime.path);
+  expect(links(fullTime)).toContain(partTime.path);
+  const nearby = partTime.projection.data.relatedGroups.find(
+    (group) => group.title === "Part-time jobs in nearby towns",
+  )!;
+  expect(nearby.links.map((link) => link.href)).toEqual([
+    "/jobs/part-time/getzville",
+  ]);
 });

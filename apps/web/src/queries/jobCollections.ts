@@ -245,6 +245,49 @@ function relatedGroups(
     .filter((group) => group.links.length > 0);
 }
 
+/** Nearby places for the town hubs with demonstrated search demand. */
+const NEARBY_JOB_TOWNS = {
+  amherst: ["getzville", "williamsville", "tonawanda", "kenmore", "buffalo"],
+  getzville: [
+    "amherst",
+    "williamsville",
+    "tonawanda",
+    "north-tonawanda",
+    "clarence",
+  ],
+  kenmore: ["tonawanda", "buffalo", "amherst", "north-tonawanda"],
+  buffalo: ["kenmore", "cheektowaga", "tonawanda", "west-seneca", "amherst"],
+  cheektowaga: [
+    "depew",
+    "buffalo",
+    "williamsville",
+    "lancaster",
+    "west-seneca",
+  ],
+  williamsville: ["amherst", "getzville", "clarence", "cheektowaga", "depew"],
+  tonawanda: ["kenmore", "north-tonawanda", "amherst", "getzville", "buffalo"],
+  "orchard-park": [
+    "hamburg",
+    "west-seneca",
+    "blasdell",
+    "east-aurora",
+    "lackawanna",
+  ],
+  "niagara-falls": [
+    "sanborn",
+    "lewiston",
+    "grand-island",
+    "north-tonawanda",
+    "tonawanda",
+  ],
+} as const;
+
+export function nearbyJobTownSlugs(slug: string): readonly string[] {
+  return (
+    Object.entries(NEARBY_JOB_TOWNS).find(([town]) => town === slug)?.[1] ?? []
+  );
+}
+
 /**
  * Town pages link to each other, so each one is a step from the rest. Only
  * towns with an indexable page are offered, so the links lead somewhere a
@@ -254,10 +297,12 @@ function otherLocationsGroup(
   slug: string,
   jobs: readonly BuffaloNowJob[],
 ): readonly JobCollectionRelatedGroup[] {
+  const nearby = nearbyJobTownSlugs(slug);
   const links = groupsFor("location", jobs)
     .filter(
       (group) =>
         group.slug !== slug &&
+        (!nearby.length || nearby.includes(group.slug)) &&
         group.jobs.length >= MIN_INDEXABLE_COLLECTION_JOBS,
     )
     .slice(0, 8)
@@ -266,7 +311,14 @@ function otherLocationsGroup(
       label: group.label,
       count: group.jobs.length,
     }));
-  return links.length ? [{ title: "Other towns hiring", links }] : [];
+  return links.length
+    ? [
+        {
+          title: nearby.length ? "Nearby towns hiring" : "Other towns hiring",
+          links,
+        },
+      ]
+    : [];
 }
 
 export function jobCollectionEvidence(
