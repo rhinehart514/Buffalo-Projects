@@ -9,6 +9,7 @@ Buffalo Projects helps people in Buffalo and WNY find opportunities (jobs, event
 
 ## Rules
 
+- Before changing web UI, tokens or primitives, read the [design system guide](apps/web/DESIGN.md).
 - Preserve owner-controlled Projects, private WorkEntries, source provenance and independently operated Spaces. Public reads never gain private authority.
 - Show only what a source says. Pay appears only when the employer posted it. Nothing inferred about an organization goes public without its say.
 - Build complete, tested changes inside the owning module. Coordinate edits to shared schemas, public MCP composition, navigation, Firebase rules and the refresh or build scripts.

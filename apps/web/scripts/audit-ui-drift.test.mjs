@@ -8,7 +8,9 @@ import {
   collectUiDrift,
   compareUiDriftToBaseline,
   createUiDriftBaseline,
+  uiDriftBaselineTotals,
 } from "./audit-ui-drift.mjs";
+import { totalsGrowth } from "../../../scripts/baseline-growth.mjs";
 
 const fixtures = [];
 
@@ -212,5 +214,94 @@ test("ratchet identity keeps literals beyond the display sample", () => {
       baseline,
     ).map(({ name, value }) => ({ name, value })),
     [{ name: "hardcoded color", value: "#000" }],
+  );
+});
+
+test("colors cover handwritten CSS/TSX, legacy exemptions and test files", async () => {
+  const root = await fixture({
+    "src/styles/globals.css": ":root { --bad: #abcdef; }",
+    "src/styles/buffalo-foundation.css": ".bad { color: RGB(1 2 3 / 50%); }",
+    "src/styles/theme.ts": 'export const color = "hsl(30 20% 10%)";',
+    "src/styles/design-system.ts": 'export const color = "oklch(0.7 0.2 150)";',
+    "src/lib/ogTheme.ts": 'export const color = "rgba(1, 2, 3, 0.4)";',
+    "app/manifest.ts": 'export const color = "#aabbccdd";',
+    "app/local.module.css": ".bad { border-color: hsla(30, 20%, 10%, .5); }",
+    "app/page.tsx":
+      'export const view = <div className="bg-[#abc] text-[rgb(1_2_3)] border-[hsl(30_20%_10%)] shadow-[0_0_2px_oklch(0.7_0.2_150)] ring-[0_0_#abcd]" />;',
+    "src/sample.test.tsx":
+      'export const view = <div style={{ color: "#123456" }} />;',
+  });
+  const report = collectUiDrift(root);
+  assert.equal(report.totals.get("hardcoded color"), 13);
+  assert.equal(new Set(report.findings.map(({ file }) => file)).size, 9);
+});
+
+test("allows semantic color wrappers, tokens and generated artifacts", async () => {
+  const root = await fixture({
+    "app/page.tsx":
+      'export const view = <div className="bg-background text-foreground bg-[hsl(var(--primary))]" style={{ color: "rgb( var(--brand) / 0.2)" }} />;',
+    "app/local.css":
+      ".good { color: hsl(\n  var(--foreground)); background: oklch(var(--local-color)); }",
+    "src/tokens/colors.ts": 'export const color = "#abcdef";',
+    "src/styles/tokens.generated.css": ":root { --color: #abcdef; }",
+    "src/styles/theme.generated.css": ":root { --color: oklch(0.7 0.2 150); }",
+    "src/theme.generated.tsx": 'export const color = "rgb(1 2 3)";',
+  });
+  assert.equal(collectUiDrift(root).totals.get("hardcoded color"), 0);
+});
+
+test("color identity rejects replacement and duplication while removals pass", async () => {
+  const root = await fixture({
+    "app/local.css": ".old { color: oklch(0.7 0.2 150); }",
+  });
+  const baseline = createUiDriftBaseline(collectUiDrift(root));
+  await writeFile(
+    join(root, "app/local.css"),
+    ".new { color: oklch(0.8 0.2 150); }",
+  );
+  assert.equal(
+    compareUiDriftToBaseline(collectUiDrift(root), baseline).length,
+    1,
+  );
+  await writeFile(
+    join(root, "app/local.css"),
+    ".old { color: oklch(0.7 0.2 150); }\n.old { color: oklch(0.7 0.2 150); }",
+  );
+  assert.equal(
+    compareUiDriftToBaseline(collectUiDrift(root), baseline)[0].count,
+    1,
+  );
+  await writeFile(join(root, "app/local.css"), "");
+  assert.deepEqual(
+    compareUiDriftToBaseline(collectUiDrift(root), baseline),
+    [],
+  );
+});
+
+test("UI growth uses occurrence totals, stable trailer keys and per-rule deltas", () => {
+  const base = {
+    categories: {
+      "hardcoded color": [{ count: 3 }, { count: 2 }],
+      "arbitrary radius": [{ count: 4 }],
+    },
+  };
+  const moved = {
+    categories: {
+      "hardcoded color": [{ count: 5 }],
+      "arbitrary radius": [{ count: 1 }],
+    },
+  };
+  assert.deepEqual(
+    totalsGrowth(uiDriftBaselineTotals(base), uiDriftBaselineTotals(moved)),
+    [],
+  );
+  moved.categories["hardcoded color"].push({ count: 2 });
+  moved.categories["native product control"] = [{ count: 1 }];
+  assert.deepEqual(
+    totalsGrowth(uiDriftBaselineTotals(base), uiDriftBaselineTotals(moved)),
+    [
+      { key: "hardcoded-color", from: 5, to: 7, delta: 2 },
+      { key: "native-product-control", from: 0, to: 1, delta: 1 },
+    ],
   );
 });

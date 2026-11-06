@@ -2,236 +2,126 @@
   "version": 1,
   "description": "Reviewed UI drift findings. Removed findings are allowed; new entries fail the ratchet.",
   "categories": {
+    "arbitrary radius": [
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "rounded-[12px]",
+        "context": "className=\"mt-3 space-y-3 rounded-[12px] bg-[#121514] p-3 sm:p-4\"",
+        "sample": "className=\"mt-3 space-y-3 rounded-[12px] bg-[#121514] p-3 sm:p-4\"",
+        "count": 1
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "rounded-[8px]",
+        "context": "<ul className=\"rounded-[8px] bg-[#191D1C]\">",
+        "sample": "<ul className=\"rounded-[8px] bg-[#191D1C]\">",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[10px]",
+        "context": "className=\"absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
+        "sample": "className=\"absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[12px]",
+        "context": "<section className=\"flex items-center justify-between gap-4 rounded-[12px] bg-[#121514] p-4 text-xs\">",
+        "sample": "<section className=\"flex items-center justify-between gap-4 rounded-[12px] bg-[#121514] p-4 text-xs\">",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[12px]",
+        "context": "className=\"min-w-0 space-y-3 rounded-[12px] bg-[#121514] p-3 sm:p-4\"",
+        "sample": "className=\"min-w-0 space-y-3 rounded-[12px] bg-[#121514] p-3 sm:p-4\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[1px]",
+        "context": "className={`h-3.5 w-1 rounded-[1px] ${",
+        "sample": "className={`h-3.5 w-1 rounded-[1px] ${",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[1px]",
+        "context": "className={`w-[3px] shrink-0 rounded-[1px] ${value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\"}`}",
+        "sample": "className={`w-[3px] shrink-0 rounded-[1px] ${value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\"}`}",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[4px]",
+        "context": "className=\"size-[18px] shrink-0 rounded-[4px] object-cover\"",
+        "sample": "className=\"size-[18px] shrink-0 rounded-[4px] object-cover\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[4px]",
+        "context": "className={`flex size-[18px] shrink-0 items-center justify-center rounded-[4px] bg-[#222726] text-[10px] font-medium ${ink2}`}",
+        "sample": "className={`flex size-[18px] shrink-0 items-center justify-center rounded-[4px] bg-[#222726] text-[10px] font-medium ${ink2}`}",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[6px]",
+        "context": "className=\"-mx-2 flex h-8 items-center justify-between gap-3 rounded-[6px] px-2 text-xs hover:bg-[#222726] focus-blue\"",
+        "sample": "className=\"-mx-2 flex h-8 items-center justify-between gap-3 rounded-[6px] px-2 text-xs hover:bg-[#222726] focus-blue\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[6px]",
+        "context": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[6px] bg-[#5AB0F7] px-2.5 text-xs font-medium text-[#0B1B29] focus-blue\"",
+        "sample": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[6px] bg-[#5AB0F7] px-2.5 text-xs font-medium text-[#0B1B29] focus-blue\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[6px]",
+        "context": "className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-[6px] hover:bg-[#222726] focus-blue ${",
+        "sample": "className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-[6px] hover:bg-[#222726] focus-blue ${",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[6px]",
+        "context": "const className = `flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left text-xs ${ink} hover:bg-[#191D1C] disabled:opacity-50 focus-blue`;",
+        "sample": "const className = `flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left text-xs ${ink} hover:bg-[#191D1C] disabled:opacity-50 focus-blue`;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[6px]",
+        "context": "const className = `inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2 text-xs ${ink} hover:bg-[#222726] focus-blue ${",
+        "sample": "const className = `inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2 text-xs ${ink} hover:bg-[#222726] focus-blue ${",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[8px]",
+        "context": "className=\"rounded-[8px] bg-[#191D1C]\"",
+        "sample": "className=\"rounded-[8px] bg-[#191D1C]\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "rounded-[8px]",
+        "context": "className={`grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[8px] border border-dashed border-[#6A736F] px-3 py-2 md:py-0 ${ACTIVE_COLUMNS}`}",
+        "sample": "className={`grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[8px] border border-dashed border-[#6A736F] px-3 py-2 md:py-0 ${ACTIVE_COLUMNS}`}",
+        "count": 1
+      }
+    ],
     "hardcoded color": [
       {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#0a0c0c",
-        "context": "--night: #0a0c0c;",
-        "sample": "--night: #0a0c0c;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#0e0e0c",
-        "context": "--ink: #0e0e0c;",
-        "sample": "--ink: #0e0e0c;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#1a1f1d",
-        "context": "--field: #1a1f1d;",
-        "sample": "--field: #1a1f1d;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#2196f3",
-        "context": "--blue: #2196f3;",
-        "sample": "--blue: #2196f3;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#2b302e",
-        "context": "--leaf: #2b302e;",
-        "sample": "--leaf: #2b302e;",
-        "count": 3
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#2b302e",
-        "context": "background: #2b302e;",
-        "sample": "background: #2b302e;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#5e6461",
-        "context": "color: #5e6461;",
-        "sample": "color: #5e6461;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#6b6963",
-        "context": "--faint: #6b6963;",
-        "sample": "--faint: #6b6963;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#6b726f",
-        "context": "color: #6b726f;",
-        "sample": "color: #6b726f;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#6f6b63",
-        "context": "color: #6f6b63;",
-        "sample": "color: #6f6b63;",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#6f746f",
-        "context": "color: #6f746f;",
-        "sample": "color: #6f746f;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#8a918e",
-        "context": "color: #8a918e;",
-        "sample": "color: #8a918e;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#8e8a80",
-        "context": "color: #8e8a80;",
-        "sample": "color: #8e8a80;",
-        "count": 2
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#a9a69e",
-        "context": "--muted: #a9a69e;",
-        "sample": "--muted: #a9a69e;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#c9c6be",
-        "context": "color: #c9c6be;",
-        "sample": "color: #c9c6be;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#f4f1ea",
-        "context": "--paper: #f4f1ea;",
-        "sample": "--paper: #f4f1ea;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "#ff9e7a",
-        "context": "color: #ff9e7a;",
-        "sample": "color: #ff9e7a;",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "0 10px 24px rgb(0 0 0 / 35%);",
-        "sample": "0 10px 24px rgb(0 0 0 / 35%);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "0 1px 2px rgb(0 0 0 / 30%),",
-        "sample": "0 1px 2px rgb(0 0 0 / 30%),",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "0 1px 2px rgb(0 0 0 / 40%),",
-        "sample": "0 1px 2px rgb(0 0 0 / 40%),",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "0 8px 24px rgb(0 0 0 / 35%);",
-        "sample": "0 8px 24px rgb(0 0 0 / 35%);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "background: linear-gradient(to top, var(--night), rgb(10 12 12 / 0%));",
-        "sample": "background: linear-gradient(to top, var(--night), rgb(10 12 12 / 0%));",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "background: rgb(0 0 0 / 55%);",
-        "sample": "background: rgb(0 0 0 / 55%);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "background: rgb(14 17 16 / 72%);",
-        "sample": "background: rgb(14 17 16 / 72%);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "background: rgb(26 31 29 / 88%);",
-        "sample": "background: rgb(26 31 29 / 88%);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "box-shadow: 0 18px 40px rgb(0 0 0 / 50%);",
-        "sample": "box-shadow: 0 18px 40px rgb(0 0 0 / 50%);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "color: rgb(244 241 234 / 59%);",
-        "sample": "color: rgb(244 241 234 / 59%);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "color: rgb(244 241 234 / 72%);",
-        "sample": "color: rgb(244 241 234 / 72%);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "color: rgb(244 241 234 / 82%);",
-        "sample": "color: rgb(244 241 234 / 82%);",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "inset 0 0 0 1px rgb(244 241 234 / 8%),",
-        "sample": "inset 0 0 0 1px rgb(244 241 234 / 8%),",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "rgb(10 12 12 / 0%)",
-        "sample": "rgb(10 12 12 / 0%)",
-        "count": 1
-      },
-      {
-        "file": "app/(public)/vision/BuildSeason.module.css",
-        "value": "rgb(",
-        "context": "rgb(10 12 12 / 96%) 50%,",
-        "sample": "rgb(10 12 12 / 96%) 50%,",
-        "count": 1
-      },
-      {
-        "file": "src/components/public/ShaderCanvas.tsx",
-        "value": "#2196F3",
-        "context": "/** \"#2196F3\" → [0.13, 0.59, 0.95], the shape a vec3 uniform expects. */",
-        "sample": "/** \"#2196F3\" → [0.13, 0.59, 0.95], the shape a vec3 uniform expects. */",
+        "file": "app/(authenticated)/app/profile/Introduction.module.css",
+        "value": "oklch(",
+        "context": "outline: 1px solid oklch(0 0 0 / 0.1);",
+        "sample": "outline: 1px solid oklch(0 0 0 / 0.1);",
         "count": 1
       },
       {
@@ -354,10 +244,1095 @@
         "count": 1
       },
       {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#081638",
+        "context": "--navy: #081638;",
+        "sample": "--navy: #081638;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#0b1b3f",
+        "context": "--ink: #0b1b3f;",
+        "sample": "--ink: #0b1b3f;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#1636b8",
+        "context": "--accent-deep: #1636b8;",
+        "sample": "--accent-deep: #1636b8;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#1d44e0",
+        "context": "--accent: #1d44e0;",
+        "sample": "--accent: #1d44e0;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#2a3e78",
+        "context": "background: #2a3e78;",
+        "sample": "background: #2a3e78;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#36415e",
+        "context": "--ink-2: #36415e;",
+        "sample": "--ink-2: #36415e;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#3b56a6",
+        "context": "background: #3b56a6;",
+        "sample": "background: #3b56a6;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#68728c",
+        "context": "--ink-3: #68728c;",
+        "sample": "--ink-3: #68728c;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#8ea8f0",
+        "context": "color: #8ea8f0;",
+        "sample": "color: #8ea8f0;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#9db8ff",
+        "context": "--sky: #9db8ff;",
+        "sample": "--sky: #9db8ff;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#b4c6ff",
+        "context": "--on-blue-2: #b4c6ff;",
+        "sample": "--on-blue-2: #b4c6ff;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#b9c6e4",
+        "context": "--muted-bar: #b9c6e4;",
+        "sample": "--muted-bar: #b9c6e4;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#c9d6ff",
+        "context": "color: #c9d6ff;",
+        "sample": "color: #c9d6ff;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#d5def5",
+        "context": "--oat: #d5def5;",
+        "sample": "--oat: #d5def5;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#e3eaff",
+        "context": "--on-blue: #e3eaff;",
+        "sample": "--on-blue: #e3eaff;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#eef2fc",
+        "context": "--paper-raised: #eef2fc;",
+        "sample": "--paper-raised: #eef2fc;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#fbfcff",
+        "context": "--paper: #fbfcff;",
+        "sample": "--paper: #fbfcff;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#fff",
+        "context": "background: #fff;",
+        "sample": "background: #fff;",
+        "count": 5
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#fff",
+        "context": "border-color: #fff;",
+        "sample": "border-color: #fff;",
+        "count": 2
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#fff",
+        "context": "color: #fff !important;",
+        "sample": "color: #fff !important;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#fff",
+        "context": "color: #fff;",
+        "sample": "color: #fff;",
+        "count": 9
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#fff",
+        "context": "outline-color: #fff;",
+        "sample": "outline-color: #fff;",
+        "count": 2
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "#fff",
+        "context": "text-decoration-color: #fff;",
+        "sample": "text-decoration-color: #fff;",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "rgb(",
+        "context": "--rule-strong: rgb(11 27 63 / 0.24);",
+        "sample": "--rule-strong: rgb(11 27 63 / 0.24);",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "rgb(",
+        "context": "--rule: rgb(11 27 63 / 0.1);",
+        "sample": "--rule: rgb(11 27 63 / 0.1);",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "rgb(",
+        "context": "background: rgb(255 255 255 / 0.14);",
+        "sample": "background: rgb(255 255 255 / 0.14);",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "rgb(",
+        "context": "border-color: rgb(255 255 255 / 0.45);",
+        "sample": "border-color: rgb(255 255 255 / 0.45);",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "rgb(",
+        "context": "border-top: 1px solid rgb(255 255 255 / 0.25);",
+        "sample": "border-top: 1px solid rgb(255 255 255 / 0.25);",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "rgb(",
+        "context": "border: 1px solid rgb(255 255 255 / 0.4);",
+        "sample": "border: 1px solid rgb(255 255 255 / 0.4);",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/reports/_components/JobsEditionPost.module.css",
+        "value": "rgb(",
+        "context": "text-decoration-color: rgb(255 255 255 / 0.4);",
+        "sample": "text-decoration-color: rgb(255 255 255 / 0.4);",
+        "count": 2
+      },
+      {
+        "file": "app/(utilities)/jobs/employer/_components/EmployerHiring.test.tsx",
+        "value": "#224",
+        "context": "\"Part Time Cake Decorators Clerk Store #224\",",
+        "sample": "\"Part Time Cake Decorators Clerk Store #224\",",
+        "count": 1
+      },
+      {
+        "file": "app/(utilities)/jobs/employer/_components/EmployerHiring.test.tsx",
+        "value": "#224",
+        "context": "name: \"Part Time Cake Decorators Clerk Store #224\",",
+        "sample": "name: \"Part Time Cake Decorators Clerk Store #224\",",
+        "count": 1
+      },
+      {
+        "file": "app/(utilities)/jobs/employer/_components/EmployerHiring.test.tsx",
+        "value": "#224",
+        "context": "topsJob(\"a\", \"Store Associate #224 Maple Road\", \"Amherst\", \"$16.00 an hour\", {",
+        "sample": "topsJob(\"a\", \"Store Associate #224 Maple Road\", \"Amherst\", \"$16.00 an hour\", {",
+        "count": 1
+      },
+      {
+        "file": "app/(utilities)/jobs/employer/_components/EmployerHiring.test.tsx",
+        "value": "#224",
+        "context": "within(byStore).getByText(\"Store #224 Maple Road\"),",
+        "sample": "within(byStore).getByText(\"Store #224 Maple Road\"),",
+        "count": 1
+      },
+      {
+        "file": "src/components/public/ShaderCanvas.tsx",
+        "value": "#2196F3",
+        "context": "/** \"#2196F3\" → [0.13, 0.59, 0.95], the shape a vec3 uniform expects. */",
+        "sample": "/** \"#2196F3\" → [0.13, 0.59, 0.95], the shape a vec3 uniform expects. */",
+        "count": 1
+      },
+      {
+        "file": "src/components/public/UnderConstruction.module.css",
+        "value": "#141413",
+        "context": "--uc-ink: #141413;",
+        "sample": "--uc-ink: #141413;",
+        "count": 1
+      },
+      {
+        "file": "src/components/public/UnderConstruction.module.css",
+        "value": "#1a7fd1",
+        "context": "--uc-blue: #1a7fd1;",
+        "sample": "--uc-blue: #1a7fd1;",
+        "count": 1
+      },
+      {
+        "file": "src/components/public/UnderConstruction.module.css",
+        "value": "#4a4944",
+        "context": "--uc-ink-2: #4a4944;",
+        "sample": "--uc-ink-2: #4a4944;",
+        "count": 1
+      },
+      {
+        "file": "src/components/public/UnderConstruction.module.css",
+        "value": "#e2ded4",
+        "context": "--uc-rule: #e2ded4;",
+        "sample": "--uc-rule: #e2ded4;",
+        "count": 1
+      },
+      {
+        "file": "src/components/public/UnderConstruction.module.css",
+        "value": "#f4f1ea",
+        "context": "--uc-paper: #f4f1ea;",
+        "sample": "--uc-paper: #f4f1ea;",
+        "count": 1
+      },
+      {
+        "file": "src/components/public/UnderConstruction.module.css",
+        "value": "#fff",
+        "context": "background: #fff;",
+        "sample": "background: #fff;",
+        "count": 1
+      },
+      {
+        "file": "src/components/public/UnderConstruction.module.css",
+        "value": "#fff",
+        "context": "color: #fff;",
+        "sample": "color: #fff;",
+        "count": 1
+      },
+      {
+        "file": "src/components/public/UnderConstruction.module.css",
+        "value": "rgb(",
+        "context": "box-shadow: 0 12px 40px rgb(20 20 19 / 0.1);",
+        "sample": "box-shadow: 0 12px 40px rgb(20 20 19 / 0.1);",
+        "count": 1
+      },
+      {
         "file": "src/jobs/__fixtures__/audit-2026-10-19.ts",
         "value": "#000000",
         "context": "export const TOPS_FULL_TIME_TITLE_RSS_ITEM = `<item><title><![CDATA[Full-time Night Operations Mgr Buffalo North Dist. (Amherst, NY, US, 14228)]]></title><description><![CDATA[<p><span style=\"color:#000000\">Pay starts at $22.00. Pay is based on experience. </span></p><div><H2>SUMMARY</H2><p>The mission of all Tops associates is to adhere to the Tops vision of providing a friendly neighborhood store that saves the customer time and money. The Night Operations Manager is a well-rounded individual responsible for knowing all opening and closing procedures.</p></div>]]></description><pubDate>Mon, 12 Oct 2026 0:00:00 GMT</pubDate><link>https://careers.northeastgrocery.com/Tops/job/Amherst-Full-time-Night-Operations-Mgr-Buffalo-North-Dist_-NY-14228/1439202900/?feedId=null</link></item>`;",
         "sample": "export const TOPS_FULL_TIME_TITLE_RSS_ITEM = `<item><title><![CDATA[Full-time Night Operations Mgr Buffalo North Dist. (Amherst, NY, US, 14228)]]></title><description><![CDATA[<p><span style=\"color:#000000\">Pay starts at $22.00. Pay is base",
+        "count": 1
+      },
+      {
+        "file": "src/jobs/__tests__/occupationMatch.test.ts",
+        "value": "#276",
+        "context": "expect(titleWords(\"Sr. Lathe Machinists II - 2nd Shift #276\")).toEqual([",
+        "sample": "expect(titleWords(\"Sr. Lathe Machinists II - 2nd Shift #276\")).toEqual([",
+        "count": 1
+      },
+      {
+        "file": "src/jobs/collectors/__tests__/feedFixtures.ts",
+        "value": "#057ac0",
+        "context": "<li id=\"compensation\"><strong style=\"color: #057ac0;\">Potential Compensation with bonus and/or commission:</strong> ${potential}</li>",
+        "sample": "<li id=\"compensation\"><strong style=\"color: #057ac0;\">Potential Compensation with bonus and/or commission:</strong> ${potential}</li>",
+        "count": 1
+      },
+      {
+        "file": "src/jobs/collectors/__tests__/feedFixtures.ts",
+        "value": "#057ac0",
+        "context": "<li><strong style=\"color: #057ac0;\">Base Wage:</strong> ${baseWage}</li>",
+        "sample": "<li><strong style=\"color: #057ac0;\">Base Wage:</strong> ${baseWage}</li>",
+        "count": 1
+      },
+      {
+        "file": "src/jobs/collectors/__tests__/feedFixtures.ts",
+        "value": "#057ac0",
+        "context": "<li><strong style=\"color: #057ac0;\">FLSA Status:</strong> Exempt</li>",
+        "sample": "<li><strong style=\"color: #057ac0;\">FLSA Status:</strong> Exempt</li>",
+        "count": 1
+      },
+      {
+        "file": "src/jobs/collectors/__tests__/feedFixtures.ts",
+        "value": "#057ac0",
+        "context": "<li><strong style=\"color: #057ac0;\">Location:</strong> Buffalo, Rochester, Syracuse, NY</li>",
+        "sample": "<li><strong style=\"color: #057ac0;\">Location:</strong> Buffalo, Rochester, Syracuse, NY</li>",
+        "count": 1
+      },
+      {
+        "file": "src/jobs/collectors/__tests__/feedFixtures.ts",
+        "value": "#057ac0",
+        "context": "<li><strong style=\"color: #057ac0;\">Reports To:</strong> General Manager/Director of Operations</li>",
+        "sample": "<li><strong style=\"color: #057ac0;\">Reports To:</strong> General Manager/Director of Operations</li>",
+        "count": 1
+      },
+      {
+        "file": "src/lib/ogTheme.ts",
+        "value": "rgba(",
+        "context": "shadow: \"0 8px 40px rgba(0, 0, 0, 0.1)\",",
+        "sample": "shadow: \"0 8px 40px rgba(0, 0, 0, 0.1)\",",
+        "count": 1
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "#121514",
+        "context": "className=\"mt-3 space-y-3 rounded-[12px] bg-[#121514] p-3 sm:p-4\"",
+        "sample": "className=\"mt-3 space-y-3 rounded-[12px] bg-[#121514] p-3 sm:p-4\"",
+        "count": 1
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "#191D1C",
+        "context": "<ul className=\"rounded-[8px] bg-[#191D1C]\">",
+        "sample": "<ul className=\"rounded-[8px] bg-[#191D1C]\">",
+        "count": 1
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "#2B312F",
+        "context": "className=\"grid min-h-9 grid-cols-[56px_minmax(0,1fr)] items-center gap-3 border-b border-[#2B312F] px-3 py-1.5 text-xs last:border-b-0 md:grid-cols-[72px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]\"",
+        "sample": "className=\"grid min-h-9 grid-cols-[56px_minmax(0,1fr)] items-center gap-3 border-b border-[#2B312F] px-3 py-1.5 text-xs last:border-b-0 md:grid-cols-[72px_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]\"",
+        "count": 1
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "#5AB0F7",
+        "context": "className=\"text-[#ECEDE9] hover:text-[#5AB0F7]\"",
+        "sample": "className=\"text-[#ECEDE9] hover:text-[#5AB0F7]\"",
+        "count": 1
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "#5AB0F7",
+        "context": "className=\"truncate font-medium text-[#ECEDE9] hover:text-[#5AB0F7]\"",
+        "sample": "className=\"truncate font-medium text-[#ECEDE9] hover:text-[#5AB0F7]\"",
+        "count": 1
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "#A2AAA6",
+        "context": "<Calendar size={14} aria-hidden=\"true\" className=\"text-[#A2AAA6]\" />",
+        "sample": "<Calendar size={14} aria-hidden=\"true\" className=\"text-[#A2AAA6]\" />",
+        "count": 1
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "#A2AAA6",
+        "context": "<p className=\"pt-1 text-[11px] text-[#A2AAA6]\">Earlier</p>",
+        "sample": "<p className=\"pt-1 text-[11px] text-[#A2AAA6]\">Earlier</p>",
+        "count": 1
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "#A2AAA6",
+        "context": "<span className=\"hidden truncate text-[#A2AAA6] md:block\">",
+        "sample": "<span className=\"hidden truncate text-[#A2AAA6] md:block\">",
+        "count": 1
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "#A2AAA6",
+        "context": "<span className=\"tabular-nums text-[#A2AAA6]\">",
+        "sample": "<span className=\"tabular-nums text-[#A2AAA6]\">",
+        "count": 2
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "#ECEDE9",
+        "context": "<span className=\"col-start-2 truncate text-[#ECEDE9] md:col-start-auto\">",
+        "sample": "<span className=\"col-start-2 truncate text-[#ECEDE9] md:col-start-auto\">",
+        "count": 1
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "#ECEDE9",
+        "context": "<span className=\"font-semibold text-[#ECEDE9]\">Nights</span>",
+        "sample": "<span className=\"font-semibold text-[#ECEDE9]\">Nights</span>",
+        "count": 1
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "#ECEDE9",
+        "context": "className=\"text-[#ECEDE9] hover:text-[#5AB0F7]\"",
+        "sample": "className=\"text-[#ECEDE9] hover:text-[#5AB0F7]\"",
+        "count": 1
+      },
+      {
+        "file": "src/presence/ProfileNights.tsx",
+        "value": "#ECEDE9",
+        "context": "className=\"truncate font-medium text-[#ECEDE9] hover:text-[#5AB0F7]\"",
+        "sample": "className=\"truncate font-medium text-[#ECEDE9] hover:text-[#5AB0F7]\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#00000066",
+        "context": "className=\"absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
+        "sample": "className=\"absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#0B1B29",
+        "context": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[6px] bg-[#5AB0F7] px-2.5 text-xs font-medium text-[#0B1B29] focus-blue\"",
+        "sample": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[6px] bg-[#5AB0F7] px-2.5 text-xs font-medium text-[#0B1B29] focus-blue\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#0B1B29",
+        "context": "className={`size-3 rounded-full ${checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\"}`}",
+        "sample": "className={`size-3 rounded-full ${checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\"}`}",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#121514",
+        "context": "<People logins={row.people} edge=\"outline-[#121514]\" />",
+        "sample": "<People logins={row.people} edge=\"outline-[#121514]\" />",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#121514",
+        "context": "<section className=\"flex items-center justify-between gap-4 rounded-[12px] bg-[#121514] p-4 text-xs\">",
+        "sample": "<section className=\"flex items-center justify-between gap-4 rounded-[12px] bg-[#121514] p-4 text-xs\">",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#121514",
+        "context": "className=\"min-w-0 space-y-3 rounded-[12px] bg-[#121514] p-3 sm:p-4\"",
+        "sample": "className=\"min-w-0 space-y-3 rounded-[12px] bg-[#121514] p-3 sm:p-4\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#191D1C",
+        "context": "className=\"rounded-[8px] bg-[#191D1C]\"",
+        "sample": "className=\"rounded-[8px] bg-[#191D1C]\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#191D1C",
+        "context": "const className = `flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left text-xs ${ink} hover:bg-[#191D1C] disabled:opacity-50 focus-blue`;",
+        "sample": "const className = `flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left text-xs ${ink} hover:bg-[#191D1C] disabled:opacity-50 focus-blue`;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#191D1C",
+        "context": "edge={lit ? \"outline-[#222726]\" : \"outline-[#191D1C]\"}",
+        "sample": "edge={lit ? \"outline-[#222726]\" : \"outline-[#191D1C]\"}",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#222726",
+        "context": "active ? \"bg-[#222726]\" : \"\"",
+        "sample": "active ? \"bg-[#222726]\" : \"\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#222726",
+        "context": "className=\"-mx-2 flex h-8 items-center justify-between gap-3 rounded-[6px] px-2 text-xs hover:bg-[#222726] focus-blue\"",
+        "sample": "className=\"-mx-2 flex h-8 items-center justify-between gap-3 rounded-[6px] px-2 text-xs hover:bg-[#222726] focus-blue\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#222726",
+        "context": "className=\"absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
+        "sample": "className=\"absolute right-0 top-8 z-30 flex w-[280px] max-w-[calc(100vw-32px)] flex-col gap-0.5 rounded-[10px] bg-[#222726] p-1.5 shadow-[0_8px_24px_#00000066]\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#222726",
+        "context": "className={`flex size-[18px] shrink-0 items-center justify-center rounded-[4px] bg-[#222726] text-[10px] font-medium ${ink2}`}",
+        "sample": "className={`flex size-[18px] shrink-0 items-center justify-center rounded-[4px] bg-[#222726] text-[10px] font-medium ${ink2}`}",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#222726",
+        "context": "className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-[6px] hover:bg-[#222726] focus-blue ${",
+        "sample": "className={`inline-flex size-[26px] shrink-0 items-center justify-center rounded-[6px] hover:bg-[#222726] focus-blue ${",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#222726",
+        "context": "className={`size-5 rounded-full bg-[#222726] outline outline-2 -outline-offset-1 ${edge}`}",
+        "sample": "className={`size-5 rounded-full bg-[#222726] outline outline-2 -outline-offset-1 ${edge}`}",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#222726",
+        "context": "const className = `inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2 text-xs ${ink} hover:bg-[#222726] focus-blue ${",
+        "sample": "const className = `inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2 text-xs ${ink} hover:bg-[#222726] focus-blue ${",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#222726",
+        "context": "edge={lit ? \"outline-[#222726]\" : \"outline-[#191D1C]\"}",
+        "sample": "edge={lit ? \"outline-[#222726]\" : \"outline-[#191D1C]\"}",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#222726",
+        "context": "lit ? \"bg-[#222726]\" : \"\"",
+        "sample": "lit ? \"bg-[#222726]\" : \"\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#2B312F",
+        "context": ": \"bg-[#2B312F]\"",
+        "sample": ": \"bg-[#2B312F]\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#2B312F",
+        "context": "<div className=\"border-t border-[#2B312F] px-3 py-3\">",
+        "sample": "<div className=\"border-t border-[#2B312F] px-3 py-3\">",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#2B312F",
+        "context": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\"",
+        "sample": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#2B312F",
+        "context": "className=\"border-b border-[#2B312F] last:border-b-0\"",
+        "sample": "className=\"border-b border-[#2B312F] last:border-b-0\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#2B312F",
+        "context": "className={`hidden h-7 items-center gap-3 border-b border-[#2B312F] px-3 text-[11px] ${ink2} md:grid ${ACTIVE_COLUMNS}`}",
+        "sample": "className={`hidden h-7 items-center gap-3 border-b border-[#2B312F] px-3 text-[11px] ${ink2} md:grid ${ACTIVE_COLUMNS}`}",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#2B312F",
+        "context": "className={`w-[3px] shrink-0 rounded-[1px] ${value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\"}`}",
+        "sample": "className={`w-[3px] shrink-0 rounded-[1px] ${value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\"}`}",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#2B312F",
+        "context": "return <div className=\"my-0.5 h-px bg-[#2B312F]\" />;",
+        "sample": "return <div className=\"my-0.5 h-px bg-[#2B312F]\" />;",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#4CC08F",
+        "context": "? \"bg-[#4CC08F]\"",
+        "sample": "? \"bg-[#4CC08F]\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#5AB0F7",
+        "context": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\"",
+        "sample": "checked ? \"justify-end bg-[#5AB0F7]\" : \"justify-start bg-[#2B312F]\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#5AB0F7",
+        "context": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[6px] bg-[#5AB0F7] px-2.5 text-xs font-medium text-[#0B1B29] focus-blue\"",
+        "sample": "className=\"inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[6px] bg-[#5AB0F7] px-2.5 text-xs font-medium text-[#0B1B29] focus-blue\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#5AB0F7",
+        "context": "className={`truncate text-xs font-medium ${ink} hover:text-[#5AB0F7] focus-blue`}",
+        "sample": "className={`truncate text-xs font-medium ${ink} hover:text-[#5AB0F7] focus-blue`}",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#5AB0F7",
+        "context": "expanded ? \"text-[#5AB0F7]\" : ink2",
+        "sample": "expanded ? \"text-[#5AB0F7]\" : ink2",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#6A736F",
+        "context": "className={`grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[8px] border border-dashed border-[#6A736F] px-3 py-2 md:py-0 ${ACTIVE_COLUMNS}`}",
+        "sample": "className={`grid min-h-10 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[8px] border border-dashed border-[#6A736F] px-3 py-2 md:py-0 ${ACTIVE_COLUMNS}`}",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#A2AAA6",
+        "context": "className={`size-3 rounded-full ${checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\"}`}",
+        "sample": "className={`size-3 rounded-full ${checked ? \"bg-[#0B1B29]\" : \"bg-[#A2AAA6]\"}`}",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#A2AAA6",
+        "context": "className={`w-[3px] shrink-0 rounded-[1px] ${value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\"}`}",
+        "sample": "className={`w-[3px] shrink-0 rounded-[1px] ${value ? \"bg-[#A2AAA6]\" : \"bg-[#2B312F]\"}`}",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#A2AAA6",
+        "context": "const ink2 = \"text-[#A2AAA6]\";",
+        "sample": "const ink2 = \"text-[#A2AAA6]\";",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#ECEDE9",
+        "context": "const ink = \"text-[#ECEDE9]\";",
+        "sample": "const ink = \"text-[#ECEDE9]\";",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#F07A6E",
+        "context": "? \"bg-[#F07A6E]\"",
+        "sample": "? \"bg-[#F07A6E]\"",
+        "count": 1
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "#F07A6E",
+        "context": "className={`text-xs font-medium tabular-nums ${ok === 0 ? \"text-[#F07A6E]\" : ink}`}",
+        "sample": "className={`text-xs font-medium tabular-nums ${ok === 0 ? \"text-[#F07A6E]\" : ink}`}",
+        "count": 1
+      },
+      {
+        "file": "src/queries/employerCareers.test.ts",
+        "value": "#057",
+        "context": "storeOf(job({ id: \"b\", title: \"Fuel Associate #057 Aurora St. Xpress\" })),",
+        "sample": "storeOf(job({ id: \"b\", title: \"Fuel Associate #057 Aurora St. Xpress\" })),",
+        "count": 1
+      },
+      {
+        "file": "src/queries/employerCareers.test.ts",
+        "value": "#212",
+        "context": "(store) => store.label === \"Store #212 Mineral Springs\",",
+        "sample": "(store) => store.label === \"Store #212 Mineral Springs\",",
+        "count": 1
+      },
+      {
+        "file": "src/queries/employerCareers.test.ts",
+        "value": "#224",
+        "context": "[\"Store #224 Maple Road\", \"Amherst\", 2],",
+        "sample": "[\"Store #224 Maple Road\", \"Amherst\", 2],",
+        "count": 1
+      },
+      {
+        "file": "src/queries/employerCareers.test.ts",
+        "value": "#224",
+        "context": "job({ id: \"a\", title: \"Part Time Cake Decorators Clerk Store #224\" }),",
+        "sample": "job({ id: \"a\", title: \"Part Time Cake Decorators Clerk Store #224\" }),",
+        "count": 1
+      },
+      {
+        "file": "src/queries/employerCareers.test.ts",
+        "value": "#224",
+        "context": "job({ id: \"a\", title: \"Store Associate #224 Maple Road\" }),",
+        "sample": "job({ id: \"a\", title: \"Store Associate #224 Maple Road\" }),",
+        "count": 2
+      },
+      {
+        "file": "src/queries/employerCareers.test.ts",
+        "value": "#224",
+        "context": "job({ id: \"b\", title: \"Part Time Cake Decorators Clerk Store #224\" }),",
+        "sample": "job({ id: \"b\", title: \"Part Time Cake Decorators Clerk Store #224\" }),",
+        "count": 1
+      },
+      {
+        "file": "src/queries/employerCareers.test.ts",
+        "value": "#224",
+        "context": "label: \"Store #224 Maple Road\",",
+        "sample": "label: \"Store #224 Maple Road\",",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#075b9f",
+        "context": "--bp-signal-ink: #075b9f;",
+        "sample": "--bp-signal-ink: #075b9f;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#187255",
+        "context": "--bp-success: #187255;",
+        "sample": "--bp-success: #187255;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#202624",
+        "context": "--bp-text: #202624;",
+        "sample": "--bp-text: #202624;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#51abf6",
+        "context": "--bp-blue: #51abf6;",
+        "sample": "--bp-blue: #51abf6;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#5c6561",
+        "context": "--bp-text-faint: #5c6561;",
+        "sample": "--bp-text-faint: #5c6561;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#5c6561",
+        "context": "--bp-text-muted: #5c6561;",
+        "sample": "--bp-text-muted: #5c6561;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#64b5f6",
+        "context": "--bp-signal-selected: #64b5f6;",
+        "sample": "--bp-signal-selected: #64b5f6;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#8f5511",
+        "context": "--bp-warning: #8f5511;",
+        "sample": "--bp-warning: #8f5511;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#a33737",
+        "context": "--bp-destructive: #a33737;",
+        "sample": "--bp-destructive: #a33737;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#d9553d",
+        "context": "--bp-map-event: #d9553d;",
+        "sample": "--bp-map-event: #d9553d;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#dcecf2",
+        "context": "--bp-winter-sky: #dcecf2;",
+        "sample": "--bp-winter-sky: #dcecf2;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#e9e8e1",
+        "context": "--bp-surface-pressed: #e9e8e1;",
+        "sample": "--bp-surface-pressed: #e9e8e1;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#f0efec",
+        "context": "--bp-field-secondary: #f0efec;",
+        "sample": "--bp-field-secondary: #f0efec;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#f2f1eb",
+        "context": "--bp-surface-hover: #f2f1eb;",
+        "sample": "--bp-surface-hover: #f2f1eb;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#f8fafc",
+        "context": "--bp-field-secondary: #f8fafc;",
+        "sample": "--bp-field-secondary: #f8fafc;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#f8fafc",
+        "context": "--bp-field: #f8fafc;",
+        "sample": "--bp-field: #f8fafc;",
+        "count": 3
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#f8fafc",
+        "context": "--bp-surface: #f8fafc;",
+        "sample": "--bp-surface: #f8fafc;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#faf9f6",
+        "context": "--bp-field: #faf9f6;",
+        "sample": "--bp-field: #faf9f6;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#ffffff",
+        "context": "--bp-map-mark-artwork: #ffffff;",
+        "sample": "--bp-map-mark-artwork: #ffffff;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#ffffff",
+        "context": "--bp-on-signal: #ffffff;",
+        "sample": "--bp-on-signal: #ffffff;",
+        "count": 2
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#ffffff",
+        "context": "--bp-surface-raised: #ffffff;",
+        "sample": "--bp-surface-raised: #ffffff;",
+        "count": 2
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "#ffffff",
+        "context": "--bp-surface: #ffffff;",
+        "sample": "--bp-surface: #ffffff;",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-border-signal: rgb(81 171 246 / 32%);",
+        "sample": "--bp-border-signal: rgb(81 171 246 / 32%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-border-soft: rgb(16 28 47 / 10%);",
+        "sample": "--bp-border-soft: rgb(16 28 47 / 10%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-border-strong: rgb(16 28 47 / 28%);",
+        "sample": "--bp-border-strong: rgb(16 28 47 / 28%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-border: rgb(16 28 47 / 14%);",
+        "sample": "--bp-border: rgb(16 28 47 / 14%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-destructive-surface: rgb(163 55 55 / 9%);",
+        "sample": "--bp-destructive-surface: rgb(163 55 55 / 9%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-map-mark-border: rgb(16 42 54 / 24%);",
+        "sample": "--bp-map-mark-border: rgb(16 42 54 / 24%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-map-mark-shadow: 0 2px 5px rgb(16 42 54 / 12%);",
+        "sample": "--bp-map-mark-shadow: 0 2px 5px rgb(16 42 54 / 12%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-map-mark-surface: rgb(255 253 247 / 96%);",
+        "sample": "--bp-map-mark-surface: rgb(255 253 247 / 96%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-shadow-control: 0 1px 3px rgb(16 42 54 / 6%);",
+        "sample": "--bp-shadow-control: 0 1px 3px rgb(16 42 54 / 6%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-shadow-floating: 0 16px 42px rgb(16 42 54 / 12%);",
+        "sample": "--bp-shadow-floating: 0 16px 42px rgb(16 42 54 / 12%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-shadow-focus: 0 0 0 3px rgb(81 171 246 / 30%);",
+        "sample": "--bp-shadow-focus: 0 0 0 3px rgb(81 171 246 / 30%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-shadow-hover: 0 8px 22px rgb(16 42 54 / 10%);",
+        "sample": "--bp-shadow-hover: 0 8px 22px rgb(16 42 54 / 10%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-shadow-overlay: 0 20px 56px rgb(16 42 54 / 14%);",
+        "sample": "--bp-shadow-overlay: 0 20px 56px rgb(16 42 54 / 14%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-signal-faint: rgb(81 171 246 / 6%);",
+        "sample": "--bp-signal-faint: rgb(81 171 246 / 6%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-signal-soft: rgb(81 171 246 / 11%);",
+        "sample": "--bp-signal-soft: rgb(81 171 246 / 11%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-success-surface: rgb(24 114 85 / 9%);",
+        "sample": "--bp-success-surface: rgb(24 114 85 / 9%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-surface-highlight: rgb(255 255 255 / 76%);",
+        "sample": "--bp-surface-highlight: rgb(255 255 255 / 76%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-surface-translucent-soft: rgb(248 250 252 / 88%);",
+        "sample": "--bp-surface-translucent-soft: rgb(248 250 252 / 88%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-surface-translucent-soft: rgb(251 250 246 / 88%);",
+        "sample": "--bp-surface-translucent-soft: rgb(251 250 246 / 88%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-surface-translucent-strong: rgb(248 250 252 / 97%);",
+        "sample": "--bp-surface-translucent-strong: rgb(248 250 252 / 97%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-surface-translucent-strong: rgb(255 255 255 / 96%);",
+        "sample": "--bp-surface-translucent-strong: rgb(255 255 255 / 96%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-surface-translucent: rgb(248 250 252 / 92%);",
+        "sample": "--bp-surface-translucent: rgb(248 250 252 / 92%);",
+        "count": 2
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-surface-translucent: rgb(255 255 255 / 91%);",
+        "sample": "--bp-surface-translucent: rgb(255 255 255 / 91%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/buffalo-foundation.css",
+        "value": "rgb(",
+        "context": "--bp-warning-surface: rgb(143 85 17 / 10%);",
+        "sample": "--bp-warning-surface: rgb(143 85 17 / 10%);",
+        "count": 1
+      },
+      {
+        "file": "src/styles/globals.css",
+        "value": "#51ABF6",
+        "context": "/* Live/active/done signal — clear Buffalo blue #51ABF6. */",
+        "sample": "/* Live/active/done signal — clear Buffalo blue #51ABF6. */",
+        "count": 1
+      },
+      {
+        "file": "src/styles/globals.css",
+        "value": "hsl(",
+        "context": "box-shadow: 0 8px 24px hsl(0 0% 0% / 0.35);",
+        "sample": "box-shadow: 0 8px 24px hsl(0 0% 0% / 0.35);",
         "count": 1
       }
     ],
@@ -442,20 +1417,6 @@
         "count": 1
       },
       {
-        "file": "app/(public)/vision/Waitlist.tsx",
-        "value": "button",
-        "context": "<button",
-        "sample": "<button",
-        "count": 3
-      },
-      {
-        "file": "app/(public)/vision/Waitlist.tsx",
-        "value": "input",
-        "context": "<input",
-        "sample": "<input",
-        "count": 3
-      },
-      {
         "file": "app/(public)/early-access/screen.tsx",
         "value": "input",
         "context": "<input",
@@ -484,6 +1445,27 @@
         "count": 1
       },
       {
+        "file": "app/(public)/reports/_components/CopyCitation.tsx",
+        "value": "button",
+        "context": "<button type=\"button\" className={className} onClick={() => void copy(text)}>",
+        "sample": "<button type=\"button\" className={className} onClick={() => void copy(text)}>",
+        "count": 1
+      },
+      {
+        "file": "app/(public)/vision/Waitlist.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 3
+      },
+      {
+        "file": "app/(public)/vision/Waitlist.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 3
+      },
+      {
         "file": "src/components/workspace/WorkspaceShell.tsx",
         "value": "button",
         "context": "<button",
@@ -510,6 +1492,41 @@
         "context": "<textarea",
         "sample": "<textarea",
         "count": 2
+      },
+      {
+        "file": "src/presence/GoingPanel.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 5
+      },
+      {
+        "file": "src/presence/GoingPanel.tsx",
+        "value": "input",
+        "context": "<input",
+        "sample": "<input",
+        "count": 1
+      },
+      {
+        "file": "src/presence/GoingPanel.tsx",
+        "value": "select",
+        "context": "<select",
+        "sample": "<select",
+        "count": 1
+      },
+      {
+        "file": "src/presence/YourNights.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 2
+      },
+      {
+        "file": "src/profile/components/ProjectsGrid.tsx",
+        "value": "button",
+        "context": "<button",
+        "sample": "<button",
+        "count": 3
       },
       {
         "file": "src/projects/encryption/PrivateProjects.tsx",
