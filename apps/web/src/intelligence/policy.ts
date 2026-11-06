@@ -88,14 +88,6 @@ export function decide(
   };
 }
 
-export const WORKSPACE_LIMITS = {
-  intents: 20,
-  receipts: 100,
-  seen: 500,
-  outcomes: 200,
-  externalReviewsPerDay: 20,
-  dueWatches: 5,
-} as const;
 export const DISCONNECTED_KINDS = [
   "organization",
   "program",

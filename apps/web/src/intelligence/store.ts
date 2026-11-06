@@ -3,8 +3,8 @@ import "server-only";
 import { recordIdSchema } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
 
-import { WORKSPACE_LIMITS } from "./policy";
 import { emptyWorkspace } from "./workspace";
+import { WORKSPACE_LIMITS } from "./workspaceContracts";
 import {
   workspaceSchema,
   type IntelligenceWorkspace,

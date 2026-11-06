@@ -3,7 +3,7 @@ import "server-only";
 import { inspectContext, type ContextInput } from "./context";
 import { discoverInputSchema, type PublicCorpusReader } from "./contracts";
 import { discover } from "./discover";
-import { intelligenceActivation, WORKSPACE_LIMITS } from "./policy";
+import { intelligenceActivation } from "./policy";
 import { createJevProvider } from "./providers/jev";
 import { createPublicCorpusReader } from "./sources";
 import { createIntelligenceStore, type IntelligenceStore } from "./store";
@@ -12,6 +12,7 @@ import {
   applyWorkspaceCommand,
   isOutcomeReplay,
 } from "./workspace";
+import { WORKSPACE_LIMITS } from "./workspaceContracts";
 import {
   workspaceCommandSchema,
   workspaceViewSchema,

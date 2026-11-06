@@ -7,7 +7,15 @@ import {
   recordSchema,
   judgmentSchema,
 } from "./contracts";
-import { WORKSPACE_LIMITS } from "./policy";
+
+export const WORKSPACE_LIMITS = {
+  intents: 20,
+  receipts: 100,
+  seen: 500,
+  outcomes: 200,
+  externalReviewsPerDay: 20,
+  dueWatches: 5,
+} as const;
 
 export const intentSchema = discoverInputSchema.omit({ limit: true }).extend({
   id: recordIdSchema,

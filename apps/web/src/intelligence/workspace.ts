@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import type { DiscoveryOutput } from "./contracts";
 import { stateHash } from "./identity";
-import { WORKSPACE_LIMITS } from "./policy";
+import { WORKSPACE_LIMITS } from "./workspaceContracts";
 import {
   workspaceSchema,
   type IntelligenceWorkspace,

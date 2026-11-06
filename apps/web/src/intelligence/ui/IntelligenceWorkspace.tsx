@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 
 import type { DiscoveryInput } from "../contracts";
-import { WORKSPACE_LIMITS } from "../policy";
 import {
   outcomeSchema,
   workspaceSchema,
   workspaceViewSchema,
+  WORKSPACE_LIMITS,
   type refreshSchema,
   type SavedIntent,
   type workspaceCommandSchema,
