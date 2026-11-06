@@ -55,6 +55,7 @@ export async function handleNetworkMcpRequest(
   if (!rateLimit.allowed && rateLimit.response) {
     return withHeaders(rateLimit.response);
   }
+  // Fail closed until an OAuth adapter can establish owner authority.
   return withHeaders(
     Response.json(
       {

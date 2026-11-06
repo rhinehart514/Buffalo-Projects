@@ -77,7 +77,6 @@ type Rating = [
   confidence?: number,
 ];
 
-/** Jev's answers by record name. */
 function jevRating(ratings: ReadonlyMap<string, Rating>) {
   return fakeJev((request) => {
     const { record } = z

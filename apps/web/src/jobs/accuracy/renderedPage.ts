@@ -90,7 +90,6 @@ function amount(
 ): number | null {
   for (const key of keys) {
     const found = value?.[key];
-    // Number.isFinite is false for anything that is not a finite number.
     if (Number.isFinite(found)) {
       return Number(found);
     }

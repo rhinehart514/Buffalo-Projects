@@ -14,7 +14,6 @@ export const SANDBOX_WORKDIR = "/vercel/sandbox";
 const DEFAULT_VCPUS = 4;
 const DEFAULT_TIMEOUT_MINUTES = 45;
 
-/** The refresh cannot run without these. */
 export const REQUIRED_ENV = [
   "REFRESH_GITHUB_TOKEN",
   "FIREBASE_SERVICE_ACCOUNT_BASE64",

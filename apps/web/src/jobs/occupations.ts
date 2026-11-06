@@ -2,7 +2,7 @@
  * Occupation codes come from the public O*NET-SOC 2019 taxonomy (O*NET 31.0
  * Database), so a posting's code joins BLS OEWS wages and projections at the
  * six-digit 2018 SOC level. The vendored titles that proposals match against
- * are in `onetOccupations.json` (see scripts/generate-onet-occupations.ts);
+ * are in `onetOccupations.json` (see apps/web/scripts/generate-onet-occupations.ts);
  * this module holds only what readers need, so pages never load that file.
  */
 

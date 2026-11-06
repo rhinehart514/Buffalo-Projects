@@ -42,7 +42,6 @@ const PUBLISHED_LOOKUPS: OutboundLookups = {
 };
 
 function jobUrl(job: PublishedJob, to: OutboundTarget): string | null {
-  // Same fields the job surface uses for its continuation and source links.
   const apply = job.applicationUrl ?? job.url;
   return to === "apply"
     ? apply

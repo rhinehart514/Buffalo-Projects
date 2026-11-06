@@ -21,7 +21,6 @@ export function retiredPostings(
   }));
 }
 
-/** The redirect table's inputs from the current snapshot and history. */
 export function retiredJobRedirectInputs({
   history,
   jobs,

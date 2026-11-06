@@ -99,7 +99,6 @@ export function totalCompleteness(sources: readonly SourceCompleteness[]): {
   return { postings, stated };
 }
 
-// ━━━ Drift between refreshes ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /** A drop of more than 20 percentage points in one field's stated share... */
 export const COMPLETENESS_DRIFT_POINTS = 0.2;

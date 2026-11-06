@@ -1,9 +1,7 @@
 /**
- * Vercel deploys main, and a failed build keeps the previous deployment live
- * without telling anyone (production sat on an old build for days in October
- * 2026). Production compares the commit it runs (VERCEL_GIT_COMMIT_SHA) with
- * main's head on GitHub and emails the maintainers once main has carried
- * undeployed commits for longer than a build plus slack.
+ * A failed Vercel build keeps the previous deployment live. Compare its
+ * VERCEL_GIT_COMMIT_SHA with main's head and alert once undeployed commits
+ * have waited longer than a build plus slack.
  *
  * The repository is private, so the GitHub lookup needs a token that can read
  * it: DEPLOY_WATCH_GITHUB_TOKEN (a fine-grained token with read-only Contents

@@ -191,7 +191,6 @@ export const JobPostingSchema = z.strictObject({
 export type JobPosting = z.infer<typeof JobPostingSchema>;
 export type NormalizedJobPosting = JobPosting;
 
-// ━━━ Job facts ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const DEGREE_REQUIREMENTS = [
   "required",
@@ -268,7 +267,6 @@ export const JobFactsSchema = z.strictObject({
 });
 export type JobFacts = z.infer<typeof JobFactsSchema>;
 
-// ━━━ Job classifications ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
  * Labels Jev chooses between: each fact enum plus "unstated", which is also
@@ -308,16 +306,13 @@ export const JobClassificationsSchema = z.strictObject({
   /** 0 (unrelated) to 1 (core work for people building projects, companies, or tech). */
   builderFit: decision(z.number().min(0).max(1).nullable()).nullable(),
   /**
-   * Null value: Jev chose none of the proposed occupations, or its choice
-   * fell below the gate. The default lets the committed snapshot, written
-   * before occupations existed, parse until the next refresh writes the
-   * field; remove it then.
+   * Null value: Jev chose no proposed occupation, or its choice fell below
+   * the gate. Default null also admits historical snapshots without this field.
    */
   occupation: decision(OccupationSchema.nullable()).nullable().default(null),
 });
 export type JobClassifications = z.infer<typeof JobClassificationsSchema>;
 
-// ━━━ Published snapshot ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const JOBS_SNAPSHOT_SCHEMA_VERSION = 4 as const;
 

@@ -12,7 +12,7 @@ export type ProjectFieldScope = Exclude<
   { readonly kind: "public" }
 >;
 
-/** Decision values, strongest first. Each has fixed copy in projectFieldCopy. */
+/** Decision values, strongest first. Each has fixed copy in copy.ts. */
 export const PROJECT_FIELD_FITS = [
   "direct",
   "supporting",
@@ -100,7 +100,7 @@ export interface ProjectFieldChangeCandidate {
 
 /**
  * Typed decisions only; no generated text. Every value is an enum with fixed,
- * reviewed copy (projectFieldCopy.ts) or an id that was supplied as input.
+ * reviewed copy (copy.ts) or an id that was supplied as input.
  */
 export interface ProjectFieldInterpretation {
   readonly matches: readonly {

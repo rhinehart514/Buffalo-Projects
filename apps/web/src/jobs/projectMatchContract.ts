@@ -93,7 +93,7 @@ export const reachableSkillSchema = z.object({
 export type ReachableSkill = z.infer<typeof reachableSkillSchema>;
 
 export const opportunitiesResponseSchema = z.object({
-  /** Word overlap between Projects and job titles (the earlier matcher). */
+  /** Word overlap between Projects and job titles. */
   matches: z.array(jobMatchSchema),
   openings: z.number().int().nonnegative(),
   /** Openings matched on Shown skills, with both quotes. */

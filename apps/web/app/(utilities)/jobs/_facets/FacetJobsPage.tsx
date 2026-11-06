@@ -44,7 +44,6 @@ export interface HubLink {
   readonly count?: number;
 }
 
-/** A short list of links between job hubs, under a small heading. */
 export function JobHubLinks({
   title,
   links,
@@ -86,7 +85,6 @@ const FACET_LINK_LABELS: Readonly<Record<JobFacet, string>> = {
   internships: "Internships",
 };
 
-/** The Buffalo-wide facet pages search engines may list, as links. */
 export function indexableFacetLinks(
   except: JobFacet | null = null,
 ): readonly HubLink[] {

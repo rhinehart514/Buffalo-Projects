@@ -3,8 +3,8 @@ import { JobsEditionSchema, type JobsEdition } from "./jobsEdition";
 import { JOBS_EDITION_FILES } from "@/data/reports/jobsEditionFiles";
 
 /**
- * Frozen by scripts/freeze-jobs-report.ts or, each month, by the daily
- * refresh (scripts/monthly-jobs-edition.ts); newest first. A bad artifact
+ * Frozen by apps/web/scripts/freeze-jobs-report.ts or the daily refresh's
+ * apps/web/scripts/monthly-jobs-edition.ts; newest first. A bad artifact
  * fails the build here.
  */
 export const JOBS_EDITIONS: readonly JobsEdition[] = JOBS_EDITION_FILES.map(

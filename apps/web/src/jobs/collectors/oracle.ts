@@ -21,7 +21,6 @@ import {
 } from "@/lib/http/collectionTransport";
 import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
-/** Standalone until the parent wires the shared config union and dispatch. */
 export interface OracleCollectorConfig extends CollectorSourceOptions {
   host: string;
   siteNumber: string;

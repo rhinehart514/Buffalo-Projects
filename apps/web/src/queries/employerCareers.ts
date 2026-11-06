@@ -57,7 +57,6 @@ export interface EmployerTown {
   readonly slug: string;
   readonly label: string;
   readonly count: number;
-  /** The town's own jobs page. */
   readonly townPath: string;
   /** This employer's page for the town, when one is indexable. */
   readonly employerTownPath: string | null;
@@ -202,7 +201,6 @@ export function listEmployerLocationPages(
   );
 }
 
-// --- Stores and branches -------------------------------------------------
 
 export interface Store {
   readonly key: string;
@@ -337,7 +335,6 @@ function mostCommon(values: readonly (string | null)[]): string | null {
   );
 }
 
-// --- Pay ------------------------------------------------------------------
 
 export interface PostedPayRange {
   readonly period: "hour" | "year";
@@ -397,7 +394,6 @@ export function formatPayRange(range: PostedPayRange): string {
   });
 }
 
-// --- Applying --------------------------------------------------------------
 
 export interface ApplyRoute {
   /** The employer's own careers page, when every listing came from it. */
@@ -446,7 +442,6 @@ export function careersHost(route: ApplyRoute): string | null {
   return hostOf(route.careersUrl);
 }
 
-// --- Words on the page -----------------------------------------------------
 
 function fits(title: string): boolean {
   return title.length <= TITLE_LIMIT;

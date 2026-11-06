@@ -154,7 +154,6 @@ export function publishedJob(
   };
 }
 
-// ━━━ Reads used by search and filters ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
  * Where a value came from: "posting" is a hiring-system field; "classified"

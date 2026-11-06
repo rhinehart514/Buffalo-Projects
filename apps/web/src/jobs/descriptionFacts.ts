@@ -61,7 +61,6 @@ export function factsMarkdown(description: string): string {
   return descriptionMarkdown(description).slice(0, MAX_MARKDOWN_CHARS);
 }
 
-// ━━━ Candidates ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export interface PayCandidate extends MoneyCandidate {
   /** "Starting at $19" states a minimum; "up to $30" a maximum. */
@@ -156,7 +155,6 @@ export function payCandidates(markdown: string): PayCandidate[] {
   return numberCandidates(markdown, spans);
 }
 
-// ━━━ Questions ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const PAY_PERIOD_CHOICE = {
   ask: "what pay period does the posting state or imply for this amount?",
@@ -230,7 +228,6 @@ export function deadlineSpec(
   };
 }
 
-// ━━━ Scores ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /** Jev's answers for every proposed span, per field. */
 export interface JobFactScores {
@@ -277,7 +274,6 @@ export async function scoreJobFacts(
   };
 }
 
-// ━━━ Values ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 /**
  * Amounts from the span; the period is Jev's most probable one under which
@@ -321,7 +317,6 @@ export function experienceValue(
   return parsed.success ? parsed.data : null;
 }
 
-// ━━━ Selection ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const REQUIREMENT_RANK: Record<SkillRequirement, number> = {
   required: 2,

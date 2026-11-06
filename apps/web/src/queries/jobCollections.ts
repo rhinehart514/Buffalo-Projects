@@ -151,7 +151,6 @@ export function listJobCollectionSlugs(
   return groupsFor(kind, projection.data.jobs).map(({ slug }) => slug);
 }
 
-/** How each hub kind reads in a browse list. */
 const BROWSE_LABELS: Record<JobCollectionKind, (label: string) => string> = {
   sector: (label) => `${label} jobs`,
   location: (label) => `Jobs in ${label}`,

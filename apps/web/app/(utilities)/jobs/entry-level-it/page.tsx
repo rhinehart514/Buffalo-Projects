@@ -32,7 +32,6 @@ export function generateMetadata(): Metadata {
   return publicPageMetadata({
     title: { absolute: TITLE },
     description: META_DESCRIPTION,
-    // Credential filters share the one canonical list.
     alternates: { canonical: url },
     robots: { index: total >= MIN_INDEXABLE_COLLECTION_JOBS, follow: true },
     openGraph: {

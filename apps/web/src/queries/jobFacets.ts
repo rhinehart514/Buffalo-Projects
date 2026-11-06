@@ -187,7 +187,6 @@ function withCounts(entries: readonly [string, number][]): string {
   );
 }
 
-// --- Towns -----------------------------------------------------------------
 
 interface Town {
   readonly slug: string;
@@ -303,7 +302,6 @@ export function listPartTimeTowns(
   }));
 }
 
-// --- Projections -----------------------------------------------------------
 
 export interface JobFacetPage {
   readonly facet: JobFacet;
@@ -541,7 +539,6 @@ export function listIndexableJobFacetPages(
   ].filter((page) => page.projection.data.collection.indexable);
 }
 
-// --- Words -----------------------------------------------------------------
 
 /**
  * "Part-Time Jobs in Amherst, NY: 9 openings", shortened until it fits a

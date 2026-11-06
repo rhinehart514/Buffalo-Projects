@@ -94,7 +94,6 @@ export function createKnowledgeStore(database: Firestore = adminDb) {
     },
   };
 }
-/** Incremental identity/version comparison over the existing Jobs and Events pipeline. */
 export async function refreshKnowledge(
   dryRun: boolean,
   now: Date = new Date(),

@@ -153,7 +153,7 @@ export function registerDiscoveryAppTools(
                 nextDate: match.nextDate,
               }),
               // Legacy Events snapshots stamp artifact generation, not source observation.
-              // Preserve unknown source checks until the owning ingestion repair ships.
+              // Keep source checks unknown when the snapshot provides no observation time.
               checkedAt: null,
               detailUrl: `https://buffaloprojects.com/events/${encodeURIComponent(id)}`,
               nextDate: match.nextDate,

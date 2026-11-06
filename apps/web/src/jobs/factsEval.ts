@@ -120,7 +120,6 @@ export function assignSplits(
   return splits;
 }
 
-// ━━━ Scoring ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const FACT_FIELDS = ["pay", "experience", "deadline", "skills"] as const;
 export type FactField = (typeof FACT_FIELDS)[number];
@@ -158,7 +157,6 @@ function comparablePay(pay: ExpectedFacts["pay"]) {
       };
 }
 
-/** Whether two values of a scalar fact are the same fact. */
 export function sameFact(
   field: Exclude<FactField, "skills">,
   a: ExpectedFacts["pay" | "experience" | "deadline"],
@@ -255,7 +253,6 @@ export function predictionOf(facts: DescriptionFacts): Predicted {
   };
 }
 
-// ━━━ Calibration ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export interface CalibrationBucket {
   label: string;
@@ -335,7 +332,6 @@ export function calibrationTable(
   });
 }
 
-// ━━━ Running ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export interface FixtureResult {
   fixture: JobFactsFixture;
@@ -432,7 +428,6 @@ export async function runJobFactsEval(
   };
 }
 
-// ━━━ Tuning ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const FLOORS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
 const MARGINS = [0, 0.05, 0.1, 0.15, 0.2, 0.3];

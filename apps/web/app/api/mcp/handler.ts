@@ -27,10 +27,8 @@ import {
 } from "@/lib/http/response";
 import { enforceMcpIpLimit, type McpRateLimitResult } from "@/lib/mcpRateLimit";
 
-// Request-scoped reads and writes only. `force-dynamic` keeps Next's
-// `private, no-store` response header on every reply, which is what stops a CDN
-// from ever holding one visitor's answer now that `vercel.json` no longer blanks
-// out caching for the whole `/api` tree.
+// Organization responses must stay private even when a deployment's outer
+// cache headers change. Keep no-store on every reply.
 
 const RESPONSE_HEADERS = {
   "Cache-Control": CACHE_CONTROL.privateNoStore,

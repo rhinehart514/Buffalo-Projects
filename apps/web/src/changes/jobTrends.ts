@@ -152,7 +152,6 @@ const listedAt = (
   Date.parse(interval.listedAt) <= time &&
   (interval.removedAt === null || Date.parse(interval.removedAt) > time);
 
-/** One span's opening, classified. */
 type Opening = "opened" | "reopened" | "onboarded";
 
 interface PostingInRange {

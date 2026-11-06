@@ -240,7 +240,6 @@ describe("ChatGPT discovery plugin HTTP acceptance", () => {
     ]) {
       const legacy = await connect(factory);
       const list = await legacy.client.listTools();
-      // Each standalone alias also carries the shared vision tool.
       expect(list.tools).toHaveLength(4);
       for (const tool of list.tools) {
         expect(

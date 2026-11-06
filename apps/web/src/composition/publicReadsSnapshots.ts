@@ -1,28 +1,16 @@
 /**
- * Where the five published data snapshots live, and how they move.
+ * Publish and hydrate the five snapshots listed in SNAPSHOT_FILES.
  *
- * Two sources, chosen by SNAPSHOT_SOURCE:
+ * SNAPSHOT_SOURCE=bundled reads checked-in apps/web/src/data files. Storage
+ * mode publishes versioned Cloud Storage objects and writes current.json last;
+ * the build hydrates the selected version before Next.js bundles the data.
  *
- *   bundled (default)  The JSON files in src/data are the published data. The
- *                      refresh commits them and the push deploys them. This
- *                      is how the site has always worked; nothing here runs.
- *   storage            The files live in Cloud Storage under a versioned key
- *                      per refresh run, with `current.json` naming the live
- *                      version. The refresh publishes there instead of
- *                      committing, and the build hydrates src/data from the
- *                      current version before `next build`.
+ * Jobs ships with the build because its 7-8 MB snapshot exceeds the data cache's
+ * 2 MB item limit. events/syncLiveEvents can adopt a newer published Events
+ * snapshot at request time, so Events can go live without a deployment.
  *
- * Every page, route and MCP service keeps its static import of src/data/*.json
- * through the five owning modules (jobs/publishedSnapshot,
- * jobs/publishedDescriptions, changes/firstSeenLedger,
- * changes/jobHistoryLedger, data/buffalo-events), so the bundled build is
- * byte-for-byte what it was, and client bundles gain nothing. The one reader
- * at request time is events/syncLiveEvents: in storage mode it adopts a newer
- * published events file, so events go live without a deploy. Jobs (7-8 MB,
- * over the data cache's 2 MB item limit) still ship with the build.
- *
- * This module is Node-only (scripts and the build). The storage backend is
- * injected, so tests run against a directory.
+ * This module is Node-only. The injected storage backend lets tests use a
+ * local directory without Cloud Storage credentials.
  */
 import { createHash } from "node:crypto";
 import {

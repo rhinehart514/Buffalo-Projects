@@ -122,7 +122,6 @@ export interface FirstSeenMoves {
   later: number;
 }
 
-/** Compares first-seen dates between two versions of one ledger section. */
 export function firstSeenMoves(
   before: FirstSeenEntries,
   after: FirstSeenEntries,

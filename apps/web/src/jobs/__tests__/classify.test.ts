@@ -73,7 +73,6 @@ function fakeJev(answers: FakeAnswers = {}) {
     seniority = ["senior", 0.98],
     builderFit = [3, 0.9],
   } = answers;
-  // Jev returns a probability for every label.
   const choice = (
     [label, confidence]: [string, number],
     labels: readonly string[],

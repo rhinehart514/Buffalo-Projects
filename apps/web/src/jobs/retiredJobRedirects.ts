@@ -10,7 +10,7 @@ import { parseJobSlug, readableJobSlug, slugify, stableHash } from "./jobSlugs";
  * title, its role page, its employer's page, its field's page, or all jobs.
  *
  * The edge middleware cannot load the jobs snapshot or history (both are
- * megabytes), so `scripts/build-job-redirects.ts` folds them into the small
+ * megabytes), so `apps/web/scripts/build-job-redirects.ts` folds them into the small
  * table below at build time and in every data refresh.
  */
 

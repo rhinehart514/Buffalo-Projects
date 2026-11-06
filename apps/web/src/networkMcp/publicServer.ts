@@ -26,9 +26,8 @@ export interface PublicNetworkMcpServerOptions {
 }
 
 /**
- * Build the public server with both existing discovery and network reads.
- * This intentionally registers only the public read tools. The authenticated
- * command tools live on `/network-mcp` and are never advertised accountlessly.
+ * Register only public discovery and network reads. `/network-mcp` remains
+ * unavailable until an OAuth adapter can establish owner authority.
  */
 export function createPublicNetworkMcpServer(
   options: PublicNetworkMcpServerOptions = {},

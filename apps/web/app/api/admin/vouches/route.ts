@@ -34,7 +34,6 @@ export async function GET(request: Request) {
       limit: PAGE_SIZE,
     });
 
-    // Join builder handles using acceleratorService
     const builderIds = Array.from(
       new Set(
         page.vouches

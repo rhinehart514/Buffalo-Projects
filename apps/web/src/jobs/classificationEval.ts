@@ -100,7 +100,6 @@ export function loadClassificationCases(
   return [...golden, ...labeled];
 }
 
-// ━━━ Scoring ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const EVAL_FIELDS = ["degree", "workMode", "seniority"] as const;
 export type EvalField = (typeof EVAL_FIELDS)[number];
@@ -199,7 +198,6 @@ export function calibration(
   });
 }
 
-// ━━━ Running ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export interface ClassificationEvalResult {
   results: CaseResult[];

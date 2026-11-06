@@ -70,7 +70,6 @@ function authResult(value: string | null | undefined): string | null {
   return value ? value.slice(0, 40) : null;
 }
 
-/** Applies an extraction to a stored message. */
 export async function extractMessage(
   message: InboxMessage,
   dependencies: Pick<InboxWebhookDependencies, "jev" | "published">,

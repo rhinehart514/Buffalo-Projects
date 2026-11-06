@@ -4,10 +4,9 @@ import { JOBS_EDITION_INDEX } from "@/data/reports/jobsEditionIndex";
 import { TECH_PULSE_REPORT_INDEX } from "@/data/reports/techPulseReportIndex";
 
 /**
- * Every published report, newest first. Kept free of report data so the
- * footer can link the newest one without shipping editions to the browser:
- * monthly jobs editions come from the generated index, which carries only
- * these fields. published.test.ts checks it against the frozen editions.
+ * Published reports, newest first. The generated index carries only metadata
+ * so the footer can link the newest report without bundling full editions.
+ * published.test.ts checks the metadata against the frozen artifacts.
  */
 export interface PublishedReport {
   readonly path: string;

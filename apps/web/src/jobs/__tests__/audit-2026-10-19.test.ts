@@ -82,7 +82,6 @@ function published(
   return { ...job, compensation, facts: { ...job.facts, pay } };
 }
 
-// ━━━ 1. Employment type ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 describe("employment type the source states (audit rows 10, 19, 25, 29, 30, 47, 53, 59)", () => {
   it("reads Tops' part-time openings, a Full-time title, and leaves an unstated one unknown", async () => {
@@ -238,7 +237,6 @@ describe("statedEmploymentType", () => {
   });
 });
 
-// ━━━ 2. Pay sanity ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 describe("pay sanity (audit rows 34, 44; whole-board West Herr and UB)", () => {
   it("reads decimals after thousands separators", () => {
@@ -355,7 +353,6 @@ describe("pay sanity (audit rows 34, 44; whole-board West Herr and UB)", () => {
   });
 });
 
-// ━━━ 3. Pay that is not a rate ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 describe("posted pay that is not a rate (audit row 9, Buffalo State 8518)", () => {
   const facts = postingPageFacts(BUFFALO_STATE_8518_PAGE);
@@ -401,7 +398,6 @@ describe("posted pay that is not a rate (audit row 9, Buffalo State 8518)", () =
   });
 });
 
-// ━━━ 4. Date-only posted dates ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 describe("date-only posted dates (audit rows 10, 16, 19)", () => {
   it("renders a source's calendar date as that date in Buffalo", () => {

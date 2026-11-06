@@ -394,7 +394,7 @@ describe("RecruitFront reader", () => {
           title: "Substitute Building Maintenance Mechanics",
           location: place("Angola", "14006"),
           postedAt: "2026-07-21",
-          // The posting's "Appointment: Temporary", read since 2026-10-26.
+    // The posting's explicit appointment field states a temporary role.
           employmentType: "temporary",
           pay: hourly(21.36),
         }),

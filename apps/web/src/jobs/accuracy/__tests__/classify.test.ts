@@ -225,7 +225,6 @@ describe("statedPayAmounts", () => {
   });
 });
 
-// ━━━ Reading sources through a fake fetcher ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 interface FakePage {
   status: number;

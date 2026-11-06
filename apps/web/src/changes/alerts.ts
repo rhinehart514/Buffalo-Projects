@@ -13,15 +13,9 @@ interface EventFacts {
 }
 
 /**
- * What someone who saved an event needs to hear. `savedItemId` is the id the
- * map uses when saving (`builders/{uid}/savedOpportunities/{savedItemId}`), so
- * delivery is one lookup away:
- *
- *   collectionGroup("savedOpportunities").where("id", "in", savedItemIds)
- *
- * then send each owner one message through `services/mailer`.
- * Delivery is not wired yet; `pnpm data:changes` writes these payloads to
- * artifacts/data-changes.json.
+ * Saved-event delivery uses the same `event:<id>` key as saved opportunities.
+ * `pnpm data:changes` writes these payloads to artifacts/data-changes.json;
+ * Alerts resolves recipients through next-steps/savedOwners and delivers them.
  */
 const eventFactsSchema = z.object({
   dateOrCadence: z.string(),

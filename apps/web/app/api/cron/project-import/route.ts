@@ -9,8 +9,7 @@ export const maxDuration = 300;
 
 /**
  * GET /api/cron/project-import: the nightly re-check. Re-reads GitHub for
- * every builder who connected an import token, one at a time. Not scheduled
- * in vercel.json yet.
+ * every builder who connected an import token, one at a time.
  */
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) {

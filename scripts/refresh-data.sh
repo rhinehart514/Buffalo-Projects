@@ -8,7 +8,7 @@
 # until the public API serves the new snapshot, sends saved-search digests,
 # notifies search engines and summarizes search demand.
 #
-# Publishing depends on SNAPSHOT_SOURCE (apps/web/src/data/snapshotStore.ts):
+# Publishing depends on SNAPSHOT_SOURCE (apps/web/src/composition/publicReadsSnapshots.ts):
 #   bundled (default)  commit the six files, rebase and push to main; Vercel
 #                      deploys main.
 #   storage            pull the live store version first (the first-seen
@@ -78,7 +78,7 @@ refresh_main() {
   SNAPSHOT_MODE=bundled
   BASE_DIR="$REPO_ROOT/apps/web/.cache/snapshot-base"
   # Where a monthly jobs edition writes: its JSON, the generated registries,
-  # and its CSV (scripts/monthly-jobs-edition.ts).
+  # and its CSV (apps/web/scripts/monthly-jobs-edition.ts).
   EDITION_PATHS=(apps/web/src/data/reports apps/web/public/reports)
   trap on_exit EXIT
 
@@ -352,7 +352,7 @@ commit_snapshots() {
 }
 
 # Storage mode: publish a store version (schema, rollback and checksum gates
-# in snapshotStore.ts), then ask Vercel to build main, which pulls it.
+# in apps/web/src/composition/publicReadsSnapshots.ts), then build main to pull it.
 publish_to_store() {
   if [[ "$PUSH" != 1 ]]; then
     echo "--no-push: validated, not published to the snapshot store."
@@ -371,7 +371,7 @@ publish_to_store() {
   fi
 }
 
-# Events read the store at request time (src/events/syncLiveEvents.ts), so
+# Events read the store at request time (apps/web/src/events/syncLiveEvents.ts), so
 # they go live as soon as the cache tag drops, before the deploy finishes.
 # Without CRON_SECRET the hourly cache window still picks them up.
 revalidate_live_events() {
@@ -387,7 +387,6 @@ revalidate_live_events() {
     echo "Revalidate failed; events go live within the hour."
 }
 
-# The snapshot store CLI (apps/web/scripts/snapshots.ts).
 snapshots() {
   (cd "$REPO_ROOT/apps/web" && ./node_modules/.bin/tsx scripts/snapshots.ts "$@")
 }

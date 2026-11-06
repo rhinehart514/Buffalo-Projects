@@ -32,7 +32,6 @@ const byId = (sourceId: string): TriageCase => {
 const northCase = byId("43north-jobs-43north-org-jobs");
 const workdayCase = byId("m-and-t-bank-mtb-wd5-myworkdayjobs-com-mtb");
 
-/** A Jev stand-in that answers every request with one cause and severity. */
 function fakeJev(choice: string, confidence: number, severity = 2) {
   // SAFETY: This fixture supplies a complete SDK envelope to the triage validator,
   // including deliberately invalid labels in its rejection test.

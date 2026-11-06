@@ -1,7 +1,7 @@
 /**
  * The daily data refresh can run on a maintainer's Mac (launchd) or in a
- * Vercel Sandbox started by Vercel Cron. Both push snapshot commits to main,
- * so exactly one may own the schedule and two runs must never overlap.
+ * Vercel Sandbox started by Vercel Cron. Both can publish snapshots, so
+ * exactly one may own the schedule and two runs must never overlap.
  *
  * Three guards, all decided here so both runners share one rule:
  * - REFRESH_RUNNER (mac | sandbox, default mac) is the switch each side reads.
@@ -10,7 +10,7 @@
  *   to sandbox also stops the Mac, and if the cron stops calling for two days
  *   the Mac takes over again by itself.
  * - A Firestore lease with an expiry stops overlapping runs, and a recent
- *   successful run stops a second push the same morning.
+ *   successful run stops a second publish the same morning.
  */
 import { createHash } from "node:crypto";
 
@@ -158,7 +158,7 @@ export function decideRelease(
   };
 }
 
-/** One read-modify-write of the lease document. */
+/** Atomically read and update the lease so concurrent runners cannot both acquire it. */
 export interface LeaseStore {
   update<T>(
     change: (state: LeaseState | null) => { next?: LeaseState; result: T },
@@ -246,7 +246,7 @@ export interface RefreshRunRecord {
   failedSources?: string[];
   /** The failed sources' own last output lines. */
   failureDetail?: string;
-  /** The other source's refresh was still pushed to main. */
+  /** The healthy source's refresh was still published. */
   publishedOthers?: boolean;
   /**
    * Unit tests failed against the day's data. They don't block publishing:

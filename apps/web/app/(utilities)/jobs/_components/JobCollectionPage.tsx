@@ -125,12 +125,10 @@ function RequisitionCard({
 // sitemap, and the tail links the narrower collections that list it.
 const FULL_ROWS = 25;
 const MORE_LINKS = 100;
-// Always-hiring postings are listed as plain links only.
 const ALWAYS_HIRING_LINKS = 40;
 // A role page links every opening it lists, so each classified posting keeps
 // one hub link however the town, field and employer pages are capped.
 const ROLE_LINKS = Number.POSITIVE_INFINITY;
-// Structured list entries; numberOfItems still counts every opening.
 const ITEM_LIST_ENTRIES = 50;
 
 /** Newest first, so the openings a hub still links are the ones just posted. */

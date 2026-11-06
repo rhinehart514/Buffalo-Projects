@@ -15,7 +15,6 @@ export const revalidate = 0;
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-/** Resend Inbound `email.received` webhook for Buffalo Inbox. */
 export async function POST(request: Request): Promise<Response> {
   const apiKey = resendApiKey();
   const repository = createOrganizationRepository();
