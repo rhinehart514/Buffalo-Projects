@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 
 import { NewThisWeekView } from "./NewThisWeekView";
 
-import { selectNewThisWeek } from "@/changes/newThisWeek";
 import { BUFFALO_PROJECTS_ORGANIZATION, serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { selectNewThisWeek } from "@/queries/newThisWeek";
 
 const SITE_URL = PUBLIC_SITE_URL;
 const PAGE_URL = `${SITE_URL}/new-this-week`;

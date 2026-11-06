@@ -1,11 +1,11 @@
-import { firstSeenSince, type FirstSeenLedger } from "./firstSeen";
-import { FIRST_SEEN_LEDGER } from "./firstSeenLedger";
-
 import type {
   BuffaloNowEvent,
   BuffaloNowJob,
   BuffaloNowProjection,
-} from "@/queries/buffaloNow";
+} from "./buffaloNow";
+
+import { firstSeenSince, type FirstSeenLedger } from "@/changes/firstSeen";
+import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 
 export const NEW_WINDOW_DAYS = 7;
 

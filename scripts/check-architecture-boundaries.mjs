@@ -61,8 +61,25 @@ const DOMAIN_PACKAGE_EXCLUSIONS = new Set(
   packageArchitecturePolicy.nonDomainPackages,
 );
 
+// Mixed-read workflows and interface folders sit above the record-owning domains.
+const WEB_APPLICATION_LAYERS = new Set([
+  "composition", "queries", "surfaces", "adapters", "distribution",
+  "map", "profile", "record", "embeds", "intelligence", "next-steps", "alerts",
+]);
+const WEB_DOMAIN_OWNERS = new Set([
+  "domain", "domains", "modules", "builders", "jobs", "events",
+  "procurement", "permits", "funding", "training", "place", "places",
+  "organization", "organizations", "space", "spaces", "cohort", "cohorts",
+  "agentDelegation", "auth", "buildCycles", "buildSeason",
+  "building", "changes", "discovery", "exhibits",
+  "inbox", "opportunityActions",
+  "ops", "presence", "projectAsks", "projectEngagements",
+  "projectImport", "projectModel", "projects", "regionalDiscovery",
+  "reports", "searchNotifications", "shipped", "triage", "vouches",
+  "weeklyProduction",
+]);
+
 const DOMAIN_SOURCE_PATH_PATTERNS = [
-  /^apps\/web\/src\/(?:domain|domains|modules|builders|jobs|events|procurement|permits|funding|training|places?|organizations?|spaces?|cohorts?)(?:\/|$)/u,
   /^packages\/(?:modules|domains)\/[^/]+\/(?:src\/)?/u,
 ];
 
@@ -350,6 +367,14 @@ function packageDirectory(path) {
 function isDomainModuleFile(path) {
   if (isTestOrScriptFile(path)) {
     return false;
+  }
+
+  const webOwner = /^apps\/web\/src\/([^/]+)\//u.exec(path)?.[1];
+  if (webOwner && WEB_APPLICATION_LAYERS.has(webOwner)) {
+    return false;
+  }
+  if (webOwner && WEB_DOMAIN_OWNERS.has(webOwner)) {
+    return true;
   }
 
   if (DOMAIN_SOURCE_PATH_PATTERNS.some((pattern) => pattern.test(path))) {

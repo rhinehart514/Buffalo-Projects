@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FIRST_SEEN_LEDGER } from "./firstSeenLedger";
+import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { selectNewThisWeek } from "./newThisWeek";
 
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";

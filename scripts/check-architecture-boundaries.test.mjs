@@ -202,6 +202,47 @@ test("classifies Space and Cohort source directories as domain modules", async (
   );
 });
 
+for (const owner of [
+  "projects", "projectModel", "agentDelegation", "changes",
+  "weeklyProduction", "projectAsks", "exhibits", "vouches", "opportunityActions",
+  "projectImport", "projectEngagements", "buildCycles", "buildSeason", "building",
+  "discovery", "inbox", "ops", "presence", "regionalDiscovery", "reports",
+  "searchNotifications", "shipped", "triage", "auth",
+]) {
+  test(`enforces every outward dependency boundary for ${owner}`, async () => {
+    const file = `apps/web/src/${owner}/inverted.ts`;
+    const root = await fixture({
+      "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+      [file]: [
+        'import "@/composition/runtime";',
+        'import "@/queries/buffaloNow";',
+        'import "@/surfaces/jobs";',
+        'import "@/adapters/mcp/tools";',
+        'import "@buffalo/surface-runtime";',
+      ].join("\n"),
+    });
+    assert.deepEqual(
+      (await collectArchitectureViolations(root))
+        .filter((item) => item.file === file)
+        .map((item) => item.code),
+      [
+        "domain-authored-surface-import", "domain-composition-root-import",
+        "domain-distribution-adapter-import", "domain-query-layer-import",
+        "domain-surface-runtime-import",
+      ],
+    );
+  });
+}
+
+test("keeps composition and distribution adapters outside the domain classifier", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/composition/fixture.ts": 'import "@/queries/buffaloNow";',
+    "apps/web/src/adapters/mcp/fixture.ts": 'import "@/composition/runtime";',
+  });
+  assert.deepEqual(await collectArchitectureViolations(root), []);
+});
+
 test("keeps surface and capability runtimes away from app storage", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
