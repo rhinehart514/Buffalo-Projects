@@ -25,7 +25,7 @@ export const BUILD_SEASON_FOLDER_ART = {
     colors: [
       "#06090F",
       "#0B2340",
-      GENERATED_RAMPS.blue[800].toUpperCase(),
+      "#1565C0",
       GENERATED_RAMPS.buildSeason.logoBlue.toUpperCase(),
       GENERATED_RAMPS.blue[500].toUpperCase(),
       "#C9E3FB",
