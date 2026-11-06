@@ -146,11 +146,7 @@ export function ProofActionBar({
 
         <Dialog.Trigger
           render={
-            <Button
-              variant="secondary"
-              size={density === "hero" ? "icon" : "icon-sm"}
-              aria-label="Show QR code"
-            >
+            <Button variant="secondary" size="icon" aria-label="Show QR code">
               <QrCode aria-hidden />
             </Button>
           }
@@ -187,7 +183,7 @@ export function ProofActionBar({
                   type="button"
                   aria-label="Close QR code"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   className="absolute right-3 top-3 text-foreground-secondary"
                 >
                   <X strokeWidth={1.5} aria-hidden />

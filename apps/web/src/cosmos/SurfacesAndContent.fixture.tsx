@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/Card";
 import { Display } from "@/components/ui/Display";
 import { MaterialLayer } from "@/components/ui/MaterialLayer";
-import { StatusGlyph } from "@/components/ui/StatusBadge";
+import { StatusGlyph } from "@/components/ui/StatusGlyph";
 import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
 
 function SurfacesAndContent() {

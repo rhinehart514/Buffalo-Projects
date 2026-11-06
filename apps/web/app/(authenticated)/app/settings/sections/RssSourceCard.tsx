@@ -139,7 +139,7 @@ export function RssSourceCard({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   aria-label={`Remove ${feed.feedUrl}`}
                   onClick={() => void removeFeed(feed.id)}
                 >

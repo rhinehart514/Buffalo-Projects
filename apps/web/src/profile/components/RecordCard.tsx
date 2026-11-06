@@ -19,7 +19,7 @@ import {
 import { BentoTile } from "@/components/composition/Bento";
 import { Button } from "@/components/ui/Button";
 import { Display } from "@/components/ui/Display";
-import { StatusGlyph } from "@/components/ui/StatusBadge";
+import { StatusGlyph } from "@/components/ui/StatusGlyph";
 import {
   Box,
   ChevronDown,

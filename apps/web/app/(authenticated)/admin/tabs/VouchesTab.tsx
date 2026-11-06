@@ -7,8 +7,9 @@ import { ADMIN_PANEL_CLASS, formatTimestamp } from "../components/AdminAtoms";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Tag } from "@/components/ui/Chip";
-import { FilterToggle, FilterToggleGroup } from "@/components/ui/Filter";
+import { FilterToggleGroup } from "@/components/ui/Filter";
+import { Tag } from "@/components/ui/Tag";
+import { Toggle } from "@/components/ui/toggle";
 import { Eye, EyeOff, ShieldCheck } from "@/icons";
 import { getIdToken } from "@/lib/http/getIdToken";
 import { cn } from "@/lib/utils";
@@ -122,7 +123,8 @@ export function VouchesTab() {
         <h2 className="text-base font-semibold text-foreground">Vouches</h2>
         <FilterToggleGroup value={filter} onValueChange={setFilter}>
           {(["all", "visible", "hidden"] as const).map((f) => (
-            <FilterToggle
+            <Toggle
+              variant="filter"
               key={f}
               value={f}
               type="button"
@@ -130,7 +132,7 @@ export function VouchesTab() {
               className="capitalize"
             >
               {f}
-            </FilterToggle>
+            </Toggle>
           ))}
         </FilterToggleGroup>
       </div>

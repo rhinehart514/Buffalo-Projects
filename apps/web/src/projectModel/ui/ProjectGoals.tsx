@@ -47,8 +47,8 @@ import styles from "./ProjectGoals.module.css";
 import type { ProjectBriefController } from "./useProjectBrief";
 
 import { Button } from "@/components/ui/Button";
-import { Tag } from "@/components/ui/Chip";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Tag } from "@/components/ui/Tag";
 import { Plus, Users } from "@/icons";
 import { rankMoves } from "@/projectModel/core";
 

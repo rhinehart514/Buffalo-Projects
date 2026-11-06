@@ -1,26 +1,12 @@
+// FilterToggleGroup owns wrapped, single-value grouping; ToggleGroup keeps its bordered single/multiple layout.
 "use client";
 
-import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import {
   ToggleGroup as ToggleGroupPrimitive,
   type ToggleGroupProps as BaseToggleGroupProps,
 } from "@base-ui/react/toggle-group";
-import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
-
-const filterToggleVariants = cva("ui-selection h-auto p-6", {
-  variants: { size: { sm: "ui-size-sm", md: "ui-size-md text-sm" } },
-  defaultVariants: { size: "md" },
-});
-
-export interface FilterToggleProps
-  extends
-    Omit<ComponentProps<typeof TogglePrimitive>, "className">,
-    VariantProps<typeof filterToggleVariants> {
-  className?: string;
-}
 
 export type FilterToggleGroupProps<Value extends string> = Omit<
   BaseToggleGroupProps<Value>,
@@ -59,25 +45,3 @@ export function FilterToggleGroup<Value extends string>({
     </ToggleGroupPrimitive>
   );
 }
-
-/** An explicit on/off filter control backed by Base UI Toggle. */
-export function FilterToggle({
-  size = "md",
-  type = "button",
-  className,
-  children,
-  ...props
-}: FilterToggleProps) {
-  return (
-    <TogglePrimitive
-      data-slot="filter-toggle"
-      type={type}
-      className={cn(filterToggleVariants({ size }), className)}
-      {...props}
-    >
-      {children}
-    </TogglePrimitive>
-  );
-}
-
-export { filterToggleVariants };

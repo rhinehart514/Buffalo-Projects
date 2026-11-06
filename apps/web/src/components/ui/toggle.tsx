@@ -1,28 +1,47 @@
+// Toggle owns pressed controls; variants retain the existing plain, filter, and chip treatments.
 "use client";
 
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle";
 import { cva, type VariantProps } from "class-variance-authority";
-import * as React from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
 
 const toggleVariants = cva("ui-selection", {
   variants: {
-    variant: { default: "", outline: "ui-selection-outline" },
-    size: { default: "ui-size-md", sm: "ui-size-sm", lg: "ui-size-lg" },
+    variant: {
+      default: "",
+      outline: "ui-selection-outline",
+      filter: "h-auto p-6",
+      chip: "ui-tag h-auto p-6",
+    },
+    size: { sm: "ui-size-sm", md: "ui-size-md" },
   },
-  defaultVariants: { variant: "default", size: "default" },
+  compoundVariants: [{ variant: "filter", size: "md", class: "text-sm" }],
+  defaultVariants: { variant: "default", size: "md" },
 });
 
-type ToggleProps = React.ComponentProps<typeof TogglePrimitive> &
-  VariantProps<typeof toggleVariants>;
+type ToggleProps = Omit<ComponentProps<typeof TogglePrimitive>, "className"> &
+  VariantProps<typeof toggleVariants> & { className?: string };
 
-function Toggle({ className, variant, size, ref, ...props }: ToggleProps) {
+function Toggle({
+  className,
+  variant = "default",
+  size = variant === "chip" ? "sm" : "md",
+  type = "button",
+  ...props
+}: ToggleProps) {
   return (
     <TogglePrimitive
-      ref={ref}
-      data-slot="toggle"
-      className={cn(toggleVariants({ variant, size, className }))}
+      data-slot={
+        variant === "filter"
+          ? "filter-toggle"
+          : variant === "chip"
+            ? "toggle-chip"
+            : "toggle"
+      }
+      type={type}
+      className={cn(toggleVariants({ variant, size }), className)}
       {...props}
     />
   );

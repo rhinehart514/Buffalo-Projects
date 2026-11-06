@@ -1,7 +1,8 @@
 import type { Story } from "@ladle/react";
 import { useState } from "react";
 
-import { RemovableTag, Tag, ToggleChip } from "./Chip";
+import { Toggle } from "./toggle";
+import { Tag } from "./Tag";
 
 export const Default: Story = () => (
   <div className="flex flex-wrap gap-2">
@@ -18,7 +19,8 @@ export const Selectable: Story = () => {
   return (
     <div className="flex flex-wrap gap-2">
       {tags.map((tag) => (
-        <ToggleChip
+        <Toggle
+          variant="chip"
           key={tag}
           pressed={picked.includes(tag)}
           onPressedChange={() =>
@@ -30,7 +32,7 @@ export const Selectable: Story = () => {
           }
         >
           {tag}
-        </ToggleChip>
+        </Toggle>
       ))}
     </div>
   );
@@ -38,9 +40,9 @@ export const Selectable: Story = () => {
 
 export const Tags: Story = () => (
   <div className="flex flex-wrap gap-2">
-    <RemovableTag onRemove={() => {}}>Design</RemovableTag>
-    <RemovableTag onRemove={() => {}}>Frontend</RemovableTag>
-    <RemovableTag onRemove={() => {}}>Backend</RemovableTag>
-    <RemovableTag onRemove={() => {}}>DevOps</RemovableTag>
+    <Tag onRemove={() => {}}>Design</Tag>
+    <Tag onRemove={() => {}}>Frontend</Tag>
+    <Tag onRemove={() => {}}>Backend</Tag>
+    <Tag onRemove={() => {}}>DevOps</Tag>
   </div>
 );

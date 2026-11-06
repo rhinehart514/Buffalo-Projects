@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -16,7 +16,7 @@ const alertVariants = cva("ui-alert", {
 
 export interface AlertProps
   extends
-    Omit<ComponentPropsWithoutRef<"div">, "title">,
+    Omit<ComponentPropsWithRef<"div">, "title">,
     VariantProps<typeof alertVariants> {
   title?: ReactNode;
 }
@@ -51,5 +51,3 @@ export function Alert({
     </div>
   );
 }
-
-export { alertVariants };

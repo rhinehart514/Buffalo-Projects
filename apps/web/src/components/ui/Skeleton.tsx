@@ -6,7 +6,7 @@
  * activity.
  */
 
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,7 @@ type SkeletonVariant =
   | "button"
   | "block";
 
-interface SkeletonProps extends ComponentPropsWithoutRef<"div"> {
+interface SkeletonProps extends ComponentPropsWithRef<"div"> {
   variant?: SkeletonVariant;
 }
 
