@@ -1,10 +1,10 @@
 import { z } from "zod";
 
+import { updateDiscoveryOrg } from "@/discovery/discoveryOrgAdminService";
 import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { readJsonBody } from "@/lib/http/body";
 import { jsonResponse } from "@/lib/http/response";
-import { updateDiscoveryOrg } from "@/discovery/discoveryOrgAdminService";
 import { logger } from "@/utils/logger";
 
 const updateSchema = z

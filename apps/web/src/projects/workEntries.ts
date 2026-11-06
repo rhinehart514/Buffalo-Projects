@@ -43,6 +43,13 @@ import {
 import { adminDb as defaultDatabase } from "@/services/firebaseAdmin";
 import { workEntryId } from "@/services/normalizers/ids";
 
+export class WorkEntryCursorError extends Error {
+  constructor() {
+    super("Invalid work entry cursor.");
+    this.name = "WorkEntryCursorError";
+  }
+}
+
 export class WorkEntryAccessError extends Error {
   constructor(
     message: string,
@@ -380,7 +387,7 @@ export function createWorkEntryService(
     }
     let cursor = opts.cursor ? await collection.doc(opts.cursor).get() : null;
     if (cursor && !cursor.exists) {
-      throw new Error("Invalid work entry cursor.");
+      throw new WorkEntryCursorError();
     }
     const entries: WorkEntry[] = [];
     while (entries.length < limit) {
@@ -445,7 +452,10 @@ export function createWorkEntryService(
     const limit = boundedHistoryLimit(opts?.limit);
     const resolution = await resolveReadableProject(projectId, viewerUid);
     if (!resolution) {
-      throw new Error("Project not found or caller lacks view authority");
+      throw new WorkEntryAccessError(
+        "Project not found or caller lacks view authority",
+        404,
+      );
     }
 
     const contributorIds = Array.from(

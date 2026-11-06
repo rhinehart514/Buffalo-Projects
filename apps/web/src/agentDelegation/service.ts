@@ -358,10 +358,12 @@ export function createDelegationService(dependencies: DelegationDependencies) {
             database,
           )
         : null;
+      const updated = { ...current, ...patch };
+      if (reviewDraftId) {
+        updated.reviewDraftId = reviewDraftId;
+      }
       const next = agentTaskSchema.parse({
-        ...current,
-        ...patch,
-        ...(reviewDraftId ? { reviewDraftId } : {}),
+        ...updated,
         status: nextState,
         revision: current.revision + 1,
         updatedAt: at,

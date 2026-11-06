@@ -3,6 +3,7 @@ import { z } from "zod";
 import { readTextBody } from "@/lib/http/body";
 import { noStoreJson } from "@/lib/http/noStoreJson";
 import { getBuilderProjects } from "@/projects/repository";
+import { createManualWorkEntry } from "@/projects/workEntries";
 import {
   findBuilderByLinearWebhookId,
   normalizeLinearWebhook,
@@ -10,7 +11,6 @@ import {
   verifyLinearSignature,
   type LinearWebhookPayload,
 } from "@/services/linearService";
-import { createManualWorkEntry } from "@/projects/workEntries";
 import { logger } from "@/utils/logger";
 
 const linearWebhookBodySchema = z

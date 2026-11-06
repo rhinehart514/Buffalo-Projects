@@ -1,4 +1,5 @@
 import { BUFFALO_PROJECTS_ORGANIZATION } from "@/lib/jsonLd";
+import { publicPageUrl } from "@/lib/publicPages";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
 import {
   isIndexableOrganization,
@@ -6,8 +7,7 @@ import {
   organizationPageUrl,
 } from "@/organizations/search";
 
-export const ORGANIZATIONS_PAGE_URL =
-  "https://buffaloprojects.com/organizations";
+export const ORGANIZATIONS_PAGE_URL = publicPageUrl("/organizations");
 
 /** The directory as a CollectionPage. Lists only pages open to search, so it never points at noindex. */
 export function organizationsCollectionJsonLd(
@@ -23,7 +23,7 @@ export function organizationsCollectionJsonLd(
     name: "Organizations in Buffalo",
     description,
     inLanguage: "en-US",
-    isPartOf: { "@id": "https://buffaloprojects.com/#website" },
+    isPartOf: { "@id": publicPageUrl("/#website") },
     publisher: BUFFALO_PROJECTS_ORGANIZATION,
     mainEntity: {
       "@type": "ItemList",

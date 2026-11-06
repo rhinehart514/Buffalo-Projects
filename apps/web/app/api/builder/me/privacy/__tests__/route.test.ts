@@ -25,7 +25,7 @@ const {
 }));
 
 vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
-vi.mock("@/services/builderIdentityService", () => ({
+vi.mock("@/builders/identity", () => ({
   BuilderIdentityError,
   changeBuilderPrivacy,
   getBuilderPrivacyState,

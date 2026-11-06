@@ -1,5 +1,4 @@
 import { nanoid } from "nanoid";
-import { z } from "zod";
 
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
@@ -9,36 +8,20 @@ import { jsonResponse } from "@/lib/http/response";
 import { resolveEditableProject } from "@/projects/repository";
 import { getSiteUrl } from "@/utils/env";
 import {
+  DEFAULT_VOUCH_EXPIRY_DAYS,
+  MAX_OUTSTANDING_VOUCH_TOKENS,
+  OUTSTANDING_VOUCH_TOKEN_SCAN,
+  vouchTokenRequestSchema,
+} from "@/vouches/contracts";
+import {
+  countOutstandingVouchTokens,
+  vouchLinkUrl,
+} from "@/vouches/tokenProjection";
+import {
   issueVouchToken,
   listOwnerVouchTokens,
   type OwnerVouchToken,
 } from "@/vouches/vouchService";
-
-const DEFAULT_EXPIRY_DAYS = 30;
-const MAX_EXPIRY_DAYS = 90;
-/** Unredeemed, unrevoked, unexpired links one Builder may hold at once. */
-const MAX_OUTSTANDING_VOUCH_TOKENS = 50;
-/** Newest tokens inspected for the outstanding count. */
-const OUTSTANDING_SCAN = 100;
-
-function countOutstanding(
-  tokens: readonly OwnerVouchToken[],
-  now = Date.now(),
-): number {
-  return tokens.filter(
-    (token) =>
-      !token.redeemed &&
-      !token.revoked &&
-      (token.expiresAt === null || Date.parse(token.expiresAt) > now),
-  ).length;
-}
-const VouchTokenRequest = z
-  .object({
-    note: z.string().trim().max(200).optional(),
-    projectId: z.string().trim().min(1).optional(),
-    expiresInDays: z.number().int().min(1).max(MAX_EXPIRY_DAYS).optional(),
-  })
-  .strict();
 
 type VouchTokenResponse =
   | { error: string }
@@ -76,7 +59,7 @@ export async function POST(request: Request) {
   }
 
   const raw = await readJsonBody(request).catch(() => null);
-  const parsed = VouchTokenRequest.safeParse(raw);
+  const parsed = vouchTokenRequestSchema.safeParse(raw);
   if (!parsed.success) {
     return privateJson({ error: "Invalid vouch token request" }, 400);
   }
@@ -88,8 +71,8 @@ export async function POST(request: Request) {
   }
   let outstanding: number;
   try {
-    outstanding = countOutstanding(
-      await listOwnerVouchTokens(decoded.uid, OUTSTANDING_SCAN),
+    outstanding = countOutstandingVouchTokens(
+      await listOwnerVouchTokens(decoded.uid, OUTSTANDING_VOUCH_TOKEN_SCAN),
     );
   } catch {
     return privateJson({ error: "Failed to load vouch tokens" }, 500);
@@ -124,7 +107,7 @@ export async function POST(request: Request) {
     };
   }
 
-  const expiresInDays = body.expiresInDays ?? DEFAULT_EXPIRY_DAYS;
+  const expiresInDays = body.expiresInDays ?? DEFAULT_VOUCH_EXPIRY_DAYS;
 
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + expiresInDays);
@@ -147,7 +130,7 @@ export async function POST(request: Request) {
     return privateJson({ error: "Failed to create vouch token" }, 500);
   }
 
-  const url = `${getSiteUrl()}/vouch/${token}`;
+  const url = vouchLinkUrl(getSiteUrl(), token);
 
   return privateJson({ token, url, expiresAt: expiresAt.toISOString() }, 201);
 }

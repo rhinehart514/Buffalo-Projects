@@ -1,8 +1,8 @@
+import { listBuilders } from "@/builders/service";
 import type { Builder } from "@/domain/builderContract";
 import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { jsonResponse } from "@/lib/http/response";
-import { listBuilders } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 /** The admin browser receives account operations data, never stored secrets. */

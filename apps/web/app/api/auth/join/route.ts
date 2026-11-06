@@ -8,13 +8,14 @@ import {
 } from "./inviteClaim";
 import { isInviteExpired } from "./inviteExpiry";
 
+import { passwordRuleError } from "@/auth/passwordPolicy";
+import { BuilderIdentityError } from "@/builders/identity";
+import { createBuilder } from "@/builders/service";
 import { readJsonBody } from "@/lib/http/body";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
 import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { jsonResponse } from "@/lib/http/response";
-import { BuilderIdentityError } from "@/services/builderIdentityService";
-import { createBuilder } from "@/services/domainService";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
@@ -101,29 +102,9 @@ export async function POST(request: Request) {
   const { token, password } = parsed.data;
 
   try {
-    if (password.length < 8) {
-      return jsonResponse(
-        { error: "Password must be at least 8 characters" },
-        { status: 400 },
-      );
-    }
-    if (!/[A-Z]/.test(password)) {
-      return jsonResponse(
-        { error: "Password must contain an uppercase letter" },
-        { status: 400 },
-      );
-    }
-    if (!/[a-z]/.test(password)) {
-      return jsonResponse(
-        { error: "Password must contain a lowercase letter" },
-        { status: 400 },
-      );
-    }
-    if (!/[0-9]/.test(password)) {
-      return jsonResponse(
-        { error: "Password must contain a number" },
-        { status: 400 },
-      );
+    const passwordError = passwordRuleError(password);
+    if (passwordError) {
+      return jsonResponse({ error: passwordError }, { status: 400 });
     }
 
     const snapshot = await adminDb

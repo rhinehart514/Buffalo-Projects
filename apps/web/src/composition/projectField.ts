@@ -4,8 +4,8 @@ import {
 } from "@buffalo/capability-runtime";
 
 import { EVENTS_MODULE_MANIFEST } from "@/events/module";
-import { JOBS_MODULE_MANIFEST } from "@/jobs/module";
 import type { ProjectFieldCapabilityCatalog } from "@/intelligence/projectField/candidates";
+import { JOBS_MODULE_MANIFEST } from "@/jobs/module";
 
 const PROJECT_FIELD_CAPABILITY_REGISTRY = createCapabilityRegistry([
   JOBS_MODULE_MANIFEST,

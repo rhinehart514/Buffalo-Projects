@@ -8,11 +8,8 @@ import {
   inEmployerWording,
   type JobSourceConfirmation,
 } from "./listingTrust";
-import {
-  isPlausibleJobPay,
-  isPlausiblePay,
-  PLAUSIBLE_PAY,
-} from "./payPlausibility";
+import { admittedPayFact } from "./payFactAdmission";
+import { isPlausiblePay, PLAUSIBLE_PAY } from "./payPlausibility";
 import type { CompensationPeriod, JobSourceRun, PublishedJob } from "./schema";
 
 /**
@@ -143,12 +140,8 @@ export function employerStatedPay(
       }
     }
   }
-  const stated = job.facts.pay;
-  return stated &&
-    (stated.origin === "source-field" || stated.quote) &&
-    isPlausibleJobPay(stated.value)
-    ? formatPay(stated.value)
-    : null;
+  const stated = admittedPayFact(job.facts.pay);
+  return stated ? formatPay(stated) : null;
 }
 
 /**
@@ -167,10 +160,5 @@ export function employerPostedPayRange(
   if (field) {
     return field.value;
   }
-  const stated = job.facts.pay;
-  return stated &&
-    (stated.origin === "source-field" || stated.quote) &&
-    isPlausibleJobPay(stated.value)
-    ? stated.value
-    : null;
+  return admittedPayFact(job.facts.pay);
 }

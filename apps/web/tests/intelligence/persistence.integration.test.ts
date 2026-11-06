@@ -31,7 +31,7 @@ import {
 } from "@/intelligence/workspaceContracts";
 import { askCommandSchema } from "@/projectAsks/contracts";
 import { executeAsk } from "@/projectAsks/service";
-import { deleteAccountData } from "@/services/accountDeletionService";
+import { deleteAccountData } from "@/builders/deletion";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 
 const prefix = `intelligence-${randomUUID()}`;

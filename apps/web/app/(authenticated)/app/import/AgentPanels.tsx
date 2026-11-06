@@ -8,15 +8,15 @@ import {
 import { useState } from "react";
 import { z } from "zod";
 
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { getIdToken } from "@/lib/http/getIdToken";
 import {
   type ConnectAgentRequest,
   PERSONAL_AGENTS,
   type PersonalAgent,
   type PersonalAgentKey,
 } from "@/agentDelegation/repositoryHandoffs";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { getIdToken } from "@/lib/http/getIdToken";
 import styles from "@/projectImport/ui/ProjectGrid.module.css";
 
 export async function call<T>(

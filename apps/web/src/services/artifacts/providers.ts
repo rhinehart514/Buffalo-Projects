@@ -1,11 +1,11 @@
 import { z } from "zod";
 
-import { readRemoteResponseText, readRemoteJson } from "../remoteResponse";
 
 import type { ParsedArtifact, GitHubMetadata } from "./contract";
 import { titleFromUrl } from "./urlTitle";
 
 import { fetchPublic } from "@/lib/http/publicFetch";
+import { readRemoteResponseText, readRemoteJson } from "@/lib/http/responseBody";
 
 const FETCH_TIMEOUT_MS = 8_000;
 const USER_AGENT = "BuffaloProjectsBot/1.0 (+https://buffaloprojects.com)";

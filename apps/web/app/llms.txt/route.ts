@@ -50,7 +50,7 @@ ${llmsPageLinks([visionPage])}
 
 ${llmsPageLinks([developersPage])}
 - [Jobs API](${SITE_URL}/api/jobs): Free JSON, no key. Filters, cursor pagination (limit up to 50), and a coverage block; parameters are documented at /developers.
-- [Buffalo and Western New York jobs](${SITE_URL}${jobIndexPage().path}): Published job openings from credited employer sources, each with a detail page.
+${llmsPageLinks([jobIndexPage()])}
 ${llmsPageLinks([eventIndexPage()])}
 - [Jobs MCP server](${SITE_URL}/api/jobs/mcp): Read-only MCP tools search_jobs, get_job, and list_job_sources, plus report_job_issue, which files a report that a listing looks wrong for maintainers to review, and get_buffalo_projects_vision.
 - [Report a wrong job listing](${SITE_URL}/api/jobs/reports): POST JSON {jobId, reason, note?} with no key; reason is closed, wrong-pay, wrong-location, wrong-date, not-real, or other. Returns 201 {"status":"received"}; 20 reports an hour per address.

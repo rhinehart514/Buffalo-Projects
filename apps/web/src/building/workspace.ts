@@ -6,12 +6,12 @@ import {
 } from "./workspaceContracts";
 
 import { listBuildCycles } from "@/buildCycles/service";
+import { getBuilder } from "@/builders/service";
 import { listOwnedExhibits } from "@/exhibits/service";
 import { listAskResponses } from "@/projectAsks/responses";
 import { listOwnedAsks } from "@/projectAsks/service";
 import { getBuilderProjects } from "@/projects/repository";
 import { getCollaboratingProjects } from "@/projects/repository";
-import { getBuilder } from "@/services/domainService";
 import { listOwnedOutputs } from "@/weeklyProduction/service";
 
 export async function loadBuildWorkspace(

@@ -4,7 +4,7 @@ vi.mock("@/lib/http/requestRateLimit", () => ({
   enforceApiRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilderByHandle: vi.fn(),
 }));
 
@@ -29,7 +29,7 @@ vi.mock("@/projects/repository", () => ({
 
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { getBuilderProjects } from "@/projects/repository";
-import { getBuilderByHandle } from "@/services/domainService";
+import { getBuilderByHandle } from "@/builders/service";
 import { GET } from "../route";
 
 const params = { params: Promise.resolve({ handle: "jordan" }) };

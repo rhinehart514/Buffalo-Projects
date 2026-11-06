@@ -1,3 +1,4 @@
+import { getBuilderByHandle, getProjectOwnerCredits } from "@/builders/service";
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
@@ -9,10 +10,6 @@ import {
   isProjectVisibleOnBuilderPage,
 } from "@/projects/repository";
 import { isProjectPubliclyVisible } from "@/projects/visibility";
-import {
-  getBuilderByHandle,
-  getProjectOwnerCredits,
-} from "@/services/domainService";
 
 interface Params {
   params: Promise<{ handle: string }>;

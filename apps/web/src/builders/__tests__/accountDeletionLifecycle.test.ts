@@ -125,7 +125,7 @@ vi.mock("@/services/firebaseAdmin", () => ({ adminDb: fakeDb }));
 import {
   AccountDeletionOwnershipError,
   beginAccountDeletion,
-} from "../accountDeletionService";
+} from "../deletion";
 
 describe("beginAccountDeletion ownership barrier", () => {
   beforeEach(() => {

@@ -1,8 +1,9 @@
+import type { MatchSource } from "@/projects/matchingEvidence";
 import "@/jobs/collectors/testRobots";
 
 import { describe, expect, it } from "vitest";
 
-import { contentWords, matchJobs, type MatchSource } from "../projectMatches";
+import { contentWords, matchJobs } from "../projectMatches";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJob,

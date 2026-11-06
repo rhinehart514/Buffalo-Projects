@@ -29,7 +29,7 @@ const {
   ),
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilder: mockGetBuilder,
 }));
 

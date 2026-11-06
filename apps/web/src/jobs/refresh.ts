@@ -2,6 +2,7 @@ import {
   isPostingActiveAtRead,
   MAX_JOB_EVIDENCE_AGE_MS,
 } from "./activeEvidence";
+import type { CollectorFailure } from "./collectors/types";
 import { isInCoverage } from "./jobScope";
 import {
   JOBS_SNAPSHOT_SCHEMA_VERSION,
@@ -18,6 +19,7 @@ import { jobKey, type JobRemoval, type JobRemovalReason } from "@/changes/jobs";
 import { validateSourceLedgerRuns } from "@/publicData/sourceLedger";
 
 export interface CollectedSourcePartition {
+  failures?: readonly CollectorFailure[];
   sourceId: string;
   organization: string;
   collector: string;

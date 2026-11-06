@@ -1,6 +1,18 @@
 import { z, ZodError } from "zod";
 
 import {
+  BuilderIdentityError,
+  changeBuilderHandle,
+  changeBuilderPrivacy,
+} from "@/builders/identity";
+import {
+  type BuilderPatch,
+  getBuilder,
+  createBuilder,
+  patchBuilder,
+  toClientSafeBuilder,
+} from "@/builders/service";
+import {
   availabilitySchema,
   aiToolSchema,
   discoveryOrgTypeSchema,
@@ -25,18 +37,6 @@ import {
   validateProjectCreateInput,
 } from "@/projects/service";
 import { createManualWorkEntry } from "@/projects/workEntries";
-import {
-  BuilderIdentityError,
-  changeBuilderHandle,
-  changeBuilderPrivacy,
-} from "@/services/builderIdentityService";
-import {
-  type BuilderPatch,
-  getBuilder,
-  createBuilder,
-  patchBuilder,
-  toClientSafeBuilder,
-} from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 export interface BuilderWorkflowIdentity {
@@ -567,9 +567,11 @@ const ALLOWED_STRING_FIELDS = [
   "major",
 ] as const;
 
+export const builderUpdateBodySchema = z.record(z.string(), z.unknown());
+
 export async function updateBuilderProfile(
   decoded: BuilderWorkflowIdentity,
-  body: Record<string, unknown>,
+  body: z.infer<typeof builderUpdateBodySchema>,
 ) {
   try {
     const existing = await getBuilder(decoded.uid);

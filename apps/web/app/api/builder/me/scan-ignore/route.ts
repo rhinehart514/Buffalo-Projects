@@ -1,12 +1,9 @@
 import { z } from "zod";
 
+import { getBuilder, mergeBuilderScanIgnoreKeys } from "@/builders/service";
 import { readJsonBody } from "@/lib/http/body";
 import { selectBuilderIdentity } from "@/lib/http/identity";
 import { jsonResponse } from "@/lib/http/response";
-import {
-  getBuilder,
-  mergeBuilderScanIgnoreKeys,
-} from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 /**

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
+import { resolveRetiredHandle } from "@/builders/service";
 import { resolvePublicProjectRecord } from "@/composition/publicBuilderReads";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata } from "@/lib/publicPages";
@@ -9,7 +10,6 @@ import { ProjectPage } from "@/profile/project/ProjectPage";
 import { projectUrl, projectOgImageUrl } from "@/profile/sharing";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import { listProjectCreditsForHandle } from "@/projectEngagements/service";
-import { resolveRetiredHandle } from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {

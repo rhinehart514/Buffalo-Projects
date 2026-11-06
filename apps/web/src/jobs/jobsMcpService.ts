@@ -1,3 +1,4 @@
+import { searchJobsMcpInputSchema } from "@buffalo/schema";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
@@ -6,14 +7,7 @@ import {
   VISION_MCP_INSTRUCTION,
 } from "@/buildSeason/mcp";
 import {
-  JOB_COMPENSATION_PERIODS,
-  JOB_OPPORTUNITY_KINDS,
-  JOB_SEARCH_DEFAULT_LIMIT,
-  JOB_SEARCH_MAX_LIMIT,
-  JOB_SEARCH_SORTS,
   JOB_SECTORS,
-  JOB_SENIORITY_LEVELS,
-  JOB_SOURCE_TIERS,
   JOB_WORK_MODES,
   getPublishedJobById,
   listPublishedJobSources,
@@ -47,110 +41,6 @@ import type { PublicSearchIntent } from "@/map/searchContract";
 import { PublicSearchModeSchema } from "@/map/searchContract";
 import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
 import { SourceQualitySchema } from "@/reports/sourceScorecard";
-
-const validDate = z
-  .string()
-  .min(1)
-  .max(64)
-  .refine((value) => !Number.isNaN(new Date(value).getTime()), {
-    message: "newSince must be a valid date",
-  });
-
-export const searchJobsMcpInputSchema = z
-  .object({
-    query: z
-      .string()
-      .max(240)
-      .optional()
-      .describe(
-        'What the person is looking for, in plain language, such as "entry level remote software jobs" or "nursing jobs near Amherst that pay at least 60k". It is interpreted into the typed filters below, returned as `interpreted`; a filter given explicitly takes precedence.',
-      ),
-    location: z
-      .string()
-      .max(100)
-      .optional()
-      .describe("City, region, or country text, such as Buffalo or Amherst."),
-    opportunityKind: z.enum(JOB_OPPORTUNITY_KINDS).optional(),
-    sector: z.enum(JOB_SECTORS).optional(),
-    workMode: z.enum(JOB_WORK_MODES).optional(),
-    sourceTier: z.enum(JOB_SOURCE_TIERS).optional(),
-    minPay: z
-      .number()
-      .min(0)
-      .max(1_000_000_000)
-      .optional()
-      .describe(
-        "Minimum disclosed pay (the posting's lower bound) in its stated pay period.",
-      ),
-    compensationPeriod: z
-      .enum(JOB_COMPENSATION_PERIODS)
-      .optional()
-      .describe("Pair with minPay so hourly and annual amounts are not mixed."),
-    minAnnualPay: z
-      .number()
-      .min(0)
-      .max(10_000_000)
-      .optional()
-      .describe(
-        "Minimum disclosed pay converted to a year (hourly pay times 2,080), so hourly and annual postings compare.",
-      ),
-    payDisclosed: z
-      .boolean()
-      .optional()
-      .describe("Only openings whose posting states its pay."),
-    noDegreeRequired: z
-      .boolean()
-      .optional()
-      .describe(
-        "Only openings classified with high confidence as saying a degree is not needed, only preferred, or replaceable by experience, or as asking for at most a high school diploma. Postings silent on education are excluded.",
-      ),
-    seniority: z
-      .enum(JOB_SENIORITY_LEVELS)
-      .optional()
-      .describe(
-        "Only openings at this level, as the posting states it or as classified with high confidence (attributes.seniority.basis says which).",
-      ),
-    skill: z
-      .string()
-      .min(1)
-      .max(40)
-      .optional()
-      .describe(
-        'A skill, tool, or license tag read from the posting, such as "python", "cdl", or "forklift".',
-      ),
-    occupation: z
-      .string()
-      .regex(/^\d{2}(?:-\d{1,4}(?:\.\d{2})?)?$/)
-      .optional()
-      .describe(
-        'Only openings classified with high confidence into this O*NET-SOC 2019 occupation, or any occupation under a 2018 SOC prefix: "15-1252" (software developers), "15-12" (computer occupations), "29" (healthcare practitioners). Uncoded openings are excluded.',
-      ),
-    techOnly: z
-      .boolean()
-      .optional()
-      .describe(
-        "Only openings classified with high confidence into a tech occupation: SOC 15-1200 computer occupations, plus computer and information systems managers, data scientists, computer hardware engineers, computer operators, and computer repairers.",
-      ),
-    newSince: validDate
-      .optional()
-      .describe(
-        "Only openings Buffalo Projects first published after this time (each job's firstSeenAt), whatever their postedAt. To check for new openings, pass coverage.checkedAt from your previous search.",
-      ),
-    sort: z
-      .enum(JOB_SEARCH_SORTS)
-      .default("newest")
-      .describe(
-        '"newest" lists openings most recently added to Buffalo Projects first (firstSeenAt, then postedAt). "builder-fit" lists openings most relevant to people building projects, companies, or technology first (a classification, attributes.builderFit from 0 to 1; unknown fit last).',
-      ),
-    cursor: z.string().min(1).max(512).optional(),
-    limit: z
-      .number()
-      .int()
-      .min(1)
-      .max(JOB_SEARCH_MAX_LIMIT)
-      .default(JOB_SEARCH_DEFAULT_LIMIT),
-  })
-  .strict();
 
 export type SearchJobsMcpInput = z.infer<typeof searchJobsMcpInputSchema>;
 

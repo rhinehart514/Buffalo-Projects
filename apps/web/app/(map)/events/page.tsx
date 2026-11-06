@@ -13,6 +13,10 @@ import {
   serializeJsonLd,
   WESTERN_NEW_YORK,
 } from "@/lib/jsonLd";
+import {
+  PUBLIC_SITE_URL as SITE_URL,
+  publicPageMetadata,
+} from "@/lib/publicPages";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
 import {
   eventsQuestions,
@@ -25,12 +29,11 @@ import { todayIso } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
 
-const SITE_URL = "https://buffaloprojects.com";
 const TITLE = "Buffalo Events: Things to Do in Buffalo & WNY";
 const DESCRIPTION =
   "Upcoming Buffalo and WNY events: concerts, theater, museum and library programs, family events, tech meetups and startup nights, each linked to its organizer.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   openGraph: {
@@ -50,7 +53,7 @@ export const metadata: Metadata = {
   },
   alternates: { canonical: `${SITE_URL}/events` },
   robots: { index: true, follow: true },
-};
+});
 
 function itemListJsonLd(questions: readonly MapQuestion[]) {
   const eventsProjection = getBuffaloNowProjection();

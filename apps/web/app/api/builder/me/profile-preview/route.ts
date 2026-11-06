@@ -1,3 +1,4 @@
+import { getBuilder } from "@/builders/service";
 import {
   resolveOwnerBuilderPreviewRecord,
   type PublicBuilderRecordProjection,
@@ -5,7 +6,6 @@ import {
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
-import { getBuilder } from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 

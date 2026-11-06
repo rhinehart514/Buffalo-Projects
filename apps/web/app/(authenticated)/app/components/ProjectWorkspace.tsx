@@ -39,7 +39,10 @@ import { NextStepsSummary } from "@/next-steps/NextSteps";
 import { ProjectOrganizations } from "@/projectEngagements/ui/ProjectOrganizations";
 import { ProjectGoals } from "@/projectModel/ui/ProjectGoals";
 import { useProjectBrief } from "@/projectModel/ui/useProjectBrief";
-import type { ProjectWorkEntry, ProjectWorkProject } from "@/queries/yourWork";
+import type {
+  ProjectWorkEntry,
+  ProjectWorkProject,
+} from "@/queries/projectWorkContract";
 import { AskForVouch } from "@/vouches/AskForVouch";
 
 // This authored Work surface renders one compiled, Project-scoped read. The

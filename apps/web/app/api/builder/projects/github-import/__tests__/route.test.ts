@@ -4,7 +4,7 @@ vi.mock("@/lib/http/networkAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilder: vi.fn(),
 }));
 

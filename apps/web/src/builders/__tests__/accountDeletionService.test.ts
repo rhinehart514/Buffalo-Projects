@@ -231,7 +231,7 @@ const {
 });
 vi.mock("@/services/firebaseAdmin", () => ({ adminDb: fakeDb }));
 
-import { deleteAccountData } from "../accountDeletionService";
+import { deleteAccountData } from "../deletion";
 
 function childCollection(path: string, refs: FakeRef[]): FakeCollection {
   return {

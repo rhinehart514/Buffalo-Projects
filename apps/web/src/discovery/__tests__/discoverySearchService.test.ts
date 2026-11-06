@@ -16,7 +16,7 @@ vi.mock("@/services/firebaseAdmin", () => ({
   adminDb: { collection: mockCollection },
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilderByHandle: vi.fn(),
 }));
 
@@ -37,7 +37,7 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 import { getBuilderProjects } from "@/projects/repository";
-import { getBuilderByHandle } from "@/services/domainService";
+import { getBuilderByHandle } from "@/builders/service";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
 import {
   getDiscoveryBuilderProfileByHandle,

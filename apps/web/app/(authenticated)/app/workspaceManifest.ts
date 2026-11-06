@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { installIcon } from "@/icons/installIcons";
 import { BUFFALO_BRAND } from "@/tokens";
 
 /** Install metadata belongs to the inherited private workspace, not intake. */
@@ -16,36 +17,11 @@ export function workspaceManifest(): MetadataRoute.Manifest {
     orientation: "portrait-primary",
     categories: ["productivity"],
     icons: [
-      {
-        src: "/icons/icon-192.png",
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: "/icons/icon-192.png",
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "maskable",
-      },
-      {
-        src: "/icons/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: "/icons/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "maskable",
-      },
-      {
-        src: "/icons/icon-1024.png",
-        sizes: "1024x1024",
-        type: "image/png",
-        purpose: "any",
-      },
+      installIcon(192, "any"),
+      installIcon(192, "maskable"),
+      installIcon(512, "any"),
+      installIcon(512, "maskable"),
+      installIcon(1024, "any"),
     ],
     shortcuts: [
       {

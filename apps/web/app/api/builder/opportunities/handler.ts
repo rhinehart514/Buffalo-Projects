@@ -1,7 +1,8 @@
+import { getBuilder } from "@/builders/service";
 import type { BuilderReadModel } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
 import type { Opportunities } from "@/jobs/projectMatchContract";
-import { matchJobs, type MatchSource } from "@/jobs/projectMatches";
+import { matchJobs } from "@/jobs/projectMatches";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { getPublicJobs } from "@/jobs/read";
 import { matchShownSkills, reachableSkills } from "@/jobs/skillMatches";
@@ -10,10 +11,10 @@ import { rateLimitResponse } from "@/lib/http/limiterVerdict";
 import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { jsonResponse } from "@/lib/http/response";
+import { builderMatchSources } from "@/projects/matchingEvidence";
 import { getBuilderProjects } from "@/projects/repository";
 import { projectListedSkills, type OwnSkillsView } from "@/projects/skills";
 import { skillsService } from "@/projects/skills/server";
-import { getBuilder } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 const NO_STORE = { "Cache-Control": CACHE_CONTROL.noStore };
@@ -50,31 +51,6 @@ const liveDependencies: OpportunitiesDependencies = {
   readSkills: (uid) => skillsService.readOwnSkills(uid),
   reportError: (cause) => logger.error("Error matching opportunities:", cause),
 };
-
-function sourcesFor(
-  introduction: IntroductionForMatching | null,
-  projects: readonly ProjectForMatching[],
-): MatchSource[] {
-  const sources: MatchSource[] = projects.map((project) => ({
-    projectId: project.id,
-    title: project.title,
-    text: [
-      project.title,
-      project.description,
-      project.currentAsk,
-      project.category,
-      ...(project.primarySkills ?? []),
-    ],
-  }));
-  if (introduction) {
-    sources.push({
-      projectId: null,
-      title: "Your introduction",
-      text: [introduction.oneLiner, ...introduction.tags],
-    });
-  }
-  return sources;
-}
 
 function projectListedByTag(
   projects: readonly ProjectForMatching[],
@@ -127,7 +103,10 @@ export async function handleOpportunities(
     ]);
     const jobs = dependencies.readJobs();
     const body: Opportunities = {
-      matches: matchJobs(sourcesFor(introduction, projects), jobs),
+      matches: matchJobs(
+        builderMatchSources(introduction, projects, true),
+        jobs,
+      ),
       openings: jobs.length,
       skillMatches: matchShownSkills(skills?.shown ?? [], jobs),
       reachable: reachableSkills({

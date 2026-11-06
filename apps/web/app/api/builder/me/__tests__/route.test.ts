@@ -4,7 +4,7 @@ vi.mock("@/lib/http/networkAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilder: vi.fn(),
   toClientSafeBuilder: vi.fn((value: Record<string, unknown>) => {
     const { shareToken: _shareToken, ...safe } = value;
@@ -12,7 +12,7 @@ vi.mock("@/services/domainService", () => ({
   }),
 }));
 
-vi.mock("@/services/accountDeletionService", () => ({
+vi.mock("@/builders/deletion", () => ({
   beginAccountDeletion: vi.fn(),
   completeAccountDeletion: vi.fn(),
   deleteAccountData: vi.fn(),
@@ -64,11 +64,11 @@ import {
   completeAccountDeletion,
   deleteAccountData,
   getAccountDeletionIntent,
-} from "@/services/accountDeletionService";
+} from "@/builders/deletion";
 import { verifyBuilderSubject } from "@/lib/http/networkAuth";
-import { getBuilder, toClientSafeBuilder } from "@/services/domainService";
+import { getBuilder, toClientSafeBuilder } from "@/builders/service";
 import { DELETE, GET } from "../route";
-import { AccountDeletionOwnershipError } from "@/services/accountDeletionService";
+import { AccountDeletionOwnershipError } from "@/builders/deletion";
 
 const decoded = {
   uid: "builder-1",

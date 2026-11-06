@@ -17,8 +17,7 @@ import {
 
 import { eventPath } from "@/events/publicIndex";
 import { readEventContext } from "@/events/readContext";
-import { gridProjects } from "@/projectImport/profileGrid";
-import { readImportState } from "@/projectImport/store";
+import { readBringableProjects } from "@/projectImport/bringableProjects";
 import { adminDb } from "@/services/firebaseAdmin";
 
 const MARKS = "presenceMarks";
@@ -37,15 +36,7 @@ export class PresenceError extends Error {
 export async function bringableProjects(
   uid: string,
 ): Promise<BringableProject[]> {
-  const state = await readImportState(uid);
-  if (!state) {
-    return [];
-  }
-  return gridProjects(state, "owner").map(({ project, title }) => ({
-    repo: project.fullName,
-    title,
-    url: project.liveUrl,
-  }));
+  return readBringableProjects(uid);
 }
 
 function toMark(data: DocumentData | undefined): PresenceMark {

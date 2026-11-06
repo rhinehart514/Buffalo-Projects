@@ -6,6 +6,8 @@ import { parseEnv } from "node:util";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+import tsconfig from "../../tsconfig.base.json";
+
 import { withoutLiveServiceKeys } from "./src/test/live-service-env";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -28,37 +30,20 @@ export default defineConfig(({ mode }) => {
         "@/fonts/editorial": path.resolve(__dirname, "./src/test/editorial.ts"),
         "@": path.resolve(__dirname, "./src"),
         "server-only": path.resolve(__dirname, "./src/test/server-only.ts"),
-        "@buffalo/capability-runtime": path.resolve(
-          __dirname,
-          "../../packages/capability-runtime/src/index.ts",
-        ),
-        "@buffalo/module-contracts": path.resolve(
-          __dirname,
-          "../../packages/module-contracts/src/index.ts",
-        ),
-        "@buffalo/scanner": path.resolve(
-          __dirname,
-          "../../packages/scanner/src/index.ts",
-        ),
-        "@buffalo/density": path.resolve(
-          __dirname,
-          "../../packages/density/src/index.ts",
-        ),
-        "@buffalo/projectmd": path.resolve(
-          __dirname,
-          "../../packages/projectmd/src/index.ts",
-        ),
-        "@buffalo/projection-contracts": path.resolve(
-          __dirname,
-          "../../packages/projection-contracts/src/index.ts",
-        ),
-        "@buffalo/schema": path.resolve(
-          __dirname,
-          "../../packages/schema/src/index.ts",
-        ),
-        "@buffalo/surface-runtime": path.resolve(
-          __dirname,
-          "../../packages/surface-runtime/src/index.ts",
+        ...Object.fromEntries(
+          Object.entries(tsconfig.compilerOptions.paths).flatMap(
+            ([name, sources]) =>
+              sources
+                .slice(0, 1)
+                .map((source) => [
+                  name.includes("*") ? name.replace("/*", "") : name,
+                  path.resolve(
+                    __dirname,
+                    "../..",
+                    name.includes("*") ? source.replace("/*", "") : source,
+                  ),
+                ]),
+          ),
         ),
       },
     },

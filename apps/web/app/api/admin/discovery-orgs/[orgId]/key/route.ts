@@ -1,7 +1,7 @@
+import { reissueDiscoveryOrgKey } from "@/discovery/discoveryOrgAdminService";
 import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { jsonResponse } from "@/lib/http/response";
-import { reissueDiscoveryOrgKey } from "@/discovery/discoveryOrgAdminService";
 import { logger } from "@/utils/logger";
 
 export async function POST(

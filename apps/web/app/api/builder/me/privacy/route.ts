@@ -1,6 +1,12 @@
 import { z } from "zod";
 
 import {
+  BuilderIdentityError,
+  changeBuilderPrivacy,
+  getBuilderPrivacyState,
+  rotateBuilderShareToken,
+} from "@/builders/identity";
+import {
   builderPrivacySchema,
   type BuilderPrivacy,
 } from "@/domain/builderPrivacy";
@@ -8,12 +14,6 @@ import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
-import {
-  BuilderIdentityError,
-  changeBuilderPrivacy,
-  getBuilderPrivacyState,
-  rotateBuilderShareToken,
-} from "@/services/builderIdentityService";
 import { logger } from "@/utils/logger";
 
 const PrivacyRequest = z.object({ privacy: builderPrivacySchema }).strict();

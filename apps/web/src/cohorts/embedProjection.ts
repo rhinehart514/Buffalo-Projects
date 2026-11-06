@@ -1,12 +1,11 @@
 import "server-only";
+import { getPublicCohortProjection } from "@/cohorts/capabilities";
+import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import type {
   EmbedProjectionRequest,
   PublicEmbedProjectionV1,
-} from "./contracts";
-import { absoluteUrl, emptySections } from "./projectionValues";
-
-import { getPublicCohortProjection } from "@/cohorts/capabilities";
-import { createFirestoreCohortRepository } from "@/cohorts/repository";
+} from "@/embeds/contracts";
+import { absoluteUrl, emptySections } from "@/embeds/projectionValues";
 
 export async function cohortEmbedProjection(
   request: EmbedProjectionRequest,

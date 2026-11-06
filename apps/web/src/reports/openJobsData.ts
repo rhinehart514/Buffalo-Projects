@@ -7,6 +7,7 @@ import {
   closedSpanDays as spanDays,
 } from "@/changes/listedSpans";
 import { MIN_DAYS_LISTED_SAMPLE } from "@/changes/listingTenure";
+import { admittedPayFact } from "@/jobs/payFactAdmission";
 import { isPlausibleJobPay } from "@/jobs/payPlausibility";
 import type { PublicJob } from "@/jobs/publicJobSchema";
 import type { Sector } from "@/jobs/schema";
@@ -179,12 +180,7 @@ function csv(headings: readonly string[], rows: readonly Cell[][]): string {
  * or hiring-system fact that passes the plausibility check. Never an estimate.
  */
 export function statedPay(job: PublicJob) {
-  const pay = job.facts.pay;
-  return pay &&
-    (pay.origin === "source-field" || pay.quote) &&
-    isPlausibleJobPay(pay.value)
-    ? pay.value
-    : null;
+  return admittedPayFact(job.facts.pay);
 }
 
 /**

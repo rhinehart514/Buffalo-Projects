@@ -246,7 +246,7 @@ test("keeps production Job, Event, and Map surfaces on the composition path", as
     "apps/web/app/(utilities)/jobs/[jobId]/page.tsx":
       'import { findPublicJob } from "@/jobs/publicIndex";\nexport const page = findPublicJob("job");\n',
     "apps/web/app/(utilities)/events/[eventId]/page.tsx":
-      'import { findComposedEvent } from "@/composition/runtime";\nexport const page = findComposedEvent("event");\n',
+      'import { compilePublishedEventObject } from "@/composition/runtime";\nimport { readEventContext } from "@/events/readContext";\nexport const page = compilePublishedEventObject((await readEventContext()).events[0]);\n',
     "apps/web/src/map/data.ts":
       'import { compilePublishedEventExplore } from "@/composition/runtime";\nexport { compilePublishedEventExplore };\n',
   });
@@ -574,7 +574,7 @@ test("keeps the retired proof-click ledger limited to deletion and retention wor
       "export const POST = () => new Response();\n",
     "apps/web/src/projects/clicks.ts":
       'export const endpoint = "/api/analytics/clicks";\nexport const collection = "proof_clicks";\n',
-    "apps/web/src/services/accountDeletionService.ts":
+    "apps/web/src/builders/deletion.ts":
       'export const retainedCollection = "proof_clicks";\n',
   });
 
@@ -603,7 +603,7 @@ test("keeps the retired proof-click ledger limited to deletion and retention wor
   assert.ok(
     !violations.some(
       (item) =>
-        item.file === "apps/web/src/services/accountDeletionService.ts" &&
+        item.file === "apps/web/src/builders/deletion.ts" &&
         item.code === "retired-storage-owner",
     ),
   );
@@ -618,7 +618,7 @@ test("keeps retired invite and discovery telemetry out of runtime code", async (
       'export const collection = "discoveryEvents";\n',
     "apps/web/src/projects/telemetry.ts":
       'export const collections = ["invite_events", "discoveryEvents"];\n',
-    "apps/web/src/services/accountDeletionService.ts":
+    "apps/web/src/builders/deletion.ts":
       'export const retainedCollections = ["invite_events", "discoveryEvents"];\n',
   });
 
@@ -644,7 +644,7 @@ test("keeps retired invite and discovery telemetry out of runtime code", async (
   assert.ok(
     !violations.some(
       (item) =>
-        item.file === "apps/web/src/services/accountDeletionService.ts" &&
+        item.file === "apps/web/src/builders/deletion.ts" &&
         item.code === "retired-storage-owner",
     ),
   );
@@ -746,7 +746,6 @@ test("keeps retired unlock and orphan GitHub sync surfaces from returning", asyn
   );
 });
 
-
 test("keeps cached job collection pages and their loader on the query boundary", async () => {
   const root = await fixture({
     "packages/core/package.json": JSON.stringify({ dependencies: {} }),
@@ -756,9 +755,33 @@ test("keeps cached job collection pages and their loader on the query boundary",
       'import { getPublicJobs } from "@/jobs/publicIndex";\nexport const getJobCollection = () => getPublicJobs();\n',
   });
   const violations = await collectArchitectureViolations(root);
-  assert.ok(violations.some((item) =>
-    item.code === "production-composition-bypass" &&
-    item.file.endsWith("_lib/collections.ts"),
-  ));
-  assert.ok(!violations.some((item) => item.file.endsWith("[employer]/page.tsx")));
+  assert.ok(
+    violations.some(
+      (item) =>
+        item.code === "production-composition-bypass" &&
+        item.file.endsWith("_lib/collections.ts"),
+    ),
+  );
+  assert.ok(
+    !violations.some((item) => item.file.endsWith("[employer]/page.tsx")),
+  );
+});
+
+test("allows only compact pay to consume the pure Jobs wording policy", async () => {
+  const root = await fixture({
+    "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+    "apps/web/src/jobs/listingTrust.ts":
+      "export const isEmployerWording = () => true;",
+    "apps/web/src/jobs/read.ts": "export const readPublicJobs = () => [];",
+    "apps/web/src/map/compactPay.ts":
+      'import { isEmployerWording } from "@/jobs/listingTrust";\nimport { readPublicJobs } from "@/jobs/read";',
+    "apps/web/src/map/other.ts":
+      'import { isEmployerWording } from "@/jobs/listingTrust";',
+  });
+  assert.deepEqual(
+    (await collectArchitectureViolations(root))
+      .filter((item) => item.code === "map-query-bypass")
+      .map((item) => item.file),
+    ["apps/web/src/map/compactPay.ts", "apps/web/src/map/other.ts"],
+  );
 });

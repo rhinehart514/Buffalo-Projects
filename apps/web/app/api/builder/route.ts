@@ -1,15 +1,14 @@
-import { z } from "zod";
-
+import { getBuilder, toClientSafeBuilder } from "@/builders/service";
+import {
+  builderCreateBodySchema,
+  builderUpdateBodySchema,
+  onboardBuilder,
+  updateBuilderProfile,
+} from "@/builders/workflow";
 import { readJsonBody } from "@/lib/http/body";
 import { selectBuilderIdentity } from "@/lib/http/identity";
 import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
-import {
-  builderCreateBodySchema,
-  onboardBuilder,
-  updateBuilderProfile,
-} from "@/services/builderWorkflow";
-import { getBuilder, toClientSafeBuilder } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {
@@ -52,9 +51,9 @@ export async function PUT(request: Request) {
   if (!decoded) {
     return jsonResponse({ error: "Unauthorized" }, { status: 401 });
   }
-  const parsed = z
-    .record(z.string(), z.unknown())
-    .safeParse(await readJsonBody(request).catch(() => null));
+  const parsed = builderUpdateBodySchema.safeParse(
+    await readJsonBody(request).catch(() => null),
+  );
   if (!parsed.success) {
     return jsonResponse({ error: "Invalid builder data" }, { status: 400 });
   }

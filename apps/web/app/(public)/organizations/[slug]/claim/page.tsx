@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ClaimOrganizationScreen } from "./ClaimOrganizationScreen";
 
 import { PageHeader, PageShell } from "@/components/ui/Surface";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 
 export const dynamic = "force-dynamic";
@@ -21,18 +22,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const organization = await loadOrganization(slug);
   if (!organization) {
-    return {
+    return publicPageMetadata({
       title: "Organization not found",
       robots: { index: false, follow: false },
-    };
+    });
   }
-  return {
+  return publicPageMetadata({
     title: {
       absolute: `Early access for ${organization.displayName} | Buffalo Projects`,
     },
     description: `Request early access to manage organization information for ${organization.displayName}.`,
     robots: { index: false, follow: true },
-  };
+  });
 }
 
 export default async function ClaimOrganizationPage({ params }: Props) {

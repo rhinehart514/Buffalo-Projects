@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import type * as ProjectRepositoryModule from "@/projects/repository";
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilder: vi.fn(),
   getBuilderByHandle: vi.fn(),
   getProjectOwnerCredits: vi.fn(async () => []),
@@ -30,7 +30,7 @@ vi.mock("@/utils/env", () => ({
 
 import ProjectDetailPage, { generateMetadata } from "../page";
 import { getProjectById } from "@/projects/repository";
-import { getBuilderByHandle } from "@/services/domainService";
+import { getBuilderByHandle } from "@/builders/service";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
 import { getWorkEntries } from "@/projects/workEntries";
 

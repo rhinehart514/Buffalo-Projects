@@ -4,6 +4,10 @@ import { loadPublishedMapContext } from "@/composition/publicMap";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import {
+  PUBLIC_SITE_URL as SITE_URL,
+  publicPageMetadata,
+} from "@/lib/publicPages";
+import {
   SITE_DISAMBIGUATION,
   SITE_FOUNDING_YEAR,
   SITE_SAME_AS,
@@ -13,7 +17,6 @@ import {
 import { homeQuestions, mapFaqPage } from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
 
-const SITE_URL = "https://buffaloprojects.com";
 export const revalidate = 3600;
 const SITE_NAME = "Buffalo Projects";
 const TITLE = "Buffalo Projects | Free Map of Buffalo Jobs & Events";
@@ -69,7 +72,7 @@ const baseJsonLd = {
   ],
 };
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   openGraph: {
@@ -106,7 +109,7 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-};
+});
 
 export default async function PublicMapLandingPage() {
   const context = await loadPublishedMapContext();

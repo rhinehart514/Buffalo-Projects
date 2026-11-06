@@ -146,7 +146,7 @@ function groupsFor(
 
 export function listJobCollectionSlugs(
   kind: JobCollectionKind,
-  projection: BuffaloNowProjection,
+  projection: { data: { jobs: readonly BuffaloNowJob[] } },
 ): readonly string[] {
   return groupsFor(kind, projection.data.jobs).map(({ slug }) => slug);
 }

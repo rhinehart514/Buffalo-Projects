@@ -5,10 +5,8 @@ import {
   completeAccountDeletion,
   deleteAccountData,
   getAccountDeletionIntent,
-} from "./accountDeletionService";
-import { getBuilder } from "./domainService";
-import { adminAuth } from "./firebaseAdmin";
-
+} from "@/builders/deletion";
+import { getBuilder } from "@/builders/service";
 import {
   beginNetworkAccountDeletion,
   completeNetworkAccountDeletion,
@@ -16,6 +14,7 @@ import {
   preflightNetworkIdentityDeletion,
   revokeAndLeaveNetworkIdentities,
 } from "@/publicData/networkIdentityDeletion";
+import { adminAuth } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";
 
 export async function performAccountDeletion(uid: string) {

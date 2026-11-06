@@ -1,6 +1,6 @@
+import { getBuilder } from "@/builders/service";
 import type { BuilderReadModel } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
-import type { MatchSource } from "@/jobs/projectMatches";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
 import { verifyBuilderSubject } from "@/lib/http/networkAuth";
@@ -8,10 +8,13 @@ import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { matchBriefs, type PublishedBrief } from "@/organizations/briefMatches";
 import { readPublishedBriefs } from "@/organizations/publicBriefs";
+import {
+  builderMatchSources,
+  type MatchSource,
+} from "@/projects/matchingEvidence";
 import { getBuilderProjects } from "@/projects/repository";
 import type { ShownSkill } from "@/projects/skills";
 import { skillsService } from "@/projects/skills/server";
-import { getBuilder } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 const NO_STORE = { "Cache-Control": CACHE_CONTROL.noStore };
@@ -55,27 +58,7 @@ export function createBriefsDependencies(
         sources.getBuilder(uid),
         sources.getBuilderProjects(uid),
       ]);
-      return [
-        ...projects.map((project) => ({
-          projectId: project.id,
-          title: project.title,
-          text: [
-            project.title,
-            project.description,
-            project.currentAsk,
-            ...(project.primarySkills ?? []),
-          ],
-        })),
-        ...(builder
-          ? [
-              {
-                projectId: null,
-                title: "Your introduction",
-                text: [builder.oneLiner, ...builder.tags],
-              },
-            ]
-          : []),
-      ];
+      return builderMatchSources(builder, projects, false);
     },
     readBriefs: sources.readBriefs,
     readSkills: async (uid) => (await sources.readOwnSkills(uid)).shown,

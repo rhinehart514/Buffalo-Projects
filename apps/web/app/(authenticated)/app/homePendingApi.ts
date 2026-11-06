@@ -10,9 +10,9 @@ import {
   engagementSchema,
   type ProjectEngagement,
 } from "@/projectEngagements/contracts";
-import type { ProjectWorkProject } from "@/queries/yourWork";
-import { ownerVouchApi } from "@/vouches/ownerVouchApi";
+import type { ProjectWorkProject } from "@/queries/projectWorkContract";
 import { type OwnerVouchLink } from "@/vouches/contracts";
+import { ownerVouchApi } from "@/vouches/ownerVouchApi";
 
 const engagementsResponseSchema = z.object({
   engagements: z.array(engagementSchema),

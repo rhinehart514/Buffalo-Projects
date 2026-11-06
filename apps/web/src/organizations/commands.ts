@@ -54,21 +54,23 @@ export type OrganizationUpdateCommand = z.infer<
 export function authoredFields(
   command: OrganizationUpdateCommand,
 ): OrganizationUpdateInputV1 {
-  return {
-    ...(command.displayName === undefined
-      ? {}
-      : { displayName: command.displayName }),
-    ...(command.aliases === undefined ? {} : { aliases: command.aliases }),
-    ...(command.canonicalWebsite === undefined
-      ? {}
-      : { canonicalWebsite: command.canonicalWebsite }),
-    ...(command.authoredDescription === undefined
-      ? {}
-      : { authoredDescription: command.authoredDescription }),
-    ...(command.authoredLinks === undefined
-      ? {}
-      : { authoredLinks: command.authoredLinks }),
-  };
+  const fields: OrganizationUpdateInputV1 = {};
+  if (command.displayName !== undefined) {
+    fields.displayName = command.displayName;
+  }
+  if (command.aliases !== undefined) {
+    fields.aliases = command.aliases;
+  }
+  if (command.canonicalWebsite !== undefined) {
+    fields.canonicalWebsite = command.canonicalWebsite;
+  }
+  if (command.authoredDescription !== undefined) {
+    fields.authoredDescription = command.authoredDescription;
+  }
+  if (command.authoredLinks !== undefined) {
+    fields.authoredLinks = command.authoredLinks;
+  }
+  return fields;
 }
 
 export function permissionsForOrganizationRole(

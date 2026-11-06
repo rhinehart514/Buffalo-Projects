@@ -14,6 +14,7 @@ import {
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { getBuilder } from "@/builders/service";
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { readLegacyBuilderWebUrl } from "@/domain/builderUrlSafety";
@@ -37,7 +38,6 @@ import {
   projectFromSnapshot,
   projectCollection,
 } from "@/projects/repository";
-import { getBuilder } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 
 // ── Constants ─────────────────────────────────────────────────────────

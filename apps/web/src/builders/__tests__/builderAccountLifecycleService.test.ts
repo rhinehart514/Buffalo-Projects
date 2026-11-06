@@ -111,7 +111,7 @@ import {
   reactivateBuilderAccount,
   softDeleteBuilderAccount,
   suspendBuilderAccount,
-} from "../builderAccountLifecycleService";
+} from "../accountLifecycle";
 
 describe("Builder account lifecycle", () => {
   beforeEach(() => {

@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import type { EventChangeKind, EventChangeSet, EventSummary } from "./events";
 
 export type SavedEventAlertKind =
@@ -21,16 +23,22 @@ interface EventFacts {
  * Delivery is not wired yet; `pnpm data:changes` writes these payloads to
  * artifacts/data-changes.json.
  */
-export interface SavedEventAlert {
-  kinds: SavedEventAlertKind[];
-  savedItemId: `event:${string}`;
-  /** The event's current id; null when the source withdrew it. */
-  currentEventId: string | null;
-  name: string;
-  before: EventFacts | null;
-  after: EventFacts | null;
-  sourceUrl: string;
-}
+const eventFactsSchema = z.object({
+  dateOrCadence: z.string(),
+  venue: z.string(),
+  status: z.string(),
+});
+export const SavedEventAlertSchema = z.object({
+  kinds: z.array(z.enum(["moved", "venue-changed", "cancelled", "withdrawn"])),
+  savedItemId: z.templateLiteral(["event:", z.string()]),
+  currentEventId: z.string().nullable(),
+  name: z.string(),
+  before: eventFactsSchema.nullable(),
+  after: eventFactsSchema.nullable(),
+  sourceUrl: z.string(),
+});
+
+export type SavedEventAlert = z.infer<typeof SavedEventAlertSchema>;
 
 function facts(event: EventSummary): EventFacts {
   return {

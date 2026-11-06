@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+import { getBuilderByHandle } from "@/builders/service";
 import {
   resolveBuilderPrivacy,
   type BuilderPrivacy,
@@ -12,7 +13,6 @@ import {
   isProjectVisibleOnBuilderPage,
 } from "@/projects/repository";
 import { hasActiveProjectShareToken } from "@/projects/visibility";
-import { getBuilderByHandle } from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 
 const baseUrl = getSiteUrl();

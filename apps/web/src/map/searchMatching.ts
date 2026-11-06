@@ -1,8 +1,11 @@
+import { renderBuffaloNowMap } from "./data";
 import { rankPublicMapItems } from "./publicSearch";
 import { RERANK } from "./publicSearchJev";
 import type { PublicSearchIntent } from "./searchContract";
 import { checkHits, searchCatalog } from "./searchResults";
 import type { PublicMapItem, PublicMapLayer } from "./types";
+
+import type { BuffaloNowProjection } from "@/queries/buffaloNow";
 
 export function matchPublicSearch(
   items: readonly PublicMapItem[],
@@ -27,4 +30,8 @@ export function matchPublicSearch(
       )
     : [];
   return { catalog, precise, widened };
+}
+
+export function publicSearchInventory(projection: BuffaloNowProjection) {
+  return renderBuffaloNowMap(projection);
 }

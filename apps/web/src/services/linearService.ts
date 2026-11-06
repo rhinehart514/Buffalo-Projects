@@ -25,9 +25,8 @@ import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
 
-import { readRemoteJson } from "./remoteResponse";
-
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
+import { readRemoteJson } from "@/lib/http/responseBody";
 import { decryptToken, encryptToken } from "@/lib/tokenEncryption";
 import { adminDb } from "@/services/firebaseAdmin";
 
@@ -151,21 +150,6 @@ export async function findBuilderByLinearWebhookId(
       linearWebhookSecret: data.linearWebhookSecret,
     },
   };
-}
-
-/**
- * No-op kept for the connect flow's symmetry: the webhook id is the lookup
- * key (stored in `storeLinearCredentials`), so no separate lookup record is
- * needed. Left as a named step so the callback reads top-to-bottom.
- */
-export function storeLinearWebhookLookup(
-  _builderId: string,
-  _plaintextSecret: string,
-): Promise<void> {
-  // Intentionally empty — see findBuilderByLinearWebhookId.
-  void _builderId;
-  void _plaintextSecret;
-  return Promise.resolve();
 }
 
 export function openLinearAccessToken(creds: LinearCredentials): string | null {

@@ -13,7 +13,10 @@ import {
 } from "@/building/buildAreaParams";
 import { listPublicExhibits } from "@/exhibits/service";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
-import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
+import {
+  PUBLIC_SITE_URL as SITE_URL,
+  publicPageMetadata,
+} from "@/lib/publicPages";
 import { listPublicAsks } from "@/projectAsks/service";
 import { listShips } from "@/shipped/repository";
 import { shipWeek, type Ship } from "@/shipped/shipLog";
@@ -26,7 +29,7 @@ const DESCRIPTION = `Ship one thing a week and get feedback on it. See what Buff
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: {
@@ -42,7 +45,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
   },
-};
+});
 
 const WORD = "SHIPPED";
 

@@ -40,8 +40,10 @@ import { JOBS_ACCURACY_HISTORY } from "@/reports/accuracyHistory";
 import { buildSourceScorecard } from "@/reports/sourceScorecard";
 import { publishedSourceScorecard } from "@/reports/sourceScorecardLive";
 
-export const JOB_SEARCH_DEFAULT_LIMIT = 20;
-export const JOB_SEARCH_MAX_LIMIT = 50;
+export {
+  JOB_SEARCH_DEFAULT_LIMIT,
+  JOB_SEARCH_MAX_LIMIT,
+} from "@buffalo/schema";
 
 export const JOB_OPPORTUNITY_KINDS = OPPORTUNITY_KINDS;
 export const JOB_SECTORS = SECTORS;

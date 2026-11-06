@@ -10,9 +10,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { AgentsSection, call, HandoffBox, ShareBar } from "./AgentPanels";
 
+import type { PersonalAgent } from "@/agentDelegation/repositoryHandoffs";
 import { Button } from "@/components/ui/Button";
 import type { DeployMark, ImportedProject } from "@/projectImport/github";
-import type { PersonalAgent } from "@/agentDelegation/repositoryHandoffs";
 import {
   ago,
   checkAgeDays,

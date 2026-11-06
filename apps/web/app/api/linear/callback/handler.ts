@@ -1,3 +1,4 @@
+import { getBuilder } from "@/builders/service";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { oauthSiteUrl, oauthRedirectUri } from "@/lib/http/oauthConnection";
 import {
@@ -6,13 +7,11 @@ import {
   verifyOAuthState,
 } from "@/lib/http/oauthState";
 import { redirectResponse } from "@/lib/http/response";
-import { getBuilder } from "@/services/domainService";
 import {
   exchangeLinearCode,
   fetchLinearViewer,
   registerLinearWebhook,
   storeLinearCredentials,
-  storeLinearWebhookLookup,
 } from "@/services/linearService";
 import { logger } from "@/utils/logger";
 
@@ -127,12 +126,7 @@ export function createLinearCallbackHandler(
         credentials.webhookSecret = webhook.secret;
       }
 
-      await Promise.all([
-        storeLinearCredentials(uid, credentials),
-        webhook
-          ? storeLinearWebhookLookup(uid, webhook.secret)
-          : Promise.resolve(),
-      ]);
+      await storeLinearCredentials(uid, credentials);
 
       const successResponse = redirectResponse(
         landing(

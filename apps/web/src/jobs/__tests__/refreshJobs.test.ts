@@ -1,3 +1,5 @@
+import { CollectorError } from "../collectors/http";
+import { JobsRefreshReportSchema } from "../refreshReport";
 import "@/jobs/collectors/testRobots";
 
 import { describe, expect, it, vi } from "vitest";
@@ -6,14 +8,14 @@ import { JOB_COLLECTOR_CONFIGS } from "../collectorConfigs";
 import { refreshJobs, type JobsRefreshInput } from "../refreshJobs";
 import { JOBS_SNAPSHOT_SCHEMA_VERSION } from "../schema";
 
-const { collect } = vi.hoisted(() => ({ collect: vi.fn() }));
-vi.mock("../acquisition", () => ({ collectConfiguredSource: collect }));
+const collect = vi.fn<NonNullable<JobsRefreshInput["collectSource"]>>();
 
 const source = JOB_COLLECTOR_CONFIGS[0]!;
 const NOW = new Date("2026-11-05T12:00:00.000Z");
 
 function input(): JobsRefreshInput {
   return {
+    collectSource: collect,
     now: NOW,
     options: {
       sourceId: source.sourceId,
@@ -102,5 +104,28 @@ describe("jobs refresh use case", () => {
     expect(checked.report.validationErrors).toEqual([]);
     expect(checked.snapshot).toBeNull();
     expect(collect).not.toHaveBeenCalled();
+  });
+  it("retains structured acquisition failures in diagnostics without changing snapshot source runs", async () => {
+    collect.mockRejectedValueOnce(
+      new CollectorError(
+        "Collector request timed out after 45000ms",
+        "timeout",
+      ),
+    );
+    const result = await refreshJobs(input());
+    expect(result.report.sourceFailures?.[source.sourceId]).toEqual([
+      {
+        kind: "listing",
+        code: "timeout",
+        message: "Collector request timed out after 45000ms",
+        httpStatus: null,
+        url: null,
+        externalId: null,
+      },
+    ]);
+    expect(JobsRefreshReportSchema.parse(result.report).sourceFailures).toEqual(
+      result.report.sourceFailures,
+    );
+    expect(result.snapshot?.sourceRuns[0]).not.toHaveProperty("failures");
   });
 });

@@ -8,6 +8,7 @@ import styles from "../new-this-week/NewThisWeekView.module.css";
 import { readEventContext } from "@/events/readContext";
 import { selectTonight, type TonightEvent } from "@/events/tonight";
 import { isCohortNightDate } from "@/incubator/weeklyNight";
+import { publicPageMetadata } from "@/lib/publicPages";
 import {
   localWallMinutes as buffaloMinutes,
   shortClockLabel as clockLabel,
@@ -16,12 +17,12 @@ import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: "Tonight in Buffalo | Buffalo Projects" },
   description:
     "Buffalo and Western New York events starting this evening, or the next ones coming up.",
   robots: { index: false, follow: true },
-};
+});
 
 function longDay(date: string): string {
   return formatBuffaloDate(date, { weekday: "long", year: undefined });

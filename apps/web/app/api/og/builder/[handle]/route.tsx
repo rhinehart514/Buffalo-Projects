@@ -1,12 +1,12 @@
 import { ImageResponse } from "next/og";
 
+import { getBuilderByHandle } from "@/builders/service";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { OG_THEME } from "@/lib/ogTheme";
 import { getBuilderProjects } from "@/projects/repository";
-import { getBuilderByHandle } from "@/services/domainService";
-import { getVouchesForBuilder } from "@/vouches/vouchService";
 import { getSiteUrl } from "@/utils/env";
+import { getVouchesForBuilder } from "@/vouches/vouchService";
 
 const baseUrl = getSiteUrl();
 const PUBLIC_CACHE_CONTROL =

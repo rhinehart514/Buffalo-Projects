@@ -24,7 +24,7 @@ import { ArrowRight, FolderOpen, Plus, Search, LockKeyhole } from "@/icons";
 import { WEEKLY_COHORT_NIGHT } from "@/incubator/weeklyNight";
 import { NextStepsSummary } from "@/next-steps/NextSteps";
 import { YourNights } from "@/presence/YourNights";
-import type { ProjectWorkProject } from "@/queries/yourWork";
+import type { ProjectWorkProject } from "@/queries/projectWorkContract";
 import { useAuthStore } from "@/stores/authStore";
 
 const EMPTY_PROJECTS: readonly ProjectWorkProject[] = [];

@@ -8,8 +8,7 @@
 
 import { z } from "zod";
 
-import { readRemoteJson, readRemoteResponseText } from "./remoteResponse";
-
+import { readRemoteJson, readRemoteResponseText } from "@/lib/http/responseBody";
 import { logger } from "@/utils/logger";
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";

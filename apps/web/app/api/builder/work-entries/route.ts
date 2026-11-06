@@ -2,6 +2,7 @@ import { manualWorkEntryRequestSchema } from "@buffalo/schema";
 import type { WorkEntrySource } from "@buffalo/schema";
 import { z, ZodError } from "zod";
 
+import { getBuilder } from "@/builders/service";
 import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { readJsonBody } from "@/lib/http/body";
 import { selectBuilderIdentity } from "@/lib/http/identity";
@@ -9,13 +10,13 @@ import { enforce } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { scheduleSkillRefresh } from "@/projects/skills/server";
 import {
+  WorkEntryCursorError,
+  WorkEntryAccessError,
   getWorkEntries,
   getOwnWorkEntriesPage,
   getAuthorizedProjectWorkEntries,
-  WorkEntryAccessError,
   createManualWorkEntry,
 } from "@/projects/workEntries";
-import { getBuilder } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 function parseLimit(value: string | null): number {
@@ -71,10 +72,7 @@ export async function GET(request: Request) {
       });
       return jsonResponse(page);
     } catch (error) {
-      if (
-        error instanceof Error &&
-        error.message === "Invalid work entry cursor."
-      ) {
+      if (error instanceof WorkEntryCursorError) {
         return jsonResponse({ error: error.message }, { status: 400 });
       }
       throw error;
@@ -87,11 +85,7 @@ export async function GET(request: Request) {
       : await getWorkEntries(decoded.uid, { limit });
     return jsonResponse({ entries });
   } catch (error) {
-    if (
-      projectId &&
-      error instanceof Error &&
-      error.message === "Project not found or caller lacks view authority"
-    ) {
+    if (projectId && error instanceof WorkEntryAccessError) {
       return jsonResponse({ error: "Project not found" }, { status: 404 });
     }
     throw error;

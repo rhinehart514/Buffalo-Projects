@@ -1,6 +1,6 @@
+import { checkBuilderHandleAvailability } from "@/builders/identity";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
-import { checkBuilderHandleAvailability } from "@/services/builderIdentityService";
 import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {

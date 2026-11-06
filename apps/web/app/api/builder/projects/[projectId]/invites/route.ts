@@ -1,6 +1,7 @@
 import { projectRoleSchema } from "@buffalo/schema";
 import { z } from "zod";
 
+import { getBuilder } from "@/builders/service";
 import { readJsonBody } from "@/lib/http/body";
 import { selectBuilderIdentity } from "@/lib/http/identity";
 import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
@@ -14,7 +15,6 @@ import {
   revokeInvite,
 } from "@/projects/invites";
 import { resolveEditableProject } from "@/projects/repository";
-import { getBuilder } from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 

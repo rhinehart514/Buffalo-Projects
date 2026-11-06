@@ -1,3 +1,6 @@
+import { AccountDeletionOwnershipError } from "@/builders/deletion";
+import { performBuilderAccountDeletion } from "@/builders/deletionWorkflow";
+import { getBuilder, toClientSafeBuilder } from "@/builders/service";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import {
@@ -6,9 +9,6 @@ import {
 } from "@/lib/http/recentAuth";
 import { jsonResponse } from "@/lib/http/response";
 import { NetworkIdentityDeletionOwnershipError } from "@/publicData/networkIdentityDeletion";
-import { AccountDeletionOwnershipError } from "@/services/accountDeletionService";
-import { performBuilderAccountDeletion } from "@/services/accountDeletionWorkflow";
-import { getBuilder, toClientSafeBuilder } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 export async function GET(request: Request) {

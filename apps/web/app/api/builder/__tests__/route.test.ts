@@ -20,13 +20,13 @@ vi.mock("@/lib/http/networkAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/services/builderIdentityService", () => ({
+vi.mock("@/builders/identity", () => ({
   BuilderIdentityError,
   changeBuilderHandle,
   changeBuilderPrivacy,
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilder: vi.fn(),
   createBuilder: vi.fn(),
   patchBuilder: vi.fn(),
@@ -96,7 +96,7 @@ import {
   createBuilder,
   patchBuilder,
   toClientSafeBuilder,
-} from "@/services/domainService";
+} from "@/builders/service";
 import {
   ensureOnboardingDefaultProject,
   validateProjectCreateInput,

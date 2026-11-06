@@ -45,7 +45,7 @@ vi.mock("@/publicData/networkIdentityDeletion", () => ({
   revokeAndLeaveNetworkIdentities: mocks.revokeAndLeaveNetworkIdentities,
 }));
 
-vi.mock("@/services/accountDeletionService", () => ({
+vi.mock("@/builders/deletion", () => ({
   AccountDeletionOwnershipError: mocks.OwnershipError,
   beginAccountDeletion: mocks.beginAccountDeletion,
   completeAccountDeletion: mocks.completeAccountDeletion,
@@ -53,7 +53,7 @@ vi.mock("@/services/accountDeletionService", () => ({
   getAccountDeletionIntent: mocks.getAccountDeletionIntent,
 }));
 
-vi.mock("@/services/domainService", () => ({ getBuilder: mocks.getBuilder }));
+vi.mock("@/builders/service", () => ({ getBuilder: mocks.getBuilder }));
 vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: { deleteUser: mocks.deleteUser },
 }));

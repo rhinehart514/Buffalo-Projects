@@ -41,6 +41,7 @@ import { z } from "zod";
 
 import { FirstSeenLedgerSchema } from "@/changes/firstSeen";
 import { JobHistorySchema } from "@/changes/jobHistory";
+import snapshotFiles from "@/data/snapshotFiles.json";
 import {
   CURRENT_KEY,
   readPointer,
@@ -54,14 +55,14 @@ import { PublishedJobsSnapshotSchema } from "@/jobs/schema";
 
 /** The published snapshots, by name, with the file each one is bundled as. */
 export const SNAPSHOT_FILES = {
-  jobs: { file: "jobs-snapshot.json", schema: PublishedJobsSnapshotSchema },
+  jobs: { file: snapshotFiles.jobs, schema: PublishedJobsSnapshotSchema },
   descriptions: {
-    file: "job-descriptions.json",
+    file: snapshotFiles.descriptions,
     schema: JobDescriptionsSchema,
   },
-  events: { file: "buffalo-events.json", schema: EventsArtifactSchema },
-  firstSeen: { file: "first-seen.json", schema: FirstSeenLedgerSchema },
-  jobHistory: { file: "job-history.json", schema: JobHistorySchema },
+  events: { file: snapshotFiles.events, schema: EventsArtifactSchema },
+  firstSeen: { file: snapshotFiles.firstSeen, schema: FirstSeenLedgerSchema },
+  jobHistory: { file: snapshotFiles.jobHistory, schema: JobHistorySchema },
 } as const satisfies Record<string, { file: string; schema: z.ZodType }>;
 
 export type SnapshotName = keyof typeof SNAPSHOT_FILES;

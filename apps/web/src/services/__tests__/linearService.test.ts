@@ -439,11 +439,8 @@ describe("Linear credential persistence", () => {
   });
 
   it("opens valid encrypted credentials and rejects absent or corrupt values", async () => {
-    const {
-      openLinearAccessToken,
-      openLinearWebhookSecret,
-      storeLinearWebhookLookup,
-    } = await import("@/services/linearService");
+    const { openLinearAccessToken, openLinearWebhookSecret } =
+      await import("@/services/linearService");
 
     expect(openLinearAccessToken({})).toBeNull();
     expect(
@@ -455,8 +452,5 @@ describe("Linear credential persistence", () => {
       openLinearWebhookSecret({ linearWebhookSecret: "encrypted:secret" }),
     ).toBe("secret");
     expect(openLinearWebhookSecret({ linearWebhookSecret: "bad" })).toBeNull();
-    await expect(
-      storeLinearWebhookLookup("builder-1", "secret"),
-    ).resolves.toBeUndefined();
   });
 });

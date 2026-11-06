@@ -44,12 +44,9 @@ test("only the refresh's snapshot files skip the tests", () => {
 });
 
 test("a deploy-hook redeploy of the last good commit skips the tests", () => {
-  const plan = planGate(
-    { ...ENV, VERCEL_GIT_COMMIT_SHA: PREVIOUS },
-    () => {
-      throw new Error("must not diff");
-    },
-  );
+  const plan = planGate({ ...ENV, VERCEL_GIT_COMMIT_SHA: PREVIOUS }, () => {
+    throw new Error("must not diff");
+  });
   assert.equal(plan.mode, "data");
   assert.match(plan.reason, /redeploy/);
 });
@@ -119,11 +116,18 @@ test("the data files match what the refresh commits", () => {
     new URL("./refresh-data.sh", import.meta.url),
     "utf8",
   );
-  const published = refresh
-    .match(/local published=\(([^)]*)\)/u)?.[1]
-    .split(/\s+/u)
-    .filter(Boolean);
-  assert.deepEqual(published, DATA_FILES);
+  assert.match(refresh, /node scripts\/snapshot-files\.mjs/u);
+  assert.deepEqual(
+    DATA_FILES,
+    Object.values(
+      JSON.parse(
+        readFileSync(
+          new URL("../apps/web/src/data/snapshotFiles.json", import.meta.url),
+          "utf8",
+        ),
+      ),
+    ).map((file) => `apps/web/src/data/${file}`),
+  );
 });
 
 test("tests never see production secrets or Vercel's environment", () => {

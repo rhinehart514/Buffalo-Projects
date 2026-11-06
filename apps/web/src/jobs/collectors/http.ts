@@ -8,7 +8,6 @@ import { normalizeSafeUrl, type UrlSafetyOptions } from "../urlSafety";
 import { collectorWorkMode } from "../workMode";
 
 import { HostThrottle, retryAfterMs } from "./hostThrottle";
-import { readResponseText as readBoundedResponseText } from "./responseBody";
 import { defaultRobotsGuard, robotsRefusalMessage } from "./robots";
 import {
   DEFAULT_MAX_RESPONSE_BYTES,
@@ -23,6 +22,8 @@ import {
   type CollectorResponse,
   type CollectorSourceOptions,
 } from "./types";
+
+import { readResponseText as readBoundedResponseText } from "@/lib/http/responseBody";
 
 export type CollectorErrorCode = CollectorFailureCode;
 

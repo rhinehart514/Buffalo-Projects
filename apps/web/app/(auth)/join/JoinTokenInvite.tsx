@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { meetsPasswordRules, PASSWORD_RULE_HINT } from "@/auth/passwordPolicy";
 import {
   AuthAlert,
   AuthAlertPresence,
@@ -14,11 +15,7 @@ import {
   AuthTextLink,
   FocusShell,
 } from "@/components/auth/FocusShell";
-import {
-  meetsPasswordRules,
-  PASSWORD_RULE_HINT,
-  PasswordStrengthIndicator,
-} from "@/components/auth/PasswordStrengthIndicator";
+import { PasswordStrengthIndicator } from "@/components/auth/PasswordStrengthIndicator";
 import { AlertCircle, Loader2 } from "@/icons";
 import { auth } from "@/services/firebaseAuthClient";
 import { logger } from "@/utils/logger";

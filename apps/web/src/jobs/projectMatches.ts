@@ -7,13 +7,7 @@ import {
 } from "./publicIndex";
 import type { PublishedJob } from "./publishedSnapshot";
 
-/** Something of yours that published work can be read against. */
-export interface MatchSource {
-  /** `null` for the introduction itself. */
-  projectId: string | null;
-  title: string;
-  text: readonly (string | null | undefined)[];
-}
+import type { MatchSource } from "@/projects/matchingEvidence";
 
 // Words too common in project notes or job titles to mean a real overlap.
 const STOP_WORDS = new Set(

@@ -20,7 +20,7 @@ const {
 }));
 
 vi.mock("@/lib/http/adminAuth", () => ({ verifyAdmin: verifyAdminMock }));
-vi.mock("@/services/builderAccountLifecycleService", () => ({
+vi.mock("@/builders/accountLifecycle", () => ({
   BuilderAccountLifecycleError: LifecycleError,
   suspendBuilderAccount: suspendBuilderAccountMock,
   reactivateBuilderAccount: reactivateBuilderAccountMock,

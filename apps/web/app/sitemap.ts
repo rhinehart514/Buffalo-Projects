@@ -12,7 +12,6 @@ import { guidePublicPages } from "./(public)/guides/publicPages";
 import { publicPage as privacyPage } from "./(public)/legal/privacy/publicPage";
 import { publicPage as termsPage } from "./(public)/legal/terms/publicPage";
 import { publicPage as methodologyPage } from "./(public)/methodology/jobs-and-events/publicPage";
-import { shippedIndexPage } from "./(public)/shipped/publicPage";
 import {
   spaceIndexPage,
   spacePublicPages,
@@ -37,6 +36,7 @@ import { getEntryLevelItJobs } from "@/queries/entryLevelItJobs";
 import { listIndexableJobFacetPages } from "@/queries/jobFacets";
 import { listJobRoles, payByRole } from "@/queries/jobRoles";
 import { reportPublicPages } from "@/reports/publicPages";
+import { shippedIndexPage } from "@/shipped/publicPage";
 
 export const revalidate = 3600;
 

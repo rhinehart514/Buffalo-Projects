@@ -63,7 +63,7 @@ ${agentPageLinks([organizationIndexPage()])}
 - Organization projection API: ${SITE_URL}/api/organizations/{idOrSlug}
 ${agentPageLinks([...spaceDiscoveryPages(), cohortIndexPages()[0]!])}
 ${agentPageLinks([eventIndexPage()])}
-- Buffalo and Western New York jobs: ${SITE_URL}${jobIndexPage().path}
+${agentPageLinks([jobIndexPage()])}
 - Public network MCP: ${SITE_URL}/mcp
 - Embed client loader: ${SITE_URL}/embed/client.js
 ${agentPageLinks([...guidePublicPages(), ...reportDiscoveryPages()])}

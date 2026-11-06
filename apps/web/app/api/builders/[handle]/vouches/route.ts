@@ -1,3 +1,4 @@
+import { getBuilderByHandle } from "@/builders/service";
 import { resolveBuilderPrivacy } from "@/domain/builderPrivacy";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
@@ -9,7 +10,6 @@ import {
   isProjectVisibleOnBuilderPage,
 } from "@/projects/repository";
 import { isProjectPubliclyVisible } from "@/projects/visibility";
-import { getBuilderByHandle } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
 
 interface Params {

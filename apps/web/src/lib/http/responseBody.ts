@@ -1,8 +1,14 @@
-import type { CollectorFailureCode, CollectorResponse } from "./types";
+import type { z } from "zod";
+
+interface BoundedResponse {
+  headers?: { get(name: string): string | null };
+  body?: unknown;
+  text(): Promise<string>;
+}
 
 export type ResponseReadError = (
   message: string,
-  code: CollectorFailureCode,
+  code: "fetch" | "response_too_large",
 ) => Error;
 
 interface ReaderLike {
@@ -59,7 +65,7 @@ function parseReaderResult(
 }
 
 function responseReader(
-  body: CollectorResponse["body"],
+  body: BoundedResponse["body"],
   createError: ResponseReadError,
 ): ReaderLike | null {
   if (!hasGetReader(body)) {
@@ -101,7 +107,7 @@ function chunkBytes(value: ReaderResult["value"]): Uint8Array | null {
   return null;
 }
 
-function contentLength(response: CollectorResponse): number | null {
+function contentLength(response: BoundedResponse): number | null {
   const raw = response.headers?.get("content-length");
   if (!raw) {
     return null;
@@ -112,7 +118,7 @@ function contentLength(response: CollectorResponse): number | null {
 }
 
 export async function readResponseText(
-  response: CollectorResponse,
+  response: BoundedResponse,
   maxBytes: number,
   createError: ResponseReadError,
 ): Promise<string> {
@@ -171,6 +177,17 @@ export async function readResponseText(
     chunks.push(chunk);
   }
 
+  return decodeChunks(chunks, totalBytes);
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+function decodeChunks(
+  chunks: readonly Uint8Array[],
+  totalBytes: number,
+): string {
   const bytes = new Uint8Array(totalBytes);
   let offset = 0;
   for (const chunk of chunks) {
@@ -180,6 +197,73 @@ export async function readResponseText(
   return new TextDecoder().decode(bytes);
 }
 
-function isString(value: unknown): value is string {
-  return typeof value === "string";
+export async function readRemoteResponseText(
+  response: Response,
+  maxBytes: number,
+): Promise<string | null> {
+  const advertised = Number(response.headers?.get("content-length"));
+  if (Number.isFinite(advertised) && advertised > maxBytes) {
+    return null;
+  }
+
+  const body = response.body;
+  if (body && typeof body.getReader === "function") {
+    const reader = body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {
+      while (true) {
+        const result = await reader.read();
+        if (result.done) {
+          break;
+        }
+        const chunk = chunkBytes(result.value);
+        if (!chunk) {
+          return null;
+        }
+        total += chunk.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel?.();
+          return null;
+        }
+        chunks.push(chunk);
+      }
+    } catch {
+      return null;
+    }
+
+    return decodeChunks(chunks, total);
+  }
+
+  try {
+    const text = await response.text();
+    return new TextEncoder().encode(text).byteLength <= maxBytes ? text : null;
+  } catch {
+    return null;
+  }
+}
+
+export type RemoteJsonResult<T> =
+  | { ok: true; value: T }
+  | { ok: false; reason: "body" | "json" | "schema" };
+
+export async function readRemoteJson<T>(
+  response: Response,
+  schema: z.ZodType<T>,
+  maxBytes: number,
+): Promise<RemoteJsonResult<T>> {
+  const text = await readRemoteResponseText(response, maxBytes);
+  if (text === null) {
+    return { ok: false, reason: "body" };
+  }
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return { ok: false, reason: "json" };
+  }
+  const parsed = schema.safeParse(value);
+  return parsed.success
+    ? { ok: true, value: parsed.data }
+    : { ok: false, reason: "schema" };
 }

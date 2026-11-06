@@ -1,3 +1,4 @@
+import { OUTBOUND_CLICKS_COLLECTION } from "@/adapters/outboundClicks";
 import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { CACHE_CONTROL } from "@/lib/http/cache";
@@ -6,7 +7,6 @@ import {
   OUTBOUND_CLICK_WINDOW_DAYS,
   summarizeOutboundClicks,
 } from "@/lib/outboundClickReport";
-import { OUTBOUND_CLICKS_COLLECTION } from "@/adapters/outboundClicks";
 import { adminDb } from "@/services/firebaseAdmin";
 import { todayIso } from "@/time/buffaloDate";
 import { logger } from "@/utils/logger";

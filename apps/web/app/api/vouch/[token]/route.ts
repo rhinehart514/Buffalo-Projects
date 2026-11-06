@@ -1,5 +1,6 @@
 import { vouchSubmissionSchema } from "@buffalo/schema";
 
+import { getBuilder } from "@/builders/service";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { publicProfilesOpen } from "@/domain/publicProfiles";
 import { readJsonBody } from "@/lib/http/body";
@@ -7,7 +8,6 @@ import { verifyNetworkSubject } from "@/lib/http/networkAuth";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { getProjectById } from "@/projects/repository";
-import { getBuilder } from "@/services/domainService";
 import { logger } from "@/utils/logger";
 import {
   getVouchByToken,

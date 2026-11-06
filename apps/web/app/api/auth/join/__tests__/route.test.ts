@@ -121,10 +121,10 @@ vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: mockAdminAuth,
   adminDb: mockAdminDb,
 }));
-vi.mock("@/services/builderIdentityService", () => ({
+vi.mock("@/builders/identity", () => ({
   BuilderIdentityError,
 }));
-vi.mock("@/services/domainService", () => ({ createBuilder }));
+vi.mock("@/builders/service", () => ({ createBuilder }));
 vi.mock("@/lib/http/requestRateLimit", () => ({
   enforceApiRateLimit: mockRateLimit,
 }));

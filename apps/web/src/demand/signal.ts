@@ -196,7 +196,7 @@ export function demandSignal(input: {
     input.resultCount === 0
       ? (redactSearchText(input.query, input.vocabulary) ?? undefined)
       : undefined;
-  return {
+  const signal: SearchDemandSignal = {
     day: input.day,
     mode: input.mode,
     layers: [...input.layers],
@@ -204,6 +204,9 @@ export function demandSignal(input: {
     resultCount: input.resultCount,
     visitorBucket,
     surface: input.surface,
-    ...(zeroResultText === undefined ? {} : { zeroResultText }),
   };
+  if (zeroResultText !== undefined) {
+    signal.zeroResultText = zeroResultText;
+  }
+  return signal;
 }

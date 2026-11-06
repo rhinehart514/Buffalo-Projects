@@ -149,7 +149,7 @@ vi.mock("@/services/firebaseAdmin", () => ({
     }),
   },
 }));
-vi.mock("@/services/builderIdentityService", () => ({
+vi.mock("@/builders/identity", () => ({
   createBuilderWithReservedHandle,
 }));
 
@@ -169,7 +169,7 @@ import {
   listPublicBuilders,
   getProjectOwnerCredits,
   toClientSafeBuilder,
-} from "../domainService";
+} from "../service";
 // ── Helpers ──────────────────────────────────────────────────────────
 function makeDocSnap(id: string, data: MockData): MockDocumentSnapshot {
   return { id, data: () => data };

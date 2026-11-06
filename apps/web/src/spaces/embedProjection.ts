@@ -1,24 +1,24 @@
 import "server-only";
+import type { resolvePublicSpaceProjection } from "./publicResolver";
+
 import type {
   EmbedProjectionRequest,
   PublicEmbedProjectionV1,
-} from "./contracts";
-import { absoluteUrl, publicHttpsUrl, emptySections } from "./projectionValues";
-
+} from "@/embeds/contracts";
 import {
-  resolvePublicSpaceProjection,
-  type PublicSpaceResolverDependencies,
-} from "@/composition/publicSpaces";
+  absoluteUrl,
+  publicHttpsUrl,
+  emptySections,
+} from "@/embeds/projectionValues";
 
 export async function spaceEmbedProjection(
   request: EmbedProjectionRequest,
   siteUrl: string,
-  dependencies?: PublicSpaceResolverDependencies,
+  readSpace: (
+    idOrSlug: string,
+  ) => ReturnType<typeof resolvePublicSpaceProjection>,
 ): Promise<PublicEmbedProjectionV1 | null> {
-  const value = await resolvePublicSpaceProjection(
-    request.configuration.resourceId,
-    dependencies,
-  );
+  const value = await readSpace(request.configuration.resourceId);
   if (!value) {
     return null;
   }

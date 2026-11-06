@@ -1,5 +1,6 @@
 import type { Vouch, WorkEntry } from "@buffalo/schema";
 
+import { listPublicBuilders } from "@/builders/service";
 import type {
   BuilderReadModel,
   ProofVisibilitySummary,
@@ -12,10 +13,9 @@ import {
   isProjectVisibleOnBuilderPage,
 } from "@/projects/repository";
 import { resolveVisibleProjectIds } from "@/projects/visibility";
-import { listPublicBuilders } from "@/services/domainService";
+import { getWorkEntries } from "@/projects/workEntries";
 import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
-import { getWorkEntries } from "@/projects/workEntries";
 
 /** Anonymous-safe summary of one opted-in Builder for directory surfaces. */
 export interface PublicBuilderDirectoryEntry {

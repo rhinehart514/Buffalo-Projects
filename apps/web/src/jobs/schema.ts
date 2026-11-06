@@ -1,3 +1,19 @@
+import {
+  OPPORTUNITY_KINDS,
+  SECTORS,
+  SOURCE_TIERS,
+  WORK_MODES,
+  COMPENSATION_PERIODS,
+  SENIORITY_LEVELS,
+} from "@buffalo/schema";
+export {
+  OPPORTUNITY_KINDS,
+  SECTORS,
+  SOURCE_TIERS,
+  WORK_MODES,
+  COMPENSATION_PERIODS,
+  SENIORITY_LEVELS,
+};
 import { FACT_ORIGINS, JobPaySchema } from "@buffalo/schema";
 import { z } from "zod";
 
@@ -11,56 +27,17 @@ import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
  * published snapshot is parsed against it when it loads.
  */
 
-export const OPPORTUNITY_KINDS = [
-  "job",
-  "internship",
-  "apprenticeship",
-  "civil_service_job",
-  "civil_service_exam",
-  "training",
-  "contract",
-  "temporary",
-  "unknown",
-] as const;
 export const OpportunityKindSchema = z.enum(OPPORTUNITY_KINDS);
 export type OpportunityKind = z.infer<typeof OpportunityKindSchema>;
 
-export const SECTORS = [
-  "education",
-  "healthcare",
-  "public_service",
-  "arts_culture",
-  "nonprofit_community",
-  "finance_insurance",
-  "professional_services",
-  "technology",
-  "manufacturing",
-  "construction_trades",
-  "energy_utilities",
-  "logistics_transportation",
-  "retail_hospitality_food",
-  "media",
-  "training_apprenticeship",
-  "multi_sector_board",
-  "unknown",
-] as const;
 export const SectorSchema = z.enum(SECTORS);
 export type Sector = z.infer<typeof SectorSchema>;
 
-export const SOURCE_TIERS = [
-  "canonical-employer",
-  "official-public",
-  "official-program",
-  "staffing-agency",
-  "local-board",
-  "secondary",
-  "unknown",
-] as const;
 export const SourceTierSchema = z.enum(SOURCE_TIERS);
 export type SourceTier = z.infer<typeof SourceTierSchema>;
 
 /** `unknown` is a real value: never infer a mode the source did not state. */
-export const WORK_MODES = ["onsite", "hybrid", "remote", "unknown"] as const;
+
 export const WorkModeSchema = z.enum(WORK_MODES);
 export type WorkMode = z.infer<typeof WorkModeSchema>;
 
@@ -113,15 +90,6 @@ export type CompensationProvenance = z.infer<
   typeof CompensationProvenanceSchema
 >;
 
-export const COMPENSATION_PERIODS = [
-  "hour",
-  "day",
-  "week",
-  "month",
-  "year",
-  "semester",
-  "unknown",
-] as const;
 export const CompensationPeriodSchema = z.enum(COMPENSATION_PERIODS);
 export type CompensationPeriod = z.infer<typeof CompensationPeriodSchema>;
 
@@ -231,14 +199,7 @@ export const DEGREE_REQUIREMENTS = [
   "not_required",
 ] as const;
 export const FACT_WORK_MODES = ["onsite", "hybrid", "remote"] as const;
-export const SENIORITY_LEVELS = [
-  "intern",
-  "entry",
-  "mid",
-  "senior",
-  "lead",
-  "executive",
-] as const;
+
 /** How a posting asks for a skill: required, preferred, or only mentioned in the duties. */
 export const SKILL_REQUIREMENTS = [
   "required",

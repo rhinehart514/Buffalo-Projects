@@ -4,8 +4,8 @@ import { verifyAdmin } from "@/lib/http/adminAuth";
 import { adminRejectionStatus } from "@/lib/http/adminPolicy";
 import { readJsonBody } from "@/lib/http/body";
 import { jsonResponse } from "@/lib/http/response";
-import { setVouchVisibility } from "@/vouches/vouchService";
 import { logger } from "@/utils/logger";
+import { setVouchVisibility } from "@/vouches/vouchService";
 
 /**
  * PATCH /api/admin/vouches/[id]

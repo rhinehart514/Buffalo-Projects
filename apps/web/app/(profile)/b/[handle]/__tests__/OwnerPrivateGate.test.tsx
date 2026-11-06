@@ -9,12 +9,6 @@ import {
 } from "@/test/setup/firebase-mocks";
 import { OwnerPrivateGate } from "@/profile/OwnerPrivateGate";
 
-// oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: the owner boundary uses the configured Firebase client; tests provide its inert session.
-vi.mock("@/services/firebaseAuthClient", () => ({
-  auth: mockAuth,
-  requireFirebaseAuth: () => mockAuth,
-}));
-
 type TestUser = { getIdToken: () => Promise<string> };
 
 const gateMocks = vi.hoisted(() => ({
@@ -50,6 +44,12 @@ function setCurrentUser(user: TestUser | null) {
   gateMocks.currentUser = user;
   mockAuth.currentUser = user;
 }
+
+const subscribeToAuth = async (onUser: (user: TestUser | null) => void) => {
+  queueMicrotask(() => onUser(gateMocks.currentUser));
+  return () => {};
+};
+const readToken = async () => gateMocks.currentUser?.getIdToken() ?? null;
 
 describe("OwnerPrivateGate", () => {
   beforeEach(() => {
@@ -92,7 +92,7 @@ describe("OwnerPrivateGate", () => {
     const fetchMock = vi.mocked(global.fetch);
 
     render(
-      <OwnerPrivateGate>
+      <OwnerPrivateGate subscribeToAuth={subscribeToAuth} readToken={readToken}>
         <p>Not found content</p>
       </OwnerPrivateGate>,
     );
@@ -112,7 +112,7 @@ describe("OwnerPrivateGate", () => {
     );
 
     render(
-      <OwnerPrivateGate>
+      <OwnerPrivateGate subscribeToAuth={subscribeToAuth} readToken={readToken}>
         <p>Not found content</p>
       </OwnerPrivateGate>,
     );
@@ -143,7 +143,7 @@ describe("OwnerPrivateGate", () => {
       .mockResolvedValueOnce(Response.json({ ok: true }));
 
     render(
-      <OwnerPrivateGate>
+      <OwnerPrivateGate subscribeToAuth={subscribeToAuth} readToken={readToken}>
         <p>Not found content</p>
       </OwnerPrivateGate>,
     );
@@ -183,7 +183,7 @@ describe("OwnerPrivateGate", () => {
       );
 
     render(
-      <OwnerPrivateGate>
+      <OwnerPrivateGate subscribeToAuth={subscribeToAuth} readToken={readToken}>
         <p>Not found content</p>
       </OwnerPrivateGate>,
     );

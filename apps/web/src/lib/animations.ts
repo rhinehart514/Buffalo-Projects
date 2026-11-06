@@ -24,6 +24,7 @@
 
 import type { Transition, Variants } from "motion/react";
 
+import { EASE, DURATION } from "@/tokens/motion";
 import { COLOR_PRIMITIVES } from "@/tokens/primitives/colors";
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -31,19 +32,7 @@ import { COLOR_PRIMITIVES } from "@/tokens/primitives/colors";
 // Settle: enter decelerates hard, exit accelerates away, move is symmetric.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export const EASE = {
-  // easeOut — aggressive deceleration. Entering elements arrive and rest.
-  out: [0.2, 0.8, 0.2, 1] as const,
-
-  // easeIn — elements leaving; accelerate away, no travel back.
-  in: [0.42, 0, 1, 1] as const,
-
-  // easeInOut — repositioning / reflow / view-transition + list reorder.
-  inOut: [0.42, 0, 0.58, 1] as const,
-
-  // Gentle settle — no overshoot, smooth arrival (longer content, reveals).
-  gentle: [0.22, 1, 0.36, 1] as const,
-} as const;
+export { EASE };
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // SPRING PHYSICS
@@ -91,13 +80,7 @@ export const SPRING = {
 // DURATIONS (seconds) — one place for the Settle timing scale.
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-export const DURATION = {
-  micro: 0.12, // press / focus / quiet micro-interaction
-  enter: 0.32, // content arriving
-  exit: 0.2, // content leaving — faster than enter
-  move: 0.3, // reposition / reflow
-  settle: 0.42, // a value landing, decelerating to rest
-} as const;
+export { DURATION };
 
 // Small travel distances (px) — motion is felt, not flung.
 const TRAVEL = {

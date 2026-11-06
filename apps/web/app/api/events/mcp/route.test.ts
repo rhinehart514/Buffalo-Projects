@@ -17,7 +17,7 @@ import {
   searchEventsMcpOutputSchema,
   createEventsMcpServer,
 } from "@/events/mcp";
-import type { searchEventsMcpInputSchema } from "@/events/mcp";
+import type { searchEventsMcpInputSchema } from "@buffalo/schema";
 import { createPublicDataMcpRoute } from "@/services/publicDataMcpRoute";
 import { todayIso } from "@/time/buffaloDate";
 

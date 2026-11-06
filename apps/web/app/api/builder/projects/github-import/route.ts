@@ -1,6 +1,7 @@
 import { projectCreateInputSchema } from "@buffalo/schema";
 import { z } from "zod";
 
+import { getBuilder } from "@/builders/service";
 import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { readJsonBody } from "@/lib/http/body";
 import { verifyBuilderSubject } from "@/lib/http/networkAuth";
@@ -8,7 +9,6 @@ import { enforce } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { getProjects } from "@/projects/repository";
 import { createProject } from "@/projects/service";
-import { getBuilder } from "@/services/domainService";
 
 /**
  * GET /api/builder/projects/github-import

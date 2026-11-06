@@ -4,20 +4,14 @@ import {
   type ManagedNetworkResourceDescriptor,
 } from "./managedResourceContract";
 
+import { cohortManagementDescriptor } from "@/cohorts/managementDescriptor";
 import { organizationManagementDescriptor } from "@/organizations/managementDescriptor";
+import { spaceManagementDescriptor } from "@/spaces/managementDescriptor";
 
 export const NETWORK_RESOURCES = {
   organization: organizationManagementDescriptor,
-  space: {
-    collection: "spacesV2",
-    subjectField: "subjectKind",
-    resourceIdField: "spaceId",
-  },
-  cohort: {
-    collection: "cohortsV2",
-    subjectField: "subjectType",
-    resourceIdField: "resourceId",
-  },
+  space: spaceManagementDescriptor,
+  cohort: cohortManagementDescriptor,
 } as const satisfies Record<
   ManagedNetworkResourceType,
   ManagedNetworkResourceDescriptor

@@ -1,5 +1,10 @@
 import type { NextRequest } from "next/server";
 
+import {
+  type BuilderPatch,
+  getBuilder,
+  patchBuilder,
+} from "@/builders/service";
 import type { GitHubStats } from "@/domain/builderContract";
 import { isBuilderAccountDisabled } from "@/domain/builderStatus";
 import { exchangeGitHubCode } from "@/lib/http/oauthConnection";
@@ -10,11 +15,6 @@ import {
   verifyOAuthState,
 } from "@/lib/http/oauthState";
 import { redirectResponse } from "@/lib/http/response";
-import {
-  type BuilderPatch,
-  getBuilder,
-  patchBuilder,
-} from "@/services/domainService";
 import { logger } from "@/utils/logger";
 
 interface GitHubRepoSummary {

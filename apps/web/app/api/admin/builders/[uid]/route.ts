@@ -1,10 +1,10 @@
-import { verifyAdmin } from "@/lib/http/adminAuth";
-import { adminRejectionStatus } from "@/lib/http/adminPolicy";
-import { jsonResponse } from "@/lib/http/response";
 import {
   BuilderAccountLifecycleError,
   softDeleteBuilderAccount,
-} from "@/services/builderAccountLifecycleService";
+} from "@/builders/accountLifecycle";
+import { verifyAdmin } from "@/lib/http/adminAuth";
+import { adminRejectionStatus } from "@/lib/http/adminPolicy";
+import { jsonResponse } from "@/lib/http/response";
 import { logger } from "@/utils/logger";
 
 /**

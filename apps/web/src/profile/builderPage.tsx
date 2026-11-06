@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
+import { getBuilderByHandle, resolveRetiredHandle } from "@/builders/service";
 import { UnderConstruction } from "@/components/public/UnderConstruction";
 import {
   resolvePublicBuilderRecord,
@@ -31,10 +32,6 @@ import {
 import { profileGridFinders } from "@/projectImport/profileGridFinders";
 import { readImportState } from "@/projectImport/store";
 import { personPulse } from "@/record/personPulse";
-import {
-  getBuilderByHandle,
-  resolveRetiredHandle,
-} from "@/services/domainService";
 import { getSiteUrl } from "@/utils/env";
 
 interface Props {

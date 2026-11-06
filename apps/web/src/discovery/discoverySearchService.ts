@@ -6,6 +6,7 @@ import {
   type DiscoveryProjectStage,
 } from "./discoverySearchContract";
 
+import { getBuilderByHandle } from "@/builders/service";
 import type {
   BuilderDiscoverySettings,
   BuilderReadModel,
@@ -23,7 +24,6 @@ import {
   getBuilderProjects,
   isProjectVisibleOnBuilderPage,
 } from "@/projects/repository";
-import { getBuilderByHandle } from "@/services/domainService";
 import { adminDb } from "@/services/firebaseAdmin";
 import {
   choiceAnswerSchema,

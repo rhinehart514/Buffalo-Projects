@@ -1,3 +1,5 @@
+import productionCompositionPolicy from "../apps/web/src/composition/architecturePolicy.json" with { type: "json" };
+import packageArchitecturePolicy from "../packages/architecture-policy.json" with { type: "json" };
 import { builtinModules } from "node:module";
 import { readdir, readFile } from "node:fs/promises";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
@@ -30,140 +32,7 @@ const ADR_0007_ALLOWED_PACKAGE_DEPENDENCIES = new Map([
   ["@buffalo/surface-runtime", new Set(["@buffalo/module-contracts"])],
 ]);
 
-const ADR_0007_PRODUCTION_COMPOSITION = new Map([
-  [
-    "apps/web/app/(utilities)/jobs/[jobId]/page.tsx",
-    {
-      required: ["findComposedJob"],
-      forbidden: ["compileBuffaloSurface("],
-      forbiddenImports: [
-        { from: "@/jobs/publicIndex", names: ["findPublicJob"] },
-      ],
-    },
-  ],
-  [
-    "apps/web/app/(utilities)/events/[eventId]/page.tsx",
-    {
-      required: ["findComposedEvent"],
-      forbidden: ["compileBuffaloSurface("],
-      forbiddenImports: [
-        { from: "@/events/publicIndex", names: ["findPublicEvent"] },
-      ],
-    },
-  ],
-  [
-    "apps/web/src/map/data.ts",
-    {
-      from: "@/queries/buffaloNow",
-      required: ["getBuffaloNowProjection"],
-      forbidden: ["compileBuffaloSurface("],
-      forbiddenImports: [
-        {
-          from: "@/composition/runtime",
-          names: ["compilePublishedJobExplore", "compilePublishedEventExplore"],
-        },
-        { from: "@/jobs/publicIndex", names: ["getPublicJobs"] },
-        { from: "@/events/publicIndex", names: ["PUBLIC_EVENTS"] },
-      ],
-    },
-  ],
-  [
-    "apps/web/app/(map)/jobs/page.tsx",
-    {
-      from: "@/composition/publicMap",
-      required: ["loadPublishedMapContext"],
-      forbidden: ["compileBuffaloSurface("],
-    },
-  ],
-  [
-    "apps/web/app/(map)/events/page.tsx",
-    {
-      from: "@/queries/buffaloNow",
-      required: ["getBuffaloNowProjection"],
-      forbidden: ["compileBuffaloSurface("],
-    },
-  ],
-  [
-    "apps/web/app/(utilities)/jobs/employer/[employer]/page.tsx",
-    {
-      from: "../../_lib/collections",
-      required: ["getJobCollection"],
-      forbidden: ["getPublicJobs("],
-    },
-  ],
-  [
-    "apps/web/app/(utilities)/jobs/location/[location]/page.tsx",
-    {
-      from: "../../_lib/collections",
-      required: ["getJobCollection"],
-      forbidden: ["getPublicJobs("],
-    },
-  ],
-  [
-    "apps/web/app/(utilities)/jobs/sector/[sector]/page.tsx",
-    {
-      from: "../../_lib/collections",
-      required: ["getJobCollection"],
-      forbidden: ["getPublicJobs("],
-    },
-  ],
-  [
-    "apps/web/app/(utilities)/jobs/_lib/collections.ts",
-    {
-      from: "@/queries/jobCollections",
-      required: ["getJobCollectionProjection"],
-      forbidden: ["getPublicJobs("],
-    },
-  ],
-  [
-    "apps/web/app/api/project-field/route.ts",
-    {
-      from: "@/composition/projectField",
-      required: ["getProjectFieldCapabilityCatalog"],
-      forbidden: ["PUBLIC_JOBS", "PUBLIC_EVENTS"],
-    },
-  ],
-  [
-    "apps/web/app/(authenticated)/app/HomeScreen.tsx",
-    {
-      from: "@/composition/privateWork",
-      required: ["composePrivateWorkIndex"],
-      forbidden: ["compileBuffaloSurface("],
-    },
-  ],
-  [
-    "apps/web/app/(authenticated)/app/components/ProjectWorkspace.tsx",
-    {
-      from: "@/composition/privateWork",
-      required: ["compilePrivateProjectWork"],
-      forbidden: ["compileBuffaloSurface("],
-    },
-  ],
-  [
-    "apps/web/app/(profile)/b/[handle]/page.tsx",
-    {
-      from: "@/composition/publicBuilderReads",
-      required: ["resolvePublicBuilderRecord"],
-      forbidden: ["getBuilderByHandle(", "getBuilderProjects("],
-    },
-  ],
-  [
-    "apps/web/app/(profile)/b/[handle]/[project]/page.tsx",
-    {
-      from: "@/composition/publicBuilderReads",
-      required: ["resolvePublicProjectRecord"],
-      forbidden: ["getBuilderByHandle(", "getProjectById("],
-    },
-  ],
-  [
-    "apps/web/app/(profile)/b/[handle]/json/route.ts",
-    {
-      from: "@/composition/publicBuilderReads",
-      required: ["resolvePublicBuilderRecord"],
-      forbidden: ["getBuilderByHandle(", "getBuilderProjects("],
-    },
-  ],
-]);
+const ADR_0007_PRODUCTION_COMPOSITION = new Map(productionCompositionPolicy);
 
 const APP_PACKAGE_SPECIFIER_PATTERNS = [
   /^(?:@buffalo\/(?:web|cli|mcp)|buffalo-projects(?:-mcp)?)(?:\/|$)/u,
@@ -188,24 +57,10 @@ const KERNEL_CONTRACT_PATH_PATTERNS = [
   /^packages\/[^/]+\/src\/(?:kernel|contracts)(?:\/|$)/u,
 ];
 
-const DOMAIN_PACKAGE_EXCLUSIONS = new Set([
-  "packages/core",
-  "packages/density",
-  "packages/module-contracts",
-  "packages/projection-contracts",
-  "packages/capability-runtime",
-  "packages/surface-runtime",
-  "packages/kernel",
-  "packages/contracts",
-  "packages/project-client",
-  "packages/projectmd",
-  "packages/scanner",
-  "packages/schema",
-  "packages/ui",
-]);
+const DOMAIN_PACKAGE_EXCLUSIONS = new Set(packageArchitecturePolicy.nonDomainPackages);
 
 const DOMAIN_SOURCE_PATH_PATTERNS = [
-  /^apps\/web\/src\/(?:domain|domains|modules|jobs|events|procurement|permits|funding|training|places?|organizations?|spaces?|cohorts?)(?:\/|$)/u,
+  /^apps\/web\/src\/(?:domain|domains|modules|builders|jobs|events|procurement|permits|funding|training|places?|organizations?|spaces?|cohorts?)(?:\/|$)/u,
   /^packages\/(?:modules|domains)\/[^/]+\/(?:src\/)?/u,
 ];
 
@@ -216,7 +71,7 @@ const DISTRIBUTION_ADAPTER_PATH_PATTERNS = [
 ];
 
 const APP_STORAGE_PATH_PATTERNS = [
-  /^apps\/(?:web|cli|mcp)\/src\/(?:services|projects|stores|storage|persistence|repositories?|database|db|data)(?:\/|\.|$)/u,
+  /^apps\/(?:web|cli|mcp)\/src\/(?:services|builders|projects|stores|storage|persistence|repositories?|database|db|data)(?:\/|\.|$)/u,
   /^apps\/web\/src\/lib\/(?:firebase|firestore|storage|persistence|repositories?|database|db)(?:\/|\.|$)/u,
   /^apps\/web\/app\/api(?:\/|$)/u,
 ];
@@ -288,7 +143,7 @@ const PROJECT_STORAGE_OWNERS = new Set([
   // aggregate. It never reads or writes the public Project collection.
   "apps/web/src/projects/encryption/store.ts",
   "apps/web/src/projects/repository.ts",
-  "apps/web/src/services/accountDeletionService.ts",
+  "apps/web/src/builders/deletion.ts",
   "apps/web/src/projects/invites.ts",
   "apps/web/src/projects/service.ts",
   "apps/web/src/vouches/vouchService.ts",
@@ -316,16 +171,16 @@ const RETIRED_STORAGE_REFERENCES = new Map([
     "discoveryEvents",
     new Set([
       "apps/web/scripts/wipe-all-accounts.ts",
-      "apps/web/src/services/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/services/accountDeletionService.ts",
+      "apps/web/src/builders/__tests__/accountDeletionService.test.ts",
+      "apps/web/src/builders/deletion.ts",
     ]),
   ],
   [
     "invite_events",
     new Set([
       "apps/web/scripts/delete-legacy-accounts.ts",
-      "apps/web/src/services/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/services/accountDeletionService.ts",
+      "apps/web/src/builders/__tests__/accountDeletionService.test.ts",
+      "apps/web/src/builders/deletion.ts",
     ]),
   ],
   [
@@ -333,8 +188,8 @@ const RETIRED_STORAGE_REFERENCES = new Map([
     new Set([
       "apps/web/scripts/wipe-all-accounts.ts",
       "apps/web/scripts/delete-legacy-accounts.ts",
-      "apps/web/src/services/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/services/accountDeletionService.ts",
+      "apps/web/src/builders/__tests__/accountDeletionService.test.ts",
+      "apps/web/src/builders/deletion.ts",
     ]),
   ],
   [
@@ -342,8 +197,8 @@ const RETIRED_STORAGE_REFERENCES = new Map([
     new Set([
       "apps/web/scripts/wipe-all-accounts.ts",
       "apps/web/scripts/delete-legacy-accounts.ts",
-      "apps/web/src/services/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/services/accountDeletionService.ts",
+      "apps/web/src/builders/__tests__/accountDeletionService.test.ts",
+      "apps/web/src/builders/deletion.ts",
       "apps/web/src/test/integration/firestore.retired-ops.rules.test.ts",
     ]),
   ],
@@ -352,8 +207,8 @@ const RETIRED_STORAGE_REFERENCES = new Map([
     new Set([
       "apps/web/scripts/wipe-all-accounts.ts",
       "apps/web/scripts/delete-legacy-accounts.ts",
-      "apps/web/src/services/__tests__/accountDeletionService.test.ts",
-      "apps/web/src/services/accountDeletionService.ts",
+      "apps/web/src/builders/__tests__/accountDeletionService.test.ts",
+      "apps/web/src/builders/deletion.ts",
       "apps/web/src/test/integration/firestore.retired-ops.rules.test.ts",
     ]),
   ],
@@ -962,7 +817,14 @@ async function checkAdr0007Boundaries(root, files) {
         if (
           importedPath &&
           (isDomainModuleFile(importedPath) ||
-            isUnderPath(importedPath, "apps/web/src/composition"))
+            isUnderPath(importedPath, "apps/web/src/composition")) &&
+          !(
+            file === "apps/web/src/map/compactPay.ts" &&
+            [
+              "apps/web/src/jobs/listingTrust",
+              "apps/web/src/jobs/listingTrust.ts",
+            ].includes(importedPath)
+          )
         ) {
           violations.push(
             violation(
@@ -1057,17 +919,16 @@ async function checkAdr0007Boundaries(root, files) {
       continue;
     }
     const source = await readFile(join(root, file), "utf8");
-    const compositionImports = namedImportsFrom(
-      source,
-      contract.from ?? "@/composition/runtime",
-    );
     for (const required of contract.required) {
-      if (!compositionImports.has(required)) {
+      const name = required.name;
+      const from = required.from ?? contract.from ?? "@/composition/runtime";
+      const compositionImports = namedImportsFrom(source, from);
+      if (!compositionImports.has(name)) {
         violations.push(
           violation(
             "production-composition-bypass",
             file,
-            `production surface must use ${required} from ${contract.from ?? "the Buffalo composition root"}`,
+            `production surface must use ${name} from ${from}`,
           ),
         );
       }

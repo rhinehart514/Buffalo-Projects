@@ -1,3 +1,4 @@
+import type { JOB_SORTS } from "@buffalo/schema";
 import { z } from "zod";
 
 import { isJobEvidenceCurrent, isPostingActiveAtRead } from "./activeEvidence";
@@ -21,7 +22,7 @@ import type {
 } from "./schema";
 
 /** How search results are ordered; both page by cursor. */
-export const JOB_SORTS = ["newest", "builder-fit"] as const;
+export { JOB_SORTS } from "@buffalo/schema";
 export type JobSort = (typeof JOB_SORTS)[number];
 
 export interface CursorKey {

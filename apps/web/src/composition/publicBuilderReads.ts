@@ -1,4 +1,9 @@
 import {
+  getBuilderByHandle,
+  getProjectOwnerCredits,
+  type ProjectOwnerCredit,
+} from "@/builders/service";
+import {
   serializePublicDate,
   toPublicClientBuilder,
   toPublicClientGithubActivity,
@@ -41,11 +46,6 @@ import {
   resolveVisibleProjectIds,
 } from "@/projects/visibility";
 import { getPublicWorkLog, getWorkEntries } from "@/projects/workEntries";
-import {
-  getBuilderByHandle,
-  getProjectOwnerCredits,
-  type ProjectOwnerCredit,
-} from "@/services/domainService";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
 
 export type PublicReadCacheScope = "public" | "private";

@@ -285,15 +285,8 @@ export function compilePublishedJobObject(
 function compilePublishedEventSurface(
   event: PublishedEvent,
 ): CompiledProjection {
-  const admission = findPublishedEvent({ id: event.id });
-  if (!admission) {
-    return unauthorized("events.event");
-  }
   const result = BUFFALO_SURFACE_RUNTIME.compile(
-    projectEvent(
-      admission,
-      publicPermission(`events.public-index:${admission.id}`),
-    ),
+    projectEvent(event, publicPermission(`events.public-index:${event.id}`)),
   );
   if (!result.ok) {
     return result;

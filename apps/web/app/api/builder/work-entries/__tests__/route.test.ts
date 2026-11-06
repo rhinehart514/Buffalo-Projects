@@ -1,3 +1,4 @@
+import { WorkEntryAccessError } from "@/projects/workEntries";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type * as WorkEntryService from "@/projects/workEntries";
@@ -17,7 +18,7 @@ vi.mock("@/projects/workEntries", async (importOriginal) => ({
   getWorkEntries: vi.fn(),
   getOwnWorkEntriesPage: vi.fn(),
 }));
-vi.mock("@/services/domainService", () => ({ getBuilder: vi.fn() }));
+vi.mock("@/builders/service", () => ({ getBuilder: vi.fn() }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 import { GET, POST } from "../route";
 import { BuilderCapError } from "@/lib/builderCaps";
@@ -29,7 +30,7 @@ import * as SkillsServer from "@/projects/skills/server";
 vi.spyOn(SkillsServer, "scheduleSkillRefresh").mockImplementation(
   () => undefined,
 );
-import { getBuilder } from "@/services/domainService";
+import { getBuilder } from "@/builders/service";
 import {
   createManualWorkEntry,
   getAuthorizedProjectWorkEntries,
@@ -87,7 +88,10 @@ describe("GET /api/builder/work-entries — Project history", () => {
 
   it("does not disclose whether an inaccessible Project exists", async () => {
     vi.mocked(getAuthorizedProjectWorkEntries).mockRejectedValue(
-      new Error("Project not found or caller lacks view authority"),
+      new WorkEntryAccessError(
+        "Project not found or caller lacks view authority",
+        404,
+      ),
     );
 
     const res = await GET(getRequest("?projectId=private-project"));

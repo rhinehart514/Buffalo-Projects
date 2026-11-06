@@ -1,10 +1,7 @@
+import { BuilderIdentityError, changeBuilderHandle } from "@/builders/identity";
 import { readJsonBody } from "@/lib/http/body";
 import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
-import {
-  BuilderIdentityError,
-  changeBuilderHandle,
-} from "@/services/builderIdentityService";
 import { logger } from "@/utils/logger";
 
 export async function POST(request: Request) {

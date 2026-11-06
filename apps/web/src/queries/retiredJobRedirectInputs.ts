@@ -1,8 +1,8 @@
-import type { BuffaloNowProjection } from "./buffaloNow";
 import { listJobCollectionSlugs } from "./jobCollections";
 import { listJobRoles } from "./jobRoles";
 
 import type { JobHistory } from "@/changes/jobHistory";
+import type { PublishedOpeningRead } from "@/jobs/publicRead";
 import type {
   RetiredJobRedirectInputs,
   RetiredPosting,
@@ -24,15 +24,18 @@ export function retiredPostings(
 /** The redirect table's inputs from the current snapshot and history. */
 export function retiredJobRedirectInputs({
   history,
-  projection,
+  jobs,
   liveSlugs,
   snapshotGeneratedAt,
 }: {
   history: JobHistory;
-  projection: BuffaloNowProjection;
+  jobs: readonly PublishedOpeningRead[];
   liveSlugs: readonly string[];
   snapshotGeneratedAt: string;
 }): RetiredJobRedirectInputs {
+  const projection = {
+    data: { jobs: jobs.map((job) => ({ ...job, image: null })) },
+  };
   return {
     snapshotGeneratedAt,
     liveSlugs,

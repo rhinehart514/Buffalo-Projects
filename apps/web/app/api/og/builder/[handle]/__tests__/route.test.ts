@@ -12,7 +12,7 @@ vi.mock("next/og", () => ({
   },
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilderByHandle: vi.fn(),
 }));
 
@@ -29,7 +29,7 @@ vi.mock("@/utils/env", () => ({
 }));
 
 import { getBuilderProjects } from "@/projects/repository";
-import { getBuilderByHandle } from "@/services/domainService";
+import { getBuilderByHandle } from "@/builders/service";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
 import { GET } from "../route";
 

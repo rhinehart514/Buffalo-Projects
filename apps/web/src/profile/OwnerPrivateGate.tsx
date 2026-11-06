@@ -8,7 +8,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Surface } from "@/components/ui/Surface";
 import { Lock } from "@/icons";
 import { getIdToken } from "@/lib/http/getIdToken";
-import { useProfileOwner } from "@/profile/owner";
+import { useProfileOwner, type SubscribeToOwnerAuth } from "@/profile/owner";
 import { logger } from "@/utils/logger";
 
 /**
@@ -28,10 +28,19 @@ function handleFromPath(): string {
   return match?.[1] ? decodeURIComponent(match[1]) : "";
 }
 
-export function OwnerPrivateGate({ children }: { children: ReactNode }) {
+export function OwnerPrivateGate({
+  children,
+  subscribeToAuth,
+  readToken = getIdToken,
+}: {
+  children: ReactNode;
+  subscribeToAuth?: SubscribeToOwnerAuth;
+  readToken?: () => Promise<string | null>;
+}) {
   const router = useRouter();
   const owner = useProfileOwner(
     typeof window === "undefined" ? "" : handleFromPath(),
+    subscribeToAuth,
   );
   const privacy = owner?.privacy ?? "private";
   const [publishing, setPublishing] = useState(false);
@@ -43,7 +52,7 @@ export function OwnerPrivateGate({ children }: { children: ReactNode }) {
   const publish = async () => {
     setPublishing(true);
     try {
-      const token = await getIdToken();
+      const token = await readToken();
       if (!token) {
         toast.error("Sign in required.");
         setPublishing(false);

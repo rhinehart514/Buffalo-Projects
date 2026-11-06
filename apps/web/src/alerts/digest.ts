@@ -4,14 +4,13 @@ import type { Subscriber } from "./store";
 import type { SavedEventAlert } from "@/changes/alerts";
 import type { FirstSeenEntries, FirstSeenLedger } from "@/changes/firstSeen";
 import { isEmployerNameOptedOut } from "@/jobs/employerOptOuts";
-import { renderBuffaloNowMap } from "@/map/data";
 import {
   interpretPublicSearchQuery,
   RERANK,
   rerankPublicSearchHits,
 } from "@/map/publicSearchJev";
 import type { PublicSearchIntent } from "@/map/searchContract";
-import { matchPublicSearch } from "@/map/searchMatching";
+import { matchPublicSearch, publicSearchInventory } from "@/map/searchMatching";
 import {
   hitKey,
   type PublicSearchHit,
@@ -149,7 +148,7 @@ export function newMapItems(
 ): PublicMapItem[] {
   const jobs = presentSince(ledger.jobs, since);
   const events = presentSince(ledger.events, since);
-  return renderBuffaloNowMap({
+  return publicSearchInventory({
     ...projection,
     data: {
       ...projection.data,

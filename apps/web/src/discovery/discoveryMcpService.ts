@@ -4,6 +4,7 @@ import {
 } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
+import { getBuilder } from "@/builders/service";
 import type { DiscoveryOrgIdentity } from "@/discovery/discoveryOrgService";
 import {
   deleteDiscoverySavedSearch,
@@ -27,7 +28,6 @@ import {
   isProjectVisibleOnBuilderPage,
 } from "@/projects/repository";
 import { getWorkEntries } from "@/projects/workEntries";
-import { getBuilder } from "@/services/domainService";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
 
 const getBuilderInputSchema = z.object({

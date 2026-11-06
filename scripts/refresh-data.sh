@@ -321,14 +321,10 @@ publish_edition() {
 # Bundled mode: commit the six files and push them; the push deploys them.
 commit_snapshots() {
   step "Commit validated snapshots"
-  local published=(
-    apps/web/src/data/jobs-snapshot.json
-    apps/web/src/data/job-descriptions.json
-    apps/web/src/data/buffalo-events.json
-    apps/web/src/data/first-seen.json
-    apps/web/src/data/job-history.json
-    apps/web/src/data/job-redirects.json
-  )
+  local published=() snapshot_path
+  while IFS= read -r snapshot_path; do
+    published+=("$snapshot_path")
+  done < <(node scripts/snapshot-files.mjs)
   git add -- "${published[@]}"
   if git diff --cached --quiet; then
     echo "The validated snapshots are unchanged."

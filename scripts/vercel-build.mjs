@@ -28,15 +28,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** What scripts/refresh-data.sh commits; keep the two lists in step. */
-export const DATA_FILES = [
-  "apps/web/src/data/jobs-snapshot.json",
-  "apps/web/src/data/job-descriptions.json",
-  "apps/web/src/data/buffalo-events.json",
-  "apps/web/src/data/first-seen.json",
-  "apps/web/src/data/job-history.json",
-  "apps/web/src/data/job-redirects.json",
-];
+import { DATA_FILES } from "./snapshot-files.mjs";
+
+export { DATA_FILES };
 
 const SHA = /^[0-9a-f]{40}$/u;
 

@@ -394,3 +394,5 @@ export * from "./projectImport";
 export * from "./jobPay";
 
 export * from "./mcpResponses";
+
+export * from "./discoverySearch";

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-import { RecordBento } from "@/profile/components/RecordBento";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Surface } from "@/components/ui/Surface";
@@ -12,6 +11,7 @@ import { DEFAULT_PROFILE_THEME } from "@/constants/profileThemes";
 import { Eye, RotateCcw } from "@/icons";
 import { curateProjects } from "@/lib/curation";
 import { getIdToken } from "@/lib/http/getIdToken";
+import { RecordBento } from "@/profile/components/RecordBento";
 
 type PreviewState =
   | { status: "loading" }

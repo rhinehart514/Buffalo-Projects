@@ -10,6 +10,7 @@ import {
 
 import { ButtonLink } from "@/components/ui/Button";
 import { serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { OrganizationIllustration } from "@/map/OrganizationIllustration";
 import { listPublicOrganizationProjections } from "@/organizations/capabilities";
 import { DirectorySwitch } from "@/record/DirectorySwitch";
@@ -17,11 +18,11 @@ import { DirectorySwitch } from "@/record/DirectorySwitch";
 const DESCRIPTION =
   "Start with jobs and events. Build a foundation for more of what your organization can offer through Buffalo Projects.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: { absolute: "Organizations in Buffalo | Buffalo Projects" },
   description: DESCRIPTION,
   alternates: { canonical: ORGANIZATIONS_PAGE_URL },
-};
+});
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

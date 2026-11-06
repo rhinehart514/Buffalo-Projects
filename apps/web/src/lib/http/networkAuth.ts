@@ -1,10 +1,10 @@
 import type { DecodedIdToken } from "firebase-admin/auth";
 
+import { syncBuilderEmailFromAuth } from "@/builders/identity";
 import {
   isBuilderAccountDeleting,
   isBuilderAccountDisabled,
 } from "@/domain/builderStatus";
-import { syncBuilderEmailFromAuth } from "@/services/builderIdentityService";
 import { adminAuth, adminDb } from "@/services/firebaseAdmin";
 
 export interface NetworkSubject {

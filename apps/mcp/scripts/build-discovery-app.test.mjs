@@ -4,15 +4,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
-  buildDiscoveryApp,
+  buildWebDiscoveryApp,
   discoveryHtmlOutput,
-} from "./build-discovery-app.mjs";
+} from "../../web/scripts/build-discovery-app.mjs";
 
 test("discovery bundle is reproducible, self-contained, and retains dependency licenses", async () => {
   const temporary = await mkdtemp(join(tmpdir(), "buffalo-discovery-"));
   try {
     const outputPath = join(temporary, "discovery-html.ts");
-    const html = await buildDiscoveryApp({ outputPath });
+    const html = await buildWebDiscoveryApp({ outputPath });
     const generated = await readFile(outputPath, "utf8");
     assert.equal(
       generated,

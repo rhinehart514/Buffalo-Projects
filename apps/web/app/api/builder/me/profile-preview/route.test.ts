@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as publicReads from "@/composition/publicBuilderReads";
 import type { PublicBuilderReadDependencies } from "@/composition/publicBuilderReads";
-import * as domainService from "@/services/domainService";
+import * as domainService from "@/builders/service";
 import {
   installAdminNetworkFixture,
   restoreAdminNetworkFixture,

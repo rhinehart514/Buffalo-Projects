@@ -63,8 +63,8 @@ import {
   createBuilderWithReservedHandle,
   getBuilderPrivacyState,
   rotateBuilderShareToken,
-} from "../builderIdentityService";
-import type { BuilderIdentityError } from "../builderIdentityService";
+} from "../identity";
+import type { BuilderIdentityError } from "../identity";
 
 const document = (
   exists: boolean,

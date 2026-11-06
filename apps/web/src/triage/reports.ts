@@ -1,29 +1,7 @@
 import { z } from "zod";
 
 import { curatedCheckStatus } from "@/events/curatedCheck";
-import { COMPLETENESS_FIELDS } from "@/jobs/completeness";
-import { JobSourceRunSchema } from "@/jobs/schema";
-
-/** The parts of artifacts/jobs-refresh-report.json that triage reads. */
-export const JobsRefreshReportSchema = z.object({
-  generatedAt: z.string(),
-  validationErrors: z.array(z.string()),
-  sourceRuns: z.array(JobSourceRunSchema.omit({ attemptedAt: true }).strip()),
-  /** Absent in reports from before 2026-10-26. */
-  completenessDrift: z
-    .array(
-      z.object({
-        sourceId: z.string(),
-        organization: z.string().nullable(),
-        field: z.enum(COMPLETENESS_FIELDS),
-        previousShare: z.number(),
-        currentShare: z.number(),
-        previousPostings: z.number(),
-        currentPostings: z.number(),
-      }),
-    )
-    .optional(),
-});
+import { JobsRefreshReportSchema } from "@/jobs/refreshReport";
 
 /** The parts of artifacts/events-refresh-report.json that triage reads. */
 export const EventsRefreshReportSchema = z.object({
@@ -69,6 +47,8 @@ export const EventsRefreshReportSchema = z.object({
     })
     .optional(),
 });
+
+export { JobsRefreshReportSchema };
 
 export type JobsRefreshReport = z.infer<typeof JobsRefreshReportSchema>;
 export type EventsRefreshReport = z.infer<typeof EventsRefreshReportSchema>;

@@ -1,6 +1,8 @@
 import type { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { AccountDeletionOwnershipError } from "@/builders/deletion";
+import { performAccountDeletion } from "@/builders/deletionWorkflow";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { verifyNetworkSubject } from "@/lib/http/networkAuth";
@@ -14,8 +16,6 @@ import {
   NetworkIdentityDeletionError,
   NetworkIdentityDeletionOwnershipError,
 } from "@/publicData/networkIdentityDeletion";
-import { AccountDeletionOwnershipError } from "@/services/accountDeletionService";
-import { performAccountDeletion } from "@/services/accountDeletionWorkflow";
 import { logger } from "@/utils/logger";
 
 export const ACCOUNT_DELETION_CONFIRMATION = "DELETE MY ACCOUNT" as const;

@@ -20,7 +20,7 @@ import { JobHistorySchema } from "../src/changes/jobHistory";
 import { getKnownJobSlugs } from "../src/jobs/publicIndex";
 import { PUBLISHED_JOBS_SNAPSHOT } from "../src/jobs/publishedSnapshot";
 import { buildRetiredJobRedirectTable } from "../src/jobs/retiredJobRedirects";
-import { getBuffaloNowProjection } from "../src/queries/buffaloNow";
+import { readPublishedJobs } from "../src/jobs/publicRead";
 import { retiredJobRedirectInputs } from "../src/queries/retiredJobRedirectInputs";
 
 const appRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -32,7 +32,7 @@ const history = JobHistorySchema.parse(
 const table = buildRetiredJobRedirectTable(
   retiredJobRedirectInputs({
     history,
-    projection: getBuffaloNowProjection(),
+    jobs: readPublishedJobs(new Date()).jobs,
     liveSlugs: getKnownJobSlugs(),
     snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
   }),

@@ -1,15 +1,18 @@
 import "server-only";
-import { cohortEmbedProjection } from "./cohortProjection";
 import type {
   EmbedProjectionRepository,
   EmbedProjectionRequest,
   PublicEmbedProjectionV1,
 } from "./contracts";
-import { spaceEmbedProjection } from "./spaceProjection";
 
-import type { PublicSpaceResolverDependencies } from "@/composition/publicSpaces";
+import { cohortEmbedProjection } from "@/cohorts/embedProjection";
+import {
+  resolvePublicSpaceProjection,
+  type PublicSpaceResolverDependencies,
+} from "@/composition/publicSpaces";
 import type { OrganizationPublicRepository } from "@/organizations/capabilities";
 import { organizationEmbedProjection } from "@/organizations/embedProjection";
+import { spaceEmbedProjection } from "@/spaces/embedProjection";
 import { getSiteUrl } from "@/utils/env";
 
 export class BuffaloEmbedProjectionRepository implements EmbedProjectionRepository {
@@ -30,10 +33,8 @@ export class BuffaloEmbedProjectionRepository implements EmbedProjectionReposito
           this.organizationRepository,
         ),
       space: () =>
-        spaceEmbedProjection(
-          request,
-          this.siteUrl,
-          this.publicSpaceDependencies,
+        spaceEmbedProjection(request, this.siteUrl, (idOrSlug) =>
+          resolvePublicSpaceProjection(idOrSlug, this.publicSpaceDependencies),
         ),
       cohort: () => cohortEmbedProjection(request, this.siteUrl),
     };

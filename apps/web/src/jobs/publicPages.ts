@@ -15,6 +15,13 @@ import type { PublicPageDescriptor } from "@/lib/publicPages";
 export function jobIndexPage(): PublicPageDescriptor {
   return {
     path: "/jobs",
+    discovery: {
+      llms: {
+        label: "Buffalo and Western New York jobs",
+        description: "Published job openings from credited employer sources, each with a detail page.",
+      },
+      agents: { label: "Buffalo and Western New York jobs" },
+    },
     lastModified: ["2026-09-26", PUBLISHED_JOBS_SNAPSHOT.generatedAt]
       .sort()
       .at(-1)!,

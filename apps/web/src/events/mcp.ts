@@ -1,3 +1,4 @@
+import { searchEventsMcpInputSchema } from "@buffalo/schema";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
@@ -16,47 +17,7 @@ import { searchEvents } from "@/events/search";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
 
-export const EVENT_SEARCH_DEFAULT_LIMIT = 10;
-export const EVENT_SEARCH_MAX_LIMIT = 50;
-
 const isoDate = z.iso.date();
-
-export const searchEventsMcpInputSchema = z
-  .object({
-    query: z
-      .string()
-      .max(120)
-      .optional()
-      .describe(
-        "Words from an event name, type, host, venue, audience, or place. Every word must match.",
-      ),
-    from: isoDate
-      .optional()
-      .describe("Earliest occurrence date, inclusive. Defaults to today."),
-    to: isoDate.optional().describe("Latest occurrence date, inclusive."),
-    host: z
-      .string()
-      .max(120)
-      .optional()
-      .describe("Organizer, host, or event series text, such as 43North."),
-    type: z
-      .string()
-      .max(80)
-      .optional()
-      .describe("Event type text, such as meetup, workshop, or hackathon."),
-    offset: z.number().int().min(0).max(1000).default(0),
-    limit: z
-      .number()
-      .int()
-      .min(1)
-      .max(EVENT_SEARCH_MAX_LIMIT)
-      .default(EVENT_SEARCH_DEFAULT_LIMIT),
-  })
-  .strict()
-  .refine((input) => !input.from || !input.to || input.from <= input.to, {
-    message: "to must be on or after from",
-    path: ["to"],
-  });
 
 const getEventMcpInputSchema = z
   .object({ id: z.string().min(1).max(200) })

@@ -1,3 +1,4 @@
+import { searchJobsMcpInputSchema } from "@buffalo/schema";
 import "@/jobs/collectors/testRobots";
 
 import { describe, expect, it, vi } from "vitest";
@@ -6,7 +7,6 @@ import {
   interpretedJobFilters,
   listJobSourcesMcpOutputSchema,
   searchJobsForMcp,
-  searchJobsMcpInputSchema,
   searchJobsMcpOutputSchema,
 } from "../jobsMcpService";
 import {

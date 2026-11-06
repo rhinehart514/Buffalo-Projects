@@ -16,7 +16,7 @@ vi.mock("@/discovery/discoverySearchService", () => ({
   searchBuildersForDiscovery: vi.fn(),
 }));
 
-vi.mock("@/services/domainService", () => ({
+vi.mock("@/builders/service", () => ({
   getBuilder: vi.fn(),
 }));
 
@@ -53,7 +53,7 @@ import {
   searchBuildersForDiscovery,
 } from "@/discovery/discoverySearchService";
 import { getBuilderProjects, getProjectById } from "@/projects/repository";
-import { getBuilder } from "@/services/domainService";
+import { getBuilder } from "@/builders/service";
 import { getVouchesForBuilder } from "@/vouches/vouchService";
 import { getWorkEntries } from "@/projects/workEntries";
 import type { saveDiscoverySearch } from "@/discovery/discoverySavedSearchService";

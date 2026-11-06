@@ -1,4 +1,3 @@
-import { observePublicMapSearch } from "@/map/searchObservation";
 import { recordSearchDemand, type RecordSearchDemand } from "@/demand/record";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
@@ -6,6 +5,7 @@ import { rateLimitResponse } from "@/lib/http/limiterVerdict";
 import { jsonResponse } from "@/lib/http/response";
 import { searchPublicMap, type PublicSearchJev } from "@/map/publicSearchJev";
 import { PublicSearchRequestSchema } from "@/map/searchContract";
+import { observePublicMapSearch } from "@/map/searchObservation";
 import type { PublicMapItem } from "@/map/types";
 
 const MAX_BODY_BYTES = 4_096;

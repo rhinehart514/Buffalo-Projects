@@ -1,13 +1,13 @@
 import "server-only";
 import type { CohortInterestStatus } from "@buffalo/schema";
 
+import { getBuilder } from "@/builders/service";
 import type {
   CohortParticipantStatus,
   CohortRecordV1,
 } from "@/cohorts/contracts";
 import { createFirestoreCohortRepository } from "@/cohorts/repository";
 import { readWeeklyRoomMembershipStatus } from "@/incubator/interest";
-import { getBuilder } from "@/services/domainService";
 
 interface SkillsRoomDependencies {
   readCohorts: (

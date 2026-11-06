@@ -15,7 +15,6 @@
  *   failed with a reason a person can act on, instead of an empty read.
  */
 
-import { readResponseText } from "./responseBody";
 import type {
   RobotsCheckContext,
   RobotsGuard,
@@ -23,6 +22,8 @@ import type {
   RobotsVerdict,
 } from "./robotsTypes";
 import type { CollectorFetcher, CollectorResponse } from "./types";
+
+import { readResponseText } from "@/lib/http/responseBody";
 
 export type {
   RobotsCheckContext,

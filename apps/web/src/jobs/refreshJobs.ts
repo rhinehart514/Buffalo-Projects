@@ -1,3 +1,4 @@
+import type { CollectorFailure } from "./collectors/types";
 import {
   jobSourcePolicy,
   FORTY_THREE_NORTH_SOURCE,
@@ -20,7 +21,11 @@ import {
   collectConsiderJobsResult,
   considerScanCompleteness,
 } from "@/jobs/collectors/consider";
-import { CollectorError, isGoneHttpError } from "@/jobs/collectors/http";
+import {
+  CollectorError,
+  collectorFailure,
+  isGoneHttpError,
+} from "@/jobs/collectors/http";
 import { linkedPosting } from "@/jobs/collectors/linkedDescription";
 import type { RuntimeCollectorConfig } from "@/jobs/collectorTypes";
 import { completenessDrift, type CompletenessDrift } from "@/jobs/completeness";
@@ -93,6 +98,7 @@ export interface JobsRefreshOptions {
 }
 
 export interface RefreshReport {
+  sourceFailures?: Record<string, readonly CollectorFailure[]>;
   generatedAt: string;
   mode: "refresh" | "dry-run" | "validate";
   requestedSource: string | null;
@@ -205,11 +211,12 @@ async function configuredPartition(
   acceptGrowth: boolean,
   acceptDrop: boolean,
   rateLimitWaits: RefreshReport["rateLimitWaits"],
+  collectSource: typeof collectConfiguredSource,
 ): Promise<CollectedSourcePartition> {
   const sourceId = sourceIdFor(config);
   const organization = organizationFor(config);
   try {
-    const result = await collectConfiguredSource(scopedConfig(config));
+    const result = await collectSource(scopedConfig(config));
     if (result.evidence?.rateLimitWaits) {
       rateLimitWaits[sourceId] = {
         waits: result.evidence.rateLimitWaits,
@@ -225,6 +232,7 @@ async function configuredPartition(
     return {
       sourceId,
       organization,
+      failures: [...result.failures, ...result.detailFailures],
       collector: config.adapter,
       attemptedAt,
       status:
@@ -254,6 +262,7 @@ async function configuredPartition(
       collector: config.adapter,
       attemptedAt,
       status: "failed",
+      failures: [collectorFailure(error, "listing")],
       jobs: [],
       observed: 0,
       reason: error instanceof Error ? error.message : String(error),
@@ -338,6 +347,7 @@ async function fortyThreeNorthPartition(
       collector: "consider",
       attemptedAt,
       status: complete ? "complete" : "partial",
+      failures: [...result.failures, ...result.detailFailures],
       jobs,
       observed: result.jobs.length,
       reason,
@@ -358,6 +368,7 @@ async function fortyThreeNorthPartition(
         collector: "consider",
         attemptedAt,
         status: "failed",
+        failures: [collectorFailure(error, "listing")],
         jobs: [],
         observed: 0,
         reason: error instanceof Error ? error.message : String(error),
@@ -456,6 +467,7 @@ function snapshotErrors(snapshot: PublishedJobsSnapshot): string[] {
 }
 
 export interface JobsRefreshInput {
+  collectSource?: typeof collectConfiguredSource;
   options: JobsRefreshOptions;
   existing: PublishedJobsSnapshot | null;
   ledger: FirstSeenLedger | null;
@@ -466,6 +478,7 @@ export interface JobsRefreshInput {
 }
 
 export async function refreshJobs({
+  collectSource = collectConfiguredSource,
   options,
   existing,
   ledger,
@@ -531,6 +544,7 @@ export async function refreshJobs({
               options.acceptGrowth,
               options.acceptDrop,
               rateLimitWaits,
+              collectSource,
             ),
           );
         }
@@ -692,6 +706,11 @@ export async function refreshJobs({
 
   const previousIds = identities(baseline.jobs);
   const candidateIds = identities(candidate.jobs);
+  const sourceFailures = Object.fromEntries(
+    partitions
+      .filter((partition) => partition.failures?.length)
+      .map((partition) => [partition.sourceId, partition.failures!]),
+  );
   const report: RefreshReport = {
     generatedAt: attemptedAt,
     mode: options.dryRun ? "dry-run" : "refresh",
@@ -717,6 +736,9 @@ export async function refreshJobs({
       0,
     ),
   };
+  if (Object.keys(sourceFailures).length) {
+    report.sourceFailures = sourceFailures;
+  }
   return {
     report,
     snapshot: candidate,

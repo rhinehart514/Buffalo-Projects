@@ -11,6 +11,7 @@ import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
 import { getIndexableEvents } from "@/events/publicIndex";
 import { getPublicJobs } from "@/jobs/read";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
+import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { newRoleIds, organizationRecordEvents } from "@/organizations/activity";
 import { organizationBenchmarks } from "@/organizations/benchmarks";
@@ -59,15 +60,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const projection = await loadOrganization(slug);
   if (!projection) {
-    return {
+    return publicPageMetadata({
       title: "Organization not found",
       robots: { index: false, follow: false },
-    };
+    });
   }
   const url = organizationPageUrl(projection.organization.slug);
   const description = metaDescription(organizationDescription(projection));
   const title = pageTitle(organizationTitle(projection));
-  return {
+  return publicPageMetadata({
     title: { absolute: title },
     description,
     alternates: { canonical: url },
@@ -81,7 +82,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "en_US",
     },
     twitter: { card: "summary_large_image", title, description },
-  };
+  });
 }
 
 export function createOrganizationPage(

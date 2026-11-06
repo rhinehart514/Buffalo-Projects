@@ -8,6 +8,7 @@ import {
 } from "firebase-admin/firestore";
 import { z } from "zod";
 
+import { createBuilderWithReservedHandle } from "@/builders/identity";
 import { CLIENT_SAFE_BUILDER_KEYS } from "@/domain/builderContract";
 import type {
   AITool,
@@ -32,7 +33,6 @@ import {
 } from "@/domain/builderUrlSafety";
 import type { Project } from "@/domain/projectContract";
 import { isProjectVisibleOnBuilderPage } from "@/projects/repository";
-import { createBuilderWithReservedHandle } from "@/services/builderIdentityService";
 import { adminDb } from "@/services/firebaseAdmin";
 
 // ── Helpers ─────────────────────────────────────────────────────────
