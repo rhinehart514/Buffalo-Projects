@@ -1,15 +1,9 @@
-import { candidateToProjectInput } from "@buffalo/project-client";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  discoverProjectRoots,
-  scanCodebase,
-  scanProjects,
-  type ScanCandidate,
-} from "./scan";
+import { discoverProjectRoots, scanCodebase, scanProjects } from "./scan";
 
 const temporaryRoots: string[] = [];
 
@@ -47,7 +41,7 @@ function git(root: string, args: string[]): void {
   execFileSync("git", args, { cwd: root, stdio: "ignore" });
 }
 
-describe("project discovery and conversion", () => {
+describe("project discovery", () => {
   it("discovers marked child projects but does not descend into their internals", () => {
     const root = makeRoot();
     mkdirSync(join(root, "one", "nested"), { recursive: true });
@@ -81,50 +75,6 @@ describe("project discovery and conversion", () => {
       join(root, "projects", "one"),
       join(root, "projects", "two"),
     ]);
-  });
-
-  it("creates a link-only project body and filters unsafe evidence URLs", () => {
-    const candidate: ScanCandidate = {
-      key: "project",
-      title: "A".repeat(600),
-      summary: "B".repeat(2200),
-      groupingKind: "repo-root",
-      sourcePaths: ["."],
-      evidenceUrls: ["https://example.com/demo", "file:///private/notes"],
-      githubRepoUrl: "https://github.com/example/project",
-      skills: [
-        "TypeScript",
-        "React",
-        "Git",
-        "Product",
-        "Design",
-        "Writing",
-        "Research",
-        "Ops",
-        "Extra",
-      ],
-      languages: ["TypeScript"],
-      recency: { lastCommitAt: null, commitCount: 0 },
-      activity: 1,
-    };
-
-    expect(candidateToProjectInput(candidate)).toEqual({
-      title: "A".repeat(500),
-      description: "B".repeat(2000),
-      privacy: "link",
-      primarySkills: [
-        "TypeScript",
-        "React",
-        "Git",
-        "Product",
-        "Design",
-        "Writing",
-        "Research",
-        "Ops",
-      ],
-      githubRepoUrl: "https://github.com/example/project",
-      evidenceBindings: { customUrls: ["https://example.com/demo"] },
-    });
   });
 
   it("extracts safe metadata while excluding generated and secret files", async () => {

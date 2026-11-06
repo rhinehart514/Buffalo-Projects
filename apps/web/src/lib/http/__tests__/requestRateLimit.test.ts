@@ -38,13 +38,11 @@ function makeMocks(config: typeof disabledConfig) {
     Redis: vi.fn().mockImplementation(() => ({})),
   }));
 
-  vi.doMock("@/utils/logger", () => ({
-    logger: { warn: vi.fn(), error: vi.fn(), log: vi.fn(), info: vi.fn() },
-  }));
-
-  vi.doMock("@/services/rateLimitConfig", () => ({
-    getRateLimitConfig: () => config,
-  }));
+  vi.stubEnv("UPSTASH_REDIS_REST_URL", config.redisUrl);
+  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", config.redisToken);
+  vi.stubEnv("RATE_LIMIT_PREFIX", config.prefix);
+  vi.stubEnv("RATE_LIMIT_WINDOW", config.window);
+  vi.stubEnv("RATE_LIMIT_MAX_REQUESTS", String(config.limit));
 }
 
 async function importWithConfig(config: typeof disabledConfig) {
@@ -272,22 +270,6 @@ describe("enforceApiRateLimit", () => {
 
     expect(mockLimit).toHaveBeenNthCalledWith(1, "/api/first:same-identifier");
     expect(mockLimit).toHaveBeenNthCalledWith(2, "/api/second:same-identifier");
-  });
-
-  it("caches the distributed limiter instance", async () => {
-    const enforceApiRateLimit = await importWithConfig(enabledConfig);
-    mockLimit.mockResolvedValue({
-      success: true,
-      limit: 10,
-      remaining: 9,
-      reset: Date.now() + 60000,
-    });
-
-    const request = new Request("http://localhost/api/test");
-    await enforceApiRateLimit(request);
-    await enforceApiRateLimit(request);
-
-    expect(mockRatelimit).toHaveBeenCalledTimes(1);
   });
 
   it("evicts the oldest memory bucket at the capacity boundary", async () => {

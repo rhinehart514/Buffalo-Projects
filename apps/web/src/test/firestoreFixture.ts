@@ -1,4 +1,8 @@
-import type { DocumentData, Firestore } from "firebase-admin/firestore";
+import {
+  FieldValue,
+  type DocumentData,
+  type Firestore,
+} from "firebase-admin/firestore";
 
 interface QueryState {
   readonly path?: string;
@@ -18,6 +22,19 @@ export function createFirestoreFixture() {
   const created: Array<{ path: string; data: DocumentData }> = [];
   const updated: Array<{ path: string; data: DocumentData }> = [];
   const deleted: string[] = [];
+  let nextId = 0;
+
+  function mergeFields(current: DocumentData | undefined, patch: DocumentData) {
+    const next = { ...current };
+    for (const [field, value] of Object.entries(patch)) {
+      if (value instanceof FieldValue && value.isEqual(FieldValue.delete())) {
+        delete next[field];
+      } else {
+        next[field] = value;
+      }
+    }
+    return next;
+  }
 
   const collection = (path: string, parent = null) => {
     const base = query({ path, filters: [] });
@@ -27,6 +44,11 @@ export function createFirestoreFixture() {
       path,
       parent,
       doc: (id: string) => document(`${path}/${id}`),
+      add: async (data: DocumentData) => {
+        const ref = document(`${path}/fixture-${++nextId}`);
+        await ref.set(data);
+        return ref;
+      },
     };
   };
   const document = (path: string) => {
@@ -43,7 +65,7 @@ export function createFirestoreFixture() {
       set: async (data: DocumentData, options?: { merge?: boolean }) => {
         values.set(
           path,
-          options?.merge ? { ...values.get(path), ...data } : data,
+          options?.merge ? mergeFields(values.get(path), data) : data,
         );
       },
       update: async (data: DocumentData) => {
@@ -51,7 +73,7 @@ export function createFirestoreFixture() {
           throw new Error(`Fixture update missing document: ${path}`);
         }
         updated.push({ path, data });
-        values.set(path, { ...values.get(path), ...data });
+        values.set(path, mergeFields(values.get(path), data));
       },
       delete: async () => {
         values.delete(path);
@@ -135,7 +157,7 @@ export function createFirestoreFixture() {
       updated.push({ path: target.path, data });
       values.set(
         target.path,
-        options?.merge ? { ...values.get(target.path), ...data } : data,
+        options?.merge ? mergeFields(values.get(target.path), data) : data,
       );
     },
     update: (target: { path: string }, data: DocumentData) => {
@@ -143,7 +165,7 @@ export function createFirestoreFixture() {
         throw new Error(`Fixture update missing document: ${target.path}`);
       }
       updated.push({ path: target.path, data });
-      values.set(target.path, { ...values.get(target.path), ...data });
+      values.set(target.path, mergeFields(values.get(target.path), data));
     },
     delete: (target: { path: string }) => {
       deleted.push(target.path);

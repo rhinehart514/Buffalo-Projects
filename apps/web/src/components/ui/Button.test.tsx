@@ -40,6 +40,9 @@ describe("Button", () => {
     expect(button).toHaveAttribute("aria-busy", "true");
     expect(button).toHaveAttribute("data-disabled", "");
     expect(button).toHaveAttribute("data-status", "pending");
+    expect(button.querySelector(".animate-spin")).toHaveClass(
+      "motion-reduce:animate-none",
+    );
   });
 
   it("replaces changing action labels as intact text", () => {

@@ -2,7 +2,12 @@ import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { discoverProjectRoots, scanProjects } from "./index";
+import {
+  discoverProjectRoots,
+  normalizeHostUrl,
+  scanProjects,
+  sourceKeyForRoot,
+} from "./index";
 import { describe, expect, it } from "vitest";
 
 /** Project discovery requires a root marker so home folders with stray source stay out. */
@@ -111,5 +116,28 @@ describe("scanProjects", () => {
     expect(titles).toEqual(["Alpha", "Beta"]);
     expect(titles).not.toContain("Documents");
     expect(titles).not.toContain("Downloads");
+  });
+});
+
+describe("discovery identity", () => {
+  it("normalizes GitHub URL forms to stable evidence keys", () => {
+    expect(normalizeHostUrl("git+git@github.com:Example/Repo.git")).toBe(
+      "https://github.com/example/repo",
+    );
+    expect(normalizeHostUrl("HTTPS://github.com/Example/Repo///")).toBe(
+      "https://github.com/example/repo",
+    );
+    expect(normalizeHostUrl("https://example.com/Path/")).toBe(
+      "https://example.com/path",
+    );
+  });
+
+  it("keeps persisted root keys stable without disclosing local paths", () => {
+    expect(sourceKeyForRoot("/Users/example/Projects/app")).toBe(
+      "root:5f941a7df6d9",
+    );
+    expect(sourceKeyForRoot("/Users/example/Projects/other")).not.toBe(
+      sourceKeyForRoot("/Users/example/Projects/app"),
+    );
   });
 });

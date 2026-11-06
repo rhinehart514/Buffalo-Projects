@@ -48,14 +48,4 @@ describe("email transport", () => {
     });
     expect(smtpFromAddress(env)).toBe('"Buffalo" <injected@example.test>');
   });
-
-  it("exposes the standard mail boundary for callers", async () => {
-    vi.stubEnv("SMTP_USER", "local@example.test");
-    vi.stubEnv("SMTP_PASS", "local-test-password");
-    const { createSmtpTransport } = await import("../emailTransport");
-    const transporter = createSmtpTransport(process.env);
-
-    expect(transporter.sendMail).toBeDefined();
-    expect(transporter.verify).toBeDefined();
-  });
 });

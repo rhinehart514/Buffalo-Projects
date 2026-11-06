@@ -1,17 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { adminAuth } from "@/services/firebaseAdmin";
+import { systemLogger } from "@/services/systemLogger";
 
-const { verifyIdTokenMock, authLogMock } = vi.hoisted(() => ({
-  verifyIdTokenMock: vi.fn(),
-  authLogMock: vi.fn(),
-}));
-
-vi.mock("@/services/firebaseAdmin", () => ({
-  adminAuth: { verifyIdToken: verifyIdTokenMock },
-}));
-
-vi.mock("@/services/systemLogger", () => ({
-  systemLogger: { auth: authLogMock },
-}));
+const verifyIdTokenMock = vi.fn();
+let authLogMock: ReturnType<typeof vi.spyOn>;
 
 import { verifyAdmin } from "@/lib/http/adminAuth";
 
@@ -23,12 +15,27 @@ function request() {
 
 describe("verifyAdmin", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    verifyIdTokenMock.mockReset();
+    Object.defineProperty(adminAuth, "verifyIdToken", {
+      configurable: true,
+      value: verifyIdTokenMock,
+    });
+    authLogMock = vi.spyOn(systemLogger, "auth").mockImplementation(() => {});
     vi.stubEnv("ADMIN_EMAILS", "admin@example.com");
   });
 
+  afterEach(() => {
+    Reflect.deleteProperty(adminAuth, "verifyIdToken");
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
   it("accepts an auth-provider admin custom claim", async () => {
-    const decoded = { uid: "admin-1", email: "admin@example.com", admin: true };
+    const decoded = {
+      uid: "admin-1",
+      email: "outside-allowlist@example.com",
+      admin: true,
+    };
     verifyIdTokenMock.mockResolvedValue(decoded);
 
     await expect(verifyAdmin(request())).resolves.toMatchObject({
@@ -59,6 +66,7 @@ describe("verifyAdmin", () => {
     verifyIdTokenMock.mockResolvedValue({
       uid: "builder-1",
       email: "builder@example.com",
+      admin: "true",
     });
 
     await expect(verifyAdmin(request())).resolves.toBeNull();

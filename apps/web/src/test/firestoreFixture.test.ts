@@ -1,8 +1,28 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
+import { FieldValue } from "firebase-admin/firestore";
 import { createFirestoreFixture } from "./firestoreFixture";
 
 describe("Firestore boundary fixture", () => {
+  it("removes deleted fields without erasing unrelated record data", async () => {
+    const fixture = createFirestoreFixture();
+    fixture.seed("records/existing", {
+      retained: true,
+      token: "secret",
+      old: 1,
+    });
+    await fixture.db
+      .doc("records/existing")
+      .update({ token: FieldValue.delete() });
+    await fixture.db.runTransaction(async (tx) => {
+      tx.set(
+        fixture.db.doc("records/existing"),
+        { old: FieldValue.delete() },
+        { merge: true },
+      );
+    });
+    expect(fixture.values.get("records/existing")).toEqual({ retained: true });
+  });
   it("rolls back all writes when a transaction rejects", async () => {
     const fixture = createFirestoreFixture();
     fixture.seed("records/existing", { value: 1 });

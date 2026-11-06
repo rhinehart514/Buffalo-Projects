@@ -2902,25 +2902,25 @@
         "count": 1
       },
       {
-        "file": "apps/web/src/middleware/__tests__/rateLimit.test.ts",
+        "file": "apps/web/src/lib/http/__tests__/requestRateLimit.test.ts",
         "context": "vi.doMock(\"@/services/rateLimitConfig\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/src/middleware/__tests__/rateLimit.test.ts",
+        "file": "apps/web/src/lib/http/__tests__/requestRateLimit.test.ts",
         "context": "vi.doMock(\"@/utils/logger\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/src/middleware/__tests__/rateLimit.test.ts",
+        "file": "apps/web/src/lib/http/__tests__/requestRateLimit.test.ts",
         "context": "vi.doMock(\"@upstash/ratelimit\", () => {",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1
       },
       {
-        "file": "apps/web/src/middleware/__tests__/rateLimit.test.ts",
+        "file": "apps/web/src/lib/http/__tests__/requestRateLimit.test.ts",
         "context": "vi.doMock(\"@upstash/redis\", () => ({",
         "message": "Replace module mocking with dependency injection through a real interface, service layer, or faithful test implementation.",
         "count": 1

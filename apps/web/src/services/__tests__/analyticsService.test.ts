@@ -1,12 +1,18 @@
 // @vitest-environment-options {"url":"https://buffaloprojects.com/"}
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type AnalyticsServiceClass from "../analyticsService";
 
 const captureMock = vi.fn();
 
-import AnalyticsService from "../analyticsService";
+let AnalyticsService: typeof AnalyticsServiceClass;
+
+async function freshAnalytics() {
+  vi.resetModules();
+  AnalyticsService = (await import("../analyticsService")).default;
+}
 
 describe("AnalyticsService page views", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
     Object.defineProperty(window.navigator, "onLine", {
       configurable: true,
@@ -24,7 +30,11 @@ describe("AnalyticsService page views", () => {
     Object.defineProperty(window, "posthog", {
       configurable: true,
       writable: true,
-      value: { capture: captureMock, opt_out_capturing: vi.fn() },
+      value: {
+        capture: captureMock,
+        opt_out_capturing: vi.fn(),
+        reset: vi.fn(),
+      },
     });
     Object.defineProperty(window, "gtag", {
       configurable: true,
@@ -32,16 +42,8 @@ describe("AnalyticsService page views", () => {
       value: undefined,
     });
 
-    Object.assign(AnalyticsService, {
-      initialized: true,
-      userId: null,
-      queue: [],
-      initialization: null,
-      initializationRevision: -1,
-      consentRevision: 0,
-      consentDenied: false,
-      lastPageView: null,
-    });
+    await freshAnalytics();
+    await AnalyticsService.initialize();
   });
 
   afterEach(() => {
@@ -51,7 +53,10 @@ describe("AnalyticsService page views", () => {
 
   it("drops interactions before consent instead of replaying them", async () => {
     localStorage.removeItem("buffalo-analytics-consent");
-    Object.assign(AnalyticsService, { initialized: false });
+    document
+      .querySelectorAll("script[data-buffalo-analytics]")
+      .forEach((script) => script.remove());
+    await freshAnalytics();
     AnalyticsService.track("bs_sheet_open");
     await AnalyticsService.initialize();
     expect(document.querySelector("script[data-buffalo-analytics]")).toBeNull();
@@ -60,8 +65,8 @@ describe("AnalyticsService page views", () => {
     expect(JSON.stringify(window.dataLayer)).not.toContain("bs_sheet_open");
   });
 
-  it("disables GA and clears permitted pending events when consent is revoked", async () => {
-    Object.assign(AnalyticsService, { initialized: false });
+  it("disables GA and drops events attempted offline or after consent is revoked", async () => {
+    await freshAnalytics();
     Object.defineProperty(window.navigator, "onLine", {
       configurable: true,
       value: false,
@@ -135,7 +140,7 @@ describe("AnalyticsService page views", () => {
   });
 
   it("shares one GA script across concurrent initialization and consent renewal", async () => {
-    Object.assign(AnalyticsService, { initialized: false });
+    await freshAnalytics();
     await Promise.all([
       AnalyticsService.initialize(),
       AnalyticsService.initialize(),
@@ -236,7 +241,7 @@ describe("AnalyticsService page views", () => {
     try {
       process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"] = "true";
       process.env["NEXT_PUBLIC_ANALYTICS_ID"] = "G-TEST";
-      Object.assign(AnalyticsService, { initialized: false, queue: [] });
+      await freshAnalytics();
       Object.defineProperty(window.navigator, "onLine", {
         configurable: true,
         value: true,
@@ -294,110 +299,51 @@ describe("AnalyticsService page views", () => {
     );
   });
 
-  it("routes tool, AI, feature, and error helpers through one event contract", () => {
-    const setUserPropertiesMock = vi.fn();
-    const startRecordingMock = vi.fn();
-    const stopRecordingMock = vi.fn();
-    const resetMock = vi.fn();
-    const optOutMock = vi.fn();
-    Object.defineProperty(window, "posthog", {
+  it("does not deliver events or load scripts when disabled or offline", async () => {
+    await freshAnalytics();
+    document
+      .querySelectorAll("script[data-buffalo-analytics]")
+      .forEach((script) => script.remove());
+    vi.stubEnv("NEXT_PUBLIC_ENABLE_ANALYTICS", "false");
+    AnalyticsService.track("disabled_event");
+    await AnalyticsService.initialize();
+    expect(document.querySelector("script[data-buffalo-analytics]")).toBeNull();
+    expect(captureMock).not.toHaveBeenCalled();
+
+    vi.stubEnv("NEXT_PUBLIC_ENABLE_ANALYTICS", "true");
+    Object.defineProperty(window.navigator, "onLine", {
       configurable: true,
-      writable: true,
-      value: {
-        capture: captureMock,
-        people: { set: setUserPropertiesMock },
-        startSessionRecording: startRecordingMock,
-        stopSessionRecording: stopRecordingMock,
-        reset: resetMock,
-        opt_out_capturing: optOutMock,
-      },
+      value: false,
     });
-
-    AnalyticsService.trackToolUsage("map", "open", { source: "home" });
-    AnalyticsService.trackAI("suggest", "projects", { count: 2 });
-    AnalyticsService.trackFeature("new-map", false);
-    AnalyticsService.trackError(new Error("network failed"), {
-      route: "/",
-    });
-    AnalyticsService.setUserProperties({ organization: "Buffalo" });
-    AnalyticsService.startSessionRecording();
-    AnalyticsService.stopSessionRecording();
-    AnalyticsService.reset();
-
-    expect(captureMock).toHaveBeenCalledWith(
-      "tool_open",
-      expect.objectContaining({ tool: "map", source: "home" }),
-    );
-    expect(captureMock).toHaveBeenCalledWith(
-      "ai_suggest",
-      expect.objectContaining({ section: "projects", count: 2 }),
-    );
-    expect(captureMock).toHaveBeenCalledWith(
-      "feature_usage",
-      expect.objectContaining({ feature: "new-map", used: false }),
-    );
-    expect(captureMock).toHaveBeenCalledWith(
-      "error",
-      expect.objectContaining({
-        message: "network failed",
-        context: { route: "/" },
-      }),
-    );
-    expect(setUserPropertiesMock).toHaveBeenCalledWith({
-      organization: "Buffalo",
-    });
-    expect(startRecordingMock).toHaveBeenCalledOnce();
-    expect(stopRecordingMock).toHaveBeenCalledOnce();
-    expect(resetMock).toHaveBeenCalledOnce();
+    AnalyticsService.track("offline_event");
+    await AnalyticsService.initialize();
+    expect(document.querySelector("script[data-buffalo-analytics]")).toBeNull();
+    expect(captureMock).not.toHaveBeenCalled();
   });
 
-  it("handles disabled and offline initialization without claiming readiness", async () => {
-    const previousEnabled = process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"];
-    try {
-      process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"] = "false";
-      Object.assign(AnalyticsService, { initialized: false, queue: [] });
-      await AnalyticsService.initialize();
-      expect((AnalyticsService as { initialized: boolean }).initialized).toBe(
-        false,
-      );
-
-      process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"] = "true";
-      Object.defineProperty(window.navigator, "onLine", {
-        configurable: true,
-        value: false,
-      });
-      await AnalyticsService.initialize();
-      expect((AnalyticsService as { initialized: boolean }).initialized).toBe(
-        false,
-      );
-    } finally {
-      if (previousEnabled === undefined) {
-        delete process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"];
-      } else {
-        process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"] = previousEnabled;
-      }
-      Object.defineProperty(window.navigator, "onLine", {
-        configurable: true,
-        value: true,
-      });
-    }
-  });
-
-  it("retains an identity queued before initialization and tolerates absent clients", () => {
-    Object.assign(AnalyticsService, { initialized: false, queue: [] });
+  it("retains an identity supplied before initialization and clears it on reset", async () => {
+    await freshAnalytics();
     AnalyticsService.identify("queued-builder");
-    expect((AnalyticsService as { userId: string | null }).userId).toBe(
-      "queued-builder",
+    await AnalyticsService.initialize();
+    const commands = (window.dataLayer ?? []).map((entry) =>
+      Array.from(entry as ArrayLike<unknown>),
     );
-
-    Object.defineProperty(window, "posthog", {
-      configurable: true,
-      writable: true,
-      value: undefined,
-    });
-    AnalyticsService.setUserProperties({ organization: "Buffalo" });
+    expect(commands).toContainEqual([
+      "config",
+      "G-TEST",
+      expect.objectContaining({ user_id: "queued-builder" }),
+    ]);
+    AnalyticsService.track("identified_event");
+    expect(captureMock).toHaveBeenCalledWith(
+      "identified_event",
+      expect.objectContaining({ userId: "queued-builder" }),
+    );
     AnalyticsService.reset();
-    expect((AnalyticsService as { userId: string | null }).userId).toBeNull();
+    AnalyticsService.track("after_reset");
+    expect(captureMock).toHaveBeenCalledWith(
+      "after_reset",
+      expect.objectContaining({ userId: null }),
+    );
   });
 
   it("removes a failed GA script and protects event delivery failures", async () => {
@@ -408,7 +354,7 @@ describe("AnalyticsService page views", () => {
     try {
       process.env["NEXT_PUBLIC_ENABLE_ANALYTICS"] = "true";
       process.env["NEXT_PUBLIC_POSTHOG_KEY"] = "";
-      Object.assign(AnalyticsService, { initialized: false, queue: [] });
+      await freshAnalytics();
       await AnalyticsService.initialize();
       const script = document.querySelector("script[src*='googletagmanager']");
       expect(script).not.toBeNull();

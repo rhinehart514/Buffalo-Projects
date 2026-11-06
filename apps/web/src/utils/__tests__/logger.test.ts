@@ -25,11 +25,13 @@ describe("logger", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+    localStorage.clear();
   });
 
   describe("in development mode", () => {
     async function getDevLogger() {
-      process.env["NODE_ENV"] = "development";
+      vi.stubEnv("NODE_ENV", "development");
       const mod = await import("@/utils/logger");
       return mod.logger;
     }
@@ -88,7 +90,7 @@ describe("logger", () => {
 
   describe("in production mode", () => {
     async function getProdLogger() {
-      process.env["NODE_ENV"] = "production";
+      vi.stubEnv("NODE_ENV", "production");
       const mod = await import("@/utils/logger");
       return mod;
     }

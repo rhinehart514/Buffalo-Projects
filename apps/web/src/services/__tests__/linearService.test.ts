@@ -1,38 +1,19 @@
-// oxlint-disable anti-slop/no-module-mocking -- isolate credential persistence from Firestore and token crypto.
 import { createHmac } from "crypto";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { adminDb } from "@/services/firebaseAdmin";
+import { encryptToken } from "@/lib/tokenEncryption";
+import { createFirestoreFixture } from "@/test/firestoreFixture";
 
-const { builderDoc, builderCollection, fakeAdminDb, encryptMock, decryptMock } =
-  vi.hoisted(() => {
-    const builderDoc = {
-      update: vi.fn(async () => undefined),
-      get: vi.fn(async () => ({ exists: false, data: () => undefined })),
-      where: vi.fn(),
-    };
-    const builderCollection = {
-      doc: vi.fn(() => builderDoc),
-      where: vi.fn(() => builderDoc),
-    };
-    return {
-      builderDoc,
-      builderCollection,
-      fakeAdminDb: { collection: vi.fn(() => builderCollection) },
-      encryptMock: vi.fn((value: string) => `encrypted:${value}`),
-      decryptMock: vi.fn((value: string) => {
-        if (!value.startsWith("encrypted:")) {
-          throw new Error("invalid token");
-        }
-        return value.slice("encrypted:".length);
-      }),
-    };
+let fixture: ReturnType<typeof createFirestoreFixture>;
+beforeEach(() => {
+  fixture = createFirestoreFixture();
+  Object.defineProperty(adminDb, "collection", {
+    configurable: true,
+    value: fixture.db.collection,
   });
-
-vi.mock("@/services/firebaseAdmin", () => ({ adminDb: fakeAdminDb }));
-vi.mock("@/lib/tokenEncryption", () => ({
-  encryptToken: encryptMock,
-  decryptToken: decryptMock,
-}));
+  vi.stubEnv("OAUTH_ENCRYPTION_KEY", "test-linear-encryption-key");
+});
 
 import {
   deleteLinearWebhook,
@@ -52,6 +33,8 @@ const originalLinearEnv = {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  Reflect.deleteProperty(adminDb, "collection");
   globalThis.fetch = originalFetch;
   if (originalLinearEnv.clientId === undefined) {
     delete process.env["LINEAR_CLIENT_ID"];
@@ -123,7 +106,7 @@ describe("normalizeLinearWebhook", () => {
     expect(r?.sourceRef).toBe("linear:issue:issue_abc");
     expect(r?.title).toBe("Wire up the calendar poll");
     expect(r?.url).toBe("https://linear.app/acme/issue/ACM-12");
-    expect(r?.occurredAt instanceof Date).toBe(true);
+    expect(r?.occurredAt).toEqual(new Date("2026-06-13T12:00:00Z"));
   });
 
   it("keeps a completedAt issue even without a completed state type", () => {
@@ -293,16 +276,15 @@ describe("Linear external-client boundaries", () => {
 });
 
 describe("Linear credential persistence", () => {
-  afterEach(() => {
-    builderDoc.update.mockClear();
-    builderDoc.get.mockReset();
-    builderCollection.where.mockReset();
-    encryptMock.mockClear();
-    decryptMock.mockClear();
-  });
-
-  it("stores all optional connection fields encrypted where required", async () => {
-    const { storeLinearCredentials } = await import("@/services/linearService");
+  it("stores real ciphertext for both secrets, readable only through credential accessors", async () => {
+    const {
+      storeLinearCredentials,
+      getLinearCredentials,
+      openLinearAccessToken,
+      openLinearWebhookSecret,
+    } = await import("@/services/linearService");
+    fixture.seed("builders/builder-1", { displayName: "Builder" });
+    fixture.seed("builders/builder-2", { linearAccessToken: "another-owner" });
 
     await storeLinearCredentials("builder-1", {
       accessToken: "access-token",
@@ -311,146 +293,139 @@ describe("Linear credential persistence", () => {
       webhookId: "webhook-1",
       webhookSecret: "webhook-secret",
     });
-
-    expect(builderDoc.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        linearAccessToken: "encrypted:access-token",
-        linearWorkspaceId: "workspace-1",
-        linearWorkspaceName: "Buffalo",
-        linearWebhookId: "webhook-1",
-        linearWebhookSecret: "encrypted:webhook-secret",
-        lastActiveAt: expect.anything(),
-      }),
+    const creds = await getLinearCredentials("builder-1");
+    expect(creds).toMatchObject({
+      linearWorkspaceId: "workspace-1",
+      linearWorkspaceName: "Buffalo",
+      linearWebhookId: "webhook-1",
+      linearConnectedAt: expect.any(String),
+    });
+    expect(creds?.linearAccessToken).not.toBe("access-token");
+    expect(creds?.linearWebhookSecret).not.toBe("webhook-secret");
+    expect(openLinearAccessToken(creds!)).toBe("access-token");
+    expect(openLinearWebhookSecret(creds!)).toBe("webhook-secret");
+    expect(fixture.values.get("builders/builder-1")?.["displayName"]).toBe(
+      "Builder",
     );
-    expect(encryptMock).toHaveBeenCalledWith("access-token");
-    expect(encryptMock).toHaveBeenCalledWith("webhook-secret");
+    expect(
+      fixture.values.get("builders/builder-2")?.["linearAccessToken"],
+    ).toBe("another-owner");
   });
 
-  it("clears every stored Linear field on disconnect", async () => {
-    const { clearLinearCredentials } = await import("@/services/linearService");
-
-    await clearLinearCredentials("builder-1");
-
-    expect(builderDoc.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        linearAccessToken: expect.anything(),
-        linearConnectedAt: expect.anything(),
-        linearWorkspaceId: expect.anything(),
-        linearWorkspaceName: expect.anything(),
-        linearWebhookId: expect.anything(),
-        linearWebhookSecret: expect.anything(),
-        lastActiveAt: expect.anything(),
-      }),
-    );
-  });
-
-  it("distinguishes missing, disconnected, and connected builder records", async () => {
-    const { getLinearCredentials } = await import("@/services/linearService");
-
-    builderDoc.get.mockResolvedValueOnce({
-      exists: false,
-      data: () => undefined,
-    });
-    await expect(getLinearCredentials("missing")).resolves.toBeNull();
-
-    builderDoc.get.mockResolvedValueOnce({
-      exists: true,
-      data: () => ({ linearWorkspaceId: "workspace-only" }),
-    });
-    await expect(getLinearCredentials("disconnected")).resolves.toBeNull();
-
-    builderDoc.get.mockResolvedValueOnce({
-      exists: true,
-      data: () => ({
-        linearAccessToken: "encrypted:access-token",
-        linearConnectedAt: "2026-08-25T00:00:00Z",
-        linearWorkspaceId: "workspace-1",
-        linearWorkspaceName: "Buffalo",
-        linearWebhookId: "webhook-1",
-        linearWebhookSecret: "encrypted:webhook-secret",
-      }),
-    });
-    await expect(getLinearCredentials("connected")).resolves.toEqual({
-      linearAccessToken: "encrypted:access-token",
+  it("clears every stored Linear field on disconnect without touching another owner", async () => {
+    const {
+      clearLinearCredentials,
+      getLinearCredentials,
+      findBuilderByLinearWebhookId,
+    } = await import("@/services/linearService");
+    fixture.seed("builders/builder-1", {
+      displayName: "Builder",
+      linearAccessToken: encryptToken("token"),
       linearConnectedAt: "2026-08-25T00:00:00Z",
       linearWorkspaceId: "workspace-1",
       linearWorkspaceName: "Buffalo",
       linearWebhookId: "webhook-1",
-      linearWebhookSecret: "encrypted:webhook-secret",
+      linearWebhookSecret: encryptToken("secret"),
     });
-  });
-
-  it("finds a builder by webhook id and preserves encrypted credentials", async () => {
-    const { findBuilderByLinearWebhookId } =
-      await import("@/services/linearService");
-    const queryResult = {
-      empty: false,
-      docs: [
-        {
-          id: "builder-1",
-          data: () => ({
-            linearAccessToken: "encrypted:access-token",
-            linearWebhookId: "webhook-1",
-            linearWebhookSecret: "encrypted:webhook-secret",
-          }),
-        },
-      ],
-    };
-    builderCollection.where.mockReturnValueOnce({
-      limit: vi.fn(() => ({ get: vi.fn(async () => queryResult) })),
-    });
-
-    await expect(findBuilderByLinearWebhookId("webhook-1")).resolves.toEqual({
-      builderId: "builder-1",
-      creds: expect.objectContaining({
-        linearAccessToken: "encrypted:access-token",
-        linearWebhookSecret: "encrypted:webhook-secret",
-      }),
-    });
-    expect(builderCollection.where).toHaveBeenCalledWith(
-      "linearWebhookId",
-      "==",
-      "webhook-1",
-    );
-  });
-
-  it("does not resolve webhook credentials for a suspended builder", async () => {
-    const { findBuilderByLinearWebhookId } =
-      await import("@/services/linearService");
-    builderCollection.where.mockReturnValueOnce({
-      limit: vi.fn(() => ({
-        get: vi.fn(async () => ({
-          empty: false,
-          docs: [
-            {
-              id: "builder-1",
-              data: () => ({
-                status: "suspended",
-                linearWebhookId: "webhook-1",
-                linearWebhookSecret: "encrypted:webhook-secret",
-              }),
-            },
-          ],
-        })),
-      })),
-    });
-
+    fixture.seed("builders/builder-2", { linearAccessToken: "other-owner" });
+    await clearLinearCredentials("builder-1");
+    await expect(getLinearCredentials("builder-1")).resolves.toBeNull();
     await expect(findBuilderByLinearWebhookId("webhook-1")).resolves.toBeNull();
+    expect(
+      Object.keys(fixture.values.get("builders/builder-1")!).filter((key) =>
+        key.startsWith("linear"),
+      ),
+    ).toEqual([]);
+    expect(fixture.values.get("builders/builder-1")?.["displayName"]).toBe(
+      "Builder",
+    );
+    expect(
+      fixture.values.get("builders/builder-2")?.["linearAccessToken"],
+    ).toBe("other-owner");
   });
 
-  it("opens valid encrypted credentials and rejects absent or corrupt values", async () => {
+  it("distinguishes absent or disconnected records and omits unrelated private data", async () => {
+    const { getLinearCredentials } = await import("@/services/linearService");
+    await expect(getLinearCredentials("missing")).resolves.toBeNull();
+    fixture.seed("builders/disconnected", {
+      linearWorkspaceId: "workspace-only",
+    });
+    await expect(getLinearCredentials("disconnected")).resolves.toBeNull();
+    const token = encryptToken("access-token");
+    fixture.seed("builders/connected", {
+      linearAccessToken: token,
+      privateField: "never returned",
+    });
+    const credentials = await getLinearCredentials("connected");
+    expect(credentials?.linearAccessToken).toBe(token);
+    expect(credentials).not.toHaveProperty("privateField");
+  });
+
+  it("resolves only the builder that owns the delivered webhook", async () => {
+    const { findBuilderByLinearWebhookId } =
+      await import("@/services/linearService");
+    fixture.seed("builders/other-owner", {
+      linearWebhookId: "webhook-other",
+      linearAccessToken: "other-token",
+    });
+    const token = encryptToken("access-token");
+    const secret = encryptToken("webhook-secret");
+    fixture.seed("builders/builder-1", {
+      linearAccessToken: token,
+      linearWebhookId: "webhook-1",
+      linearWebhookSecret: secret,
+      privateField: "never returned",
+    });
+    const match = await findBuilderByLinearWebhookId("webhook-1");
+    expect(match).toMatchObject({
+      builderId: "builder-1",
+      creds: { linearAccessToken: token, linearWebhookSecret: secret },
+    });
+    expect(match?.creds).not.toHaveProperty("privateField");
+    await expect(
+      findBuilderByLinearWebhookId("unknown-webhook"),
+    ).resolves.toBeNull();
+  });
+
+  it.each([{ status: "suspended" }, { status: "deleted" }, { disabled: true }])(
+    "does not expose webhook credentials for a disabled builder: %j",
+    async (status) => {
+      const { findBuilderByLinearWebhookId } =
+        await import("@/services/linearService");
+      fixture.seed("builders/builder-1", {
+        ...status,
+        linearWebhookId: "webhook-1",
+        linearAccessToken: encryptToken("token"),
+        linearWebhookSecret: encryptToken("secret"),
+      });
+      await expect(
+        findBuilderByLinearWebhookId("webhook-1"),
+      ).resolves.toBeNull();
+    },
+  );
+
+  it("opens real encrypted credentials and rejects absent, tampered, or wrong-key ciphertext", async () => {
     const { openLinearAccessToken, openLinearWebhookSecret } =
       await import("@/services/linearService");
-
     expect(openLinearAccessToken({})).toBeNull();
-    expect(
-      openLinearAccessToken({ linearAccessToken: "encrypted:token" }),
-    ).toBe("token");
-    expect(openLinearAccessToken({ linearAccessToken: "bad" })).toBeNull();
     expect(openLinearWebhookSecret({})).toBeNull();
-    expect(
-      openLinearWebhookSecret({ linearWebhookSecret: "encrypted:secret" }),
-    ).toBe("secret");
+    const token = encryptToken("token");
+    const secret = encryptToken("secret");
+    expect(openLinearAccessToken({ linearAccessToken: token })).toBe("token");
+    expect(openLinearWebhookSecret({ linearWebhookSecret: secret })).toBe(
+      "secret",
+    );
+    expect(openLinearAccessToken({ linearAccessToken: "bad" })).toBeNull();
     expect(openLinearWebhookSecret({ linearWebhookSecret: "bad" })).toBeNull();
+    const corrupted = Buffer.from(token, "base64");
+    corrupted[corrupted.length - 1] = corrupted[corrupted.length - 1]! ^ 1;
+    expect(
+      openLinearAccessToken({
+        linearAccessToken: corrupted.toString("base64"),
+      }),
+    ).toBeNull();
+    vi.stubEnv("OAUTH_ENCRYPTION_KEY", "different-key");
+    expect(openLinearAccessToken({ linearAccessToken: token })).toBeNull();
+    expect(openLinearWebhookSecret({ linearWebhookSecret: secret })).toBeNull();
   });
 });

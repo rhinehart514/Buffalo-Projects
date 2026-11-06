@@ -99,18 +99,6 @@ describe("shared primitive contracts", () => {
     );
   });
 
-  it("keeps loading actions named, busy, and unavailable", () => {
-    render(<Button status="pending">Publishing</Button>);
-
-    const button = screen.getByRole("button", { name: "Publishing" });
-    expect(button).toBeDisabled();
-    expect(button).toHaveAttribute("aria-busy", "true");
-    expect(button).toHaveAttribute("data-status", "pending");
-    expect(button.querySelector(".animate-spin")).toHaveClass(
-      "motion-reduce:animate-none",
-    );
-  });
-
   it("keeps the shared action and selection recipes attached to their semantics", () => {
     render(
       <>

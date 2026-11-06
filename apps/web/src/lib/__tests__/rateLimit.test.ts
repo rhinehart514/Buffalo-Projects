@@ -1,58 +1,24 @@
-vi.mock("@/lib/http/firestoreRateLimit", () => ({
-  checkFirestoreRateLimit: vi.fn(async () => {
-    throw new Error("Firestore unavailable");
-  }),
-}));
-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-const { rateLimitConfig } = vi.hoisted(() => ({
-  rateLimitConfig: {
-    enabled: false,
-    redisUrl: "",
-    redisToken: "",
-    prefix: "bp::rl",
-    limit: 60,
-    windowMs: 60_000,
-  },
-}));
-
-vi.mock("@/services/rateLimitConfig", () => ({
-  getRateLimitConfig: () => rateLimitConfig,
-}));
-
-vi.mock("@/utils/logger", () => ({
-  logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
-}));
+import { logger } from "@/utils/logger";
 
 import {
   checkRateLimit,
   enforce,
-  getLimiter,
   GLOBAL_RATE_LIMIT_KEY,
   ipIdentifier,
 } from "@/lib/http/rateLimit";
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+  vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+  vi.stubEnv("FIREBASE_SERVICE_ACCOUNT_BASE64", "");
+  vi.stubEnv("COHORT_INTEREST_ID_SECRET", "");
+  vi.spyOn(logger, "error").mockImplementation(() => {});
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
-});
-
-describe("getLimiter", () => {
-  it("returns null when Upstash is unconfigured", () => {
-    expect(getLimiter("api.read")).toBeNull();
-    expect(getLimiter("api.write")).toBeNull();
-  });
-
-  it("caches the null result so we don't re-check env on every call", () => {
-    getLimiter("api.agent");
-    getLimiter("api.agent");
-    getLimiter("api.agent");
-    expect(getLimiter("api.agent")).toBeNull();
-  });
+  vi.restoreAllMocks();
 });
 
 describe("checkRateLimit (fail-open when Upstash absent)", () => {

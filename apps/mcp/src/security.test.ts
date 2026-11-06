@@ -1,4 +1,3 @@
-import { normalizeHostUrl, sourceKeyForRoot } from "@buffalo/scanner";
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,18 +10,6 @@ import {
 } from "./security.js";
 
 describe("MCP adapter security helpers", () => {
-  it("normalizes GitHub URL forms to one stable identity", () => {
-    expect(normalizeHostUrl("git+git@github.com:Example/Repo.git")).toBe(
-      "https://github.com/example/repo",
-    );
-    expect(normalizeHostUrl("HTTPS://github.com/Example/Repo///")).toBe(
-      "https://github.com/example/repo",
-    );
-    expect(normalizeHostUrl("https://example.com/Path/")).toBe(
-      "https://example.com/path",
-    );
-  });
-
   it("parses only bearer credentials and never invents one", () => {
     expect(bearerToken("Bearer bp_secret")).toBe("bp_secret");
     expect(bearerToken("basic bp_secret")).toBeUndefined();
@@ -53,13 +40,5 @@ describe("MCP adapter security helpers", () => {
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }
-  });
-
-  it("uses a short deterministic root key instead of embedding local paths", () => {
-    const key = sourceKeyForRoot("/Users/example/Projects/app");
-
-    expect(key).toMatch(/^root:[a-f0-9]{12}$/);
-    expect(key).toBe(sourceKeyForRoot("/Users/example/Projects/app"));
-    expect(key).not.toContain("Projects");
   });
 });
