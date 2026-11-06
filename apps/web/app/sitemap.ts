@@ -22,6 +22,7 @@ import { newThisWeekPage } from "./(utilities)/new-this-week/publicPage";
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { mapIndexPage } from "@/composition/publicMapPages";
 import { eventIndexPage, eventPublicPages } from "@/events/publicPages";
+import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { jobIndexPage, jobPublicPages } from "@/jobs/publicPages";
 import { getPublicJobs } from "@/jobs/read";
 import { sitemapEntries, type PublicPageDescriptor } from "@/lib/publicPages";
@@ -40,12 +41,12 @@ import { shippedIndexPage } from "@/shipped/publicPage";
 
 export const revalidate = 3600;
 
-function staticPublicPages(): PublicPageDescriptor[] {
+function staticPublicPages(context: EventReadContext): PublicPageDescriptor[] {
   const [openCohort, weeklyNight, whyNight] = cohortIndexPages();
   const [reports, jobsReport] = reportPublicPages();
   return [
     mapIndexPage(),
-    eventIndexPage(),
+    eventIndexPage(context),
     jobIndexPage(),
     newThisWeekPage(),
     organizationIndexPage(),
@@ -55,7 +56,7 @@ function staticPublicPages(): PublicPageDescriptor[] {
     visionPage,
     weeklyNight!,
     whyNight!,
-    ...guidePublicPages(),
+    ...guidePublicPages(context),
     aboutPage,
     chatgptPage,
     methodologyPage,
@@ -69,18 +70,23 @@ function staticPublicPages(): PublicPageDescriptor[] {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Events are synchronized before any guide or index descriptors read them.
-  const events = await eventPublicPages();
+  const context = await readEventContext();
+  const events = await eventPublicPages(context);
   const [cohorts, organizations, spaces, builders] = await Promise.all([
     cohortPublicPages(),
     organizationPublicPages(),
     spacePublicPages(),
     builderPublicPages(),
   ]);
-  const projection = getBuffaloNowProjection();
+  const projection = getBuffaloNowProjection(
+    context.today,
+    undefined,
+    [],
+    context.events,
+  );
   const roles = listJobRoles(projection);
   return sitemapEntries([
-    ...staticPublicPages(),
+    ...staticPublicPages(context),
     ...reportPublicPages().slice(2),
     ...cohorts,
     ...organizations,

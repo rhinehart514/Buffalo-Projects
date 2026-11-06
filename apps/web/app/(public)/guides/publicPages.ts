@@ -47,11 +47,18 @@ import {
   upcomingTechEvents,
 } from "@/components/public/guides/guideDates";
 import { AI_GUIDE_TEXT_REVIEWED_AT } from "@/components/public/guides/guideReviews";
+import type { EventReadContext } from "@/events/readContext";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import type { PublicPageDescriptor } from "@/lib/publicPages";
 
-export function guidePublicPages(): PublicPageDescriptor[] {
-  const checkedAt = upcomingTechEvents().checkedAt;
+export function guidePublicPages(
+  context?: EventReadContext,
+): PublicPageDescriptor[] {
+  const checkedAt = upcomingTechEvents(
+    undefined,
+    context?.today,
+    context?.events,
+  ).checkedAt;
   return Object.values(GUIDE_PATHS).map((path) => ({
     path,
     discovery: DISCOVERY[path],

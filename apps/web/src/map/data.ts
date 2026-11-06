@@ -126,8 +126,14 @@ export function createPublicMapContext(
   generatedAt = new Date().toISOString(),
   spacesByPlaceId?: ReadonlyMap<string, PublicMapSpaceReference>,
   additionalEvents: readonly BuffaloNowEvent[] = [],
+  publishedEvents?: Parameters<typeof getBuffaloNowProjection>[3],
 ): PublicMapContext {
-  const sourceProjection = getBuffaloNowProjection(today, generatedAt);
+  const sourceProjection = getBuffaloNowProjection(
+    today,
+    generatedAt,
+    [],
+    publishedEvents,
+  );
   const events = [
     ...sourceProjection.data.events,
     ...additionalEvents.map((event) => ({ ...event })),

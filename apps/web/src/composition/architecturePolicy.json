@@ -97,14 +97,38 @@
   [
     "apps/web/app/(map)/events/page.tsx",
     {
-      "from": "@/queries/buffaloNow",
+      "from": "@/composition/publicMap",
       "required": [
         {
-          "name": "getBuffaloNowProjection"
+          "name": "loadPublishedMapContext"
+        },
+        {
+          "name": "readEventContext",
+          "from": "@/events/readContext"
         }
       ],
       "forbidden": [
         "compileBuffaloSurface("
+      ],
+      "forbiddenImports": [
+        {
+          "from": "@/events/publicIndex",
+          "names": [
+            "getPublicEvents"
+          ]
+        },
+        {
+          "from": "@/events/liveRecords",
+          "names": [
+            "currentEventRecords"
+          ]
+        },
+        {
+          "from": "@/events/syncLiveEvents",
+          "names": [
+            "syncLiveEvents"
+          ]
+        }
       ]
     }
   ],

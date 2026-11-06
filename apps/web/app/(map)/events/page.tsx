@@ -3,9 +3,7 @@ import type { Metadata } from "next";
 import { loadPublishedMapContext } from "@/composition/publicMap";
 import { seasonalEvents } from "@/events/holidayPages";
 import { HOLIDAYS_PATH } from "@/events/holidays";
-import { currentEventRecords } from "@/events/liveRecords";
-import { getPublicEvents } from "@/events/publicIndex";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
+import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { summarizeTopics } from "@/events/topicPages";
 import {
   BUFFALO_PROJECTS_ORGANIZATION,
@@ -24,8 +22,7 @@ import {
   type MapQuestion,
 } from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
-import { getBuffaloNowProjection } from "@/queries/buffaloNow";
-import { todayIso } from "@/time/buffaloDate";
+import type { BuffaloNowProjection } from "@/queries/buffaloNow";
 
 export const revalidate = 3600;
 
@@ -55,8 +52,11 @@ export const metadata: Metadata = publicPageMetadata({
   robots: { index: true, follow: true },
 });
 
-function itemListJsonLd(questions: readonly MapQuestion[]) {
-  const eventsProjection = getBuffaloNowProjection();
+function itemListJsonLd(
+  questions: readonly MapQuestion[],
+  eventsProjection: BuffaloNowProjection,
+  eventContext: EventReadContext,
+) {
   const itemList = {
     "@type": "ItemList",
     "@id": `${SITE_URL}/events#list`,
@@ -89,7 +89,7 @@ function itemListJsonLd(questions: readonly MapQuestion[]) {
     ],
     isAccessibleForFree: true,
     spatialCoverage: WESTERN_NEW_YORK,
-    dateModified: currentEventRecords().generatedAt,
+    dateModified: eventContext.snapshot.generatedAt,
     creator: BUFFALO_PROJECTS_ORGANIZATION,
     license: EVENTS_DATA_LICENSE_URL,
     measurementTechnique: `${SITE_URL}/methodology/jobs-and-events`,
@@ -106,9 +106,7 @@ function itemListJsonLd(questions: readonly MapQuestion[]) {
 }
 
 /** This week first, then each topic that has upcoming events. */
-function eventBrowseLinks() {
-  const events = getPublicEvents();
-  const today = todayIso();
+function eventBrowseLinks({ events, today }: EventReadContext) {
   const holidays = seasonalEvents(events, today).some(
     (section) => section.rows.length > 0,
   );
@@ -125,21 +123,28 @@ function eventBrowseLinks() {
 }
 
 export default async function EventsMapPage() {
-  await syncLiveEvents();
-  const context = await loadPublishedMapContext();
+  const eventContext = await readEventContext();
+  const context = await loadPublishedMapContext(
+    eventContext.today,
+    undefined,
+    undefined,
+    eventContext,
+  );
   const questions = eventsQuestions(context.sourceProjection);
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(itemListJsonLd(questions)),
+          __html: serializeJsonLd(
+            itemListJsonLd(questions, context.sourceProjection, eventContext),
+          ),
         }}
       />
       <PublicMapPage
         field={context.field()}
         browseLabel="Browse Buffalo events by topic"
-        browseLinks={eventBrowseLinks()}
+        browseLinks={eventBrowseLinks(eventContext)}
         questions={questions}
       />
     </>

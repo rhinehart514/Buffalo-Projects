@@ -9,7 +9,7 @@ import {
   upcomingTechEvents,
 } from "@/components/public/guides/guideDates";
 import { AI_GUIDE_TEXT_REVIEWED_AT } from "@/components/public/guides/guideReviews";
-import { syncLiveEvents } from "@/events/syncLiveEvents";
+import { readEventContext } from "@/events/readContext";
 import { OPEN_COHORT_INTEREST } from "@/incubator/openCohort";
 import { WEEKLY_MEETING_TIME } from "@/incubator/weeklyNight";
 import { publicPageMetadata } from "@/lib/publicPages";
@@ -47,8 +47,8 @@ const faqs = [
 ] as const;
 
 export default async function LearnAiBuffaloGuide() {
-  await syncLiveEvents();
-  const upcoming = upcomingTechEvents();
+  const context = await readEventContext();
+  const upcoming = upcomingTechEvents(undefined, context.today, context.events);
   const reviewedAt = AI_GUIDE_TEXT_REVIEWED_AT[PATH];
   return (
     <GuidePage

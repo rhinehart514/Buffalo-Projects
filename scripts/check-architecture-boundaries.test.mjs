@@ -817,3 +817,37 @@ test("allows only compact pay to consume the pure Jobs wording policy", async ()
     ["apps/web/src/map/compactPay.ts", "apps/web/src/map/other.ts"],
   );
 });
+
+test("requires captured Events and Map composition at the Events page boundary", async () => {
+  const file = "apps/web/app/(map)/events/page.tsx";
+  const composition =
+    'import { loadPublishedMapContext } from "@/composition/publicMap";\n';
+  const capture = 'import { readEventContext } from "@/events/readContext";\n';
+  const cases = [
+    { source: composition + capture, rejected: false },
+    { source: composition, rejected: true },
+    { source: capture, rejected: true },
+    ...[
+      ["getPublicEvents", "@/events/publicIndex"],
+      ["currentEventRecords", "@/events/liveRecords"],
+      ["syncLiveEvents", "@/events/syncLiveEvents"],
+    ].map(([name, from]) => ({
+      source: composition + capture + `import { ${name} } from "${from}";\n`,
+      rejected: true,
+    })),
+  ];
+  for (const { source, rejected } of cases) {
+    const root = await fixture({
+      "packages/core/package.json": JSON.stringify({ dependencies: {} }),
+      [file]: source,
+    });
+    assert.equal(
+      (await collectArchitectureViolations(root)).some(
+        (item) =>
+          item.file === file && item.code === "production-composition-bypass",
+      ),
+      rejected,
+      source,
+    );
+  }
+});

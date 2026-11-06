@@ -14,12 +14,13 @@ export interface UpcomingTechEvents {
 export function upcomingTechEvents(
   limit = 8,
   today = todayIso(),
+  events = getPublicEvents(today),
 ): UpcomingTechEvents {
   const topic = findEventTopic("tech");
   if (!topic) {
     return { rows: [], count: 0, checkedAt: undefined };
   }
-  const page = buildTopicPage(topic, getPublicEvents(today), today, () => null);
+  const page = buildTopicPage(topic, events, today, () => null);
   return {
     rows: page.rows.slice(0, limit),
     count: page.count,

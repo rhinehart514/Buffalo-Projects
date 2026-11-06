@@ -11,6 +11,7 @@ import {
 } from "@/composition/publicReads";
 import { JOB_SOURCE_IMAGES } from "@/data/job-source-images";
 import { VERIFIED_JOB_BRAND_BY_EMPLOYER } from "@/data/jobBrands";
+import type { EventReadContext } from "@/events/readContext";
 import type { PublishedOpeningRead } from "@/jobs/publicRead";
 import { createOrganizationEvidenceLookup } from "@/organizations/identityEvidence";
 import { organizationSlugPart } from "@/publicData/organizationIdentity";
@@ -87,6 +88,7 @@ export function getBuffaloNowProjection(
   today = todayIso(),
   generatedAt?: string,
   additionalEvents: readonly BuffaloNowEvent[] = [],
+  publishedEvents?: EventReadContext["events"],
 ): BuffaloNowProjection {
   const compiledAt = generatedAt ?? new Date().toISOString();
   const readAt =
@@ -94,7 +96,7 @@ export function getBuffaloNowProjection(
   const jobs: BuffaloNowJob[] = [];
   const events: BuffaloNowEvent[] = [];
   const evidence: ProjectionEvidence[] = [];
-  const published = readPublishedBuffalo(today, readAt);
+  const published = readPublishedBuffalo(today, readAt, publishedEvents);
   const findOrganization = createOrganizationEvidenceLookup([
     ...published.jobs.map((job) => ({
       id: job.organizationId,

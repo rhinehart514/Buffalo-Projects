@@ -1,5 +1,6 @@
 import { listPublishedCohortSessions } from "@/composition/publicCohortSessions";
 import { listPublicSpaceProjections } from "@/composition/publicSpaces";
+import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { boundedRead } from "@/lib/boundedRead";
 import { createPublicMapContext } from "@/map/data";
 import type { PublicMapSpaceReference } from "@/map/types";
@@ -49,12 +50,20 @@ export async function loadPublishedMapContext(
   today = todayIso(),
   generatedAt = new Date().toISOString(),
   sources: PublicMapSources = liveSources,
+  eventContext?: EventReadContext,
 ) {
+  const capturedEvents = eventContext ?? (await readEventContext(today));
   const [spaces, sessions] = await Promise.all([
     loadPublicSpaceReferences(sources),
     loadSessions(sources),
   ]);
-  return createPublicMapContext(today, generatedAt, spaces, sessions);
+  return createPublicMapContext(
+    today,
+    generatedAt,
+    spaces,
+    sessions,
+    capturedEvents.events,
+  );
 }
 
 export async function getPublicMapFieldProjectionWithPublishedSpaces(
