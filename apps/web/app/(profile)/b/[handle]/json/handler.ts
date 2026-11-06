@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { toPublicClientGitHubStats } from "@/composition/publicBuilderProjection";
 import {
   resolvePublicBuilderRecord,
   type PublicBuilderRecordProjection,
@@ -8,7 +9,6 @@ import {
 } from "@/composition/publicBuilderReads";
 import type {
   PublicBuilderClient,
-  PublicGitHubStats,
   PublicProjectClient,
   PublicVouchClient,
   PublicWorkEntryClient,
@@ -107,41 +107,6 @@ function publicSocialLinks(links: PublicBuilderClient["socialLinks"]) {
       : undefined),
     ...(links.github !== undefined ? { github: links.github } : undefined),
     ...(links.website !== undefined ? { website: links.website } : undefined),
-  };
-}
-
-function publicGithubStats(stats: PublicGitHubStats | null) {
-  if (!stats) {
-    return null;
-  }
-  return {
-    commitActivity: [...stats.commitActivity],
-    languages: { ...stats.languages },
-    totalStars: stats.totalStars,
-    totalForks: stats.totalForks,
-    repoCount: stats.repoCount,
-    topRepos: stats.topRepos.map((repo) => ({
-      name: repo.name,
-      url: repo.url,
-      stars: repo.stars,
-      forks: repo.forks,
-      language: repo.language,
-      description: repo.description,
-      updatedAt: repo.updatedAt,
-    })),
-    recentCommits: stats.recentCommits.map((commit) => ({
-      message: commit.message,
-      date: commit.date,
-      repo: commit.repo,
-      sha: commit.sha,
-    })),
-    releases: stats.releases.map((release) => ({
-      tag: release.tag,
-      name: release.name,
-      date: release.date,
-      repo: release.repo,
-    })),
-    syncedAt: stats.syncedAt,
   };
 }
 
@@ -589,7 +554,7 @@ export function createBuilderJsonHandler(
       github: visibleGithubStats
         ? {
             username: builder.githubUsername,
-            ...publicGithubStats(visibleGithubStats),
+            ...toPublicClientGitHubStats(visibleGithubStats),
           }
         : null,
 
