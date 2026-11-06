@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { publicJobFixture } from "./__fixtures__/publicJobs";
 import { MAX_JOB_EVIDENCE_AGE_MS } from "./activeEvidence";
 import { jobScope } from "./jobScope";
 import { findPublicJob, findKnownJob } from "./publicIndex";
@@ -303,26 +304,30 @@ describe("public jobs index", () => {
     ).toBe(true);
   });
 
-  it("submits only fact-rich jobs and substantive collections for indexing", () => {
-    const indexableJobs = SNAPSHOT_JOBS.filter(isIndexableJob);
-    const employerCollections = buildJobCollections(
-      SNAPSHOT_JOBS,
+  it("indexes fact-rich jobs and collections with enough published openings", () => {
+    const sparse = publicJobFixture();
+    const rich = publicJobFixture({
+      workMode: "onsite",
+      employmentType: "full_time",
+      postedAt: "2026-10-25",
+    });
+    expect(isIndexableJob(sparse)).toBe(false);
+    expect(isIndexableJob(rich)).toBe(true);
+    const collections = buildJobCollections(
+      [
+        ...Array.from({ length: 3 }, (_, i) => ({ ...rich, id: `rich-${i}` })),
+        ...Array.from({ length: 2 }, (_, i) => ({
+          ...sparse,
+          id: `small-${i}`,
+          employer: "Small Employer",
+        })),
+      ],
       employerName,
     );
-    const cityCollections = buildJobCollections(SNAPSHOT_JOBS, publicCityName);
-    const sectorCollections = buildJobCollections(
-      SNAPSHOT_JOBS,
-      (job) => job.sector,
-    );
-    const indexableCollections = [
-      ...employerCollections,
-      ...cityCollections,
-      ...sectorCollections,
-    ].filter(isIndexableCollection);
-
-    expect(indexableJobs.length).toBeGreaterThan(0);
-    expect(indexableJobs.every(isIndexableJob)).toBe(true);
-    expect(indexableCollections.every(isIndexableCollection)).toBe(true);
-    expect(indexableCollections.length).toBeGreaterThan(0);
+    expect(
+      collections
+        .filter(isIndexableCollection)
+        .map((collection) => collection.label),
+    ).toEqual(["Fixture Employer"]);
   });
 });

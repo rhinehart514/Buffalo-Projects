@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
 import {
-  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -237,6 +236,48 @@ describe("storage mode", () => {
     expect(await store.list("versions/")).toHaveLength(SNAPSHOT_NAMES.length);
   });
 
+  it("keeps the published version readable when an upload is interrupted", async () => {
+    const store = directoryBackend(tempDir());
+    const dataDir = tempDir();
+    writeData(dataDir, "2026-10-20T11:00:00.000Z");
+    const first = await publishSnapshots({
+      backend: store,
+      dataDir,
+      runId: "good",
+    });
+    const before = SNAPSHOT_NAMES.map((name) =>
+      sha(join(dataDir, SNAPSHOT_FILES[name].file)),
+    );
+
+    writeData(dataDir, "2026-10-21T11:00:00.000Z");
+    await expect(
+      publishSnapshots({
+        backend: {
+          ...store,
+          write: async (key, body, contentType) => {
+            if (key.endsWith("buffalo-events.json")) {
+              throw new Error("Upload interrupted");
+            }
+            await store.write(key, body, contentType);
+          },
+        },
+        dataDir,
+        runId: "interrupted",
+      }),
+    ).rejects.toThrow("Upload interrupted");
+
+    expect(await readPointer(store)).toEqual(first.pointer);
+    const target = tempDir();
+    expect(await pullSnapshots({ backend: store, dataDir: target })).toEqual(
+      first.pointer,
+    );
+    expect(
+      SNAPSHOT_NAMES.map((name) =>
+        sha(join(target, SNAPSHOT_FILES[name].file)),
+      ),
+    ).toEqual(before);
+  });
+
   it("rejects a file that fails its schema before writing anything", async () => {
     const root = tempDir();
     const store = directoryBackend(root);
@@ -296,11 +337,20 @@ describe("storage mode", () => {
     writeFileSync(join(root, pointer.files.events.key), '{"tampered":true}');
 
     const target = tempDir();
+    const baseDir = tempDir();
+    writeData(target, "2026-10-19T11:00:00.000Z");
+    writeData(baseDir, "2026-10-19T11:00:00.000Z");
+    const before = [target, baseDir].flatMap((dir) =>
+      SNAPSHOT_NAMES.map((name) => sha(join(dir, SNAPSHOT_FILES[name].file))),
+    );
     await expect(
-      pullSnapshots({ backend: store, dataDir: target }),
+      pullSnapshots({ backend: store, dataDir: target, baseDir }),
     ).rejects.toThrow(/Checksum mismatch/u);
-    // Nothing is replaced unless every file checks out.
-    expect(existsSync(join(target, "jobs-snapshot.json"))).toBe(false);
+    expect(
+      [target, baseDir].flatMap((dir) =>
+        SNAPSHOT_NAMES.map((name) => sha(join(dir, SNAPSHOT_FILES[name].file))),
+      ),
+    ).toEqual(before);
   });
 
   it("explains how to start when the store is empty", async () => {

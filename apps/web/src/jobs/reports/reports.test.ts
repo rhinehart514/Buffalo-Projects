@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { summarizeJobReports } from "./aggregate";
 import { JobReportInputSchema, type JobReportRecord } from "./schema";
@@ -74,23 +74,35 @@ describe("reporter hashing", () => {
 
 describe("createJobReportStore", () => {
   it("validates before writing", async () => {
-    const add = vi.fn(async () => undefined);
-    const store = createJobReportStore({ add, listSince: vi.fn() });
+    const rows: { id: string; data: JobReportRecord }[] = [];
+    const store = createJobReportStore({
+      add: async (data) => {
+        rows.push({ id: `report-${rows.length + 1}`, data });
+      },
+      listSince: async (since, limit) =>
+        rows.filter(({ data }) => data.createdAt >= since).slice(0, limit),
+    });
     await store.save(record());
-    expect(add).toHaveBeenCalledWith(record());
     await expect(
       store.save({ ...record(), note: "x".repeat(501) }),
     ).rejects.toThrow();
-    expect(add).toHaveBeenCalledTimes(1);
+    await expect(
+      store.listSince("2026-10-01T00:00:00.000Z", 10),
+    ).resolves.toEqual({
+      reports: [{ ...record(), id: "report-1" }],
+      truncated: false,
+    });
   });
 
   it("drops malformed documents and reports truncation", async () => {
     const store = createJobReportStore({
-      add: vi.fn(),
-      listSince: vi.fn(async () => [
+      add: async () => {
+        throw new Error("Read-only fixture");
+      },
+      listSince: async () => [
         { id: "a", data: record() },
         { id: "b", data: { reason: "closed" } },
-      ]),
+      ],
     });
     await expect(
       store.listSince("2026-10-01T00:00:00.000Z", 2),

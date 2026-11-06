@@ -8,6 +8,7 @@ import {
   listJobSourcesMcpOutputSchema,
   searchJobsForMcp,
   searchJobsMcpOutputSchema,
+  toAgentJob,
 } from "../jobsMcpService";
 import {
   getPublishedJobById,
@@ -134,6 +135,48 @@ const FIXTURE_SNAPSHOT: PublishedJobsSnapshot = {
 const searchOptions = { now: NOW, snapshot: FIXTURE_SNAPSHOT };
 
 describe("jobs MCP output contract", () => {
+  it("keeps uncertain pay wording without presenting parsed amounts as employer facts", () => {
+    const job = getPublishedJobById(
+      "fixture-source:hospital-no-degree",
+      searchOptions,
+    )!;
+    const compensation = {
+      ...job.compensation,
+      original: "$60,000 to $63,000 per year",
+      currency: "PER",
+      min: 60_000,
+      max: 63_000,
+      period: "week" as const,
+      provenance: "unknown" as const,
+    };
+    expect(toAgentJob({ ...job, compensation }).compensation).toEqual({
+      display: "$60,000 to $63,000 per year",
+      currency: null,
+      min: null,
+      max: null,
+      period: "unknown",
+      provenance: "unknown",
+    });
+    expect(
+      toAgentJob({
+        ...job,
+        compensation: {
+          ...compensation,
+          currency: "USD",
+          period: "year",
+          provenance: "disclosed",
+        },
+      }).compensation,
+    ).toEqual({
+      display: "$60,000 to $63,000 per year",
+      currency: "USD",
+      min: 60_000,
+      max: 63_000,
+      period: "year",
+      provenance: "disclosed",
+    });
+  });
+
   it("matches every fixture search result and source list", async () => {
     const result = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ limit: 50 }),
