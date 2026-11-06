@@ -140,7 +140,7 @@ describe("scan creation contract", () => {
     expect(input.evidenceBindings.customUrls).toEqual(
       Array.from({ length: 10 }, (_, i) => `https://example.com/${i}`),
     );
-    expect(input.githubRepoUrl).toBe("https://github.com/example/repo");
+    expect(input).toHaveProperty("githubRepoUrl", "https://github.com/example/repo");
     expect(input).not.toHaveProperty("key");
   });
 });
