@@ -21,13 +21,10 @@ import type { BuffaloNowProjection } from "@/queries/buffaloNow";
 import type { JevRunner } from "@/services/jev";
 import { logger } from "@/utils/logger";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SAVED-SEARCH DIGEST
 // New records come from the first-seen ledger (the typed diff folded over
 // time). Each saved search's stored intent filters them with the same ranker
 // Map search uses; Jev then judges every surviving candidate, and only
 // confident fits reach an inbox.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 const DAY_MS = 86_400_000;
 

@@ -49,7 +49,6 @@ function merge(current: readonly Ship[], incoming: readonly Ship[]): Ship[] {
   return [...byId.values()];
 }
 
-/** A row of split-flap tiles. Each tile replays its flip when its character changes. */
 function Flaps({ text, className }: { text: string; className?: string }) {
   return (
     <span

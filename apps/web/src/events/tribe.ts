@@ -75,7 +75,6 @@ export const TribePageSchema = z.looseObject({
 export type TribePage = z.infer<typeof TribePageSchema>;
 export type TribeEventInput = z.input<typeof TribeEventSchema>;
 
-/** One response body as an event list page, or a readable error. */
 export function readTribePage(text: string): TribePage {
   const parsed = TribePageSchema.safeParse(JSON.parse(text));
   if (!parsed.success) {

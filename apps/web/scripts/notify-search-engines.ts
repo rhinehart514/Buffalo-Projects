@@ -20,9 +20,9 @@ import { FirstSeenLedgerSchema } from "../src/changes/firstSeen";
  *                                      sent and not-yet-sent pages; sends
  *                                      nothing
  *
- * Google (Indexing API, job pages with JobPosting data only, at most 200 per
- * run) needs GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64. What Google accepts is
- * logged to SEARCH_NOTIFY_SENT_LOG (default
+ * Google (Indexing API, job pages with JobPosting data only, default 200 per
+ * Pacific calendar day) needs GOOGLE_INDEXING_SERVICE_ACCOUNT_BASE64.
+ * Accepted notifications are logged to SEARCH_NOTIFY_SENT_LOG (default
  * ~/.buffalo-projects/state/google-indexing-sent.jsonl), so each daily run
  * keeps about 50 for the refresh's changes and closed jobs and spends the
  * rest on job pages Google has never been sent, in URL-hash order.

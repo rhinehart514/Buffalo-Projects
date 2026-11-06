@@ -1,10 +1,7 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PAGE PICK
 // One Jev request per block: is it one event or a monthly session, and which
 // of code's candidate spans (pageCandidates.ts) is its title, time, monthly
 // rule, venue, and link, and which dates it is held on. The reviewed
 // selection rule below turns Jev's probabilities into picks.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import type { BlockCandidates, Candidate } from "./pageCandidates";
 import type { PageBlock } from "./pageEventContracts";
@@ -100,7 +97,6 @@ function dateKey(index: number): string {
 
 type FieldQuestion = ReturnType<typeof spanChoice> | ReturnType<typeof noul>;
 
-/** The request for one block: the kind, a choice per field, a yes/no per date. */
 export function blockRequest(
   block: PageBlock,
   candidates: BlockCandidates,

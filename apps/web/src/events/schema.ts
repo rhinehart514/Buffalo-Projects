@@ -7,7 +7,7 @@ import {
 } from "@/publicData/identity";
 import { SourceLedgerRunSchema } from "@/publicData/sourceLedger";
 
-/** The longest event description a record carries (src/events/description.ts). */
+/** Shared by reader normalization in description.ts and record validation. */
 export const MAX_DESCRIPTION_LENGTH = 600;
 
 const isoDate = z.iso.date({ error: "Use a real date (YYYY-MM-DD)" });
@@ -17,10 +17,8 @@ const httpsUrl = z.url({
 });
 
 /**
- * What kind of public event a broad-calendar listing is. Buffalo Projects
- * lists every public event in Buffalo and Western New York; the first five
- * categories are the builder events it started with, and still rank first
- * for builders through builderFit.
+ * Builder categories remain a subset of public-event relevance so broad
+ * calendars can publish other event types without treating them as builder fits.
  */
 export const BUILDER_RELEVANCE_CATEGORIES = [
   "startups",

@@ -1,10 +1,7 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PAGE EVENTS
 // Reads events from a page with no calendar feed or event markup. Code splits
 // the page into blocks and proposes candidate spans; Jev decides which blocks
 // are events and picks among the spans; code parses every value it publishes
 // from the picked span and computes monthly dates itself.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import {
   emptyFeedResult,

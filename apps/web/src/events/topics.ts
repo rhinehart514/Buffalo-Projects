@@ -360,7 +360,6 @@ export function findEventTopic(slug: string): EventTopic | null {
   return EVENT_TOPICS.find((topic) => topic.slug === slug) ?? null;
 }
 
-/** Every topic an event belongs to, in taxonomy order. */
 export function eventTopicsFor(event: EventTopicInput): EventTopic[] {
   return EVENT_TOPICS.filter((topic) => topic.matches(event));
 }

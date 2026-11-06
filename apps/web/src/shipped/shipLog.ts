@@ -19,7 +19,6 @@ export const NAME_MAX = 60;
 export const LINK_MAX = 300;
 export const FEEDBACK_MAX = 280;
 
-/** One reply to a ship. Shipping deserves feedback. */
 export interface Feedback {
   readonly id: string;
   readonly shipId: string;
@@ -64,7 +63,6 @@ export function normalizeLink(raw: string): string | null {
   }
 }
 
-/** "collegeclassreviews.com" for display. */
 export function linkLabel(link: string): string {
   try {
     const url = new URL(link);

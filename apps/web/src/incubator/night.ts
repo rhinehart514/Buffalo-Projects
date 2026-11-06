@@ -19,7 +19,6 @@ export const monthDay = (date: string) =>
 export const longDate = (date: string) =>
   formatDate(date, { weekday: "long", month: "long", day: "numeric" });
 
-/** The night's start as a `<time>` value. */
 export const nightTime = (date: string) =>
   `${date}T${WEEKLY_COHORT_NIGHT.startTime}`;
 
@@ -61,14 +60,12 @@ export function nextNight(now = Date.now()): NextNight {
 export const ticketDate = (date: string) =>
   `${formatDate(date, { weekday: "short" })} ${flapDate(date)}`.toUpperCase();
 
-/** "6 pm" — when doors open. */
 export const doorsTime = new Date(
   `1970-01-01T${WEEKLY_COHORT_NIGHT.startTime}:00Z`,
 )
   .toLocaleTimeString("en-US", { hour: "numeric", timeZone: "UTC" })
   .toLowerCase();
 
-/** Walking, transit, or driving directions to the door. */
 export const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
   WEEKLY_COHORT_NIGHT.address,
 )}`;

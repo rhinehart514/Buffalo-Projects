@@ -38,7 +38,6 @@ function utcDay(date: string) {
   return Date.parse(`${date}T00:00:00Z`);
 }
 
-/** Thanksgiving, Christmas, New Year's Day and July 4th for `year`. */
 function holidays(year: number): readonly { name: string; day: number }[] {
   const thanksgiving = Date.parse(`${thanksgivingDay(year)}T00:00:00Z`);
   return [
@@ -54,7 +53,7 @@ const CANCELLED_NIGHTS = new Map<string, string>([
   ["2026-11-03", "Election Day"],
 ]);
 
-/** The holiday that cancels this Tuesday's night, if its Monday–Sunday week has one. */
+/** One-off cancellation first, then any holiday in this Tuesday's Monday–Sunday week. */
 export function holidayWeek(tuesday: string): string | null {
   const cancelled = CANCELLED_NIGHTS.get(tuesday);
   if (cancelled) {
@@ -78,12 +77,12 @@ export function isHolidayWeek(tuesday: string): boolean {
 
 export interface CohortTuesday {
   readonly date: string;
-  /** Set when a holiday week cancels the night. */
+  /** Cancellation reason, including one-off exceptions such as Election Day. */
   readonly holiday: string | null;
 }
 
 /**
- * Tuesdays from `today` on, including skipped holiday weeks so the gap is
+ * Tuesdays from `today` on, including cancelled nights so each gap is
  * explained, until `count` open nights are listed.
  */
 export function upcomingTuesdays(
@@ -110,7 +109,6 @@ export function upcomingTuesdays(
   return tuesdays;
 }
 
-/** Every cohort night from the first one onward, holiday weeks removed. */
 function* cohortNights(): Generator<string> {
   for (let ms = utcDay(WEEKLY_COHORT_NIGHT.firstNight); ; ms += WEEK_MS) {
     const date = isoDay(ms);
@@ -134,7 +132,7 @@ export function upcomingCohortNights(today: string, count: number): string[] {
   return upcoming;
 }
 
-/** Skipped holiday Tuesdays between the first night and `until`, for calendars. */
+/** Cancelled Tuesdays through `until`, inclusive, for calendar exceptions. */
 export function skippedCohortNights(until: string): string[] {
   const skipped: string[] = [];
   for (

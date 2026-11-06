@@ -96,7 +96,6 @@ export function SaveSearchCardContent({
   );
 }
 
-/** Below search results: save the answered search as an email alert. */
 export function SaveSearchCard({
   query,
   layers,

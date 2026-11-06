@@ -565,7 +565,6 @@ export const KNOWN_VENUES: readonly KnownVenue[] = [
   },
 ];
 
-/** Lowercase, accents and curly quotes folded, spacing collapsed. */
 function venueKey(value: string): string {
   return value
     .normalize("NFD")

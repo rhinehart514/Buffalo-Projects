@@ -55,7 +55,7 @@ export interface SourcePageCache {
   set(url: string, read: SourcePageRead): void;
 }
 
-/** One request at a time per host, 1.5 seconds apart: the jobs audit's pace. */
+/** One request at a time per host, spaced to avoid bursts against organizer sites. */
 export const SOURCE_PAGE_LIMIT: HostLimit = {
   concurrency: 1,
   minIntervalMs: 1_500,

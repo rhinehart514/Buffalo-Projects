@@ -46,8 +46,8 @@ export function normalizeEventRecord(
     name: required(record.name, "a name"),
     host,
     sourceUrl,
-    // A hand-curated row read successfully this run (or earlier) carries its
-    // own time; otherwise the snapshot time stands, as before.
+    // Preserve a curated row's last successful read; snapshot generation
+    // time is only a fallback when no source read was recorded.
     checkedAt: record.sourceCheckedAt ?? checkedAt,
     occurrenceDates: [...occurrence.dates],
     rangeEndDate: occurrence.rangeEndDate,

@@ -124,7 +124,6 @@ export function lumaCalendarId(feed: EventFeed): string | null {
   }
 }
 
-/** Upcoming items of one Luma calendar, a page at a time. */
 export function lumaItemsUrl(calendarId: string, cursor?: string): string {
   const url = new URL("https://api.lu.ma/calendar/get-items");
   url.searchParams.set("calendar_api_id", calendarId);

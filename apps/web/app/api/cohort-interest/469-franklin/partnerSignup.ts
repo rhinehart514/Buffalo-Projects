@@ -14,7 +14,6 @@ import { CACHE_CONTROL } from "@/lib/http/cache";
 import { cronAuthorized } from "@/lib/http/cronAuth";
 import { jsonResponse } from "@/lib/http/response";
 
-/** Stores consented interest and sends the confirmation email. */
 export type RegisterCohortInterest = (
   submission: CohortInterestSubmission,
   source: CohortInterestSource,

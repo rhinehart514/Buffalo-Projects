@@ -35,7 +35,6 @@ function text(node: Element | null): string {
   return (node?.textContent ?? "").replace(/\s+/g, " ").trim();
 }
 
-/** Reads the raw listings; the shape is checked by the zod schema, not here. */
 export function readSquarespaceListings(html: string): unknown[] {
   const { document } = new JSDOM(html).window;
   if (!document.querySelector(".eventlist")) {

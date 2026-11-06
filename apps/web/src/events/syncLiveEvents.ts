@@ -90,8 +90,8 @@ let inflight: Promise<EventRecordsVersion | null> | null = null;
 async function cachedLoad(
   source: StorageSource,
 ): Promise<EventRecordsVersion | null> {
-  // The events file is ~200 KB, well under the data cache's 2 MB item limit,
-  // so each region reads the store once per publish, not once per request.
+  // Cache the validated version so requests share storage reads until
+  // publication invalidates it or the hourly safety net expires.
   const read = unstable_cache(
     () => loadFromStorage(source),
     [LIVE_EVENTS_TAG, source.bucket, source.prefix, "v1"],
@@ -108,10 +108,9 @@ async function cachedLoad(
 }
 
 /**
- * Call before reading events in a page, route or tool. In bundled mode it
- * does nothing. In storage mode it adopts the published version when it is
- * newer than this instance's; any failure keeps the records already served,
- * so the bundled copy is always the floor.
+ * Loader used by readEventContext to adopt newer published versions.
+ * Bundled mode does nothing; a failed storage read keeps the records already
+ * served, so the bundled copy is always the floor.
  */
 export async function syncLiveEvents(
   env: Readonly<Record<string, string | undefined>> = process.env,

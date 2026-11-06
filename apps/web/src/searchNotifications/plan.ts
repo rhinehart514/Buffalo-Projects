@@ -61,7 +61,7 @@ export interface SearchNotificationPlan {
   google: {
     /** At most the publish limit: updates newest first, then deletions. */
     notifications: GoogleNotification[];
-    /** Over the limit. The next diff will not repeat them; --backfill can. */
+    /** Over the per-plan limit; delivery queues these so a later diff cannot lose them. */
     deferred: GoogleNotification[];
     /** Every current job page with JobPosting data, for the sent-log backlog. */
     eligible: GoogleNotification[];
@@ -205,7 +205,6 @@ function eventPages(
   return facts;
 }
 
-/** URLs present on one side only, or whose fingerprint differs. */
 function changedUrls(
   before: ReadonlyMap<string, string>,
   after: ReadonlyMap<string, string>,

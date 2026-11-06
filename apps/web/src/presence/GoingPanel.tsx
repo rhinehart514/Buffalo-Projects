@@ -1,8 +1,6 @@
 "use client";
 
-// The first thing on an event page: who is going to the next night, and one
-// tap to join them, bringing a project if you like. The mark is yours; the
-// organizer's own registration stays one link away.
+// An attendance mark does not replace the organizer's own registration.
 
 import { useCallback, useEffect, useState, useRef } from "react";
 

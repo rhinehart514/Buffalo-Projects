@@ -69,7 +69,6 @@ async function detectTribeCalendar(
       text,
     };
   } catch {
-    // No readable API: fall through to the next reader.
     return null;
   }
 }

@@ -108,7 +108,6 @@ export function eventPageTitle(input: EventTitleInput): string {
   return `${cutToWords(name, TITLE_LIMIT - suffix.length)}${suffix}`;
 }
 
-/** The record's own description, once ingestion carries one. */
 export function sourceDescription(
   record: Pick<EventSourceRecord, "description">,
 ): string | null {
@@ -125,7 +124,6 @@ export interface EventPlace {
   readonly mapUrl: string | null;
 }
 
-/** The venue with whatever address is known for it. */
 export function eventPlace(
   venue: string,
   name: string,

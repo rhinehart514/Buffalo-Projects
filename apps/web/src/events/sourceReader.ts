@@ -85,7 +85,6 @@ export function feedForDetectedSource(
   });
 }
 
-/** Detect, then read, returning the typed preview an organizer confirms. */
 export async function previewEventSource(
   detected: DetectedSource,
   feed: EventFeed,

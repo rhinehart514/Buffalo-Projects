@@ -5,7 +5,6 @@ import styles from "./HubDetails.module.css";
 
 import type { EventAnswer } from "@/events/hubPages";
 
-/** Label and value pairs under a hub page's heading. */
 export function HubFacts({
   facts,
 }: {
@@ -48,7 +47,6 @@ export function HubPlaces({
   );
 }
 
-/** The questions the page answers, worded as people search them. */
 export function HubAnswers({ answers }: { answers: readonly EventAnswer[] }) {
   if (answers.length === 0) {
     return null;

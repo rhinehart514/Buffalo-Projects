@@ -13,7 +13,7 @@ import type { PublishedEvent } from "./schema";
  * of one show). Each dated occurrence keeps its own page; the series gets one
  * lasting page so its ranking survives the dates.
  *
- * Grouping matches `isSearchIndexedEvent` (host and name), with the host read
+ * Grouping uses host and name, with the host read
  * through its resolved organization so "Buffalo & Erie County Public Library"
  * and "Buffalo and Erie County Public Library" are one host.
  */
@@ -27,7 +27,6 @@ export const MIN_INDEXABLE_SERIES_TOTAL = 3;
 
 export interface SeriesOccurrence {
   readonly event: PublishedEvent;
-  /** One upcoming date of the event. */
   readonly date: string;
 }
 
@@ -262,7 +261,6 @@ export function findSeries(
   );
 }
 
-/** The series an event belongs to, for links from its page. */
 export function seriesForEvent(
   event: PublishedEvent,
   events: readonly PublishedEvent[],

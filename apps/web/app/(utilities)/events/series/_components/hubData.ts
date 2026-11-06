@@ -6,7 +6,6 @@ import { collectPastEventEntries } from "@/events/history";
 import { readEventContext } from "@/events/readContext";
 import type { PublishedEvent } from "@/events/schema";
 
-/** Everything a series or venue page reads, for today. */
 export async function loadHubContext() {
   const context = await readEventContext();
   const { today } = context;

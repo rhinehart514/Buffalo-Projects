@@ -46,7 +46,6 @@ const ServiceAccountJsonSchema = z
   })
   .pipe(ServiceAccountSchema);
 
-/** The service account from base64 JSON, if the variable is set and valid. */
 export function readServiceAccount(
   encoded: string | undefined,
 ): ServiceAccountRead {

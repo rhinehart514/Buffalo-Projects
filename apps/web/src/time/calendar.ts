@@ -38,6 +38,7 @@ export function foldCalendarLine(line: string): string[] {
   const encoder = new TextEncoder();
   const folded: string[] = [];
   let current = "";
+  // ICS folds at 75 UTF-8 octets; code-point iteration keeps multibyte characters intact.
   for (const character of line) {
     const candidate = `${current}${character}`;
     if (encoder.encode(candidate).length <= 75) {

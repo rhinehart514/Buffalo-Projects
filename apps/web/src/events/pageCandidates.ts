@@ -1,9 +1,6 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PAGE CANDIDATES
 // Code proposes every value an event field could take, each as an exact span
 // of the block's text with the value code parsed from it. Jev only picks
 // among these (pagePick.ts); it never writes a value.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import * as chrono from "chrono-node";
 
@@ -95,7 +92,6 @@ const MONTHLY_RULE = new RegExp(
   "gi",
 );
 
-/** Markdown reduced to the words a reader sees. */
 export function plainText(markdown: string): string {
   return markdown
     .replace(MARKDOWN_LINK, (_match, image: string, label: string) =>
@@ -383,13 +379,11 @@ function linkCandidates(
         links.push({ span: target, value: url.toString() });
       }
     } catch {
-      // Not a URL; not a candidate.
     }
   }
   return links;
 }
 
-/** Everything a block could say about its event, as exact spans. */
 export function blockCandidates(
   block: PageBlock,
   context: {

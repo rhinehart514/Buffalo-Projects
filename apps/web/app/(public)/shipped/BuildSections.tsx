@@ -65,7 +65,6 @@ function sectionCount(data: BuildAreaData, id: string): number | null {
   return null;
 }
 
-/** Jump links under the hero, one per section, in page order. */
 export function BuildAreaJump({ data }: { data: BuildAreaData }) {
   return (
     <nav aria-label="Build area" className={styles["jump"]}>
@@ -412,7 +411,6 @@ function ProductionSection({ outputs }: { outputs: Loaded<OutputPage> }) {
   );
 }
 
-/** Asks, exhibits, the science fair and production, below the ship log. */
 export function BuildSections({ data }: { data: BuildAreaData }) {
   return (
     <>

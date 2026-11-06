@@ -13,13 +13,11 @@ export const INDEXNOW_KEY_PATH = "/indexnow-key.txt";
 /** The protocol allows 8 to 128 characters of a-z, A-Z, 0-9 and dashes. */
 const KEY_PATTERN = /^[A-Za-z0-9-]{8,128}$/u;
 
-/** The configured key, or null when it is unset or not a valid key. */
 export function readIndexNowKey(value: string | undefined): string | null {
   const key = value?.trim();
   return key && KEY_PATTERN.test(key) ? key : null;
 }
 
-/** The key file body, or a 404 when no valid key is configured. */
 export function indexNowKeyFileResponse(
   configured: string | undefined,
 ): Response {

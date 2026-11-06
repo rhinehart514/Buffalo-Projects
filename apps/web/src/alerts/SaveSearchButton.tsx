@@ -83,7 +83,6 @@ export function SaveSearchButtonContent({
   );
 }
 
-/** The search box's bell: saves its words as an alert. */
 export function SaveSearchButton({
   query,
   layers,

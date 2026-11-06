@@ -20,7 +20,7 @@ import type { JevRunner, JevStats } from "@/services/jev";
 
 export interface EventReaderOptions {
   now: Date;
-  /** Defaults to global fetch; server routes pass publicFetcher. */
+  /** Defaults to global fetch; untrusted submissions supply publicFetcher. */
   fetcher?: CollectorFetcher;
   /** Defaults to the process-wide robots.txt guard. */
   robots?: RobotsGuard;
@@ -28,13 +28,12 @@ export interface EventReaderOptions {
   run?: JevRunner | null;
   cache?: ExtractionCache;
   stats?: JevStats;
-  /**
-   * The refresh reads past the calendar export: Luma's item list for each
-   * event's location type and address, and each Meetup event page for its
-   * venue. Absent (previews, tests of the parser alone) skips both.
-   */
   /** Waits between a source's requests; tests pass a no-op. */
   sleep?: (ms: number) => Promise<void>;
+  /**
+   * Reads beyond calendar exports for Luma locations and Meetup venues.
+   * Absent enrichment leaves those exports' missing location facts unknown.
+   */
   enrich?: {
     pages: SourcePageReader;
     meetup?: MeetupVenueStats;

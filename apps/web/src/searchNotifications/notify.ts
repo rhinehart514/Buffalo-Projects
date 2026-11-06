@@ -51,6 +51,7 @@ async function notifyGoogle(
   const changed = [...plan.google.notifications, ...plan.google.deferred];
   let pending: GoogleNotification[] = [];
   try {
+    // Retain the diff even when missing credentials make this run skip delivery.
     if (!dryRun) {
       sentLog?.stageGoogle?.(changed);
     }

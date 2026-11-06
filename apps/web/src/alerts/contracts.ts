@@ -2,13 +2,10 @@ import { z } from "zod";
 
 import { PublicSearchIntentSchema } from "@/map/searchContract";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// SAVED-SEARCH ALERTS
 // Firestore (server-owned; browsers go through /api/alerts):
 //   builders/{uid}/savedSearches/{searchId}   SavedSearch
 //   builders/{uid}/privateContext/alerts      AlertPreferences
 // No preferences document means no email: alerts are opt-in.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const MAX_SAVED_SEARCHES = 10;
 

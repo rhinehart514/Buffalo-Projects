@@ -79,7 +79,6 @@ export function firestoreEmailAlertsStore(db: Firestore): EmailAlertsStore {
   // Resolved per call, so building the store never touches Firebase.
   const collection = () => db.collection(EMAIL_SUBSCRIPTIONS_COLLECTION);
 
-  /** Read, transform, and write one subscription in a transaction. */
   async function update<T>(
     subscriberId: string,
     change: (current: EmailSubscription | null) => {

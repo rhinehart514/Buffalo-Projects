@@ -5,10 +5,8 @@ import {
   escapeCalendarText as icsText,
   foldPresenceCalendarLine as fold,
 } from "@/time/calendar";
-// Showing up: one person's mark that they are going to one night of one
-// Buffalo event, optionally bringing a project. The person owns the mark: they
-// decide whether it is shown, and any tool they hold a key for can read and
-// write it. Pure and client-safe; storage lives in store.ts.
+// People control whether their attendance and brought project appear publicly.
+// Private reads and writes require their session or an API key they issued.
 
 export const presenceInputSchema = z.object({
   eventId: z.string().trim().min(1).max(200),
@@ -119,7 +117,6 @@ export function past(
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-/** A subscribable calendar of the nights a person said they are going to. */
 export function presenceCalendar(
   marks: readonly PresenceMark[],
   siteUrl: string,

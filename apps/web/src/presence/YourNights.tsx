@@ -1,8 +1,5 @@
 "use client";
 
-// Home's record of showing up: the nights you said you're going to, the ones
-// behind you, and the two ways to take them elsewhere: a calendar you
-// subscribe to once, and the API your own agent can use.
 
 import { useEffect, useState, useRef } from "react";
 

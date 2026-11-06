@@ -50,7 +50,6 @@ const faceSchema = z.object({
 const calendarOwnerSchema = z.object({ token: z.string().min(1) });
 const calendarSchema = z.object({ uid: z.string().min(1) });
 
-/** Mark the person going to one night of a published event. */
 export async function savePresence(
   uid: string,
   input: PresenceInput,
@@ -141,8 +140,7 @@ async function faces(uids: string[]): Promise<Map<string, BuilderFace>> {
     const avatar = face.data.avatarUrl ?? null;
     found.set(doc.id, {
       name: face.data.name,
-      // Handles stay out of the public list while builder profiles are
-      // being rebuilt; the field is there for when they return.
+      // Public presence omits profile handles even when the builder has one.
       handle: null,
       avatarUrl: avatar?.startsWith("https://") ? avatar : null,
     });

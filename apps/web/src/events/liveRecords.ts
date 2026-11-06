@@ -48,7 +48,6 @@ export function adoptEventRecords(next: EventRecordsVersion): boolean {
   return true;
 }
 
-/** Tests only: back to the bundled copy. */
 export function resetEventRecordsForTests(): void {
   current = BUNDLED_EVENT_RECORDS;
 }

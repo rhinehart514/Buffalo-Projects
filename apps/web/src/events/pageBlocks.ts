@@ -1,9 +1,6 @@
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// PAGE BLOCKS
 // Splits a page's Markdown into the blocks that could each describe one
 // event: a heading with the content under it, or one list item or table row
 // when a section lists several dated items. Pure code; no model.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 import * as chrono from "chrono-node";
 

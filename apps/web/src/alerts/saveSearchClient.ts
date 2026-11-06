@@ -13,7 +13,6 @@ import { sendVerificationEmail } from "./sendVerificationEmail";
 
 import { useAuthStore } from "@/stores/authStore";
 
-/** The signed-in person, the router, and toasts for the live map. */
 export function useSaveSearchDependencies(): SaveSearchDependencies {
   const viewer = useAuthStore((state) =>
     state.initialized && !state.loading ? state.user : null,

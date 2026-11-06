@@ -51,7 +51,7 @@ import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { getPublicSpaceForEvent } from "@/spaces/eventLinkage";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
-// Events published since the build render on first visit (syncLiveEvents);
+// Events published since the build render on first visit (readEventContext);
 // an id nobody published is still a 404.
 export const dynamicParams = true;
 export const revalidate = 3600;

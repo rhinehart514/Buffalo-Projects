@@ -23,7 +23,7 @@ export function buildWeeklyNightCalendar() {
     `DTSTART;TZID=${timeZone}:${icsDateTime(firstNight, startTime)}`,
     `DTEND;TZID=${timeZone}:${icsDateTime(firstNight, endTime)}`,
     `RRULE:FREQ=WEEKLY;BYDAY=${WEEKLY_COHORT_NIGHT.recurrenceDay}`,
-    // Holiday weeks are skipped; list three years of them as exceptions.
+    // Include three years of cancellations so subscribers see holiday and one-off gaps.
     ...skippedCohortNights("2029-12-31").map(
       (date) => `EXDATE;TZID=${timeZone}:${icsDateTime(date, startTime)}`,
     ),

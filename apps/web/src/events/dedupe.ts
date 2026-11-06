@@ -193,7 +193,6 @@ function exactKeys(record: EventSourceRecord, today: string): string[] {
   return keys;
 }
 
-/** Pairs of records from different sources that share an exact key. */
 export function exactDuplicatePairs(
   records: readonly EventSourceRecord[],
   today: string,
@@ -245,7 +244,6 @@ export async function dedupeEvents(input: {
   };
   const authority = eventAuthority(input.feeds);
   const byId = new Map(input.records.map((record) => [record.id, record]));
-  // Loser (or renamed winner) id -> the id it now lives under.
   const movedTo = new Map<string, string>();
   const root = (id: string): string => {
     let current = id;
@@ -300,7 +298,6 @@ export async function dedupeEvents(input: {
     });
   }
 
-  // Pairs code already merged never wait on Jev.
   const pairs = eventCandidatePairs(input.records, input.today).filter(
     (pair) => root(pair.left.id) !== root(pair.right.id),
   );

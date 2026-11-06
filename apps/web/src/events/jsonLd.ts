@@ -131,7 +131,6 @@ function eventUrl(node: EventNode, feed: EventFeed): string {
         return url;
       }
     } catch {
-      // Fall through to the page itself.
     }
   }
   return feed.url;
@@ -315,7 +314,6 @@ export function readPageEventFacts(html: string): PageEventFacts[] {
   });
 }
 
-/** True when the page carries at least one schema.org Event. */
 export function hasJsonLdEvents(html: string): boolean {
   return eventNodes(html).length > 0;
 }

@@ -84,13 +84,11 @@ function showType(slugs: readonly string[], fallback: string): string {
   return fallback;
 }
 
-/** "01/09/2027" to "2027-01-09". */
 function isoDate(value: string): string | null {
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
   return match ? `${match[3]}-${match[1]}-${match[2]}` : null;
 }
 
-/** "8:00 pm" to "20:00". */
 function clock(value: string): string | null {
   const match = /^(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?$/i.exec(value.trim());
   if (!match) {

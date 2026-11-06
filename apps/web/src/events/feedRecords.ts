@@ -110,7 +110,6 @@ export interface FeedEventFields {
   uniqueKey: string;
 }
 
-/** Validates one event into the feed result, or records why it can't be. */
 export function pushFeedEvent(
   result: FeedParseResult,
   ids: Set<string>,

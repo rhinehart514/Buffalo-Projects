@@ -10,8 +10,8 @@ import { sourceCalendarDate } from "@/time/buffaloDate";
 
 /**
  * The automated events audit: a published event compared with its own
- * source page's structured data, field by field, in the categories of the
- * 2026-10-19 manual audit. Pure; the script does the reading.
+ * source page's structured data, field by field. Network reads belong to
+ * the audit script; comparisons use only the supplied source evidence.
  */
 
 export type EventAuditErrorType =
@@ -60,7 +60,6 @@ function clock(minutes: number): string {
   return `${hour % 12 || 12}:${String(minutes % 60).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
 }
 
-/** Compares one published event with one read of its source page. */
 export function auditEvent(
   event: AuditedEvent,
   read: SourcePageRead,

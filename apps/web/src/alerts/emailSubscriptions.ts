@@ -14,15 +14,12 @@ import type { Subscriber } from "./store";
 import type { PublicSearchMode } from "@/map/publicSearch";
 import type { PublicSearchIntent } from "@/map/searchContract";
 
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// EMAIL-ONLY ALERTS
 // Firestore (server-owned; browsers go through /api/alerts/email):
 //   alertEmailSubscriptions/{subscriberId}   EmailSubscription
 // The id is an HMAC of the address (`emailSubscriberId`). Double opt-in:
 // every search starts pending and is mailed only after its own confirmation
 // link is clicked, because the person asking has proven nothing about the
 // inbox. Unsubscribing removes the address and every search.
-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 export const EMAIL_SUBSCRIPTIONS_COLLECTION = "alertEmailSubscriptions";
 

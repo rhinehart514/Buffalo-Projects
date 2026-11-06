@@ -96,7 +96,7 @@ export function normalizedName(name: string): string {
     .toLowerCase();
 }
 
-/** Host and name as a source wrote them, the `isSearchIndexedEvent` key. */
+/** Host and name as the source wrote them; aliases stay distinct in raw-record matching. */
 export function sourceKey(event: { host: string; name: string }): string {
   return `${event.host.trim().toLowerCase()}|${normalizedName(event.name)}`;
 }

@@ -43,7 +43,6 @@ export function openingNightPhase(now = Date.now()): OpeningNightPhase | null {
   return now >= buffaloEpoch(date, startTime) ? "open" : "today";
 }
 
-/** "In 7 days", "Tomorrow", "Tonight", or "Happening now". */
 export function openingNightCountdown(
   phase: OpeningNightPhase,
   now = Date.now(),
@@ -62,7 +61,6 @@ export function openingNightCountdown(
   return days === 1 ? "Tomorrow" : `In ${days} days`;
 }
 
-/** "Tue, Oct 13 · 6–9 pm" */
 export const openingNightWhen = `${formatDate(OPENING_NIGHT.date, {
   weekday: "short",
 })}, ${monthDay(OPENING_NIGHT.date)} · ${OPENING_NIGHT.hours}`;

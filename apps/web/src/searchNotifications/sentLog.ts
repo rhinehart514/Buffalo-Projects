@@ -172,7 +172,6 @@ export function fileSentLog(path: string): SentLog {
 /** Older than this, a lock is from a run that died, not one in progress. */
 const STALE_LOCK_MS = 2 * 60 * 60 * 1000;
 
-/** Creates `path` only if it does not exist; false when it already does. */
 function createExclusive(path: string): boolean {
   try {
     closeSync(openSync(path, "wx"));
@@ -227,7 +226,6 @@ export function lockSentLog(
   }
 }
 
-/** The last type Google accepted for each URL. */
 export function lastSentTypes(
   entries: readonly SentEntry[],
 ): Map<string, GoogleNotificationType> {
@@ -277,9 +275,8 @@ export interface GoogleBatchInput {
  *
  * The limit is what is left of today's quota after earlier runs. Deletions
  * and never-sent pages are derived from the log, so whatever is deferred
- * comes back on the next run. A changed page that was already sent is only
- * re-sent while the change is in the day's diff; the sitemap and IndexNow
- * cover the rest.
+ * comes back on the next run. Delivery's pending queue retains changed
+ * pages until accepted, even after they leave the diff.
  */
 export function scheduleGoogleBatch(
   { changes, eligible, indexable, sent }: GoogleBatchInput,

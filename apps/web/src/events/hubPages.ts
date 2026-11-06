@@ -217,7 +217,6 @@ function placesOf(
   return [...seen.values()];
 }
 
-// ---------------------------------------------------------------- series
 
 export interface SeriesPageModel {
   readonly summary: SeriesSummary;
@@ -390,7 +389,6 @@ export function buildSeriesPage(
   };
 }
 
-// ----------------------------------------------------------------- venue
 
 export interface VenuePageModel {
   readonly venue: EventVenue;
@@ -488,7 +486,6 @@ export function buildVenuePage(
   };
 }
 
-// --------------------------------------------------------------- weekend
 
 /**
  * This weekend in Buffalo: Friday through Sunday. From Monday to Thursday
@@ -599,7 +596,6 @@ export function buildWeekendPage(
   };
 }
 
-// --------------------------------------------------------------- sitemap
 
 /** The newest listing's first appearance, so lastmod moves only on a new event. */
 function newestFirstSeen(

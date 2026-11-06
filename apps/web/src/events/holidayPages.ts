@@ -154,7 +154,6 @@ export function summarizeHolidayThemes(
   });
 }
 
-// ------------------------------------------------------------ answers
 
 /** Every date in the window for each event the pattern names, by title. */
 function whenAndWhere(
@@ -365,7 +364,6 @@ function themeAnswers(
   return answers.filter((answer) => answer !== null);
 }
 
-// --------------------------------------------------------------- theme
 
 export interface HolidayThemePageModel {
   readonly theme: HolidayTheme;
@@ -440,7 +438,6 @@ export function buildHolidayThemePage(
   };
 }
 
-// ----------------------------------------------------------------- hub
 
 /**
  * Every seasonal event once, under the most specific theme it fits: a
@@ -563,7 +560,6 @@ export function buildHolidayHubPage(
   };
 }
 
-// ------------------------------------------------------------- sitemap
 
 /** The hub and theme pages a sitemap should list: only indexable ones. */
 export function indexableHolidayPages(

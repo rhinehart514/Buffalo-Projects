@@ -48,8 +48,8 @@ async function send(
 }
 
 /**
- * Send the direct intake acknowledgment. Delivery failure is reported but does
- * not reject, so a saved interest is never converted into a public API error.
+ * Delivery failure returns a result rather than rejecting, so saving
+ * interest does not become an API error when its verification email fails.
  */
 export async function sendCohortInterestVerification({
   id,
