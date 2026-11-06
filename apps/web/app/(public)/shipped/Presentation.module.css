@@ -101,7 +101,7 @@
 
 .board {
   display: grid;
-  gap: 1rem;
+  gap: var(--bp-space-4);
 }
 
 #learn-more {
@@ -116,35 +116,6 @@
 
 .textLink:hover {
   opacity: 0.6;
-}
-
-@container (max-width: 44rem) {
-  .table tr > :nth-child(2) {
-    display: none;
-  }
-
-  .table th,
-  .table td {
-    padding-inline-end: 0.75rem;
-  }
-
-  .learn {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .faq {
-    margin-top: 1.5rem;
-  }
-
-  .actions > * {
-    flex: 1 1 100%;
-  }
-}
-
-@container (max-width: 24rem) {
-  .miniFlaps {
-    font-size: 0.875rem;
-  }
 }
 
 @keyframes rise-in {

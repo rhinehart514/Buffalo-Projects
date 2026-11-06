@@ -2,7 +2,7 @@
    sits behind the notice; on narrow screens the notice drops below it. */
 
 .stage {
-  --uc-paper: #f4f1ea;
+  --uc-paper: var(--color-buildSeason-paper);
   --uc-ink: #141413;
   --uc-ink-2: #4a4944;
   --uc-rule: #e2ded4;
@@ -32,7 +32,7 @@
   padding: 1.6rem 1.75rem;
   border: 1px solid var(--uc-rule);
   border-radius: 1rem;
-  background: #fff;
+  background: var(--bp-on-signal);
   box-shadow: 0 12px 40px rgb(20 20 19 / 0.1);
 }
 
@@ -91,7 +91,7 @@
 
 .primary {
   background: var(--uc-ink);
-  color: #fff;
+  color: var(--bp-on-signal);
 }
 
 .secondary {

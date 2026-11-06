@@ -6,7 +6,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  padding: 16px 24px 24px;
+  padding: 16px var(--bp-padding) var(--bp-padding);
   color: var(--bp-text);
 }
 .back[data-slot="button"] {
@@ -14,7 +14,7 @@
   justify-content: flex-start;
   width: fit-content;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: var(--bp-grid) 12px;
   margin-left: -12px;
   border-radius: 12px;
   color: var(--bp-text-muted);
@@ -24,7 +24,7 @@
 .back span {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--bp-grid);
 }
 .back svg,
 .about svg {
@@ -32,7 +32,7 @@
   height: 16px;
 }
 .introduction {
-  padding: 24px 0;
+  padding: var(--bp-padding) 0;
 }
 .eyebrow {
   margin: 0;
@@ -68,8 +68,7 @@
   transform: rotate(14deg);
 }
 .rocket svg,
-.groupSketch svg,
-.pennant svg {
+.groupSketch svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -92,7 +91,7 @@
 }
 .groups {
   border-top: 1px solid var(--bp-border-soft);
-  padding-top: 24px;
+  padding-top: var(--bp-padding);
 }
 .groups h2 {
   margin: 12px 0 4px;
@@ -137,14 +136,13 @@
 .interestAction {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--bp-grid);
   color: var(--bp-signal-ink);
   font-size: 14px;
   line-height: 24px;
   font-weight: 500;
 }
-.interestAction svg,
-.hostAction svg {
+.interestAction svg {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
@@ -155,8 +153,7 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.group:hover .interestAction svg,
-.hostAction:hover svg {
+.group:hover .interestAction svg {
   transform: translateX(4px);
 }
 .planning {
@@ -164,63 +161,6 @@
   font-size: 14px;
   line-height: 20px;
   color: var(--bp-text-muted);
-}
-.hostInvitation {
-  padding: 24px;
-  border-radius: 24px;
-  background: var(--bp-signal-soft);
-}
-.hostHeading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.hostHeading h2 {
-  margin: 0;
-  font-size: clamp(28px, 8cqi, 40px);
-  line-height: 1.08;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-}
-.hostHeading h2 span {
-  color: var(--bp-signal-ink);
-}
-.pennant {
-  width: min(28%, 112px);
-  flex-shrink: 0;
-  transform: rotate(8deg);
-}
-.hostLead {
-  margin: 16px 0 4px;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 500;
-}
-.hostDetails {
-  margin: 0;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--bp-text-muted);
-}
-.hostAction {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  margin-top: 16px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--bp-signal-active);
-  color: var(--bp-on-signal);
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 500;
-  text-decoration: none;
-}
-.hostAction:hover {
-  background: var(--bp-signal-selected);
 }
 .about {
   display: flex;
@@ -254,20 +194,12 @@
   .rocket {
     width: 18%;
   }
-  .hostInvitation {
-    padding: 16px;
-  }
-  .hostHeading h2 {
-    font-size: 28px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .interestAction svg,
-  .hostAction svg {
+  .interestAction svg {
     transition: none;
   }
-  .group:hover .interestAction svg,
-  .hostAction:hover svg {
+  .group:hover .interestAction svg {
     transform: none;
   }
 }

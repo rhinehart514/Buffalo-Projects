@@ -360,10 +360,7 @@ export function OrganizationManagementScreen({
   const visibleProjection = reviewProjection ?? projection;
 
   return (
-    <PageShell
-      className={workbench["page"]}
-      contentClassName={workbench["content"]}
-    >
+    <PageShell contentClassName={workbench["content"]}>
       <PageHeader
         eyebrow="Your organization"
         title={managed.organization.displayName}

@@ -34,66 +34,6 @@
   min-height: 48px;
   border-radius: 12px;
 }
-.host {
-  margin-top: 24px;
-}
-.trigger[data-slot="button"] {
-  display: inline-flex;
-  gap: 8px;
-  min-height: 48px;
-  margin-left: -8px;
-  padding: 12px 8px;
-  border-radius: 8px;
-  color: var(--bp-signal-ink);
-  font-size: 16px;
-  line-height: 24px;
-}
-.vertical {
-  transform-origin: center;
-  transition:
-    opacity 200ms ease,
-    transform 200ms ease;
-}
-.trigger[aria-expanded="true"] .vertical {
-  opacity: 0;
-  transform: scaleY(0);
-}
-.disclosure {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 200ms ease,
-    opacity 200ms ease;
-}
-.disclosure[data-open="true"] {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-.clip {
-  overflow: hidden;
-  min-height: 0;
-}
-.hostContent {
-  padding: 8px 0 4px 28px;
-  max-width: 56ch;
-  color: var(--bp-text-muted);
-  font-size: 14px;
-  line-height: 24px;
-}
-.hostLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin-top: 8px;
-  color: var(--bp-signal-ink);
-  font-weight: 500;
-}
-.hostLink:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .page a:focus-visible {
   outline: 2px solid var(--bp-focus);
   outline-offset: 4px;
@@ -101,17 +41,11 @@
 }
 @media (max-width: 639px) {
   .page {
-    padding: 16px 24px 48px;
+    padding: 16px var(--bp-padding) 48px;
   }
   .title {
     font-size: 32px;
     line-height: 40px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vertical,
-  .disclosure {
-    transition: none;
   }
 }
 

@@ -2,8 +2,6 @@
   --map-frame-height: 80px;
   --map-workspace-width: clamp(360px, 33vw, 480px);
   --map-radius-control: 9999px;
-  --map-radius-object: 24px;
-  --map-radius-plane: 24px;
   position: relative;
   display: block;
   width: 100%;
