@@ -45,7 +45,6 @@ export const networkResourceRefSchema = z
     id: networkIdSchema,
   })
   .strict();
-export type NetworkResourceRef = z.infer<typeof networkResourceRefSchema>;
 
 export const publicSourceSchema = z
   .object({
@@ -337,7 +336,6 @@ export const getPublicCohortOutputSchema = z
     cohort: publicCohortSchema.nullable(),
   })
   .strict();
-export type GetPublicCohortOutput = z.infer<typeof getPublicCohortOutputSchema>;
 
 export const resolveCanonicalIdentityOutputSchema = z
   .object({

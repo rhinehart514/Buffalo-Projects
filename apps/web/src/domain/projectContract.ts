@@ -18,7 +18,6 @@ export const projectInviteStatusSchema = z.enum([
   "expired",
   "revoked",
 ]);
-export type ProjectInviteStatus = z.infer<typeof projectInviteStatusSchema>;
 
 /** Undefined kind preserves inherited collaborator invitations. */
 export const projectInviteKindSchema = z.enum(["collaborator", "co_owner"]);

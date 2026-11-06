@@ -26,5 +26,4 @@ export const CollectorFailureSchema = z.object({
 });
 
 export type CollectorFailure = z.infer<typeof CollectorFailureSchema>;
-export type CollectorFailureKind = CollectorFailure["kind"];
 export type CollectorFailureCode = CollectorFailure["code"];

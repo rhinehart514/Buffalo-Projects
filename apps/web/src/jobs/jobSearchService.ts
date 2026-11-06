@@ -12,11 +12,7 @@ import {
 } from "@/jobs/publishedSnapshot";
 import { type PublicJobsEvidenceStatus, readSearchJobs } from "@/jobs/read";
 import {
-  COMPENSATION_PERIODS,
-  OPPORTUNITY_KINDS,
   SECTORS,
-  SENIORITY_LEVELS,
-  SOURCE_TIERS,
   WORK_MODES,
   type CompensationPeriod,
   type OpportunityKind,
@@ -29,7 +25,6 @@ import {
   decodeCursor,
   encodeCursor,
   isPublishableActive,
-  JOB_SORTS,
   postingCursorKey,
   toPublicJob,
   type CursorKey,
@@ -45,13 +40,8 @@ export {
   JOB_SEARCH_MAX_LIMIT,
 } from "@buffalo/schema";
 
-export const JOB_OPPORTUNITY_KINDS = OPPORTUNITY_KINDS;
 export const JOB_SECTORS = SECTORS;
 export const JOB_WORK_MODES = WORK_MODES;
-export const JOB_SOURCE_TIERS = SOURCE_TIERS;
-export const JOB_COMPENSATION_PERIODS = COMPENSATION_PERIODS;
-export const JOB_SENIORITY_LEVELS = SENIORITY_LEVELS;
-export const JOB_SEARCH_SORTS = JOB_SORTS;
 
 export interface JobSearchQuery {
   search: string | null;

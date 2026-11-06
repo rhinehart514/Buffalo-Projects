@@ -96,14 +96,6 @@ export const WORKSPACE_LIMITS = {
   externalReviewsPerDay: 20,
   dueWatches: 5,
 } as const;
-export const CONNECTED_KINDS = [
-  "job",
-  "event",
-  "ask",
-  "exhibit",
-  "output",
-  "space",
-] as const;
 export const DISCONNECTED_KINDS = [
   "organization",
   "program",

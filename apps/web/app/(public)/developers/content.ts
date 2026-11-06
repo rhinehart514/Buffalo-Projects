@@ -178,11 +178,6 @@ export const SAMPLE_RESPONSE = `{
   }
 }`;
 
-export interface Parameter {
-  readonly name: string;
-  readonly values: string;
-}
-
 export const REPORT_REASONS =
   "closed, wrong-pay, wrong-location, wrong-date, not-real, other";
 

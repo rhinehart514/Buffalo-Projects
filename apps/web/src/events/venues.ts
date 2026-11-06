@@ -1,4 +1,4 @@
-import type { EventAuditError } from "./accuracy";
+import type { EventAuditError } from "./auditErrors";
 import type { CuratedCheckFlag } from "./refreshReport";
 import type { PageEventFacts } from "./sourceFacts";
 

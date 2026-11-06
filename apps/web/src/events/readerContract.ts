@@ -1,13 +1,3 @@
-export const EVENT_SOURCE_FORMATS = [
-  "ics",
-  "squarespace",
-  "jsonld",
-  "tribe",
-  "libcal",
-  "sheas",
-  "page",
-] as const;
-
 import type { FeedParseResult } from "./feedResult";
 import type { EventFeed } from "./feeds";
 import type { MeetupVenueStats } from "./meetupVenues";

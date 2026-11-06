@@ -32,10 +32,6 @@ export const buffaloSchoolSchema = z.enum([
 ]);
 export type BuffaloSchool = z.infer<typeof buffaloSchoolSchema>;
 
-export type BuilderLocation = NonNullable<
-  z.infer<typeof builderDocumentSchema.shape.location>
->;
-
 export const BUFFALO_SCHOOL_LABELS: Record<BuffaloSchool, string> = {
   ub: "University at Buffalo",
   "buff-state": "SUNY Buffalo State",
@@ -77,10 +73,6 @@ export interface ProofVisibilitySummary {
 }
 
 export type GitHubStats = NonNullable<z.infer<typeof githubStatsSchema>>;
-
-export type LinkedInProfile = NonNullable<
-  z.infer<typeof builderDocumentSchema.shape.linkedinProfile>
->;
 
 export const availabilitySchema = z.enum([
   "internship",
@@ -145,7 +137,6 @@ export const builderServerSecretsSchema = z.object({
     z.string().optional(),
   ),
 });
-export type BuilderServerSecrets = z.infer<typeof builderServerSecretsSchema>;
 export const BUILDER_SERVER_SECRET_KEYS = Object.freeze(
   builderServerSecretsSchema.keyof().options,
 );

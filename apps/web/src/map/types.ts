@@ -5,7 +5,6 @@ type LocalEventTiming = BuffaloNowEvent["timing"];
 
 export type PublicMapItemKind = "job" | "event" | "venue";
 export type PublicMapObjectType = "organization" | "event" | "place";
-export type PublicMapPrecision = "address" | "area";
 export type PublicMapLayer = "job" | "event" | "place";
 
 export type PublicMapGeometry = ResolvedPublicPlace;

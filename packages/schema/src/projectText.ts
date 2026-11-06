@@ -1,5 +1,3 @@
-import type { ProjectEvidence } from "./index";
-
 export type ProjectHintDimension =
   | "clarity"
   | "evidence"
@@ -20,7 +18,7 @@ export function isProjectPlaceholder(value: string): boolean {
 export function inferProjectEvidenceType(
   source: string,
   fallback: "link" | "file",
-): ProjectEvidence["type"] {
+): "repo" | "loom" | "pdf" | "screenshot" | "link" | "file" {
   const lower = source.toLowerCase();
   if (lower.includes("github.com")) return "repo";
   if (lower.includes("loom.com")) return "loom";

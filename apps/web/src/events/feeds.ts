@@ -1,6 +1,14 @@
 import { z } from "zod";
 
-import { EVENT_SOURCE_FORMATS } from "./readerContract";
+export const EVENT_SOURCE_FORMATS = [
+  "ics",
+  "squarespace",
+  "jsonld",
+  "tribe",
+  "libcal",
+  "sheas",
+  "page",
+] as const;
 
 /**
  * One contract for an event source, whether it is a reviewed feed in this file

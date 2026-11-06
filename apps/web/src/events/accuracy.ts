@@ -1,3 +1,4 @@
+import type { EventAuditError, EventAuditErrorType } from "./auditErrors";
 import { exactDuplicatePairs } from "./dedupe";
 import { eventDateRange, parseLocalEventTiming } from "./eventTiming";
 import type { EventSourceRecord, PublishedEvent } from "./schema";
@@ -13,21 +14,6 @@ import { sourceCalendarDate } from "@/time/buffaloDate";
  * source page's structured data, field by field. Network reads belong to
  * the audit script; comparisons use only the supplied source evidence.
  */
-
-export type EventAuditErrorType =
-  | "removed"
-  | "cancelled-still-listed"
-  | "wrong-date"
-  | "wrong-end-date"
-  | "wrong-time"
-  | "wrong-venue";
-
-export interface EventAuditError {
-  type: EventAuditErrorType;
-  severity: "material" | "minor";
-  ours: string;
-  source: string;
-}
 
 export interface EventAuditResult {
   id: string;

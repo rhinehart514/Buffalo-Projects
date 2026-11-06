@@ -14,8 +14,6 @@ export const EMBED_PROJECTION_VERSIONS = {
 } as const;
 
 export type EmbedResourceType = keyof typeof EMBED_PROJECTION_VERSIONS;
-export type EmbedProjectionVersion =
-  (typeof EMBED_PROJECTION_VERSIONS)[EmbedResourceType];
 
 export const embedResourceTypeSchema = z.enum([
   "organization",

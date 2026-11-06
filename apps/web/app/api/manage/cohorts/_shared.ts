@@ -51,11 +51,6 @@ export function privateUnavailableResponse(): NextResponse {
   return privateNoStoreJson({ error: "Cohort is unavailable" }, 404);
 }
 
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- This guard narrows untrusted request data before field access.
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 export function expectedRevisionFrom(body: Record<string, unknown>): number {
   return z.number().int().positive().parse(body["expectedRevision"]);
 }
