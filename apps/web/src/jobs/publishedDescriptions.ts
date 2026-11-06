@@ -6,7 +6,7 @@ import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 
 import { PUBLISHED_JOB_DESCRIPTIONS } from "./descriptionStore";
-import { hasIndexableJobPage } from "./publicIndex";
+import { hasIndexableJobPage } from "./publicPresentation";
 import type { PublishedJob } from "./schema";
 
 import { stripUnsafeHastUrls } from "@/lib/safeLinkUrl";

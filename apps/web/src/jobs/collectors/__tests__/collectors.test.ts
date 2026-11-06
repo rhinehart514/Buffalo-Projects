@@ -1,9 +1,12 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { z } from "zod";
-import type { CollectorFetcher, CollectorResponse } from "../types";
-import { fetchTextWithStatus } from "../http";
-import type { CollectorError } from "../http";
+import type {
+  CollectorFetcher,
+  CollectorResponse,
+} from "@/lib/http/collectionTypes";
+import { fetchTextWithStatus } from "@/lib/http/collectionTransport";
+import type { CollectorError } from "@/lib/http/collectionTransport";
 import { collectGreenhouseJobsResult } from "../greenhouse";
 import {
   collectJsonLdJobsResult,

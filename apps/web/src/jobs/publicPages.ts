@@ -1,9 +1,6 @@
 import { hasJobDescription } from "./jobDescriptionText";
-import {
-  MIN_INDEXABLE_COLLECTION_JOBS,
-  jobPath,
-  readJobCollections,
-} from "./publicIndex";
+import { readJobCollections } from "./publicIndex";
+import { MIN_INDEXABLE_COLLECTION_JOBS, jobPath } from "./publicPresentation";
 import { isIndexableJobPage } from "./publishedDescriptions";
 import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
 import { getPublicJobs } from "./read";
@@ -18,7 +15,8 @@ export function jobIndexPage(): PublicPageDescriptor {
     discovery: {
       llms: {
         label: "Buffalo and Western New York jobs",
-        description: "Published job openings from credited employer sources, each with a detail page.",
+        description:
+          "Published job openings from credited employer sources, each with a detail page.",
       },
       agents: { label: "Buffalo and Western New York jobs" },
     },

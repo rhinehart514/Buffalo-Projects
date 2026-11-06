@@ -1,4 +1,4 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { type JobPay } from "@buffalo/schema";
 import { readFileSync } from "node:fs";
@@ -20,7 +20,7 @@ import { describe, expect, it } from "vitest";
 import type {
   CollectorFetcher,
   CollectorFetchOptions,
-} from "../../collectors/types";
+} from "@/lib/http/collectionTypes";
 import type { NormalizedLocation } from "../../schema";
 import { classifyJob, type ShownJob } from "../classify";
 import {

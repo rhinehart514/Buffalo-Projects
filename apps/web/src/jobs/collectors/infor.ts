@@ -8,20 +8,25 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
-  CollectorError,
   employmentTypeFromText,
-  fetchTextWithStatus,
-  hostPolicyForUrl,
   stringValue,
 } from "./http";
 import {
-  DEFAULT_USER_AGENT,
-  type CollectorFailure,
-  type CollectorFetchOptions,
-  type CollectorResponse,
   type CollectorResult,
   type InforLandmarkCollectorConfig,
 } from "./types";
+
+import { type CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  CollectorError,
+  fetchTextWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import {
+  DEFAULT_USER_AGENT,
+  type CollectorFetchOptions,
+  type CollectorResponse,
+} from "@/lib/http/collectionTypes";
 
 /**
  * Infor Landmark (CloudSuite HCM / Lawson GHR) "Candidate Experience" job

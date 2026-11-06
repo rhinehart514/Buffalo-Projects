@@ -14,7 +14,7 @@ import { fixtureTime } from "../tests/fixtures";
 
 import { IntelligenceWorkspace } from "./IntelligenceWorkspace";
 
-import type { buildingRequest } from "@/building/ui/client";
+import type { authenticatedJsonRequest } from "@/lib/http/authenticatedJsonRequest";
 import type { User } from "@/services/firebaseAuth";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -40,7 +40,7 @@ describe("private workspace session isolation", () => {
       resolveExport = resolve;
     });
     // Responses pass through each caller's schema, as the real transport does.
-    const send: typeof buildingRequest = async (path, schema) =>
+    const send: typeof authenticatedJsonRequest = async (path, schema) =>
       schema.parse(
         path.endsWith("/export")
           ? await exportResult

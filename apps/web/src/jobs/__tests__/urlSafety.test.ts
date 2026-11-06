@@ -1,8 +1,8 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 
-import { isSafeUrl, normalizeSafeUrl } from "../urlSafety";
+import { isSafeUrl, normalizeSafeUrl } from "@/lib/http/collectionUrl";
 
 describe("normalizeSafeUrl", () => {
   it("accepts official HTTPS links, strips fragments, and normalizes defaults", () => {

@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { matchRobotsRule, parseRobotsTxt } from "@/jobs/collectors/robots";
+import { matchRobotsRule, parseRobotsTxt } from "@/lib/http/robots";
 
 const text = readFileSync(resolve(process.cwd(), "public/robots.txt"), "utf8");
 const groups = parseRobotsTxt(text);

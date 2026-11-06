@@ -1,4 +1,4 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 
@@ -14,7 +14,7 @@ import {
   TEGNA_PHOTOJOURNALIST,
   WEST_HERR_CSR_PAGE_TEXT,
 } from "../../__fixtures__/audit-2026-10-19";
-import type { CollectorFetchOptions } from "../../collectors/types";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import type { NormalizedLocation } from "../../schema";
 import { classifyJob, type ShownJob } from "../classify";
 import { renderedPageMismatches } from "../renderedPage";

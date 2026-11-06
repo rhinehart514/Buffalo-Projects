@@ -15,12 +15,13 @@ import { collectPinpointJobsResult } from "./collectors/pinpoint";
 import { collectRecruitFrontJobsResult } from "./collectors/recruitfront";
 import { collectStateJobsNyJobsResult } from "./collectors/statejobsny";
 import { collectSuccessFactorsRssJobsResult } from "./collectors/successfactors";
-import { type CollectorFetchOptions } from "./collectors/types";
 import { collectUkgRecruitingJobsResult } from "./collectors/ukg";
 import { collectWordPressRestJobsResult } from "./collectors/wordpress";
 import { collectWorkableJobsResult } from "./collectors/workable";
 import { collectWorkdayJobsResult } from "./collectors/workday";
 import { isWnyLocationText } from "./geography";
+
+import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 export const JOB_COLLECTORS = {
   "haley-rss": collectHaleyJobsResult,

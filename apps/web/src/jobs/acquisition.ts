@@ -1,13 +1,12 @@
 import { JOB_COLLECTORS } from "./collectorAdapters";
-import type {
-  CollectorFetchOptions,
-  CollectorResult,
-} from "./collectors/types";
+import type { CollectorResult } from "./collectors/types";
 import type {
   RuntimeCollectorConfig,
   JobAdapter,
   CollectorConfigByAdapter,
 } from "./collectorTypes";
+
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 const DEFAULT_ACQUISITION_OPTIONS: CollectorFetchOptions = {
   timeoutMs: 45_000,

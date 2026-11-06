@@ -62,7 +62,10 @@ const published: PublishedBuffaloRead = {
 };
 function dependencies(overrides: SourceDependencies = {}): SourceDependencies {
   return {
-    published: () => published,
+    jobs: () => published.jobs,
+    events: () => published.events,
+    getJob: (id) => published.jobs.find((job) => job.id === id) ?? null,
+    getEvent: (id) => published.events.find((event) => event.id === id) ?? null,
     listAsks: async () => ({ asks: [], nextCursor: null }),
     getAsk: async () => null,
     listExhibits: async () => ({ exhibits: [], nextCursor: null }),
@@ -171,6 +174,29 @@ describe("source domain adapters", () => {
     expect(record.requiresRevalidation).toBe(true);
     expect(await reader.revalidate(record, fixtureTime)).toBeNull();
     expect(getAsk).toHaveBeenCalledWith(ask.id);
+  });
+  it("revalidates one domain record without reading either full inventory", async () => {
+    const jobs = vi.fn(() => published.jobs);
+    const events = vi.fn(() => published.events);
+    const getJob = vi.fn(
+      (id: string) => published.jobs.find((job) => job.id === id) ?? null,
+    );
+    const getEvent = vi.fn(
+      (id: string) => published.events.find((event) => event.id === id) ?? null,
+    );
+    const reader = createPublicCorpusReader(
+      dependencies({ jobs, events, getJob, getEvent }),
+    );
+    const records = fromPublishedBuffalo(published);
+    const job = records.find((record) => record.kind === "job")!;
+    const event = records.find((record) => record.kind === "event")!;
+    expect(await reader.revalidate(job, fixtureTime)).toEqual(job);
+    expect(getJob).toHaveBeenCalledWith(job.domainId, fixtureTime);
+    expect(getEvent).not.toHaveBeenCalled();
+    expect(await reader.revalidate(event, fixtureTime)).toEqual(event);
+    expect(getEvent).toHaveBeenCalledWith(event.domainId, "2026-09-22");
+    expect(jobs).not.toHaveBeenCalled();
+    expect(events).not.toHaveBeenCalled();
   });
   it("does not treat a resolved ask as an open opportunity", async () => {
     const reader = createPublicCorpusReader(

@@ -1,7 +1,4 @@
-import {
-  networkMcpMetadataResponse,
-  networkMcpRouteDependencies,
-} from "../../../network-mcp/handler";
+import { unavailableMetadataResponse } from "../../../network-mcp/handler";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -14,8 +11,5 @@ export const runtime = "nodejs";
  * credentials to an authority Buffalo Projects does not control.
  */
 export function GET(request: Request): Response {
-  return networkMcpMetadataResponse(
-    request,
-    networkMcpRouteDependencies.oauthAdapter,
-  );
+  return unavailableMetadataResponse(request);
 }

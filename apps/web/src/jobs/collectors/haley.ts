@@ -5,19 +5,11 @@ import type { RawJobPosting } from "../types";
 import {
   buildSource,
   canonicalUrl,
-  CollectorError,
   collectorFailure,
   collectorResult,
-  fetchTextWithStatus,
-  hostPolicyForUrl,
 } from "./http";
 import { conflictingWnyPlaces, regionalFallbackLocation } from "./locality";
-import type {
-  CollectorFailure,
-  CollectorFetchOptions,
-  CollectorResult,
-  CollectorSourceOptions,
-} from "./types";
+import type { CollectorResult, CollectorSourceOptions } from "./types";
 import {
   feedTimestamp,
   htmlText,
@@ -26,6 +18,14 @@ import {
   xmlChildren,
   xmlChildText,
 } from "./xml";
+
+import type { CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  CollectorError,
+  fetchTextWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 export interface HaleyCollectorConfig extends CollectorSourceOptions {
   feedUrl: string;

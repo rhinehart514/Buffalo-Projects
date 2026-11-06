@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { parseJobSlug } from "./jobSlugs";
-import { jobSlug } from "./publicIndex";
+import { jobSlug } from "./publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
 import {
   buildRetiredJobRedirectTable,

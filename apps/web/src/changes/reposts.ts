@@ -1,4 +1,5 @@
 import type { JobHistory, JobHistoryRecord } from "./jobHistory";
+import { sourceFirstCollected } from "./listedSpans";
 
 import { canonicalTitle } from "@/jobs/normalize";
 
@@ -79,14 +80,12 @@ export function repostReport(
 ): RepostReport {
   const asOf = history.updatedAt;
   const now = Date.parse(asOf);
-  const sourceStart = new Map<string, number>();
-  for (const record of Object.values(history.jobs)) {
-    const first = Date.parse(record.intervals[0]!.listedAt);
-    const seen = sourceStart.get(record.sourceId);
-    if (seen === undefined || first < seen) {
-      sourceStart.set(record.sourceId, first);
-    }
-  }
+  const sourceStart = new Map(
+    [...sourceFirstCollected(history)].map(([sourceId, listedAt]) => [
+      sourceId,
+      Date.parse(listedAt),
+    ]),
+  );
 
   /** Closing times of each source and title's postings, any ID. */
   const closings = new Map<string, number[]>();

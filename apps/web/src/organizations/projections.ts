@@ -12,7 +12,7 @@ import { isPublicOrganization, validateOrganizationPolicy } from "./policy";
 
 import { eventPath, getIndexableEvents } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
-import { jobPath, locationName } from "@/jobs/publicIndex";
+import { jobPath, locationName } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { getPublicJobs } from "@/jobs/read";
 import { organizationIdentity } from "@/publicData/identity";

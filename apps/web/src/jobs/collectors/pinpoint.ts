@@ -7,19 +7,19 @@ import {
   boundedInteger,
   buildSource,
   canonicalUrl,
-  CollectorError,
   collectorFailure,
   collectorResult,
   employmentTypeFromText,
-  fetchJsonWithStatus,
-  hostPolicyForUrl,
   workModeFromText,
 } from "./http";
-import type {
-  CollectorFetchOptions,
-  CollectorResult,
-  CollectorSourceOptions,
-} from "./types";
+import type { CollectorResult, CollectorSourceOptions } from "./types";
+
+import {
+  CollectorError,
+  fetchJsonWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 export interface PinpointCollectorConfig extends CollectorSourceOptions {
   siteUrl: string;

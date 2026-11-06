@@ -1,4 +1,4 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 
@@ -6,7 +6,7 @@ import {
   collectPinpointJobsResult,
   type PinpointCollectorConfig,
 } from "../pinpoint";
-import { allowAllRobots } from "../robots";
+import { allowAllRobots } from "@/lib/http/robots";
 
 const config: PinpointCollectorConfig = {
   siteUrl: "https://example.pinpointhq.com",

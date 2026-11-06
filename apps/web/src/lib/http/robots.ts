@@ -15,13 +15,13 @@
  *   failed with a reason a person can act on, instead of an empty read.
  */
 
+import type { CollectorFetcher, CollectorResponse } from "./collectionTypes";
 import type {
   RobotsCheckContext,
   RobotsGuard,
   RobotsRule,
   RobotsVerdict,
 } from "./robotsTypes";
-import type { CollectorFetcher, CollectorResponse } from "./types";
 
 import { readResponseText } from "@/lib/http/responseBody";
 

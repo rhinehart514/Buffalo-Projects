@@ -1,6 +1,6 @@
-import { CollectorError } from "../collectors/http";
+import { CollectorError } from "@/lib/http/collectionTransport";
 import { JobsRefreshReportSchema } from "../refreshReport";
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it, vi } from "vitest";
 

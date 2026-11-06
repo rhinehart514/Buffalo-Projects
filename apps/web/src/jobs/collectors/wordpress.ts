@@ -9,21 +9,24 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
-  CollectorError,
   employmentTypeFromText,
-  fetchTextWithStatus,
-  hostPolicyForUrl,
   stringValue,
   workModeFromText,
 } from "./http";
 import {
   DEFAULT_MAX_PAGES,
-  type CollectorFailure,
-  type CollectorFetchOptions,
   type CollectorResult,
   type WordPressRestCollectorConfig,
 } from "./types";
 import { htmlText } from "./xml";
+
+import { type CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  CollectorError,
+  fetchTextWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 const renderedSchema = z.object({ rendered: z.string() });
 /** Non-public taxonomies embed error objects, so term fields stay optional. */

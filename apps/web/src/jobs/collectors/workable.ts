@@ -1,26 +1,26 @@
 import { z } from "zod";
 
 import type { RawJobPosting } from "../types";
-import { normalizeSafeUrl } from "../urlSafety";
 import { findWnyMunicipality } from "../wnyMunicipalities";
 
-import { HostThrottle } from "./hostThrottle";
 import {
   boundedInteger,
   buildSource,
   collectorFailure,
   collectorResult,
-  CollectorError,
 } from "./http";
-import { defaultRobotsGuard } from "./robots";
+import { type CollectorResult, type CollectorSourceOptions } from "./types";
+import { WorkableXmlStream } from "./workableXmlStream";
+import { feedTimestamp } from "./xml";
+
+import { CollectorError } from "@/lib/http/collectionTransport";
 import {
   DEFAULT_USER_AGENT,
   type CollectorFetchOptions,
-  type CollectorResult,
-  type CollectorSourceOptions,
-} from "./types";
-import { WorkableXmlStream } from "./workableXmlStream";
-import { feedTimestamp } from "./xml";
+} from "@/lib/http/collectionTypes";
+import { normalizeSafeUrl } from "@/lib/http/collectionUrl";
+import { HostThrottle } from "@/lib/http/hostThrottle";
+import { defaultRobotsGuard } from "@/lib/http/robots";
 
 export const WORKABLE_FEED_URL = "https://www.workable.com/boards/workable.xml";
 export interface WorkableCollectorConfig extends CollectorSourceOptions {

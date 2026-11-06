@@ -1,11 +1,5 @@
-import {
-  EMPLOYER_COLLECTIONS,
-  formatJobValue,
-  INDEXABLE_CITY_COLLECTIONS,
-  INDEXABLE_EMPLOYER_COLLECTIONS,
-  INDEXABLE_SECTOR_COLLECTIONS,
-  SECTOR_COLLECTIONS,
-} from "@/jobs/publicIndex";
+import { EMPLOYER_COLLECTIONS, INDEXABLE_CITY_COLLECTIONS, INDEXABLE_EMPLOYER_COLLECTIONS, INDEXABLE_SECTOR_COLLECTIONS, SECTOR_COLLECTIONS } from "@/jobs/publicIndex";
+import { formatJobValue } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 

@@ -1,9 +1,9 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 
-import type { CollectorFetchOptions } from "../../collectors/types";
-import { createRobotsGuard } from "../../collectors/robots";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
+import { createRobotsGuard } from "@/lib/http/robots";
 import type { NormalizedLocation } from "../../schema";
 import { classifyJob, type ShownJob } from "../classify";
 import {

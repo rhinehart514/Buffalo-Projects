@@ -13,14 +13,7 @@ import {
   jobSeniority,
   jobWorkMode,
 } from "@/jobs/facts";
-import {
-  collectionSlug,
-  formatJobValue,
-  isIndexableJob,
-  jobPath,
-  publicCityName,
-  publicLocationName,
-} from "@/jobs/publicIndex";
+import { collectionSlug, formatJobValue, isIndexableJob, jobPath, publicCityName, publicLocationName } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { employerStatedPay } from "@/jobs/trust";
 

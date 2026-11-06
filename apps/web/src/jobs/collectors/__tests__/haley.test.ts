@@ -1,7 +1,7 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { collectHaleyJobsResult } from "../haley";
-import type { CollectorFetchOptions } from "../types";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 const config = {
   feedUrl: "https://jobs.krgstaffing.com/rss/rss.smpl?ff=1",

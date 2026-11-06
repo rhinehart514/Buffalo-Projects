@@ -11,18 +11,18 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
-  CollectorError,
-  fetchTextWithStatus,
-  hostPolicyForUrl,
   isGoneDetail,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
-import type {
-  CollectorFailure,
-  CollectorFetchOptions,
-  CollectorResult,
-  PaylocityCollectorConfig,
-} from "./types";
+import type { CollectorResult, PaylocityCollectorConfig } from "./types";
+
+import type { CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  CollectorError,
+  fetchTextWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 const PAYLOCITY_ORIGIN = "https://recruiting.paylocity.com";
 

@@ -5,7 +5,7 @@ import {
 
 import type { BuffaloNowJob, BuffaloNowProjection } from "./buffaloNow";
 
-import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicIndex";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
 
 export type JobCollectionKind = "employer" | "location" | "sector" | "role";

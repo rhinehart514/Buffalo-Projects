@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { findPublishedOpening } from "./capabilities";
-import { jobSlug } from "./publicIndex";
+import { jobSlug } from "./publicPresentation";
 import { getPublicJobs } from "./read";
 import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
 

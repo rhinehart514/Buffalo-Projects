@@ -8,7 +8,7 @@ import {
 
 import { possessive, formatPay, isEmployerWording } from "@/jobs/listingTrust";
 import { isPlausiblePay } from "@/jobs/payPlausibility";
-import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicIndex";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { TITLE_LIMIT, metaDescription } from "@/lib/searchSnippet";
 import { formatBuffaloDate } from "@/time/buffaloDate";
 

@@ -1,4 +1,3 @@
-import type { CollectorFailure } from "./collectors/types";
 import {
   jobSourcePolicy,
   FORTY_THREE_NORTH_SOURCE,
@@ -21,11 +20,7 @@ import {
   collectConsiderJobsResult,
   considerScanCompleteness,
 } from "@/jobs/collectors/consider";
-import {
-  CollectorError,
-  collectorFailure,
-  isGoneHttpError,
-} from "@/jobs/collectors/http";
+import { collectorFailure } from "@/jobs/collectors/http";
 import { linkedPosting } from "@/jobs/collectors/linkedDescription";
 import type { RuntimeCollectorConfig } from "@/jobs/collectorTypes";
 import { completenessDrift, type CompletenessDrift } from "@/jobs/completeness";
@@ -78,6 +73,11 @@ import {
 } from "@/jobs/schema";
 import { FORTY_THREE_NORTH_SOURCE_ID } from "@/jobs/sourceRegistry";
 import type { RawJobPosting, RawJobSource } from "@/jobs/types";
+import type { CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  CollectorError,
+  isGoneHttpError,
+} from "@/lib/http/collectionTransport";
 import type { ExtractionCache } from "@/services/groundedExtraction";
 import { mapLimited, type JevRunner } from "@/services/jev";
 

@@ -9,7 +9,7 @@ import {
   employerName,
   jobPath,
   publicLocationName,
-} from "@/jobs/publicIndex";
+} from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/schema";
 import { isItSupportTitle, traineeReadyCredentials } from "@/jobs/traineeReady";
 

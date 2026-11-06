@@ -1,4 +1,4 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

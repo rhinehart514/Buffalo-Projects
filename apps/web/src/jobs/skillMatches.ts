@@ -18,7 +18,7 @@ import {
   formatJobValue,
   jobPath,
   publicLocationName,
-} from "./publicIndex";
+} from "./publicPresentation";
 import type { PublishedJob } from "./publishedSnapshot";
 import type { JobSkill } from "./schema";
 

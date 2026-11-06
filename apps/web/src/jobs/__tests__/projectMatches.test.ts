@@ -1,5 +1,5 @@
 import type { MatchSource } from "@/projects/matchingEvidence";
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 

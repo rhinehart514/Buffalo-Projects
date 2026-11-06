@@ -1,6 +1,7 @@
 import type { ReportedJob } from "./submit";
 
-import { employerName, findKnownJob, jobSlug } from "@/jobs/publicIndex";
+import { findKnownJob } from "@/jobs/publicIndex";
+import { employerName, jobSlug } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
 const SLUGS_BY_RECORD_ID = new Map(

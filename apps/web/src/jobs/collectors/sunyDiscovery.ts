@@ -1,7 +1,12 @@
 import { JSDOM } from "jsdom";
 
-import { canonicalUrl, fetchTextWithStatus, hostPolicyForUrl } from "./http";
-import type { CollectorFetchOptions } from "./types";
+import { canonicalUrl } from "./http";
+
+import {
+  fetchTextWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 export const SUNY_DISCOVERY_URL =
   "https://www.suny.edu/careers/employment/index.cfm?s=y";

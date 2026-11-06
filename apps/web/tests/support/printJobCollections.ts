@@ -1,5 +1,5 @@
 import { collectionHoldsIndex } from "../../src/changes/jobHistoryLedger";
-import { MIN_INDEXABLE_COLLECTION_JOBS } from "../../src/jobs/publicIndex";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "../../src/jobs/publicPresentation";
 import { getBuffaloNowProjection } from "../../src/queries/buffaloNow";
 import {
   getJobCollectionProjection,

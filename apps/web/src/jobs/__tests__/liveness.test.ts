@@ -1,10 +1,10 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { HostThrottle } from "../collectors/hostThrottle";
-import type { CollectorFetcher } from "../collectors/types";
+import { HostThrottle } from "@/lib/http/hostThrottle";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 import { publishedJob } from "../facts";
 import {
   advanceLivenessStrikes,

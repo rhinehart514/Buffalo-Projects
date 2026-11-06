@@ -1,4 +1,4 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 
@@ -15,7 +15,7 @@ import {
   stateJobsCity,
   stateJobsPay,
 } from "../statejobsny";
-import type { CollectorFetcher } from "../types";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 
 import {
   recruitFrontBoard,

@@ -10,7 +10,7 @@ import {
   type PublishedJob,
   type PublishedJobsSnapshot,
 } from "@/jobs/publishedSnapshot";
-import { getPublicJobsEvidenceStatus, readSearchJobs } from "@/jobs/read";
+import { type PublicJobsEvidenceStatus, readSearchJobs } from "@/jobs/read";
 import {
   COMPENSATION_PERIODS,
   OPPORTUNITY_KINDS,
@@ -165,12 +165,11 @@ function matchesQuery(
 
 function publicCoverage(
   snapshot: PublishedJobsSnapshot,
-  now: Date,
+  evidence: PublicJobsEvidenceStatus,
   activeCount: number,
   matchingCount: number,
   returnedCount: number,
 ) {
-  const evidence = getPublicJobsEvidenceStatus(now, snapshot);
   return {
     checkedAt: snapshot.generatedAt,
     cacheReadStatus: "not-applicable" as const,
@@ -204,11 +203,8 @@ export function searchJobs(
   const snapshot = options.snapshot ?? PUBLISHED_JOBS_SNAPSHOT;
   const ledger = options.ledger ?? FIRST_SEEN_LEDGER;
   const cursor = decodeCursor(query.cursor);
-  const activePostings = readSearchJobs(
-    now,
-    snapshot,
-    options.transport ?? "mcp",
-  );
+  const publicRead = readSearchJobs(now, snapshot, options.transport ?? "mcp");
+  const activePostings = publicRead.jobs;
   const matchingPostings = activePostings
     .map((posting) => ({
       posting,
@@ -240,7 +236,7 @@ export function searchJobs(
     },
     coverage: publicCoverage(
       snapshot,
-      now,
+      publicRead.evidence,
       activePostings.length,
       matchingPostings.length,
       page.length,

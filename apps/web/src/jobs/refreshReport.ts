@@ -1,31 +1,9 @@
 import { z } from "zod";
 
-import type { CollectorFailure } from "./collectors/types";
 import { COMPLETENESS_FIELDS } from "./completeness";
 import { JobSourceRunSchema } from "./schema";
 
-export const CollectorFailureSchema = z.object({
-  kind: z.enum(["listing", "detail", "organization", "response"]),
-  code: z.enum([
-    "timeout",
-    "aborted",
-    "http",
-    "response_too_large",
-    "invalid_json",
-    "invalid_response",
-    "invalid_url",
-    "unapproved_host",
-    "robots_disallowed",
-    "robots_unavailable",
-    "organization_mismatch",
-    "truncated",
-    "fetch",
-  ]),
-  message: z.string(),
-  httpStatus: z.number().nullable(),
-  url: z.string().nullable(),
-  externalId: z.string().nullable(),
-}) satisfies z.ZodType<CollectorFailure>;
+import { CollectorFailureSchema } from "@/lib/http/collectionFailure";
 
 /** The parts of artifacts/jobs-refresh-report.json that triage reads. */
 export const JobsRefreshReportSchema = z.object({

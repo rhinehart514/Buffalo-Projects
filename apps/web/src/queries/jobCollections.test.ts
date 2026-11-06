@@ -3,7 +3,7 @@ import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
 import { describe, expect, it, vi } from "vitest";
 
-import { jobPath } from "@/jobs/publicIndex";
+import { jobPath } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
 import { getBuffaloNowProjection } from "./buffaloNow";

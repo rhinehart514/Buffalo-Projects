@@ -1,9 +1,9 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 
 import { collectLeverJobsResult } from "../lever";
-import { allowAllRobots } from "../robots";
+import { allowAllRobots } from "@/lib/http/robots";
 
 describe("Lever scoped inventories", () => {
   it("preserves exact repeated location filters through pagination", async () => {

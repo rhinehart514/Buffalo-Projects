@@ -4,7 +4,7 @@ import {
   formatJobValue,
   jobPath,
   publicLocationName,
-} from "./publicIndex";
+} from "./publicPresentation";
 import type { PublishedJob } from "./publishedSnapshot";
 
 import type { MatchSource } from "@/projects/matchingEvidence";

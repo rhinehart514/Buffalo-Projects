@@ -1,4 +1,4 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 
@@ -25,7 +25,7 @@ import { linkedPosting } from "../collectors/linkedDescription";
 import { postingPageFacts } from "../collectors/peopleadmin";
 import { collectSuccessFactorsRssJobsResult } from "../collectors/successfactors";
 import { successFactorsSearchPage } from "../collectors/__tests__/feedFixtures";
-import type { CollectorFetcher } from "../collectors/types";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 import { publishedJob, sourceFieldPay } from "../facts";
 import { jobPostingStructuredData } from "../jobPostingStructuredData";
 import { normalizeCompensation, normalizeJobPosting } from "../normalize";

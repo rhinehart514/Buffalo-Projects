@@ -1,4 +1,4 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { parseSunyDiscovery } from "../sunyDiscovery";
 

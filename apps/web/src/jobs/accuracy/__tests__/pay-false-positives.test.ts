@@ -1,4 +1,4 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { type JobPay } from "@buffalo/schema";
 import { readFileSync } from "node:fs";
@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
  * read as the first band only. Fixtures are the pages as captured that day.
  */
 
-import type { CollectorFetchOptions } from "../../collectors/types";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import type { NormalizedLocation } from "../../schema";
 import { classifyJob, type ShownJob } from "../classify";
 import type { JobAuditResult } from "../schema";

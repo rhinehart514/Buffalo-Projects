@@ -16,7 +16,7 @@ import { EVENTS_MODULE_MANIFEST } from "@/events/module";
 import type { PublishedEvent } from "@/events/schema";
 import { findPublishedOpening } from "@/jobs/capabilities";
 import { JOBS_MODULE_MANIFEST } from "@/jobs/module";
-import { jobSlug } from "@/jobs/publicIndex";
+import { jobSlug } from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { findPublicOrganization } from "@/organizations/capabilities";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";

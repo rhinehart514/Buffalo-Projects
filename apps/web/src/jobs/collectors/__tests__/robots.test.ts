@@ -1,7 +1,10 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
-import { CollectorError, fetchTextWithStatus } from "../http";
-import { HostThrottle } from "../hostThrottle";
+import {
+  CollectorError,
+  fetchTextWithStatus,
+} from "@/lib/http/collectionTransport";
+import { HostThrottle } from "@/lib/http/hostThrottle";
 import {
   allowAllRobots,
   createRobotsGuard,
@@ -12,9 +15,12 @@ import {
   robotsProductToken,
   setDefaultRobotsGuard,
   type RobotsGuard,
-} from "../robots";
+} from "@/lib/http/robots";
 import { collectUkgRecruitingJobsResult } from "../ukg";
-import type { CollectorFetcher, CollectorResponse } from "../types";
+import type {
+  CollectorFetcher,
+  CollectorResponse,
+} from "@/lib/http/collectionTypes";
 
 /** The robots.txt UKG serves on every recruiting host, as of 2026-10-26. */
 const UKG_ROBOTS = `User-agent: *

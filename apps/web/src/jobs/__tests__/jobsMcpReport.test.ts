@@ -2,7 +2,7 @@
 // The route bounds the body by rebuilding the Request; jsdom's AbortSignal is
 // not the one Node's Request accepts.
 
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it, vi } from "vitest";
 

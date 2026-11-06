@@ -1,9 +1,9 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { normalizeJobPosting } from "../../normalize";
 
 import { collectCrelateJobsResult } from "../crelate";
-import type { CollectorFetchOptions } from "../types";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 const config = { tenant: "agency", organization: "Actual Agency" };
 const item = (id = "1", location = "Buffalo, NY", extra = "") =>

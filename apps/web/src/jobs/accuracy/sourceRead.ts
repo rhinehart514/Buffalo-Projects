@@ -4,11 +4,7 @@ import {
   fetchGreenhousePostingWithMetadata,
   type GreenhouseMetadataField,
 } from "../collectors/greenhouse";
-import {
-  CollectorError,
-  employmentTypeFromText,
-  fetchTextWithStatus,
-} from "../collectors/http";
+import { employmentTypeFromText } from "../collectors/http";
 import { readInforPosting } from "../collectors/infor";
 import { extractJsonLdJobPostingsWithEvidence } from "../collectors/jsonld";
 import {
@@ -17,7 +13,6 @@ import {
   postingPageStatedFacts,
 } from "../collectors/peopleadmin";
 import { recruitFrontStatedPay } from "../collectors/recruitfront";
-import { type CollectorFetchOptions } from "../collectors/types";
 import { ukgPostingFromHtml } from "../collectors/ukg";
 import { fetchWorkdayPosting } from "../collectors/workday";
 import { factsMarkdown, payCandidates } from "../descriptionFacts";
@@ -29,6 +24,11 @@ import type { RawJobPosting } from "../types";
 
 import type { UnverifiableReason } from "./schema";
 
+import {
+  CollectorError,
+  fetchTextWithStatus,
+} from "@/lib/http/collectionTransport";
+import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
 import { htmlToText } from "@/services/pageText";
 import { moneyCandidates } from "@/services/propose";
 

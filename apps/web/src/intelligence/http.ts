@@ -2,7 +2,7 @@ import "server-only";
 
 import { z } from "zod";
 
-import { authenticatedBuildRequest } from "@/building/http";
+import { builderRequest } from "@/builders/request";
 import { intelligenceEnabled } from "@/intelligence/policy";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { buildJson } from "@/lib/http/response";
@@ -17,7 +17,17 @@ export function privateIntelligenceRequest(
   request: Request,
   operation: (ownerId: string) => Promise<Response>,
 ): Promise<Response> | Response {
-  return unavailable() ?? authenticatedBuildRequest(request, operation);
+  return (
+    unavailable() ??
+    builderRequest(request, operation, {
+      credentials: "session",
+      discloseForbidden: false,
+      invalidMessage: "Invalid record",
+      unavailableMessage:
+        "Unable to complete this operation. Your prior record is unchanged.",
+      logPrefix: "[building] operation failed",
+    })
+  );
 }
 export async function publicIntelligenceRequest(
   request: Request,

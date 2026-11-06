@@ -37,7 +37,6 @@ function withHeaders(
 
 export const networkMcpRouteDependencies = {
   enforceRateLimit: enforceApiRateLimit,
-  oauthAdapter: null,
 };
 
 export async function handleNetworkMcpRequest(
@@ -83,13 +82,6 @@ export function unavailableMetadataResponse(request: Request): Response {
       { status: 503 },
     ),
   );
-}
-
-export function networkMcpMetadataResponse(
-  request: Request,
-  _adapter: null,
-): Response {
-  return unavailableMetadataResponse(request);
 }
 
 function resourceUrl(request: Request): string {

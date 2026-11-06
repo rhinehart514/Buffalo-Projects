@@ -2,10 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { MAX_JOB_EVIDENCE_AGE_MS } from "./activeEvidence";
 import { jobScope } from "./jobScope";
+import { findPublicJob, findKnownJob } from "./publicIndex";
 import {
   buildJobCollections,
-  findPublicJob,
-  findKnownJob,
   isIndexableCollection,
   isIndexableJob,
   jobSlug,
@@ -13,7 +12,7 @@ import {
   publicCityName,
   publicLocationName,
   REMOTE_US_LABEL,
-} from "./publicIndex";
+} from "./publicPresentation";
 import {
   getPublicJobs,
   getPublicJobsEvidenceStatus,

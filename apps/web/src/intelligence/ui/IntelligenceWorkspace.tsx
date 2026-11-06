@@ -19,11 +19,11 @@ import { ConfirmButton } from "./ConfirmButton";
 import { DiscoverySearch } from "./DiscoverySearch";
 import "./intelligence.css";
 
-import { buildingRequest } from "@/building/ui/client";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
+import { authenticatedJsonRequest } from "@/lib/http/authenticatedJsonRequest";
 import { useAuthStore } from "@/stores/authStore";
 
 type WithoutRevision<T> = T extends object
@@ -83,9 +83,9 @@ function IntentEditor({
     </form>
   );
 }
-type WorkspaceRequest = typeof buildingRequest;
+type WorkspaceRequest = typeof authenticatedJsonRequest;
 export function IntelligenceWorkspace({
-  send = buildingRequest,
+  send = authenticatedJsonRequest,
 }: {
   /** Authenticated transport; tests pass a fake. */
   send?: WorkspaceRequest;

@@ -1,11 +1,12 @@
 import { JSDOM } from "jsdom";
 
 import { arrayValue, recordValue, stringField } from "../collectors/http";
-import { parseJsonScriptPayloads } from "../collectors/jsonld";
 import { isPlausiblePay } from "../payPlausibility";
 import type { CompensationPeriod } from "../schema";
 
 import type { ObservedPosting } from "./sourceRead";
+
+import { parseJsonScriptPayloads } from "@/lib/http/jsonScriptPayloads";
 
 /**
  * Checks the live Buffalo Projects job page, not the snapshot behind it. The

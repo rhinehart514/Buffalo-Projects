@@ -9,19 +9,19 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
-  CollectorError,
   employmentTypeFromText,
-  fetchJsonWithStatus,
-  hostPolicyForUrl,
   locationInput,
   stringValue,
 } from "./http";
+import { type CollectorResult, type FindlyCollectorConfig } from "./types";
+
+import { type CollectorFailure } from "@/lib/http/collectionFailure";
 import {
-  type CollectorFailure,
-  type CollectorFetchOptions,
-  type CollectorResult,
-  type FindlyCollectorConfig,
-} from "./types";
+  CollectorError,
+  fetchJsonWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 const findlyJobSchema = z.object({
   id: z.union([z.number(), z.string()]),

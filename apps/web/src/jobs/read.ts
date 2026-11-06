@@ -118,7 +118,10 @@ export function readSearchJobs(
   snapshot: PublishedJobsSnapshot,
   transport: "rest" | "mcp",
 ) {
-  const candidates =
-    transport === "rest" ? readPublicJobs(now, snapshot).jobs : snapshot.jobs;
-  return candidates.filter((job) => isPublishableActive(job, now));
+  const publicRead = readPublicJobs(now, snapshot);
+  const candidates = transport === "rest" ? publicRead.jobs : snapshot.jobs;
+  return {
+    jobs: candidates.filter((job) => isPublishableActive(job, now)),
+    evidence: publicRead.evidence,
+  };
 }

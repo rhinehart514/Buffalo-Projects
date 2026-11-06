@@ -10,7 +10,7 @@ import {
 import { mergeReissuedPostings } from "./reissuedPostings";
 
 import historyJson from "@/data/job-history.json";
-import { collectionSlug } from "@/jobs/publicIndex";
+import { collectionSlug } from "@/jobs/publicPresentation";
 
 let parsed: JobHistory | null = null;
 

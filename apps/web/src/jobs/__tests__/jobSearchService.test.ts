@@ -1,4 +1,4 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import type { FirstSeenLedger } from "@/changes/firstSeen";
 import { InvalidCursorError, toPublicJob } from "@/jobs/searchHelpers";

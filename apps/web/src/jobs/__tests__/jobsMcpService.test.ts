@@ -1,5 +1,5 @@
 import { searchJobsMcpInputSchema } from "@buffalo/schema";
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it, vi } from "vitest";
 

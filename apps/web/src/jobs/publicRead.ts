@@ -13,6 +13,7 @@ import {
   skillTags,
 } from "./facts";
 import { isAlwaysHiring, type JobSourceConfirmation } from "./listingTrust";
+import type { PublicJobAttributesSchema } from "./publicJobSchema";
 import {
   applicationUrl,
   collectionSlug,
@@ -20,13 +21,13 @@ import {
   jobPath,
   publicCityName,
   publicLocationName,
-} from "./publicIndex";
-import type { PublicJobAttributesSchema } from "./publicJobSchema";
+} from "./publicPresentation";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJobsSnapshot,
+  type PublishedJob,
 } from "./publishedSnapshot";
-import { readPublicJobs } from "./read";
+import { isPublicJobActive, readPublicJobs } from "./read";
 import {
   employerPostedPayRange,
   employerStatedPay,
@@ -109,47 +110,65 @@ export function readPublishedJobs(
   snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
 ) {
   const publicJobs = readPublicJobs(now, snapshot);
-  const jobs = publicJobs.jobs.map((job): PublishedOpeningRead => {
-    const employer = employerName(job);
-    const city = publicCityName(job);
-    return {
-      id: job.id ?? `${job.sourceId}:${job.title}`,
-      title: job.title ?? "Untitled opening",
-      description: job.description,
-      employer,
-      organizationId: jobOrganizationId(employer),
-      location: publicLocationName(job),
-      city,
-      pay: employerStatedPay(job),
-      deadline: jobDeadline(job),
-      applicationUrl: applicationUrl(job),
-      sourceId: job.sourceId,
-      sourceUrl: job.source.sourceUrl,
-      sourceName: job.source.organization ?? employer,
-      checkedAt: job.checkedAt,
-      detailPath: jobPath(job),
-      employerPath: `/jobs/employer/${collectionSlug(employer)}`,
-      locationPath: city ? `/jobs/location/${collectionSlug(city)}` : null,
-      sectorPath: `/jobs/sector/${collectionSlug(job.sector)}`,
-      openingKind: job.opportunityKind,
-      opportunityKind: job.opportunityKind,
-      sector: job.sector,
-      workMode: factWorkMode(job),
-      employmentType: job.employmentType,
-      annualMinimumPay: annualMinimumPay(job),
-      attributes: {
-        workMode: jobWorkMode(job),
-        degree: jobDegree(job),
-        seniority: jobSeniority(job),
-      },
-      skills: skillTags(job),
-      builderFit: builderFit(job),
-      postedAt: job.postedAt,
-      alwaysHiring: isAlwaysHiring(job.postedAt, snapshot.generatedAt),
-      sourceConfirmation: jobSourceConfirmation(job, snapshot),
-      occupation: occupationRead(job),
-      postedPay: employerPostedPayRange(job),
-    };
-  });
+  const jobs = publicJobs.jobs.map((job) => publishedOpening(job, snapshot));
   return { jobs, evidence: publicJobs.evidence };
+}
+
+export function readPublishedJob(
+  id: string,
+  now: Date | string = new Date(),
+  snapshot: PublishedJobsSnapshot = PUBLISHED_JOBS_SNAPSHOT,
+): PublishedOpeningRead | null {
+  const job = snapshot.jobs.find(
+    (candidate) =>
+      (candidate.id ?? `${candidate.sourceId}:${candidate.title}`) === id &&
+      isPublicJobActive(candidate, now),
+  );
+  return job ? publishedOpening(job, snapshot) : null;
+}
+
+function publishedOpening(
+  job: PublishedJob,
+  snapshot: PublishedJobsSnapshot,
+): PublishedOpeningRead {
+  const employer = employerName(job);
+  const city = publicCityName(job);
+  return {
+    id: job.id ?? `${job.sourceId}:${job.title}`,
+    title: job.title ?? "Untitled opening",
+    description: job.description,
+    employer,
+    organizationId: jobOrganizationId(employer),
+    location: publicLocationName(job),
+    city,
+    pay: employerStatedPay(job),
+    deadline: jobDeadline(job),
+    applicationUrl: applicationUrl(job),
+    sourceId: job.sourceId,
+    sourceUrl: job.source.sourceUrl,
+    sourceName: job.source.organization ?? employer,
+    checkedAt: job.checkedAt,
+    detailPath: jobPath(job),
+    employerPath: `/jobs/employer/${collectionSlug(employer)}`,
+    locationPath: city ? `/jobs/location/${collectionSlug(city)}` : null,
+    sectorPath: `/jobs/sector/${collectionSlug(job.sector)}`,
+    openingKind: job.opportunityKind,
+    opportunityKind: job.opportunityKind,
+    sector: job.sector,
+    workMode: factWorkMode(job),
+    employmentType: job.employmentType,
+    annualMinimumPay: annualMinimumPay(job),
+    attributes: {
+      workMode: jobWorkMode(job),
+      degree: jobDegree(job),
+      seniority: jobSeniority(job),
+    },
+    skills: skillTags(job),
+    builderFit: builderFit(job),
+    postedAt: job.postedAt,
+    alwaysHiring: isAlwaysHiring(job.postedAt, snapshot.generatedAt),
+    sourceConfirmation: jobSourceConfirmation(job, snapshot),
+    occupation: occupationRead(job),
+    postedPay: employerPostedPayRange(job),
+  };
 }

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, rmSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { JobPaySchema } from "@buffalo/schema";
@@ -12,6 +12,7 @@ import {
   selectJobFacts,
   type JobFactScores,
 } from "./descriptionFacts";
+import { evaluationRecordings } from "./evaluationRecordings";
 import type { DescriptionFacts } from "./facts";
 import {
   DEGREE_CLASSES,
@@ -22,10 +23,6 @@ import {
   WORK_MODE_CLASSES,
 } from "./schema";
 
-import {
-  fileExtractionCache,
-  type ExtractionCache,
-} from "@/services/groundedExtraction";
 import { emptyJevStats, type JevRunner, type JevStats } from "@/services/jev";
 
 /**
@@ -383,18 +380,7 @@ export async function runJobFactsEval(
 ): Promise<JobFactsEvalResult> {
   const directory = options.directory ?? JOB_FACTS_FIXTURE_DIR;
   const rules = options.rules ?? JOB_FACT_RULES;
-  const recordingsDirectory = join(directory, "recordings");
-  const recordings = fileExtractionCache(recordingsDirectory);
-  const live = options.run !== undefined;
-  if (live) {
-    rmSync(recordingsDirectory, { recursive: true, force: true });
-  }
-  const cache: ExtractionCache = live
-    ? {
-        read: () => Promise.resolve(undefined),
-        write: (key, value) => recordings.write(key, value),
-      }
-    : recordings;
+  const cache = evaluationRecordings(directory, options.run !== undefined);
   const stats = emptyJevStats();
 
   const fixtures = loadJobFactsFixtures(directory);

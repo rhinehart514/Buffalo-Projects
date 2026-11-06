@@ -7,18 +7,19 @@ import {
   buildSource,
   collectorFailure,
   collectorResult,
-  CollectorError,
-  fetchJsonWithStatus,
-  hostPolicyForUrl,
   recordValue,
   arrayValue,
   boundedInteger,
 } from "./http";
-import type {
-  CollectorFetchOptions,
-  CollectorSourceOptions,
-  CollectorFailure,
-} from "./types";
+import type { CollectorSourceOptions } from "./types";
+
+import type { CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  CollectorError,
+  fetchJsonWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import type { CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 /** Standalone until the parent wires the shared config union and dispatch. */
 export interface OracleCollectorConfig extends CollectorSourceOptions {

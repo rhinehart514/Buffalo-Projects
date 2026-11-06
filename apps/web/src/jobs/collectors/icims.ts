@@ -9,18 +9,12 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
-  CollectorError,
   employmentTypeFromText,
-  fetchJsonWithStatus,
-  fetchTextWithStatus,
-  hostPolicyForUrl,
   locationInput,
   stringValue,
 } from "./http";
 import { extractJsonLdJobPostingsWithEvidence } from "./jsonld";
 import {
-  type CollectorFailure,
-  type CollectorFetchOptions,
   type CollectorResult,
   type IcimsCareerSiteCollectorConfig,
   type IcimsPortalCollectorConfig,
@@ -31,6 +25,15 @@ import {
   xmlChildText,
   xmlChildren,
 } from "./xml";
+
+import { type CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  CollectorError,
+  fetchJsonWithStatus,
+  fetchTextWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 /** Classic portal job pages: `/jobs/{id}/{slug}/job`. */
 const PORTAL_JOB_PATH = /^\/jobs\/(\d+)\/[^/]+\/job$/;

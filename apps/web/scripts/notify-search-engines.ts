@@ -42,7 +42,7 @@ import { z } from "zod";
 
 import { parseJobsSnapshot } from "../src/changes/jobs";
 import { EventsArtifactSchema } from "../src/events/schema";
-import { employerName, jobPath } from "../src/jobs/publicIndex";
+import { employerName, jobPath } from "../src/jobs/publicPresentation";
 import { JobDescriptionsSchema } from "../src/jobs/descriptionsSchema";
 import { notifySearchEngines } from "../src/searchNotifications/notify";
 

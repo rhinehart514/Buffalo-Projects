@@ -45,11 +45,11 @@ import {
 } from "../src/jobs/accuracy/sample";
 import type { JobAuditResult } from "../src/jobs/accuracy/schema";
 import { readSource } from "../src/jobs/accuracy/sourceRead";
-import { fetchTextWithStatus } from "../src/jobs/collectors/http";
-import { HostThrottle } from "../src/jobs/collectors/hostThrottle";
+import { fetchTextWithStatus } from "@/lib/http/collectionTransport";
+import { HostThrottle } from "@/lib/http/hostThrottle";
 import { JobDescriptionsSchema } from "../src/jobs/descriptionsSchema";
 import { isEmployerOptedOut } from "../src/jobs/employerOptOuts";
-import { jobPath } from "../src/jobs/publicIndex";
+import { jobPath } from "../src/jobs/publicPresentation";
 import { PublishedJobsSnapshotSchema } from "../src/jobs/schema";
 import {
   accuracyHistory,

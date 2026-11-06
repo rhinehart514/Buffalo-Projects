@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, rmSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { z } from "zod";
@@ -9,13 +9,10 @@ import {
   parseClassificationAnswers,
   type ClassificationInput,
 } from "./classify";
+import { evaluationRecordings } from "./evaluationRecordings";
 import { ExpectedClassesSchema, loadJobFactsFixtures } from "./factsEval";
 import { UNSTATED } from "./schema";
 
-import {
-  fileExtractionCache,
-  type ExtractionCache,
-} from "@/services/groundedExtraction";
 import {
   decide,
   emptyJevStats,
@@ -223,18 +220,7 @@ export async function runClassificationEval(
   } = {},
 ): Promise<ClassificationEvalResult> {
   const directory = options.directory ?? JOB_CLASSIFICATION_FIXTURE_DIR;
-  const recordingsDirectory = join(directory, "recordings");
-  const recordings = fileExtractionCache(recordingsDirectory);
-  const live = options.run !== undefined;
-  if (live) {
-    rmSync(recordingsDirectory, { recursive: true, force: true });
-  }
-  const cache: ExtractionCache = live
-    ? {
-        read: () => Promise.resolve(undefined),
-        write: (key, value) => recordings.write(key, value),
-      }
-    : recordings;
+  const cache = evaluationRecordings(directory, options.run !== undefined);
   const stats = emptyJevStats();
 
   const results: CaseResult[] = [];

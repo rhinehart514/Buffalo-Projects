@@ -38,13 +38,15 @@ import {
   type SkillRequirement,
 } from "@/jobs/postingSkills";
 import {
-  collectionSlug,
-  employerName,
   findKnownJob,
   getKnownJobSlugs,
   readJobCollections,
-  jobPath,
 } from "@/jobs/publicIndex";
+import {
+  collectionSlug,
+  employerName,
+  jobPath,
+} from "@/jobs/publicPresentation";
 import {
   isIndexableJobPage,
   jobDescriptionHtml,

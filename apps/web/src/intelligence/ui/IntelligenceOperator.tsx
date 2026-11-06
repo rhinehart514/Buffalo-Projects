@@ -8,8 +8,8 @@ import { operatorHealthSchema as healthSchema } from "../operatorContracts";
 import { ConfirmButton } from "./ConfirmButton";
 import "./intelligence.css";
 
-import { buildingRequest } from "@/building/ui/client";
 import { Button } from "@/components/ui/Button";
+import { authenticatedJsonRequest } from "@/lib/http/authenticatedJsonRequest";
 
 export function IntelligenceOperator() {
   const [health, setHealth] = useState<z.infer<typeof healthSchema> | null>(
@@ -21,7 +21,10 @@ export function IntelligenceOperator() {
   async function load() {
     try {
       setHealth(
-        await buildingRequest("/api/intelligence/operator", healthSchema),
+        await authenticatedJsonRequest(
+          "/api/intelligence/operator",
+          healthSchema,
+        ),
       );
       setError(null);
     } catch (cause) {
@@ -38,7 +41,7 @@ export function IntelligenceOperator() {
     setBusy(true);
     setError(null);
     try {
-      const response = await buildingRequest(
+      const response = await authenticatedJsonRequest(
         "/api/intelligence/operator",
         z.record(z.string(), z.unknown()),
         JSON.stringify(

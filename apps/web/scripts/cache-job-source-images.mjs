@@ -26,7 +26,7 @@ import {
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { normalizeSafeUrl } from "../src/jobs/urlSafety.ts";
+import { normalizeSafeUrl } from "../src/lib/http/collectionUrl.ts";
 
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
 const APP_ROOT = resolve(join(SCRIPT_PATH, "..", ".."));

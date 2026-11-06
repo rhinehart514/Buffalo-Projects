@@ -2,7 +2,6 @@ import {
   isPostingActiveAtRead,
   MAX_JOB_EVIDENCE_AGE_MS,
 } from "./activeEvidence";
-import type { CollectorFailure } from "./collectors/types";
 import { isInCoverage } from "./jobScope";
 import {
   JOBS_SNAPSHOT_SCHEMA_VERSION,
@@ -13,9 +12,10 @@ import {
 } from "./schema";
 import { FORTY_THREE_NORTH_SOURCE_ID } from "./sourceRegistry";
 import { canonicalListingKey } from "./urlIdentity";
-import { normalizeSafeUrl } from "./urlSafety";
 
 import { jobKey, type JobRemoval, type JobRemovalReason } from "@/changes/jobs";
+import type { CollectorFailure } from "@/lib/http/collectionFailure";
+import { normalizeSafeUrl } from "@/lib/http/collectionUrl";
 import { validateSourceLedgerRuns } from "@/publicData/sourceLedger";
 
 export interface CollectedSourcePartition {

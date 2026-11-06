@@ -5,8 +5,8 @@ import { findPublicEvent } from "@/events/publicIndex";
 import type { PublishedEvent } from "@/events/schema";
 import { findPublicJob } from "@/jobs/publicIndex";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
-import { normalizeSafeUrl } from "@/jobs/urlSafety";
 import { isBrowserNavigation, isLikelyBot } from "@/lib/botTraffic";
+import { normalizeSafeUrl } from "@/lib/http/collectionUrl";
 import { checkRateLimit, ipIdentifier } from "@/lib/http/rateLimit";
 import {
   parseOutboundRequest,

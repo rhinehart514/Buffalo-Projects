@@ -1,19 +1,11 @@
-import { createHmac, randomBytes } from "node:crypto";
+import { createHmac } from "node:crypto";
 
 import { z } from "zod";
 
+import { createConfiguredProcessSalt } from "@/lib/configuredProcessSalt";
 import { ipIdentifier } from "@/lib/http/rateLimit";
 
-let processSalt: string | null = null;
-
-function mcpUsageSalt(): string {
-  const configured = process.env["JOB_REPORT_IP_SALT"]?.trim();
-  if (configured) {
-    return configured;
-  }
-  processSalt ??= randomBytes(32).toString("base64url");
-  return processSalt;
-}
+const mcpUsageSalt = createConfiguredProcessSalt("JOB_REPORT_IP_SALT");
 
 /**
  * One structured log line per JSON-RPC request to a public MCP endpoint, so

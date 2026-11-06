@@ -10,9 +10,6 @@ import {
   collectorResult,
   isGoneDetail,
   employmentTypeFromText,
-  fetchJson,
-  fetchJsonWithStatus,
-  hostPolicyForUrl,
   locationInput,
   recordValue,
   safeImageReference,
@@ -22,11 +19,17 @@ import {
 } from "./http";
 import {
   DEFAULT_MAX_PAGES,
-  type CollectorFailure,
-  type CollectorFetchOptions,
   type CollectorResult,
   type WorkdayCollectorConfig,
 } from "./types";
+
+import { type CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  fetchJson,
+  fetchJsonWithStatus,
+  hostPolicyForUrl,
+} from "@/lib/http/collectionTransport";
+import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 function trimEndSlash(value: string): string {
   return value.replace(/\/+$/, "");

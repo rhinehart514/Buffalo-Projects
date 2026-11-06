@@ -4,7 +4,7 @@ import { ENTRY_LEVEL_IT_PATH, EntryLevelItView } from "./EntryLevelItView";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
 import { findCredential } from "@/jobs/credentials";
-import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicIndex";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { getPublicJobs } from "@/jobs/read";
 import { publicPageMetadata } from "@/lib/publicPages";

@@ -16,18 +16,21 @@ import {
   canonicalUrl,
   collectorFailure,
   collectorResult,
+  stringValue,
+} from "./http";
+import {
+  type CollectorResult,
+  type UkgRecruitingCollectorConfig,
+} from "./types";
+
+import { type CollectorFailure } from "@/lib/http/collectionFailure";
+import {
   CollectorError,
   fetchJsonWithStatus,
   fetchTextWithStatus,
   hostPolicyForUrl,
-  stringValue,
-} from "./http";
-import {
-  type CollectorFailure,
-  type CollectorFetchOptions,
-  type CollectorResult,
-  type UkgRecruitingCollectorConfig,
-} from "./types";
+} from "@/lib/http/collectionTransport";
+import { type CollectorFetchOptions } from "@/lib/http/collectionTypes";
 
 const addressSchema = z.object({
   City: z.string().nullish(),

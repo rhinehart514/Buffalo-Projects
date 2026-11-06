@@ -20,7 +20,7 @@ import type {
   JobCollectionRelatedGroup,
 } from "./jobCollections";
 
-import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicIndex";
+import { MIN_INDEXABLE_COLLECTION_JOBS } from "@/jobs/publicPresentation";
 import { MIN_INDEXABLE_ROLE_JOBS, rolePath } from "@/jobs/roles";
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
 import { formatBuffaloDate } from "@/time/buffaloDate";

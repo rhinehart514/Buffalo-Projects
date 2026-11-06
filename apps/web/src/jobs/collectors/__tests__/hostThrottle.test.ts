@@ -1,4 +1,4 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 
@@ -7,10 +7,13 @@ import {
   retryAfterMs,
   throttleGroup,
   type HostLimit,
-} from "../hostThrottle";
-import type { CollectorError } from "../http";
-import { fetchTextWithStatus } from "../http";
-import type { CollectorFetcher, CollectorResponse } from "../types";
+} from "@/lib/http/hostThrottle";
+import type { CollectorError } from "@/lib/http/collectionTransport";
+import { fetchTextWithStatus } from "@/lib/http/collectionTransport";
+import type {
+  CollectorFetcher,
+  CollectorResponse,
+} from "@/lib/http/collectionTypes";
 
 /** A virtual clock: sleeping advances time instantly. */
 function virtualClock() {

@@ -1,4 +1,4 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 
 import { describe, expect, it } from "vitest";
 
@@ -8,7 +8,7 @@ import {
   paylocityBoardJobs,
   paylocityPageData,
 } from "../paylocity";
-import type { CollectorFetcher } from "../types";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 
 import {
   paylocityBoardHtml,

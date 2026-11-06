@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { getPublicEvents } from "@/events/publicIndex";
-import { jobSlug } from "@/jobs/publicIndex";
+import { jobSlug } from "@/jobs/publicPresentation";
 import { getPublicJobs } from "@/jobs/read";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { buildOrganizationPublicProjection } from "@/organizations/projections";

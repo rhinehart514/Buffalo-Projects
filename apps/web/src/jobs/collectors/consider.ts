@@ -7,7 +7,6 @@ import type {
   RawCompensationPeriod,
   RawJobPosting,
 } from "../types";
-import { normalizeSafeUrl } from "../urlSafety";
 
 import {
   arrayValue,
@@ -18,25 +17,31 @@ import {
   collectorResult,
   isGoneDetail,
   employmentTypeFromText,
-  fetchJsonWithStatus,
-  fetchTextWithStatus,
   locationInput,
   recordValue,
   safeImageReference,
   stringField,
   stringValue,
   workModeFromText,
-  CollectorError,
 } from "./http";
 import {
-  DEFAULT_MAX_RESPONSE_BYTES,
   type CollectorDetailFailure,
   type CollectorEvidence,
-  type CollectorFailure,
-  type CollectorFetchOptions,
   type CollectorResult,
   type ConsiderCollectorConfig,
 } from "./types";
+
+import { type CollectorFailure } from "@/lib/http/collectionFailure";
+import {
+  fetchJsonWithStatus,
+  fetchTextWithStatus,
+  CollectorError,
+} from "@/lib/http/collectionTransport";
+import {
+  DEFAULT_MAX_RESPONSE_BYTES,
+  type CollectorFetchOptions,
+} from "@/lib/http/collectionTypes";
+import { normalizeSafeUrl } from "@/lib/http/collectionUrl";
 
 export const CONSIDER_JOBS_ENDPOINT = FORTY_THREE_NORTH_ACCESS.endpoint;
 export const CONSIDER_SOURCE_URL = FORTY_THREE_NORTH_SOURCE.sourceUrl;

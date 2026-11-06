@@ -5,7 +5,6 @@ import {
   type JobSearchQuery,
 } from "./jobSearchService";
 import { PUBLISHED_JOBS_SNAPSHOT } from "./publishedSnapshot";
-import { getPublicJobsEvidenceStatus } from "./read";
 import {
   OPPORTUNITY_KINDS,
   SECTORS,
@@ -241,45 +240,6 @@ export function parseJobsQuery(searchParams: URLSearchParams): JobsQuery {
   };
 }
 
-function publicCoverage(
-  evidence: ReturnType<typeof getPublicJobsEvidenceStatus>,
-  activeCount: number,
-  matchingCount: number,
-  returnedCount: number,
-) {
-  const coverage = PUBLISHED_JOBS_SNAPSHOT.coverage;
-  return {
-    checkedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
-    dataSource: "published-snapshot" as const,
-    snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
-    sourceCount: coverage.sourceCount,
-    retainedSourceCount: coverage.retainedSourceCount,
-    sourceReportedPostingCount: coverage.sourceReportedPostingCount,
-    checkedPostingCount: coverage.checkedPostingCount,
-    retainedPostingCount: coverage.retainedPostingCount,
-    snapshotPostingCount: coverage.activePostingCount,
-    // Compatibility fields from the retired Firestore supply path. Keep the
-    // keys for existing clients, but do not pretend a cache was read or map a
-    // retained source to the unrelated quarantine concept.
-    cacheReadStatus: "not-applicable" as const,
-    cacheError: null,
-    cacheDocumentsRead: 0,
-    healthySourceCount: evidence.healthySourceCount,
-    quarantinedSourceCount: 0,
-    failedSourceCount: coverage.failedSourceCount,
-    staleSourceCount: evidence.staleSourceCount,
-    evidenceStatus: evidence.status,
-    expiredPostingCount: evidence.expiredPostingCount,
-    seedPostingCount: 0,
-    cachedPostingCount: 0,
-    activePostingCount: activeCount,
-    matchingPostingCount: matchingCount,
-    returnedPostingCount: returnedCount,
-    // Corpus-wide completeness and audit status; per source at /api/jobs/sources.
-    quality: publishedSourceScorecard().corpus,
-  };
-}
-
 export function searchRestJobs(query: JobsQuery, now: Date) {
   const result = searchJobs(
     {
@@ -293,11 +253,19 @@ export function searchRestJobs(query: JobsQuery, now: Date) {
   );
   return {
     ...result,
-    coverage: publicCoverage(
-      getPublicJobsEvidenceStatus(now),
-      result.coverage.activePostingCount,
-      result.coverage.matchingPostingCount,
-      result.coverage.returnedPostingCount,
-    ),
+    coverage: {
+      ...result.coverage,
+      dataSource: "published-snapshot" as const,
+      snapshotGeneratedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt,
+      sourceCount: PUBLISHED_JOBS_SNAPSHOT.coverage.sourceCount,
+      retainedSourceCount: PUBLISHED_JOBS_SNAPSHOT.coverage.retainedSourceCount,
+      sourceReportedPostingCount:
+        PUBLISHED_JOBS_SNAPSHOT.coverage.sourceReportedPostingCount,
+      checkedPostingCount: PUBLISHED_JOBS_SNAPSHOT.coverage.checkedPostingCount,
+      retainedPostingCount:
+        PUBLISHED_JOBS_SNAPSHOT.coverage.retainedPostingCount,
+      snapshotPostingCount: PUBLISHED_JOBS_SNAPSHOT.coverage.activePostingCount,
+      quality: publishedSourceScorecard().corpus,
+    },
   };
 }

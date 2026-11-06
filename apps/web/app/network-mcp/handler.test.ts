@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   handleNetworkMcpRequest,
-  networkMcpMetadataResponse,
+  unavailableMetadataResponse,
   type NetworkMcpRouteDependencies,
 } from "./handler";
 
@@ -64,6 +64,15 @@ describe("/network-mcp closed boundary", () => {
       (await handleNetworkMcpRequest(request("OPTIONS"), dependencies()))
         .status,
     ).toBe(204);
-    expect(networkMcpMetadataResponse(request(), null).status).toBe(503);
+    const response = unavailableMetadataResponse(request());
+    expect(response.status).toBe(503);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(await response.json()).toEqual({
+      error: "oauth_unavailable",
+      message:
+        "OAuth protected-resource metadata is unavailable until an authorization server is configured.",
+      resource,
+    });
   });
 });

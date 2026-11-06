@@ -9,7 +9,7 @@ import {
   type ChosenDistinctions,
   type PostingDistinction,
 } from "@/jobs/postingDistinctions";
-import { employerName, publicLocationName } from "@/jobs/publicIndex";
+import { employerName, publicLocationName } from "@/jobs/publicPresentation";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJob,
