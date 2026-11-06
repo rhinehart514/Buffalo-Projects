@@ -55,9 +55,9 @@ const context = (extra = {}) => ({
     ...extra,
   }),
 });
-function request(
+function request<Body>(
   method = "GET",
-  body?: object,
+  body?: Body,
   query = "",
   authenticated = true,
 ) {

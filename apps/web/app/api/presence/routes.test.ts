@@ -32,7 +32,7 @@ function request(
           "content-type": "application/json",
         }
       : {},
-    ...(body === undefined ? {} : { body }),
+    body,
   });
 }
 function mark(owner: string, visible: boolean) {

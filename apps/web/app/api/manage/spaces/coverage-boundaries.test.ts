@@ -29,7 +29,7 @@ const originals = bindings.map(([target, key]) =>
 let fixture: ReturnType<typeof createFirestoreFixture>;
 let subject = "person:manager";
 const context = { params: Promise.resolve({ spaceId: "space:one" }) };
-function request(method = "GET", body?: object, authenticated = true) {
+function request<Body>(method = "GET", body?: Body, authenticated = true) {
   return new Request("https://example.org/api/manage/spaces/space:one", {
     method,
     headers: authenticated

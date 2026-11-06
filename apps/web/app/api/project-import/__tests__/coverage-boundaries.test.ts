@@ -73,18 +73,17 @@ const check = projectCheckSchema.parse({
   runAt: "2026-11-01T00:00:00Z",
 });
 
-function request(
+function request<Body>(
   method = "GET",
-  body?: unknown,
+  body?: Body,
   query = "",
   authorized = true,
 ) {
   return new Request(`https://bp.test/api/project-import${query}`, {
     method,
-    headers: {
-      "Content-Type": "application/json",
-      ...(authorized ? { Authorization: "Bearer token" } : {}),
-    },
+    headers: authorized
+      ? { "Content-Type": "application/json", Authorization: "Bearer token" }
+      : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 }

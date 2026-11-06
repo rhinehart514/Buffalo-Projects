@@ -27,13 +27,13 @@ const authorization = () => ({
   cliAuthorizationExpiresAt: new Date(Date.now() + 60_000).toISOString(),
 });
 let requestId = 0;
-function request(input: unknown = valid) {
+function request(body = JSON.stringify(valid)) {
   return new Request("https://bp.test/api/builder/api-key/exchange", {
     method: "POST",
     headers: {
       "x-forwarded-for": `192.0.${Math.floor(++requestId / 200)}.${(requestId % 200) + 1}`,
     },
-    body: typeof input === "string" ? input : JSON.stringify(input),
+    body,
   });
 }
 beforeEach(() => {
@@ -50,9 +50,12 @@ describe("one-time PKCE exchange", () => {
   it("rejects malformed requests and unsafe callbacks before persisting credentials", async () => {
     for (const input of [
       "{",
-      {},
-      { ...valid, redirectUri: "https://attacker.test/callback" },
-      { ...valid, codeVerifier: "short" },
+      "{}",
+      JSON.stringify({
+        ...valid,
+        redirectUri: "https://attacker.test/callback",
+      }),
+      JSON.stringify({ ...valid, codeVerifier: "short" }),
     ]) {
       const response = await POST(request(input));
       expect(response.status).toBe(400);

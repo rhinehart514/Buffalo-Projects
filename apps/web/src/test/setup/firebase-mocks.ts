@@ -87,16 +87,19 @@ export const mockStorageRef = {
   name: "mock-file",
 };
 
-export const mockRef = vi.fn(() => mockStorageRef);
+export const mockStorage = { type: "storage" };
+export const mockRef = vi.fn(
+  (_storage: typeof mockStorage, _path?: string) => mockStorageRef,
+);
 export const mockUploadBytes = vi.fn(async () => ({ ref: mockStorageRef }));
 /** Reports one progress event, then completes, unless a test overrides it. */
 export const mockUploadBytesResumable = vi.fn(
-  (_ref: unknown, file: { size: number }) => ({
+  (_ref: typeof mockStorageRef, file: { size: number }) => ({
     snapshot: { ref: mockStorageRef },
     on: (
       _event: string,
       next: (snap: { bytesTransferred: number; totalBytes: number }) => void,
-      _error: (reason: unknown) => void,
+      _error: (reason: Error) => void,
       complete: () => void,
     ) => {
       next({ bytesTransferred: file.size / 2, totalBytes: file.size });
@@ -150,7 +153,7 @@ vi.mock("firebase/auth", () => ({
 }));
 
 vi.mock("firebase/storage", () => ({
-  getStorage: vi.fn(() => ({ type: "storage" })),
+  getStorage: vi.fn(() => mockStorage),
   ref: mockRef,
   uploadBytes: mockUploadBytes,
   uploadBytesResumable: mockUploadBytesResumable,

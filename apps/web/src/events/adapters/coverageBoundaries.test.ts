@@ -84,10 +84,8 @@ describe("event adapter boundaries", () => {
       "jsonld",
       "page",
     ]);
-    expect(
-      EVENT_SOURCE_DISCOVERY.every(
-        (adapter) => typeof adapter.discover === "function",
-      ),
-    ).toBe(true);
+    for (const adapter of EVENT_SOURCE_DISCOVERY) {
+      expect(adapter.discover).toBeInstanceOf(Function);
+    }
   });
 });

@@ -25,7 +25,7 @@ function signup(email: string, notify = false) {
       role: "builder",
       consent: true,
       website: "",
-      ...(notify ? { notify: { piece: "events", when: "live" } } : {}),
+      notify: notify ? { piece: "events", when: "live" } : undefined,
     }),
   });
 }
@@ -93,8 +93,9 @@ describe("build-season production signup wiring", () => {
     });
   });
   it("saves consent even with no configured mailer", async () => {
-    for (const key of ["RESEND_API_KEY", "SMTP_USER", "SMTP_PASS"])
-      {vi.stubEnv(key, "");}
+    for (const key of ["RESEND_API_KEY", "SMTP_USER", "SMTP_PASS"]) {
+      vi.stubEnv(key, "");
+    }
     expect((await POST(signup("no-mail@example.org"))).status).toBe(201);
     expect(
       [...fixture.values.values()].some(

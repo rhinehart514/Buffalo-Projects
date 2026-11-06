@@ -29,8 +29,7 @@ beforeEach(() => {
                     ([path, data]) =>
                       path.startsWith(`${name}/`) &&
                       path.split("/").length === 2 &&
-                      typeof data[field] === "string" &&
-                      data[field] > value,
+                      String(data[field] ?? "") > value,
                   )
                   .map(([path]) => path)
                   .slice(0, limit);

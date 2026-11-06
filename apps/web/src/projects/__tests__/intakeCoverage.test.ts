@@ -146,7 +146,9 @@ describe("artifact intake", () => {
 describe("intake cover upload", () => {
   it("writes under the signed-in owner's pending path, reports progress and returns the download URL", async () => {
     const result = await intakeCoverOwner();
-    if (!result.owner) {throw new Error("expected a signed-in cover owner");}
+    if (!result.owner) {
+      throw new Error("expected a signed-in cover owner");
+    }
     const progress: number[] = [];
     const file = new File(["12345678"], "Cover.PNG", { type: "image/png" });
 
@@ -156,9 +158,11 @@ describe("intake cover upload", () => {
 
     expect(url).toBe("https://example.com/mock-download-url");
     expect(progress).toEqual([50]);
-    const path = String(mockRef.mock.calls.at(-1)?.[1 as never]);
+    const [, path] = mockRef.mock.calls.at(-1) ?? [];
     expect(path).toMatch(
-      new RegExp(`^project-images/${result.owner.uid}/pending-\\d+/\\d+\\.png$`),
+      new RegExp(
+        `^project-images/${result.owner.uid}/pending-\\d+/\\d+\\.png$`,
+      ),
     );
     expect(mockUploadBytesResumable.mock.calls.at(-1)?.[2]).toEqual({
       contentType: "image/png",
@@ -167,7 +171,9 @@ describe("intake cover upload", () => {
 
   it("rejects when storage refuses the upload", async () => {
     const result = await intakeCoverOwner();
-    if (!result.owner) {throw new Error("expected a signed-in cover owner");}
+    if (!result.owner) {
+      throw new Error("expected a signed-in cover owner");
+    }
     mockUploadBytesResumable.mockImplementationOnce(() => ({
       snapshot: { ref: {} },
       on: (_event, _next, error) => error(new Error("storage/unauthorized")),
