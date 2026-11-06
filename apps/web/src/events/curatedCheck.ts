@@ -218,6 +218,7 @@ export function checkCuratedRecord(
         ? url.pathname.toLowerCase()
         : "";
     } catch {
+      // An unreadable URL has no group.
     }
     const group = path
       ? context.groups.find((candidate) =>

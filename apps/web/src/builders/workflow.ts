@@ -758,6 +758,7 @@ export async function updateBuilderProfile(
     if ("gradYear" in body) {
       const v = body["gradYear"];
       if (v === null || v === undefined) {
+        // A null or missing gradYear leaves the stored value unchanged.
       } else if (typeof v !== "number" || v < 2020 || v > 2040) {
         return workflowResult(
           { error: "gradYear must be a number between 2020 and 2040" },

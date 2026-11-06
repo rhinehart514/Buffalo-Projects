@@ -126,6 +126,7 @@ export function calendarCandidates(html: string, pageUrl: URL): string[] {
       url.protocol = "https:";
       candidates.push(url.toString());
     } catch {
+      // Ignore malformed links.
     }
   }
   return [...new Set(candidates)];
@@ -188,6 +189,7 @@ export const icsAdapter: EventSourceAdapter = {
           };
         }
       } catch {
+        /* A dead candidate falls through to the next reader. */
       }
     }
     return null;

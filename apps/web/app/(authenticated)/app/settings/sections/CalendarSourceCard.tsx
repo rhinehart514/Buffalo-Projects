@@ -40,6 +40,7 @@ export function CalendarSourceCard({
       }
       setStatus((await res.json()) as CalendarStatus);
     } catch {
+      // Leave null; no compatibility control is shown without saved state.
     } finally {
       setLoaded(true);
     }

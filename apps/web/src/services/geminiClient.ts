@@ -178,6 +178,7 @@ function parseJsonLoose(raw: string): JsonValue {
   try {
     return z.json().parse(JSON.parse(raw));
   } catch {
+    // Not plain JSON; try the fenced form next.
   }
   const fenced = raw
     .replace(/^```(?:json)?\s*/i, "")
@@ -186,6 +187,7 @@ function parseJsonLoose(raw: string): JsonValue {
   try {
     return z.json().parse(JSON.parse(fenced));
   } catch {
+    // Not fenced JSON; try the first object in the text.
   }
   const match = /\{[\s\S]*\}/.exec(raw);
   if (match) {

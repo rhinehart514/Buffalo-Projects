@@ -131,6 +131,7 @@ function eventUrl(node: EventNode, feed: EventFeed): string {
         return url;
       }
     } catch {
+      // Fall through to the page itself.
     }
   }
   return feed.url;

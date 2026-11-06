@@ -379,6 +379,7 @@ function linkCandidates(
         links.push({ span: target, value: url.toString() });
       }
     } catch {
+      // Not a URL; not a candidate.
     }
   }
   return links;

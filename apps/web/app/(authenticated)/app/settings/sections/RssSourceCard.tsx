@@ -41,6 +41,7 @@ export function RssSourceCard({
       const data = (await res.json()) as { feeds?: Feed[] };
       setFeeds(data.feeds ?? []);
     } catch {
+      // Leave empty; no compatibility control is shown without saved state.
     } finally {
       setLoaded(true);
     }

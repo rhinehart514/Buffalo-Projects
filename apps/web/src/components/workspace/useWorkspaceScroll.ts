@@ -17,6 +17,7 @@ export function useWorkspaceScroll(pathname: string) {
             .getElementById(decodeURIComponent(window.location.hash.slice(1)))
             ?.scrollIntoView({ behavior: "instant", block: "start" });
         } catch {
+          // Ignore malformed fragments.
         }
       }
     };
@@ -104,6 +105,7 @@ export function useWorkspaceScroll(pathname: string) {
     try {
       hash = decodeURIComponent(window.location.hash.slice(1));
     } catch {
+      // An invalid fragment has no matching section.
     }
 
     const remember = () => {

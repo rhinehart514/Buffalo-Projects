@@ -42,6 +42,7 @@ export function LinearSourceCard({
       }
       setStatus((await res.json()) as LinearStatus);
     } catch {
+      // Leave null — honest default render.
     }
   }, []);
 
