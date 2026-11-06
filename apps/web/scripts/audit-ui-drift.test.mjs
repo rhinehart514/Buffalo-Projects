@@ -305,3 +305,18 @@ test("UI growth uses occurrence totals, stable trailer keys and per-rule deltas"
     ],
   );
 });
+
+test("multiline color identity includes channels beyond the opening source line", async () => {
+  const file = "app/local.css";
+  const root = await fixture({
+    [file]: ".old { color: rgb(\n  1 2 var(--blue-channel) / 0.5\n); }",
+  });
+  const baseline = createUiDriftBaseline(collectUiDrift(root));
+  await writeFile(
+    join(root, file),
+    ".old { color: rgb(\n  1 3 var(--blue-channel) / 0.5\n); }",
+  );
+  const newFindings = compareUiDriftToBaseline(collectUiDrift(root), baseline);
+  assert.equal(newFindings.length, 1);
+  assert.equal(newFindings[0].value, "rgb( 1 3 var(--blue-channel) / 0.5 )");
+});

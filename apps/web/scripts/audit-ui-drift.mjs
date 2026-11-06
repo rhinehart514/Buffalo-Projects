@@ -150,6 +150,24 @@ function sourceLineAt(source, index) {
     .trim();
 }
 
+// Color functions may span lines and contain nested var()/calc() calls. Keep
+// every channel in the identity so editing a later line cannot reuse approval.
+function colorValueAt(source, match) {
+  if (!match[0].endsWith("(")) return match[0];
+  let depth = 1;
+  for (
+    let index = match.index + match[0].length;
+    index < source.length;
+    index++
+  ) {
+    if (source[index] === "(") depth++;
+    if (source[index] === ")" && --depth === 0) {
+      return source.slice(match.index, index + 1).replace(/\s+/gu, " ");
+    }
+  }
+  return match[0];
+}
+
 function displaySample(context) {
   return context.slice(0, 240);
 }
@@ -253,7 +271,10 @@ export function collectUiDrift(root = DEFAULT_ROOT) {
           file: rel,
           line: lineNumberAt(source, match.index ?? 0),
           name: check.name,
-          value: match[0],
+          value:
+            check.name === "hardcoded color"
+              ? colorValueAt(source, match)
+              : match[0],
           context,
           sample: displaySample(context),
         });
