@@ -1,86 +1,17 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-
-import { alertsRequest } from "./client";
-import { MANAGE_ALERTS_PATH, MAX_SAVED_SEARCHES } from "./contracts";
 import { EmailAlertForm } from "./EmailAlertForm";
+import { useSaveSearchDependencies } from "./saveSearchClient";
 import {
   useSaveSearchState,
-  type SaveSearchOutcome,
+  saveSearchLabel,
   type SaveSearchDependencies,
 } from "./saveSearchState";
-import { sendVerificationEmail } from "./sendVerificationEmail";
 
 import { Button } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
 import { BellSimple } from "@/icons";
 import type { PublicMapLayer } from "@/map/types";
-import { useAuthStore } from "@/stores/authStore";
-
-/** The signed-in person, the router, and toasts for the live map. */
-export function useSaveSearchDependencies(): SaveSearchDependencies {
-  const viewer = useAuthStore((state) =>
-    state.initialized && !state.loading ? state.user : null,
-  );
-  const signedOut = useAuthStore(
-    (state) => state.initialized && !state.loading && !state.user,
-  );
-  const router = useRouter();
-  const manage = {
-    label: "Manage",
-    onClick: () => router.push(MANAGE_ALERTS_PATH),
-  };
-  return {
-    viewer,
-    signedOut,
-    returnPath: () => `${window.location.pathname}${window.location.search}`,
-    navigate: (path) => router.push(path),
-    request: alertsRequest,
-    announce: (outcome) => {
-      if (outcome.status === "error") {
-        toast.error(
-          saveSearchLabel(outcome),
-          outcome.full ? { action: manage } : {},
-        );
-      } else if (outcome.status === "saved" && outcome.verified) {
-        toast.success("Search saved", {
-          description: "New matches arrive by email.",
-          action: manage,
-        });
-      } else if (outcome.status === "saved") {
-        toast.success("Search saved", {
-          description:
-            "Alert emails only go to a verified address. Verify yours to receive them.",
-          action: {
-            label: "Send verification email",
-            onClick: () =>
-              void sendVerificationEmail().then(
-                () => toast.success("Verification email sent."),
-                () => toast.error("Could not send the verification email."),
-              ),
-          },
-        });
-      }
-    },
-  };
-}
-
-export function saveSearchLabel(outcome: SaveSearchOutcome) {
-  switch (outcome.status) {
-    case "idle":
-      return "Get email alerts for this search";
-    case "saving":
-      return "Saving this search…";
-    case "saved":
-      return "Search saved. Manage alerts in Settings.";
-    case "error":
-      return outcome.full
-        ? `You have ${MAX_SAVED_SEARCHES} saved searches. Remove one in Settings to add another.`
-        : outcome.message;
-  }
-}
 
 export function SaveSearchButtonContent({
   query,

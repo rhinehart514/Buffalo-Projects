@@ -12,7 +12,7 @@ import { readPageEvents } from "./pageEvents";
 import { EVENT_FEEDS, type EventFeed } from "./feeds";
 import { buildPublishedEventsSnapshot } from "./pipeline";
 import { listEventSeries } from "./series";
-import { buildCalendarFeed } from "../../app/(utilities)/events/_components/calendar-feed";
+import { buildCalendarFeed } from "./calendarFeed";
 import { buildWeeklyNightCalendar } from "@/incubator/weeklyNightCalendar";
 import { buildOpeningNightCalendar } from "@/incubator/openingNightCalendar";
 import { fileExtractionCache } from "@/services/groundedExtraction";

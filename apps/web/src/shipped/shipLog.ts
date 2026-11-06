@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { buffaloToday } from "@/incubator/weeklyNight";
+import { todayIso } from "@/time/buffaloDate";
 
 /**
  * The ship log: one thing a week, posted by anyone, shown on Tuesday night.
@@ -77,7 +77,7 @@ export function linkLabel(link: string): string {
 }
 
 /** The Tuesday on or after `today`: a ship posted Wednesday shows next week. */
-export function shipWeek(today: string = buffaloToday()): string {
+export function shipWeek(today: string = todayIso()): string {
   const date = new Date(`${today}T12:00:00Z`);
   const daysToTuesday = (2 - date.getUTCDay() + 7) % 7;
   date.setUTCDate(date.getUTCDate() + daysToTuesday);

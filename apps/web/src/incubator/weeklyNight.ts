@@ -1,8 +1,4 @@
-import {
-  BUFFALO_TIME_ZONE,
-  todayIso,
-  thanksgivingDay,
-} from "@/time/buffaloDate";
+import { BUFFALO_TIME_ZONE, thanksgivingDay } from "@/time/buffaloDate";
 const FIRST_NIGHT = "2026-10-13";
 const WEEKLY_DAY = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -151,11 +147,6 @@ export function skippedCohortNights(until: string): string[] {
     }
   }
   return skipped;
-}
-
-/** Today's date in Buffalo, so the next night rolls over at local midnight. */
-export function buffaloToday(now = new Date()): string {
-  return todayIso(now);
 }
 
 export function isCohortNightDate(date: string): boolean {

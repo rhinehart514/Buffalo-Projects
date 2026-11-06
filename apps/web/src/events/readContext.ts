@@ -1,6 +1,6 @@
 import "server-only";
 
-import { currentEventRecords } from "./liveRecords";
+import { currentEventRecords, type EventRecordsVersion } from "./liveRecords";
 import { getEventsSnapshot, searchIndexedEventIds } from "./publicIndex";
 import { syncLiveEvents } from "./syncLiveEvents";
 
@@ -10,7 +10,15 @@ import { todayIso } from "@/time/buffaloDate";
 /** A read captures one version; callers never synchronize mutable indexes themselves. */
 export async function readEventContext(today = todayIso()) {
   await syncLiveEvents();
-  const source = currentEventRecords();
+  return eventContextFromSource(today, currentEventRecords());
+}
+
+export type EventReadContext = ReturnType<typeof eventContextFromSource>;
+
+export function eventContextFromSource(
+  today: string,
+  source: EventRecordsVersion,
+) {
   const snapshot = getEventsSnapshot(today, source);
   const indexed = searchIndexedEventIds(snapshot.events, today);
   return {

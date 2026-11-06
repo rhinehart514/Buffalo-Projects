@@ -35,9 +35,6 @@ export type SubmitCohortInterestResult =
       ok: true;
       id: string;
       email: string;
-      isNew: boolean;
-      resubscribed: boolean;
-      verificationRequired: boolean;
       shouldSendVerification: boolean;
       planningToken?: string;
     }
@@ -136,20 +133,13 @@ export async function submitCohortInterest(
     const existing = await transaction.get(ref);
     const existingStatus = existing.data()?.["status"] as string | undefined;
     const isNew = !existing.exists;
-    const resubscribed = false;
     if (existingStatus === "active") {
       return {
-        isNew: false,
-        resubscribed: false,
-        verificationRequired: false,
         shouldSendVerification: false,
       };
     }
     if (existingStatus === "unsubscribed") {
       return {
-        isNew: false,
-        resubscribed: false,
-        verificationRequired: false,
         shouldSendVerification: false,
       };
     }
@@ -170,9 +160,6 @@ export async function submitCohortInterest(
         });
       }
       return {
-        isNew: false,
-        resubscribed: false,
-        verificationRequired: true,
         shouldSendVerification,
       };
     }
@@ -204,9 +191,6 @@ export async function submitCohortInterest(
     );
 
     return {
-      isNew,
-      resubscribed,
-      verificationRequired: true,
       shouldSendVerification: true,
       planningToken,
     };

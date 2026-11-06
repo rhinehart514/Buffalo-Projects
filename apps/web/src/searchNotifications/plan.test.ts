@@ -1,14 +1,14 @@
 import type { EventSourceRecord } from "@/events/schema";
 import { describe, expect, it } from "vitest";
 
+import { GOOGLE_DAILY_PUBLISH_LIMIT } from "./policy";
 import {
   EMPTY_SITE_STATE,
-  GOOGLE_DAILY_PUBLISH_LIMIT,
   planSearchNotifications,
   type PublishedSiteState,
 } from "./plan";
 
-import { jobPath } from "@/jobs/publicIndex";
+import { jobPath } from "@/jobs/publicPresentation";
 import {
   PUBLISHED_JOBS_SNAPSHOT,
   type PublishedJob,

@@ -2,7 +2,7 @@ import "server-only";
 
 import { hostSlugLookup } from "../../_components/topicData";
 
-import { eventFirstSeenAt, pastEventEntries } from "@/events/eventLedger";
+import { collectPastEventEntries } from "@/events/history";
 import { readEventContext } from "@/events/readContext";
 import type { PublishedEvent } from "@/events/schema";
 
@@ -13,9 +13,9 @@ export async function loadHubContext() {
   return {
     today,
     events: context.events,
-    past: pastEventEntries(today, context.records, context.firstSeen),
+    past: collectPastEventEntries(today, context.records, context.firstSeen),
     hostSlug: hostSlugLookup(),
     firstSeenAt: (event: PublishedEvent) =>
-      eventFirstSeenAt(event, context.firstSeen),
+      context.firstSeen[event.id]?.firstSeenAt,
   };
 }

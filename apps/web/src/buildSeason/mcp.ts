@@ -8,10 +8,10 @@ import {
   type BuildSeasonPieceId,
 } from "@/buildSeason/pieces";
 import {
-  buffaloToday,
   upcomingCohortNights,
   WEEKLY_COHORT_NIGHT,
 } from "@/incubator/weeklyNight";
+import { todayIso } from "@/time/buffaloDate";
 
 const SITE_URL = "https://buffaloprojects.com";
 
@@ -78,7 +78,7 @@ export const visionMcpOutputSchema = z.object({
 export type VisionMcpOutput = z.infer<typeof visionMcpOutputSchema>;
 
 /** What the vision page and the Tuesday nights say, for an assistant. */
-export function visionForAgents(today = buffaloToday()): VisionMcpOutput {
+export function visionForAgents(today = todayIso()): VisionMcpOutput {
   return visionMcpOutputSchema.parse({
     name: "Buffalo Projects vision",
     summary:

@@ -1,4 +1,5 @@
-import type { EventSourceRecord } from "@/data/buffalo-events";
+import type { EventSourceRecord } from "./schema";
+
 import {
   eventOccurrenceDates,
   type LocalEventTiming,

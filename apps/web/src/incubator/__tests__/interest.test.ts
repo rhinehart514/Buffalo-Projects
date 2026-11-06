@@ -204,9 +204,7 @@ describe("incubator interest", () => {
     expect(result).toMatchObject({
       ok: true,
       email: "builder@example.com",
-      isNew: true,
-      resubscribed: false,
-      verificationRequired: true,
+
       shouldSendVerification: true,
     });
     expect(collectionSpy).toHaveBeenCalledWith("cohortInterest");
@@ -244,9 +242,7 @@ describe("incubator interest", () => {
 
     expect(result).toMatchObject({
       ok: true,
-      isNew: false,
-      resubscribed: false,
-      verificationRequired: true,
+
       shouldSendVerification: true,
     });
     expect(result.ok && result.planningToken).toBeFalsy();
@@ -322,9 +318,7 @@ describe("incubator interest", () => {
 
     expect(result).toMatchObject({
       ok: true,
-      isNew: false,
-      resubscribed: false,
-      verificationRequired: false,
+
       shouldSendVerification: false,
     });
     expect(setSpy).not.toHaveBeenCalled();
@@ -341,7 +335,7 @@ describe("incubator interest", () => {
 
     expect(result).toMatchObject({
       ok: true,
-      verificationRequired: false,
+
       shouldSendVerification: false,
     });
     expect(setSpy).not.toHaveBeenCalled();

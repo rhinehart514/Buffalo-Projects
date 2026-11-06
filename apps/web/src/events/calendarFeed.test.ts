@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildCalendarFeed } from "./calendar-feed";
+import { buildCalendarFeed } from "./calendarFeed";
 
 import {
   EVENTS_SOURCE_GENERATED_AT,

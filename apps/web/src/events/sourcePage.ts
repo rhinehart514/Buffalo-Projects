@@ -4,14 +4,14 @@ import { readPageEventFacts } from "./jsonLd";
 import { type PageEventFacts } from "./sourceFacts";
 import { PageEventFactsSchema } from "./sourceFacts";
 
-import { HostThrottle, type HostLimit } from "@/jobs/collectors/hostThrottle";
 import {
   CollectorError,
   fetchTextWithStatus,
   isGoneHttpError,
-} from "@/jobs/collectors/http";
-import type { RobotsGuard } from "@/jobs/collectors/robots";
-import type { CollectorFetcher } from "@/jobs/collectors/types";
+} from "@/lib/http/collectionTransport";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
+import { HostThrottle, type HostLimit } from "@/lib/http/hostThrottle";
+import type { RobotsGuard } from "@/lib/http/robots";
 import { htmlToMarkdown } from "@/services/pageText";
 import { sourceCalendarDate } from "@/time/buffaloDate";
 

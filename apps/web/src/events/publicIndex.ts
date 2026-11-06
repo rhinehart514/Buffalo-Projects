@@ -48,12 +48,6 @@ export function getIndexableEvents(today = todayIso()): PublishedEvent[] {
   );
 }
 
-let searchPages: {
-  today: string;
-  version: string;
-  ids: ReadonlySet<string>;
-} | null = null;
-
 /**
  * Upcoming events that get their own place in search. Programs that repeat
  * under one title from one host (a library storytime at every branch, eight
@@ -61,18 +55,6 @@ let searchPages: {
  * indexed and listed in the sitemap: hundreds of near-identical pages read as
  * thin and draw crawl away from the rest of the site.
  */
-export function isSearchIndexedEvent(
-  event: PublishedEvent,
-  today = todayIso(),
-): boolean {
-  const version = currentEventRecords().version;
-  if (searchPages?.today !== today || searchPages.version !== version) {
-    const ids = searchIndexedEventIds(getPublicEvents(today), today);
-    searchPages = { today, version, ids };
-  }
-  return searchPages.ids.has(event.id);
-}
-
 export function searchIndexedEventIds(
   events: readonly PublishedEvent[],
   today: string,
@@ -94,12 +76,6 @@ export function searchIndexedEventIds(
     }
   }
   return new Set([...earliest.values()].map((entry) => entry.id));
-}
-
-export function getSearchIndexedEvents(today = todayIso()): PublishedEvent[] {
-  return getPublicEvents(today).filter((event) =>
-    isSearchIndexedEvent(event, today),
-  );
 }
 
 export function findPublicEvent(id: string): PublishedEvent | null {

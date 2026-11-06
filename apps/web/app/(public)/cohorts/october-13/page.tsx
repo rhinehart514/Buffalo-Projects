@@ -10,13 +10,10 @@ import { ESSAY } from "./why/essay";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { flapDate, monthDay, nightTime, nextNight } from "@/incubator/night";
-import {
-  WEEKLY_COHORT_NIGHT,
-  buffaloToday,
-  upcomingTuesdays,
-} from "@/incubator/weeklyNight";
+import { WEEKLY_COHORT_NIGHT, upcomingTuesdays } from "@/incubator/weeklyNight";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicPageMetadata, PUBLIC_SITE_URL } from "@/lib/publicPages";
+import { todayIso } from "@/time/buffaloDate";
 
 const SITE_URL = PUBLIC_SITE_URL;
 const TITLE = "Buffalo Founder & Builder Cohorts on Tuesdays";
@@ -92,7 +89,7 @@ function JoinAction() {
 }
 
 export default function October13Page() {
-  const today = buffaloToday();
+  const today = todayIso();
   const firstTuesday = upcomingTuesdays(today, 1)[0];
   const scheduleStart =
     firstTuesday?.date === today && !firstTuesday.holiday

@@ -2,7 +2,6 @@ import { readEventContext } from "./readContext";
 import { collectPastEventEntries } from "./history";
 import { describe, expect, it } from "vitest";
 
-import { pastEventEntries } from "./eventLedger";
 import {
   resolvePastEventRedirect,
   type PastEventContext,
@@ -90,7 +89,7 @@ const context: PastEventContext = {
   events,
   records,
   ledger,
-  past: pastEventEntries(today, records, ledger),
+  past: collectPastEventEntries(today, records, ledger),
 };
 
 describe("past event redirects", () => {

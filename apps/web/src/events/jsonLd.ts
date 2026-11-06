@@ -16,8 +16,8 @@ import { hostAllowed } from "./sourcePlatforms";
 import { isOnline } from "./venues";
 import { cleanVenueText } from "./venues";
 
-import { parseJsonScriptPayloads } from "@/jobs/collectors/jsonld";
 import { isWnyLocationText } from "@/jobs/geography";
+import { parseJsonScriptPayloads } from "@/lib/http/jsonScriptPayloads";
 import { todayIso as localDate, localWallMinutes } from "@/time/buffaloDate";
 
 // JSON-LD is untrusted page data: every field is optional, and a malformed

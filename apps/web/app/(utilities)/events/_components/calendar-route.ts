@@ -1,6 +1,5 @@
-import { buildCalendarFeed } from "./calendar-feed";
-
 import type { listPublishedCohortSessions } from "@/composition/publicCohortSessions";
+import { buildCalendarFeed } from "@/events/calendarFeed";
 import { readEventContext } from "@/events/readContext";
 import { findEventTopic } from "@/events/topics";
 import { todayIso } from "@/time/buffaloDate";

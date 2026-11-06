@@ -1,8 +1,5 @@
 import { generateCohortInterestConfirmationToken } from "@/incubator/interestConfirmationToken";
-import {
-  renderCohortInterestEmail,
-  type CohortInterestEmailTemplate,
-} from "@/incubator/interestEmailTemplates";
+import { renderCohortInterestVerification } from "@/incubator/interestEmailTemplates";
 import { mailProvider } from "@/services/mailConfig";
 import { configuredMailer } from "@/services/mailer";
 import { getSiteUrl } from "@/utils/env";
@@ -24,8 +21,7 @@ function canSendEmail(): boolean {
 
 async function send(
   email: string,
-  template: CohortInterestEmailTemplate,
-  data: Record<string, unknown>,
+  confirmUrl: string,
 ): Promise<CohortInterestEmailResult> {
   const mailer = await configuredMailer();
   if (!mailer) {
@@ -33,7 +29,7 @@ async function send(
     return { sent: false, error: "mail_not_configured" };
   }
 
-  const rendered = renderCohortInterestEmail(template, data);
+  const rendered = renderCohortInterestVerification(confirmUrl);
   try {
     await mailer.send({
       to: email,
@@ -75,5 +71,5 @@ export async function sendCohortInterestVerification({
     return { sent: false, error: "signing_not_configured" };
   }
   const confirmUrl = `${getSiteUrl()}/api/cohort-interest/confirm/${token}`;
-  return send(email, "cohort.interestVerify", { confirmUrl });
+  return send(email, confirmUrl);
 }

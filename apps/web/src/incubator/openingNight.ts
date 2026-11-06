@@ -1,6 +1,7 @@
 import { formatDate, monthDay } from "./night";
-import { WEEKLY_COHORT_NIGHT, buffaloToday } from "./weeklyNight";
+import { WEEKLY_COHORT_NIGHT } from "./weeklyNight";
 
+import { todayIso } from "@/time/buffaloDate";
 import { buffaloEpoch } from "@/time/buffaloDate";
 
 const EVENT_ID = "buffalo-projects-opening-20261013";
@@ -36,7 +37,7 @@ export function openingNightPhase(now = Date.now()): OpeningNightPhase | null {
   if (now >= buffaloEpoch(date, endTime)) {
     return null;
   }
-  if (buffaloToday(new Date(now)) !== date) {
+  if (todayIso(new Date(now)) !== date) {
     return "ahead";
   }
   return now >= buffaloEpoch(date, startTime) ? "open" : "today";
@@ -55,7 +56,7 @@ export function openingNightCountdown(
   }
   const days = Math.round(
     (Date.parse(`${OPENING_NIGHT.date}T12:00:00Z`) -
-      Date.parse(`${buffaloToday(new Date(now))}T12:00:00Z`)) /
+      Date.parse(`${todayIso(new Date(now))}T12:00:00Z`)) /
       86_400_000,
   );
   return days === 1 ? "Tomorrow" : `In ${days} days`;

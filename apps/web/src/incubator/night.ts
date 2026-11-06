@@ -1,8 +1,8 @@
 import {
   WEEKLY_COHORT_NIGHT,
-  buffaloToday,
   upcomingCohortNights,
 } from "@/incubator/weeklyNight";
+import { todayIso } from "@/time/buffaloDate";
 import { buffaloEpoch } from "@/time/buffaloDate";
 
 /** Formats a YYYY-MM-DD date without shifting it across time zones. */
@@ -45,7 +45,7 @@ export interface NextNight {
 
 /** The night to show at `now`; it rolls to the next Tuesday once doors close. */
 export function nextNight(now = Date.now()): NextNight {
-  const today = buffaloToday(new Date(now));
+  const today = todayIso(new Date(now));
   const [first = today, second = first] = upcomingCohortNights(today, 2);
   if (first !== today) {
     return { date: first, phase: "ahead" };

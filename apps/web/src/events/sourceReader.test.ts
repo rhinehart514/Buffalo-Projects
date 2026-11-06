@@ -1,4 +1,4 @@
-import "@/jobs/collectors/testRobots";
+import "@/lib/http/testRobots";
 import { publicFetcher } from "./sourceTransport";
 import { calendarCandidates } from "./adapters/ics";
 import { readFileSync } from "node:fs";
@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PAGE_FIXTURE_DIR } from "../../tests/fixtures/events/pages/fixtures";
 
-import type { CollectorFetcher } from "@/jobs/collectors/types";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 import type { JevRunner } from "@/services/jev";
 import { agreeableJev } from "@/test/fakeJev";
 

@@ -1,4 +1,5 @@
 import type { GoogleNotification } from "./notificationContract";
+import { GOOGLE_DAILY_PUBLISH_LIMIT } from "./policy";
 
 import type { FirstSeenEntries } from "@/changes/firstSeen";
 import { eventPageDescriptors } from "@/events/pageDescriptors";
@@ -24,15 +25,12 @@ import {
   jobPath,
   jobSlug,
   publicCityName,
-} from "@/jobs/publicIndex";
+} from "@/jobs/publicPresentation";
 import type { PublishedJob } from "@/jobs/publishedSnapshot";
 import { isPublicJobActive } from "@/jobs/read";
 import { todayIso } from "@/time/buffaloDate";
 
 export const SEARCH_SITE_URL = "https://buffaloprojects.com";
-
-/** Google's default Indexing API publish quota per day. */
-export const GOOGLE_DAILY_PUBLISH_LIMIT = 200;
 
 export interface PublishedSiteState {
   jobs: {

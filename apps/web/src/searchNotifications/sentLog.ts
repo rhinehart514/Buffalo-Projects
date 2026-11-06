@@ -32,7 +32,7 @@ import {
   type GoogleNotificationType,
 } from "./notificationContract";
 import { GoogleNotificationSchema } from "./notificationContract";
-import { GOOGLE_DAILY_PUBLISH_LIMIT } from "./plan";
+import { GOOGLE_DAILY_PUBLISH_LIMIT } from "./policy";
 
 export const SENT_LOG_ENV = "SEARCH_NOTIFY_SENT_LOG";
 

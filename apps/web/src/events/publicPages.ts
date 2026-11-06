@@ -1,13 +1,16 @@
 import { currentEventRecords } from "./liveRecords";
 import { eventPageDescriptors } from "./pageDescriptors";
-import { readEventContext } from "./readContext";
+import { readEventContext, type EventReadContext } from "./readContext";
 
 import type { PublicPageDescriptor } from "@/lib/publicPages";
 
-export function eventIndexPage(): PublicPageDescriptor {
+export function eventIndexPage(
+  context?: EventReadContext,
+): PublicPageDescriptor {
   return {
     path: "/events",
-    lastModified: currentEventRecords().generatedAt,
+    lastModified:
+      context?.snapshot.generatedAt ?? currentEventRecords().generatedAt,
     changeFrequency: "daily",
     priority: 0.8,
     discovery: {
@@ -21,6 +24,8 @@ export function eventIndexPage(): PublicPageDescriptor {
   };
 }
 
-export async function eventPublicPages(): Promise<PublicPageDescriptor[]> {
-  return eventPageDescriptors(await readEventContext());
+export async function eventPublicPages(
+  context?: EventReadContext,
+): Promise<PublicPageDescriptor[]> {
+  return eventPageDescriptors(context ?? (await readEventContext()));
 }

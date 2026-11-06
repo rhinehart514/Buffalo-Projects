@@ -1,23 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { sendMail, renderCohortInterestEmail, generateToken } = vi.hoisted(
-  () => ({
+const { sendMail, renderCohortInterestVerification, generateToken } =
+  vi.hoisted(() => ({
     sendMail: vi.fn(),
-    renderCohortInterestEmail: vi.fn(() => ({
+    renderCohortInterestVerification: vi.fn(() => ({
       subject: "subject",
       html: "<p>body</p>",
       text: "body",
     })),
     generateToken: vi.fn(() => "signed-token"),
-  }),
-);
+  }));
 
 vi.mock("@/services/emailTransport", () => ({
   smtpFromAddress: () => "Buffalo <hello@example.com>",
   createSmtpTransport: () => ({ sendMail }),
 }));
 vi.mock("@/incubator/interestEmailTemplates", () => ({
-  renderCohortInterestEmail,
+  renderCohortInterestVerification,
 }));
 vi.mock("@/incubator/interestConfirmationToken", () => ({
   generateCohortInterestConfirmationToken: generateToken,
@@ -52,12 +51,8 @@ describe("cohort interest notification service", () => {
 
     expect(result).toEqual({ sent: true });
     expect(generateToken).toHaveBeenCalledWith("ci_1");
-    expect(renderCohortInterestEmail).toHaveBeenCalledWith(
-      "cohort.interestVerify",
-      {
-        confirmUrl:
-          "https://buffaloprojects.com/api/cohort-interest/confirm/signed-token",
-      },
+    expect(renderCohortInterestVerification).toHaveBeenCalledWith(
+      "https://buffaloprojects.com/api/cohort-interest/confirm/signed-token",
     );
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({ to: "builder@example.com" }),

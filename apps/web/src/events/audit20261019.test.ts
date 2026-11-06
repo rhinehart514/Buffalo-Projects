@@ -31,7 +31,7 @@ import { readEventFeed } from "./sourceReader";
 import { parseSquarespaceEvents } from "./squarespace";
 import { VENUE_ON_LUMA, VENUE_ON_MEETUP } from "./venues";
 
-import type { CollectorFetcher } from "@/jobs/collectors/types";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 import { selectTriageCases } from "@/triage/reports";
 
 const NOW = new Date("2026-10-19T16:00:00Z");

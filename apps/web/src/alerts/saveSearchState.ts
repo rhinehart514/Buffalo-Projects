@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { create } from "zustand";
 
 import { AlertsRequestError, type alertsRequest } from "./client";
-import { ALERT_LAYERS } from "./contracts";
+import { ALERT_LAYERS, MAX_SAVED_SEARCHES } from "./contracts";
 import { canonicalAlertQuery, alertLayers } from "./searchIdentity";
 
 export type SaveSearchOutcome =
@@ -103,4 +103,19 @@ export function useSaveSearchState(
   }, [signedIn, key, queryKey]);
 
   return { outcome, save };
+}
+
+export function saveSearchLabel(outcome: SaveSearchOutcome) {
+  switch (outcome.status) {
+    case "idle":
+      return "Get email alerts for this search";
+    case "saving":
+      return "Saving this search…";
+    case "saved":
+      return "Search saved. Manage alerts in Settings.";
+    case "error":
+      return outcome.full
+        ? `You have ${MAX_SAVED_SEARCHES} saved searches. Remove one in Settings to add another.`
+        : outcome.message;
+  }
 }

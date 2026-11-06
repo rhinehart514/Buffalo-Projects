@@ -81,9 +81,7 @@ describe("POST /api/cohort-interest", () => {
       ok: true,
       id: "ci_opaque",
       email: "builder@example.com",
-      isNew: true,
-      resubscribed: false,
-      verificationRequired: true,
+
       shouldSendVerification: true,
       planningToken: "planning-receipt",
     });
@@ -308,9 +306,7 @@ describe("POST /api/cohort-interest", () => {
       ok: true,
       id: "ci_opaque",
       email: "builder@example.com",
-      isNew: false,
-      resubscribed: false,
-      verificationRequired: false,
+
       shouldSendVerification: false,
     });
 

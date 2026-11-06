@@ -13,8 +13,8 @@ import type { EventFeed } from "./feeds";
 import type { MeetupVenueStats } from "./meetupVenues";
 import type { SourcePageReader } from "./sourcePage";
 
-import type { RobotsGuard } from "@/jobs/collectors/robots";
-import type { CollectorFetcher } from "@/jobs/collectors/types";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
+import type { RobotsGuard } from "@/lib/http/robots";
 import type { ExtractionCache } from "@/services/groundedExtraction";
 import type { JevRunner, JevStats } from "@/services/jev";
 

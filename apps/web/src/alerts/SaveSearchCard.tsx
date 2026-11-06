@@ -6,10 +6,11 @@ import { AlertEmailVerification } from "./AlertEmailVerification";
 import type { requestEmailAlert } from "./client";
 import { MANAGE_ALERTS_PATH } from "./contracts";
 import { EmailAlertForm } from "./EmailAlertForm";
-import { saveSearchLabel, useSaveSearchDependencies } from "./SaveSearchButton";
 import styles from "./SaveSearchCard.module.css";
+import { useSaveSearchDependencies } from "./saveSearchClient";
 import {
   useSaveSearchState,
+  saveSearchLabel,
   type SaveSearchDependencies,
 } from "./saveSearchState";
 

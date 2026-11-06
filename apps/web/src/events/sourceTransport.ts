@@ -1,8 +1,8 @@
 import type { EventFeed } from "./feeds";
 import type { EventReaderOptions } from "./readerContract";
 
-import { fetchTextWithStatus } from "@/jobs/collectors/http";
-import type { CollectorFetcher } from "@/jobs/collectors/types";
+import { fetchTextWithStatus } from "@/lib/http/collectionTransport";
+import type { CollectorFetcher } from "@/lib/http/collectionTypes";
 import { fetchPublic } from "@/lib/http/publicFetch";
 
 const USER_AGENT = "BuffaloProjectsEventsCollector/1.0";

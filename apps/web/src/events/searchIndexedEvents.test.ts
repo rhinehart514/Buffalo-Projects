@@ -1,19 +1,23 @@
 import { describe, expect, it } from "vitest";
 
+import { eventUpcomingDate, searchIndexedEventIds } from "./publicIndex";
+
+import { buildPublishedEventsSnapshot } from "./pipeline";
 import {
-  eventUpcomingDate,
-  getPublicEvents,
-  getSearchIndexedEvents,
-  isSearchIndexedEvent,
-} from "./publicIndex";
+  EVENT_SOURCE_RECORDS,
+  EVENTS_SOURCE_GENERATED_AT,
+} from "@/data/buffalo-events";
 
 const today = "2026-10-23";
 
 describe("isSearchIndexedEvent", () => {
-  const upcoming = getPublicEvents(today).filter((event) =>
-    eventUpcomingDate(event, today),
-  );
-  const indexed = getSearchIndexedEvents(today);
+  const events = buildPublishedEventsSnapshot(EVENT_SOURCE_RECORDS, {
+    today,
+    generatedAt: EVENTS_SOURCE_GENERATED_AT,
+  }).events;
+  const ids = searchIndexedEventIds(events, today);
+  const upcoming = events.filter((event) => eventUpcomingDate(event, today));
+  const indexed = events.filter((event) => ids.has(event.id));
 
   it("indexes one occurrence per host and title", () => {
     const keys = indexed.map(
@@ -47,11 +51,11 @@ describe("isSearchIndexedEvent", () => {
   });
 
   it("never indexes a past event", () => {
-    const past = getPublicEvents(today).find(
+    const past = events.find(
       (event) => eventUpcomingDate(event, today) === null,
     );
     if (past) {
-      expect(isSearchIndexedEvent(past, today)).toBe(false);
+      expect(ids.has(past.id)).toBe(false);
     }
   });
 });
