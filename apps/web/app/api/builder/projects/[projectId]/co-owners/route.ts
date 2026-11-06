@@ -1,4 +1,4 @@
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
 import { removeCoOwner } from "@/projects/invites";
 import { resolveEditableProject } from "@/projects/repository";

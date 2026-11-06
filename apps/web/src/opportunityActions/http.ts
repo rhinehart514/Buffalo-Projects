@@ -1,8 +1,8 @@
 import "server-only";
 
+import { builderRequest } from "@/builders/request";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { verifyApiKey } from "@/lib/http/apiKeyAuth";
-import { builderRequest } from "@/lib/http/builderRequest";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 
 export interface OpportunityRequestPorts {

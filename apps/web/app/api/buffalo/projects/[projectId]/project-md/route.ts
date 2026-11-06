@@ -8,8 +8,8 @@ import {
 } from "@buffalo/schema";
 import { z } from "zod";
 
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { readJsonBody } from "@/lib/http/body";
-import { selectBuilderIdentity } from "@/lib/http/identity";
 import { jsonResponse } from "@/lib/http/response";
 import { ProjectWriteConflictError } from "@/projects/errors";
 import {

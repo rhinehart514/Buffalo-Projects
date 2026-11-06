@@ -1,6 +1,6 @@
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { hasWebhookToken, mintWebhookToken } from "@/builders/webhookTokens";
 import { jsonResponse } from "@/lib/http/response";
-import { hasWebhookToken, mintWebhookToken } from "@/services/webhookService";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";
 

@@ -1,6 +1,6 @@
 import { createArtifactExtractHandler } from "./handler";
 
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { enforce } from "@/lib/http/rateLimit";
 import {
   extractArtifactFromFile,

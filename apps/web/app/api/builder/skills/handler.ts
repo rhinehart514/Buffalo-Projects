@@ -1,7 +1,7 @@
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import type { OwnSkillsView } from "@/projects/skills";

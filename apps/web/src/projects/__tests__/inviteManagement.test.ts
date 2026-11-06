@@ -166,7 +166,7 @@ vi.mock("firebase-admin/firestore", () => ({ FieldValue: fieldValue }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: Firestore Admin is swapped for an in-memory store so the real service and routes run end-to-end.
 vi.mock("@/services/firebaseAdmin", () => ({ adminDb: fake }));
 // oxlint-disable-next-line anti-slop/no-module-mocking -- SAFETY: Firebase ID-token verification is an external identity boundary; the stub honors requireBuilder against the store.
-vi.mock("@/lib/http/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: async (
     _request: Request,
     options?: { requireBuilder?: boolean },
@@ -187,13 +187,14 @@ vi.mock("@/projects/inviteEmail", () => ({
   sendProjectInviteEmail: sendEmail,
 }));
 
-import { POST as respondToInvite } from "../../../app/api/invites/[token]/route";
+import { DELETE as removeCollaboratorRoute } from "../../../app/api/builder/projects/[projectId]/collaborators/route";
 import {
   DELETE as revokeRoute,
   GET as listRoute,
   POST as createRoute,
 } from "../../../app/api/builder/projects/[projectId]/invites/route";
-import { DELETE as removeCollaboratorRoute } from "../../../app/api/builder/projects/[projectId]/collaborators/route";
+import { POST as respondToInvite } from "../../../app/api/invites/[token]/route";
+
 import {
   acceptInvite,
   createInvite,

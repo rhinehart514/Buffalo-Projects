@@ -1,4 +1,4 @@
-import { selectBuilderIdentity } from "@/lib/http/identity";
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
 import { enforce } from "@/lib/http/rateLimit";
 import { ProjectInviteError, removeCollaborator } from "@/projects/invites";

@@ -1,7 +1,7 @@
+import { createPublicDataMcpRoute } from "@/composition/publicDataMcpRoute";
 import { createJobsMcpServer } from "@/jobs/jobsMcpService";
 import { publicJobReporting } from "@/jobs/reports/reporting";
 import { ipIdentifier } from "@/lib/http/rateLimit";
-import { createPublicDataMcpRoute } from "@/services/publicDataMcpRoute";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

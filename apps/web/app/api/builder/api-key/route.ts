@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from "crypto";
 
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { API_KEY_LIFETIME_MS } from "@/lib/http/apiKeyAuth";
 import { CACHE_CONTROL } from "@/lib/http/cache";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";

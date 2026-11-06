@@ -1,4 +1,4 @@
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { jsonResponse } from "@/lib/http/response";
 import {
   clearCalendarCredentials,

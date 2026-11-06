@@ -1,10 +1,10 @@
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder } from "@/builders/service";
 import {
   resolveOwnerBuilderPreviewRecord,
   type PublicBuilderRecordProjection,
 } from "@/composition/publicBuilderReads";
 import { CACHE_CONTROL } from "@/lib/http/cache";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
 import { getSiteUrl } from "@/utils/env";
 import { logger } from "@/utils/logger";

@@ -1,7 +1,7 @@
 import { WorkEntryAccessError } from "@/projects/workEntries";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type * as WorkEntryService from "@/projects/workEntries";
 
 // The whole point of this route is *attribution*: a Firebase session is the
 // builder typing it themselves (source "manual"); a bp_ API key is an
@@ -9,7 +9,7 @@ import type * as WorkEntryService from "@/projects/workEntries";
 // (source "mcp"/"cli"/"agent"). These tests pin that contract so MCP/CLI work
 // can never silently collapse into a passive-looking "added by you" entry.
 
-vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject: vi.fn() }));
+vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject: vi.fn() }));
 vi.mock("@/lib/http/apiKeyAuth", () => ({ verifyApiKey: vi.fn() }));
 vi.mock("@/projects/workEntries", async (importOriginal) => ({
   ...(await importOriginal<typeof WorkEntryService>()),
@@ -21,16 +21,18 @@ vi.mock("@/projects/workEntries", async (importOriginal) => ({
 vi.mock("@/builders/service", () => ({ getBuilder: vi.fn() }));
 vi.mock("@/utils/logger", () => ({ logger: { error: vi.fn() } }));
 import { GET, POST } from "../route";
-import { BuilderCapError } from "@/lib/builderCaps";
-import { verifyApiKey } from "@/lib/http/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
-import { scheduleSkillRefresh } from "@/projects/skills/server";
-import * as SkillsServer from "@/projects/skills/server";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 
 vi.spyOn(SkillsServer, "scheduleSkillRefresh").mockImplementation(
   () => undefined,
 );
 import { getBuilder } from "@/builders/service";
+import { BuilderCapError } from "@/lib/builderCaps";
+import { verifyApiKey } from "@/lib/http/apiKeyAuth";
+import * as SkillsServer from "@/projects/skills/server";
+import { scheduleSkillRefresh } from "@/projects/skills/server";
+import type * as WorkEntryService from "@/projects/workEntries";
 import {
   createManualWorkEntry,
   getAuthorizedProjectWorkEntries,

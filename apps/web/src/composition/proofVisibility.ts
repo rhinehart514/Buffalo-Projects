@@ -76,7 +76,7 @@ export function buildProofVisibilitySummary(args: {
   /**
    * The set of project ids visible to a public reader, resolved by the caller
    * through the single visibility chokepoint
-   * (`resolveVisibleProjectIds` in workEntryService). This summary never
+   * (`resolveVisibleProjectIds` in projects/visibility). This summary never
    * re-derives the project-visibility rule — it only reads this set, so the
    * rule (public OR share-token match, minus owner-hidden) has exactly one home.
    */

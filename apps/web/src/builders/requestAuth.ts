@@ -1,0 +1,47 @@
+import { syncBuilderEmailFromAuth } from "./identity";
+
+import {
+  isBuilderAccountDeleting,
+  isBuilderAccountDisabled,
+} from "@/domain/builderStatus";
+import {
+  verifyNetworkSubject,
+  type NetworkSubject,
+} from "@/lib/http/networkAuth";
+import { adminDb } from "@/services/firebaseAdmin";
+
+/** Authenticate a Builder route while enforcing the current account lifecycle. */
+export async function verifyBuilderSubject(
+  request: Request,
+  options: { requireBuilder?: boolean; allowDeleting?: boolean } = {},
+): Promise<NetworkSubject | null> {
+  const subject = await verifyNetworkSubject(request);
+  if (!subject) {
+    return null;
+  }
+  try {
+    const builder = await adminDb.collection("builders").doc(subject.uid).get();
+    if (options.requireBuilder && !builder.exists) {
+      return null;
+    }
+    if (builder.exists) {
+      const data = builder.data() ?? {};
+      if (
+        isBuilderAccountDisabled(data) &&
+        !(options.allowDeleting && isBuilderAccountDeleting(data))
+      ) {
+        return null;
+      }
+      if (
+        subject.emailVerified &&
+        subject.email &&
+        data["email"] !== subject.email
+      ) {
+        await syncBuilderEmailFromAuth(subject.uid, subject.email);
+      }
+    }
+    return subject;
+  } catch {
+    return null;
+  }
+}

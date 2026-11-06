@@ -1,3 +1,5 @@
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { getBuilder, toClientSafeBuilder } from "@/builders/service";
 import {
   builderCreateBodySchema,
@@ -6,8 +8,6 @@ import {
   updateBuilderProfile,
 } from "@/builders/workflow";
 import { readJsonBody } from "@/lib/http/body";
-import { selectBuilderIdentity } from "@/lib/http/identity";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
 import { logger } from "@/utils/logger";
 

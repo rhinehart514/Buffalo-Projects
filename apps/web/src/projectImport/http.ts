@@ -1,6 +1,6 @@
 import "server-only";
 
-import { builderRequest } from "@/lib/http/builderRequest";
+import { builderRequest } from "@/builders/request";
 import { BuildForbidden } from "@/lib/operationErrors";
 import { projectModelEnabledFor } from "@/projects/agentAccess";
 

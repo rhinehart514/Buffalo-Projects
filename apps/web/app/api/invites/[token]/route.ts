@@ -1,7 +1,7 @@
 import { z } from "zod";
 
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { readJsonBody } from "@/lib/http/body";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
 import { enforce } from "@/lib/http/rateLimit";
 import {

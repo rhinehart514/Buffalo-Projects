@@ -2,10 +2,10 @@ import { manualWorkEntryRequestSchema } from "@buffalo/schema";
 import type { WorkEntrySource } from "@buffalo/schema";
 import { z, ZodError } from "zod";
 
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { getBuilder } from "@/builders/service";
 import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { readJsonBody } from "@/lib/http/body";
-import { selectBuilderIdentity } from "@/lib/http/identity";
 import { enforce } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { scheduleSkillRefresh } from "@/projects/skills/server";

@@ -17,7 +17,7 @@ const {
   loggerError: vi.fn(),
 }));
 
-vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/lib/http/rateLimit", () => ({ enforce }));
 vi.mock("@/projects/invites", () => ({
   getInviteByToken,

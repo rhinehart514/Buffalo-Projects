@@ -7,7 +7,7 @@ import {
 } from "@buffalo/schema";
 import { z } from "zod";
 
-import { builderRequest } from "@/lib/http/builderRequest";
+import { builderRequest } from "@/builders/request";
 import { BuildForbidden } from "@/lib/operationErrors";
 import { resolveReadableProject } from "@/projects/repository";
 

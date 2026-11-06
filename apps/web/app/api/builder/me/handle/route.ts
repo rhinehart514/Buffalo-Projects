@@ -1,6 +1,6 @@
 import { BuilderIdentityError, changeBuilderHandle } from "@/builders/identity";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { readJsonBody } from "@/lib/http/body";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
 import { logger } from "@/utils/logger";
 

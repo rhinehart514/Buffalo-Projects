@@ -1,10 +1,10 @@
+import type { Vouch, WorkEntry } from "@buffalo/schema";
 import { describe, expect, it } from "vitest";
 
-import { buildProofVisibilitySummary } from "@/services/proofVisibilityService";
-import { resolveVisibleProjectIds } from "@/projects/visibility";
+import { buildProofVisibilitySummary } from "@/composition/proofVisibility";
 import type { Builder } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
-import type { Vouch, WorkEntry } from "@buffalo/schema";
+import { resolveVisibleProjectIds } from "@/projects/visibility";
 
 const now = new Date("2026-05-12T12:00:00.000Z");
 

@@ -1,8 +1,8 @@
 import { projectSchema } from "@buffalo/schema";
 import { z } from "zod";
 
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { readJsonBody } from "@/lib/http/body";
-import { selectBuilderIdentity } from "@/lib/http/identity";
 import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
 import { ProjectLifecycleConflictError } from "@/projects/errors";
 import { resolveEditableProject, getProject } from "@/projects/repository";

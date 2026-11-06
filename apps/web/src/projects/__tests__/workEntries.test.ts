@@ -114,13 +114,14 @@ vi.mock("@/services/normalizers/ids", () => ({
 
 // Import after the Firestore and Project-boundary mocks are installed.
 // ── Import under test ────────────────────────────────────────────────
-import * as projectService from "@/projects/repository";
+import type { Project } from "@/domain/projectContract";
+import * as projectRepository from "@/projects/repository";
 import { resolveVisibleProjectIds } from "@/projects/visibility";
 
-vi.spyOn(projectService, "resolveEditableProject").mockImplementation(
+vi.spyOn(projectRepository, "resolveEditableProject").mockImplementation(
   resolveEditableProject,
 );
-vi.spyOn(projectService, "resolveReadableProject").mockImplementation(
+vi.spyOn(projectRepository, "resolveReadableProject").mockImplementation(
   resolveReadableProject,
 );
 const {
@@ -133,7 +134,6 @@ const {
   updateWorkEntry,
   deleteWorkEntry,
 } = await import("@/projects/workEntries");
-import type { Project } from "@/domain/projectContract";
 
 // Wire the standard workEntries/projects collection mock for createManualWorkEntry.
 function mockManualCollections(opts?: { entryId?: string; held?: number }) {
@@ -211,7 +211,7 @@ function makeVisibilityProject(
 }
 
 // ── Tests ────────────────────────────────────────────────────────────
-describe("workEntryService", () => {
+describe("workEntries", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     resolveEditableProject.mockResolvedValue({ storageOwnerId: "builder-1" });

@@ -39,7 +39,7 @@ vi.mock("@/lib/http/rateLimit", () => ({ enforce: mockEnforce }));
 
 vi.mock("nanoid", () => ({ nanoid: vi.fn(() => "vouch-token") }));
 
-vi.mock("@/lib/http/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: mockAuth,
 }));
 

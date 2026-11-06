@@ -1,11 +1,6 @@
 import type { DecodedIdToken } from "firebase-admin/auth";
 
-import { syncBuilderEmailFromAuth } from "@/builders/identity";
-import {
-  isBuilderAccountDeleting,
-  isBuilderAccountDisabled,
-} from "@/domain/builderStatus";
-import { adminAuth, adminDb } from "@/services/firebaseAdmin";
+import { adminAuth } from "@/services/firebaseAdmin";
 
 export interface NetworkSubject {
   readonly uid: string;
@@ -66,42 +61,6 @@ export async function verifyNetworkSubject(
     return Number.isFinite(decoded.auth_time)
       ? { ...subject, authTime: decoded.auth_time }
       : subject;
-  } catch {
-    return null;
-  }
-}
-
-/** Authenticate a Builder route while enforcing the current account lifecycle. */
-export async function verifyBuilderSubject(
-  request: Request,
-  options: { requireBuilder?: boolean; allowDeleting?: boolean } = {},
-): Promise<NetworkSubject | null> {
-  const subject = await verifyNetworkSubject(request);
-  if (!subject) {
-    return null;
-  }
-  try {
-    const builder = await adminDb.collection("builders").doc(subject.uid).get();
-    if (options.requireBuilder && !builder.exists) {
-      return null;
-    }
-    if (builder.exists) {
-      const data = builder.data() ?? {};
-      if (
-        isBuilderAccountDisabled(data) &&
-        !(options.allowDeleting && isBuilderAccountDeleting(data))
-      ) {
-        return null;
-      }
-      if (
-        subject.emailVerified &&
-        subject.email &&
-        data["email"] !== subject.email
-      ) {
-        await syncBuilderEmailFromAuth(subject.uid, subject.email);
-      }
-    }
-    return subject;
   } catch {
     return null;
   }

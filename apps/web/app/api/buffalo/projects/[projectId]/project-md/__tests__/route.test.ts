@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/http/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
@@ -24,8 +24,9 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 import { GET, PUT } from "../route";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { verifyApiKey } from "@/lib/http/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { ProjectWriteConflictError } from "@/projects/errors";
 import {
   getProject,

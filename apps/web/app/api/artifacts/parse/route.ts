@@ -1,5 +1,5 @@
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { readJsonBody } from "@/lib/http/body";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { enforce } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { parseArtifact } from "@/services/artifacts/parser";

@@ -29,7 +29,7 @@ vi.mock("@/services/firebaseAdmin", () => ({
   },
 }));
 
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -9,7 +9,7 @@ const { verifyBuilderSubject, verifyApiKey, listFeeds, removeFeed } =
     removeFeed: vi.fn(),
   }));
 
-vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/lib/http/apiKeyAuth", () => ({ verifyApiKey }));
 vi.mock("@/services/rssService", () => ({ listFeeds, removeFeed }));
 

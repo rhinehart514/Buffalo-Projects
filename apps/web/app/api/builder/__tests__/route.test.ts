@@ -16,7 +16,7 @@ const { BuilderIdentityError, changeBuilderHandle, changeBuilderPrivacy } =
   }));
 
 // Mock dependencies before importing the route
-vi.mock("@/lib/http/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
@@ -90,7 +90,8 @@ vi.mock("@/services/firebaseAdmin", () => ({
 }));
 
 import { GET, POST, PUT } from "../route";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import {
   getBuilder,
   createBuilder,

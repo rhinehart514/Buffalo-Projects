@@ -1,5 +1,5 @@
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { CACHE_CONTROL } from "@/lib/http/cache";
-import { selectBuilderIdentity } from "@/lib/http/identity";
 import { jsonResponse, nextResponse } from "@/lib/http/response";
 import { revokeVouchToken } from "@/vouches/vouchService";
 

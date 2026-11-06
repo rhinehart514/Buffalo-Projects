@@ -1,3 +1,4 @@
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder } from "@/builders/service";
 import type { BuilderReadModel } from "@/domain/builderContract";
 import type { Project } from "@/domain/projectContract";
@@ -8,7 +9,6 @@ import { getPublicJobs } from "@/jobs/read";
 import { matchShownSkills, reachableSkills } from "@/jobs/skillMatches";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { builderMatchSources } from "@/projects/matchingEvidence";

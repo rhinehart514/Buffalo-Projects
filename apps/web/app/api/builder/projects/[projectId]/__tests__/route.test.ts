@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/http/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
@@ -34,10 +34,11 @@ vi.mock("@/utils/slugGenerator", () => ({
   ),
 }));
 
-import { ProjectLifecycleConflictError } from "@/projects/errors";
 import { DELETE, GET, PATCH } from "../route";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { verifyApiKey } from "@/lib/http/apiKeyAuth";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { ProjectLifecycleConflictError } from "@/projects/errors";
 import {
   getProject,
   resolveEditableProject,

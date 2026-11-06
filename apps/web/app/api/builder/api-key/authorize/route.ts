@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "crypto";
 import type { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import {
   CLI_AUTHORIZATION_CODE_LIFETIME_MS,
   isCliCodeChallenge,
@@ -11,7 +12,6 @@ import {
 } from "@/lib/cliLogin";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
 import { adminDb } from "@/services/firebaseAdmin";
 import { logger } from "@/utils/logger";

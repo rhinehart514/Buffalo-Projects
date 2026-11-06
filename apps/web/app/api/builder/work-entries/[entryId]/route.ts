@@ -1,8 +1,8 @@
 import { workEntryUpdateRequestSchema } from "@buffalo/schema";
 import { z, ZodError } from "zod";
 
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { readJsonBody } from "@/lib/http/body";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { jsonResponse, nextResponse } from "@/lib/http/response";
 import { scheduleSkillRefresh } from "@/projects/skills/server";
 import {

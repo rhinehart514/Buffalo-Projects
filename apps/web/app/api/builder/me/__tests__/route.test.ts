@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/http/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
@@ -59,16 +59,17 @@ vi.mock("@/services/firebaseAdmin", () => ({
   adminAuth: { deleteUser: mockDeleteUser },
 }));
 
+import { DELETE, GET } from "../route";
+
 import {
   beginAccountDeletion,
   completeAccountDeletion,
   deleteAccountData,
   getAccountDeletionIntent,
 } from "@/builders/deletion";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
-import { getBuilder, toClientSafeBuilder } from "@/builders/service";
-import { DELETE, GET } from "../route";
 import { AccountDeletionOwnershipError } from "@/builders/deletion";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { getBuilder, toClientSafeBuilder } from "@/builders/service";
 
 const decoded = {
   uid: "builder-1",

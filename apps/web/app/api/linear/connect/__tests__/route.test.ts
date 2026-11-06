@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/http/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
@@ -12,7 +12,8 @@ vi.mock("@/services/linearService", () => ({
 }));
 
 import { GET } from "../route";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { OAUTH_STATE_COOKIE, verifyOAuthState } from "@/lib/http/oauthState";
 
 describe("GET /api/linear/connect", () => {

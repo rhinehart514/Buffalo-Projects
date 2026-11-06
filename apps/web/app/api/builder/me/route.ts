@@ -1,8 +1,8 @@
 import { AccountDeletionOwnershipError } from "@/builders/deletion";
 import { performBuilderAccountDeletion } from "@/builders/deletionWorkflow";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { getBuilder, toClientSafeBuilder } from "@/builders/service";
 import { CACHE_CONTROL } from "@/lib/http/cache";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import {
   hasRecentAuth,
   RECENT_AUTH_REQUIRED_CODE,

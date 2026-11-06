@@ -1,5 +1,6 @@
-import { verifyApiKey } from "./apiKeyAuth";
-import { verifyBuilderSubject } from "./networkAuth";
+import { verifyBuilderSubject } from "./requestAuth";
+
+import { verifyApiKey } from "@/lib/http/apiKeyAuth";
 
 export type BuilderCredentialMode = "session" | "session-or-key" | "actor";
 export interface BuilderIdentityPorts {

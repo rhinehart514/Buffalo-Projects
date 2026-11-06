@@ -5,10 +5,10 @@ import {
 } from "@buffalo/schema";
 import { ZodError } from "zod";
 
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { BuilderCapError, builderCapResponse } from "@/lib/builderCaps";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import { readJsonBody } from "@/lib/http/body";
-import { selectBuilderIdentity } from "@/lib/http/identity";
 import { enforce } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { getBuilderProjects } from "@/projects/repository";

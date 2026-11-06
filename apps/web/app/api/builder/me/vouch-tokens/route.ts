@@ -1,8 +1,8 @@
 import { nanoid } from "nanoid";
 
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
-import { selectBuilderIdentity } from "@/lib/http/identity";
 import { enforce } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
 import { resolveEditableProject } from "@/projects/repository";

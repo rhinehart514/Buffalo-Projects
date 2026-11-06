@@ -1,9 +1,9 @@
 import { projectSchema, projectUpdateInputSchema } from "@buffalo/schema";
 
+import { verifyBuilderSubject } from "@/builders/requestAuth";
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { sanitizeEvidenceUrls } from "@/lib/evidenceBindings";
 import { readJsonBody } from "@/lib/http/body";
-import { selectBuilderIdentity } from "@/lib/http/identity";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
 import { ProjectLifecycleConflictError } from "@/projects/errors";
 import {

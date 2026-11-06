@@ -7,10 +7,11 @@ import {
   readJsonWithinLimit,
   readTextWithinLimit,
 } from "../body";
-import { operationErrorResponse } from "../builderRequest";
-import { selectBuilderIdentity } from "../identity";
 import { rateLimitResponse } from "../limiterVerdict";
+import { operationErrorResponse } from "../operationError";
 import { createSessionCookieClient } from "../sessionCookie";
+
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import {
   BuildConflict,
   BuildForbidden,

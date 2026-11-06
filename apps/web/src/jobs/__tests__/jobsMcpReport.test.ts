@@ -7,8 +7,8 @@ import "@/jobs/collectors/testRobots";
 import { describe, expect, it, vi } from "vitest";
 
 import { createJobsMcpServer, type JobsMcpReporting } from "../jobsMcpService";
-import { createPublicDataMcpRoute } from "@/services/publicDataMcpRoute";
 
+import { createPublicDataMcpRoute } from "@/composition/publicDataMcpRoute";
 import type { JobReportRecord } from "@/jobs/reports/schema";
 import { hashReporter } from "@/jobs/reports/store";
 

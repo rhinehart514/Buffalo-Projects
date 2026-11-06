@@ -1,6 +1,6 @@
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { jsonResponse } from "@/lib/http/response";
 import { nextStepMutationSchema } from "@/next-steps/contracts";
 import { loadNextSteps, mutateNextSteps } from "@/next-steps/service";

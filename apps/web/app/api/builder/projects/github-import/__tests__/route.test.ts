@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/http/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
@@ -16,10 +16,11 @@ vi.mock("@/projects/service", () => ({
 }));
 
 import { POST } from "../route";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { BuilderCapError } from "@/lib/builderCaps";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
-import { createProject } from "@/projects/service";
 import { getProjects } from "@/projects/repository";
+import { createProject } from "@/projects/service";
 
 const mockUser = { uid: "builder-1", email: "builder@example.com" };
 

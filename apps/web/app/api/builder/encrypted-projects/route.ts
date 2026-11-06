@@ -1,4 +1,4 @@
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { encryptedProjectStore } from "@/projects/encryption/store";
 import { encryptedSyncHandlers } from "@/projects/encryption/sync";
 

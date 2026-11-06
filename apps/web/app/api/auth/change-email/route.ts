@@ -1,8 +1,8 @@
 import { z } from "zod";
 
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import { readJsonBody } from "@/lib/http/body";
 import { rateLimitResponse } from "@/lib/http/limiterVerdict";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { noStoreJson } from "@/lib/http/noStoreJson";
 import { hasRecentAuth } from "@/lib/http/recentAuth";
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";

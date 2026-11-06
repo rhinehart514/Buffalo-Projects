@@ -1,4 +1,4 @@
-import { selectBuilderIdentity } from "@/lib/http/identity";
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { jsonResponse } from "@/lib/http/response";
 import { listFeeds, removeFeed } from "@/services/rssService";
 

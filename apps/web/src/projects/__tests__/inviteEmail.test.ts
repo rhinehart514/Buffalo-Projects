@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { sendProjectInviteEmail } from "@/projects/inviteEmail";
 import { PROJECT_INVITE_EXPIRY_DAYS } from "@/domain/projectContract";
+import { sendProjectInviteEmail } from "@/projects/inviteEmail";
 
 const input = {
   to: "builder@example.test",

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 import {
   resolvePublicBuilderRecord,
   type PublicBuilderRecordProjection,
@@ -12,7 +13,6 @@ import type {
   PublicVouchClient,
   PublicWorkEntryClient,
 } from "@/composition/publicBuilderTypes";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
 import { toIsoDate as toIso } from "@/lib/toIsoDate";
 import { withProfileToken } from "@/profile/sharing";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";

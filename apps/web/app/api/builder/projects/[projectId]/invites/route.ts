@@ -1,9 +1,9 @@
 import { projectRoleSchema } from "@buffalo/schema";
 import { z } from "zod";
 
+import { selectBuilderIdentity } from "@/builders/requestIdentity";
 import { getBuilder } from "@/builders/service";
 import { readJsonBody } from "@/lib/http/body";
-import { selectBuilderIdentity } from "@/lib/http/identity";
 import { privateNoStoreJson as noStoreJson } from "@/lib/http/noStoreJson";
 import { enforce } from "@/lib/http/rateLimit";
 import { sendProjectInviteEmail } from "@/projects/inviteEmail";

@@ -1,6 +1,6 @@
 import { eventsMcpRouteOptions } from "./options";
 
-import { createPublicDataMcpRoute } from "@/services/publicDataMcpRoute";
+import { createPublicDataMcpRoute } from "@/composition/publicDataMcpRoute";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

@@ -2,23 +2,23 @@
 // The route bounds the body by rebuilding the Request; jsdom's AbortSignal is
 // not the one Node's Request accepts.
 
+import type { searchEventsMcpInputSchema } from "@buffalo/schema";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { eventsMcpRouteOptions } from "./options";
 import * as deployedRoute from "./route";
 
+import { createPublicDataMcpRoute } from "@/composition/publicDataMcpRoute";
 import { publicJsonSchema } from "@/composition/publicSchemas";
-import { buildPublishedEventsSnapshot } from "@/events/pipeline";
-import type { EventSourceRecord } from "@/events/schema";
 import {
   getEventMcpOutputSchema,
   listEventSourcesMcpOutputSchema,
   searchEventsMcpOutputSchema,
   createEventsMcpServer,
 } from "@/events/mcp";
-import type { searchEventsMcpInputSchema } from "@buffalo/schema";
-import { createPublicDataMcpRoute } from "@/services/publicDataMcpRoute";
+import { buildPublishedEventsSnapshot } from "@/events/pipeline";
+import type { EventSourceRecord } from "@/events/schema";
 import { todayIso } from "@/time/buffaloDate";
 
 const {

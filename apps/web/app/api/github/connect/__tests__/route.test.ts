@@ -4,7 +4,7 @@ const { verifyBuilderSubject } = vi.hoisted(() => ({
   verifyBuilderSubject: vi.fn(),
 }));
 
-vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject }));
 
 import { GET } from "../route";
 

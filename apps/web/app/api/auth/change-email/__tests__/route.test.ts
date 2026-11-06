@@ -13,7 +13,7 @@ const {
   sendMail: vi.fn(),
 }));
 
-vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/lib/http/requestRateLimit", () => ({ enforceApiRateLimit }));
 vi.mock("@/services/emailTransport", () => ({
   smtpFromAddress: () => "Buffalo <hello@example.com>",

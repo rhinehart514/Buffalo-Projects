@@ -1,5 +1,5 @@
+import type { PublicDataMcpRouteOptions } from "@/composition/publicDataMcpRoute";
 import { createEventsMcpServer } from "@/events/mcp";
-import type { PublicDataMcpRouteOptions } from "@/services/publicDataMcpRoute";
 
 export const eventsMcpRouteOptions = {
   path: "/api/events/mcp",

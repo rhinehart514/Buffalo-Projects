@@ -14,7 +14,7 @@ vi.mock("@/lib/http/pinnedHttpFetch", () => ({
   fetchPinnedHttp: mockFetch,
 }));
 
-vi.mock("@/lib/http/networkAuth", () => ({
+vi.mock("@/builders/requestAuth", () => ({
   verifyBuilderSubject: vi.fn().mockResolvedValue({ uid: "builder-1" }),
 }));
 
@@ -28,7 +28,8 @@ vi.mock("@/utils/logger", () => ({
 }));
 
 import { POST } from "../route";
-import { verifyBuilderSubject } from "@/lib/http/networkAuth";
+
+import { verifyBuilderSubject } from "@/builders/requestAuth";
 
 const originalFetch = global.fetch;
 

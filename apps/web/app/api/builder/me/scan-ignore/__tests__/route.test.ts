@@ -14,7 +14,7 @@ const {
 }));
 
 vi.mock("@/lib/http/apiKeyAuth", () => ({ verifyApiKey }));
-vi.mock("@/lib/http/networkAuth", () => ({ verifyBuilderSubject }));
+vi.mock("@/builders/requestAuth", () => ({ verifyBuilderSubject }));
 vi.mock("@/builders/service", () => ({
   getBuilder,
   mergeBuilderScanIgnoreKeys,

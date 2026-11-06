@@ -1,14 +1,14 @@
 import { z } from "zod";
 
+import { builderIdForWebhookToken } from "@/builders/webhookTokens";
 import { readJsonWithinLimit } from "@/lib/http/body";
 import { noStoreJson } from "@/lib/http/noStoreJson";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import {
-  builderIdForWebhookToken,
   createDraftFromInbound,
   normalizeInboundItem,
   type InboundWorkItem,
-} from "@/services/webhookService";
+} from "@/projects/inboundWebhook";
 import { logger } from "@/utils/logger";
 
 const MAX_WEBHOOK_BODY_BYTES = 16_384;
