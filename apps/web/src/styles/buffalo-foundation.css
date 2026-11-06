@@ -1,154 +1,11 @@
-:root {
-  --bp-public-nav-height: 3.5rem;
-  --bp-blue: var(--color-blue-500);
-  --bp-signal-active: hsl(var(--primary));
-  --bp-on-signal: #ffffff;
-  --bp-signal-selected: var(--color-blue-400);
-  /* Settle motion grammar. These roles are shared by public, map, auth, and
-     workspace surfaces so interaction timing does not drift by route. */
-  --bp-motion-micro: var(--duration-settleMicro);
-  --bp-motion-exit: var(--duration-settleExit);
-  --bp-motion-move: var(--duration-settleMove);
-  --bp-motion-enter: var(--duration-settleEnter);
-  --bp-motion-settle: var(--duration-settle);
-  --bp-ease-enter: var(--ease-settleenter);
-  --bp-ease-exit: var(--ease-in);
-  --bp-ease-move: var(--ease-inout);
-  --bp-ease-settle: var(--ease-spring);
-}
-
+/* Buffalo surface behavior. Palette, geometry and motion roles are authored
+   in tokens/source/semantic.tokens.json and emitted in tokens.generated.css. */
 .bp-system,
 body:has(.bp-system[data-material="workspace"]) {
-  /* Bridge inherited utility classes into the public field while pages move
-     onto the Buffalo role tokens below. */
-  --background: 45 28.5714% 97.2549%;
-  --foreground: 160 8.5714% 13.7255%;
-  --foreground-secondary: 153.3333 4.6632% 37.8431%;
-  --foreground-tertiary: 199.2857 13.3333% 41.1765%;
-  --card: 0 0% 100%;
-  --card-foreground: 160 8.5714% 13.7255%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 160 8.5714% 13.7255%;
-  --primary: 207.1357 92.5581% 42.1569%;
-  --primary-foreground: 0 0% 100%;
-  --primary-hover: 207.3684 91.4439% 36.6667%;
-  --secondary: 45 11.7647% 93.3333%;
-  --secondary-foreground: 160 8.5714% 13.7255%;
-  --muted: 45 11.7647% 93.3333%;
-  --muted-foreground: 153.3333 4.6632% 37.8431%;
-  --accent: 207.272727 90.163934% 64.117647% / 0.11;
-  --accent-foreground: 160 8.5714% 13.7255%;
-  --border: 120 6.25% 87.451%;
-  --border-hover: 144 5.6818% 65.4902%;
-  --input: 150 4.0984% 52.1569%;
-  --ring: 207.1357 92.5581% 42.1569%;
-  --surface: 0 0% 100%;
-  --surface-elevated: 0 0% 100%;
-  --surface-hover: 45 11.7647% 93.3333%;
-
-  --bp-field: #faf9f6;
-  --bp-field-secondary: #f0efec;
-  --bp-surface: #ffffff;
-  --bp-surface-raised: #ffffff;
-  --bp-surface-hover: #f2f1eb;
-  --bp-surface-pressed: #e9e8e1;
-  --bp-surface-translucent: rgb(255 255 255 / 91%);
-  --bp-surface-translucent-strong: rgb(255 255 255 / 96%);
-  --bp-surface-translucent-soft: rgb(251 250 246 / 88%);
-  --bp-surface-highlight: rgb(255 255 255 / 76%);
-  --bp-text: #202624;
-  --bp-text-muted: #5c6561;
-  /* Faint text still carries information. Keep it on the readable side of
-     the neutral ramp so small map metadata does not fall below WCAG AA. */
-  --bp-text-faint: #5c6561;
-  --bp-border: rgb(16 28 47 / 14%);
-  --bp-border-strong: rgb(16 28 47 / 28%);
-  --bp-border-soft: rgb(16 28 47 / 10%);
-  --bp-blue: #51abf6;
-  --bp-winter-sky: #dcecf2;
-  --bp-orientation: var(--bp-winter-sky);
-  --bp-border-signal: rgb(81 171 246 / 32%);
-  --bp-signal-active: hsl(var(--primary));
-  --bp-signal-selected: #64b5f6;
-  --bp-signal-ink: #075b9f;
-  --bp-signal-surface: var(--bp-winter-sky);
-  --bp-signal-soft: rgb(81 171 246 / 11%);
-  --bp-signal-faint: rgb(81 171 246 / 6%);
-  --bp-focus: hsl(var(--primary));
-  --bp-success: #187255;
-  --bp-warning: #8f5511;
-  --bp-destructive: #a33737;
-  --bp-on-signal: #ffffff;
-  --bp-success-surface: rgb(24 114 85 / 9%);
-  --bp-warning-surface: rgb(143 85 17 / 10%);
-  --bp-destructive-surface: rgb(163 55 55 / 9%);
-
-  --bp-shadow-overlay: 0 20px 56px rgb(16 42 54 / 14%);
-  --bp-shadow-floating: 0 16px 42px rgb(16 42 54 / 12%);
-  --bp-shadow-control: 0 1px 3px rgb(16 42 54 / 6%);
-  --bp-shadow-hover: 0 8px 22px rgb(16 42 54 / 10%);
-  --bp-shadow-signal: none;
-  --bp-shadow-focus: 0 0 0 3px rgb(81 171 246 / 30%);
-  --bp-blur-overlay: 22px;
-  --bp-radius-control: 9999px;
-  --bp-radius-selection: 9999px;
-  --bp-radius-frame: var(--bp-radius);
-  --bp-radius-overlay: var(--bp-radius);
-
-  --bp-map-mark-surface: rgb(255 253 247 / 96%);
-  --bp-map-mark-artwork: #ffffff;
-  --bp-map-mark-border: rgb(16 42 54 / 24%);
-  --bp-map-mark-shadow: 0 2px 5px rgb(16 42 54 / 12%);
-  --bp-map-mark-size: 2.65rem;
-  --bp-map-anchor-size: 3rem;
-  --bp-map-event: #d9553d;
-
-  --bp-space-1: 0.5rem;
-  --bp-space-2: 0.5rem;
-  --bp-space-3: 1rem;
-  --bp-space-4: 1rem;
-  --bp-space-5: 1.5rem;
-  --bp-space-6: 2rem;
-  --bp-space-7: 3rem;
-  /* Opt-in editorial rhythm. These roles create confident spatial hierarchy
-     without turning every route into the same page template. */
-  --bp-layout-gutter: clamp(1rem, 3vw, 4rem);
-  --bp-layout-section: clamp(4rem, 9vw, 9rem);
-  --bp-layout-gap: clamp(1.5rem, 4vw, 4rem);
-  --bp-measure-reading: 68ch;
-  --bp-measure-statement: 18ch;
-  --bp-rail-width: 13.5rem;
-  --bp-inspector-width: 19rem;
-
-  /* Inter is shared across every text role. */
-  --bp-type-display: var(--font-inter), sans-serif;
-  --bp-type-interface: var(--font-inter), sans-serif;
-  --bp-type-data: var(--font-inter), sans-serif;
-  --bp-size-display: clamp(2rem, 3.4vw, 3rem);
-  --bp-size-statement: clamp(2.625rem, 6vw, 4.75rem);
-  --bp-size-headline: clamp(1.4rem, 2.2vw, 2rem);
-  --bp-size-title: 1.0625rem;
-  --bp-size-body: 0.875rem;
-  --bp-size-label: 0.75rem;
-  --bp-size-caption: 0.6875rem;
-  --bp-leading-display: 0.98;
-  --bp-leading-body: 1.55;
-
-  --bp-motion-fast: var(--bp-motion-micro);
-  --bp-motion-state: var(--bp-motion-move);
-  --bp-motion-layer: var(--bp-motion-settle);
-  --bp-ease-out: var(--bp-ease-settle);
-  --bp-layer-base: 0;
-  --bp-layer-sticky: 20;
-  --bp-layer-overlay: 50;
-  --bp-layer-toast: 70;
-
   color: var(--bp-text);
   background: var(--bp-field);
   color-scheme: light;
   font-family: var(--bp-type-interface);
-  --warning: 32.6471 78.1609% 34.1176%;
-  --destructive: 0 49.5413% 42.7451%;
 }
 
 /* `--success` remains the clear blue fill/signal. Text that uses the legacy
@@ -159,18 +16,8 @@ body:has(.bp-system[data-material="workspace"]) {
 }
 
 .bp-system .eyebrow,
-.bp-system .eyebrow-strong,
-.bp-system .eyebrow-mono {
+.bp-system .eyebrow-strong {
   color: var(--bp-text-muted);
-}
-
-/* The signed-in interior shares the light Buffalo palette. The body scope
-   above also carries these tokens into portaled dialogs and menus. */
-.bp-system[data-material="workspace"] {
-  --bp-radius-control: 12px;
-  --bp-radius-selection: 12px;
-  --foreground-tertiary: 153.3333 4.6632% 37.8431%;
-  --destructive-foreground: 0 0% 100%;
 }
 
 /* Precise hover feedback shared by public, auth, and workspace surfaces.
@@ -221,43 +68,7 @@ body:has(.bp-system[data-material="workspace"]) {
   transition-duration: 0ms;
 }
 
-/* Open Cohort uses a cool daylight field so the venue drawing and sharp blue
-   carry the page. The shared public shell follows this material only while the
-   route is present; other reading pages keep the warm public field. */
-.bp-system[data-material="cohort"] {
-  --background: 210 40% 98%;
-  --bp-field: #f8fafc;
-  --bp-field-secondary: #f8fafc;
-  --bp-surface: #f8fafc;
-  --bp-surface-raised: #ffffff;
-  --bp-surface-translucent: rgb(248 250 252 / 92%);
-  --bp-surface-translucent-strong: rgb(248 250 252 / 97%);
-  --bp-surface-translucent-soft: rgb(248 250 252 / 88%);
-}
-
-body:has(.bp-system[data-material="cohort"]) [data-public-shell-nav] {
-  --bp-field: #f8fafc;
-  --bp-surface-translucent: rgb(248 250 252 / 92%);
-}
-
-body:has(.bp-system[data-material="cohort"]) [data-public-shell-footer] {
-  --bp-field: #f8fafc;
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .bp-system {
-    --bp-surface-translucent: var(--bp-surface-raised);
-    --bp-blur-overlay: 0px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .bp-system {
-    --bp-motion-fast: 0ms;
-    --bp-motion-state: 0ms;
-    --bp-motion-layer: 0ms;
-  }
-
   .bp-hover-control,
   .bp-hover-surface,
   .bp-hover-link {
