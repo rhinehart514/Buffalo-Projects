@@ -66,6 +66,20 @@ export const EventFeedSchema = z.object({
     .describe(
       "The organizer's own building, used when its own calendar names no venue for an event. Only for single-venue organizers such as a museum.",
     ),
+  eventLinkSelector: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "For JSON-LD calendars that publish Event data only on detail pages: follow these official event links, sequentially, up to maxEvents (default 150).",
+    ),
+  eventDescriptionSelector: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "The official detail page's description, used only when its Event JSON-LD omits one.",
+    ),
   /** Hosts the feed and its event URLs may use. */
   allowedHosts: z.array(z.string().min(1)).min(1).readonly(),
   /** "wny-or-online" drops in-person events located outside Western New York. */
@@ -125,7 +139,7 @@ function tribeCalendar(
   defaults: EventFeed["defaults"],
   options: Pick<
     EventFeed,
-    "crawlDelaySeconds" | "defaultVenue" | "firstPageOnly"
+    "crawlDelaySeconds" | "defaultVenue" | "firstPageOnly" | "horizonDays"
   > = {},
 ): EventFeed {
   return {
@@ -346,11 +360,17 @@ const EVENT_SOURCE_DEFINITIONS: readonly {
   },
   {
     priority: 15,
-    feed: tribeCalendar("bpo", "Buffalo Philharmonic Orchestra", "bpo.org", {
-      eventFamily: "Buffalo Philharmonic Orchestra",
-      type: "orchestra concert",
-      audience: "concertgoers",
-    }),
+    feed: tribeCalendar(
+      "bpo",
+      "Buffalo Philharmonic Orchestra",
+      "bpo.org",
+      {
+        eventFamily: "Buffalo Philharmonic Orchestra",
+        type: "orchestra concert",
+        audience: "concertgoers",
+      },
+      { horizonDays: 365 },
+    ),
   },
   {
     priority: 16,
@@ -363,6 +383,7 @@ const EVENT_SOURCE_DEFINITIONS: readonly {
         type: "concert",
         audience: "concertgoers",
       },
+      { horizonDays: 365 },
     ),
   },
   {
@@ -431,6 +452,7 @@ const EVENT_SOURCE_DEFINITIONS: readonly {
         type: "live show",
         audience: "concertgoers and theatergoers",
       },
+      { horizonDays: 365 },
     ),
   },
   {
@@ -503,6 +525,45 @@ const EVENT_SOURCE_DEFINITIONS: readonly {
   },
   {
     priority: 27,
+    feed: {
+      id: "jsonld-town-ballroom",
+      organization: "Town Ballroom",
+      format: "jsonld",
+      url: "https://townballroom.com/events/",
+      eventLinkSelector: ".eventMoreInfo a[href]",
+      eventDescriptionSelector: ".singleEventDescription",
+      maxEvents: 150,
+      allowedHosts: ["townballroom.com"],
+      scope: "wny-or-online",
+      relevance: "all",
+      defaults: {
+        eventFamily: "Town Ballroom",
+        type: "live music show",
+        audience: "live music fans",
+      },
+    },
+  },
+  {
+    priority: 28,
+    feed: {
+      id: "squarespace-kavinoky",
+      organization: "D'Youville Kavinoky Theatre",
+      format: "squarespace",
+      // The calendar block's collection, linked by the official sitemap.
+      // robots.txt forbids Squarespace JSON and ICS query exports.
+      url: "https://www.kavinokytheatre.com/upcoming-events",
+      allowedHosts: ["www.kavinokytheatre.com"],
+      scope: "all",
+      relevance: "all",
+      defaults: {
+        eventFamily: "D'Youville Kavinoky Theatre",
+        type: "theater performance",
+        audience: "theatergoers",
+      },
+    },
+  },
+  {
+    priority: 29,
     feed: {
       id: "squarespace-road-less-traveled",
       organization: "Road Less Traveled Productions",

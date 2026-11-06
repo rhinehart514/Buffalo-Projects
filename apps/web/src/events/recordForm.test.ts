@@ -102,7 +102,11 @@ describe("admin event form derived from EventSourceRecordSchema", () => {
     });
   });
 
-  it("refuses feed and image fields an admin event cannot own", () => {
+  it.each([
+    { feedId: "luma-43north" },
+    { sourceImageUrl: "https://example.org/poster.jpg" },
+    { ticketUrl: "https://example.org/tickets" },
+  ])("refuses collector fields an admin event cannot own: %o", (overrides) => {
     const result = AdminEventRecordSchema.safeParse({
       ...recordFromFormValues(
         {
@@ -115,7 +119,7 @@ describe("admin event form derived from EventSourceRecordSchema", () => {
         },
         fields,
       ),
-      feedId: "luma-43north",
+      ...overrides,
     });
 
     expect(result.success).toBe(false);
