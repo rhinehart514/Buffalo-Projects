@@ -45,6 +45,21 @@ function setup() {
 }
 
 describe("published organization briefs", () => {
+  it("keeps a missing managed organization unavailable even with orphaned malformed grants", async () => {
+    const fixture = createFirestoreFixture();
+    fixture.seed("organizationsV2/missing/grants/orphan", { role: "broken" });
+    await expect(
+      createOrganizationOfferings(fixture.db).list("missing", {
+        uid: "owner",
+        email: "owner@example.org",
+        emailVerified: true,
+      }),
+    ).rejects.toMatchObject({
+      status: 404,
+      message: "Organization unavailable.",
+    });
+  });
+
   it("reads the last published edition while a new edit remains private", async () => {
     const { fixture, organization, read } = setup();
     const path = `organizationsV2/${organization.id}/offerings/brief`;

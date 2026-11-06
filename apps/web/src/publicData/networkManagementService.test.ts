@@ -85,6 +85,107 @@ describe("network management discovery", () => {
     },
   );
 
+  it.each([
+    {
+      collection: "spacesV2",
+      resourceIdField: "spaceId",
+      subjectField: "subjectKind",
+      role: "owner",
+      permissions: [
+        "read",
+        "edit",
+        "publish",
+        "manage-grants",
+        "manage-requests",
+        "export",
+        "withdraw",
+      ],
+      canManage: true,
+    },
+    {
+      collection: "spacesV2",
+      resourceIdField: "spaceId",
+      subjectField: "subjectKind",
+      role: "manager",
+      permissions: ["read", "edit", "publish", "manage-requests", "export"],
+      canManage: true,
+    },
+    {
+      collection: "spacesV2",
+      resourceIdField: "spaceId",
+      subjectField: "subjectKind",
+      role: "service",
+      permissions: ["read"],
+      canManage: false,
+    },
+    {
+      collection: "cohortsV2",
+      resourceIdField: "resourceId",
+      subjectField: "subjectType",
+      role: "convener",
+      permissions: [
+        "read-private",
+        "manage-participants",
+        "manage-invitations",
+        "manage-meetings",
+        "request-space",
+        "cancel-space-request",
+        "close",
+        "export-own",
+        "export-full",
+      ],
+      canManage: true,
+    },
+    {
+      collection: "cohortsV2",
+      resourceIdField: "resourceId",
+      subjectField: "subjectType",
+      role: "facilitator",
+      permissions: ["read-private", "manage-meetings", "export-own"],
+      canManage: true,
+    },
+    {
+      collection: "cohortsV2",
+      resourceIdField: "resourceId",
+      subjectField: "subjectType",
+      role: "participant",
+      permissions: [
+        "read-private",
+        "manage-own-participation",
+        "leave",
+        "export-own",
+      ],
+      canManage: false,
+    },
+  ])(
+    "preserves the management response subset and order for $collection/$role",
+    async ({
+      collection,
+      resourceIdField,
+      subjectField,
+      role,
+      permissions,
+      canManage,
+    }) => {
+      const fixture = createFirestoreFixture();
+      fixture.seed(`${collection}/resource`, {
+        displayName: "Test resource",
+        lifecycle: "active",
+      });
+      fixture.seed(`${collection}/resource/grants/grant`, {
+        [resourceIdField]: "resource",
+        [subjectField]: "person",
+        subjectId: "person:test",
+        role,
+        status: "active",
+        expiresAt: null,
+      });
+      expect(
+        await listManagedResources("person:test", { db: fixture.db }),
+      ).toEqual([expect.objectContaining({ permissions, canManage })]);
+    },
+  );
+
   it("shows an unaccepted draft to an approved steward of its named operator", async () => {
     const fixture = createFirestoreFixture();
     const organization = organizationRecordFixture();

@@ -14,15 +14,7 @@ import {
   EMBED_CONFIGURATIONS_COLLECTION,
 } from "./repository";
 
-import {
-  parseOrganizationGrant,
-  parseOrganizationRecord,
-} from "@/organizations/contracts";
-import { authorizeOrganizationOperation } from "@/organizations/policy";
-import {
-  ORGANIZATIONS_COLLECTION,
-  ORGANIZATION_GRANTS_SUBCOLLECTION,
-} from "@/organizations/storagePaths";
+import { readOrganizationAuthority } from "@/organizations/transactionAuthority";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /** Recheck authority and revisions in the same transaction as distribution changes. */
@@ -30,35 +22,26 @@ export function writeOrganizationEmbedConfiguration(
   input: OrganizationEmbedWrite,
   db: Firestore = adminDb,
 ) {
-  const organizationRef = db
-    .collection(ORGANIZATIONS_COLLECTION)
-    .doc(input.organizationId);
   const embedRef = db
     .collection(EMBED_CONFIGURATIONS_COLLECTION)
     .doc(configurationDocumentId("organization", input.organizationId));
   return db.runTransaction(async (transaction) => {
-    const [organizationSnapshot, grantSnapshots, embedSnapshot] =
-      await Promise.all([
-        transaction.get(organizationRef),
-        transaction.get(
-          organizationRef.collection(ORGANIZATION_GRANTS_SUBCOLLECTION),
-        ),
-        transaction.get(embedRef),
-      ]);
-    if (!organizationSnapshot.exists) {
-      throw new OrganizationEmbedUnavailable();
-    }
-    const organization = parseOrganizationRecord(organizationSnapshot.data());
-    const grants = grantSnapshots.docs.map((snapshot) =>
-      parseOrganizationGrant(snapshot.data()),
-    );
-    const authority = authorizeOrganizationOperation({
-      organizationId: organization.id,
-      actor: { subjectId: input.subject.uid, kind: "person" },
-      operation: "publish",
-      grants,
-    });
-    if (!authority.allowed || organization.id !== input.organizationId) {
+    const [{ organization, decision }, embedSnapshot] = await Promise.all([
+      readOrganizationAuthority(
+        transaction,
+        db,
+        input.organizationId,
+        { subjectId: input.subject.uid, kind: "person" },
+        "publish",
+        { parsing: "stored" },
+      ),
+      transaction.get(embedRef),
+    ]);
+    if (
+      !organization ||
+      !decision.allowed ||
+      organization.id !== input.organizationId
+    ) {
       throw new OrganizationEmbedUnavailable();
     }
     if (organization.revision !== input.command.expectedOrganizationRevision) {

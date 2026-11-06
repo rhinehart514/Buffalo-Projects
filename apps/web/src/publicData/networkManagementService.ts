@@ -1,6 +1,5 @@
 import "server-only";
 
-
 import type {
   Firestore,
   QueryDocumentSnapshot,
@@ -11,14 +10,17 @@ import {
   networkResourceTypeForCollection,
 } from "./networkResources";
 
-
+import {
+  cohortManagementPermissions,
+  canManageCohortRole,
+} from "@/cohorts/policy";
 import { managedResourceHref } from "@/lib/managedResourceRoutes";
-import { permissionsForOrganizationRole } from "@/organizations/commands";
 import {
   parseOrganizationGrant,
   parseOrganizationRecord,
   type OrganizationGrantV1,
 } from "@/organizations/contracts";
+import { permissionsForOrganizationRole } from "@/organizations/policy";
 import {
   authorizeOrganizationOperation,
   isOrganizationGrantActive,
@@ -30,6 +32,10 @@ import {
 } from "@/publicData/networkManagementPolicy";
 import { adminDb } from "@/services/firebaseAdmin";
 import { parseSpaceRecord } from "@/spaces/contracts";
+import {
+  spaceManagementPermissions,
+  canManageSpaceRole,
+} from "@/spaces/policy";
 
 export type ManagedResourceType = NetworkManagedResourceType;
 
@@ -58,57 +64,6 @@ interface GrantCandidate {
 
 const ORGANIZATION_DISCOVERY_OPERATIONS =
   permissionsForOrganizationRole("owner");
-
-const ROLE_PERMISSIONS: Readonly<
-  Record<ManagedResourceType, Readonly<Record<string, readonly string[]>>>
-> = {
-  organization: {
-    owner: permissionsForOrganizationRole("owner"),
-    steward: permissionsForOrganizationRole("steward"),
-    viewer: permissionsForOrganizationRole("viewer"),
-  },
-  space: {
-    owner: [
-      "read",
-      "edit",
-      "publish",
-      "manage-grants",
-      "manage-requests",
-      "export",
-      "withdraw",
-    ],
-    manager: ["read", "edit", "publish", "manage-requests", "export"],
-    service: ["read"],
-  },
-  cohort: {
-    convener: [
-      "read-private",
-      "manage-participants",
-      "manage-invitations",
-      "manage-meetings",
-      "request-space",
-      "cancel-space-request",
-      "close",
-      "export-own",
-      "export-full",
-    ],
-    facilitator: ["read-private", "manage-meetings", "export-own"],
-    participant: [
-      "read-private",
-      "manage-own-participation",
-      "leave",
-      "export-own",
-    ],
-  },
-};
-
-function canManage(type: ManagedResourceType, role: string): boolean {
-  return type === "organization"
-    ? role === "owner" || role === "steward"
-    : type === "space"
-      ? role === "owner" || role === "manager"
-      : role === "convener" || role === "facilitator";
-}
 
 function stringValue(value: unknown): string | null {
   if (typeof value === "string" && value.trim()) {
@@ -263,7 +218,11 @@ function summaryFromRecord(
       : false;
   const permissions = grant
     ? ORGANIZATION_DISCOVERY_OPERATIONS.filter(organizationAllows)
-    : (ROLE_PERMISSIONS[candidate.type][candidate.role] ?? []);
+    : candidate.type === "space"
+      ? spaceManagementPermissions(candidate.role)
+      : candidate.type === "cohort"
+        ? cohortManagementPermissions(candidate.role)
+        : [];
   return {
     type: candidate.type,
     id: candidate.id,
@@ -275,7 +234,9 @@ function summaryFromRecord(
     permissions,
     canManage: grant
       ? organizationAllows("edit-authored-fields")
-      : canManage(candidate.type, candidate.role),
+      : candidate.type === "space"
+        ? canManageSpaceRole(candidate.role)
+        : candidate.type === "cohort" && canManageCohortRole(candidate.role),
   };
 }
 

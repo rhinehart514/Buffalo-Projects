@@ -1,8 +1,9 @@
-import { authorizedSpace, errorBody, privateJson } from "../../_lib";
+import { errorBody, privateJson } from "../../_lib";
 
 import { resolveEvidenceBackedSpacePlace } from "@/composition/publicSpaces";
 import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";
 import { findPublicOrganization } from "@/organizations/capabilities";
+import { authorizedSpace } from "@/spaces/management";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

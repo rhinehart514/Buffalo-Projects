@@ -1,11 +1,10 @@
 import type { OrganizationPublicProjectionV1 } from "./contracts";
 
+import { publicPageUrl } from "@/lib/publicPages";
 import { TITLE_LIMIT } from "@/lib/searchSnippet";
 
-export const ORGANIZATION_SITE_URL = "https://buffaloprojects.com";
-
 export function organizationPageUrl(slug: string): string {
-  return `${ORGANIZATION_SITE_URL}/organizations/${encodeURIComponent(slug)}`;
+  return publicPageUrl(`/organizations/${encodeURIComponent(slug)}`);
 }
 
 /** The JSON-LD node every page about this organization points at. */

@@ -92,17 +92,32 @@ const ROLE_ORDER: Readonly<Record<OrganizationGrantV1["role"], number>> = {
   viewer: 2,
 };
 
-function grantAllowsOperation(
-  grant: OrganizationGrantV1,
-  operation: OrganizationOperation,
-): boolean {
-  const operations =
-    grant.role === "owner"
-      ? OWNER_OPERATIONS
-      : grant.role === "steward"
-        ? STEWARD_OPERATIONS
-        : VIEWER_OPERATIONS;
-  return operations.has(operation);
+function roleOperations(
+  role: OrganizationGrantV1["role"],
+): ReadonlySet<OrganizationOperation> {
+  return role === "owner"
+    ? OWNER_OPERATIONS
+    : role === "steward"
+      ? STEWARD_OPERATIONS
+      : VIEWER_OPERATIONS;
+}
+
+const MANAGEMENT_OPERATIONS: readonly OrganizationOperation[] = [
+  "read",
+  "edit-authored-fields",
+  "connect-source",
+  "publish",
+  "manage-grants",
+  "withdraw",
+  "export",
+];
+
+export function permissionsForOrganizationRole(
+  role: OrganizationGrantV1["role"],
+): readonly OrganizationOperation[] {
+  return MANAGEMENT_OPERATIONS.filter((operation) =>
+    roleOperations(role).has(operation),
+  );
 }
 
 const ADMIN_OPERATIONS: ReadonlySet<OrganizationOperation> = new Set([
@@ -203,7 +218,7 @@ export function authorizeOrganizationOperation(
     isOrganizationGrantActive(candidate, now),
   );
   const grant = activeGrants.find((candidate) =>
-    grantAllowsOperation(candidate, request.operation),
+    roleOperations(candidate.role).has(request.operation),
   );
   if (!grant) {
     if (activeGrants.length > 0) {

@@ -1,3 +1,9 @@
+import { writeOrganizationEmbedConfiguration } from "./organizationManagementRepository";
+import {
+  organizationRecordFixture,
+  organizationGrantFixture,
+} from "@/organizations/testFixtures";
+import { createFirestoreFixture } from "@/test/firestoreFixture";
 import { describe, expect, it } from "vitest";
 
 import type { EmbedConfigurationV1 } from "./contracts";
@@ -185,5 +191,87 @@ describe("Organization website distribution", () => {
         first,
       ),
     ).toThrow(OrganizationEmbedConflict);
+  });
+});
+
+describe("organization embed authority at commit", () => {
+  function persistence() {
+    const fixture = createFirestoreFixture();
+    fixture.seed(
+      `organizationsV2/${organizationId}`,
+      organizationRecordFixture({
+        id: organizationId,
+        revision: command.expectedOrganizationRevision,
+      }),
+    );
+    fixture.seed(
+      `organizationsV2/${organizationId}/grants/owner`,
+      organizationGrantFixture({ organizationId, subjectId: subject.uid }),
+    );
+    return fixture;
+  }
+
+  it("writes only after the current Organization and grant allow publication", async () => {
+    const fixture = persistence();
+    await expect(
+      writeOrganizationEmbedConfiguration(
+        { organizationId, subject, command },
+        fixture.db,
+      ),
+    ).resolves.toMatchObject({
+      resourceType: "organization",
+      resourceId: organizationId,
+    });
+    expect(
+      fixture.values.has(
+        `embedConfigurationsV1/organization:${organizationId}`,
+      ),
+    ).toBe(true);
+  });
+
+  it("rechecks revoked grants before creating distribution settings", async () => {
+    const fixture = persistence();
+    fixture.seed(
+      `organizationsV2/${organizationId}/grants/owner`,
+      organizationGrantFixture({
+        organizationId,
+        subjectId: subject.uid,
+        status: "revoked",
+        revokedAt: "2026-09-03T00:00:00.000Z",
+      }),
+    );
+    await expect(
+      writeOrganizationEmbedConfiguration(
+        { organizationId, subject, command },
+        fixture.db,
+      ),
+    ).rejects.toBeInstanceOf(OrganizationEmbedUnavailable);
+    expect(
+      fixture.values.has(
+        `embedConfigurationsV1/organization:${organizationId}`,
+      ),
+    ).toBe(false);
+  });
+
+  it("keeps stored Organization identity admission instead of hydrating over a mismatch", async () => {
+    const fixture = persistence();
+    fixture.seed(
+      `organizationsV2/${organizationId}`,
+      organizationRecordFixture({
+        id: "organization:other",
+        revision: command.expectedOrganizationRevision,
+      }),
+    );
+    await expect(
+      writeOrganizationEmbedConfiguration(
+        { organizationId, subject, command },
+        fixture.db,
+      ),
+    ).rejects.toBeInstanceOf(OrganizationEmbedUnavailable);
+    expect(
+      fixture.values.has(
+        `embedConfigurationsV1/organization:${organizationId}`,
+      ),
+    ).toBe(false);
   });
 });

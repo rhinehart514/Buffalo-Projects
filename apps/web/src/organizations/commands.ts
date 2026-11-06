@@ -2,7 +2,6 @@ import { organizationAuthoredFieldsSchema } from "@buffalo/schema";
 import { z } from "zod";
 
 import type { OrganizationUpdateInputV1 } from "./contracts";
-import type { OrganizationOperation } from "./policy";
 import { credentialFreeHttpUrlSchema } from "./urls";
 
 const organizationAuthoredFieldSchemas = {
@@ -71,23 +70,4 @@ export function authoredFields(
     fields.authoredLinks = command.authoredLinks;
   }
   return fields;
-}
-
-export function permissionsForOrganizationRole(
-  role: "owner" | "steward" | "viewer",
-): readonly OrganizationOperation[] {
-  if (role === "viewer") {
-    return ["read"];
-  }
-  return role === "owner"
-    ? [
-        "read",
-        "edit-authored-fields",
-        "connect-source",
-        "publish",
-        "manage-grants",
-        "withdraw",
-        "export",
-      ]
-    : ["read", "edit-authored-fields", "connect-source", "publish"];
 }

@@ -13,7 +13,6 @@ import { verifyNetworkSubject as authenticateOrganizationSubject } from "@/lib/h
 import { privateNoStoreJson as privateJson } from "@/lib/http/noStoreJson";
 import {
   authoredFields,
-  permissionsForOrganizationRole,
   organizationUpdateCommandSchema,
 } from "@/organizations/commands";
 import { invalidateOrganizationProjection } from "@/organizations/invalidation";
@@ -21,6 +20,7 @@ import {
   authorizedOrganization,
   organizationActor,
 } from "@/organizations/management";
+import { permissionsForOrganizationRole } from "@/organizations/policy";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

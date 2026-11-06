@@ -9,9 +9,8 @@ import {
   sessionPublicationSchema,
   type SessionPublication,
 } from "@/cohorts/sessionPublication";
-import { parseSpaceUseRequest } from "@/spaces/contracts";
-import { spaceRequestCollection } from "@/spaces/repository";
 import type { SpaceRequestEvidence } from "@/spaces/requestAdmission";
+import { readSpaceRequestEvidence } from "@/spaces/requestEvidence";
 /** Only the request fields the publication check reads. */
 /**
  * A published session before time and Space checks. Only public meeting
@@ -59,29 +58,13 @@ export async function loadCohortSessionCandidates(
             ) ?? null;
           let request: CohortSessionCandidate["request"] = null;
           if (meeting && publication.spaceId && publication.spaceRequestId) {
-            const requestDoc = await spaceRequestCollection(
+            const result = await readSpaceRequestEvidence(
               publication.spaceId,
+              publication.spaceRequestId,
               db,
-            )
-              .doc(publication.spaceRequestId)
-              .get();
-            if (!requestDoc.exists) {
-              request = "missing";
-            } else {
-              try {
-                const accepted = parseSpaceUseRequest(requestDoc.data());
-                request = {
-                  requesterKind: accepted.requesterKind,
-                  requesterId: accepted.requesterId,
-                  status: accepted.status,
-                  expiresAt: accepted.expiresAt,
-                  requestedStartsAt: accepted.requestedStartsAt,
-                  requestedEndsAt: accepted.requestedEndsAt,
-                };
-              } catch {
-                request = "invalid";
-              }
-            }
+            );
+            request =
+              result.status === "found" ? result.evidence : result.status;
           }
           return {
             cohort: {

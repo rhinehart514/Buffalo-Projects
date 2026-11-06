@@ -1,6 +1,7 @@
-import { currentSpaceGrants, errorBody, privateJson } from "./_lib";
+import { errorBody, privateJson } from "./_lib";
 
 import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/networkAuth";
+import { currentSpaceGrants } from "@/spaces/management";
 import { authorizeSpaceOperation } from "@/spaces/policy";
 import { createSpaceRepository } from "@/spaces/repository";
 

@@ -11,6 +11,7 @@ import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
 import { getIndexableEvents } from "@/events/publicIndex";
 import { getPublicJobs } from "@/jobs/read";
 import { breadcrumbList, serializeJsonLd } from "@/lib/jsonLd";
+import { PUBLIC_SITE_URL } from "@/lib/publicPages";
 import { publicPageMetadata } from "@/lib/publicPages";
 import { metaDescription, pageTitle } from "@/lib/searchSnippet";
 import { newRoleIds, organizationRecordEvents } from "@/organizations/activity";
@@ -26,7 +27,6 @@ import { createOrganizationOfferings } from "@/organizations/offerings";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 import {
   isIndexableOrganization,
-  ORGANIZATION_SITE_URL,
   organizationEntityId,
   organizationPageUrl,
   organizationTitle,
@@ -171,10 +171,10 @@ export function createOrganizationPage(
           ],
         },
         breadcrumbList([
-          { name: "Buffalo Projects", url: ORGANIZATION_SITE_URL },
+          { name: "Buffalo Projects", url: PUBLIC_SITE_URL },
           {
             name: "Organizations",
-            url: `${ORGANIZATION_SITE_URL}/organizations`,
+            url: `${PUBLIC_SITE_URL}/organizations`,
           },
           { name: organization.displayName, url: pageUrl },
         ]),

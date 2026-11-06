@@ -13,7 +13,6 @@ import {
   engagementRoleLabels,
   engagementSchema,
   type BuilderEngagementCommand,
-  type EngagementBrief,
   type EngagementRole,
   type OrganizationEngagementCommand,
   type ProjectEngagement,
@@ -38,17 +37,14 @@ import {
 } from "@/lib/operationErrors";
 import type { OrganizationRecordV1 } from "@/organizations/contracts";
 import { OrganizationTeamError } from "@/organizations/managementErrors";
-import { offeringSchema } from "@/organizations/offeringContracts";
 import {
-  authorizeOrganizationOperation,
   isPublicOrganization,
   type OrganizationOperation,
 } from "@/organizations/policy";
-import {
-  organizationFromSnapshot,
-  parseGrantSnapshot,
-} from "@/organizations/repository";
+import { readOpenOrganizationBrief } from "@/organizations/publishedOfferings";
+import { organizationFromSnapshot } from "@/organizations/repository";
 import { ORGANIZATIONS_COLLECTION } from "@/organizations/storagePaths";
+import { readOrganizationAuthority } from "@/organizations/transactionAuthority";
 import { requireProjectAccess } from "@/projects/authority";
 import {
   projectCreditSourceSchema,
@@ -167,42 +163,6 @@ async function readPublicOrganization(
     : null;
 }
 
-/** The brief exactly as published now; draft edits never reach a builder. */
-async function readOpenBrief(
-  transaction: Transaction,
-  database: Firestore,
-  organizationId: string,
-  offeringId: string,
-  now: Date,
-): Promise<EngagementBrief> {
-  const snapshot = await transaction.get(
-    database
-      .collection(ORGANIZATIONS_COLLECTION)
-      .doc(organizationId)
-      .collection("offerings")
-      .doc(offeringId),
-  );
-  const stored = snapshot.exists
-    ? offeringSchema.safeParse(snapshot.data())
-    : null;
-  if (!stored?.success || stored.data.state === "closed") {
-    throw new BuildInvalid("This brief is no longer open");
-  }
-  const published = stored.data.publishedFields;
-  if (!published || published.kind !== "project") {
-    throw new BuildInvalid("This brief is no longer open");
-  }
-  if (published.deadline && Date.parse(published.deadline) <= now.getTime()) {
-    throw new BuildInvalid("This brief's deadline has passed");
-  }
-  return {
-    offeringId,
-    title: published.title,
-    description: published.description,
-    deadline: published.deadline,
-  };
-}
-
 /** Domain rules surface through each adapter's own error type. */
 function underRules<T>(
   operation: () => T,
@@ -254,12 +214,13 @@ export async function executeBuilderEngagement(
         database,
       );
       const brief = command.offeringId
-        ? await readOpenBrief(
+        ? await readOpenOrganizationBrief(
             transaction,
             database,
             organization.id,
             command.offeringId,
             now,
+            (message) => new BuildInvalid(message),
           )
         : null;
       const facts: ProposalFacts = {
@@ -342,27 +303,18 @@ async function authorizeOrganization(
   if (!organizationId || organizationId.includes("/")) {
     throw new OrganizationTeamError("Organization unavailable.", 404);
   }
-  const root = database
-    .collection(ORGANIZATIONS_COLLECTION)
-    .doc(organizationId);
-  const [organizationSnapshot, grantSnapshots] = await Promise.all([
-    transaction.get(root),
-    transaction.get(root.collection("grants")),
-  ]);
-  const organization = organizationFromSnapshot(organizationSnapshot);
-  const grants = grantSnapshots.docs
-    .map((snapshot) => parseGrantSnapshot(snapshot, organizationId))
-    .filter((grant) => grant !== null);
+  const { organization, decision } = await readOrganizationAuthority(
+    transaction,
+    database,
+    organizationId,
+    { subjectId: subject.uid, kind: "person" },
+    operation,
+  );
   const writing = operation !== "read";
   if (
     !organization ||
     (writing && !subject.emailVerified) ||
-    !authorizeOrganizationOperation({
-      actor: { subjectId: subject.uid, kind: "person" },
-      organizationId,
-      grants,
-      operation,
-    }).allowed
+    !decision.allowed
   ) {
     throw new OrganizationTeamError("Organization unavailable.", 404);
   }
@@ -741,7 +693,12 @@ export async function listProfileCredits(
       if (!paths.has(projectKey)) {
         paths.set(
           projectKey,
-          publicProjectCreditPath(database, record.ownerId, record.projectId, "admitted-project"),
+          publicProjectCreditPath(
+            database,
+            record.ownerId,
+            record.projectId,
+            "admitted-project",
+          ),
         );
       }
       if (!organizations.has(record.organizationId)) {

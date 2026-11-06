@@ -8,12 +8,13 @@ import {
   offeringSchema,
   type offeringCommandSchema,
 } from "./offeringContracts";
+import { isOrganizationGrantActive, isPublicOrganization } from "./policy";
 import {
-  authorizeOrganizationOperation,
-  isOrganizationGrantActive,
-  isPublicOrganization,
-} from "./policy";
-import { organizationFromSnapshot, parseGrantSnapshot } from "./repository";
+  publishedOffering,
+  offeringDeadlinePassed,
+} from "./publishedOfferings";
+import { organizationFromSnapshot } from "./repository";
+import { readOrganizationAuthority } from "./transactionAuthority";
 
 import type { NetworkSubject } from "@/lib/http/networkAuth";
 import {
@@ -36,42 +37,38 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
     // write locks, so anonymous page views cannot contend with edits.
     return db.runTransaction(
       async (tx) => {
-        const organization = organizationFromSnapshot(await tx.get(root));
-        if (!organization) {
+        const authority = subject
+          ? await readOrganizationAuthority(
+              tx,
+              db,
+              id,
+              { subjectId: subject.uid, kind: "person" },
+              "read",
+              { requireExistingOrganization: true },
+            )
+          : null;
+        const organization = authority
+          ? authority.organization
+          : organizationFromSnapshot(await tx.get(root));
+        if (!organization || (authority && !authority.decision.allowed)) {
           throw new OrganizationTeamError("Organization unavailable.", 404);
         }
-        if (subject) {
-          const grants = (await tx.get(root.collection("grants"))).docs
-            .map((s) => parseGrantSnapshot(s, id))
-            .filter((g) => g !== null);
-          if (
-            !authorizeOrganizationOperation({
-              actor: { subjectId: subject.uid, kind: "person" },
-              organizationId: id,
-              grants,
-              operation: "read",
-            }).allowed
-          ) {
-            throw new OrganizationTeamError("Organization unavailable.", 404);
-          }
-        } else if (!isPublicOrganization(organization)) {
+        if (!subject && !isPublicOrganization(organization)) {
           return [];
         }
         const offerings = (await tx.get(root.collection("offerings"))).docs.map(
           (s) => offeringSchema.parse(s.data()),
         );
         return offerings
-          .map((o) =>
-            !subject && o.publishedFields && o.state !== "closed"
-              ? { ...o, ...o.publishedFields, state: "published" as const }
-              : o,
-          )
-          .filter(
-            (o) =>
-              subject ||
-              (o.state === "published" &&
-                (!o.deadline || Date.parse(o.deadline) > Date.now())),
-          )
+          .flatMap((offering) => {
+            if (subject) {
+              return [offering];
+            }
+            const published = publishedOffering(offering);
+            return published && !offeringDeadlinePassed(published, Date.now())
+              ? [published]
+              : [];
+          })
           .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
       },
       { readOnly: true },
@@ -87,20 +84,15 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
     const offeringId = command.id ?? randomUUID();
     const target = root.collection("offerings").doc(offeringId);
     return db.runTransaction(async (tx) => {
-      const organization = organizationFromSnapshot(await tx.get(root));
-      const grants = (await tx.get(root.collection("grants"))).docs
-        .map((s) => parseGrantSnapshot(s, id))
-        .filter((g) => g !== null);
-      if (
-        !organization ||
-        !authorizeOrganizationOperation({
-          actor: { subjectId: subject.uid, kind: "person" },
-          organizationId: id,
-          grants,
-          operation:
-            command.action === "save" ? "edit-authored-fields" : "publish",
-        }).allowed
-      ) {
+      const { organization, grants, decision } =
+        await readOrganizationAuthority(
+          tx,
+          db,
+          id,
+          { subjectId: subject.uid, kind: "person" },
+          command.action === "save" ? "edit-authored-fields" : "publish",
+        );
+      if (!organization || !decision.allowed) {
         throw new OrganizationTeamError("Organization unavailable.", 404);
       }
       const snapshot = await tx.get(target);
@@ -196,14 +188,8 @@ export function createOrganizationOfferings(db: Firestore = adminDb) {
         throw new OrganizationTeamError("Offering unavailable.", 404);
       }
       const stored = offeringSchema.parse(snapshot.data());
-      const offering =
-        stored.publishedFields && stored.state !== "closed"
-          ? { ...stored, ...stored.publishedFields, state: "published" }
-          : stored;
-      if (
-        offering.state !== "published" ||
-        (offering.deadline && Date.parse(offering.deadline) <= Date.now())
-      ) {
+      const offering = publishedOffering(stored);
+      if (!offering || offeringDeadlinePassed(offering, Date.now())) {
         throw new OrganizationTeamError(
           "This offering is no longer available.",
           410,

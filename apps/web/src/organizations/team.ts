@@ -1,6 +1,5 @@
 import "server-only";
 
-
 import {
   createHash,
   randomBytes,
@@ -30,6 +29,7 @@ import {
   parseGrantSnapshot,
   parseInvitationSnapshot,
 } from "./repository";
+import { readOrganizationAuthority } from "./transactionAuthority";
 
 import type { NetworkSubject } from "@/lib/http/networkAuth";
 import { checkRateLimit } from "@/lib/http/rateLimit";
@@ -122,18 +122,14 @@ export function createOrganizationTeam(db: Firestore = adminDb) {
   async function read(organizationId: string, subject: NetworkSubject) {
     const ref = orgRef(organizationId);
     return db.runTransaction(async (tx) => {
-      const snapshot = await tx.get(ref);
-      const organization = organizationFromSnapshot(snapshot);
-      const grantSnapshots = await tx.get(ref.collection("grants"));
-      const grants = grantSnapshots.docs
-        .map((s) => parseGrantSnapshot(s, organizationId))
-        .filter((g) => g !== null);
-      const decision = authorizeOrganizationOperation({
-        actor: { subjectId: subject.uid, kind: "person" },
-        organizationId,
-        grants,
-        operation: "read",
-      });
+      const { organization, grants, decision } =
+        await readOrganizationAuthority(
+          tx,
+          db,
+          organizationId,
+          { subjectId: subject.uid, kind: "person" },
+          "read",
+        );
       if (!organization || !decision.allowed) {
         throw new OrganizationTeamError("Organization unavailable.", 404);
       }
@@ -193,20 +189,15 @@ export function createOrganizationTeam(db: Firestore = adminDb) {
       : "";
     const invitationId = randomUUID();
     const committed = await db.runTransaction(async (tx) => {
-      const organization = organizationFromSnapshot(await tx.get(ref));
-      const grantSnapshots = await tx.get(ref.collection("grants"));
-      const grants = grantSnapshots.docs
-        .map((s) => parseGrantSnapshot(s, organizationId))
-        .filter((g) => g !== null);
-      if (
-        !organization ||
-        !authorizeOrganizationOperation({
-          actor: { subjectId: subject.uid, kind: "person" },
+      const { organization, grants, decision } =
+        await readOrganizationAuthority(
+          tx,
+          db,
           organizationId,
-          grants,
-          operation: "manage-grants",
-        }).allowed
-      ) {
+          { subjectId: subject.uid, kind: "person" },
+          "manage-grants",
+        );
+      if (!organization || !decision.allowed) {
         throw new OrganizationTeamError("Organization unavailable.", 404);
       }
       if (organization.revision !== command.expectedRevision) {

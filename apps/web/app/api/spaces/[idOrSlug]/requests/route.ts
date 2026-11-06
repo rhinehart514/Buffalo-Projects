@@ -1,8 +1,6 @@
 import {
-  createSpaceRequest,
   errorBody,
   privateJson,
-  resolveSpaceRecord,
   spaceRequestResponse,
 } from "../../../manage/spaces/_lib";
 
@@ -12,6 +10,7 @@ import { verifyNetworkSubject as authenticatedSubject } from "@/lib/http/network
 import { enforceApiRateLimit } from "@/lib/http/requestRateLimit";
 import { requestSpaceUse } from "@/spaces/capabilities";
 import { spaceRequestBodySchema } from "@/spaces/commands";
+import { createSpaceRequest, resolveSpaceRecord } from "@/spaces/management";
 import { createSpaceRepository } from "@/spaces/repository";
 
 export const dynamic = "force-dynamic";

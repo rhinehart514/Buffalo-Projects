@@ -14,9 +14,8 @@ import {
 } from "./sessionPublication";
 
 import { adminDb } from "@/services/firebaseAdmin";
-import { parseSpaceUseRequest } from "@/spaces/contracts";
-import { spaceRequestCollection } from "@/spaces/repository";
 import { spaceRequestCoversCohortSession } from "@/spaces/requestAdmission";
+import { readSpaceRequestEvidence } from "@/spaces/requestEvidence";
 
 export async function publishCohortSession(
   cohortId: string,
@@ -59,21 +58,24 @@ export async function publishCohortSession(
       );
     }
     if (publication.spaceId && publication.spaceRequestId) {
-      const request = await transaction.get(
-        spaceRequestCollection(publication.spaceId, db).doc(
-          publication.spaceRequestId,
-        ),
+      const request = await readSpaceRequestEvidence(
+        publication.spaceId,
+        publication.spaceRequestId,
+        db,
+        transaction,
       );
-      if (!request.exists) {
+      if (request.status === "missing") {
         throw new CohortCapabilityError(
           "invalid-input",
           "Space request is unavailable",
         );
       }
-      const accepted = parseSpaceUseRequest(request.data());
+      if (request.status === "invalid") {
+        throw request.error;
+      }
       if (
         !spaceRequestCoversCohortSession(
-          accepted,
+          request.evidence,
           cohortId,
           meeting,
           Date.now(),
