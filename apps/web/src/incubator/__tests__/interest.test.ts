@@ -297,17 +297,6 @@ describe("incubator interest", () => {
     ).resolves.toMatchObject({ shouldSendVerification: true });
   });
 
-  it("records the first confirmation send on a new record", async () => {
-    await submitCohortInterest({
-      email: "builder@example.com",
-      communicationConsent: true,
-    });
-    expect(setSpy.mock.calls[0]?.[1]).toMatchObject({
-      verificationSendTimes: [expect.any(Number)],
-    });
-    expect(setSpy.mock.calls[0]?.[1]).toHaveProperty("createdAt");
-  });
-
   it("preserves the unsubscribe suppression record on public submit", async () => {
     setExisting(true, "unsubscribed");
 

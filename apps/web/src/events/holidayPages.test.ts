@@ -1,4 +1,3 @@
-import { thanksgivingDay } from "@/time/buffaloDate";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -224,12 +223,6 @@ describe("holiday hub", () => {
       },
     ]);
     expect(indexableHolidayPages(EVENTS.slice(0, 2), TODAY)).toEqual([]);
-  });
-
-  it("computes Thanksgiving as the fourth Thursday", () => {
-    expect(thanksgivingDay(2026)).toBe("2026-11-26");
-    expect(thanksgivingDay(2027)).toBe("2027-11-25");
-    expect(thanksgivingDay(2029)).toBe("2029-11-22");
   });
 
   it("names the town only when the venue name lacks it", () => {

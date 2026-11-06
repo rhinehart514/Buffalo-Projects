@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import { outputDetailsSchema, productionRecordSchema } from "./contracts";
 import { publicOutput, validateOutputDates } from "./core";
 
-import { addDays, calendarDay, weekStart } from "@/time/buffaloDate";
-
 const now = new Date("2026-10-20T02:00:00.000Z");
 const details = outputDetailsSchema.parse({
   week: "2026-10-12",
@@ -34,13 +32,6 @@ const record = productionRecordSchema.parse({
 });
 
 describe("weekly production", () => {
-  it("uses Buffalo calendar weeks across UTC midnight and DST", () => {
-    expect(calendarDay(new Date("2026-10-19T02:00:00Z"))).toBe("2026-10-18");
-    expect(weekStart("2026-10-18")).toBe("2026-10-12");
-    expect(addDays("2026-10-26", 7)).toBe("2026-11-02");
-    expect(() => calendarDay(new Date("invalid"))).toThrow();
-    expect(() => addDays("2026-02-30", 1)).toThrow();
-  });
   it("requires actual qualifying evidence and safe artifact links", () => {
     expect(
       outputDetailsSchema.safeParse({

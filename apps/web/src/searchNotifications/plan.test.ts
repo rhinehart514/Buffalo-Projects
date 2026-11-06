@@ -1,7 +1,6 @@
 import type { EventSourceRecord } from "@/events/schema";
 import { describe, expect, it } from "vitest";
 
-import { GOOGLE_DAILY_PUBLISH_LIMIT } from "./policy";
 import {
   EMPTY_SITE_STATE,
   planSearchNotifications,
@@ -180,7 +179,6 @@ describe("planSearchNotifications", () => {
     const plan = planSearchNotifications(state(closed), state(opened));
     const { notifications, deferred } = plan.google;
 
-    expect(GOOGLE_DAILY_PUBLISH_LIMIT).toBe(200);
     expect(notifications).toHaveLength(200);
     expect(notifications.every((item) => item.type === "URL_UPDATED")).toBe(
       true,

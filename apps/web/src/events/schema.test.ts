@@ -2,9 +2,24 @@ import { describe, expect, it } from "vitest";
 
 import { EventSourceRecordSchema } from "./schema";
 
-import { EVENT_SOURCE_RECORDS } from "@/data/buffalo-events";
-
-const record = EVENT_SOURCE_RECORDS[0]!;
+const record = {
+  id: "maker-night-2026-11-10",
+  name: "Maker night",
+  eventFamily: "Maker nights",
+  type: "meetup",
+  status: "upcoming",
+  dateOrCadence: "2026-11-10 6:00 PM to 8:00 PM",
+  host: "Independent host",
+  venue: "Buffalo, NY",
+  audience: "makers",
+  sourceUrl: "https://organizer.example/events/maker-night",
+  imagePath: null,
+  imageAlt: null,
+  imageSourceUrl: null,
+  startDate: "2026-11-10",
+  isRecurring: false,
+  feedId: null,
+};
 
 describe("event record contract", () => {
   it("rejects keys the contract does not name", () => {
