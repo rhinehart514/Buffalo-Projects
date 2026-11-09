@@ -17,8 +17,14 @@ export const PUBLIC_READ_MODEL_TAGS = {
 
 export type PublicReadModelPart = keyof typeof PUBLIC_READ_MODEL_TAGS;
 
-/** Safety net when a write path misses invalidation. */
-const PUBLIC_READ_MODEL_REVALIDATE_SECONDS = 300;
+/**
+ * Safety net when a write path misses invalidation. Writes invalidate by tag,
+ * so this only bounds a missed invalidation. Next gives a page the shortest
+ * revalidate of anything it reads, so this must not undercut the hourly ISR
+ * pages that read it (/, /jobs, /events): at 300s they regenerated every five
+ * minutes, about 1 MB of ISR writes each time.
+ */
+const PUBLIC_READ_MODEL_REVALIDATE_SECONDS = 3600;
 
 /** How long concurrent cold reads in one instance share a single load. */
 const INFLIGHT_SHARE_MS = 10_000;
