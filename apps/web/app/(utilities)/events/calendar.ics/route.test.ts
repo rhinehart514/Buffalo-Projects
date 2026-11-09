@@ -7,7 +7,9 @@ import { findEventTopic } from "@/events/topics";
 
 describe("GET /events/calendar.ics", () => {
   it("serves the public event calendar with cache and download metadata", async () => {
-    const response = await createCalendarFeedRoute(async () => [])();
+    const response = await createCalendarFeedRoute(async () => [])(
+      new Request("https://buffaloprojects.com/events/calendar.ics"),
+    );
     const body = await response.text();
 
     expect(response.status).toBe(200);

@@ -79,10 +79,36 @@ describe("checkDataFreshness", () => {
         generatedAt: "2026-10-14T15:30:53Z",
         ageHours: 47.5,
         stale: true,
+        publishedGeneratedAt: null,
       },
     ]);
     expect(text).toContain("47 hours ago");
     expect(text).toContain("com.buffaloprojects.refresh");
+  });
+});
+
+describe("a refresh that published but never deployed", () => {
+  it("records the newer store version and points the alert at the deploy", async () => {
+    const d = deps({
+      snapshots: [{ name: "jobs", generatedAt: "2026-10-12T11:30:00Z" }],
+      published: { jobs: "2026-10-16T11:30:00.000Z" },
+    });
+    const result = await checkDataFreshness(d);
+    const jobs = result.snapshots.find((snapshot) => snapshot.name === "jobs");
+    expect(jobs?.stale).toBe(true);
+    expect(jobs?.publishedGeneratedAt).toBe("2026-10-16T11:30:00.000Z");
+    const text = freshnessAlertText(result.snapshots.filter((s) => s.stale));
+    expect(text).toContain("production isn't deploying it");
+    expect(text).toContain("vercel inspect");
+    expect(text).not.toContain("launchctl");
+  });
+
+  it("ignores a store version that is not newer than what is served", async () => {
+    const d = deps({ published: { jobs: "2000-01-01T00:00:00.000Z" } });
+    const result = await checkDataFreshness(d);
+    expect(
+      result.snapshots.every((snapshot) => !snapshot.publishedGeneratedAt),
+    ).toBe(true);
   });
 });
 
@@ -93,6 +119,7 @@ describe("sendFreshnessAlert", () => {
       generatedAt: "2026-10-14T15:30:53Z",
       ageHours: 47.5,
       stale: true,
+      publishedGeneratedAt: null,
     },
   ];
 

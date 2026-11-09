@@ -16,11 +16,18 @@ export interface SnapshotAge {
   generatedAt: string;
   ageHours: number;
   stale: boolean;
+  /**
+   * The snapshot store holds a newer version than production serves: the
+   * refresh did its job and the deploy didn't (11/5-11/8).
+   */
+  publishedGeneratedAt: string | null;
 }
 
 export interface FreshnessDependencies {
   now: Date;
   snapshots: { name: SnapshotAge["name"]; generatedAt: string }[];
+  /** generatedAt per snapshot in the store's current pointer, when readable. */
+  published?: Partial<Record<SnapshotAge["name"], string>>;
   lastAlertAt: () => Promise<Date | null>;
   sendAlert: (stale: SnapshotAge[]) => Promise<void>;
   recordAlert: (at: Date) => Promise<void>;
@@ -40,11 +47,16 @@ export async function checkDataFreshness(
     const ageHours = Number.isNaN(parsed)
       ? Number.POSITIVE_INFINITY
       : (deps.now.getTime() - parsed) / HOUR;
+    const published = deps.published?.[name];
+    const newer =
+      published !== undefined &&
+      Date.parse(published) > (Number.isNaN(parsed) ? 0 : parsed);
     return {
       name,
       generatedAt,
       ageHours: Math.round(ageHours * 10) / 10,
       stale: ageHours > STALE_AFTER_HOURS,
+      publishedGeneratedAt: newer ? published : null,
     };
   });
   const stale = snapshots.filter((snapshot) => snapshot.stale);
@@ -94,6 +106,26 @@ export function freshnessAlertText(stale: SnapshotAge[]): string {
     (snapshot) =>
       `- ${snapshot.name}: generated ${snapshot.generatedAt} (${Math.floor(snapshot.ageHours)} hours ago)`,
   );
+  const undeployed = stale.filter((snapshot) => snapshot.publishedGeneratedAt);
+  if (undeployed.length > 0) {
+    return [
+      `buffaloprojects.com is serving data older than ${STALE_AFTER_HOURS} hours:`,
+      "",
+      ...lines,
+      "",
+      "The refresh is publishing; production isn't deploying it. The snapshot store has:",
+      ...undeployed.map(
+        (snapshot) =>
+          `- ${snapshot.name}: generated ${snapshot.publishedGeneratedAt}`,
+      ),
+      "",
+      "Check the latest production deployment's build log:",
+      "vercel ls buffaloprojects",
+      "vercel inspect <deployment url> --logs",
+      "",
+      "Jobs drop off the board 14 days after their last successful check.",
+    ].join("\n");
+  }
   return [
     `buffaloprojects.com is serving data older than ${STALE_AFTER_HOURS} hours:`,
     "",

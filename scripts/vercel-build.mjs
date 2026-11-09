@@ -22,6 +22,7 @@
 
 import { checkPlan } from "./check-plan.mjs";
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import os from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -156,10 +157,29 @@ export function gateSteps(workers = testWorkers(), relatedTo = null) {
   return checkPlan("deploy", { workers, relatedTo });
 }
 
+// `next build` can exit 0 after the container's OOM killer takes one of its
+// workers (11/5-11/8: five deploys "passed" in ~66s and Vercel then failed on
+// a missing routes manifest). A step only passes if its outputs exist.
+export function buildOutputs(env = process.env) {
+  return [`apps/web/${env.NEXT_DIST_DIR || ".next"}/routes-manifest.json`];
+}
+
 export const BUILD_STEP = {
   name: "production build",
   run: ["pnpm", ["--filter", "@buffalo/web", "build"]],
+  outputs: buildOutputs(),
 };
+
+export function stepFailure(step, result, exists = existsSync) {
+  if (result.signal) return `killed by ${result.signal}`;
+  if (result.status !== 0) return `exited ${result.status}`;
+  const missing = (step.outputs ?? []).filter(
+    (file) => !exists(resolve(ROOT, file)),
+  );
+  return missing.length
+    ? `exited 0 but did not write ${missing.join(", ")} (often a worker killed for memory; check the build system report below)`
+    : null;
+}
 
 function gitDiff(from, to) {
   const exists = spawnSync("git", ["cat-file", "-e", `${from}^{commit}`], {
@@ -191,9 +211,10 @@ function runStep(step) {
     stdio: "inherit",
   });
   const ms = Date.now() - started;
-  const ok = result.status === 0;
+  const failure = stepFailure(step, result);
+  const ok = failure === null;
   process.stdout.write(
-    `--- ${ok ? "PASS" : "FAIL"} ${step.name} in ${format(ms)}\n`,
+    `--- ${ok ? "PASS" : `FAIL (${failure})`} ${step.name} in ${format(ms)}\n`,
   );
   return { name: step.name, ok, ms };
 }

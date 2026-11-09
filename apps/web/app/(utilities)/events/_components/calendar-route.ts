@@ -7,13 +7,13 @@ import { todayIso } from "@/time/buffaloDate";
 export function createCalendarFeedRoute(
   listSessions: typeof listPublishedCohortSessions,
 ) {
-  return async function GET(request?: Request) {
+  // Next validates a route's GET signature at build time; an optional
+  // request is rejected there even though tsc accepts it.
+  return async function GET(request: Request) {
     const context = await readEventContext();
     // ?topic=tech narrows the feed to one event topic. Cohort sessions are
     // Buffalo Projects' own and belong only to the full calendar.
-    const topicSlug = request
-      ? new URL(request.url).searchParams.get("topic")
-      : null;
+    const topicSlug = new URL(request.url).searchParams.get("topic");
     const topic = topicSlug === null ? null : findEventTopic(topicSlug);
     if (topicSlug !== null && !topic) {
       return new Response("Unknown event topic", {

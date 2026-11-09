@@ -1,5 +1,6 @@
 import type { DocumentReference } from "firebase-admin/firestore";
 
+import { readPointer, snapshotSource } from "@/data/snapshotPointer";
 import { currentEventRecords } from "@/events/liveRecords";
 import { syncLiveEvents } from "@/events/syncLiveEvents";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
@@ -32,6 +33,29 @@ function throttle(doc: DocumentReference) {
       await doc.set({ lastSentAt: at.toISOString() }, { merge: true });
     },
   };
+}
+
+/**
+ * What the refresh last published, so a stale alert can say whether the
+ * refresh or the deploy stopped. Unreadable means the alert keeps its
+ * refresh-first advice.
+ */
+async function readPublished(): Promise<Record<string, string>> {
+  try {
+    const source = snapshotSource();
+    if (source.kind !== "storage") {
+      return {};
+    }
+    const { firebaseSnapshotBackend } =
+      await import("@/data/snapshotStoreFirebase");
+    const pointer = await readPointer(await firebaseSnapshotBackend(source));
+    return pointer
+      ? { jobs: pointer.jobsGeneratedAt, events: pointer.eventsGeneratedAt }
+      : {};
+  } catch (error) {
+    console.warn("Data freshness: snapshot store pointer unreadable", error);
+    return {};
+  }
 }
 
 // Vercel Cron calls this daily. The response holds only public snapshot
@@ -68,6 +92,7 @@ export async function GET(): Promise<Response> {
         { name: "jobs", generatedAt: PUBLISHED_JOBS_SNAPSHOT.generatedAt },
         { name: "events", generatedAt: currentEventRecords().generatedAt },
       ],
+      published: await readPublished(),
       ...throttle(adminDb.doc(ALERT_DOC)),
       sendAlert: (stale) => sendFreshnessAlert(stale),
     });
