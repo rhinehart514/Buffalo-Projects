@@ -2,7 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import JobDetailPage, { generateMetadata, generateStaticParams } from "./page";
+import JobDetailPage, {
+  dynamicParams,
+  generateMetadata,
+  generateStaticParams,
+} from "./page";
 
 import { JobHistorySchema } from "@/changes/jobHistory";
 import { jobKey } from "@/changes/jobs";
@@ -37,15 +41,22 @@ function knownOpeningSlug(): string {
 afterEach(() => vi.useRealTimers());
 
 describe("Job detail evidence", () => {
-  it("prebuilds every safely admitted slug, including aged listings", () => {
+  it("prebuilds nothing and renders every admitted slug on demand", async () => {
     const slug = knownOpeningSlug();
     vi.useFakeTimers();
     vi.setSystemTime(EXPIRED_AT);
 
-    expect(generateStaticParams()).toEqual(
-      getKnownJobSlugs(EXPIRED_AT).map((jobId) => ({ jobId })),
-    );
-    expect(generateStaticParams()).toContainEqual({ jobId: slug });
+    expect(generateStaticParams()).toEqual([]);
+    expect(dynamicParams).toBe(true);
+    expect(getKnownJobSlugs(EXPIRED_AT)).toContain(slug);
+    render(await JobDetailPage({ params: Promise.resolve({ jobId: slug }) }));
+    expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);
+  });
+
+  it("answers an unknown slug with a 404", async () => {
+    await expect(
+      JobDetailPage({ params: Promise.resolve({ jobId: "not-a-real-job-0" }) }),
+    ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
   });
 
   it("keeps an aged known route explanatory without an apply action", async () => {
