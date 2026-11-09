@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { loadPublishedMapContext } from "@/composition/publicMap";
 import { holidayBrowseLinks } from "@/events/holidayPages";
+import { eventPlaceBrowseLinks } from "@/events/hubPages";
 import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { summarizeTopics } from "@/events/topicPages";
 import {
@@ -104,7 +105,7 @@ function itemListJsonLd(
   };
 }
 
-/** This week first, then each topic that has upcoming events. */
+/** This week first, then each topic, then the busiest venues and series. */
 function eventBrowseLinks({ events, today }: EventReadContext) {
   return [
     { href: "/events/this-week", label: "This week in Buffalo" },
@@ -113,6 +114,7 @@ function eventBrowseLinks({ events, today }: EventReadContext) {
     ...summarizeTopics(events, today)
       .filter((topic) => topic.count > 0)
       .map((topic) => ({ href: topic.path, label: topic.heading })),
+    ...eventPlaceBrowseLinks(events, today),
   ];
 }
 
@@ -137,7 +139,7 @@ export default async function EventsMapPage() {
       />
       <PublicMapPage
         field={context.field()}
-        browseLabel="Browse Buffalo events by topic"
+        browseLabel="Browse Buffalo events by topic, venue and series"
         browseLinks={eventBrowseLinks(eventContext)}
         questions={questions}
       />

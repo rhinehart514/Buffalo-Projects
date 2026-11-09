@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 import { loadPublishedMapContext } from "@/composition/publicMap";
+import { holidayBrowseLinks } from "@/events/holidayPages";
+import { readEventContext } from "@/events/readContext";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import {
@@ -116,7 +118,13 @@ export const metadata: Metadata = publicPageMetadata({
 });
 
 export default async function PublicMapLandingPage() {
-  const context = await loadPublishedMapContext();
+  const eventContext = await readEventContext();
+  const context = await loadPublishedMapContext(
+    eventContext.today,
+    undefined,
+    undefined,
+    eventContext,
+  );
   const questions = homeQuestions(context.sourceProjection);
   const jsonLd = {
     ...baseJsonLd,
@@ -131,9 +139,12 @@ export default async function PublicMapLandingPage() {
       <PublicMapPage
         field={context.field()}
         questions={questions}
-        browseLabel="Browse Buffalo jobs"
+        browseLabel="Browse Buffalo jobs and events"
         browseLinks={[
           { href: "/jobs", label: "All Buffalo and WNY jobs" },
+          { href: "/events", label: "All Buffalo and WNY events" },
+          { href: "/events/this-weekend", label: "This weekend in Buffalo" },
+          ...holidayBrowseLinks(eventContext.events, eventContext.today),
           ...listIndexableJobFacetPages(context.sourceProjection)
             .filter(
               (page) =>
