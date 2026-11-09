@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 import {
   BUILD_STEP,
+  buildMachine,
   buildOutputs,
   stepFailure,
   DATA_FILES,
@@ -217,4 +218,14 @@ test("the build output follows NEXT_DIST_DIR", () => {
   assert.deepEqual(buildOutputs({ NEXT_DIST_DIR: ".next-x" }), [
     "apps/web/.next-x/routes-manifest.json",
   ]);
+});
+
+test("next build workers are capped by an 8 GB container that reports host cores", () => {
+  const machine = buildMachine(64, 8 * 1024 ** 3);
+  assert.equal(machine.workers, 4);
+  assert.match(
+    machine.summary,
+    /64 cpus, 8\.0 GB memory; next build uses 4 workers/,
+  );
+  assert.equal(BUILD_STEP.env.NEXT_BUILD_CPUS, String(buildMachine().workers));
 });

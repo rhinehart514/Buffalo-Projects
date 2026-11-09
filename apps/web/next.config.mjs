@@ -111,6 +111,11 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    // scripts/vercel-build.mjs caps build workers by the container's memory.
+    cpus: Number(process.env.NEXT_BUILD_CPUS) || undefined,
+    webpackMemoryOptimizations: true,
+  },
   // Let verification builds avoid colliding with a running `next dev` cache.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // framer-motion 12.x re-exports from motion-dom/motion-utils bare specifiers;
@@ -136,6 +141,11 @@ const nextConfig = {
   // nested inside another checkout traces from the outer repository and
   // buries server.js under .next/standalone/<worktree path>.
   outputFileTracingRoot: fileURLToPath(new URL("../..", import.meta.url)),
+  // src/data/bundledSnapshots.ts reads these at runtime instead of importing
+  // them, so the tracer cannot see them on its own.
+  outputFileTracingIncludes: {
+    "/**": ["./src/data/*.json"],
+  },
   // Use cacheMaxMemorySize instead of deprecated isrMemoryCacheSize (removed in Next.js 14.1+)
   cacheMaxMemorySize: 0,
   images: {

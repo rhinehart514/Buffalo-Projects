@@ -3,11 +3,13 @@ import "server-only";
 import { FirstSeenLedgerSchema, type FirstSeenLedger } from "./firstSeen";
 import { jobKey, type JobIdentity } from "./jobs";
 
-import ledgerJson from "@/data/first-seen.json";
+import { readBundledSnapshot } from "@/data/bundledSnapshots";
 
 /** The committed ledger. Server-only: it lists every job and event key. */
-export const FIRST_SEEN_LEDGER: FirstSeenLedger =
-  FirstSeenLedgerSchema.parse(ledgerJson);
+export const FIRST_SEEN_LEDGER: FirstSeenLedger = readBundledSnapshot(
+  "firstSeen",
+  FirstSeenLedgerSchema,
+);
 
 /**
  * When Buffalo Projects first published a job: its ledger entry, or the

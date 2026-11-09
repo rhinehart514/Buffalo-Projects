@@ -164,9 +164,25 @@ export function buildOutputs(env = process.env) {
   return [`apps/web/${env.NEXT_DIST_DIR || ".next"}/routes-manifest.json`];
 }
 
+// Next sizes its static-generation workers by core count, and a Vercel build
+// container can report the host's cores rather than its 8 GB share. From
+// 11/6 every deploy was OOM-killed, so the wrapper sizes them by memory too.
+export function buildMachine(
+  cpus = os.availableParallelism(),
+  memoryBytes = process.constrainedMemory?.() || os.totalmem(),
+) {
+  const workers = testWorkers(cpus, memoryBytes);
+  const gb = (memoryBytes / 1024 ** 3).toFixed(1);
+  return {
+    workers,
+    summary: `vercel-build: ${cpus} cpus, ${gb} GB memory; next build uses ${workers} workers.`,
+  };
+}
+
 export const BUILD_STEP = {
   name: "production build",
   run: ["pnpm", ["--filter", "@buffalo/web", "build"]],
+  env: { NEXT_BUILD_CPUS: String(buildMachine().workers) },
   outputs: buildOutputs(),
 };
 
@@ -207,7 +223,10 @@ function runStep(step) {
   const [command, args] = step.run;
   const result = spawnSync(command, args, {
     cwd: ROOT,
-    env: step.isolated ? scrubbedEnv(process.env) : process.env,
+    env: {
+      ...(step.isolated ? scrubbedEnv(process.env) : process.env),
+      ...step.env,
+    },
     stdio: "inherit",
   });
   const ms = Date.now() - started;
@@ -223,6 +242,7 @@ function main() {
   const args = new Set(process.argv.slice(2));
   const plan = planGate(process.env, gitDiff);
   process.stdout.write(`vercel-build: ${plan.mode} gate (${plan.reason}).\n`);
+  process.stdout.write(`${buildMachine().summary}\n`);
   if (args.has("--plan")) return;
 
   const steps = [
