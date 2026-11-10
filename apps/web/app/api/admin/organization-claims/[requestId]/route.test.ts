@@ -29,34 +29,47 @@ const claim = {
 };
 
 const store: OrganizationClaimRequestStore = {
-  createPending: vi.fn(), get: vi.fn(), getForSubject: vi.fn(),
-  getPendingForSubject: vi.fn(), listPending: vi.fn(),
+  createPending: vi.fn(),
+  get: vi.fn(),
+  getForSubject: vi.fn(),
+  getPendingForSubject: vi.fn(),
+  listPending: vi.fn(),
   review: vi.fn().mockResolvedValue({
     request: { ...claim, status: "approved" },
     organization: organizationRecordFixture({ stewardship: "stewarded" }),
     grant: organizationGrantFixture({
-      id: "grant:claim-one", subjectId: claim.claimantSubjectId, role: "steward",
+      id: "grant:claim-one",
+      subjectId: claim.claimantSubjectId,
+      role: "steward",
     }),
     changed: true,
   }),
 };
-vi.spyOn(claimRequests, "createOrganizationClaimRequestStore").mockReturnValue(store);
+vi.spyOn(claimRequests, "createOrganizationClaimRequestStore").mockReturnValue(
+  store,
+);
 const { POST } = await import("./route");
 const context = { params: Promise.resolve({ requestId: "claim-one" }) };
 
 function request(body: string, authorized = true) {
-  return new Request("https://buffaloprojects.com/api/admin/organization-claims/claim-one", {
-    method: "POST",
-    headers: authorized ? { Authorization: "Bearer token" } : {},
-    body,
-  });
+  return new Request(
+    "https://buffaloprojects.com/api/admin/organization-claims/claim-one",
+    {
+      method: "POST",
+      headers: authorized ? { Authorization: "Bearer token" } : {},
+      body,
+    },
+  );
 }
 
 afterEach(() => Reflect.deleteProperty(adminAuth, "verifyIdToken"));
 
 describe("POST /api/admin/organization-claims/[requestId]", () => {
   it("rejects anonymous requests before reviewing", async () => {
-    const response = await POST(request('{"decision":"approve","reason":"Verified"}', false), context);
+    const response = await POST(
+      request('{"decision":"approve","reason":"Verified"}', false),
+      context,
+    );
     expect(response.status).toBe(401);
     expect(store.review).not.toHaveBeenCalled();
   });
@@ -66,21 +79,33 @@ describe("POST /api/admin/organization-claims/[requestId]", () => {
       configurable: true,
       value: vi.fn().mockResolvedValue({ uid: "admin-1", admin: true }),
     });
-    const invalid = await POST(request('{"decision":"approve","reason":""}'), context);
+    const invalid = await POST(
+      request('{"decision":"approve","reason":""}'),
+      context,
+    );
     expect(invalid.status).toBe(400);
     expect(store.review).not.toHaveBeenCalled();
 
-    const response = await POST(request('{"decision":"approve","reason":"Official site verified"}'), context);
+    const response = await POST(
+      request('{"decision":"approve","reason":"Official site verified"}'),
+      context,
+    );
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
     await expect(response.json()).resolves.toMatchObject({
-      ok: true, claim: { id: "claim-one", status: "approved" },
+      ok: true,
+      claim: { id: "claim-one", status: "approved" },
       organization: { stewardship: "stewarded" },
-      grant: { role: "steward" }, changed: true,
+      grant: { role: "steward" },
+      changed: true,
     });
-    expect(store.review).toHaveBeenCalledWith(expect.objectContaining({
-      requestId: "claim-one", reviewerId: "admin-1",
-      decision: "approve", reason: "Official site verified",
-    }));
+    expect(store.review).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestId: "claim-one",
+        reviewerId: "admin-1",
+        decision: "approve",
+        reason: "Official site verified",
+      }),
+    );
   });
 });

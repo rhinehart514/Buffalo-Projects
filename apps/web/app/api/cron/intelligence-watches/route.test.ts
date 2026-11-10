@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import * as runtime from "@/intelligence/runtime";
 
@@ -53,7 +61,10 @@ describe("/api/cron/intelligence-watches", () => {
   it("runs due watches and reports failures without detail", async () => {
     const response = await cron("Bearer cron-secret");
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toMatchObject({ scanned: 1, paidCalls: 0 });
+    await expect(response.json()).resolves.toMatchObject({
+      scanned: 1,
+      paidCalls: 0,
+    });
 
     run.mockRejectedValueOnce(new Error("store down"));
     const failed = await cron("Bearer cron-secret");

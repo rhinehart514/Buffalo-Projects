@@ -29,7 +29,9 @@ describe("/api/building/export", () => {
 
   it("rejects unsupported sections and malformed cursors", async () => {
     expect((await GET(new Request(`${url}?section=secrets`))).status).toBe(400);
-    expect((await GET(new Request(`${url}?cursor=not%20valid`))).status).toBe(400);
+    expect((await GET(new Request(`${url}?cursor=not%20valid`))).status).toBe(
+      400,
+    );
     expect(read).not.toHaveBeenCalled();
   });
 });

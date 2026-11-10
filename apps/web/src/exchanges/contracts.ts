@@ -61,13 +61,11 @@ export const counterpartySchema = z.object({
   /** Set when the other side is an Organization Buffalo Projects has a page for. */
   organizationSlug: z.string().trim().min(1).max(120).optional(),
 });
-export type Counterparty = z.infer<typeof counterpartySchema>;
 
 export const exchangeAboutSchema = z.object({
   jobId: z.string().trim().min(1).max(200).optional(),
   projectId: z.string().trim().min(1).max(200).optional(),
 });
-export type ExchangeAbout = z.infer<typeof exchangeAboutSchema>;
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -99,7 +97,6 @@ export const agreementTermsSchema = z.object({
   /** The worker's mailing address. */
   workerAddress: z.string().trim().max(300).optional(),
 });
-export type AgreementTerms = z.infer<typeof agreementTermsSchema>;
 
 export const exchangeSchema = z.object({
   id: z.string().min(1),
@@ -152,7 +149,6 @@ export const ownerMoveSchema = z.object({
   did: moveKindSchema,
   note: moveSchema.shape.note,
 });
-export type OwnerMove = z.infer<typeof ownerMoveSchema>;
 
 /** What the other side may do from the link. */
 export const linkMoveSchema = z.object({

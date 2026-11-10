@@ -141,7 +141,8 @@ export function turn(
   if (steps.length === 0) {
     const unseen =
       latest.by !== "you" &&
-      (exchange.seenAt === null || exchange.seenAt < latest.at);
+      // Equal instants count as unseen: the owner looked no later than the move.
+      (exchange.seenAt === null || exchange.seenAt <= latest.at);
     return unseen ? "yours" : "nobody";
   }
   return steps.some(([, by]) => by === "them") &&

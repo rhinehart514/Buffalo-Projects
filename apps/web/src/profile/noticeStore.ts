@@ -69,7 +69,14 @@ export async function sendNotices(input: {
   const now = input.now ?? new Date();
   const addressFor =
     input.addressFor ??
-    (async (uid: string) => (await getBuilder(uid))?.email || null);
+    (async (uid: string) => {
+      try {
+        return (await getBuilder(uid))?.email || null;
+      } catch {
+        // A record that can't be read has no address we can trust.
+        return null;
+      }
+    });
   const results: { uid: string; outcome: NoticeOutcome }[] = [];
   for (const uid of await peopleNeedingAttention(db)) {
     const saved = noticeSchema.safeParse(

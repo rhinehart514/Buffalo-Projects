@@ -97,6 +97,16 @@ describe("the exchange store", () => {
     );
   });
 
+  it("clears the news even when the owner looks in the same instant the other side moved", async () => {
+    const { db } = createFirestoreFixture();
+    const exchange = await createExchange("u1", agreement, { db, now: T0 });
+    const token = await createLink("u1", exchange.id, { db, now: T0 });
+    await linkMove(token, { did: "declined" }, { db, now: T0 });
+    await markSeen("u1", exchange.id, { db, now: T0 });
+    const [stored] = await listExchanges("u1", db);
+    expect(Date.parse(stored?.seenAt ?? "")).toBeGreaterThan(T0.getTime());
+  });
+
   it("says so when the exchange doesn't exist", async () => {
     const { db } = createFirestoreFixture();
     await expect(

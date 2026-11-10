@@ -16,7 +16,6 @@ export const poolAnswerSchema = z.object({
   note: z.string().trim().max(600).optional(),
   at: z.string().datetime(),
 });
-export type PoolAnswer = z.infer<typeof poolAnswerSchema>;
 
 export const pooledAskSchema = z.object({
   id: z.string().min(1),

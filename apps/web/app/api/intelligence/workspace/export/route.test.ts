@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import * as runtime from "@/intelligence/runtime";
 import { stubBuildRouteAccess } from "@/test/buildRouteAccess";
@@ -8,7 +16,9 @@ type Runtime = ReturnType<typeof runtime.createIntelligenceRuntime>;
 const exportWorkspace = vi.fn<Runtime["export"]>();
 const access = stubBuildRouteAccess();
 // SAFETY: the route only calls export on the runtime.
-vi.spyOn(runtime, "createIntelligenceRuntime").mockReturnValue({ export: exportWorkspace } as Runtime);
+vi.spyOn(runtime, "createIntelligenceRuntime").mockReturnValue({
+  export: exportWorkspace,
+} as Runtime);
 const { GET } = await import("./route");
 const url = "https://buffaloprojects.com/api/intelligence/workspace/export";
 
@@ -32,10 +42,14 @@ describe("/api/intelligence/workspace/export", () => {
   });
 
   it("exports the caller's private workspace", async () => {
-    exportWorkspace.mockResolvedValueOnce({ exportedAt: "2026-09-26T00:00:00.000Z" });
+    exportWorkspace.mockResolvedValueOnce({
+      exportedAt: "2026-09-26T00:00:00.000Z",
+    });
     const response = await GET(new Request(url));
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ exportedAt: "2026-09-26T00:00:00.000Z" });
+    await expect(response.json()).resolves.toEqual({
+      exportedAt: "2026-09-26T00:00:00.000Z",
+    });
     expect(exportWorkspace).toHaveBeenCalledWith("builder-1");
   });
 });

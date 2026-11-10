@@ -1,14 +1,28 @@
 // @vitest-environment node
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import * as runtime from "@/intelligence/runtime";
-import { jsonRequest, routeOperator, stubBuildRouteAccess } from "@/test/buildRouteAccess";
+import {
+  jsonRequest,
+  routeOperator,
+  stubBuildRouteAccess,
+} from "@/test/buildRouteAccess";
 
 type Runtime = ReturnType<typeof runtime.createIntelligenceRuntime>;
 const refresh = vi.fn<Runtime["refresh"]>();
 const access = stubBuildRouteAccess();
 // SAFETY: the route only calls refresh on the runtime.
-vi.spyOn(runtime, "createIntelligenceRuntime").mockReturnValue({ refresh } as Runtime);
+vi.spyOn(runtime, "createIntelligenceRuntime").mockReturnValue({
+  refresh,
+} as Runtime);
 const { POST } = await import("./route");
 const url = "https://buffaloprojects.com/api/intelligence/workspace/refresh";
 const body = (shadow: boolean) =>

@@ -144,14 +144,17 @@ export async function markSeen(
 ): Promise<void> {
   const db = options.db ?? adminDb;
   const ref = exchanges(uid, db).doc(exchangeId);
-  const snapshot = await ref.get();
-  if (!snapshot.exists) {
+  const parsed = exchangeSchema.safeParse((await ref.get()).data());
+  if (!parsed.success) {
     throw new ExchangeNotFound();
   }
-  await ref.set(
-    { seenAt: (options.now ?? new Date()).toISOString() },
-    { merge: true },
-  );
+  // Always strictly after the last move, so looking in the same instant the
+  // other side moved still counts as having seen it.
+  const latest = Date.parse(parsed.data.updatedAt);
+  const seenAt = new Date(
+    Math.max((options.now ?? new Date()).getTime(), latest + 1),
+  ).toISOString();
+  await ref.set({ seenAt }, { merge: true });
 }
 
 /**

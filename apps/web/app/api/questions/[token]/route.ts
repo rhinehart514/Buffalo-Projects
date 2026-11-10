@@ -1,6 +1,6 @@
 import { siteUrl } from "@/agentDelegation/repositoryTasks";
-import { getBuilder } from "@/builders/service";
 import { incomingQuestionSchema } from "@/exchanges/contracts";
+import { senderName } from "@/exchanges/http";
 import { askThroughLink, ownerForAskLink } from "@/exchanges/store";
 import { parseJsonBody } from "@/lib/http/body";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
@@ -28,9 +28,7 @@ export async function GET(request: Request, { params }: Params) {
   if (!uid) {
     return jsonResponse(GONE, { status: 404 });
   }
-  return jsonResponse({
-    name: (await getBuilder(uid))?.name?.trim() || "Someone in Buffalo",
-  });
+  return jsonResponse({ name: await senderName(uid) });
 }
 
 /** POST /api/questions/:token: put one question to them. */

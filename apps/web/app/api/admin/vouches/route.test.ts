@@ -12,7 +12,10 @@ function authenticateAsAdmin() {
   });
 }
 
-function request(url = "https://buffaloprojects.com/api/admin/vouches", authorized = true) {
+function request(
+  url = "https://buffaloprojects.com/api/admin/vouches",
+  authorized = true,
+) {
   return new Request(url, {
     headers: authorized ? { Authorization: "Bearer token" } : {},
   });
@@ -27,7 +30,7 @@ describe("GET /api/admin/vouches", () => {
   it("distinguishes missing credentials from a non-admin token", async () => {
     const missing = await GET(request(undefined, false));
     expect(missing.status).toBe(401);
-    await expect(missing.json()).resolves.toEqual({  error: "Unauthorized" });
+    await expect(missing.json()).resolves.toEqual({ error: "Unauthorized" });
 
     Object.defineProperty(adminAuth, "verifyIdToken", {
       configurable: true,
@@ -35,30 +38,54 @@ describe("GET /api/admin/vouches", () => {
     });
     const forbidden = await GET(request());
     expect(forbidden.status).toBe(403);
-    await expect(forbidden.json()).resolves.toEqual({  error: "Unauthorized" });
+    await expect(forbidden.json()).resolves.toEqual({ error: "Unauthorized" });
   });
 
   it("passes the page cursor and returns the authorized page", async () => {
     authenticateAsAdmin();
-    const list = vi.spyOn(vouchService, "listVouchesForModeration").mockResolvedValue({
-      vouches: [{
-        id: "vouch-1", builderId: null, authorName: "Sam", authorRole: null,
-        text: "Good work", relationship: null, contribution: null, outcome: null,
-        visible: true, createdAt: "2026-09-01T00:00:00.000Z", completedAt: null,
-      }],
-      nextCursor: "2026-09-01T00:00:00.000Z",
-    });
-    const response = await GET(request("https://buffaloprojects.com/api/admin/vouches?cursor=previous"));
+    const list = vi
+      .spyOn(vouchService, "listVouchesForModeration")
+      .mockResolvedValue({
+        vouches: [
+          {
+            id: "vouch-1",
+            builderId: null,
+            authorName: "Sam",
+            authorRole: null,
+            text: "Good work",
+            relationship: null,
+            contribution: null,
+            outcome: null,
+            visible: true,
+            createdAt: "2026-09-01T00:00:00.000Z",
+            completedAt: null,
+          },
+        ],
+        nextCursor: "2026-09-01T00:00:00.000Z",
+      });
+    const response = await GET(
+      request("https://buffaloprojects.com/api/admin/vouches?cursor=previous"),
+    );
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
       ok: true,
       data: {
-        vouches: [{
-          id: "vouch-1", builderId: null, authorName: "Sam", authorRole: null,
-          text: "Good work", relationship: null, contribution: null, outcome: null,
-          visible: true, createdAt: "2026-09-01T00:00:00.000Z", completedAt: null,
-          builderHandle: null,
-        }],
+        vouches: [
+          {
+            id: "vouch-1",
+            builderId: null,
+            authorName: "Sam",
+            authorRole: null,
+            text: "Good work",
+            relationship: null,
+            contribution: null,
+            outcome: null,
+            visible: true,
+            createdAt: "2026-09-01T00:00:00.000Z",
+            completedAt: null,
+            builderHandle: null,
+          },
+        ],
         nextCursor: "2026-09-01T00:00:00.000Z",
       },
     });
@@ -67,9 +94,13 @@ describe("GET /api/admin/vouches", () => {
 
   it("returns a controlled error if the read fails", async () => {
     authenticateAsAdmin();
-    vi.spyOn(vouchService, "listVouchesForModeration").mockRejectedValue(new Error("database offline"));
+    vi.spyOn(vouchService, "listVouchesForModeration").mockRejectedValue(
+      new Error("database offline"),
+    );
     const response = await GET(request());
     expect(response.status).toBe(500);
-    await expect(response.json()).resolves.toEqual({  error: "Failed to list vouches" });
+    await expect(response.json()).resolves.toEqual({
+      error: "Failed to list vouches",
+    });
   });
 });

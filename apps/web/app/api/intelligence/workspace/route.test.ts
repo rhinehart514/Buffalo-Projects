@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import * as runtime from "@/intelligence/runtime";
 import { jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
@@ -9,7 +17,10 @@ const view = vi.fn<Runtime["view"]>();
 const command = vi.fn<Runtime["command"]>();
 const access = stubBuildRouteAccess();
 // SAFETY: the route only calls view and command on the runtime.
-vi.spyOn(runtime, "createIntelligenceRuntime").mockReturnValue({ view, command } as Runtime);
+vi.spyOn(runtime, "createIntelligenceRuntime").mockReturnValue({
+  view,
+  command,
+} as Runtime);
 const { GET, POST } = await import("./route");
 const url = "https://buffaloprojects.com/api/intelligence/workspace";
 const clear = JSON.stringify({ action: "clear", expectedRevision: 4 });
@@ -46,8 +57,13 @@ describe("/api/intelligence/workspace", () => {
     command.mockResolvedValueOnce({ revision: 5 });
     const response = await POST(jsonRequest(url, clear));
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ workspace: { revision: 5 } });
-    expect(command).toHaveBeenCalledWith("builder-1", { action: "clear", expectedRevision: 4 });
+    await expect(response.json()).resolves.toEqual({
+      workspace: { revision: 5 },
+    });
+    expect(command).toHaveBeenCalledWith("builder-1", {
+      action: "clear",
+      expectedRevision: 4,
+    });
 
     const invalid = JSON.stringify({ action: "clear", expectedRevision: -1 });
     expect((await POST(jsonRequest(url, invalid))).status).toBe(400);

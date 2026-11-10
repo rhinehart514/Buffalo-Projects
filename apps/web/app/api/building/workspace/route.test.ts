@@ -5,7 +5,9 @@ import * as workspace from "@/building/workspace";
 import { routeOperator, stubBuildRouteAccess } from "@/test/buildRouteAccess";
 
 const access = stubBuildRouteAccess();
-const load = vi.spyOn(workspace, "loadBuildWorkspace").mockResolvedValue({ cycles: [] });
+const load = vi
+  .spyOn(workspace, "loadBuildWorkspace")
+  .mockResolvedValue({ cycles: [] });
 const { GET } = await import("./route");
 const url = "https://buffaloprojects.com/api/building/workspace";
 

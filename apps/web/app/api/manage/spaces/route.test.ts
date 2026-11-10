@@ -21,15 +21,21 @@ describe("GET /api/manage/spaces", () => {
   });
 
   it("returns only Spaces with a live personal grant", async () => {
-    const fixture = installAdminNetworkFixture("person-1", "person@example.com");
+    const fixture = installAdminNetworkFixture(
+      "person-1",
+      "person@example.com",
+    );
     const permitted = spaceRecordFixture();
     const hidden = spaceRecordFixture({ id: "space:hidden", slug: "hidden" });
     fixture.seed(`spacesV2/${permitted.id}`, permitted);
     fixture.seed(`spacesV2/${hidden.id}`, hidden);
-    fixture.seed(`spacesV2/${permitted.id}/grants/grant:manager`, spaceGrantFixture({
-      subjectId: "person-1",
-      issuedBy: { kind: "person", id: "person-1", label: "Owner" },
-    }));
+    fixture.seed(
+      `spacesV2/${permitted.id}/grants/grant:manager`,
+      spaceGrantFixture({
+        subjectId: "person-1",
+        issuedBy: { kind: "person", id: "person-1", label: "Owner" },
+      }),
+    );
 
     const response = await GET(new Request(endpoint, { headers: authorized }));
     expect(response.status).toBe(200);

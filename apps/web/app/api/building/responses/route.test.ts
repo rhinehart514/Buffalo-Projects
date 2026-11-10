@@ -11,7 +11,11 @@ const list = vi
 const execute = vi.spyOn(responses, "executeAskResponse");
 const { GET, POST } = await import("./route");
 const url = "https://buffaloprojects.com/api/building/responses";
-const close = JSON.stringify({ action: "close", id: "response-1", expectedRevision: 1 });
+const close = JSON.stringify({
+  action: "close",
+  id: "response-1",
+  expectedRevision: 1,
+});
 
 beforeEach(() => vi.clearAllMocks());
 afterAll(() => vi.restoreAllMocks());
@@ -30,7 +34,9 @@ describe("/api/building/responses", () => {
     execute.mockResolvedValueOnce({ id: "response-1" });
     const closed = await POST(jsonRequest(url, close));
     expect(closed.status).toBe(200);
-    await expect(closed.json()).resolves.toEqual({ response: { id: "response-1" } });
+    await expect(closed.json()).resolves.toEqual({
+      response: { id: "response-1" },
+    });
     expect(execute).toHaveBeenCalledWith(
       "builder-1",
       expect.objectContaining({ action: "close", id: "response-1" }),

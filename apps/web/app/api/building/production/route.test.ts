@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { routeOperator, jsonRequest, stubBuildRouteAccess } from "@/test/buildRouteAccess";
+import {
+  routeOperator,
+  jsonRequest,
+  stubBuildRouteAccess,
+} from "@/test/buildRouteAccess";
 import * as production from "@/weeklyProduction/service";
 
 const access = stubBuildRouteAccess();
@@ -9,7 +13,11 @@ const list = vi.spyOn(production, "listOwnedOutputs").mockResolvedValue([]);
 const execute = vi.spyOn(production, "executeProduction");
 const { GET, POST } = await import("./route");
 const url = "https://buffaloprojects.com/api/building/production";
-const withdraw = JSON.stringify({ action: "withdraw", id: "output-1", expectedRevision: 1 });
+const withdraw = JSON.stringify({
+  action: "withdraw",
+  id: "output-1",
+  expectedRevision: 1,
+});
 
 beforeEach(() => vi.clearAllMocks());
 afterAll(() => vi.restoreAllMocks());

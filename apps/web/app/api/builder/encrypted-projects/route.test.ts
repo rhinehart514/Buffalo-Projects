@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { installAdminNetworkFixture, restoreAdminNetworkFixture } from "@/test/adminNetworkFixture";
+import {
+  installAdminNetworkFixture,
+  restoreAdminNetworkFixture,
+} from "@/test/adminNetworkFixture";
 
 import { DELETE, GET, POST, PUT } from "./route";
 
@@ -16,12 +19,17 @@ const envelope = {
 const vault = { id: vaultId, version: 1, keyCheck: envelope };
 const record = { id: recordId, vaultId, revision: 1, content: envelope };
 
-beforeEach(() => { installAdminNetworkFixture("builder-1", "builder@example.org"); });
+beforeEach(() => {
+  installAdminNetworkFixture("builder-1", "builder@example.org");
+});
 afterEach(restoreAdminNetworkFixture);
 
 function request(
   method: string,
-  body?: typeof vault | typeof record | { id: string; vaultId: string; revision: number },
+  body?:
+    | typeof vault
+    | typeof record
+    | { id: string; vaultId: string; revision: number },
   authorized = true,
 ) {
   return new Request(url, {
@@ -50,9 +58,16 @@ describe("direct /api/builder/encrypted-projects routes", () => {
     const saved = await PUT(request("PUT", record));
     expect(saved.status).toBe(200);
     const stored = await GET(request("GET"));
-    await expect(stored.json()).resolves.toMatchObject({ vault, records: [record] });
-    const deleted = await DELETE(request("DELETE", { id: recordId, vaultId, revision: 1 }));
+    await expect(stored.json()).resolves.toMatchObject({
+      vault,
+      records: [record],
+    });
+    const deleted = await DELETE(
+      request("DELETE", { id: recordId, vaultId, revision: 1 }),
+    );
     expect(deleted.status).toBe(200);
-    await expect((await GET(request("GET"))).json()).resolves.toMatchObject({ records: [] });
+    await expect((await GET(request("GET"))).json()).resolves.toMatchObject({
+      records: [],
+    });
   });
 });

@@ -1,6 +1,6 @@
-import { getBuilder } from "@/builders/service";
 import { linkMoveSchema } from "@/exchanges/contracts";
 import { ExchangeRuleError, linkView } from "@/exchanges/core";
+import { senderName } from "@/exchanges/http";
 import { exchangeForLink, linkMove } from "@/exchanges/store";
 import { parseJsonBody } from "@/lib/http/body";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
@@ -15,10 +15,6 @@ interface Params {
 
 const GONE = { error: "This link has expired or was never issued." };
 
-async function sender(uid: string): Promise<string> {
-  return (await getBuilder(uid))?.name?.trim() || "Someone in Buffalo";
-}
-
 /** GET /api/exchanges/:token: what the other side is being asked, and what they can do. */
 export async function GET(request: Request, { params }: Params) {
   const limited = await enforce(
@@ -32,7 +28,7 @@ export async function GET(request: Request, { params }: Params) {
   if (!linked) {
     return jsonResponse(GONE, { status: 404 });
   }
-  return jsonResponse(linkView(linked.exchange, await sender(linked.uid)));
+  return jsonResponse(linkView(linked.exchange, await senderName(linked.uid)));
 }
 
 /** POST /api/exchanges/:token: the other side answers, signs, declines or confirms payment. */
@@ -53,7 +49,9 @@ export async function POST(request: Request, { params }: Params) {
     if (!linked) {
       return jsonResponse(GONE, { status: 404 });
     }
-    return jsonResponse(linkView(linked.exchange, await sender(linked.uid)));
+    return jsonResponse(
+      linkView(linked.exchange, await senderName(linked.uid)),
+    );
   } catch (problem) {
     if (problem instanceof ExchangeRuleError) {
       return jsonResponse({ error: problem.message }, { status: 409 });

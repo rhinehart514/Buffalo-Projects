@@ -120,7 +120,9 @@ describe("POST /api/linear/webhook", () => {
   });
 
   it("rejects a signed delivery outside the one-minute replay window", async () => {
-    const response = await POST(jsonRequest({ ...payload, webhookTimestamp: Date.now() - 61_000 }));
+    const response = await POST(
+      jsonRequest({ ...payload, webhookTimestamp: Date.now() - 61_000 }),
+    );
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ error: "Expired webhook" });
     expect(normalize).not.toHaveBeenCalled();

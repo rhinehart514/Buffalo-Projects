@@ -25,17 +25,25 @@ const claim = {
 };
 
 const store: OrganizationClaimRequestStore = {
-  createPending: vi.fn(), get: vi.fn(), getForSubject: vi.fn(),
-  getPendingForSubject: vi.fn(), listPending: vi.fn().mockResolvedValue([claim]),
+  createPending: vi.fn(),
+  get: vi.fn(),
+  getForSubject: vi.fn(),
+  getPendingForSubject: vi.fn(),
+  listPending: vi.fn().mockResolvedValue([claim]),
   review: vi.fn(),
 };
-vi.spyOn(claimRequests, "createOrganizationClaimRequestStore").mockReturnValue(store);
+vi.spyOn(claimRequests, "createOrganizationClaimRequestStore").mockReturnValue(
+  store,
+);
 const { GET } = await import("./route");
 
 function request(authorized = true) {
-  return new Request("https://buffaloprojects.com/api/admin/organization-claims", {
-    headers: authorized ? { Authorization: "Bearer token" } : {},
-  });
+  return new Request(
+    "https://buffaloprojects.com/api/admin/organization-claims",
+    {
+      headers: authorized ? { Authorization: "Bearer token" } : {},
+    },
+  );
 }
 
 afterEach(() => Reflect.deleteProperty(adminAuth, "verifyIdToken"));
@@ -57,7 +65,10 @@ describe("GET /api/admin/organization-claims", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
     const body = await response.json();
-    expect(body.claims[0]).toMatchObject({ id: claim.id, claimantEmail: claim.claimantEmail });
+    expect(body.claims[0]).toMatchObject({
+      id: claim.id,
+      claimantEmail: claim.claimantEmail,
+    });
     expect(body.claims[0]).not.toHaveProperty("claimantSubjectId");
     expect(store.listPending).toHaveBeenCalledWith(100);
   });

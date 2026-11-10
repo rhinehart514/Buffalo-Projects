@@ -4,7 +4,10 @@ import { recordSearchDemand, type RecordSearchDemand } from "@/demand/record";
 import { readJsonBody } from "@/lib/http/body";
 import { CACHE_CONTROL } from "@/lib/http/cache";
 import { nextResponse } from "@/lib/http/response";
-import { filterPublicMapFieldItems, projectPublicMapFieldItem } from "@/map/projections";
+import {
+  filterPublicMapFieldItems,
+  projectPublicMapFieldItem,
+} from "@/map/projections";
 import { LOCAL_ONLY_JEV, searchPublicMap } from "@/map/publicSearchJev";
 import { PublicMapLayerSchema } from "@/map/searchContract";
 import { observePublicMapSearch } from "@/map/searchObservation";
@@ -74,8 +77,14 @@ export function createSearchDemandBeaconHandler({
       LOCAL_ONLY_JEV,
     );
     const observation = observePublicMapSearch(response, items, "filter");
-    const visible = filterPublicMapFieldItems(items.map(projectPublicMapFieldItem), parsed.data);
-    record(request, { ...observation, resultCount: visible.reduce((total, item) => total + item.recordCount, 0) });
+    const visible = filterPublicMapFieldItems(
+      items.map(projectPublicMapFieldItem),
+      parsed.data,
+    );
+    record(request, {
+      ...observation,
+      resultCount: visible.reduce((total, item) => total + item.recordCount, 0),
+    });
     return done;
   };
 }

@@ -37,18 +37,23 @@ describe("POST /api/spaces/register route", () => {
   });
 
   it("rejects malformed JSON and saves the caller as contact", async () => {
-    const fixture = installAdminNetworkFixture("person-1", "person@example.com");
+    const fixture = installAdminNetworkFixture(
+      "person-1",
+      "person@example.com",
+    );
     const malformed = await POST(request("{"));
     expect(malformed.status).toBe(400);
 
     const saved = await POST(request(JSON.stringify(body)));
     expect(saved.status).toBe(201);
     const result = await saved.json();
-    expect(fixture.values.get(`spaceRegistrations/${result.id}`)).toMatchObject({
-      ...body,
-      subjectId: "person-1",
-      contactEmail: "person@example.com",
-      status: "received",
-    });
+    expect(fixture.values.get(`spaceRegistrations/${result.id}`)).toMatchObject(
+      {
+        ...body,
+        subjectId: "person-1",
+        contactEmail: "person@example.com",
+        status: "received",
+      },
+    );
   });
 });

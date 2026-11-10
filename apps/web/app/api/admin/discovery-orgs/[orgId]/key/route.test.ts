@@ -39,7 +39,9 @@ describe("POST /api/admin/discovery-orgs/[orgId]/key", () => {
   it("returns the new key only for an authorized request", async () => {
     admin();
     const key = { apiKey: "bd_live_new_secret", apiKeyPrefix: "bd_live_new…" };
-    const reissue = vi.spyOn(discoveryService, "reissueDiscoveryOrgKey").mockResolvedValue(key);
+    const reissue = vi
+      .spyOn(discoveryService, "reissueDiscoveryOrgKey")
+      .mockResolvedValue(key);
     const response = await POST(request(), context);
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual(key);
@@ -48,9 +50,13 @@ describe("POST /api/admin/discovery-orgs/[orgId]/key", () => {
 
   it("returns 404 when the organization does not exist", async () => {
     admin();
-    vi.spyOn(discoveryService, "reissueDiscoveryOrgKey").mockResolvedValue(null);
+    vi.spyOn(discoveryService, "reissueDiscoveryOrgKey").mockResolvedValue(
+      null,
+    );
     const response = await POST(request(), context);
     expect(response.status).toBe(404);
-    await expect(response.json()).resolves.toEqual({ error: "Organization not found" });
+    await expect(response.json()).resolves.toEqual({
+      error: "Organization not found",
+    });
   });
 });

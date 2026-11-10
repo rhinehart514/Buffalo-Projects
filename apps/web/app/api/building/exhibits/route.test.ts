@@ -9,7 +9,11 @@ const list = vi.spyOn(exhibits, "listOwnedExhibits").mockResolvedValue([]);
 const execute = vi.spyOn(exhibits, "executeExhibit");
 const { GET, POST } = await import("./route");
 const url = "https://buffaloprojects.com/api/building/exhibits";
-const withdraw = JSON.stringify({ action: "withdraw", id: "exhibit-1", expectedRevision: 3 });
+const withdraw = JSON.stringify({
+  action: "withdraw",
+  id: "exhibit-1",
+  expectedRevision: 3,
+});
 
 beforeEach(() => vi.clearAllMocks());
 afterAll(() => vi.restoreAllMocks());
@@ -28,7 +32,9 @@ describe("/api/building/exhibits", () => {
   it("executes exhibit commands and keeps failures private", async () => {
     execute.mockResolvedValueOnce({ id: "exhibit-1" });
     const withdrawn = await POST(jsonRequest(url, withdraw));
-    await expect(withdrawn.json()).resolves.toEqual({ exhibit: { id: "exhibit-1" } });
+    await expect(withdrawn.json()).resolves.toEqual({
+      exhibit: { id: "exhibit-1" },
+    });
     expect(execute).toHaveBeenCalledWith(
       "builder-1",
       expect.objectContaining({ action: "withdraw", id: "exhibit-1" }),

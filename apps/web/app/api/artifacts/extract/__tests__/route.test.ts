@@ -100,22 +100,35 @@ describe("POST /api/artifacts/extract", () => {
   it.each([
     ["malformed JSON", "{", 400],
     ["a missing file", JSON.stringify({ mimeType: "application/pdf" }), 400],
-    ["an unsupported type", JSON.stringify({ ...PDF, mimeType: "application/zip" }), 415],
-    ["a file over 3 MB", JSON.stringify({ ...PDF, data: "A".repeat(4_200_000) }), 413],
-  ] as const)("rejects %s without calling the model", async (_, body, status) => {
-    const { dependencies, POST } = setup({ uid: "builder-1" });
+    [
+      "an unsupported type",
+      JSON.stringify({ ...PDF, mimeType: "application/zip" }),
+      415,
+    ],
+    [
+      "a file over 3 MB",
+      JSON.stringify({ ...PDF, data: "A".repeat(4_200_000) }),
+      413,
+    ],
+  ] as const)(
+    "rejects %s without calling the model",
+    async (_, body, status) => {
+      const { dependencies, POST } = setup({ uid: "builder-1" });
 
-    const response = await POST(request(body));
+      const response = await POST(request(body));
 
-    expect(response.status).toBe(status);
-    expect(dependencies.extractOne).not.toHaveBeenCalled();
-    expect(dependencies.extractMany).not.toHaveBeenCalled();
-  });
+      expect(response.status).toBe(status);
+      expect(dependencies.extractOne).not.toHaveBeenCalled();
+      expect(dependencies.extractMany).not.toHaveBeenCalled();
+    },
+  );
 
   it("returns every project when asked for many", async () => {
     const { dependencies, POST } = setup({ uid: "builder-1" });
 
-    const response = await POST(request(JSON.stringify({ ...PDF, multi: true })));
+    const response = await POST(
+      request(JSON.stringify({ ...PDF, multi: true })),
+    );
 
     await expect(response.json()).resolves.toEqual({ artifacts: [ARTIFACT] });
     expect(dependencies.extractOne).not.toHaveBeenCalled();
@@ -125,7 +138,9 @@ describe("POST /api/artifacts/extract", () => {
     const { dependencies, POST } = setup({ uid: "builder-1" });
     dependencies.extractMany.mockResolvedValueOnce([]);
 
-    const response = await POST(request(JSON.stringify({ ...PDF, multi: true })));
+    const response = await POST(
+      request(JSON.stringify({ ...PDF, multi: true })),
+    );
 
     await expect(response.json()).resolves.toEqual({ artifacts: [ARTIFACT] });
     expect(dependencies.extractOne).toHaveBeenCalledOnce();

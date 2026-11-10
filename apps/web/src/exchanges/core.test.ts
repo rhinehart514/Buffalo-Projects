@@ -71,6 +71,16 @@ describe("an ask", () => {
     expect(answered.moves.at(-1)).toMatchObject({ by: "them", via: "owner" });
   });
 
+  it("counts an answer as news even when it lands in the instant the owner last looked", () => {
+    const answered = applyMove(
+      openExchange(ask, "a1", T0),
+      { did: "answered", note: "Yes." },
+      "link",
+      T0,
+    );
+    expect(turn(answered, T0.getTime())).toBe("yours");
+  });
+
   it("starts as the owner's move while it is a draft", () => {
     const draft = openExchange({ ...ask, sent: false }, "a1", T0);
     expect(turn(draft, T0.getTime())).toBe("yours");

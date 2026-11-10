@@ -2,7 +2,6 @@ import { WorkEntryAccessError } from "@/projects/workEntries";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-
 // The whole point of this route is *attribution*: a Firebase session is the
 // builder typing it themselves (source "manual"); a bp_ API key is an
 // integration — the MCP server or CLI — logging on the builder's behalf

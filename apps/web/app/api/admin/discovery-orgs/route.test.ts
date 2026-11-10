@@ -106,51 +106,81 @@ describe("/api/admin/discovery-orgs", () => {
 
   it("distinguishes anonymous and forbidden writes", async () => {
     vi.mocked(verifyAdmin).mockResolvedValue(false);
-    const anonymous = await POST(new Request("https://example.com/api/admin/discovery-orgs", {
-      method: "POST",
-      body: JSON.stringify({ name: "Acme", type: "recruiter" }),
-    }));
+    const anonymous = await POST(
+      new Request("https://example.com/api/admin/discovery-orgs", {
+        method: "POST",
+        body: JSON.stringify({ name: "Acme", type: "recruiter" }),
+      }),
+    );
     expect(anonymous.status).toBe(401);
-    const forbidden = await POST(request("POST", { name: "Acme", type: "recruiter", queryLimit: 100 }));
+    const forbidden = await POST(
+      request("POST", { name: "Acme", type: "recruiter", queryLimit: 100 }),
+    );
     expect(forbidden.status).toBe(403);
     expect(createDiscoveryOrg).not.toHaveBeenCalled();
   });
 
   it("rejects malformed fields and defaults the quota for a valid write", async () => {
-    const invalid = await POST(new Request("https://example.com/api/admin/discovery-orgs", {
-      method: "POST",
-      headers: { Authorization: "Bearer admin-token" },
-      body: JSON.stringify({ name: "A", type: "recruiter", queryLimit: 0 }),
-    }));
+    const invalid = await POST(
+      new Request("https://example.com/api/admin/discovery-orgs", {
+        method: "POST",
+        headers: { Authorization: "Bearer admin-token" },
+        body: JSON.stringify({ name: "A", type: "recruiter", queryLimit: 0 }),
+      }),
+    );
     expect(invalid.status).toBe(400);
     expect(createDiscoveryOrg).not.toHaveBeenCalled();
 
     vi.mocked(createDiscoveryOrg).mockResolvedValue({
       org: {
-        id: "org-1", name: "Acme", type: "recruiter", domain: null,
-        verified: true, mcpEnabled: true, queryCount: 0, queryLimit: 100,
-        queryWindowDays: 30, queryWindowStartedAt: null, apiKeyPrefix: "bd_live_example…",
+        id: "org-1",
+        name: "Acme",
+        type: "recruiter",
+        domain: null,
+        verified: true,
+        mcpEnabled: true,
+        queryCount: 0,
+        queryLimit: 100,
+        queryWindowDays: 30,
+        queryWindowStartedAt: null,
+        apiKeyPrefix: "bd_live_example…",
       },
       apiKey: "bd_live_one_time_secret",
     });
-    const valid = await POST(new Request("https://example.com/api/admin/discovery-orgs", {
-      method: "POST",
-      headers: { Authorization: "Bearer admin-token" },
-      body: JSON.stringify({ name: "Acme", type: "recruiter" }),
-    }));
+    const valid = await POST(
+      new Request("https://example.com/api/admin/discovery-orgs", {
+        method: "POST",
+        headers: { Authorization: "Bearer admin-token" },
+        body: JSON.stringify({ name: "Acme", type: "recruiter" }),
+      }),
+    );
     expect(valid.status).toBe(201);
-    expect(createDiscoveryOrg).toHaveBeenCalledWith({ name: "Acme", type: "recruiter", queryLimit: 100 });
+    expect(createDiscoveryOrg).toHaveBeenCalledWith({
+      name: "Acme",
+      type: "recruiter",
+      queryLimit: 100,
+    });
   });
 
   it("returns controlled errors when list or create fails", async () => {
-    vi.mocked(listDiscoveryOrgsForAdmin).mockRejectedValue(new Error("database offline"));
+    vi.mocked(listDiscoveryOrgsForAdmin).mockRejectedValue(
+      new Error("database offline"),
+    );
     const listed = await GET(request("GET"));
     expect(listed.status).toBe(500);
-    await expect(listed.json()).resolves.toEqual({ error: "Could not load Discovery organizations" });
+    await expect(listed.json()).resolves.toEqual({
+      error: "Could not load Discovery organizations",
+    });
 
-    vi.mocked(createDiscoveryOrg).mockRejectedValue(new Error("database offline"));
-    const created = await POST(request("POST", { name: "Acme", type: "recruiter", queryLimit: 100 }));
+    vi.mocked(createDiscoveryOrg).mockRejectedValue(
+      new Error("database offline"),
+    );
+    const created = await POST(
+      request("POST", { name: "Acme", type: "recruiter", queryLimit: 100 }),
+    );
     expect(created.status).toBe(500);
-    await expect(created.json()).resolves.toEqual({ error: "Could not create the Discovery organization" });
+    await expect(created.json()).resolves.toEqual({
+      error: "Could not create the Discovery organization",
+    });
   });
 });

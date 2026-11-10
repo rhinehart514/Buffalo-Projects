@@ -28,7 +28,9 @@ it("enforces both the public-search and generic request budgets", async () => {
         body: "{}",
       }),
     );
-    if (response.status === 429) {break;}
+    if (response.status === 429) {
+      break;
+    }
   }
   expect(response?.status).toBe(429);
   expect(Number(response?.headers.get("retry-after"))).toBeGreaterThan(0);
