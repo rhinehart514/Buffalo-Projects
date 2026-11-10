@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
@@ -9,9 +9,10 @@ import {
   exchangeSchema,
   type Exchange,
   type MoveKind,
+  type IncomingQuestion,
   type OpenExchange,
 } from "./contracts";
-import { applyMove, openExchange } from "./core";
+import { applyMove, isClosed, openExchange, receiveQuestion } from "./core";
 
 import { BuildInvalid } from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -61,7 +62,7 @@ export async function createExchange(
   options: { db?: Firestore; now?: Date } = {},
 ): Promise<Exchange> {
   const db = options.db ?? adminDb;
-  const ref = exchanges(uid, db).doc();
+  const ref = exchanges(uid, db).doc(randomUUID());
   const exchange = openExchange(input, ref.id, options.now ?? new Date());
   await ref.set(exchange);
   return exchange;
@@ -210,4 +211,89 @@ export async function linkMove(
     options,
   );
   return { uid: linked.uid, exchange };
+}
+
+// askLinks/{token}                 the standing link people put questions to one person through
+// builders/{uid}/record/askLink    that person's current link
+
+/** Unanswered questions one person can hold. Past this, new ones are refused. */
+const INCOMING_OPEN_LIMIT = 40;
+
+const askLinks = (db: Firestore) => db.collection("askLinks");
+const askLinkDoc = (uid: string, db: Firestore) =>
+  db.collection("builders").doc(uid).collection("record").doc("askLink");
+const askLinkSchema = z.object({ token: z.string().min(1) });
+const askOwnerSchema = z.object({ uid: z.string().min(1) });
+
+/** The person's current question link, if they have made one. */
+export async function readAskLink(
+  uid: string,
+  db: Firestore = adminDb,
+): Promise<string | null> {
+  const parsed = askLinkSchema.safeParse(
+    (await askLinkDoc(uid, db).get()).data(),
+  );
+  return parsed.success ? parsed.data.token : null;
+}
+
+/** Make a question link, replacing any earlier one so the old address stops working. */
+export async function createAskLink(
+  uid: string,
+  db: Firestore = adminDb,
+): Promise<string> {
+  const previous = await readAskLink(uid, db);
+  const token = randomBytes(12).toString("base64url");
+  if (previous) {
+    await askLinks(db).doc(previous).delete();
+  }
+  await askLinks(db)
+    .doc(token)
+    .set({ uid, createdAt: new Date().toISOString() });
+  await askLinkDoc(uid, db).set({ token });
+  return token;
+}
+
+export async function ownerForAskLink(
+  token: string,
+  db: Firestore = adminDb,
+): Promise<string | null> {
+  if (!/^[\w-]{12,40}$/.test(token)) {
+    return null;
+  }
+  const parsed = askOwnerSchema.safeParse(
+    (await askLinks(db).doc(token).get()).data(),
+  );
+  if (!parsed.success) {
+    return null;
+  }
+  // A replaced link no longer opens, even if its document lingers.
+  return (await readAskLink(parsed.data.uid, db)) === token
+    ? parsed.data.uid
+    : null;
+}
+
+/**
+ * Put a question to the person a link belongs to. Returns the asker's own link
+ * to come back to for the answer, or nothing if the link is dead or the person
+ * already has too many unanswered.
+ */
+export async function askThroughLink(
+  token: string,
+  input: IncomingQuestion,
+  options: { db?: Firestore; now?: Date } = {},
+): Promise<{ returnToken: string } | "full" | null> {
+  const db = options.db ?? adminDb;
+  const uid = await ownerForAskLink(token, db);
+  if (!uid) {
+    return null;
+  }
+  const open = (await listExchanges(uid, db)).filter(
+    (exchange) => exchange.kind === "answer" && !isClosed(exchange),
+  );
+  if (open.length >= INCOMING_OPEN_LIMIT) {
+    return "full";
+  }
+  const ref = exchanges(uid, db).doc(randomUUID());
+  await ref.set(receiveQuestion(input, ref.id, options.now ?? new Date()));
+  return { returnToken: await createLink(uid, ref.id, options) };
 }

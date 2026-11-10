@@ -35,7 +35,9 @@ export interface PendingQuestion {
         readonly exchangeId: string;
         readonly did: MoveKind;
       }
-    | { readonly kind: "seen"; readonly exchangeId: string };
+    | { readonly kind: "seen"; readonly exchangeId: string }
+    /** Someone asked the person something: a yes opens a place to answer. */
+    | { readonly kind: "reply"; readonly exchangeId: string };
 }
 
 export interface SideNote {

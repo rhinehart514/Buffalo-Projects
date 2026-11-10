@@ -73,6 +73,16 @@ function question(exchange: Exchange, nowMs: number): PendingQuestion | null {
         }
       : null;
   }
+  if (latest.did === "received") {
+    return {
+      id,
+      question: `${who} asks: ${exchange.subject}`,
+      context: "They see only what you write back.",
+      yes: "Send answer",
+      no: "Later",
+      onYes: { kind: "reply", exchangeId: exchange.id },
+    };
+  }
   if (latest.did === "drafted") {
     return {
       id,

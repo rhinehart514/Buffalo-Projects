@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { ExchangeRuleError } from "./core";
 import {
+  askThroughLink,
+  createAskLink,
   createExchange,
   createLink,
   exchangeForLink,
@@ -9,7 +11,9 @@ import {
   linkMove,
   listExchanges,
   markSeen,
+  ownerForAskLink,
   ownerMove,
+  readAskLink,
 } from "./store";
 
 import { createFirestoreFixture } from "@/test/firestoreFixture";
@@ -104,5 +108,56 @@ describe("the exchange store", () => {
     await expect(markSeen("u1", "missing", { db })).rejects.toBeInstanceOf(
       ExchangeNotFound,
     );
+  });
+});
+
+describe("questions put to a person", () => {
+  const question = { from: "Dana Reyes", question: "Are you free in January?" };
+
+  it("lands as theirs to answer, and gives the asker a link to the answer", async () => {
+    const { db } = createFirestoreFixture();
+    const token = await createAskLink("u1", db);
+    const asked = await askThroughLink(token, question, { db, now: T0 });
+    if (asked === null || asked === "full") {
+      throw new Error("expected a return link");
+    }
+    const [incoming] = await listExchanges("u1", db);
+    expect(incoming).toMatchObject({
+      kind: "answer",
+      subject: "Are you free in January?",
+      with: { name: "Dana Reyes" },
+      seenAt: null,
+    });
+    await ownerMove(
+      "u1",
+      incoming?.id ?? "",
+      { did: "answered", note: "From the 12th." },
+      { db, now: days(1) },
+    );
+    const back = await exchangeForLink(asked.returnToken, { db, now: days(2) });
+    expect(back?.exchange.moves.at(-1)).toMatchObject({
+      by: "you",
+      did: "answered",
+      note: "From the 12th.",
+    });
+  });
+
+  it("stops the old link working once a new one is made", async () => {
+    const { db } = createFirestoreFixture();
+    const old = await createAskLink("u1", db);
+    const fresh = await createAskLink("u1", db);
+    expect(await ownerForAskLink(old, db)).toBeNull();
+    expect(await ownerForAskLink(fresh, db)).toBe("u1");
+    expect(await readAskLink("u1", db)).toBe(fresh);
+    expect(await askThroughLink(old, question, { db, now: T0 })).toBeNull();
+  });
+
+  it("refuses more once forty are waiting unanswered", async () => {
+    const { db } = createFirestoreFixture();
+    const token = await createAskLink("u1", db);
+    for (let count = 0; count < 40; count += 1) {
+      await askThroughLink(token, question, { db, now: T0 });
+    }
+    expect(await askThroughLink(token, question, { db, now: T0 })).toBe("full");
   });
 });

@@ -60,10 +60,11 @@ export function HomeRoute({ api = homeApi }: { api?: HomeApi }) {
   );
 
   const onAnswer = useCallback(
-    async (question: PendingQuestion, answer: Answer) => {
-      if (answer === "yes" && question.onYes) {
-        await api.act(question.onYes);
+    async (question: PendingQuestion, answer: Answer, note = "") => {
+      if (answer === "no" || !question.onYes) {
+        return;
       }
+      await api.act(question.onYes, { declined: answer === "decline", note });
     },
     [api],
   );
@@ -99,6 +100,7 @@ export function HomeRoute({ api = homeApi }: { api?: HomeApi }) {
           onWants={onWants}
           onOpen={onOpen}
           onPapers={onPapers}
+          onAskLink={api.askLink}
         />
       ) : load.status === "error" ? (
         <div role="alert">

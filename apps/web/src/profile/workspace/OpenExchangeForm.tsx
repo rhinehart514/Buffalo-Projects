@@ -48,8 +48,11 @@ const WORDS: Record<
  */
 export function OpenExchangeForm({
   onOpen,
+  onAskLink,
 }: {
   onOpen: (input: OpenExchange) => Promise<{ url: string | null }>;
+  /** Make or fetch the link other people put questions to this person through. */
+  onAskLink?: (() => Promise<string>) | undefined;
 }) {
   const id = useId();
   const [kind, setKind] = useState<Kind | null>(null);
@@ -57,6 +60,7 @@ export function OpenExchangeForm({
   const [failed, setFailed] = useState(false);
   const [link, setLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [askLink, setAskLink] = useState<string | null>(null);
 
   if (kind === null) {
     return (
@@ -75,6 +79,30 @@ export function OpenExchangeForm({
             {WORDS[option].open}
           </button>
         ))}
+        {askLink ? (
+          <>
+            <p className={cn(styles["meta"], styles["muted"])}>
+              Anyone with this link can ask you one question. You decide what to
+              answer.
+            </p>
+            <Input
+              readOnly
+              value={askLink}
+              aria-label="Your question link"
+              onFocus={(event) => event.currentTarget.select()}
+            />
+          </>
+        ) : onAskLink ? (
+          <button
+            type="button"
+            className={cn(styles["noteLink"], styles["start"])}
+            onClick={() => {
+              void onAskLink().then(setAskLink, () => setAskLink(null));
+            }}
+          >
+            Let people ask you a question
+          </button>
+        ) : null}
       </div>
     );
   }

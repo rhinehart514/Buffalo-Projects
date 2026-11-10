@@ -57,6 +57,7 @@ export function linkWords(view: LinkView): LinkWords {
       ]
     : [];
   const waiting: Partial<Record<NonNullable<typeof latest>["did"], string>> = {
+    received: `No answer from ${from} yet. Keep this link: the answer appears here.`,
     sent:
       view.kind === "agreement"
         ? "Sign to agree, or decline."
@@ -70,7 +71,9 @@ export function linkWords(view: LinkView): LinkWords {
     label:
       view.kind === "agreement"
         ? `An agreement between ${from} and ${to}`
-        : `${from} is asking ${to}`,
+        : view.kind === "answer"
+          ? `${to} asked ${from}`
+          : `${from} is asking ${to}`,
     terms,
     history,
     now:

@@ -137,6 +137,7 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   // Links the account handed out to the other side of its Exchanges. The
   // Exchanges themselves live under builders/{uid} and go with that tree.
   { collection: "exchangeLinks", fields: ["uid"] },
+  { collection: "askLinks", fields: ["uid"] },
   { collection: "workspaces", fields: ["ownerId", "userId", "creatorUid"] },
   { collection: "groups", fields: ["ownerId"] },
   { collection: "edWorkspaces", fields: ["educatorId"] },

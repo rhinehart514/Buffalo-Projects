@@ -1,5 +1,6 @@
 import type {
   Exchange,
+  IncomingQuestion,
   ExchangeKind,
   LinkView,
   Move,
@@ -192,6 +193,25 @@ export function openExchange(
       { at, by: "you", did: input.sent ? "sent" : "drafted", via: "owner" },
     ],
     seenAt: at,
+    createdAt: at,
+    updatedAt: at,
+  };
+}
+
+/** A question arrives for a person. It is theirs to answer or decline. */
+export function receiveQuestion(
+  input: IncomingQuestion,
+  id: string,
+  now: Date,
+): Exchange {
+  const at = now.toISOString();
+  return {
+    id,
+    kind: "answer",
+    subject: input.question,
+    with: { kind: "person", name: input.from },
+    moves: [{ at, by: "them", did: "received", via: "link" }],
+    seenAt: null,
     createdAt: at,
     updatedAt: at,
   };

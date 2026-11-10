@@ -41,6 +41,7 @@ const gridSchema = z.object({
 const exchangesSchema = z.object({ exchanges: z.array(exchangeSchema) });
 const openedSchema = z.object({ exchange: exchangeSchema });
 const linkSchema = z.object({ url: z.string().url() });
+const askLinkSchema = z.object({ url: z.string().url().nullable() });
 
 export interface HomeRead {
   readonly state: ImportState | null;
@@ -57,7 +58,12 @@ const NO_GRID: Grid = { state: null, checks: [], handoffs: [] };
 export interface HomeApi {
   read: () => Promise<HomeRead>;
   /** Do what a yes on a question means. */
-  act: (action: NonNullable<PendingQuestion["onYes"]>) => Promise<void>;
+  act: (
+    action: NonNullable<PendingQuestion["onYes"]>,
+    reply?: { readonly declined: boolean; readonly note: string },
+  ) => Promise<void>;
+  /** The link people can put questions to this person through. Made on first use. */
+  askLink: () => Promise<string>;
   saveWants: (input: WantsInput) => Promise<void>;
   savePapers: (held: readonly PaperKind[]) => Promise<void>;
   /** Open an exchange and return the link to hand to the other side, if it has one. */
@@ -105,7 +111,24 @@ export const homeApi: HomeApi = {
       papers: papersSchema.catch(NO_PAPERS).parse(papers),
     };
   },
-  async act(action) {
+  async askLink() {
+    const current = askLinkSchema.parse(
+      await clientRequest<unknown>("/api/builder/ask-link", {
+        cache: "no-store",
+      }),
+    );
+    if (current.url) {
+      return current.url;
+    }
+    const made = askLinkSchema.parse(
+      await clientRequest<unknown>("/api/builder/ask-link", { method: "POST" }),
+    );
+    if (!made.url) {
+      throw new Error("No link was made.");
+    }
+    return made.url;
+  },
+  async act(action, reply) {
     if (action.kind === "handoff") {
       await clientRequest("/api/project-import/handoffs", {
         ...JSON_POST,
@@ -120,6 +143,17 @@ export const homeApi: HomeApi = {
     const base = `/api/builder/exchanges/${encodeURIComponent(action.exchangeId)}`;
     if (action.kind === "seen") {
       await clientRequest(`${base}/seen`, { method: "POST" });
+      return;
+    }
+    if (action.kind === "reply") {
+      await clientRequest(`${base}/moves`, {
+        ...JSON_POST,
+        body: JSON.stringify(
+          reply?.declined
+            ? { did: "declined" }
+            : { did: "answered", note: reply?.note },
+        ),
+      });
       return;
     }
     await clientRequest(`${base}/moves`, {

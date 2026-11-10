@@ -20,12 +20,13 @@ import { StackChart } from "@/components/composition/RecordMarks";
 import { Row, Rows } from "@/components/composition/Rows";
 import { Tracks } from "@/components/composition/Tracks";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { Textarea } from "@/components/ui/Textarea";
 import type { OpenExchange } from "@/exchanges/contracts";
 import { cn } from "@/lib/utils";
 import type { PaperKind } from "@/papers/contracts";
 import type { WantsInput } from "@/wants/contracts";
 
-export type Answer = "yes" | "no";
+export type Answer = "yes" | "no" | "decline";
 
 /** A way in: an in-app link, or a source that opens in its own tab. */
 function Way({ action }: { action: NonNullable<TableRow["action"]> }) {
@@ -63,13 +64,18 @@ export function HomeWall({
   onWants,
   onOpen,
   onPapers,
+  onAskLink,
 }: {
   model: HomeWallModel;
   /** Resolves when the answer has been acted on; rejects to keep the question. */
   onAnswer?: (
     question: PendingQuestion,
     answer: Answer,
+    /** What the person wrote, when the question is one to write back to. */
+    note?: string,
   ) => Promise<void> | void;
+  /** Make or fetch the link people can put questions to this person through. */
+  onAskLink?: () => Promise<string>;
   onWants?: (input: WantsInput) => Promise<void>;
   onOpen?: (input: OpenExchange) => Promise<{ url: string | null }>;
   /** Replace the papers the person holds. */
@@ -79,7 +85,9 @@ export function HomeWall({
   const [changingWants, setChangingWants] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [reply, setReply] = useState("");
   const question = model.questions[answered];
+  const writing = question?.onYes?.kind === "reply";
   const next = model.questions[answered + 1];
   // Never said: asked before anything else. Gone old: asked once you're clear.
   const askWants =
@@ -108,7 +116,8 @@ export function HomeWall({
     setBusy(true);
     setFailed(false);
     try {
-      await onAnswer?.(question, choice);
+      await onAnswer?.(question, choice, reply.trim());
+      setReply("");
       setAnswered((count) => count + 1);
     } catch {
       setFailed(true);
@@ -249,10 +258,45 @@ export function HomeWall({
               </h1>
               {question ? (
                 <div className={styles["stack"]}>
+                  {writing ? (
+                    <>
+                      <Textarea
+                        aria-label="Your answer"
+                        rows={3}
+                        maxLength={2000}
+                        value={reply}
+                        onChange={(event) => setReply(event.target.value)}
+                      />
+                      {facts.length > 0 ? (
+                        <ul
+                          className={styles["papers"]}
+                          aria-label="Add from your record"
+                        >
+                          {facts.slice(0, 4).map((line) => (
+                            <li key={line.id}>
+                              <button
+                                type="button"
+                                className={styles["paper"]}
+                                title={line.behind}
+                                onClick={() =>
+                                  setReply(
+                                    (current) =>
+                                      `${current}${current && !current.endsWith(" ") ? " " : ""}${line.says} (${line.behind})`,
+                                  )
+                                }
+                              >
+                                + {line.says}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </>
+                  ) : null}
                   <div className={styles["actions"]}>
                     <Button
                       size="lg"
-                      disabled={busy}
+                      disabled={busy || (writing && !reply.trim())}
                       onClick={() => void answer("yes")}
                     >
                       {question.yes}
@@ -265,6 +309,16 @@ export function HomeWall({
                     >
                       {question.no}
                     </Button>
+                    {writing ? (
+                      <Button
+                        size="lg"
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => void answer("decline")}
+                      >
+                        Decline
+                      </Button>
+                    ) : null}
                   </div>
                   <div
                     className={cn(
@@ -315,7 +369,9 @@ export function HomeWall({
             ))}
           </Rows>
 
-          {onOpen ? <OpenExchangeForm onOpen={onOpen} /> : null}
+          {onOpen ? (
+            <OpenExchangeForm onOpen={onOpen} onAskLink={onAskLink} />
+          ) : null}
         </Plate>
 
         {model.calendar.tracks.length > 0 ? (

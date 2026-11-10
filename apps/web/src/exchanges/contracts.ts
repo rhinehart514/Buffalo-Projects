@@ -110,6 +110,13 @@ export const openExchangeSchema = z
   });
 export type OpenExchange = z.infer<typeof openExchangeSchema>;
 
+/** A question someone puts to a person through that person's link. */
+export const incomingQuestionSchema = z.object({
+  from: z.string().trim().min(1).max(160),
+  question: exchangeSchema.shape.subject,
+});
+export type IncomingQuestion = z.infer<typeof incomingQuestionSchema>;
+
 export const ownerMoveSchema = z.object({
   did: moveKindSchema,
   note: moveSchema.shape.note,
