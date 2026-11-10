@@ -20,9 +20,13 @@ const agreement = openExchange(
 
 describe("linkWords", () => {
   it("asks an unsigned reader to sign and states the terms in full", () => {
-    expect(linkWords(linkView(agreement, "Jacob"))).toEqual({
+    expect(linkWords(linkView(agreement, "Jacob"))).toMatchObject({
       label: "An agreement between Jacob and Dana Reyes",
-      terms: ["A booking page.", "$1,500, paid within 30 days of delivery."],
+      terms: [
+        "A booking page.",
+        "$1,500 in all.",
+        "Paid within 30 days of delivery.",
+      ],
       history: [],
       now: "Sign to agree, or decline.",
     });

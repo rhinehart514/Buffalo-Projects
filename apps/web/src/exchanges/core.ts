@@ -150,17 +150,57 @@ export function turn(
     : "yours";
 }
 
-/** When payment is due: the delivery date plus the agreed days. */
+/**
+ * When payment is due: the fixed date if the agreement names one, otherwise
+ * the delivery date plus the agreed days.
+ */
 export function payDue(
   exchange: Pick<Exchange, "terms" | "moves">,
 ): string | null {
+  if (!exchange.terms) {
+    return null;
+  }
+  if (exchange.terms.payBy) {
+    return `${exchange.terms.payBy}T23:59:59.000Z`;
+  }
   const delivered = exchange.moves.find((move) => move.did === "delivered");
-  if (!delivered || !exchange.terms) {
+  if (!delivered) {
     return null;
   }
   const due = new Date(delivered.at);
   due.setUTCDate(due.getUTCDate() + exchange.terms.payWithinDays);
   return due.toISOString();
+}
+
+/** The contents New York's GBL §1412(2) lists for a freelance contract. */
+export const LISTED_CONTENTS = [
+  "both names and mailing addresses",
+  "each service and its value",
+  "the rate and how it is paid",
+  "when payment is due",
+  "the day to send the list of completed work",
+] as const;
+
+/** Which of the listed contents this agreement states, and which it doesn't. */
+export function listedContents(exchange: Pick<Exchange, "terms" | "moves">): {
+  stated: string[];
+  missing: string[];
+} {
+  const terms = exchange.terms;
+  const signed = exchange.moves.find((move) => move.did === "signed");
+  const has = [
+    // The hiring party's address arrives with their signature.
+    Boolean(terms?.workerAddress) &&
+      (signed === undefined || Boolean(signed.address)),
+    Boolean(terms?.services?.length),
+    Boolean(terms?.rate),
+    Boolean(terms),
+    Boolean(terms?.submitBy),
+  ];
+  return {
+    stated: LISTED_CONTENTS.filter((_, index) => has[index]),
+    missing: LISTED_CONTENTS.filter((_, index) => !has[index]),
+  };
 }
 
 /** Delivered, unpaid, and past the agreed date. */
@@ -220,7 +260,11 @@ export function receiveQuestion(
 /** Add one move, or refuse it. The actor decides who is recorded as moving. */
 export function applyMove(
   exchange: Exchange,
-  input: { did: MoveKind; note?: string | undefined },
+  input: {
+    did: MoveKind;
+    note?: string | undefined;
+    address?: string | undefined;
+  },
   actor: "owner" | "link" | "system",
   now: Date,
 ): Exchange {
@@ -238,7 +282,15 @@ export function applyMove(
   }
   const at = now.toISOString();
   const via: MoveVia = actor;
-  const move: Move = { at, by: step[1], did: input.did, via, note: input.note };
+  const move: Move = {
+    at,
+    by: step[1],
+    did: input.did,
+    via,
+    note: input.note,
+    // Only a signature carries an address.
+    address: input.did === "signed" ? input.address : undefined,
+  };
   return {
     ...exchange,
     moves: [...exchange.moves, move],
@@ -258,7 +310,13 @@ export function linkView(exchange: Exchange, from: string): LinkView {
     terms: exchange.terms,
     moves: exchange.moves
       .filter((move) => move.did !== "drafted")
-      .map(({ at, by, did, note }) => ({ at, by, did, note })),
+      .map(({ at, by, did, note, address }) => ({
+        at,
+        by,
+        did,
+        note,
+        address,
+      })),
     can: movesFor(exchange, "link").filter(
       (did): did is LinkView["can"][number] =>
         did === "answered" ||
@@ -267,6 +325,7 @@ export function linkView(exchange: Exchange, from: string): LinkView {
         did === "declined",
     ),
     payDue: payDue(exchange),
+    contents: exchange.kind === "agreement" ? listedContents(exchange) : null,
   };
 }
 

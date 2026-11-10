@@ -50,6 +50,8 @@ export const moveSchema = z.object({
   via: moveViaSchema,
   /** The answer, the reason, or the name signed. Always the mover's own words. */
   note: z.string().trim().max(2000).optional(),
+  /** The signer's mailing address, given when they sign an agreement. */
+  address: z.string().trim().max(300).optional(),
 });
 export type Move = z.infer<typeof moveSchema>;
 
@@ -67,13 +69,35 @@ export const exchangeAboutSchema = z.object({
 });
 export type ExchangeAbout = z.infer<typeof exchangeAboutSchema>;
 
-/** What an agreement commits both sides to. */
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+export const serviceSchema = z.object({
+  what: z.string().trim().min(1).max(300),
+  valueCents: z.number().int().min(0).max(100_000_000),
+});
+export type Service = z.infer<typeof serviceSchema>;
+
+/**
+ * What an agreement commits both sides to. The fields past the first three are
+ * the contents New York's General Business Law §1412 lists for a freelance
+ * contract; each is optional so a small job can still be agreed in a line.
+ */
 export const agreementTermsSchema = z.object({
   work: z.string().trim().min(1).max(2000),
   /** Whole cents, so no amount is ever rounded in transit. */
   amountCents: z.number().int().min(0).max(100_000_000),
   /** Days after delivery that payment is due. New York's default is 30. */
   payWithinDays: z.number().int().min(1).max(120),
+  /** Each service and its value. When given, they add up to the amount. */
+  services: z.array(serviceSchema).min(1).max(20).optional(),
+  /** The rate and how it is paid: "Fixed fee, by bank transfer". */
+  rate: z.string().trim().max(200).optional(),
+  /** A fixed payment date, used instead of days after delivery. */
+  payBy: day.optional(),
+  /** The day by which the worker sends the list of completed services. */
+  submitBy: day.optional(),
+  /** The worker's mailing address. */
+  workerAddress: z.string().trim().max(300).optional(),
 });
 export type AgreementTerms = z.infer<typeof agreementTermsSchema>;
 
@@ -107,7 +131,14 @@ export const openExchangeSchema = z
   .refine((input) => (input.kind === "agreement") === Boolean(input.terms), {
     message: "An agreement states its terms; nothing else does.",
     path: ["terms"],
-  });
+  })
+  .refine(
+    (input) =>
+      !input.terms?.services ||
+      input.terms.services.reduce((sum, item) => sum + item.valueCents, 0) ===
+        input.terms.amountCents,
+    { message: "The services add up to the amount.", path: ["terms"] },
+  );
 export type OpenExchange = z.infer<typeof openExchangeSchema>;
 
 /** A question someone puts to a person through that person's link. */
@@ -127,6 +158,7 @@ export type OwnerMove = z.infer<typeof ownerMoveSchema>;
 export const linkMoveSchema = z.object({
   did: z.enum(["answered", "signed", "paid", "declined"]),
   note: moveSchema.shape.note,
+  address: moveSchema.shape.address,
 });
 export type LinkMove = z.infer<typeof linkMoveSchema>;
 
@@ -140,11 +172,21 @@ export const linkViewSchema = z.object({
   to: z.string(),
   terms: agreementTermsSchema.optional(),
   moves: z.array(
-    moveSchema.pick({ at: true, by: true, did: true, note: true }),
+    moveSchema.pick({
+      at: true,
+      by: true,
+      did: true,
+      note: true,
+      address: true,
+    }),
   ),
   /** What this reader can do now. Empty once it is closed or not their move. */
   can: z.array(linkMoveSchema.shape.did),
   /** The date payment is due, once the work is delivered. */
   payDue: z.string().datetime().nullable(),
+  /** For an agreement: which of the contents the state's law lists it states. */
+  contents: z
+    .object({ stated: z.array(z.string()), missing: z.array(z.string()) })
+    .nullable(),
 });
 export type LinkView = z.infer<typeof linkViewSchema>;

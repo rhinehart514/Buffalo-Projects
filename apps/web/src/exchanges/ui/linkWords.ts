@@ -21,6 +21,38 @@ export function money(cents: number): string {
   });
 }
 
+function sentenceList(words: readonly string[]): string {
+  return words.length <= 1
+    ? (words[0] ?? "")
+    : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
+}
+
+function termLines(view: LinkView): string[] {
+  const terms = view.terms;
+  if (!terms) {
+    return [];
+  }
+  const signed = view.moves.find((move) => move.did === "signed");
+  return [
+    ...(terms.services
+      ? terms.services.map(
+          (service) => `${service.what}: ${money(service.valueCents)}.`,
+        )
+      : [terms.work]),
+    `${money(terms.amountCents)} in all${terms.rate ? `. ${terms.rate.replace(/\.$/, "")}` : ""}.`,
+    terms.payBy
+      ? `Paid by ${day(`${terms.payBy}T12:00:00Z`)}.`
+      : `Paid within ${terms.payWithinDays} days of delivery.`,
+    ...(terms.submitBy
+      ? [
+          `${view.from} sends the list of completed work by ${day(`${terms.submitBy}T12:00:00Z`)}.`,
+        ]
+      : []),
+    ...(terms.workerAddress ? [`${view.from}: ${terms.workerAddress}`] : []),
+    ...(signed?.address ? [`${view.to}: ${signed.address}`] : []),
+  ];
+}
+
 export interface LinkWords {
   /** Who is asking whom. */
   readonly label: string;
@@ -30,6 +62,8 @@ export interface LinkWords {
   readonly history: readonly string[];
   /** What this reader can do now, or why there is nothing to do. */
   readonly now: string;
+  /** For an agreement: what it states of the contents the state's law lists. */
+  readonly contents: string | null;
 }
 
 export function linkWords(view: LinkView): LinkWords {
@@ -50,12 +84,7 @@ export function linkWords(view: LinkView): LinkWords {
     const text = sentence[move.did];
     return text ? [text] : [];
   });
-  const terms = view.terms
-    ? [
-        view.terms.work,
-        `${money(view.terms.amountCents)}, paid within ${view.terms.payWithinDays} days of delivery.`,
-      ]
-    : [];
+  const terms = view.terms ? termLines(view) : [];
   const waiting: Partial<Record<NonNullable<typeof latest>["did"], string>> = {
     received: `No answer from ${from} yet. Keep this link: the answer appears here.`,
     sent:
@@ -76,6 +105,9 @@ export function linkWords(view: LinkView): LinkWords {
           : `${from} is asking ${to}`,
     terms,
     history,
+    contents: view.contents
+      ? `New York’s law lists five things for a freelance contract. This one states ${view.contents.stated.length === 0 ? "none of them" : sentenceList(view.contents.stated)}${view.contents.missing.length > 0 ? `, and not ${sentenceList(view.contents.missing)}` : ""}.`
+      : null,
     now:
       view.can.length === 0 && latest && !waiting[latest.did]
         ? "Nothing more is needed here."

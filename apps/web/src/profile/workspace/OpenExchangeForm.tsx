@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import type { OpenExchange } from "@/exchanges/contracts";
+import { parseServices } from "@/exchanges/services";
 import { cn } from "@/lib/utils";
 
 type Kind = "ask" | "agreement";
@@ -20,6 +21,11 @@ const fieldsSchema = z.object({
   work: z.string().optional(),
   amount: z.string().optional(),
   days: z.string().optional(),
+  services: z.string().optional(),
+  rate: z.string().optional(),
+  payBy: z.string().optional(),
+  submitBy: z.string().optional(),
+  address: z.string().optional(),
 });
 
 const WORDS: Record<
@@ -58,6 +64,7 @@ export function OpenExchangeForm({
   const [kind, setKind] = useState<Kind | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   const [link, setLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [askLink, setAskLink] = useState<string | null>(null);
@@ -141,8 +148,16 @@ export function OpenExchangeForm({
       Object.fromEntries(new FormData(event.currentTarget)),
     );
     const text = (name: keyof typeof fields) => (fields[name] ?? "").trim();
-    const amount = Number(text("amount").replace(/[$,\s]/g, ""));
     const days = Number(text("days"));
+    const listed = parseServices(text("services"));
+    if ("badLine" in listed) {
+      setProblem(`Put an amount at the end of “${listed.badLine}”.`);
+      return;
+    }
+    const typed = Math.round(
+      Number(text("amount").replace(/[$,\s]/g, "")) * 100,
+    );
+    const amountCents = listed.services.length > 0 ? listed.totalCents : typed;
     const input: OpenExchange = {
       kind,
       subject: text("subject"),
@@ -151,12 +166,19 @@ export function OpenExchangeForm({
         kind === "agreement"
           ? {
               work: text("work") || text("subject"),
-              amountCents: Math.round(amount * 100),
+              amountCents,
               payWithinDays: days,
+              services:
+                listed.services.length > 0 ? listed.services : undefined,
+              rate: text("rate") || undefined,
+              payBy: text("payBy") || undefined,
+              submitBy: text("submitBy") || undefined,
+              workerAddress: text("address") || undefined,
             }
           : undefined,
       sent: true,
     };
+    setProblem(null);
     setBusy(true);
     setFailed(false);
     try {
@@ -207,7 +229,6 @@ export function OpenExchangeForm({
               <Input
                 id={`${id}-amount`}
                 name="amount"
-                required
                 inputMode="decimal"
                 pattern="\$?[\d,]+(\.\d{1,2})?"
               />
@@ -227,7 +248,65 @@ export function OpenExchangeForm({
               />
             </label>
           </div>
+          <details className={styles["stack"]}>
+            <summary className={styles["noteLink"]}>
+              Add what New York’s law lists for a freelance contract
+            </summary>
+            <label className={styles["field"]} htmlFor={`${id}-services`}>
+              <span className={cn(styles["label"], styles["muted"])}>
+                Each service and its value, one per line. These replace the
+                amount above.
+              </span>
+              <Textarea
+                id={`${id}-services`}
+                name="services"
+                rows={3}
+                placeholder={"Booking page $1,200\nTraining $300"}
+              />
+            </label>
+            <label className={styles["field"]} htmlFor={`${id}-rate`}>
+              <span className={cn(styles["label"], styles["muted"])}>
+                The rate and how you’re paid
+              </span>
+              <Input
+                id={`${id}-rate`}
+                name="rate"
+                maxLength={200}
+                placeholder="Fixed fee, by bank transfer"
+              />
+            </label>
+            <div className={styles["pair"]}>
+              <label className={styles["field"]} htmlFor={`${id}-payBy`}>
+                <span className={cn(styles["label"], styles["muted"])}>
+                  Paid by this date, instead of days after delivery
+                </span>
+                <Input id={`${id}-payBy`} name="payBy" type="date" />
+              </label>
+              <label className={styles["field"]} htmlFor={`${id}-submitBy`}>
+                <span className={cn(styles["label"], styles["muted"])}>
+                  You send your list of completed work by
+                </span>
+                <Input id={`${id}-submitBy`} name="submitBy" type="date" />
+              </label>
+            </div>
+            <label className={styles["field"]} htmlFor={`${id}-address`}>
+              <span className={cn(styles["label"], styles["muted"])}>
+                Your mailing address
+              </span>
+              <Input
+                id={`${id}-address`}
+                name="address"
+                maxLength={300}
+                autoComplete="street-address"
+              />
+            </label>
+          </details>
         </>
+      ) : null}
+      {problem ? (
+        <p className={styles["meta"]} role="alert">
+          {problem}
+        </p>
       ) : null}
       <div className={styles["actions"]}>
         <Button type="submit" disabled={busy}>

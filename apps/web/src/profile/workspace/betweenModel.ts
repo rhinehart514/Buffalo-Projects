@@ -97,7 +97,9 @@ function question(exchange: Exchange, nowMs: number): PendingQuestion | null {
     return {
       id,
       question: `${who} signed. Is ${subject} delivered?`,
-      context: `${dollars(exchange)} · due ${plural(exchange.terms?.payWithinDays ?? 30, "day")} after delivery`,
+      context: exchange.terms?.payBy
+        ? `${dollars(exchange)} · due ${DAY.format(new Date(`${exchange.terms.payBy}T12:00:00Z`))}`
+        : `${dollars(exchange)} · due ${plural(exchange.terms?.payWithinDays ?? 30, "day")} after delivery`,
       yes: "It’s delivered",
       no: "Not yet",
       onYes: { kind: "move", exchangeId: exchange.id, did: "delivered" },

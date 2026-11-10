@@ -72,7 +72,11 @@ export async function createExchange(
 async function moveIn(
   uid: string,
   exchangeId: string,
-  input: { did: MoveKind; note?: string | undefined },
+  input: {
+    did: MoveKind;
+    note?: string | undefined;
+    address?: string | undefined;
+  },
   actor: "owner" | "link" | "system",
   options: { db?: Firestore; now?: Date },
 ): Promise<Exchange> {
@@ -98,7 +102,11 @@ async function moveIn(
 export function ownerMove(
   uid: string,
   exchangeId: string,
-  input: { did: MoveKind; note?: string | undefined },
+  input: {
+    did: MoveKind;
+    note?: string | undefined;
+    address?: string | undefined;
+  },
   options: { db?: Firestore; now?: Date } = {},
 ): Promise<Exchange> {
   return moveIn(uid, exchangeId, input, "owner", options);
@@ -111,7 +119,11 @@ export function ownerMove(
 export function otherSideMove(
   uid: string,
   exchangeId: string,
-  input: { did: MoveKind; note?: string | undefined },
+  input: {
+    did: MoveKind;
+    note?: string | undefined;
+    address?: string | undefined;
+  },
   options: { db?: Firestore; now?: Date } = {},
 ): Promise<Exchange> {
   return moveIn(uid, exchangeId, input, "link", options);
@@ -196,7 +208,11 @@ export async function exchangeForLink(
 /** The other side acts through the link. The rules decide what they may do. */
 export async function linkMove(
   token: string,
-  input: { did: MoveKind; note?: string | undefined },
+  input: {
+    did: MoveKind;
+    note?: string | undefined;
+    address?: string | undefined;
+  },
   options: { db?: Firestore; now?: Date } = {},
 ): Promise<Linked | null> {
   const linked = await exchangeForLink(token, options);

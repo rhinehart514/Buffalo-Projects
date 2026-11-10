@@ -26,6 +26,7 @@ export function LinkSheet({
 }) {
   const id = useId();
   const [note, setNote] = useState("");
+  const [address, setAddress] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const words = linkWords(view);
@@ -35,7 +36,11 @@ export function LinkSheet({
     setBusy(true);
     setProblem(null);
     try {
-      await onMove({ did, note: note.trim() || undefined });
+      await onMove({
+        did,
+        note: note.trim() || undefined,
+        address: did === "signed" ? address.trim() || undefined : undefined,
+      });
       setNote("");
     } catch (error) {
       setProblem(
@@ -92,6 +97,20 @@ export function LinkSheet({
             />
           </label>
         ) : null}
+        {can.has("signed") ? (
+          <label className={styles["field"]} htmlFor={`${id}-address`}>
+            <span className={styles["label"]}>
+              Your mailing address, if you want it on the agreement
+            </span>
+            <Input
+              id={`${id}-address`}
+              maxLength={300}
+              autoComplete="street-address"
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
+            />
+          </label>
+        ) : null}
         <div className={styles["actions"]}>
           {can.has("answered") ? (
             <Button
@@ -136,6 +155,18 @@ export function LinkSheet({
           ? " This records what you both agreed. It isn’t legal advice."
           : ""}
       </p>
+      {words.contents ? (
+        <p className={styles["foot"]}>
+          {words.contents}{" "}
+          <a
+            href="https://dol.ny.gov/freelance-worker-agreement"
+            target="_blank"
+            rel="noreferrer"
+          >
+            The state’s model contract
+          </a>
+        </p>
+      ) : null}
     </Plate>
   );
 }
