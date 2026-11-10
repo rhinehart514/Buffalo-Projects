@@ -572,3 +572,11 @@
   margin-bottom: 32px;
   padding: 32px;
 }
+
+.select {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bp-text) 6%, transparent);
+  font-size: 15px;
+}

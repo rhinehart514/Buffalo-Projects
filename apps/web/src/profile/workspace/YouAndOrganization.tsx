@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
-import { composeTracks } from "./dashboardModel";
+import { exchangeQuestion, exchangeWaiting } from "./betweenModel";
 import styles from "./Workspace.module.css";
 
 import { Plate } from "@/components/composition/Plate";
 import { Row, Rows } from "@/components/composition/Rows";
-import { Tracks } from "@/components/composition/Tracks";
 import { exchangeSchema, type Exchange } from "@/exchanges/contracts";
+import { turn } from "@/exchanges/core";
 import {
   opportunitiesResponseSchema,
   type SkillJobMatch,
@@ -53,7 +53,7 @@ export function betweenYouAnd(
 
 /**
  * On an Organization's page, for someone signed in: what is between you and
- * them. Your questions, applications and agreements with them on one calendar,
+ * them. Your questions, applications and agreements with them as plain lines,
  * and their open roles that ask for something your work shows, each with the
  * posting's words beside your own. A signed-out visitor makes no request and
  * sees the page as it always was.
@@ -106,8 +106,20 @@ export function YouAndOrganization({
   if (!signedIn || between === null) {
     return null;
   }
-  const calendar = composeTracks(between.exchanges, between.nowMs);
-  const nothing = calendar.tracks.length === 0 && between.roles.length === 0;
+  const lines = between.exchanges.map((exchange) => {
+    const whose = turn(exchange, between.nowMs);
+    const waiting = exchangeWaiting(exchange, between.nowMs);
+    return {
+      id: exchange.id,
+      lead: exchange.subject,
+      detail:
+        whose === "theirs"
+          ? waiting.label
+          : (exchangeQuestion(exchange, between.nowMs)?.question ??
+            "Nothing more is needed."),
+    };
+  });
+  const nothing = lines.length === 0 && between.roles.length === 0;
 
   return (
     <Plate
@@ -122,13 +134,12 @@ export function YouAndOrganization({
           open.
         </p>
       ) : null}
-      {calendar.tracks.length > 0 ? (
-        <Tracks
-          label={`Everything between you and ${name}`}
-          tracks={calendar.tracks}
-          todayIndex={calendar.todayIndex}
-          marks={calendar.marks}
-        />
+      {lines.length > 0 ? (
+        <Rows label={`Between you and ${name}`}>
+          {lines.map((line) => (
+            <Row key={line.id} lead={line.lead} detail={line.detail} />
+          ))}
+        </Rows>
       ) : null}
       {between.roles.length > 0 ? (
         <Rows

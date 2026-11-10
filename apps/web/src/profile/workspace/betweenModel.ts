@@ -44,7 +44,10 @@ const KIND_WORD: Record<Exchange["kind"], string> = {
 };
 
 /** The one thing an exchange needs from its owner now, as a yes-or-not-yet. */
-function question(exchange: Exchange, nowMs: number): PendingQuestion | null {
+export function exchangeQuestion(
+  exchange: Exchange,
+  nowMs: number,
+): PendingQuestion | null {
   const who = exchange.with.name;
   const latest = exchange.moves.at(-1);
   const subject = exchange.subject.replace(/\.$/, "");
@@ -120,7 +123,7 @@ function question(exchange: Exchange, nowMs: number): PendingQuestion | null {
 }
 
 /** What is waiting on the other side, in one line each. */
-function waiting(exchange: Exchange, nowMs: number): SideNote {
+export function exchangeWaiting(exchange: Exchange, nowMs: number): SideNote {
   const who = exchange.with.name;
   const latest = exchange.moves.at(-1);
   const due = payDue(exchange);
@@ -159,9 +162,9 @@ export function composeBetween(
   for (const exchange of exchanges) {
     const whose = turn(exchange, nowMs);
     if (whose === "theirs") {
-      waitingOn.push(waiting(exchange, nowMs));
+      waitingOn.push(exchangeWaiting(exchange, nowMs));
     } else if (whose === "yours") {
-      const asked = question(exchange, nowMs);
+      const asked = exchangeQuestion(exchange, nowMs);
       if (asked) {
         questions.push(asked);
       }

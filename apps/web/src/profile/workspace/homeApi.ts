@@ -62,6 +62,8 @@ export interface HomeApi {
     action: NonNullable<PendingQuestion["onYes"]>,
     reply?: { readonly declined: boolean; readonly note: string },
   ) => Promise<void>;
+  /** A fresh link to hand to the other side of one exchange. */
+  link: (exchangeId: string) => Promise<string>;
   /** The link people can put questions to this person through. Made on first use. */
   askLink: () => Promise<string>;
   saveWants: (input: WantsInput) => Promise<void>;
@@ -110,6 +112,14 @@ export const homeApi: HomeApi = {
       wants: wantsSchema.catch(NO_WANTS).parse(wants),
       papers: papersSchema.catch(NO_PAPERS).parse(papers),
     };
+  },
+  async link(exchangeId) {
+    return linkSchema.parse(
+      await clientRequest<unknown>(
+        `/api/builder/exchanges/${encodeURIComponent(exchangeId)}/link`,
+        { method: "POST" },
+      ),
+    ).url;
   },
   async askLink() {
     const current = askLinkSchema.parse(

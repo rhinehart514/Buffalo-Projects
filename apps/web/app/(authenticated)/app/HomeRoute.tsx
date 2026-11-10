@@ -3,25 +3,24 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { PageShell } from "@/components/ui/Surface";
-import type { OpenExchange } from "@/exchanges/contracts";
-import type { PaperKind } from "@/papers/contracts";
-import type { PendingQuestion } from "@/profile/workspace/contracts";
 import {
   homeApi,
   type HomeApi,
   type HomeRead,
 } from "@/profile/workspace/homeApi";
-import { composeHome } from "@/profile/workspace/homeModel";
-import { HomeWall, type Answer } from "@/profile/workspace/HomeWall";
+import {
+  ProjectTable,
+  type TableActions,
+} from "@/profile/workspace/ProjectTable";
+import { composeTable } from "@/profile/workspace/tableModel";
 import { useAuthStore } from "@/stores/authStore";
-import type { WantsInput } from "@/wants/contracts";
 
 type Load =
   | { status: "loading" }
   | { status: "error" }
   | { status: "ready"; read: HomeRead; nowMs: number };
 
-/** /app: the signed-in person's Home, composed from their Record. */
+/** /app: the signed-in person's Home, one table composed from their Record. */
 export function HomeRoute({ api = homeApi }: { api?: HomeApi }) {
   const user = useAuthStore((state) => state.user);
   const [load, setLoad] = useState<Load>({ status: "loading" });
@@ -54,58 +53,57 @@ export function HomeRoute({ api = homeApi }: { api?: HomeApi }) {
   const model = useMemo(
     () =>
       load.status === "ready"
-        ? composeHome({ name, ...load.read, nowMs: load.nowMs })
+        ? composeTable({ name, ...load.read, nowMs: load.nowMs })
         : null,
     [load, name],
   );
 
-  const onAnswer = useCallback(
-    async (question: PendingQuestion, answer: Answer, note = "") => {
-      if (answer === "no" || !question.onYes) {
-        return;
-      }
-      await api.act(question.onYes, { declined: answer === "decline", note });
-    },
-    [api],
-  );
-  const onWants = useCallback(
-    async (input: WantsInput) => {
-      await api.saveWants(input);
-      reload();
-    },
-    [api, reload],
-  );
-  const onPapers = useCallback(
-    async (held: readonly PaperKind[]) => {
-      await api.savePapers(held);
-      reload();
-    },
-    [api, reload],
-  );
-  const onOpen = useCallback(
-    async (input: OpenExchange) => {
-      const opened = await api.open(input);
-      reload();
-      return opened;
-    },
+  const actions = useMemo<TableActions>(
+    () => ({
+      async onAnswer(question, answer, note = "") {
+        if (answer !== "no" && question.onYes) {
+          await api.act(question.onYes, {
+            declined: answer === "decline",
+            note,
+          });
+        }
+        reload();
+      },
+      async onWants(input) {
+        await api.saveWants(input);
+        reload();
+      },
+      async onOpen(input) {
+        const opened = await api.open(input);
+        reload();
+        return opened;
+      },
+      async onPapers(held) {
+        await api.savePapers(held);
+        reload();
+      },
+      onLink: api.link,
+      onAskLink: api.askLink,
+    }),
     [api, reload],
   );
 
   return (
     <PageShell>
       {model ? (
-        <HomeWall
-          model={model}
-          onAnswer={onAnswer}
-          onWants={onWants}
-          onOpen={onOpen}
-          onPapers={onPapers}
-          onAskLink={api.askLink}
-        />
+        <ProjectTable model={model} actions={actions} />
       ) : load.status === "error" ? (
-        <div role="alert">
-          <p>Home couldn’t load.</p>
-          <button type="button" onClick={reload}>
+        <div role="alert" style={{ display: "grid", gap: 12, maxWidth: 420 }}>
+          <p style={{ fontSize: 20 }}>Your table couldn’t load.</p>
+          <p>
+            Check your connection and try again. If it keeps happening, your
+            account may not be finished setting up.
+          </p>
+          <button
+            type="button"
+            onClick={reload}
+            style={{ justifySelf: "start", minHeight: 44, fontWeight: 500 }}
+          >
             Try again
           </button>
         </div>

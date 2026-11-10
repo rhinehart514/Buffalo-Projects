@@ -18,6 +18,7 @@ type Kind = "ask" | "agreement";
 const fieldsSchema = z.object({
   to: z.string(),
   subject: z.string(),
+  about: z.string().optional(),
   work: z.string().optional(),
   amount: z.string().optional(),
   days: z.string().optional(),
@@ -55,13 +56,30 @@ const WORDS: Record<
 export function OpenExchangeForm({
   onOpen,
   onAskLink,
+  initialKind = null,
+  projects = [],
+  defaultProjectId,
+  onClose,
 }: {
+  /** Start on one kind instead of offering the choice. */
+  initialKind?: Kind | null;
+  /** Projects this can be about. With any, the form asks which. */
+  projects?: readonly { readonly id: string; readonly name: string }[];
+  defaultProjectId?: string | undefined;
+  /** Called when the person backs out or finishes. */
+  onClose?: (() => void) | undefined;
   onOpen: (input: OpenExchange) => Promise<{ url: string | null }>;
   /** Make or fetch the link other people put questions to this person through. */
   onAskLink?: (() => Promise<string>) | undefined;
 }) {
   const id = useId();
-  const [kind, setKind] = useState<Kind | null>(null);
+  const [kind, setKindState] = useState<Kind | null>(initialKind);
+  const setKind = (next: Kind | null) => {
+    setKindState(next);
+    if (next === null) {
+      onClose?.();
+    }
+  };
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -162,6 +180,7 @@ export function OpenExchangeForm({
       kind,
       subject: text("subject"),
       with: { kind: "person", name: text("to") },
+      about: text("about") ? { projectId: text("about") } : undefined,
       terms:
         kind === "agreement"
           ? {
@@ -213,6 +232,24 @@ export function OpenExchangeForm({
         </span>
         <Input id={`${id}-subject`} name="subject" required maxLength={300} />
       </label>
+      {projects.length > 0 ? (
+        <label className={styles["field"]} htmlFor={`${id}-about`}>
+          <span className={cn(styles["label"], styles["muted"])}>About</span>
+          <select
+            id={`${id}-about`}
+            name="about"
+            defaultValue={defaultProjectId ?? ""}
+            className={styles["select"]}
+          >
+            <option value="">Not one project</option>
+            {projects.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       {kind === "agreement" ? (
         <>
           <label className={styles["field"]} htmlFor={`${id}-work`}>

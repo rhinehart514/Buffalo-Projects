@@ -1,0 +1,406 @@
+/*
+ * One table, no rules. Four type sizes: 13 quiet, 15 body, 20 lead, 32 name.
+ * Columns hold because every row shares them; bands are named once above.
+ * State is the colour of the word. Blue is used for the one thing to do.
+ */
+
+.frame {
+  display: grid;
+  gap: 32px;
+  container-type: inline-size;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.head {
+  display: grid;
+  gap: 8px;
+  max-width: 46rem;
+}
+
+.name {
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.sentence {
+  color: var(--bp-text);
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.quiet {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--bp-text-muted);
+}
+
+.textAction {
+  min-height: 44px;
+  align-self: flex-start;
+  justify-self: start;
+  text-align: start;
+  color: hsl(var(--primary));
+  font-size: 15px;
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+
+.textAction:hover {
+  text-decoration: underline;
+}
+
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 28px;
+}
+
+.asking {
+  margin-top: 8px;
+  padding: 32px;
+}
+
+.body {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.scroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table th,
+.table td {
+  padding: 0 18px 0 0;
+  font-weight: 400;
+  text-align: start;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.table [data-align="end"] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.bands th {
+  padding-bottom: 2px;
+  font-size: 13px;
+  color: var(--bp-text-muted);
+}
+
+.columns th {
+  padding-bottom: 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.table tbody tr > * {
+  height: 60px;
+  vertical-align: middle;
+}
+
+/* The row you opened is the only one at full strength. */
+.table tbody:has([data-selected]) tr:not([data-selected]) {
+  opacity: 0.5;
+}
+
+/* The first column stays while the capabilities scroll under it. */
+.project {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 10rem;
+  max-width: 14rem;
+  background: var(--bp-field);
+}
+
+.project > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.projectName {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cell[data-tone="good"] {
+  font-weight: 500;
+}
+
+.cell[data-tone="bad"] {
+  color: var(--bp-destructive);
+  font-weight: 500;
+}
+
+.cell[data-tone="quiet"] {
+  color: var(--bp-text-muted);
+}
+
+/* An empty cell that can be filled says what selecting it would do. */
+.cell[data-tone="offer"] {
+  color: var(--bp-text-muted);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 4px;
+}
+
+.cellButton {
+  min-height: 44px;
+  text-align: inherit;
+}
+
+.cellButton:hover .cell,
+.cellButton[aria-pressed="true"] .cell {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.squares {
+  display: inline-grid;
+  grid-auto-columns: 5px;
+  grid-auto-flow: column;
+  gap: 2px;
+}
+
+.squares > span {
+  height: 14px;
+  background: color-mix(in srgb, var(--bp-text) 10%, transparent);
+}
+
+.squares > [data-level="1"] {
+  background: color-mix(in srgb, hsl(var(--primary)) 40%, transparent);
+}
+
+.squares > [data-level="2"] {
+  background: color-mix(in srgb, hsl(var(--primary)) 70%, transparent);
+}
+
+.squares > [data-level="3"] {
+  background: hsl(var(--primary));
+}
+
+.table td.next {
+  width: 100%;
+  min-width: 9rem;
+  padding-right: 0;
+  white-space: normal;
+}
+
+.columns th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bp-field);
+}
+
+.nextButton,
+.nextLink {
+  min-height: 44px;
+  color: hsl(var(--primary));
+  font-weight: 500;
+  text-align: start;
+  text-underline-offset: 4px;
+}
+
+.nextButton:hover,
+.nextLink:hover,
+.nextButton[aria-pressed="true"] {
+  text-decoration: underline;
+}
+
+/* A cell opens in place, directly under its row. */
+.table tbody tr.detailRow > td {
+  height: auto;
+  padding: 4px 0 28px;
+  white-space: normal;
+}
+
+.panel {
+  max-width: 56rem;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 28px;
+}
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.panelLead {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.question {
+  display: grid;
+  gap: 12px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.link {
+  width: 14rem;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bp-text) 6%, transparent);
+  font-size: 13px;
+}
+
+.papers {
+  display: grid;
+  gap: 4px;
+}
+
+.papers ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.papers button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: start;
+}
+
+.papers button > span {
+  font-size: 13px;
+  color: var(--bp-text-muted);
+}
+
+.papers button[aria-pressed="true"] {
+  font-weight: 500;
+}
+
+.papers button[aria-pressed="true"] > span {
+  color: var(--bp-text);
+}
+
+/*
+ * Narrow: a row turns on its side. One thing you're moving forward per block,
+ * its capabilities as lines, and the panel opens under the table.
+ */
+@container (max-width: 980px) {
+  .table tbody tr.detailRow > td {
+    display: block;
+    text-align: start;
+  }
+
+  .table tbody tr.detailRow > td::before {
+    content: none;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table,
+  .table tbody,
+  .table tr {
+    display: block;
+  }
+
+  .table tbody tr {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 0;
+  }
+
+  /* What the row needs comes straight after its name. */
+  .table tbody td {
+    order: 2;
+  }
+
+  .table tbody td.next {
+    order: 1;
+    padding-bottom: 8px;
+    text-align: start;
+  }
+
+  .table tbody td.next::before {
+    content: none;
+  }
+
+  .table tbody td.next:has(.cell:empty) {
+    display: none;
+  }
+
+  .table tbody tr > * {
+    display: flex;
+    height: auto;
+    min-height: 36px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0;
+    white-space: normal;
+    text-align: end;
+  }
+
+  .table tbody td::before {
+    content: attr(data-label);
+    font-size: 13px;
+    color: var(--bp-text-muted);
+  }
+
+  .table tbody td[data-empty="true"] {
+    display: none;
+  }
+
+  .project {
+    position: static;
+    display: block !important;
+    max-width: none;
+    text-align: start !important;
+  }
+
+  .projectName {
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+}
