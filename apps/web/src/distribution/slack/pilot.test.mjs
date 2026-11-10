@@ -2,7 +2,9 @@ const { Response, URL, structuredClone } = globalThis;
 import assert from "node:assert/strict";
 import test from "node:test";
 import { occurrences, readApproved } from "../../events/wnyPulse/read.mjs";
-import { makeDraft, deliver, fingerprint, TEAM } from "./digest.mjs";
+import { deliver, fingerprint, TEAM } from "./approval.mjs";
+import { draft as feedDraft } from "./feeds/drafts.mjs";
+import { eventsToday } from "./feeds/content.mjs";
 
 const from = new Date("2026-11-09T12:00:00Z");
 const to = new Date("2026-11-16T12:00:00Z");
@@ -22,10 +24,11 @@ test("weekly recurrence uses source UTC time, deduplicates, and excludes unappro
   );
   assert.equal(rows.length, 1);
   assert.equal(rows[0].start, "2026-11-10T12:30:00.000Z");
-  assert.match(
-    makeDraft(rows, from.toISOString(), from, to).text,
-    /7:30 AM EST/,
+  const today = eventsToday(
+    { events: [{ ...rows[0], url: "https://example.org/e", date: "2026-11-10", origin: "WNY Pulse" }] },
+    new Date("2026-11-10T11:00:00Z"),
   );
+  assert.match(today.text, /7:30 AM/);
 });
 test("cancelled, moved-out, and moved-in occurrences obey the final date window", () => {
   const exception = {
@@ -72,7 +75,10 @@ test("untrusted event text cannot mention Slack members", () => {
     from,
     to,
   );
-  const draft = makeDraft(rows, from.toISOString(), from, to);
+  const draft = eventsToday(
+    { events: rows.map((row) => ({ ...row, url: "https://example.org/e", date: row.start.slice(0, 10), origin: "WNY Pulse" })) },
+    new Date(rows[0].start),
+  );
   assert.ok(!draft.text.includes("<!channel>"));
   assert.match(draft.text, /&lt;!channel&gt;/);
 });
@@ -83,7 +89,7 @@ test("public reader fails closed when the calendar interface changes", async () 
   );
 });
 test("sender rejects changed content, expired drafts, and public channels before posting", async () => {
-  const draft = makeDraft([], new Date().toISOString(), from, to);
+  const draft = feedDraft("This Week in Buffalo", "#general");
   const never = () => {
     throw new Error("network must not be reached");
   };
@@ -113,7 +119,7 @@ test("sender rejects changed content, expired drafts, and public channels before
   assert.deepEqual(calls, ["auth.test", "conversations.info"]);
 });
 test("sender posts exact approved content only after workspace and membership checks", async () => {
-  const draft = makeDraft([], new Date().toISOString(), from, to);
+  const draft = feedDraft("This Week in Buffalo", "#general");
   const calls = [];
   const fetcher = async (url, options) => {
     const method = new URL(url).pathname.split("/").at(-1);
@@ -143,15 +149,8 @@ test("sender posts exact approved content only after workspace and membership ch
   assert.equal(calls.at(-1), "chat.postMessage");
 });
 
-test("visual draft approval binds blocks and preserves readable fallback", async () => {
-  const draft = makeDraft(
-    occurrences([event], from, to),
-    new Date().toISOString(),
-    from,
-    to,
-  );
-  assert.equal(draft.blocks[0].type, "header");
-  assert.match(draft.text, /Coffee/);
+test("approval binds the blocks as well as the text", async () => {
+  const draft = feedDraft("This Week in Buffalo", "#general");
   const changed = structuredClone(draft);
   changed.blocks[0].text.text = "Changed";
   await assert.rejects(
@@ -160,45 +159,11 @@ test("visual draft approval binds blocks and preserves readable fallback", async
     }),
     /approval/,
   );
-  assert.throws(
-    () =>
-      makeDraft(
-        Array(25).fill(occurrences([event], from, to)[0]),
-        new Date().toISOString(),
-        from,
-        to,
-      ),
-    /too long/,
-  );
 });
 
-test("featured source image is optional, allowlisted, and bound to approval", () => {
-  const image =
-    "https://716coffee.club/assets/images/BOCC-header-image-coffee-background.png";
-  const rows = occurrences([{ ...event, image_url: image }], from, to);
-  assert.equal(rows[0].image, image);
-  const draft = makeDraft(rows, new Date().toISOString(), from, to);
-  assert.equal(draft.blocks.find((b) => b.type === "image")?.image_url, image);
-  const two = makeDraft(
-    [rows[0], { ...rows[0], id: "another" }],
-    new Date().toISOString(),
-    from,
-    to,
-  );
-  assert.equal(two.blocks.filter((b) => b.type === "image").length, 1);
-  assert.equal(
-    two.blocks.some((b) => b.accessory),
-    false,
-  );
-  for (const value of [
-    "http://716coffee.club/image.png",
-    "https://127.0.0.1/image.png",
-    "https://716coffee.club.evil.test/image.png",
-    null,
-  ]) {
-    assert.equal(
-      occurrences([{ ...event, image_url: value }], from, to)[0].image,
-      undefined,
-    );
-  }
+test("the public reader keeps only allowlisted https event images", () => {
+  const image = "https://716coffee.club/assets/images/BOCC-header-image-coffee-background.png";
+  assert.equal(occurrences([{ ...event, image_url: image }], from, to)[0].image, image);
+  for (const value of ["http://716coffee.club/image.png", "https://127.0.0.1/image.png", "https://716coffee.club.evil.test/image.png", null])
+    assert.equal(occurrences([{ ...event, image_url: value }], from, to)[0].image, undefined);
 });

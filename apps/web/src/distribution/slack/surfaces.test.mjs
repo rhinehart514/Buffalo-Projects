@@ -189,7 +189,7 @@ test("job questions use the jobs reader in the same searching-then-update lifecy
         assert.deepEqual(criteria, { workMode: "remote", role: "design" });
         return { channel: PILOT_CHANNEL, text: "Jobs answer", blocks: [] };
       },
-      reply: async () => assert.fail("events must not be searched"),
+      events: async () => assert.fail("events must not be searched"),
     });
     await runtime.init();
     await runtime.accept(envelope({ type: "app_mention", ts: "123.456", user: PILOT_USER, channel: PILOT_CHANNEL, text: "remote design jobs" }));
@@ -252,7 +252,7 @@ test("home, welcome and link previews run only through their own sender checks",
     };
     const runtime = new RequestRuntime(dir, slack, {
       now: () => +now,
-      homeView: async () => ({ type: "home", blocks: [] }),
+      home: async () => ({ type: "home", blocks: [] }),
       preview: async (target) => ({ blocks: [{ type: "section", text: { type: "plain_text", text: target.label } }] }),
     });
     await runtime.init();
@@ -305,7 +305,7 @@ test("a short reply in the thread continues the last question, even after a refu
   const slack = { post: async () => ({ ts: "9.9" }), update: async () => {} };
   const runtime = new RequestRuntime(dir, slack, {
     now: () => Date.parse("2026-11-10T15:00:00Z"),
-    reply: async (criteria) => { seen.push(["events", criteria]); return { text: "ok", blocks: [] }; },
+    events: async (criteria) => { seen.push(["events", criteria]); return { text: "ok", blocks: [] }; },
     jobs: async (criteria) => { seen.push(["jobs", criteria]); return { text: "ok", blocks: [] }; },
   });
   await runtime.init();

@@ -3,10 +3,9 @@ import console from "node:console";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { readFile, writeFile, open, access } from "node:fs/promises";
-import { readApproved, occurrences } from "../../events/wnyPulse/read.mjs";
 import { searchEvents } from "../../events/searchRequests.mjs";
 import { localDay, addDays } from "../../events/searchCriteria.mjs";
-import { makeDraft, deliver } from "./digest.mjs";
+import { deliver } from "./approval.mjs";
 import { pulse, pulseResults, rescue } from "./feeds/drafts.mjs";
 import {
   thisWeek,
@@ -31,12 +30,6 @@ const period = () => new Date().toISOString().slice(0, 7);
 
 /** Each builder returns a draft, or null when there is nothing real to post. */
 const builders = {
-  async preview() {
-    const from = new Date();
-    const to = new Date(+from + 7 * DAY);
-    const events = occurrences(await readApproved(), from, to);
-    return makeDraft(events, new Date().toISOString(), from, to);
-  },
   pulse: async () => pulse(period()),
   "pulse-results": async (input) => pulseResults(await json(input, {}), period()),
   "ship-friday-rescue": async (input) => rescue(await json(input, [])),

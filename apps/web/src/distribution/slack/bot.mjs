@@ -5,17 +5,10 @@ import { readFile, open, writeFile, mkdir, unlink } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { searchEvents } from "../../events/searchRequests.mjs";
 import { resolveEventRequest } from "../../events/searchReference.mjs";
-import { understandEventRequest } from "../../events/searchUnderstanding.mjs";
 import { SourceCache } from "../../events/searchCache.mjs";
-import { searchJobs, widerJobSearch } from "../../jobs/searchRequests.mjs";
+import { searchJobs } from "../../jobs/searchRequests.mjs";
 import { readApproved } from "../../events/wnyPulse/read.mjs";
-import { searchResources } from "../../opportunityActions/searchRequests.mjs";
-import {
-  presentEvents,
-  presentHome,
-  presentJobs,
-  presentResources,
-} from "./presentation.mjs";
+import { createAnswers } from "./answers.mjs";
 import { PrivateSlack } from "./slack.mjs";
 import { RequestRuntime } from "./runtime.mjs";
 import { FeedbackJournal } from "./feedback.mjs";
@@ -157,6 +150,34 @@ export async function dispatch(envelope, runtime, access = DEFAULT_ACCESS) {
   return false;
 }
 
+/** Jev orders event candidates when its settings allow it; otherwise events keep source order. */
+async function loadJudgment(directory) {
+  if (!process.env.BP_SLACK_JEV_CONFIG_FILE) return { mode: "local" };
+  try {
+    const { createEventJudgment } = await import("./judgment.ts");
+    const jev = await createEventJudgment(process.env.BP_SLACK_JEV_CONFIG_FILE, directory);
+    return jev ? { judge: jev.judge, mode: "jev-ranking" } : { mode: "local" };
+  } catch {
+    console.error("Semantic matching configuration unavailable; using source order.");
+    return { mode: "local" };
+  }
+}
+
+/** The model reader, when its settings file turns it on; otherwise the local parsers read requests. */
+async function loadReader(directory, cache) {
+  if (!process.env.BP_SLACK_MODEL_CONFIG_FILE) return { mode: "local" };
+  try {
+    const { createUnderstanding } = await import("./understanding.mjs");
+    const understanding = await createUnderstanding(process.env.BP_SLACK_MODEL_CONFIG_FILE, directory, {
+      pulseRows: async () => (await cache.get("pulse-v2", readApproved)).rows,
+    });
+    return understanding ? { understand: understanding.understand, mode: understanding.model } : { mode: "local" };
+  } catch {
+    console.error("Model reader configuration unavailable; using local parsing.");
+    return { mode: "local" };
+  }
+}
+
 async function start() {
   if (
     !process.env.BP_SLACK_BOT_TOKEN_FILE ||
@@ -217,100 +238,18 @@ async function start() {
   const slack = new PrivateSlack(bot, fetch, currentAccess);
   await slack.scope();
   const feedback = await new FeedbackJournal(directory).init();
+  const cache = new SourceCache(process.env.BP_SLACK_CACHE_DIR);
+  const { judge, mode: judgment } = await loadJudgment(directory);
+  const { understand, mode: reader } = await loadReader(directory, cache);
   const runtime = new RequestRuntime(directory, slack, {
     access: currentAccess,
     feedback,
+    ...createAnswers({ cache, judge }),
+    understand,
+    resolve: (text, now, previous, options = {}) =>
+      resolveEventRequest(text, now, previous, { cache, ...options }),
   });
   await runtime.init();
-  const cache = new SourceCache(process.env.BP_SLACK_CACHE_DIR);
-  runtime.jobs = async (criteria) => {
-    const result = await searchJobs(criteria, { cache });
-    // A dead end offers the nearest search that has openings.
-    if (!result.matches.length && !result.unavailable)
-      result.wider = await widerJobSearch(criteria).catch(() => null);
-    return presentJobs(result);
-  };
-  runtime.resources = async (criteria) =>
-    presentResources(await searchResources(criteria, { cache }));
-  runtime.homeView = async (now) => {
-    const [events, jobs] = await Promise.allSettled([
-      searchEvents("events this week", now, undefined, { cache }),
-      searchJobs({ limit: 5 }, { cache }),
-    ]);
-    return presentHome({
-      events:
-        events.status === "fulfilled" && events.value.matches
-          ? events.value
-          : null,
-      jobs: jobs.status === "fulfilled" ? jobs.value : null,
-    });
-  };
-  runtime.resolve = (text, now, previous, options = {}) =>
-    resolveEventRequest(text, now, previous, { cache, ...options });
-  runtime.reply = async (criteria, now) =>
-    presentEvents(await searchEvents(criteria, now, undefined, { cache }));
-  let judgmentMode = "local";
-  if (process.env.BP_SLACK_JEV_CONFIG_FILE) {
-    try {
-      const { createEventJudgment } = await import("./judgment.ts");
-      const jev = await createEventJudgment(
-        process.env.BP_SLACK_JEV_CONFIG_FILE,
-        directory,
-      );
-      if (jev) {
-        const { judge, interpret } = jev;
-        judgmentMode = interpret ? "jev-request" : "jev-configured";
-        runtime.reply = async (criteria, now, request) =>
-          presentEvents(
-            await searchEvents(criteria, now, undefined, {
-              cache,
-              judge,
-              request,
-            }),
-          );
-        if (interpret) {
-          // Jev reads the addressed message; local parsing is only the fallback.
-          runtime.deferred = true;
-          runtime.keepRequestText = true;
-          runtime.resolve = async (text, now, previous, options = {}) => {
-            try {
-              const understood = await understandEventRequest(text, now, previous, {
-                interpret,
-                cache,
-                followUp: options.followUp,
-              });
-              if (!understood.fallback) return understood;
-              return resolveEventRequest(text, now, previous, { cache, ...options });
-            } catch {
-              return resolveEventRequest(text, now, previous, { cache, ...options });
-            }
-          };
-        }
-      }
-    } catch {
-      console.error(
-        "Semantic matching configuration unavailable; using local event search.",
-      );
-    }
-  }
-  // A model reads each search question first when its settings file turns it on.
-  let reader = "local";
-  if (process.env.BP_SLACK_MODEL_CONFIG_FILE) {
-    try {
-      const { createUnderstanding } = await import("./understanding.mjs");
-      const understanding = await createUnderstanding(
-        process.env.BP_SLACK_MODEL_CONFIG_FILE,
-        directory,
-        { pulseRows: async () => (await cache.get("pulse-v2", readApproved)).rows },
-      );
-      if (understanding) {
-        runtime.understand = understanding.understand;
-        reader = understanding.model;
-      }
-    } catch {
-      console.error("Model reader configuration unavailable; using local parsing.");
-    }
-  }
   const warm = () => {
     searchEvents("events this week", new Date(), undefined, { cache }).catch(
       () => {},
@@ -328,7 +267,7 @@ async function start() {
         at: new Date().toISOString(),
         channel: CHANNEL,
         pending: runtime.pending,
-        judgment: judgmentMode,
+        judgment,
         reader,
         access: {
           channels: access.channels.length,

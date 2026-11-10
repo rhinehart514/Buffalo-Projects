@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { z } from "zod";
 
 import {
-  interpretEventRequest,
   judgeEventSearch,
   type EventSearchCriteria,
   type PublicEventCandidate,
@@ -15,7 +14,7 @@ const Configuration = z
   .object({
     enabled: z.boolean(),
     allowCriteriaProcessing: z.boolean(),
-    /** Jacob's Nov 9 approval: addressed private-channel mentions only, never history. */
+    /** Jacob's Nov 9 approval: the addressed message may inform relevance, never history. */
     allowRequestText: z.boolean().optional(),
     dailyCalls: z.number().int().min(0).max(100),
     allowedSourceIds: z.array(z.string().min(1)).max(100),
@@ -104,11 +103,6 @@ export async function createEventJudgment(
   const allowed = new Set(configuration.allowedSourceIds);
   const requestText = configuration.allowRequestText === true;
   return {
-    /** Present only when addressed message text may reach the provider. */
-    interpret: requestText
-      ? (state: { request: string; previous: EventSearchCriteria | null }) =>
-          interpretEventRequest(state, bounded)
-      : undefined,
     judge: async (
       criteria: EventSearchCriteria,
       candidates: readonly PublicEventCandidate[],

@@ -45,11 +45,12 @@ export const RequestReadingSchema = z.object({
       "thanks",
       "off_topic",
       "post_a_job",
+      "one_listing",
       "unclear",
       "events_and_jobs",
     ])
     .describe(
-      "events: something to attend. jobs: work, hiring, pay. programs: funding, grants, loans, accelerators, incubators, mentors, 43North the competition. help: what the bot can do. about_bot: whether it is a bot or a person. post_a_job: they want to post or advertise their own opening. off_topic: anything else.",
+      "events: something to attend. jobs: work, hiring, pay. programs: funding, grants, loans, accelerators, incubators, mentors, 43North the competition. help: what the bot can do. about_bot: whether it is a bot or a person. post_a_job: they want to post or advertise their own opening. one_listing: they ask about one particular result already shown (“the second one”, “that job”). off_topic: anything else.",
     ),
   followUp: z
     .boolean()
@@ -143,6 +144,7 @@ export function readingInstructions(today: string): string {
     "Pay like “90k”, “six figures” or “$25 an hour” is a minimum: 90000, 100000, 52000.",
     "Only explicit words become filters. Never infer a filter from mood or circumstance: “broke” is not “free”, “a student” is not “internship”, “or whatever” means no preference.",
     "Topics: a meetup about a topic takes that topic; “networking” only when they say networking or meeting people. Two topics at once (“startup or networking”) go in cannotApply as two_towns_or_two_choices.",
+    "A programming language (python, javascript, js, java, react) is never roleWords: put it in cannotApply as programming_language and use roleWords “developer” or “software”. Part-time, full-time, a semester or season, a time of day and a distance each go in cannotApply.",
     "Jobs: roleWords holds the role they named, as they wrote it: “software”, “software engineer”, “developer”, “nurse”. techOnly is only for the general words “tech”, “IT” or “technology jobs”, never in addition to a role. Set sector only when they name an industry as a requirement. “No experience” or “junior” is seniority entry, not noDegreeRequired. A town they name, including “in Buffalo”, goes in town.",
     "When they offer alternatives (“welding or machining”), keep that field null rather than guessing one.",
     "For a follow-up, fill only what the new message changes; leave every other field null or false so the previous filters carry over.",

@@ -33,7 +33,7 @@ test("runtime posts searching first, updates that message, and suppresses duplic
     };
     const runtime = new RequestRuntime(dir, slack, {
       now: () => +now,
-      reply: async (criteria) => {
+      events: async (criteria) => {
         assert.equal(sent.length, 1);
         return { channel: PILOT_CHANNEL, text: "Results", criteria };
       },
@@ -62,7 +62,7 @@ test("runtime turns a failed source operation into a visible retry message witho
     };
     const runtime = new RequestRuntime(dir, slack, {
       now: () => +now,
-      reply: async () => {
+      events: async () => {
         throw Error("source failed");
       },
     });
@@ -96,7 +96,7 @@ test("similarity is resolved after searching feedback and raw reference text is 
         assert.match(text, /oepn/);
         return { criteria };
       },
-      reply: async (value) => {
+      events: async (value) => {
         assert.deepEqual(value, criteria);
         return { channel: PILOT_CHANNEL, text: "Public alternatives" };
       },

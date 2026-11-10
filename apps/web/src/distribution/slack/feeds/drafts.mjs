@@ -1,4 +1,4 @@
-import { CHANNEL, fingerprint } from '../digest.mjs';
+import { CHANNEL, fingerprint } from '../approval.mjs';
 import { SOURCE } from '../../../events/wnyPulse/read.mjs';
 import { questions, tally } from './pulse.mjs';
 export function draft(text, destination, blocks = [{ type: 'section', text: { type: 'mrkdwn', text } }]) {

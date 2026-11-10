@@ -15,7 +15,7 @@ const parseRequest = (text, now) => {
     : null;
 };
 import { permitted, receive } from "./bot.mjs";
-import { CHANNEL, TEAM } from "./digest.mjs";
+import { CHANNEL, TEAM } from "./approval.mjs";
 
 test("fixed request criteria handle New York dates, week boundaries and supported topics", () => {
   const now = new Date("2026-11-09T01:00:00Z"); // Sunday evening in New York

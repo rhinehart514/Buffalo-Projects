@@ -136,7 +136,7 @@ it("does not transmit a reference whose public source is not allowed", async () 
     expect(run).not.toHaveBeenCalled();
   }));
 
-it("reads addressed message text only with explicit permission, within two calls per request", async () =>
+it("passes the addressed message to relevance judging only with explicit permission", async () =>
   temporary(async (directory) => {
     const path = join(directory, "config.json");
     const base = {
@@ -146,40 +146,15 @@ it("reads addressed message text only with explicit permission, within two calls
       allowedSourceIds: ["source-a"],
       keyFile: "",
     };
+    const candidates = [{ title: "Founder coffee", date: "2026-11-10", url: "https://example.org/a", sourceId: "source-a" }];
+    const criteria = { topic: "networking" as const, from: "2026-11-09", to: "2026-11-15" };
     await writeFile(path, JSON.stringify(base));
-    expect(
-      (await createEventJudgment(path, directory, fakeJevAnswers()))?.interpret,
-    ).toBeUndefined();
+    const quiet = fakeJevAnswers(() => ({ result_0: 4 }));
+    await (await createEventJudgment(path, directory, quiet))?.judge(criteria, candidates, "similar to open coffee club");
+    expect(JSON.stringify(quiet.mock.calls[0])).not.toContain("open coffee club");
     await writeFile(path, JSON.stringify({ ...base, allowRequestText: true }));
-    const run = fakeJevAnswers((request) =>
-      "namesEvent" in request.questions
-        ? { goal: "find-events", topic: "networking", namesEvent: 0.9 }
-        : { result_0: 4 },
-    );
-    const jev = await createEventJudgment(path, directory, run);
-    const meaning = await jev?.interpret?.({
-      request: "stuff that is similar to oepn coffee club?",
-      previous: null,
-    });
-    expect(meaning).toMatchObject({
-      goal: "accept",
-      topic: "networking",
-      namesEvent: "accept",
-      unsupported: "reject",
-    });
-    const order = await jev?.judge(
-      { topic: "networking", from: "2026-11-09", to: "2026-11-15" },
-      [
-        {
-          title: "Founder coffee",
-          date: "2026-11-10",
-          url: "https://example.org/a",
-          sourceId: "source-a",
-        },
-      ],
-      "stuff that is similar to oepn coffee club?",
-    );
+    const run = fakeJevAnswers(() => ({ result_0: 4 }));
+    const order = await (await createEventJudgment(path, directory, run))?.judge(criteria, candidates, "similar to open coffee club");
     expect(order).toEqual(["https://example.org/a:2026-11-10"]);
-    expect(run).toHaveBeenCalledTimes(2);
-    expect(JSON.stringify(run.mock.calls[1])).toContain("oepn coffee club");
+    expect(JSON.stringify(run.mock.calls[0])).toContain("open coffee club");
   }));

@@ -59,7 +59,7 @@ test("the runtime uses the reader, and falls back to local parsing when it fails
   const runtime = new RequestRuntime(dir, slack, {
     now: () => +now,
     jobs: async (criteria) => ({ text: "jobs " + JSON.stringify(criteria), blocks: [] }),
-    reply: async (criteria) => ({ text: "events " + criteria.topic, blocks: [] }),
+    events: async (criteria) => ({ text: "events " + criteria.topic, blocks: [] }),
     understand: async (text) => {
       if (/broken/.test(text)) throw new Error("outage");
       return { kind: "jobs", parsed: { criteria: { employer: "43North" } } };
@@ -88,4 +88,27 @@ test("the reader stays off by default and stops at its daily cap", async () => {
   await assert.rejects(reader.understand("nurse jobs", now), /cap/);
   assert.equal(calls, 1);
   assert.equal(JSON.parse(await readFile(join(dir, "model-usage.json"), "utf8")).calls, 1);
+});
+
+test("a short reply in the thread keeps earlier filters even when the reading misses the follow-up", async () => {
+  const previous = { kind: "jobs", criteria: { location: "Buffalo", minAnnualPay: 70000, payLabel: "$70k+" } };
+  const result = await requestFromReading(reading({ followUp: false, jobs: { ...blankJobs, workMode: "remote" } }), { now, previous, continues: true });
+  assert.deepEqual(result.parsed.criteria, { location: "Buffalo", minAnnualPay: 70000, payLabel: "$70k+", workMode: "remote" });
+});
+
+test("when the part that can't be applied is the whole question, it says so instead of listing everything", async () => {
+  const result = await requestFromReading(reading({ kind: "events", cannotApply: [{ phrase: "after 6pm", reason: "time_of_day" }] }), { now });
+  assert.equal(result.parsed.criteria, undefined);
+  assert.match(result.parsed.help, /time of day.*“after 6pm”.*whole question/);
+  const partial = await requestFromReading(reading({ kind: "events", events: { ...blankEvents, topic: "tech" }, cannotApply: [{ phrase: "after 6pm", reason: "time_of_day" }] }), { now });
+  assert.deepEqual(partial.parsed.ignored, ["after 6pm (time of day)"]);
+});
+
+test("“remote or onsite” searches without a work mode instead of refusing as two towns", async () => {
+  const result = await requestFromReading(
+    reading({ jobs: { ...blankJobs, roleWords: "nurse", workMode: "remote" }, cannotApply: [{ phrase: "remote or onsite", reason: "two_towns_or_two_choices" }] }),
+    { now },
+  );
+  assert.deepEqual(result.parsed.criteria, { role: "nurse" });
+  assert.deepEqual(result.parsed.ignored, ["remote or onsite (either)"]);
 });

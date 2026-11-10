@@ -96,10 +96,9 @@ test("a click records one vote per person per answer, a second click changes it,
     assert.equal(feedback.items.length, 2, "another person's vote is separate");
   }));
 
-test("the modal note attaches to the vote; raw request text is kept only under the request-text permission", async () =>
+test("the modal note attaches to the vote; feedback keeps the structured search, never the message text", async () =>
   temp(async (dir) => {
     const { runtime, feedback } = await setup(dir);
-    runtime.keepRequestText = true;
     await ask(runtime, "EvJobs", "remote design jobs");
     await runtime.queue;
     await runtime.act({
@@ -115,7 +114,8 @@ test("the modal note attaches to the vote; raw request text is kept only under t
     });
     assert.equal(feedback.items[0].comment, "Wanted product design, not graphic.");
     assert.equal(feedback.items[0].rating, "not_helpful");
-    assert.equal(feedback.items[0].request, "remote design jobs");
+    assert.equal(feedback.items[0].request, undefined);
+    assert.equal(feedback.items[0].kind, "jobs");
     const saved = JSON.parse(await readFile(join(dir, "feedback.json"), "utf8"));
     assert.equal(saved.length, 1);
   }));

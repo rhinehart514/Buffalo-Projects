@@ -1,4 +1,4 @@
-import { CHANNEL, fingerprint } from "./digest.mjs";
+import { CHANNEL, fingerprint } from "./approval.mjs";
 import { SOURCE } from "../../events/wnyPulse/read.mjs";
 const safe = (value) =>
   String(value ?? "")

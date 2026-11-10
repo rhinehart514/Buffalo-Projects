@@ -47,6 +47,14 @@ function directAnswer(clean, previousKind) {
   return null;
 }
 
+/** True when a message only refines the previous question in the thread. */
+export function continuesThread(text, previousKind) {
+  if (!previousKind) return false;
+  const clean = String(text ?? "").replace(/<@[^>]+>/g, " ").toLowerCase().replace(/\s+/g, " ").trim();
+  if (FOLLOW_UP.test(clean)) return true;
+  return routeRequest(text, previousKind).followUp === true;
+}
+
 /**
  * `{kind: "say", text}` for a direct answer;
  * `{kind: "events" | "jobs" | "resources" | "unknown"}`, `{kind: "clarify"}`

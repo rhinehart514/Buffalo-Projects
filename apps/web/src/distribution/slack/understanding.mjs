@@ -14,7 +14,7 @@ import {
   resolvePublicReference,
 } from "../../events/searchReference.mjs";
 import { alternatives, jobPhrase } from "../../jobs/searchRequests.mjs";
-import { ASK_HELP } from "./route.mjs";
+import { ASK_HELP, continuesThread } from "./route.mjs";
 import { windowLabel } from "./presentation.mjs";
 
 /**
@@ -57,6 +57,8 @@ const DIRECT = {
   off_topic: "I only know Buffalo events and jobs. Try “tech events this week” or “remote software jobs”.",
   unclear: "Are you looking for events or jobs? For example: “tech events this week” or “remote software jobs”.",
   events_and_jobs: "I can do one at a time. Ask “events this week” or “jobs in Buffalo” and I'll search that.",
+  one_listing:
+    "I can't open one listing from here. Its link has the details; or ask a new search, like “remote software jobs”.",
   post_a_job:
     "I can't post openings. Buffalo Projects lists jobs from public careers pages and job boards, so a role on your own careers page may already be indexed. Check <https://buffaloprojects.com/jobs|buffaloprojects.com/jobs>.",
 };
@@ -134,7 +136,7 @@ function jobCriteria(reading, base) {
   if (read.town && !/^(?:wny|western new york|buffalo area|buffalo region)$/i.test(read.town.trim()))
     criteria.location = title(read.town.trim()).slice(0, 60);
   if (read.employer) criteria.employer = read.employer.trim().slice(0, 60);
-  if (read.roleWords) criteria.role = read.roleWords.trim().toLowerCase().slice(0, 40);
+  if (read.roleWords) criteria.role = read.roleWords.trim().toLowerCase().replace(/\bnursing\b/g, "nurse").slice(0, 40);
   if (read.minAnnualPay !== null) {
     const annual = Math.round(read.minAnnualPay);
     if (!(annual >= 10_000 && annual <= 1_000_000))
@@ -187,23 +189,49 @@ async function eventCriteria(reading, base, now, pulseRows) {
   return validateCriteria(criteria, now);
 }
 
+/** Whether the reading names any filter we can apply, beyond what it can't. */
+function asksForAnything(kind, reading) {
+  if (kind === "jobs") {
+    const read = reading.jobs;
+    return Boolean(read.workMode || read.seniority || read.opportunityKind || read.sector || read.techOnly || read.town || read.minAnnualPay || read.roleWords || read.employer || read.noDegreeRequired);
+  }
+  const read = reading.events;
+  return Boolean(read.topic !== "all" || read.from || read.admission || read.format || read.similarTo);
+}
+
+function wholeQuestion(kind, item) {
+  const example = kind === "jobs" ? "“remote software jobs” or “jobs in Amherst”" : "“tech events this week” or “free events Saturday”";
+  return { help: `I can't ${WHY[item.reason] || WHY.other} yet (“${item.phrase}”), and that's the whole question, so I didn't guess. I can search ${kind} by ${kind === "jobs" ? "role, town, pay, level and remote or on-site" : "topic, date, free or paid, and online or in-person"}. Try ${example}.` };
+}
+
 /**
  * The model's reading → `{kind, parsed}` in the runtime's own shape:
  * `parsed` is `{criteria, ignored?}` for a search or `{help}` for an answer.
  */
-export async function requestFromReading(reading, { now, previous, pulseRows }) {
+export async function requestFromReading(reading, { now, previous, pulseRows, continues = false }) {
   const reading_ = RequestReadingSchema.parse(reading);
   const { kind } = reading_;
   if (kind === "programs") return { kind: "help", parsed: { help: PROGRAMS } };
   if (DIRECT[kind]) return { kind: "help", parsed: { help: DIRECT[kind] } };
-  const base = reading_.followUp && previous?.kind === kind ? previous.criteria : undefined;
+  // A short reply in the thread keeps the earlier filters even if the model missed it.
+  const base = (reading_.followUp || continues) && previous?.kind === kind ? previous.criteria : undefined;
   const built =
     kind === "jobs"
       ? jobCriteria(reading_, base ?? {})
       : await eventCriteria(reading_, base, now, pulseRows);
   if (!built.criteria) return { kind, parsed: built };
+  // “Remote or onsite” is no preference, not two places: search without a work mode and say so.
+  const eitherMode = (item) =>
+    item.reason === "two_towns_or_two_choices" && /\b(?:remote|hybrid|on-?site|in[- ]person)\b/i.test(item.phrase);
+  if (kind === "jobs" && reading_.cannotApply.some(eitherMode)) {
+    delete built.criteria.workMode;
+    reading_.cannotApply = reading_.cannotApply.map((item) => (eitherMode(item) ? { phrase: `${item.phrase} (either)`, reason: "other" } : item));
+  }
   const blocking = reading_.cannotApply.filter((item) => BLOCKING[kind]?.has(item.reason));
   if (blocking.length) return { kind, parsed: refusal(kind, blocking, built.criteria) };
+  // When the part we can't apply is the whole question (“events after 6pm”), say so instead of listing everything.
+  if (reading_.cannotApply.length && !base && !asksForAnything(kind, reading_))
+    return { kind, parsed: wholeQuestion(kind, reading_.cannotApply[0]) };
   // Searched without: shown under the heading so the person can check each listing.
   const couldNot = reading_.cannotApply.map((item) =>
     item.reason === "exclusion" ? `${item.phrase} (I can't leave things out)` : SHORT[item.reason] ? `${item.phrase} (${SHORT[item.reason]})` : item.phrase,
@@ -264,7 +292,7 @@ export async function createUnderstanding(configurationPath, directory, { read: 
         message: readingMessage(String(text).replace(/<@[^>]+>/g, " ").trim(), previous),
         schema: RequestReadingSchema,
       });
-      return requestFromReading(reading, { now, previous, pulseRows });
+      return requestFromReading(reading, { now, previous, pulseRows, continues: continuesThread(text, previous?.kind) });
     },
   };
 }
