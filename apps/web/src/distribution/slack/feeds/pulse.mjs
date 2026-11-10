@@ -13,7 +13,7 @@ export function vote(state, { period, question, answer, user }) {
 export function tally(state, period) {
   return questions.map(q => ({ question: q.text, answers: q.answers.map(answer => ({ answer, count: Object.values(state[period]?.[q.id] ?? {}).filter(v => v === answer).length })) }));
 }
-export const prefix = 'pulse:';
+const prefix = 'pulse:';
 const month = (time) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit' }).format(time);
 
 /**
@@ -51,4 +51,3 @@ export function createPulseHandler({ stateFile = () => join(process.env.BP_SLACK
   };
 }
 export const pulseHandler = createPulseHandler();
-export default pulseHandler;

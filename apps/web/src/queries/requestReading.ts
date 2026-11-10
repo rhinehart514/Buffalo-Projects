@@ -118,7 +118,6 @@ export const RequestReadingSchema = z.object({
     .array(z.string())
     .describe("Other words that are not filters and do not change the answer, such as “bored”, “lol”, “I just moved here”."),
 });
-export type RequestReading = z.infer<typeof RequestReadingSchema>;
 
 const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long" });
 

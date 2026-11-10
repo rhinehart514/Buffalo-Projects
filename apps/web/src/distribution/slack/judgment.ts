@@ -24,7 +24,6 @@ const Configuration = z
 const Usage = z
   .object({ date: z.string(), calls: z.number().int().min(0) })
   .strict();
-export type JudgmentConfiguration = z.infer<typeof Configuration>;
 
 /** A persisted call cap. No automatic SDK retry can spend beyond this reservation. */
 export function boundedRunner(
