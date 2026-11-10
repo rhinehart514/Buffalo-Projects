@@ -239,4 +239,63 @@ describe("composeTable", () => {
       marks: { filled: 1, total: 5 },
     });
   });
+
+  it("puts open roles on the project whose name they were matched to, and nowhere else", () => {
+    const role = (projectTitle: string, jobTitle: string) => ({
+      projectId: "p1",
+      projectTitle,
+      jobTitle,
+      employer: "Moog",
+      location: "East Aurora",
+      kind: "Full-time",
+      path: `/jobs/${jobTitle.toLowerCase().replace(/\s+/g, "-")}`,
+      because: ["radar"],
+    });
+    const table = composeTable({
+      ...base,
+      state: state([
+        project({}),
+        project({ fullName: "me/puck", name: "puck" }),
+      ]),
+      roles: [role("Radar", "Radar Engineer"), role("Unrelated", "Welder")],
+    });
+    const radar = table.rows.find((row) => row.id === "me/radar");
+    expect(radar?.cells.open).toEqual({
+      text: "1",
+      tone: "plain",
+      sub: "role",
+    });
+    expect(radar?.panels.open?.lines).toEqual([
+      {
+        id: "/jobs/radar-engineer",
+        lead: "Radar Engineer",
+        detail: "Moog · East Aurora",
+        note: "Shares: radar.",
+        action: { label: "Open the role", href: "/jobs/radar-engineer" },
+      },
+    ]);
+    expect(
+      table.rows.find((row) => row.id === "me/puck")?.cells.open.text,
+    ).toBe("");
+  });
+
+  it("lists what the record can stand behind, each line naming who stands behind it", () => {
+    const paid = applyMove(agreement(30), { did: "paid" }, "link", at(20));
+    const table = composeTable({
+      ...base,
+      exchanges: [paid],
+      wants: { wants: ["clients"], terms: {}, saidAt: at(20).toISOString() },
+    });
+    expect(table.record.map((line) => [line.lead, line.detail])).toEqual([
+      [
+        "Menu redesign: delivered and paid, $600.",
+        "Allen Street Cafe · Allen Street Cafe · said 4 days ago",
+      ],
+      ["Taking on clients.", "You · You · said 4 days ago"],
+      [
+        "Worked with Allen Street Cafe on Menu redesign.",
+        "Allen Street Cafe · Allen Street Cafe · said 3 weeks ago",
+      ],
+    ]);
+  });
 });

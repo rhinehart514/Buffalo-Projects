@@ -1,10 +1,10 @@
-// The words Home uses for an Exchange. Pure: what is the owner's to do becomes
-// a question on the raised plate; what waits on the other side becomes a line.
+// The words the profile uses for an Exchange. Pure: what is the owner's to do
+// becomes a question; what waits on the other side becomes a line.
 
 import type { PendingQuestion, SideNote } from "./contracts";
 
 import type { Exchange } from "@/exchanges/contracts";
-import { isClosed, isOverdue, payDue, turn } from "@/exchanges/core";
+import { isClosed, isOverdue, payDue } from "@/exchanges/core";
 
 const DAY_MS = 86_400_000;
 
@@ -145,30 +145,4 @@ export function exchangeWaiting(exchange: Exchange, nowMs: number): SideNote {
           ? "No word yet."
           : "Not answered yet.",
   };
-}
-
-export interface Between {
-  readonly questions: readonly PendingQuestion[];
-  readonly waiting: readonly SideNote[];
-}
-
-/** Split a person's exchanges by whose move it is. Closed, seen ones drop out. */
-export function composeBetween(
-  exchanges: readonly Exchange[],
-  nowMs: number,
-): Between {
-  const questions: PendingQuestion[] = [];
-  const waitingOn: SideNote[] = [];
-  for (const exchange of exchanges) {
-    const whose = turn(exchange, nowMs);
-    if (whose === "theirs") {
-      waitingOn.push(exchangeWaiting(exchange, nowMs));
-    } else if (whose === "yours") {
-      const asked = exchangeQuestion(exchange, nowMs);
-      if (asked) {
-        questions.push(asked);
-      }
-    }
-  }
-  return { questions, waiting: waitingOn };
 }

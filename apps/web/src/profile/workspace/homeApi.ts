@@ -18,6 +18,10 @@ import {
   type Exchange,
   type OpenExchange,
 } from "@/exchanges/contracts";
+import {
+  opportunitiesResponseSchema,
+  type JobMatch,
+} from "@/jobs/projectMatchContract";
 import { ClientRequestError, clientRequest } from "@/lib/http/clientRequest";
 import {
   NO_PAPERS,
@@ -50,6 +54,7 @@ export interface HomeRead {
   readonly exchanges: readonly Exchange[];
   readonly wants: Wants;
   readonly papers: Papers;
+  readonly roles: readonly JobMatch[];
 }
 
 type Grid = Pick<HomeRead, "state" | "checks" | "handoffs">;
@@ -100,17 +105,23 @@ async function readGrid(): Promise<Grid> {
 
 export const homeApi: HomeApi = {
   async read() {
-    const [grid, exchanges, wants, papers] = await Promise.all([
+    const [grid, exchanges, wants, papers, roles] = await Promise.all([
       readGrid(),
       clientRequest<unknown>("/api/builder/exchanges", { cache: "no-store" }),
       clientRequest<unknown>("/api/builder/wants", { cache: "no-store" }),
       clientRequest<unknown>("/api/builder/papers", { cache: "no-store" }),
+      // Roles are an extra; the table still loads when they can't be read.
+      clientRequest<unknown>("/api/builder/opportunities", {
+        cache: "no-store",
+      }).catch(() => null),
     ]);
+    const matched = opportunitiesResponseSchema.safeParse(roles);
     return {
       ...grid,
       exchanges: exchangesSchema.parse(exchanges).exchanges,
       wants: wantsSchema.catch(NO_WANTS).parse(wants),
       papers: papersSchema.catch(NO_PAPERS).parse(papers),
+      roles: matched.success ? matched.data.matches : [],
     };
   },
   async link(exchangeId) {
@@ -179,10 +190,21 @@ export const homeApi: HomeApi = {
     });
   },
   async savePapers(held) {
+    // A paper already held keeps the end date it was saved with.
+    const before = papersSchema.catch(NO_PAPERS).parse(
+      await clientRequest<unknown>("/api/builder/papers", {
+        cache: "no-store",
+      }),
+    );
+    const until = new Map(
+      before.papers.map((paper) => [paper.kind, paper.goodUntil]),
+    );
     await clientRequest("/api/builder/papers", {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ held: held.map((kind) => ({ kind })) }),
+      body: JSON.stringify({
+        held: held.map((kind) => ({ kind, goodUntil: until.get(kind) })),
+      }),
     });
   },
   async open(input) {

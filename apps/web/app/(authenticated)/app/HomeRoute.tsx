@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { PageShell } from "@/components/ui/Surface";
+import { builderProfileStartPath } from "@/lib/builderProfileGuard";
+import { ClientRequestError } from "@/lib/http/clientRequest";
 import {
   homeApi,
   type HomeApi,
@@ -19,6 +21,8 @@ import { useAuthStore } from "@/stores/authStore";
 type Load =
   | { status: "loading" }
   | { status: "error" }
+  /** Signed in, but the account has no builder profile to hang a table on. */
+  | { status: "no-profile" }
   | { status: "ready"; read: HomeRead; nowMs: number };
 
 /** /app: the signed-in person's Home, one table composed from their Record. */
@@ -30,21 +34,28 @@ export function HomeRoute({ api = homeApi }: { api?: HomeApi }) {
 
   useEffect(() => {
     let live = true;
-    void api
-      .read()
-      .then((read) => {
+    void (async () => {
+      try {
+        const read = await api.read();
         if (live) {
           setLoad({ status: "ready", read, nowMs: Date.now() });
         }
-      })
-      .catch(() => {
-        if (live) {
-          // A failed refresh keeps what is already on screen.
-          setLoad((current) =>
-            current.status === "ready" ? current : { status: "error" },
-          );
+      } catch (problem) {
+        if (!live) {
+          return;
         }
-      });
+        // The owner routes refuse an account with no builder profile. The
+        // shell only lets such an account this far when it stewards something.
+        const noProfile =
+          problem instanceof ClientRequestError && problem.status === 401;
+        // A failed refresh keeps what is already on screen.
+        setLoad((current) =>
+          current.status === "ready"
+            ? current
+            : { status: noProfile ? "no-profile" : "error" },
+        );
+      }
+    })();
     return () => {
       live = false;
     };
@@ -94,7 +105,15 @@ export function HomeRoute({ api = homeApi }: { api?: HomeApi }) {
       {model ? (
         <ProjectTable model={model} actions={actions} />
       ) : (
-        <TableState failed={load.status === "error"} onRetry={reload} />
+        <TableState
+          failed={load.status === "error"}
+          profileHref={
+            load.status === "no-profile"
+              ? builderProfileStartPath("/app")
+              : undefined
+          }
+          onRetry={reload}
+        />
       )}
     </PageShell>
   );

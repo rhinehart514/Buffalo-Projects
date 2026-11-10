@@ -27,6 +27,7 @@ const ACCOUNT_ROOT_COLLECTIONS = [
   "user_activity",
   "teachers", // legacy educator profile
   "operatorInteractions",
+  "exchangeAttention", // marker that someone moved on one of the account's exchanges
 ] as const;
 
 /** Storage prefixes that are owned directly by an account. */

@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { Exchange, MoveKind, OpenExchange } from "./contracts";
 import {
   applyMove,
-  byTurn,
   ExchangeRuleError,
   isClosed,
   isOverdue,
@@ -163,22 +162,5 @@ describe("what the other side sees", () => {
       payDue: null,
     });
     expect(view.moves.map((move) => move.did)).toEqual(["sent"]);
-  });
-});
-
-describe("byTurn", () => {
-  it("puts the owner's moves first, then what is waiting, then what is over", () => {
-    const now = later(5).getTime();
-    const waiting = openExchange(ask, "waiting", later(4));
-    const draft = openExchange({ ...ask, sent: false }, "draft", T0);
-    const over = {
-      ...play(openExchange(ask, "over", T0), [["declined", "link", 1]]),
-      seenAt: later(2).toISOString(),
-    };
-    expect(byTurn([over, waiting, draft], now).map((item) => item.id)).toEqual([
-      "draft",
-      "waiting",
-      "over",
-    ]);
   });
 });

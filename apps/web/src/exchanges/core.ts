@@ -328,17 +328,3 @@ export function linkView(exchange: Exchange, from: string): LinkView {
     contents: exchange.kind === "agreement" ? listedContents(exchange) : null,
   };
 }
-
-const TURN_ORDER: Record<Turn, number> = { yours: 0, theirs: 1, nobody: 2 };
-
-/** Yours first, then theirs, then closed; the most recent move first in each. */
-export function byTurn(
-  exchanges: readonly Exchange[],
-  nowMs: number,
-): Exchange[] {
-  return [...exchanges].sort(
-    (a, b) =>
-      TURN_ORDER[turn(a, nowMs)] - TURN_ORDER[turn(b, nowMs)] ||
-      b.updatedAt.localeCompare(a.updatedAt),
-  );
-}

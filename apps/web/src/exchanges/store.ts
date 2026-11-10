@@ -33,6 +33,9 @@ const linkSchema = z.object({
   expiresAt: z.string().datetime(),
 });
 
+// exchangeAttention/{uid}   set when someone other than the owner moves on one of their exchanges
+const attention = (db: Firestore) => db.collection("exchangeAttention");
+
 const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
@@ -95,6 +98,10 @@ async function moveIn(
       options.now ?? new Date(),
     );
     transaction.set(ref, next);
+    if (actor !== "owner") {
+      // Someone else moved: the owner may not be looking, so leave a marker.
+      transaction.set(attention(db).doc(uid), { at: next.updatedAt });
+    }
     return next;
   });
 }
@@ -310,6 +317,25 @@ export async function askThroughLink(
     return "full";
   }
   const ref = exchanges(uid, db).doc(randomUUID());
-  await ref.set(receiveQuestion(input, ref.id, options.now ?? new Date()));
+  const received = receiveQuestion(input, ref.id, options.now ?? new Date());
+  await ref.set(received);
+  await attention(db).doc(uid).set({ at: received.updatedAt });
   return { returnToken: await createLink(uid, ref.id, options) };
+}
+
+/** People with something new from the other side since they were last told. */
+export async function peopleNeedingAttention(
+  db: Firestore = adminDb,
+  limit = 100,
+): Promise<string[]> {
+  const snapshot = await attention(db).limit(limit).get();
+  return snapshot.docs.map((doc) => doc.id);
+}
+
+/** Clear one person's marker once they have been told, or there was nothing to tell. */
+export async function clearAttention(
+  uid: string,
+  db: Firestore = adminDb,
+): Promise<void> {
+  await attention(db).doc(uid).delete();
 }

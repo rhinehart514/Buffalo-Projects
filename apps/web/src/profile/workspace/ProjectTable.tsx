@@ -582,12 +582,15 @@ export function ProjectTable({
   );
 }
 
-/** The board before there is a table to put on it: loading, or failed. */
+/** The board before there is a table to put on it: loading, failed, or no profile yet. */
 export function TableState({
   failed,
+  profileHref,
   onRetry,
 }: {
   failed: boolean;
+  /** Set when the account has no builder profile: where to make one. */
+  profileHref?: string | undefined;
   onRetry: () => void;
 }) {
   return (
@@ -595,20 +598,32 @@ export function TableState({
       <div
         className={cn(styles["board"], styles["state"])}
         role={failed ? "alert" : "status"}
-        aria-busy={!failed}
+        aria-busy={!failed && !profileHref}
       >
-        <p>{failed ? "Your table couldn’t load." : "Reading your record…"}</p>
-        {failed ? (
+        {profileHref ? (
+          <>
+            <p>You don’t have a profile yet.</p>
+            <p>
+              This account manages a page but has no profile of its own. Add one
+              and your table starts here.
+            </p>
+            <Link href={profileHref}>Add your profile</Link>
+          </>
+        ) : (
           <>
             <p>
-              Check your connection and try again. If it keeps happening, your
-              account may not be finished setting up.
+              {failed ? "Your table couldn’t load." : "Reading your record…"}
             </p>
-            <button type="button" onClick={onRetry}>
-              Try again
-            </button>
+            {failed ? (
+              <>
+                <p>Check your connection and try again.</p>
+                <button type="button" onClick={onRetry}>
+                  Try again
+                </button>
+              </>
+            ) : null}
           </>
-        ) : null}
+        )}
       </div>
     </div>
   );

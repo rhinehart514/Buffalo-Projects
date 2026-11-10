@@ -55,8 +55,9 @@ export function ShownSkillsTile({
           setReaderSkills({ uid, handle, token, skills: parsed.shownSkills });
         }
       } catch (error) {
-        if (!controller.signal.aborted)
-          {logger.warn("[profile] personalized shown skills unavailable", error);}
+        if (!controller.signal.aborted) {
+          logger.warn("[profile] personalized shown skills unavailable", error);
+        }
       }
     })();
     return () => controller.abort();

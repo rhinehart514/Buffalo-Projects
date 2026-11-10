@@ -11,8 +11,11 @@ import { composeOpen } from "./openModel";
 
 import type { Exchange } from "@/exchanges/contracts";
 import { isClosed, isOverdue, payDue, turn } from "@/exchanges/core";
+import { exchangesStatements } from "@/exchanges/statements";
+import type { JobMatch } from "@/jobs/projectMatchContract";
 import type { Papers } from "@/papers/contracts";
 import { PAPER_WORDS } from "@/papers/contracts";
+import { papersStatements } from "@/papers/statements";
 import type { ImportedProject } from "@/projectImport/github";
 import { needsYou, type ImportState } from "@/projectImport/model";
 import {
@@ -21,9 +24,10 @@ import {
   projectName,
   shownProjects,
 } from "@/projectImport/statements";
-import { standing } from "@/record/statements";
+import { byStanding, standing } from "@/record/statements";
 import { todayIso } from "@/time/buffaloDate";
 import { WANT_WORDS, type Wants } from "@/wants/contracts";
+import { wantsStatements } from "@/wants/statements";
 
 export type ColumnKey =
   | "live"
@@ -105,6 +109,12 @@ export interface TableModel {
   readonly projects: readonly { readonly id: string; readonly name: string }[];
   readonly open: OpenModel;
   readonly connected: boolean;
+  /**
+   * Everything the Record can stand behind today, strongest first: what a
+   * machine checked, what the other side of an exchange did, and what the
+   * person said. Each line names who stands behind it and when.
+   */
+  readonly record: readonly PanelLine[];
 }
 
 export interface TableInput {
@@ -115,6 +125,8 @@ export interface TableInput {
   readonly exchanges: readonly Exchange[];
   readonly wants: Wants;
   readonly papers: Papers;
+  /** Open roles whose title shares words with one of the person's projects. */
+  readonly roles?: readonly JobMatch[];
   readonly nowMs: number;
 }
 
@@ -314,6 +326,36 @@ function nextFor(
     : fallback;
 }
 
+/** The open roles that belong on one row, as an Open cell and its panel. */
+function rolesFor(
+  roles: readonly JobMatch[],
+): { cell: Cell; panel: Panel } | null {
+  if (roles.length === 0) {
+    return null;
+  }
+  return {
+    cell: {
+      text: String(roles.length),
+      tone: "plain",
+      sub: roles.length === 1 ? "role" : "roles",
+    },
+    panel: {
+      title: "Open",
+      lead: `${roles.length} open ${roles.length === 1 ? "role shares" : "roles share"} words with this project.`,
+      lines: roles.map((role) => ({
+        id: role.path,
+        lead: role.jobTitle,
+        detail: `${role.employer} · ${role.location}`,
+        note:
+          role.because.length > 0
+            ? `Shares: ${list(role.because)}.`
+            : undefined,
+        action: { label: "Open the role", href: role.path },
+      })),
+    },
+  };
+}
+
 function projectRow(
   input: TableInput,
   state: ImportState,
@@ -349,6 +391,14 @@ function projectRow(
     project.liveStatus >= 200 &&
     project.liveStatus < 400;
   const exchange = exchangeCells(mine, nowMs);
+  // A role is matched to a Project record by title; a repository carries the
+  // same name when the person imported it, so the names are compared.
+  const roles = rolesFor(
+    (input.roles ?? []).filter(
+      (role) =>
+        role.projectTitle.trim().toLowerCase() === name.trim().toLowerCase(),
+    ),
+  );
   const fallback: ProjectRow["next"] = problem
     ? {
         text: problem.text,
@@ -407,7 +457,7 @@ function projectRow(
         : checks.length > 0
           ? { text: `${checks.length} checked`, tone: "plain" }
           : NONE,
-      open: NONE,
+      open: roles?.cell ?? NONE,
       asked: exchange.asked,
       agreed: exchange.agreed,
       owed: exchange.owed,
@@ -415,6 +465,7 @@ function projectRow(
     next: nextFor(mine, nowMs, fallback),
     panels: {
       ...exchange.panels,
+      open: roles?.panel,
       live: {
         title: "Live",
         lead: project.liveUrl
@@ -563,8 +614,29 @@ export function composeTable(input: TableInput): TableModel {
     input.wants.saidAt === null
       ? null
       : Math.floor((nowMs - Date.parse(input.wants.saidAt)) / DAY_MS);
+  const record = byStanding(
+    [
+      ...(state ? gridStatements(state, input.checks) : []),
+      ...exchangesStatements(input.exchanges),
+      ...wantsStatements(input.wants, "You"),
+      ...papersStatements(input.papers, "You", today),
+    ],
+    nowMs,
+  ).map(
+    (statement): PanelLine => ({
+      id: statement.id,
+      lead: statement.says,
+      detail: `${statement.about} · ${statement.standsBehind}${statement.simulated ? ", simulated" : ""} · ${
+        statement.source === "you" || statement.source === "exchange"
+          ? "said"
+          : "checked"
+      } ${standing(statement, nowMs).checked.ago}`,
+      note: statement.holds ? undefined : "This no longer holds.",
+    }),
+  );
   return {
     name: input.name,
+    record,
     sentence: aboutSentence(input.wants, input.papers, today),
     wants: input.wants,
     askWants:
