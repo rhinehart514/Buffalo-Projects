@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import styles from "./Instrument.module.css";
-import { Bars, Face, Lines, Readout, Reply, Thumb } from "./parts";
+import { Bars, Face, Lines, Readout, Reply, Thumb, useSay } from "./parts";
 import type { TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
@@ -19,9 +19,19 @@ export function PeopleScreen({
   model: TableModel;
   actions: ProfileActions;
 }) {
+  const say = useSay();
   const [chosen, setChosen] = useState<string | null>(null);
+  const [sending, setSending] = useState<string | null>(null);
   const person =
     model.people.find((item) => item.id === chosen) ?? model.people[0];
+  // Looking at a person is what marks their news as seen.
+  const unseen = person?.unseen.join(" ") ?? "";
+  const { seen } = actions;
+  useEffect(() => {
+    if (unseen) {
+      seen(unseen.split(" "));
+    }
+  }, [seen, unseen]);
 
   if (!person) {
     return (
@@ -35,9 +45,15 @@ export function PeopleScreen({
     );
   }
 
+  const has = new Set(person.projects.map((project) => project.name));
+  const more = model.rows.filter((row) => row.projectId && !has.has(row.name));
+
   return (
     <>
-      <div className={styles["personHead"]}>
+      <div
+        key={person.id}
+        className={`${styles["personHead"]} ${styles["swap"]}`}
+      >
         <Face person={person} size={96} />
         <div className={styles["headerTitle"]}>
           <h1 className={styles["display"]}>{person.name}</h1>
@@ -64,7 +80,11 @@ export function PeopleScreen({
           ))}
         </nav>
       ) : null}
-      <div className={styles["split"]} style={{ paddingTop: 24 }}>
+      <div
+        key={`${person.id}-body`}
+        className={`${styles["split"]} ${styles["swap"]}`}
+        style={{ paddingTop: 24 }}
+      >
         <div className={styles["block"]}>
           {person.question ? (
             <div className={styles["card"]}>
@@ -104,6 +124,45 @@ export function PeopleScreen({
                     <Thumb name={project.name} picture={project.picture} />
                     {project.name}
                   </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {more.length > 0 ? (
+            <div className={styles["block"]}>
+              <span className={styles["label"]}>
+                Send {person.name.split(" ")[0]}
+              </span>
+              <div className={styles["chips"]}>
+                {more.map((row) => (
+                  <button
+                    key={row.id}
+                    type="button"
+                    className={styles["chip"]}
+                    disabled={sending !== null}
+                    onClick={() => {
+                      setSending(row.id);
+                      actions
+                        .send({ row, to: person.name, note: "" })
+                        .then((url) => navigator.clipboard.writeText(url))
+                        .then(
+                          () =>
+                            say({
+                              text: `Link to ${row.name} copied. Paste it to ${person.name}.`,
+                            }),
+                          () => say({ text: "That didn’t go through." }),
+                        )
+                        .finally(() => setSending(null));
+                    }}
+                  >
+                    <Thumb
+                      name={row.name}
+                      picture={row.picture}
+                      mark={row.icon}
+                      size="cover"
+                    />
+                    {sending === row.id ? "Making the link" : row.name}
+                  </button>
                 ))}
               </div>
             </div>

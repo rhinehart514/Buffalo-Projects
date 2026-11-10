@@ -260,6 +260,10 @@
   color: var(--fi-ink);
 }
 
+.screen a {
+  text-decoration: none;
+}
+
 .nav a {
   display: inline-flex;
   min-height: 40px;
@@ -727,6 +731,10 @@
 
   display: flex;
   flex-direction: column;
+  /* Its own layer, so a row's ground can sit behind the row and above the field. */
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
 }
 
 .callsTable {
@@ -779,35 +787,96 @@
   padding: 0;
 }
 
-/* Hover presses the row into the field. A selected row is on the plate. */
-.row:hover:not(.plate .row),
-.row[data-open="true"]:not(.plate .row) {
+/*
+ * A row's ground is drawn behind it, so it can change without the row moving.
+ * Hover and the keyboard cursor press it into the field. Selecting lifts it
+ * onto the plate; selected rows that sit together share one plate, cut where
+ * they meet so the shadow falls around the run and not between its rows.
+ */
+.row::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: var(--fi-r-control);
   background: var(--fi-sunk);
+  opacity: 0;
+  content: "";
+  transition:
+    opacity 140ms var(--fi-ease),
+    background-color 180ms var(--fi-ease),
+    box-shadow 220ms var(--fi-ease),
+    border-radius 180ms var(--fi-ease),
+    inset 180ms var(--fi-ease);
 }
 
-.row:hover:not(.plate .row) .check:not([data-state="on"]) {
+.row:hover::before,
+.row[data-cursor="true"]::before,
+.row[data-open="true"]::before {
+  opacity: 1;
+}
+
+.row:is(:hover, [data-cursor="true"]):not([data-lift])
+  .check:not([data-state="on"]) {
   background: var(--fi-sunk2);
 }
 
-.row:hover:not(.plate .row) .next > .key {
+.row:is(:hover, [data-cursor="true"]):not([data-lift]) .next > .key {
   background: var(--fi-plate);
   box-shadow: var(--fi-shadow-key);
 }
 
-/* A row lifts when it becomes yours. */
-.plate {
-  position: relative;
-  padding: 4px 0;
-  border-radius: var(--fi-r-plate);
-  background: var(--fi-plate);
-  box-shadow: var(--fi-shadow-plate);
-  animation: lift 180ms var(--fi-ease);
+.row[data-cursor="true"]:not([data-lift])::before {
+  box-shadow: inset 0 0 0 1.5px var(--fi-blue-2);
 }
 
-@keyframes lift {
+/* A row with something open under it sits above the rows that follow. */
+.row[data-open="true"] {
+  z-index: 3;
+}
+
+/* A row lifts when it becomes yours. */
+
+.row[data-lift]::before {
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+  opacity: 1;
+}
+
+.row[data-lift="solo"]::before {
+  inset: -4px 0;
+  border-radius: var(--fi-r-plate);
+}
+
+.row[data-lift="first"]::before {
+  inset: -4px 0 0;
+  border-radius: var(--fi-r-plate) var(--fi-r-plate) 0 0;
+  clip-path: inset(-32px -32px 0 -32px);
+}
+
+.row[data-lift="middle"]::before {
+  inset: -1px 0 0;
+  border-radius: 0;
+  clip-path: inset(0 -32px);
+}
+
+.row[data-lift="last"]::before {
+  inset: -1px 0 -4px;
+  border-radius: 0 0 var(--fi-r-plate) var(--fi-r-plate);
+  clip-path: inset(0 -32px -32px -32px);
+}
+
+/* Rows arrive one after another, each a few milliseconds behind the last. */
+.row {
+  /* Backwards only: once it has arrived the row must not stay its own layer,
+     or a menu opened from it would fall behind the rows after it. */
+  animation: rowIn 420ms var(--fi-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 34ms + 40ms);
+}
+
+@keyframes rowIn {
   from {
-    box-shadow: 0 0 0 rgb(20 24 28 / 0%);
-    background: var(--fi-sunk);
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
@@ -873,8 +942,31 @@ a.name:hover {
   background: var(--fi-sunk2);
 }
 
-.plate .cell:hover:not([aria-expanded="true"]) {
+.row[data-lift] .cell:hover:not([aria-expanded="true"]) {
   background: var(--fi-sunk);
+}
+
+.cell .chevron {
+  display: inline-flex;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    width 160ms var(--fi-ease),
+    opacity 160ms var(--fi-ease);
+}
+
+.cell:is(:hover, :focus-visible, [aria-expanded="true"]) .chevron {
+  width: 14px;
+  opacity: 1;
+}
+
+.cell[aria-expanded="true"] .chevron svg {
+  transform: rotate(180deg);
+}
+
+.cell .chevron svg {
+  transition: transform 200ms var(--fi-ease);
 }
 
 .sharedCell {
@@ -930,6 +1022,18 @@ span.nextText {
   height: 3px;
   border-radius: 1.5px;
   background: var(--fi-sunk2);
+  transform-origin: bottom;
+  animation: grow 520ms var(--fi-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 22ms + 180ms);
+  transition:
+    height 320ms var(--fi-ease),
+    background-color 200ms var(--fi-ease);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
 }
 
 .bars > [data-level="1"],
@@ -970,7 +1074,6 @@ span.nextText {
   border-radius: var(--fi-r-plate);
   background: var(--fi-plate);
   box-shadow: var(--fi-shadow-float);
-  animation: rise 140ms var(--fi-ease);
 }
 
 .menu {
@@ -987,13 +1090,6 @@ span.nextText {
   align-items: stretch;
   gap: 16px;
   padding: 20px;
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
 }
 
 .options {
@@ -1140,6 +1236,11 @@ span.nextText {
 }
 
 /* The dark capsule: what can be done to what is selected. */
+.row > .capsule {
+  height: 48px;
+  padding: 4px;
+}
+
 .capsule {
   position: absolute;
   z-index: 15;
@@ -1156,7 +1257,6 @@ span.nextText {
   box-shadow: var(--fi-shadow-float);
   color: var(--fi-on-dark);
   white-space: nowrap;
-  animation: rise 140ms var(--fi-ease);
 }
 
 .capsule[data-size="small"] {
@@ -1230,6 +1330,253 @@ span.nextText {
 
 .capsule > .escOnly {
   padding: 0 6px;
+}
+
+/* What just happened, said at the foot of the screen. */
+.sayHolder {
+  position: fixed;
+  z-index: 60;
+  right: 0;
+  bottom: 24px;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.sayHolder > * {
+  pointer-events: auto;
+}
+
+/* ── Small motion ───────────────────────────────────────────────────── */
+
+/* A picture fades in over what was under it. */
+.arrive {
+  position: absolute;
+  inset: 0;
+  animation: fade 260ms var(--fi-ease) backwards;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A word that changed: the new one settles in from just below. */
+.swap {
+  animation: settle 260ms var(--fi-ease) backwards;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.header,
+.personHead,
+.held > *,
+.footnote {
+  animation: settle 420ms var(--fi-ease) backwards;
+}
+
+.held > :nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.held > :nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.held > :nth-child(4) {
+  animation-delay: 200ms;
+}
+
+.footnote {
+  animation-delay: 260ms;
+}
+
+.opener,
+.weekDay {
+  animation: settle 380ms var(--fi-ease) backwards;
+}
+
+.opener:nth-child(2),
+.weekDay:nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.opener:nth-child(3),
+.weekDay:nth-child(3) {
+  animation-delay: 100ms;
+}
+
+.opener:nth-child(n + 4),
+.weekDay:nth-child(n + 4) {
+  animation-delay: 150ms;
+}
+
+.weekDay:nth-child(n + 6) {
+  animation-delay: 220ms;
+}
+
+.opener[data-waiting="true"] .face {
+  opacity: 0.45;
+}
+
+.face[data-ring="true"] {
+  animation: ring 1.8s var(--fi-ease) 2;
+}
+
+@keyframes ring {
+  50% {
+    box-shadow:
+      0 0 0 2px var(--fi-blue),
+      0 0 0 7px var(--fi-blue-soft);
+  }
+}
+
+.thumb,
+.shot > div {
+  transition: transform 220ms var(--fi-ease);
+}
+
+.row:hover .project .thumb {
+  transform: scale(1.06);
+}
+
+.check svg {
+  animation: tick 180ms var(--fi-ease) backwards;
+}
+
+@keyframes tick {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+.check {
+  transition:
+    background-color 120ms var(--fi-ease),
+    transform 120ms var(--fi-ease);
+}
+
+.checkHit:active .check {
+  transform: scale(0.88);
+}
+
+.states[aria-busy="true"] {
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ── The question above the table ───────────────────────────────────── */
+
+.ask {
+  overflow: hidden;
+}
+
+.askInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 2px 0 20px;
+  padding: 16px 20px;
+  border-radius: var(--fi-r-plate);
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-plate);
+}
+
+.askInner > .chips {
+  flex: 1;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--fi-r-inner);
+  background: var(--fi-sunk);
+  box-shadow: var(--fi-shadow-well);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--fi-ease),
+    color 120ms var(--fi-ease),
+    transform 90ms var(--fi-ease);
+}
+
+.chip:has(.face, .thumb) {
+  padding-left: 7px;
+}
+
+.chip:hover {
+  background: var(--fi-sunk2);
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--fi-blue-soft);
+  box-shadow: none;
+  color: var(--fi-blue);
+}
+
+.chip:disabled {
+  color: var(--fi-faint);
+  cursor: default;
+}
+
+.hints {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--fi-faint);
+}
+
+.hints .key + .key {
+  margin-left: -2px;
+}
+
+.hints .key:not(:first-child) {
+  margin-left: 8px;
+}
+
+.wantsLine {
+  margin-left: auto;
+  border: 0;
+  padding: 0;
+  background: none;
+  font-family: var(--fi-mono);
+  font-size: 11px;
+  color: var(--fi-faint);
+  cursor: pointer;
+}
+
+.wantsLine:hover {
+  color: var(--fi-blue);
 }
 
 /* ── One project, held ──────────────────────────────────────────────── */
@@ -1448,6 +1795,9 @@ span.nextText {
   height: 3px;
   border-radius: 1.5px;
   background: var(--fi-sunk2);
+  transform-origin: bottom;
+  animation: grow 600ms var(--fi-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 6ms + 200ms);
 }
 
 .days > span[data-level]:not([data-level="0"]) > i {
@@ -1737,9 +2087,10 @@ span.nextText {
 
 .footnote {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  padding: 40px 8px 0;
+  padding: 28px 8px 0;
 }
 
 /* ── What the other side opens ──────────────────────────────────────── */
@@ -1970,8 +2321,14 @@ span.nextText {
 
   .search .key,
   .newProject .key,
-  .clock {
+  .clock,
+  .hints {
     display: none;
+  }
+
+  .sayHolder {
+    bottom: 76px;
+    padding: 0 8px;
   }
 
   .barLeft {

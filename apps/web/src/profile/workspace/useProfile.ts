@@ -1,18 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { PendingQuestion } from "./contracts";
 import { homeApi, type HomeApi, type HomeRead } from "./homeApi";
 import {
   ANYONE,
   composeTable,
+  type CallRow,
   type ProjectRow,
   type TableModel,
 } from "./tableModel";
 
 import { ClientRequestError } from "@/lib/http/clientRequest";
-import type { SharingLevel } from "@/projectImport/model";
+import { atLevel, type SharingLevel } from "@/projectImport/model";
 import { useAuthStore } from "@/stores/authStore";
 import type { WantsInput } from "@/wants/contracts";
 
@@ -34,7 +35,11 @@ export interface ProfileActions {
     readonly github?: string | undefined;
     readonly note: string;
   }) => Promise<string>;
-  /** Let one project out as far as a level, with the people named as on it. */
+  /**
+   * Let one project out as far as a level, with the people named as on it.
+   * The table shows the change at once; the next read confirms it or puts it
+   * back, and a refusal rejects.
+   */
   readonly share: (
     projectId: string,
     level: SharingLevel,
@@ -47,6 +52,12 @@ export interface ProfileActions {
    * as far as "link only" first, because a link nobody can open is no link.
    */
   readonly copyLink: (row: ProjectRow) => Promise<string>;
+  /** The person has looked at this news. Nothing is asked of them for it. */
+  readonly seen: (exchangeIds: readonly string[]) => void;
+  /** Take a shared project back from one person: their link stops opening. */
+  readonly takeBack: (exchangeId: string) => Promise<void>;
+  /** Note that the person applied to a role, on the employer's own form. */
+  readonly applied: (apply: NonNullable<CallRow["apply"]>) => Promise<void>;
 }
 
 export type Profile =
@@ -65,12 +76,63 @@ type Load =
   | { status: "loading" | "error" | "no-profile" }
   | { status: "ready"; read: HomeRead; nowMs: number };
 
-/** Everything the profile screens read and do, loaded once per screen. */
+/**
+ * The last read, kept for the life of the tab. Moving between the profile's
+ * screens draws from it at once and reads again behind it, so no screen
+ * starts from nothing twice.
+ */
+const kept = new WeakMap<HomeApi, HomeRead>();
+
+/** How long a read waits for anything else that is about to ask for one. */
+const RELOAD_AFTER_MS = 160;
+
+/** How long a read is trusted before coming back to the tab reads again. */
+const STALE_MS = 20_000;
+
+/** Everything the profile screens read and do, loaded once and kept. */
 export function useProfile(api: HomeApi = homeApi): Profile {
   const user = useAuthStore((state) => state.user);
-  const [load, setLoad] = useState<Load>({ status: "loading" });
+  const [load, setLoad] = useState<Load>(() => {
+    const read = kept.get(api);
+    return read
+      ? { status: "ready", read, nowMs: Date.now() }
+      : { status: "loading" };
+  });
   const [attempt, setAttempt] = useState(0);
-  const reload = useCallback(() => setAttempt((count) => count + 1), []);
+  // Several things finishing together ask for one read, not one each.
+  const pending = useRef<number | null>(null);
+  const reload = useCallback(() => {
+    if (pending.current !== null) {
+      window.clearTimeout(pending.current);
+    }
+    pending.current = window.setTimeout(() => {
+      pending.current = null;
+      setAttempt((count) => count + 1);
+    }, RELOAD_AFTER_MS);
+  }, []);
+  useEffect(
+    () => () => {
+      if (pending.current !== null) {
+        window.clearTimeout(pending.current);
+      }
+    },
+    [],
+  );
+
+  /** Show a change now. The next read confirms or replaces it. */
+  const change = useCallback(
+    (to: (read: HomeRead) => HomeRead) => {
+      setLoad((current) => {
+        if (current.status !== "ready") {
+          return current;
+        }
+        const read = to(current.read);
+        kept.set(api, read);
+        return { ...current, read };
+      });
+    },
+    [api],
+  );
 
   useEffect(() => {
     let live = true;
@@ -78,6 +140,7 @@ export function useProfile(api: HomeApi = homeApi): Profile {
       try {
         const read = await api.read();
         if (live) {
+          kept.set(api, read);
           setLoad({ status: "ready", read, nowMs: Date.now() });
         }
       } catch (problem) {
@@ -100,6 +163,22 @@ export function useProfile(api: HomeApi = homeApi): Profile {
       live = false;
     };
   }, [api, attempt]);
+
+  // Someone may have opened a link while the tab was away: read again on return.
+  useEffect(() => {
+    let last = Date.now();
+    function onVisible() {
+      if (
+        document.visibilityState === "visible" &&
+        Date.now() - last > STALE_MS
+      ) {
+        last = Date.now();
+        reload();
+      }
+    }
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [reload]);
 
   const name = user?.displayName?.trim() || user?.email?.split("@")[0] || "You";
   const model = useMemo(
@@ -155,8 +234,33 @@ export function useProfile(api: HomeApi = homeApi): Profile {
         return url;
       },
       async share(projectId, level, team) {
-        await api.setSharing(projectId, level, team);
-        reload();
+        change((read) =>
+          read.state
+            ? {
+                ...read,
+                state: {
+                  ...read.state,
+                  choices: {
+                    ...read.state.choices,
+                    [projectId]: atLevel(
+                      {
+                        ...read.state.choices[projectId],
+                        show: true,
+                        team: [...team],
+                      },
+                      level,
+                    ),
+                  },
+                },
+              }
+            : read,
+        );
+        try {
+          await api.setSharing(projectId, level, team);
+        } finally {
+          // Either way the next read is the truth: it confirms or puts it back.
+          reload();
+        }
       },
       link: api.link,
       async copyLink(row) {
@@ -184,8 +288,39 @@ export function useProfile(api: HomeApi = homeApi): Profile {
         }
         return url;
       },
+      seen(exchangeIds) {
+        if (exchangeIds.length === 0) {
+          return;
+        }
+        const at = new Date().toISOString();
+        change((read) => ({
+          ...read,
+          exchanges: read.exchanges.map((exchange) =>
+            exchangeIds.includes(exchange.id)
+              ? { ...exchange, seenAt: at }
+              : exchange,
+          ),
+        }));
+        for (const exchangeId of exchangeIds) {
+          // A look that fails to save is only news shown once more.
+          void api.act({ kind: "seen", exchangeId }).catch(() => undefined);
+        }
+      },
+      async takeBack(exchangeId) {
+        await api.act({ kind: "move", exchangeId, did: "withdrawn" });
+        reload();
+      },
+      async applied(apply) {
+        await api.open({
+          kind: "application",
+          subject: apply.role,
+          with: { kind: "organization", name: apply.employer },
+          sent: true,
+        });
+        reload();
+      },
     }),
-    [api, reload],
+    [api, change, reload],
   );
 
   return model && load.status === "ready"

@@ -45,6 +45,8 @@ export interface PanelLine extends TableRow {
   readonly question?: PendingQuestion | undefined;
   /** An exchange the other side can still act on: a link to it can be copied. */
   readonly linkFor?: string | undefined;
+  /** A project still out with this person: it can be taken back. */
+  readonly takeBack?: string | undefined;
 }
 
 export interface PersonRef {
@@ -133,7 +135,13 @@ export interface ProjectRow {
     readonly tone: Tone;
     readonly question?: PendingQuestion | undefined;
     readonly href?: string | undefined;
+    /** Something happened that only needs to be seen, not answered. */
+    readonly news?: boolean | undefined;
   };
+  /** Exchanges with news the person has not looked at yet. */
+  readonly unseen: readonly string[];
+  /** People it was sent to who have not opened it. */
+  readonly waiting: readonly PersonRef[];
   /** True when the row needs the person: it sits on the plate. */
   readonly needsYou: boolean;
   /** What each cell opens in place. */
@@ -142,6 +150,8 @@ export interface ProjectRow {
 }
 
 export interface PersonModel extends PersonRef {
+  /** Exchanges with news from them the person has not looked at yet. */
+  readonly unseen: readonly string[];
   /** The projects this person has been sent. */
   readonly projects: readonly {
     readonly name: string;
@@ -169,6 +179,8 @@ export interface CallRow {
   readonly score: FitRef["score"];
   /** The source's own small mark, served from our origin. */
   readonly mark: string | null;
+  /** A role not yet noted as applied to: what to record when it is. */
+  readonly apply?: { readonly role: string; readonly employer: string };
   readonly next: string;
   readonly meta?: string | undefined;
   readonly href: string;
@@ -430,6 +442,17 @@ function weekOf(
   });
 }
 
+/** Exchanges whose only ask is that their news be seen. */
+function unseenOf(mine: readonly Exchange[], nowMs: number): string[] {
+  return mine
+    .filter(
+      (exchange) =>
+        turn(exchange, nowMs) === "yours" &&
+        exchangeQuestion(exchange, nowMs)?.onYes?.kind === "seen",
+    )
+    .map((exchange) => exchange.id);
+}
+
 function exchangeLine(exchange: Exchange, nowMs: number): PanelLine {
   const question = exchangeQuestion(exchange, nowMs);
   const latest = exchange.moves.at(-1);
@@ -456,6 +479,10 @@ function exchangeLine(exchange: Exchange, nowMs: number): PanelLine {
         }`,
     note: isOverdue(exchange, nowMs) ? "Late." : answer,
     question: question ?? undefined,
+    takeBack:
+      exchange.kind === "share" && !isClosed(exchange)
+        ? exchange.id
+        : undefined,
     linkFor:
       !isClosed(exchange) &&
       whose === "theirs" &&
@@ -479,13 +506,24 @@ function nextFrom(
   });
   // Someone waiting on an answer comes before news that only needs a look.
   const first =
-    asked.find(({ question }) => question.onYes?.kind === "reply") ?? asked[0];
+    asked.find(({ question }) => question.onYes?.kind === "reply") ??
+    asked.find(({ question }) => question.onYes?.kind !== "seen");
   if (first) {
     return {
       text: first.question.question,
       meta: ago(first.exchange.updatedAt, nowMs),
       tone: "yours",
       question: first.question,
+    };
+  }
+  // News asks nothing: it is read, and looking at it is what marks it seen.
+  const [news] = asked;
+  if (news) {
+    return {
+      text: news.question.question,
+      meta: ago(news.exchange.updatedAt, nowMs),
+      tone: "yours",
+      news: true,
     };
   }
   if (fallback.question || fallback.href) {
@@ -655,6 +693,15 @@ function projectRow(
     // A private project is out of every call until its owner lets it out.
     fits: level === "private" ? [] : fitsOf(roles, input.skillMatches ?? []),
     week: weekOf(mine, logins, nowMs),
+    unseen: unseenOf(mine, nowMs),
+    waiting: shares
+      .filter(
+        (share) =>
+          share.opens.length === 0 &&
+          !isClosed(share) &&
+          share.with.name !== ANYONE,
+      )
+      .map((share) => person(share.with.name, share.with.github, logins)),
     next,
     needsYou: Boolean(next.question),
     sharedLines: mine.map((exchange) => exchangeLine(exchange, nowMs)),
@@ -693,6 +740,7 @@ function personModel(
       return name ? [{ name, picture: pictures.get(id) ?? null }] : [];
     }),
     id: ref.name.trim().toLowerCase().replace(/\s+/g, "-"),
+    unseen: unseenOf(theirs, nowMs),
     sub: about ? `through ${about}` : "not about one project",
     question: asking
       ? (exchangeQuestion(asking, nowMs) ?? undefined)
@@ -770,6 +818,8 @@ export function composeTable(input: TableInput): TableModel {
             openers: [],
             fits: [],
             week: [],
+            unseen: unseenOf(loose, nowMs),
+            waiting: [],
             next: looseNext,
             needsYou: Boolean(looseNext.question),
             sharedLines: loose.map((exchange) => exchangeLine(exchange, nowMs)),
@@ -843,6 +893,9 @@ export function composeTable(input: TableInput): TableModel {
           : { word: "Fits", tone: "yours" },
         score: scores.get(role.path) ?? null,
         mark: null,
+        apply: applied
+          ? undefined
+          : { role: role.jobTitle, employer: role.employer },
         next: applied ? "Waiting on them" : "Open the role",
         meta:
           role.because.length > 0

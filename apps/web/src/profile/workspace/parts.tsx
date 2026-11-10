@@ -4,12 +4,18 @@
 // board's 00 Foundation: media, keys, checks, the one move, the marks that
 // measure, and the bar every screen sits under.
 
-import Link from "next/link";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
+import { Link } from "next-view-transitions";
 import {
+  createContext,
+  useCallback,
+  useContext,
   useEffect,
+  useRef,
   useState,
   type ButtonHTMLAttributes,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 
@@ -114,6 +120,29 @@ function Clock() {
   );
 }
 
+/** How a floating thing arrives and leaves: a short rise, a shorter fall. */
+export const FLOAT = {
+  initial: { opacity: 0, y: -6, scale: 0.98 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  exit: { opacity: 0, y: -4, scale: 0.98 },
+  transition: { type: "spring", stiffness: 520, damping: 36, mass: 0.7 },
+} as const;
+
+export interface Said {
+  readonly text: string;
+  /** Puts back what was just done. Offered for a few seconds. */
+  readonly undo?: (() => void) | undefined;
+}
+
+const SayContext = createContext<(said: Said) => void>(() => undefined);
+
+/** Say what just happened, in the dark capsule at the foot of the screen. */
+export function useSay(): (said: Said) => void {
+  return useContext(SayContext);
+}
+
+const SAID_FOR_MS = 4200;
+
 /** The field every profile screen sits on, with the one bar across its top. */
 export function Screen({
   you,
@@ -127,6 +156,32 @@ export function Screen({
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  const [said, setSaid] = useState<(Said & { id: number }) | null>(null);
+  const timer = useRef<number | null>(null);
+  const say = useCallback((next: Said) => {
+    if (timer.current !== null) {
+      window.clearTimeout(timer.current);
+    }
+    setSaid({ ...next, id: Date.now() });
+    timer.current = window.setTimeout(() => setSaid(null), SAID_FOR_MS);
+  }, []);
+  useEffect(() => {
+    if (!said?.undo) {
+      return undefined;
+    }
+    const { undo } = said;
+    function onKey(event: KeyboardEvent) {
+      const typing =
+        event.target instanceof HTMLElement &&
+        ["INPUT", "TEXTAREA"].includes(event.target.tagName);
+      if (event.key === "z" && !typing && !event.metaKey && !event.ctrlKey) {
+        undo();
+        setSaid(null);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [said]);
   return (
     <div className={cn(styles["screen"], geist.variable, geistMono.variable)}>
       <header className={styles["bar"]}>
@@ -168,9 +223,73 @@ export function Screen({
           </Link>
         </div>
       </header>
-      <main>{children}</main>
+      <SayContext.Provider value={say}>
+        <main>{children}</main>
+      </SayContext.Provider>
+      <div className={styles["sayHolder"]} role="status" aria-live="polite">
+        <AnimatePresence>
+          {said ? (
+            <m.div
+              key={said.id}
+              className={styles["capsule"]}
+              data-size="small"
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.98 }}
+              transition={FLOAT.transition}
+            >
+              <span style={{ color: "var(--fi-on-dark)" }}>{said.text}</span>
+              {said.undo ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    said.undo?.();
+                    setSaid(null);
+                  }}
+                >
+                  Undo
+                  <Key on="dark">z</Key>
+                </button>
+              ) : null}
+            </m.div>
+          ) : null}
+        </AnimatePresence>
+      </div>
     </div>
   );
+}
+
+/**
+ * A number that counts up to its value when it first appears, and steps to a
+ * new one when it changes. Still when the person asks for less motion.
+ */
+export function Count({ to }: { to: number }) {
+  const still = useReducedMotion();
+  const [shown, setShown] = useState(still ? to : 0);
+  const from = useRef(0);
+  useEffect(() => {
+    if (still) {
+      from.current = to;
+      setShown(to);
+      return undefined;
+    }
+    const start = performance.now();
+    const begin = from.current;
+    let frame = 0;
+    const tick = (now: number) => {
+      const part = Math.min(1, (now - start) / 520);
+      const eased = 1 - (1 - part) ** 3;
+      setShown(Math.round(begin + (to - begin) * eased));
+      if (part < 1) {
+        frame = window.requestAnimationFrame(tick);
+      } else {
+        from.current = to;
+      }
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [still, to]);
+  return <>{shown.toLocaleString("en-US")}</>;
 }
 
 /** A picture that falls back to what is under it when it can't be loaded. */
@@ -184,12 +303,14 @@ function Picture({ src }: { src: string }) {
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      style={{ position: "absolute", inset: 0 }}
+      className={styles["arrive"]}
     />
   );
 }
 
 const pictures = new Map<string, Promise<string | null>>();
+/** Pictures already loaded, so a screen arriving later draws them at once. */
+const loaded = new Map<string, string>();
 
 /** One of the person's own project pictures, read with their sign-in. */
 function ownPicture(path: string): Promise<string | null> {
@@ -199,7 +320,11 @@ function ownPicture(path: string): Promise<string | null> {
   }
   const loading = authorizedRequest(path)
     .then((response) => response.blob())
-    .then((blob) => URL.createObjectURL(blob))
+    .then((blob) => {
+      const url = URL.createObjectURL(blob);
+      loaded.set(path, url);
+      return url;
+    })
     .catch(() => null);
   pictures.set(path, loading);
   return loading;
@@ -210,21 +335,19 @@ function ownPicture(path: string): Promise<string | null> {
  * nothing until it has loaded, so what is under it shows meanwhile.
  */
 export function OwnPicture({ path, alt = "" }: { path: string; alt?: string }) {
-  const [url, setUrl] = useState<string | null>(null);
+  const [url, setUrl] = useState<string | null>(loaded.get(path) ?? null);
   useEffect(() => {
     let live = true;
-    void ownPicture(path).then((loaded) => {
+    void ownPicture(path).then((arrived) => {
       if (live) {
-        setUrl(loaded);
+        setUrl(arrived);
       }
     });
     return () => {
       live = false;
     };
   }, [path]);
-  return url ? (
-    <img src={url} alt={alt} style={{ position: "absolute", inset: 0 }} />
-  ) : null;
+  return url ? <img src={url} alt={alt} className={styles["arrive"]} /> : null;
 }
 
 /**
@@ -236,7 +359,10 @@ export function Thumb({
   picture,
   mark,
   size = "row",
+  morph,
 }: {
+  /** A name shared with the same picture on another screen: it travels there. */
+  morph?: string | undefined;
   name: string;
   picture?: string | null | undefined;
   mark?: string | null | undefined;
@@ -247,6 +373,7 @@ export function Thumb({
       className={styles["thumb"]}
       data-size={size}
       data-mark={!picture && Boolean(mark)}
+      style={morph ? { viewTransitionName: morph } : undefined}
       aria-hidden
     >
       {name.trim()[0]?.toUpperCase()}
@@ -300,6 +427,7 @@ export function Face({
       data-size={size}
       data-ring={ring ? "true" : undefined}
       title={person.name}
+      aria-hidden
     >
       {person.anyone ? <Icon name="link" size={size >= 44 ? 18 : 11} /> : null}
       {person.anyone ? null : person.initials}
@@ -369,7 +497,7 @@ export function Readout({
   unit,
   small,
 }: {
-  value: number | string;
+  value: number;
   unit: string;
   small?: boolean;
 }) {
@@ -378,7 +506,9 @@ export function Readout({
       className={styles["readoutPair"]}
       data-size={small ? "small" : undefined}
     >
-      <span>{value}</span>
+      <span>
+        <Count to={value} />
+      </span>
       <span>{unit}</span>
     </span>
   );
@@ -388,6 +518,12 @@ function levelOf(count: number, most: number, levels: number): number {
   return count === 0
     ? 0
     : Math.max(1, Math.min(levels, Math.ceil((count / most) * levels)));
+}
+
+/** A bar's height and its place in line, which is how long it waits to grow. */
+function at(index: number, height: number | undefined): CSSProperties {
+  // SAFETY: a custom property is a valid style key that React's type omits.
+  return { height, "--i": index } as CSSProperties;
 }
 
 /** Twelve weeks as bars: height and tone are the count, the last one is now. */
@@ -406,11 +542,12 @@ export function Bars({
           key={index}
           data-level={levelOf(count, most, 3)}
           data-now={index === weeks.length - 1}
-          style={
+          style={at(
+            index,
             count === 0
               ? undefined
-              : { height: Math.max(7, Math.round((count / most) * 24)) }
-          }
+              : Math.max(7, Math.round((count / most) * 24)),
+          )}
         />
       ))}
     </span>
@@ -460,11 +597,12 @@ export function DayBars({
             data-read={`${MONTH_DAY.format(dateOf(index))} · ${count} ${count === 1 ? "open" : "opens"}`}
           >
             <i
-              style={
+              style={at(
+                index,
                 count === 0
                   ? undefined
-                  : { height: Math.max(8, Math.round((count / most) * 64)) }
-              }
+                  : Math.max(8, Math.round((count / most) * 64)),
+              )}
             />
           </span>
         ))}
@@ -619,6 +757,7 @@ function LineMove({
   line: PanelLine;
   actions: ProfileActions;
 }) {
+  const say = useSay();
   const [link, setLink] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const question = line.question;
@@ -638,7 +777,11 @@ function LineMove({
       </a>
     );
   }
-  if (question && question.onYes?.kind !== "reply") {
+  if (
+    question &&
+    question.onYes?.kind !== "reply" &&
+    question.onYes?.kind !== "seen"
+  ) {
     return (
       <button
         type="button"
@@ -654,10 +797,10 @@ function LineMove({
       </button>
     );
   }
-  if (!line.linkFor) {
+  if (!line.linkFor && !line.takeBack) {
     return null;
   }
-  const exchangeId = line.linkFor;
+  const exchangeId = line.linkFor ?? line.takeBack ?? "";
   return link ? (
     <span className={styles["well"]}>
       <input
@@ -669,17 +812,45 @@ function LineMove({
       />
     </span>
   ) : (
-    <button
-      type="button"
-      className={styles["quiet"]}
-      data-size="small"
-      onClick={() => {
-        void actions.link(exchangeId).then(setLink, () => setLink(null));
-      }}
-    >
-      <Icon name="link" size={14} />
-      Get their link
-    </button>
+    <span className={styles["actions"]} style={{ gap: 4, flex: "none" }}>
+      <button
+        type="button"
+        className={styles["quiet"]}
+        data-size="small"
+        onClick={() => {
+          void actions.link(exchangeId).then(
+            (url) => {
+              setLink(url);
+              void navigator.clipboard.writeText(url).then(
+                () => say({ text: "Their link is copied" }),
+                () => undefined,
+              );
+            },
+            () => setLink(null),
+          );
+        }}
+      >
+        <Icon name="link" size={14} />
+        Copy their link
+      </button>
+      {line.takeBack ? (
+        <button
+          type="button"
+          className={styles["quiet"]}
+          data-size="small"
+          disabled={busy}
+          onClick={() => {
+            setBusy(true);
+            void actions
+              .takeBack(exchangeId)
+              .then(() => say({ text: "Taken back. Their link is closed." }))
+              .finally(() => setBusy(false));
+          }}
+        >
+          Take back
+        </button>
+      ) : null}
+    </span>
   );
 }
 

@@ -1,9 +1,10 @@
 "use client";
 
+import { m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import styles from "./Instrument.module.css";
-import { Face, Icon, Key } from "./parts";
+import { Face, FLOAT, Icon, Key } from "./parts";
 import type { PersonRef, ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
@@ -54,22 +55,18 @@ export function SharingMenu({
 }) {
   const menu = useRef<HTMLDivElement>(null);
   const [adding, setAdding] = useState("");
-  const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const projectId = row.projectId;
   // A public project that is also open to calls still reads as public here.
   const current = row.sharing.level === "open" ? "public" : row.sharing.level;
 
+  // The table shows the change at once, so the menu never waits on the save.
   function apply(level: SharingLevel, named: readonly string[]) {
-    if (!projectId || busy) {
+    if (!projectId) {
       return;
     }
-    setBusy(true);
     setFailed(false);
-    actions
-      .share(projectId, level, named)
-      .catch(() => setFailed(true))
-      .finally(() => setBusy(false));
+    actions.share(projectId, level, named).catch(() => setFailed(true));
   }
   // The key handler is bound once; it reaches the latest `apply` through this.
   const latest = useRef<typeof apply | null>(null);
@@ -113,11 +110,13 @@ export function SharingMenu({
   const seesTeam = current !== "private";
 
   return (
-    <div
+    <m.div
       ref={menu}
       className={styles["menu"]}
       role="menu"
       aria-label={`Who can see ${row.name}`}
+      style={{ transformOrigin: "24px 0" }}
+      {...FLOAT}
     >
       <div className={styles["options"]}>
         {LEVELS.map((item, index) => {
@@ -129,7 +128,6 @@ export function SharingMenu({
               role="menuitemradio"
               aria-checked={on}
               className={styles["option"]}
-              disabled={busy}
               onClick={() => apply(item.level, row.sharing.named)}
             >
               {item.level === "team" ? <Icon name="lock" size={13} /> : null}
@@ -254,6 +252,6 @@ export function SharingMenu({
           <Key>esc</Key>close
         </span>
       </div>
-    </div>
+    </m.div>
   );
 }

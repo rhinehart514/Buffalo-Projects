@@ -1,10 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "next-view-transitions";
+import { useState, type CSSProperties } from "react";
 
 import styles from "./Instrument.module.css";
-import { Thumb } from "./parts";
+import { Thumb, useSay } from "./parts";
 import type { TableModel } from "./tableModel";
+import type { ProfileActions } from "./useProfile";
 
 /**
  * Calls: what your projects fit, and what is open to you. Each row says where
@@ -12,7 +14,15 @@ import type { TableModel } from "./tableModel";
  * from here on its own: a role opens on its own page, and a door opens the
  * source it was read from.
  */
-export function CallsScreen({ model }: { model: TableModel }) {
+export function CallsScreen({
+  model,
+  actions,
+}: {
+  model: TableModel;
+  actions: ProfileActions;
+}) {
+  const say = useSay();
+  const [noting, setNoting] = useState<string | null>(null);
   const applied = model.calls.filter(
     (call) => call.state.word === "Applied" || call.state.word === "Heard back",
   ).length;
@@ -49,12 +59,18 @@ export function CallsScreen({ model }: { model: TableModel }) {
               </span>
             ))}
           </div>
-          {model.calls.map((call) => {
+          {model.calls.map((call, index) => {
             const project = model.rows.find(
               (row) => row.name === call.withProject,
             );
             return (
-              <div key={call.id} className={styles["row"]} role="row">
+              <div
+                key={call.id}
+                className={styles["row"]}
+                role="row"
+                // SAFETY: a custom property is a valid style key that React's type omits.
+                style={{ "--i": index } as CSSProperties}
+              >
                 <div className={styles["project"]} role="rowheader">
                   <Thumb name={call.from} mark={call.mark} size="tile" />
                   <span className={styles["nameStack"]}>
@@ -114,6 +130,34 @@ export function CallsScreen({ model }: { model: TableModel }) {
                     <span className={styles["mono"]}>
                       {call.meta.toLowerCase()}
                     </span>
+                  ) : null}
+                  {call.apply ? (
+                    <button
+                      type="button"
+                      className={styles["quiet"]}
+                      data-size="small"
+                      style={{ marginLeft: "auto" }}
+                      disabled={noting !== null}
+                      onClick={() => {
+                        const { apply } = call;
+                        if (!apply) {
+                          return;
+                        }
+                        setNoting(call.id);
+                        actions
+                          .applied(apply)
+                          .then(
+                            () =>
+                              say({
+                                text: `Noted. ${apply.employer} shows as applied.`,
+                              }),
+                            () => say({ text: "That didn’t save." }),
+                          )
+                          .finally(() => setNoting(null));
+                      }}
+                    >
+                      {noting === call.id ? "Noting" : "I applied"}
+                    </button>
                   ) : null}
                 </div>
               </div>

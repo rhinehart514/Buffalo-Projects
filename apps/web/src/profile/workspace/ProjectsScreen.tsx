@@ -1,16 +1,35 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, m } from "motion/react";
+import { Link, useTransitionRouter } from "next-view-transitions";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import styles from "./Instrument.module.css";
-import { Bars, Check, Face, Icon, Key, Move, Reply, Thumb } from "./parts";
+import {
+  Bars,
+  Check,
+  Count,
+  Face,
+  FLOAT,
+  Icon,
+  Key,
+  Move,
+  Reply,
+  Thumb,
+  useSay,
+} from "./parts";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
 import type { PersonRef, ProjectRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
+import type { SharingLevel } from "@/projectImport/model";
 import { WANT_WORDS, wantKindSchema, type WantKind } from "@/wants/contracts";
 
 type Opened = {
@@ -18,10 +37,18 @@ type Opened = {
   readonly part: "sharing" | "reply" | "send";
 } | null;
 
+/** Where a row sits in a run of selected rows, which decides how its plate is cut. */
+type Lift = "solo" | "first" | "middle" | "last";
+
 const FACES_SHOWN = 2;
 
-export function projectPath(row: ProjectRow): string {
+export function projectPath(row: Pick<ProjectRow, "id">): string {
   return `/app/project/${row.id}`;
+}
+
+/** The name a project's picture travels under between the table and its page. */
+export function pictureMorph(row: Pick<ProjectRow, "id">): string {
+  return `pic-${row.id.replace(/[^a-z0-9]/gi, "-")}`;
 }
 
 function typingIn(target: EventTarget | null): boolean {
@@ -31,113 +58,141 @@ function typingIn(target: EventTarget | null): boolean {
   );
 }
 
-/** What you're after, asked once on arrival and again when it has gone old. */
-function Arrival({
+/** A row's place in line, which is how long it waits before it arrives. */
+function nth(index: number): CSSProperties {
+  // SAFETY: a custom property is a valid style key that React's type omits.
+  return { "--i": index } as CSSProperties;
+}
+
+/**
+ * What you're after. Asked on the plate above the table, never in place of
+ * it: the projects are already there to look at while it is answered.
+ */
+function Wants({
   model,
   actions,
+  onDone,
 }: {
   model: TableModel;
   actions: ProfileActions;
+  onDone: () => void;
 }) {
+  const say = useSay();
   const [chosen, setChosen] = useState<readonly WantKind[]>(model.wants.wants);
   const [busy, setBusy] = useState(false);
   return (
-    <div className={styles["column"]}>
-      {!model.connected ? (
-        <div className={styles["block"]}>
-          <p className={styles["mono"]}>1 of 2</p>
-          <h1 className={styles["display"]}>What did you make?</h1>
-          <div className={styles["actions"]}>
-            <Link href="/app/import" className={styles["primary"]}>
-              Connect GitHub
-            </Link>
-            <span className={styles["mono"]}>
-              it reads your repositories · nothing is public until you say so
-            </span>
-          </div>
-        </div>
-      ) : null}
-      <div className={styles["block"]}>
-        <p className={styles["mono"]}>
-          {model.connected ? "one question" : "2 of 2"}
-        </p>
-        <h2 className={styles["title"]}>What do you want it to do for you?</h2>
-        <ul className={styles["choices"]}>
+    <m.section
+      className={styles["ask"]}
+      aria-label="What you want"
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: "auto" }}
+      exit={{ opacity: 0, height: 0 }}
+      transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+    >
+      <div className={styles["askInner"]}>
+        <h2 className={styles["lead"]}>
+          What do you want these to do for you?
+        </h2>
+        <div className={styles["chips"]}>
           {wantKindSchema.options.map((want) => {
             const on = chosen.includes(want);
             return (
-              <li key={want}>
-                <button
-                  type="button"
-                  className={styles["choice"]}
-                  aria-pressed={on}
-                  onClick={() =>
-                    setChosen((current) =>
-                      on
-                        ? current.filter((item) => item !== want)
-                        : [...current, want],
-                    )
-                  }
-                >
-                  <span>
-                    <Check state={on ? "on" : "off"} />
-                    {WANT_WORDS[want].choice}
-                  </span>
-                  <span className={styles["mono"]}>
-                    {WANT_WORDS[want].says.toLowerCase()}
-                  </span>
-                </button>
-              </li>
+              <button
+                key={want}
+                type="button"
+                className={styles["chip"]}
+                aria-pressed={on}
+                title={WANT_WORDS[want].says}
+                onClick={() =>
+                  setChosen((current) =>
+                    on
+                      ? current.filter((item) => item !== want)
+                      : [...current, want],
+                  )
+                }
+              >
+                {WANT_WORDS[want].choice}
+              </button>
             );
           })}
-        </ul>
+        </div>
         <div className={styles["actions"]}>
           <Move
-            hint="↵"
-            working={busy ? "Starting" : undefined}
+            size="small"
+            working={busy ? "Saving" : undefined}
             disabled={chosen.length === 0}
             onClick={() => {
               setBusy(true);
               void actions
                 .saveWants({ wants: [...chosen], terms: model.wants.terms })
+                .then(() => {
+                  say({ text: "Saved. It decides what shows up under Calls." });
+                  onDone();
+                })
                 .finally(() => setBusy(false));
             }}
           >
-            Start
+            Save
           </Move>
-          <span className={styles["mono"]}>
-            then you can leave · it tells you when something opens
-          </span>
+          {model.askWants ? null : (
+            <button
+              type="button"
+              className={styles["quiet"]}
+              data-size="small"
+              onClick={onDone}
+            >
+              Close
+            </button>
+          )}
         </div>
       </div>
-    </div>
+    </m.section>
   );
 }
 
 function Row({
   row,
+  index,
   opened,
   selected,
+  lift,
+  cursor,
+  capsule,
   onOpen,
   onSelect,
   actions,
   you,
+  known,
 }: {
-  you: PersonRef;
   row: ProjectRow;
+  index: number;
   opened: Opened;
   selected: boolean;
+  lift: Lift | undefined;
+  cursor: boolean;
+  /** Drawn under the last selected row: the capsule, or what it opened. */
+  capsule: ReactNode;
   onOpen: (next: Opened) => void;
   onSelect: () => void;
   actions: ProfileActions;
+  you: PersonRef;
+  known: readonly PersonRef[];
 }) {
   const mine = opened?.row === row.id ? opened.part : null;
   const toggle = (part: NonNullable<Opened>["part"]) =>
     onOpen(mine === part ? null : { row: row.id, part });
   const [fit] = row.fits;
   const more = row.people.length - FACES_SHOWN;
+  const href = row.projectId ? projectPath(row) : "/app/people";
   return (
-    <div className={styles["row"]} role="row" data-open={mine !== null}>
+    <div
+      className={styles["row"]}
+      role="row"
+      data-open={mine !== null}
+      data-lift={lift}
+      data-cursor={cursor ? "true" : undefined}
+      style={nth(index)}
+    >
       <div className={styles["selectCell"]} role="cell">
         {row.projectId ? (
           <button
@@ -153,9 +208,14 @@ function Row({
         ) : null}
       </div>
       <div className={styles["project"]} role="rowheader">
-        <Thumb name={row.name} picture={row.picture} mark={row.icon} />
+        <Thumb
+          name={row.name}
+          picture={row.picture}
+          mark={row.icon}
+          morph={row.projectId ? pictureMorph(row) : undefined}
+        />
         {row.projectId ? (
-          <Link href={projectPath(row)} className={styles["name"]}>
+          <Link href={href} className={styles["name"]}>
             {row.name}
           </Link>
         ) : (
@@ -176,23 +236,28 @@ function Row({
               {row.sharing.level === "team" ? (
                 <Icon name="lock" size={13} />
               ) : null}
-              <span className={styles["word"]} data-tone={row.sharing.tone}>
+              <span
+                key={row.sharing.word}
+                className={`${styles["word"]} ${styles["swap"]}`}
+                data-tone={row.sharing.tone}
+              >
                 {row.sharing.word}
               </span>
-              {mine === "sharing" ? (
-                <span className={styles["chevron"]}>
-                  <Icon name="chevronDown" size={14} />
-                </span>
-              ) : null}
+              <span className={styles["chevron"]}>
+                <Icon name="chevronDown" size={14} />
+              </span>
             </button>
-            {mine === "sharing" ? (
-              <SharingMenu
-                row={row}
-                actions={actions}
-                you={you}
-                onClose={() => onOpen(null)}
-              />
-            ) : null}
+            <AnimatePresence>
+              {mine === "sharing" ? (
+                <SharingMenu
+                  key="menu"
+                  row={row}
+                  actions={actions}
+                  you={you}
+                  onClose={() => onOpen(null)}
+                />
+              ) : null}
+            </AnimatePresence>
           </>
         ) : null}
       </div>
@@ -263,9 +328,13 @@ function Row({
             ) : null}
             <Key>↵</Key>
           </>
-        ) : row.next.href ? (
+        ) : row.next.news || row.next.href ? (
           <>
-            <Link href={row.next.href} className={styles["nextText"]}>
+            <Link
+              href={row.next.href ?? href}
+              className={styles["nextText"]}
+              data-tone={row.next.news ? "yours" : undefined}
+            >
               {row.next.text}
             </Link>
             {row.next.meta ? (
@@ -296,26 +365,36 @@ function Row({
           </>
         ) : null}
       </div>
-      {mine === "reply" && row.next.question ? (
-        <div className={styles["panel"]} role="dialog" aria-label="Answer">
-          <p className={styles["statement"]}>{row.next.text}</p>
-          <Reply
-            key={row.next.question.id}
-            question={row.next.question}
-            onAnswer={async (question, answer, note) => {
-              await actions.answer(question, answer, note);
-              onOpen(null);
-            }}
+      <AnimatePresence>
+        {mine === "reply" && row.next.question ? (
+          <m.div
+            key="reply"
+            className={styles["panel"]}
+            role="dialog"
+            aria-label="Answer"
+            {...FLOAT}
+          >
+            <p className={styles["statement"]}>{row.next.text}</p>
+            <Reply
+              key={row.next.question.id}
+              question={row.next.question}
+              onAnswer={async (question, answer, note) => {
+                await actions.answer(question, answer, note);
+                onOpen(null);
+              }}
+            />
+          </m.div>
+        ) : mine === "send" ? (
+          <SendPanel
+            key="send"
+            rows={[row]}
+            known={known}
+            actions={actions}
+            onClose={() => onOpen(null)}
           />
-        </div>
-      ) : null}
-      {mine === "send" ? (
-        <SendPanel
-          rows={[row]}
-          actions={actions}
-          onClose={() => onOpen(null)}
-        />
-      ) : null}
+        ) : null}
+      </AnimatePresence>
+      {capsule}
     </div>
   );
 }
@@ -325,7 +404,8 @@ function Row({
  * made, shown as its own picture. Reading across: how far you have let it
  * out, how often it was opened, who it reached, what it fits, and the one
  * thing it needs. A row you select lifts onto the plate, and the dark capsule
- * arrives with what can be done to it.
+ * arrives with what can be done to it. Everything here can be done from the
+ * keyboard, and anything that changes who can see a project can be undone.
  */
 export function ProjectsScreen({
   model,
@@ -334,15 +414,16 @@ export function ProjectsScreen({
   model: TableModel;
   actions: ProfileActions;
 }) {
-  const router = useRouter();
+  const router = useTransitionRouter();
+  const say = useSay();
   const search = useRef<HTMLInputElement>(null);
   const [opened, setOpened] = useState<Opened>(null);
   const [selected, setSelected] = useState<readonly string[]>([]);
+  const [cursor, setCursor] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [find, setFind] = useState("");
   const [changing, setChanging] = useState(false);
   const [working, setWorking] = useState<string | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
 
   const needle = find.trim().toLowerCase();
   const shown = model.rows.filter(
@@ -359,18 +440,40 @@ export function ProjectsScreen({
   const clear = () => {
     setSelected([]);
     setSending(false);
-    setCopied(null);
   };
 
-  async function toAll(level: "team" | "private", verb: string) {
+  async function toAll(level: SharingLevel, verb: string, done: string) {
+    const before = picked.map((row) => ({
+      id: row.projectId,
+      level: row.sharing.level,
+      named: row.sharing.named,
+    }));
     setWorking(verb);
     try {
-      for (const row of picked) {
-        if (row.projectId) {
-          await actions.share(row.projectId, level, row.sharing.named);
-        }
-      }
+      await Promise.all(
+        picked.flatMap((row) =>
+          row.projectId
+            ? [actions.share(row.projectId, level, row.sharing.named)]
+            : [],
+        ),
+      );
+      const names =
+        picked.length === 1
+          ? (picked[0]?.name ?? "It")
+          : `${picked.length} projects`;
       clear();
+      say({
+        text: `${names} ${picked.length === 1 ? "is" : "are"} ${done}`,
+        undo: () => {
+          for (const was of before) {
+            if (was.id && was.level) {
+              void actions.share(was.id, was.level, was.named);
+            }
+          }
+        },
+      });
+    } catch {
+      say({ text: "That didn’t save. Nothing changed." });
     } finally {
       setWorking(null);
     }
@@ -379,25 +482,31 @@ export function ProjectsScreen({
   async function copyLinks() {
     setWorking("Copying");
     try {
-      const links: string[] = [];
-      for (const row of picked) {
-        links.push(await actions.copyLink(row));
-      }
-      const text = links.join("\n");
-      await navigator.clipboard.writeText(text).catch(() => undefined);
-      setCopied(text);
+      const links = await Promise.all(
+        picked.map((row) => actions.copyLink(row)),
+      );
+      await navigator.clipboard.writeText(links.join("\n"));
+      say({
+        text:
+          links.length === 1
+            ? `Link to ${picked[0]?.name ?? "it"} copied. Anyone you hand it to can open it.`
+            : `${links.length} links copied`,
+      });
+    } catch {
+      say({ text: "The link couldn’t be copied." });
     } finally {
       setWorking(null);
     }
   }
 
   // The key handler is bound once; it reaches this render's values through here.
-  const keys = useRef({ picked, toAll, copyLinks, clear });
+  const keys = useRef({ picked, shown, cursor, toAll, copyLinks, clear });
   useEffect(() => {
-    keys.current = { picked, toAll, copyLinks, clear };
+    keys.current = { picked, shown, cursor, toAll, copyLinks, clear };
   });
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      const now = keys.current;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         search.current?.focus();
@@ -405,72 +514,108 @@ export function ProjectsScreen({
       }
       if (event.key === "Escape") {
         setOpened(null);
-        keys.current.clear();
+        now.clear();
         setChanging(false);
+        setCursor(null);
+        search.current?.blur();
         return;
       }
       if (typingIn(event.target) || event.metaKey || event.ctrlKey) {
         return;
       }
-      const any = keys.current.picked.length > 0;
-      if (event.key === "n" && !any) {
+      const any = now.picked.length > 0;
+      const at = now.shown.findIndex((row) => row.id === now.cursor);
+      const under = now.shown[at];
+      if (event.key === "ArrowDown" || event.key === "j") {
+        event.preventDefault();
+        setCursor(
+          now.shown[Math.min(now.shown.length - 1, at + 1)]?.id ?? null,
+        );
+      } else if (event.key === "ArrowUp" || event.key === "k") {
+        event.preventDefault();
+        setCursor(now.shown[Math.max(0, at - 1)]?.id ?? null);
+      } else if (event.key === " " && under?.projectId) {
+        event.preventDefault();
+        setSelected((current) =>
+          current.includes(under.id)
+            ? current.filter((id) => id !== under.id)
+            : [...current, under.id],
+        );
+      } else if (event.key === "n" && !any) {
         router.push("/app/import");
       } else if (any && event.key === "c") {
-        void keys.current.copyLinks();
+        void now.copyLinks();
       } else if (any && event.key === "p") {
+        // Or the letter lands in the field the panel is about to focus.
+        event.preventDefault();
         setSending(true);
       } else if (any && event.key === "x") {
-        void keys.current.toAll("private", "Making private");
+        void now.toAll("private", "Making private", "private");
       } else if (any && event.key === "Enter") {
         event.preventDefault();
-        void keys.current.toAll("team", "Sharing");
+        void now.toAll("team", "Sharing", "shared with the team");
+      } else if (event.key === "Enter" && under?.projectId) {
+        event.preventDefault();
+        router.push(projectPath(under));
+      } else if (event.key === "s" && under?.projectId) {
+        event.preventDefault();
+        setOpened({ row: under.id, part: "sharing" });
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [router]);
 
-  if (model.askWants || changing) {
-    return <Arrival model={model} actions={actions} />;
+  if (!model.connected) {
+    return (
+      <div className={styles["column"]}>
+        <div className={styles["block"]}>
+          <h1 className={styles["display"]}>What did you make?</h1>
+          <p className={styles["statement"]} data-tone="quiet">
+            Connect GitHub and each thing you’ve built becomes a row you can
+            share, with a count of who opened it.
+          </p>
+          <div className={styles["actions"]}>
+            <Link href="/app/import" className={styles["primary"]}>
+              Connect GitHub
+            </Link>
+            <span className={styles["mono"]}>
+              it only reads · nothing is public until you say so
+            </span>
+          </div>
+        </div>
+      </div>
+    );
   }
 
-  // Selected rows that sit together share one plate.
-  const groups: { lifted: boolean; rows: ProjectRow[] }[] = [];
-  for (const row of shown) {
-    const lifted = selected.includes(row.id);
-    const last = groups.at(-1);
-    if (last && last.lifted === lifted && lifted) {
-      last.rows.push(row);
-    } else {
-      groups.push({ lifted, rows: [row] });
-    }
-  }
-  const lastLifted = [...groups].reverse().find((group) => group.lifted);
-  const draw = (row: ProjectRow) => (
-    <Row
-      key={row.id}
-      row={row}
-      opened={opened}
-      selected={selected.includes(row.id)}
-      onOpen={setOpened}
-      onSelect={() => {
-        setCopied(null);
-        setSelected((current) =>
-          current.includes(row.id)
-            ? current.filter((id) => id !== row.id)
-            : [...current, row.id],
-        );
-      }}
-      actions={actions}
-      you={model.you}
-    />
-  );
   const all =
     pickable.length > 0 && picked.length === pickable.length
       ? "on"
       : picked.length > 0
         ? "some"
         : "off";
+  const lastLifted = [...shown]
+    .reverse()
+    .find((row) => selected.includes(row.id));
+  const liftOf = (index: number): Lift | undefined => {
+    const on = (at: number) => {
+      const row = shown[at];
+      return row !== undefined && selected.includes(row.id);
+    };
+    if (!on(index)) {
+      return undefined;
+    }
+    const before = on(index - 1);
+    const after = on(index + 1);
+    return before && after
+      ? "middle"
+      : before
+        ? "last"
+        : after
+          ? "first"
+          : "solo";
+  };
+  const fitting = model.readout.at(-1);
 
   return (
     <>
@@ -479,11 +624,15 @@ export function ProjectsScreen({
           <h1 className={styles["title"]}>Projects</h1>
           <p className={styles["readout"]}>
             {model.readout.map((item, index) => (
-              <span key={item.text} style={{ display: "contents" }}>
+              <span key={index} style={{ display: "contents" }}>
                 {index > 0 ? <span aria-hidden>·</span> : null}
-                <span data-tone={item.tone === "yours" ? "yours" : undefined}>
-                  {item.text}
-                </span>
+                {item === fitting && item.tone === "yours" ? (
+                  <Link href="/app/calls" data-tone="yours">
+                    {item.text}
+                  </Link>
+                ) : (
+                  <span>{item.text}</span>
+                )}
               </span>
             ))}
           </p>
@@ -511,6 +660,17 @@ export function ProjectsScreen({
           </Link>
         </div>
       </div>
+
+      <AnimatePresence initial={false}>
+        {model.askWants || changing ? (
+          <Wants
+            key="wants"
+            model={model}
+            actions={actions}
+            onDone={() => setChanging(false)}
+          />
+        ) : null}
+      </AnimatePresence>
 
       <div className={styles["table"]} role="table" aria-label="Your projects">
         <div className={styles["columns"]} role="row">
@@ -545,92 +705,118 @@ export function ProjectsScreen({
             </span>
           ))}
         </div>
-        {groups.map((group) =>
-          group.lifted ? (
-            <div
-              key={group.rows[0]?.id}
-              className={styles["plate"]}
-              role="rowgroup"
-            >
-              {group.rows.map(draw)}
-              {group === lastLifted && sending ? (
-                <SendPanel
-                  rows={picked}
-                  actions={actions}
-                  onClose={() => setSending(false)}
-                />
-              ) : group === lastLifted ? (
-                <div
-                  className={styles["capsule"]}
-                  role="toolbar"
-                  aria-label="Selected projects"
-                >
-                  <span>
-                    <b>{picked.length}</b> selected
-                  </span>
-                  <button
-                    type="button"
-                    disabled={working !== null}
-                    onClick={() => void copyLinks()}
+        {shown.map((row, index) => (
+          <Row
+            key={row.id}
+            row={row}
+            index={index}
+            opened={opened}
+            selected={selected.includes(row.id)}
+            lift={liftOf(index)}
+            cursor={cursor === row.id}
+            onOpen={setOpened}
+            onSelect={() =>
+              setSelected((current) =>
+                current.includes(row.id)
+                  ? current.filter((id) => id !== row.id)
+                  : [...current, row.id],
+              )
+            }
+            actions={actions}
+            you={model.you}
+            known={model.people}
+            capsule={
+              <AnimatePresence>
+                {row !== lastLifted ? null : sending ? (
+                  <SendPanel
+                    key="send-all"
+                    rows={picked}
+                    known={model.people}
+                    actions={actions}
+                    onClose={() => setSending(false)}
+                  />
+                ) : (
+                  <m.div
+                    key="capsule"
+                    layoutId="capsule"
+                    className={styles["capsule"]}
+                    role="toolbar"
+                    aria-label="Selected projects"
+                    initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                    transition={FLOAT.transition}
                   >
-                    {copied
-                      ? "Copied"
-                      : working === "Copying"
+                    <span>
+                      <b>
+                        <Count to={picked.length} />
+                      </b>{" "}
+                      selected
+                    </span>
+                    <button
+                      type="button"
+                      disabled={working !== null}
+                      onClick={() => void copyLinks()}
+                    >
+                      {working === "Copying"
                         ? "Copying"
                         : picked.length > 1
                           ? "Copy links"
                           : "Copy link"}
-                    <Key on="dark">c</Key>
-                  </button>
-                  <button type="button" onClick={() => setSending(true)}>
-                    Send to someone
-                    <Key on="dark">p</Key>
-                  </button>
-                  <button
-                    type="button"
-                    data-primary="true"
-                    disabled={working !== null}
-                    onClick={() => void toAll("team", "Sharing")}
-                  >
-                    {working === "Sharing" ? "Sharing" : "Share with team"}
-                    <Key on="blue">↵</Key>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={working !== null}
-                    onClick={() => void toAll("private", "Making private")}
-                  >
-                    Make private
-                    <Key on="dark">x</Key>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles["escOnly"]}
-                    aria-label="Clear the selection"
-                    onClick={clear}
-                  >
-                    <Key on="dark">esc</Key>
-                  </button>
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            group.rows.map(draw)
-          ),
-        )}
+                      <Key on="dark">c</Key>
+                    </button>
+                    <button type="button" onClick={() => setSending(true)}>
+                      Send to someone
+                      <Key on="dark">p</Key>
+                    </button>
+                    <button
+                      type="button"
+                      data-primary="true"
+                      disabled={working !== null}
+                      onClick={() =>
+                        void toAll("team", "Sharing", "shared with the team")
+                      }
+                    >
+                      {working === "Sharing" ? "Sharing" : "Share with team"}
+                      <Key on="blue">↵</Key>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={working !== null}
+                      onClick={() =>
+                        void toAll("private", "Making private", "private")
+                      }
+                    >
+                      Make private
+                      <Key on="dark">x</Key>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles["escOnly"]}
+                      aria-label="Clear the selection"
+                      onClick={clear}
+                    >
+                      <Key on="dark">esc</Key>
+                    </button>
+                  </m.div>
+                )}
+              </AnimatePresence>
+            }
+          />
+        ))}
       </div>
 
       {shown.length === 0 ? (
         <div className={styles["states"]}>
           <p className={styles["statement"]}>
             {model.rows.length === 0
-              ? "Nothing here yet."
+              ? "No project is on your table yet."
               : "Nothing by that name."}
           </p>
           {model.rows.length === 0 ? (
             <div className={styles["actions"]}>
               <Link href="/app/import" className={styles["primary"]}>
-                Connect GitHub
+                Choose what shows
               </Link>
             </div>
           ) : null}
@@ -638,15 +824,17 @@ export function ProjectsScreen({
       ) : null}
 
       <p className={styles["footnote"]}>
-        <span className={styles["mono"]}>
-          {model.sentence.toLowerCase() || "you haven’t said what you’re after"}
+        <span className={styles["hints"]} aria-hidden>
+          <Key>↑</Key>
+          <Key>↓</Key>move<Key>space</Key>select<Key>↵</Key>open<Key>s</Key>
+          share
         </span>
         <button
           type="button"
-          className={styles["textMove"]}
+          className={styles["wantsLine"]}
           onClick={() => setChanging(true)}
         >
-          Change
+          {model.sentence.toLowerCase() || "say what you’re after"}
         </button>
       </p>
     </>

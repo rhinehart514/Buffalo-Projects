@@ -47,7 +47,7 @@ export function HomeRoute({
       {screen === "people" ? (
         <PeopleScreen model={model} actions={actions} />
       ) : screen === "calls" ? (
-        <CallsScreen model={model} />
+        <CallsScreen model={model} actions={actions} />
       ) : (
         <ProjectsScreen model={model} actions={actions} />
       )}

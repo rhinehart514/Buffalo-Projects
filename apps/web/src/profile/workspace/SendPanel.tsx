@@ -1,28 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { m } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
 import styles from "./Instrument.module.css";
-import { Icon, Key, Move } from "./parts";
-import type { ProjectRow } from "./tableModel";
+import { Face, FLOAT, Icon, Key, Move, useSay } from "./parts";
+import type { PersonRef, ProjectRow } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 const LOGIN = /^@([a-z\d](?:[a-z\d-]{0,37}[a-z\d])?)$/i;
+const KNOWN_SHOWN = 5;
 
 /**
- * Send one or more projects to one person: who, a line from you, and the link
- * to hand them. Nothing is sent by Buffalo Projects; the person passes the
- * link on themselves, and sees when it is opened.
+ * Send one or more projects to one person. People you already have something
+ * with are one press away. The link is on the clipboard the moment it is
+ * made: Buffalo Projects sends nothing itself, so the next thing the person
+ * does is paste it wherever they already talk to them.
  */
 export function SendPanel({
   rows,
+  known,
   actions,
   onClose,
 }: {
   rows: readonly ProjectRow[];
+  /** People the sender already has something with. */
+  known: readonly PersonRef[];
   actions: ProfileActions;
   onClose: () => void;
 }) {
+  const say = useSay();
+  const field = useRef<HTMLInputElement>(null);
   const [to, setTo] = useState("");
   const [note, setNote] = useState("");
   const [links, setLinks] = useState<readonly string[] | null>(null);
@@ -30,25 +38,44 @@ export function SendPanel({
   const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
   const names = rows.map((row) => row.name).join(", ");
+  // Someone who already has every one of these needs no second link.
+  const has = new Set(
+    rows.length === 1
+      ? (rows[0]?.people.map((person) => person.name) ?? [])
+      : [],
+  );
+  const offer = known
+    .filter((person) => !person.anyone && !has.has(person.name))
+    .slice(0, KNOWN_SHOWN);
 
-  async function send() {
+  useEffect(() => {
+    field.current?.focus();
+  }, []);
+
+  async function send(name = to) {
     setBusy(true);
     setFailed(false);
     // "@login" names someone by their GitHub login, which is where a face comes from.
-    const login = LOGIN.exec(to.trim())?.[1];
+    const login = LOGIN.exec(name.trim())?.[1];
     try {
-      const made: string[] = [];
-      for (const row of rows) {
-        made.push(
-          await actions.send({
+      const made = await Promise.all(
+        rows.map((row) =>
+          actions.send({
             row,
-            to: login ?? to.trim(),
+            to: login ?? name.trim(),
             github: login,
             note: note.trim(),
           }),
-        );
-      }
+        ),
+      );
       setLinks(made);
+      await navigator.clipboard.writeText(made.join("\n")).then(
+        () => {
+          setCopied(true);
+          say({ text: `Copied. Paste it to ${name.trim()}.` });
+        },
+        () => setCopied(false),
+      );
     } catch {
       setFailed(true);
     } finally {
@@ -59,10 +86,16 @@ export function SendPanel({
   if (links) {
     const text = links.join("\n");
     return (
-      <div className={styles["panel"]} role="dialog" aria-label="Link to send">
+      <m.div
+        className={styles["panel"]}
+        role="dialog"
+        aria-label="Link to send"
+        {...FLOAT}
+      >
         <p className={styles["lead"]}>
-          Hand {to.trim()} {links.length > 1 ? "these links" : "this link"}.
-          They need no account, and you’ll see when they open it.
+          {copied ? "The link is copied. " : ""}
+          Paste it to {to.trim()} wherever you talk. They need no account, and
+          you’ll see here when they open it.
         </p>
         <span className={styles["well"]}>
           <textarea
@@ -75,8 +108,12 @@ export function SendPanel({
           />
         </span>
         <div className={styles["actions"]}>
-          <Move
-            hint="c"
+          <Move hint="↵" onClick={onClose}>
+            Done
+          </Move>
+          <button
+            type="button"
+            className={styles["quiet"]}
             onClick={() => {
               void navigator.clipboard.writeText(text).then(
                 () => setCopied(true),
@@ -84,18 +121,16 @@ export function SendPanel({
               );
             }}
           >
-            {copied ? "Copied" : links.length > 1 ? "Copy links" : "Copy link"}
-          </Move>
-          <button type="button" className={styles["quiet"]} onClick={onClose}>
-            Done
+            <Icon name="link" />
+            Copy again
           </button>
         </div>
-      </div>
+      </m.div>
     );
   }
 
   return (
-    <form
+    <m.form
       className={styles["panel"]}
       role="dialog"
       aria-label={`Send ${names}`}
@@ -103,10 +138,32 @@ export function SendPanel({
         event.preventDefault();
         void send();
       }}
+      {...FLOAT}
     >
+      {offer.length > 0 ? (
+        <div className={styles["chips"]}>
+          {offer.map((person) => (
+            <button
+              key={person.name}
+              type="button"
+              className={styles["chip"]}
+              disabled={busy}
+              // Someone you already know needs no typing: one press makes their link.
+              onClick={() => {
+                setTo(person.name);
+                void send(person.name);
+              }}
+            >
+              <Face person={person} size={18} />
+              {person.name}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <label className={styles["well"]}>
         <span className={styles["mono"]}>send {names.toLowerCase()} to</span>
         <input
+          ref={field}
           required
           maxLength={160}
           autoComplete="off"
@@ -136,7 +193,7 @@ export function SendPanel({
           working={busy ? "Making the link" : undefined}
           disabled={!to.trim()}
         >
-          Get the link
+          Copy their link
         </Move>
         <button type="button" className={styles["quiet"]} onClick={onClose}>
           Close
@@ -148,6 +205,6 @@ export function SendPanel({
           </span>
         ) : null}
       </div>
-    </form>
+    </m.form>
   );
 }

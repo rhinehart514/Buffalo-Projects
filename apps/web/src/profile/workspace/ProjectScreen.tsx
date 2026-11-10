@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { AnimatePresence } from "motion/react";
+import { Link, useTransitionRouter } from "next-view-transitions";
 import { useEffect, useRef, useState } from "react";
 
 import styles from "./Instrument.module.css";
@@ -13,7 +14,9 @@ import {
   OwnPicture,
   Readout,
   Thumb,
+  useSay,
 } from "./parts";
+import { pictureMorph } from "./ProjectsScreen";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
 import type { ProjectRow, TableModel } from "./tableModel";
@@ -35,6 +38,8 @@ export function ProjectScreen({
   model: TableModel;
   actions: ProfileActions;
 }) {
+  const router = useTransitionRouter();
+  const say = useSay();
   const [sending, setSending] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
@@ -48,25 +53,41 @@ export function ProjectScreen({
     setWorking(true);
     try {
       const url = await actions.copyLink(row);
-      await navigator.clipboard.writeText(url).catch(() => undefined);
       setCopied(url);
+      await navigator.clipboard.writeText(url);
+      say({ text: "Link copied. Anyone you hand it to can open it." });
+    } catch {
+      say({ text: "The link couldn’t be copied." });
     } finally {
       setWorking(false);
     }
   }
 
-  const keys = useRef({ copy });
+  const keys = useRef({ copy, open: sending || sharing });
   useEffect(() => {
-    keys.current = { copy };
+    keys.current = { copy, open: sending || sharing };
   });
+  // Looking at the project is what marks its news as seen.
+  const unseen = row.unseen.join(" ");
+  const { seen } = actions;
+  useEffect(() => {
+    if (unseen) {
+      seen(unseen.split(" "));
+    }
+  }, [seen, unseen]);
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const typing =
         event.target instanceof HTMLElement &&
         ["INPUT", "TEXTAREA"].includes(event.target.tagName);
       if (event.key === "Escape") {
-        setSending(false);
-        setSharing(false);
+        // Escape closes what is open, and with nothing open goes back.
+        if (keys.current.open) {
+          setSending(false);
+          setSharing(false);
+        } else {
+          router.push("/app");
+        }
       } else if (typing || event.metaKey || event.ctrlKey) {
         return;
       } else if (event.key === "s" || event.key === "Enter") {
@@ -78,7 +99,7 @@ export function ProjectScreen({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [router]);
 
   return (
     <div className={styles["holder"]}>
@@ -114,14 +135,17 @@ export function ProjectScreen({
                   {row.sharing.word}
                 </span>
               </button>
-              {sharing ? (
-                <SharingMenu
-                  row={row}
-                  actions={actions}
-                  you={model.you}
-                  onClose={() => setSharing(false)}
-                />
-              ) : null}
+              <AnimatePresence>
+                {sharing ? (
+                  <SharingMenu
+                    key="menu"
+                    row={row}
+                    actions={actions}
+                    you={model.you}
+                    onClose={() => setSharing(false)}
+                  />
+                ) : null}
+              </AnimatePresence>
             </div>
             <div className={styles["moves"]}>
               <span className={styles["ring"]}>
@@ -140,17 +164,21 @@ export function ProjectScreen({
                   Open the site
                 </a>
               ) : null}
-              {sending ? (
-                <SendPanel
-                  rows={[row]}
-                  actions={actions}
-                  onClose={() => setSending(false)}
-                />
-              ) : null}
+              <AnimatePresence>
+                {sending ? (
+                  <SendPanel
+                    key="send"
+                    rows={[row]}
+                    known={model.people}
+                    actions={actions}
+                    onClose={() => setSending(false)}
+                  />
+                ) : null}
+              </AnimatePresence>
             </div>
             <section className={styles["section"]} aria-label="Opened it">
               <span className={styles["label"]}>Opened it</span>
-              {row.openers.length === 0 ? (
+              {row.openers.length === 0 && row.waiting.length === 0 ? (
                 <p className={styles["muted"]}>
                   Nobody yet. Share it and each person who opens it appears
                   here.
@@ -176,6 +204,19 @@ export function ProjectScreen({
                       </span>
                     </div>
                   ))}
+                  {row.waiting.slice(0, 3).map((person) => (
+                    <div
+                      key={person.name}
+                      className={styles["opener"]}
+                      data-waiting="true"
+                      title={`${person.name} has not opened it`}
+                    >
+                      <Face person={person} size={56} />
+                      <span>
+                        <span>not yet</span>
+                      </span>
+                    </div>
+                  ))}
                   {rest.length > 0 ? (
                     <div className={styles["opener"]}>
                       <span className={styles["face"]} data-size="56">
@@ -192,7 +233,10 @@ export function ProjectScreen({
           </div>
 
           <div className={styles["sees"]}>
-            <div className={styles["shot"]}>
+            <div
+              className={styles["shot"]}
+              style={{ viewTransitionName: pictureMorph(row) }}
+            >
               <div style={{ position: "relative" }}>
                 <Thumb name={row.name} mark={row.icon} size="tile" />
                 <span className={styles["mono"]}>
@@ -236,9 +280,8 @@ export function ProjectScreen({
             </div>
             {copied ? (
               <span
-                className={styles["mono"]}
+                className={`${styles["mono"]} ${styles["swap"]}`}
                 style={{ paddingTop: 12, overflowWrap: "anywhere" }}
-                role="status"
               >
                 {copied}
               </span>

@@ -80,6 +80,24 @@ const share = (who: string, day: number) =>
   );
 
 describe("the projects table", () => {
+  it("puts someone waiting on an answer ahead of news of an open", () => {
+    const opened = recordOpen(share("Mika Laine", 20), at(24, 14));
+    const asked = {
+      ...receiveQuestion(
+        { from: "Tasha Okafor", question: "Can we use it?" },
+        "q-tasha",
+        at(22),
+      ),
+      about: { projectId: "me/puckapi" },
+    };
+    const [row] = composeTable({ ...base, exchanges: [opened, asked] }).rows;
+    expect(row?.needsYou).toBe(true);
+    expect(row?.next.question?.onYes).toEqual({
+      kind: "reply",
+      exchangeId: "q-tasha",
+    });
+  });
+
   it("starts a project as private, with sending it as the next thing", () => {
     const [row] = composeTable(base).rows;
     expect(row).toMatchObject({
@@ -144,7 +162,7 @@ describe("the projects table", () => {
     expect(composeTable({ ...base, exchanges: [anyone] }).people).toEqual([]);
   });
 
-  it("says who it was sent to, counts their opens by week, and lifts the row when one is new", () => {
+  it("says who it was sent to, counts their opens by week, and shows a new open as news", () => {
     const tasha = recordOpen(
       recordOpen(share("Tasha Okafor", 10), at(12)),
       at(23),
@@ -176,8 +194,15 @@ describe("the projects table", () => {
     expect(row?.opens.at(-1)).toBe(1);
     expect(row?.opens.at(-2)).toBe(1);
     expect(row?.people.map((person) => person.initials)).toEqual(["TO", "ML"]);
-    expect(row?.needsYou).toBe(true);
-    expect(row?.next.text).toBe("Tasha Okafor opened puckapi 2 times.");
+    // An open is news to read, not a question: nothing is asked for it.
+    expect(row?.needsYou).toBe(false);
+    expect(row?.next).toMatchObject({
+      text: "Tasha Okafor opened puckapi 2 times.",
+      news: true,
+    });
+    expect(row?.unseen).toEqual(["share-Tasha Okafor"]);
+    expect(row?.waiting.map((person) => person.name)).toEqual(["Mika Laine"]);
+    expect(table.people[0]?.unseen).toEqual(["share-Tasha Okafor"]);
     expect(table.readout.map((item) => item.text)).toEqual([
       "1 project",
       "2 opens this month",
