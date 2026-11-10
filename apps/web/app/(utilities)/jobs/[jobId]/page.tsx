@@ -39,7 +39,6 @@ import {
 } from "@/jobs/postingSkills";
 import {
   findKnownJob,
-  getKnownJobSlugs,
   readJobCollections,
 } from "@/jobs/publicIndex";
 import {
@@ -78,7 +77,10 @@ import {
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
-export const dynamicParams = false;
+// Job pages render on first request and stay cached for an hour. Prebuilding
+// all of them (3,178 on 11/8) took the build to Vercel's 8 GB ceiling and
+// about ten minutes; unknown slugs still 404 through notFound() below.
+export const dynamicParams = true;
 export const revalidate = 3600;
 
 interface Props {
@@ -165,8 +167,9 @@ function descriptionFor(
   );
 }
 
-export function generateStaticParams() {
-  return getKnownJobSlugs().map((jobId) => ({ jobId }));
+/** Nothing is prebuilt; an empty list keeps the route cached (ISR) on demand. */
+export function generateStaticParams(): Array<{ jobId: string }> {
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

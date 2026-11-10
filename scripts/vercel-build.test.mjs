@@ -4,6 +4,9 @@ import { test } from "node:test";
 
 import {
   BUILD_STEP,
+  buildMachine,
+  buildOutputs,
+  stepFailure,
   DATA_FILES,
   gateSteps,
   isDataOnly,
@@ -188,4 +191,41 @@ test("vercel.json builds through this script and exposes the previous SHA", () =
   // Only main deploys; branches get no preview builds (10/28: builds are
   // most of the Vercel bill).
   assert.deepEqual(config.git.deploymentEnabled, { "*": false, main: true });
+});
+
+test("a build that exits 0 without its routes manifest fails", () => {
+  const ok = { status: 0, signal: null };
+  assert.equal(
+    stepFailure(BUILD_STEP, ok, () => true),
+    null,
+  );
+  assert.match(
+    stepFailure(BUILD_STEP, ok, () => false),
+    /routes-manifest\.json/,
+  );
+  assert.equal(
+    stepFailure(BUILD_STEP, { status: null, signal: "SIGKILL" }),
+    "killed by SIGKILL",
+  );
+  assert.equal(
+    stepFailure(BUILD_STEP, { status: 1, signal: null }),
+    "exited 1",
+  );
+});
+
+test("the build output follows NEXT_DIST_DIR", () => {
+  assert.deepEqual(buildOutputs({}), ["apps/web/.next/routes-manifest.json"]);
+  assert.deepEqual(buildOutputs({ NEXT_DIST_DIR: ".next-x" }), [
+    "apps/web/.next-x/routes-manifest.json",
+  ]);
+});
+
+test("next build workers are capped by an 8 GB container that reports host cores", () => {
+  const machine = buildMachine(64, 8 * 1024 ** 3);
+  assert.equal(machine.workers, 4);
+  assert.match(
+    machine.summary,
+    /64 cpus, 8\.0 GB memory; next build uses 4 workers/,
+  );
+  assert.equal(BUILD_STEP.env.NEXT_BUILD_CPUS, String(buildMachine().workers));
 });

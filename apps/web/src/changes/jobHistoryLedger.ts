@@ -9,7 +9,7 @@ import {
 } from "./listingTenure";
 import { mergeReissuedPostings } from "./reissuedPostings";
 
-import historyJson from "@/data/job-history.json";
+import { readBundledSnapshot } from "@/data/bundledSnapshots";
 import { collectionSlug } from "@/jobs/publicPresentation";
 
 let parsed: JobHistory | null = null;
@@ -19,7 +19,9 @@ let parsed: JobHistory | null = null;
  * merged. Server-only: it is large.
  */
 export function jobHistory(): JobHistory {
-  parsed ??= mergeReissuedPostings(JobHistorySchema.parse(historyJson));
+  parsed ??= mergeReissuedPostings(
+    readBundledSnapshot("jobHistory", JobHistorySchema),
+  );
   return parsed;
 }
 
