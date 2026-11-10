@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 
 import styles from "./Instrument.module.css";
-import { Key } from "./parts";
+import { Key, Move } from "./parts";
 
 import type { LinkView } from "@/exchanges/contracts";
 import { geist, geistMono } from "@/fonts/geist";
@@ -81,10 +81,7 @@ export function SharedProject({
   }
 
   return (
-    <div
-      className={cn(styles["screen"], geist.variable, geistMono.variable)}
-      style={{ minHeight: "auto" }}
-    >
+    <div className={cn(styles["screen"], geist.variable, geistMono.variable)}>
       <main className={styles["outside"]}>
         <article className={styles["sheet"]}>
           <header className={styles["block"]}>
@@ -96,7 +93,7 @@ export function SharedProject({
                 </span>
               ) : null}
             </p>
-            <h1 className={styles["display"]}>
+            <h1 className={styles["hero"]}>
               {view.project?.name ?? view.subject}
             </h1>
             {view.project?.sub ? (
@@ -106,6 +103,17 @@ export function SharedProject({
             ) : null}
             {view.note ? <p className={styles["lead"]}>“{view.note}”</p> : null}
           </header>
+
+          {view.project?.picture ? (
+            <div className={styles["shot"]}>
+              <div>
+                <img
+                  src={`${base}/picture`}
+                  alt={`${view.project.name}, as its page shows it`}
+                />
+              </div>
+            </div>
+          ) : null}
 
           {view.project && view.project.facts.length > 0 ? (
             <ul className={styles["facts"]} aria-label="What stands behind it">
@@ -166,13 +174,13 @@ export function SharedProject({
                 <Key>↵</Key>
               </label>
               <div className={styles["actions"]}>
-                <button
+                <Move
                   type="submit"
-                  className={styles["primary"]}
-                  disabled={busy || !question.trim()}
+                  working={busy ? "Asking" : undefined}
+                  disabled={!question.trim()}
                 >
                   Ask
-                </button>
+                </Move>
                 {problem ? (
                   <span className={styles["mono"]} role="alert">
                     {problem.toLowerCase()}

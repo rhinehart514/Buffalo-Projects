@@ -4,9 +4,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { PendingQuestion } from "./contracts";
 import { homeApi, type HomeApi, type HomeRead } from "./homeApi";
-import { composeTable, type TableModel } from "./tableModel";
+import {
+  ANYONE,
+  composeTable,
+  type ProjectRow,
+  type TableModel,
+} from "./tableModel";
 
 import { ClientRequestError } from "@/lib/http/clientRequest";
+import type { SharingLevel } from "@/projectImport/model";
 import { useAuthStore } from "@/stores/authStore";
 import type { WantsInput } from "@/wants/contracts";
 
@@ -22,13 +28,25 @@ export interface ProfileActions {
   readonly saveWants: (input: WantsInput) => Promise<void>;
   /** Share one project with one person. Returns the link to hand them. */
   readonly send: (input: {
-    readonly projectId: string;
-    readonly projectName: string;
+    readonly row: ProjectRow;
     readonly to: string;
+    /** Their GitHub login, when the sender knows it. */
+    readonly github?: string | undefined;
     readonly note: string;
   }) => Promise<string>;
+  /** Let one project out as far as a level, with the people named as on it. */
+  readonly share: (
+    projectId: string,
+    level: SharingLevel,
+    team: readonly string[],
+  ) => Promise<void>;
   /** A fresh link to hand to the other side of one exchange. */
   readonly link: (exchangeId: string) => Promise<string>;
+  /**
+   * The link anyone can open one project from. A private project is let out
+   * as far as "link only" first, because a link nobody can open is no link.
+   */
+  readonly copyLink: (row: ProjectRow) => Promise<string>;
 }
 
 export type Profile =
@@ -107,11 +125,26 @@ export function useProfile(api: HomeApi = homeApi): Profile {
         reload();
       },
       async send(input) {
+        const { row } = input;
+        if (!row.projectId) {
+          throw new Error("Only a project can be sent.");
+        }
+        // Sending lets it out: a private project becomes link only, and on a
+        // team project the person is named as on it, or their link won't open.
+        if (row.sharing.level === "private" || row.sharing.level === "team") {
+          await api.setSharing(
+            row.projectId,
+            row.sharing.level === "private" ? "link" : "team",
+            row.sharing.level === "team"
+              ? [...new Set([...row.sharing.named, input.to])]
+              : row.sharing.named,
+          );
+        }
         const { url } = await api.open({
           kind: "share",
-          subject: input.projectName,
-          with: { kind: "person", name: input.to },
-          about: { projectId: input.projectId },
+          subject: row.name,
+          with: { kind: "person", name: input.to, github: input.github },
+          about: { projectId: row.projectId },
           note: input.note || undefined,
           sent: true,
         });
@@ -121,7 +154,36 @@ export function useProfile(api: HomeApi = homeApi): Profile {
         }
         return url;
       },
+      async share(projectId, level, team) {
+        await api.setSharing(projectId, level, team);
+        reload();
+      },
       link: api.link,
+      async copyLink(row) {
+        if (!row.projectId) {
+          throw new Error("Only a project has a link.");
+        }
+        if (row.sharing.level === "private") {
+          await api.setSharing(row.projectId, "link", row.sharing.named);
+        }
+        if (row.linkShareId) {
+          const url = await api.link(row.linkShareId);
+          reload();
+          return url;
+        }
+        const { url } = await api.open({
+          kind: "share",
+          subject: row.name,
+          with: { kind: "person", name: ANYONE },
+          about: { projectId: row.projectId },
+          sent: true,
+        });
+        reload();
+        if (!url) {
+          throw new Error("No link was made.");
+        }
+        return url;
+      },
     }),
     [api, reload],
   );

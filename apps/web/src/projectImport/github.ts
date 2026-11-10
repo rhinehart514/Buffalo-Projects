@@ -57,6 +57,8 @@ export const importedProjectSchema = z.object({
     .max(12)
     .default([]),
   iconUrl: z.string().max(500).nullable().default(null),
+  /** The picture the project's own page offers for itself (its og:image). */
+  pictureUrl: z.string().max(800).nullable().default(null),
   lastCommit: commitSchema.nullable().default(null),
   pushedAt: z.string(),
   commits30d: z.number().int().min(0),
@@ -71,8 +73,8 @@ export const importedProjectSchema = z.object({
 });
 export type ImportedProject = Omit<
   z.output<typeof importedProjectSchema>,
-  "commitsByDay"
-> & { commitsByDay?: number[] };
+  "commitsByDay" | "pictureUrl"
+> & { commitsByDay?: number[]; pictureUrl?: string | null };
 
 /** 30 daily counts ending today (UTC), oldest first. */
 export function commitsByDay(
@@ -168,6 +170,35 @@ export function findingsFor(
 }
 
 /** The page's declared icon, preferring the largest; falls back to /favicon.ico. */
+/**
+ * The picture a page names for itself: its `og:image`, else `twitter:image`.
+ * Only an https address is kept, so it can be shown from our own origin.
+ */
+export function pictureFromHtml(html: string, pageUrl: string): string | null {
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+    if (
+      !/(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image)["']/i.test(
+        tag,
+      )
+    ) {
+      continue;
+    }
+    const content = /content=["']([^"']+)["']/i.exec(tag)?.[1];
+    if (!content || content.startsWith("data:")) {
+      continue;
+    }
+    try {
+      const url = new URL(content.replace(/&amp;/g, "&"), pageUrl);
+      if (url.protocol === "https:" && url.href.length <= 800) {
+        return url.href;
+      }
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
 export function iconFromHtml(html: string, pageUrl: string): string | null {
   let best: { href: string; size: number } | null = null;
   for (const tag of html.match(/<link\b[^>]*>/gi) ?? []) {
@@ -320,6 +351,7 @@ export async function importGitHubProjects(
 
     let liveStatus: number | null = null;
     let iconUrl: string | null = null;
+    let pictureUrl: string | null = null;
     if (liveUrl) {
       const page = await fetcher(liveUrl, {
         redirect: "follow",
@@ -327,10 +359,9 @@ export async function importGitHubProjects(
       }).catch(() => null);
       liveStatus = page?.status ?? null;
       if (page?.ok) {
-        iconUrl = iconFromHtml(
-          (await page.text().catch(() => "")).slice(0, 200_000),
-          page.url || liveUrl,
-        );
+        const html = (await page.text().catch(() => "")).slice(0, 200_000);
+        iconUrl = iconFromHtml(html, page.url || liveUrl);
+        pictureUrl = pictureFromHtml(html, page.url || liveUrl);
       }
     }
 
@@ -382,6 +413,7 @@ export async function importGitHubProjects(
         : null,
       deployHistory,
       iconUrl,
+      pictureUrl,
       lastCommit: list[0]
         ? {
             sha: (list[0].sha ?? "").slice(0, 7),

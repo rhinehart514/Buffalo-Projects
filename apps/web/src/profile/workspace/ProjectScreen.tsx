@@ -1,0 +1,330 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+
+import styles from "./Instrument.module.css";
+import {
+  DayBars,
+  Face,
+  Icon,
+  Key,
+  Move,
+  OwnPicture,
+  Readout,
+  Thumb,
+} from "./parts";
+import { SendPanel } from "./SendPanel";
+import { SharingMenu } from "./SharingMenu";
+import type { ProjectRow, TableModel } from "./tableModel";
+import type { ProfileActions } from "./useProfile";
+
+const OPENERS_SHOWN = 4;
+
+/**
+ * One project, held. The plate is the project: its name, how far it is let
+ * out, the one move (share it), who opened it, the picture they see, what it
+ * fits, every day it was opened, and where it went this week.
+ */
+export function ProjectScreen({
+  row,
+  model,
+  actions,
+}: {
+  row: ProjectRow;
+  model: TableModel;
+  actions: ProfileActions;
+}) {
+  const [sending, setSending] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [working, setWorking] = useState(false);
+  const shown = row.openers.slice(0, OPENERS_SHOWN);
+  const rest = row.openers.slice(OPENERS_SHOWN);
+  const today = row.opensDaily.at(-1) ?? 0;
+  const went = row.week.some((day) => day.label);
+
+  async function copy() {
+    setWorking(true);
+    try {
+      const url = await actions.copyLink(row);
+      await navigator.clipboard.writeText(url).catch(() => undefined);
+      setCopied(url);
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  const keys = useRef({ copy });
+  useEffect(() => {
+    keys.current = { copy };
+  });
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const typing =
+        event.target instanceof HTMLElement &&
+        ["INPUT", "TEXTAREA"].includes(event.target.tagName);
+      if (event.key === "Escape") {
+        setSending(false);
+        setSharing(false);
+      } else if (typing || event.metaKey || event.ctrlKey) {
+        return;
+      } else if (event.key === "s" || event.key === "Enter") {
+        event.preventDefault();
+        setSending(true);
+      } else if (event.key === "c") {
+        void keys.current.copy();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  return (
+    <div className={styles["holder"]}>
+      <article className={styles["held"]}>
+        <div className={styles["heldTop"]}>
+          <div className={styles["heldLead"]}>
+            {row.domain ? (
+              <span className={styles["mono"]} data-tone="quiet">
+                {row.domain}
+              </span>
+            ) : null}
+            <h1 className={styles["hero"]}>{row.name}</h1>
+            <div className={styles["sharedCell"]}>
+              <button
+                type="button"
+                className={styles["textMove"]}
+                aria-haspopup="menu"
+                aria-expanded={sharing}
+                aria-label={`Sharing: ${row.sharing.word}. Change`}
+                onClick={() => setSharing((open) => !open)}
+              >
+                <span
+                  className={styles["stateWord"]}
+                  data-tone={
+                    row.sharing.tone === "ink" ? undefined : row.sharing.tone
+                  }
+                  style={
+                    row.sharing.tone === "ink"
+                      ? { color: "var(--fi-ink)" }
+                      : undefined
+                  }
+                >
+                  {row.sharing.word}
+                </span>
+              </button>
+              {sharing ? (
+                <SharingMenu
+                  row={row}
+                  actions={actions}
+                  you={model.you}
+                  onClose={() => setSharing(false)}
+                />
+              ) : null}
+            </div>
+            <div className={styles["moves"]}>
+              <span className={styles["ring"]}>
+                <Move hint="↵" onClick={() => setSending(true)}>
+                  Share
+                </Move>
+              </span>
+              {row.liveUrl ? (
+                <a
+                  href={row.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles["quiet"]}
+                >
+                  <Icon name="external" />
+                  Open the site
+                </a>
+              ) : null}
+              {sending ? (
+                <SendPanel
+                  rows={[row]}
+                  actions={actions}
+                  onClose={() => setSending(false)}
+                />
+              ) : null}
+            </div>
+            <section className={styles["section"]} aria-label="Opened it">
+              <span className={styles["label"]}>Opened it</span>
+              {row.openers.length === 0 ? (
+                <p className={styles["muted"]}>
+                  Nobody yet. Share it and each person who opens it appears
+                  here.
+                </p>
+              ) : (
+                <div className={styles["openers"]}>
+                  {shown.map((opener) => (
+                    <div
+                      key={opener.person.name}
+                      className={styles["opener"]}
+                      title={opener.person.name}
+                    >
+                      <Face
+                        person={opener.person}
+                        size={56}
+                        ring={opener.fresh}
+                      />
+                      <span>
+                        {opener.opens}
+                        <span data-tone={opener.fresh ? "yours" : undefined}>
+                          {opener.last}
+                        </span>
+                      </span>
+                    </div>
+                  ))}
+                  {rest.length > 0 ? (
+                    <div className={styles["opener"]}>
+                      <span className={styles["face"]} data-size="56">
+                        <span className={styles["mono12"]}>+{rest.length}</span>
+                      </span>
+                      <span>
+                        {rest.reduce((sum, opener) => sum + opener.opens, 0)}
+                      </span>
+                    </div>
+                  ) : null}
+                </div>
+              )}
+            </section>
+          </div>
+
+          <div className={styles["sees"]}>
+            <div className={styles["shot"]}>
+              <div style={{ position: "relative" }}>
+                <Thumb name={row.name} mark={row.icon} size="tile" />
+                <span className={styles["mono"]}>
+                  {row.picture
+                    ? "loading its picture"
+                    : row.domain
+                      ? "its page names no picture of itself"
+                      : "it has no live page yet"}
+                </span>
+                {row.picture ? (
+                  <OwnPicture
+                    path={row.picture}
+                    alt={`${row.name}, as its page shows it`}
+                  />
+                ) : null}
+              </div>
+            </div>
+            <div
+              className={styles["capsule"]}
+              data-size="small"
+              role="toolbar"
+              aria-label={`Share ${row.name}`}
+            >
+              <button
+                type="button"
+                disabled={working}
+                onClick={() => void copy()}
+              >
+                {copied ? "Copied" : working ? "Copying" : "Copy link"}
+                <Key on="dark">c</Key>
+              </button>
+              <button type="button" onClick={() => setSending(true)}>
+                Send to someone
+                <Key on="dark">s</Key>
+              </button>
+              {row.fits.length > 0 ? (
+                <Link href="/app/calls">
+                  See {row.fits.length} {row.fits.length === 1 ? "fit" : "fits"}
+                </Link>
+              ) : null}
+            </div>
+            {copied ? (
+              <span
+                className={styles["mono"]}
+                style={{ paddingTop: 12, overflowWrap: "anywhere" }}
+                role="status"
+              >
+                {copied}
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        {row.fits.length > 0 ? (
+          <section className={styles["section"]}>
+            <div className={styles["sectionHead"]}>
+              <span className={styles["label"]}>Fits</span>
+              <span className={styles["mono10"]}>
+                matched to open roles by name and by the skills your work shows
+              </span>
+            </div>
+            <div className={styles["tiles"]}>
+              {row.fits.slice(0, 3).map((fit) => (
+                <Link key={fit.id} href={fit.href} className={styles["tile"]}>
+                  <div>
+                    <span className={styles["lead"]}>{fit.name}</span>
+                    {fit.score ? (
+                      <span className={styles["badge"]}>
+                        {fit.score.met}/{fit.score.of}
+                      </span>
+                    ) : null}
+                  </div>
+                  <span className={styles["mono10"]}>
+                    {fit.from.toLowerCase()}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <section className={styles["section"]} style={{ gap: 12 }}>
+          <div className={styles["opensHead"]}>
+            <div>
+              <Readout
+                value={row.opensDaily.reduce((sum, count) => sum + count, 0)}
+                unit="opens"
+              />
+              <Readout value={row.opensDaily.length} unit="days" small />
+            </div>
+            <Readout value={today} unit="opened today" small />
+          </div>
+          <DayBars days={row.opensDaily} nowMs={model.nowMs} />
+        </section>
+
+        {went ? (
+          <section className={styles["section"]} style={{ gap: 20 }}>
+            <div className={styles["sectionHead"]}>
+              <span className={styles["label"]}>Where it went</span>
+              <span className={styles["mono10"]}>last 7 days</span>
+            </div>
+            <div className={styles["week"]}>
+              {row.week.map((day) => (
+                <div
+                  key={day.day}
+                  className={styles["weekDay"]}
+                  data-today={day.today}
+                >
+                  <div>
+                    {day.people.map((person) => (
+                      <Face
+                        key={person.name}
+                        person={person}
+                        size={44}
+                        ring={day.today}
+                      />
+                    ))}
+                  </div>
+                  <div>
+                    <span
+                      data-tone={day.today && day.label ? "yours" : undefined}
+                    >
+                      {day.label || "\u00a0"}
+                    </span>
+                    <span className={styles["mono10"]}>{day.day}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+      </article>
+    </div>
+  );
+}

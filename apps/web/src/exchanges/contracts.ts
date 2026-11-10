@@ -61,6 +61,11 @@ export const counterpartySchema = z.object({
   name: z.string().trim().min(1).max(160),
   /** Set when the other side is an Organization Buffalo Projects has a page for. */
   organizationSlug: z.string().trim().min(1).max(120).optional(),
+  /** Their GitHub login, when the owner gave it: it is where their face comes from. */
+  github: z
+    .string()
+    .regex(/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i)
+    .optional(),
 });
 
 export const exchangeAboutSchema = z.object({
@@ -197,6 +202,8 @@ export const linkViewSchema = z.object({
       name: z.string(),
       sub: z.string(),
       liveUrl: z.string().nullable(),
+      /** True when the project has a picture this reader can load. */
+      picture: z.boolean().default(false),
       facts: z.array(z.object({ says: z.string(), behind: z.string() })),
     })
     .nullable()

@@ -14,6 +14,19 @@ import {
 /** Older than this, a check shows grey until it is run again. */
 export const CHECK_STALE_DAYS = 30;
 
+/**
+ * How far a project is let out, narrowest first. Each level includes the ones
+ * before it: a public project still opens from a link.
+ */
+export const sharingLevelSchema = z.enum([
+  "private",
+  "team",
+  "link",
+  "public",
+  "open",
+]);
+export type SharingLevel = z.infer<typeof sharingLevelSchema>;
+
 export const projectChoiceSchema = z.object({
   show: z.boolean(),
   /** Display name for the project; defaults to the repo name. */
@@ -22,9 +35,30 @@ export const projectChoiceSchema = z.object({
   public: z.boolean().optional(),
   /** Parked. Shown apart, with a dashed edge; public ones invite help. */
   backBurner: z.boolean().optional(),
+  /** How far the owner has let it out. Unset reads from `public`. */
+  sharing: sharingLevelSchema.optional(),
+  /** People the owner named as on it, beyond those who commit to it. */
+  team: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
 });
 
 export type ProjectChoice = z.infer<typeof projectChoiceSchema>;
+
+/** The level a choice stands at. Before levels existed there was only `public`. */
+export function sharingOf(choice: ProjectChoice): SharingLevel {
+  return choice.sharing ?? (choice.public ? "public" : "private");
+}
+
+/** The same choice at a new level, with `public` kept true to it. */
+export function atLevel(
+  choice: ProjectChoice,
+  sharing: SharingLevel,
+): ProjectChoice {
+  return {
+    ...choice,
+    sharing,
+    public: sharing === "public" || sharing === "open",
+  };
+}
 
 export const importStateSchema = z.object({
   login: z.string(),

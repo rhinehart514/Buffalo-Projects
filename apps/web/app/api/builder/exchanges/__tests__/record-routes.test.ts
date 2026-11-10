@@ -5,7 +5,9 @@ import * as notices from "../../../cron/record-notices/route";
 import * as employerAsks from "../../../employer-asks/[token]/route";
 import * as asked from "../../../exchanges/[token]/ask/route";
 import * as opened from "../../../exchanges/[token]/open/route";
+import * as sharedPicture from "../../../exchanges/[token]/picture/route";
 import * as publicLink from "../../../exchanges/[token]/route";
+import * as ownPicture from "../../../project-import/picture/route";
 import * as questions from "../../../questions/[token]/route";
 import * as askLink from "../../ask-link/route";
 import * as noticeSetting from "../../notices/route";
@@ -432,6 +434,142 @@ describe("a shared project", () => {
     expect(
       listed.exchanges.find((item) => item.kind === "answer")?.subject,
     ).toBe("Can we use it?");
+  });
+});
+
+describe("how far a shared project is let out", () => {
+  const imported = (sharing: string, team: string[] = []) => ({
+    login: "owner",
+    importedAt: "2026-11-10T12:00:00.000Z",
+    source: "oauth",
+    projects: [
+      {
+        fullName: "owner/puckapi",
+        name: "puckapi",
+        owner: "owner",
+        ownerIsOrg: false,
+        private: false,
+        description: "A hockey stats API",
+        topics: [],
+        languages: [],
+        liveUrl: "https://puckapi.dev",
+        liveUrlSource: "homepage",
+        liveStatus: 200,
+        lastDeploy: null,
+        pictureUrl: "https://puckapi.dev/og.png",
+        pushedAt: "2026-11-09T12:00:00.000Z",
+        commits30d: 3,
+        commitsCapped: false,
+        agentCommits30d: 0,
+        activeDays30d: 2,
+        people: ["owner"],
+        agents: [],
+        stage: "live",
+        findings: [],
+      },
+    ],
+    choices: { "owner/puckapi": { show: true, sharing, team } },
+  });
+
+  it("shows the reader the project and its picture, until the owner takes it back", async () => {
+    const fixture = installAdminNetworkFixture("owner", "owner@example.org");
+    fixture.seed("builders/owner", {
+      uid: "owner",
+      name: "Owner Person",
+      handle: "owner",
+      email: "owner@example.org",
+      status: "active",
+      privacy: "private",
+      createdAt: "2026-11-01T00:00:00.000Z",
+      lastActiveAt: "2026-11-01T00:00:00.000Z",
+    });
+    fixture.seed("builders/owner/projectImport/state", imported("link"));
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", async (url: RequestInfo | URL) => {
+      asked.push(String(url));
+      return new Response(new Uint8Array([1, 2, 3]), {
+        headers: { "Content-Type": "image/png" },
+      });
+    });
+    const { exchange } = await json<Stored>(
+      exchanges.POST(
+        call("/api/builder/exchanges", {
+          method: "POST",
+          body: {
+            kind: "share",
+            subject: "puckapi",
+            with: { kind: "person", name: "Tasha Okafor", github: "tasha-o" },
+            about: { projectId: "owner/puckapi" },
+            sent: true,
+          },
+        }),
+      ),
+      201,
+    );
+    const { url } = await json<{ url: string }>(
+      link.POST(
+        call(`/api/builder/exchanges/${exchange.id}/link`, { method: "POST" }),
+        id(exchange.id),
+      ),
+      201,
+    );
+    const key = tokenOf(url);
+    expect(
+      await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key))),
+    ).toMatchObject({
+      project: { name: "puckapi", liveUrl: "puckapi.dev", picture: true },
+    });
+    const picture = await sharedPicture.GET(
+      call(`/api/exchanges/${key}/picture`),
+      token(key),
+    );
+    expect(picture.status).toBe(200);
+    expect(picture.headers.get("Content-Type")).toBe("image/png");
+    const own = await ownPicture.GET(
+      call("/api/project-import/picture?repo=owner/puckapi"),
+    );
+    expect(own.status).toBe(200);
+    expect(asked).toEqual([
+      "https://puckapi.dev/og.png",
+      "https://puckapi.dev/og.png",
+    ]);
+    expect(
+      (
+        await ownPicture.GET(
+          call("/api/project-import/picture?repo=owner/other"),
+        )
+      ).status,
+    ).toBe(404);
+    expect(
+      (
+        await sharedPicture.GET(
+          call("/api/exchanges/nope/picture"),
+          token("x".repeat(24)),
+        )
+      ).status,
+    ).toBe(404);
+
+    // A team project opens only for the people on it.
+    fixture.seed("builders/owner/projectImport/state", imported("team"));
+    await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key)), 404);
+    fixture.seed(
+      "builders/owner/projectImport/state",
+      imported("team", ["tasha-o"]),
+    );
+    await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key)));
+
+    // Private: the link and the picture both close.
+    fixture.seed("builders/owner/projectImport/state", imported("private"));
+    await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key)), 404);
+    expect(
+      (
+        await sharedPicture.GET(
+          call(`/api/exchanges/${key}/picture`),
+          token(key),
+        )
+      ).status,
+    ).toBe(404);
+    vi.unstubAllGlobals();
   });
 });
 

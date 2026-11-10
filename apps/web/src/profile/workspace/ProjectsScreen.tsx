@@ -1,19 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 import styles from "./Instrument.module.css";
-import { Bars, Face, Key, Lines, Reply } from "./parts";
-import type { ProjectRow, TableModel } from "./tableModel";
+import { Bars, Check, Face, Icon, Key, Move, Reply, Thumb } from "./parts";
+import { SendPanel } from "./SendPanel";
+import { SharingMenu } from "./SharingMenu";
+import type { PersonRef, ProjectRow, TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
 import { WANT_WORDS, wantKindSchema, type WantKind } from "@/wants/contracts";
 
 type Opened = {
   readonly row: string;
-  readonly part: "shared" | "fits" | "next" | "send";
+  readonly part: "sharing" | "reply" | "send";
 } | null;
+
+const FACES_SHOWN = 2;
+
+export function projectPath(row: ProjectRow): string {
+  return `/app/project/${row.id}`;
+}
+
+function typingIn(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (["INPUT", "TEXTAREA"].includes(target.tagName) || target.isContentEditable)
+  );
+}
 
 /** What you're after, asked once on arrival and again when it has gone old. */
 function Arrival({
@@ -36,7 +52,7 @@ function Arrival({
               Connect GitHub
             </Link>
             <span className={styles["mono"]}>
-              it reads your repositories and nothing is public until you send it
+              it reads your repositories · nothing is public until you say so
             </span>
           </div>
         </div>
@@ -64,9 +80,7 @@ function Arrival({
                   }
                 >
                   <span>
-                    <span className={styles["box"]} data-on={on} aria-hidden>
-                      {on ? "✓" : ""}
-                    </span>
+                    <Check state={on ? "on" : "off"} />
                     {WANT_WORDS[want].choice}
                   </span>
                   <span className={styles["mono"]}>
@@ -78,10 +92,10 @@ function Arrival({
           })}
         </ul>
         <div className={styles["actions"]}>
-          <button
-            type="button"
-            className={styles["primary"]}
-            disabled={busy || chosen.length === 0}
+          <Move
+            hint="↵"
+            working={busy ? "Starting" : undefined}
+            disabled={chosen.length === 0}
             onClick={() => {
               setBusy(true);
               void actions
@@ -90,137 +104,13 @@ function Arrival({
             }}
           >
             Start
-            <Key>↵</Key>
-          </button>
+          </Move>
           <span className={styles["mono"]}>
-            then you can leave · it keeps working and tells you when something
-            opens
+            then you can leave · it tells you when something opens
           </span>
         </div>
       </div>
     </div>
-  );
-}
-
-/** Send one project to one person: a name, a line, and the link to hand them. */
-function SendForm({
-  row,
-  actions,
-  onClose,
-}: {
-  row: ProjectRow;
-  actions: ProfileActions;
-  onClose: () => void;
-}) {
-  const [to, setTo] = useState("");
-  const [note, setNote] = useState("");
-  const [link, setLink] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [copied, setCopied] = useState(false);
-  if (!row.projectId) {
-    return null;
-  }
-  const projectId = row.projectId;
-  if (link) {
-    return (
-      <div className={styles["form"]}>
-        <p className={styles["lead"]}>
-          Hand {to} this link. They need no account, and you’ll see when they
-          open it.
-        </p>
-        <span className={styles["well"]}>
-          <input
-            readOnly
-            value={link}
-            aria-label="Link to send"
-            className={styles["linkField"]}
-            onFocus={(event) => event.currentTarget.select()}
-          />
-        </span>
-        <div className={styles["actions"]}>
-          <button
-            type="button"
-            className={styles["primary"]}
-            onClick={() => {
-              void navigator.clipboard.writeText(link).then(
-                () => setCopied(true),
-                () => setCopied(false),
-              );
-            }}
-          >
-            {copied ? "Copied" : "Copy link"}
-            <Key>c</Key>
-          </button>
-          <button type="button" className={styles["quiet"]} onClick={onClose}>
-            Done
-          </button>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <form
-      className={styles["form"]}
-      onSubmit={(event) => {
-        event.preventDefault();
-        setBusy(true);
-        setFailed(false);
-        actions
-          .send({
-            projectId,
-            projectName: row.name,
-            to: to.trim(),
-            note: note.trim(),
-          })
-          .then(setLink, () => setFailed(true))
-          .finally(() => setBusy(false));
-      }}
-    >
-      <label className={styles["well"]}>
-        <span className={styles["mono"]}>send {row.name.toLowerCase()} to</span>
-        <input
-          required
-          maxLength={160}
-          autoComplete="off"
-          placeholder="Their name"
-          value={to}
-          onChange={(event) => setTo(event.target.value)}
-        />
-      </label>
-      <label className={styles["well"]}>
-        <span className={styles["mono"]}>a line from you</span>
-        <textarea
-          rows={2}
-          maxLength={600}
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-        />
-      </label>
-      <p className={styles["mono"]}>
-        they see this project and what stands behind it · not your other
-        projects · they can ask you a question
-      </p>
-      <div className={styles["actions"]}>
-        <button
-          type="submit"
-          className={styles["primary"]}
-          disabled={busy || !to.trim()}
-        >
-          Get the link
-          <Key>↵</Key>
-        </button>
-        <button type="button" className={styles["quiet"]} onClick={onClose}>
-          Close
-          <Key>esc</Key>
-        </button>
-        {failed ? (
-          <span className={styles["mono"]} role="alert">
-            that didn’t go through
-          </span>
-        ) : null}
-      </div>
-    </form>
   );
 }
 
@@ -231,7 +121,9 @@ function Row({
   onOpen,
   onSelect,
   actions,
+  you,
 }: {
+  you: PersonRef;
   row: ProjectRow;
   opened: Opened;
   selected: boolean;
@@ -242,205 +134,198 @@ function Row({
   const mine = opened?.row === row.id ? opened.part : null;
   const toggle = (part: NonNullable<Opened>["part"]) =>
     onOpen(mine === part ? null : { row: row.id, part });
+  const [fit] = row.fits;
+  const more = row.people.length - FACES_SHOWN;
   return (
-    <Fragment>
-      <div className={styles["row"]} role="row">
-        <div className={styles["project"]} role="rowheader">
-          {row.projectId ? (
-            <button
-              type="button"
-              className={styles["select"]}
-              role="checkbox"
-              aria-checked={selected}
-              aria-label={`Select ${row.name}`}
-              onClick={onSelect}
-            >
-              <span className={styles["box"]} data-on={selected} aria-hidden>
-                {selected ? "✓" : ""}
-              </span>
-            </button>
-          ) : null}
-          <span className={styles["glyph"]} aria-hidden>
-            {row.icon ? (
-              <img src={row.icon} alt="" />
-            ) : (
-              row.name.trim()[0]?.toUpperCase()
-            )}
-          </span>
-          <span className={styles["name"]}>{row.name}</span>
-        </div>
-        <div
-          role="cell"
-          data-label="Shared"
-          data-empty={row.shared.word === ""}
-        >
-          {row.shared.word ? (
-            <button
-              type="button"
-              className={styles["cell"]}
-              aria-expanded={mine === "shared"}
-              onClick={() =>
-                row.sharedLines.length > 0 ? toggle("shared") : toggle("send")
-              }
-            >
-              <span className={styles["word"]} data-tone={row.shared.tone}>
-                {row.shared.word}
-              </span>
-            </button>
-          ) : null}
-        </div>
-        <div role="cell" data-label="Opens" data-empty={row.opensTotal === 0}>
-          <span className={styles["cell"]}>
-            <Bars
-              weeks={row.opens}
-              label={`${row.opensTotal} opens in twelve weeks`}
-            />
-            {row.opensTotal > 0 ? (
-              <span className={styles["mono"]}>{row.opensTotal}</span>
-            ) : null}
-          </span>
-        </div>
-        <div
-          role="cell"
-          data-label="People"
-          data-empty={row.people.length === 0}
-        >
-          {row.people.length > 0 ? (
-            <Link href="/app/people" className={styles["cell"]}>
-              <span className={styles["faces"]}>
-                {row.people.map((person) => (
-                  <Face key={person.name} person={person} />
-                ))}
-              </span>
-              {row.morePeople > 0 ? (
-                <span className={styles["mono"]}>+{row.morePeople}</span>
-              ) : null}
-            </Link>
-          ) : (
-            <span className={styles["mono"]}>–</span>
-          )}
-        </div>
-        <div role="cell" data-label="Fits" data-empty={row.fits === null}>
-          {row.fits ? (
-            <button
-              type="button"
-              className={styles["cell"]}
-              aria-expanded={mine === "fits"}
-              onClick={() => toggle("fits")}
-            >
-              <span className={styles["nextText"]}>{row.fits.word}</span>
-              {row.fits.more > 0 ? (
-                <span className={styles["mono"]}>+{row.fits.more}</span>
-              ) : null}
-            </button>
-          ) : (
-            <span className={styles["mono"]}>–</span>
-          )}
-        </div>
-        <div
-          role="cell"
-          className={styles["next"]}
-          data-empty={row.next.text === ""}
-        >
-          {row.next.question ? (
-            <button
-              type="button"
-              className={styles["cell"]}
-              aria-expanded={mine === "next"}
-              onClick={() => toggle("next")}
-            >
-              <span className={styles["nextText"]} data-tone={row.next.tone}>
-                {row.next.text}
-              </span>
-              <Key>↵</Key>
-            </button>
-          ) : row.next.href ? (
-            <Link href={row.next.href} className={styles["cell"]}>
-              <span className={styles["nextText"]}>{row.next.text}</span>
-            </Link>
-          ) : row.next.text === "Send it to someone" ? (
-            <button
-              type="button"
-              className={styles["cell"]}
-              aria-expanded={mine === "send"}
-              onClick={() => toggle("send")}
-            >
-              <span className={styles["nextText"]}>{row.next.text}</span>
-              <Key>p</Key>
-            </button>
-          ) : (
-            <span className={styles["cell"]}>
-              <span className={styles["nextText"]} data-tone={row.next.tone}>
-                {row.next.text}
-              </span>
-            </span>
-          )}
-          {row.next.meta ? (
-            <span className={styles["mono"]}>
-              {row.next.meta.toLowerCase()}
-            </span>
-          ) : null}
-        </div>
+    <div className={styles["row"]} role="row" data-open={mine !== null}>
+      <div className={styles["selectCell"]} role="cell">
+        {row.projectId ? (
+          <button
+            type="button"
+            className={styles["checkHit"]}
+            role="checkbox"
+            aria-checked={selected}
+            aria-label={`Select ${row.name}`}
+            onClick={onSelect}
+          >
+            <Check state={selected ? "on" : "off"} />
+          </button>
+        ) : null}
       </div>
-      {mine ? (
-        <div className={styles["opened"]}>
-          {mine === "next" && row.next.question ? (
-            <>
-              <p className={styles["statement"]}>{row.next.text}</p>
-              <Reply
-                key={row.next.question.id}
-                question={row.next.question}
-                onAnswer={async (question, answer, note) => {
-                  await actions.answer(question, answer, note);
-                  onOpen(null);
-                }}
-              />
-            </>
-          ) : mine === "send" ? (
-            <SendForm
-              row={row}
-              actions={actions}
-              onClose={() => onOpen(null)}
-            />
-          ) : mine === "fits" ? (
-            <Lines
-              lines={row.fitLines}
-              actions={actions}
-              label={`What ${row.name} fits`}
-            />
-          ) : (
-            <>
-              <Lines
-                lines={row.sharedLines}
-                actions={actions}
-                label={`Who has ${row.name}`}
-              />
-              {row.projectId ? (
-                <div className={styles["actions"]}>
-                  <button
-                    type="button"
-                    className={styles["quiet"]}
-                    onClick={() => onOpen({ row: row.id, part: "send" })}
-                  >
-                    Send to someone else
-                    <Key>p</Key>
-                  </button>
-                </div>
+      <div className={styles["project"]} role="rowheader">
+        <Thumb name={row.name} picture={row.picture} mark={row.icon} />
+        {row.projectId ? (
+          <Link href={projectPath(row)} className={styles["name"]}>
+            {row.name}
+          </Link>
+        ) : (
+          <span className={styles["name"]}>{row.name}</span>
+        )}
+      </div>
+      <div className={styles["sharedCell"]} role="cell">
+        {row.projectId && row.sharing.level ? (
+          <>
+            <button
+              type="button"
+              className={styles["cell"]}
+              aria-haspopup="menu"
+              aria-expanded={mine === "sharing"}
+              aria-label={`Sharing for ${row.name}: ${row.sharing.word}`}
+              onClick={() => toggle("sharing")}
+            >
+              {row.sharing.level === "team" ? (
+                <Icon name="lock" size={13} />
               ) : null}
-            </>
-          )}
+              <span className={styles["word"]} data-tone={row.sharing.tone}>
+                {row.sharing.word}
+              </span>
+              {mine === "sharing" ? (
+                <span className={styles["chevron"]}>
+                  <Icon name="chevronDown" size={14} />
+                </span>
+              ) : null}
+            </button>
+            {mine === "sharing" ? (
+              <SharingMenu
+                row={row}
+                actions={actions}
+                you={you}
+                onClose={() => onOpen(null)}
+              />
+            ) : null}
+          </>
+        ) : null}
+      </div>
+      <div className={styles["opensCell"]} role="cell">
+        <Bars
+          weeks={row.opens}
+          label={`${row.opensTotal} opens in twelve weeks`}
+        />
+      </div>
+      <div className={styles["peopleCell"]} role="cell">
+        {row.people.length > 0 ? (
+          <Link
+            href="/app/people"
+            className={styles["faces"]}
+            aria-label={`${row.people.length} people`}
+          >
+            {row.people.slice(0, FACES_SHOWN).map((person) => (
+              <Face key={person.name} person={person} />
+            ))}
+            {more > 0 ? <span className={styles["mono"]}>+{more}</span> : null}
+          </Link>
+        ) : (
+          <span className={styles["faint"]}>—</span>
+        )}
+      </div>
+      <div className={styles["fitsCell"]} role="cell">
+        {fit ? (
+          <Link
+            href={fit.href}
+            className={styles["fit"]}
+            title={`${fit.name} · ${fit.from}`}
+          >
+            <Thumb name={fit.from} size="cover" />
+            <span>{fit.name}</span>
+            {fit.score ? (
+              <span className={styles["mono"]} style={{ flex: "none" }}>
+                {fit.score.met} of {fit.score.of}
+              </span>
+            ) : row.fits.length > 1 ? (
+              <span className={styles["mono"]} style={{ flex: "none" }}>
+                +{row.fits.length - 1}
+              </span>
+            ) : null}
+          </Link>
+        ) : (
+          <span className={styles["faint"]}>
+            {row.sharing.level && row.sharing.level !== "private"
+              ? "Not matched"
+              : "—"}
+          </span>
+        )}
+      </div>
+      <div className={styles["next"]} role="cell">
+        {row.next.question ? (
+          <>
+            <button
+              type="button"
+              className={styles["nextText"]}
+              aria-expanded={mine === "reply"}
+              onClick={() => toggle("reply")}
+            >
+              {row.next.text}
+            </button>
+            {row.next.meta ? (
+              <span className={styles["mono"]}>
+                {row.next.meta.toLowerCase()}
+              </span>
+            ) : null}
+            <Key>↵</Key>
+          </>
+        ) : row.next.href ? (
+          <>
+            <Link href={row.next.href} className={styles["nextText"]}>
+              {row.next.text}
+            </Link>
+            {row.next.meta ? (
+              <span className={styles["mono"]}>
+                {row.next.meta.toLowerCase()}
+              </span>
+            ) : null}
+          </>
+        ) : row.next.text === "Send it to someone" ? (
+          <button
+            type="button"
+            className={styles["nextText"]}
+            aria-expanded={mine === "send"}
+            onClick={() => toggle("send")}
+          >
+            {row.next.text}
+          </button>
+        ) : row.next.text ? (
+          <>
+            <span className={styles["nextText"]} data-tone={row.next.tone}>
+              {row.next.text}
+            </span>
+            {row.next.meta ? (
+              <span className={styles["mono"]}>
+                {row.next.meta.toLowerCase()}
+              </span>
+            ) : null}
+          </>
+        ) : null}
+      </div>
+      {mine === "reply" && row.next.question ? (
+        <div className={styles["panel"]} role="dialog" aria-label="Answer">
+          <p className={styles["statement"]}>{row.next.text}</p>
+          <Reply
+            key={row.next.question.id}
+            question={row.next.question}
+            onAnswer={async (question, answer, note) => {
+              await actions.answer(question, answer, note);
+              onOpen(null);
+            }}
+          />
         </div>
       ) : null}
-    </Fragment>
+      {mine === "send" ? (
+        <SendPanel
+          rows={[row]}
+          actions={actions}
+          onClose={() => onOpen(null)}
+        />
+      ) : null}
+    </div>
   );
 }
 
 /**
  * Projects: the table at the centre of the profile. A row is something you
- * made. Reading across: who it is shared with, how often it was opened, who it
- * reached, what it fits, and the one thing it needs. Rows that need you sit on
- * the raised plate. A cell opens in place under its row. Selecting rows brings
- * the dark capsule with what can be done to them.
+ * made, shown as its own picture. Reading across: how far you have let it
+ * out, how often it was opened, who it reached, what it fits, and the one
+ * thing it needs. A row you select lifts onto the plate, and the dark capsule
+ * arrives with what can be done to it.
  */
 export function ProjectsScreen({
   model,
@@ -449,37 +334,118 @@ export function ProjectsScreen({
   model: TableModel;
   actions: ProfileActions;
 }) {
+  const router = useRouter();
+  const search = useRef<HTMLInputElement>(null);
   const [opened, setOpened] = useState<Opened>(null);
   const [selected, setSelected] = useState<readonly string[]>([]);
+  const [sending, setSending] = useState(false);
   const [find, setFind] = useState("");
   const [changing, setChanging] = useState(false);
+  const [working, setWorking] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
 
+  const needle = find.trim().toLowerCase();
+  const shown = model.rows.filter(
+    (row) =>
+      !needle ||
+      [
+        row.name,
+        ...row.people.map((person) => person.name),
+        ...row.fits.flatMap((fit) => [fit.name, fit.from]),
+      ].some((text) => text.toLowerCase().includes(needle)),
+  );
+  const pickable = shown.filter((row) => row.projectId);
+  const picked = pickable.filter((row) => selected.includes(row.id));
+  const clear = () => {
+    setSelected([]);
+    setSending(false);
+    setCopied(null);
+  };
+
+  async function toAll(level: "team" | "private", verb: string) {
+    setWorking(verb);
+    try {
+      for (const row of picked) {
+        if (row.projectId) {
+          await actions.share(row.projectId, level, row.sharing.named);
+        }
+      }
+      clear();
+    } finally {
+      setWorking(null);
+    }
+  }
+
+  async function copyLinks() {
+    setWorking("Copying");
+    try {
+      const links: string[] = [];
+      for (const row of picked) {
+        links.push(await actions.copyLink(row));
+      }
+      const text = links.join("\n");
+      await navigator.clipboard.writeText(text).catch(() => undefined);
+      setCopied(text);
+    } finally {
+      setWorking(null);
+    }
+  }
+
+  // The key handler is bound once; it reaches this render's values through here.
+  const keys = useRef({ picked, toAll, copyLinks, clear });
+  useEffect(() => {
+    keys.current = { picked, toAll, copyLinks, clear };
+  });
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      const typing =
-        event.target instanceof HTMLElement &&
-        ["INPUT", "TEXTAREA"].includes(event.target.tagName);
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        search.current?.focus();
+        return;
+      }
       if (event.key === "Escape") {
         setOpened(null);
-        setSelected([]);
+        keys.current.clear();
         setChanging(false);
-      } else if (event.key === "p" && !typing && selected[0]) {
-        setOpened({ row: selected[0], part: "send" });
+        return;
+      }
+      if (typingIn(event.target) || event.metaKey || event.ctrlKey) {
+        return;
+      }
+      const any = keys.current.picked.length > 0;
+      if (event.key === "n" && !any) {
+        router.push("/app/import");
+      } else if (any && event.key === "c") {
+        void keys.current.copyLinks();
+      } else if (any && event.key === "p") {
+        setSending(true);
+      } else if (any && event.key === "x") {
+        void keys.current.toAll("private", "Making private");
+      } else if (any && event.key === "Enter") {
+        event.preventDefault();
+        void keys.current.toAll("team", "Sharing");
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selected]);
+  }, [router]);
 
   if (model.askWants || changing) {
     return <Arrival model={model} actions={actions} />;
   }
 
-  const shown = model.rows.filter((row) =>
-    row.name.toLowerCase().includes(find.trim().toLowerCase()),
-  );
-  const needing = shown.filter((row) => row.needsYou);
-  const resting = shown.filter((row) => !row.needsYou);
+  // Selected rows that sit together share one plate.
+  const groups: { lifted: boolean; rows: ProjectRow[] }[] = [];
+  for (const row of shown) {
+    const lifted = selected.includes(row.id);
+    const last = groups.at(-1);
+    if (last && last.lifted === lifted && lifted) {
+      last.rows.push(row);
+    } else {
+      groups.push({ lifted, rows: [row] });
+    }
+  }
+  const lastLifted = [...groups].reverse().find((group) => group.lifted);
   const draw = (row: ProjectRow) => (
     <Row
       key={row.id}
@@ -487,52 +453,85 @@ export function ProjectsScreen({
       opened={opened}
       selected={selected.includes(row.id)}
       onOpen={setOpened}
-      onSelect={() =>
+      onSelect={() => {
+        setCopied(null);
         setSelected((current) =>
           current.includes(row.id)
             ? current.filter((id) => id !== row.id)
             : [...current, row.id],
-        )
-      }
+        );
+      }}
       actions={actions}
+      you={model.you}
     />
   );
+  const all =
+    pickable.length > 0 && picked.length === pickable.length
+      ? "on"
+      : picked.length > 0
+        ? "some"
+        : "off";
 
   return (
     <>
       <div className={styles["header"]}>
-        <div>
+        <div className={styles["headerTitle"]}>
           <h1 className={styles["title"]}>Projects</h1>
           <p className={styles["readout"]}>
-            {model.readout.map((item) => (
-              <span
-                key={item.text}
-                className={styles["mono"]}
-                data-tone={item.tone === "yours" ? "yours" : undefined}
-              >
-                {item.text}
+            {model.readout.map((item, index) => (
+              <span key={item.text} style={{ display: "contents" }}>
+                {index > 0 ? <span aria-hidden>·</span> : null}
+                <span data-tone={item.tone === "yours" ? "yours" : undefined}>
+                  {item.text}
+                </span>
               </span>
             ))}
           </p>
         </div>
         <div className={styles["tools"]}>
           <label className={styles["search"]}>
+            <Icon name="search" />
             <input
+              ref={search}
               type="search"
-              placeholder="Find a project"
-              aria-label="Find a project"
+              placeholder="Find a project, person or opportunity"
+              aria-label="Find a project, person or opportunity"
               value={find}
               onChange={(event) => setFind(event.target.value)}
             />
+            <Key on="sunk">⌘K</Key>
           </label>
-          <Link href="/app/import" className={styles["plain"]}>
-            + New project
+          <Link
+            href="/app/import"
+            className={`${styles["quiet"]} ${styles["newProject"]}`}
+          >
+            <Icon name="plus" />
+            New project
+            <Key>n</Key>
           </Link>
         </div>
       </div>
 
       <div className={styles["table"]} role="table" aria-label="Your projects">
         <div className={styles["columns"]} role="row">
+          <span role="columnheader" style={{ padding: 0 }}>
+            <button
+              type="button"
+              className={styles["checkHit"]}
+              role="checkbox"
+              aria-checked={
+                all === "on" ? true : all === "some" ? "mixed" : false
+              }
+              aria-label="Select every project"
+              onClick={() =>
+                all === "off"
+                  ? setSelected(pickable.map((row) => row.id))
+                  : clear()
+              }
+            >
+              <Check state={all} />
+            </button>
+          </span>
           {[
             "Project",
             "Shared",
@@ -546,12 +545,79 @@ export function ProjectsScreen({
             </span>
           ))}
         </div>
-        {needing.length > 0 ? (
-          <div className={styles["plate"]} role="rowgroup">
-            {needing.map(draw)}
-          </div>
-        ) : null}
-        {resting.map(draw)}
+        {groups.map((group) =>
+          group.lifted ? (
+            <div
+              key={group.rows[0]?.id}
+              className={styles["plate"]}
+              role="rowgroup"
+            >
+              {group.rows.map(draw)}
+              {group === lastLifted && sending ? (
+                <SendPanel
+                  rows={picked}
+                  actions={actions}
+                  onClose={() => setSending(false)}
+                />
+              ) : group === lastLifted ? (
+                <div
+                  className={styles["capsule"]}
+                  role="toolbar"
+                  aria-label="Selected projects"
+                >
+                  <span>
+                    <b>{picked.length}</b> selected
+                  </span>
+                  <button
+                    type="button"
+                    disabled={working !== null}
+                    onClick={() => void copyLinks()}
+                  >
+                    {copied
+                      ? "Copied"
+                      : working === "Copying"
+                        ? "Copying"
+                        : picked.length > 1
+                          ? "Copy links"
+                          : "Copy link"}
+                    <Key on="dark">c</Key>
+                  </button>
+                  <button type="button" onClick={() => setSending(true)}>
+                    Send to someone
+                    <Key on="dark">p</Key>
+                  </button>
+                  <button
+                    type="button"
+                    data-primary="true"
+                    disabled={working !== null}
+                    onClick={() => void toAll("team", "Sharing")}
+                  >
+                    {working === "Sharing" ? "Sharing" : "Share with team"}
+                    <Key on="blue">↵</Key>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={working !== null}
+                    onClick={() => void toAll("private", "Making private")}
+                  >
+                    Make private
+                    <Key on="dark">x</Key>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles["escOnly"]}
+                    aria-label="Clear the selection"
+                    onClick={clear}
+                  >
+                    <Key on="dark">esc</Key>
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            group.rows.map(draw)
+          ),
+        )}
       </div>
 
       {shown.length === 0 ? (
@@ -559,7 +625,7 @@ export function ProjectsScreen({
           <p className={styles["statement"]}>
             {model.rows.length === 0
               ? "Nothing here yet."
-              : "No project by that name."}
+              : "Nothing by that name."}
           </p>
           {model.rows.length === 0 ? (
             <div className={styles["actions"]}>
@@ -571,7 +637,7 @@ export function ProjectsScreen({
         </div>
       ) : null}
 
-      <p className={styles["readout"]} style={{ padding: "32px 8px 0" }}>
+      <p className={styles["footnote"]}>
         <span className={styles["mono"]}>
           {model.sentence.toLowerCase() || "you haven’t said what you’re after"}
         </span>
@@ -583,35 +649,6 @@ export function ProjectsScreen({
           Change
         </button>
       </p>
-
-      {selected.length > 0 ? (
-        <div
-          className={styles["capsule"]}
-          role="toolbar"
-          aria-label="Selected projects"
-        >
-          <span>
-            <span className={styles["mono"]} style={{ color: "inherit" }}>
-              {selected.length}
-            </span>
-            selected
-          </span>
-          <button
-            type="button"
-            data-primary
-            onClick={() =>
-              selected[0] && setOpened({ row: selected[0], part: "send" })
-            }
-          >
-            Send to someone
-            <Key>p</Key>
-          </button>
-          <button type="button" onClick={() => setSelected([])}>
-            Clear
-            <Key>esc</Key>
-          </button>
-        </div>
-      ) : null}
     </>
   );
 }

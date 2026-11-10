@@ -36,9 +36,13 @@ export async function GET(request: Request, { params }: Params) {
   // A shared project carries its own facts; a read failure still opens the page.
   const project = await sharedProject(
     linked.uid,
-    linked.exchange.about?.projectId,
+    linked.exchange,
     Date.now(),
   ).catch(() => null);
+  // The owner made it private, or took this reader off it.
+  if (project === "closed") {
+    return jsonResponse(GONE, { status: 404 });
+  }
   return jsonResponse({ ...view, project });
 }
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import styles from "./Instrument.module.css";
-import { Bars, Face, Lines, Reply } from "./parts";
+import { Bars, Face, Lines, Readout, Reply, Thumb } from "./parts";
 import type { TableModel } from "./tableModel";
 import type { ProfileActions } from "./useProfile";
 
@@ -38,12 +38,10 @@ export function PeopleScreen({
   return (
     <>
       <div className={styles["personHead"]}>
-        <Face person={person} large />
-        <div>
+        <Face person={person} size={96} />
+        <div className={styles["headerTitle"]}>
           <h1 className={styles["display"]}>{person.name}</h1>
-          <p className={styles["mono"]} style={{ paddingTop: 6 }}>
-            {person.sub.toLowerCase()}
-          </p>
+          <span className={styles["mono12"]}>{person.sub.toLowerCase()}</span>
         </div>
       </div>
       {model.people.length > 1 ? (
@@ -57,7 +55,11 @@ export function PeopleScreen({
             >
               <Face person={item} />
               {item.name}
-              {item.question ? <span data-tone="yours">asked</span> : null}
+              {item.question ? (
+                <span className={styles["word"]} data-tone="yours">
+                  asked
+                </span>
+              ) : null}
             </button>
           ))}
         </nav>
@@ -67,7 +69,9 @@ export function PeopleScreen({
           {person.question ? (
             <div className={styles["card"]}>
               <div className={styles["spread"]}>
-                <span className={styles["textMove"]}>Yours to answer</span>
+                <span className={styles["word"]} data-tone="yours">
+                  Yours to answer
+                </span>
                 <span className={styles["mono"]}>
                   {person.sub.toLowerCase()}
                 </span>
@@ -91,17 +95,35 @@ export function PeopleScreen({
           </div>
         </div>
         <div className={styles["readouts"]}>
+          {person.projects.length > 0 ? (
+            <div className={styles["block"]}>
+              <span className={styles["label"]}>Has</span>
+              <div className={styles["sent"]}>
+                {person.projects.map((project) => (
+                  <span key={project.name}>
+                    <Thumb name={project.name} picture={project.picture} />
+                    {project.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <div className={styles["block"]}>
-            <span className={styles["mono"]}>opens · 12 weeks</span>
+            <span className={styles["label"]}>Opens, last 12 weeks</span>
             <Bars
               weeks={person.opens}
               label={`${person.opensTotal} opens in twelve weeks`}
             />
-            <span className={styles["mono"]}>
-              {person.opensTotal === 0
-                ? "not opened yet"
-                : `${person.opensTotal} opens · last ${person.lastOpen ?? ""}`}
-            </span>
+            {person.opensTotal === 0 ? (
+              <span className={styles["mono"]}>not opened yet</span>
+            ) : (
+              <span className={styles["actions"]}>
+                <Readout value={person.opensTotal} unit="opens" />
+                <span className={styles["mono"]}>
+                  last {person.lastOpen ?? ""}
+                </span>
+              </span>
+            )}
           </div>
         </div>
       </div>

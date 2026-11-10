@@ -16,13 +16,20 @@ import { composeOpen } from "./openModel";
 import type { Exchange } from "@/exchanges/contracts";
 import { isClosed, isOverdue, turn } from "@/exchanges/core";
 import { exchangesStatements } from "@/exchanges/statements";
-import type { JobMatch } from "@/jobs/projectMatchContract";
+import type { JobMatch, SkillJobMatch } from "@/jobs/projectMatchContract";
 import type { Papers } from "@/papers/contracts";
 import { papersStatements } from "@/papers/statements";
 import type { ImportedProject } from "@/projectImport/github";
-import { needsYou, type ImportState } from "@/projectImport/model";
+import {
+  choiceFor,
+  needsYou,
+  sharingOf,
+  type ImportState,
+  type SharingLevel,
+} from "@/projectImport/model";
 import {
   gridStatements,
+  hostOf,
   projectName,
   shownProjects,
 } from "@/projectImport/statements";
@@ -44,6 +51,52 @@ export interface PersonRef {
   readonly name: string;
   /** The first letters of their name, for a face when there is no photo. */
   readonly initials: string;
+  /** Their GitHub picture, when their login is known. Never a stand-in. */
+  readonly photo: string | null;
+  /** True for the link anyone can open: nobody in particular. */
+  readonly anyone?: true;
+}
+
+/** Something a project fits: a role or a call, and how much of it is met. */
+export interface FitRef {
+  readonly id: string;
+  readonly name: string;
+  readonly from: string;
+  /** Requirements the posting states that the person's work shows, of all it states. */
+  readonly score: { readonly met: number; readonly of: number } | null;
+  readonly href: string;
+}
+
+/** One person who opened a shared project. */
+export interface Opener {
+  readonly person: PersonRef;
+  readonly opens: number;
+  /** When they last did, short: "3 min", "mon". */
+  readonly last: string;
+  /** True when that was within the hour. */
+  readonly fresh: boolean;
+}
+
+/** One day of a project's last week: what happened and who did it. */
+export interface TimelineDay {
+  /** "wed 4" */
+  readonly day: string;
+  readonly today: boolean;
+  /** "sent", "opened", "asked": empty on a day nothing happened. */
+  readonly label: string;
+  readonly tone: Tone;
+  readonly people: readonly PersonRef[];
+}
+
+export interface Sharing {
+  /** Nothing when the row is not a project. */
+  readonly level: SharingLevel | null;
+  readonly word: string;
+  readonly tone: Tone;
+  /** Who can see it besides the owner: those who commit to it and those named. */
+  readonly team: readonly PersonRef[];
+  /** The ones the owner named, as they typed them: these can be taken off. */
+  readonly named: readonly string[];
 }
 
 export interface ProjectRow {
@@ -51,18 +104,29 @@ export interface ProjectRow {
   /** Set when the row is a project something can be sent or asked about. */
   readonly projectId?: string | undefined;
   readonly name: string;
-  /** A small picture of the project, when its site has one. */
+  /** Where it lives, without the scheme. */
+  readonly domain: string | null;
+  readonly liveUrl: string | null;
+  /** The picture its own page offers, served from our origin. */
+  readonly picture: string | null;
+  /** Its site's small mark, for when there is no picture. */
   readonly icon: string | null;
-  /** Shared: "Sent to 3", "Private". */
-  readonly shared: { readonly word: string; readonly tone: Tone };
+  readonly sharing: Sharing;
+  /** The exchange behind its general link, once one has been made. */
+  readonly linkShareId: string | null;
   /** Opens per week for the last twelve weeks, oldest first. */
   readonly opens: readonly number[];
+  /** Opens per day for the last 84 days, oldest first, today last. */
+  readonly opensDaily: readonly number[];
   readonly opensTotal: number;
+  /** Everyone it has reached, most recent first. */
   readonly people: readonly PersonRef[];
-  /** People beyond the ones shown. */
-  readonly morePeople: number;
-  /** What it fits: the first call or role, and how many more. */
-  readonly fits: { readonly word: string; readonly more: number } | null;
+  /** Who opened it, most opens first. */
+  readonly openers: readonly Opener[];
+  /** What it fits, best first. Empty while it is private. */
+  readonly fits: readonly FitRef[];
+  /** The last seven days, oldest first, today last. */
+  readonly week: readonly TimelineDay[];
   readonly next: {
     readonly text: string;
     readonly meta?: string | undefined;
@@ -78,6 +142,11 @@ export interface ProjectRow {
 }
 
 export interface PersonModel extends PersonRef {
+  /** The projects this person has been sent. */
+  readonly projects: readonly {
+    readonly name: string;
+    readonly picture: string | null;
+  }[];
   readonly id: string;
   /** Where the tie comes from, in a few quiet words. */
   readonly sub: string;
@@ -97,6 +166,9 @@ export interface CallRow {
   /** The project it was matched to, or nothing when it is about the person. */
   readonly withProject: string | null;
   readonly state: { readonly word: string; readonly tone: Tone };
+  readonly score: FitRef["score"];
+  /** The source's own small mark, served from our origin. */
+  readonly mark: string | null;
   readonly next: string;
   readonly meta?: string | undefined;
   readonly href: string;
@@ -115,6 +187,10 @@ export interface TableModel {
   readonly rows: readonly ProjectRow[];
   /** Projects something can be sent or asked about. */
   readonly projects: readonly { readonly id: string; readonly name: string }[];
+  /** The signed-in person, for their own face. */
+  readonly you: PersonRef;
+  /** The instant everything here was read at. */
+  readonly nowMs: number;
   readonly people: readonly PersonModel[];
   readonly calls: readonly CallRow[];
   readonly open: OpenModel;
@@ -133,6 +209,8 @@ export interface TableInput {
   readonly papers: Papers;
   /** Open roles whose title shares words with one of the person's projects. */
   readonly roles?: readonly JobMatch[];
+  /** Openings matched on skills the person's work shows, with both quotes. */
+  readonly skillMatches?: readonly SkillJobMatch[];
   readonly nowMs: number;
 }
 
@@ -140,14 +218,68 @@ const DAY_MS = 86_400_000;
 const WEEKS = 12;
 const OPEN_HANDOFF = new Set(["queued", "claimed"]);
 const WANTS_FADE_DAYS = 30;
-const PEOPLE_SHOWN = 2;
+const DAYS = 84;
 export const NOT_A_PROJECT = "everything-else";
+/** Who a project's general link is made out to. */
+export const ANYONE = "Anyone with the link";
 
 const DAY = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
   timeZone: "America/New_York",
 });
+
+const WEEKDAY = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  day: "numeric",
+  timeZone: "America/New_York",
+});
+
+const LEVEL_WORDS: Record<SharingLevel, { word: string; tone: Tone }> = {
+  private: { word: "Private", tone: "quiet" },
+  team: { word: "Team", tone: "ink" },
+  link: { word: "Link only", tone: "quiet" },
+  public: { word: "Public", tone: "good" },
+  open: { word: "Public", tone: "good" },
+};
+
+/** A GitHub login's own picture. The host is one the page already allows. */
+export function githubPhoto(login: string): string {
+  return `https://avatars.githubusercontent.com/${encodeURIComponent(login)}?s=112`;
+}
+
+function person(
+  name: string,
+  github: string | undefined,
+  logins: readonly string[] = [],
+): PersonRef {
+  const bare = name.trim().replace(/^@/, "").toLowerCase();
+  // "@login" is a GitHub login as typed; a plain name is matched to one only
+  // when it is already known as someone who commits.
+  const login =
+    github ??
+    logins.find((item) => item.toLowerCase() === bare) ??
+    (/^@[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(name.trim())
+      ? name.trim().slice(1)
+      : undefined);
+  if (name === ANYONE) {
+    return { name, initials: "", photo: null, anyone: true };
+  }
+  return {
+    name,
+    initials: initials(name.replace(/^@/, "")),
+    photo: login ? githubPhoto(login) : null,
+  };
+}
+
+/** A source's own small mark, through the route that serves favicons from our origin. */
+function markOf(url: string): string | null {
+  try {
+    return `/api/project-import/icon?host=${encodeURIComponent(new URL(url).hostname)}`;
+  } catch {
+    return null;
+  }
+}
 
 function initials(name: string): string {
   return name
@@ -182,6 +314,120 @@ function weekly(exchanges: readonly Exchange[], nowMs: number): number[] {
     }
   }
   return weeks;
+}
+
+/** Opens per day across some exchanges, oldest day first, today last. */
+function daily(exchanges: readonly Exchange[], nowMs: number): number[] {
+  const days = Array<number>(DAYS).fill(0);
+  for (const exchange of exchanges) {
+    for (const open of exchange.opens) {
+      const back = Math.floor((nowMs - Date.parse(open)) / DAY_MS);
+      if (back >= 0 && back < DAYS) {
+        days[DAYS - 1 - back] = (days[DAYS - 1 - back] ?? 0) + 1;
+      }
+    }
+  }
+  return days;
+}
+
+/** "3 min", "5 h", then the weekday, then the date. */
+function shortAgo(iso: string, nowMs: number): string {
+  const minutes = Math.max(0, Math.floor((nowMs - Date.parse(iso)) / 60_000));
+  if (minutes < 60) {
+    return `${Math.max(1, minutes)} min`;
+  }
+  if (minutes < 24 * 60) {
+    return `${Math.floor(minutes / 60)} h`;
+  }
+  return minutes < 7 * 24 * 60
+    ? WEEKDAY.format(new Date(iso)).split(" ").at(-1)!.toLowerCase()
+    : DAY.format(new Date(iso)).toLowerCase();
+}
+
+function openersOf(
+  shares: readonly Exchange[],
+  logins: readonly string[],
+  nowMs: number,
+): Opener[] {
+  return shares
+    .filter((share) => share.opens.length > 0)
+    .map((share) => {
+      const last = share.opens.at(-1)!;
+      return {
+        person: person(share.with.name, share.with.github, logins),
+        opens: share.opens.length,
+        last: shortAgo(last, nowMs),
+        fresh: nowMs - Date.parse(last) < 3_600_000,
+        at: last,
+      };
+    })
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .map(({ at: _at, ...opener }) => opener);
+}
+
+/** The last seven days of one project: who it went to and who opened it. */
+function weekOf(
+  mine: readonly Exchange[],
+  logins: readonly string[],
+  nowMs: number,
+): TimelineDay[] {
+  return Array.from({ length: 7 }, (_, index) => {
+    const back = 6 - index;
+    const on = (iso: string) =>
+      Math.floor((nowMs - Date.parse(iso)) / DAY_MS) === back &&
+      Date.parse(iso) <= nowMs;
+    const verbs: string[] = [];
+    const people = new Map<string, PersonRef>();
+    let latest = "";
+    let latestVerb = "";
+    const note = (verb: string, exchange: Exchange, at: string) => {
+      if (at > latest) {
+        latestVerb = verb;
+      }
+      if (!verbs.includes(verb)) {
+        verbs.push(verb);
+      }
+      people.set(
+        exchange.with.name.toLowerCase(),
+        person(exchange.with.name, exchange.with.github, logins),
+      );
+      latest = at > latest ? at : latest;
+    };
+    for (const exchange of mine) {
+      for (const move of exchange.moves) {
+        if (!on(move.at)) {
+          continue;
+        }
+        if (move.did === "sent" && exchange.kind === "share") {
+          note("sent", exchange, move.at);
+        } else if (move.did === "received") {
+          note("asked", exchange, move.at);
+        } else if (move.did === "answered" && move.by === "you") {
+          note("answered", exchange, move.at);
+        }
+      }
+      for (const open of exchange.opens) {
+        if (on(open)) {
+          note("opened", exchange, open);
+        }
+      }
+    }
+    const today = back === 0;
+    const parts = WEEKDAY.format(new Date(nowMs - back * DAY_MS))
+      .toLowerCase()
+      .split(" ");
+    return {
+      // Intl gives "4 Wed"; the board reads "wed 4".
+      day: [...parts].reverse().join(" "),
+      today,
+      label:
+        today && latest
+          ? `${latestVerb} · ${shortAgo(latest, nowMs)} ago`
+          : verbs.slice(0, 2).join(" · "),
+      tone: today && latest ? "yours" : "ink",
+      people: [...people.values()].slice(0, 3),
+    };
+  });
 }
 
 function exchangeLine(exchange: Exchange, nowMs: number): PanelLine {
@@ -225,17 +471,22 @@ function nextFrom(
   nowMs: number,
   fallback: ProjectRow["next"],
 ): ProjectRow["next"] {
-  for (const exchange of mine) {
+  const asked = mine.flatMap((exchange) => {
     const question = exchangeQuestion(exchange, nowMs);
-    if (question && turn(exchange, nowMs) === "yours") {
-      const latest = exchange.moves.at(-1);
-      return {
-        text: question.question,
-        meta: latest ? ago(exchange.updatedAt, nowMs) : undefined,
-        tone: "yours",
-        question,
-      };
-    }
+    return question && turn(exchange, nowMs) === "yours"
+      ? [{ exchange, question }]
+      : [];
+  });
+  // Someone waiting on an answer comes before news that only needs a look.
+  const first =
+    asked.find(({ question }) => question.onYes?.kind === "reply") ?? asked[0];
+  if (first) {
+    return {
+      text: first.question.question,
+      meta: ago(first.exchange.updatedAt, nowMs),
+      tone: "yours",
+      question: first.question,
+    };
   }
   if (fallback.question || fallback.href) {
     return fallback;
@@ -248,29 +499,51 @@ function nextFrom(
   return { text: line.label, meta: line.detail, tone: "waiting" };
 }
 
-function peopleOf(mine: readonly Exchange[]): PersonRef[] {
+function peopleOf(
+  mine: readonly Exchange[],
+  logins: readonly string[] = [],
+): PersonRef[] {
   const seen = new Map<string, PersonRef>();
-  for (const exchange of mine) {
+  for (const exchange of [...mine].sort((a, b) =>
+    b.updatedAt.localeCompare(a.updatedAt),
+  )) {
     const key = exchange.with.name.trim().toLowerCase();
-    if (!seen.has(key)) {
-      seen.set(key, {
-        name: exchange.with.name,
-        initials: initials(exchange.with.name),
-      });
+    if (!seen.has(key) && exchange.with.name !== ANYONE) {
+      seen.set(key, person(exchange.with.name, exchange.with.github, logins));
     }
   }
   return [...seen.values()];
 }
 
-function sharedWord(shares: readonly Exchange[]): ProjectRow["shared"] {
-  const out = shares.filter((share) => !isClosed(share));
-  if (out.length === 0) {
-    return { word: "Private", tone: "quiet" };
-  }
-  const opened = out.filter((share) => share.opens.length > 0).length;
-  return opened === 0
-    ? { word: `Sent to ${out.length}`, tone: "waiting" }
-    : { word: `Opened by ${opened} of ${out.length}`, tone: "good" };
+function fitsOf(
+  roles: readonly JobMatch[],
+  skillMatches: readonly SkillJobMatch[],
+): FitRef[] {
+  const scored = new Map(skillMatches.map((match) => [match.path, match]));
+  return roles
+    .map((role): FitRef => {
+      const skills = scored.get(role.path);
+      return {
+        id: role.path,
+        name: role.jobTitle,
+        from: role.employer,
+        score: skills
+          ? {
+              met: skills.skills.length,
+              of:
+                skills.skills.length +
+                skills.notShownYet.length +
+                skills.credentials.length,
+            }
+          : null,
+        href: role.path,
+      };
+    })
+    .sort(
+      (a, b) =>
+        (b.score ? b.score.met / b.score.of : 0) -
+        (a.score ? a.score.met / a.score.of : 0),
+    );
 }
 
 function roleLines(roles: readonly JobMatch[]): PanelLine[] {
@@ -295,7 +568,18 @@ function projectRow(
   const { nowMs } = input;
   const name = projectName(state, project);
   const shares = mine.filter((exchange) => exchange.kind === "share");
-  const people = peopleOf(mine);
+  const logins = [...project.people, state.login];
+  const people = peopleOf(mine, logins);
+  const choice = choiceFor(state, project);
+  const level = sharingOf(choice);
+  const applied = mine.filter(
+    (exchange) => exchange.kind === "application" && !isClosed(exchange),
+  ).length;
+  const own = state.login.toLowerCase();
+  const team = [
+    ...project.people.filter((login) => login.toLowerCase() !== own),
+    ...(choice.team ?? []),
+  ].map((name) => person(name, undefined, logins));
   // A role is matched to a Project record by title; a repository carries the
   // same name when the person imported it, so the names are compared.
   const roles = (input.roles ?? []).filter(
@@ -342,20 +626,35 @@ function projectRow(
             }
           : { text: "", tone: "quiet" };
   const next = nextFrom(mine, nowMs, fallback);
-  const [firstRole] = roles;
   return {
     id: project.fullName,
     projectId: project.fullName,
     name,
-    icon: project.iconUrl,
-    shared: sharedWord(shares),
-    opens: weekly(shares, nowMs),
-    opensTotal: shares.reduce((sum, share) => sum + share.opens.length, 0),
-    people: people.slice(0, PEOPLE_SHOWN),
-    morePeople: Math.max(0, people.length - PEOPLE_SHOWN),
-    fits: firstRole
-      ? { word: firstRole.jobTitle, more: roles.length - 1 }
+    domain: project.liveUrl ? hostOf(project.liveUrl) : null,
+    liveUrl: project.liveUrl,
+    picture: project.pictureUrl
+      ? `/api/project-import/picture?repo=${encodeURIComponent(project.fullName)}`
       : null,
+    icon: project.iconUrl,
+    sharing: {
+      level,
+      ...(applied > 0
+        ? { word: `Applied to ${applied}`, tone: "waiting" as const }
+        : LEVEL_WORDS[level]),
+      team,
+      named: choice.team ?? [],
+    },
+    linkShareId:
+      shares.find((share) => share.with.name === ANYONE && !isClosed(share))
+        ?.id ?? null,
+    opens: weekly(shares, nowMs),
+    opensDaily: daily(shares, nowMs),
+    opensTotal: shares.reduce((sum, share) => sum + share.opens.length, 0),
+    people,
+    openers: openersOf(shares, logins, nowMs),
+    // A private project is out of every call until its owner lets it out.
+    fits: level === "private" ? [] : fitsOf(roles, input.skillMatches ?? []),
+    week: weekOf(mine, logins, nowMs),
     next,
     needsYou: Boolean(next.question),
     sharedLines: mine.map((exchange) => exchangeLine(exchange, nowMs)),
@@ -367,6 +666,7 @@ function personModel(
   ref: PersonRef,
   theirs: readonly Exchange[],
   projects: ReadonlyMap<string, string>,
+  pictures: ReadonlyMap<string, string | null>,
   nowMs: number,
 ): PersonModel {
   const shares = theirs.filter((exchange) => exchange.kind === "share");
@@ -382,6 +682,16 @@ function personModel(
   const lastOpen = opens.at(-1) ?? null;
   return {
     ...ref,
+    projects: [
+      ...new Set(
+        shares
+          .map((share) => share.about?.projectId)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ].flatMap((id) => {
+      const name = projects.get(id);
+      return name ? [{ name, picture: pictures.get(id) ?? null }] : [];
+    }),
     id: ref.name.trim().toLowerCase().replace(/\s+/g, "-"),
     sub: about ? `through ${about}` : "not about one project",
     question: asking
@@ -430,20 +740,36 @@ export function composeTable(input: TableInput): TableModel {
     : [];
   // What isn't about one project still needs a row when it needs the person.
   const looseNext = nextFrom(loose, nowMs, { text: "", tone: "quiet" });
-  const loosePeople = peopleOf(loose);
+  const logins = state
+    ? [state.login, ...shown.flatMap((project) => project.people)]
+    : [];
+  const loosePeople = peopleOf(loose, logins);
+  const pictures = new Map(projectRows.map((row) => [row.id, row.picture]));
   const elseRow: ProjectRow[] =
     loose.length > 0
       ? [
           {
             id: NOT_A_PROJECT,
             name: "Not about one project",
+            domain: null,
+            liveUrl: null,
+            picture: null,
             icon: null,
-            shared: { word: "", tone: "quiet" },
+            sharing: {
+              level: null,
+              word: "",
+              tone: "quiet",
+              team: [],
+              named: [],
+            },
+            linkShareId: null,
             opens: weekly([], nowMs),
+            opensDaily: daily([], nowMs),
             opensTotal: 0,
-            people: loosePeople.slice(0, PEOPLE_SHOWN),
-            morePeople: Math.max(0, loosePeople.length - PEOPLE_SHOWN),
-            fits: null,
+            people: loosePeople,
+            openers: [],
+            fits: [],
+            week: [],
             next: looseNext,
             needsYou: Boolean(looseNext.question),
             sharedLines: loose.map((exchange) => exchangeLine(exchange, nowMs)),
@@ -461,6 +787,9 @@ export function composeTable(input: TableInput): TableModel {
 
   const byPerson = new Map<string, Exchange[]>();
   for (const exchange of input.exchanges) {
+    if (exchange.with.name === ANYONE) {
+      continue;
+    }
     const key = exchange.with.name.trim().toLowerCase();
     byPerson.set(key, [...(byPerson.get(key) ?? []), exchange]);
   }
@@ -469,9 +798,14 @@ export function composeTable(input: TableInput): TableModel {
       const [first] = theirs;
       return first
         ? personModel(
-            { name: first.with.name, initials: initials(first.with.name) },
+            person(
+              first.with.name,
+              theirs.find((exchange) => exchange.with.github)?.with.github,
+              logins,
+            ),
             theirs,
             names,
+            pictures,
             nowMs,
           )
         : null;
@@ -483,6 +817,12 @@ export function composeTable(input: TableInput): TableModel {
         b.opensTotal - a.opensTotal,
     );
 
+  const scores = new Map(
+    fitsOf(input.roles ?? [], input.skillMatches ?? []).map((fit) => [
+      fit.id,
+      fit.score,
+    ]),
+  );
   const applications = input.exchanges.filter(
     (exchange) => exchange.kind === "application",
   );
@@ -501,6 +841,8 @@ export function composeTable(input: TableInput): TableModel {
             ? { word: "Heard back", tone: "good" }
             : { word: "Applied", tone: "waiting" }
           : { word: "Fits", tone: "yours" },
+        score: scores.get(role.path) ?? null,
+        mark: null,
         next: applied ? "Waiting on them" : "Open the role",
         meta:
           role.because.length > 0
@@ -520,6 +862,14 @@ export function composeTable(input: TableInput): TableModel {
           missing.length === 0
             ? { word: "Ready", tone: "good" }
             : { word: `Missing ${missing.length}`, tone: "quiet" },
+        score:
+          door.needs.length > 0
+            ? {
+                met: door.needs.length - missing.length,
+                of: door.needs.length,
+              }
+            : null,
+        mark: markOf(door.source.url),
         next: door.next.label,
         meta: door.worth,
         href: door.next.href,
@@ -578,6 +928,8 @@ export function composeTable(input: TableInput): TableModel {
       input.wants.wants.length === 0 ||
       said >= WANTS_FADE_DAYS,
     connected: state !== null,
+    you: person(input.name, state?.login),
+    nowMs,
     open,
     projects: shown.map((project) => ({
       id: project.fullName,

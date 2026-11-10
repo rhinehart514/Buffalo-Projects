@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { composeTable, type TableInput } from "./tableModel";
+import { ANYONE, composeTable, type TableInput } from "./tableModel";
 
 import {
   applyMove,
@@ -84,14 +84,64 @@ describe("the projects table", () => {
     const [row] = composeTable(base).rows;
     expect(row).toMatchObject({
       name: "puckapi",
-      shared: { word: "Private", tone: "quiet" },
+      domain: "puckapi.dev",
+      picture: null,
+      sharing: { level: "private", word: "Private", tone: "quiet" },
       opensTotal: 0,
       people: [],
-      fits: null,
+      openers: [],
+      fits: [],
       next: { text: "Send it to someone" },
       needsYou: false,
     });
     expect(row?.opens).toHaveLength(12);
+    expect(row?.opensDaily).toHaveLength(84);
+  });
+
+  it("shows a project as the picture its own page offers, through our origin", () => {
+    const [row] = composeTable({
+      ...base,
+      state: state([project({ pictureUrl: "https://puckapi.dev/og.png" })]),
+    }).rows;
+    expect(row?.picture).toBe("/api/project-import/picture?repo=me%2Fpuckapi");
+  });
+
+  it("reads how far a project is let out, and who is on it", () => {
+    const table = composeTable({
+      ...base,
+      state: {
+        ...state([project({ people: ["me", "tasha-o"] })]),
+        choices: {
+          "me/puckapi": { show: true, sharing: "team", team: ["Jamal Reed"] },
+        },
+      },
+    });
+    expect(table.rows[0]?.sharing).toEqual({
+      level: "team",
+      word: "Team",
+      tone: "ink",
+      team: [
+        {
+          name: "tasha-o",
+          initials: "T",
+          photo: "https://avatars.githubusercontent.com/tasha-o?s=112",
+        },
+        { name: "Jamal Reed", initials: "JR", photo: null },
+      ],
+      named: ["Jamal Reed"],
+    });
+    expect(table.you.photo).toBe(
+      "https://avatars.githubusercontent.com/me?s=112",
+    );
+  });
+
+  it("keeps the link anyone can open out of the faces, but counts its opens", () => {
+    const anyone = recordOpen(share(ANYONE, 20), at(23));
+    const [row] = composeTable({ ...base, exchanges: [anyone] }).rows;
+    expect(row?.linkShareId).toBe(`share-${ANYONE}`);
+    expect(row?.people).toEqual([]);
+    expect(row?.opensTotal).toBe(1);
+    expect(composeTable({ ...base, exchanges: [anyone] }).people).toEqual([]);
   });
 
   it("says who it was sent to, counts their opens by week, and lifts the row when one is new", () => {
@@ -104,7 +154,24 @@ describe("the projects table", () => {
       exchanges: [tasha, share("Mika Laine", 20)],
     });
     const [row] = table.rows;
-    expect(row?.shared).toEqual({ word: "Opened by 1 of 2", tone: "good" });
+    expect(row?.openers).toEqual([
+      {
+        person: { name: "Tasha Okafor", initials: "TO", photo: null },
+        opens: 2,
+        last: "mon",
+        fresh: false,
+      },
+    ]);
+    expect(row?.opensDaily.at(-2)).toBe(1);
+    expect(row?.week.map((day) => [day.day, day.label])).toEqual([
+      ["wed 18", ""],
+      ["thu 19", ""],
+      ["fri 20", "sent"],
+      ["sat 21", ""],
+      ["sun 22", ""],
+      ["mon 23", "opened"],
+      ["tue 24", ""],
+    ]);
     expect(row?.opensTotal).toBe(2);
     expect(row?.opens.at(-1)).toBe(1);
     expect(row?.opens.at(-2)).toBe(1);
@@ -146,11 +213,66 @@ describe("the projects table", () => {
       path: `/jobs/${jobTitle.toLowerCase().replace(/\s+/g, "-")}`,
       because: ["api"],
     });
+    const roles = [role("API Engineer"), role("Platform Engineer")];
+    // A private project is out of every call.
+    expect(composeTable({ ...base, roles }).rows[0]?.fits).toEqual([]);
+    const requirement = {
+      skill: "apis",
+      label: "APIs",
+      requirement: "required" as const,
+      postingQuote: "Build APIs",
+    };
     const table = composeTable({
       ...base,
-      roles: [role("API Engineer"), role("Platform Engineer")],
+      state: {
+        ...state([project({})]),
+        choices: { "me/puckapi": { show: true, sharing: "link" } },
+      },
+      roles,
+      skillMatches: [
+        {
+          jobId: "j2",
+          jobTitle: "Platform Engineer",
+          employer: "Moog",
+          location: "East Aurora",
+          kind: "Full-time",
+          path: "/jobs/platform-engineer",
+          applicationUrl: null,
+          checkedAt: null,
+          skills: [
+            {
+              ...requirement,
+              work: {
+                line: "Shipped the stats API",
+                entryId: "e1",
+                projectId: "p1",
+                occurredAt: "2026-11-01T00:00:00.000Z",
+              },
+              vouched: false,
+            },
+          ],
+          credentials: [],
+          notShownYet: [requirement, requirement],
+        },
+      ],
     });
-    expect(table.rows[0]?.fits).toEqual({ word: "API Engineer", more: 1 });
+    // The role with a stated score leads; the other has none to show.
+    expect(table.rows[0]?.fits).toEqual([
+      {
+        id: "/jobs/platform-engineer",
+        name: "Platform Engineer",
+        from: "Moog",
+        score: { met: 1, of: 3 },
+        href: "/jobs/platform-engineer",
+      },
+      {
+        id: "/jobs/api-engineer",
+        name: "API Engineer",
+        from: "Moog",
+        score: null,
+        href: "/jobs/api-engineer",
+      },
+    ]);
     expect(table.rows[0]?.fitLines).toHaveLength(2);
     expect(table.calls.map((call) => [call.name, call.state.word])).toEqual([
       ["API Engineer", "Fits"],

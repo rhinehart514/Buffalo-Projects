@@ -1,0 +1,32 @@
+import { exchangeForLink } from "@/exchanges/store";
+import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
+import { httpResponse } from "@/lib/http/response";
+import { sharedPicture } from "@/profile/sharedProject";
+import { pictureResponse } from "@/projectImport/picture";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+/**
+ * GET /api/exchanges/:token/picture: the picture of the project this link
+ * shares, for as long as the link still opens it.
+ */
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ token: string }> },
+) {
+  const limited = await enforce(
+    "api.exchange-link-read",
+    ipIdentifier(request),
+  );
+  if (limited) {
+    return limited;
+  }
+  const linked = await exchangeForLink((await params).token);
+  if (!linked || linked.exchange.kind !== "share") {
+    return httpResponse(null, { status: 404 });
+  }
+  return pictureResponse(
+    await sharedPicture(linked.uid, linked.exchange).catch(() => null),
+  );
+}

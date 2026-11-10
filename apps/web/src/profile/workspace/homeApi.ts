@@ -21,6 +21,7 @@ import {
 import {
   opportunitiesResponseSchema,
   type JobMatch,
+  type SkillJobMatch,
 } from "@/jobs/projectMatchContract";
 import { ClientRequestError, clientRequest } from "@/lib/http/clientRequest";
 import {
@@ -29,7 +30,12 @@ import {
   type PaperKind,
   type Papers,
 } from "@/papers/contracts";
-import { importStateSchema, type ImportState } from "@/projectImport/model";
+import {
+  atLevel,
+  importStateSchema,
+  type ImportState,
+  type SharingLevel,
+} from "@/projectImport/model";
 import {
   NO_WANTS,
   wantsSchema,
@@ -55,6 +61,7 @@ export interface HomeRead {
   readonly wants: Wants;
   readonly papers: Papers;
   readonly roles: readonly JobMatch[];
+  readonly skillMatches: readonly SkillJobMatch[];
 }
 
 type Grid = Pick<HomeRead, "state" | "checks" | "handoffs">;
@@ -75,6 +82,12 @@ export interface HomeApi {
   savePapers: (held: readonly PaperKind[]) => Promise<void>;
   /** Open an exchange and return the link to hand to the other side, if it has one. */
   open: (input: OpenExchange) => Promise<{ url: string | null }>;
+  /** Let one project out as far as a level, with the people named as on it. */
+  setSharing: (
+    repo: string,
+    sharing: SharingLevel,
+    team: readonly string[],
+  ) => Promise<void>;
 }
 
 const JSON_POST = {
@@ -122,6 +135,7 @@ export const homeApi: HomeApi = {
       wants: wantsSchema.catch(NO_WANTS).parse(wants),
       papers: papersSchema.catch(NO_PAPERS).parse(papers),
       roles: matched.success ? matched.data.matches : [],
+      skillMatches: matched.success ? matched.data.skillMatches : [],
     };
   },
   async link(exchangeId) {
@@ -180,6 +194,16 @@ export const homeApi: HomeApi = {
     await clientRequest(`${base}/moves`, {
       ...JSON_POST,
       body: JSON.stringify({ did: action.did }),
+    });
+  },
+  async setSharing(repo, sharing, team) {
+    await clientRequest("/api/project-import", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        repo,
+        choice: atLevel({ show: true, team: [...team] }, sharing),
+      }),
     });
   },
   async saveWants(input) {
