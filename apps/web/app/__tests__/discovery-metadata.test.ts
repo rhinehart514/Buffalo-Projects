@@ -456,7 +456,7 @@ describe("public discovery metadata", () => {
     );
   });
 
-  it("links the homepage to regional job types and the Amherst/Getzville pilot hubs", async () => {
+  it("links the homepage to job types, the Amherst/Getzville pilot hubs and the events hubs", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt));
     const homepage = await PublicMapLandingPage();
@@ -469,7 +469,7 @@ describe("public discovery metadata", () => {
         : [],
     );
     expect(browse).toHaveLength(1);
-    expect(browse[0]?.browseLabel).toBe("Browse Buffalo jobs");
+    expect(browse[0]?.browseLabel).toBe("Browse Buffalo jobs and events");
     const paths = browse[0]!.browseLinks!.map((link) => link.href);
     expect(paths).toEqual(
       expect.arrayContaining([
@@ -477,13 +477,16 @@ describe("public discovery metadata", () => {
         "/jobs/part-time",
         "/jobs/full-time/amherst",
         "/jobs/full-time/getzville",
+        "/events",
+        "/events/this-weekend",
       ]),
     );
     expect(
-      paths.every((path) =>
-        /^\/jobs(?:\/(?:part-time|remote|no-degree|internships)|\/(?:part-time|full-time)\/(?:amherst|getzville))?$/u.test(
-          path,
-        ),
+      paths.every(
+        (path) =>
+          /^\/jobs(?:\/(?:part-time|remote|no-degree|internships)|\/(?:part-time|full-time)\/(?:amherst|getzville))?$/u.test(
+            path,
+          ) || /^\/events(?:\/[a-z0-9-]+)*$/u.test(path),
       ),
     ).toBe(true);
   });
