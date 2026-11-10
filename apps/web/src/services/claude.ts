@@ -16,9 +16,20 @@ export type ClaudeReader = <Schema extends z.ZodType>(
   request: ClaudeReadRequest<Schema>,
 ) => Promise<z.infer<Schema>>;
 
+/** The request the reader sends: one user message, a schema format, low effort. */
+export interface ReadRequestBody {
+  model: string;
+  max_tokens: number;
+  system: string;
+  messages: { role: "user"; content: string }[];
+  output_config: { effort: "low"; format: ReturnType<typeof zodOutputFormat> };
+}
+
 /** The one SDK call the reader makes, so tests can pass a stand-in client. */
 export interface ParsingClient {
-  messages: { parse: Anthropic["messages"]["parse"] };
+  messages: {
+    parse(request: ReadRequestBody): PromiseLike<{ stop_reason: string | null; parsed_output: unknown }>;
+  };
 }
 
 export interface ClaudeReaderOptions {
@@ -51,6 +62,7 @@ export function claudeReader({
     if (response.stop_reason === "max_tokens" || !response.parsed_output) {
       throw new Error("The model's reading was incomplete");
     }
-    return response.parsed_output;
+    // Structured outputs already follow the schema; parsing again keeps the type honest.
+    return schema.parse(response.parsed_output);
   };
 }
