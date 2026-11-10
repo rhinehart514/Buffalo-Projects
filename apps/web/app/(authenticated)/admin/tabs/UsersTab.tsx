@@ -140,7 +140,6 @@ export function UsersTab({
                                 ? "success"
                                 : "secondary"
                           }
-                          appearance="light"
                           size="sm"
                         >
                           {b.status ?? "active"}

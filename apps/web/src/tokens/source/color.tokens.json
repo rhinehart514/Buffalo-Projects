@@ -285,6 +285,17 @@
       }
     }
   },
+  "foundation": {
+    "$type": "color",
+    "$description": "Lake foundation, day (Pen 'A \u00b7 token-first foundation', picked 2026-11-09). The .bp-system roles in semantic.tokens.json alias these values; JS consumers such as WebGL uniforms read them here.",
+    "field": { "$value": "#f2f5f7" },
+    "fieldSecondary": { "$value": "#e7ecf0" },
+    "surface": { "$value": "#ffffff" },
+    "hover": { "$value": "#e9eef2" },
+    "pressed": { "$value": "#dde4ea" },
+    "text": { "$value": "#0f1b26" },
+    "muted": { "$value": "#51616e" }
+  },
   "brandSurface": {
     "$type": "color",
     "primary": {

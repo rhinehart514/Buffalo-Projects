@@ -145,11 +145,7 @@ export function LogsTab() {
                 key={log.id}
                 className="flex flex-wrap items-start gap-3 py-3 text-sm"
               >
-                <Badge
-                  variant={levelVariant(log.level)}
-                  appearance="light"
-                  size="sm"
-                >
+                <Badge variant={levelVariant(log.level)} size="sm">
                   {log.level}
                 </Badge>
                 {log.category && <Tag size="sm">{log.category}</Tag>}

@@ -104,11 +104,7 @@ export function WebhookSourceCard({
   );
 
   const statusBadge = (
-    <Badge
-      variant={hasToken ? "success" : "secondary"}
-      appearance="light"
-      size="sm"
-    >
+    <Badge variant={hasToken ? "success" : "secondary"} size="sm">
       {hasToken ? "URL active" : "No URL yet"}
     </Badge>
   );

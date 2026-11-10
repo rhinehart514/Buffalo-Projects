@@ -11,8 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/Card";
 import { Display } from "@/components/ui/Display";
-import { MaterialLayer } from "@/components/ui/MaterialLayer";
-import { StatusGlyph } from "@/components/ui/StatusGlyph";
+import { StatusWord } from "@/components/ui/StatusWord";
 import { PageHeader, PageShell, Surface } from "@/components/ui/Surface";
 
 function SurfacesAndContent() {
@@ -46,14 +45,10 @@ function SurfacesAndContent() {
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
           <Surface variant="panel">Panel: the ordinary flat boundary.</Surface>
-          <Surface variant="raised">Raised: a stronger border step.</Surface>
+          <Surface variant="raised">
+            Raised: a lifted fill for temporary tools.
+          </Surface>
           <Surface variant="accent">Accent: quiet contextual emphasis.</Surface>
-          <MaterialLayer tone="quiet" className="rounded-control p-6">
-            Quiet material layer
-          </MaterialLayer>
-          <MaterialLayer tone="strong" className="rounded-control p-6">
-            Strong temporary layer
-          </MaterialLayer>
         </div>
       </section>
 
@@ -119,7 +114,7 @@ function SurfacesAndContent() {
             </p>
           </BentoTile>
           <BentoTile tone="dark">
-            <StatusGlyph status="live" />
+            <StatusWord status="live" className="text-inherit" />
             <h3 className="mt-auto text-xl font-semibold text-inherit">
               4 meaningful changes
             </h3>

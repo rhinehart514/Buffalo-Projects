@@ -36,10 +36,7 @@ export function YourCohorts() {
     };
   }, []);
   return (
-    <section
-      className="my-8 border-y border-border py-6"
-      aria-labelledby="your-cohorts-heading"
-    >
+    <section className="my-12" aria-labelledby="your-cohorts-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <h2 id="your-cohorts-heading" className="text-lg font-semibold">
           Your cohorts

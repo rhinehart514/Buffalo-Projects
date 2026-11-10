@@ -171,13 +171,13 @@
         "$value": "var(--bp-radius)"
       },
       "radius-sm": {
-        "$value": "var(--bp-radius)"
+        "$value": "8px"
       },
       "radius-md": {
-        "$value": "var(--bp-radius)"
+        "$value": "12px"
       },
       "radius-lg": {
-        "$value": "var(--bp-radius)"
+        "$value": "16px"
       },
       "radius-xl": {
         "$value": "var(--bp-radius)"
@@ -186,19 +186,19 @@
         "$value": "var(--bp-radius)"
       },
       "radius-full": {
-        "$value": "var(--bp-radius)"
+        "$value": "9999px"
       },
       "radius-button": {
-        "$value": "var(--bp-radius)"
+        "$value": "12px"
       },
       "radius-card": {
         "$value": "var(--bp-radius)"
       },
       "radius-input": {
-        "$value": "var(--bp-radius)"
+        "$value": "12px"
       },
       "radius-badge": {
-        "$value": "var(--bp-radius)"
+        "$value": "6px"
       },
       "radius-dialog": {
         "$value": "var(--bp-radius)"
@@ -207,7 +207,7 @@
         "$value": "var(--bp-radius)"
       },
       "radius-control": {
-        "$value": "var(--bp-radius)"
+        "$value": "12px"
       },
       "radius-panel": {
         "$value": "var(--bp-radius)"
@@ -679,28 +679,28 @@
         }
       },
       "background": {
-        "$value": "45 28.5714% 97.2549%"
+        "$value": "204 23.81% 95.88%"
       },
       "foreground": {
-        "$value": "160 8.5714% 13.7255%"
+        "$value": "208.7 43.4% 10.39%"
       },
       "foreground-secondary": {
-        "$value": "153.3333 4.6632% 37.8431%"
+        "$value": "206.9 15.18% 37.45%"
       },
       "foreground-tertiary": {
-        "$value": "199.2857 13.3333% 41.1765%"
+        "$value": "206.9 15.18% 37.45%"
       },
       "card": {
         "$value": "{css.light.card}"
       },
       "card-foreground": {
-        "$value": "160 8.5714% 13.7255%"
+        "$value": "208.7 43.4% 10.39%"
       },
       "popover": {
         "$value": "{css.light.popover}"
       },
       "popover-foreground": {
-        "$value": "160 8.5714% 13.7255%"
+        "$value": "208.7 43.4% 10.39%"
       },
       "primary": {
         "$value": "{css.light.primary}"
@@ -712,31 +712,31 @@
         "$value": "{css.light.primary-hover}"
       },
       "secondary": {
-        "$value": "45 11.7647% 93.3333%"
+        "$value": "206.67 23.08% 92.35%"
       },
       "secondary-foreground": {
-        "$value": "160 8.5714% 13.7255%"
+        "$value": "208.7 43.4% 10.39%"
       },
       "muted": {
-        "$value": "45 11.7647% 93.3333%"
+        "$value": "206.67 23.08% 92.35%"
       },
       "muted-foreground": {
-        "$value": "153.3333 4.6632% 37.8431%"
+        "$value": "206.9 15.18% 37.45%"
       },
       "accent": {
         "$value": "207.272727 90.163934% 64.117647% / 0.11"
       },
       "accent-foreground": {
-        "$value": "160 8.5714% 13.7255%"
+        "$value": "208.7 43.4% 10.39%"
       },
       "border": {
-        "$value": "120 6.25% 87.451%"
+        "$value": "207.69 18.84% 86.47%"
       },
       "border-hover": {
-        "$value": "144 5.6818% 65.4902%"
+        "$value": "207.5 15% 68.63%"
       },
       "input": {
-        "$value": "150 4.0984% 52.1569%"
+        "$value": "207.86 11.2% 50.98%"
       },
       "ring": {
         "$value": "207.1357 92.5581% 42.1569%"
@@ -748,25 +748,25 @@
         "$value": "{css.light.surface-elevated}"
       },
       "surface-hover": {
-        "$value": "45 11.7647% 93.3333%"
+        "$value": "206.67 25.71% 93.14%"
       },
       "bp-field": {
-        "$value": "#faf9f6"
+        "$value": "{foundation.field}"
       },
       "bp-field-secondary": {
-        "$value": "#f0efec"
+        "$value": "{foundation.fieldSecondary}"
       },
       "bp-surface": {
-        "$value": "#ffffff"
+        "$value": "{foundation.surface}"
       },
       "bp-surface-raised": {
         "$value": "#ffffff"
       },
       "bp-surface-hover": {
-        "$value": "#f2f1eb"
+        "$value": "{foundation.hover}"
       },
       "bp-surface-pressed": {
-        "$value": "#e9e8e1"
+        "$value": "{foundation.pressed}"
       },
       "bp-surface-translucent": {
         "$value": "rgb(255 255 255 / 91%)"
@@ -778,13 +778,13 @@
         "$value": "rgb(255 255 255 / 76%)"
       },
       "bp-text": {
-        "$value": "#202624"
+        "$value": "{foundation.text}"
       },
       "bp-text-muted": {
-        "$value": "#5c6561"
+        "$value": "{foundation.muted}"
       },
       "bp-text-faint": {
-        "$value": "#5c6561"
+        "$value": "{foundation.muted}"
       },
       "bp-border": {
         "$value": "rgb(16 28 47 / 14%)"
@@ -850,16 +850,16 @@
         "$value": "rgb(163 55 55 / 9%)"
       },
       "bp-shadow-overlay": {
-        "$value": "0 20px 56px rgb(16 42 54 / 14%)"
+        "$value": "0 1px 2px rgb(15 43 74 / 8%), 0 32px 96px rgb(15 43 74 / 18%)"
       },
       "bp-shadow-floating": {
-        "$value": "0 16px 42px rgb(16 42 54 / 12%)"
+        "$value": "0 1px 2px rgb(15 43 74 / 8%), 0 16px 48px rgb(15 43 74 / 16%)"
       },
       "bp-shadow-control": {
-        "$value": "0 1px 3px rgb(16 42 54 / 6%)"
+        "$value": "0 1px 2px rgb(15 43 74 / 8%)"
       },
       "bp-shadow-hover": {
-        "$value": "0 8px 22px rgb(16 42 54 / 10%)"
+        "$value": "0 1px 2px rgb(15 43 74 / 8%), 0 4px 16px rgb(15 43 74 / 14%)"
       },
       "bp-shadow-signal": {
         "$value": "none"
@@ -871,13 +871,13 @@
         "$value": "22px"
       },
       "bp-radius-control": {
-        "$value": "9999px"
+        "$value": "12px"
       },
       "bp-radius-selection": {
-        "$value": "9999px"
+        "$value": "12px"
       },
       "bp-map-mark-surface": {
-        "$value": "rgb(255 253 247 / 96%)"
+        "$value": "rgb(255 255 255 / 96%)"
       },
       "bp-map-mark-artwork": {
         "$value": "#ffffff"
@@ -945,7 +945,19 @@
       "destructive": {
         "$value": "0 49.5413% 42.7451%"
       },
-      "$description": "Semantic roles: Buffalo public and workspace palette; faint information uses the readable muted ink"
+      "$description": "Semantic roles: lake foundation (picked 2026-11-09). Cool grey-blue field, white raised planes, one blue. Controls are 40px with a 12px radius. Faint text equals muted so small metadata holds AA on the field.",
+      "bp-radius-frame": {
+        "$value": "24px"
+      },
+      "bp-control-height": {
+        "$value": "40px"
+      },
+      "bp-control-height-sm": {
+        "$value": "32px"
+      },
+      "bp-control-height-lg": {
+        "$value": "48px"
+      }
     },
     "workspace": {
       "$type": "string",
@@ -954,15 +966,6 @@
           "selector": ".bp-system[data-material=\"workspace\"]",
           "wrappers": []
         }
-      },
-      "bp-radius-control": {
-        "$value": "12px"
-      },
-      "bp-radius-selection": {
-        "$value": "12px"
-      },
-      "foreground-tertiary": {
-        "$value": "153.3333 4.6632% 37.8431%"
       },
       "destructive-foreground": {
         "$value": "{css.light.destructive-foreground}"
@@ -1082,20 +1085,23 @@
           "wrappers": []
         }
       },
-      "ui-radius": {
-        "$value": "var(--bp-radius)"
+      "ui-radius-control": {
+        "$value": "var(--bp-radius-control, 12px)"
+      },
+      "ui-radius-frame": {
+        "$value": "var(--bp-radius-frame, 24px)"
+      },
+      "ui-radius-inner": {
+        "$value": "8px"
       },
       "ui-inset": {
         "$value": "var(--bp-padding)"
       },
       "ui-control-inset": {
-        "$value": "11px 16px"
+        "$value": "7px 16px"
       },
       "ui-ease": {
         "$value": "{easing.spring}"
-      },
-      "ui-shadow": {
-        "$value": "0 1px 2px hsl(var(--foreground) / 0.04),\n    0 4px 12px -4px hsl(var(--foreground) / 0.08)"
       },
       "ui-gap": {
         "$value": "var(--bp-grid)"

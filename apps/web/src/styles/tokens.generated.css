@@ -35,6 +35,13 @@
   --lake-200: 211 45.1% 22.2%;
   --lake-600: 205 29.3% 64.5%;
   --lake-900: 201 50% 94.5%;
+  --foundation-field: 204 23.8% 95.9%;
+  --foundation-fieldSecondary: 207 23.1% 92.4%;
+  --foundation-surface: 220 0% 100%;
+  --foundation-hover: 207 25.7% 93.1%;
+  --foundation-pressed: 208 23.6% 89.2%;
+  --foundation-text: 209 43.4% 10.4%;
+  --foundation-muted: 207 15.2% 37.5%;
 }
 
 /* Semantic roles: default light palette and shared geometry */
@@ -92,19 +99,19 @@
     --glow-muted: 0 0% 0% / 0.04;
     --glow-accent: 207.272727 90.163934% 64.117647% / 0.08;
     --radius: var(--bp-radius);
-    --radius-sm: var(--bp-radius);
-    --radius-md: var(--bp-radius);
-    --radius-lg: var(--bp-radius);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
     --radius-xl: var(--bp-radius);
     --radius-2xl: var(--bp-radius);
-    --radius-full: var(--bp-radius);
-    --radius-button: var(--bp-radius);
+    --radius-full: 9999px;
+    --radius-button: 12px;
     --radius-card: var(--bp-radius);
-    --radius-input: var(--bp-radius);
-    --radius-badge: var(--bp-radius);
+    --radius-input: 12px;
+    --radius-badge: 6px;
     --radius-dialog: var(--bp-radius);
     --radius-sheet: var(--bp-radius);
-    --radius-control: var(--bp-radius);
+    --radius-control: 12px;
     --radius-panel: var(--bp-radius);
     --radius-overlay: var(--bp-radius);
     --radius-shell: var(--bp-radius);
@@ -167,12 +174,12 @@
     --glow-neutral: 0 0% 100% / 0.06;
     --glow-muted: 0 0% 100% / 0.05;
     --glow-accent: var(--blue-400) / 0.12;
-    --radius-button: var(--bp-radius);
+    --radius-button: 12px;
     --radius-card: var(--bp-radius);
-    --radius-input: var(--bp-radius);
-    --radius-badge: var(--bp-radius);
+    --radius-input: 12px;
+    --radius-badge: 6px;
     --radius-dialog: var(--bp-radius);
-    --radius-control: var(--bp-radius);
+    --radius-control: 12px;
     --radius-panel: var(--bp-radius);
     --radius-overlay: var(--bp-radius);
     --radius-shell: var(--bp-radius);
@@ -265,45 +272,45 @@
   --bp-ease-settle: var(--ease-spring);
 }
 
-/* Semantic roles: Buffalo public and workspace palette; faint information uses the readable muted ink */
+/* Semantic roles: lake foundation (picked 2026-11-09). Cool grey-blue field, white raised planes, one blue. Controls are 40px with a 12px radius. Faint text equals muted so small metadata holds AA on the field. */
 .bp-system,
 body:has(.bp-system[data-material="workspace"]) {
-  --background: 45 28.5714% 97.2549%;
-  --foreground: 160 8.5714% 13.7255%;
-  --foreground-secondary: 153.3333 4.6632% 37.8431%;
-  --foreground-tertiary: 199.2857 13.3333% 41.1765%;
+  --background: 204 23.81% 95.88%;
+  --foreground: 208.7 43.4% 10.39%;
+  --foreground-secondary: 206.9 15.18% 37.45%;
+  --foreground-tertiary: 206.9 15.18% 37.45%;
   --card: 0 0% 100%;
-  --card-foreground: 160 8.5714% 13.7255%;
+  --card-foreground: 208.7 43.4% 10.39%;
   --popover: 0 0% 100%;
-  --popover-foreground: 160 8.5714% 13.7255%;
+  --popover-foreground: 208.7 43.4% 10.39%;
   --primary: 207.1357 92.5581% 42.1569%;
   --primary-foreground: 0 0% 100%;
   --primary-hover: 207.3684 91.4439% 36.6667%;
-  --secondary: 45 11.7647% 93.3333%;
-  --secondary-foreground: 160 8.5714% 13.7255%;
-  --muted: 45 11.7647% 93.3333%;
-  --muted-foreground: 153.3333 4.6632% 37.8431%;
+  --secondary: 206.67 23.08% 92.35%;
+  --secondary-foreground: 208.7 43.4% 10.39%;
+  --muted: 206.67 23.08% 92.35%;
+  --muted-foreground: 206.9 15.18% 37.45%;
   --accent: 207.272727 90.163934% 64.117647% / 0.11;
-  --accent-foreground: 160 8.5714% 13.7255%;
-  --border: 120 6.25% 87.451%;
-  --border-hover: 144 5.6818% 65.4902%;
-  --input: 150 4.0984% 52.1569%;
+  --accent-foreground: 208.7 43.4% 10.39%;
+  --border: 207.69 18.84% 86.47%;
+  --border-hover: 207.5 15% 68.63%;
+  --input: 207.86 11.2% 50.98%;
   --ring: 207.1357 92.5581% 42.1569%;
   --surface: 0 0% 100%;
   --surface-elevated: 0 0% 100%;
-  --surface-hover: 45 11.7647% 93.3333%;
-  --bp-field: #faf9f6;
-  --bp-field-secondary: #f0efec;
+  --surface-hover: 206.67 25.71% 93.14%;
+  --bp-field: #f2f5f7;
+  --bp-field-secondary: #e7ecf0;
   --bp-surface: #ffffff;
   --bp-surface-raised: #ffffff;
-  --bp-surface-hover: #f2f1eb;
-  --bp-surface-pressed: #e9e8e1;
+  --bp-surface-hover: #e9eef2;
+  --bp-surface-pressed: #dde4ea;
   --bp-surface-translucent: rgb(255 255 255 / 91%);
   --bp-surface-translucent-strong: rgb(255 255 255 / 96%);
   --bp-surface-highlight: rgb(255 255 255 / 76%);
-  --bp-text: #202624;
-  --bp-text-muted: #5c6561;
-  --bp-text-faint: #5c6561;
+  --bp-text: #0f1b26;
+  --bp-text-muted: #51616e;
+  --bp-text-faint: #51616e;
   --bp-border: rgb(16 28 47 / 14%);
   --bp-border-strong: rgb(16 28 47 / 28%);
   --bp-border-soft: rgb(16 28 47 / 10%);
@@ -325,16 +332,19 @@ body:has(.bp-system[data-material="workspace"]) {
   --bp-success-surface: rgb(24 114 85 / 9%);
   --bp-warning-surface: rgb(143 85 17 / 10%);
   --bp-destructive-surface: rgb(163 55 55 / 9%);
-  --bp-shadow-overlay: 0 20px 56px rgb(16 42 54 / 14%);
-  --bp-shadow-floating: 0 16px 42px rgb(16 42 54 / 12%);
-  --bp-shadow-control: 0 1px 3px rgb(16 42 54 / 6%);
-  --bp-shadow-hover: 0 8px 22px rgb(16 42 54 / 10%);
+  --bp-shadow-overlay:
+    0 1px 2px rgb(15 43 74 / 8%), 0 32px 96px rgb(15 43 74 / 18%);
+  --bp-shadow-floating:
+    0 1px 2px rgb(15 43 74 / 8%), 0 16px 48px rgb(15 43 74 / 16%);
+  --bp-shadow-control: 0 1px 2px rgb(15 43 74 / 8%);
+  --bp-shadow-hover:
+    0 1px 2px rgb(15 43 74 / 8%), 0 4px 16px rgb(15 43 74 / 14%);
   --bp-shadow-signal: none;
   --bp-shadow-focus: 0 0 0 3px rgb(81 171 246 / 30%);
   --bp-blur-overlay: 22px;
-  --bp-radius-control: 9999px;
-  --bp-radius-selection: 9999px;
-  --bp-map-mark-surface: rgb(255 253 247 / 96%);
+  --bp-radius-control: 12px;
+  --bp-radius-selection: 12px;
+  --bp-map-mark-surface: rgb(255 255 255 / 96%);
   --bp-map-mark-artwork: #ffffff;
   --bp-map-mark-border: rgb(16 42 54 / 24%);
   --bp-map-mark-shadow: 0 2px 5px rgb(16 42 54 / 12%);
@@ -357,13 +367,14 @@ body:has(.bp-system[data-material="workspace"]) {
   --bp-layer-sticky: 20;
   --warning: 32.6471 78.1609% 34.1176%;
   --destructive: 0 49.5413% 42.7451%;
+  --bp-radius-frame: 24px;
+  --bp-control-height: 40px;
+  --bp-control-height-sm: 32px;
+  --bp-control-height-lg: 48px;
 }
 
 /* Semantic roles: workspace overrides; body scope also supplies portaled controls */
 .bp-system[data-material="workspace"] {
-  --bp-radius-control: 12px;
-  --bp-radius-selection: 12px;
-  --foreground-tertiary: 153.3333 4.6632% 37.8431%;
   --destructive-foreground: 0 0% 100%;
 }
 
@@ -408,12 +419,11 @@ body:has(.bp-system[data-material="cohort"]) [data-public-shell-footer] {
 
 /* Components: shared control settings */
 :root {
-  --ui-radius: var(--bp-radius);
+  --ui-radius-control: var(--bp-radius-control, 12px);
+  --ui-radius-frame: var(--bp-radius-frame, 24px);
+  --ui-radius-inner: 8px;
   --ui-inset: var(--bp-padding);
-  --ui-control-inset: 11px 16px;
+  --ui-control-inset: 7px 16px;
   --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ui-shadow:
-    0 1px 2px hsl(var(--foreground) / 0.04),
-    0 4px 12px -4px hsl(var(--foreground) / 0.08);
   --ui-gap: var(--bp-grid);
 }

@@ -6,23 +6,25 @@
    The public site is light-only, so the page carries no dark variant. */
 
 .paper {
-  --paper: #fbfcff;
-  --paper-raised: #eef2fc;
-  --oat: #d5def5;
-  --ink: #0b1b3f;
-  --ink-2: #36415e;
-  --ink-3: #68728c;
-  --rule: rgb(11 27 63 / 0.1);
-  --rule-strong: rgb(11 27 63 / 0.24);
-  --accent: #1d44e0;
-  --accent-deep: #1636b8;
-  --sky: #9db8ff;
-  --navy: #081638;
-  --muted-bar: #b9c6e4;
-  --on-blue: #e3eaff;
-  --on-blue-2: #b4c6ff;
+  /* Local names for the lake roles, so the editorial rules below read in the
+     report's own vocabulary. `--sky` and `--navy` double as the listing-age
+     chart's series colours (JobsEditionReport.tsx). */
+  --paper: var(--bp-field);
+  --paper-raised: var(--bp-field-secondary);
+  --ink: var(--bp-text);
+  --ink-2: var(--bp-text-muted);
+  --ink-3: var(--bp-text-faint);
+  --rule-strong: var(--bp-border-strong);
+  --accent: var(--bp-signal-active);
+  --accent-deep: var(--bp-signal-ink);
+  --sky: var(--bp-signal-selected);
+  --navy: var(--bp-signal-ink);
+  --muted-bar: var(--bp-border-strong);
+  --on-blue: color-mix(in srgb, var(--bp-on-signal) 90%, transparent);
+  --on-blue-2: color-mix(in srgb, var(--bp-on-signal) 76%, transparent);
+  --on-blue-faint: color-mix(in srgb, var(--bp-on-signal) 40%, transparent);
   --serif: var(--font-editorial), "Iowan Old Style", Georgia, serif;
-  --sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --sans: var(--bp-type-interface);
   --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
   --pad-x: clamp(1.25rem, 5vw, 5rem);
   --wide: 80rem;
@@ -44,7 +46,7 @@
 }
 
 .paper :focus-visible {
-  outline: 2px solid var(--accent-deep);
+  outline: 2px solid var(--bp-focus);
   outline-offset: 3px;
 }
 
@@ -112,7 +114,7 @@
 }
 
 .masthead a {
-  text-decoration-color: rgb(255 255 255 / 0.4);
+  text-decoration-color: var(--on-blue-faint);
 }
 
 .masthead a:hover {
@@ -140,11 +142,8 @@
   display: inline-flex;
   align-items: center;
   min-height: 1.875rem;
-  padding: 0 0.8rem;
-  border: 1px solid rgb(255 255 255 / 0.4);
-  border-radius: 999px;
   color: var(--bp-on-signal);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .title {
@@ -161,7 +160,6 @@
 .bigRow,
 .dekRow {
   margin-top: clamp(2.5rem, 5vw, 4rem);
-  border-top: 1px solid rgb(255 255 255 / 0.25);
 }
 
 .bigRow {
@@ -273,45 +271,48 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.875rem;
+  min-height: var(--bp-control-height);
   padding: 0 1.25rem;
-  border: 1px solid var(--ink);
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper) !important;
+  border: 0;
+  border-radius: var(--bp-radius-control);
+  background: var(--bp-signal-active);
+  color: var(--bp-on-signal) !important;
   font: 500 0.875rem/1 var(--sans);
   text-decoration: none !important;
   cursor: pointer;
-  transition: border-color 0.2s;
+  transition: background-color var(--bp-motion-fast) var(--bp-ease-out);
 }
 
 .buttonQuiet {
   composes: button;
-  background: transparent;
+  background: var(--bp-field-secondary);
   color: var(--ink) !important;
-  border-color: var(--rule-strong);
 }
 
 .buttonQuiet:hover {
-  border-color: var(--ink);
+  background: var(--bp-surface-pressed);
 }
 
 .masthead .button {
-  background: var(--bp-on-signal);
-  border-color: var(--bp-on-signal);
-  color: var(--accent) !important;
+  background: var(--bp-surface);
+  color: var(--bp-signal-ink) !important;
   font-weight: 600;
 }
 
 .masthead .buttonQuiet {
-  background: transparent;
-  border-color: rgb(255 255 255 / 0.45);
+  background: color-mix(in srgb, var(--bp-on-signal) 14%, transparent);
   color: var(--bp-on-signal) !important;
   font-weight: 500;
 }
 
 .masthead .buttonQuiet:hover {
-  border-color: var(--bp-on-signal);
+  background: color-mix(in srgb, var(--bp-on-signal) 22%, transparent);
+}
+
+@media (pointer: coarse) {
+  .button {
+    min-height: 44px;
+  }
 }
 
 /* The headline number's digits roll up once on load. CSS only, so it does
@@ -338,14 +339,14 @@
 .heroGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 4vw, 3.5rem);
 }
 
 .heroStat {
   display: grid;
   align-content: start;
   gap: 0.75rem;
-  padding: 0.25rem clamp(1rem, 2.5vw, 2rem);
-  border-left: 1px solid var(--rule);
+  padding-block: 0.25rem;
 }
 
 .heroValue {
@@ -412,8 +413,7 @@
   display: grid;
   grid-template-columns: 1.5rem minmax(0, 1fr);
   gap: 1rem;
-  padding: 2rem 0 2.25rem;
-  border-top: 1px solid var(--oat);
+  padding: 1.5rem 0 2rem;
 }
 
 .findingNumber {
@@ -484,33 +484,27 @@
 .toc ol {
   display: grid;
   gap: 0.15rem;
-  border-left: 1px solid var(--rule);
 }
 
 .toc a {
   display: block;
-  padding: 0.35rem 0 0.35rem 0.9rem;
-  margin-left: -1px;
-  border-left: 2px solid transparent;
+  padding: 0.35rem 0;
   color: var(--ink-3);
   text-decoration: none;
   line-height: 1.35;
   transition:
     color 0.3s,
-    border-color 0.3s,
     padding 0.3s var(--ease);
 }
 
 .toc a:hover {
   color: var(--ink);
-  border-left-color: var(--sky);
 }
 
 .toc a[aria-current] {
-  padding-left: 1.15rem;
-  color: var(--ink);
+  padding-left: 0.4rem;
+  color: var(--accent-deep);
   font-weight: 600;
-  border-left-color: var(--accent);
 }
 
 @media (max-width: 64rem) {
@@ -674,15 +668,15 @@
 .shiftTrack {
   display: block;
   height: 0.875rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.14);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bp-on-signal) 14%, transparent);
   overflow: hidden;
 }
 
 .shiftTrack > span {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--on-blue-2);
 }
 
@@ -734,7 +728,7 @@
 }
 
 .editionsNote a {
-  text-decoration-color: rgb(255 255 255 / 0.4);
+  text-decoration-color: var(--on-blue-faint);
 }
 
 .editionsChart {
@@ -765,7 +759,7 @@
   font-size: clamp(2rem, 3.6vw, 3.25rem);
   line-height: 1;
   letter-spacing: -0.03em;
-  color: #c9d6ff;
+  color: var(--on-blue);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -775,7 +769,7 @@
   height: calc((100% - 5.5rem) * var(--h, 1));
   min-height: 4px;
   border-radius: 6px 6px 0 0;
-  background: #2a3e78;
+  background: color-mix(in srgb, var(--bp-on-signal) 22%, transparent);
   transition: background-color 0.3s;
 }
 
@@ -786,7 +780,7 @@
 
 .editionSub {
   font-size: 0.8125rem;
-  color: #8ea8f0;
+  color: var(--on-blue-2);
 }
 
 [data-current] .editionValue {
@@ -795,7 +789,7 @@
 }
 
 [data-current] .editionBar {
-  background: var(--accent);
+  background: var(--bp-on-signal);
 }
 
 [data-current] .editionMonth {
@@ -804,7 +798,7 @@
 }
 
 a.editionColumn:hover .editionBar {
-  background: #3b56a6;
+  background: color-mix(in srgb, var(--bp-on-signal) 34%, transparent);
 }
 
 .editionsBand :focus-visible {
@@ -824,10 +818,9 @@ a.editionColumn:hover .editionBar {
   font-family: var(--sans);
 }
 
+/* Figures sit on the page: the title, legend and caption group them. */
 .figureFrame {
-  padding: clamp(1.5rem, 3.4vw, 2.5rem);
-  border-radius: 0.75rem;
-  background: var(--paper-raised);
+  padding: 0;
 }
 
 .figureTitle {
@@ -910,12 +903,6 @@ a.editionColumn:hover .editionBar {
   font-size: 0.75rem;
   color: var(--ink-3);
   padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--rule);
-}
-
-.chart tbody tr + tr th,
-.chart tbody tr + tr td {
-  border-top: 1px solid var(--rule);
 }
 
 .rowLabel {
@@ -1028,8 +1015,7 @@ a.editionColumn:hover .editionBar {
 
 .table th,
 .table td {
-  padding: 0.75rem 0.5rem 0.75rem 0;
-  border-bottom: 1px solid var(--rule);
+  padding: 0.6rem 0.5rem 0.6rem 0;
   text-align: left;
   font-weight: 400;
   color: var(--ink);
@@ -1057,10 +1043,7 @@ a.editionColumn:hover .editionBar {
 
 .note {
   margin: 3rem 0 0;
-  padding: 1.25rem 1.5rem;
-  border-left: 3px solid var(--accent);
-  border-radius: 0 0.75rem 0.75rem 0;
-  background: var(--paper-raised);
+  max-width: 40rem;
   font-family: var(--sans);
   font-size: 0.9375rem;
   line-height: 1.6;
@@ -1090,10 +1073,6 @@ a.editionColumn:hover .editionBar {
 
 .cite {
   margin-top: 1.5rem;
-  padding: clamp(1.25rem, 3vw, 2.25rem);
-  border-radius: 0.75rem;
-  border: 1px solid var(--rule);
-  background: var(--bp-on-signal);
   font-family: var(--sans);
 }
 
@@ -1114,7 +1093,7 @@ a.editionColumn:hover .editionBar {
 .bibtex {
   margin-top: 1rem;
   padding: 1rem 1.1rem;
-  border-radius: 0.75rem;
+  border-radius: var(--bp-radius-control);
   background: var(--paper-raised);
   color: var(--ink);
   font:
@@ -1127,9 +1106,7 @@ a.editionColumn:hover .editionBar {
 }
 
 .footnotes {
-  margin-top: 4rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--rule);
+  margin-top: 5rem;
   font-family: var(--sans);
   font-size: 0.8125rem;
   line-height: 1.6;
@@ -1204,7 +1181,7 @@ a.editionColumn:hover .editionBar {
 
 @media print {
   .paper {
-    background: var(--bp-on-signal);
+    background: var(--bp-surface);
   }
 
   .progress,
@@ -1220,7 +1197,7 @@ a.editionColumn:hover .editionBar {
   .masthead,
   .shiftBand,
   .editionsBand {
-    background: var(--bp-on-signal);
+    background: var(--bp-surface);
     color: var(--ink);
   }
 }

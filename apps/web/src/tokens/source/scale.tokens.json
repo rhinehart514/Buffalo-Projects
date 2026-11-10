@@ -155,25 +155,6 @@
     }
   },
   "lineHeight": {
-    "$type": "number",
-    "none": {
-      "$value": "1"
-    },
-    "tight": {
-      "$value": "1.25"
-    },
-    "snug": {
-      "$value": "1.375"
-    },
-    "normal": {
-      "$value": "1.5"
-    },
-    "relaxed": {
-      "$value": "1.625"
-    },
-    "loose": {
-      "$value": "2"
-    },
     "3": {
       "$value": "0.75rem"
     },
@@ -197,6 +178,25 @@
     },
     "10": {
       "$value": "2.5rem"
+    },
+    "$type": "number",
+    "none": {
+      "$value": "1"
+    },
+    "tight": {
+      "$value": "1.25"
+    },
+    "snug": {
+      "$value": "1.375"
+    },
+    "normal": {
+      "$value": "1.5"
+    },
+    "relaxed": {
+      "$value": "1.625"
+    },
+    "loose": {
+      "$value": "2"
     }
   },
   "letterSpacing": {
@@ -228,21 +228,21 @@
   },
   "radius": {
     "$type": "dimension",
-    "$description": "Shared radius scale. Semantic CSS aliases resolve through --bp-radius; utility values compile from this same source.",
+    "$description": "Lake radius scale: small 8, controls 12, large 16, frames 24 (DEFAULT). full is a true circle for avatars and round marks, not a button shape.",
     "none": {
       "$value": "0"
     },
     "sm": {
-      "$value": "{radius.DEFAULT}"
+      "$value": "8px"
     },
     "DEFAULT": {
       "$value": "24px"
     },
     "md": {
-      "$value": "{radius.DEFAULT}"
+      "$value": "12px"
     },
     "lg": {
-      "$value": "{radius.DEFAULT}"
+      "$value": "16px"
     },
     "xl": {
       "$value": "{radius.DEFAULT}"
@@ -254,7 +254,7 @@
       "$value": "{radius.DEFAULT}"
     },
     "full": {
-      "$value": "{radius.DEFAULT}"
+      "$value": "9999px"
     }
   },
   "brandBorder": {

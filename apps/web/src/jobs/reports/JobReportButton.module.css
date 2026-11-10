@@ -1,7 +1,5 @@
 .report {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--bp-border-soft);
+  margin-top: 24px;
 }
 .toggle {
   display: inline-flex;
@@ -53,10 +51,10 @@
 .note {
   width: 100%;
   padding: 8px 12px;
-  border: 1px solid var(--bp-border-soft);
-  border-radius: 12px;
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--bp-radius-control);
   color: var(--bp-text);
-  background: var(--bp-field);
+  background: var(--bp-surface);
   font: inherit;
   font-size: 14px;
   line-height: 20px;
@@ -80,7 +78,7 @@
 .error {
   margin: 0;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: var(--bp-radius-control);
   color: var(--bp-text);
   background: var(--bp-warning-surface);
   font-size: 14px;
@@ -93,10 +91,11 @@
   align-items: center;
   justify-content: center;
   padding: 10px 16px;
-  border: 1px solid var(--bp-border-soft);
-  border-radius: 12px;
+  border: 0;
+  border-radius: var(--bp-radius-control);
   color: var(--bp-text);
   background: var(--bp-surface-raised);
+  box-shadow: var(--bp-shadow-control);
   font: inherit;
   font-size: 14px;
   line-height: 24px;
@@ -111,9 +110,7 @@
   opacity: 0.55;
 }
 .done {
-  margin: 16px 0 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--bp-border-soft);
+  margin: 24px 0 0;
   color: var(--bp-text-muted);
   font-size: 14px;
   line-height: 20px;

@@ -1,6 +1,5 @@
 "use client";
 
-
 import { useEffect, useState, useRef } from "react";
 
 import { currentIdToken, watchSignedIn } from "./clientAuth";
@@ -136,7 +135,7 @@ export function YourNights() {
   return (
     <section
       aria-labelledby="your-nights-heading"
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-2 pb-8"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2

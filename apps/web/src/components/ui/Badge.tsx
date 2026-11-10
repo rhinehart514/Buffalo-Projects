@@ -9,7 +9,8 @@ export const badgeVariants = cva("ui-badge", {
   variants: {
     variant: {
       primary: "ui-badge-primary",
-      secondary: "ui-badge-secondary",
+      // The base `ui-badge` is already the quiet, muted label.
+      secondary: "",
       success: "ui-tone-success",
       warning: "ui-tone-warning",
       destructive: "ui-tone-danger",
@@ -17,7 +18,6 @@ export const badgeVariants = cva("ui-badge", {
     },
     appearance: {
       default: "",
-      light: "ui-badge-light",
       outline: "ui-badge-outline",
       ghost: "ui-badge-ghost",
     },

@@ -6,9 +6,11 @@ import { hex, ShaderCanvas } from "./ShaderCanvas";
 
 import styles from "@/components/public/UnderConstruction.module.css";
 import { BUILD_SEASON_COLORS as C } from "@/tokens/buildSeason";
+import { GENERATED_RAMPS } from "@/tokens/generated/colors";
 
 const ACCENT = hex(C.logoBlue);
-const PAPER = hex(C.paper);
+// The stage's `--bp-field-secondary`, so the drawing and its fallback match.
+const PAPER = hex(GENERATED_RAMPS.foundation.fieldSecondary);
 
 const COPY = {
   builder: {
@@ -52,10 +54,7 @@ export function UnderConstruction({
         />
       </div>
       <div className={styles["notice"]}>
-        <p className={styles["kicker"]}>
-          <span className={styles["dot"]} aria-hidden="true" />
-          Under construction
-        </p>
+        <p className={styles["kicker"]}>Under construction</p>
         <p id="under-construction" className={styles["title"]}>
           {copy.title}
         </p>

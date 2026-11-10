@@ -80,7 +80,7 @@ function SelectPopup({ className, ref, ...props }: SelectPopupProps) {
       ref={ref}
       data-slot="select-popup"
       className={cn(
-        "max-h-[min(24rem,var(--available-height))] min-w-[var(--anchor-width)] overflow-y-auto rounded-control border border-border bg-card p-6 text-foreground shadow-lg",
+        "max-h-[min(24rem,var(--available-height))] min-w-[var(--anchor-width)] overflow-y-auto",
         popupMotion,
         className,
       )}
@@ -100,7 +100,7 @@ function SelectItem({ children, className, ref, ...props }: SelectItemProps) {
       ref={ref}
       data-slot="select-item"
       className={cn(
-        "relative flex cursor-default select-none items-center gap-2 rounded-control py-6 pl-6 pr-6 text-[13px] outline-hidden transition-colors data-[highlighted]:bg-muted/45 data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-default select-none items-center outline-hidden transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,
       )}
       {...props}
@@ -154,7 +154,7 @@ function SelectSeparator({ className, ref, ...props }: SelectSeparatorProps) {
     <SelectPrimitive.Separator
       ref={ref}
       data-slot="select-separator"
-      className={cn("-mx-1 my-2 h-px bg-border", className)}
+      className={cn(className)}
       {...props}
     />
   );

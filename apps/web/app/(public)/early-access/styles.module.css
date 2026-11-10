@@ -1,10 +1,8 @@
 .page {
   --paper: var(--bp-field);
   --ink: var(--bp-text);
-  --muted: #5a6562;
-  --blue: var(--bp-blue);
-  --blue-ink: #17649e;
-  --line: #dce2df;
+  --muted: var(--bp-text-muted);
+  --blue-ink: var(--bp-signal-ink);
   background: var(--paper);
   color: var(--ink);
   padding: 64px 48px 80px;
@@ -31,10 +29,7 @@
   font-weight: 500;
 }
 .eyebrow > span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--blue-ink);
+  display: none;
 }
 .hero h1 {
   margin: 24px 0;
@@ -70,26 +65,24 @@
 }
 .page .primary,
 .page .submit {
-  background: var(--ink);
+  background: var(--bp-signal-active);
   color: var(--bp-on-signal);
   gap: 16px;
-  border-radius: 12px;
-  min-height: 48px;
+  border-radius: var(--bp-radius-control);
+  min-height: var(--bp-control-height-lg);
   box-shadow: none;
 }
 .page .primary {
-  border-radius: 999px;
   padding-inline: 24px;
 }
 .page .primary:hover,
 .page .submit:hover {
-  background: #344540;
+  background: hsl(var(--primary-hover));
 }
 .access {
   max-width: 1280px;
   margin: 64px auto 0;
   padding-top: 56px;
-  border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: 0.9fr 1.15fr;
   gap: 64px;
@@ -111,8 +104,6 @@
 }
 .expectation {
   margin-top: 32px;
-  border-left: 2px solid var(--blue);
-  padding-left: 16px;
   font-size: 14px;
   line-height: 22px;
   max-width: 380px;
@@ -147,14 +138,14 @@
 .field textarea,
 .field select {
   width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  min-height: 48px;
-  padding: 12px 16px;
+  border: 1px solid var(--bp-border-strong);
+  border-radius: var(--bp-radius-control);
+  min-height: var(--bp-control-height);
+  padding: 8px 14px;
   font: inherit;
   font-size: 16px;
   line-height: 24px;
-  background: var(--bp-on-signal);
+  background: var(--bp-surface);
   color: var(--ink);
   box-shadow: none;
 }
@@ -207,15 +198,12 @@
   clip-path: inset(50%);
 }
 .error {
-  border-left: 2px solid #a53030;
-  color: #8c2424;
-  padding-left: 12px;
+  color: var(--bp-destructive);
   font-size: 14px;
   line-height: 22px;
 }
 .success {
   align-self: start;
-  border-top: 2px solid var(--blue);
   padding-top: 32px;
   display: grid;
   gap: 24px;
@@ -236,8 +224,15 @@
   color: var(--muted);
 }
 .page :is(a, button, input, textarea, select):focus-visible {
-  outline: 2px solid var(--blue-ink);
+  outline: 2px solid var(--bp-focus);
   outline-offset: 4px;
+}
+
+@media (pointer: coarse) {
+  .field input,
+  .field select {
+    min-height: 44px;
+  }
 }
 
 .form {

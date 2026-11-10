@@ -175,7 +175,6 @@ export function InterestsSection({
                                 ? "success"
                                 : "secondary"
                             }
-                            appearance="light"
                             size="sm"
                           >
                             {STATE_LABEL[interest.status]}

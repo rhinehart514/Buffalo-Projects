@@ -79,6 +79,15 @@ export const GENERATED_RAMPS = {
     600: "#8aa9bf",
     900: "#eaf3f8",
   },
+  foundation: {
+    field: "#f2f5f7",
+    fieldSecondary: "#e7ecf0",
+    surface: "#ffffff",
+    hover: "#e9eef2",
+    pressed: "#dde4ea",
+    text: "#0f1b26",
+    muted: "#51616e",
+  },
   brandSurface: {
     primary: "#17191b",
     secondary: "#1d2022",

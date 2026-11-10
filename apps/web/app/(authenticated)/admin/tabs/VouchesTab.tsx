@@ -196,7 +196,7 @@ export function VouchesTab() {
                       <Tag size="sm">for @{v.builderHandle}</Tag>
                     )}
                     {!v.visible && (
-                      <Badge variant="secondary" appearance="light" size="sm">
+                      <Badge variant="secondary" size="sm">
                         Hidden
                       </Badge>
                     )}

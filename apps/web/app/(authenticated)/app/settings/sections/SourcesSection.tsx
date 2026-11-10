@@ -94,11 +94,7 @@ function ConnectionHeader({
         <span className="text-xs text-foreground-secondary">{detail}</span>
       </div>
       {status && (
-        <Badge
-          variant={status.connected ? "success" : "secondary"}
-          appearance="light"
-          size="sm"
-        >
+        <Badge variant={status.connected ? "success" : "secondary"} size="sm">
           {status.label}
         </Badge>
       )}

@@ -183,7 +183,7 @@ export function GoingPanel({ eventId, date, dateLabel }: Props) {
   return (
     <section
       aria-labelledby="going-heading"
-      className="flex flex-col gap-3 border-b border-border pb-5"
+      className="flex flex-col gap-3 pb-5"
     >
       <div>
         <h2 id="going-heading" className={styles["asideTitle"]}>

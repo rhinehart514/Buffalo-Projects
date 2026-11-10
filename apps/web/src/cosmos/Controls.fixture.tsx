@@ -58,12 +58,8 @@ function AllControls() {
       <FixtureSection title="Metadata and selection">
         <div className="flex flex-wrap items-center gap-2">
           <Badge>Primary</Badge>
-          <Badge variant="success" appearance="light">
-            Verified
-          </Badge>
-          <Badge variant="warning" appearance="light">
-            Needs source
-          </Badge>
+          <Badge variant="success">Verified</Badge>
+          <Badge variant="warning">Needs source</Badge>
           <Tag tone="muted">Source-backed</Tag>
           <Tag onRemove={() => undefined}>Buffalo</Tag>
           {["Jobs", "Events", "Places"].map((label) => (

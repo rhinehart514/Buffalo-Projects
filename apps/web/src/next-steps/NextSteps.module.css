@@ -20,7 +20,7 @@
 .teaser > span {
   font-size: 14px;
   line-height: 20px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
 }
 .header a,
 .sectionLabel > span {
@@ -50,7 +50,7 @@
 .opening > p:last-child {
   font-size: 20px;
   line-height: 28px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
 }
 .intention {
   background: var(--next-paper);
@@ -75,7 +75,7 @@
   max-width: 44ch;
   font-size: 16px;
   line-height: 24px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
 }
 .intention form > label {
   display: block;
@@ -87,14 +87,19 @@
 .page textarea,
 .page select {
   width: 100%;
-  border: 1px solid hsl(var(--border));
-  border-radius: 12px;
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
-  padding: 12px 16px;
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--bp-radius-control);
+  background: var(--bp-surface);
+  color: var(--bp-text);
+  padding: 8px 14px;
   font: inherit;
   line-height: 24px;
-  min-height: 48px;
+  min-height: var(--bp-control-height);
+}
+@media (pointer: coarse) {
+  .page select {
+    min-height: 44px;
+  }
 }
 .page textarea {
   resize: vertical;
@@ -133,15 +138,13 @@
   line-height: 20px;
 }
 .sectionLabel {
-  padding: 16px 0;
-  border-top: 1px solid hsl(var(--border));
+  padding: 32px 0 16px;
 }
 .sectionLabel h2 {
   font: inherit;
 }
 .intention > .sectionLabel,
 .followup .sectionLabel {
-  border: 0;
   padding: 0;
 }
 .savedHeader {
@@ -154,7 +157,7 @@
   line-height: 32px;
   font-weight: 500;
   letter-spacing: -0.025em;
-  color: hsl(var(--foreground));
+  color: var(--bp-text);
 }
 .savedHeader .field {
   max-width: 320px;
@@ -169,18 +172,19 @@
   align-items: start;
   gap: 24px;
   text-align: left;
-  width: 100%;
-  padding: 24px 0;
+  margin-inline: -16px;
+  width: calc(100% + 32px);
+  padding: 20px 16px;
+  border-radius: var(--bp-radius-control);
   background: transparent;
-  border-bottom: 1px solid hsl(var(--border));
   transition: background-color 120ms ease-out;
 }
 .savedRow:hover {
-  background: hsl(var(--muted));
+  background: var(--bp-surface-hover);
 }
 .savedRow > span:first-child {
   flex: 0 0 72px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
   font-size: 14px;
   line-height: 24px;
 }
@@ -199,7 +203,7 @@
 .itemBody > span {
   font-size: 16px;
   line-height: 24px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -227,7 +231,7 @@
   letter-spacing: -0.025em;
 }
 .empty > span {
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
   font-size: 16px;
   line-height: 24px;
 }
@@ -253,7 +257,7 @@
 .detail > p {
   font-size: 16px;
   line-height: 24px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
   margin-bottom: 16px;
 }
 .summary {
@@ -275,11 +279,7 @@
 .followup {
   display: grid;
   gap: 24px;
-  background: hsl(var(--background));
-  padding: 32px;
-  border: 1px solid hsl(var(--border));
-  border-radius: 24px;
-  margin-top: 32px;
+  margin-top: 48px;
 }
 .followup .caption {
   margin-top: -12px;
@@ -300,12 +300,11 @@
   line-height: 20px;
 }
 .page [role="alert"] {
-  color: hsl(var(--destructive));
+  color: var(--bp-destructive);
   margin: 16px 0;
 }
 .teaser {
-  padding: 24px 0;
-  border-top: 1px solid hsl(var(--border));
+  padding: 32px 0 24px;
 }
 .teaser h2 {
   font-family: Baskerville, "Times New Roman", serif;
@@ -319,7 +318,7 @@
 .teaser p {
   font-size: 16px;
   line-height: 24px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
 }
 .teaser a {
   margin-top: 16px;
@@ -328,7 +327,7 @@
 }
 .page :is(a, button, textarea, select):focus-visible,
 .teaser a:focus-visible {
-  outline: 2px solid hsl(var(--ring));
+  outline: 2px solid var(--bp-focus);
   outline-offset: 4px;
 }
 @keyframes arrive {
@@ -386,9 +385,6 @@
   .savedRow > span:first-child {
     flex-basis: 100%;
   }
-  .followup {
-    padding: 24px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .page *,
@@ -404,8 +400,7 @@
   margin: 24px 0 0;
 }
 .projectNotes li {
-  padding: 16px 0;
-  border-top: 1px solid hsl(var(--border));
+  padding: 12px 0;
 }
 .projectNotes a {
   display: flex;
@@ -428,7 +423,7 @@
 /* Keep ordinary controls tactile without scaling full-width saved rows. */
 .page [data-slot="button"] {
   min-height: 44px;
-  border-radius: 12px;
+  border-radius: var(--bp-radius-control);
   transition:
     background-color 120ms ease-out,
     color 120ms ease-out,
@@ -447,15 +442,13 @@
   display: flex;
   align-items: center;
   gap: 24px;
-  margin-top: 48px;
-  padding-top: 24px;
-  border-top: 1px solid hsl(var(--border));
+  margin-top: 64px;
 }
 .browse > span {
   max-width: 52ch;
   font-size: 14px;
   line-height: 20px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
 }
 .previousDirection {
   margin-top: 32px;
@@ -478,7 +471,6 @@
 
 .collectionSummary {
   padding: 0;
-  border: 0;
 }
 .collectionHeading {
   display: flex;
@@ -487,16 +479,16 @@
   margin-bottom: 56px;
 }
 .collectionHeading h2 {
-  font: 600 20px/28px var(--font-sans);
+  font: 600 20px/28px var(--bp-type-interface);
   letter-spacing: 0;
   margin: 0;
 }
 .collectionHeading > span {
   font-size: 12px;
-  color: hsl(var(--foreground-secondary));
+  color: var(--bp-text-muted);
 }
 .collectionEmptyTitle {
-  font: 500 24px/32px var(--font-sans);
+  font: 500 24px/32px var(--bp-type-interface);
   letter-spacing: -0.02em;
   margin-bottom: 16px;
 }

@@ -14,7 +14,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/DropdownMenu";
-import { MaterialLayer } from "@/components/ui/MaterialLayer";
 import { Surface } from "@/components/ui/Surface";
 import { Linkedin, Link2, QrCode, Share2, Send, X } from "@/icons";
 import { copyText, useQrCodeDataUrl } from "@/lib/shareLink";
@@ -158,12 +157,9 @@ export function ProofActionBar({
   return (
     <Dialog.Root open={qrOpen} onOpenChange={setQrOpen}>
       {density === "hero" ? (
-        <MaterialLayer
-          tone="strong"
-          className="sticky bottom-4 z-40 rounded-shell p-2 sm:p-2.5"
-        >
+        <Surface variant="raised" padding="xs" className="sticky bottom-4 z-40">
           {controls}
-        </MaterialLayer>
+        </Surface>
       ) : (
         controls
       )}

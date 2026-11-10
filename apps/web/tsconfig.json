@@ -48,7 +48,8 @@
     "playwright.config.ts",
     "src",
     "tailwind.config.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    ".next-ui-transition/types/**/*.ts"
   ],
   "exclude": [
     "tests",

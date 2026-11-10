@@ -137,7 +137,6 @@ export function JoinTokenInvite({ token }: { token: string }) {
 
   return (
     <FocusShell
-      cardClassName="border-border"
       fineprint={
         <p className="text-[12px] text-foreground-secondary">
           Buffalo Projects · Free. Always.

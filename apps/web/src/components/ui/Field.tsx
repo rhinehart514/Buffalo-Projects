@@ -104,7 +104,7 @@ function FieldControl({ className, ref, ...props }: FieldControlProps) {
       ref={ref}
       data-slot="field-control"
       className={cn(
-        "h-11 px-6 py-0 sm:h-9 pointer-coarse:h-11",
+        "min-h-[var(--bp-control-height)] px-6 py-0",
         fieldBase,
         className,
       )}

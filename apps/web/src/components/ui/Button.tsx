@@ -14,29 +14,22 @@ import type { ComponentPropsWithRef, ReactNode } from "react";
 import { AnimatedActionStatusIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 
-// shadcn base-nova foundation with Origin UI (21st.dev 143) action hierarchy.
-// Buffalo retains its public variants, status behavior and 24px geometry.
 export const buttonVariants = cva(
-  "ui-action group/button inline-flex items-center justify-center whitespace-normal text-sm font-medium transition-colors outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "ui-action group/button inline-flex items-center justify-center whitespace-normal text-sm font-medium [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
+      // Each variant's material lives in styles/component-foundation.css,
+      // keyed on `data-variant`, so the recipe has one source. `surface`
+      // opts out for bespoke material that supplies its own treatment.
       variant: {
-        // Bespoke material surfaces supply their own complete CSS treatment.
-        // Keep their native layout while retaining the owned behavior boundary.
         surface: "",
-        primary:
-          "bg-primary text-primary-foreground hover:bg-[hsl(var(--primary-hover))]",
-        continuation:
-          "bg-primary text-primary-foreground hover:bg-[hsl(var(--primary-hover))]",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline:
-          "border border-input bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost:
-          "bg-transparent text-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
-        link: "bg-transparent text-foreground underline-offset-4 hover:underline",
+        primary: "",
+        continuation: "",
+        destructive: "",
+        outline: "",
+        secondary: "",
+        ghost: "",
+        link: "",
       },
       size: {
         sm: "ui-size-sm",

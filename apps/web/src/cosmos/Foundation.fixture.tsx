@@ -74,9 +74,7 @@ function Foundation() {
           <Button>Primary utility</Button>
           <Button variant="outline">See the source</Button>
           <Tag>Buffalo</Tag>
-          <Badge variant="success" appearance="light">
-            Current
-          </Badge>
+          <Badge variant="success">Current</Badge>
         </div>
       </section>
     </main>

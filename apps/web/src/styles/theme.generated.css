@@ -8,6 +8,13 @@
 @theme {
   --color-blue-400: #64b5f6;
   --color-blue-500: #51abf6;
+  --color-foundation-field: #f2f5f7;
+  --color-foundation-fieldSecondary: #e7ecf0;
+  --color-foundation-surface: #ffffff;
+  --color-foundation-hover: #e9eef2;
+  --color-foundation-pressed: #dde4ea;
+  --color-foundation-text: #0f1b26;
+  --color-foundation-muted: #51616e;
   --color-buildSeason-night: #0a0c0c;
   --color-buildSeason-paper: #f4f1ea;
   --color-buildSeason-ink: #0e0e0c;
@@ -70,14 +77,14 @@
   --tracking-widest: 0.1em;
   --tracking-label: 0.24em;
   --radius-none: 0;
-  --radius-sm: 24px;
+  --radius-sm: 8px;
   --radius: 24px;
-  --radius-md: 24px;
-  --radius-lg: 24px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-2xl: 24px;
   --radius-3xl: 24px;
-  --radius-full: 24px;
+  --radius-full: 9999px;
 }
 
 :root {

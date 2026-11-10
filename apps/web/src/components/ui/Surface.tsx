@@ -1,4 +1,4 @@
-// Surface owns polymorphic panel geometry; Card adds content anatomy and MaterialLayer owns overlay depth.
+// Surface owns polymorphic panel geometry; Card adds content anatomy.
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { createElement } from "react";
@@ -58,7 +58,6 @@ export function Surface<T extends ElementType = "div">({
 
 interface PageShellProps extends ComponentPropsWithRef<"div"> {
   children: ReactNode;
-  ambient?: "proof" | "none";
   contentClassName?: string;
   /**
    * With `nav`, PageShell owns the responsive rail and content spacing. Without
@@ -73,7 +72,6 @@ interface PageShellProps extends ComponentPropsWithRef<"div"> {
 
 export function PageShell({
   children,
-  ambient = "none",
   className,
   contentClassName,
   nav,
@@ -100,8 +98,8 @@ export function PageShell({
     <div
       data-slot="page-shell"
       className={cn(
-        // `overflow-clip` (not `hidden`) so the ambient gradient + any
-        // horizontal bleed are clipped WITHOUT establishing a scroll
+        // `overflow-clip` (not `hidden`) so horizontal bleed is clipped
+        // WITHOUT establishing a scroll
         // container — `overflow:hidden` here silently breaks `position:
         // sticky` on descendants (e.g. the project page's Record rail),
         // pinning stickiness to a non-scrolling box instead of the viewport.
@@ -110,13 +108,6 @@ export function PageShell({
       )}
       {...props}
     >
-      {ambient === "proof" && (
-        <div
-          data-slot="page-shell-ambient"
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,hsl(var(--muted)/0.28)_0%,transparent_42%)]"
-        />
-      )}
       {nav ? (
         <div
           data-slot="page-shell-layout"

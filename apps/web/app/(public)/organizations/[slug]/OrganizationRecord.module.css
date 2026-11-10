@@ -824,6 +824,13 @@ a.pulseLead:focus-visible {
   font-weight: 600;
 }
 
+/* The organization's own word on a role, set apart from what we observed. */
+.roleConfirmation {
+  margin-top: 0.15rem;
+  color: var(--record-ink);
+  font-size: 0.875rem;
+}
+
 .openings {
   margin-top: 0.25rem;
 }

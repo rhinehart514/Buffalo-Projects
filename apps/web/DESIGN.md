@@ -1,10 +1,10 @@
 # Web design system
 
-Use shared roles and primitives so each page inherits the same behavior and appearance. Paths below are relative to `apps/web`. This describes base commit `a22a6fbaf` (November 5, 2026); the parallel cleanup may merge `Badge`/`StatusBadge`/`Chip` and `Card`/`Surface`/`MaterialLayer`, and retire `tailwind.config.ts`. Check current exports before using them.
+Use shared roles and primitives so each page inherits the same behavior and appearance. Paths below are relative to `apps/web`. The look is the lake foundation (November 2026): a cool grey-blue field, white raised planes, one blue. Controls are 40px high with a 12px radius, tags and badges 6px, frames 24px. Structure comes from tone, space and one shadow, not from borders, hairlines or glows. The before and after of every token and primitive is drawn in the Pen foundation file, sheets "Old to new".
 
 ## Tokens and roles
 
-`src/tokens/source/*.tokens.json` → `scripts/build-tokens.mjs` → `src/styles/tokens.generated.css` (HSL channels), `src/styles/theme.generated.css` (Tailwind v4 theme), and `src/tokens/generated/{colors,scales}.ts`. Run `pnpm --filter @buffalo/web tokens:build` from the repo root after editing sources; never hand-edit generated output. `globals.css` and `buffalo-foundation.css` bind semantic roles and primitive recipes; the base commit still loads semantic utility mappings through `tailwind.config.ts`.
+`src/tokens/source/*.tokens.json` → `scripts/build-tokens.mjs` → `src/styles/tokens.generated.css` (HSL channels), `src/styles/theme.generated.css` (Tailwind v4 theme), and `src/tokens/generated/{colors,scales}.ts`. Run `pnpm --filter @buffalo/web tokens:build` from the repo root after editing sources; never hand-edit generated output. Role values (the `.bp-system` palette, shadows, radii, control heights and the shared `--ui-*` settings) are authored in `semantic.tokens.json`; the raw lake colours sit in the `foundation` group of `color.tokens.json` and the roles alias them. `component-foundation.css` holds one rule per component and state. Semantic utility mappings still load through `tailwind.config.ts`.
 
 Use `bg-background`/`text-foreground` for the page, `bg-card`/`text-card-foreground` for content, `bg-popover` for overlays, `bg-surface`/`bg-surface-elevated` for panels, and `text-foreground-secondary` or `text-muted-foreground` for supporting copy. Actions use `primary`, quiet controls use `secondary`/`muted`, boundaries use `border`/`border-hover`, and focus uses `ring`. Status roles are `success` (live/active/done), `warning`, `info`, and `destructive`, with their foreground/muted counterparts. Prefer primitive variants before composing these utilities yourself.
 
@@ -12,16 +12,16 @@ Use `bg-background`/`text-foreground` for the page, `bg-card`/`text-card-foregro
 
 Import directly from `@/components/ui/<file>`; behavior vendors belong behind these wrappers.
 
-| Job                           | Reach for                                                                                             |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Action                        | `Button`                                                                                              |
-| Form field                    | `Field` with `Input`, `Textarea`, `Select`, `Checkbox` or `Switch`                                    |
-| Selection                     | `SegmentedControl`, `ChoiceCard`, `tabs`, `toggle-group`; `ToggleChip` from `Chip` for a small toggle |
-| Compact label or status       | `Badge`; `Tag`/`RemovableTag` from `Chip`; `StatusGlyph` from `StatusBadge` for a static status shape |
-| Content object / layout panel | `Card` / `Surface`; `MaterialLayer` for a quiet or strong material without panel geometry             |
-| Page frame                    | `PageShell` and `PageHeader` from `Surface`                                                           |
-| Overlay or menu               | `Dialog`, `Popover`, `DropdownMenu`                                                                   |
-| Feedback                      | `Alert`, `EmptyState`, `Skeleton`, `Toaster`                                                          |
+| Job                           | Reach for                                                                                                                         |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Action                        | `Button`                                                                                                                          |
+| Form field                    | `Field` with `Input`, `Textarea`, `Select`, `Checkbox` or `Switch`                                                                |
+| Selection                     | `SegmentedControl`, `ChoiceCard`, `tabs`; `Toggle` (`variant="filter"` or `"chip"`), grouped by `FilterToggleGroup` from `Filter` |
+| Compact label or status       | `Badge`; `Tag` (pass `onRemove` for a removable one); `StatusWord` states a status as a word in its tone, never a dot             |
+| Content object / layout panel | `Card` / `Surface`                                                                                                                |
+| Page frame                    | `PageShell` and `PageHeader` from `Surface`                                                                                       |
+| Overlay or menu               | `Dialog`, `Popover`, `DropdownMenu`                                                                                               |
+| Feedback                      | `Alert`, `EmptyState`, `Skeleton`, `Toaster`                                                                                      |
 
 ## Page scope and guardrails
 

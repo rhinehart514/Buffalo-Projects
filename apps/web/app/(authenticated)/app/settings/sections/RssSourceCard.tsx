@@ -98,7 +98,7 @@ export function RssSourceCard({
           >
             {header}
             <span className="flex items-center gap-2">
-              <Badge variant="secondary" appearance="light" size="sm">
+              <Badge variant="secondary" size="sm">
                 Import paused
               </Badge>
               <AnimatedDisclosureIcon
@@ -133,7 +133,7 @@ export function RssSourceCard({
                     </p>
                   )}
                 </div>
-                <Badge variant="secondary" appearance="light" size="sm">
+                <Badge variant="secondary" size="sm">
                   saved
                 </Badge>
                 <Button

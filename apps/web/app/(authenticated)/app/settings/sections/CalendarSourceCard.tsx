@@ -87,7 +87,7 @@ export function CalendarSourceCard({
       <span className="truncate text-xs text-foreground-secondary">
         {status?.email ?? "saved connection"}
       </span>
-      <Badge variant="secondary" appearance="light" size="sm">
+      <Badge variant="secondary" size="sm">
         Import paused
       </Badge>
     </div>

@@ -83,14 +83,14 @@ export const GENERATED_SCALES = {
   },
   radius: {
     none: "0",
-    sm: "24px",
+    sm: "8px",
     DEFAULT: "24px",
-    md: "24px",
-    lg: "24px",
+    md: "12px",
+    lg: "16px",
     xl: "24px",
     "2xl": "24px",
     "3xl": "24px",
-    full: "24px",
+    full: "9999px",
   },
   brandBorder: {
     default: "rgba(214, 232, 245, 0.13)",

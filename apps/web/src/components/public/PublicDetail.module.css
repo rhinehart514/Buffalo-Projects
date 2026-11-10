@@ -13,7 +13,7 @@
 .back {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
+  min-height: var(--bp-control-height);
   gap: 8px;
   color: var(--bp-text-muted);
   font-size: 14px;
@@ -30,7 +30,6 @@
   gap: 48px;
   align-items: center;
   padding: 40px 0 48px;
-  border-bottom: 1px solid var(--bp-border-soft);
 }
 .card {
   min-width: 0;
@@ -79,7 +78,6 @@
   width: 176px;
   height: 176px;
   overflow: hidden;
-  border: 1px solid var(--bp-border-soft);
   border-radius: 24px;
   background: var(--bp-surface-raised);
 }
@@ -119,17 +117,20 @@
   font-size: 14px;
   line-height: 20px;
 }
+/* Facts read as one table without rules: every row shares the label column,
+   and spacing alone separates the rows. */
 .facts {
+  --fact-label: 160px;
+  display: grid;
+  gap: 4px;
   margin: 0;
-  border-top: 1px solid var(--bp-border-soft);
 }
 .fact {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
+  grid-template-columns: var(--fact-label) minmax(0, 1fr);
   align-items: baseline;
   gap: 24px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--bp-border-soft);
+  padding: 8px 0;
   font-size: 14px;
   line-height: 20px;
 }
@@ -146,10 +147,6 @@
 .aside {
   position: sticky;
   top: 80px;
-  padding: 24px;
-  border: 1px solid var(--bp-border-soft);
-  border-radius: 24px;
-  background: var(--bp-surface-raised);
 }
 .asideTitle {
   margin: 0;
@@ -168,13 +165,13 @@
 .secondary {
   display: flex;
   width: 100%;
-  min-height: 48px;
+  min-height: var(--bp-control-height);
   margin-top: 16px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 16px;
-  border-radius: 12px;
+  padding: 8px 16px;
+  border-radius: var(--bp-radius-control);
   font-size: 14px;
   line-height: 24px;
   font-weight: 500;
@@ -194,9 +191,9 @@
   background: var(--bp-signal-selected);
 }
 .secondary {
-  border: 1px solid var(--bp-border-soft);
   color: var(--bp-text);
   background: var(--bp-surface-raised);
+  box-shadow: var(--bp-shadow-control);
 }
 .secondary:hover {
   background: var(--bp-field-secondary);
@@ -217,15 +214,13 @@
   display: flex;
   flex-direction: column;
   margin-top: 24px;
-  border-top: 1px solid var(--bp-border-soft);
 }
 .links a {
   display: flex;
   align-items: center;
-  min-height: 48px;
-  padding: 12px 0;
+  min-height: var(--bp-control-height);
+  padding: 8px 0;
   color: var(--bp-text-muted);
-  border-bottom: 1px solid var(--bp-border-soft);
   font-size: 14px;
   line-height: 20px;
   text-decoration: none;
@@ -241,9 +236,7 @@
   line-height: 20px;
 }
 .description {
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid var(--bp-border-soft);
+  margin-top: 48px;
   color: var(--bp-text);
   font-size: 15px;
   line-height: 24px;
@@ -298,8 +291,7 @@
 .skillGroup li {
   display: grid;
   gap: 4px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--bp-border-soft);
+  padding: 8px 0;
   font-size: 14px;
   line-height: 20px;
 }
@@ -410,9 +402,19 @@
     position: static;
     order: -1;
   }
+  .facts {
+    --fact-label: 112px;
+  }
   .fact {
-    grid-template-columns: 112px minmax(0, 1fr);
     gap: 16px;
+  }
+}
+@media (pointer: coarse) {
+  .back,
+  .primary,
+  .secondary,
+  .links a {
+    min-height: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
