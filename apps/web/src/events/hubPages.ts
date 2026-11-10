@@ -2,6 +2,7 @@ import { eventStructuredData } from "./eventStructuredData";
 import { eventUpcomingDate } from "./publicIndex";
 import type { PublishedEvent } from "./schema";
 import {
+  MIN_INDEXABLE_SERIES_UPCOMING,
   listEventSeries,
   seriesPath,
   summarizeSeries,
@@ -217,7 +218,6 @@ function placesOf(
   return [...seen.values()];
 }
 
-
 export interface SeriesPageModel {
   readonly summary: SeriesSummary;
   readonly series: EventSeriesGroup;
@@ -389,7 +389,6 @@ export function buildSeriesPage(
   };
 }
 
-
 export interface VenuePageModel {
   readonly venue: EventVenue;
   readonly path: string;
@@ -485,7 +484,6 @@ export function buildVenuePage(
     lastModified: newestCheckedAt(venue.upcoming),
   };
 }
-
 
 /**
  * This weekend in Buffalo: Friday through Sunday. From Monday to Thursday
@@ -596,7 +594,6 @@ export function buildWeekendPage(
   };
 }
 
-
 /** The newest listing's first appearance, so lastmod moves only on a new event. */
 function newestFirstSeen(
   rows: readonly DatedTopicEvent[],
@@ -640,4 +637,35 @@ export function indexableEventHubPages(
         lastModified: newestFirstSeen(venue.upcoming, firstSeenAt),
       })),
   ];
+}
+
+/** How many venue and series links a browse block carries, each. */
+export const PLACE_BROWSE_LINKS = 20;
+
+/**
+ * Direct links to the busiest indexable venue and series pages, so a hub
+ * that lists events reaches them in one hop. Venues use the sitemap's rule;
+ * a series with two upcoming dates is indexable whatever its past.
+ */
+export function eventPlaceBrowseLinks(
+  events: readonly PublishedEvent[],
+  today: string,
+  limit = PLACE_BROWSE_LINKS,
+): { href: string; label: string }[] {
+  const venues = listEventVenues(events, today)
+    .filter(isIndexableVenue)
+    .slice(0, limit)
+    .map((venue) => ({
+      href: venuePath(venue.slug),
+      label: `Events at ${venue.name}`,
+    }));
+  const series = listEventSeries(events, today)
+    .filter((group) => group.upcoming.length >= MIN_INDEXABLE_SERIES_UPCOMING)
+    .sort(
+      (a, b) =>
+        b.upcoming.length - a.upcoming.length || a.name.localeCompare(b.name),
+    )
+    .slice(0, limit)
+    .map((group) => ({ href: seriesPath(group.slug), label: group.name }));
+  return [...venues, ...series];
 }

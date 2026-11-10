@@ -8,29 +8,30 @@ import {
 } from "../_components/topicData";
 import { HubAnswers, HubLinks } from "../series/_components/HubDetails";
 
+import { holidayBrowseLinks } from "@/events/holidayPages";
 import { answersJsonLd, buildWeekendPage } from "@/events/hubPages";
-import { readEventContext } from "@/events/readContext";
+import { readEventContext, type EventReadContext } from "@/events/readContext";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS } from "@/events/topics";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
-import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
+import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
 
 const PATH = "/events/this-weekend";
 
-async function loadPage() {
+function loadPage(context: EventReadContext) {
   return buildWeekendPage(
-    (await readEventContext()).events,
-    todayIso(),
-    (await readEventContext()).snapshot.generatedAt,
+    context.events,
+    context.today,
+    context.snapshot.generatedAt,
     hostSlugLookup(),
   );
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await loadPage();
+  const page = loadPage(await readEventContext());
   return listMetadata({
     title: page.title,
     description: page.description,
@@ -40,7 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ThisWeekendPage() {
-  const page = await loadPage();
+  const context = await readEventContext();
+  const page = loadPage(context);
   const list = listStructuredData({
     path: PATH,
     name: page.heading,
@@ -96,6 +98,7 @@ export default async function ThisWeekendPage() {
               links={[
                 { href: "/tonight", label: "Tonight" },
                 { href: "/events/this-week", label: "This week" },
+                ...holidayBrowseLinks(context.events, context.today),
               ]}
             />
             <HubAnswers answers={page.answers} />

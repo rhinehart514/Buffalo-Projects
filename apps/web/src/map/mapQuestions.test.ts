@@ -8,6 +8,9 @@ import {
 } from "./mapQuestions";
 
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
+
+pinClockToJobsSnapshot();
 
 const projection = getBuffaloNowProjection();
 const { jobs, events } = projection.data;

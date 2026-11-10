@@ -3,6 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ThisWeekendPage, { generateMetadata } from "./page";
 
+import { EVENT_SOURCE_RECORDS } from "@/data/buffalo-events";
+import {
+  adoptEventRecords,
+  resetEventRecordsForTests,
+} from "@/events/liveRecords";
 import { weekendEvents } from "@/events/hubPages";
 import { getPublicEvents } from "@/events/publicIndex";
 import { todayIso } from "@/time/buffaloDate";
@@ -14,6 +19,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  resetEventRecordsForTests();
   vi.useRealTimers();
 });
 
@@ -40,5 +46,30 @@ describe("this weekend page", () => {
       "href",
       "/tonight",
     );
+  });
+  it("links holiday guides during the season", async () => {
+    vi.setSystemTime(new Date("2026-11-06T17:00:00.000Z"));
+    const template = EVENT_SOURCE_RECORDS[0]!;
+    adoptEventRecords({
+      version: "weekend-holidays-test",
+      generatedAt: "2030-01-01T00:00:00.000Z",
+      records: ["2026-11-07", "2026-11-14", "2026-11-21"].map((date, i) => ({
+        ...template,
+        id: `holiday-market-${i}`,
+        name: "Holiday Craft Market",
+        type: "market",
+        status: "upcoming",
+        dateOrCadence: date,
+        startDate: date,
+        isRecurring: false,
+      })),
+    });
+    render(await ThisWeekendPage());
+    expect(
+      screen.getByRole("link", { name: "Holiday events in Buffalo" }),
+    ).toHaveAttribute("href", "/events/holidays");
+    expect(
+      screen.getByRole("link", { name: "Holiday markets & craft fairs" }),
+    ).toHaveAttribute("href", "/events/holidays/holiday-markets");
   });
 });

@@ -68,6 +68,12 @@ import {
   organizationEntityId,
   organizationPageUrl,
 } from "@/organizations/search";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import {
+  FULL_TIME_PILOT_TOWNS,
+  getFullTimeTownPage,
+  getPartTimeTownPage,
+} from "@/queries/jobFacets";
 import { PAY_NOT_POSTED } from "@/queries/jobListingPresentation";
 import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
 
@@ -282,6 +288,20 @@ export default async function JobDetailPage({ params }: Props) {
   }
   const { view: compiledJob } = composed;
 
+  const employmentType = composed.record.employmentType;
+  const townSlug = compiledJob.locationPath?.split("/").at(-1);
+  const hasTownFacet =
+    employmentType === "part_time" ||
+    (employmentType === "full_time" &&
+      FULL_TIME_PILOT_TOWNS.some((town) => town === townSlug));
+  const townFacet =
+    townSlug && hasTownFacet
+      ? employmentType === "part_time"
+        ? getPartTimeTownPage(townSlug, getBuffaloNowProjection())
+        : employmentType === "full_time"
+          ? getFullTimeTownPage(townSlug, getBuffaloNowProjection())
+          : null
+      : null;
   const employer = compiledJob.employer;
   const organization = (
     await findComposedOrganization(jobOrganizationId(employer)).catch(
@@ -499,6 +519,17 @@ export default async function JobDetailPage({ params }: Props) {
             {compiledJob.locationPath && compiledJob.city ? (
               <Link href={compiledJob.locationPath} className="focus-blue">
                 Jobs in {compiledJob.city}
+              </Link>
+            ) : null}
+            {employmentType === "part_time" ? (
+              <Link href="/jobs/part-time" className="focus-blue">
+                Part-time jobs in Buffalo & WNY
+              </Link>
+            ) : null}
+            {townFacet && compiledJob.city ? (
+              <Link href={townFacet.path} className="focus-blue">
+                {townFacet.facet === "part-time" ? "Part-time" : "Full-time"}{" "}
+                jobs in {compiledJob.city}
               </Link>
             ) : null}
             <Link href="/jobs" className="focus-blue">

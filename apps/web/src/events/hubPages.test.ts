@@ -5,6 +5,7 @@ import {
   buildVenuePage,
   buildWeekendPage,
   dateRangeLabel,
+  eventPlaceBrowseLinks,
   indexableEventHubPages,
   seriesPageTitle,
   venuePageTitle,
@@ -277,5 +278,40 @@ describe("hub links and sitemap", () => {
       "/events/venue/shea-s-buffalo",
     ]);
     expect(pages[0]!.lastModified).toBe("2026-10-30T11:00:00.000Z");
+  });
+});
+
+describe("venue and series browse links", () => {
+  it("links indexable venues and series, busiest first", () => {
+    expect(eventPlaceBrowseLinks(run, today)).toEqual([
+      {
+        href: "/events/venue/shea-s-buffalo",
+        label: "Events at Shea's Buffalo",
+      },
+      { href: "/events/series/mean-girls", label: "Mean Girls" },
+      { href: "/events/series/frozen", label: "Frozen" },
+    ]);
+  });
+
+  it("leaves out venues and series too thin to index", () => {
+    const thin = run
+      .slice(0, 4)
+      .concat(event("solo-2026-11-08", "2026-11-08", { name: "Solo Show" }));
+    expect(eventPlaceBrowseLinks(thin.slice(0, 3), today)).toEqual([
+      { href: "/events/series/mean-girls", label: "Mean Girls" },
+    ]);
+    expect(
+      eventPlaceBrowseLinks(thin, today).map((link) => link.href),
+    ).not.toContain("/events/series/solo-show");
+  });
+
+  it("caps each kind at the limit", () => {
+    expect(eventPlaceBrowseLinks(run, today, 1)).toEqual([
+      {
+        href: "/events/venue/shea-s-buffalo",
+        label: "Events at Shea's Buffalo",
+      },
+      { href: "/events/series/mean-girls", label: "Mean Girls" },
+    ]);
   });
 });

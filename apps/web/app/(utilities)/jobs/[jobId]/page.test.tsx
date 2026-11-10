@@ -16,6 +16,8 @@ import { MAX_JOB_EVIDENCE_AGE_MS } from "@/jobs/activeEvidence";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import { findKnownJob, getKnownJobSlugs } from "@/jobs/publicIndex";
 import { employerName, jobSlug } from "@/jobs/publicPresentation";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { getPartTimeTownPage } from "@/queries/jobFacets";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
 /** Job pages state their whole title, not a template. */
@@ -323,5 +325,34 @@ describe("Job detail evidence", () => {
     }
     // Most same-titled groups part on a stated unit, site, shift or town.
     expect(distinct).toBeGreaterThan(0);
+  });
+});
+
+describe("job detail links to the head hubs", () => {
+  it("links a stated part-time opening to its town and regional part-time pages", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(SNAPSHOT_AT);
+    const projection = getBuffaloNowProjection();
+    const opening = projection.data.jobs.find(
+      (job) => job.employmentType === "part_time" && job.locationPath,
+    )!;
+    const town = opening.locationPath!.split("/").at(-1)!;
+    expect(getPartTimeTownPage(town, projection)).not.toBeNull();
+    render(
+      await JobDetailPage({
+        params: Promise.resolve({
+          jobId: opening.detailPath.split("/").at(-1)!,
+        }),
+      }),
+    );
+    expect(
+      screen.getByRole("link", { name: `Jobs in ${opening.city}` }),
+    ).toHaveAttribute("href", opening.locationPath);
+    expect(
+      screen.getByRole("link", { name: `Part-time jobs in ${opening.city}` }),
+    ).toHaveAttribute("href", `/jobs/part-time/${town}`);
+    expect(
+      screen.getByRole("link", { name: "Part-time jobs in Buffalo & WNY" }),
+    ).toHaveAttribute("href", "/jobs/part-time");
   });
 });

@@ -75,8 +75,35 @@ function input(
   };
 }
 
-const digest = (value: Awaited<ReturnType<typeof refreshEvents>>) =>
-  createHash("sha256").update(JSON.stringify(value)).digest("hex");
+const addedFeedIds = new Set(["jsonld-town-ballroom", "squarespace-kavinoky"]);
+
+function digest(value: Awaited<ReturnType<typeof refreshEvents>>) {
+  expect(value.report.feedRuns.map((run) => run.feedId)).toEqual(
+    EVENT_FEEDS.map((feed) => feed.id),
+  );
+  const addedRuns = value.report.feedRuns.filter((run) =>
+    addedFeedIds.has(run.feedId),
+  );
+  expect(addedRuns).toHaveLength(2);
+  for (const run of addedRuns) {
+    expect(run).toMatchObject({ observed: 0, published: 0, rejected: [] });
+  }
+  // Keep the historical comparison for existing sources; only the two new
+  // registry entries add feed runs to these offline refresh results.
+  return createHash("sha256")
+    .update(
+      JSON.stringify({
+        ...value,
+        report: {
+          ...value.report,
+          feedRuns: value.report.feedRuns.filter(
+            (run) => !addedFeedIds.has(run.feedId),
+          ),
+        },
+      }),
+    )
+    .digest("hex");
+}
 
 // Captured from the fae9f4005 refresh script with the same offline inputs.
 describe("Events refresh publication", () => {

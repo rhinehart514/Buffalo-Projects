@@ -5,6 +5,7 @@ import {
   HOLIDAY_THEME_SLUGS,
   findHolidayTheme,
   holidaySeason,
+  isHolidayBrowseSeason,
   occurrenceWithin,
   themeWindow,
   type HolidayEventInput,
@@ -27,7 +28,7 @@ describe("holiday theme rules", () => {
     expect(HOLIDAY_THEMES.map((theme) => theme.slug)).toEqual([
       ...HOLIDAY_THEME_SLUGS,
     ]);
-    expect(findHolidayTheme("christmas")?.label).toBe("Christmas & lights");
+    expect(findHolidayTheme("christmas")?.label).toBe("Christmas & holidays");
     expect(findHolidayTheme("halloween")).toBeNull();
   });
 
@@ -46,11 +47,23 @@ describe("holiday theme rules", () => {
       "library holiday and thanksgiving",
       ["thanksgiving"],
     ],
-    ["Breakfast with Santa", "zoo event", ["christmas"]],
-    ["Letter to Santa", "library craft", ["christmas"]],
-    ["Niagara Square Tree Lighting", "community event", ["christmas"]],
-    ["Holiday Market at the Pierce Arrow", "market", ["christmas"]],
-    ["Festival of Lights", "family event", ["christmas"]],
+    ["Breakfast with Santa", "zoo event", ["christmas", "santa-and-kids"]],
+    ["Letter to Santa", "library craft", ["christmas", "santa-and-kids"]],
+    [
+      "Niagara Square Tree Lighting",
+      "community event",
+      ["christmas", "tree-lightings"],
+    ],
+    [
+      "Holiday Market at the Pierce Arrow",
+      "market",
+      ["christmas", "holiday-markets"],
+    ],
+    [
+      "Festival of Lights",
+      "family event",
+      ["christmas", "holiday-lights", "santa-and-kids"],
+    ],
     ["The Nutcracker", "dance performance", ["nutcracker-and-holiday-shows"]],
     [
       "A Christmas Carol",
@@ -108,7 +121,7 @@ describe("holiday theme rules", () => {
         "community event",
         "The tree lighting starts at 6.",
       ),
-    ).toEqual(["christmas"]);
+    ).toEqual(["christmas", "tree-lightings"]);
     expect(
       themesOf(
         "Board Game Night",
@@ -119,7 +132,137 @@ describe("holiday theme rules", () => {
   });
 });
 
+describe("specific holiday searches", () => {
+  it.each([
+    ["tree-lightings", "East Aurora Tree Lighting", "community event", null],
+    [
+      "tree-lightings",
+      "Downtown Celebration",
+      "community event",
+      "Join the lighting of the Christmas tree at 6pm.",
+    ],
+    ["holiday-markets", "Holiday Craft Fair", "market", null],
+    [
+      "holiday-markets",
+      "Artisans at the Hall",
+      "market",
+      "Shop our holiday market for handmade gifts.",
+    ],
+    ["holiday-lights", "Holiday Light Display", "community event", null],
+    ["santa-and-kids", "Santa Storytime", "library storytime", null],
+    ["santa-and-kids", "Christmas Craft Morning", "children's program", null],
+    ["new-years-eve", "New Year’s Eve Celebration", "party", null],
+    [
+      "hanukkah",
+      "Community Celebration",
+      "community event",
+      "Join us for Hanukkah stories and songs.",
+    ],
+    ["kwanzaa", "Kwanzaa at the Library", "library program", null],
+  ])(
+    "matches %s from the source's own text: %s",
+    (slug, name, type, description) => {
+      expect(findHolidayTheme(slug)!.matches({ name, type, description })).toBe(
+        true,
+      );
+    },
+  );
+
+  it.each([
+    [
+      "thanksgiving",
+      "Independent Preschool Storytime",
+      "No storytime on Thanksgiving (November 26th).",
+    ],
+    [
+      "thanksgiving",
+      "Sign With Me",
+      "No session Thanksgiving because the library will be closed.",
+    ],
+    [
+      "holiday-markets",
+      "November Craft Fair",
+      "Handmade work by local artists.",
+    ],
+    [
+      "holiday-lights",
+      "Laser Light Show",
+      "Music and lasers at the planetarium.",
+    ],
+    [
+      "christmas",
+      "Reindeer Habitats",
+      "Learn how reindeer survive in the Arctic.",
+    ],
+    [
+      "santa-and-kids",
+      "Christmas Cocktail Party",
+      "An evening for adults, ages 21+.",
+    ],
+    ["hanukkah", "Holiday Craft Morning", "Make a winter decoration."],
+    ["kwanzaa", "Community Holiday Party", null],
+    ["new-years-eve", "Lunar New Year's Eve", "Celebrate Lunar New Year."],
+  ])("does not infer %s for %s", (slug, name, description) => {
+    expect(
+      findHolidayTheme(slug)!.matches({ name, type: "event", description }),
+    ).toBe(false);
+  });
+
+  it("does not turn a song lyric or a place named Santa into a Santa visit", () => {
+    expect(
+      findHolidayTheme("christmas")!.matches({
+        name: "Santa Cruz Guitar Night",
+        type: "concert",
+        description: null,
+      }),
+    ).toBe(false);
+    const theme = findHolidayTheme("santa-and-kids")!;
+    expect(
+      theme.matches({
+        name: "Honky Tonk Holiday Show",
+        type: "live music",
+        description: "Songs include Santa Claus Wants Some Lovin.",
+      }),
+    ).toBe(false);
+    expect(
+      theme.matches({
+        name: "Santa Cruz Guitar Night",
+        type: "concert",
+        description: null,
+      }),
+    ).toBe(false);
+  });
+
+  it("requires source-stated free admission, not a free photo or missing price", () => {
+    const theme = findHolidayTheme("free-holiday-events")!;
+    const event = {
+      name: "Christmas Concert",
+      type: "concert",
+      description: "A free photo is included with your ticket.",
+    };
+    expect(theme.matches(event)).toBe(false);
+    expect(theme.matches({ ...event, admission: "paid" })).toBe(false);
+    expect(theme.matches({ ...event, admission: "free" })).toBe(true);
+    expect(
+      theme.matches({
+        name: "Book Club",
+        type: "library program",
+        description: null,
+        admission: "free",
+      }),
+    ).toBe(false);
+  });
+});
+
 describe("holiday season windows", () => {
+  it("shows seasonal browse links from October through January 6", () => {
+    expect(
+      ["2026-09-30", "2026-10-01", "2027-01-06", "2027-01-07"].map(
+        isHolidayBrowseSeason,
+      ),
+    ).toEqual([false, true, true, false]);
+  });
+
   it("names the season by its November", () => {
     expect(holidaySeason("2026-10-30")).toEqual({
       year: 2026,
