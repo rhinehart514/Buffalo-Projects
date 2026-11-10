@@ -9,6 +9,7 @@ import { ClicksTab } from "./tabs/ClicksTab";
 import { CohortsTab } from "./tabs/CohortsTab";
 import { DemandTab } from "./tabs/DemandTab";
 import { DiscoveryOrgsTab } from "./tabs/DiscoveryOrgsTab";
+import { EmployerAsksTab } from "./tabs/EmployerAsksTab";
 import { EventsTab } from "./tabs/EventsTab";
 import { JobReportsTab } from "./tabs/JobReportsTab";
 import { LogsTab } from "./tabs/LogsTab";
@@ -42,6 +43,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "events", label: "Events" },
   { key: "demand", label: "Demand" },
   { key: "clicks", label: "Clicks" },
+  { key: "employer-asks", label: "Employer asks" },
   { key: "job-reports", label: "Job reports" },
   { key: "vouches", label: "Vouches" },
   { key: "logs", label: "Logs" },
@@ -137,7 +139,6 @@ export function AdminDashboard() {
       setPendingDestructive(null);
     }
   };
-
 
   const suspendBuilder = useCallback(async (builder: BuilderItem) => {
     try {
@@ -333,6 +334,7 @@ export function AdminDashboard() {
 
           {tab === "demand" && <DemandTab />}
           {tab === "clicks" && <ClicksTab />}
+          {tab === "employer-asks" && <EmployerAsksTab />}
 
           {tab === "job-reports" && <JobReportsTab />}
 

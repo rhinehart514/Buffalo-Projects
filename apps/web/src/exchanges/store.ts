@@ -103,6 +103,19 @@ export function ownerMove(
   return moveIn(uid, exchangeId, input, "owner", options);
 }
 
+/**
+ * The other side moves without the person's own link: an employer answering a
+ * pooled question. Recorded exactly as a link move, because it is their act.
+ */
+export function otherSideMove(
+  uid: string,
+  exchangeId: string,
+  input: { did: MoveKind; note?: string | undefined },
+  options: { db?: Firestore; now?: Date } = {},
+): Promise<Exchange> {
+  return moveIn(uid, exchangeId, input, "link", options);
+}
+
 /** The owner has looked: anything the other side wrote is no longer news. */
 export async function markSeen(
   uid: string,

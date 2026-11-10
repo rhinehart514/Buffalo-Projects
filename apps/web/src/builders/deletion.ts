@@ -11,6 +11,7 @@ import {
   isBuilderAccountDeleting,
   isBuilderAccountDisabled,
 } from "@/domain/builderStatus";
+import { leavePools } from "@/exchanges/poolStore";
 import { adminDb } from "@/services/firebaseAdmin";
 
 /**
@@ -414,6 +415,9 @@ export async function deleteAccountData(
   // Leave shared Projects before deleting any of the departing account's
   // Firestore roots. This keeps a retry safe even if later cleanup fails.
   await removeProjectMemberships(projectMemberships, uid);
+
+  // Pools hold a person's id beside other people's, so they are edited, not deleted.
+  await leavePools(uid);
 
   const rootRefs: DeleteCandidate[] = [
     adminDb.collection("builders").doc(uid),
