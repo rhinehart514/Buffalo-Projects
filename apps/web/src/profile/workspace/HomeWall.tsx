@@ -3,50 +3,63 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import type { HomeWallModel, PendingQuestion, SideNote } from "./contracts";
+import type {
+  HomeWallModel,
+  PendingQuestion,
+  SideNote,
+  TableRow,
+} from "./contracts";
 import { OpenExchangeForm } from "./OpenExchangeForm";
 import { WantsPicker } from "./WantsPicker";
 import styles from "./Workspace.module.css";
 
 import { Plate } from "@/components/composition/Plate";
 import { StackChart } from "@/components/composition/RecordMarks";
+import { Row, Rows } from "@/components/composition/Rows";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import type { OpenExchange } from "@/exchanges/contracts";
 import { cn } from "@/lib/utils";
+import type { PaperKind } from "@/papers/contracts";
 import type { WantsInput } from "@/wants/contracts";
 
 export type Answer = "yes" | "no";
 
-/** One line of what's coming or in hand: label above, statement, a way in. */
-function Note({ note }: { note: SideNote }) {
+/** A way in: an in-app link, or a source that opens in its own tab. */
+function Way({ action }: { action: NonNullable<TableRow["action"]> }) {
+  return action.href.startsWith("/") ? (
+    <Link href={action.href}>{action.label}</Link>
+  ) : (
+    <a href={action.href} target="_blank" rel="noreferrer">
+      {action.label}
+    </a>
+  );
+}
+
+function NoteRow({ note }: { note: SideNote }) {
   return (
-    <div className={styles["note"]}>
-      <p className={cn(styles["label"], styles["muted"])}>{note.label}</p>
-      <p className={styles["statement"]}>{note.statement}</p>
-      {note.detail ? (
-        <p className={cn(styles["meta"], styles["muted"])}>{note.detail}</p>
-      ) : null}
-      {note.action ? (
-        <Link href={note.action.href} className={styles["noteLink"]}>
-          {note.action.label}
-        </Link>
-      ) : null}
-    </div>
+    <Row
+      lead={note.statement}
+      detail={note.detail ? `${note.label} · ${note.detail}` : note.label}
+      figure={note.figure}
+      action={note.action ? <Way action={note.action} /> : null}
+    />
   );
 }
 
 /**
- * Home. The one thing waiting on you fills the raised plate: first what you
- * are after, then whatever another person or a nightly check needs from you.
- * Beside it, what is waiting on someone else and what your record can stand
- * behind today, each statement as strong as its last check. The month of work
- * is the ground.
+ * Home. Top left, on the one raised plate, the single thing that is yours to
+ * do: say what you're after, or answer whoever is waiting. Top right, what is
+ * open to you, with its figures on one edge. Below, what is in motion between
+ * you and anyone else, and what your record can stand behind today. Every
+ * table is the same row: what it is, who stands behind it, the figure, one way
+ * in. The month of work is the ground.
  */
 export function HomeWall({
   model,
   onAnswer,
   onWants,
   onOpen,
+  onPapers,
 }: {
   model: HomeWallModel;
   /** Resolves when the answer has been acted on; rejects to keep the question. */
@@ -56,6 +69,8 @@ export function HomeWall({
   ) => Promise<void> | void;
   onWants?: (input: WantsInput) => Promise<void>;
   onOpen?: (input: OpenExchange) => Promise<{ url: string | null }>;
+  /** Replace the papers the person holds. */
+  onPapers?: (held: readonly PaperKind[]) => Promise<void>;
 }) {
   const [answered, setAnswered] = useState(0);
   const [changingWants, setChangingWants] = useState(false);
@@ -70,11 +85,15 @@ export function HomeWall({
       (model.wants.ask && (model.wants.chosen.length === 0 || !question)));
   // With nothing waiting, the work worth resuming takes the big plate.
   const resume = question ? undefined : model.pickUp;
-  const notes = [
+  const moving = [
+    ...model.waiting,
     model.withAgent,
     resume ? undefined : model.pickUp,
     model.night,
   ].filter((note): note is SideNote => Boolean(note));
+  const facts = model.staysTrue.groups.flatMap((group) =>
+    group.lines.map((line) => ({ ...line, about: group.about })),
+  );
 
   async function answer(choice: Answer) {
     if (!question || busy) {
@@ -87,6 +106,26 @@ export function HomeWall({
       setAnswered((count) => count + 1);
     } catch {
       setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function togglePaper(kind: PaperKind) {
+    if (!onPapers || busy) {
+      return;
+    }
+    const held = new Set(
+      model.open.papers.filter((paper) => paper.held).map((p) => p.kind),
+    );
+    if (held.has(kind)) {
+      held.delete(kind);
+    } else {
+      held.add(kind);
+    }
+    setBusy(true);
+    try {
+      await onPapers([...held]);
     } finally {
       setBusy(false);
     }
@@ -115,18 +154,14 @@ export function HomeWall({
                 ? `Waiting on you · ${answered + 1} of ${model.questions.length}`
                 : resume
                   ? `Nothing is waiting on you · ${resume.label}`
-                  : model.connected
-                    ? "Nothing is waiting on you"
-                    : `Welcome, ${model.name.split(" ")[0] ?? model.name}`}
+                  : "Nothing is waiting on you"}
             </p>
             <h1 className={styles["poster"]}>
               {question
                 ? question.question
                 : resume
                   ? resume.statement
-                  : model.connected
-                    ? "You’re clear."
-                    : "Bring your projects in."}
+                  : "You’re clear."}
             </h1>
             {question ? (
               <div className={styles["stack"]}>
@@ -171,87 +206,97 @@ export function HomeWall({
                   {resume.action.label}
                 </ButtonLink>
               </div>
-            ) : model.connected ? (
-              <p className={cn(styles["meta"], styles["muted"])}>
-                The nightly check asks here when something needs a yes.
-              </p>
             ) : (
-              <div className={styles["stack"]}>
-                <p className={cn(styles["meta"], styles["muted"])}>
-                  Connect GitHub once. Every night your projects are re-read,
-                  and this page says what is still true.
-                </p>
-                <div>
-                  <ButtonLink size="lg" render={<Link href="/app/import" />}>
-                    Connect GitHub
-                  </ButtonLink>
-                </div>
-              </div>
+              <p className={cn(styles["meta"], styles["muted"])}>
+                {model.connected
+                  ? "Answers, signatures and the nightly check ask here when something needs you."
+                  : "Answers and signatures ask here when something needs you."}
+              </p>
             )}
           </>
         )}
       </Plate>
 
       <Plate tone="paper" className={styles["side"]}>
-        {notes.length > 0 ? (
-          <div className={styles["notes"]}>
-            {notes.map((note) => (
-              <Note key={note.label} note={note} />
-            ))}
-          </div>
+        <Rows
+          label="In motion"
+          lead={
+            model.waiting.length > 0
+              ? `${model.waiting.length} waiting on someone else.`
+              : "Nothing is waiting on anyone else."
+          }
+        >
+          {moving.map((note) => (
+            <NoteRow key={`${note.label}:${note.statement}`} note={note} />
+          ))}
+        </Rows>
+        {onOpen ? <OpenExchangeForm onOpen={onOpen} /> : null}
+      </Plate>
+
+      <Plate tone="paper" className={cn(styles["side"], styles["span"])}>
+        <Rows label="Open to you" lead={model.open.lead}>
+          {model.open.rows.map((row) => (
+            <Row
+              key={row.id}
+              lead={row.lead}
+              detail={row.detail}
+              note={row.note}
+              figure={row.figure}
+              action={row.action ? <Way action={row.action} /> : null}
+            />
+          ))}
+        </Rows>
+        {model.open.nothingFor ? (
+          <p className={cn(styles["meta"], styles["muted"])}>
+            {model.open.nothingFor}
+          </p>
         ) : null}
-        {model.waiting.length > 0 || onOpen ? (
-          <section aria-labelledby="waiting" className={styles["notes"]}>
-            {model.waiting.length > 0 ? (
-              <p id="waiting" className={cn(styles["label"], styles["muted"])}>
-                Waiting on them
-              </p>
-            ) : (
-              <p id="waiting" className={cn(styles["label"], styles["muted"])}>
-                Between you and someone else
-              </p>
-            )}
-            {model.waiting.map((note) => (
-              <Note key={`${note.label}:${note.statement}`} note={note} />
-            ))}
-            {onOpen ? <OpenExchangeForm onOpen={onOpen} /> : null}
+        {model.open.papers.length > 0 ? (
+          <section aria-label="Your papers" className={styles["stack"]}>
+            <p className={cn(styles["label"], styles["muted"])}>
+              Your papers · tap the ones you hold
+            </p>
+            <ul className={styles["papers"]}>
+              {model.open.papers.map((paper) => (
+                <li key={paper.kind}>
+                  <button
+                    type="button"
+                    aria-pressed={paper.held}
+                    title={paper.what}
+                    disabled={!onPapers || busy}
+                    className={styles["paper"]}
+                    onClick={() => void togglePaper(paper.kind)}
+                  >
+                    {paper.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </section>
         ) : null}
-        <section aria-labelledby="stays-true" className={styles["stack"]}>
-          <p id="stays-true" className={cn(styles["label"], styles["muted"])}>
-            Stays true
-          </p>
-          <p className={styles["statement"]}>{model.staysTrue.statement}</p>
-          {model.staysTrue.groups.map((group) => (
-            <section key={group.about} className={styles["truthGroup"]}>
-              <h2 className={styles["truthAbout"]}>{group.about}</h2>
-              <ul className={styles["truths"]}>
-                {group.lines.map((line) => (
-                  <li
-                    key={line.id}
-                    className={styles["truth"]}
-                    style={{ opacity: line.weight }}
-                  >
-                    <span className={line.holds ? undefined : styles["broken"]}>
-                      {line.says}
-                    </span>
-                    <span className={cn(styles["meta"], styles["muted"])}>
-                      {line.behind}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+      </Plate>
+
+      <Plate tone="paper" className={cn(styles["side"], styles["span"])}>
+        <Rows label="Stays true" lead={model.staysTrue.statement}>
+          {facts.map((line) => (
+            <Row
+              key={line.id}
+              lead={line.says}
+              detail={`${line.about} · ${line.behind}`}
+              weight={line.weight}
+              broken={!line.holds}
+            />
           ))}
-          {model.staysTrue.more ? (
-            <Link
-              href={model.staysTrue.more.href}
-              className={styles["noteLink"]}
-            >
-              {model.staysTrue.more.label}
-            </Link>
-          ) : null}
-        </section>
+        </Rows>
+        {model.staysTrue.more ? (
+          <Link href={model.staysTrue.more.href} className={styles["noteLink"]}>
+            {model.staysTrue.more.label}
+          </Link>
+        ) : !model.connected ? (
+          <Link href="/app/import" className={styles["noteLink"]}>
+            Connect GitHub to add your projects
+          </Link>
+        ) : null}
       </Plate>
 
       <Plate tone="ink" as="footer" className={styles["ground"]}>
@@ -263,7 +308,7 @@ export function HomeWall({
               {onWants ? (
                 <button
                   type="button"
-                  className={styles["noteLink"]}
+                  className={styles["groundLink"]}
                   onClick={() => setChangingWants(true)}
                 >
                   Change

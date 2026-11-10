@@ -10,6 +10,7 @@ import type {
   RecordModel,
   SliceModel,
 } from "@/profile/workspace/contracts";
+import { composeOpen } from "@/profile/workspace/openModel";
 
 /** Commits per day to Buffalo Projects on every branch, 2025-11-10 to 2026-11-09. */
 const YEAR_OF_COMMITS: readonly number[] = [
@@ -60,6 +61,17 @@ export const homeWall: HomeWallModel = {
     ask: false,
     prompt: "You said this 3 days ago. Still true?",
   },
+  open: composeOpen({
+    wants: {
+      wants: ["users", "clients"],
+      terms: {},
+      saidAt: "2026-11-07T15:00:00.000Z",
+    },
+    papers: {
+      papers: [{ kind: "taxForm", saidAt: "2026-11-07T15:00:00.000Z" }],
+    },
+    todayIso: "2026-11-10",
+  }),
   waiting: [
     {
       label: "Moog · waiting for 3 days",
@@ -68,7 +80,8 @@ export const homeWall: HomeWallModel = {
     },
     {
       label: "Dana Reyes · pays by Dec 20",
-      statement: "$1,500 for Booking page for the shop.",
+      statement: "Booking page for the shop",
+      figure: "$1,500",
     },
   ],
   connected: true,

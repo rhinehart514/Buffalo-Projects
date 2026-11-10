@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { composeHome } from "./homeModel";
 
 import { applyMove, openExchange } from "@/exchanges/core";
+import { NO_PAPERS } from "@/papers/contracts";
 import { NO_WANTS } from "@/wants/contracts";
 
 import type { ImportedProject } from "@/projectImport/github";
@@ -89,6 +90,7 @@ describe("composeHome", () => {
       handoffs: [],
       exchanges: [],
       wants: NO_WANTS,
+      papers: NO_PAPERS,
       nowMs: NOW,
     });
     expect(home.connected).toBe(true);
@@ -114,6 +116,7 @@ describe("composeHome", () => {
       handoffs: [handoff({ status: "claimed", claimedBy: "cli:mac-mini" })],
       exchanges: [],
       wants: NO_WANTS,
+      papers: NO_PAPERS,
       nowMs: NOW,
     });
     expect(home.questions).toEqual([]);
@@ -131,6 +134,7 @@ describe("composeHome", () => {
       handoffs: [],
       exchanges: [],
       wants: NO_WANTS,
+      papers: NO_PAPERS,
       nowMs: NOW,
     });
     expect(home.staysTrue.statement).toBe(
@@ -162,6 +166,7 @@ describe("composeHome", () => {
       handoffs: [],
       exchanges: [],
       wants: NO_WANTS,
+      papers: NO_PAPERS,
       nowMs: NOW,
     });
     expect(home).toMatchObject({ connected: false, questions: [] });
@@ -180,6 +185,7 @@ describe("composeHome dates", () => {
       handoffs: [],
       exchanges: [],
       wants: NO_WANTS,
+      papers: NO_PAPERS,
       nowMs: wednesday,
     });
     expect(home.night?.label).toBe("Tuesday, Nov 17 · 6–9 pm");
@@ -205,6 +211,7 @@ describe("composeHome record length", () => {
       handoffs: [],
       exchanges: [],
       wants: NO_WANTS,
+      papers: NO_PAPERS,
       nowMs: NOW,
     });
     expect(home.staysTrue.groups).toHaveLength(4);
@@ -222,6 +229,7 @@ describe("composeHome record length", () => {
       handoffs: [],
       exchanges: [],
       wants: NO_WANTS,
+      papers: NO_PAPERS,
       nowMs: NOW,
     });
     expect(home.wants).toMatchObject({ ask: true, chosen: [], line: "" });
@@ -241,6 +249,7 @@ describe("composeHome record length", () => {
           terms: {},
           saidAt: new Date(NOW - daysAgo * 86_400_000).toISOString(),
         },
+        papers: NO_PAPERS,
         nowMs: NOW,
       }).wants;
     expect(said(3)).toMatchObject({ ask: false, line: "Taking on clients." });
@@ -289,6 +298,7 @@ describe("composeHome record length", () => {
       handoffs: [],
       exchanges: [answered, unsigned],
       wants: NO_WANTS,
+      papers: NO_PAPERS,
       nowMs: NOW,
     });
     expect(home.questions.map((item) => item.question)).toEqual([
@@ -303,6 +313,7 @@ describe("composeHome record length", () => {
       {
         label: "Dana Reyes · waiting for 2 days",
         statement: "Booking page for the shop",
+        figure: "$1,500",
         detail: "Not signed yet.",
       },
     ]);
@@ -312,5 +323,68 @@ describe("composeHome record length", () => {
       says: "Is Controls Engineer still open? Moog said Nov 9: Yes, through December.",
       behind: "Moog · said yesterday",
     });
+  });
+
+  it("shows what is open for what they want, with the figure, the source and what is missing", () => {
+    const home = composeHome({
+      name: "Dana",
+      state: null,
+      checks: [],
+      handoffs: [],
+      exchanges: [],
+      wants: {
+        wants: ["clients"],
+        terms: {},
+        saidAt: new Date(NOW).toISOString(),
+      },
+      papers: {
+        papers: [
+          { kind: "countyVendorList", saidAt: new Date(NOW).toISOString() },
+        ],
+      },
+      nowMs: NOW,
+    });
+    expect(home.open.lead).toBe("5 things are open to you. 2 are ready now.");
+    expect(home.open.rows[0]).toMatchObject({
+      id: "freelance-contract",
+      figure: "30 days",
+      note: undefined,
+    });
+    expect(home.open.rows.find((row) => row.id === "ub-quote")).toMatchObject({
+      figure: "Under $50,000",
+      detail: "UB Purchasing · read Nov 10",
+      note: "Missing: a state vendor ID, a tax form and an insurance certificate.",
+    });
+    expect(home.open.papers.map((paper) => [paper.name, paper.held])).toEqual([
+      ["State vendor ID", false],
+      ["Tax form", false],
+      ["Insurance certificate", false],
+      ["Erie County vendor list", true],
+      ["MWBE or SDVOB certification", false],
+    ]);
+  });
+
+  it("says so when nothing is verified for a want, and shows nothing before any want", () => {
+    const base = {
+      name: "Dana",
+      state: null,
+      checks: [],
+      handoffs: [],
+      exchanges: [],
+      papers: NO_PAPERS,
+      nowMs: NOW,
+    };
+    expect(composeHome({ ...base, wants: NO_WANTS }).open).toMatchObject({
+      lead: "Say what you’re after and this fills in.",
+      rows: [],
+    });
+    const said = { terms: {}, saidAt: new Date(NOW).toISOString() };
+    expect(
+      composeHome({ ...base, wants: { ...said, wants: ["money"] } }).open.lead,
+    ).toBe("Nothing verified for what you’re after yet.");
+    expect(
+      composeHome({ ...base, wants: { ...said, wants: ["job", "money"] } }).open
+        .nothingFor,
+    ).toBe("Nothing verified yet for money to start.");
   });
 });

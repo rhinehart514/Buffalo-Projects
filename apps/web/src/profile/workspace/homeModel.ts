@@ -13,6 +13,7 @@ import type {
   StatementLine,
   WantsModel,
 } from "./contracts";
+import { composeOpen } from "./openModel";
 
 import type { Exchange } from "@/exchanges/contracts";
 import { exchangesStatements } from "@/exchanges/statements";
@@ -20,6 +21,8 @@ import {
   WEEKLY_COHORT_NIGHT,
   upcomingCohortNights,
 } from "@/incubator/weeklyNight";
+import type { Papers } from "@/papers/contracts";
+import { papersStatements } from "@/papers/statements";
 import type { ImportedProject } from "@/projectImport/github";
 import { needsYou, type ImportState } from "@/projectImport/model";
 import {
@@ -44,6 +47,7 @@ export interface HomeInput {
   readonly handoffs: readonly Handoff[];
   readonly exchanges: readonly Exchange[];
   readonly wants: Wants;
+  readonly papers: Papers;
   readonly nowMs: number;
 }
 
@@ -323,9 +327,15 @@ export function composeHome(input: HomeInput): HomeWallModel {
   const { nowMs } = input;
   const grid = gridPart(input);
   const between = composeBetween(input.exchanges, nowMs);
+  const today = todayIso(new Date(nowMs));
   return {
     name: input.name,
     wants: wantsModel(input.wants, nowMs),
+    open: composeOpen({
+      wants: input.wants,
+      papers: input.papers,
+      todayIso: today,
+    }),
     waiting: between.waiting,
     night: night(nowMs),
     connected: grid.connected,
@@ -339,6 +349,7 @@ export function composeHome(input: HomeInput): HomeWallModel {
         ...grid.statements,
         ...exchangesStatements(input.exchanges),
         ...wantsStatements(input.wants, "You"),
+        ...papersStatements(input.papers, "You", today),
       ],
       nowMs,
     ),

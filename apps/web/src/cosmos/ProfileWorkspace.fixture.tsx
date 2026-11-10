@@ -61,7 +61,9 @@ const ask = openExchange(
 // The six profile surfaces from board 06, in code. Projects and Inside a
 // project are one surface here: the list opens the project in place.
 export default {
-  "1 Home": <HomeWall model={homeWall} onWants={noop} onOpen={opened} />,
+  "1 Home": (
+    <HomeWall model={homeWall} onWants={noop} onOpen={opened} onPapers={noop} />
+  ),
   "1 Home, nothing waiting": (
     <HomeWall
       model={{ ...homeWall, questions: [] }}
@@ -76,6 +78,12 @@ export default {
         connected: false,
         questions: [],
         waiting: [],
+        open: {
+          lead: "Say what you’re after and this fills in.",
+          rows: [],
+          nothingFor: null,
+          papers: [],
+        },
         withAgent: undefined,
         pickUp: undefined,
         wants: {

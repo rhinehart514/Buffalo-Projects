@@ -19,6 +19,12 @@ import {
   type OpenExchange,
 } from "@/exchanges/contracts";
 import { ClientRequestError, clientRequest } from "@/lib/http/clientRequest";
+import {
+  NO_PAPERS,
+  papersSchema,
+  type PaperKind,
+  type Papers,
+} from "@/papers/contracts";
 import { importStateSchema, type ImportState } from "@/projectImport/model";
 import {
   NO_WANTS,
@@ -42,6 +48,7 @@ export interface HomeRead {
   readonly handoffs: readonly Handoff[];
   readonly exchanges: readonly Exchange[];
   readonly wants: Wants;
+  readonly papers: Papers;
 }
 
 type Grid = Pick<HomeRead, "state" | "checks" | "handoffs">;
@@ -52,6 +59,7 @@ export interface HomeApi {
   /** Do what a yes on a question means. */
   act: (action: NonNullable<PendingQuestion["onYes"]>) => Promise<void>;
   saveWants: (input: WantsInput) => Promise<void>;
+  savePapers: (held: readonly PaperKind[]) => Promise<void>;
   /** Open an exchange and return the link to hand to the other side, if it has one. */
   open: (input: OpenExchange) => Promise<{ url: string | null }>;
 }
@@ -84,15 +92,17 @@ async function readGrid(): Promise<Grid> {
 
 export const homeApi: HomeApi = {
   async read() {
-    const [grid, exchanges, wants] = await Promise.all([
+    const [grid, exchanges, wants, papers] = await Promise.all([
       readGrid(),
       clientRequest<unknown>("/api/builder/exchanges", { cache: "no-store" }),
       clientRequest<unknown>("/api/builder/wants", { cache: "no-store" }),
+      clientRequest<unknown>("/api/builder/papers", { cache: "no-store" }),
     ]);
     return {
       ...grid,
       exchanges: exchangesSchema.parse(exchanges).exchanges,
       wants: wantsSchema.catch(NO_WANTS).parse(wants),
+      papers: papersSchema.catch(NO_PAPERS).parse(papers),
     };
   },
   async act(action) {
@@ -122,6 +132,13 @@ export const homeApi: HomeApi = {
       method: "PUT",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(input),
+    });
+  },
+  async savePapers(held) {
+    await clientRequest("/api/builder/papers", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ held: held.map((kind) => ({ kind })) }),
     });
   },
   async open(input) {

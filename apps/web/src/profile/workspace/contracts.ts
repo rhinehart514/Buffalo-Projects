@@ -6,6 +6,7 @@
  */
 
 import type { MoveKind } from "@/exchanges/contracts";
+import type { PaperKind } from "@/papers/contracts";
 import type { WantKind } from "@/wants/contracts";
 
 /** Whose move a project is waiting on. Decides the plate, never a status dot. */
@@ -36,6 +37,8 @@ export interface PendingQuestion {
 export interface SideNote {
   readonly label: string;
   readonly statement: string;
+  /** An amount of money this is about, already formatted. */
+  readonly figure?: string | undefined;
   /** A link out, in the words to show. */
   readonly action?: { readonly label: string; readonly href: string };
   readonly detail?: string;
@@ -58,6 +61,32 @@ export interface StatementGroup {
   readonly lines: readonly StatementLine[];
 }
 
+/** One row of a table on Home: what it is, a quiet line, a figure, one way in. */
+export interface TableRow {
+  readonly id: string;
+  readonly lead: string;
+  readonly detail?: string | undefined;
+  /** What is missing, in the words to show. */
+  readonly note?: string | undefined;
+  readonly figure?: string | undefined;
+  readonly action?: { readonly label: string; readonly href: string };
+}
+
+/** What is open to the person, and the papers those things ask for. */
+export interface OpenModel {
+  /** "5 things are open to you. 2 are ready now." */
+  readonly lead: string;
+  readonly rows: readonly TableRow[];
+  /** Wants nothing has been verified for, said plainly. */
+  readonly nothingFor: string | null;
+  readonly papers: readonly {
+    readonly kind: PaperKind;
+    readonly name: string;
+    readonly what: string;
+    readonly held: boolean;
+  }[];
+}
+
 /** What the person is after, in the words to show, and whether to ask again. */
 export interface WantsModel {
   readonly chosen: readonly WantKind[];
@@ -72,6 +101,7 @@ export interface WantsModel {
 export interface HomeWallModel {
   readonly name: string;
   readonly wants: WantsModel;
+  readonly open: OpenModel;
   /** What is waiting on someone else, most recent first. */
   readonly waiting: readonly SideNote[];
   /** False until the builder brings their projects in. */

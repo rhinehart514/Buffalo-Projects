@@ -115,12 +115,14 @@ function waiting(exchange: Exchange, nowMs: number): SideNote {
   if (latest?.did === "delivered" && due) {
     return {
       label: `${who} · pays by ${DAY.format(new Date(due))}`,
-      statement: `${dollars(exchange)} for ${exchange.subject.replace(/\.$/, "")}.`,
+      statement: exchange.subject,
+      figure: dollars(exchange),
     };
   }
   return {
     label: `${who} · waiting ${waited(exchange, nowMs)}`,
     statement: exchange.subject,
+    figure: exchange.terms ? dollars(exchange) : undefined,
     detail:
       exchange.kind === "agreement"
         ? "Not signed yet."

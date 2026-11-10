@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { PageShell } from "@/components/ui/Surface";
 import type { OpenExchange } from "@/exchanges/contracts";
+import type { PaperKind } from "@/papers/contracts";
 import type { PendingQuestion } from "@/profile/workspace/contracts";
 import {
   homeApi,
@@ -73,6 +74,13 @@ export function HomeRoute({ api = homeApi }: { api?: HomeApi }) {
     },
     [api, reload],
   );
+  const onPapers = useCallback(
+    async (held: readonly PaperKind[]) => {
+      await api.savePapers(held);
+      reload();
+    },
+    [api, reload],
+  );
   const onOpen = useCallback(
     async (input: OpenExchange) => {
       const opened = await api.open(input);
@@ -90,6 +98,7 @@ export function HomeRoute({ api = homeApi }: { api?: HomeApi }) {
           onAnswer={onAnswer}
           onWants={onWants}
           onOpen={onOpen}
+          onPapers={onPapers}
         />
       ) : load.status === "error" ? (
         <div role="alert">

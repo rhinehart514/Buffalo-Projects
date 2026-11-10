@@ -139,8 +139,43 @@
   text-align: start;
 }
 
+/* Papers: plain words. The ones you hold are at full ink; the rest wait. */
+
+.papers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paper {
+  padding: 4px 0;
+  font-size: 15px;
+  opacity: 0.45;
+  transition: opacity 120ms ease;
+}
+
+.paper:hover,
+.paper:focus-visible {
+  opacity: 0.8;
+}
+
+.paper[aria-pressed="true"] {
+  font-weight: 500;
+  opacity: 1;
+}
+
+.groundLink {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .choice {
+  .choice,
+  .paper {
     transition: none;
   }
 }
@@ -154,9 +189,14 @@
 }
 
 .wall .question {
-  min-height: 34rem;
+  min-height: 30rem;
   padding: 40px;
   container-type: inline-size;
+}
+
+/* A table that needs the whole width for its figures to line up. */
+.wall .span {
+  grid-column: 1 / -1;
 }
 
 /* The poster is sized by its plate, so a long sentence never runs out of it. */
