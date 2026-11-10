@@ -54,7 +54,6 @@ const CLI = "npx buffalo-projects";
 
 const errorBodySchema = z.object({ error: z.string() });
 
-
 export function ShareBar(props: {
   shareUrl: string | null;
   onChange: () => void;
@@ -121,7 +120,6 @@ export function ShareBar(props: {
     </p>
   );
 }
-
 
 const STATUS_TEXT: Record<Handoff["status"], string> = {
   queued: "Waiting for your agent",
@@ -257,7 +255,6 @@ export function HandoffBox(props: {
     </div>
   );
 }
-
 
 export function AgentsSection(props: {
   agents: PersonalAgent[];

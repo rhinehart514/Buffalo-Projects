@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
 
 import { linkViewSchema, type LinkMove, type LinkView } from "../contracts";
@@ -28,7 +28,14 @@ async function call(token: string, init?: RequestInit): Promise<LinkView> {
 }
 
 /** /x/:token: loads the exchange a link opens and sends the reader's move. */
-export function LinkScreen({ token }: { token: string }) {
+export function LinkScreen({
+  token,
+  share,
+}: {
+  token: string;
+  /** How a shared project is drawn. Other kinds use the plain sheet. */
+  share?: (view: LinkView) => ReactNode;
+}) {
   const [load, setLoad] = useState<Load>({ status: "loading" });
 
   useEffect(() => {
@@ -55,7 +62,11 @@ export function LinkScreen({ token }: { token: string }) {
   );
 
   if (load.status === "ready") {
-    return <LinkSheet view={load.view} onMove={onMove} />;
+    return load.view.kind === "share" && share ? (
+      share(load.view)
+    ) : (
+      <LinkSheet view={load.view} onMove={onMove} />
+    );
   }
   return (
     <main style={{ padding: 48 }}>

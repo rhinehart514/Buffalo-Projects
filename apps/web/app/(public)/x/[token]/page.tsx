@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { LinkScreen } from "@/exchanges/ui/LinkScreen";
+import { Opened } from "./Opened";
 
 export const metadata: Metadata = {
   title: "A question for you | Buffalo Projects",
@@ -14,5 +14,5 @@ export default async function ExchangeLinkPage({
 }: {
   params: Promise<{ token: string }>;
 }) {
-  return <LinkScreen token={(await params).token} />;
+  return <Opened token={(await params).token} />;
 }

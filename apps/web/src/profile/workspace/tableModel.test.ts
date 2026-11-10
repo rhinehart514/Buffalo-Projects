@@ -2,26 +2,31 @@ import { describe, expect, it } from "vitest";
 
 import { composeTable, type TableInput } from "./tableModel";
 
-import { applyMove, openExchange, receiveQuestion } from "@/exchanges/core";
+import {
+  applyMove,
+  openExchange,
+  receiveQuestion,
+  recordOpen,
+} from "@/exchanges/core";
 import { NO_PAPERS } from "@/papers/contracts";
 import type { ImportedProject } from "@/projectImport/github";
 import type { ImportState } from "@/projectImport/model";
 import { NO_WANTS } from "@/wants/contracts";
 
 const NOW = Date.parse("2026-11-24T15:00:00Z");
-const at = (day: number) => new Date(Date.UTC(2026, 10, day, 15));
+const at = (day: number, hour = 15) => new Date(Date.UTC(2026, 10, day, hour));
 
 function project(over: Partial<ImportedProject>): ImportedProject {
   return {
-    fullName: "me/radar",
-    name: "radar",
+    fullName: "me/puckapi",
+    name: "puckapi",
     owner: "me",
     ownerIsOrg: false,
     private: false,
-    description: "Rodent complaints by block",
+    description: "A free hockey stats API",
     topics: [],
     languages: [],
-    liveUrl: "https://radar.example.org",
+    liveUrl: "https://puckapi.dev",
     liveUrlSource: null,
     liveStatus: 200,
     lastDeploy: null,
@@ -37,7 +42,7 @@ function project(over: Partial<ImportedProject>): ImportedProject {
     agents: [],
     stage: "live",
     findings: [],
-    commitsByDay: [0, 0, 3, 0, 0, 0, 5, 4, 0, 0, 0, 0, 0, 0],
+    commitsByDay: [0, 3, 0, 5, 4, 0, 0, 0, 0, 0, 0, 0, 0, 2],
     ...over,
   };
 }
@@ -52,7 +57,7 @@ const state = (projects: ImportedProject[]): ImportState => ({
 
 const base: TableInput = {
   name: "Jacob",
-  state: null,
+  state: state([project({})]),
   checks: [],
   handoffs: [],
   exchanges: [],
@@ -61,241 +66,174 @@ const base: TableInput = {
   nowMs: NOW,
 };
 
-const ask = (who: string, projectId?: string) =>
+const share = (who: string, day: number) =>
   openExchange(
     {
-      kind: "ask",
-      subject: "Would you try it on two routes?",
-      with: { kind: "organization", name: who },
-      about: projectId ? { projectId } : undefined,
+      kind: "share",
+      subject: "puckapi",
+      with: { kind: "person", name: who },
+      about: { projectId: "me/puckapi" },
       sent: true,
     },
-    `ask-${who}`,
-    at(18),
+    `share-${who}`,
+    at(day),
   );
 
-const agreement = (payWithinDays: number) =>
-  applyMove(
-    applyMove(
-      openExchange(
-        {
-          kind: "agreement",
-          subject: "Menu redesign",
-          with: { kind: "organization", name: "Allen Street Cafe" },
-          terms: { work: "A menu.", amountCents: 60_000, payWithinDays },
-          sent: true,
-        },
-        "g1",
-        at(2),
-      ),
-      { did: "signed" },
-      "link",
-      at(3),
-    ),
-    { did: "delivered" },
-    "owner",
-    at(6),
-  );
-
-describe("composeTable", () => {
-  it("gives someone with nothing connected one row, and asks what they're after", () => {
-    const table = composeTable(base);
-    expect(table.rows.map((row) => row.id)).toEqual(["you"]);
-    expect(table.askWants).toBe(true);
-    expect(table.rows[0]?.cells.open).toEqual({
-      text: "say what you’re after",
-      tone: "offer",
+describe("the projects table", () => {
+  it("starts a project as private, with sending it as the next thing", () => {
+    const [row] = composeTable(base).rows;
+    expect(row).toMatchObject({
+      name: "puckapi",
+      shared: { word: "Private", tone: "quiet" },
+      opensTotal: 0,
+      people: [],
+      fits: null,
+      next: { text: "Send it to someone" },
+      needsYou: false,
     });
-    expect(table.connected).toBe(false);
+    expect(row?.opens).toHaveLength(12);
   });
 
-  it("puts each project on a row with what was read, asked and answered", () => {
-    const answered = applyMove(
-      ask("Amherst Pest", "me/radar"),
-      { did: "answered", note: "Yes." },
-      "link",
-      at(20),
+  it("says who it was sent to, counts their opens by week, and lifts the row when one is new", () => {
+    const tasha = recordOpen(
+      recordOpen(share("Tasha Okafor", 10), at(12)),
+      at(23),
     );
     const table = composeTable({
       ...base,
-      state: state([project({})]),
-      exchanges: [answered, ask("Erie Pest", "me/radar")],
+      exchanges: [tasha, share("Mika Laine", 20)],
     });
-    const [radar] = table.rows;
-    expect(radar).toMatchObject({
-      id: "me/radar",
-      name: "radar",
-      sub: "me/radar · radar.example.org",
-    });
-    expect(radar?.cells).toMatchObject({
-      live: { text: "up", tone: "good" },
-      shipping: { text: "12" },
-      asked: {
-        text: "1 of 2",
-        tone: "good",
-        sub: "answered",
-        marks: { filled: 1, total: 2 },
-      },
-      agreed: { text: "agree", tone: "offer" },
-    });
-    expect(radar?.cells.shipping.squares).toHaveLength(14);
-    expect(radar?.next.text).toBe("Amherst Pest answered: Yes.");
-    expect(radar?.panels.asked?.lines).toHaveLength(2);
-    expect(table.projects).toEqual([{ id: "me/radar", name: "radar" }]);
+    const [row] = table.rows;
+    expect(row?.shared).toEqual({ word: "Opened by 1 of 2", tone: "good" });
+    expect(row?.opensTotal).toBe(2);
+    expect(row?.opens.at(-1)).toBe(1);
+    expect(row?.opens.at(-2)).toBe(1);
+    expect(row?.people.map((person) => person.initials)).toEqual(["TO", "ML"]);
+    expect(row?.needsYou).toBe(true);
+    expect(row?.next.text).toBe("Tasha Okafor opened puckapi 2 times.");
+    expect(table.readout.map((item) => item.text)).toEqual([
+      "1 project",
+      "2 opens this month",
+      "0 opportunities fit",
+    ]);
   });
 
-  it("makes client work its own row, and says in red when payment is late", () => {
-    const late = composeTable({ ...base, exchanges: [agreement(7)] });
-    const [work] = late.rows;
-    expect(work).toMatchObject({
-      id: "work:g1",
-      name: "Menu redesign",
-      sub: "Work for Allen Street Cafe",
-    });
-    expect(work?.cells.agreed.text).toBe("$600");
-    expect(work?.cells.owed).toEqual({
-      text: "$600",
-      tone: "bad",
-      sub: "11 days late",
-    });
-    expect(work?.next.question?.yes).toBe("It’s paid");
-    const onTime = composeTable({ ...base, exchanges: [agreement(30)] });
-    expect(onTime.rows[0]?.cells.owed).toEqual({
-      text: "$600",
-      tone: "plain",
-      sub: "due Dec 6",
-    });
-  });
-
-  it("keeps the person's own row last and lifts whatever needs them", () => {
-    const incoming = receiveQuestion(
-      { from: "Priya Shah", question: "Free in January?" },
-      "q1",
-      at(24),
-    );
+  it("puts a question that isn't about a project on its own row, on the plate", () => {
     const table = composeTable({
       ...base,
-      state: state([
-        project({}),
-        project({ fullName: "me/puck", name: "puck", liveStatus: 503 }),
-      ]),
-      exchanges: [incoming],
+      exchanges: [
+        receiveQuestion(
+          { from: "Priya Shah", question: "Free in January?" },
+          "q1",
+          at(24, 14),
+        ),
+      ],
     });
-    expect(table.rows.at(-1)?.id).toBe("you");
-    expect(table.rows.at(-1)?.next.question?.onYes).toEqual({
-      kind: "reply",
-      exchangeId: "q1",
-    });
-    expect(table.rows[0]?.id).toBe("me/puck");
-    expect(table.rows[0]?.cells.live).toEqual({ text: "503", tone: "bad" });
+    expect(table.rows.map((row) => [row.name, row.needsYou])).toEqual([
+      ["Not about one project", true],
+      ["puckapi", false],
+    ]);
   });
 
-  it("shows the agent column only once an agent has done something", () => {
-    const labels = (input: TableInput) =>
-      composeTable(input).bands.flatMap((band) =>
-        band.columns.map((column) => column.label),
-      );
-    const withProject = { ...base, state: state([project({})]) };
-    expect(labels(withProject)).not.toContain("Agent");
-    expect(
-      labels({
-        ...withProject,
-        checks: [
-          {
-            repo: "me/radar",
-            analysis: "buyers",
-            verdict: "50% buy",
-            tone: "if",
-            detail: "",
-            source: "",
-            simulated: true,
-            runAt: "2026-11-20T12:00:00.000Z",
-            runBy: "Claude",
-          },
-        ],
-      }),
-    ).toContain("Agent");
-  });
-
-  it("writes one sentence about the person from what they said and hold", () => {
-    const table = composeTable({
-      ...base,
-      wants: {
-        wants: ["clients"],
-        terms: { rate: "$90/hour" },
-        saidAt: at(20).toISOString(),
-      },
-      papers: {
-        papers: [{ kind: "taxForm", saidAt: at(20).toISOString() }],
-      },
-    });
-    expect(table.sentence).toBe(
-      "Taking on clients. $90/hour. Holds a tax form.",
-    );
-    expect(table.askWants).toBe(false);
-    expect(table.rows.at(-1)?.cells.open).toMatchObject({
-      text: "5",
-      sub: "1 ready",
-      marks: { filled: 1, total: 5 },
-    });
-  });
-
-  it("puts open roles on the project whose name they were matched to, and nowhere else", () => {
-    const role = (projectTitle: string, jobTitle: string) => ({
+  it("names the first role a project fits and how many more", () => {
+    const role = (jobTitle: string) => ({
       projectId: "p1",
-      projectTitle,
+      projectTitle: "Puckapi",
       jobTitle,
       employer: "Moog",
       location: "East Aurora",
       kind: "Full-time",
       path: `/jobs/${jobTitle.toLowerCase().replace(/\s+/g, "-")}`,
-      because: ["radar"],
+      because: ["api"],
     });
     const table = composeTable({
       ...base,
-      state: state([
-        project({}),
-        project({ fullName: "me/puck", name: "puck" }),
-      ]),
-      roles: [role("Radar", "Radar Engineer"), role("Unrelated", "Welder")],
+      roles: [role("API Engineer"), role("Platform Engineer")],
     });
-    const radar = table.rows.find((row) => row.id === "me/radar");
-    expect(radar?.cells.open).toEqual({
-      text: "1",
-      tone: "plain",
-      sub: "role",
-    });
-    expect(radar?.panels.open?.lines).toEqual([
-      {
-        id: "/jobs/radar-engineer",
-        lead: "Radar Engineer",
-        detail: "Moog · East Aurora",
-        note: "Shares: radar.",
-        action: { label: "Open the role", href: "/jobs/radar-engineer" },
-      },
+    expect(table.rows[0]?.fits).toEqual({ word: "API Engineer", more: 1 });
+    expect(table.rows[0]?.fitLines).toHaveLength(2);
+    expect(table.calls.map((call) => [call.name, call.state.word])).toEqual([
+      ["API Engineer", "Fits"],
+      ["Platform Engineer", "Fits"],
     ]);
-    expect(
-      table.rows.find((row) => row.id === "me/puck")?.cells.open.text,
-    ).toBe("");
+  });
+});
+
+describe("people", () => {
+  it("gathers everything with one person, leads with whoever asked, and counts their opens", () => {
+    const tasha = recordOpen(share("Tasha Okafor", 10), at(24, 14));
+    const asked = receiveQuestion(
+      { from: "Tasha Okafor", question: "Can we use it for the rec league?" },
+      "q1",
+      at(24, 14),
+      { projectId: "me/puckapi" },
+    );
+    const table = composeTable({
+      ...base,
+      exchanges: [share("Mika Laine", 20), tasha, asked],
+    });
+    const [first, second] = table.people;
+    expect(first).toMatchObject({
+      name: "Tasha Okafor",
+      initials: "TO",
+      sub: "through puckapi",
+      opensTotal: 1,
+      lastOpen: "1 h ago",
+    });
+    expect(first?.question?.question).toBe(
+      "Tasha Okafor asks: Can we use it for the rec league?",
+    );
+    expect(first?.lines.map((line) => line.lead)).toEqual([
+      "puckapi, sent to Tasha Okafor",
+    ]);
+    expect(second?.name).toBe("Mika Laine");
   });
 
-  it("lists what the record can stand behind, each line naming who stands behind it", () => {
-    const paid = applyMove(agreement(30), { did: "paid" }, "link", at(20));
+  it("is empty until something is sent or asked", () => {
+    expect(composeTable(base).people).toEqual([]);
+  });
+});
+
+describe("calls", () => {
+  it("marks a role you noted applying to, and lists doors for what you're after", () => {
+    const applied = applyMove(
+      openExchange(
+        {
+          kind: "application",
+          subject: "API Engineer",
+          with: { kind: "organization", name: "Moog" },
+          sent: true,
+        },
+        "p1",
+        at(20),
+      ),
+      { did: "answered", note: "Interview." },
+      "owner",
+      at(22),
+    );
     const table = composeTable({
       ...base,
-      exchanges: [paid],
-      wants: { wants: ["clients"], terms: {}, saidAt: at(20).toISOString() },
+      exchanges: [applied],
+      wants: { wants: ["skill"], terms: {}, saidAt: at(20).toISOString() },
+      roles: [
+        {
+          projectId: "p1",
+          projectTitle: "puckapi",
+          jobTitle: "API Engineer",
+          employer: "Moog",
+          location: "East Aurora",
+          kind: "Full-time",
+          path: "/jobs/api-engineer",
+          because: [],
+        },
+      ],
     });
-    expect(table.record.map((line) => [line.lead, line.detail])).toEqual([
-      [
-        "Menu redesign: delivered and paid, $600.",
-        "Allen Street Cafe · Allen Street Cafe · said 4 days ago",
-      ],
-      ["Taking on clients.", "You · You · said 4 days ago"],
-      [
-        "Worked with Allen Street Cafe on Menu redesign.",
-        "Allen Street Cafe · Allen Street Cafe · said 3 weeks ago",
-      ],
-    ]);
+    expect(table.calls[0]?.state).toEqual({ word: "Heard back", tone: "good" });
+    expect(table.calls.at(-1)).toMatchObject({
+      id: "suny-erie-free",
+      state: { word: "Ready", tone: "good" },
+      external: true,
+    });
+    expect(table.askWants).toBe(false);
   });
 });

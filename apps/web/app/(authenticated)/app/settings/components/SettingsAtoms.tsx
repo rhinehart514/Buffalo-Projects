@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/Input";
 import { Surface } from "@/components/ui/Surface";
 import { cn } from "@/lib/utils";
 
-
 interface SectionCardProps {
   id: SettingsSectionId;
   title: string;
@@ -44,7 +43,6 @@ export function SectionCard({ id, title, danger, children }: SectionCardProps) {
   );
 }
 
-
 interface SettingsRowProps {
   className?: string;
   children: ReactNode;
@@ -59,7 +57,6 @@ export function SettingsRow({ className, children }: SettingsRowProps) {
     </div>
   );
 }
-
 
 interface SettingsInputProps {
   id: string;
@@ -93,7 +90,6 @@ export function SettingsInput({
     />
   );
 }
-
 
 interface SettingsInlineActionProps {
   children: ReactNode;

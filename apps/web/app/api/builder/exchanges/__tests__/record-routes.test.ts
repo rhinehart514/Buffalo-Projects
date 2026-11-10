@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as adminAsks from "../../../admin/employer-asks/route";
 import * as notices from "../../../cron/record-notices/route";
 import * as employerAsks from "../../../employer-asks/[token]/route";
+import * as asked from "../../../exchanges/[token]/ask/route";
+import * as opened from "../../../exchanges/[token]/open/route";
 import * as publicLink from "../../../exchanges/[token]/route";
 import * as questions from "../../../questions/[token]/route";
 import * as askLink from "../../ask-link/route";
@@ -340,6 +342,96 @@ describe("the owner's record routes", () => {
       ),
       404,
     );
+  });
+});
+
+describe("a shared project", () => {
+  it("counts an open, takes the reader's question, and refuses both on a dead link", async () => {
+    const { exchange } = await json<Stored>(
+      exchanges.POST(
+        call("/api/builder/exchanges", {
+          method: "POST",
+          body: {
+            kind: "share",
+            subject: "puckapi",
+            with: { kind: "person", name: "Tasha Okafor" },
+            about: { projectId: "owner/puckapi" },
+            note: "The API behind it.",
+            sent: true,
+          },
+        }),
+      ),
+      201,
+    );
+    const { url } = await json<{ url: string }>(
+      link.POST(
+        call(`/api/builder/exchanges/${exchange.id}/link`, { method: "POST" }),
+        id(exchange.id),
+      ),
+      201,
+    );
+    const key = tokenOf(url);
+    expect(
+      await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key))),
+    ).toMatchObject({
+      kind: "share",
+      canAsk: true,
+      note: "The API behind it.",
+      project: null,
+    });
+    expect(
+      await json(
+        opened.POST(
+          call(`/api/exchanges/${key}/open`, { method: "POST" }),
+          token(key),
+        ),
+      ),
+    ).toEqual({ counted: true });
+    expect(
+      await json(
+        opened.POST(
+          call(`/api/exchanges/${key}/open`, { method: "POST" }),
+          token(key),
+        ),
+      ),
+    ).toEqual({ counted: false });
+    await json(
+      asked.POST(
+        call(`/api/exchanges/${key}/ask`, { method: "POST", body: {} }),
+        token(key),
+      ),
+      400,
+    );
+    const back = await json<{ url: string }>(
+      asked.POST(
+        call(`/api/exchanges/${key}/ask`, {
+          method: "POST",
+          body: { question: "Can we use it?" },
+        }),
+        token(key),
+      ),
+      201,
+    );
+    expect(back.url).toMatch(/\/x\/[\w-]{20,}$/);
+    await json(
+      asked.POST(
+        call("/api/exchanges/nope/ask", {
+          method: "POST",
+          body: { question: "Hello?" },
+        }),
+        token("x".repeat(24)),
+      ),
+      404,
+    );
+    const listed = await json<{
+      exchanges: { kind: string; opens: string[]; subject: string }[];
+    }>(exchanges.GET(call("/api/builder/exchanges")));
+    expect(
+      listed.exchanges.find((item) => item.kind === "share")?.opens,
+    ).toHaveLength(1);
+    expect(
+      listed.exchanges.find((item) => item.kind === "answer")?.subject,
+    ).toBe("Can we use it?");
   });
 });
 

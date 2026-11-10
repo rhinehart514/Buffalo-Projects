@@ -8,7 +8,6 @@
 import type { OpenDoor } from "@/doors/open";
 import type { MoveKind } from "@/exchanges/contracts";
 import type { PaperKind } from "@/papers/contracts";
-import type { WantKind } from "@/wants/contracts";
 
 /** One thing a person is asked to decide or answer. */
 export interface PendingQuestion {
@@ -70,12 +69,4 @@ export interface OpenModel {
     readonly what: string;
     readonly held: boolean;
   }[];
-}
-
-/** What the person is after, in the words to show, and whether to ask again. */
-export interface WantsModel {
-  readonly chosen: readonly WantKind[];
-  readonly line: string;
-  readonly ask: boolean;
-  readonly prompt: string;
 }

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Surface } from "@/components/ui/Surface";
 import type { PublicBuilderRecordProjection } from "@/composition/publicBuilderReads";

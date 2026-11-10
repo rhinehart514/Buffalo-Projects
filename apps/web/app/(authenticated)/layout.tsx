@@ -27,6 +27,9 @@ import { requiresVerifiedResourceAccess } from "@/lib/resourceAccessRedirect";
 import { useAuthStore } from "@/stores/authStore";
 
 /** Only presence is read; the workspace loads the Builder itself. */
+/** /app, /app/people and /app/calls: the profile, which draws its own navigation. */
+const PROFILE_SCREEN = /^\/app(?:\/(?:people|calls))?\/?$/u;
+
 const builderReadSchema = z.object({ builder: z.unknown().optional() });
 
 export default function AuthenticatedLayout({
@@ -138,18 +141,23 @@ function AuthenticatedSurface({ children }: { children: ReactNode }) {
         builder={builderPresence}
         emailVerified={user.emailVerified}
       >
-        <WorkspaceShell>
-          {requiresVerification && !user.emailVerified ? (
-            <div className="mx-auto max-w-xl px-6 py-16">
-              <EmailVerificationPrompt
-                email={user.email}
-                onVerified={() => router.refresh()}
-              />
-            </div>
-          ) : (
-            children
-          )}
-        </WorkspaceShell>
+        {/* The profile's own screens carry their own bar; they take the whole page. */}
+        {PROFILE_SCREEN.test(pathname) ? (
+          children
+        ) : (
+          <WorkspaceShell>
+            {requiresVerification && !user.emailVerified ? (
+              <div className="mx-auto max-w-xl px-6 py-16">
+                <EmailVerificationPrompt
+                  email={user.email}
+                  onVerified={() => router.refresh()}
+                />
+              </div>
+            ) : (
+              children
+            )}
+          </WorkspaceShell>
+        )}
       </BuilderProfileGate>
     </ManagedResourcesProvider>
   );

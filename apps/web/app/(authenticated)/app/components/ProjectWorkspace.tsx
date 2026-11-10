@@ -48,7 +48,6 @@ import { AskForVouch } from "@/vouches/AskForVouch";
 // This authored Work surface renders one compiled, Project-scoped read. The
 // app layout owns persistent navigation; this component owns Project content.
 
-
 function timeAgo(date: Date | string | undefined | null): string {
   if (!date) {
     return "";
@@ -176,7 +175,6 @@ function projectSection(value: string | null): ProjectSection {
       return "record";
   }
 }
-
 
 export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const router = useRouter();
