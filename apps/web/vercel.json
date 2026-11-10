@@ -44,6 +44,10 @@
     {
       "path": "/api/cron/project-import",
       "schedule": "30 9 * * *"
+    },
+    {
+      "path": "/api/cron/record-notices",
+      "schedule": "7 * * * *"
     }
   ]
 }

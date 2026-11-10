@@ -141,7 +141,8 @@ export function movesFor(
  * its date is the owner's to chase.
  */
 export function turn(
-  exchange: Pick<Exchange, "kind" | "moves" | "seenAt" | "terms" | "opens">,
+  exchange: Pick<Exchange, "kind" | "moves" | "seenAt" | "terms" | "opens"> &
+    Partial<Pick<Exchange, "wouldUseAt" | "passedOnBy">>,
   nowMs: number,
 ): Turn {
   const latest = last(exchange);
@@ -150,9 +151,14 @@ export function turn(
     if (steps.length === 0) {
       return "nobody";
     }
-    // An open the sender hasn't seen is news; otherwise it waits on them.
-    const lastOpen = exchange.opens?.at(-1);
-    return lastOpen && (exchange.seenAt === null || exchange.seenAt <= lastOpen)
+    // Anything the sender hasn't seen is news: an open, the reader saying
+    // they would use it, or a reader having passed it on to this person.
+    const { seenAt } = exchange;
+    const unseen = (at: string | undefined) =>
+      at !== undefined && (seenAt === null || seenAt <= at);
+    return unseen(exchange.opens?.at(-1)) ||
+      unseen(exchange.wouldUseAt) ||
+      (exchange.passedOnBy !== undefined && seenAt === null)
       ? "yours"
       : "theirs";
   }
@@ -285,6 +291,34 @@ export function recordOpen(exchange: Exchange, now: Date): Exchange {
   };
 }
 
+/** How many times one reader may pass a project on. */
+export const PASS_ON_LIMIT = 8;
+
+/** A reader passes a shared project to someone else, under the sender's name. */
+export function passOn(
+  from: Exchange,
+  to: string,
+  id: string,
+  now: Date,
+): Exchange {
+  const at = now.toISOString();
+  return {
+    id,
+    kind: "share",
+    subject: from.subject,
+    with: { kind: "person", name: to },
+    about: from.about,
+    note: from.note,
+    passedOnBy: from.with.name,
+    opens: [],
+    moves: [{ at, by: "you", did: "sent", via: "link" }],
+    // The owner has not seen that it went further: that is the news.
+    seenAt: null,
+    createdAt: at,
+    updatedAt: at,
+  };
+}
+
 /** A question arrives for a person. It is theirs to answer or decline. */
 export function receiveQuestion(
   input: IncomingQuestion,
@@ -378,6 +412,8 @@ export function linkView(exchange: Exchange, from: string): LinkView {
     note: exchange.note,
     project: null,
     canAsk: exchange.kind === "share" && !isClosed(exchange),
+    canPassOn: false,
+    saidWouldUse: exchange.wouldUseAt !== undefined,
     contents: exchange.kind === "agreement" ? listedContents(exchange) : null,
   };
 }

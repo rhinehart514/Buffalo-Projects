@@ -43,8 +43,16 @@ export async function setNoticeMuted(
   await noticeDoc(uid, db).set({ muted }, { merge: true });
 }
 
+/**
+ * News alone (an open, a pass-on) is sent at most this often per person, so a
+ * link passed around a room is one message, not twenty. A question waiting on
+ * an answer is never held.
+ */
+const NEWS_GAP_MS = 4 * 60 * 60 * 1000;
+
 export type NoticeOutcome =
   | "sent"
+  | "held"
   | "muted"
   | "nothing"
   | "already told"
@@ -95,6 +103,15 @@ export async function sendNotices(input: {
       outcome = "nothing";
     } else if (notice.key === setting.lastKey) {
       outcome = "already told";
+    } else if (
+      !notice.asks &&
+      setting.lastSentAt &&
+      now.getTime() - Date.parse(setting.lastSentAt) < NEWS_GAP_MS
+    ) {
+      // News can wait and arrive together. The marker stays, so the next run
+      // after the gap sends whatever has gathered by then.
+      results.push({ uid, outcome: "held" });
+      continue;
     } else {
       const to = await addressFor(uid);
       if (!to) {

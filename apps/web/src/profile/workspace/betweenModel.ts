@@ -62,6 +62,29 @@ export function exchangeQuestion(
     const fresh = exchange.opens.filter(
       (open) => seen === null || open >= seen,
     ).length;
+    const unseen = (at: string | undefined) =>
+      at !== undefined && (seen === null || at >= seen);
+    // What a reader said outranks that they looked.
+    if (unseen(exchange.wouldUseAt)) {
+      return {
+        id: `exchange:${exchange.id}:would-use`,
+        question: `${who} would use ${subject}.`,
+        context: `${who} · said so from your link`,
+        yes: "Got it",
+        no: "Later",
+        onYes: { kind: "seen", exchangeId: exchange.id },
+      };
+    }
+    if (exchange.passedOnBy && seen === null && fresh === 0) {
+      return {
+        id: `exchange:${exchange.id}:passed-on`,
+        question: `${exchange.passedOnBy} passed ${subject} on to ${who}.`,
+        context: `${who} · through ${exchange.passedOnBy}`,
+        yes: "Got it",
+        no: "Later",
+        onYes: { kind: "seen", exchangeId: exchange.id },
+      };
+    }
     return fresh > 0
       ? {
           id: `exchange:${exchange.id}:opens:${exchange.opens.length}`,

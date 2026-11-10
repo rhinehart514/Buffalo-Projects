@@ -18,6 +18,8 @@ import {
   openExchange,
   receiveQuestion,
   recordOpen,
+  passOn,
+  PASS_ON_LIMIT,
 } from "./core";
 
 import { BuildInvalid } from "@/lib/operationErrors";
@@ -378,6 +380,68 @@ export async function openShare(
     transaction.set(attention(db).doc(linked.uid), { at: next.updatedAt });
     return true;
   });
+}
+
+/**
+ * The reader of a shared project says they would use it. Said once: a second
+ * press changes nothing. The owner is told the same way as for an open.
+ */
+export async function sayWouldUse(
+  token: string,
+  options: { db?: Firestore; now?: Date } = {},
+): Promise<boolean> {
+  const db = options.db ?? adminDb;
+  const linked = await exchangeForLink(token, options);
+  if (
+    !linked ||
+    linked.exchange.kind !== "share" ||
+    isClosed(linked.exchange)
+  ) {
+    return false;
+  }
+  if (linked.exchange.wouldUseAt) {
+    return true;
+  }
+  const at = (options.now ?? new Date()).toISOString();
+  await exchanges(linked.uid, db)
+    .doc(linked.exchange.id)
+    .set({ wouldUseAt: at, updatedAt: at }, { merge: true });
+  await attention(db).doc(linked.uid).set({ at });
+  return true;
+}
+
+/**
+ * The reader of a shared project passes it to someone else. The new person
+ * gets their own link, and the owner sees who passed it and to whom.
+ */
+export async function passOnShare(
+  token: string,
+  to: string,
+  options: { db?: Firestore; now?: Date } = {},
+): Promise<{ token: string } | "full" | null> {
+  const db = options.db ?? adminDb;
+  const linked = await exchangeForLink(token, options);
+  if (
+    !linked ||
+    linked.exchange.kind !== "share" ||
+    isClosed(linked.exchange)
+  ) {
+    return null;
+  }
+  const from = linked.exchange;
+  const already = (await listExchanges(linked.uid, db)).filter(
+    (exchange) =>
+      exchange.passedOnBy === from.with.name &&
+      exchange.about?.projectId === from.about?.projectId,
+  );
+  if (already.length >= PASS_ON_LIMIT) {
+    return "full";
+  }
+  const ref = exchanges(linked.uid, db).doc(randomUUID());
+  const passed = passOn(from, to, ref.id, options.now ?? new Date());
+  await ref.set(passed);
+  await attention(db).doc(linked.uid).set({ at: passed.updatedAt });
+  return { token: await createLink(linked.uid, ref.id, options) };
 }
 
 /**

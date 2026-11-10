@@ -1,5 +1,6 @@
 import { httpResponse } from "@/lib/http/response";
 import { projectImportRequest } from "@/projectImport/http";
+import { findProject } from "@/projectImport/model";
 import { pictureResponse } from "@/projectImport/picture";
 import { readImportState } from "@/projectImport/store";
 
@@ -14,7 +15,7 @@ export function GET(request: Request) {
   return projectImportRequest(request, async (uid) => {
     const repo = new URL(request.url).searchParams.get("repo") ?? "";
     const state = await readImportState(uid);
-    const project = state?.projects.find((item) => item.fullName === repo);
+    const project = state ? findProject(state, repo) : undefined;
     return project
       ? pictureResponse(project.pictureUrl)
       : httpResponse(null, { status: 404 });

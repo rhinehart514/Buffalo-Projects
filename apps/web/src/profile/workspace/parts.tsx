@@ -335,18 +335,27 @@ function ownPicture(path: string): Promise<string | null> {
  * nothing until it has loaded, so what is under it shows meanwhile.
  */
 export function OwnPicture({ path, alt = "" }: { path: string; alt?: string }) {
-  const [url, setUrl] = useState<string | null>(loaded.get(path) ?? null);
+  // Only our own routes need the sign-in. A picture the owner put up is at an
+  // address that shows it to whoever holds it.
+  const own = path.startsWith("/api/");
+  const [fetched, setFetched] = useState<string | null>(
+    loaded.get(path) ?? null,
+  );
   useEffect(() => {
+    if (!own) {
+      return undefined;
+    }
     let live = true;
     void ownPicture(path).then((arrived) => {
       if (live) {
-        setUrl(arrived);
+        setFetched(arrived);
       }
     });
     return () => {
       live = false;
     };
-  }, [path]);
+  }, [own, path]);
+  const url = own ? fetched : path;
   return url ? <img src={url} alt={alt} className={styles["arrive"]} /> : null;
 }
 

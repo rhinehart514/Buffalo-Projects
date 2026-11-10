@@ -11,7 +11,7 @@ export const maxDuration = 120;
 /**
  * GET /api/cron/record-notices: tell people their table needs them.
  *
- * Off unless RECORD_NOTICES=1, and not on any schedule: turning this on means
+ * Runs hourly and does nothing unless RECORD_NOTICES=1: setting that means
  * Buffalo Projects emails account holders, which is the maintainer's call.
  */
 export async function GET(request: Request) {

@@ -71,6 +71,60 @@ export async function setChoice(
   await stateDoc(uid, db).set({ choices: { [repo]: choice } }, { merge: true });
 }
 
+/**
+ * Add a project by its address, or replace the one already at that address.
+ * Someone who never connected GitHub gets a record to hold it: no login, and
+ * nothing in `projects`.
+ */
+export async function addLinkedProject(
+  uid: string,
+  project: ImportedProject,
+  db: Firestore = adminDb,
+): Promise<void> {
+  const ref = stateDoc(uid, db);
+  await db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    const parsed = importStateSchema.safeParse(snapshot.data());
+    const linked = [
+      ...(parsed.success ? parsed.data.linked : []).filter(
+        (item) => item.fullName !== project.fullName,
+      ),
+      project,
+    ];
+    transaction.set(
+      ref,
+      {
+        ...(snapshot.exists
+          ? null
+          : {
+              login: "",
+              source: "push",
+              projects: [],
+              importedAt: project.pushedAt,
+            }),
+        linked,
+        choices: { [project.fullName]: { show: true } },
+      },
+      { merge: true },
+    );
+  });
+}
+
+export async function removeLinkedProject(
+  uid: string,
+  id: string,
+  db: Firestore = adminDb,
+): Promise<void> {
+  const state = await readImportState(uid, db);
+  if (!state) {
+    return;
+  }
+  await stateDoc(uid, db).set(
+    { linked: (state.linked ?? []).filter((item) => item.fullName !== id) },
+    { merge: true },
+  );
+}
+
 export async function listChecks(
   uid: string,
   db: Firestore = adminDb,

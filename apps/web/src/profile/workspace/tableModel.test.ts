@@ -80,6 +80,82 @@ const share = (who: string, day: number) =>
   );
 
 describe("the projects table", () => {
+  it("gives a project added by its address a row like any other", () => {
+    const shop = project({
+      fullName: "link/ziggys.example.com",
+      name: "Ziggy's",
+      owner: "link",
+      liveUrl: "https://ziggys.example.com",
+      commits30d: 0,
+      people: [],
+      // A failed deploy would be a fault on a repository; a page has none.
+      deployHistory: ["f", "f", "f"],
+    });
+    const table = composeTable({
+      ...base,
+      state: {
+        ...state([project({})]),
+        linked: [shop],
+        choices: {
+          "link/ziggys.example.com": {
+            show: true,
+            picture: "https://firebasestorage.googleapis.com/v0/b/x/o/pic",
+          },
+        },
+      },
+    });
+    expect(table.rows.map((row) => row.name)).toEqual(["puckapi", "Ziggy's"]);
+    expect(table.rows[1]).toMatchObject({
+      linked: true,
+      domain: "ziggys.example.com",
+      // The owner's own picture is shown in place of the page's.
+      picture: "https://firebasestorage.googleapis.com/v0/b/x/o/pic",
+      next: { text: "Send it to someone" },
+    });
+  });
+
+  it("lists an event coming up, and which project is being brought to it", () => {
+    const event = {
+      id: "e1",
+      name: "Build Night",
+      host: "469 Franklin",
+      date: "2026-11-25",
+      href: "/events/e1",
+      image: "/events/e1.jpg",
+    };
+    const open = composeTable({ ...base, events: [event] }).calls[0];
+    expect(open).toMatchObject({
+      name: "Build Night",
+      from: "469 Franklin · Nov 25",
+      state: { word: "Open" },
+      image: "/events/e1.jpg",
+      bring: { event: "Build Night", host: "469 Franklin" },
+      withProject: null,
+    });
+    const going = composeTable({
+      ...base,
+      events: [event],
+      exchanges: [
+        openExchange(
+          {
+            kind: "application",
+            subject: "Build Night",
+            with: { kind: "organization", name: "469 Franklin" },
+            about: { projectId: "me/puckapi" },
+            sent: true,
+          },
+          "going",
+          at(20),
+        ),
+      ],
+    }).calls[0];
+    expect(going).toMatchObject({
+      state: { word: "Going", tone: "good" },
+      withProject: "puckapi",
+      bring: undefined,
+    });
+  });
+
   it("puts someone waiting on an answer ahead of news of an open", () => {
     const opened = recordOpen(share("Mika Laine", 20), at(24, 14));
     const asked = {

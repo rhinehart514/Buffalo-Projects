@@ -39,6 +39,54 @@ export function SharedProject({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [answerUrl, setAnswerUrl] = useState<string | null>(null);
+  const [wouldUse, setWouldUse] = useState(view.saidWouldUse);
+  const [passing, setPassing] = useState(false);
+  const [passTo, setPassTo] = useState("");
+  const [passed, setPassed] = useState<{ to: string; url: string } | null>(
+    null,
+  );
+  const [copied, setCopied] = useState(false);
+
+  function sayWouldUse() {
+    setWouldUse(true);
+    void fetch(`${base}/would-use`, { method: "POST" }).then(
+      (response) => setWouldUse(response.ok),
+      () => setWouldUse(false),
+    );
+  }
+
+  async function passOn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setProblem(null);
+    try {
+      const response = await fetch(`${base}/pass-on`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ to: passTo.trim() }),
+      });
+      const body: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const refused = refusalSchema.safeParse(body);
+        setProblem(
+          refused.success ? refused.data.error : "That didn’t go through.",
+        );
+        return;
+      }
+      const { url } = askedSchema.parse(body);
+      setPassed({ to: passTo.trim(), url });
+      setPassing(false);
+      setPassTo("");
+      await navigator.clipboard.writeText(url).then(
+        () => setCopied(true),
+        () => setCopied(false),
+      );
+    } catch {
+      setProblem("That didn’t go through. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
   const base = `/api/exchanges/${encodeURIComponent(token)}`;
   const sent = view.moves.find((move) => move.did === "sent");
   const first = view.from.split(" ")[0] ?? view.from;
@@ -193,6 +241,74 @@ export function SharedProject({
               {view.from} is no longer sharing this.
             </p>
           )}
+
+          {view.canAsk ? (
+            <div className={styles["block"]}>
+              <div className={styles["actions"]}>
+                {wouldUse ? (
+                  <span className={`${styles["done"]} ${styles["swap"]}`}>
+                    {first} knows you’d use this
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles["quiet"]}
+                    onClick={sayWouldUse}
+                  >
+                    I’d use this
+                  </button>
+                )}
+                {view.canPassOn && !passing ? (
+                  <button
+                    type="button"
+                    className={styles["quiet"]}
+                    onClick={() => setPassing(true)}
+                  >
+                    Pass it on
+                  </button>
+                ) : null}
+              </div>
+              {passing ? (
+                <form
+                  className={`${styles["block"]} ${styles["swap"]}`}
+                  onSubmit={(event) => void passOn(event)}
+                >
+                  <label className={styles["field"]}>
+                    <input
+                      required
+                      maxLength={160}
+                      autoComplete="off"
+                      placeholder="Who should see it? Their name"
+                      aria-label="Who should see it"
+                      value={passTo}
+                      onChange={(event) => setPassTo(event.target.value)}
+                    />
+                    <Key>↵</Key>
+                  </label>
+                  <span className={styles["mono"]}>
+                    they get their own link · {first.toLowerCase()} sees that
+                    you passed it on
+                  </span>
+                </form>
+              ) : null}
+              {passed ? (
+                <div className={`${styles["block"]} ${styles["swap"]}`}>
+                  <p className={styles["lead"]}>
+                    {copied ? "Copied. " : ""}Send {passed.to} this link.
+                  </p>
+                  <span className={styles["well"]}>
+                    <input
+                      readOnly
+                      value={passed.url}
+                      aria-label={`Link for ${passed.to}`}
+                      className={styles["linkField"]}
+                      onFocus={(event) => event.currentTarget.select()}
+                    />
+                  </span>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </article>
         <p className={styles["mono"]}>
           you don’t need an account · {first.toLowerCase()} sees that you opened

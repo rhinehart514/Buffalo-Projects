@@ -44,6 +44,7 @@ export function ProjectScreen({
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const shown = row.openers.slice(0, OPENERS_SHOWN);
   const rest = row.openers.slice(OPENERS_SHOWN);
   const today = row.opensDaily.at(-1) ?? 0;
@@ -55,7 +56,12 @@ export function ProjectScreen({
       const url = await actions.copyLink(row);
       setCopied(url);
       await navigator.clipboard.writeText(url);
-      say({ text: "Link copied. Anyone you hand it to can open it." });
+      say({
+        text:
+          row.sharing.level === "private" || row.sharing.level === "team"
+            ? "Link copied. It’s now link only: anyone you hand it to can open it."
+            : "Link copied. Anyone you hand it to can open it.",
+      });
     } catch {
       say({ text: "The link couldn’t be copied." });
     } finally {
@@ -164,6 +170,24 @@ export function ProjectScreen({
                   Open the site
                 </a>
               ) : null}
+              {row.linked && row.projectId ? (
+                <button
+                  type="button"
+                  className={styles["quiet"]}
+                  onClick={() => {
+                    const id = row.projectId;
+                    if (!id) {
+                      return;
+                    }
+                    void actions.removeLink(id).then(() => {
+                      say({ text: `${row.name} is off your table` });
+                      router.push("/app");
+                    });
+                  }}
+                >
+                  Remove
+                </button>
+              ) : null}
               <AnimatePresence>
                 {sending ? (
                   <SendPanel
@@ -254,6 +278,37 @@ export function ProjectScreen({
                 ) : null}
               </div>
             </div>
+            <label className={styles["replace"]}>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                disabled={uploading}
+                onChange={(event) => {
+                  const [file] = event.target.files ?? [];
+                  event.target.value = "";
+                  if (!file) {
+                    return;
+                  }
+                  setUploading(true);
+                  actions
+                    .setPicture(row, file)
+                    .then(
+                      () =>
+                        say({ text: "That’s the picture people will see." }),
+                      () =>
+                        say({
+                          text: "The picture didn’t go up. Use a PNG or JPEG under 10 MB.",
+                        }),
+                    )
+                    .finally(() => setUploading(false));
+                }}
+              />
+              {uploading
+                ? "Putting it up"
+                : row.picture
+                  ? "Change picture"
+                  : "Add a picture"}
+            </label>
             <div
               className={styles["capsule"]}
               data-size="small"

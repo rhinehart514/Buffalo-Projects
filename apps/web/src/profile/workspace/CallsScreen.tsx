@@ -72,7 +72,12 @@ export function CallsScreen({
                 style={{ "--i": index } as CSSProperties}
               >
                 <div className={styles["project"]} role="rowheader">
-                  <Thumb name={call.from} mark={call.mark} size="tile" />
+                  <Thumb
+                    name={call.from}
+                    picture={call.image}
+                    mark={call.mark}
+                    size="tile"
+                  />
                   <span className={styles["nameStack"]}>
                     <span className={styles["name"]} title={call.name}>
                       {call.name}
@@ -93,6 +98,39 @@ export function CallsScreen({
                       />
                       <span>{call.withProject}</span>
                     </span>
+                  ) : call.bring ? (
+                    <select
+                      className={styles["chip"]}
+                      aria-label={`Bring a project to ${call.name}`}
+                      value=""
+                      disabled={noting !== null}
+                      onChange={(event) => {
+                        const { bring } = call;
+                        const choice = event.target.value;
+                        if (!bring || !choice) {
+                          return;
+                        }
+                        setNoting(call.id);
+                        actions
+                          .bring(bring, choice === "none" ? null : choice)
+                          .then(
+                            () =>
+                              say({
+                                text: `Noted. You’re going to ${bring.event}.`,
+                              }),
+                            () => say({ text: "That didn’t save." }),
+                          )
+                          .finally(() => setNoting(null));
+                      }}
+                    >
+                      <option value="">I’m going with…</option>
+                      {model.projects.map((project) => (
+                        <option key={project.id} value={project.id}>
+                          {project.name}
+                        </option>
+                      ))}
+                      <option value="none">Just me</option>
+                    </select>
                   ) : (
                     <span className={styles["faint"]}>You</span>
                   )}

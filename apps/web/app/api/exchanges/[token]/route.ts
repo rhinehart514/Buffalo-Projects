@@ -5,7 +5,7 @@ import { exchangeForLink, linkMove } from "@/exchanges/store";
 import { parseJsonBody } from "@/lib/http/body";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
-import { sharedProject } from "@/profile/sharedProject";
+import { canPassOn, sharedProject } from "@/profile/sharedProject";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -43,7 +43,13 @@ export async function GET(request: Request, { params }: Params) {
   if (project === "closed") {
     return jsonResponse(GONE, { status: 404 });
   }
-  return jsonResponse({ ...view, project });
+  return jsonResponse({
+    ...view,
+    project,
+    canPassOn:
+      view.canAsk &&
+      (await canPassOn(linked.uid, linked.exchange).catch(() => false)),
+  });
 }
 
 /** POST /api/exchanges/:token: the other side answers, signs, declines or confirms payment. */

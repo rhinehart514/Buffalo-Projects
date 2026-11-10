@@ -13,6 +13,8 @@ import { turn } from "@/exchanges/core";
  */
 
 export interface Notice {
+  /** True when someone is waiting on an answer, not only news to read. */
+  readonly asks: boolean;
   readonly key: string;
   readonly subject: string;
   readonly text: string;
@@ -29,7 +31,13 @@ export function composeNotice(input: {
   const items = input.exchanges.flatMap((exchange) => {
     const question = exchangeQuestion(exchange, input.nowMs);
     return question && turn(exchange, input.nowMs) === "yours"
-      ? [{ id: question.id, says: question.question }]
+      ? [
+          {
+            id: question.id,
+            says: question.question,
+            asks: question.onYes?.kind !== "seen",
+          },
+        ]
       : [];
   });
   const [first] = items;
@@ -39,6 +47,7 @@ export function composeNotice(input: {
   const shown = items.slice(0, MOST);
   const more = items.length - shown.length;
   return {
+    asks: items.some((item) => item.asks),
     key: createHash("sha256")
       .update(
         items
@@ -51,14 +60,14 @@ export function composeNotice(input: {
     subject:
       items.length === 1
         ? first.says
-        : `${items.length} things need you on Buffalo Projects`,
+        : `${items.length} things happened with your projects`,
     text: [
       ...shown.map((item) => `- ${item.says}`),
       ...(more > 0 ? [`- and ${more} more`] : []),
       "",
       `Your table: ${input.tableUrl}`,
       "",
-      "You get this when someone answers, signs, pays or asks you something, or when a payment is late. Turn it off from your table's settings.",
+      "You get this when someone opens a project you shared, passes it on, or asks you something. Turn it off at the foot of your table.",
     ].join("\n"),
   };
 }

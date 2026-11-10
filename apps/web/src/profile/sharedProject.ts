@@ -2,7 +2,13 @@ import "server-only";
 
 import type { Exchange, LinkView } from "@/exchanges/contracts";
 import type { ImportedProject } from "@/projectImport/github";
-import { choiceFor, sharingOf, type ImportState } from "@/projectImport/model";
+import {
+  choiceFor,
+  findProject,
+  sharingOf,
+  type ImportState,
+} from "@/projectImport/model";
+import { pictureOf } from "@/projectImport/picture";
 import {
   gridStatements,
   hostOf,
@@ -55,7 +61,7 @@ async function sharedWith(
     return null;
   }
   const state = await readImportState(uid);
-  const project = state?.projects.find((item) => item.fullName === projectId);
+  const project = state ? findProject(state, projectId) : undefined;
   if (!state || !project) {
     return null;
   }
@@ -64,15 +70,37 @@ async function sharedWith(
     : "closed";
 }
 
-/** The address of the picture this reader may load, when there is one. */
+/**
+ * The picture this reader may load, when there is one. One the owner put up
+ * is already at an address made for showing it; the page's own is fetched.
+ */
 export async function sharedPicture(
   uid: string,
   exchange: Pick<Exchange, "about" | "with">,
-): Promise<string | null> {
+): Promise<{ url: string; uploaded: boolean } | null> {
   const shared = await sharedWith(uid, exchange);
-  return shared && shared !== "closed"
-    ? (shared.project.pictureUrl ?? null)
-    : null;
+  if (!shared || shared === "closed") {
+    return null;
+  }
+  const choice = choiceFor(shared.state, shared.project);
+  const url = pictureOf(shared.project, choice);
+  return url ? { url, uploaded: Boolean(choice.picture) } : null;
+}
+
+/**
+ * Whether this reader may pass the project on. Anyone holding a link may,
+ * unless the owner keeps it to a team.
+ */
+export async function canPassOn(
+  uid: string,
+  exchange: Pick<Exchange, "about" | "with">,
+): Promise<boolean> {
+  const shared = await sharedWith(uid, exchange);
+  return (
+    shared !== null &&
+    shared !== "closed" &&
+    sharingOf(choiceFor(shared.state, shared.project)) !== "team"
+  );
 }
 
 /** "closed" when the owner has since taken the project back from this reader. */
@@ -98,7 +126,7 @@ export async function sharedProject(
     name,
     sub: project.description ?? "",
     liveUrl: project.liveUrl ? hostOf(project.liveUrl) : null,
-    picture: Boolean(project.pictureUrl),
+    picture: Boolean(pictureOf(project, choiceFor(state, project))),
     facts,
   };
 }

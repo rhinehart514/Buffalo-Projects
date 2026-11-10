@@ -5,9 +5,13 @@ import * as notices from "../../../cron/record-notices/route";
 import * as employerAsks from "../../../employer-asks/[token]/route";
 import * as asked from "../../../exchanges/[token]/ask/route";
 import * as opened from "../../../exchanges/[token]/open/route";
+import * as passOnRoute from "../../../exchanges/[token]/pass-on/route";
 import * as sharedPicture from "../../../exchanges/[token]/picture/route";
 import * as publicLink from "../../../exchanges/[token]/route";
+import * as wouldUse from "../../../exchanges/[token]/would-use/route";
+import * as links from "../../../project-import/links/route";
 import * as ownPicture from "../../../project-import/picture/route";
+import * as importState from "../../../project-import/route";
 import * as questions from "../../../questions/[token]/route";
 import * as askLink from "../../ask-link/route";
 import * as noticeSetting from "../../notices/route";
@@ -549,14 +553,75 @@ describe("how far a shared project is let out", () => {
       ).status,
     ).toBe(404);
 
-    // A team project opens only for the people on it.
+    // The reader says they would use it, and passes it on to someone else.
+    expect(
+      await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key))),
+    ).toMatchObject({ canPassOn: true, saidWouldUse: false });
+    await json(
+      wouldUse.POST(
+        call(`/api/exchanges/${key}/would-use`, { method: "POST" }),
+        token(key),
+      ),
+    );
+    await json(
+      passOnRoute.POST(
+        call(`/api/exchanges/${key}/pass-on`, { method: "POST", body: {} }),
+        token(key),
+      ),
+      400,
+    );
+    const passed = await json<{ url: string }>(
+      passOnRoute.POST(
+        call(`/api/exchanges/${key}/pass-on`, {
+          method: "POST",
+          body: { to: "Sam Ortiz" },
+        }),
+        token(key),
+      ),
+      201,
+    );
+    const samKey = tokenOf(passed.url);
+    expect(
+      await json(
+        publicLink.GET(call(`/api/exchanges/${samKey}`), token(samKey)),
+      ),
+    ).toMatchObject({ to: "Sam Ortiz", saidWouldUse: false });
+    const after = await json<{
+      exchanges: {
+        with: { name: string };
+        passedOnBy?: string;
+        wouldUseAt?: string;
+      }[];
+    }>(exchanges.GET(call("/api/builder/exchanges")));
+    expect(
+      after.exchanges.find((item) => item.with.name === "Sam Ortiz")
+        ?.passedOnBy,
+    ).toBe("Tasha Okafor");
+    expect(
+      after.exchanges.find((item) => item.with.name === "Tasha Okafor")
+        ?.wouldUseAt,
+    ).toBeTruthy();
+
+    // A team project opens only for the people on it, and can't be passed on.
     fixture.seed("builders/owner/projectImport/state", imported("team"));
     await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key)), 404);
     fixture.seed(
       "builders/owner/projectImport/state",
       imported("team", ["tasha-o"]),
     );
-    await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key)));
+    expect(
+      await json(publicLink.GET(call(`/api/exchanges/${key}`), token(key))),
+    ).toMatchObject({ canPassOn: false });
+    await json(
+      passOnRoute.POST(
+        call(`/api/exchanges/${key}/pass-on`, {
+          method: "POST",
+          body: { to: "Someone Else" },
+        }),
+        token(key),
+      ),
+      404,
+    );
 
     // Private: the link and the picture both close.
     fixture.seed("builders/owner/projectImport/state", imported("private"));
@@ -752,6 +817,97 @@ describe("the notices run", () => {
         subject: "Dana answered: Yes.",
       }),
     ]);
+
+    // News that follows soon after is held, so a link passed around a room
+    // is one message and not twenty.
+    const shared = await json<Stored>(
+      exchanges.POST(
+        call("/api/builder/exchanges", {
+          method: "POST",
+          body: {
+            kind: "share",
+            subject: "puckapi",
+            with: { kind: "person", name: "Tasha Okafor" },
+            sent: true,
+          },
+        }),
+      ),
+      201,
+    );
+    const second = await json<{ url: string }>(
+      link.POST(
+        call(`/api/builder/exchanges/${shared.exchange.id}/link`, {
+          method: "POST",
+        }),
+        id(shared.exchange.id),
+      ),
+      201,
+    );
+    await json(
+      opened.POST(
+        call(`/api/exchanges/${tokenOf(second.url)}/open`, { method: "POST" }),
+        token(tokenOf(second.url)),
+      ),
+    );
+    expect(
+      await json(
+        notices.GET(
+          call("/api/cron/record-notices", { secret: "cron-secret" }),
+        ),
+      ),
+    ).toEqual({ sent: 0, outcomes: { held: 1 } });
+    expect(sent).toHaveLength(1);
+  });
+
+  it("adds a project by its address, and takes it back off", async () => {
+    vi.stubGlobal(
+      "fetch",
+      async () =>
+        new Response(
+          '<meta property="og:site_name" content="Ziggy&#39;s"><meta property="og:image" content="/menu.png">',
+          { headers: { "Content-Type": "text/html" } },
+        ),
+    );
+    const added = await json<{ id: string; name: string }>(
+      links.POST(
+        call("/api/project-import/links", {
+          method: "POST",
+          body: { url: "ziggys.example.com" },
+        }),
+      ),
+      201,
+    );
+    expect(added).toEqual({ id: "link/ziggys.example.com", name: "Ziggy's" });
+    await json(
+      links.POST(
+        call("/api/project-import/links", {
+          method: "POST",
+          body: { url: "http://localhost:3000" },
+        }),
+      ),
+      422,
+    );
+    const read = async () =>
+      (
+        await json<{
+          state: { login: string; linked: { fullName: string }[] };
+        }>(importState.GET(call("/api/project-import")))
+      ).state;
+    // Someone who never connected GitHub still gets a table to hold it.
+    expect(await read()).toMatchObject({
+      login: "",
+      linked: [{ fullName: "link/ziggys.example.com" }],
+    });
+    await json(
+      links.DELETE(
+        call("/api/project-import/links", {
+          method: "DELETE",
+          body: { id: added.id },
+        }),
+      ),
+    );
+    expect((await read()).linked).toEqual([]);
+    vi.unstubAllGlobals();
   });
 
   it("names the sender plainly when their stored record can't be read", async () => {

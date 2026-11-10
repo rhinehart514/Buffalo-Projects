@@ -19,9 +19,11 @@ import { exchangesStatements } from "@/exchanges/statements";
 import type { JobMatch, SkillJobMatch } from "@/jobs/projectMatchContract";
 import type { Papers } from "@/papers/contracts";
 import { papersStatements } from "@/papers/statements";
+import type { CallEvent } from "@/profile/callEventContract";
 import type { ImportedProject } from "@/projectImport/github";
 import {
   choiceFor,
+  LINKED_OWNER,
   needsYou,
   sharingOf,
   type ImportState,
@@ -111,6 +113,8 @@ export interface ProjectRow {
   readonly liveUrl: string | null;
   /** The picture its own page offers, served from our origin. */
   readonly picture: string | null;
+  /** True when it was added by its address, not read from GitHub. */
+  readonly linked?: boolean;
   /** Its site's small mark, for when there is no picture. */
   readonly icon: string | null;
   readonly sharing: Sharing;
@@ -181,6 +185,10 @@ export interface CallRow {
   readonly mark: string | null;
   /** A role not yet noted as applied to: what to record when it is. */
   readonly apply?: { readonly role: string; readonly employer: string };
+  /** An event nothing is being brought to yet: what to record when one is. */
+  readonly bring?: { readonly event: string; readonly host: string };
+  /** The event's own picture, on our site. */
+  readonly image?: string | null;
   readonly next: string;
   readonly meta?: string | undefined;
   readonly href: string;
@@ -201,6 +209,8 @@ export interface TableModel {
   readonly projects: readonly { readonly id: string; readonly name: string }[];
   /** The signed-in person, for their own face. */
   readonly you: PersonRef;
+  /** Whether email about their projects is on. */
+  readonly emails: boolean;
   /** The instant everything here was read at. */
   readonly nowMs: number;
   readonly people: readonly PersonModel[];
@@ -223,6 +233,10 @@ export interface TableInput {
   readonly roles?: readonly JobMatch[];
   /** Openings matched on skills the person's work shows, with both quotes. */
   readonly skillMatches?: readonly SkillJobMatch[];
+  /** Events coming up that a project could be brought to. */
+  readonly events?: readonly CallEvent[];
+  /** False when the person turned off email about their projects. */
+  readonly emails?: boolean;
   readonly nowMs: number;
 }
 
@@ -529,7 +543,10 @@ function nextFrom(
   if (fallback.question || fallback.href) {
     return fallback;
   }
-  const waiting = mine.find((exchange) => turn(exchange, nowMs) === "theirs");
+  const waiting = mine.find(
+    (exchange) =>
+      turn(exchange, nowMs) === "theirs" && exchange.with.name !== ANYONE,
+  );
   if (!waiting) {
     return fallback;
   }
@@ -627,7 +644,10 @@ function projectRow(
   const handoff = input.handoffs.find(
     (item) => item.repo === project.fullName && OPEN_HANDOFF.has(item.status),
   );
-  const [problem] = handoff ? [] : needsYou([project], () => ({ show: true }));
+  // Something added by its address has no deploys or commits to find fault with.
+  const linked = project.owner === LINKED_OWNER;
+  const [problem] =
+    handoff || linked ? [] : needsYou([project], () => ({ show: true }));
   const quiet = [...(project.commitsByDay ?? [])]
     .reverse()
     .findIndex((count) => count > 0);
@@ -670,9 +690,12 @@ function projectRow(
     name,
     domain: project.liveUrl ? hostOf(project.liveUrl) : null,
     liveUrl: project.liveUrl,
-    picture: project.pictureUrl
-      ? `/api/project-import/picture?repo=${encodeURIComponent(project.fullName)}`
-      : null,
+    picture:
+      choice.picture ??
+      (project.pictureUrl
+        ? `/api/project-import/picture?repo=${encodeURIComponent(project.fullName)}`
+        : null),
+    linked,
     icon: project.iconUrl,
     sharing: {
       level,
@@ -763,7 +786,9 @@ function aboutSentence(wants: Wants): string {
 export function composeTable(input: TableInput): TableModel {
   const { nowMs, state } = input;
   const today = todayIso(new Date(nowMs));
-  const shown = state ? shownProjects(state, input.checks) : [];
+  const shown = state
+    ? [...shownProjects(state, input.checks), ...(state.linked ?? [])]
+    : [];
   const names = new Map(
     shown.map((project) => [
       project.fullName,
@@ -877,6 +902,26 @@ export function composeTable(input: TableInput): TableModel {
     (exchange) => exchange.kind === "application",
   );
   const calls: CallRow[] = [
+    ...(input.events ?? []).map((event): CallRow => {
+      const going = applications.find((item) => item.subject === event.name);
+      const projectId = going?.about?.projectId;
+      return {
+        id: event.id,
+        name: event.name,
+        from: `${event.host} · ${DAY.format(new Date(`${event.date}T17:00:00Z`))}`,
+        withProject: projectId ? (names.get(projectId) ?? null) : null,
+        state: going
+          ? { word: "Going", tone: "good" }
+          : { word: "Open", tone: "ink" },
+        score: null,
+        mark: null,
+        image: event.image,
+        bring: going ? undefined : { event: event.name, host: event.host },
+        next: "See the event",
+        href: event.href,
+        external: false,
+      };
+    }),
     ...(input.roles ?? []).map((role): CallRow => {
       const applied = applications.find(
         (item) => item.subject === role.jobTitle,
@@ -981,7 +1026,8 @@ export function composeTable(input: TableInput): TableModel {
       input.wants.wants.length === 0 ||
       said >= WANTS_FADE_DAYS,
     connected: state !== null,
-    you: person(input.name, state?.login),
+    you: person(input.name, state?.login || undefined),
+    emails: input.emails ?? true,
     nowMs,
     open,
     projects: shown.map((project) => ({

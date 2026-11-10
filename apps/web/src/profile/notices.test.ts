@@ -78,7 +78,7 @@ describe("composeNotice", () => {
       nowMs: day(2).getTime(),
       tableUrl: TABLE,
     });
-    expect(two?.subject).toBe("2 things need you on Buffalo Projects");
+    expect(two?.subject).toBe("2 things happened with your projects");
     expect(two?.key).not.toBe(one?.key);
   });
 });

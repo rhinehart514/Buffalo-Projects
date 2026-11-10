@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { PendingQuestion } from "./contracts";
 import { homeApi, type HomeApi, type HomeRead } from "./homeApi";
+import { uploadProjectPicture } from "./pictureUpload";
 import {
   ANYONE,
   composeTable,
@@ -48,8 +49,9 @@ export interface ProfileActions {
   /** A fresh link to hand to the other side of one exchange. */
   readonly link: (exchangeId: string) => Promise<string>;
   /**
-   * The link anyone can open one project from. A private project is let out
-   * as far as "link only" first, because a link nobody can open is no link.
+   * The link anyone can open one project from. A project kept private or to a
+   * team is let out as far as "link only" first, because a link that doesn't
+   * open is no link.
    */
   readonly copyLink: (row: ProjectRow) => Promise<string>;
   /** The person has looked at this news. Nothing is asked of them for it. */
@@ -58,6 +60,18 @@ export interface ProfileActions {
   readonly takeBack: (exchangeId: string) => Promise<void>;
   /** Note that the person applied to a role, on the employer's own form. */
   readonly applied: (apply: NonNullable<CallRow["apply"]>) => Promise<void>;
+  /** Note that the person is going to an event, and which project they bring. */
+  readonly bring: (
+    to: NonNullable<CallRow["bring"]>,
+    projectId: string | null,
+  ) => Promise<void>;
+  /** Add something you made by its address. Rejects with why it couldn't be read. */
+  readonly addLink: (url: string) => Promise<{ id: string; name: string }>;
+  /** Take a project that was added by its address back off the table. */
+  readonly removeLink: (id: string) => Promise<void>;
+  /** Put up a picture for a project, shown instead of the one its page offers. */
+  readonly setPicture: (row: ProjectRow, file: File) => Promise<void>;
+  readonly setEmails: (on: boolean) => Promise<void>;
 }
 
 export type Profile =
@@ -267,7 +281,8 @@ export function useProfile(api: HomeApi = homeApi): Profile {
         if (!row.projectId) {
           throw new Error("Only a project has a link.");
         }
-        if (row.sharing.level === "private") {
+        // A link for anyone can't open a project kept private or to a team.
+        if (row.sharing.level === "private" || row.sharing.level === "team") {
           await api.setSharing(row.projectId, "link", row.sharing.named);
         }
         if (row.linkShareId) {
@@ -309,6 +324,43 @@ export function useProfile(api: HomeApi = homeApi): Profile {
       async takeBack(exchangeId) {
         await api.act({ kind: "move", exchangeId, did: "withdrawn" });
         reload();
+      },
+      async bring(to, projectId) {
+        await api.open({
+          kind: "application",
+          subject: to.event,
+          with: { kind: "organization", name: to.host },
+          about: projectId ? { projectId } : undefined,
+          sent: true,
+        });
+        reload();
+      },
+      async addLink(url) {
+        const added = await api.addLink(url);
+        reload();
+        return added;
+      },
+      async removeLink(id) {
+        await api.removeLink(id);
+        reload();
+      },
+      async setPicture(row, file) {
+        if (!row.projectId) {
+          throw new Error("Only a project has a picture.");
+        }
+        await api.setPicture(
+          row.projectId,
+          await uploadProjectPicture(row.projectId, file),
+        );
+        reload();
+      },
+      async setEmails(on) {
+        change((read) => ({ ...read, emails: on }));
+        try {
+          await api.setEmails(on);
+        } finally {
+          reload();
+        }
       },
       async applied(apply) {
         await api.open({

@@ -26,7 +26,11 @@ export async function GET(
   if (!linked || linked.exchange.kind !== "share") {
     return httpResponse(null, { status: 404 });
   }
-  return pictureResponse(
-    await sharedPicture(linked.uid, linked.exchange).catch(() => null),
+  const picture = await sharedPicture(linked.uid, linked.exchange).catch(
+    () => null,
   );
+  // A picture the owner put up is already somewhere made for showing it.
+  return picture?.uploaded
+    ? Response.redirect(picture.url, 302)
+    : pictureResponse(picture?.url);
 }

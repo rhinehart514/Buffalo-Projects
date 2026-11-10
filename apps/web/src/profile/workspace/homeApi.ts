@@ -30,6 +30,7 @@ import {
   type PaperKind,
   type Papers,
 } from "@/papers/contracts";
+import { callEventSchema, type CallEvent } from "@/profile/callEventContract";
 import {
   atLevel,
   importStateSchema,
@@ -52,6 +53,9 @@ const exchangesSchema = z.object({ exchanges: z.array(exchangeSchema) });
 const openedSchema = z.object({ exchange: exchangeSchema });
 const linkSchema = z.object({ url: z.string().url() });
 const askLinkSchema = z.object({ url: z.string().url().nullable() });
+const callsSchema = z.object({ events: z.array(callEventSchema) });
+const noticesSchema = z.object({ muted: z.boolean() });
+const addedSchema = z.object({ id: z.string(), name: z.string() });
 
 export interface HomeRead {
   readonly state: ImportState | null;
@@ -62,6 +66,10 @@ export interface HomeRead {
   readonly papers: Papers;
   readonly roles: readonly JobMatch[];
   readonly skillMatches: readonly SkillJobMatch[];
+  /** Events coming up that a project could be brought to. */
+  readonly events: readonly CallEvent[];
+  /** False when the person turned off email about their projects. */
+  readonly emails: boolean;
 }
 
 type Grid = Pick<HomeRead, "state" | "checks" | "handoffs">;
@@ -88,6 +96,12 @@ export interface HomeApi {
     sharing: SharingLevel,
     team: readonly string[],
   ) => Promise<void>;
+  /** Add something you made by its address. Rejects with why it couldn't be read. */
+  addLink: (url: string) => Promise<{ id: string; name: string }>;
+  removeLink: (id: string) => Promise<void>;
+  /** Show this picture for a project instead of the one its page offers. */
+  setPicture: (repo: string, url: string) => Promise<void>;
+  setEmails: (on: boolean) => Promise<void>;
 }
 
 const JSON_POST = {
@@ -118,16 +132,23 @@ async function readGrid(): Promise<Grid> {
 
 export const homeApi: HomeApi = {
   async read() {
-    const [grid, exchanges, wants, papers, roles] = await Promise.all([
-      readGrid(),
-      clientRequest<unknown>("/api/builder/exchanges", { cache: "no-store" }),
-      clientRequest<unknown>("/api/builder/wants", { cache: "no-store" }),
-      clientRequest<unknown>("/api/builder/papers", { cache: "no-store" }),
-      // Roles are an extra; the table still loads when they can't be read.
-      clientRequest<unknown>("/api/builder/opportunities", {
-        cache: "no-store",
-      }).catch(() => null),
-    ]);
+    const [grid, exchanges, wants, papers, roles, calls, notices] =
+      await Promise.all([
+        readGrid(),
+        clientRequest<unknown>("/api/builder/exchanges", { cache: "no-store" }),
+        clientRequest<unknown>("/api/builder/wants", { cache: "no-store" }),
+        clientRequest<unknown>("/api/builder/papers", { cache: "no-store" }),
+        // Roles are an extra; the table still loads when they can't be read.
+        clientRequest<unknown>("/api/builder/opportunities", {
+          cache: "no-store",
+        }).catch(() => null),
+        clientRequest<unknown>("/api/builder/calls", {
+          cache: "no-store",
+        }).catch(() => null),
+        clientRequest<unknown>("/api/builder/notices", {
+          cache: "no-store",
+        }).catch(() => null),
+      ]);
     const matched = opportunitiesResponseSchema.safeParse(roles);
     return {
       ...grid,
@@ -136,6 +157,8 @@ export const homeApi: HomeApi = {
       papers: papersSchema.catch(NO_PAPERS).parse(papers),
       roles: matched.success ? matched.data.matches : [],
       skillMatches: matched.success ? matched.data.skillMatches : [],
+      events: callsSchema.catch({ events: [] }).parse(calls).events,
+      emails: !noticesSchema.catch({ muted: false }).parse(notices).muted,
     };
   },
   async link(exchangeId) {
@@ -204,6 +227,35 @@ export const homeApi: HomeApi = {
         repo,
         choice: atLevel({ show: true, team: [...team] }, sharing),
       }),
+    });
+  },
+  async addLink(url) {
+    return addedSchema.parse(
+      await clientRequest<unknown>("/api/project-import/links", {
+        ...JSON_POST,
+        body: JSON.stringify({ url }),
+      }),
+    );
+  },
+  async removeLink(id) {
+    await clientRequest("/api/project-import/links", {
+      method: "DELETE",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+  },
+  async setPicture(repo, url) {
+    await clientRequest("/api/project-import", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ repo, choice: { show: true, picture: url } }),
+    });
+  },
+  async setEmails(on) {
+    await clientRequest("/api/builder/notices", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ muted: !on }),
     });
   },
   async saveWants(input) {

@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { AddProject } from "./AddProject";
 import styles from "./Instrument.module.css";
 import {
   Bars,
@@ -423,6 +424,7 @@ export function ProjectsScreen({
   const [sending, setSending] = useState(false);
   const [find, setFind] = useState("");
   const [changing, setChanging] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [working, setWorking] = useState<string | null>(null);
 
   const needle = find.trim().toLowerCase();
@@ -482,6 +484,10 @@ export function ProjectsScreen({
   async function copyLinks() {
     setWorking("Copying");
     try {
+      const opened = picked.filter(
+        (row) =>
+          row.sharing.level === "private" || row.sharing.level === "team",
+      );
       const links = await Promise.all(
         picked.map((row) => actions.copyLink(row)),
       );
@@ -489,8 +495,8 @@ export function ProjectsScreen({
       say({
         text:
           links.length === 1
-            ? `Link to ${picked[0]?.name ?? "it"} copied. Anyone you hand it to can open it.`
-            : `${links.length} links copied`,
+            ? `Link to ${picked[0]?.name ?? "it"} copied. ${opened.length > 0 ? "It’s now link only: anyone" : "Anyone"} you hand it to can open it.`
+            : `${links.length} links copied${opened.length > 0 ? `. ${opened.length} ${opened.length === 1 ? "is" : "are"} now link only.` : ""}`,
       });
     } catch {
       say({ text: "The link couldn’t be copied." });
@@ -516,6 +522,7 @@ export function ProjectsScreen({
         setOpened(null);
         now.clear();
         setChanging(false);
+        setAdding(false);
         setCursor(null);
         search.current?.blur();
         return;
@@ -542,7 +549,8 @@ export function ProjectsScreen({
             : [...current, under.id],
         );
       } else if (event.key === "n" && !any) {
-        router.push("/app/import");
+        event.preventDefault();
+        setAdding(true);
       } else if (any && event.key === "c") {
         void now.copyLinks();
       } else if (any && event.key === "p") {
@@ -572,17 +580,10 @@ export function ProjectsScreen({
         <div className={styles["block"]}>
           <h1 className={styles["display"]}>What did you make?</h1>
           <p className={styles["statement"]} data-tone="quiet">
-            Connect GitHub and each thing you’ve built becomes a row you can
-            share, with a count of who opened it.
+            Each thing you’ve made becomes a row you can share, with a count of
+            who opened it.
           </p>
-          <div className={styles["actions"]}>
-            <Link href="/app/import" className={styles["primary"]}>
-              Connect GitHub
-            </Link>
-            <span className={styles["mono"]}>
-              it only reads · nothing is public until you say so
-            </span>
-          </div>
+          <AddProject actions={actions} />
         </div>
       </div>
     );
@@ -650,14 +651,26 @@ export function ProjectsScreen({
             />
             <Key on="sunk">⌘K</Key>
           </label>
-          <Link
-            href="/app/import"
+          <button
+            type="button"
             className={`${styles["quiet"]} ${styles["newProject"]}`}
+            aria-expanded={adding}
+            onClick={() => setAdding((open) => !open)}
           >
             <Icon name="plus" />
             New project
             <Key>n</Key>
-          </Link>
+          </button>
+          <AnimatePresence>
+            {adding ? (
+              <AddProject
+                key="add"
+                floating
+                actions={actions}
+                onClose={() => setAdding(false)}
+              />
+            ) : null}
+          </AnimatePresence>
         </div>
       </div>
 
@@ -835,6 +848,24 @@ export function ProjectsScreen({
           onClick={() => setChanging(true)}
         >
           {model.sentence.toLowerCase() || "say what you’re after"}
+        </button>
+        <button
+          type="button"
+          className={styles["wantsLine"]}
+          style={{ marginLeft: 0 }}
+          role="switch"
+          aria-checked={model.emails}
+          title="An email when someone opens what you shared, passes it on, or asks you something"
+          onClick={() => {
+            void actions.setEmails(!model.emails);
+            say({
+              text: model.emails
+                ? "Email about your projects is off"
+                : "You’ll get an email when someone opens what you shared",
+            });
+          }}
+        >
+          · email me {model.emails ? "on" : "off"}
         </button>
       </p>
     </>

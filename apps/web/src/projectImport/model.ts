@@ -39,6 +39,8 @@ export const projectChoiceSchema = z.object({
   sharing: sharingLevelSchema.optional(),
   /** People the owner named as on it, beyond those who commit to it. */
   team: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
+  /** A picture the owner put up for it. Shown instead of the page's own. */
+  picture: z.string().url().max(1000).optional(),
 });
 
 export type ProjectChoice = z.infer<typeof projectChoiceSchema>;
@@ -67,11 +69,29 @@ export const importStateSchema = z.object({
   projects: z.array(importedProjectSchema),
   choices: z.record(z.string(), projectChoiceSchema).default({}),
   shareToken: z.string().nullish(),
+  /**
+   * Things the owner made that are not repositories, added by their address.
+   * Kept apart from `projects`, which every GitHub read replaces whole.
+   */
+  linked: z.array(importedProjectSchema).max(40).default([]),
 });
 export type ImportState = Omit<
   z.infer<typeof importStateSchema>,
-  "projects"
-> & { projects: ImportedProject[] };
+  "projects" | "linked"
+> & { projects: ImportedProject[]; linked?: ImportedProject[] };
+
+/** The owner segment of a project that was added by its address. */
+export const LINKED_OWNER = "link";
+
+/** One of the person's projects by its id, whichever way it got here. */
+export function findProject(
+  state: ImportState,
+  id: string,
+): ImportedProject | undefined {
+  return [...state.projects, ...(state.linked ?? [])].find(
+    (project) => project.fullName === id,
+  );
+}
 
 export function checkId(repo: string, analysis: AnalysisKey): string {
   return `${repo.replace("/", "~")}~${analysis}`;

@@ -120,6 +120,10 @@ export const exchangeSchema = z.object({
    * few minutes apart count once, so reloading a page is not counted twice.
    */
   opens: z.array(z.string().datetime()).max(400).default([]),
+  /** Set when the reader of a shared project said they would use it. */
+  wouldUseAt: z.string().datetime().optional(),
+  /** For a share a reader passed on: the name of who passed it. */
+  passedOnBy: z.string().trim().min(1).max(160).optional(),
   /** When the owner last looked. A later move by the other side is news. */
   seenAt: z.string().datetime().nullable(),
   createdAt: z.string().datetime(),
@@ -210,6 +214,10 @@ export const linkViewSchema = z.object({
     .default(null),
   /** Whether this reader may put a question to the sender from here. */
   canAsk: z.boolean().default(false),
+  /** Whether this reader may pass the project on to someone else. */
+  canPassOn: z.boolean().default(false),
+  /** True once this reader has said they would use it. */
+  saidWouldUse: z.boolean().default(false),
   /** For an agreement: which of the contents the state's law lists it states. */
   contents: z
     .object({ stated: z.array(z.string()), missing: z.array(z.string()) })

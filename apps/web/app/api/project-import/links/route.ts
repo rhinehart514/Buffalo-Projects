@@ -1,0 +1,47 @@
+import { z } from "zod";
+
+import { readBuildBody } from "@/lib/http/body";
+import { buildJson } from "@/lib/http/response";
+import { projectImportRequest } from "@/projectImport/http";
+import { readLinkedProject } from "@/projectImport/links";
+import { LINKED_OWNER } from "@/projectImport/model";
+import { addLinkedProject, removeLinkedProject } from "@/projectImport/store";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+const addSchema = z.object({ url: z.string().trim().min(4).max(500) });
+const removeSchema = z.object({
+  id: z.string().regex(new RegExp(`^${LINKED_OWNER}/[\\w.-]+$`)),
+});
+
+const PROBLEMS = {
+  "not-public":
+    "That isn’t an address we can read. It needs to be a public page.",
+  "no-answer": "That page didn’t answer. Check the address and try again.",
+} as const;
+
+/** POST /api/project-import/links: add something you made by its address. */
+export function POST(request: Request) {
+  return projectImportRequest(request, async (uid) => {
+    const { url } = await readBuildBody(request, addSchema);
+    const read = await readLinkedProject(url, new Date());
+    if ("problem" in read) {
+      return buildJson({ error: PROBLEMS[read.problem] }, 422);
+    }
+    await addLinkedProject(uid, read.project);
+    return buildJson(
+      { id: read.project.fullName, name: read.project.name },
+      201,
+    );
+  });
+}
+
+/** DELETE /api/project-import/links: take one back off the table. */
+export function DELETE(request: Request) {
+  return projectImportRequest(request, async (uid) => {
+    const { id } = await readBuildBody(request, removeSchema);
+    await removeLinkedProject(uid, id);
+    return buildJson({ ok: true });
+  });
+}
