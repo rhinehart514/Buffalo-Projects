@@ -16,9 +16,16 @@ export type ClaudeReader = <Schema extends z.ZodType>(
   request: ClaudeReadRequest<Schema>,
 ) => Promise<z.infer<Schema>>;
 
+/** The one SDK call the reader makes, so tests can pass a stand-in client. */
+export interface ParsingClient {
+  messages: { parse: Anthropic["messages"]["parse"] };
+}
+
 export interface ClaudeReaderOptions {
   apiKey: string;
   model: string;
+  /** Defaults to the Anthropic SDK client built from `apiKey`. */
+  client?: ParsingClient;
   /** Per-request timeout; a Slack reply should never wait long on the reader. */
   timeoutMs?: number;
 }
@@ -27,9 +34,9 @@ export function claudeReader({
   apiKey,
   model,
   timeoutMs = 10_000,
-}: ClaudeReaderOptions): ClaudeReader {
   // One retry for a dropped connection; the caller falls back to local parsing after that.
-  const client = new Anthropic({ apiKey, maxRetries: 1, timeout: timeoutMs });
+  client = new Anthropic({ apiKey, maxRetries: 1, timeout: timeoutMs }),
+}: ClaudeReaderOptions): ClaudeReader {
   return async ({ system, message, schema }) => {
     const response = await client.messages.parse({
       model,
