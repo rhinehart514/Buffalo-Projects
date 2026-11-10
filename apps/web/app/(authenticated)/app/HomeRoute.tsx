@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { PageShell } from "@/components/ui/Surface";
+import type { OpenExchange } from "@/exchanges/contracts";
 import type { PendingQuestion } from "@/profile/workspace/contracts";
 import {
   homeApi,
@@ -12,17 +13,19 @@ import {
 import { composeHome } from "@/profile/workspace/homeModel";
 import { HomeWall, type Answer } from "@/profile/workspace/HomeWall";
 import { useAuthStore } from "@/stores/authStore";
+import type { WantsInput } from "@/wants/contracts";
 
 type Load =
   | { status: "loading" }
   | { status: "error" }
   | { status: "ready"; read: HomeRead; nowMs: number };
 
-/** /app: the signed-in builder's Home, composed from their Grid. */
+/** /app: the signed-in person's Home, composed from their Record. */
 export function HomeRoute({ api = homeApi }: { api?: HomeApi }) {
   const user = useAuthStore((state) => state.user);
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const reload = useCallback(() => setAttempt((count) => count + 1), []);
 
   useEffect(() => {
     let live = true;
@@ -35,7 +38,10 @@ export function HomeRoute({ api = homeApi }: { api?: HomeApi }) {
       })
       .catch(() => {
         if (live) {
-          setLoad({ status: "error" });
+          // A failed refresh keeps what is already on screen.
+          setLoad((current) =>
+            current.status === "ready" ? current : { status: "error" },
+          );
         }
       });
     return () => {
@@ -54,29 +60,46 @@ export function HomeRoute({ api = homeApi }: { api?: HomeApi }) {
 
   const onAnswer = useCallback(
     async (question: PendingQuestion, answer: Answer) => {
-      if (answer === "yes" && question.onYes?.kind === "handoff") {
-        await api.handOff(question.onYes.repo, question.onYes.problem);
+      if (answer === "yes" && question.onYes) {
+        await api.act(question.onYes);
       }
     },
     [api],
+  );
+  const onWants = useCallback(
+    async (input: WantsInput) => {
+      await api.saveWants(input);
+      reload();
+    },
+    [api, reload],
+  );
+  const onOpen = useCallback(
+    async (input: OpenExchange) => {
+      const opened = await api.open(input);
+      reload();
+      return opened;
+    },
+    [api, reload],
   );
 
   return (
     <PageShell>
       {model ? (
-        <HomeWall model={model} onAnswer={onAnswer} />
+        <HomeWall
+          model={model}
+          onAnswer={onAnswer}
+          onWants={onWants}
+          onOpen={onOpen}
+        />
       ) : load.status === "error" ? (
         <div role="alert">
-          <p>Home couldn’t load your projects.</p>
-          <button
-            type="button"
-            onClick={() => setAttempt((count) => count + 1)}
-          >
+          <p>Home couldn’t load.</p>
+          <button type="button" onClick={reload}>
             Try again
           </button>
         </div>
       ) : (
-        <p aria-busy="true">Reading your projects…</p>
+        <p aria-busy="true">Reading your record…</p>
       )}
     </PageShell>
   );

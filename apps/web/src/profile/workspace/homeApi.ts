@@ -1,7 +1,7 @@
-// The owner reads behind Home. Home adds no route of its own: it reads the
-// Grid's import, checks and handoffs through the project-import API and
-// composes them here, so Home can never see more than the Grid already shows
-// its owner.
+// The owner reads behind Home. Home has no route of its own: it reads the
+// Grid through the project-import API, and the person's wants and exchanges
+// through theirs, and composes them here. It can never see more than each of
+// those already shows its owner.
 
 import {
   projectCheckSchema,
@@ -10,54 +10,137 @@ import {
 } from "@buffalo/schema";
 import { z } from "zod";
 
+import type { PendingQuestion } from "./contracts";
+
 import { repositoryTaskSchema } from "@/agentDelegation/repositoryTaskContracts";
+import {
+  exchangeSchema,
+  type Exchange,
+  type OpenExchange,
+} from "@/exchanges/contracts";
 import { ClientRequestError, clientRequest } from "@/lib/http/clientRequest";
 import { importStateSchema, type ImportState } from "@/projectImport/model";
+import {
+  NO_WANTS,
+  wantsSchema,
+  type Wants,
+  type WantsInput,
+} from "@/wants/contracts";
 
-const homeReadSchema = z.object({
+const gridSchema = z.object({
   state: importStateSchema.nullable(),
   checks: z.array(projectCheckSchema),
   handoffs: z.array(repositoryTaskSchema),
 });
+const exchangesSchema = z.object({ exchanges: z.array(exchangeSchema) });
+const openedSchema = z.object({ exchange: exchangeSchema });
+const linkSchema = z.object({ url: z.string().url() });
 
 export interface HomeRead {
   readonly state: ImportState | null;
   readonly checks: readonly ProjectCheck[];
   readonly handoffs: readonly Handoff[];
+  readonly exchanges: readonly Exchange[];
+  readonly wants: Wants;
 }
 
-const NOTHING: HomeRead = { state: null, checks: [], handoffs: [] };
+type Grid = Pick<HomeRead, "state" | "checks" | "handoffs">;
+const NO_GRID: Grid = { state: null, checks: [], handoffs: [] };
 
 export interface HomeApi {
   read: () => Promise<HomeRead>;
-  handOff: (repo: string, problem: string) => Promise<void>;
+  /** Do what a yes on a question means. */
+  act: (action: NonNullable<PendingQuestion["onYes"]>) => Promise<void>;
+  saveWants: (input: WantsInput) => Promise<void>;
+  /** Open an exchange and return the link to hand to the other side, if it has one. */
+  open: (input: OpenExchange) => Promise<{ url: string | null }>;
+}
+
+const JSON_POST = {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+} as const;
+
+async function readGrid(): Promise<Grid> {
+  try {
+    const parsed = gridSchema.parse(
+      await clientRequest<unknown>("/api/project-import", {
+        cache: "no-store",
+      }),
+    );
+    return {
+      state: parsed.state as ImportState | null,
+      checks: parsed.checks,
+      handoffs: parsed.handoffs,
+    };
+  } catch (problem) {
+    // An account the Grid isn't open to has nothing from it to compose.
+    if (problem instanceof ClientRequestError && problem.status === 403) {
+      return NO_GRID;
+    }
+    throw problem;
+  }
 }
 
 export const homeApi: HomeApi = {
   async read() {
-    try {
-      const raw = await clientRequest<unknown>("/api/project-import", {
-        cache: "no-store",
-      });
-      const parsed = homeReadSchema.parse(raw);
-      return {
-        state: parsed.state as ImportState | null,
-        checks: parsed.checks,
-        handoffs: parsed.handoffs,
-      };
-    } catch (problem) {
-      // An account the Grid isn't open to has nothing to compose yet.
-      if (problem instanceof ClientRequestError && problem.status === 403) {
-        return NOTHING;
-      }
-      throw problem;
-    }
+    const [grid, exchanges, wants] = await Promise.all([
+      readGrid(),
+      clientRequest<unknown>("/api/builder/exchanges", { cache: "no-store" }),
+      clientRequest<unknown>("/api/builder/wants", { cache: "no-store" }),
+    ]);
+    return {
+      ...grid,
+      exchanges: exchangesSchema.parse(exchanges).exchanges,
+      wants: wantsSchema.catch(NO_WANTS).parse(wants),
+    };
   },
-  async handOff(repo, problem) {
-    await clientRequest("/api/project-import/handoffs", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ repo, kind: "fix", problem }),
+  async act(action) {
+    if (action.kind === "handoff") {
+      await clientRequest("/api/project-import/handoffs", {
+        ...JSON_POST,
+        body: JSON.stringify({
+          repo: action.repo,
+          kind: "fix",
+          problem: action.problem,
+        }),
+      });
+      return;
+    }
+    const base = `/api/builder/exchanges/${encodeURIComponent(action.exchangeId)}`;
+    if (action.kind === "seen") {
+      await clientRequest(`${base}/seen`, { method: "POST" });
+      return;
+    }
+    await clientRequest(`${base}/moves`, {
+      ...JSON_POST,
+      body: JSON.stringify({ did: action.did }),
     });
+  },
+  async saveWants(input) {
+    await clientRequest("/api/builder/wants", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  },
+  async open(input) {
+    const { exchange } = openedSchema.parse(
+      await clientRequest<unknown>("/api/builder/exchanges", {
+        ...JSON_POST,
+        body: JSON.stringify(input),
+      }),
+    );
+    // An application goes to the employer's own form, so it has no link.
+    if (exchange.kind === "application" || !input.sent) {
+      return { url: null };
+    }
+    const link = linkSchema.parse(
+      await clientRequest<unknown>(
+        `/api/builder/exchanges/${encodeURIComponent(exchange.id)}/link`,
+        { method: "POST" },
+      ),
+    );
+    return { url: link.url };
   },
 };

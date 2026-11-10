@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import { composeHome } from "./homeModel";
 
+import { applyMove, openExchange } from "@/exchanges/core";
+import { NO_WANTS } from "@/wants/contracts";
+
 import type { ImportedProject } from "@/projectImport/github";
 import type { ImportState } from "@/projectImport/model";
 
@@ -84,6 +87,8 @@ describe("composeHome", () => {
       state: state([project(), radar]),
       checks: [],
       handoffs: [],
+      exchanges: [],
+      wants: NO_WANTS,
       nowMs: NOW,
     });
     expect(home.connected).toBe(true);
@@ -107,6 +112,8 @@ describe("composeHome", () => {
       state: state([project(), radar]),
       checks: [],
       handoffs: [handoff({ status: "claimed", claimedBy: "cli:mac-mini" })],
+      exchanges: [],
+      wants: NO_WANTS,
       nowMs: NOW,
     });
     expect(home.questions).toEqual([]);
@@ -122,6 +129,8 @@ describe("composeHome", () => {
       state: state([project(), radar]),
       checks: [],
       handoffs: [],
+      exchanges: [],
+      wants: NO_WANTS,
       nowMs: NOW,
     });
     expect(home.staysTrue.statement).toBe(
@@ -151,6 +160,8 @@ describe("composeHome", () => {
       state: null,
       checks: [],
       handoffs: [],
+      exchanges: [],
+      wants: NO_WANTS,
       nowMs: NOW,
     });
     expect(home).toMatchObject({ connected: false, questions: [] });
@@ -167,6 +178,8 @@ describe("composeHome dates", () => {
       state: null,
       checks: [],
       handoffs: [],
+      exchanges: [],
+      wants: NO_WANTS,
       nowMs: wednesday,
     });
     expect(home.night?.label).toBe("Tuesday, Nov 17 · 6–9 pm");
@@ -190,12 +203,114 @@ describe("composeHome record length", () => {
       state: state(many),
       checks: [],
       handoffs: [],
+      exchanges: [],
+      wants: NO_WANTS,
       nowMs: NOW,
     });
     expect(home.staysTrue.groups).toHaveLength(4);
     expect(home.staysTrue.more).toEqual({
-      label: "2 more projects on your grid",
+      label: "2 more on your record",
       href: "/app/import",
+    });
+  });
+
+  it("asks what a new person is after before anything else, and works without GitHub", () => {
+    const home = composeHome({
+      name: "Dana",
+      state: null,
+      checks: [],
+      handoffs: [],
+      exchanges: [],
+      wants: NO_WANTS,
+      nowMs: NOW,
+    });
+    expect(home.wants).toMatchObject({ ask: true, chosen: [], line: "" });
+    expect(home.staysTrue.statement).toBe("Nothing to stand behind yet.");
+  });
+
+  it("asks again once what they said has gone old", () => {
+    const said = (daysAgo: number) =>
+      composeHome({
+        name: "Dana",
+        state: null,
+        checks: [],
+        handoffs: [],
+        exchanges: [],
+        wants: {
+          wants: ["clients"],
+          terms: {},
+          saidAt: new Date(NOW - daysAgo * 86_400_000).toISOString(),
+        },
+        nowMs: NOW,
+      }).wants;
+    expect(said(3)).toMatchObject({ ask: false, line: "Taking on clients." });
+    expect(said(31)).toMatchObject({
+      ask: true,
+      prompt: "You said this 31 days ago. Still true?",
+    });
+  });
+
+  it("puts another person's answer ahead of a nightly finding, and lists what waits on them", () => {
+    const at = (daysAgo: number) => new Date(NOW - daysAgo * 86_400_000);
+    const answered = applyMove(
+      openExchange(
+        {
+          kind: "ask",
+          subject: "Is Controls Engineer still open?",
+          with: { kind: "organization", name: "Moog" },
+          sent: true,
+        },
+        "a1",
+        at(4),
+      ),
+      { did: "answered", note: "Yes, through December." },
+      "link",
+      at(1),
+    );
+    const unsigned = openExchange(
+      {
+        kind: "agreement",
+        subject: "Booking page for the shop",
+        with: { kind: "person", name: "Dana Reyes" },
+        terms: {
+          work: "A booking page.",
+          amountCents: 150_000,
+          payWithinDays: 30,
+        },
+        sent: true,
+      },
+      "g1",
+      at(2),
+    );
+    const home = composeHome({
+      name: "Jacob",
+      state: state([project(), radar]),
+      checks: [],
+      handoffs: [],
+      exchanges: [answered, unsigned],
+      wants: NO_WANTS,
+      nowMs: NOW,
+    });
+    expect(home.questions.map((item) => item.question)).toEqual([
+      "Moog answered: Yes, through December.",
+      "radar.example.org returns 503.",
+    ]);
+    expect(home.questions[0]?.onYes).toEqual({
+      kind: "seen",
+      exchangeId: "a1",
+    });
+    expect(home.waiting).toEqual([
+      {
+        label: "Dana Reyes · waiting for 2 days",
+        statement: "Booking page for the shop",
+        detail: "Not signed yet.",
+      },
+    ]);
+    expect(
+      home.staysTrue.groups.find((group) => group.about === "Moog")?.lines[0],
+    ).toMatchObject({
+      says: "Is Controls Engineer still open? Moog said Nov 9: Yes, through December.",
+      behind: "Moog · said yesterday",
     });
   });
 });

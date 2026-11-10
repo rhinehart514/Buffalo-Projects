@@ -5,6 +5,9 @@
  * fixture, an emulator account or production.
  */
 
+import type { MoveKind } from "@/exchanges/contracts";
+import type { WantKind } from "@/wants/contracts";
+
 /** Whose move a project is waiting on. Decides the plate, never a status dot. */
 export type Turn = "yours" | "agent" | "someone" | "nobody";
 
@@ -16,11 +19,18 @@ export interface PendingQuestion {
   readonly yes: string;
   readonly no: string;
   /** What a yes does. Without one, a yes is only recorded on this screen. */
-  readonly onYes?: {
-    readonly kind: "handoff";
-    readonly repo: string;
-    readonly problem: string;
-  };
+  readonly onYes?:
+    | {
+        readonly kind: "handoff";
+        readonly repo: string;
+        readonly problem: string;
+      }
+    | {
+        readonly kind: "move";
+        readonly exchangeId: string;
+        readonly did: MoveKind;
+      }
+    | { readonly kind: "seen"; readonly exchangeId: string };
 }
 
 export interface SideNote {
@@ -48,8 +58,22 @@ export interface StatementGroup {
   readonly lines: readonly StatementLine[];
 }
 
+/** What the person is after, in the words to show, and whether to ask again. */
+export interface WantsModel {
+  readonly chosen: readonly WantKind[];
+  /** "Taking on clients. Looking for a job." or nothing said yet. */
+  readonly line: string;
+  /** True when nothing was ever said, or it was said long enough ago to fade. */
+  readonly ask: boolean;
+  /** Why it is asking: never said, or said a while ago. */
+  readonly prompt: string;
+}
+
 export interface HomeWallModel {
   readonly name: string;
+  readonly wants: WantsModel;
+  /** What is waiting on someone else, most recent first. */
+  readonly waiting: readonly SideNote[];
   /** False until the builder brings their projects in. */
   readonly connected: boolean;
   readonly groundLine: string;

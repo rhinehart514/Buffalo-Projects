@@ -54,6 +54,23 @@ const QUIET = Array<number>(28).fill(0);
 
 export const homeWall: HomeWallModel = {
   name: "Jacob Rhinehart",
+  wants: {
+    chosen: ["users", "clients"],
+    line: "Looking for first users. Taking on clients.",
+    ask: false,
+    prompt: "You said this 3 days ago. Still true?",
+  },
+  waiting: [
+    {
+      label: "Moog · waiting for 3 days",
+      statement: "Is Controls Engineer still open?",
+      detail: "Not answered yet.",
+    },
+    {
+      label: "Dana Reyes · pays by Dec 20",
+      statement: "$1,500 for Booking page for the shop.",
+    },
+  ],
   connected: true,
   groundLine:
     "1,612 commits across 5 projects in 30 days. A square is 4 commits.",

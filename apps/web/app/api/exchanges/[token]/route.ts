@@ -1,0 +1,63 @@
+import { getBuilder } from "@/builders/service";
+import { linkMoveSchema } from "@/exchanges/contracts";
+import { ExchangeRuleError, linkView } from "@/exchanges/core";
+import { exchangeForLink, linkMove } from "@/exchanges/store";
+import { parseJsonBody } from "@/lib/http/body";
+import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
+import { jsonResponse } from "@/lib/http/response";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+interface Params {
+  params: Promise<{ token: string }>;
+}
+
+const GONE = { error: "This link has expired or was never issued." };
+
+async function sender(uid: string): Promise<string> {
+  return (await getBuilder(uid))?.name?.trim() || "Someone in Buffalo";
+}
+
+/** GET /api/exchanges/:token: what the other side is being asked, and what they can do. */
+export async function GET(request: Request, { params }: Params) {
+  const limited = await enforce(
+    "api.exchange-link-read",
+    ipIdentifier(request),
+  );
+  if (limited) {
+    return limited;
+  }
+  const linked = await exchangeForLink((await params).token);
+  if (!linked) {
+    return jsonResponse(GONE, { status: 404 });
+  }
+  return jsonResponse(linkView(linked.exchange, await sender(linked.uid)));
+}
+
+/** POST /api/exchanges/:token: the other side answers, signs, declines or confirms payment. */
+export async function POST(request: Request, { params }: Params) {
+  const limited = await enforce(
+    "api.exchange-link-move",
+    ipIdentifier(request),
+  );
+  if (limited) {
+    return limited;
+  }
+  const input = await parseJsonBody(request, linkMoveSchema).catch(() => null);
+  if (!input) {
+    return jsonResponse({ error: "Invalid request" }, { status: 400 });
+  }
+  try {
+    const linked = await linkMove((await params).token, input);
+    if (!linked) {
+      return jsonResponse(GONE, { status: 404 });
+    }
+    return jsonResponse(linkView(linked.exchange, await sender(linked.uid)));
+  } catch (problem) {
+    if (problem instanceof ExchangeRuleError) {
+      return jsonResponse({ error: problem.message }, { status: 409 });
+    }
+    throw problem;
+  }
+}

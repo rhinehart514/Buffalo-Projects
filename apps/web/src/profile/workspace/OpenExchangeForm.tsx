@@ -1,0 +1,219 @@
+"use client";
+
+import { useId, useState, type FormEvent } from "react";
+import { z } from "zod";
+
+import styles from "./Workspace.module.css";
+
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
+import type { OpenExchange } from "@/exchanges/contracts";
+import { cn } from "@/lib/utils";
+
+type Kind = "ask" | "agreement";
+
+/** The form's text fields. The agreement's three are absent on an ask. */
+const fieldsSchema = z.object({
+  to: z.string(),
+  subject: z.string(),
+  work: z.string().optional(),
+  amount: z.string().optional(),
+  days: z.string().optional(),
+});
+
+const WORDS: Record<
+  Kind,
+  { open: string; subject: string; send: string; after: string }
+> = {
+  ask: {
+    open: "Ask someone a question",
+    subject: "Your question",
+    send: "Get a link to send",
+    after:
+      "Send them this link. They answer on one screen, with no account, and the answer lands here.",
+  },
+  agreement: {
+    open: "Start an agreement",
+    subject: "The work, in one line",
+    send: "Get a link to sign",
+    after:
+      "Send them this link. They sign on one screen, with no account. The payment date starts when you mark the work delivered.",
+  },
+};
+
+/**
+ * Open an ask or an agreement with someone, and get the link to hand them.
+ * Buffalo Projects sends nothing: the person passes the link on themselves.
+ */
+export function OpenExchangeForm({
+  onOpen,
+}: {
+  onOpen: (input: OpenExchange) => Promise<{ url: string | null }>;
+}) {
+  const id = useId();
+  const [kind, setKind] = useState<Kind | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [link, setLink] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  if (kind === null) {
+    return (
+      <div className={styles["stack"]}>
+        {(["ask", "agreement"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            className={cn(styles["noteLink"], styles["start"])}
+            onClick={() => {
+              setKind(option);
+              setLink(null);
+              setCopied(false);
+            }}
+          >
+            {WORDS[option].open}
+          </button>
+        ))}
+      </div>
+    );
+  }
+  const words = WORDS[kind];
+
+  if (link) {
+    return (
+      <div className={styles["stack"]}>
+        <p className={styles["statement"]}>{words.after}</p>
+        <Input readOnly value={link} aria-label="Link to send" />
+        <div className={styles["actions"]}>
+          <Button
+            onClick={() => {
+              void navigator.clipboard.writeText(link).then(
+                () => setCopied(true),
+                () => setCopied(false),
+              );
+            }}
+          >
+            {copied ? "Copied" : "Copy link"}
+          </Button>
+          <Button variant="secondary" onClick={() => setKind(null)}>
+            Done
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (kind === null) {
+      return;
+    }
+    const fields = fieldsSchema.parse(
+      Object.fromEntries(new FormData(event.currentTarget)),
+    );
+    const text = (name: keyof typeof fields) => (fields[name] ?? "").trim();
+    const amount = Number(text("amount").replace(/[$,\s]/g, ""));
+    const days = Number(text("days"));
+    const input: OpenExchange = {
+      kind,
+      subject: text("subject"),
+      with: { kind: "person", name: text("to") },
+      terms:
+        kind === "agreement"
+          ? {
+              work: text("work") || text("subject"),
+              amountCents: Math.round(amount * 100),
+              payWithinDays: days,
+            }
+          : undefined,
+      sent: true,
+    };
+    setBusy(true);
+    setFailed(false);
+    try {
+      const opened = await onOpen(input);
+      setLink(opened.url);
+      if (!opened.url) {
+        setKind(null);
+      }
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className={styles["stack"]} onSubmit={(event) => void submit(event)}>
+      <label className={styles["field"]} htmlFor={`${id}-to`}>
+        <span className={cn(styles["label"], styles["muted"])}>Who</span>
+        <Input
+          id={`${id}-to`}
+          name="to"
+          required
+          maxLength={160}
+          autoComplete="off"
+          placeholder="A person or a company"
+        />
+      </label>
+      <label className={styles["field"]} htmlFor={`${id}-subject`}>
+        <span className={cn(styles["label"], styles["muted"])}>
+          {words.subject}
+        </span>
+        <Input id={`${id}-subject`} name="subject" required maxLength={300} />
+      </label>
+      {kind === "agreement" ? (
+        <>
+          <label className={styles["field"]} htmlFor={`${id}-work`}>
+            <span className={cn(styles["label"], styles["muted"])}>
+              What you’ll deliver
+            </span>
+            <Textarea id={`${id}-work`} name="work" rows={3} maxLength={2000} />
+          </label>
+          <div className={styles["pair"]}>
+            <label className={styles["field"]} htmlFor={`${id}-amount`}>
+              <span className={cn(styles["label"], styles["muted"])}>
+                Amount, in dollars
+              </span>
+              <Input
+                id={`${id}-amount`}
+                name="amount"
+                required
+                inputMode="decimal"
+                pattern="\$?[\d,]+(\.\d{1,2})?"
+              />
+            </label>
+            <label className={styles["field"]} htmlFor={`${id}-days`}>
+              <span className={cn(styles["label"], styles["muted"])}>
+                Paid within, in days
+              </span>
+              <Input
+                id={`${id}-days`}
+                name="days"
+                type="number"
+                required
+                min={1}
+                max={120}
+                defaultValue={30}
+              />
+            </label>
+          </div>
+        </>
+      ) : null}
+      <div className={styles["actions"]}>
+        <Button type="submit" disabled={busy}>
+          {words.send}
+        </Button>
+        <Button type="button" variant="secondary" onClick={() => setKind(null)}>
+          Cancel
+        </Button>
+      </div>
+      {failed ? (
+        <p className={styles["meta"]} role="alert">
+          That didn’t go through. Check the fields and try again.
+        </p>
+      ) : null}
+    </form>
+  );
+}

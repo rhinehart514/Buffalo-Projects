@@ -10,8 +10,21 @@ import { describeAge, type Freshness } from "./freshness";
  * module adds no storage.
  */
 
-/** Where a statement comes from. Each is re-checkable by a machine. */
-export type StatementSource = "site" | "github" | "deploy" | "agent-check";
+/**
+ * Where a statement comes from. The first four are re-checked by a machine.
+ * `exchange` is what the other side of an Exchange did or said, and `you` is
+ * what the owner said about themselves; both hold until re-said, and fade.
+ */
+export type StatementSource =
+  | "site"
+  | "github"
+  | "deploy"
+  | "agent-check"
+  | "exchange"
+  | "you";
+
+/** The six kinds of fact a person's Record holds. */
+export type FactKind = "work" | "skill" | "paper" | "tie" | "term" | "want";
 
 export interface Statement {
   /** Stable across re-checks, so a reader can tell one statement over time. */
@@ -21,6 +34,8 @@ export interface Statement {
   /** The statement itself, as one sentence. */
   readonly says: string;
   readonly source: StatementSource;
+  /** Which part of the Record it belongs to. Work when absent. */
+  readonly kind?: FactKind;
   /** Who makes it true: "GitHub", "Buffalo Projects read the site", "Claude". */
   readonly standsBehind: string;
   /** When the thing it describes happened. Milliseconds since the epoch. */

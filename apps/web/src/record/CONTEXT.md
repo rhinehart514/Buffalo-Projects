@@ -21,8 +21,16 @@ Who makes an Evidence claim true. A person said it, another person confirmed it,
 _Avoid_: Verified, trust level
 
 **Statement**:
-Evidence that is kept true: what a Record says, who stands behind it, when it happened, and when a machine last checked it still holds. It fades as the check ages (full weight today, floor after 30 days) and is never hidden for being old. A check that finds the opposite keeps the statement, marked as not holding. `statements.ts`; the Grid's nightly import and agent checks produce them in `projectImport/statements.ts`. Owner-facing first: Home reads them; nothing public reads them yet.
+Evidence that is kept true: what a Record says, who stands behind it, when it happened, and when a machine last checked it still holds. It fades as the check ages (full weight today, floor after 30 days) and is never hidden for being old. A check that finds the opposite keeps the statement, marked as not holding. `statements.ts`; the Grid's nightly import and agent checks produce them in `projectImport/statements.ts`. Statements also come from finished Exchanges and from what a person says they want. Owner-facing first: Home reads them; nothing public reads them yet.
 _Avoid_: Claim, badge, verified
+
+**Fact kind**:
+Which of six parts of a person's Record a Statement belongs to: work, skill, paper, tie, term or want. Each kind is computed by the module that owns its evidence (the Grid for work, `exchanges/` for ties and answered asks, `wants/` for wants and terms). The Record stores none of them.
+_Avoid_: Category, section, tag
+
+**Exchange**:
+One thing between a person and another party, kept as dated moves: a question asked, a question received, an application, an agreement. Owned by `exchanges/`. When the other side takes part, what they did becomes a Statement they stand behind; what the owner only recorded is the owner's word and says so.
+_Avoid_: Request, thread, deal, engagement
 
 **Freshness**:
 How old the newest Evidence is, in plain words. Reported at every age; a Record never hides that it is old.

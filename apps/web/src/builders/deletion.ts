@@ -133,6 +133,9 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   // Engagements belong to their Project's storage owner; mentions by a
   // departing co-owner never authorize deleting another owner's exchange.
   { collection: "projectEngagements", fields: ["ownerId"] },
+  // Links the account handed out to the other side of its Exchanges. The
+  // Exchanges themselves live under builders/{uid} and go with that tree.
+  { collection: "exchangeLinks", fields: ["uid"] },
   { collection: "workspaces", fields: ["ownerId", "userId", "creatorUid"] },
   { collection: "groups", fields: ["ownerId"] },
   { collection: "edWorkspaces", fields: ["educatorId"] },

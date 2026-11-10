@@ -4,14 +4,18 @@
 
 import type { Handoff, ProjectCheck } from "@buffalo/schema";
 
+import { composeBetween } from "./betweenModel";
 import type {
   HomeWallModel,
   PendingQuestion,
   SideNote,
   StatementGroup,
   StatementLine,
+  WantsModel,
 } from "./contracts";
 
+import type { Exchange } from "@/exchanges/contracts";
+import { exchangesStatements } from "@/exchanges/statements";
 import {
   WEEKLY_COHORT_NIGHT,
   upcomingCohortNights,
@@ -23,14 +27,23 @@ import {
   projectName,
   shownProjects,
 } from "@/projectImport/statements";
-import { byStanding, standing } from "@/record/statements";
+import {
+  byStanding,
+  standing,
+  STATEMENT_FADES_DAYS,
+  type Statement,
+} from "@/record/statements";
 import { BUFFALO_TIME_ZONE, todayIso } from "@/time/buffaloDate";
+import { WANT_WORDS, type Wants } from "@/wants/contracts";
+import { wantsStatements } from "@/wants/statements";
 
 export interface HomeInput {
   readonly name: string;
   readonly state: ImportState | null;
   readonly checks: readonly ProjectCheck[];
   readonly handoffs: readonly Handoff[];
+  readonly exchanges: readonly Exchange[];
+  readonly wants: Wants;
   readonly nowMs: number;
 }
 
@@ -204,26 +217,39 @@ function marks(nowMs: number): string[] {
   );
 }
 
-export function composeHome(input: HomeInput): HomeWallModel {
-  const { state, nowMs } = input;
-  const base = {
-    name: input.name,
-    night: night(nowMs),
-    perSquare: 1,
-    latestDays: 7,
-    marks: marks(nowMs),
+/** What the person is after, and whether Home should ask them again. */
+function wantsModel(wants: Wants, nowMs: number): WantsModel {
+  const line = wants.wants.map((want) => WANT_WORDS[want].says).join(" ");
+  if (wants.saidAt === null || wants.wants.length === 0) {
+    return {
+      chosen: wants.wants,
+      line,
+      ask: true,
+      prompt: "What are you after?",
+    };
+  }
+  const days = Math.floor((nowMs - Date.parse(wants.saidAt)) / 86_400_000);
+  return {
+    chosen: wants.wants,
+    line,
+    ask: days >= STATEMENT_FADES_DAYS,
+    prompt: `You said this ${plural(days, "day")} ago. Still true?`,
   };
+}
+
+/** What the Grid adds to Home. Empty for someone who hasn't connected GitHub. */
+function gridPart(input: HomeInput) {
+  const { state, nowMs } = input;
   if (!state) {
     return {
-      ...base,
       connected: false,
-      groundLine: "Bring your projects in and this fills itself every night.",
+      groundLine: "Connect GitHub and your projects fill in every night.",
       questions: [],
-      staysTrue: {
-        statement: "Nothing to stand behind yet.",
-        groups: [],
-      },
+      withAgent: undefined,
+      pickUp: undefined,
+      statements: [],
       series: Array<number>(DAYS).fill(0),
+      perSquare: 1,
     };
   }
   const shown = shownProjects(state, input.checks);
@@ -233,7 +259,23 @@ export function composeHome(input: HomeInput): HomeWallModel {
     1,
     Math.ceil(Math.max(...series) / GROUND_SQUARES),
   );
-  const statements = byStanding(gridStatements(state, input.checks), nowMs);
+  return {
+    connected: true,
+    groundLine: `${plural(total, "commit")} across ${plural(shown.length, "project")} in 30 days.${perSquare > 1 ? ` A square is ${perSquare} commits.` : ""}`,
+    questions: questions(state, shown, input.handoffs),
+    withAgent: withAgent(state, input.handoffs),
+    pickUp: pickUp(state, shown, nowMs),
+    statements: gridStatements(state, input.checks),
+    series,
+    perSquare,
+  };
+}
+
+function staysTrue(
+  all: readonly Statement[],
+  nowMs: number,
+): HomeWallModel["staysTrue"] {
+  const statements = byStanding(all, nowMs);
   const lead = statements.find((statement) => statement.holds);
   const leadChecked = lead ? standing(lead, nowMs).checked.ago : null;
   const grouped = new Map<string, StatementLine[]>();
@@ -243,42 +285,66 @@ export function composeHome(input: HomeInput): HomeWallModel {
     }
     const { checked, weight } = standing(statement, nowMs);
     const lines = grouped.get(statement.about) ?? [];
+    const when =
+      statement.source === "you" || statement.source === "exchange"
+        ? `said ${checked.ago}`
+        : `checked ${checked.ago}`;
     lines.push({
       id: statement.id,
       says: statement.says,
-      behind: `${statement.standsBehind}${statement.simulated ? ", simulated" : ""} · checked ${checked.ago}`,
+      behind: `${statement.standsBehind}${statement.simulated ? ", simulated" : ""} · ${when}`,
       weight,
       holds: statement.holds,
     });
     grouped.set(statement.about, lines);
   }
-  // Map order follows byStanding, so the strongest project reads first.
+  // Map order follows byStanding, so the strongest subject reads first.
   const groups: StatementGroup[] = [...grouped].map(([about, lines]) => ({
     about,
     lines,
   }));
   const hidden = groups.length - GROUPS_SHOWN;
   return {
-    ...base,
-    connected: true,
-    perSquare,
-    groundLine: `${plural(total, "commit")} across ${plural(shown.length, "project")} in 30 days.${perSquare > 1 ? ` A square is ${perSquare} commits.` : ""}`,
-    questions: questions(state, shown, input.handoffs),
-    withAgent: withAgent(state, input.handoffs),
-    pickUp: pickUp(state, shown, nowMs),
-    staysTrue: {
-      statement: lead
-        ? `${lead.about}: ${lead.says.replace(/\.$/, "")}, ${leadChecked}.`
-        : "Nothing holds right now.",
-      groups: groups.slice(0, GROUPS_SHOWN),
-      more:
-        hidden > 0
-          ? {
-              label: `${plural(hidden, "more project")} on your grid`,
-              href: "/app/import",
-            }
-          : undefined,
-    },
-    series,
+    statement: lead
+      ? `${lead.about}: ${lead.says.replace(/\.$/, "")}, ${leadChecked}.`
+      : "Nothing to stand behind yet.",
+    groups: groups.slice(0, GROUPS_SHOWN),
+    more:
+      hidden > 0
+        ? {
+            label: `${hidden.toLocaleString("en-US")} more on your record`,
+            href: "/app/import",
+          }
+        : undefined,
+  };
+}
+
+export function composeHome(input: HomeInput): HomeWallModel {
+  const { nowMs } = input;
+  const grid = gridPart(input);
+  const between = composeBetween(input.exchanges, nowMs);
+  return {
+    name: input.name,
+    wants: wantsModel(input.wants, nowMs),
+    waiting: between.waiting,
+    night: night(nowMs),
+    connected: grid.connected,
+    groundLine: grid.groundLine,
+    // What another person is waiting on comes before what a nightly check found.
+    questions: [...between.questions, ...grid.questions],
+    withAgent: grid.withAgent,
+    pickUp: grid.pickUp,
+    staysTrue: staysTrue(
+      [
+        ...grid.statements,
+        ...exchangesStatements(input.exchanges),
+        ...wantsStatements(input.wants, "You"),
+      ],
+      nowMs,
+    ),
+    series: grid.series,
+    perSquare: grid.perSquare,
+    latestDays: 7,
+    marks: marks(nowMs),
   };
 }
