@@ -5,6 +5,10 @@
  * fixture, an emulator account or production.
  */
 
+import type { Figure } from "@/components/composition/Figures";
+import type { Rung } from "@/components/composition/Reach";
+import type { Track } from "@/components/composition/Tracks";
+import type { OpenDoor } from "@/doors/open";
 import type { MoveKind } from "@/exchanges/contracts";
 import type { PaperKind } from "@/papers/contracts";
 import type { WantKind } from "@/wants/contracts";
@@ -74,6 +78,8 @@ export interface TableRow {
 
 /** What is open to the person, and the papers those things ask for. */
 export interface OpenModel {
+  /** The doors behind the rows, for anything drawn from them. */
+  readonly doors: readonly OpenDoor[];
   /** "5 things are open to you. 2 are ready now." */
   readonly lead: string;
   readonly rows: readonly TableRow[];
@@ -102,6 +108,16 @@ export interface HomeWallModel {
   readonly name: string;
   readonly wants: WantsModel;
   readonly open: OpenModel;
+  /** The numbers that sum Home up. */
+  readonly figures: readonly Figure[];
+  /** How large a contract each buyer can award without a bid. */
+  readonly reach: readonly Rung[];
+  /** Everything between the person and anyone else, on one calendar. */
+  readonly calendar: {
+    readonly tracks: readonly Track[];
+    readonly todayIndex: number;
+    readonly marks: readonly string[];
+  };
   /** What is waiting on someone else, most recent first. */
   readonly waiting: readonly SideNote[];
   /** False until the builder brings their projects in. */

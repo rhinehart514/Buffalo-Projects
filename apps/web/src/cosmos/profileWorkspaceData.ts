@@ -3,6 +3,7 @@
  * read by the app. Commit counts, the project goal, the postings and their pay
  * are real as of 2026-11-09. Anything marked * in its text is made up.
  */
+import { applyMove, openExchange } from "@/exchanges/core";
 import type {
   FitsModel,
   HomeWallModel,
@@ -10,6 +11,10 @@ import type {
   RecordModel,
   SliceModel,
 } from "@/profile/workspace/contracts";
+import {
+  composeReach,
+  composeTracks,
+} from "@/profile/workspace/dashboardModel";
 import { composeOpen } from "@/profile/workspace/openModel";
 
 /** Commits per day to Buffalo Projects on every branch, 2025-11-10 to 2026-11-09. */
@@ -53,6 +58,72 @@ const FOOTBALL_SIM = [
 const CROKI = [0, 1, ...Array<number>(26).fill(0)];
 const QUIET = Array<number>(28).fill(0);
 
+const OPEN = composeOpen({
+  wants: {
+    wants: ["users", "clients"],
+    terms: {},
+    saidAt: "2026-11-07T15:00:00.000Z",
+  },
+  papers: {
+    papers: [{ kind: "taxForm", saidAt: "2026-11-07T15:00:00.000Z" }],
+  },
+  todayIso: "2026-11-24",
+});
+
+const at = (day: number) => new Date(Date.UTC(2026, 10, day, 15));
+const EXCHANGES = [
+  openExchange(
+    {
+      kind: "ask",
+      subject: "Is Controls Engineer still open?",
+      with: { kind: "organization", name: "Moog" },
+      sent: true,
+    },
+    "a1",
+    at(21),
+  ),
+  applyMove(
+    applyMove(
+      openExchange(
+        {
+          kind: "agreement",
+          subject: "Booking page for the shop",
+          with: { kind: "person", name: "Dana Reyes" },
+          terms: {
+            work: "A booking page.",
+            amountCents: 150_000,
+            payWithinDays: 30,
+          },
+          sent: true,
+        },
+        "g1",
+        at(8),
+      ),
+      { did: "signed", note: "Dana Reyes" },
+      "link",
+      at(10),
+    ),
+    { did: "delivered" },
+    "owner",
+    at(20),
+  ),
+  applyMove(
+    openExchange(
+      {
+        kind: "ask",
+        subject: "Would you try RodentRadar on two routes?",
+        with: { kind: "organization", name: "Amherst Pest Control" },
+        sent: true,
+      },
+      "a2",
+      at(12),
+    ),
+    { did: "answered", note: "Yes, send it over." },
+    "link",
+    at(17),
+  ),
+];
+
 export const homeWall: HomeWallModel = {
   name: "Jacob Rhinehart",
   wants: {
@@ -61,17 +132,15 @@ export const homeWall: HomeWallModel = {
     ask: false,
     prompt: "You said this 3 days ago. Still true?",
   },
-  open: composeOpen({
-    wants: {
-      wants: ["users", "clients"],
-      terms: {},
-      saidAt: "2026-11-07T15:00:00.000Z",
-    },
-    papers: {
-      papers: [{ kind: "taxForm", saidAt: "2026-11-07T15:00:00.000Z" }],
-    },
-    todayIso: "2026-11-10",
-  }),
+  figures: [
+    { caption: "Open to you", value: "5", sub: "1 ready now" },
+    { caption: "Owed to you", value: "$1,500", sub: "Due Dec 20" },
+    { caption: "Waiting on them", value: "2" },
+    { caption: "Papers held", value: "1 of 5" },
+  ],
+  reach: composeReach(OPEN.doors),
+  calendar: composeTracks(EXCHANGES, Date.parse("2026-11-24T15:00:00Z")),
+  open: OPEN,
   waiting: [
     {
       label: "Moog · waiting for 3 days",

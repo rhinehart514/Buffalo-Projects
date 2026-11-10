@@ -78,7 +78,16 @@ export default {
         connected: false,
         questions: [],
         waiting: [],
+        figures: [
+          { caption: "Open to you", value: "0", sub: "Say what you’re after" },
+          { caption: "Owed to you", value: "$0" },
+          { caption: "Waiting on them", value: "0", sub: "Nothing out" },
+          { caption: "Facts that hold", value: "0" },
+        ],
+        reach: [],
+        calendar: { tracks: [], todayIndex: 21, marks: [] },
         open: {
+          doors: [],
           lead: "Say what you’re after and this fills in.",
           rows: [],
           nothingFor: null,

@@ -21,6 +21,10 @@ export interface DoorSource {
 
 export interface Door {
   readonly id: string;
+  /** The buyer or body behind the door, short enough to label a chart. */
+  readonly who: string;
+  /** The source's ceiling in whole dollars, when it is a dollar amount. */
+  readonly ceilingUsd?: number;
   /** One sentence, no larger than the source's own claim. */
   readonly says: string;
   /** The figure the source gives, in its own terms. */
@@ -41,6 +45,8 @@ const READ = "2026-11-10";
 export const DOORS: readonly Door[] = [
   {
     id: "ub-quote",
+    who: "University at Buffalo",
+    ceilingUsd: 50_000,
     says: "The University at Buffalo can buy from you on a quote, with no bid.",
     worth: "Under $50,000",
     source: {
@@ -57,6 +63,8 @@ export const DOORS: readonly Door[] = [
   },
   {
     id: "nys-discretionary",
+    who: "State agencies",
+    ceilingUsd: 150_000,
     says: "New York State agencies can buy from you without a formal bid.",
     worth: "Up to $150,000",
     source: {
@@ -73,6 +81,8 @@ export const DOORS: readonly Door[] = [
   },
   {
     id: "nys-certified",
+    who: "State agencies, certified",
+    ceilingUsd: 1_500_000,
     says: "Certified as minority-, woman- or service-disabled-veteran-owned, a state agency can award to you without a formal bid.",
     worth: "Up to $1,500,000",
     source: {
@@ -89,6 +99,8 @@ export const DOORS: readonly Door[] = [
   },
   {
     id: "erie-quotes",
+    who: "Erie County",
+    ceilingUsd: 20_000,
     says: "Erie County buys on informal quotes, from vendors on its list.",
     worth: "Under $20,000",
     source: {
@@ -105,6 +117,7 @@ export const DOORS: readonly Door[] = [
   },
   {
     id: "freelance-contract",
+    who: "New York law",
     says: "New York requires a written contract for freelance work, and payment within 30 days of finishing when the contract sets no date.",
     worth: "30 days",
     source: {
@@ -121,6 +134,7 @@ export const DOORS: readonly Door[] = [
   },
   {
     id: "wage-reimbursement",
+    who: "Workforce Buffalo",
     says: "An employer who hires you and trains you on the job can be reimbursed for part of your wages.",
     worth: "Up to 50%",
     source: {
@@ -137,6 +151,7 @@ export const DOORS: readonly Door[] = [
   },
   {
     id: "suny-erie-free",
+    who: "SUNY Erie",
     says: "SUNY Erie covers tuition, fees, books and supplies in high-demand fields for New York residents aged 25 to 55, after other aid.",
     worth: "Tuition covered",
     source: {

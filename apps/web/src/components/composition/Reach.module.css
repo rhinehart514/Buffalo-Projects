@@ -1,0 +1,75 @@
+/* One shared grid: names on the left edge, figures on the right, runs between. */
+
+.ladder {
+  display: grid;
+  grid-template-columns: max-content minmax(6rem, 1fr) max-content;
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rung {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.who {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+/* Squares drawn as a background, so a long run costs one element. */
+.run {
+  --cell: 10px;
+  --gap: 2px;
+
+  width: calc(var(--share) * 100%);
+  height: var(--cell);
+  color: var(--bp-text);
+  opacity: 0.22;
+  background: repeating-linear-gradient(
+    to right,
+    currentColor 0 var(--cell),
+    transparent var(--cell) calc(var(--cell) + var(--gap))
+  );
+}
+
+.run[data-ready="true"] {
+  color: hsl(var(--primary));
+  opacity: 1;
+}
+
+.figure {
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.state {
+  grid-column: 2 / -1;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--bp-text-muted);
+}
+
+.state a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .ladder {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+
+  .run,
+  .state {
+    grid-column: 1 / -1;
+  }
+}

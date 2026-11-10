@@ -13,9 +13,12 @@ import { OpenExchangeForm } from "./OpenExchangeForm";
 import { WantsPicker } from "./WantsPicker";
 import styles from "./Workspace.module.css";
 
+import { Figures } from "@/components/composition/Figures";
 import { Plate } from "@/components/composition/Plate";
+import { Reach } from "@/components/composition/Reach";
 import { StackChart } from "@/components/composition/RecordMarks";
 import { Row, Rows } from "@/components/composition/Rows";
+import { Tracks } from "@/components/composition/Tracks";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import type { OpenExchange } from "@/exchanges/contracts";
 import { cn } from "@/lib/utils";
@@ -85,12 +88,15 @@ export function HomeWall({
       (model.wants.ask && (model.wants.chosen.length === 0 || !question)));
   // With nothing waiting, the work worth resuming takes the big plate.
   const resume = question ? undefined : model.pickUp;
+  // Exchanges are drawn on the calendar; the rows carry everything else.
   const moving = [
-    ...model.waiting,
+    ...(model.calendar.tracks.length > 0 ? [] : model.waiting),
     model.withAgent,
     resume ? undefined : model.pickUp,
     model.night,
   ].filter((note): note is SideNote => Boolean(note));
+  // A door drawn on the ladder isn't listed again beneath it.
+  const onLadder = new Set(model.reach.map((rung) => rung.id));
   const facts = model.staysTrue.groups.flatMap((group) =>
     group.lines.map((line) => ({ ...line, about: group.about })),
   );
@@ -133,6 +139,9 @@ export function HomeWall({
 
   return (
     <div className={styles["wall"]}>
+      <Plate tone="paper" className={cn(styles["side"], styles["span"])}>
+        <Figures label="Where you stand" figures={model.figures} />
+      </Plate>
       <Plate
         tone={question || askWants ? "raised" : "paper"}
         className={styles["question"]}
@@ -221,30 +230,63 @@ export function HomeWall({
         <Rows
           label="In motion"
           lead={
-            model.waiting.length > 0
-              ? `${model.waiting.length} waiting on someone else.`
-              : "Nothing is waiting on anyone else."
+            model.calendar.tracks.length > 0
+              ? undefined
+              : "Nothing is out with anyone else yet."
           }
         >
           {moving.map((note) => (
             <NoteRow key={`${note.label}:${note.statement}`} note={note} />
           ))}
         </Rows>
+
         {onOpen ? <OpenExchangeForm onOpen={onOpen} /> : null}
       </Plate>
 
+      {model.calendar.tracks.length > 0 ? (
+        <Plate tone="paper" className={cn(styles["side"], styles["span"])}>
+          <p className={cn(styles["label"], styles["muted"])}>
+            Between you and others · a dark square is your move, a blue one is
+            theirs
+          </p>
+          <Tracks
+            label="Six weeks, three back and three ahead"
+            tracks={model.calendar.tracks}
+            todayIndex={model.calendar.todayIndex}
+            marks={model.calendar.marks}
+          />
+        </Plate>
+      ) : null}
       <Plate tone="paper" className={cn(styles["side"], styles["span"])}>
-        <Rows label="Open to you" lead={model.open.lead}>
-          {model.open.rows.map((row) => (
-            <Row
-              key={row.id}
-              lead={row.lead}
-              detail={row.detail}
-              note={row.note}
-              figure={row.figure}
-              action={row.action ? <Way action={row.action} /> : null}
-            />
-          ))}
+        {model.reach.length > 0 ? (
+          <section
+            aria-label="How far you can sell"
+            className={styles["stack"]}
+          >
+            <p className={cn(styles["label"], styles["muted"])}>Open to you</p>
+            <p className={styles["statement"]}>{model.open.lead}</p>
+            <p className={cn(styles["meta"], styles["muted"])}>
+              How large a contract each can award you without a formal bid.
+            </p>
+            <Reach label="Contract size by buyer" rungs={model.reach} />
+          </section>
+        ) : null}
+        <Rows
+          label={model.reach.length > 0 ? "Also open" : "Open to you"}
+          lead={model.reach.length > 0 ? undefined : model.open.lead}
+        >
+          {model.open.rows
+            .filter((row) => !onLadder.has(row.id))
+            .map((row) => (
+              <Row
+                key={row.id}
+                lead={row.lead}
+                detail={row.detail}
+                note={row.note}
+                figure={row.figure}
+                action={row.action ? <Way action={row.action} /> : null}
+              />
+            ))}
         </Rows>
         {model.open.nothingFor ? (
           <p className={cn(styles["meta"], styles["muted"])}>

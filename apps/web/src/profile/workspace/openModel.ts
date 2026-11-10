@@ -55,6 +55,7 @@ export function composeOpen(input: {
   );
   const needed = new Set(doors.flatMap((item) => item.door.needs));
   return {
+    doors,
     lead:
       rows.length === 0
         ? input.wants.wants.length === 0

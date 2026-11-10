@@ -13,6 +13,7 @@ import type {
   StatementLine,
   WantsModel,
 } from "./contracts";
+import { composeFigures, composeReach, composeTracks } from "./dashboardModel";
 import { composeOpen } from "./openModel";
 
 import type { Exchange } from "@/exchanges/contracts";
@@ -328,14 +329,31 @@ export function composeHome(input: HomeInput): HomeWallModel {
   const grid = gridPart(input);
   const between = composeBetween(input.exchanges, nowMs);
   const today = todayIso(new Date(nowMs));
+  const open = composeOpen({
+    wants: input.wants,
+    papers: input.papers,
+    todayIso: today,
+  });
+  const all = [
+    ...grid.statements,
+    ...exchangesStatements(input.exchanges),
+    ...wantsStatements(input.wants, "You"),
+    ...papersStatements(input.papers, "You", today),
+  ];
   return {
     name: input.name,
     wants: wantsModel(input.wants, nowMs),
-    open: composeOpen({
-      wants: input.wants,
-      papers: input.papers,
-      todayIso: today,
+    open,
+    figures: composeFigures({
+      doors: open.doors,
+      exchanges: input.exchanges,
+      papers: open.papers,
+      holding: all.filter((statement) => statement.holds).length,
+      broken: all.filter((statement) => !statement.holds).length,
+      nowMs,
     }),
+    reach: composeReach(open.doors),
+    calendar: composeTracks(input.exchanges, nowMs),
     waiting: between.waiting,
     night: night(nowMs),
     connected: grid.connected,
@@ -344,15 +362,7 @@ export function composeHome(input: HomeInput): HomeWallModel {
     questions: [...between.questions, ...grid.questions],
     withAgent: grid.withAgent,
     pickUp: grid.pickUp,
-    staysTrue: staysTrue(
-      [
-        ...grid.statements,
-        ...exchangesStatements(input.exchanges),
-        ...wantsStatements(input.wants, "You"),
-        ...papersStatements(input.papers, "You", today),
-      ],
-      nowMs,
-    ),
+    staysTrue: staysTrue(all, nowMs),
     series: grid.series,
     perSquare: grid.perSquare,
     latestDays: 7,
