@@ -1,0 +1,189 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { z } from "zod";
+
+import { exchangeSchema, type Exchange, type OpenExchange } from "../contracts";
+import { isClosed } from "../core";
+
+import styles from "./AskAboutJob.module.css";
+
+import { clientRequest } from "@/lib/http/clientRequest";
+import { useAuthStore } from "@/stores/authStore";
+
+const listSchema = z.object({ exchanges: z.array(exchangeSchema) });
+const openedSchema = z.object({ exchange: exchangeSchema });
+const linkSchema = z.object({ url: z.string().url() });
+
+const DAY = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "America/New_York",
+});
+
+/** What the person already has going with this employer about this job. */
+function standing(exchange: Exchange, employer: string): string {
+  const latest = exchange.moves.at(-1);
+  const when = latest ? DAY.format(new Date(latest.at)) : "";
+  if (exchange.kind === "application") {
+    return isClosed(exchange)
+      ? `You heard back ${when}.`
+      : `You applied ${DAY.format(new Date(exchange.createdAt))}.`;
+  }
+  if (latest?.did === "answered") {
+    return `${employer} answered ${when}${latest.note ? `: ${latest.note}` : "."}`;
+  }
+  return `You asked ${DAY.format(new Date(exchange.createdAt))}. No answer yet.`;
+}
+
+/**
+ * On a job page, for someone signed in: ask the employer whether the role is
+ * still open, and note that you applied. Both land on Home. Buffalo Projects
+ * sends nothing here; the person passes the question's link on themselves.
+ * A signed-out visitor makes no request and sees one line.
+ */
+export function AskAboutJob({
+  jobId,
+  title,
+  employer,
+  organizationSlug,
+}: {
+  jobId: string;
+  title: string;
+  employer: string;
+  organizationSlug?: string | undefined;
+}) {
+  const signedIn = useAuthStore((state) => Boolean(state.user));
+  const [mine, setMine] = useState<readonly Exchange[] | null>(null);
+  const [link, setLink] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!signedIn) {
+      return;
+    }
+    let live = true;
+    clientRequest<unknown>("/api/builder/exchanges", {
+      cache: "no-store",
+    }).then(
+      (raw) => {
+        const parsed = listSchema.safeParse(raw);
+        if (live && parsed.success) {
+          setMine(
+            parsed.data.exchanges.filter(
+              (exchange) => exchange.about?.jobId === jobId,
+            ),
+          );
+        }
+      },
+      () => live && setMine([]),
+    );
+    return () => {
+      live = false;
+    };
+  }, [signedIn, jobId]);
+
+  if (!signedIn) {
+    return (
+      <p className={styles["line"]}>
+        <Link href="/signin">Sign in</Link> to ask {employer} if this is still
+        open, and keep track of where you applied.
+      </p>
+    );
+  }
+  if (mine === null) {
+    return null;
+  }
+
+  const asked = mine.find((exchange) => exchange.kind === "ask");
+  const applied = mine.find((exchange) => exchange.kind === "application");
+
+  async function open(kind: "ask" | "application") {
+    const input: OpenExchange = {
+      kind,
+      subject: kind === "ask" ? `Is ${title} still open?` : title,
+      with: { kind: "organization", name: employer, organizationSlug },
+      about: { jobId },
+      sent: true,
+    };
+    setBusy(true);
+    setFailed(false);
+    try {
+      const { exchange } = openedSchema.parse(
+        await clientRequest<unknown>("/api/builder/exchanges", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(input),
+        }),
+      );
+      setMine((current) => [...(current ?? []), exchange]);
+      if (kind === "ask") {
+        const made = linkSchema.parse(
+          await clientRequest<unknown>(
+            `/api/builder/exchanges/${encodeURIComponent(exchange.id)}/link`,
+            { method: "POST" },
+          ),
+        );
+        setLink(made.url);
+      }
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className={styles["block"]} aria-live="polite">
+      {asked ? (
+        <p className={styles["line"]}>{standing(asked, employer)}</p>
+      ) : (
+        <button
+          type="button"
+          className={styles["act"]}
+          disabled={busy}
+          onClick={() => void open("ask")}
+        >
+          Ask {employer} if it’s still open
+        </button>
+      )}
+      {link ? (
+        <p className={styles["line"]}>
+          Send {employer} this link. They answer on one screen, with no account,
+          and the answer lands on your Home.
+          <input
+            readOnly
+            value={link}
+            aria-label="Link to send"
+            className={styles["link"]}
+            onFocus={(event) => event.currentTarget.select()}
+          />
+        </p>
+      ) : null}
+      {applied ? (
+        <p className={styles["line"]}>{standing(applied, employer)}</p>
+      ) : (
+        <button
+          type="button"
+          className={styles["act"]}
+          disabled={busy}
+          onClick={() => void open("application")}
+        >
+          I applied
+        </button>
+      )}
+      {asked || applied ? (
+        <p className={styles["line"]}>
+          <Link href="/app">On your Home</Link>
+        </p>
+      ) : null}
+      {failed ? (
+        <p className={styles["line"]} role="alert">
+          That didn’t go through. Try again.
+        </p>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,43 @@
+.block {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.line {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--bp-text-muted);
+}
+
+.line a,
+.act {
+  color: hsl(var(--primary));
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+
+.act {
+  font-size: 15px;
+  text-align: start;
+}
+
+.act:hover,
+.line a:hover {
+  text-decoration: underline;
+}
+
+.act:disabled {
+  opacity: 0.5;
+}
+
+.link {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bp-text) 6%, transparent);
+  color: var(--bp-text);
+  font-size: 13px;
+}

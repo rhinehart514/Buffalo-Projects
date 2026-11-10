@@ -21,6 +21,7 @@ import {
   findComposedJob,
   findComposedOrganization,
 } from "@/composition/runtime";
+import { AskAboutJob } from "@/exchanges/ui/AskAboutJob";
 import { isJobEvidenceCurrent } from "@/jobs/activeEvidence";
 import { jobOccupation } from "@/jobs/facts";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
@@ -37,10 +38,7 @@ import {
   postingSkillGroups,
   type SkillRequirement,
 } from "@/jobs/postingSkills";
-import {
-  findKnownJob,
-  readJobCollections,
-} from "@/jobs/publicIndex";
+import { findKnownJob, readJobCollections } from "@/jobs/publicIndex";
 import {
   collectionSlug,
   employerName,
@@ -496,6 +494,12 @@ export default async function JobDetailPage({ params }: Props) {
               <p className={styles["destination"]}>Opens {hostname(applyAt)}</p>
             </>
           ) : null}
+          <AskAboutJob
+            jobId={jobId}
+            title={compiledJob.title}
+            employer={employer}
+            organizationSlug={organization?.slug}
+          />
           <nav className={styles["links"]} aria-label="Related jobs">
             {organization ? (
               <Link
