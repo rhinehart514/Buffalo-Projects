@@ -8,12 +8,15 @@
     "src/composition/runtime.ts",
     "bp-shot.mjs",
     "scripts/**/*.{ts,mjs}",
-    "scripts/check-no-emoji-commit-msg.mjs"
+    "scripts/check-no-emoji-commit-msg.mjs",
+    "src/distribution/slack/{bot,service,cli}.mjs",
+    "src/distribution/slack/eval/run.mjs"
   ],
   "project": [
     "app/**/*.{ts,tsx}",
     "src/**/*.{ts,tsx}",
-    "scripts/**/*.{ts,mjs}"
+    "scripts/**/*.{ts,mjs}",
+    "src/distribution/**/*.mjs"
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
@@ -29,6 +32,8 @@
     "duplicates": "off"
   },
   "ignoreIssues": {
-    "src/networkMcp/portable.ts": ["exports"]
+    "src/networkMcp/portable.ts": [
+      "exports"
+    ]
   }
 }

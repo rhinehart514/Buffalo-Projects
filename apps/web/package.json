@@ -132,6 +132,7 @@
     ]
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
     "@base-ui/react": "1.6.0",
     "@buffalo/capability-runtime": "workspace:*",
     "@buffalo/module-contracts": "workspace:*",
