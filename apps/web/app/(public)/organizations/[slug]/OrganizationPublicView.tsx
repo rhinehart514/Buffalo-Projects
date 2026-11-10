@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-
 import { LakeContours } from "./LakeContours";
 import styles from "./OrganizationRecord.module.css";
 
@@ -21,6 +20,7 @@ import {
   eventDateLabel,
   nextOccurrence,
 } from "@/organizations/summary";
+import { YouAndOrganization } from "@/profile/workspace/YouAndOrganization";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import type { RecordEvent } from "@/record/personPulse";
 import { SinceVisit } from "@/record/SinceVisit";
@@ -599,6 +599,10 @@ export function OrganizationPublicView({
         </div>
       </div>
       <div className={styles["recordFrame"]}>
+        <YouAndOrganization
+          slug={organization.slug}
+          name={organization.displayName}
+        />
         {offerings.length > 0 && (
           <section
             className={styles["section"]}
