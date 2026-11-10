@@ -21,6 +21,7 @@ import { Row, Rows } from "@/components/composition/Rows";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
 import type { OpenExchange } from "@/exchanges/contracts";
+import { cn } from "@/lib/utils";
 import type { PaperKind } from "@/papers/contracts";
 import type { WantsInput } from "@/wants/contracts";
 
@@ -49,14 +50,27 @@ export interface TableActions {
 function CellText({ cell }: { cell: Cell }) {
   return (
     <span className={styles["cell"]} data-tone={cell.tone}>
-      {cell.squares ? (
-        <span aria-hidden className={styles["squares"]}>
-          {cell.squares.map((level, index) => (
-            <span key={index} data-level={level} />
-          ))}
-        </span>
-      ) : null}
-      {cell.text}
+      <span className={styles["value"]}>
+        {cell.squares ? (
+          <span aria-hidden className={styles["squares"]}>
+            {cell.squares.map((level, index) => (
+              <span key={index} data-level={level} />
+            ))}
+          </span>
+        ) : null}
+        {cell.marks ? (
+          <span aria-hidden className={styles["marks"]}>
+            {Array.from({ length: cell.marks.total }, (_, index) => (
+              <span
+                key={index}
+                data-filled={index < (cell.marks?.filled ?? 0)}
+              />
+            ))}
+          </span>
+        ) : null}
+        {cell.text}
+      </span>
+      {cell.sub ? <span className={styles["sub"]}>{cell.sub}</span> : null}
     </span>
   );
 }
@@ -209,6 +223,10 @@ export function ProjectTable({
   const [busyPaper, setBusyPaper] = useState(false);
 
   const columns = model.bands.flatMap((band) => band.columns);
+  // The first column of each band stands a little apart from the band before it.
+  const bandStarts = new Set(
+    model.bands.flatMap((band) => band.columns.slice(0, 1).map((c) => c.key)),
+  );
   const row = selected
     ? model.rows.find((item) => item.id === selected.row)
     : undefined;
@@ -396,33 +414,35 @@ export function ProjectTable({
         )}
         <div className={styles["start"]}>
           {starting ? (
-            <OpenExchangeForm
-              key={`${starting.kind}:${starting.projectId ?? ""}`}
-              initialKind={starting.kind}
-              projects={model.projects}
-              defaultProjectId={starting.projectId}
-              onOpen={actions.onOpen}
-              onAskLink={actions.onAskLink}
-              onClose={() => setStarting(null)}
-            />
+            <div className={styles["compose"]}>
+              <OpenExchangeForm
+                key={`${starting.kind}:${starting.projectId ?? ""}`}
+                initialKind={starting.kind}
+                projects={model.projects}
+                defaultProjectId={starting.projectId}
+                onOpen={actions.onOpen}
+                onAskLink={actions.onAskLink}
+                onClose={() => setStarting(null)}
+              />
+            </div>
           ) : (
             <>
               <button
                 type="button"
-                className={styles["textAction"]}
+                className={styles["act"]}
                 onClick={() => setStarting({ kind: "ask" })}
               >
                 Ask someone
               </button>
               <button
                 type="button"
-                className={styles["textAction"]}
+                className={styles["act"]}
                 onClick={() => setStarting({ kind: "agreement" })}
               >
                 Agree on work
               </button>
               {!model.connected ? (
-                <Link href="/app/import" className={styles["textAction"]}>
+                <Link href="/app/import" className={styles["act"]}>
                   Connect GitHub
                 </Link>
               ) : null}
@@ -432,7 +452,7 @@ export function ProjectTable({
       </header>
 
       <div className={styles["body"]}>
-        <div className={styles["scroll"]}>
+        <div className={styles["board"]}>
           <table className={styles["table"]}>
             <thead>
               <tr className={styles["bands"]}>
@@ -442,6 +462,7 @@ export function ProjectTable({
                     key={band.label}
                     scope="colgroup"
                     colSpan={band.columns.length}
+                    data-band="start"
                   >
                     {band.label}
                   </th>
@@ -456,6 +477,7 @@ export function ProjectTable({
                     scope="col"
                     title={item.says}
                     data-align={item.align}
+                    data-band={bandStarts.has(item.key) ? "start" : undefined}
                   >
                     {item.label}
                   </th>
@@ -484,6 +506,9 @@ export function ProjectTable({
                           key={col.key}
                           data-label={col.label}
                           data-align={col.align}
+                          data-band={
+                            bandStarts.has(col.key) ? "start" : undefined
+                          }
                           data-empty={cell.text === "" ? "true" : undefined}
                         >
                           {opens && cell.text !== "" ? (
@@ -545,7 +570,45 @@ export function ProjectTable({
               ))}
             </tbody>
           </table>
+          {model.rows.length === 1 && !model.rows[0]?.next.text ? (
+            <p className={styles["empty"]}>
+              Nothing is moving yet. Connect GitHub, ask someone a question or
+              agree on a piece of work, and it gets a row here.
+            </p>
+          ) : null}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** The board before there is a table to put on it: loading, or failed. */
+export function TableState({
+  failed,
+  onRetry,
+}: {
+  failed: boolean;
+  onRetry: () => void;
+}) {
+  return (
+    <div className={styles["frame"]}>
+      <div
+        className={cn(styles["board"], styles["state"])}
+        role={failed ? "alert" : "status"}
+        aria-busy={!failed}
+      >
+        <p>{failed ? "Your table couldn’t load." : "Reading your record…"}</p>
+        {failed ? (
+          <>
+            <p>
+              Check your connection and try again. If it keeps happening, your
+              account may not be finished setting up.
+            </p>
+            <button type="button" onClick={onRetry}>
+              Try again
+            </button>
+          </>
+        ) : null}
       </div>
     </div>
   );

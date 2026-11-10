@@ -42,6 +42,10 @@ export interface Cell {
   readonly tone: CellTone;
   /** Fourteen days of work, oldest first, each 0 to 3. */
   readonly squares?: readonly number[];
+  /** A count drawn as squares: how many of a total are done. */
+  readonly marks?: { readonly filled: number; readonly total: number };
+  /** A quiet qualifier set under the value: "8 days late". */
+  readonly sub?: string;
 }
 
 /** One line in the panel a cell opens, with what the person can do about it. */
@@ -141,6 +145,27 @@ function list(words: readonly string[]): string {
     : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
 }
 
+/** "8 days late", counted from the earliest missed date. */
+function lateBy(late: readonly Exchange[], nowMs: number): string {
+  const earliest = late
+    .map((exchange) => payDue(exchange))
+    .filter((due): due is string => due !== null)
+    .sort()[0];
+  const days = earliest
+    ? Math.max(1, Math.floor((nowMs - Date.parse(earliest)) / DAY_MS))
+    : 1;
+  return `${days} ${days === 1 ? "day" : "days"} late`;
+}
+
+/** "due Dec 6", the soonest date among what is unpaid. */
+function dueBy(unpaid: readonly Exchange[]): string | undefined {
+  const soonest = unpaid
+    .map((exchange) => payDue(exchange))
+    .filter((due): due is string => due !== null)
+    .sort()[0];
+  return soonest ? `due ${DAY.format(new Date(soonest))}` : undefined;
+}
+
 /** Fourteen days of commits as levels 0 to 3, so a busy day and a quiet one differ. */
 function shippingSquares(project: ImportedProject): number[] {
   const days = (project.commitsByDay ?? []).slice(-14);
@@ -217,21 +242,24 @@ function exchangeCells(
       sent.length === 0
         ? { text: "ask", tone: "offer" }
         : {
-            text: `${answered} of ${sent.length} answered`,
+            text: `${answered} of ${sent.length}`,
             tone: answered > 0 ? "good" : "plain",
+            marks: { filled: answered, total: Math.min(sent.length, 8) },
+            sub: "answered",
           },
     agreed:
       agreements.length === 0
         ? { text: "agree", tone: "offer" }
         : signed.length === 0
-          ? { text: "not signed", tone: "quiet" }
+          ? { text: "unsigned", tone: "quiet" }
           : { text: dollars(sum(signed)), tone: "plain" },
     owed:
       unpaid.length === 0
         ? NONE
         : {
-            text: `${dollars(sum(unpaid))}${late.length > 0 ? " late" : ""}`,
+            text: dollars(sum(unpaid)),
             tone: late.length > 0 ? "bad" : "plain",
+            sub: late.length > 0 ? lateBy(late, nowMs) : dueBy(unpaid),
           },
     panels: {
       asked: {
@@ -491,8 +519,10 @@ export function composeTable(input: TableInput): TableModel {
         open.doors.length === 0
           ? { text: "say what you’re after", tone: "offer" }
           : {
-              text: `${open.doors.length} open, ${ready} ready`,
+              text: String(open.doors.length),
               tone: ready > 0 ? "good" : "plain",
+              marks: { filled: ready, total: Math.min(open.doors.length, 8) },
+              sub: `${ready} ready`,
             },
       asked: yours.asked,
       agreed: NONE,

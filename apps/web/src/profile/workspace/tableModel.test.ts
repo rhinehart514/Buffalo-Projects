@@ -130,7 +130,12 @@ describe("composeTable", () => {
     expect(radar?.cells).toMatchObject({
       live: { text: "up", tone: "good" },
       shipping: { text: "12" },
-      asked: { text: "1 of 2 answered", tone: "good" },
+      asked: {
+        text: "1 of 2",
+        tone: "good",
+        sub: "answered",
+        marks: { filled: 1, total: 2 },
+      },
       agreed: { text: "agree", tone: "offer" },
     });
     expect(radar?.cells.shipping.squares).toHaveLength(14);
@@ -148,10 +153,18 @@ describe("composeTable", () => {
       sub: "Work for Allen Street Cafe",
     });
     expect(work?.cells.agreed.text).toBe("$600");
-    expect(work?.cells.owed).toEqual({ text: "$600 late", tone: "bad" });
+    expect(work?.cells.owed).toEqual({
+      text: "$600",
+      tone: "bad",
+      sub: "11 days late",
+    });
     expect(work?.next.question?.yes).toBe("It’s paid");
     const onTime = composeTable({ ...base, exchanges: [agreement(30)] });
-    expect(onTime.rows[0]?.cells.owed).toEqual({ text: "$600", tone: "plain" });
+    expect(onTime.rows[0]?.cells.owed).toEqual({
+      text: "$600",
+      tone: "plain",
+      sub: "due Dec 6",
+    });
   });
 
   it("keeps the person's own row last and lifts whatever needs them", () => {
@@ -220,6 +233,10 @@ describe("composeTable", () => {
       "Taking on clients. $90/hour. Holds a tax form.",
     );
     expect(table.askWants).toBe(false);
-    expect(table.rows.at(-1)?.cells.open.text).toBe("5 open, 1 ready");
+    expect(table.rows.at(-1)?.cells.open).toMatchObject({
+      text: "5",
+      sub: "1 ready",
+      marks: { filled: 1, total: 5 },
+    });
   });
 });

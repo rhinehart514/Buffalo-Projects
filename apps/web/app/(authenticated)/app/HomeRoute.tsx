@@ -10,6 +10,7 @@ import {
 } from "@/profile/workspace/homeApi";
 import {
   ProjectTable,
+  TableState,
   type TableActions,
 } from "@/profile/workspace/ProjectTable";
 import { composeTable } from "@/profile/workspace/tableModel";
@@ -92,23 +93,8 @@ export function HomeRoute({ api = homeApi }: { api?: HomeApi }) {
     <PageShell>
       {model ? (
         <ProjectTable model={model} actions={actions} />
-      ) : load.status === "error" ? (
-        <div role="alert" style={{ display: "grid", gap: 12, maxWidth: 420 }}>
-          <p style={{ fontSize: 20 }}>Your table couldn’t load.</p>
-          <p>
-            Check your connection and try again. If it keeps happening, your
-            account may not be finished setting up.
-          </p>
-          <button
-            type="button"
-            onClick={reload}
-            style={{ justifySelf: "start", minHeight: 44, fontWeight: 500 }}
-          >
-            Try again
-          </button>
-        </div>
       ) : (
-        <p aria-busy="true">Reading your record…</p>
+        <TableState failed={load.status === "error"} onRetry={reload} />
       )}
     </PageShell>
   );
