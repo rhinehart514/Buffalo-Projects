@@ -1,0 +1,67 @@
+{
+  "_metadata": {
+    "major_version": 1,
+    "minor_version": 1
+  },
+  "display_information": {
+    "name": "Buffalo",
+    "description": "Buffalo events and jobs, from Buffalo Projects.",
+    "background_color": "#2196F3"
+  },
+  "features": {
+    "app_home": {
+      "home_tab_enabled": true,
+      "messages_tab_enabled": true,
+      "messages_tab_read_only_enabled": false
+    },
+    "bot_user": {
+      "display_name": "Buffalo",
+      "always_online": true
+    },
+    "slash_commands": [
+      {
+        "command": "/buffalo",
+        "description": "Ask about Buffalo events, jobs and programs",
+        "usage_hint": "remote design jobs | feedback <note>",
+        "should_escape": false
+      }
+    ],
+    "unfurl_domains": [
+      "buffaloprojects.com"
+    ]
+  },
+  "oauth_config": {
+    "scopes": {
+      "bot": [
+        "app_mentions:read",
+        "chat:write",
+        "groups:read",
+        "channels:read",
+        "im:history",
+        "im:read",
+        "im:write",
+        "commands",
+        "links:read",
+        "links:write",
+        "users:read"
+      ]
+    }
+  },
+  "settings": {
+    "event_subscriptions": {
+      "bot_events": [
+        "app_mention",
+        "message.im",
+        "app_home_opened",
+        "team_join",
+        "link_shared"
+      ]
+    },
+    "interactivity": {
+      "is_enabled": true
+    },
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": true,
+    "token_rotation_enabled": false
+  }
+}

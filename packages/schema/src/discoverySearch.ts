@@ -89,6 +89,14 @@ export const searchJobsMcpInputSchema = z
       .max(100)
       .optional()
       .describe("City, region, or country text, such as Buffalo or Amherst."),
+    employer: z
+      .string()
+      .min(1)
+      .max(100)
+      .optional()
+      .describe(
+        'Only openings from this employer or job board, such as "M&T Bank" or "43North" (matches the posting\'s employer or the organization whose board listed it).',
+      ),
     opportunityKind: z.enum(OPPORTUNITY_KINDS).optional(),
     sector: z.enum(SECTORS).optional(),
     workMode: z.enum(WORK_MODES).optional(),

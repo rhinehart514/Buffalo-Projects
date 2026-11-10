@@ -15,8 +15,11 @@ export {
   type SearchSector,
   type SearchWorkMode,
 } from "@/queries/publicJobProjectionContract";
-export const SEARCH_GOALS = ["find", "make"] as const;
-export type SearchGoal = (typeof SEARCH_GOALS)[number];
+import { SEARCH_GOALS } from "@/queries/searchJudgmentContract";
+export {
+  SEARCH_GOALS,
+  type SearchGoal,
+} from "@/queries/searchJudgmentContract";
 
 export const PublicMapLayerSchema = z.enum(["job", "event", "place"]);
 
@@ -80,7 +83,6 @@ export const PublicSearchRelevanceSchema = z.object({
 });
 export type PublicSearchRelevance = z.infer<typeof PublicSearchRelevanceSchema>;
 
-
 export const CHECK_CRITERIA = [
   "sector",
   "work-mode",
@@ -110,7 +112,6 @@ export const CriterionCheckSchema = z.object({
   basis: z.enum(CHECK_BASES).nullable(),
 });
 export type CriterionCheck = z.infer<typeof CriterionCheckSchema>;
-
 
 const score = z.number().int().min(1).max(100);
 
@@ -184,7 +185,6 @@ export const PublicSearchResultSchema = z.discriminatedUnion("kind", [
 export type PublicSearchResult = z.infer<typeof PublicSearchResultSchema>;
 export type OrganizationResult = z.infer<typeof OrganizationResultSchema>;
 
-
 /**
  * The one-tap answers a person can give when Jev was unsure about a decision
  * that changes results. Each answer is applied as an explicit filter.
@@ -244,7 +244,6 @@ export function clarification(id: ClarificationId): Clarification {
   };
 }
 
-
 /** What the search understood, as typed filters an agent can read or reuse. */
 export const PublicSearchFiltersSchema = z.object({
   goal: z.enum(SEARCH_GOALS),
@@ -262,7 +261,6 @@ export const PublicSearchFiltersSchema = z.object({
   excluded: z.array(z.string()),
 });
 export type PublicSearchFilters = z.infer<typeof PublicSearchFiltersSchema>;
-
 
 export const PublicSearchTurnSchema = z
   .object({

@@ -46,6 +46,8 @@ export const JOB_WORK_MODES = WORK_MODES;
 export interface JobSearchQuery {
   search: string | null;
   location: string | null;
+  /** An employer or job board: matches the posting's employer or its source organization. */
+  employer?: string | null;
   opportunityKind: OpportunityKind | null;
   sector: Sector | null;
   workMode: WorkMode | null;
@@ -108,6 +110,12 @@ function matchesQuery(
   if (
     query.location &&
     !matchesWords(locationFields(posting), query.location)
+  ) {
+    return false;
+  }
+  if (
+    query.employer &&
+    !matchesWords([posting.employer, posting.source.organization], query.employer)
   ) {
     return false;
   }

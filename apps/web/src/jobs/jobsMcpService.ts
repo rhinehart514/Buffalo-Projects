@@ -292,6 +292,7 @@ function toSearchQuery(
   return {
     search: interpreted.words ?? null,
     location: input.location?.trim() || interpreted.location || null,
+    employer: input.employer?.trim() || null,
     opportunityKind: input.opportunityKind ?? null,
     sector: input.sector ?? interpreted.sector ?? null,
     workMode: input.workMode ?? interpreted.workMode ?? null,
