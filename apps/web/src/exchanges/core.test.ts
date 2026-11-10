@@ -10,6 +10,7 @@ import {
   movesFor,
   openExchange,
   payDue,
+  recordOpen,
   turn,
 } from "./core";
 
@@ -172,5 +173,47 @@ describe("what the other side sees", () => {
       payDue: null,
     });
     expect(view.moves.map((move) => move.did)).toEqual(["sent"]);
+  });
+});
+
+describe("a shared project", () => {
+  const share: OpenExchange = {
+    kind: "share",
+    subject: "puckapi",
+    with: { kind: "person", name: "Tasha Okafor" },
+    about: { projectId: "me/puckapi" },
+    note: "This is the API behind it.",
+    sent: true,
+  };
+
+  it("waits on them until they open it, then is news until the sender has looked", () => {
+    const sent = openExchange(share, "s1", T0);
+    expect(turn(sent, T0.getTime())).toBe("theirs");
+    expect(movesFor(sent, "link")).toEqual([]);
+    const opened = recordOpen(sent, later(1));
+    expect(opened.opens).toEqual([later(1).toISOString()]);
+    expect(turn(opened, later(1).getTime())).toBe("yours");
+    expect(
+      turn({ ...opened, seenAt: later(2).toISOString() }, later(2).getTime()),
+    ).toBe("theirs");
+  });
+
+  it("counts a reload a few minutes later as the same visit, and a return the next day as a new one", () => {
+    const once = recordOpen(openExchange(share, "s1", T0), later(1));
+    const reload = recordOpen(once, new Date(later(1).getTime() + 5 * 60_000));
+    expect(reload).toBe(once);
+    expect(recordOpen(once, later(2)).opens).toHaveLength(2);
+  });
+
+  it("stops counting once the sender takes it back, and shows the reader they can ask", () => {
+    const sent = openExchange(share, "s1", T0);
+    expect(linkView(sent, "Jacob")).toMatchObject({
+      canAsk: true,
+      note: "This is the API behind it.",
+      can: [],
+    });
+    const back = applyMove(sent, { did: "withdrawn" }, "owner", later(1));
+    expect(recordOpen(back, later(2))).toBe(back);
+    expect(linkView(back, "Jacob").canAsk).toBe(false);
   });
 });

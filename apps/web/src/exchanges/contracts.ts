@@ -15,6 +15,7 @@ export const exchangeKindSchema = z.enum([
   "answer",
   "application",
   "agreement",
+  "share",
 ]);
 export type ExchangeKind = z.infer<typeof exchangeKindSchema>;
 
@@ -107,6 +108,13 @@ export const exchangeSchema = z.object({
   about: exchangeAboutSchema.optional(),
   terms: agreementTermsSchema.optional(),
   moves: z.array(moveSchema).min(1).max(40),
+  /** A line from the sender, shown to the person a project is shared with. */
+  note: z.string().trim().max(600).optional(),
+  /**
+   * Each time the other side opened a shared project, oldest first. Opens a
+   * few minutes apart count once, so reloading a page is not counted twice.
+   */
+  opens: z.array(z.string().datetime()).max(400).default([]),
   /** When the owner last looked. A later move by the other side is news. */
   seenAt: z.string().datetime().nullable(),
   createdAt: z.string().datetime(),
@@ -117,8 +125,9 @@ export type Exchange = z.infer<typeof exchangeSchema>;
 /** What an owner sends to open one. Only an agreement carries terms. */
 export const openExchangeSchema = z
   .object({
-    kind: z.enum(["ask", "application", "agreement"]),
+    kind: z.enum(["ask", "application", "agreement", "share"]),
     subject: exchangeSchema.shape.subject,
+    note: exchangeSchema.shape.note,
     with: counterpartySchema,
     about: exchangeAboutSchema.optional(),
     terms: agreementTermsSchema.optional(),
@@ -180,6 +189,20 @@ export const linkViewSchema = z.object({
   can: z.array(linkMoveSchema.shape.did),
   /** The date payment is due, once the work is delivered. */
   payDue: z.string().datetime().nullable(),
+  /** A line from the sender, for a shared project. */
+  note: z.string().optional(),
+  /** For a shared project: what it is, and who stands behind each line. */
+  project: z
+    .object({
+      name: z.string(),
+      sub: z.string(),
+      liveUrl: z.string().nullable(),
+      facts: z.array(z.object({ says: z.string(), behind: z.string() })),
+    })
+    .nullable()
+    .default(null),
+  /** Whether this reader may put a question to the sender from here. */
+  canAsk: z.boolean().default(false),
   /** For an agreement: which of the contents the state's law lists it states. */
   contents: z
     .object({ stated: z.array(z.string()), missing: z.array(z.string()) })

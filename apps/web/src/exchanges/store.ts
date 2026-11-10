@@ -12,7 +12,13 @@ import {
   type IncomingQuestion,
   type OpenExchange,
 } from "./contracts";
-import { applyMove, isClosed, openExchange, receiveQuestion } from "./core";
+import {
+  applyMove,
+  isClosed,
+  openExchange,
+  receiveQuestion,
+  recordOpen,
+} from "./core";
 
 import { BuildInvalid } from "@/lib/operationErrors";
 import { adminDb } from "@/services/firebaseAdmin";
@@ -341,4 +347,71 @@ export async function clearAttention(
   db: Firestore = adminDb,
 ): Promise<void> {
   await attention(db).doc(uid).delete();
+}
+
+/**
+ * The person a project was shared with opened it. Counted on their exchange,
+ * and the sender is marked to be told.
+ */
+export async function openShare(
+  token: string,
+  options: { db?: Firestore; now?: Date } = {},
+): Promise<boolean> {
+  const db = options.db ?? adminDb;
+  const linked = await exchangeForLink(token, options);
+  if (!linked || linked.exchange.kind !== "share") {
+    return false;
+  }
+  const ref = exchanges(linked.uid, db).doc(linked.exchange.id);
+  return db.runTransaction(async (transaction) => {
+    const parsed = exchangeSchema.safeParse(
+      (await transaction.get(ref)).data(),
+    );
+    if (!parsed.success) {
+      return false;
+    }
+    const next = recordOpen(parsed.data, options.now ?? new Date());
+    if (next === parsed.data) {
+      return false;
+    }
+    transaction.set(ref, next);
+    transaction.set(attention(db).doc(linked.uid), { at: next.updatedAt });
+    return true;
+  });
+}
+
+/**
+ * The person a project was shared with asks the sender something. It lands as
+ * a question about that project, and they get a link back to the answer.
+ */
+export async function askFromShare(
+  token: string,
+  question: string,
+  options: { db?: Firestore; now?: Date } = {},
+): Promise<{ returnToken: string } | "full" | null> {
+  const db = options.db ?? adminDb;
+  const linked = await exchangeForLink(token, options);
+  if (
+    !linked ||
+    linked.exchange.kind !== "share" ||
+    isClosed(linked.exchange)
+  ) {
+    return null;
+  }
+  const waiting = (await listExchanges(linked.uid, db)).filter(
+    (exchange) => exchange.kind === "answer" && !isClosed(exchange),
+  );
+  if (waiting.length >= INCOMING_OPEN_LIMIT) {
+    return "full";
+  }
+  const ref = exchanges(linked.uid, db).doc(randomUUID());
+  const received = receiveQuestion(
+    { from: linked.exchange.with.name, question },
+    ref.id,
+    options.now ?? new Date(),
+    linked.exchange.about,
+  );
+  await ref.set(received);
+  await attention(db).doc(linked.uid).set({ at: received.updatedAt });
+  return { returnToken: await createLink(linked.uid, ref.id, options) };
 }

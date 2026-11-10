@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ExchangeRuleError } from "./core";
 import {
+  askFromShare,
   askThroughLink,
   createAskLink,
   createExchange,
@@ -11,8 +12,10 @@ import {
   linkMove,
   listExchanges,
   markSeen,
+  openShare,
   ownerForAskLink,
   ownerMove,
+  peopleNeedingAttention,
   readAskLink,
 } from "./store";
 
@@ -169,5 +172,61 @@ describe("questions put to a person", () => {
       await askThroughLink(token, question, { db, now: T0 });
     }
     expect(await askThroughLink(token, question, { db, now: T0 })).toBe("full");
+  });
+});
+
+describe("sharing a project", () => {
+  const share = {
+    kind: "share" as const,
+    subject: "puckapi",
+    with: { kind: "person" as const, name: "Tasha Okafor" },
+    about: { projectId: "me/puckapi" },
+    sent: true,
+  };
+
+  it("counts an open once per visit and marks the sender to be told", async () => {
+    const { db } = createFirestoreFixture();
+    const exchange = await createExchange("u1", share, { db, now: T0 });
+    const token = await createLink("u1", exchange.id, { db, now: T0 });
+    expect(await openShare(token, { db, now: days(1) })).toBe(true);
+    expect(await openShare(token, { db, now: days(1) })).toBe(false);
+    expect((await listExchanges("u1", db))[0]?.opens).toHaveLength(1);
+    expect(await peopleNeedingAttention(db)).toEqual(["u1"]);
+    expect(await openShare("x".repeat(24), { db, now: days(1) })).toBe(false);
+  });
+
+  it("turns the reader's question into one about that project, with a link back", async () => {
+    const { db } = createFirestoreFixture();
+    const exchange = await createExchange("u1", share, { db, now: T0 });
+    const token = await createLink("u1", exchange.id, { db, now: T0 });
+    const asked = await askFromShare(token, "Can we use it?", {
+      db,
+      now: days(1),
+    });
+    if (asked === null || asked === "full") {
+      throw new Error("expected a return link");
+    }
+    const question = (await listExchanges("u1", db)).find(
+      (item) => item.kind === "answer",
+    );
+    expect(question).toMatchObject({
+      subject: "Can we use it?",
+      with: { name: "Tasha Okafor" },
+      about: { projectId: "me/puckapi" },
+    });
+    expect(
+      (await exchangeForLink(asked.returnToken, { db, now: days(1) }))?.exchange
+        .id,
+    ).toBe(question?.id);
+  });
+
+  it("won't count an open or take a question on something that isn't a share", async () => {
+    const { db } = createFirestoreFixture();
+    const exchange = await createExchange("u1", agreement, { db, now: T0 });
+    const token = await createLink("u1", exchange.id, { db, now: T0 });
+    expect(await openShare(token, { db, now: days(1) })).toBe(false);
+    expect(
+      await askFromShare(token, "Hello?", { db, now: days(1) }),
+    ).toBeNull();
   });
 });

@@ -5,6 +5,7 @@ import { exchangeForLink, linkMove } from "@/exchanges/store";
 import { parseJsonBody } from "@/lib/http/body";
 import { enforce, ipIdentifier } from "@/lib/http/rateLimit";
 import { jsonResponse } from "@/lib/http/response";
+import { sharedProject } from "@/profile/sharedProject";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -28,7 +29,17 @@ export async function GET(request: Request, { params }: Params) {
   if (!linked) {
     return jsonResponse(GONE, { status: 404 });
   }
-  return jsonResponse(linkView(linked.exchange, await senderName(linked.uid)));
+  const view = linkView(linked.exchange, await senderName(linked.uid));
+  if (linked.exchange.kind !== "share") {
+    return jsonResponse(view);
+  }
+  // A shared project carries its own facts; a read failure still opens the page.
+  const project = await sharedProject(
+    linked.uid,
+    linked.exchange.about?.projectId,
+    Date.now(),
+  ).catch(() => null);
+  return jsonResponse({ ...view, project });
 }
 
 /** POST /api/exchanges/:token: the other side answers, signs, declines or confirms payment. */

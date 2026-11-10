@@ -41,6 +41,7 @@ const KIND_WORD: Record<Exchange["kind"], string> = {
   answer: "question",
   application: "application",
   agreement: "agreement",
+  share: "project",
 };
 
 /** The one thing an exchange needs from its owner now, as a yes-or-not-yet. */
@@ -55,6 +56,22 @@ export function exchangeQuestion(
   const context = `${who} · ${subject}`;
   if (!latest) {
     return null;
+  }
+  if (exchange.kind === "share") {
+    const seen = exchange.seenAt;
+    const fresh = exchange.opens.filter(
+      (open) => seen === null || open >= seen,
+    ).length;
+    return fresh > 0
+      ? {
+          id: `exchange:${exchange.id}:opens:${exchange.opens.length}`,
+          question: `${who} opened ${subject}${exchange.opens.length > 1 ? ` ${exchange.opens.length} times` : ""}.`,
+          context: `${who} · sent ${DAY.format(new Date(exchange.createdAt))}`,
+          yes: "Got it",
+          no: "Later",
+          onYes: { kind: "seen", exchangeId: exchange.id },
+        }
+      : null;
   }
   if (isClosed(exchange)) {
     const said = latest.note ? `: ${latest.note}` : ".";
@@ -132,6 +149,16 @@ export function exchangeWaiting(exchange: Exchange, nowMs: number): SideNote {
       label: `${who} · pays by ${DAY.format(new Date(due))}`,
       statement: exchange.subject,
       figure: dollars(exchange),
+    };
+  }
+  if (exchange.kind === "share") {
+    return {
+      label: `${who} · sent ${DAY.format(new Date(exchange.createdAt))}`,
+      statement: exchange.subject,
+      detail:
+        exchange.opens.length === 0
+          ? "Not opened yet."
+          : `Opened ${exchange.opens.length}×.`,
     };
   }
   return {

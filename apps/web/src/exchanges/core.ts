@@ -70,6 +70,15 @@ const RULES: Record<ExchangeKind, Rules> = {
     ],
     delivered: [["paid", "them"]],
   },
+  // A shared project stays out until the sender takes it back. Being opened
+  // is not a move: it is counted, and can happen any number of times.
+  share: {
+    start: [["sent", "you"]],
+    sent: [
+      ["withdrawn", "you"],
+      ["expired", "buffalo"],
+    ],
+  },
 };
 
 /**
@@ -82,6 +91,7 @@ const OWNER_RECORDS: Record<ExchangeKind, readonly MoveKind[]> = {
   application: ["answered", "declined"],
   answer: [],
   agreement: ["paid"],
+  share: [],
 };
 
 /** Moves the other side makes from the link. An application has no link. */
@@ -90,6 +100,7 @@ const LINK_MAKES: Record<ExchangeKind, readonly MoveKind[]> = {
   application: [],
   answer: [],
   agreement: ["signed", "declined", "paid"],
+  share: [],
 };
 
 function last(exchange: Pick<Exchange, "moves">): Move {
@@ -130,11 +141,21 @@ export function movesFor(
  * its date is the owner's to chase.
  */
 export function turn(
-  exchange: Pick<Exchange, "kind" | "moves" | "seenAt" | "terms">,
+  exchange: Pick<Exchange, "kind" | "moves" | "seenAt" | "terms" | "opens">,
   nowMs: number,
 ): Turn {
   const latest = last(exchange);
   const steps = following(exchange);
+  if (exchange.kind === "share") {
+    if (steps.length === 0) {
+      return "nobody";
+    }
+    // An open the sender hasn't seen is news; otherwise it waits on them.
+    const lastOpen = exchange.opens?.at(-1);
+    return lastOpen && (exchange.seenAt === null || exchange.seenAt <= lastOpen)
+      ? "yours"
+      : "theirs";
+  }
   if (isOverdue(exchange, nowMs)) {
     return "yours";
   }
@@ -230,6 +251,8 @@ export function openExchange(
     with: input.with,
     about: input.about,
     terms: input.terms,
+    note: input.note,
+    opens: [],
     moves: [
       { at, by: "you", did: input.sent ? "sent" : "drafted", via: "owner" },
     ],
@@ -239,11 +262,35 @@ export function openExchange(
   };
 }
 
+/** Opens closer together than this count as one visit. */
+const SAME_VISIT_MS = 30 * 60_000;
+
+/**
+ * Count one open of a shared project. Returns the exchange unchanged when it
+ * isn't a live share, or when the last open was moments ago.
+ */
+export function recordOpen(exchange: Exchange, now: Date): Exchange {
+  if (exchange.kind !== "share" || isClosed(exchange)) {
+    return exchange;
+  }
+  const lastOpen = exchange.opens.at(-1);
+  if (lastOpen && now.getTime() - Date.parse(lastOpen) < SAME_VISIT_MS) {
+    return exchange;
+  }
+  const at = now.toISOString();
+  return {
+    ...exchange,
+    opens: [...exchange.opens, at].slice(-400),
+    updatedAt: at,
+  };
+}
+
 /** A question arrives for a person. It is theirs to answer or decline. */
 export function receiveQuestion(
   input: IncomingQuestion,
   id: string,
   now: Date,
+  about?: Exchange["about"],
 ): Exchange {
   const at = now.toISOString();
   return {
@@ -251,7 +298,9 @@ export function receiveQuestion(
     kind: "answer",
     subject: input.question,
     with: { kind: "person", name: input.from },
+    about,
     moves: [{ at, by: "them", did: "received", via: "link" }],
+    opens: [],
     seenAt: null,
     createdAt: at,
     updatedAt: at,
@@ -326,6 +375,9 @@ export function linkView(exchange: Exchange, from: string): LinkView {
         did === "declined",
     ),
     payDue: payDue(exchange),
+    note: exchange.note,
+    project: null,
+    canAsk: exchange.kind === "share" && !isClosed(exchange),
     contents: exchange.kind === "agreement" ? listedContents(exchange) : null,
   };
 }
