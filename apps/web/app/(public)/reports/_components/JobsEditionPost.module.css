@@ -15,7 +15,10 @@
   --ink-2: var(--bp-text-muted);
   --ink-3: var(--bp-text-faint);
   --rule-strong: var(--bp-border-strong);
-  --accent: var(--bp-signal-active);
+  /* The report's blue carries body-size text on it and as ink on the field,
+     so it is the darker signal ink: the action blue is 4.3:1 against the
+     lake field and fails AA both ways. */
+  --accent: var(--bp-signal-ink);
   --accent-deep: var(--bp-signal-ink);
   --sky: var(--bp-signal-selected);
   --navy: var(--bp-signal-ink);
