@@ -1,3 +1,5 @@
+import "@/test/pinJobsSnapshotClock";
+
 // @vitest-environment node
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";

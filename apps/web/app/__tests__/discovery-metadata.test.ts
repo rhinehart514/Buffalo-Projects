@@ -1,3 +1,5 @@
+import "@/test/pinJobsSnapshotClock";
+
 import { Children, isValidElement } from "react";
 
 import { afterEach, describe, expect, it, vi } from "vitest";

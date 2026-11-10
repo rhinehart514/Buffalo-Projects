@@ -1,3 +1,5 @@
+import "@/test/pinJobsSnapshotClock";
+
 import type { Metadata } from "next";
 import { describe, expect, it } from "vitest";
 

@@ -1,3 +1,5 @@
+import "@/test/pinJobsSnapshotClock";
+
 import { describe, expect, it } from "vitest";
 
 import { getJobRoles } from "../../_lib/roles";
