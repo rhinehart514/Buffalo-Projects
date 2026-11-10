@@ -9,6 +9,9 @@ import {
 } from "./publicMap";
 
 import { todayIso } from "@/time/buffaloDate";
+import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
+
+pinClockToJobsSnapshot();
 
 const sources = {
   listSpaces: async () => [],

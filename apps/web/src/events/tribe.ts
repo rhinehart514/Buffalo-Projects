@@ -6,6 +6,7 @@ import {
   isCancelledTitle,
   plainText,
   pushFeedEvent,
+  publishedHttpsUrl,
   type WallTime,
   wallTime,
 } from "./feedRecords";
@@ -63,6 +64,7 @@ export const TribeEventSchema = z.looseObject({
   cost: Text,
   description: Text,
   excerpt: Text,
+  image: z.looseObject({ url: Text }).nullable().optional().catch(undefined),
   categories: z.array(z.looseObject({ name: Text })).catch([]),
   venue: TribeVenueSchema.optional(),
 });
@@ -228,6 +230,7 @@ export function parseTribeEvents(
         sourceUrl: event.url,
         admission: admissionFromCost(event.cost),
         description: tribeDescription(event, name),
+        sourceImageUrl: publishedHttpsUrl(event.image?.url),
         listing: [name, categories.join(", "), plainText(event.excerpt)]
           .filter(Boolean)
           .join("\n"),

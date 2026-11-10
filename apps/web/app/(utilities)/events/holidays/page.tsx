@@ -13,15 +13,16 @@ import { readEventContext } from "@/events/readContext";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS } from "@/events/topics";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
+import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export const revalidate = 3600;
 
 async function loadPage() {
+  const context = await readEventContext();
   return buildHolidayHubPage(
-    (await readEventContext()).events,
-    todayIso(),
-    (await readEventContext()).snapshot.generatedAt,
+    context.events,
+    context.today,
+    context.snapshot.generatedAt,
     hostSlugLookup(),
   );
 }
@@ -65,11 +66,7 @@ export default async function HolidayEventsPage() {
         intro={
           <>
             <p>
-              {page.count > 0
-                ? `${page.count} upcoming holiday-season event${page.count === 1 ? "" : "s"} in Buffalo and Western New York, from the hosts’ own calendars, grouped by holiday.`
-                : "Holiday-season events in Buffalo and Western New York, from the hosts’ own calendars. Nothing is listed yet; this page fills in as hosts publish November and December dates."}{" "}
-              Most calendars publish 60 to 90 days ahead, so December fills in
-              through November. Updated{" "}
+              {page.intro} Updated{" "}
               <time dateTime={page.updatedAt}>
                 {formatBuffaloDate(page.updatedAt, {
                   month: "long",

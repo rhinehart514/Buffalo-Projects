@@ -4,6 +4,7 @@ import {
   buildHolidayHubPage,
   buildHolidayThemePage,
   holidayHubTitle,
+  holidayBrowseLinks,
   holidayThemeTitle,
   indexableHolidayPages,
   summarizeHolidayThemes,
@@ -17,7 +18,39 @@ import { TITLE_LIMIT } from "@/lib/searchSnippet";
 
 const TODAY = "2026-10-30";
 const UPDATED = "2026-10-30T11:28:38.042Z";
-const base = getPublicEvents()[0]!;
+const base: PublishedEvent = {
+  id: "community-holiday-program",
+  name: "Community Holiday Program",
+  eventFamily: "Example Host",
+  type: "community event",
+  status: "upcoming",
+  dateOrCadence: "2026-12-05 7:00 PM",
+  host: "Example Host",
+  venue: "Kleinhans Music Hall, 3 Symphony Circle, Buffalo, NY 14201",
+  audience: "all ages",
+  sourceUrl: "https://example.org/calendar/community-holiday-program",
+  imagePath: null,
+  imageAlt: null,
+  imageSourceUrl: null,
+  startDate: "2026-12-05",
+  isRecurring: false,
+  feedId: null,
+  description: null,
+  checkedAt: UPDATED,
+  occurrenceDates: ["2026-12-05"],
+  rangeEndDate: null,
+  seriesId: "community-holiday-program",
+  source: {
+    id: "source:example-host",
+    ownerName: "Example Host",
+    canonicalUrl: "https://example.org/calendar",
+  },
+  organization: { id: "organization:example-host", name: "Example Host" },
+  place: {
+    id: "place:kleinhans-music-hall",
+    label: "Kleinhans Music Hall, 3 Symphony Circle, Buffalo, NY 14201",
+  },
+};
 
 function event(
   id: string,
@@ -84,6 +117,11 @@ describe("holiday theme pages", () => {
       thanksgiving: [3, true],
       christmas: [2, false],
       "nutcracker-and-holiday-shows": [3, true],
+      "tree-lightings": [0, false],
+      "holiday-markets": [0, false],
+      "holiday-lights": [0, false],
+      "santa-and-kids": [1, false],
+      "free-holiday-events": [1, false],
       "new-years-eve": [0, false],
       hanukkah: [0, false],
       kwanzaa: [0, false],
@@ -188,15 +226,116 @@ describe("holiday theme pages", () => {
   });
 });
 
+describe("seasonal page lifecycle and discovery", () => {
+  const marketTheme = findHolidayTheme("holiday-markets")!;
+  const markets = [
+    event("market-1", "Holiday Craft Fair", "2026-11-15"),
+    event("market-2", "Christmas Market", "2026-12-05"),
+    event("market-3", "Holiday Bazaar", "2026-12-12"),
+  ];
+
+  it("promotes new themes at three events and removes expired pages from the sitemap", () => {
+    const page = (events: PublishedEvent[], today = TODAY) =>
+      buildHolidayThemePage(marketTheme, events, today, UPDATED, noHost);
+    expect(page(markets.slice(0, 2)).indexable).toBe(false);
+    expect(page(markets).indexable).toBe(true);
+    expect(indexableHolidayPages(markets, TODAY).map((p) => p.path)).toContain(
+      "/events/holidays/holiday-markets",
+    );
+    expect(indexableHolidayPages(markets.slice(0, 2), TODAY)).toEqual([]);
+    expect(indexableHolidayPages(markets, "2027-02-01")).toEqual([]);
+  });
+
+  it("computes counts, date range and known towns without filling unknown locations", () => {
+    const page = buildHolidayThemePage(
+      marketTheme,
+      markets,
+      TODAY,
+      UPDATED,
+      noHost,
+    );
+    expect(page.intro).toContain("3 upcoming holiday markets and craft fairs");
+    expect(page.intro).toContain("Nov 15–Dec 12");
+    expect(page.intro).toContain("Locations include Buffalo.");
+    const unknown = markets.map((item) => ({
+      ...item,
+      venue: "Location to be announced",
+      place: null,
+    }));
+    expect(
+      buildHolidayThemePage(marketTheme, unknown, TODAY, UPDATED, noHost).intro,
+    ).not.toContain("Locations include");
+  });
+
+  it.each(["2027-01-07", "2027-02-01", "2027-10-01"])(
+    "keeps the same URL and names next season on %s",
+    (today) => {
+      const page = buildHolidayThemePage(
+        marketTheme,
+        markets,
+        today,
+        UPDATED,
+        noHost,
+      );
+      expect(page.path).toBe("/events/holidays/holiday-markets");
+      expect(page.indexable).toBe(false);
+      expect(page.intro).toContain(
+        "The next listing season starts November 1, 2027.",
+      );
+      expect(page.groups).toEqual([]);
+    },
+  );
+
+  it("names next Thanksgiving season after November ends", () => {
+    const page = buildHolidayThemePage(
+      findHolidayTheme("thanksgiving")!,
+      EVENTS,
+      "2026-12-01",
+      UPDATED,
+      noHost,
+    );
+    expect(page.intro).toContain(
+      "The next listing season starts November 1, 2027.",
+    );
+  });
+
+  it("limits seasonal browse links to the season and links indexable siblings", () => {
+    expect(
+      holidayBrowseLinks(markets, "2026-10-01").map((link) => link.href),
+    ).toContain("/events/holidays/holiday-markets");
+    expect(holidayBrowseLinks(markets, "2026-09-30")).toEqual([]);
+    expect(holidayBrowseLinks(markets, "2027-01-07")).toEqual([]);
+    expect(
+      holidayBrowseLinks(markets.slice(0, 2), TODAY).map((link) => link.href),
+    ).toEqual(["/events/holidays"]);
+  });
+
+  it("keeps unique titles and bounded descriptions across every theme, even empty", () => {
+    const pages = HOLIDAY_THEMES.map((theme) =>
+      buildHolidayThemePage(theme, markets, TODAY, UPDATED, noHost),
+    );
+    expect(new Set(pages.map((page) => page.title)).size).toBe(
+      HOLIDAY_THEMES.length,
+    );
+    for (const page of pages) {
+      expect(page.title.length).toBeLessThanOrEqual(60);
+      expect(page.description.length).toBeLessThanOrEqual(160);
+    }
+  });
+});
+
 describe("holiday hub", () => {
-  it("lists each event once, under its most specific theme", () => {
+  it("lists each event once, grouped by date", () => {
     const page = buildHolidayHubPage(EVENTS, TODAY, UPDATED, noHost);
     expect(page.count).toBe(7);
     expect(page.indexable).toBe(true);
     expect(page.groups.map((group) => [group.id, group.rows.length])).toEqual([
-      ["thanksgiving", 3],
-      ["nutcracker-and-holiday-shows", 3],
-      ["christmas", 1],
+      ["2026-11-21", 1],
+      ["2026-11-26", 2],
+      ["2026-12-04", 1],
+      ["2026-12-05", 1],
+      ["2026-12-12", 1],
+      ["2026-12-17", 1],
     ]);
     expect(page.rows.map((row) => row.name)).not.toContain("Christmas in July");
     expect(page.answers.map((entry) => entry.question)).toEqual([

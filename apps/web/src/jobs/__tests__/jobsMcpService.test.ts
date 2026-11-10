@@ -23,6 +23,7 @@ import type { PublicSearchJev } from "@/map/publicSearchJev";
 import { fakeJevAnswers } from "@/test/fakeJevAnswers";
 import { publishedJob } from "@/jobs/facts";
 import { normalizeJobPosting } from "@/jobs/normalize";
+import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import type {
   PublishedJob,
   PublishedJobsSnapshot,
@@ -209,9 +210,11 @@ describe("jobs MCP output contract", () => {
   });
 
   it("dates each job by when Buffalo Projects first published it", async () => {
+    const options = { now: new Date(PUBLISHED_JOBS_SNAPSHOT.generatedAt) };
     const result = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ limit: 50 }),
       noKey,
+      options,
     );
     const [newest] = result.jobs;
     expect(newest?.id).toBeTruthy();
@@ -220,7 +223,7 @@ describe("jobs MCP output contract", () => {
     );
     const firstSeen = result.jobs.map((job) => job.firstSeenAt);
     expect(firstSeen).toEqual([...firstSeen].sort().reverse());
-    expect(getPublishedJobById(newest?.id ?? "")?.firstSeenAt).toBe(
+    expect(getPublishedJobById(newest?.id ?? "", options)?.firstSeenAt).toBe(
       newest?.firstSeenAt,
     );
 
@@ -229,6 +232,7 @@ describe("jobs MCP output contract", () => {
     const again = await searchJobsForMcp(
       searchJobsMcpInputSchema.parse({ newSince: result.coverage.checkedAt }),
       noKey,
+      options,
     );
     expect(again.pagination.totalMatching).toBe(0);
   });

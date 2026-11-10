@@ -14,16 +14,20 @@ import { ONET_ATTRIBUTION } from "@/jobs/occupations";
 import type { BreadcrumbStep } from "@/lib/jsonLd";
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { collectionEmployerLinks } from "@/queries/collectionAnswers";
 import { hiringFaqPage } from "@/queries/employerCareers";
 import {
   getJobFacetPage,
   getPartTimeTownPage,
+  getFullTimeTownPage,
   JOB_FACETS,
   type JobFacet,
   type JobFacetPage,
+  type RegionalJobFacet,
   jobFacetAnswers,
   jobFacetBasis,
   jobFacetHeading,
+  jobFacetDescription,
   jobFacetSummary,
   jobFacetTitle,
   listIndexableJobFacetPages,
@@ -31,11 +35,14 @@ import {
 
 // Share computation between metadata and rendering, without caching across requests.
 export const getBuffaloNow = cache(() => getBuffaloNowProjection());
-export const getFacetPage = cache((facet: JobFacet) =>
+export const getFacetPage = cache((facet: RegionalJobFacet) =>
   getJobFacetPage(facet, getBuffaloNow()),
 );
 export const getPartTimeTown = cache((town: string) =>
   getPartTimeTownPage(town, getBuffaloNow()),
+);
+export const getFullTimeTown = cache((town: string) =>
+  getFullTimeTownPage(town, getBuffaloNow()),
 );
 
 export interface HubLink {
@@ -80,6 +87,7 @@ export function OnetAttribution() {
 
 const FACET_LINK_LABELS: Readonly<Record<JobFacet, string>> = {
   "part-time": "Part-time jobs",
+  "full-time": "Full-time jobs",
   remote: "Remote and hybrid jobs",
   "no-degree": "Jobs without a degree",
   internships: "Internships",
@@ -102,7 +110,7 @@ export function facetMetadata(page: JobFacetPage): Metadata {
   const metadata = jobCollectionMetadata(
     page.projection,
     jobFacetTitle(page),
-    `${jobFacetSummary(page)} Apply through each original listing.`,
+    jobFacetDescription(page),
     page.path,
   );
   return {
@@ -135,6 +143,10 @@ export function FacetJobsPage({
       trail={trail}
       intro={
         <>
+          <JobHubLinks
+            title="Employers with the most openings"
+            links={collectionEmployerLinks(page.projection.data.jobs)}
+          />
           <CollectionAnswers
             title={`${heading}: common questions`}
             answers={answers}

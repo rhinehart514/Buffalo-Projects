@@ -22,6 +22,9 @@ import { buildLocalSearchIntent } from "@/map/publicSearch";
 import type { PublicMapItem, PublicMapOpening } from "@/map/types";
 import { getBuffaloNowProjection } from "@/queries/buffaloNow";
 import { fakeJevAnswers } from "@/test/fakeJevAnswers";
+import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
+
+pinClockToJobsSnapshot();
 
 const LEDGER_AT = "2026-09-25T17:00:00.000Z";
 

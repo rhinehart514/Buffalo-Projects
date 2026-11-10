@@ -37,6 +37,7 @@ export type RetiredJobRedirectTable = z.infer<
 export const JOB_ROUTE_SEGMENTS: ReadonlySet<string> = new Set([
   "employer",
   "entry-level-it",
+  "full-time",
   "internships",
   "location",
   "no-degree",

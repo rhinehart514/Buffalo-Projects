@@ -2,7 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import JobDetailPage, { generateMetadata, generateStaticParams } from "./page";
+import JobDetailPage, {
+  dynamicParams,
+  generateMetadata,
+  generateStaticParams,
+} from "./page";
 
 import { JobHistorySchema } from "@/changes/jobHistory";
 import { jobKey } from "@/changes/jobs";
@@ -12,6 +16,8 @@ import { MAX_JOB_EVIDENCE_AGE_MS } from "@/jobs/activeEvidence";
 import { hasJobDescription } from "@/jobs/jobDescriptionText";
 import { findKnownJob, getKnownJobSlugs } from "@/jobs/publicIndex";
 import { employerName, jobSlug } from "@/jobs/publicPresentation";
+import { getBuffaloNowProjection } from "@/queries/buffaloNow";
+import { getPartTimeTownPage } from "@/queries/jobFacets";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 
 /** Job pages state their whole title, not a template. */
@@ -37,15 +43,22 @@ function knownOpeningSlug(): string {
 afterEach(() => vi.useRealTimers());
 
 describe("Job detail evidence", () => {
-  it("prebuilds every safely admitted slug, including aged listings", () => {
+  it("prebuilds nothing and renders every admitted slug on demand", async () => {
     const slug = knownOpeningSlug();
     vi.useFakeTimers();
     vi.setSystemTime(EXPIRED_AT);
 
-    expect(generateStaticParams()).toEqual(
-      getKnownJobSlugs(EXPIRED_AT).map((jobId) => ({ jobId })),
-    );
-    expect(generateStaticParams()).toContainEqual({ jobId: slug });
+    expect(generateStaticParams()).toEqual([]);
+    expect(dynamicParams).toBe(true);
+    expect(getKnownJobSlugs(EXPIRED_AT)).toContain(slug);
+    render(await JobDetailPage({ params: Promise.resolve({ jobId: slug }) }));
+    expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);
+  });
+
+  it("answers an unknown slug with a 404", async () => {
+    await expect(
+      JobDetailPage({ params: Promise.resolve({ jobId: "not-a-real-job-0" }) }),
+    ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
   });
 
   it("keeps an aged known route explanatory without an apply action", async () => {
@@ -312,5 +325,34 @@ describe("Job detail evidence", () => {
     }
     // Most same-titled groups part on a stated unit, site, shift or town.
     expect(distinct).toBeGreaterThan(0);
+  });
+});
+
+describe("job detail links to the head hubs", () => {
+  it("links a stated part-time opening to its town and regional part-time pages", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(SNAPSHOT_AT);
+    const projection = getBuffaloNowProjection();
+    const opening = projection.data.jobs.find(
+      (job) => job.employmentType === "part_time" && job.locationPath,
+    )!;
+    const town = opening.locationPath!.split("/").at(-1)!;
+    expect(getPartTimeTownPage(town, projection)).not.toBeNull();
+    render(
+      await JobDetailPage({
+        params: Promise.resolve({
+          jobId: opening.detailPath.split("/").at(-1)!,
+        }),
+      }),
+    );
+    expect(
+      screen.getByRole("link", { name: `Jobs in ${opening.city}` }),
+    ).toHaveAttribute("href", opening.locationPath);
+    expect(
+      screen.getByRole("link", { name: `Part-time jobs in ${opening.city}` }),
+    ).toHaveAttribute("href", `/jobs/part-time/${town}`);
+    expect(
+      screen.getByRole("link", { name: "Part-time jobs in Buffalo & WNY" }),
+    ).toHaveAttribute("href", "/jobs/part-time");
   });
 });

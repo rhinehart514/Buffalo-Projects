@@ -10,6 +10,9 @@ import { getPublicJobs } from "@/jobs/read";
 import { generateMetadata as eventMetadata } from "../(utilities)/events/[eventId]/page";
 import { generateMetadata as jobMetadata } from "../(utilities)/jobs/[jobId]/page";
 import sitemap from "../sitemap";
+import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
+
+pinClockToJobsSnapshot();
 
 // Detail pages are picked from the published jobs and events, so hub pages
 // such as /jobs/pay or /events/this-week are not mistaken for a listing.

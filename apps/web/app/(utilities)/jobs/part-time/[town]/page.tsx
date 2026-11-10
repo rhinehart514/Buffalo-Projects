@@ -6,6 +6,7 @@ import {
   facetMetadata,
   getBuffaloNow,
   getPartTimeTown,
+  indexableFacetLinks,
 } from "../../_facets/FacetJobsPage";
 
 import { PUBLIC_SITE_URL as SITE_URL } from "@/lib/publicPages";
@@ -55,6 +56,7 @@ export default async function PartTimeTownJobsPage({ params }: Props) {
           href: "/jobs/part-time",
           label: "Part-time jobs across Buffalo & WNY",
         },
+        ...indexableFacetLinks("part-time"),
       ]}
       trail={[
         {

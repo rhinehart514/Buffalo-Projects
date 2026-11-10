@@ -23,6 +23,9 @@ import { publishedJob } from "@/jobs/facts";
 import type { PublishedJobsSnapshot } from "@/jobs/publishedSnapshot";
 import type { PublicNetworkMcpReader } from "@/networkMcp/readerContract";
 import { runPluginAcceptance } from "../../scripts/chatgpt-plugin-smoke.mjs";
+import { pinClockToJobsSnapshot } from "@/test/jobsSnapshotClock";
+
+pinClockToJobsSnapshot();
 
 // Synthetic renderer inventory uses its real public-reader injection seam.
 // General SDK search acceptance separately reads the committed local Jobs artifact.

@@ -133,6 +133,16 @@ export const EventSourceRecordSchema = z
       .meta({ title: "Image path" }),
     imageAlt: z.string().min(1).nullable().meta({ title: "Image alt text" }),
     imageSourceUrl: httpsUrl.nullable().meta({ title: "Image source link" }),
+    sourceImageUrl: httpsUrl.optional().meta({
+      title: "Source-published image URL",
+      description:
+        "An external image published in the official event data; independent of locally curated imagePath.",
+    }),
+    ticketUrl: httpsUrl.optional().meta({
+      title: "Ticket link",
+      description:
+        "The official source's published offer URL. Reading a venue never authorizes fetching its ticket vendor.",
+    }),
     startDate: isoDate.nullable().meta({
       title: "Start date",
       description: "Sort key. Leave empty for recurring or undated entries.",

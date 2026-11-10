@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 import { loadPublishedMapContext } from "@/composition/publicMap";
+import { holidayBrowseLinks } from "@/events/holidayPages";
+import { readEventContext } from "@/events/readContext";
 import { PUBLISHED_JOBS_SNAPSHOT } from "@/jobs/publishedSnapshot";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import {
@@ -16,6 +18,10 @@ import {
 } from "@/lib/siteIdentity";
 import { homeQuestions, mapFaqPage } from "@/map/mapQuestions";
 import { PublicMapPage } from "@/map/PublicMapPage";
+import {
+  jobFacetHeading,
+  listIndexableJobFacetPages,
+} from "@/queries/jobFacets";
 
 export const revalidate = 3600;
 const SITE_NAME = "Buffalo Projects";
@@ -112,7 +118,13 @@ export const metadata: Metadata = publicPageMetadata({
 });
 
 export default async function PublicMapLandingPage() {
-  const context = await loadPublishedMapContext();
+  const eventContext = await readEventContext();
+  const context = await loadPublishedMapContext(
+    eventContext.today,
+    undefined,
+    undefined,
+    eventContext,
+  );
   const questions = homeQuestions(context.sourceProjection);
   const jsonLd = {
     ...baseJsonLd,
@@ -124,7 +136,24 @@ export default async function PublicMapLandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <PublicMapPage field={context.field()} questions={questions} />
+      <PublicMapPage
+        field={context.field()}
+        questions={questions}
+        browseLabel="Browse Buffalo jobs and events"
+        browseLinks={[
+          { href: "/jobs", label: "All Buffalo and WNY jobs" },
+          { href: "/events", label: "All Buffalo and WNY events" },
+          { href: "/events/this-weekend", label: "This weekend in Buffalo" },
+          ...holidayBrowseLinks(eventContext.events, eventContext.today),
+          ...listIndexableJobFacetPages(context.sourceProjection)
+            .filter(
+              (page) =>
+                page.town === null ||
+                ["amherst", "getzville"].includes(page.town.slug),
+            )
+            .map((page) => ({ href: page.path, label: jobFacetHeading(page) })),
+        ]}
+      />
     </>
   );
 }

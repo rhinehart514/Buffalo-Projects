@@ -17,7 +17,7 @@ import { readEventContext } from "@/events/readContext";
 import { topicLink } from "@/events/topicPages";
 import { EVENT_TOPICS } from "@/events/topics";
 import { serializeJsonLd } from "@/lib/jsonLd";
-import { formatBuffaloDate, todayIso } from "@/time/buffaloDate";
+import { formatBuffaloDate } from "@/time/buffaloDate";
 
 export const dynamicParams = false;
 export const revalidate = 3600;
@@ -32,15 +32,17 @@ export function generateStaticParams() {
 
 async function loadPage(slug: string) {
   const theme = findHolidayTheme(slug);
-  return theme
-    ? buildHolidayThemePage(
-        theme,
-        (await readEventContext()).events,
-        todayIso(),
-        (await readEventContext()).snapshot.generatedAt,
-        hostSlugLookup(),
-      )
-    : null;
+  if (!theme) {
+    return null;
+  }
+  const context = await readEventContext();
+  return buildHolidayThemePage(
+    theme,
+    context.events,
+    context.today,
+    context.snapshot.generatedAt,
+    hostSlugLookup(),
+  );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -92,11 +94,7 @@ export default async function HolidayThemePage({ params }: Props) {
         intro={
           <>
             <p>
-              {theme.summary}{" "}
-              {page.count > 0
-                ? `${page.count} upcoming in Buffalo and Western New York, by day.`
-                : "Nothing is listed yet; this page fills in as hosts publish their dates."}{" "}
-              Updated{" "}
+              {page.intro} Updated{" "}
               <time dateTime={page.updatedAt}>
                 {formatBuffaloDate(page.updatedAt, {
                   month: "long",
@@ -141,7 +139,7 @@ export default async function HolidayThemePage({ params }: Props) {
           { label: theme.label },
         ]}
         groups={page.groups}
-        emptyText={`No ${theme.noun}s are listed yet.`}
+        emptyText={`No ${theme.pluralNoun ?? `${theme.noun}s`} are listed yet.`}
         topics={EVENT_TOPICS.map(topicLink)}
       />
     </>

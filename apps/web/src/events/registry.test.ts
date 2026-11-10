@@ -4,6 +4,7 @@ import {
   EVENT_FEEDS,
   EventFeedSchema,
   eventFeedRegistry,
+  eventSourcePriority,
   type EventFeed,
 } from "./feeds";
 import { retainedRegistryRecords } from "./merge";
@@ -51,6 +52,19 @@ describe("event source registry", () => {
     for (const feed of EVENT_FEEDS) {
       expect(EventFeedSchema.parse(feed)).toEqual(feed);
     }
+  });
+
+  it("assigns unique priorities while preserving reviewed source order", () => {
+    const priorities = EVENT_FEEDS.map((feed) => eventSourcePriority(feed.id));
+    expect(priorities.every((priority) => priority !== undefined)).toBe(true);
+    expect(new Set(priorities).size).toBe(EVENT_FEEDS.length);
+    expect(priorities).toEqual([...priorities].sort((a, b) => a! - b!));
+    expect(EVENT_FEEDS.slice(-4).map((feed) => feed.id)).toEqual([
+      "tribe-buffalo-naval-park",
+      "jsonld-town-ballroom",
+      "squarespace-kavinoky",
+      "squarespace-road-less-traveled",
+    ]);
   });
 
   it("appends approved sources and refuses one that reuses a code feed id", () => {
