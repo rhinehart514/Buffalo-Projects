@@ -424,7 +424,10 @@ export function OrganizationPublicView({
   newRecordIds = [],
   sinceEvents = [],
   nowMs = Date.now(),
+  aroundTheReader = false,
 }: {
+  /** On the public page only: show a signed-in reader what is between them and this Organization. */
+  readonly aroundTheReader?: boolean;
   readonly projection: OrganizationPublicProjectionV1;
   readonly spaces?: readonly OrganizationSpaceLink[];
   readonly offerings?: readonly PublicOrganizationOffering[];
@@ -599,10 +602,12 @@ export function OrganizationPublicView({
         </div>
       </div>
       <div className={styles["recordFrame"]}>
-        <YouAndOrganization
-          slug={organization.slug}
-          name={organization.displayName}
-        />
+        {aroundTheReader ? (
+          <YouAndOrganization
+            slug={organization.slug}
+            name={organization.displayName}
+          />
+        ) : null}
         {offerings.length > 0 && (
           <section
             className={styles["section"]}

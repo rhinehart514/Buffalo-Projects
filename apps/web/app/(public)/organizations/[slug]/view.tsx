@@ -188,6 +188,7 @@ export function createOrganizationPage(
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
         />
         <OrganizationPublicView
+          aroundTheReader
           projection={projection}
           spaces={spaces}
           offerings={offerings.map(publicOrganizationOffering)}
