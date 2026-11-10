@@ -450,19 +450,17 @@ export function presentHome({ events, jobs }) {
 
 /** A link preview built only from the page's own published metadata. */
 export function presentUnfurl(preview) {
-  const blocks = [
-    {
-      type: "section",
-      text: {
-        type: "mrkdwn",
-        verbatim: true,
-        text: `*<${preview.url}|${safe(preview.title).slice(0, 200)}>*${preview.description ? "\n" + safe(preview.description).slice(0, 300) : ""}`,
-      },
-      ...(preview.image
-        ? { accessory: { type: "image", image_url: preview.image, alt_text: safe(preview.title).slice(0, 200) } }
-        : {}),
+  const section = {
+    type: "section",
+    text: {
+      type: "mrkdwn",
+      verbatim: true,
+      text: `*<${preview.url}|${safe(preview.title).slice(0, 200)}>*${preview.description ? "\n" + safe(preview.description).slice(0, 300) : ""}`,
     },
-    { type: "context", elements: [{ type: "plain_text", text: `Buffalo Projects · ${preview.label}` }] },
-  ];
-  return { blocks };
+  };
+  if (preview.image)
+    section.accessory = { type: "image", image_url: preview.image, alt_text: safe(preview.title).slice(0, 200) };
+  return {
+    blocks: [section, { type: "context", elements: [{ type: "plain_text", text: `Buffalo Projects · ${preview.label}` }] }],
+  };
 }

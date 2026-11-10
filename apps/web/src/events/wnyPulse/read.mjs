@@ -1,9 +1,12 @@
+import { z } from "zod";
 import { Buffer } from "node:buffer";
 import { URL, URLSearchParams } from "node:url";
 const { fetch, AbortSignal } = globalThis;
 import ICAL from "ical.js";
 
 export const SOURCE = "https://www.wnypulse.com/calendar";
+/** Text fields Pulse publishes; anything else is treated as missing. */
+const PublicText = z.string().max(3000);
 const ORIGIN = "https://www.wnypulse.com";
 
 async function get(url, headers = {}, fetcher = fetch) {
@@ -77,7 +80,7 @@ export function occurrences(rows, from, to) {
     if (row.status !== "approved") continue;
     if (
       !/^[a-f0-9-]{36}$/i.test(row.id) ||
-      typeof row.title !== "string" ||
+      !PublicText.safeParse(row.title).success ||
       !row.title.trim() ||
       !Number.isFinite(Date.parse(row.start_datetime))
     )
@@ -154,7 +157,7 @@ export function occurrences(rows, from, to) {
 
 // Source images remain optional. Never turn private, local, or non-HTTPS URLs into Slack fetches.
 function publicImage(value) {
-  if (typeof value !== "string" || value.length > 3000) return undefined;
+  if (!PublicText.safeParse(value).success) return undefined;
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.username || url.password)

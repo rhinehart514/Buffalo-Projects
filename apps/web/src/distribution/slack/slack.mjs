@@ -29,19 +29,20 @@ export class PrivateSlack {
   constructor(token, fetcher = fetch, access = () => DEFAULT_ACCESS) {
     this.token = token;
     this.fetcher = fetcher;
-    this.access = typeof access === "function" ? access : () => access;
+    this.access = access instanceof Function ? access : () => access;
   }
   async api(method, body = {}, attempt = 0) {
     const url = new URL(`https://slack.com/api/${method}`),
       read = !WRITES.has(method);
-    if (read) url.search = new URLSearchParams(body);
+    // Absent optional arguments are left out of the query string, not sent as “undefined”.
+    if (read) url.search = new URLSearchParams(Object.entries(body).filter(([, value]) => value !== undefined));
     const response = await this.fetcher(url.toString(), {
       method: read ? "GET" : "POST",
       headers: {
         Authorization: `Bearer ${this.token}`,
         "Content-Type": "application/json",
       },
-      ...(read ? {} : { body: JSON.stringify(body) }),
+      body: read ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(12000),
     });
     // A 429 explicitly rejects the operation; retrying it cannot duplicate an accepted post.
@@ -116,8 +117,8 @@ export class PrivateSlack {
     return this.api("chat.postMessage", {
       channel: draft.channel,
       text: draft.text,
-      ...(draft.thread_ts ? { thread_ts: draft.thread_ts } : {}),
-      ...(draft.blocks ? { blocks: draft.blocks } : {}),
+      thread_ts: draft.thread_ts || undefined,
+      blocks: draft.blocks || undefined,
       unfurl_links: false,
       unfurl_media: false,
     });
@@ -165,7 +166,7 @@ export class PrivateSlack {
     return this.api("chat.postMessage", {
       channel: channel.id,
       text: draft.text,
-      ...(draft.blocks ? { blocks: draft.blocks } : {}),
+      blocks: draft.blocks || undefined,
       unfurl_links: false,
       unfurl_media: false,
     });
@@ -188,7 +189,7 @@ export class PrivateSlack {
         types: "public_channel",
         exclude_archived: "true",
         limit: 200,
-        ...(cursor ? { cursor } : {}),
+        cursor: cursor || undefined,
       });
       channels.push(...result.channels);
       cursor = result.response_metadata?.next_cursor || "";

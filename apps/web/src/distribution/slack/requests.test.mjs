@@ -5,14 +5,10 @@ import { mergeEvents } from "../../events/searchIdentity.mjs";
 import { readBuffalo } from "../../events/searchSources.mjs";
 const parseRequest = (text, now) => {
   const c = interpret(text, now).criteria;
-  return c
-    ? {
-        topic: c.topic,
-        from: c.from,
-        to: c.to,
-        ...(c.admission ? { admission: c.admission } : {}),
-      }
-    : null;
+  if (!c) return null;
+  const shown = { topic: c.topic, from: c.from, to: c.to };
+  if (c.admission) shown.admission = c.admission;
+  return shown;
 };
 import { permitted, receive } from "./bot.mjs";
 import { CHANNEL, TEAM } from "./approval.mjs";

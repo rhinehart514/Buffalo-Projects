@@ -53,22 +53,20 @@ export async function judgeEventSearch(
     }
   }
   const request = message ? message.slice(0, 1000) : described;
+  const search = { request, from: criteria.from, to: criteria.to };
+  const { reference } = criteria;
   const judgments = await judgeSearchCandidates(
-    {
-      request,
-      from: criteria.from,
-      to: criteria.to,
-      ...(criteria.reference
-        ? {
-            reference: {
-              title: criteria.reference.title,
-              organizer: criteria.reference.organizer,
-              description: criteria.reference.description,
-              tags: criteria.reference.tags,
-            },
-          }
-        : {}),
-    },
+    reference
+      ? {
+          ...search,
+          reference: {
+            title: reference.title,
+            organizer: reference.organizer,
+            description: reference.description,
+            tags: reference.tags,
+          },
+        }
+      : search,
     candidates.map((candidate) => ({
       published: {
         title: candidate.title.slice(0, 250),

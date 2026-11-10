@@ -105,7 +105,6 @@ function describe(request) {
     kind: request?.kind || "unknown",
     surface: request?.surface || null,
     criteria: request?.criteria ?? null,
-    ...(request?.text ? { request: request.text } : {}),
   };
 }
 
@@ -163,7 +162,7 @@ export const feedbackHandler = {
         : action.action_id === "feedback:not_helpful"
           ? "not_helpful"
           : null;
-    if (!rating || typeof action.value !== "string") return;
+    if (!rating || !/^[\w.:-]{1,200}$/.test(String(action.value ?? "")) || action.value == null) return;
     // The modal must open within Slack's three-second trigger window, so first.
     if (rating === "not_helpful" && payload.trigger_id)
       await slack.openView(payload.trigger_id, feedbackModal(action.value)).catch(() => {});

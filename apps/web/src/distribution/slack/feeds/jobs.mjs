@@ -82,7 +82,7 @@ export async function readNewJobs(since, limit = 50, fetcher = fetch) {
   const jobs = [];
   for (const job of data.jobs) {
     const url = safeLink(job.applicationUrl);
-    if (typeof job.id !== "string" || !job.title || !job.employer || !url)
+    if (!job.id || !String(job.id).trim() || !job.title || !job.employer || !url)
       continue;
     const mode = job.workMode;
     jobs.push({

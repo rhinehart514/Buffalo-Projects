@@ -1,4 +1,5 @@
 import process from "node:process";
+import { z } from "zod";
 import console from "node:console";
 import { unlinkSync, realpathSync } from "node:fs";
 import { readFile, open, writeFile, mkdir, unlink } from "node:fs/promises";
@@ -26,6 +27,10 @@ import { join } from "node:path";
 const { fetch, AbortSignal, WebSocket, setTimeout, clearTimeout, setInterval } =
   globalThis;
 const CHANNEL = PILOT_CHANNEL;
+/** Slack message timestamps (“1794246400.955649”) and event ids, as Slack sends them. */
+const isTimestamp = (value) => /^\d+\.\d+$/.test(String(value ?? ""));
+const isEventId = (value) => /^[\w.:-]{1,128}$/.test(String(value ?? "")) && value != null;
+const isText = (value) => z.string().max(4000).safeParse(value).success;
 
 /**
  * Which handler an Events API payload is admitted to, or null. Workspace and
@@ -37,7 +42,7 @@ export function admission(payload, access = DEFAULT_ACCESS) {
   if (
     payload?.team_id !== PILOT_TEAM ||
     payload.api_app_id !== PILOT_APP ||
-    typeof payload.event_id !== "string" ||
+    !isEventId(payload.event_id) ||
     !event ||
     event.bot_id
   )
@@ -47,7 +52,7 @@ export function admission(payload, access = DEFAULT_ACCESS) {
       return admitsChannel(access, event.channel) &&
         admitsUser(access, event.user) &&
         !event.subtype &&
-        typeof event.ts === "string"
+        isTimestamp(event.ts)
         ? "request"
         : null;
     case "message":
@@ -56,8 +61,8 @@ export function admission(payload, access = DEFAULT_ACCESS) {
         /^D[A-Z0-9]+$/.test(String(event.channel)) &&
         admitsUser(access, event.user) &&
         !event.subtype &&
-        typeof event.text === "string" &&
-        typeof event.ts === "string"
+        isText(event.text) &&
+        isTimestamp(event.ts)
         ? "request"
         : null;
     case "app_home_opened":
@@ -76,7 +81,7 @@ export function admission(payload, access = DEFAULT_ACCESS) {
       return access.unfurl &&
         admitsConversation(access, event.channel) &&
         admitsUser(access, event.user) &&
-        typeof event.message_ts === "string" &&
+        isTimestamp(event.message_ts) &&
         Array.isArray(event.links)
         ? "unfurl"
         : null;
@@ -111,8 +116,8 @@ export function commandPermitted(command, access = DEFAULT_ACCESS) {
       command.api_app_id === PILOT_APP &&
       command.command === "/buffalo" &&
       admitsUser(access, command.user_id) &&
-      typeof command.trigger_id === "string" &&
-      typeof command.text === "string" &&
+      isText(command.trigger_id) &&
+      isText(command.text) &&
       /^https:\/\/hooks\.slack\.com\//.test(String(command.response_url)) &&
       (access.slashVisibility === "ephemeral" ||
         admitsConversation(access, command.channel_id)),

@@ -45,13 +45,9 @@ export function interpretResourceRequest(text) {
   if (!kinds.length) return { help: RESOURCE_HELP };
   // Directory is the catch-all; drop it when something specific was named.
   const specific = kinds.filter((kind) => kind !== "resource-directory");
-  return {
-    criteria: {
-      kinds: specific.length ? specific : kinds,
-      ...(stage ? { stage } : {}),
-      limit: 5,
-    },
-  };
+  const criteria = { kinds: specific.length ? specific : kinds, limit: 5 };
+  if (stage) criteria.stage = stage;
+  return { criteria };
 }
 
 const https = (value) => {
@@ -75,7 +71,7 @@ export async function readOpportunities(criteria, { fetcher } = {}) {
     {
       description: describe(criteria),
       kinds: criteria.kinds,
-      ...(criteria.stage ? { stage: criteria.stage } : {}),
+      stage: criteria.stage || undefined,
       limit: criteria.limit || 5,
     },
     { fetcher },

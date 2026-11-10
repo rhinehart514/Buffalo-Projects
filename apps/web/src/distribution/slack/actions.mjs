@@ -19,14 +19,13 @@ export function createActionRouter(handlers = ACTION_HANDLERS) {
   if (
     prefixes.some(
       (prefix, index) =>
-        typeof prefix !== "string" ||
-        !prefix.endsWith(":") ||
+        !String(prefix ?? "").endsWith(":") ||
         prefixes.some((other, j) => j !== index && other.startsWith(prefix)),
     )
   )
     throw new Error("Action handler prefixes must end in ':' and not overlap");
   const find = (id) =>
-    handlers.find((handler) => typeof id === "string" && id.startsWith(handler.prefix));
+    handlers.find((handler) => String(id ?? "").startsWith(handler.prefix));
   return async function route(payload, context) {
     if (payload.type === "view_submission") {
       const handler = find(payload.view?.callback_id);

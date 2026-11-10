@@ -14,7 +14,7 @@ export async function searchEvents(
   options = {},
 ) {
   const parsed =
-    typeof text === "object"
+    text instanceof Object
       ? { criteria: text }
       : interpret(text, now, previous);
   const validation = EventSearchCriteriaSchema.safeParse(parsed.criteria);

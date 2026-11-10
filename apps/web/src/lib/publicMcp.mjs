@@ -30,7 +30,7 @@ async function rpc(method, params, { fetcher = fetch, timeout = 15000 } = {}) {
 /** Calls one public read-only tool and returns its structured content. */
 export async function callPublicTool(name, args, options) {
   const result = await rpc("tools/call", { name, arguments: args }, options);
-  if (!result?.structuredContent || typeof result.structuredContent !== "object")
+  if (!(result?.structuredContent instanceof Object))
     throw new Error("Buffalo Projects response changed");
   return result.structuredContent;
 }

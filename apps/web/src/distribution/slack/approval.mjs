@@ -17,8 +17,8 @@ export const fingerprint = (draft) =>
       JSON.stringify({
         channel: draft.channel,
         text: draft.text,
-        ...(draft.thread_ts ? { thread_ts: draft.thread_ts } : {}),
-        ...(draft.blocks ? { blocks: draft.blocks } : {}),
+        thread_ts: draft.thread_ts || undefined,
+        blocks: draft.blocks || undefined,
       }),
     )
     .digest("hex");

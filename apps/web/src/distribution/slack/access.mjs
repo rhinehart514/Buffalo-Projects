@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { readFile } from "node:fs/promises";
 
 /** Workspace, app and the two people admitted by the private pilot. */
@@ -41,29 +42,27 @@ const BOOLEAN_KEYS = [
   "feedback",
 ];
 
+const flag = (key) => z.boolean({ error: `${key} must be true or false` }).optional();
+const AccessFile = z
+  .object({
+    channels: z
+      .array(z.string().regex(/^[CG][A-Z0-9]{6,}$/, { error: "channels must be a list of Slack channel IDs" }), { error: "channels must be a list of Slack channel IDs" })
+      .max(50, { error: "channels must be a list of Slack channel IDs" })
+      .optional(),
+    slashVisibility: z.enum(["ephemeral", "in_channel"], { error: "slashVisibility must be ephemeral or in_channel" }).optional(),
+    ...Object.fromEntries(BOOLEAN_KEYS.map((key) => [key, flag(key)])),
+  })
+  .strict();
+
 /** Strict parse: unknown keys or wrong types reject the whole file. */
 export function parseAccess(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value))
-    throw new Error("Access configuration must be an object");
-  const result = { ...DEFAULT_ACCESS };
-  for (const [key, entry] of Object.entries(value)) {
-    if (key === "channels") {
-      if (
-        !Array.isArray(entry) ||
-        entry.length > 50 ||
-        entry.some((id) => typeof id !== "string" || !/^[CG][A-Z0-9]{6,}$/.test(id))
-      )
-        throw new Error("channels must be a list of Slack channel IDs");
-      result.channels = Object.freeze([...new Set(entry)]);
-    } else if (key === "slashVisibility") {
-      if (entry !== "ephemeral" && entry !== "in_channel")
-        throw new Error("slashVisibility must be ephemeral or in_channel");
-      result.slashVisibility = entry;
-    } else if (BOOLEAN_KEYS.includes(key)) {
-      if (typeof entry !== "boolean") throw new Error(`${key} must be true or false`);
-      result[key] = entry;
-    } else throw new Error(`Unknown access setting: ${key}`);
+  const parsed = AccessFile.safeParse(value);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    throw new Error(issue?.code === "unrecognized_keys" ? `Unknown access setting: ${issue.keys.join(", ")}` : issue?.message || "Access configuration must be an object");
   }
+  const result = { ...DEFAULT_ACCESS, ...parsed.data };
+  result.channels = Object.freeze([...new Set(parsed.data.channels ?? [])]);
   return Object.freeze(result);
 }
 
@@ -82,7 +81,7 @@ export async function loadAccess(path) {
 }
 
 export const isUserId = (user) =>
-  typeof user === "string" && /^[UW][A-Z0-9]{6,}$/.test(user);
+  /^[UW][A-Z0-9]{6,}$/.test(String(user ?? ""));
 
 export const admitsUser = (access, user) =>
   access.allMembers ? isUserId(user) : PILOT_PEOPLE.includes(user);
@@ -94,4 +93,4 @@ export const admitsChannel = (access, channel) =>
 /** Any conversation the bot may write into: admitted channels, or DMs when on. */
 export const admitsConversation = (access, channel) =>
   admitsChannel(access, channel) ||
-  (access.directMessages && typeof channel === "string" && /^D[A-Z0-9]+$/.test(channel));
+  (access.directMessages && /^D[A-Z0-9]+$/.test(String(channel ?? "")));

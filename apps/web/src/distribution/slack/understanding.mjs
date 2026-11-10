@@ -80,7 +80,7 @@ const SHORT = {
 };
 
 const title = (value) => value.replace(/\b\w/g, (letter) => letter.toUpperCase());
-const isoDay = (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+const isoDay = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value ?? ""));
 
 /** An event search written back as something a person could type. */
 export function eventPhrase(criteria) {

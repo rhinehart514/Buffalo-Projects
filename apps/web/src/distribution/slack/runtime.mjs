@@ -40,11 +40,11 @@ export class RequestRuntime {
   ) {
     this.slack = slack;
     this.now = now;
-    this.access = typeof access === "function" ? access : () => access;
+    this.access = access instanceof Function ? access : () => access;
     this.feedback = feedback;
     this.actions = actions;
     this.answers = { ...createAnswers(), ...answers };
-    this.interpreter = new RequestInterpreter({ understand, ...(resolve ? { resolve } : {}), feedback: Boolean(feedback) });
+    this.interpreter = new RequestInterpreter({ understand, resolve, feedback: Boolean(feedback) });
     this.journal = new RequestJournal(directory);
     this.background = [];
     this.surfaces = new SlackSurfaces({ journal: this.journal, slack, answers: this.answers, now, background: this.background });
@@ -236,9 +236,9 @@ export class RequestRuntime {
       return (draft, replace) =>
         this.slack.respond(this.responseUrls.get(row.id), {
           response_type: visibility,
-          ...(replace ? { replace_original: true } : {}),
+          replace_original: replace || undefined,
           text: draft.text,
-          ...(draft.blocks ? { blocks: draft.blocks } : {}),
+          blocks: draft.blocks || undefined,
         });
     }
     return (draft, replace) =>
