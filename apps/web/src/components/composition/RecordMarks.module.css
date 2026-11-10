@@ -1,0 +1,37 @@
+/* Marks take the ink of whatever they sit on; blue is the only added color. */
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.solid {
+  fill: currentColor;
+}
+
+.faint {
+  fill: currentColor;
+  opacity: 0.2;
+}
+
+.latest {
+  fill: var(--bp-blue);
+}
+
+.tone0 {
+  fill: currentColor;
+  opacity: 0.08;
+}
+
+.tone1 {
+  fill: var(--bp-blue);
+  opacity: 0.45;
+}
+
+.tone2 {
+  fill: var(--bp-blue);
+}
+
+.tone3 {
+  fill: var(--bp-signal-ink);
+}

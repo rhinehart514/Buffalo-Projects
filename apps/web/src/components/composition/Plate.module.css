@@ -1,0 +1,35 @@
+.plate {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px;
+  border-radius: 16px;
+}
+
+.paper {
+  background: var(--bp-field-secondary);
+  color: var(--bp-text);
+}
+
+.raised {
+  position: relative;
+  background: var(--bp-surface-raised);
+  box-shadow: var(--bp-shadow-floating);
+  color: var(--bp-text);
+}
+
+.ink {
+  background: var(--bp-text);
+  color: var(--bp-field);
+}
+
+/* Inside ink the text tokens flip, so anything placed on the plate stays legible. */
+.ink > * {
+  --bp-text: var(--bp-field);
+  --bp-text-muted: color-mix(in srgb, var(--bp-field) 68%, transparent);
+  --bp-text-faint: color-mix(in srgb, var(--bp-field) 68%, transparent);
+
+  color: var(--bp-field);
+}

@@ -1,0 +1,167 @@
+/**
+ * What each signed-in profile surface is given to draw. These are view models:
+ * every string is already the words to show, and every series is already
+ * counted. A surface never reads storage, so the same component renders a
+ * fixture, an emulator account or production.
+ */
+
+/** Whose move a project is waiting on. Decides the plate, never a status dot. */
+export type Turn = "yours" | "agent" | "someone" | "nobody";
+
+export interface PendingQuestion {
+  readonly id: string;
+  readonly question: string;
+  /** Project, how long it has waited, and who asked. */
+  readonly context: string;
+  readonly yes: string;
+  readonly no: string;
+  /** What a yes does. Without one, a yes is only recorded on this screen. */
+  readonly onYes?: {
+    readonly kind: "handoff";
+    readonly repo: string;
+    readonly problem: string;
+  };
+}
+
+export interface SideNote {
+  readonly label: string;
+  readonly statement: string;
+  /** A link out, in the words to show. */
+  readonly action?: { readonly label: string; readonly href: string };
+  readonly detail?: string;
+}
+
+/** One Record Statement, already in the words and weight to draw. */
+export interface StatementLine {
+  readonly id: string;
+  readonly says: string;
+  /** "GitHub · checked today". */
+  readonly behind: string;
+  /** 1 when just checked, toward 0.4 as it fades. */
+  readonly weight: number;
+  readonly holds: boolean;
+}
+
+/** Everything said about one project, in reading order. */
+export interface StatementGroup {
+  readonly about: string;
+  readonly lines: readonly StatementLine[];
+}
+
+export interface HomeWallModel {
+  readonly name: string;
+  /** False until the builder brings their projects in. */
+  readonly connected: boolean;
+  readonly groundLine: string;
+  readonly questions: readonly PendingQuestion[];
+  readonly night?: SideNote;
+  /** Work an agent holds right now. */
+  readonly withAgent?: SideNote;
+  readonly pickUp?: SideNote;
+  /** What the Record can stand behind today, strongest project first. */
+  readonly staysTrue: {
+    readonly statement: string;
+    readonly groups: readonly StatementGroup[];
+    /** Projects left out of `groups`, with where to see them. */
+    readonly more?:
+      | { readonly label: string; readonly href: string }
+      | undefined;
+  };
+  /** Commits per day, oldest first, across the projects on show. */
+  readonly series: readonly number[];
+  readonly perSquare: number;
+  /** How many trailing days draw as this week. */
+  readonly latestDays: number;
+  readonly marks: readonly string[];
+}
+
+export interface ProjectGoal {
+  readonly figure: string;
+  readonly says: string;
+  /** Squares filled out of `squares`; may be fractional. */
+  readonly filled: number;
+  readonly squares: number;
+}
+
+export interface NextMove {
+  readonly id: string;
+  readonly title: string;
+  readonly why: string;
+  /** Who has it, or nothing if it can be handed to an agent. */
+  readonly takenBy?: string;
+}
+
+export interface WorkspaceProject {
+  readonly id: string;
+  readonly name: string;
+  readonly turn: Turn;
+  readonly turnWord: string;
+  readonly line: string;
+  readonly commits: number;
+  /** Commits per day for the last four weeks, oldest first. */
+  readonly fourWeeks: readonly number[];
+  readonly goal?: ProjectGoal;
+  readonly nextMoves: readonly NextMove[];
+}
+
+export interface ProjectsModel {
+  readonly projects: readonly WorkspaceProject[];
+  readonly weekLabels: readonly string[];
+}
+
+export type SourceVisibility = "slice" | "only-you" | "room" | "missing";
+
+export interface RecordSource {
+  readonly id: string;
+  readonly name: string;
+  readonly says: string;
+  readonly amount: string;
+  readonly visibility: SourceVisibility;
+  readonly visibilityWord: string;
+}
+
+export interface RecordModel {
+  readonly statement: string;
+  readonly sources: readonly RecordSource[];
+  readonly closedNote: string;
+}
+
+export type FitVerdict = "draft-ready" | "answers-needed" | "skip";
+
+export interface Fit {
+  readonly id: string;
+  readonly employer: string;
+  readonly role: string;
+  readonly pay: string;
+  readonly posted: string;
+  readonly asked: number;
+  readonly inRecord: number;
+  readonly verdict: FitVerdict;
+  readonly verdictWord: string;
+  readonly note: string;
+}
+
+export interface FitsModel {
+  readonly fits: readonly Fit[];
+  readonly coverage: string;
+}
+
+export interface SliceClaim {
+  readonly asked: string;
+  readonly evidence: string;
+  /** Words for the link, and where the evidence can be opened. */
+  readonly source: string;
+  readonly href: string;
+}
+
+export interface SliceModel {
+  readonly reader: string;
+  readonly role: string;
+  readonly person: string;
+  readonly headline: string;
+  readonly claims: readonly SliceClaim[];
+  readonly missing: string;
+  readonly closes: string;
+  readonly fourWeeks: readonly number[];
+  readonly chartSays: string;
+}

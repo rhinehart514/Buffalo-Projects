@@ -1,0 +1,413 @@
+/*
+ * Two registers. Moments (the question, the slice) are plates set at poster
+ * size. Workspaces (projects, record, fits) are dense rows on shared edges.
+ * No rules and no dots: space, size and one raised plate carry the structure.
+ */
+
+/* Type on a plate takes the plate's ink unless it says otherwise. */
+.label,
+.meta,
+.statement,
+.poster,
+.headline,
+.title,
+.figure {
+  color: inherit;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.muted,
+.meta.muted,
+.label.muted {
+  color: var(--bp-text-muted);
+}
+
+.quiet {
+  opacity: 0.68;
+}
+
+.meta {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.statement {
+  font-size: clamp(1.125rem, 1.55vw, 1.5rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.poster,
+.headline,
+.figure {
+  font-weight: 400;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.poster {
+  font-size: clamp(2.75rem, 6.4vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.headline {
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  line-height: 1.07;
+  letter-spacing: -0.035em;
+}
+
+.title {
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.figure {
+  font-size: clamp(3.5rem, 6.4vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.stack {
+  display: grid;
+  gap: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Home: the wall. */
+
+.wall {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+}
+
+.wall .question {
+  min-height: 34rem;
+  padding: 40px;
+  container-type: inline-size;
+}
+
+/* The poster is sized by its plate, so a long sentence never runs out of it. */
+.wall .question .poster {
+  font-size: clamp(2.25rem, 11cqi, 6rem);
+  overflow-wrap: anywhere;
+}
+
+/* One plate of rows on a shared edge: what is moving, then what holds. */
+.wall .side {
+  justify-content: flex-start;
+  gap: 40px;
+  padding: 32px;
+}
+
+.notes {
+  display: grid;
+  gap: 24px;
+}
+
+.note {
+  display: grid;
+  gap: 4px;
+}
+
+.noteLink {
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--bp-signal-ink);
+}
+
+.truthGroup {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.truths {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.truth {
+  display: grid;
+  gap: 2px;
+  font-size: 15px;
+  line-height: 1.4;
+  transition: opacity var(--bp-motion-fast) var(--bp-ease-out);
+}
+
+.truthAbout {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* A statement the latest check contradicted says so in its own words. */
+.broken {
+  color: var(--bp-destructive);
+}
+
+.skyline {
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 960px) {
+  .wall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wall .question {
+    min-height: 0;
+    padding: 28px;
+  }
+}
+
+.wall .ground {
+  grid-column: 1 / -1;
+  padding: 28px 40px 24px;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  font-size: 14px;
+}
+
+.nav a {
+  color: inherit;
+}
+
+.nav a[aria-current="page"] {
+  font-weight: 500;
+}
+
+.ask {
+  width: min(22rem, 100%);
+  padding: 12px 20px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 14px;
+  text-align: start;
+}
+
+.months {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+/* Projects: a list that opens in place. */
+
+.workspace {
+  display: grid;
+  align-items: start;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  padding: 20px 8px;
+}
+
+.listHead {
+  padding: 0 16px 12px;
+}
+
+.row {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  text-align: start;
+  transition: background var(--bp-motion-fast) var(--bp-ease-out);
+}
+
+.row:hover,
+.row[aria-current="true"] {
+  background: var(--bp-field-secondary);
+}
+
+.projectRow {
+  grid-template-columns: minmax(0, 1fr) 9rem 4.5rem 3rem;
+}
+
+.rowName {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.yours {
+  color: var(--bp-signal-ink);
+  font-weight: 500;
+}
+
+.workspace .inside {
+  position: sticky;
+  top: 8px;
+  justify-content: flex-start;
+  gap: 40px;
+  padding: 36px;
+}
+
+.moves {
+  display: grid;
+  gap: 16px;
+}
+
+.move {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  font-size: 14px;
+}
+
+.weeks {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  font-size: 13px;
+}
+
+/* Record and fits: rows on shared edges. */
+
+.sheet {
+  display: grid;
+  gap: 8px;
+}
+
+.sheetHead {
+  max-width: 44rem;
+  padding: 32px 16px 20px;
+}
+
+.sourceRow {
+  grid-template-columns: 12rem minmax(0, 1fr) 9rem 9rem;
+}
+
+.fitRow {
+  grid-template-columns: 9.5rem minmax(0, 1.4fr) 10rem 6rem 9rem;
+}
+
+.fitLead {
+  min-height: 84px;
+  background: var(--bp-surface-raised);
+  box-shadow: var(--bp-shadow-floating);
+}
+
+.fitLead:hover {
+  background: var(--bp-surface-raised);
+}
+
+.sheet .strip,
+.slice .strip {
+  flex-direction: row;
+  align-items: center;
+  padding: 24px 32px;
+}
+
+/* The slice: what one reader opens. */
+
+.slice {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.slice .who {
+  min-height: 36rem;
+  padding: 40px;
+}
+
+.claims {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .wall,
+  .workspace,
+  .slice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wall .question,
+  .slice .who {
+    min-height: 0;
+    padding: 28px;
+  }
+
+  .wall .ground {
+    padding: 24px 28px;
+  }
+
+  .workspace .inside {
+    position: static;
+    min-height: 0;
+  }
+
+  .projectRow {
+    grid-template-columns: minmax(0, 1fr) 7rem 3rem;
+  }
+
+  .projectRow > :nth-child(3) {
+    display: none;
+  }
+
+  .sourceRow,
+  .fitRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .sourceRow > :nth-child(n + 3),
+  .fitRow > :nth-child(n + 3) {
+    display: none;
+  }
+}

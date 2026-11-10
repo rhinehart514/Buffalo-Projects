@@ -1,6 +1,6 @@
 # Record
 
-The shared grammar of a public profile page, for people and for organizations. It adds no storage: every statement is computed from evidence that already exists, and says how old it is and who stands behind it.
+The shared grammar of a profile, for people and for organizations: the public page and the owner's Home. It adds no storage: every statement is computed from evidence that already exists, and says how old it is and who stands behind it.
 
 ## Language
 
@@ -19,6 +19,10 @@ _Avoid_: Signal, engagement metric
 **Stands behind**:
 Who makes an Evidence claim true. A person said it, another person confirmed it, an organization credited it, a public source was read, or GitHub reported it. Always shown with the claim.
 _Avoid_: Verified, trust level
+
+**Statement**:
+Evidence that is kept true: what a Record says, who stands behind it, when it happened, and when a machine last checked it still holds. It fades as the check ages (full weight today, floor after 30 days) and is never hidden for being old. A check that finds the opposite keeps the statement, marked as not holding. `statements.ts`; the Grid's nightly import and agent checks produce them in `projectImport/statements.ts`. Owner-facing first: Home reads them; nothing public reads them yet.
+_Avoid_: Claim, badge, verified
 
 **Freshness**:
 How old the newest Evidence is, in plain words. Reported at every age; a Record never hides that it is old.

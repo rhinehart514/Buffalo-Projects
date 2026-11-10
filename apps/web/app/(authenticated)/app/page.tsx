@@ -1,5 +1,5 @@
-import { HomeScreen } from "./HomeScreen";
+import { HomeRoute } from "./HomeRoute";
 
 export default function AppHomePage() {
-  return <HomeScreen />;
+  return <HomeRoute />;
 }
