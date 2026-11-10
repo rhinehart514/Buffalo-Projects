@@ -117,6 +117,7 @@ test("cache coalesces reads, survives restart, labels stale fallback and refuses
 test("source failures are disclosed and never presented as complete empty coverage", async () => {
   const draft = await searchEvents("tech events tomorrow", now, undefined, {
     cache: new SourceCache(),
+    nights: async () => [],
     pulse: async () => {
       throw Error("down");
     },
@@ -222,6 +223,7 @@ test("judgments cannot return unknown or duplicate IDs or override hard filters 
     undefined,
     {
       cache: new SourceCache(),
+      nights: async () => [],
       pulse: async () => pulse,
       buffalo: async () => bp,
       judge: async (_criteria, candidates) => {
@@ -266,7 +268,10 @@ test("recommendation phrases are accepted while unknown real constraints still a
     assert.equal(parsed.criteria.limit, 5, text);
   }
   assert.ok(interpret("give me 5 different events within 2 miles", now).help);
-  assert.deepEqual(interpret("recommend 5 tech events with pizza", now).ignored, ["pizza"]);
+  assert.deepEqual(
+    interpret("recommend 5 tech events with pizza", now).ignored,
+    ["pizza"],
+  );
   assert.equal(
     interpret("tech events this Saturday at", now).criteria.topic,
     "tech",
@@ -305,6 +310,7 @@ test("different events excludes repeat occurrences without discarding distinct o
   ];
   const options = {
     cache: new SourceCache(),
+    nights: async () => [],
     pulse: async () => [],
     buffalo: async () => rows,
   };
@@ -324,4 +330,84 @@ test("different events excludes repeat occurrences without discarding distinct o
     options,
   );
   assert.equal(occurrences.matches.length, 3);
+});
+
+test("our build nights lead the lists they match, answer build-night questions alone, and end at 9 PM", async () => {
+  const night = (date) => ({
+    sourceId: "buffalo-projects-build-nights",
+    title: "Buffalo Projects build night",
+    date,
+    dateLabel: "Tue, 6–9 PM",
+    organizer: "Buffalo Projects",
+    location: "469 Franklin Street, Buffalo, NY",
+    format: "in-person",
+    admission: "free",
+    url: "https://buffaloprojects.com/cohorts/october-13",
+    registration: "https://buffaloprojects.com/cohorts/october-13",
+    origin: "Buffalo Projects",
+    own: true,
+    search: "build night builder startup founder tech networking side project",
+  });
+  const other = {
+    sourceId: "x",
+    title: "Robotics meetup",
+    date: "2026-11-10",
+    dateLabel: "Tue",
+    organizer: "Host",
+    location: "Buffalo",
+    format: "in-person",
+    admission: null,
+    url: "https://example.org/robots",
+    registration: "https://example.org/robots",
+    origin: "Buffalo Projects",
+    search: "tech",
+  };
+  let otherReads = 0;
+  const options = () => ({
+    cache: new SourceCache(),
+    pulse: async () => {
+      otherReads += 1;
+      return { rows: [] };
+    },
+    buffalo: async () => {
+      otherReads += 1;
+      return [other];
+    },
+    nights: async () => [night("2026-11-10"), night("2026-11-17")],
+  });
+  const tech = await searchEvents(
+    "tech events this week",
+    now,
+    undefined,
+    options(),
+  );
+  assert.deepEqual(
+    tech.matches.map((event) => event.title),
+    ["Buffalo Projects build night", "Robotics meetup"],
+  );
+
+  otherReads = 0;
+  const ours = await searchEvents(
+    { topic: "all", from: "2026-11-09", to: "2026-12-06", ours: true },
+    now,
+    undefined,
+    options(),
+  );
+  assert.deepEqual(
+    ours.matches.map((event) => event.date),
+    ["2026-11-10", "2026-11-17"],
+  );
+  assert.equal(otherReads, 0);
+  assert.deepEqual(ours.notes, []);
+
+  const late = await searchEvents(
+    { topic: "all", from: "2026-11-10", to: "2026-11-20", ours: true },
+    new Date("2026-11-11T02:30:00Z"),
+    undefined,
+    options(),
+  );
+  assert.deepEqual(
+    late.matches.map((event) => event.date),
+    ["2026-11-17"],
+  );
 });

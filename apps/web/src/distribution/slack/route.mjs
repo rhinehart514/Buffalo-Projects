@@ -32,17 +32,38 @@ const PAGES = {
 
 /** Messages that need a straight answer, not a search or a generic question. */
 function directAnswer(clean, previousKind) {
-  if (/\b(?:are you|is this|you)\b.*\b(?:bot|ai|real|human|person)\b|\b(?:bot|ai) or (?:a )?(?:person|human)\b|\bperson typing\b/.test(clean))
+  if (
+    /\b(?:are you|is this|you)\b.*\b(?:bot|ai|real|human|person)\b|\b(?:bot|ai) or (?:a )?(?:person|human)\b|\bperson typing\b/.test(
+      clean,
+    )
+  )
     return "I'm a bot run by Buffalo Projects. I look up Buffalo events and jobs from public listings. A person reads any feedback you send.";
   if (/^(?:thanks|thank you|thx|ty|cheers|appreciate it)\b/.test(clean))
     return "You're welcome.";
-  if (/\bwhat can you do\b|\bhow do(?:es)? (?:this|you|it) work\b|\bcommands\b|\bhelp\b/.test(clean))
+  if (
+    /\bwhat can you do\b|\bhow do(?:es)? (?:this|you|it) work\b|\bcommands\b|\bhelp\b/.test(
+      clean,
+    )
+  )
     return ASK_HELP;
-  if (previousKind && PAGES[previousKind] && /^(?:(?:show|give|get) (?:me )?)?(?:\d+ |a few |some )?more\b|\bnext page\b|\bsee (?:all|the rest)\b/.test(clean))
+  if (
+    previousKind &&
+    PAGES[previousKind] &&
+    /^(?:(?:show|give|get) (?:me )?)?(?:\d+ |a few |some )?more\b|\bnext page\b|\bsee (?:all|the rest)\b/.test(
+      clean,
+    )
+  )
     return `I can only show up to 10 at a time here. The full list is at <${PAGES[previousKind]}|buffaloprojects.com/${previousKind}>, or ask again with a narrower filter.`;
-  if (/\bevents?\b/.test(clean) && /\bjobs\b|\bjob (?:search|board|openings?)\b/.test(clean))
+  if (
+    /\bevents?\b/.test(clean) &&
+    /\bjobs\b|\bjob (?:search|board|openings?)\b/.test(clean)
+  )
     return "I can do one at a time. Ask “events this week” or “jobs in Buffalo” and I'll search that.";
-  if (/\b(?:jokes?|weather|bills|sabres|score|game last night|who won)\b/.test(clean))
+  if (
+    /\b(?:jokes?|weather|bills|sabres|score|game last night|who won)\b/.test(
+      clean,
+    )
+  )
     return "I only know Buffalo events and jobs. Try “tech events this week” or “remote software jobs”.";
   return null;
 }
@@ -50,7 +71,11 @@ function directAnswer(clean, previousKind) {
 /** True when a message only refines the previous question in the thread. */
 export function continuesThread(text, previousKind) {
   if (!previousKind) return false;
-  const clean = String(text ?? "").replace(/<@[^>]+>/g, " ").toLowerCase().replace(/\s+/g, " ").trim();
+  const clean = String(text ?? "")
+    .replace(/<@[^>]+>/g, " ")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
   if (FOLLOW_UP.test(clean)) return true;
   return routeRequest(text, previousKind).followUp === true;
 }
@@ -67,26 +92,58 @@ export function routeRequest(text, previousKind) {
   const feedback = raw.match(/^feedback\b\s*:?\s*([\s\S]*)$/i);
   if (feedback) return { kind: "feedback", note: feedback[1].trim() };
   const clean = raw.toLowerCase().replace(/\s+/g, " ");
-  if (!clean || /^(?:help|hi|hello|hey|\?)\W*$/.test(clean.replace(/[^\p{L}\p{N}\s?'-]/gu, "").trim())) return { kind: "help" };
+  if (
+    !clean ||
+    /^(?:help|hi|hello|hey|\?)\W*$/.test(
+      clean.replace(/[^\p{L}\p{N}\s?'-]/gu, "").trim(),
+    )
+  )
+    return { kind: "help" };
   const answer = directAnswer(clean, previousKind);
   if (answer) return { kind: "say", text: answer };
-  if (/\b43 ?north\b/.test(clean) && /\b(?:jobs?|hiring|roles?|openings?|careers?|positions?)\b/.test(clean))
+  // Our own nights: “builder night”, “build nights”, “anything at 469 Franklin”.
+  if (
+    /\bbuild(?:er|ers|ing)?[ -]?nights?\b|\b469 franklin\b|\b(?:buffalo projects|bp)(?:'s)? (?:events?|nights?|meetups?)\b/.test(
+      clean,
+    )
+  )
+    return { kind: "nights" };
+  if (
+    /\b43 ?north\b/.test(clean) &&
+    /\b(?:jobs?|hiring|roles?|openings?|careers?|positions?)\b/.test(clean)
+  )
     return { kind: "jobs" };
   // "moved here for a job at a startup" is context, not a job search.
-  const scoped = clean.replace(/\b(?:(?<!looking )for|got|have|had|my|new|a new|current|day) (?:a )?job(?: at| with)?\b/g, " ");
+  const scoped = clean.replace(
+    /\b(?:(?<!looking )for|got|have|had|my|new|a new|current|day) (?:a )?job(?: at| with)?\b/g,
+    " ",
+  );
   const hits = Object.keys(KINDS).filter((kind) => KINDS[kind].test(scoped));
   // "startup events" or "networking events for founders" stay events.
   if (hits.length === 1) return { kind: hits[0] };
   if (hits.length > 1) {
-    if (hits.includes("events") && /\bevents?\b/.test(clean) && !/\bjobs?\b/.test(clean) && !/\b(?:grants?|funding|accelerators?)\b/.test(clean))
+    if (
+      hits.includes("events") &&
+      /\bevents?\b/.test(clean) &&
+      !/\bjobs?\b/.test(clean) &&
+      !/\b(?:grants?|funding|accelerators?)\b/.test(clean)
+    )
       return { kind: "events" };
     // "a grant writing workshop" is an event about funding, not a funding search.
-    if (!hits.includes("jobs") && /\b(?:workshops?|classes|class|meetups?|events?|talks?)\b/.test(clean))
+    if (
+      !hits.includes("jobs") &&
+      /\b(?:workshops?|classes|class|meetups?|events?|talks?)\b/.test(clean)
+    )
       return { kind: "events" };
     return { kind: "clarify" };
   }
   if (previousKind && FOLLOW_UP.test(clean)) return { kind: previousKind };
-  if (previousKind && ["events", "jobs"].includes(previousKind) && clean.split(" ").length <= 6 && !hits.length)
+  if (
+    previousKind &&
+    ["events", "jobs"].includes(previousKind) &&
+    clean.split(" ").length <= 6 &&
+    !hits.length
+  )
     return { kind: previousKind, followUp: true };
   const hinted = Object.keys(HINTS).filter((kind) => HINTS[kind].test(clean));
   if (hinted.length === 1) return { kind: hinted[0] };

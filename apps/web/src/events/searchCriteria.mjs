@@ -37,7 +37,20 @@ const months = [
 const MONTH_WORDS =
   "(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec)";
 const monthIndex = (word) =>
-  ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(word.slice(0, 3));
+  [
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "may",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "oct",
+    "nov",
+    "dec",
+  ].indexOf(word.slice(0, 3));
 const DAY_ABBREVIATIONS = {
   mon: "monday",
   tue: "tuesday",
@@ -55,7 +68,20 @@ function thanksgiving(year) {
   const first = new Date(Date.UTC(year, 10, 1)).getUTCDay();
   return 1 + ((4 - first + 7) % 7) + 21;
 }
-const MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+const MONTH_NAMES = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+];
 export function normalizeWording(clean, now = new Date()) {
   const [year, month, day] = localDay(now).split("-").map(Number);
   const tday = thanksgiving(year);
@@ -64,15 +90,31 @@ export function normalizeWording(clean, now = new Date()) {
     .replace(/\b(?:nxt|nex)\b/g, "next")
     .replace(/\b(?:the )?week after(?: that| next)?\b/g, "next week")
     .replace(/\b(?:2nite|tonite)\b/g, "tonight")
-    .replace(/\bthanksgiving week\b/g, `november ${tday - 3} to november ${tday + 3}`)
+    .replace(
+      /\bthanksgiving week\b/g,
+      `november ${tday - 3} to november ${tday + 3}`,
+    )
     .replace(/\bthanksgiving\b/g, `november ${tday}`)
     .replace(/\b(?:christmas|xmas)(?: week)?\b/g, "december 21 to december 27")
-    .replace(/\b(1[0-2]|0?[1-9])\/([12]\d|3[01]|0?[1-9])\b(?!\/)/g, (_, m, d) => `${MONTH_NAMES[Number(m) - 1]} ${Number(d)}`)
-    .replace(/\bthe (\d{1,2})(?:st|nd|rd|th)\b/g, (_, d) => `${MONTH_NAMES[(Number(d) >= day ? month : month % 12 + 1) - 1]} ${Number(d)}`)
+    .replace(
+      /\b(1[0-2]|0?[1-9])\/([12]\d|3[01]|0?[1-9])\b(?!\/)/g,
+      (_, m, d) => `${MONTH_NAMES[Number(m) - 1]} ${Number(d)}`,
+    )
+    .replace(
+      /\bthe (\d{1,2})(?:st|nd|rd|th)\b/g,
+      (_, d) =>
+        `${MONTH_NAMES[(Number(d) >= day ? month : (month % 12) + 1) - 1]} ${Number(d)}`,
+    )
     .replace(/\bthrough|thru|until|till\b/g, "to")
     .replace(/\btonite\b/g, "tonight")
-    .replace(/\b(mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)\b\.?/g, (word) => DAY_ABBREVIATIONS[word.replace(".", "")])
-    .replace(/\b(?:max(?:imum)?|up to|at most|top|limit)\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/g, "show $1")
+    .replace(
+      /\b(mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)\b\.?/g,
+      (word) => DAY_ABBREVIATIONS[word.replace(".", "")],
+    )
+    .replace(
+      /\b(?:max(?:imum)?|up to|at most|top|limit)\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/g,
+      "show $1",
+    )
     .replace(/\bin person\b/g, "in-person")
     .replace(/\bnow\b/g, "today");
 }
@@ -88,7 +130,12 @@ export const REQUEST_HELP =
   "Try “free tech events this Saturday”, “startup events next week”, “online networking events tomorrow”, or “events November 12”. Mention me again in the same thread with “only free ones” or “what about next week?” to refine a search. I use WNY Pulse first, then distinct Buffalo Projects listings.";
 
 // Interpret only supported criteria. Unknown constraints must never silently broaden a search.
-export function interpret(text, now = new Date(), previous, { followUp = false } = {}) {
+export function interpret(
+  text,
+  now = new Date(),
+  previous,
+  { followUp = false } = {},
+) {
   if (
     !followUp &&
     !/^(?:ok(?:ay)?|so|then|and|but|also|actually|what about|how about|what if|only|just|instead|same|make it|change it|any)\b|\b(?:ones|those|them|that one|instead|then)\b/i.test(
@@ -152,7 +199,11 @@ export function interpret(text, now = new Date(), previous, { followUp = false }
   if (purpose && topics.includes("tech") && topics.includes("startup"))
     topics.splice(topics.indexOf("startup"), 1);
   // "tech meetups": a meetup is the format, the topic is tech.
-  if (topics.length > 1 && topics.includes("networking") && !/\bnetwork(?:ing)?\b/.test(clean))
+  if (
+    topics.length > 1 &&
+    topics.includes("networking") &&
+    !/\bnetwork(?:ing)?\b/.test(clean)
+  )
     topics.splice(topics.indexOf("networking"), 1);
   if (topics.length > 1)
     return {
@@ -203,7 +254,10 @@ export function interpret(text, now = new Date(), previous, { followUp = false }
   const leftover = clean
     .replace(/\d{4}-\d{2}-\d{2}/g, " ")
     .replace(/\b\d{1,2}(?:st|nd|rd|th)\b/g, " ")
-    .replace(new RegExp(`\\b(${months.join("|")}|${weekdays.join("|")})\\b`, "g"), " ");
+    .replace(
+      new RegExp(`\\b(${months.join("|")}|${weekdays.join("|")})\\b`, "g"),
+      " ",
+    );
   const residual = clean
     .replace(/\d{4}-\d{2}-\d{2}/g, "")
     .replace(/\b\d{1,2}(?:st|nd|rd|th)\b/g, "")
@@ -222,7 +276,15 @@ export function interpret(text, now = new Date(), previous, { followUp = false }
       .split(/[^a-z']+/)
       .filter((word) => word && residual.includes(word.replace(/'/g, "")));
     // With a real filter named, the rest is shown back as not used; with none, ask.
-    const named = topics.length || dateKinds || free || paid || online || physical || limit !== undefined || /\bevents?\b/.test(clean);
+    const named =
+      topics.length ||
+      dateKinds ||
+      free ||
+      paid ||
+      online ||
+      physical ||
+      limit !== undefined ||
+      /\bevents?\b/.test(clean);
     if (!named || words.length > 8)
       return {
         help: `I can't search events by “${words.slice(0, 3).join(" ") || "that"}”, so I didn't guess. I can use a topic (tech, startup, networking), a date, free or paid, and online or in-person. Try “startup events this week” or “free tech events Saturday”.`,
@@ -242,7 +304,9 @@ export function interpret(text, now = new Date(), previous, { followUp = false }
   )
     return { help: REQUEST_HELP };
   const validated = validateCriteria(criteria, now);
-  return ignored?.length && validated.criteria ? { ...validated, ignored } : validated;
+  return ignored?.length && validated.criteria
+    ? { ...validated, ignored }
+    : validated;
 }
 
 /** Window policy and schema shape, shared by every interpretation path. */
@@ -323,23 +387,42 @@ export function dateWindow(clean, now = new Date()) {
   const toIso = (match) =>
     `${match[3] || today.slice(0, 4)}-${String(monthIndex(match[1]) + 1).padStart(2, "0")}-${match[2].padStart(2, "0")}`;
   if (month && namedDay) {
-    if (monthDates.length === 1 && validDate(toIso(month)) &&
-        new Date(toIso(month) + "T12:00:00Z").getUTCDay() !== weekdays.indexOf(namedDay))
-      return { help: `${month[1]} ${month[2]} isn't a ${namedDay}. Which day did you mean?` };
+    if (
+      monthDates.length === 1 &&
+      validDate(toIso(month)) &&
+      new Date(toIso(month) + "T12:00:00Z").getUTCDay() !==
+        weekdays.indexOf(namedDay)
+    )
+      return {
+        help: `${month[1]} ${month[2]} isn't a ${namedDay}. Which day did you mean?`,
+      };
     namedDay = undefined;
   }
-  if (monthDates.length === 2 || (month && /\b(?:until|through|thru|to)\b/.test(clean) && /\btoday\b/.test(clean))) {
+  if (
+    monthDates.length === 2 ||
+    (month &&
+      /\b(?:until|through|thru|to)\b/.test(clean) &&
+      /\btoday\b/.test(clean))
+  ) {
     const from = monthDates.length === 2 ? toIso(monthDates[0]) : today;
     const to = toIso(monthDates.at(-1));
     if (!validDate(from) || !validDate(to))
-      return { help: "That date does not exist. Please check the day and month." };
+      return {
+        help: "That date does not exist. Please check the day and month.",
+      };
     return { from, to };
   }
-  const bareMonth = clean.match(new RegExp(`\\b(?:in |during |for )?${MONTH_WORDS}\\b(?!\\.?\\s+\\d)`));
+  const bareMonth = clean.match(
+    new RegExp(`\\b(?:in |during |for )?${MONTH_WORDS}\\b(?!\\.?\\s+\\d)`),
+  );
   if (bareMonth && !month)
-    return { help: "Which days? I can look up to 28 days at a time. Try “events December 1 to December 14”." };
+    return {
+      help: "Which days? I can look up to 28 days at a time. Try “events December 1 to December 14”.",
+    };
   if (monthDates.length > 2)
-    return { help: "Please give one date, or a range like “November 16 to November 30”." };
+    return {
+      help: "Please give one date, or a range like “November 16 to November 30”.",
+    };
   const dateKinds = [
     !!iso,
     !!month,
@@ -407,6 +490,7 @@ export function dateWindow(clean, now = new Date()) {
 }
 
 export function matchesFilters(event, criteria) {
+  if (criteria.ours && !event.own) return false;
   if (criteria.admission && event.admission !== criteria.admission)
     return false;
   if (criteria.format && event.format !== criteria.format) return false;

@@ -23,6 +23,8 @@ export const EventSearchCriteriaSchema = z
       .strict()
       .optional(),
     distinct: z.boolean().optional(),
+    /** Only Buffalo Projects' own build nights. */
+    ours: z.boolean().optional(),
     limit: z.number().int().min(1).max(10).optional(),
   })
   .strict()

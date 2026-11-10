@@ -1,7 +1,7 @@
 import { readApproved, occurrences } from "./wnyPulse/read.mjs";
 import { interpret, matchesFilters } from "./searchCriteria.mjs";
 import { SourceCache } from "./searchCache.mjs";
-import { readBuffalo } from "./searchSources.mjs";
+import { readBuffalo, readBuildNights } from "./searchSources.mjs";
 import { mergeEvents, distinctEvents } from "./searchIdentity.mjs";
 import { localDay as day, addDays as add } from "./searchCriteria.mjs";
 import { EventSearchCriteriaSchema } from "./searchContract.ts";
@@ -22,10 +22,19 @@ export async function searchEvents(
   if (!criteria)
     return { help: parsed.help || "Please use supported event filters." };
   const sourceCache = options.cache || cache;
+  // A build-nights question reads only our nights; the other sources stay unread.
+  const skip = async () => ({ rows: [], at: Date.now() });
   const reads = await Promise.allSettled([
-    sourceCache.get("pulse-v2", options.pulse || readApproved),
-    sourceCache.get(`buffalo-v4:${criteria.from}:${criteria.to}`, () =>
-      (options.buffalo || readBuffalo)(criteria),
+    criteria.ours
+      ? skip()
+      : sourceCache.get("pulse-v2", options.pulse || readApproved),
+    criteria.ours
+      ? skip()
+      : sourceCache.get(`buffalo-v4:${criteria.from}:${criteria.to}`, () =>
+          (options.buffalo || readBuffalo)(criteria),
+        ),
+    sourceCache.get(`nights-v1:${criteria.from}:${criteria.to}`, () =>
+      (options.nights || readBuildNights)(criteria),
     ),
   ]);
   const notes = [];
@@ -87,6 +96,23 @@ export async function searchEvents(
     notes.push(
       "Buffalo Projects is unavailable; these results may be incomplete.",
     );
+  // Our own nights are listed with Buffalo Projects' events; a failed read only loses them.
+  if (reads[2].status === "fulfilled") {
+    // Tonight's night drops off once it ends at 9 PM New York time.
+    const hour = Number(
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        hour: "numeric",
+        hourCycle: "h23",
+      }).format(now),
+    );
+    const over = (row) =>
+      row.date < criteria.from ||
+      row.date > criteria.to ||
+      row.date < day(now) ||
+      (row.date === day(now) && hour >= 21);
+    buffalo = [...reads[2].value.rows.filter((row) => !over(row)), ...buffalo];
+  }
   const matches = mergeEvents(pulse, buffalo, criteria.topic).filter(
     (event) =>
       matchesFilters(event, criteria) &&
@@ -146,6 +172,11 @@ export async function searchEvents(
     notes.push(
       "Semantic matching is unavailable; showing topic matches rather than judging the requested fit.",
     );
+  // Buffalo Projects' own build nights lead any list they match.
+  selected = [
+    ...selected.filter((event) => event.own),
+    ...selected.filter((event) => !event.own),
+  ];
   return {
     criteria,
     matches: criteria.distinct ? distinctEvents(selected) : selected,
