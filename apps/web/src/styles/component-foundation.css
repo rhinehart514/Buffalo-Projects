@@ -1,15 +1,7 @@
 /* Buffalo component system. Behavior lives in Base UI wrappers; these recipes
-   own geometry, hierarchy, material and state. Layout remains with callers. */
-:root {
-  --ui-radius: var(--bp-radius);
-  --ui-inset: var(--bp-padding);
-  --ui-control-inset: 11px 16px;
-  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ui-shadow:
-    0 1px 2px hsl(var(--foreground) / 0.04),
-    0 4px 12px -4px hsl(var(--foreground) / 0.08);
-  --ui-gap: var(--bp-grid);
-}
+   own geometry, hierarchy, material and state. Layout remains with callers.
+   Shared --ui-* settings come from tokens/source/semantic.tokens.json via
+   tokens.generated.css. */
 [data-slot] {
   font-family: var(--font-inter), sans-serif;
 }
@@ -100,9 +92,7 @@
   transition-duration: 80ms;
 }
 .ui-action-icon {
-  min-width: 44px;
   min-height: 44px;
-  padding: 12px;
 }
 .ui-action-content {
   justify-content: flex-start;
@@ -154,9 +144,6 @@
 .ui-input:hover:not(:disabled) {
   border-color: hsl(var(--foreground-secondary));
 }
-.ui-input:focus-visible {
-  border-color: var(--bp-signal-ink, hsl(var(--ring)));
-}
 .ui-input:read-only {
   background: hsl(var(--muted));
 }
@@ -168,11 +155,6 @@
 .ui-input[data-invalid],
 .ui-invalid {
   border-color: hsl(var(--destructive));
-}
-.ui-input[aria-invalid="true"]:focus-visible,
-.ui-input[data-invalid]:focus-visible {
-  border-color: hsl(var(--destructive));
-  box-shadow: inset 0 0 0 1px hsl(var(--destructive));
 }
 .ui-select-trigger {
   display: flex;
@@ -219,9 +201,7 @@
 }
 .ui-selection[data-pressed] {
   background: var(--bp-signal-soft, hsl(var(--accent)));
-  border-color: var(--bp-signal-active, hsl(var(--success)));
   color: var(--bp-signal-ink, hsl(var(--foreground)));
-  box-shadow: none;
 }
 .ui-badge {
   color: hsl(var(--foreground-secondary));
@@ -284,7 +264,6 @@
   flex-shrink: 0;
   margin-top: 4px;
   border: 1px solid hsl(var(--foreground-secondary));
-  border-radius: var(--ui-radius);
 }
 .ui-choice[data-checked] .ui-choice-indicator {
   border-color: var(--bp-signal-active);
@@ -345,7 +324,6 @@
   display: block;
   width: 22px;
   height: 22px;
-  border-radius: var(--ui-radius);
   background: white;
   box-shadow: var(--bp-shadow-control, var(--ui-shadow));
   transition:
@@ -363,10 +341,6 @@
   border: 1px solid hsl(var(--border));
   background: hsl(var(--card));
   color: hsl(var(--card-foreground));
-}
-.ui-surface-quiet {
-  border-color: transparent;
-  background: transparent;
 }
 .ui-surface-raised {
   background: hsl(var(--surface-elevated));
@@ -453,10 +427,7 @@
   [data-slot="select-item"],
   [data-slot="select-group-label"]
 ) {
-  padding: var(--ui-control-inset);
-  border-radius: var(--ui-radius);
   font-size: 0.875rem;
-  line-height: 1.5;
   gap: 8px;
   white-space: normal;
 }
@@ -497,7 +468,6 @@
 [data-slot="segmented-control-item"] {
   padding: var(--ui-control-inset);
   height: auto;
-  border-radius: var(--ui-radius);
   font-weight: 500;
   white-space: normal;
 }
@@ -505,7 +475,6 @@
   top: 4px;
   height: calc(100% - 8px);
   border: none;
-  box-shadow: none;
   border-radius: var(--ui-radius);
 }
 [data-slot="segmented-control-thumb"] {
@@ -548,7 +517,6 @@
 }
 .ui-segment-label {
   display: block;
-  padding: var(--ui-control-inset);
   text-align: center;
   font-size: 0.875rem;
   font-weight: 500;
@@ -756,9 +724,6 @@
 }
 .ui-surface-raised {
   box-shadow: var(--ui-shadow);
-}
-.ui-surface-quiet {
-  box-shadow: none;
 }
 .ui-surface[data-padding="none"] {
   padding: 0;

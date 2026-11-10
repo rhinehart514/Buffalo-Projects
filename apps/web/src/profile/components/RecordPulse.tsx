@@ -1,6 +1,6 @@
 import { Link } from "next-view-transitions";
 
-import { StatusGlyph } from "@/components/ui/StatusBadge";
+import { StatusGlyph } from "@/components/ui/StatusGlyph";
 import type { PersonPulse } from "@/record/personPulse";
 
 /** What a person is working on now, from their featured public project. */

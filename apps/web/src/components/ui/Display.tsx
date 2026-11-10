@@ -8,11 +8,11 @@
  */
 
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentPropsWithoutRef, ElementType } from "react";
+import type { ComponentPropsWithRef, ElementType } from "react";
 
 import { cn } from "@/lib/utils";
 
-export const displayVariants = cva(
+const displayVariants = cva(
   "text-balance [font-family:var(--bp-type-display,var(--font-inter))] font-semibold text-foreground tracking-[-0.025em]",
   {
     variants: {
@@ -30,7 +30,7 @@ export const displayVariants = cva(
 
 export interface DisplayProps
   extends
-    Omit<ComponentPropsWithoutRef<"h2">, "color">,
+    Omit<ComponentPropsWithRef<"h2">, "color">,
     VariantProps<typeof displayVariants> {
   /** Semantic element — pick the heading level the document needs. */
   as?: Extract<ElementType, "h1" | "h2" | "h3" | "p">;

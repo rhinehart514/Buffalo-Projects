@@ -65,7 +65,7 @@
 .shiftNumber,
 .shiftStatement,
 .editionsTitle {
-  color: #fff;
+  color: var(--bp-on-signal);
 }
 
 /* ---- Reading progress (browsers with scroll-driven animations) ----------- */
@@ -102,7 +102,7 @@
 .masthead {
   background: var(--accent) url("/reports/masthead-icons.svg") repeat
     calc(50% - 60px) 0;
-  color: #fff;
+  color: var(--bp-on-signal);
 }
 
 .mastInner {
@@ -116,11 +116,11 @@
 }
 
 .masthead a:hover {
-  text-decoration-color: #fff;
+  text-decoration-color: var(--bp-on-signal);
 }
 
 .masthead :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--bp-on-signal);
 }
 
 .kicker {
@@ -143,7 +143,7 @@
   padding: 0 0.8rem;
   border: 1px solid rgb(255 255 255 / 0.4);
   border-radius: 999px;
-  color: #fff;
+  color: var(--bp-on-signal);
   font-weight: 500;
 }
 
@@ -239,7 +239,7 @@
 }
 
 .byline dd {
-  color: #fff;
+  color: var(--bp-on-signal);
   font-weight: 500;
 }
 
@@ -297,8 +297,8 @@
 }
 
 .masthead .button {
-  background: #fff;
-  border-color: #fff;
+  background: var(--bp-on-signal);
+  border-color: var(--bp-on-signal);
   color: var(--accent) !important;
   font-weight: 600;
 }
@@ -306,12 +306,12 @@
 .masthead .buttonQuiet {
   background: transparent;
   border-color: rgb(255 255 255 / 0.45);
-  color: #fff !important;
+  color: var(--bp-on-signal) !important;
   font-weight: 500;
 }
 
 .masthead .buttonQuiet:hover {
-  border-color: #fff;
+  border-color: var(--bp-on-signal);
 }
 
 /* The headline number's digits roll up once on load. CSS only, so it does
@@ -588,7 +588,7 @@
   z-index: 2;
   margin: clamp(5rem, 10vw, 8rem) calc(50% - 50vw) 0;
   background: var(--accent);
-  color: #fff;
+  color: var(--bp-on-signal);
   font-family: var(--sans);
 }
 
@@ -667,7 +667,7 @@
 
 .shiftBar > span:last-child {
   text-align: right;
-  color: #fff;
+  color: var(--bp-on-signal);
   font-weight: 600;
 }
 
@@ -687,7 +687,7 @@
 }
 
 .shiftBar + .shiftBar .shiftTrack > span {
-  background: #fff;
+  background: var(--bp-on-signal);
 }
 
 @media (max-width: 52rem) {
@@ -700,7 +700,7 @@
 
 .editionsBand {
   background: var(--navy);
-  color: #fff;
+  color: var(--bp-on-signal);
 }
 
 .editionsInner {
@@ -791,7 +791,7 @@
 
 [data-current] .editionValue {
   font-size: clamp(2.75rem, 5vw, 4.5rem);
-  color: #fff;
+  color: var(--bp-on-signal);
 }
 
 [data-current] .editionBar {
@@ -799,7 +799,7 @@
 }
 
 [data-current] .editionMonth {
-  color: #fff;
+  color: var(--bp-on-signal);
   font-weight: 600;
 }
 
@@ -808,7 +808,7 @@ a.editionColumn:hover .editionBar {
 }
 
 .editionsBand :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--bp-on-signal);
 }
 
 @media (max-width: 52rem) {
@@ -1093,7 +1093,7 @@ a.editionColumn:hover .editionBar {
   padding: clamp(1.25rem, 3vw, 2.25rem);
   border-radius: 0.75rem;
   border: 1px solid var(--rule);
-  background: #fff;
+  background: var(--bp-on-signal);
   font-family: var(--sans);
 }
 
@@ -1204,7 +1204,7 @@ a.editionColumn:hover .editionBar {
 
 @media print {
   .paper {
-    background: #fff;
+    background: var(--bp-on-signal);
   }
 
   .progress,
@@ -1220,7 +1220,7 @@ a.editionColumn:hover .editionBar {
   .masthead,
   .shiftBand,
   .editionsBand {
-    background: #fff;
+    background: var(--bp-on-signal);
     color: var(--ink);
   }
 }

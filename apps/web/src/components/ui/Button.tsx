@@ -43,7 +43,6 @@ export const buttonVariants = cva(
         md: "ui-size-md",
         lg: "ui-size-lg",
         icon: "ui-action-icon",
-        "icon-sm": "ui-action-icon",
         content: "ui-action-content",
       },
     },

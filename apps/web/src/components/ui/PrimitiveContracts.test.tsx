@@ -3,8 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { Toggle } from "./toggle";
 import { Button, ButtonLink } from "./Button";
-import { ToggleChip } from "./Chip";
+
 import { Checkbox } from "./Checkbox";
 import { RadioChoiceCard, RadioChoiceGroup } from "./ChoiceCard";
 import { ConfirmDialog, Dialog } from "./Dialog";
@@ -18,11 +19,10 @@ import {
 } from "./DropdownMenu";
 import { Select } from "./Select";
 import { EmptyState } from "./EmptyState";
-import { FilterToggle } from "./Filter";
+
 import { MaterialLayer } from "./MaterialLayer";
 import { Popover } from "./Popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
-import { Toggle } from "./toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Switch } from "./Switch";
 import { Input } from "./Input";
@@ -103,8 +103,12 @@ describe("shared primitive contracts", () => {
     render(
       <>
         <Button>Continue</Button>
-        <ToggleChip pressed>Jobs</ToggleChip>
-        <FilterToggle pressed>Saved</FilterToggle>
+        <Toggle variant="chip" pressed>
+          Jobs
+        </Toggle>
+        <Toggle variant="filter" pressed>
+          Saved
+        </Toggle>
       </>,
     );
     expect(screen.getByRole("button", { name: "Continue" })).toHaveClass(

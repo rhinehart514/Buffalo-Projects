@@ -1,8 +1,8 @@
 .page {
-  --paper: #faf9f6;
-  --ink: #202624;
+  --paper: var(--bp-field);
+  --ink: var(--bp-text);
   --muted: #5a6562;
-  --blue: #51abf6;
+  --blue: var(--bp-blue);
   --blue-ink: #17649e;
   --line: #dce2df;
   background: var(--paper);
@@ -71,7 +71,7 @@
 .page .primary,
 .page .submit {
   background: var(--ink);
-  color: white;
+  color: var(--bp-on-signal);
   gap: 16px;
   border-radius: 12px;
   min-height: 48px;
@@ -154,7 +154,7 @@
   font: inherit;
   font-size: 16px;
   line-height: 24px;
-  background: white;
+  background: var(--bp-on-signal);
   color: var(--ink);
   box-shadow: none;
 }

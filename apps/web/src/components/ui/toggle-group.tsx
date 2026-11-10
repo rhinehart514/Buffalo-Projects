@@ -1,3 +1,4 @@
+// ToggleGroup keeps a bordered single/multiple layout; FilterToggleGroup owns wrapped single-value filters.
 "use client";
 
 import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group";
@@ -10,7 +11,7 @@ import { cn } from "@/lib/utils";
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants>
 >({
-  size: "default",
+  size: "md",
   variant: "default",
 });
 

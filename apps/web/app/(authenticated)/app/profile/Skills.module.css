@@ -1,11 +1,4 @@
 /* Shown in your work + Buffalo has this for you. Two columns, one on phones. */
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 40px;
-  padding: 48px 0;
-  border-top: 1px solid var(--bp-border-soft);
-}
 
 .column {
   display: grid;
@@ -350,12 +343,6 @@
 }
 
 @media (max-width: 860px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 48px;
-    padding: 32px 0;
-  }
-
   .card {
     padding: 16px;
   }
