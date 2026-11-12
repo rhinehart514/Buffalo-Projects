@@ -16,7 +16,7 @@ import {
   Thumb,
   useSay,
 } from "./parts";
-import { pictureMorph } from "./ProjectsScreen";
+import { pictureMorph } from "./paths";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
 import type { ProjectRow, TableModel } from "./tableModel";

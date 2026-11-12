@@ -93,6 +93,8 @@ export interface FitRef {
 export interface Opener {
   readonly person: PersonRef;
   readonly opens: number;
+  /** The instant of their latest open. */
+  readonly at: string;
   /** When they last did, short: "3 min", "mon". */
   readonly last: string;
   /** True when that was within the hour. */
@@ -173,6 +175,11 @@ export interface ProjectRow {
   readonly results: readonly ResultCell[];
   /** A teammate's project: whose it is. Only its owner can act on it. */
   readonly owner: PersonRef | null;
+  /** Who opened it, on how many days back from today (0 = today). */
+  readonly openedOn: readonly {
+    readonly person: PersonRef;
+    readonly back: number;
+  }[];
 }
 
 export interface PersonModel extends PersonRef {
@@ -248,6 +255,15 @@ export interface TableModel {
   readonly record: readonly PanelLine[];
   /** Every check anything has posted, one column each. */
   readonly results: readonly ResultColumn[];
+  /** Buffalo's events in the next two weeks, by how many days ahead. */
+  readonly ahead: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly host: string;
+    readonly days: number;
+    readonly image: string | null;
+    readonly href: string;
+  }[];
 }
 
 export interface TableInput {
@@ -418,8 +434,7 @@ function openersOf(
         at: last,
       };
     })
-    .sort((a, b) => b.at.localeCompare(a.at))
-    .map(({ at: _at, ...opener }) => opener);
+    .sort((a, b) => b.at.localeCompare(a.at));
 }
 
 /** The last seven days of one project: who it went to and who opened it. */
@@ -735,6 +750,12 @@ function projectRow(
   const drop = next.question ? null : fallen(results, columns);
   return {
     owner: null,
+    openedOn: openersOf(shares, logins, nowMs).flatMap((opener) => {
+      const back = Math.floor((nowMs - Date.parse(opener.at)) / DAY_MS);
+      return back >= 0 && back < TRACK_DAYS
+        ? [{ person: opener.person, back }]
+        : [];
+    }),
     results,
     id: project.fullName,
     projectId: project.fullName,
@@ -840,6 +861,29 @@ function aboutSentence(wants: Wants): string {
   return `${after}${wants.terms.rate ? ` ${wants.terms.rate}.` : ""}`.trim();
 }
 
+/** How far back and ahead the tracks reach, in days. */
+export const TRACK_DAYS = 14;
+
+/** Events from tomorrow to two weeks out, soonest first. */
+function aheadOf(
+  events: readonly CallEvent[],
+  nowMs: number,
+): TableModel["ahead"] {
+  return events
+    .map((event) => ({
+      id: event.id,
+      name: event.name,
+      host: event.host,
+      days: Math.round(
+        (Date.parse(`${event.date.slice(0, 10)}T12:00:00Z`) - nowMs) / DAY_MS,
+      ),
+      image: event.image,
+      href: event.href,
+    }))
+    .filter((event) => event.days >= 0 && event.days <= TRACK_DAYS)
+    .sort((a, b) => a.days - b.days);
+}
+
 /** Every result the table can show: yours and what teammates share. */
 function allChecks(input: TableInput): readonly StoredCheck[] {
   return [
@@ -891,6 +935,7 @@ function teammateRows(input: TableInput): ProjectRow[] {
           }),
         ),
         owner: person(mate.name, mate.login ?? undefined),
+        openedOn: [],
       };
     }),
   );
@@ -964,6 +1009,7 @@ export function composeTable(input: TableInput): TableModel {
             fitLines: [],
             results: [],
             owner: null,
+            openedOn: [],
           },
         ]
       : [];
@@ -1163,5 +1209,6 @@ export function composeTable(input: TableInput): TableModel {
     people,
     calls,
     results: resultColumns(allChecks(input)),
+    ahead: aheadOf(input.events ?? [], nowMs),
   };
 }

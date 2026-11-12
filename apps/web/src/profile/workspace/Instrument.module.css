@@ -2948,3 +2948,175 @@ span.nextText {
   flex: none;
   margin-left: 8px;
 }
+
+/*
+ * Tracks: one row per project across 29 days, today in the middle column.
+ * Position is the data: a bar on the day of its opens, a face on the day
+ * that person opened it, a cover on the day an event lands.
+ */
+.tracks {
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px;
+}
+
+.trackHead,
+.track {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+}
+
+.trackHead {
+  height: 32px;
+}
+
+.track {
+  min-height: 72px;
+  border-radius: var(--fi-r-control);
+}
+
+.track:hover {
+  background: var(--fi-sunk);
+}
+
+.track[data-quiet="true"] {
+  opacity: 0.55;
+}
+
+.track[data-lane="buffalo"] {
+  min-height: 64px;
+}
+
+.trackLabel {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+}
+
+.trackText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.trackName {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.trackName:hover {
+  text-decoration: underline;
+}
+
+.trackDays {
+  position: relative;
+  display: grid;
+  height: 100%;
+  min-height: inherit;
+  align-items: end;
+  padding-bottom: 14px;
+  grid-template-columns: repeat(var(--track-days), minmax(0, 1fr));
+}
+
+.trackDay {
+  grid-row: 1;
+  color: var(--fi-faint);
+  font-family: var(--fi-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.trackDay[data-today="true"] {
+  color: var(--fi-blue);
+}
+
+.trackToday {
+  grid-row: 1;
+  align-self: stretch;
+  margin: -14px 1px -14px;
+  border-radius: 4px;
+  background: var(--fi-blue-soft);
+}
+
+.trackBar {
+  width: 6px;
+  grid-row: 1;
+  justify-self: center;
+  border-radius: 2px 2px 0 0;
+  background: var(--fi-blue-2);
+}
+
+.trackBar[data-zero="true"] {
+  background: var(--fi-sunk2);
+}
+
+.trackBar[data-today="true"]:not([data-zero="true"]) {
+  background: var(--fi-blue);
+}
+
+.trackFace {
+  z-index: 1;
+  grid-row: 1;
+  align-self: start;
+  justify-self: center;
+  margin-top: 8px;
+}
+
+.trackMove {
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  grid-row: 1;
+  align-self: center;
+  justify-self: center;
+  border-radius: 7px;
+  background: var(--fi-blue);
+  box-shadow: 0 0 0 4px var(--fi-blue-1);
+}
+
+.trackEvent {
+  z-index: 1;
+  display: block;
+  width: 36px;
+  height: 26px;
+  grid-row: 1;
+  align-self: center;
+  justify-self: center;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--fi-ink);
+  transition: scale 120ms var(--fi-ease);
+}
+
+.trackEvent:hover {
+  scale: 1.08;
+}
+
+.trackEvent img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (max-width: 760px) {
+  .trackHead,
+  .track {
+    grid-template-columns: minmax(120px, 160px) minmax(0, 1fr);
+  }
+}

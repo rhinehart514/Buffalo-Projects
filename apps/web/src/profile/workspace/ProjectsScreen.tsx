@@ -25,10 +25,12 @@ import {
   Thumb,
   useSay,
 } from "./parts";
+import { pictureMorph, projectPath } from "./paths";
 import { AddCheck, ResultCellView, ResultPanel } from "./Results";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
 import type { PersonRef, ProjectRow, TableModel } from "./tableModel";
+import { TracksView } from "./Tracks";
 import type { ProfileActions } from "./useProfile";
 
 import type { SharingLevel } from "@/projectImport/model";
@@ -40,22 +42,17 @@ type Opened = {
   readonly part: "sharing" | "reply" | "send" | `result:${string}`;
 } | null;
 
-/** Work: how far each project went. Results: what every check says about it. */
-type Layout = "work" | "results";
+/**
+ * Tracks: where each project stands, two weeks back and two ahead.
+ * Work: how far each project went. Results: what every check says about it.
+ */
+type Layout = "tracks" | "work" | "results";
+const LAYOUTS: readonly Layout[] = ["tracks", "work", "results"];
 
 /** Where a row sits in a run of selected rows, which decides how its plate is cut. */
 type Lift = "solo" | "first" | "middle" | "last";
 
 const FACES_SHOWN = 2;
-
-export function projectPath(row: Pick<ProjectRow, "id">): string {
-  return `/app/project/${row.id}`;
-}
-
-/** The name a project's picture travels under between the table and its page. */
-export function pictureMorph(row: Pick<ProjectRow, "id">): string {
-  return `pic-${row.id.replace(/[^a-z0-9]/gi, "-")}`;
-}
 
 function typingIn(target: EventTarget | null): boolean {
   return (
@@ -483,7 +480,7 @@ export function ProjectsScreen({
   const say = useSay();
   const search = useRef<HTMLInputElement>(null);
   const [opened, setOpened] = useState<Opened>(null);
-  const [layout, setLayout] = useState<Layout>("work");
+  const [layout, setLayout] = useState<Layout>("tracks");
   const [addingCheck, setAddingCheck] = useState(false);
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -618,7 +615,11 @@ export function ProjectsScreen({
       } else if (event.key === "b" && !any) {
         event.preventDefault();
         setOpened(null);
-        setLayout((current) => (current === "work" ? "results" : "work"));
+        setLayout(
+          (current) =>
+            LAYOUTS[(LAYOUTS.indexOf(current) + 1) % LAYOUTS.length] ??
+            "tracks",
+        );
       } else if (event.key === "n" && !any) {
         event.preventDefault();
         setAdding(true);
@@ -761,6 +762,7 @@ export function ProjectsScreen({
         <div className={styles["segmented"]} role="tablist" aria-label="Layout">
           {(
             [
+              ["tracks", "Tracks"],
               ["work", "Work"],
               ["results", "Results"],
             ] as const
@@ -787,7 +789,9 @@ export function ProjectsScreen({
           </span>
         ) : null}
       </div>
+      {layout === "tracks" ? <TracksView model={model} rows={shown} /> : null}
       <div
+        hidden={layout === "tracks"}
         className={`${styles["table"]} ${layout === "results" ? styles["resultsTable"] : ""}`}
         role="table"
         aria-label="Your projects"

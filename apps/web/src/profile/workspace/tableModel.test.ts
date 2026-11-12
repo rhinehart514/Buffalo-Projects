@@ -254,6 +254,13 @@ describe("the projects table", () => {
         opens: 2,
         last: "mon",
         fresh: false,
+        at: expect.any(String),
+      },
+    ]);
+    expect(row?.openedOn).toEqual([
+      {
+        person: { name: "Tasha Okafor", initials: "TO", photo: null },
+        back: 1,
       },
     ]);
     expect(row?.opensDaily.at(-2)).toBe(1);
