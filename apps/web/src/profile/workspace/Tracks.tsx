@@ -66,8 +66,12 @@ export function TracksView({
       {model.ahead.length > 0 ? (
         <div className={styles["track"]} role="row" data-lane="buffalo">
           <span role="rowheader" className={styles["trackLabel"]}>
-            <span className={styles["trackName"]}>Coming up in Buffalo</span>
-            <span className={styles["mono"]}>{model.ahead.length} events</span>
+            <span className={styles["trackName"]}>
+              <span className={styles["trackWide"]}>Coming up in </span>Buffalo
+            </span>
+            <span className={`${styles["mono"]} ${styles["trackWide"]}`}>
+              {model.ahead.length} events
+            </span>
           </span>
           <span role="cell" className={styles["trackDays"]}>
             <span

@@ -285,6 +285,7 @@ function Row({
                 key={column.key}
                 className={styles["resultCell"]}
                 role="cell"
+                data-label={column.label}
               >
                 {cell && (row.projectId || row.owner) ? (
                   <ResultCellView
@@ -298,7 +299,7 @@ function Row({
               </div>
             );
           })}
-          <div role="cell" aria-hidden />
+          <div role="cell" aria-hidden className={styles["resultSpacer"]} />
         </>
       ) : (
         <>

@@ -20,7 +20,7 @@
   --fi-sunk2: #d9dcd8;
   --fi-ink: #14181c;
   --fi-muted: #596169;
-  --fi-faint: #9aa0a6;
+  --fi-faint: #5f666d; /* 4.5:1 on the field, the sunk well and blue-soft (the board's #9aa0a6 fails AA) */
   --fi-blue: #1e5be6;
   --fi-blue-press: #1647b8;
   --fi-blue-soft: #e2e9fa;
@@ -1474,9 +1474,10 @@ span.nextText {
   animation: breathe 1.6s ease-in-out infinite;
 }
 
+/* Shallow enough that the words still read while it breathes. */
 @keyframes breathe {
   50% {
-    opacity: 0.45;
+    opacity: 0.8;
   }
 }
 
@@ -2980,8 +2981,13 @@ span.nextText {
   background: var(--fi-sunk);
 }
 
-.track[data-quiet="true"] {
-  opacity: 0.55;
+/* A quiet project's marks sink back; its name stays readable. */
+.track[data-quiet="true"] .trackDays {
+  opacity: 0.45;
+}
+
+.track[data-quiet="true"] .trackName {
+  color: var(--fi-muted);
 }
 
 .track[data-lane="buffalo"] {
@@ -3026,6 +3032,7 @@ a.trackName:hover {
 }
 
 .trackDay {
+  justify-self: center;
   grid-row: 1;
   color: var(--fi-faint);
   font-family: var(--fi-mono);
@@ -3118,5 +3125,62 @@ a.trackName:hover {
   .trackHead,
   .track {
     grid-template-columns: minmax(120px, 160px) minmax(0, 1fr);
+  }
+}
+
+/*
+ * Narrow: each result takes its own line under the project, named on the
+ * left, because the column heads are gone.
+ */
+@container (max-width: 860px) {
+  .resultsTable .row > .resultCell {
+    display: grid;
+    height: auto;
+    align-items: center;
+    grid-column: 2 / -1;
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+
+  .resultsTable .row > .resultCell::before {
+    padding-left: 8px;
+    color: var(--fi-muted);
+    content: attr(data-label);
+    font-size: 13px;
+  }
+
+  .resultsTable .row > .resultSpacer {
+    display: none;
+  }
+
+  .trackHead,
+  .track {
+    grid-template-columns: minmax(96px, 120px) minmax(0, 1fr);
+  }
+
+  .trackDay:nth-child(2),
+  .trackDay:nth-child(4) {
+    display: none;
+  }
+
+  .trackLabel .thumb {
+    display: none;
+  }
+}
+
+.trackDay:first-child {
+  justify-self: start;
+}
+
+.trackDay:last-child {
+  justify-self: end;
+}
+
+@container (max-width: 860px) {
+  .trackWide {
+    display: none;
+  }
+
+  .resultsTable .row > .resultCell:empty {
+    display: none;
   }
 }

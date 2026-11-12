@@ -909,7 +909,8 @@ function teammateRows(input: TableInput): ProjectRow[] {
         liveUrl: project.liveUrl,
         picture: null,
         linked: false,
-        icon: project.iconUrl,
+        // Icons are served only to their owner; a teammate sees the name.
+        icon: null,
         sharing: { level, ...LEVEL_WORDS[level], team: [], named: [] },
         linkShareId: null,
         opens: Array.from({ length: WEEKS }, () => 0),
