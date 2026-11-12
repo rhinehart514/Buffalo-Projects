@@ -139,6 +139,10 @@ const ACCOUNT_LINKS: ReadonlyArray<{
   // Exchanges themselves live under builders/{uid} and go with that tree.
   { collection: "exchangeLinks", fields: ["uid"] },
   { collection: "askLinks", fields: ["uid"] },
+  // A person's place on each team, and the invite links they made. The team
+  // itself stays with the people still on it.
+  { collection: "teamMembers", fields: ["uid"] },
+  { collection: "teamInvites", fields: ["invitedBy"] },
   { collection: "workspaces", fields: ["ownerId", "userId", "creatorUid"] },
   { collection: "groups", fields: ["ownerId"] },
   { collection: "edWorkspaces", fields: ["educatorId"] },

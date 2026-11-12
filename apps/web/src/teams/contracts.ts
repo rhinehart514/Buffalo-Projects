@@ -1,0 +1,101 @@
+// A team: the people who share projects, results and calls, and the rules
+// its agent works by. Membership is one document per person so an account's
+// memberships leave with the account and never take a team with them.
+
+import { z } from "zod";
+
+export const TEAM_INVITE_DAYS = 14;
+export const TEAM_LIMIT = 20;
+
+export const teamRoleSchema = z.enum(["owner", "member"]);
+export type TeamRole = z.infer<typeof teamRoleSchema>;
+
+/** What the team's own agent may do without asking a person first. */
+export const agentRulesSchema = z.object({
+  /** Answer questions from the projects' own facts. */
+  answers: z.boolean().default(true),
+  /** Send applications on its own at this fit (of 5); null = never. */
+  appliesAt: z.number().int().min(1).max(5).nullable().default(4),
+  /** Always asks a person first about these, in plain words. */
+  asksFirst: z
+    .string()
+    .trim()
+    .max(200)
+    .default("Anything about money, people or a new promise"),
+});
+export type AgentRules = z.infer<typeof agentRulesSchema>;
+
+export const teamSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1).max(60),
+  createdAt: z.string().datetime(),
+  agent: agentRulesSchema.default(agentRulesSchema.parse({})),
+});
+export type Team = z.infer<typeof teamSchema>;
+
+export const teamMemberSchema = z.object({
+  teamId: z.string().min(1),
+  uid: z.string().min(1),
+  role: teamRoleSchema,
+  joinedAt: z.string().datetime(),
+});
+export type TeamMember = z.infer<typeof teamMemberSchema>;
+
+export const teamInviteSchema = z.object({
+  token: z.string().min(1),
+  teamId: z.string().min(1),
+  invitedBy: z.string().min(1),
+  /** Who it's meant for, as the inviter typed it. Shown, never emailed. */
+  label: z.string().trim().max(120).default(""),
+  createdAt: z.string().datetime(),
+  expiresAt: z.string().datetime(),
+});
+export type TeamInvite = z.infer<typeof teamInviteSchema>;
+
+export const createTeamInputSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+});
+export const updateTeamInputSchema = z
+  .object({
+    name: z.string().trim().min(1).max(60).optional(),
+    agent: agentRulesSchema.partial().optional(),
+  })
+  .refine((input) => input.name !== undefined || input.agent !== undefined, {
+    message: "Nothing to change",
+  });
+export type UpdateTeamInput = z.infer<typeof updateTeamInputSchema>;
+export const inviteInputSchema = z.object({
+  label: z.string().trim().max(120).default(""),
+});
+
+/** A member as the team sees them. */
+export interface TeamPerson {
+  uid: string;
+  role: TeamRole;
+  joinedAt: string;
+  name: string;
+  login: string | null;
+}
+
+export interface TeamView {
+  team: Team;
+  members: TeamPerson[];
+  you: TeamRole;
+}
+
+/** The owner is whoever holds the role; with none left, the earliest member. */
+export function ownerOf(members: readonly TeamMember[]): string | null {
+  const owner = members.find((member) => member.role === "owner");
+  if (owner) {
+    return owner.uid;
+  }
+  const earliest = [...members].sort((a, b) =>
+    a.joinedAt.localeCompare(b.joinedAt),
+  )[0];
+  return earliest?.uid ?? null;
+}
+
+/** The levels a teammate may see: everything but the owner's private work. */
+export function sharedWithTeam(level: string): boolean {
+  return level !== "private";
+}
