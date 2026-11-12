@@ -78,12 +78,6 @@ export const removePresenceSchema = presenceInputSchema.pick({
   eventId: true,
   date: true,
 });
-export const presenceCalendarLinksSchema = z.object({
-  url: z.string(),
-  webcal: z.string(),
-  google: z.string(),
-});
-export type PresenceCalendarLinks = z.infer<typeof presenceCalendarLinksSchema>;
 
 /** "Thu, Nov 5" for a YYYY-MM-DD night. */
 export function nightLabel(date: string, weekday = true): string {

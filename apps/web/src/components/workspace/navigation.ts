@@ -2,7 +2,7 @@ import type { ManagedResourceRouteType } from "@/lib/managedResourceRoutes";
 
 export const WORKSPACE_LINKS = {
   profile: { href: "/app/profile", label: "Profile" },
-  projects: { href: "/app/projects", label: "Projects" },
+  projects: { href: "/app", label: "Projects" },
   grid: { href: "/app/import", label: "Grid" },
   work: { href: "/app", label: "Home" },
   overview: { href: "/manage", label: "Overview" },
@@ -21,7 +21,6 @@ export function workspaceSection(pathname: string): WorkspaceSection | null {
     "cohort",
     "profile",
     "grid",
-    "projects",
     "settings",
   ] as const) {
     const { href } = WORKSPACE_LINKS[section];

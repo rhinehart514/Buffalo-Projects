@@ -7,15 +7,11 @@
           "name": "findComposedJob"
         }
       ],
-      "forbidden": [
-        "compileBuffaloSurface("
-      ],
+      "forbidden": ["compileBuffaloSurface("],
       "forbiddenImports": [
         {
           "from": "@/jobs/publicIndex",
-          "names": [
-            "findPublicJob"
-          ]
+          "names": ["findPublicJob"]
         }
       ]
     }
@@ -32,15 +28,11 @@
           "name": "compilePublishedEventObject"
         }
       ],
-      "forbidden": [
-        "compileBuffaloSurface("
-      ],
+      "forbidden": ["compileBuffaloSurface("],
       "forbiddenImports": [
         {
           "from": "@/events/publicIndex",
-          "names": [
-            "findPublicEvent"
-          ]
+          "names": ["findPublicEvent"]
         }
       ]
     }
@@ -54,9 +46,7 @@
           "name": "getBuffaloNowProjection"
         }
       ],
-      "forbidden": [
-        "compileBuffaloSurface("
-      ],
+      "forbidden": ["compileBuffaloSurface("],
       "forbiddenImports": [
         {
           "from": "@/composition/runtime",
@@ -67,15 +57,11 @@
         },
         {
           "from": "@/jobs/publicIndex",
-          "names": [
-            "getPublicJobs"
-          ]
+          "names": ["getPublicJobs"]
         },
         {
           "from": "@/events/publicIndex",
-          "names": [
-            "PUBLIC_EVENTS"
-          ]
+          "names": ["PUBLIC_EVENTS"]
         }
       ]
     }
@@ -89,9 +75,7 @@
           "name": "loadPublishedMapContext"
         }
       ],
-      "forbidden": [
-        "compileBuffaloSurface("
-      ]
+      "forbidden": ["compileBuffaloSurface("]
     }
   ],
   [
@@ -107,27 +91,19 @@
           "from": "@/events/readContext"
         }
       ],
-      "forbidden": [
-        "compileBuffaloSurface("
-      ],
+      "forbidden": ["compileBuffaloSurface("],
       "forbiddenImports": [
         {
           "from": "@/events/publicIndex",
-          "names": [
-            "getPublicEvents"
-          ]
+          "names": ["getPublicEvents"]
         },
         {
           "from": "@/events/liveRecords",
-          "names": [
-            "currentEventRecords"
-          ]
+          "names": ["currentEventRecords"]
         },
         {
           "from": "@/events/syncLiveEvents",
-          "names": [
-            "syncLiveEvents"
-          ]
+          "names": ["syncLiveEvents"]
         }
       ]
     }
@@ -141,9 +117,7 @@
           "name": "getJobCollection"
         }
       ],
-      "forbidden": [
-        "getPublicJobs("
-      ]
+      "forbidden": ["getPublicJobs("]
     }
   ],
   [
@@ -155,9 +129,7 @@
           "name": "getJobCollection"
         }
       ],
-      "forbidden": [
-        "getPublicJobs("
-      ]
+      "forbidden": ["getPublicJobs("]
     }
   ],
   [
@@ -169,9 +141,7 @@
           "name": "getJobCollection"
         }
       ],
-      "forbidden": [
-        "getPublicJobs("
-      ]
+      "forbidden": ["getPublicJobs("]
     }
   ],
   [
@@ -183,9 +153,7 @@
           "name": "getJobCollectionProjection"
         }
       ],
-      "forbidden": [
-        "getPublicJobs("
-      ]
+      "forbidden": ["getPublicJobs("]
     }
   ],
   [
@@ -197,24 +165,7 @@
           "name": "getProjectFieldCapabilityCatalog"
         }
       ],
-      "forbidden": [
-        "PUBLIC_JOBS",
-        "PUBLIC_EVENTS"
-      ]
-    }
-  ],
-  [
-    "apps/web/app/(authenticated)/app/HomeScreen.tsx",
-    {
-      "from": "@/composition/privateWork",
-      "required": [
-        {
-          "name": "composePrivateWorkIndex"
-        }
-      ],
-      "forbidden": [
-        "compileBuffaloSurface("
-      ]
+      "forbidden": ["PUBLIC_JOBS", "PUBLIC_EVENTS"]
     }
   ],
   [
@@ -226,9 +177,7 @@
           "name": "compilePrivateProjectWork"
         }
       ],
-      "forbidden": [
-        "compileBuffaloSurface("
-      ]
+      "forbidden": ["compileBuffaloSurface("]
     }
   ],
   [
@@ -240,10 +189,7 @@
           "name": "resolvePublicBuilderRecord"
         }
       ],
-      "forbidden": [
-        "getBuilderByHandle(",
-        "getBuilderProjects("
-      ]
+      "forbidden": ["getBuilderByHandle(", "getBuilderProjects("]
     }
   ],
   [
@@ -255,10 +201,7 @@
           "name": "resolvePublicProjectRecord"
         }
       ],
-      "forbidden": [
-        "getBuilderByHandle(",
-        "getProjectById("
-      ]
+      "forbidden": ["getBuilderByHandle(", "getProjectById("]
     }
   ],
   [
@@ -270,10 +213,7 @@
           "name": "resolvePublicBuilderRecord"
         }
       ],
-      "forbidden": [
-        "getBuilderByHandle(",
-        "getBuilderProjects("
-      ]
+      "forbidden": ["getBuilderByHandle(", "getBuilderProjects("]
     }
   ]
 ]
