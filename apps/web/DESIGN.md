@@ -118,3 +118,19 @@ Measures are px on a 4 px grid. Words are Geist; every number, time, key and uni
 | `fi / Menu`           | `SharingMenu`                     | `fi-plate`, r20, padding 8, float shadow; items h36 r12; the current item lifts to `fi-field` in blue                                                                                                                                                          | —                                                                                                       |
 
 Motion stays as in `Instrument.module.css`: press is 96 % over 90 ms (never below 95 %), transitions name their properties (never `all`), lifts and menus spring on `--fi-ease`, and animations fill backwards only, so menus are never buried under a layer that stays raised.
+
+### Built so far (12 Nov 2026, on profiles/home)
+
+- **Projects has three layouts**, cycled with `b`: Tracks (the default), Work and Results. Code: `ProjectsScreen.tsx`, `Tracks.tsx`, `Results.tsx`.
+- **Tracks** use one grid of 29 days with today in the middle (`TRACK_DAYS` in `tableModel.ts`). Each mark sits on its own day:
+  - opens are bars, and this week's bar is `fi-blue`;
+  - a face sits on the day that person last opened the project;
+  - a blue dot on today means it's your move;
+  - three small steps on today show your agent's hand-off (queued, claimed, or stopped in red);
+  - a top lane shows Buffalo's events in the next two weeks, each on the day it happens.
+    A quiet project fades its marks, never its name.
+- **Results** come from `resultsModel.ts`: one column per check key, from your checks and your teammates'. A cell is 148 wide. It shows a mono value, a delta toned by which way is better, a 12-run line, or what is happening instead: running, fixing, failed, stale, or `+` for never run. A cell opens under its row: history, the finding with its source and who ran it, then "Hand the fix to your agent" and "Run again" through the existing hand-offs. A teammate's result opens read-only. A fall of a tenth or more becomes the project's next move.
+- **Team** lives at `/app/team`, served by `src/teams/`. It shows people, invite links (copied and shown, never emailed) and the team agent's rules (owner only). Joining is `/app/team/join/[token]`. Teammates' projects shared at Team level or wider show on your table, marked with their face.
+- **Faint text** is `#5f666d`. That is 4.5:1 or better on the field, on the sunk well and on blue-soft. The board's `#9aa0a6` fails AA.
+- **The audit** clicked every profile route and control as an owner and as a teammate, at 1440 and 390 px, with axe on each page. It found no errors and no sideways scroll, and axe is clean on Projects and Team.
+- **Not built yet:** People and Calls as views of the tracks, the remaining route folds, and the overnight brief.
