@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { PendingQuestion } from "./contracts";
-import { homeApi, type HomeApi, type HomeRead } from "./homeApi";
+import { homeApi, type HandOff, type HomeApi, type HomeRead } from "./homeApi";
 import { uploadProjectPicture } from "./pictureUpload";
 import {
   ANYONE,
@@ -87,6 +87,8 @@ export interface ProfileActions {
   /** Put up a picture for a project, shown instead of the one its page offers. */
   readonly setPicture: (row: ProjectRow, file: File) => Promise<void>;
   readonly setEmails: (on: boolean) => Promise<void>;
+  /** Hand a fix or a check to the team's own agent; the cell shows it queued. */
+  readonly handOff: (input: HandOff) => Promise<void>;
 }
 
 export type Profile =
@@ -397,6 +399,10 @@ export function useProfile(api: HomeApi = homeApi): Profile {
       },
       async removeLink(id) {
         await api.removeLink(id);
+        reload();
+      },
+      async handOff(input) {
+        await api.handOff(input);
         reload();
       },
       async setPicture(row, file) {

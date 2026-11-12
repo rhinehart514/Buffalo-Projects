@@ -23,6 +23,12 @@ import type {
   Tone,
 } from "./contracts";
 import { composeOpen, doorLead } from "./openModel";
+import {
+  resultCell,
+  resultColumns,
+  type ResultCell,
+  type ResultColumn,
+} from "./resultsModel";
 
 import type { Exchange } from "@/exchanges/contracts";
 import { isClosed, turn } from "@/exchanges/core";
@@ -161,6 +167,8 @@ export interface ProjectRow {
   /** What each cell opens in place. */
   readonly sharedLines: readonly PanelLine[];
   readonly fitLines: readonly PanelLine[];
+  /** One cell per result column, in the model's column order. */
+  readonly results: readonly ResultCell[];
 }
 
 export interface PersonModel extends PersonRef {
@@ -234,6 +242,8 @@ export interface TableModel {
   readonly connected: boolean;
   /** Everything the record can stand behind today, strongest first. */
   readonly record: readonly PanelLine[];
+  /** Every check anything has posted, one column each. */
+  readonly results: readonly ResultColumn[];
 }
 
 export interface TableInput {
@@ -705,6 +715,15 @@ function projectRow(
           : { text: "", tone: "quiet" };
   const next = nextFrom(mine, nowMs, fallback);
   return {
+    results: resultColumns(input.checks).map((column) =>
+      resultCell({
+        repo: project.fullName,
+        key: column.key,
+        checks: input.checks,
+        handoffs: input.handoffs,
+        nowMs,
+      }),
+    ),
     id: project.fullName,
     projectId: project.fullName,
     name,
@@ -869,6 +888,7 @@ export function composeTable(input: TableInput): TableModel {
             needsYou: Boolean(looseNext.question),
             sharedLines: loose.map((exchange) => exchangeLine(exchange, nowMs)),
             fitLines: [],
+            results: [],
           },
         ]
       : [];
@@ -1067,5 +1087,6 @@ export function composeTable(input: TableInput): TableModel {
     rows,
     people,
     calls,
+    results: resultColumns(input.checks),
   };
 }

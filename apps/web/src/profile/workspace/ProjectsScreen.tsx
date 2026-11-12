@@ -25,6 +25,7 @@ import {
   Thumb,
   useSay,
 } from "./parts";
+import { AddCheck, ResultCellView, ResultPanel } from "./Results";
 import { SendPanel } from "./SendPanel";
 import { SharingMenu } from "./SharingMenu";
 import type { PersonRef, ProjectRow, TableModel } from "./tableModel";
@@ -35,8 +36,12 @@ import { WANT_WORDS, wantKindSchema, type WantKind } from "@/wants/contracts";
 
 type Opened = {
   readonly row: string;
-  readonly part: "sharing" | "reply" | "send";
+  /** A result opens as "result:<key>". */
+  readonly part: "sharing" | "reply" | "send" | `result:${string}`;
 } | null;
+
+/** Work: how far each project went. Results: what every check says about it. */
+type Layout = "work" | "results";
 
 /** Where a row sits in a run of selected rows, which decides how its plate is cut. */
 type Lift = "solo" | "first" | "middle" | "last";
@@ -164,9 +169,13 @@ function Row({
   actions,
   you,
   known,
+  layout,
+  results,
 }: {
   row: ProjectRow;
   index: number;
+  layout: Layout;
+  results: TableModel["results"];
   opened: Opened;
   selected: boolean;
   lift: Lift | undefined;
@@ -262,55 +271,85 @@ function Row({
           </>
         ) : null}
       </div>
-      <div className={styles["opensCell"]} role="cell">
-        <Bars
-          weeks={row.opens}
-          label={`${row.opensTotal} opens in twelve weeks`}
-        />
-      </div>
-      <div className={styles["peopleCell"]} role="cell">
-        {row.people.length > 0 ? (
-          <Link
-            href="/app/people"
-            className={styles["faces"]}
-            aria-label={`${row.people.length} people`}
-          >
-            {row.people.slice(0, FACES_SHOWN).map((person) => (
-              <Face key={person.name} person={person} />
-            ))}
-            {more > 0 ? <span className={styles["mono"]}>+{more}</span> : null}
-          </Link>
-        ) : (
-          <span className={styles["faint"]}>—</span>
-        )}
-      </div>
-      <div className={styles["fitsCell"]} role="cell">
-        {fit ? (
-          <Link
-            href={fit.href}
-            className={styles["fit"]}
-            title={`${fit.name} · ${fit.from}`}
-          >
-            <Thumb name={fit.from} size="cover" />
-            <span>{fit.name}</span>
-            {fit.score ? (
-              <span className={styles["mono"]} style={{ flex: "none" }}>
-                {fit.score.met} of {fit.score.of}
+      {layout === "results" ? (
+        <>
+          {results.map((column, at) => {
+            const cell = row.results[at];
+            return (
+              <div
+                key={column.key}
+                className={styles["resultCell"]}
+                role="cell"
+              >
+                {cell && row.projectId ? (
+                  <ResultCellView
+                    cell={cell}
+                    column={column}
+                    project={row.name}
+                    open={mine === `result:${column.key}`}
+                    onToggle={() => toggle(`result:${column.key}`)}
+                  />
+                ) : null}
+              </div>
+            );
+          })}
+          <div role="cell" aria-hidden />
+        </>
+      ) : (
+        <>
+          <div className={styles["opensCell"]} role="cell">
+            <Bars
+              weeks={row.opens}
+              label={`${row.opensTotal} opens in twelve weeks`}
+            />
+          </div>
+          <div className={styles["peopleCell"]} role="cell">
+            {row.people.length > 0 ? (
+              <Link
+                href="/app/people"
+                className={styles["faces"]}
+                aria-label={`${row.people.length} people`}
+              >
+                {row.people.slice(0, FACES_SHOWN).map((person) => (
+                  <Face key={person.name} person={person} />
+                ))}
+                {more > 0 ? (
+                  <span className={styles["mono"]}>+{more}</span>
+                ) : null}
+              </Link>
+            ) : (
+              <span className={styles["faint"]}>—</span>
+            )}
+          </div>
+          <div className={styles["fitsCell"]} role="cell">
+            {fit ? (
+              <Link
+                href={fit.href}
+                className={styles["fit"]}
+                title={`${fit.name} · ${fit.from}`}
+              >
+                <Thumb name={fit.from} size="cover" />
+                <span>{fit.name}</span>
+                {fit.score ? (
+                  <span className={styles["mono"]} style={{ flex: "none" }}>
+                    {fit.score.met} of {fit.score.of}
+                  </span>
+                ) : row.fits.length > 1 ? (
+                  <span className={styles["mono"]} style={{ flex: "none" }}>
+                    +{row.fits.length - 1}
+                  </span>
+                ) : null}
+              </Link>
+            ) : (
+              <span className={styles["faint"]}>
+                {row.sharing.level && row.sharing.level !== "private"
+                  ? "Not matched"
+                  : "—"}
               </span>
-            ) : row.fits.length > 1 ? (
-              <span className={styles["mono"]} style={{ flex: "none" }}>
-                +{row.fits.length - 1}
-              </span>
-            ) : null}
-          </Link>
-        ) : (
-          <span className={styles["faint"]}>
-            {row.sharing.level && row.sharing.level !== "private"
-              ? "Not matched"
-              : "—"}
-          </span>
-        )}
-      </div>
+            )}
+          </div>
+        </>
+      )}
       <div className={styles["next"]} role="cell">
         {row.next.question ? (
           <>
@@ -385,6 +424,23 @@ function Row({
               }}
             />
           </m.div>
+        ) : mine?.startsWith("result:") ? (
+          (() => {
+            const key = mine.slice("result:".length);
+            const at = results.findIndex((column) => column.key === key);
+            const column = results[at];
+            const cell = row.results[at];
+            return column && cell ? (
+              <ResultPanel
+                key={mine}
+                cell={cell}
+                column={column}
+                row={row}
+                actions={actions}
+                onClose={() => onOpen(null)}
+              />
+            ) : null;
+          })()
         ) : mine === "send" ? (
           <SendPanel
             key="send"
@@ -419,6 +475,8 @@ export function ProjectsScreen({
   const say = useSay();
   const search = useRef<HTMLInputElement>(null);
   const [opened, setOpened] = useState<Opened>(null);
+  const [layout, setLayout] = useState<Layout>("work");
+  const [addingCheck, setAddingCheck] = useState(false);
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -523,6 +581,7 @@ export function ProjectsScreen({
         now.clear();
         setChanging(false);
         setAdding(false);
+        setAddingCheck(false);
         setCursor(null);
         search.current?.blur();
         return;
@@ -548,6 +607,10 @@ export function ProjectsScreen({
             ? current.filter((id) => id !== under.id)
             : [...current, under.id],
         );
+      } else if (event.key === "b" && !any) {
+        event.preventDefault();
+        setOpened(null);
+        setLayout((current) => (current === "work" ? "results" : "work"));
       } else if (event.key === "n" && !any) {
         event.preventDefault();
         setAdding(true);
@@ -685,7 +748,47 @@ export function ProjectsScreen({
         ) : null}
       </AnimatePresence>
 
-      <div className={styles["table"]} role="table" aria-label="Your projects">
+      <div className={styles["layoutBar"]}>
+        <div className={styles["segmented"]} role="tablist" aria-label="Layout">
+          {(
+            [
+              ["work", "Work"],
+              ["results", "Results"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={layout === value}
+              className={styles["segment"]}
+              onClick={() => {
+                setOpened(null);
+                setLayout(value);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+          <Key>b</Key>
+        </div>
+        {layout === "results" && model.results.length === 0 ? (
+          <span className={styles["mono"]}>
+            nothing has posted a result yet · + asks your agent to run a skill
+          </span>
+        ) : null}
+      </div>
+      <div
+        className={`${styles["table"]} ${layout === "results" ? styles["resultsTable"] : ""}`}
+        role="table"
+        aria-label="Your projects"
+        style={
+          layout === "results"
+            ? // SAFETY: a custom property is a valid style key that React's type omits.
+              ({ "--results": model.results.length } as CSSProperties)
+            : undefined
+        }
+      >
         <div className={styles["columns"]} role="row">
           <span role="columnheader" style={{ padding: 0 }}>
             <button
@@ -705,24 +808,59 @@ export function ProjectsScreen({
               <Check state={all} />
             </button>
           </span>
-          {[
-            "Project",
-            "Shared",
-            "Opens, last 12 weeks",
-            "People",
-            "Fits",
-            "Next",
-          ].map((label) => (
+          {(layout === "results"
+            ? ["Project", "Shared"]
+            : ["Project", "Shared", "Opens, last 12 weeks", "People", "Fits"]
+          ).map((label) => (
             <span key={label} role="columnheader">
               {label}
             </span>
           ))}
+          {layout === "results" ? (
+            <>
+              {model.results.map((column) => (
+                <span
+                  key={column.key}
+                  role="columnheader"
+                  className={styles["resultHead"]}
+                >
+                  <span>{column.label}</span>
+                  <span className={styles["mono"]}>{column.by}</span>
+                </span>
+              ))}
+              <span role="columnheader" className={styles["addColumn"]}>
+                <button
+                  type="button"
+                  className={styles["quiet"]}
+                  data-size="small"
+                  aria-label="Add a column"
+                  aria-expanded={addingCheck}
+                  onClick={() => setAddingCheck((on) => !on)}
+                >
+                  <Icon name="plus" size={14} />
+                </button>
+                <AnimatePresence>
+                  {addingCheck ? (
+                    <AddCheck
+                      key="add"
+                      rows={shown}
+                      actions={actions}
+                      onClose={() => setAddingCheck(false)}
+                    />
+                  ) : null}
+                </AnimatePresence>
+              </span>
+            </>
+          ) : null}
+          <span role="columnheader">Next</span>
         </div>
         {shown.map((row, index) => (
           <Row
             key={row.id}
             row={row}
             index={index}
+            layout={layout}
+            results={model.results}
             opened={opened}
             selected={selected.includes(row.id)}
             lift={liftOf(index)}

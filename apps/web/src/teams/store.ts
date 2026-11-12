@@ -201,14 +201,12 @@ export async function acceptInvite(
     if (all.length >= TEAM_LIMIT) {
       throw new BuildConflict("This team is full.");
     }
-    await members(db)
-      .doc(memberId(invite.teamId, uid))
-      .set({
-        teamId: invite.teamId,
-        uid,
-        role: "member",
-        joinedAt: now.toISOString(),
-      });
+    await members(db).doc(memberId(invite.teamId, uid)).set({
+      teamId: invite.teamId,
+      uid,
+      role: "member",
+      joinedAt: now.toISOString(),
+    });
   }
   await invites(db).doc(token).delete();
   return team;

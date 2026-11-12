@@ -1,0 +1,130 @@
+import type { Handoff, StoredCheck } from "@buffalo/schema";
+import { describe, expect, it } from "vitest";
+
+import { resultCell, resultColumns } from "./resultsModel";
+
+const NOW = Date.parse("2026-11-12T12:00:00.000Z");
+const day = (n: number) => new Date(NOW - n * 86_400_000).toISOString();
+
+function search(
+  value: number,
+  runAt: string,
+  history: number[] = [],
+): StoredCheck {
+  return {
+    repo: "me/erie",
+    analysis: "search",
+    label: "Search",
+    verdict: String(value),
+    tone: "yes",
+    measure: { value, unit: "", better: "higher", max: 100 },
+    detail: "Booking page blocks crawlers",
+    source: "14 pages read",
+    simulated: false,
+    runAt,
+    runBy: "seo skill",
+    history: history.map((v, i) => ({ value: v, runAt: day(20 - i) })),
+  };
+}
+
+function handoff(over: Partial<Handoff>): Handoff {
+  return {
+    id: "h",
+    repo: "me/erie",
+    kind: "check",
+    analysis: "search",
+    title: "Run search",
+    brief: "",
+    status: "queued",
+    createdAt: day(0),
+    ...over,
+  };
+}
+
+const cell = (checks: StoredCheck[], handoffs: Handoff[] = []) =>
+  resultCell({ repo: "me/erie", key: "search", checks, handoffs, nowMs: NOW });
+
+describe("results as columns", () => {
+  it("makes one column per key with its label and latest poster", () => {
+    const speed: StoredCheck = {
+      ...search(1.8, day(1)),
+      analysis: "speed",
+      label: "Speed",
+      runBy: "lighthouse",
+    };
+    expect(resultColumns([search(81, day(0)), speed])).toEqual([
+      { key: "search", label: "Search", by: "seo skill" },
+      { key: "speed", label: "Speed", by: "lighthouse" },
+    ]);
+  });
+
+  it("shows the number, its trend and a delta toned by which way is better", () => {
+    const up = cell([search(81, day(0), [52, 62])]);
+    expect(up).toMatchObject({
+      state: "measured",
+      value: "81",
+      trend: [52, 62, 81],
+    });
+    expect(up.delta).toEqual({ text: "+19", tone: "good" });
+    const slower: StoredCheck = {
+      ...search(4.1, day(0), [2.2]),
+      measure: { value: 4.1, unit: "s", better: "lower" },
+    };
+    expect(cell([slower])).toMatchObject({
+      value: "4.1 s",
+      delta: { text: "+1.9", tone: "bad" },
+    });
+  });
+
+  it("says when it has never run, is running, is being fixed, failed, or went stale", () => {
+    expect(cell([])).toMatchObject({ state: "none", value: "+" });
+    expect(
+      cell([], [handoff({ status: "claimed", claimedBy: "claude-code" })]),
+    ).toMatchObject({
+      state: "running",
+      value: "…",
+      sub: "running · claimed by claude-code",
+    });
+    expect(
+      cell([search(64, day(1))], [handoff({ kind: "fix" })]),
+    ).toMatchObject({
+      state: "fixing",
+      value: "64",
+      sub: "fix queued",
+    });
+    expect(
+      cell(
+        [search(64, day(2))],
+        [
+          handoff({
+            status: "failed",
+            result: { summary: "Couldn't reach the site", finishedAt: day(0) },
+          }),
+        ],
+      ),
+    ).toMatchObject({
+      state: "failed",
+      tone: "bad",
+      sub: "Couldn't reach the site",
+    });
+    expect(cell([search(72, day(31))])).toMatchObject({
+      state: "stale",
+      sub: "31 days ago · stale",
+    });
+  });
+
+  it("shows a word verdict in its tone when nothing was measured", () => {
+    const word: StoredCheck = {
+      ...search(0, day(0)),
+      measure: undefined,
+      verdict: "pass",
+      tone: "yes",
+    };
+    expect(cell([word])).toMatchObject({
+      state: "word",
+      value: "pass",
+      tone: "good",
+      trend: [],
+    });
+  });
+});

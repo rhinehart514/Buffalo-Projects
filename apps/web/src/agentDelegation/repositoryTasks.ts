@@ -25,6 +25,7 @@ import {
 import { repositoryTaskSchema } from "./repositoryTaskContracts";
 
 import { BuildInvalid } from "@/lib/operationErrors";
+import { findProject } from "@/projectImport/model";
 import {
   writeChecksInTransaction,
   readImportState,
@@ -58,9 +59,8 @@ export async function createHandoff(
 ): Promise<Handoff> {
   const db = options.db ?? adminDb;
   const state = await readImportState(uid, db);
-  const project = state?.projects.find(
-    (candidate) => candidate.fullName === input.repo,
-  );
+  // A project added by its address can be worked on like an imported one.
+  const project = state ? findProject(state, input.repo) : undefined;
   if (!project) {
     throw new BuildInvalid("That project isn't in your import");
   }

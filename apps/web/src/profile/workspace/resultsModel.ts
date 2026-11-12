@@ -1,0 +1,196 @@
+// Results as columns: whatever the team's skills, agents and scripts posted,
+// one column per check key, one cell per project. Pure, client-safe.
+
+import {
+  checkLabel,
+  checkTrend,
+  type Handoff,
+  type StoredCheck,
+} from "@buffalo/schema";
+
+import type { Tone } from "./contracts";
+
+import { CHECK_STALE_DAYS } from "@/projectImport/model";
+
+const DAY_MS = 86_400_000;
+const OPEN = new Set(["queued", "claimed"]);
+
+export interface ResultColumn {
+  readonly key: string;
+  readonly label: string;
+  /** Who posted the latest run in this column, e.g. "seo skill". */
+  readonly by: string;
+}
+
+export type ResultState =
+  | "measured"
+  | "word"
+  | "running"
+  | "fixing"
+  | "stale"
+  | "failed"
+  | "none";
+
+export interface ResultCell {
+  readonly key: string;
+  readonly state: ResultState;
+  /** "81", "1.8 s", "pass"; "+" when it has never run. */
+  readonly value: string;
+  readonly delta: { readonly text: string; readonly tone: Tone } | null;
+  /** The last runs, oldest first, for the line under the number. */
+  readonly trend: readonly number[];
+  readonly tone: Tone;
+  /** One short line under the number: age, who's on it, what broke. */
+  readonly sub: string;
+  readonly detail: string;
+  readonly source: string;
+  readonly runBy: string;
+  readonly runAt: string | null;
+  readonly nextStep: string | null;
+  readonly better: "higher" | "lower";
+  readonly max: number | null;
+}
+
+/** Every key anything has posted, founder pack and skills alike, by label. */
+export function resultColumns(checks: readonly StoredCheck[]): ResultColumn[] {
+  const latest = new Map<string, StoredCheck>();
+  for (const check of checks) {
+    const seen = latest.get(check.analysis);
+    if (!seen || seen.runAt < check.runAt) {
+      latest.set(check.analysis, check);
+    }
+  }
+  return [...latest.values()]
+    .map((check) => ({
+      key: check.analysis,
+      label: checkLabel(check),
+      by: check.runBy,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
+
+function formatted(value: number, unit: string): string {
+  const shown =
+    Math.abs(value) >= 100 ? Math.round(value) : Math.round(value * 10) / 10;
+  return unit ? `${shown} ${unit}`.replace(" %", "%") : String(shown);
+}
+
+function deltaOf(
+  check: StoredCheck,
+  trend: readonly number[],
+): ResultCell["delta"] {
+  const [previous, latest] = trend.slice(-2);
+  if (previous === undefined || latest === undefined || previous === latest) {
+    return null;
+  }
+  const change = latest - previous;
+  const better = check.measure?.better ?? "higher";
+  const improved = better === "higher" ? change > 0 : change < 0;
+  const size = formatted(Math.abs(change), "");
+  return {
+    text: `${change > 0 ? "+" : "−"}${size}`,
+    tone: improved ? "good" : "bad",
+  };
+}
+
+function ageWords(runAt: string, nowMs: number): string {
+  const days = Math.floor((nowMs - Date.parse(runAt)) / DAY_MS);
+  return days <= 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
+}
+
+const TONE: Record<StoredCheck["tone"], Tone> = {
+  yes: "good",
+  if: "waiting",
+  no: "bad",
+};
+
+/** One project's cell in one column. */
+export function resultCell(input: {
+  readonly repo: string;
+  readonly key: string;
+  readonly checks: readonly StoredCheck[];
+  readonly handoffs: readonly Handoff[];
+  readonly nowMs: number;
+}): ResultCell {
+  const check = input.checks.find(
+    (item) => item.repo === input.repo && item.analysis === input.key,
+  );
+  const work = input.handoffs
+    .filter(
+      (handoff) =>
+        handoff.repo === input.repo && handoff.analysis === input.key,
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  const empty: ResultCell = {
+    key: input.key,
+    state: "none",
+    value: "+",
+    delta: null,
+    trend: [],
+    tone: "yours",
+    sub: "run it",
+    detail: "",
+    source: "",
+    runBy: "",
+    runAt: null,
+    nextStep: null,
+    better: "higher",
+    max: null,
+  };
+  const base: ResultCell = check
+    ? {
+        ...empty,
+        state: check.measure ? "measured" : "word",
+        value: check.measure
+          ? formatted(check.measure.value, check.measure.unit)
+          : check.verdict,
+        trend: checkTrend(check).map((run) => run.value),
+        delta: check.measure
+          ? deltaOf(
+              check,
+              checkTrend(check).map((run) => run.value),
+            )
+          : null,
+        tone: check.measure ? "ink" : TONE[check.tone],
+        sub: `${check.runBy} · ${ageWords(check.runAt, input.nowMs)}`,
+        detail: check.detail,
+        source: check.source,
+        runBy: check.runBy,
+        runAt: check.runAt,
+        nextStep: check.nextStep ?? null,
+        better: check.measure?.better ?? "higher",
+        max: check.measure?.max ?? null,
+      }
+    : empty;
+  if (work && OPEN.has(work.status)) {
+    const who = work.claimedBy ? `claimed by ${work.claimedBy}` : "queued";
+    return {
+      ...base,
+      state: work.kind === "check" ? "running" : "fixing",
+      value: work.kind === "check" && !check ? "…" : base.value,
+      tone: work.kind === "check" && !check ? "yours" : base.tone,
+      sub: work.kind === "check" ? `running · ${who}` : `fix ${who}`,
+    };
+  }
+  if (work?.status === "failed" && (!check || work.createdAt > check.runAt)) {
+    return {
+      ...base,
+      state: "failed",
+      value: check ? base.value : "—",
+      tone: "bad",
+      sub: work.result?.summary.slice(0, 60) ?? "the run failed",
+    };
+  }
+  if (
+    check &&
+    input.nowMs - Date.parse(check.runAt) >= CHECK_STALE_DAYS * DAY_MS
+  ) {
+    return {
+      ...base,
+      state: "stale",
+      tone: "quiet",
+      sub: `${ageWords(check.runAt, input.nowMs)} · stale`,
+    };
+  }
+  return base;
+}

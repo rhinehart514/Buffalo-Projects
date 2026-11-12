@@ -103,6 +103,17 @@ export interface HomeApi {
   /** Show this picture for a project instead of the one its page offers. */
   setPicture: (repo: string, url: string) => Promise<void>;
   setEmails: (on: boolean) => Promise<void>;
+  /** Give the team's own agent a fix or a check on one project. */
+  handOff: (input: HandOff) => Promise<void>;
+}
+
+/** One piece of work for the person's own agent. */
+export interface HandOff {
+  readonly repo: string;
+  readonly kind: "fix" | "check";
+  /** Which result it's about; a check always names one. */
+  readonly analysis?: string | undefined;
+  readonly problem?: string | undefined;
 }
 
 const JSON_POST = {
@@ -250,6 +261,17 @@ export const homeApi: HomeApi = {
       method: "PATCH",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ repo, choice: { show: true, picture: url } }),
+    });
+  },
+  async handOff(input) {
+    await clientRequest("/api/project-import/handoffs", {
+      ...JSON_POST,
+      body: JSON.stringify({
+        repo: input.repo,
+        kind: input.kind,
+        analysis: input.analysis,
+        problem: input.problem?.slice(0, 400),
+      }),
     });
   },
   async setEmails(on) {
