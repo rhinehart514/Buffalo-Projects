@@ -2789,3 +2789,156 @@ span.nextText {
     width: 100%;
   }
 }
+
+/* Team: people, the agent's rules, and you. Rows on one grid, no boxes. */
+.teamPage {
+  display: flex;
+  max-width: 1040px;
+  flex-direction: column;
+  gap: 48px;
+  padding: 40px 0 64px;
+}
+
+.teamHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.teamHead .mono {
+  margin-top: 10px;
+}
+
+.teamGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.groupLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 8px 8px;
+  color: var(--fi-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.teamGroup > .mono {
+  padding: 0 8px 8px;
+}
+
+.teamRow {
+  display: grid;
+  min-height: 56px;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: var(--fi-r-control);
+  column-gap: 16px;
+  grid-template-columns: 28px 200px minmax(120px, 0.6fr) minmax(0, 1fr) auto;
+}
+
+.teamRules .teamRow,
+.teamGroup:last-child .teamRow {
+  grid-template-columns: 200px minmax(0, 1fr) auto;
+}
+
+.teamRow:hover {
+  background: var(--fi-sunk);
+}
+
+.teamName {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.teamWork {
+  overflow: hidden;
+  color: var(--fi-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.teamInvite,
+.teamStart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 8px 0;
+}
+
+.teamInvite .field,
+.teamStart .field {
+  min-width: 280px;
+  flex: 1;
+}
+
+.teamInvite > .mono {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.teamConfirm {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.quiet[data-tone="bad"] {
+  color: var(--fi-danger);
+}
+
+.switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex: none;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fi-sunk2);
+  cursor: pointer;
+  transition: background-color 160ms var(--fi-ease);
+}
+
+.switch > span {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--fi-plate);
+  box-shadow: var(--fi-shadow-key);
+  transition: translate 160ms var(--fi-ease);
+}
+
+.switch[aria-checked="true"] {
+  background: var(--fi-blue);
+}
+
+.switch[aria-checked="true"] > span {
+  translate: 16px 0;
+}
+
+.switch:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--fi-blue);
+  outline-offset: 2px;
+}
+
+@container (max-width: 760px) {
+  .teamRow {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+  }
+
+  .teamRow > .mono,
+  .teamRow > .teamWork {
+    display: none;
+  }
+}

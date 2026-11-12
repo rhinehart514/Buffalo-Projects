@@ -33,6 +33,7 @@ const NAV = [
   { href: "/app", label: "Projects" },
   { href: "/app/people", label: "People" },
   { href: "/app/calls", label: "Calls" },
+  { href: "/app/team", label: "Team" },
 ] as const;
 
 const DATE = new Intl.DateTimeFormat("en-US", {
