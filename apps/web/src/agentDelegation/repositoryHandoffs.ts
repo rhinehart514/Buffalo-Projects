@@ -1,5 +1,5 @@
-import { ANALYSES } from "@buffalo/schema";
-import type { AnalysisKey, HandoffKind } from "@buffalo/schema";
+import { checkLabel } from "@buffalo/schema";
+import type { AnalysisKey, CheckKey, HandoffKind } from "@buffalo/schema";
 import { z } from "zod";
 // A handoff: one piece of work from the grid, written so any agent can do it.
 // The builder's own agent (Claude Code through `buffalo work`, OpenClaw,
@@ -24,13 +24,21 @@ const ANALYSIS_ASK: Record<AnalysisKey, string> = {
     "Walk the main journeys on the live site as a new visitor. Report anything broken, confusing or missing.",
 };
 
+/** What a check run should do: the founder pack's own ask, or a skill's. */
+function checkAsk(analysis: CheckKey | undefined): string {
+  const key = analysis ?? "smoke";
+  return key in ANALYSIS_ASK
+    ? ANALYSIS_ASK[key as AnalysisKey]
+    : `Run your ${checkLabel({ analysis: key }).toLowerCase()} skill on this project. If it measures something, report the number, its unit and whether higher or lower is better.`;
+}
+
 export function handoffTitle(
   kind: HandoffKind,
   name: string,
-  analysis?: AnalysisKey,
+  analysis?: CheckKey,
 ): string {
   if (kind === "check" && analysis) {
-    return `Run the ${ANALYSES.find((a) => a.key === analysis)?.label.toLowerCase()} check on ${name}`;
+    return `Run the ${checkLabel({ analysis }).toLowerCase()} check on ${name}`;
   }
   return `Fix ${name}`;
 }
@@ -39,7 +47,7 @@ export function handoffTitle(
 export function handoffBrief(input: {
   project: ImportedProject;
   kind: HandoffKind;
-  analysis?: AnalysisKey | undefined;
+  analysis?: CheckKey | undefined;
   problem?: string | undefined;
   reportUrl: string;
 }): string {
@@ -76,7 +84,7 @@ export function handoffBrief(input: {
         ]
       : [
           "## The job",
-          ANALYSIS_ASK[analysis ?? "smoke"],
+          checkAsk(analysis),
           "",
           "Use the repository, the live site and public sources. Mark anything simulated as simulated. Don't invent numbers.",
           "",
@@ -99,7 +107,7 @@ export function handoffBrief(input: {
     "## Report back",
     `POST ${input.reportUrl} with Authorization: Bearer $BUFFALO_API_KEY and JSON:`,
     kind === "check"
-      ? `{"status":"done","summary":"…","checks":[{"repo":"${project.fullName}","analysis":"${analysis}","verdict":"…","tone":"yes|if|no","detail":"…","source":"…","simulated":true,"runAt":"<ISO time>","runBy":"<your agent>"}]}`
+      ? `{"status":"done","summary":"…","checks":[{"repo":"${project.fullName}","analysis":"${analysis}","verdict":"…","tone":"yes|if|no","measure":{"value":0,"unit":"","better":"higher","max":100},"detail":"…","source":"…","simulated":false,"runAt":"<ISO time>","runBy":"<your agent>"}]} (measure only when the check measures something)`
       : `{"status":"done","summary":"what you found and changed","url":"<draft PR URL>"}`,
     'If you couldn\'t finish, send status "failed" and say why.',
   ]

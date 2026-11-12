@@ -6,7 +6,9 @@ import { createFirestoreFixture } from "@/test/firestoreFixture";
 
 import {
   createShare,
+  listChecks,
   ownerForShare,
+  putChecks,
   readImportState,
   revokeShare,
   saveImport,
@@ -135,5 +137,88 @@ describe("Project import sharing", () => {
       shareToken: token,
       choices: { "owner/app": { show: true, public: false } },
     });
+  });
+});
+
+describe("checks posted by any skill", () => {
+  const base = {
+    repo: "me/app",
+    verdict: "81",
+    tone: "yes" as const,
+    detail: "",
+    source: "seo skill",
+    simulated: false,
+    runBy: "seo skill",
+  };
+
+  it("keeps a skill's own key and label, and every measured run for the trend", async () => {
+    const { db } = createFirestoreFixture();
+    await putChecks(
+      "owner",
+      [
+        {
+          ...base,
+          analysis: "search",
+          label: "Search",
+          verdict: "62",
+          measure: { value: 62, unit: "", better: "higher", max: 100 },
+          runAt: "2026-11-01T06:00:00.000Z",
+        },
+      ],
+      db,
+    );
+    await putChecks(
+      "owner",
+      [
+        {
+          ...base,
+          analysis: "search",
+          label: "Search",
+          measure: { value: 81, unit: "", better: "higher", max: 100 },
+          runAt: "2026-11-12T06:00:00.000Z",
+        },
+      ],
+      db,
+    );
+    const [check] = await listChecks("owner", db);
+    expect(check?.label).toBe("Search");
+    expect(check?.measure?.value).toBe(81);
+    expect(check?.history.map((run) => run.value)).toEqual([62, 81]);
+  });
+
+  it("clears a field the newer run leaves out instead of keeping a stale one", async () => {
+    const { db } = createFirestoreFixture();
+    await putChecks(
+      "owner",
+      [
+        {
+          ...base,
+          analysis: "a11y",
+          nextStep: "Add alt text",
+          measure: { value: 88, unit: "", better: "higher" },
+          runAt: "2026-11-01T06:00:00.000Z",
+        },
+      ],
+      db,
+    );
+    await putChecks(
+      "owner",
+      [
+        {
+          ...base,
+          analysis: "a11y",
+          verdict: "pass",
+          runAt: "2026-11-12T06:00:00.000Z",
+        },
+      ],
+      db,
+    );
+    const [check] = await listChecks("owner", db);
+    expect(check?.verdict).toBe("pass");
+    expect(check?.nextStep).toBeUndefined();
+    expect(check?.measure).toBeUndefined();
+    expect(check?.history).toEqual([
+      { value: 88, runAt: "2026-11-01T06:00:00.000Z" },
+    ]);
   });
 });

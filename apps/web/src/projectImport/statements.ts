@@ -3,17 +3,13 @@
 // its `checkedAt` is the last time a machine looked, not the last time the
 // owner typed something. Pure and client-safe.
 
-import { ANALYSES, type ProjectCheck } from "@buffalo/schema";
+import { checkLabel, type ProjectCheck } from "@buffalo/schema";
 
 import type { ImportedProject } from "./github";
 import { choiceFor, isPreviewUrl, type ImportState } from "./model";
 
 import { instantMs } from "@/record/freshness";
 import type { Statement } from "@/record/statements";
-
-const ANALYSIS_LABEL = new Map<string, string>(
-  ANALYSES.map((analysis) => [analysis.key, analysis.label]),
-);
 
 export function hostOf(url: string): string {
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -116,7 +112,7 @@ function checkStatement(check: ProjectCheck, about: string): Statement | null {
   if (at === null) {
     return null;
   }
-  const label = ANALYSIS_LABEL.get(check.analysis) ?? check.analysis;
+  const label = checkLabel(check);
   return {
     id: `${check.repo}#check-${check.analysis}`,
     about,

@@ -2,8 +2,17 @@ import "server-only";
 
 import { randomBytes } from "node:crypto";
 
-import { type ProjectCheck, projectCheckSchema } from "@buffalo/schema";
-import type { Firestore, Transaction } from "firebase-admin/firestore";
+import {
+  type CheckMeasure,
+  type ProjectCheck,
+  type StoredCheck,
+  storedCheckSchema,
+} from "@buffalo/schema";
+import {
+  FieldValue,
+  type Firestore,
+  type Transaction,
+} from "firebase-admin/firestore";
 import { z } from "zod";
 
 import type { ImportedProject } from "./github";
@@ -128,12 +137,48 @@ export async function removeLinkedProject(
 export async function listChecks(
   uid: string,
   db: Firestore = adminDb,
-): Promise<ProjectCheck[]> {
+): Promise<StoredCheck[]> {
   const snapshot = await checks(uid, db).get();
   return snapshot.docs.flatMap((doc) => {
-    const parsed = projectCheckSchema.safeParse(doc.data());
+    const parsed = storedCheckSchema.safeParse(doc.data());
     return parsed.success ? [parsed.data] : [];
   });
+}
+
+/** A run as written: optional fields cleared when absent, history appended. */
+interface CheckWrite extends Omit<
+  ProjectCheck,
+  "label" | "value" | "measure" | "nextStep"
+> {
+  label: string | FieldValue;
+  value: number | FieldValue;
+  measure: CheckMeasure | FieldValue;
+  nextStep: string | FieldValue;
+  history?: FieldValue;
+}
+
+/**
+ * One run as a merge write: the latest run replaces the cell, fields the new
+ * run leaves out are cleared, and a measured run is added to the history in
+ * the same write, so no read is needed first.
+ */
+function checkWrite(check: ProjectCheck): CheckWrite {
+  const cleared = FieldValue.delete();
+  const { label, value, measure, nextStep, ...rest } = check;
+  const write: CheckWrite = {
+    ...rest,
+    label: label ?? cleared,
+    value: value ?? cleared,
+    measure: measure ?? cleared,
+    nextStep: nextStep ?? cleared,
+  };
+  if (measure) {
+    write.history = FieldValue.arrayUnion({
+      value: measure.value,
+      runAt: check.runAt,
+    });
+  }
+  return write;
 }
 
 export async function putChecks(
@@ -143,7 +188,11 @@ export async function putChecks(
 ): Promise<void> {
   const batch = db.batch();
   for (const check of input) {
-    batch.set(checks(uid, db).doc(checkId(check.repo, check.analysis)), check);
+    batch.set(
+      checks(uid, db).doc(checkId(check.repo, check.analysis)),
+      checkWrite(check),
+      { merge: true },
+    );
   }
   await batch.commit();
 }
@@ -322,7 +371,8 @@ export function writeChecksInTransaction(
   for (const check of input) {
     transaction.set(
       checks(uid, db).doc(checkId(check.repo, check.analysis)),
-      check,
+      checkWrite(check),
+      { merge: true },
     );
   }
 }

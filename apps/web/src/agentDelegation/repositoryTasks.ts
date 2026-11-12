@@ -3,7 +3,7 @@ import "server-only";
 import {
   type Handoff,
   type HandoffKind,
-  type AnalysisKey,
+  type CheckKey,
   type ProjectCheck,
 } from "@buffalo/schema";
 import type { Firestore } from "firebase-admin/firestore";
@@ -51,7 +51,7 @@ export async function createHandoff(
   input: {
     repo: string;
     kind: HandoffKind;
-    analysis?: AnalysisKey;
+    analysis?: CheckKey;
     problem?: string;
   },
   options: { db?: Firestore; fetchImpl?: typeof fetch } = {},
@@ -190,7 +190,6 @@ export async function cancelHandoff(
     }
   });
 }
-
 
 export async function listPersonalAgents(
   uid: string,

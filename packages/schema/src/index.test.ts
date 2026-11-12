@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  CHECK_HISTORY,
+  checkLabel,
+  checkTrend,
   cohortInterestSchema,
   cohortInterestSubmissionSchema,
   projectCreateInputSchema,
   projectResponseSchema,
   projectSchema,
+  projectCheckSchema,
   projectUpdateInputSchema,
   projectsResponseSchema,
+  storedCheckSchema,
   vouchSubmissionSchema,
   workEntrySchema,
 } from "./index";
@@ -243,5 +248,36 @@ describe("shared schemas", () => {
         contribution: "x".repeat(201),
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("checks from any skill", () => {
+  const check = {
+    repo: "me/app",
+    analysis: "search",
+    verdict: "81",
+    tone: "yes" as const,
+    runAt: "2026-11-12T06:00:00.000Z",
+    measure: { value: 81 },
+  };
+
+  it("accepts a skill's own key, names the column, and refuses keys that can't be a column", () => {
+    const parsed = projectCheckSchema.parse(check);
+    expect(parsed.measure).toEqual({ value: 81, unit: "", better: "higher" });
+    expect(checkLabel({ analysis: "search", label: "Search" })).toBe("Search");
+    expect(checkLabel({ analysis: "rivals" })).toBe("Rivals");
+    expect(checkLabel({ analysis: "uptime" })).toBe("uptime");
+    expect(projectCheckSchema.safeParse({ ...check, analysis: "Search Score" }).success).toBe(false);
+  });
+
+  it("draws the trend from earlier runs plus the latest, oldest first, at most twelve", () => {
+    const history = Array.from({ length: 14 }, (_, i) => ({
+      value: 50 + i,
+      runAt: new Date(Date.UTC(2026, 9, 20 + i)).toISOString(),
+    }));
+    const trend = checkTrend(storedCheckSchema.parse({ ...check, history }));
+    expect(trend).toHaveLength(CHECK_HISTORY);
+    expect(trend.at(-1)).toEqual({ value: 81, runAt: check.runAt });
+    expect(trend[0]?.value).toBe(53);
   });
 });

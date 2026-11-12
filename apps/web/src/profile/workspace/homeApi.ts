@@ -4,9 +4,9 @@
 // those already shows its owner.
 
 import {
-  projectCheckSchema,
+  storedCheckSchema,
   type Handoff,
-  type ProjectCheck,
+  type StoredCheck,
 } from "@buffalo/schema";
 import { z } from "zod";
 
@@ -46,7 +46,7 @@ import {
 
 const gridSchema = z.object({
   state: importStateSchema.nullable(),
-  checks: z.array(projectCheckSchema),
+  checks: z.array(storedCheckSchema),
   handoffs: z.array(repositoryTaskSchema),
 });
 const exchangesSchema = z.object({ exchanges: z.array(exchangeSchema) });
@@ -59,7 +59,7 @@ const addedSchema = z.object({ id: z.string(), name: z.string() });
 
 export interface HomeRead {
   readonly state: ImportState | null;
-  readonly checks: readonly ProjectCheck[];
+  readonly checks: readonly StoredCheck[];
   readonly handoffs: readonly Handoff[];
   readonly exchanges: readonly Exchange[];
   readonly wants: Wants;

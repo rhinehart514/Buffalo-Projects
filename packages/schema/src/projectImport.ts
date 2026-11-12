@@ -11,20 +11,39 @@ export const ANALYSES = [
 ] as const;
 
 export type AnalysisKey = (typeof ANALYSES)[number]["key"];
-export const analysisKeys = ANALYSES.map((analysis) => analysis.key) as [
-  AnalysisKey,
-  ...AnalysisKey[],
-];
+/**
+ * A check's key: one of the founder pack above, or any skill's own key, e.g.
+ * "search" or "a11y". Whatever posts a result names its column.
+ */
+export const checkKeySchema = z
+  .string()
+  .trim()
+  .regex(/^[a-z][a-z0-9-]{1,39}$/);
+export type CheckKey = z.infer<typeof checkKeySchema>;
+
+/** A measured result: the number, its unit, and which way is better. */
+export const checkMeasureSchema = z.object({
+  value: z.number().finite(),
+  unit: z.string().trim().max(12).default(""),
+  better: z.enum(["higher", "lower"]).default("higher"),
+  /** The top of the scale when there is one, e.g. 100. */
+  max: z.number().positive().optional(),
+});
+export type CheckMeasure = z.infer<typeof checkMeasureSchema>;
 
 export const projectCheckSchema = z.object({
   /** owner/repo, as GitHub names it. */
   repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
-  analysis: z.enum(analysisKeys),
+  analysis: checkKeySchema,
+  /** The column's name when the key isn't one of the founder pack. */
+  label: z.string().trim().min(1).max(32).optional(),
   /** The cell: a few words, e.g. "50% buy" or "Fund if". */
   verdict: z.string().trim().min(1).max(24),
   tone: z.enum(["yes", "if", "no"]),
   /** 0..1 when the verdict is a measure; omitted when it is a word. */
   value: z.number().min(0).max(1).optional(),
+  /** The number itself, when the check measures something. */
+  measure: checkMeasureSchema.optional(),
   /** What the inspector shows: the finding in a sentence or three. */
   detail: z.string().trim().max(1200).default(""),
   /** Where it came from, shown as the footnote. */
@@ -35,6 +54,42 @@ export const projectCheckSchema = z.object({
   runAt: z.string().datetime(),
   runBy: z.string().trim().max(60).default("your agent"),
 });
+
+/** One earlier run of a measured check, kept so a cell can draw its trend. */
+export const checkRunSchema = z.object({
+  value: z.number().finite(),
+  runAt: z.string().datetime(),
+});
+export type CheckRun = z.infer<typeof checkRunSchema>;
+
+/** A check as stored: the latest run plus the measured runs before it. */
+export const storedCheckSchema = projectCheckSchema.extend({
+  history: z.array(checkRunSchema).default([]),
+});
+export type StoredCheck = z.infer<typeof storedCheckSchema>;
+
+/** How many earlier runs a cell shows. */
+export const CHECK_HISTORY = 12;
+
+/** The column name: the poster's label, the founder pack's, or the key. */
+export function checkLabel(check: { analysis: string; label?: string | undefined }): string {
+  return (
+    check.label ??
+    ANALYSES.find((analysis) => analysis.key === check.analysis)?.label ??
+    check.analysis
+  );
+}
+
+/** The last runs, oldest first, with the latest included once. */
+export function checkTrend(check: StoredCheck): CheckRun[] {
+  const runs = new Map(check.history.map((run) => [run.runAt, run]));
+  if (check.measure) {
+    runs.set(check.runAt, { value: check.measure.value, runAt: check.runAt });
+  }
+  return [...runs.values()]
+    .sort((a, b) => a.runAt.localeCompare(b.runAt))
+    .slice(-CHECK_HISTORY);
+}
 
 export type ProjectCheck = z.infer<typeof projectCheckSchema>;
 
@@ -54,7 +109,7 @@ export interface Handoff {
   id: string;
   repo: string;
   kind: HandoffKind;
-  analysis?: AnalysisKey;
+  analysis?: CheckKey;
   title: string;
   /** Markdown an agent can follow without any other context. */
   brief: string;
@@ -69,7 +124,7 @@ export interface Handoff {
 export const createHandoffSchema = z.object({
   repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
   kind: handoffKindSchema,
-  analysis: z.enum(analysisKeys).optional(),
+  analysis: checkKeySchema.optional(),
   /** The problem as the grid saw it, e.g. a needs-you line. */
   problem: z.string().trim().max(400).optional(),
 });
@@ -85,7 +140,7 @@ export const resultSchema = z.object({
   summary: z.string().trim().min(1).max(4000),
   url: z.string().url().max(500).optional(),
   /** A check run can report its cell in the same call. */
-  checks: z.array(projectCheckSchema).max(6).optional(),
+  checks: z.array(projectCheckSchema).max(60).optional(),
 });
 
 export type HandoffReport = z.input<typeof resultSchema>;

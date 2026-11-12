@@ -2,7 +2,7 @@
 // Projects: which ones show, the checks an agent has run on each, and what
 // needs the owner first. Pure and client-safe; storage lives in store.ts.
 
-import { type AnalysisKey, type ProjectCheck } from "@buffalo/schema";
+import { type CheckKey, type ProjectCheck } from "@buffalo/schema";
 import { z } from "zod";
 
 import {
@@ -93,7 +93,7 @@ export function findProject(
   );
 }
 
-export function checkId(repo: string, analysis: AnalysisKey): string {
+export function checkId(repo: string, analysis: CheckKey): string {
   return `${repo.replace("/", "~")}~${analysis}`;
 }
 

@@ -7,7 +7,7 @@
 // table's columns say that in order: who it is shared with, who opened it,
 // who it reached, what it fits, and the one thing it needs next.
 
-import type { Handoff, ProjectCheck } from "@buffalo/schema";
+import type { Handoff, StoredCheck } from "@buffalo/schema";
 
 import {
   agreementNote,
@@ -239,7 +239,7 @@ export interface TableModel {
 export interface TableInput {
   readonly name: string;
   readonly state: ImportState | null;
-  readonly checks: readonly ProjectCheck[];
+  readonly checks: readonly StoredCheck[];
   readonly handoffs: readonly Handoff[];
   readonly exchanges: readonly Exchange[];
   readonly wants: Wants;

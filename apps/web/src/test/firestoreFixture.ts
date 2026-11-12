@@ -17,6 +17,18 @@ interface QueryState {
 }
 
 /** Atomic writes and create preconditions; conflicts fail explicitly instead of modeling retries. */
+/** The elements of an arrayUnion transform, read the way Firestore applies it. */
+function arrayUnionElements(value: FieldValue): unknown[] | null {
+  const elements: unknown = Object.getOwnPropertyDescriptor(
+    value,
+    "elements",
+  )?.value;
+  return value.constructor.name === "ArrayUnionTransform" &&
+    Array.isArray(elements)
+    ? elements
+    : null;
+}
+
 export function createFirestoreFixture() {
   const values = new Map<string, DocumentData>();
   const created: Array<{ path: string; data: DocumentData }> = [];
@@ -29,6 +41,17 @@ export function createFirestoreFixture() {
     for (const [field, value] of Object.entries(patch)) {
       if (value instanceof FieldValue && value.isEqual(FieldValue.delete())) {
         delete next[field];
+      } else if (value instanceof FieldValue && arrayUnionElements(value)) {
+        const existing: unknown[] = Array.isArray(next[field])
+          ? next[field]
+          : [];
+        const added = (arrayUnionElements(value) ?? []).filter(
+          (item) =>
+            !existing.some(
+              (old) => JSON.stringify(old) === JSON.stringify(item),
+            ),
+        );
+        next[field] = [...existing, ...added];
       } else {
         next[field] = value;
       }
@@ -240,8 +263,12 @@ export function createFirestoreFixture() {
         delete: (target: { path: string }) => {
           pending.push(() => transaction.delete(target));
         },
-        set: (target: { path: string }, data: DocumentData) => {
-          pending.push(() => transaction.set(target, data));
+        set: (
+          target: { path: string },
+          data: DocumentData,
+          options?: { merge?: boolean },
+        ) => {
+          pending.push(() => transaction.set(target, data, options));
         },
         commit: async () => {
           for (const apply of pending) {
