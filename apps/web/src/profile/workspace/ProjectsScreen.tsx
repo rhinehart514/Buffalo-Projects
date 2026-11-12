@@ -231,6 +231,14 @@ function Row({
         ) : (
           <span className={styles["name"]}>{row.name}</span>
         )}
+        {row.owner ? (
+          <span
+            className={styles["ownedBy"]}
+            title={`${row.owner.name}’s project`}
+          >
+            <Face person={row.owner} size={18} />
+          </span>
+        ) : null}
       </div>
       <div className={styles["sharedCell"]} role="cell">
         {row.projectId && row.sharing.level ? (
@@ -281,7 +289,7 @@ function Row({
                 className={styles["resultCell"]}
                 role="cell"
               >
-                {cell && row.projectId ? (
+                {cell && (row.projectId || row.owner) ? (
                   <ResultCellView
                     cell={cell}
                     column={column}
@@ -637,7 +645,8 @@ export function ProjectsScreen({
     return () => window.removeEventListener("keydown", onKey);
   }, [router]);
 
-  if (!model.connected) {
+  // Someone with nothing of their own still sees what their team shares.
+  if (!model.connected && !model.rows.some((row) => row.owner)) {
     return (
       <div className={styles["column"]}>
         <div className={styles["block"]}>

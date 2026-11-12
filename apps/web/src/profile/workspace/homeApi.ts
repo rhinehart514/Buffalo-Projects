@@ -32,8 +32,14 @@ import {
 } from "@/papers/contracts";
 import { callEventSchema, type CallEvent } from "@/profile/callEventContract";
 import {
+  importedProjectSchema,
+  type ImportedProject,
+} from "@/projectImport/github";
+import {
   atLevel,
   importStateSchema,
+  projectChoiceSchema,
+  sharingOf,
   type ImportState,
   type SharingLevel,
 } from "@/projectImport/model";
@@ -57,7 +63,26 @@ const callsSchema = z.object({ events: z.array(callEventSchema) });
 const noticesSchema = z.object({ muted: z.boolean() });
 const addedSchema = z.object({ id: z.string(), name: z.string() });
 
+/** A teammate's projects as the team sees them: shared at Team or wider. */
+export interface Teammate {
+  readonly uid: string;
+  readonly name: string;
+  readonly login: string | null;
+  readonly projects: readonly ImportedProject[];
+  readonly checks: readonly StoredCheck[];
+  readonly handoffs: readonly Handoff[];
+  readonly levels: ReadonlyMap<string, SharingLevel>;
+}
+
+export interface TeamRead {
+  readonly id: string;
+  readonly name: string;
+  readonly mates: readonly Teammate[];
+}
+
 export interface HomeRead {
+  /** The first team the person is on, with what teammates share. */
+  readonly team: TeamRead | null;
   readonly state: ImportState | null;
   readonly checks: readonly StoredCheck[];
   readonly handoffs: readonly Handoff[];
@@ -73,6 +98,66 @@ export interface HomeRead {
 }
 
 type Grid = Pick<HomeRead, "state" | "checks" | "handoffs">;
+
+const teamsListSchema = z.object({
+  teams: z.array(z.object({ id: z.string(), name: z.string() })),
+});
+const teamWorkSchema = z.object({
+  viewer: z.string(),
+  members: z.array(
+    z.object({
+      person: z.object({
+        uid: z.string(),
+        name: z.string(),
+        login: z.string().nullable(),
+      }),
+      projects: z.array(importedProjectSchema),
+      choices: z.record(z.string(), projectChoiceSchema),
+      checks: z.array(storedCheckSchema),
+      handoffs: z.array(repositoryTaskSchema),
+    }),
+  ),
+});
+
+/** The team's shared work. A home still loads when there's no team or it can't be read. */
+async function readTeam(): Promise<TeamRead | null> {
+  try {
+    const [team] = teamsListSchema.parse(
+      await clientRequest<unknown>("/api/teams", { cache: "no-store" }),
+    ).teams;
+    if (!team) {
+      return null;
+    }
+    const work = teamWorkSchema.parse(
+      await clientRequest<unknown>(
+        `/api/teams/${encodeURIComponent(team.id)}/projects`,
+        { cache: "no-store" },
+      ),
+    );
+    return {
+      id: team.id,
+      name: team.name,
+      mates: work.members
+        .filter((member) => member.person.uid !== work.viewer)
+        .map((member) => ({
+          uid: member.person.uid,
+          name: member.person.name,
+          login: member.person.login || null,
+          projects: member.projects,
+          checks: member.checks,
+          handoffs: member.handoffs,
+          levels: new Map(
+            Object.entries(member.choices).map(([repo, choice]) => [
+              repo,
+              sharingOf(choice),
+            ]),
+          ),
+        })),
+    };
+  } catch {
+    return null;
+  }
+}
 const NO_GRID: Grid = { state: null, checks: [], handoffs: [] };
 
 export interface HomeApi {
@@ -144,7 +229,7 @@ async function readGrid(): Promise<Grid> {
 
 export const homeApi: HomeApi = {
   async read() {
-    const [grid, exchanges, wants, papers, roles, calls, notices] =
+    const [grid, exchanges, wants, papers, roles, calls, notices, team] =
       await Promise.all([
         readGrid(),
         clientRequest<unknown>("/api/builder/exchanges", { cache: "no-store" }),
@@ -160,10 +245,12 @@ export const homeApi: HomeApi = {
         clientRequest<unknown>("/api/builder/notices", {
           cache: "no-store",
         }).catch(() => null),
+        readTeam(),
       ]);
     const matched = opportunitiesResponseSchema.safeParse(roles);
     return {
       ...grid,
+      team,
       exchanges: exchangesSchema.parse(exchanges).exchanges,
       wants: wantsSchema.catch(NO_WANTS).parse(wants),
       papers: papersSchema.catch(NO_PAPERS).parse(papers),

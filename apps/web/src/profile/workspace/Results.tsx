@@ -182,7 +182,12 @@ export function ResultPanel({
           {[cell.runBy, cell.source].filter(Boolean).join(" · ") ||
             "no source yet"}
         </p>
-        <div className={styles["resultMoves"]}>
+        {row.owner ? (
+          <p className={styles["mono"]}>
+            {row.owner.name}’s project · only they can hand it to their agent
+          </p>
+        ) : null}
+        <div className={styles["resultMoves"]} hidden={row.owner !== null}>
           {cell.state !== "none" ? (
             <Move
               hint="↵"

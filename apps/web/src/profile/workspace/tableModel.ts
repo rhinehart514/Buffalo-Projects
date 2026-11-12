@@ -22,6 +22,7 @@ import type {
   TableRow,
   Tone,
 } from "./contracts";
+import type { TeamRead } from "./homeApi";
 import { composeOpen, doorLead } from "./openModel";
 import {
   resultCell,
@@ -169,6 +170,8 @@ export interface ProjectRow {
   readonly fitLines: readonly PanelLine[];
   /** One cell per result column, in the model's column order. */
   readonly results: readonly ResultCell[];
+  /** A teammate's project: whose it is. Only its owner can act on it. */
+  readonly owner: PersonRef | null;
 }
 
 export interface PersonModel extends PersonRef {
@@ -262,6 +265,8 @@ export interface TableInput {
   readonly events?: readonly CallEvent[];
   /** False when the person turned off email about their projects. */
   readonly emails?: boolean;
+  /** What teammates share with the team, when the person is on one. */
+  readonly team?: TeamRead | null;
   readonly nowMs: number;
 }
 
@@ -715,7 +720,8 @@ function projectRow(
           : { text: "", tone: "quiet" };
   const next = nextFrom(mine, nowMs, fallback);
   return {
-    results: resultColumns(input.checks).map((column) =>
+    owner: null,
+    results: resultColumns(allChecks(input)).map((column) =>
       resultCell({
         repo: project.fullName,
         key: column.key,
@@ -822,6 +828,62 @@ function aboutSentence(wants: Wants): string {
   return `${after}${wants.terms.rate ? ` ${wants.terms.rate}.` : ""}`.trim();
 }
 
+/** Every result the table can show: yours and what teammates share. */
+function allChecks(input: TableInput): readonly StoredCheck[] {
+  return [
+    ...input.checks,
+    ...(input.team?.mates.flatMap((mate) => mate.checks) ?? []),
+  ];
+}
+
+/**
+ * Teammates' projects, shared at Team or wider, as rows the person can read:
+ * whose it is, how far it's let out, and its results. Acting on them is the
+ * owner's, so they carry no moves of their own.
+ */
+function teammateRows(input: TableInput): ProjectRow[] {
+  const columns = resultColumns(allChecks(input));
+  return (input.team?.mates ?? []).flatMap((mate) =>
+    mate.projects.map((project): ProjectRow => {
+      const level = mate.levels.get(project.fullName) ?? "team";
+      return {
+        id: `${mate.uid}:${project.fullName}`,
+        name: project.name,
+        domain: project.liveUrl ? hostOf(project.liveUrl) : null,
+        liveUrl: project.liveUrl,
+        picture: null,
+        linked: false,
+        icon: project.iconUrl,
+        sharing: { level, ...LEVEL_WORDS[level], team: [], named: [] },
+        linkShareId: null,
+        opens: Array.from({ length: WEEKS }, () => 0),
+        opensDaily: [],
+        opensTotal: 0,
+        people: [],
+        openers: [],
+        fits: [],
+        week: [],
+        next: { text: `${mate.name}’s`, tone: "quiet" },
+        unseen: [],
+        waiting: [],
+        needsYou: false,
+        sharedLines: [],
+        fitLines: [],
+        results: columns.map((column) =>
+          resultCell({
+            repo: project.fullName,
+            key: column.key,
+            checks: mate.checks,
+            handoffs: mate.handoffs,
+            nowMs: input.nowMs,
+          }),
+        ),
+        owner: person(mate.name, mate.login ?? undefined),
+      };
+    }),
+  );
+}
+
 export function composeTable(input: TableInput): TableModel {
   const { nowMs, state } = input;
   const today = todayIso(new Date(nowMs));
@@ -889,10 +951,11 @@ export function composeTable(input: TableInput): TableModel {
             sharedLines: loose.map((exchange) => exchangeLine(exchange, nowMs)),
             fitLines: [],
             results: [],
+            owner: null,
           },
         ]
       : [];
-  const rows = [...projectRows, ...elseRow]
+  const rows = [...projectRows, ...teammateRows(input), ...elseRow]
     .map((row, index) => ({ row, index }))
     .sort(
       (a, b) =>
@@ -1087,6 +1150,6 @@ export function composeTable(input: TableInput): TableModel {
     rows,
     people,
     calls,
-    results: resultColumns(input.checks),
+    results: resultColumns(allChecks(input)),
   };
 }

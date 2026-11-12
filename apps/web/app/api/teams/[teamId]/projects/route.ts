@@ -13,6 +13,6 @@ interface Context {
 export function GET(request: Request, { params }: Context) {
   return recordRequest(request, async (uid) => {
     const { teamId } = await params;
-    return buildJson(await teamProjects(teamId, uid));
+    return buildJson({ ...(await teamProjects(teamId, uid)), viewer: uid });
   });
 }

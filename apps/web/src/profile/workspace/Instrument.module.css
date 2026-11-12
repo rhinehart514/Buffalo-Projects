@@ -2942,3 +2942,9 @@ span.nextText {
     display: none;
   }
 }
+
+.ownedBy {
+  display: inline-flex;
+  flex: none;
+  margin-left: 8px;
+}

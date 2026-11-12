@@ -645,3 +645,54 @@ describe("agreements between you and a person", () => {
     expect(paid?.linkFor).toBeUndefined();
   });
 });
+
+describe("the team's projects on your table", () => {
+  it("adds what teammates share, marked as theirs, with their results and no moves of yours", () => {
+    const model = composeTable({
+      ...base,
+      state: state([project({ fullName: "me/mine", name: "mine" })]),
+      team: {
+        id: "t",
+        name: "Jacob's team",
+        mates: [
+          {
+            uid: "tasha",
+            name: "Tasha Okafor",
+            login: "tokafor",
+            projects: [project({ fullName: "tokafor/erie", name: "erie" })],
+            checks: [
+              {
+                repo: "tokafor/erie",
+                analysis: "search",
+                label: "Search",
+                verdict: "81",
+                tone: "yes",
+                measure: { value: 81, unit: "", better: "higher", max: 100 },
+                detail: "",
+                source: "",
+                simulated: false,
+                runAt: new Date(NOW).toISOString(),
+                runBy: "seo skill",
+                history: [],
+              },
+            ],
+            handoffs: [],
+            levels: new Map([["tokafor/erie", "team"]]),
+          },
+        ],
+      },
+    });
+    expect(model.results.map((column) => column.label)).toEqual(["Search"]);
+    const theirs = model.rows.find((row) => row.name === "erie");
+    expect(theirs?.owner?.name).toBe("Tasha Okafor");
+    expect(theirs?.projectId).toBeUndefined();
+    expect(theirs?.sharing.word).toBe("Team");
+    expect(theirs?.results[0]).toMatchObject({
+      value: "81",
+      state: "measured",
+    });
+    const mine = model.rows.find((row) => row.name === "mine");
+    expect(mine?.owner).toBeNull();
+    expect(mine?.results[0]).toMatchObject({ state: "none", value: "+" });
+  });
+});
