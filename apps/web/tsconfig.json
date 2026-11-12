@@ -38,11 +38,9 @@
     ".next-explore-review/types/**/*.ts",
     ".next-new-chapter/types/**/*.ts",
     ".next-performance/types/**/*.ts",
-    ".next-profiles/types/**/*.ts",
     ".next-release-surfaces/types/**/*.ts",
     ".next-release-turbo/types/**/*.ts",
     ".next-surface-audit/types/**/*.ts",
-    ".next-ui-transition/types/**/*.ts",
     ".next/types/**/*.ts",
     "app",
     "app/.well-known/**/*.ts",
@@ -51,7 +49,8 @@
     "src",
     "tailwind.config.ts",
     "vitest.config.ts",
-    ".next-pen/types/**/*.ts"
+    ".next-profiles/types/**/*.ts",
+    ".next-ui-transition/types/**/*.ts"
   ],
   "exclude": [
     "tests",
