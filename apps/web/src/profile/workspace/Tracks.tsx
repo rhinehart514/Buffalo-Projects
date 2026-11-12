@@ -103,7 +103,8 @@ export function TracksView({
       {rows.map((row) => {
         const past = row.opensDaily.slice(-(TRACK_DAYS + 1));
         const most = Math.max(1, ...past);
-        const quiet = past.every((count) => count === 0) && !row.needsYou;
+        const quiet =
+          past.every((count) => count === 0) && !row.needsYou && !row.work;
         return (
           <div
             key={row.id}
@@ -162,6 +163,24 @@ export function TracksView({
                   <Face person={person} size={22} />
                 </span>
               ))}
+              {row.work ? (
+                <span
+                  className={styles["trackWork"]}
+                  data-state={row.work.state}
+                  style={column(0)}
+                  title={
+                    row.work.state === "failed"
+                      ? `Your agent stopped: ${row.work.title}`
+                      : row.work.state === "claimed"
+                        ? `${row.work.by ?? "Your agent"} is on it: ${row.work.title}`
+                        : `Queued for your agent: ${row.work.title}`
+                  }
+                >
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              ) : null}
               {row.needsYou ? (
                 <span
                   className={styles["trackMove"]}

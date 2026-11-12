@@ -3184,3 +3184,45 @@ a.trackName:hover {
     display: none;
   }
 }
+
+/* The agent's work on today's column: three steps, filled as far as it got. */
+.trackWork {
+  z-index: 2;
+  display: flex;
+  grid-row: 1;
+  align-self: start;
+  justify-self: center;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.trackWork > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: var(--fi-sunk2);
+}
+
+.trackWork[data-state="queued"] > span:first-child,
+.trackWork[data-state="claimed"] > span:not(:last-child) {
+  background: var(--fi-ink);
+}
+
+.trackWork[data-state="claimed"] > span:last-child {
+  animation: breathe 1.6s ease-in-out infinite;
+  background: var(--fi-ink);
+}
+
+.trackWork[data-state="failed"] > span:first-child {
+  background: var(--fi-ink);
+}
+
+.trackWork[data-state="failed"] > span:nth-child(2) {
+  background: var(--fi-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trackWork[data-state="claimed"] > span:last-child {
+    animation: none;
+  }
+}

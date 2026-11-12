@@ -175,6 +175,12 @@ export interface ProjectRow {
   readonly results: readonly ResultCell[];
   /** A teammate's project: whose it is. Only its owner can act on it. */
   readonly owner: PersonRef | null;
+  /** What the person's agent is doing on it now, if anything. */
+  readonly work: {
+    readonly state: "queued" | "claimed" | "failed";
+    readonly title: string;
+    readonly by: string | null;
+  } | null;
   /** Who opened it, on how many days back from today (0 = today). */
   readonly openedOn: readonly {
     readonly person: PersonRef;
@@ -750,6 +756,7 @@ function projectRow(
   const drop = next.question ? null : fallen(results, columns);
   return {
     owner: null,
+    work: workOn(project.fullName, input.handoffs, nowMs),
     openedOn: openersOf(shares, logins, nowMs).flatMap((opener) => {
       const back = Math.floor((nowMs - Date.parse(opener.at)) / DAY_MS);
       return back >= 0 && back < TRACK_DAYS
@@ -861,6 +868,40 @@ function aboutSentence(wants: Wants): string {
   return `${after}${wants.terms.rate ? ` ${wants.terms.rate}.` : ""}`.trim();
 }
 
+/**
+ * The latest hand-off on a project that still says something: queued or
+ * claimed, or failed within the last two days.
+ */
+function workOn(
+  repo: string,
+  handoffs: readonly Handoff[],
+  nowMs: number,
+): ProjectRow["work"] {
+  const latest = handoffs
+    .filter((handoff) => handoff.repo === repo)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  if (!latest) {
+    return null;
+  }
+  if (latest.status === "queued" || latest.status === "claimed") {
+    return {
+      state: latest.status,
+      title: latest.title,
+      by: latest.claimedBy ?? null,
+    };
+  }
+  const recent =
+    nowMs - Date.parse(latest.result?.finishedAt ?? latest.createdAt) <
+    2 * DAY_MS;
+  return latest.status === "failed" && recent
+    ? {
+        state: "failed",
+        title: latest.result?.summary ?? latest.title,
+        by: latest.claimedBy ?? null,
+      }
+    : null;
+}
+
 /** How far back and ahead the tracks reach, in days. */
 export const TRACK_DAYS = 14;
 
@@ -936,6 +977,7 @@ function teammateRows(input: TableInput): ProjectRow[] {
           }),
         ),
         owner: person(mate.name, mate.login ?? undefined),
+        work: workOn(project.fullName, mate.handoffs, input.nowMs),
         openedOn: [],
       };
     }),
@@ -1010,6 +1052,7 @@ export function composeTable(input: TableInput): TableModel {
             fitLines: [],
             results: [],
             owner: null,
+            work: null,
             openedOn: [],
           },
         ]

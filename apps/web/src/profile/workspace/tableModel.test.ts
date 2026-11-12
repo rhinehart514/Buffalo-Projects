@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Handoff } from "@buffalo/schema";
 
 import { ANYONE, composeTable, type TableInput } from "./tableModel";
 
@@ -701,5 +702,61 @@ describe("the team's projects on your table", () => {
     const mine = model.rows.find((row) => row.name === "mine");
     expect(mine?.owner).toBeNull();
     expect(mine?.results[0]).toMatchObject({ state: "none", value: "+" });
+  });
+});
+
+describe("what your agent is doing on a project", () => {
+  const handoff = (over: Partial<Handoff>): Handoff => ({
+    id: "h",
+    repo: "me/mine",
+    kind: "fix",
+    title: "Fix mine",
+    brief: "",
+    status: "queued",
+    createdAt: new Date(NOW - 3_600_000).toISOString(),
+    ...over,
+  });
+  const rowWith = (handoffs: Handoff[]) =>
+    composeTable({
+      ...base,
+      state: state([project({ fullName: "me/mine", name: "mine" })]),
+      handoffs,
+    }).rows.find((row) => row.name === "mine");
+
+  it("shows queued and claimed work, a recent failure, and nothing once it's done or old", () => {
+    expect(rowWith([handoff({})])?.work).toEqual({
+      state: "queued",
+      title: "Fix mine",
+      by: null,
+    });
+    expect(
+      rowWith([handoff({ status: "claimed", claimedBy: "claude-code" })])?.work,
+    ).toMatchObject({
+      state: "claimed",
+      by: "claude-code",
+    });
+    expect(
+      rowWith([
+        handoff({
+          status: "failed",
+          result: {
+            summary: "Tests fail",
+            finishedAt: new Date(NOW - 3_600_000).toISOString(),
+          },
+        }),
+      ])?.work,
+    ).toMatchObject({ state: "failed", title: "Tests fail" });
+    expect(
+      rowWith([
+        handoff({
+          status: "failed",
+          result: {
+            summary: "Old",
+            finishedAt: new Date(NOW - 5 * 86_400_000).toISOString(),
+          },
+        }),
+      ])?.work,
+    ).toBeNull();
+    expect(rowWith([handoff({ status: "done" })])?.work).toBeNull();
   });
 });
