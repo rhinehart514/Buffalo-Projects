@@ -1,0 +1,205 @@
+/* The employer's reply: a few roles, three answers each, one Publish. Plain
+   space and type; the only blue is the Publish button. */
+
+.page {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 7vw, 5rem) var(--bp-layout-gutter) 0;
+}
+
+.head h1 {
+  max-width: 22ch;
+  margin: 0;
+  font-size: clamp(1.625rem, 4vw, 2.25rem);
+  font-weight: 620;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.head p {
+  max-width: 44ch;
+  margin: 1rem 0 0;
+  color: var(--bp-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.list {
+  margin: clamp(2rem, 5vw, 3rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  margin-inline: -0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--bp-radius-control);
+  outline: none;
+  transition:
+    background var(--bp-motion-fast) var(--bp-ease-enter),
+    box-shadow var(--bp-motion-fast) var(--bp-ease-enter);
+}
+
+.item:hover {
+  background: var(--bp-surface-hover);
+}
+
+.item:focus-within,
+.item[data-cursor] {
+  background: var(--bp-surface);
+  box-shadow: var(--bp-shadow-control);
+}
+
+.roleTitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+
+.item[data-answered] .roleTitle {
+  color: var(--bp-text-muted);
+}
+
+.line {
+  margin: 0.125rem 0 0;
+  color: var(--bp-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.item[data-answered] .line {
+  color: var(--bp-text);
+}
+
+.choices {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--bp-radius-control);
+  color: var(--bp-text-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  transition:
+    background var(--bp-motion-fast) var(--bp-ease-enter),
+    color var(--bp-motion-fast) var(--bp-ease-enter),
+    transform var(--bp-motion-fast) var(--bp-ease-enter);
+}
+
+.choice:hover {
+  background: var(--bp-surface-pressed);
+  color: var(--bp-text);
+}
+
+.choice:active {
+  transform: scale(0.97);
+}
+
+.choice:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 2px;
+}
+
+.choice kbd {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.55;
+}
+
+.choice[aria-pressed="true"] {
+  background: var(--bp-text);
+  color: var(--bp-field);
+}
+
+.choice[aria-pressed="true"] kbd {
+  opacity: 0.7;
+}
+
+.more {
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  padding-inline: 0.75rem;
+  margin-inline: -0.75rem;
+  border-radius: var(--bp-radius-control);
+  color: var(--bp-signal-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background var(--bp-motion-fast) var(--bp-ease-enter);
+}
+
+.more:hover {
+  background: var(--bp-surface-hover);
+}
+
+.more:active {
+  background: var(--bp-surface-pressed);
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 2px;
+}
+
+.foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-block: 1.25rem;
+  background: var(--bp-field);
+}
+
+.status {
+  min-width: 0;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 720px) {
+  .item {
+    grid-template-columns: 1fr;
+  }
+
+  .choices {
+    flex-wrap: wrap;
+  }
+
+  .choice {
+    min-height: 2.75rem;
+  }
+
+  .choice kbd {
+    display: none;
+  }
+
+  .foot {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .choice,
+  .more {
+    transition: none;
+  }
+
+  .choice:active {
+    transform: none;
+  }
+}

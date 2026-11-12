@@ -40,6 +40,11 @@ export interface OpenPostingAge {
   /** Whole days since the current listing began, misses joined. */
   days: number;
   /**
+   * Times this posting came back: its own earlier listings when it was
+   * relisted, one when it is a repost of a title the source closed, else 0.
+   */
+  returns: number;
+  /**
    * The listing was already up the first time its source was read, so `days`
    * is a floor, not the real age.
    */
@@ -67,17 +72,25 @@ export interface RepostReport {
   bySector: Array<{ sector: string } & RepostSummary>;
 }
 
+export interface OpenPostingAges {
+  asOf: string;
+  postings: OpenPostingAge[];
+  /** Same-ID returns under `MIN_ABSENCE_DAYS`, joined as collector misses. */
+  joinedMisses: number;
+}
+
 /**
- * Which open postings are new demand and which are the same role coming back:
- * relisted under the same ID after a real absence, or reposted under a new ID
- * after the source closed one with the same title. Pass a corrected history
+ * Every open posting `where` admits, with how long its current listing has
+ * run and whether it is new demand or the same role coming back: relisted
+ * under the same ID after a real absence, or reposted under a new ID after
+ * the source closed one with the same title. Pass a corrected history
  * (`correctJobHistory`) so board ID re-issues are merged first; otherwise
- * every re-issue reads as a repost. `where` narrows the postings counted.
+ * every re-issue reads as a repost.
  */
-export function repostReport(
+export function openPostingAges(
   history: JobHistory,
   where: (record: JobHistoryRecord) => boolean = (record) => record.regional,
-): RepostReport {
+): OpenPostingAges {
   const asOf = history.updatedAt;
   const now = Date.parse(asOf);
   const sourceStart = new Map(
@@ -87,9 +100,19 @@ export function repostReport(
     ]),
   );
 
+  const admitted = Object.entries(history.jobs).filter(([, record]) =>
+    where(record),
+  );
+  // A title's closings only matter in the sources the admitted postings sit
+  // in, so a page about one employer does not walk every other source's titles.
+  const sources = new Set(admitted.map(([, record]) => record.sourceId));
+
   /** Closing times of each source and title's postings, any ID. */
   const closings = new Map<string, number[]>();
   for (const record of Object.values(history.jobs)) {
+    if (!sources.has(record.sourceId)) {
+      continue;
+    }
     const group = roleKey(record);
     if (group === null) {
       continue;
@@ -103,10 +126,7 @@ export function repostReport(
 
   let joinedMisses = 0;
   const postings: OpenPostingAge[] = [];
-  for (const [key, record] of Object.entries(history.jobs)) {
-    if (!where(record)) {
-      continue;
-    }
+  for (const [key, record] of admitted) {
     const { spans, misses } = joinMisses(record);
     joinedMisses += misses;
     const current = spans.at(-1)!;
@@ -127,10 +147,23 @@ export function repostReport(
       record,
       kind: spans.length > 1 ? "relisted" : reposted ? "reposted" : "new",
       days: Math.floor((now - current.listedAt) / DAY_MS),
+      returns: spans.length - 1 + (reposted ? 1 : 0),
       ageIsFloor: current.listedAt === sourceStart.get(record.sourceId),
     });
   }
+  return { asOf, postings, joinedMisses };
+}
 
+/**
+ * Which open postings are new demand and which are the same role coming
+ * back, in total and by sector (see `openPostingAges`). `where` narrows the
+ * postings counted.
+ */
+export function repostReport(
+  history: JobHistory,
+  where: (record: JobHistoryRecord) => boolean = (record) => record.regional,
+): RepostReport {
+  const { asOf, postings, joinedMisses } = openPostingAges(history, where);
   const sectors = new Map<string, OpenPostingAge[]>();
   for (const posting of postings) {
     const sector = posting.record.sector;

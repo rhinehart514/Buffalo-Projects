@@ -1,0 +1,449 @@
+/* An employer's open roles: a sentence, a field of squares, a list, a sheet.
+   Structure comes from space, tone and type; the only blue is the new
+   roles' squares and the sheet's one action. */
+
+.board {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.sentence {
+  max-width: 38ch;
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 620;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Field */
+
+.fieldWrap {
+  position: relative;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  padding-top: 3.25rem;
+}
+
+.median {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * 100%);
+  max-width: calc((1 - var(--at)) * 100%);
+  margin: 0;
+  color: var(--bp-text);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.median[data-flip] {
+  right: calc((1 - var(--at)) * 100%);
+  left: auto;
+  max-width: calc(var(--at) * 100%);
+  text-align: right;
+}
+
+.field {
+  border-radius: var(--bp-radius-control);
+  outline: none;
+  transition: box-shadow var(--bp-motion-fast) var(--bp-ease-enter);
+}
+
+.field:focus-visible {
+  box-shadow: var(--bp-shadow-focus);
+}
+
+.field svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.mark {
+  fill: var(--bp-text);
+  opacity: 0.74;
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--bp-motion-fast) var(--bp-ease-enter),
+    transform var(--bp-motion-fast) var(--bp-ease-enter);
+}
+
+.mark[data-age="new"] {
+  fill: var(--bp-signal-active);
+  opacity: 1;
+}
+
+.mark[data-age="floor"] {
+  opacity: 0.32;
+}
+
+.mark[data-dim] {
+  opacity: 0.1;
+}
+
+.mark:hover {
+  opacity: 1;
+  transform: scale(1.22);
+}
+
+.mark:active {
+  transform: scale(0.9);
+}
+
+.mark[data-selected] {
+  opacity: 1;
+  transform: scale(1.3);
+}
+
+.unread {
+  fill: var(--bp-field-secondary);
+  opacity: 0.6;
+}
+
+.medianColumn {
+  fill: var(--bp-signal-faint);
+}
+
+.band {
+  fill: var(--bp-signal-soft);
+}
+
+.axis {
+  position: relative;
+  height: 1.5rem;
+  margin-top: 0.5rem;
+  color: var(--bp-text-muted);
+  font-size: 0.8125rem;
+}
+
+.axis span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+.axis span[data-end] {
+  right: 0;
+}
+
+.note {
+  margin: 0.25rem 0 0;
+  color: var(--bp-text-muted);
+  font-size: 0.8125rem;
+}
+
+/* List */
+
+.listHead {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: clamp(2rem, 4vw, 3rem) 0 0.5rem;
+}
+
+.listHead h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 620;
+}
+
+.quiet {
+  display: block;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  margin-inline: -0.75rem;
+  border-radius: var(--bp-radius-control);
+  color: var(--bp-signal-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background var(--bp-motion-fast) var(--bp-ease-enter),
+    box-shadow var(--bp-motion-fast) var(--bp-ease-enter);
+}
+
+.quiet:hover {
+  background: var(--bp-surface-hover);
+}
+
+.quiet:active {
+  background: var(--bp-surface-pressed);
+}
+
+.quiet:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 2px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem 6rem;
+  grid-template-areas:
+    "title pay age"
+    "place pay age"
+    "said pay age";
+  column-gap: 1.5rem;
+  align-items: baseline;
+  margin-inline: -0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--bp-radius-control);
+  color: var(--bp-text);
+  text-decoration: none;
+  transition:
+    background var(--bp-motion-fast) var(--bp-ease-enter),
+    box-shadow var(--bp-motion-fast) var(--bp-ease-enter);
+}
+
+.row:hover {
+  background: var(--bp-surface-hover);
+}
+
+.row:active {
+  background: var(--bp-surface-pressed);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 2px;
+}
+
+.row[data-selected] {
+  background: var(--bp-surface);
+  box-shadow: var(--bp-shadow-control);
+}
+
+.title {
+  grid-area: title;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.place {
+  grid-area: place;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bp-text-muted);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.said {
+  grid-area: said;
+  font-size: 0.8125rem;
+}
+
+.pay,
+.age {
+  color: var(--bp-text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pay {
+  grid-area: pay;
+  white-space: nowrap;
+}
+
+.age {
+  grid-area: age;
+}
+
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 2rem;
+  margin-top: 1rem;
+}
+
+.after:empty {
+  display: none;
+}
+
+.more {
+  display: block;
+  width: fit-content;
+  color: var(--bp-signal-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--bp-motion-fast) var(--bp-ease-enter);
+}
+
+.more:hover {
+  color: var(--bp-text);
+}
+
+.more:active {
+  color: var(--bp-text-muted);
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Sheet */
+
+.sheet {
+  position: fixed;
+  z-index: 40;
+  top: calc(var(--bp-public-nav-height) + 1.5rem);
+  right: var(--bp-layout-gutter);
+  width: min(24rem, calc(100vw - 2 * var(--bp-layout-gutter)));
+  max-height: calc(100dvh - var(--bp-public-nav-height) - 3rem);
+  overflow-y: auto;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border-radius: var(--bp-radius-frame);
+  background: var(--bp-surface-raised);
+  box-shadow: var(--bp-shadow-floating);
+  animation: sheet-in var(--bp-motion-enter) var(--bp-ease-enter);
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+.close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--bp-radius-control);
+  color: var(--bp-text-muted);
+  font-size: 0.875rem;
+  transition:
+    background var(--bp-motion-fast) var(--bp-ease-enter),
+    color var(--bp-motion-fast) var(--bp-ease-enter);
+}
+
+.close:hover {
+  background: var(--bp-surface-hover);
+  color: var(--bp-text);
+}
+
+.close:active {
+  background: var(--bp-surface-pressed);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--bp-focus);
+  outline-offset: 2px;
+}
+
+.sheetTitle {
+  margin: 0;
+  padding-right: 3.5rem;
+  font-size: 1.375rem;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  outline: none;
+}
+
+.sheetPay {
+  margin: 0.5rem 0 0;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1.25rem;
+  color: var(--bp-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.facts p {
+  margin: 0;
+}
+
+.facts .sheetSaid {
+  color: var(--bp-text);
+}
+
+.actions {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 860px) {
+  .fieldWrap {
+    padding-top: 4.25rem;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title age"
+      "place age"
+      "pay pay"
+      "said said";
+  }
+
+  .pay {
+    text-align: left;
+    font-size: 0.8125rem;
+  }
+
+  .sheet {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 75dvh;
+    border-radius: var(--bp-radius-frame) var(--bp-radius-frame) 0 0;
+    animation-name: sheet-up;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+
+  .mark,
+  .row,
+  .quiet,
+  .close,
+  .field {
+    transition: none;
+  }
+
+  .mark:hover,
+  .mark:active,
+  .mark[data-selected] {
+    transform: none;
+  }
+}

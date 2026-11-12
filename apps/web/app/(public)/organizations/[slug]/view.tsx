@@ -5,6 +5,7 @@ import { cache } from "react";
 import { OrganizationPublicView } from "./OrganizationPublicView";
 
 import { FIRST_SEEN_LEDGER } from "@/changes/firstSeenLedger";
+import type { JobHistory } from "@/changes/jobHistory";
 import { jobHistory } from "@/changes/jobHistoryLedger";
 import { PublicCohortList } from "@/cohorts/PublicCohortList";
 import { listOrganizationPublicSpaceLinks } from "@/composition/publicSpaces";
@@ -21,9 +22,12 @@ import {
   type OrganizationChanges,
 } from "@/organizations/changes";
 import type { OrganizationPublicProjectionV1 } from "@/organizations/contracts";
+import type { PublishedAnswer } from "@/organizations/employerAnswer";
+import { createEmployerReadStore } from "@/organizations/employerReadStore";
 import { OrganizationTeamError } from "@/organizations/managementErrors";
 import { publicOrganizationOffering } from "@/organizations/offeringContracts";
 import { createOrganizationOfferings } from "@/organizations/offerings";
+import { organizationOpenRoles } from "@/organizations/openRoles";
 import { loadOrganizationPage } from "@/organizations/pageRead";
 import {
   isIndexableOrganization,
@@ -85,8 +89,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+type ReadRoleAnswers = (
+  organizationId: string,
+) => Promise<ReadonlyMap<string, PublishedAnswer>>;
+
+const readPublishedAnswers: ReadRoleAnswers = (organizationId) =>
+  createEmployerReadStore().publicAnswers(organizationId);
+
 export function createOrganizationPage(
   readCredits: typeof listOrganizationCredits = listOrganizationCredits,
+  readAnswers: ReadRoleAnswers = readPublishedAnswers,
 ) {
   return async function OrganizationPage({ params }: Props) {
     const { slug } = await params;
@@ -129,12 +141,28 @@ export function createOrganizationPage(
       today: todayIso(),
     });
     // What changed is additive: the page reads the same without it.
+    let history: JobHistory | null = null;
     let changes: OrganizationChanges | null = null;
     try {
-      changes = organizationChanges(jobHistory(), organization.id);
+      history = jobHistory();
+      changes = organizationChanges(history, organization.id);
     } catch (error) {
+      history = null;
       console.error("[organizations] job history unavailable", error);
     }
+    // So are the employer's own dated answers.
+    let answers: ReadonlyMap<string, PublishedAnswer> = new Map();
+    try {
+      answers = await readAnswers(organization.id);
+    } catch (error) {
+      console.error("[organizations] employer answers unavailable", error);
+    }
+    const openRoles = organizationOpenRoles(projection, {
+      history,
+      changes,
+      jobs: getPublicJobs(),
+      answers,
+    });
     const newRecordIds = [...newRoleIds(projection.jobs, FIRST_SEEN_LEDGER)];
     const sinceEvents = organizationRecordEvents(
       changes,
@@ -196,6 +224,7 @@ export function createOrganizationPage(
           employerJobsHref={employerJobsHref(projection.jobs)}
           changes={changes}
           newRecordIds={newRecordIds}
+          openRoles={openRoles}
           sinceEvents={sinceEvents}
           nowMs={Date.now()}
           credits={credits}

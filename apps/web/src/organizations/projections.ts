@@ -100,7 +100,9 @@ export function resolveOrganizationIdentityId(
 }
 
 /** The stable reference an Organization projection uses for one opening. */
-export function jobRecordId(job: PublishedJob): string {
+export function jobRecordId(
+  job: Pick<PublishedJob, "id" | "externalId" | "applicationUrl" | "url">,
+): string {
   return job.id ?? job.externalId ?? job.applicationUrl ?? job.url ?? "";
 }
 

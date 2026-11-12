@@ -1,0 +1,1673 @@
+{
+  "organization": "Moog",
+  "slug": "moog",
+  "asOf": "2026-11-10T12:17:00+00:00",
+  "historyStart": "2026-08-10T22:48:14.666000+00:00",
+  "closedMedianDays": 16,
+  "closedCount": 184,
+  "opened7": 28,
+  "closed7": 25,
+  "regionPayShare": 85,
+  "roles": [
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-25-14807",
+      "title": "A&T Engineering Technician- 1st or 2nd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 32.0,
+      "payMax": 40.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-16077",
+      "title": "IPT Lead Engineer",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 140000.0,
+      "payMax": 180000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-16770",
+      "title": "Manufacturing Engineer/CNC Programmer - Milling",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 80000.0,
+      "payMax": 120000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17082",
+      "title": "Electronics Technician II - 2nd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 30.0,
+      "payMax": 36.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17218",
+      "title": "Senior Subcontract Lead",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 85000.0,
+      "payMax": 125000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17255",
+      "title": "Information Systems Security Officer",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 80000.0,
+      "payMax": 115000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17271",
+      "title": "Manufacturing Engineer/CNC Programmer",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 1,
+      "payMin": 80000.0,
+      "payMax": 120000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17832",
+      "title": "OCM Program Manager - Business Modernization Program",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 125000.0,
+      "payMax": 170000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17834",
+      "title": "PMO Manager - Business Modernization Program",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 125000.0,
+      "payMax": 170000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17920",
+      "title": "Electronics Assembler II - 2nd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 25.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17946",
+      "title": "A&T Technician II - 3rd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 28.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18004",
+      "title": "Manufacturing Engineering Manager",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 140000.0,
+      "payMax": 190000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18009",
+      "title": "Contract Security Program Officer (CPSO)",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 135000.0,
+      "payMax": 175000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18039",
+      "title": "Business Modernization - Project Manager - Finance",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 105000.0,
+      "payMax": 140000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18040",
+      "title": "Business Modernization, Project Manager - Sales & Services",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 105000.0,
+      "payMax": 140000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18042",
+      "title": "Business Modernization - Project Manager - ERP Operations -",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 105000.0,
+      "payMax": 140000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18100",
+      "title": "CNC Programmer",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 80000.0,
+      "payMax": 120000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18146",
+      "title": "A&T Technician I - 2nd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 1,
+      "payMin": 22.0,
+      "payMax": 27.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18251",
+      "title": "NX CAM Software Development Engineer",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 85000.0,
+      "payMax": 135000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18453",
+      "title": "Senior Compensation Specialist",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 85000.0,
+      "payMax": 115000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18482",
+      "title": "Machinist II - 2nd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 28.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18483",
+      "title": "Machinist II - 3rd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 28.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18484",
+      "title": "Machinist I - 2nd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 1,
+      "payMin": 22.0,
+      "payMax": 27.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18485",
+      "title": "Machinist I - 3rd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 22.0,
+      "payMax": 27.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18494",
+      "title": "Tax Manager",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 140000.0,
+      "payMax": 170000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18497",
+      "title": "Finisher III - 2nd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 27.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18669",
+      "title": "Machinist III- 2nd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 32.0,
+      "payMax": 37.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18723",
+      "title": "Sr. Systems Engineer",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 120000.0,
+      "payMax": 150000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18726",
+      "title": "Sr. Systems Engineer",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 120000.0,
+      "payMax": 150000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19040",
+      "title": "Corporate AI Security Architect",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 150000.0,
+      "payMax": 190000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19056",
+      "title": "Senior Project Engineer",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 110000.0,
+      "payMax": 145000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19095",
+      "title": "A&T Technician II - 2nd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 1,
+      "payMin": 25.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19141",
+      "title": "IPT Lead Engineer - Development",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 140000.0,
+      "payMax": 180000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19275",
+      "title": "Sr FPGA Engineering Manager",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 100000.0,
+      "payMax": 150000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19349",
+      "title": "Staff Manager, Project Engineering",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 140000.0,
+      "payMax": 170000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19594",
+      "title": "Sr Project Engineer, Test Equipment",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 115000.0,
+      "payMax": 145000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19648",
+      "title": "Senior Program Manager",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 2,
+      "payMin": 120000.0,
+      "payMax": 150000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20995",
+      "title": "Grind Machinist - 2nd/3rd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 22.0,
+      "payMax": 37.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21127",
+      "title": "A&T Technician II - 2nd Shift",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 1,
+      "payMin": 28.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21130",
+      "title": "Contracts Manager",
+      "days": 91.6,
+      "floor": true,
+      "cameBack": 0,
+      "payMin": 100000.0,
+      "payMax": 155000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19325",
+      "title": "Program Controls Analyst",
+      "days": 77.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 80000.0,
+      "payMax": 110000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19436",
+      "title": "Machinist IV -2nd Shift",
+      "days": 77.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 37.0,
+      "payMax": 41.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19453",
+      "title": "Machinist IV - 3rd Shift",
+      "days": 77.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 37.0,
+      "payMax": 41.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19479",
+      "title": "Project Engineer",
+      "days": 75.8,
+      "floor": false,
+      "cameBack": 2,
+      "payMin": 85000.0,
+      "payMax": 120000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19698",
+      "title": "A&T Technician II - 1st Shift",
+      "days": 75.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 25.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19699",
+      "title": "A&T Technician II - 2nd Shift",
+      "days": 75.8,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 25.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19573",
+      "title": "Machine Repair Technician III - 2nd shift",
+      "days": 59.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 37.05,
+      "payMax": 44.75,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19581",
+      "title": "A&T Technician III - 2nd Shift",
+      "days": 59.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 30.0,
+      "payMax": 36.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19589",
+      "title": "Senior Systems Engineer (Virtualization & Automation Engineer)",
+      "days": 59.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 90000.0,
+      "payMax": 125000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19701",
+      "title": "Manufacturing Engineering Manager - Automation",
+      "days": 59.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 140000.0,
+      "payMax": 190000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19733",
+      "title": "Sr. Systems Engineer",
+      "days": 59.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 110000.0,
+      "payMax": 150000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19761",
+      "title": "Finance Business Partner - Programs",
+      "days": 59.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 140000.0,
+      "payMax": 175000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19816",
+      "title": "Grind Machinist III - 2nd Shift",
+      "days": 59.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 32.0,
+      "payMax": 37.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19853",
+      "title": "Manufacturing Production Supervisor - 3rd Shift",
+      "days": 59.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 75000.0,
+      "payMax": 110000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19861",
+      "title": "Manufacturing Engineer/CNC Programmer",
+      "days": 59.8,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 80000.0,
+      "payMax": 120000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19926",
+      "title": "Finance Business Partner - Supply Chain",
+      "days": 59.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 140000.0,
+      "payMax": 140000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20323",
+      "title": "A&T Technician II - 1st Shift",
+      "days": 59.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 25.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20994",
+      "title": "Lathe Machinist 2nd/3rd Shift",
+      "days": 59.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 22.0,
+      "payMax": 37.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21036",
+      "title": "Associate Design Engineer, PWB Design",
+      "days": 59.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 65000.0,
+      "payMax": 100000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17197",
+      "title": "Quality Manufacturing Inspector",
+      "days": 58.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 27.0,
+      "payMax": 35.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19199",
+      "title": "Quality Manufacturing Inspector",
+      "days": 58.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 27.0,
+      "payMax": 35.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19815",
+      "title": "Sr. Project Engineer",
+      "days": 58.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 120000.0,
+      "payMax": 155000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-18976",
+      "title": "Advanced Manufacturing Engineer",
+      "days": 56.8,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 115000.0,
+      "payMax": 135000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20014",
+      "title": "Senior Project Engineer",
+      "days": 55.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 120000.0,
+      "payMax": 150000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20088",
+      "title": "A&T Technician II -3rd Shift Sub Assembly",
+      "days": 55.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 25.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20103",
+      "title": "Finisher II",
+      "days": 55.9,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 24.0,
+      "payMax": 28.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20113",
+      "title": "A&T Technician II - 2nd or 3rd Shift",
+      "days": 55.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 25.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20147",
+      "title": "A&T Technician III",
+      "days": 54.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 30.0,
+      "payMax": 36.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20173",
+      "title": "Division Integrated Product Team (IPT) Lead - Military Aircraft Group",
+      "days": 53.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 140000.0,
+      "payMax": 190000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20104",
+      "title": "Applications Engineer",
+      "days": 52.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 100000.0,
+      "payMax": 135000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17419",
+      "title": "Associate FPGA Engineer",
+      "days": 48.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 70000.0,
+      "payMax": 95000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19690",
+      "title": "Test Equipment Deployment Technician",
+      "days": 48.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 32.0,
+      "payMax": 37.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20178",
+      "title": "Dir., BU Mltry Glbl Sust",
+      "days": 48.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 185000.0,
+      "payMax": 215000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19995",
+      "title": "Enterprise Integration Project Manager",
+      "days": 45.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 100000.0,
+      "payMax": 130000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20338",
+      "title": "A&T Technician I - 2nd or 3rd Shift",
+      "days": 45.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 22.0,
+      "payMax": 27.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17361",
+      "title": "Global Trade Compliance Manager - Defense Division",
+      "days": 38.8,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 120000.0,
+      "payMax": 160000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20298",
+      "title": "Senior Cost Engineer",
+      "days": 38.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 115000.0,
+      "payMax": 150000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20335",
+      "title": "Project Quality Engineer",
+      "days": 38.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 110000.0,
+      "payMax": 145000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19866",
+      "title": "Proposal Process Manager",
+      "days": 33.8,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 70000.0,
+      "payMax": 90000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20451",
+      "title": "Demand Planning Manager",
+      "days": 33.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 100000.0,
+      "payMax": 140000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19942",
+      "title": "Propulsion Systems Engineering Director",
+      "days": 32.8,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 175000.0,
+      "payMax": 230000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19946",
+      "title": "Spacecraft Propulsion & Thrusters Business Segment Director",
+      "days": 32.8,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 175000.0,
+      "payMax": 230000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20565",
+      "title": "Logistics Technician II - 2nd/3rd Shift",
+      "days": 32.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 22.0,
+      "payMax": 25.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19547",
+      "title": "Investor Relations Manager",
+      "days": 31.8,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 160000.0,
+      "payMax": 185000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20452",
+      "title": "Global Business Process Owner - Sales & Service (Aftermarket)",
+      "days": 31.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 130000.0,
+      "payMax": 180000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20561",
+      "title": "Staff Design Engineer",
+      "days": 31.8,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 140000.0,
+      "payMax": 180000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20673",
+      "title": "A&T Technician II",
+      "days": 27.7,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 25.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20533",
+      "title": "Business Unit Director, Commercial Aftermarket Airframe",
+      "days": 26.7,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 225000.0,
+      "payMax": 300000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20611",
+      "title": "Senior Data Developer",
+      "days": 26.7,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 100000.0,
+      "payMax": 135000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20642",
+      "title": "Quality Control Technician",
+      "days": 26.7,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 30.0,
+      "payMax": 45.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20706",
+      "title": "Logistics Technician I - 2nd Shift",
+      "days": 26.7,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 22.0,
+      "payMax": 25.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20300",
+      "title": "Proposal Program Manager - Technical Writer",
+      "days": 25.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 90000.0,
+      "payMax": 130000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20696",
+      "title": "Manager, Continuous Improvement",
+      "days": 25.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 120000.0,
+      "payMax": 155000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20707",
+      "title": "Sr. Inspector - FAI/First Article",
+      "days": 25.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 32.0,
+      "payMax": 39.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20600",
+      "title": "Test Equipment Controls Engineer",
+      "days": 24.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 100000.0,
+      "payMax": 135000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20601",
+      "title": "Product Engineer",
+      "days": 24.0,
+      "floor": false,
+      "cameBack": 2,
+      "payMin": 80000.0,
+      "payMax": 100000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20602",
+      "title": "Sr Planner/Buyer - Development Programs",
+      "days": 20.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 75000.0,
+      "payMax": 95000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-16420",
+      "title": "Associate General Counsel - Space & Defense Group",
+      "days": 18.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 225000.0,
+      "payMax": 265000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17511",
+      "title": "Performance Leader - 2nd shift",
+      "days": 18.0,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 85000.0,
+      "payMax": 115000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19759",
+      "title": "Senior Finance Director",
+      "days": 18.0,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 230000.0,
+      "payMax": 285000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19978",
+      "title": "Strategic Account Manager",
+      "days": 18.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 135000.0,
+      "payMax": 175000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20639",
+      "title": "Associate Buyer/Planner Analyst",
+      "days": 18.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 65000.0,
+      "payMax": 80000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20698",
+      "title": "Cell Logistics Coordinator",
+      "days": 18.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 22.0,
+      "payMax": 27.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20736",
+      "title": "Senior Manufacturing Engineer, CNC Machining",
+      "days": 18.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 100000.0,
+      "payMax": 135000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20833",
+      "title": "Machinist Hiring Event",
+      "days": 18.0,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 22.0,
+      "payMax": 45.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19974",
+      "title": "Sr. Quality Technician",
+      "days": 15.6,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 35.0,
+      "payMax": 45.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20460",
+      "title": "Lead Infrastructure Engineer",
+      "days": 15.6,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 130000.0,
+      "payMax": 170000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20470",
+      "title": "Systems Analyst - Enterprise Applications",
+      "days": 15.6,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 100000.0,
+      "payMax": 130000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20801",
+      "title": "Industrial Security Specialist",
+      "days": 15.6,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 60000.0,
+      "payMax": 96000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20805",
+      "title": "Assistant Facility Security Officer",
+      "days": 15.6,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 75000.0,
+      "payMax": 125000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20825",
+      "title": "Senior Manufacturing Engineer",
+      "days": 15.6,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 95000.0,
+      "payMax": 125000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20867",
+      "title": "Logistics Technician I",
+      "days": 15.6,
+      "floor": false,
+      "cameBack": 2,
+      "payMin": 22.0,
+      "payMax": 25.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20162",
+      "title": "Sr. Mfg. Inspector",
+      "days": 14.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 34.56,
+      "payMax": 46.07,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20906",
+      "title": "Assembly and Test Hiring Event",
+      "days": 14.9,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 22.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20562",
+      "title": "Performance Leader - Receiving Inspection - 1st Shift",
+      "days": 14.0,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 80000.0,
+      "payMax": 110000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20606",
+      "title": "AI Software Engineer",
+      "days": 14.0,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 110000.0,
+      "payMax": 145000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20647",
+      "title": "Quality Control Manager",
+      "days": 14.0,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 100000.0,
+      "payMax": 135000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20799",
+      "title": "Accounts Payable Analyst",
+      "days": 14.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 25.0,
+      "payMax": 28.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20215",
+      "title": "Talent Acquisition Division Lead - Space",
+      "days": 13.0,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 105000.0,
+      "payMax": 140000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20718",
+      "title": "AI Manager, Commercial Aircraft Group",
+      "days": 13.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 140000.0,
+      "payMax": 180000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20720",
+      "title": "AI Developer, Commercial Aircraft Group",
+      "days": 13.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 100000.0,
+      "payMax": 150000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20721",
+      "title": "AI Engineer, Commercial Aircraft Group",
+      "days": 13.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 100000.0,
+      "payMax": 150000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20745",
+      "title": "Senior Product Engineering Technician",
+      "days": 13.0,
+      "floor": false,
+      "cameBack": 2,
+      "payMin": 34.0,
+      "payMax": 48.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20807",
+      "title": "Marketing Communications Specialist",
+      "days": 13.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 65000.0,
+      "payMax": 85000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20697",
+      "title": "Supply Chain Product Line Lead",
+      "days": 12.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 100000.0,
+      "payMax": 130000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20902",
+      "title": "Intern, Mechanical Engineering",
+      "days": 12.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 25.0,
+      "payMax": 31.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20904",
+      "title": "Ethics & Compliance Partner",
+      "days": 12.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 145000.0,
+      "payMax": 180000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20991",
+      "title": "Production Planning & Inventory Control Manager",
+      "days": 12.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 145000.0,
+      "payMax": 180000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20998",
+      "title": "Finish/Deburr Technician - 2nd/3rd Shift",
+      "days": 12.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 22.0,
+      "payMax": 37.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20999",
+      "title": "EDM Machinist - 2nd/3rd Shift",
+      "days": 12.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 22.0,
+      "payMax": 37.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21000",
+      "title": "Mill Machinist - 2nd/3rd Shift",
+      "days": 12.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 22.0,
+      "payMax": 37.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19389",
+      "title": "Senior Product Engineering Technician",
+      "days": 7.6,
+      "floor": false,
+      "cameBack": 2,
+      "payMin": 35.0,
+      "payMax": 50.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20692",
+      "title": "Machinist V- 3rd Shift",
+      "days": 7.6,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 36.0,
+      "payMax": 45.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20778",
+      "title": "Assembly and Test Technical Trainer",
+      "days": 7.6,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 33.65,
+      "payMax": 43.27,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20921",
+      "title": "Senior Finance Manager",
+      "days": 7.6,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 140000.0,
+      "payMax": 170000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20925",
+      "title": "Senior Assembly and Test Technical Trainer",
+      "days": 7.6,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 36.05,
+      "payMax": 48.07,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20956",
+      "title": "Product Engineer",
+      "days": 7.6,
+      "floor": false,
+      "cameBack": 2,
+      "payMin": 80000.0,
+      "payMax": 100000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21021",
+      "title": "Data Solutions Manager",
+      "days": 7.6,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 130000.0,
+      "payMax": 180000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21047",
+      "title": "Sr. FPGA Design Engineer",
+      "days": 7.6,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 100000.0,
+      "payMax": 150000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21056",
+      "title": "Assembly & Test - Space & Defense",
+      "days": 7.6,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 22.0,
+      "payMax": 32.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20033",
+      "title": "Indirect Procurement Lead",
+      "days": 7.0,
+      "floor": false,
+      "cameBack": 3,
+      "payMin": 80000.0,
+      "payMax": 110000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20491",
+      "title": "Data Engineer",
+      "days": 6.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 85000.0,
+      "payMax": 110000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20747",
+      "title": "Endpoint Management Engineer",
+      "days": 6.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 120000.0,
+      "payMax": 150000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20754",
+      "title": "Associate Reliability Engineer",
+      "days": 6.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 78000.0,
+      "payMax": 90000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20855",
+      "title": "Mobility Engineer",
+      "days": 6.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 115000.0,
+      "payMax": 145000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20936",
+      "title": "Voice and Video Engineer",
+      "days": 6.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 90000.0,
+      "payMax": 125000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21058",
+      "title": "Planner",
+      "days": 6.0,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 26.44,
+      "payMax": 38.46,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-17549",
+      "title": "Electronics Assembler I - 2nd Shift",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 22.0,
+      "payMax": 27.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19722",
+      "title": "Enterprise Risk & Compliance Program Manager",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 170000.0,
+      "payMax": 190000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20381",
+      "title": "Site Environmental, Health and Safety Engineer",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 70000.0,
+      "payMax": 90000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20386",
+      "title": "Intern, Product Engineering",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 3,
+      "payMin": 25.0,
+      "payMax": 31.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20430",
+      "title": "Intern, Product Engineering",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 3,
+      "payMin": 25.0,
+      "payMax": 31.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20882",
+      "title": "Network Operations Engineer",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 85000.0,
+      "payMax": 115000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20920",
+      "title": "Intern, Systems Engineering",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 4,
+      "payMin": 25.0,
+      "payMax": 31.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20982",
+      "title": "Manager, Integration Engineering",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 120000.0,
+      "payMax": 150000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-20985",
+      "title": "EHS Project Coordinator",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 65000.0,
+      "payMax": 80000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21024",
+      "title": "Production Engineering & Resilience Director",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 185000.0,
+      "payMax": 220000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21060",
+      "title": "IT Business Partner - Commercial Aircraft Group",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 120000.0,
+      "payMax": 170000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21102",
+      "title": "CNC Machinist Apprentice - NYS Accredited",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 21.0,
+      "payMax": 22.0,
+      "payPeriod": "hour"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21107",
+      "title": "Test Systems Software Product Engineer",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 75000.0,
+      "payMax": 120000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21110",
+      "title": "Data Governance & Business Intelligence Manager",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 130000.0,
+      "payMax": 180000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21135",
+      "title": "Associate Software Engineer",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 75000.0,
+      "payMax": 95000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21140",
+      "title": "Associate Supplier Development Engineer",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 65000.0,
+      "payMax": 90000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21188",
+      "title": "Group AI Enablement Manager",
+      "days": 3.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 140000.0,
+      "payMax": 180000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-19591",
+      "title": "Internal Communications Manager",
+      "days": -0.0,
+      "floor": false,
+      "cameBack": 1,
+      "payMin": 140000.0,
+      "payMax": 160000.0,
+      "payPeriod": "year"
+    },
+    {
+      "id": "moog-www-moog-com-content-sites-global-en-careers-html:r-26-21029",
+      "title": "Intern, Mechanical Design Engineering",
+      "days": -0.0,
+      "floor": false,
+      "cameBack": 0,
+      "payMin": 25.5,
+      "payMax": 31.0,
+      "payPeriod": "hour"
+    }
+  ]
+}

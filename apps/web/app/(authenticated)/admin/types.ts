@@ -9,7 +9,7 @@ export type Tab =
   | "events"
   | "demand"
   | "clicks"
-  | "employer-asks"
+  | "employer-reads"
   | "job-reports"
   | "logs";
 

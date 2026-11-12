@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { JobHistory, JobHistoryRecord } from "./jobHistory";
-import { MIN_REPOST_SAMPLE, repostReport } from "./reposts";
+import { MIN_REPOST_SAMPLE, openPostingAges, repostReport } from "./reposts";
 
 const START = "2026-08-01T15:00:00.000Z";
 const DAY_MS = 86_400_000;
@@ -117,5 +117,56 @@ describe("repostReport", () => {
     expect(repostReport(history(many)).bySector).toMatchObject([
       { sector: "manufacturing", open: MIN_REPOST_SAMPLE + 1 },
     ]);
+  });
+});
+
+describe("openPostingAges", () => {
+  const ages = (
+    jobs: Record<string, JobHistoryRecord>,
+    where?: (record: JobHistoryRecord) => boolean,
+  ) => openPostingAges(history(jobs), where).postings;
+
+  it("gives each open posting its age and how many times it came back", () => {
+    const byKey = Object.fromEntries(
+      ages({
+        "acme:relisted": record([
+          [day(10), day(20)],
+          [day(30), day(40)],
+          [day(50), null],
+        ]),
+        "acme:closed": record([[day(10), day(40)]], { title: "Cook" }),
+        "acme:repost": record([[day(45), null]], { title: "Cook" }),
+        "acme:fresh": record([[day(88), null]], { title: "Driver" }),
+      }).map((posting) => [posting.key, posting]),
+    );
+    expect(byKey["acme:relisted"]).toMatchObject({
+      days: 40,
+      returns: 2,
+      kind: "relisted",
+      ageIsFloor: false,
+    });
+    expect(byKey["acme:repost"]).toMatchObject({ days: 45, returns: 1 });
+    expect(byKey["acme:fresh"]).toMatchObject({ days: 2, returns: 0 });
+    expect(byKey["acme:onboarded"]).toMatchObject({ ageIsFloor: true });
+    expect(byKey["acme:closed"]).toBeUndefined();
+  });
+
+  it("reads only the postings it is asked about, and finds reposts among them", () => {
+    const jobs = {
+      "acme:closed": record([[day(10), day(40)]]),
+      "acme:repost": record([[day(45), null]]),
+      "other:1": record([[day(5), null]], {
+        sourceId: "other",
+        employer: "Other Co",
+      }),
+    };
+    const own = ages(jobs, (record) => record.employer === "Acme Corp");
+    expect(own.map((posting) => posting.key).sort()).toEqual([
+      "acme:onboarded",
+      "acme:repost",
+    ]);
+    expect(own.find((posting) => posting.key === "acme:repost")?.kind).toBe(
+      "reposted",
+    );
   });
 });

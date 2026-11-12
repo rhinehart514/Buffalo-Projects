@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { organizationChanges } from "./changes";
+import { organizationChanges, organizationRecordMatcher } from "./changes";
 
 import type { JobHistory, JobHistoryRecord } from "@/changes/jobHistory";
 import { organizationIdentity } from "@/publicData/identity";
@@ -109,5 +109,16 @@ describe("organizationChanges", () => {
     );
     expect(changes.week).toMatchObject({ opened: 0, closed: 0, reopened: 0 });
     expect(changes.daysListed).toBeNull();
+  });
+});
+
+describe("organizationRecordMatcher", () => {
+  it("matches records by the canonical identity of the employer's name", () => {
+    const acme = organizationIdentity("Acme Health").id;
+    const matches = organizationRecordMatcher(acme);
+    expect(matches(record("Acme Health", []))).toBe(true);
+    expect(matches(record("  Acme Health  ", []))).toBe(true);
+    expect(matches(record("Other Co", []))).toBe(false);
+    expect(matches(record("", []))).toBe(false);
   });
 });

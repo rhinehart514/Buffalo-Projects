@@ -1,0 +1,203 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import type { OpenRole, OpenRolesRead } from "../openRolesRead";
+
+import { OpenRoles } from "./OpenRoles";
+
+const role = (id: string, over: Partial<OpenRole> = {}): OpenRole => ({
+  id,
+  key: id,
+  title: `Role ${id}`,
+  href: `/jobs/${id}`,
+  jobId: id,
+  place: "Buffalo, NY",
+  days: 10,
+  floor: false,
+  returns: 0,
+  pay: null,
+  applyHref: `/go/job/${id}`,
+  said: null,
+  ...over,
+});
+
+const read = (
+  roles: OpenRole[],
+  over: Partial<OpenRolesRead> = {},
+): OpenRolesRead => ({
+  organizationName: "Moog",
+  organizationSlug: "moog",
+  asOf: "2026-11-10T12:00:00.000Z",
+  historyStart: "2026-08-10T12:00:00.000Z",
+  closedMedian: { days: 16, postings: 184 },
+  unreadDays: [],
+  roles,
+  ...over,
+});
+
+const roles = [
+  role("a", {
+    title: "Controls Engineer",
+    days: 0,
+    pay: "$80,000–$120,000 per year",
+  }),
+  role("b", {
+    title: "Cook",
+    days: 20,
+    returns: 2,
+    said: "Moog said Nov 8: filled.",
+  }),
+  role("c", { title: "Welder", days: 90, floor: true }),
+];
+
+describe("the open roles", () => {
+  it("leads with the numbers, lists every role as a link, and keeps the employer's page one click away", () => {
+    render(<OpenRoles read={read(roles)} moreHref="/jobs/employer/moog" />);
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: /^Hiring for 3 roles: 1 up this week/u,
+      }),
+    ).toBeInTheDocument();
+    const list = screen.getByRole("list");
+    expect(
+      within(list)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/jobs/a", "/jobs/b", "/jobs/c"]);
+    expect(
+      within(list).getByText("Moog said Nov 8: filled."),
+    ).toBeInTheDocument();
+    expect(within(list).getByText("90+ days")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Pay and locations for jobs at Moog/u }),
+    ).toHaveAttribute("href", "/jobs/employer/moog");
+  });
+
+  it("draws the field with the employer's own median, in one sentence", () => {
+    render(<OpenRoles read={read(roles)} />);
+    expect(
+      screen.getByRole("slider", { name: /Open roles by days up/u }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Half of Moog’s 184 closed postings came down by here"),
+    ).toBeInTheDocument();
+  });
+
+  it("says which columns are days we did not read", () => {
+    render(<OpenRoles read={read(roles, { unreadDays: [3, 4] })} />);
+    expect(
+      screen.getByText(/Pale columns are days we didn’t read/u),
+    ).toBeInTheDocument();
+  });
+
+  it("lists the roles without a field when it has no ages", () => {
+    render(
+      <OpenRoles
+        read={read(
+          roles.map((item) => ({ ...item, days: null, floor: false })),
+          { asOf: null, historyStart: null, closedMedian: null },
+        )}
+      />,
+    );
+    expect(screen.queryByRole("slider")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(3);
+  });
+
+  it("filters the list to a stretch picked with the keyboard, and clears it", () => {
+    render(<OpenRoles read={read(roles)} />);
+    const field = screen.getByRole("slider");
+    fireEvent.keyDown(field, { key: "ArrowRight" });
+    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
+      "1 role up 0 days",
+    );
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(
+      [expect.stringContaining("Controls Engineer")],
+    );
+
+    fireEvent.keyDown(field, { key: "ArrowRight", shiftKey: true });
+    fireEvent.keyDown(field, { key: "End", shiftKey: true });
+    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
+      "3 roles up 0+ days",
+    );
+
+    fireEvent.keyDown(field, { key: "End" });
+    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
+      "1 role up since before Aug 10",
+    );
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
+      "All 3 roles",
+    );
+    fireEvent.keyDown(field, { key: "Home" });
+    fireEvent.click(screen.getByRole("button", { name: "Show all" }));
+    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
+      "All 3 roles",
+    );
+  });
+
+  it("opens the role in a sheet with pay, days up, the apply link and the ask", () => {
+    render(<OpenRoles read={read(roles)} />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /Controls Engineer/u }));
+    const sheet = screen.getByRole("dialog", { name: "Controls Engineer" });
+    expect(
+      within(sheet).getByText("$80,000–$120,000 per year"),
+    ).toBeInTheDocument();
+    expect(within(sheet).getByText("Up today")).toBeInTheDocument();
+    expect(
+      within(sheet).getByRole("link", { name: "Apply on Moog’s site" }),
+    ).toHaveAttribute("href", "/go/job/a");
+    expect(
+      within(sheet).getByRole("link", { name: "Sign in" }),
+    ).toBeInTheDocument();
+  });
+
+  it("says how many times the title came back, and the employer's dated word, and no pay it was not given", () => {
+    render(<OpenRoles read={read(roles)} />);
+    fireEvent.click(screen.getByRole("link", { name: /Cook/u }));
+    const sheet = screen.getByRole("dialog", { name: "Cook" });
+    expect(
+      within(sheet).getByText("Came back after closing 2 times"),
+    ).toBeInTheDocument();
+    expect(
+      within(sheet).getByText("Moog said Nov 8: filled."),
+    ).toBeInTheDocument();
+    expect(within(sheet).getByText("Up 20 days")).toBeInTheDocument();
+    expect(sheet).not.toHaveTextContent("$");
+  });
+
+  it("dates a role up since before reading began, and closes on Escape", () => {
+    render(<OpenRoles read={read(roles)} />);
+    fireEvent.click(screen.getByRole("link", { name: /Welder/u }));
+    expect(screen.getByText("Up since before Aug 10")).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("leaves a new-tab click to reach the posting", () => {
+    render(<OpenRoles read={read(roles)} />);
+    // The browser would open a new tab here; jsdom cannot navigate.
+    document.addEventListener("click", (event) => event.preventDefault(), {
+      once: true,
+    });
+    const clicked = fireEvent.click(
+      screen.getByRole("link", { name: /Welder/u }),
+      {
+        metaKey: true,
+      },
+    );
+    expect(clicked).toBe(false);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("shows thirty rows and then the rest", () => {
+    const many = Array.from({ length: 45 }, (_, i) =>
+      role(`r${i}`, { days: i + 1 }),
+    );
+    render(<OpenRoles read={read(many)} />);
+    expect(screen.getAllByRole("link")).toHaveLength(30);
+    fireEvent.click(screen.getByRole("button", { name: "Show 15 more" }));
+    expect(screen.getAllByRole("link")).toHaveLength(45);
+  });
+});

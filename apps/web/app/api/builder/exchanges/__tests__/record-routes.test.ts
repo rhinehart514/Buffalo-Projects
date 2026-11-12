@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as adminAsks from "../../../admin/employer-asks/route";
 import * as notices from "../../../cron/record-notices/route";
-import * as employerAsks from "../../../employer-asks/[token]/route";
 import * as asked from "../../../exchanges/[token]/ask/route";
 import * as opened from "../../../exchanges/[token]/open/route";
 import * as passOnRoute from "../../../exchanges/[token]/pass-on/route";
@@ -23,14 +21,12 @@ import * as seen from "../[id]/seen/route";
 import * as exchanges from "../route";
 
 import { senderName } from "@/exchanges/http";
-import * as adminAuth from "@/lib/http/adminAuth";
 import * as mail from "@/services/mailer";
 import type { OutgoingEmail } from "@/services/mailer";
 import {
   installAdminNetworkFixture,
   restoreAdminNetworkFixture,
 } from "@/test/adminNetworkFixture";
-import { routeOperator } from "@/test/buildRouteAccess";
 
 const SITE = "https://bp.test";
 
@@ -635,112 +631,6 @@ describe("how far a shared project is let out", () => {
       ).status,
     ).toBe(404);
     vi.unstubAllGlobals();
-  });
-});
-
-describe("pooled questions to an employer", () => {
-  const ask = {
-    kind: "ask",
-    subject: "Is Controls Engineer still open?",
-    with: { kind: "organization", name: "Moog", organizationSlug: "moog" },
-    about: { jobId: "job-1" },
-    sent: true,
-  };
-
-  it("show an operator counts only, issue one link, and deliver the employer's answer", async () => {
-    await json(
-      adminAsks.GET(call("/api/admin/employer-asks", { signedIn: false })),
-      401,
-    );
-    vi.spyOn(adminAuth, "verifyAdmin").mockResolvedValue(routeOperator);
-    const { exchange } = await json<Stored>(
-      exchanges.POST(
-        call("/api/builder/exchanges", { method: "POST", body: ask }),
-      ),
-      201,
-    );
-    const report = await json<{
-      employers: {
-        organizationSlug: string;
-        waiting: number;
-        next: object[];
-      }[];
-    }>(adminAsks.GET(call("/api/admin/employer-asks")));
-    expect(report.employers).toEqual([
-      expect.objectContaining({ organizationSlug: "moog", waiting: 1 }),
-    ]);
-    expect(JSON.stringify(report)).not.toContain("owner");
-
-    await json(
-      adminAsks.POST(
-        call("/api/admin/employer-asks", { method: "POST", body: {} }),
-      ),
-      400,
-    );
-    await json(
-      adminAsks.POST(
-        call("/api/admin/employer-asks", {
-          method: "POST",
-          body: { organizationSlug: "nobody" },
-        }),
-      ),
-      409,
-    );
-    const issued = await json<{ url: string; questions: number }>(
-      adminAsks.POST(
-        call("/api/admin/employer-asks", {
-          method: "POST",
-          body: { organizationSlug: "moog" },
-        }),
-      ),
-      201,
-    );
-    expect(issued.questions).toBe(1);
-    const key = tokenOf(issued.url);
-
-    const view = await json<{ questions: { askId: string; askers: null }[] }>(
-      employerAsks.GET(call(`/api/employer-asks/${key}`), token(key)),
-    );
-    expect(view.questions[0]?.askers).toBeNull();
-    await json(
-      employerAsks.POST(
-        call(`/api/employer-asks/${key}`, {
-          method: "POST",
-          body: { reply: "open" },
-        }),
-        token(key),
-      ),
-      400,
-    );
-    await json(
-      employerAsks.GET(call("/api/employer-asks/nope"), token("x".repeat(24))),
-      404,
-    );
-    await json(
-      employerAsks.POST(
-        call("/api/employer-asks/nope", {
-          method: "POST",
-          body: { askId: "a", reply: "open" },
-        }),
-        token("x".repeat(24)),
-      ),
-      404,
-    );
-    await json(
-      employerAsks.POST(
-        call(`/api/employer-asks/${key}`, {
-          method: "POST",
-          body: { askId: view.questions[0]?.askId, reply: "open" },
-        }),
-        token(key),
-      ),
-    );
-    const listed = await json<{ exchanges: Stored["exchange"][] }>(
-      exchanges.GET(call("/api/builder/exchanges")),
-    );
-    expect(
-      listed.exchanges.find((item) => item.id === exchange.id)?.moves.at(-1),
-    ).toMatchObject({ did: "answered", by: "them", via: "link" });
   });
 });
 

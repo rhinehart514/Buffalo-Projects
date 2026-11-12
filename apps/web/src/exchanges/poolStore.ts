@@ -1,40 +1,16 @@
 import "server-only";
 
-import { createHash, randomBytes } from "node:crypto";
-
 import type { Firestore } from "firebase-admin/firestore";
-import { z } from "zod";
 
 import type { Exchange } from "./contracts";
-import {
-  pickQuestions,
-  pooledAskId,
-  pooledAskSchema,
-  replyAsMove,
-  type PooledAsk,
-  type ReadAnswer,
-} from "./pool";
+import { pooledAskId, pooledAskSchema, type PooledAsk } from "./pool";
 import { otherSideMove } from "./store";
 
 import { adminDb } from "@/services/firebaseAdmin";
 
 // jobAsks/{organizationSlug__jobId}   one job's question and everyone waiting on it
-// employerReads/{sha256(token)}       the up-to-eight questions one link puts to an employer
-
-const READ_DAYS = 30;
 
 const asks = (db: Firestore) => db.collection("jobAsks");
-const reads = (db: Firestore) => db.collection("employerReads");
-
-const readSchema = z.object({
-  organizationSlug: z.string().min(1),
-  organizationName: z.string().min(1),
-  askIds: z.array(z.string().min(1)).min(1),
-  expiresAt: z.string().datetime(),
-});
-
-const hashToken = (token: string) =>
-  createHash("sha256").update(token).digest("hex");
 
 /**
  * Add a person's sent ask to its job's pool. Only an ask about a known
@@ -108,108 +84,56 @@ export async function leavePools(
   return snapshot.docs.length;
 }
 
+/** Every pooled question, or one Organization's when `organizationSlug` is given. */
 export async function listPooledAsks(
   db: Firestore = adminDb,
+  organizationSlug?: string,
 ): Promise<PooledAsk[]> {
-  const snapshot = await asks(db).limit(500).get();
+  const snapshot = await (
+    organizationSlug === undefined
+      ? asks(db)
+      : asks(db).where("organizationSlug", "==", organizationSlug)
+  )
+    .limit(500)
+    .get();
   return snapshot.docs.flatMap((doc) => {
     const parsed = pooledAskSchema.safeParse(doc.data());
     return parsed.success ? [parsed.data] : [];
   });
 }
 
-/** Issue one link carrying an employer's most-waited-on unanswered questions. */
-export async function createEmployerRead(
-  organizationSlug: string,
-  options: { db?: Firestore; now?: Date } = {},
-): Promise<{ token: string; questions: number } | null> {
-  const db = options.db ?? adminDb;
-  const now = options.now ?? new Date();
-  const mine = (await listPooledAsks(db)).filter(
-    (ask) => ask.organizationSlug === organizationSlug,
-  );
-  const picked = pickQuestions(mine);
-  const [first] = picked;
-  if (!first) {
-    return null;
-  }
-  const token = randomBytes(18).toString("base64url");
-  const expires = new Date(now);
-  expires.setUTCDate(expires.getUTCDate() + READ_DAYS);
-  await reads(db)
-    .doc(hashToken(token))
-    .set({
-      organizationSlug,
-      organizationName: first.organizationName,
-      askIds: picked.map((ask) => ask.id),
-      createdAt: now.toISOString(),
-      expiresAt: expires.toISOString(),
-    });
-  return { token, questions: picked.length };
-}
-
-interface OpenRead {
-  readonly organizationName: string;
-  readonly asks: PooledAsk[];
-}
-
-/** The questions a link carries, or nothing if it is unknown or expired. */
-export async function employerRead(
-  token: string,
-  options: { db?: Firestore; now?: Date } = {},
-): Promise<OpenRead | null> {
-  if (!/^[\w-]{20,40}$/.test(token)) {
-    return null;
-  }
-  const db = options.db ?? adminDb;
-  const read = readSchema.safeParse(
-    (await reads(db).doc(hashToken(token)).get()).data(),
-  );
-  if (
-    !read.success ||
-    Date.parse(read.data.expiresAt) < (options.now ?? new Date()).getTime()
-  ) {
-    return null;
-  }
-  const found = await Promise.all(
-    read.data.askIds.map(async (id) =>
-      pooledAskSchema.safeParse((await asks(db).doc(id).get()).data()),
-    ),
-  );
-  return {
-    organizationName: read.data.organizationName,
-    asks: found.flatMap((item) => (item.success ? [item.data] : [])),
-  };
-}
-
 /**
- * The employer answers one question. The answer is kept once, and every person
- * waiting gets it on their own exchange as the employer's move. A question
- * already answered is left as it was.
+ * The employer answers these questions. The answer is kept once, and every
+ * person waiting gets it on their own exchange as the employer's move. A
+ * question already answered is left as it was.
  */
-export async function answerEmployerRead(
-  token: string,
-  answer: ReadAnswer,
+export async function answerPooledAsks(
+  askIds: readonly string[],
+  note: string,
   options: { db?: Firestore; now?: Date } = {},
-): Promise<OpenRead | null> {
+): Promise<void> {
   const db = options.db ?? adminDb;
   const now = options.now ?? new Date();
-  const open = await employerRead(token, { db, now });
-  const ask = open?.asks.find((item) => item.id === answer.askId);
-  if (!open || !ask) {
-    return null;
-  }
-  if (ask.answer === null) {
-    const move = replyAsMove(answer);
+  for (const id of askIds) {
+    const ask = pooledAskSchema.safeParse(
+      (await asks(db).doc(id).get()).data(),
+    );
+    if (!ask.success || ask.data.answer !== null) {
+      continue;
+    }
     await asks(db)
-      .doc(ask.id)
-      .update({ answer: { ...move, at: now.toISOString() } });
+      .doc(id)
+      .update({ answer: { note, at: now.toISOString() } });
     // One asker's exchange having moved on (withdrawn, say) must not stop the rest.
     await Promise.allSettled(
-      ask.askers.map((asker) =>
-        otherSideMove(asker.uid, asker.exchangeId, move, { db, now }),
+      ask.data.askers.map((asker) =>
+        otherSideMove(
+          asker.uid,
+          asker.exchangeId,
+          { did: "answered", note },
+          { db, now },
+        ),
       ),
     );
   }
-  return employerRead(token, { db, now });
 }

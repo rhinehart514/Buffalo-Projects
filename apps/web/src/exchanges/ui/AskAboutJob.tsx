@@ -9,6 +9,8 @@ import { isClosed } from "../core";
 
 import styles from "./AskAboutJob.module.css";
 
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { clientRequest } from "@/lib/http/clientRequest";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -140,20 +142,20 @@ export function AskAboutJob({
       {asked ? (
         <p className={styles["line"]}>{standing(asked, employer)}</p>
       ) : (
-        <button
-          type="button"
+        <Button
+          variant="surface"
           className={styles["act"]}
           disabled={busy}
           onClick={() => void open("ask")}
         >
           Ask {employer} if it’s still open
-        </button>
+        </Button>
       )}
       {link ? (
         <p className={styles["line"]}>
           Send {employer} this link. They answer on one screen, with no account,
           and the answer lands on your Home.
-          <input
+          <Input
             readOnly
             value={link}
             aria-label="Link to send"
@@ -165,14 +167,14 @@ export function AskAboutJob({
       {applied ? (
         <p className={styles["line"]}>{standing(applied, employer)}</p>
       ) : (
-        <button
-          type="button"
+        <Button
+          variant="surface"
           className={styles["act"]}
           disabled={busy}
           onClick={() => void open("application")}
         >
           I applied
-        </button>
+        </Button>
       )}
       {asked || applied ? (
         <p className={styles["line"]}>

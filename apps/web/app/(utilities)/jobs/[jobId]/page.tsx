@@ -61,7 +61,10 @@ import {
 } from "@/lib/publicPages";
 import { metaDescription } from "@/lib/searchSnippet";
 import { SITE_SHARE_IMAGE } from "@/lib/shareImage";
+import { answerLine } from "@/organizations/employerAnswer";
+import { createEmployerReadStore } from "@/organizations/employerReadStore";
 import { jobOrganizationId } from "@/organizations/jobOrganizations";
+import { roleTitleKey } from "@/organizations/roles";
 import {
   organizationEntityId,
   organizationPageUrl,
@@ -306,6 +309,21 @@ export default async function JobDetailPage({ params }: Props) {
       () => null,
     )
   )?.projection.organization;
+  // The employer's own dated word on this role, while it is fresh. Additive:
+  // the page reads the same without it.
+  let employerSaid: string | null = null;
+  if (organization) {
+    try {
+      const answer = (
+        await createEmployerReadStore().publicAnswers(organization.id)
+      ).get(roleTitleKey(compiledJob.title));
+      employerSaid = answer
+        ? answerLine(organization.displayName, answer.answer, answer.at)
+        : null;
+    } catch (error) {
+      console.error("[jobs] employer answer unavailable", error);
+    }
+  }
   const applyAt = compiledJob.continuationUrl;
   const pageUrl = `${SITE_URL}${compiledJob.detailPath}`;
   const employerCollection = readJobCollections().indexableEmployers.find(
@@ -493,6 +511,9 @@ export default async function JobDetailPage({ params }: Props) {
               </OutboundLink>
               <p className={styles["destination"]}>Opens {hostname(applyAt)}</p>
             </>
+          ) : null}
+          {employerSaid ? (
+            <p className={styles["destination"]}>{employerSaid}</p>
           ) : null}
           <AskAboutJob
             jobId={jobId}

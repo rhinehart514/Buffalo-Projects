@@ -5,6 +5,11 @@ import { DELETE as deleteBuilder } from "./builders/[uid]/route";
 import { POST as setBuilderSuspension } from "./builders/[uid]/suspend/route";
 import { GET as listInterests } from "./cohort/interests/route";
 import { POST as reviewEventSource } from "./event-sources/[sourceId]/route";
+import {
+  GET as listEmployerReads,
+  POST as makeEmployerRead,
+} from "./employer-reads/route";
+import { POST as revokeEmployerRead } from "./employer-reads/[id]/revoke/route";
 import { GET as listEventSources } from "./event-sources/route";
 import { DELETE as deleteEvent } from "./events/[eventId]/route";
 import { POST as actOnInboxMessage } from "./inbox/[messageId]/route";
@@ -52,6 +57,13 @@ describe("Admin authentication boundary", () => {
     );
     await expectUnauthorized(listInterests(request("GET")));
     await expectUnauthorized(listLogs(request("GET")));
+    await expectUnauthorized(listEmployerReads(request("GET")));
+    await expectUnauthorized(makeEmployerRead(request("POST")));
+    await expectUnauthorized(
+      revokeEmployerRead(request("POST"), {
+        params: Promise.resolve({ id: "a".repeat(64) }),
+      }),
+    );
     await expectUnauthorized(readSearchDemand(request("GET")));
     await expectUnauthorized(readOutboundClicks(request("GET")));
     await expectUnauthorized(listJobReports(request("GET")));

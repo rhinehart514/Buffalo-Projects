@@ -13,13 +13,17 @@ import {
   offeringKindLabels,
   type PublicOrganizationOffering,
 } from "@/organizations/offeringContracts";
+import {
+  undatedOpenRoles,
+  type OpenRolesRead,
+} from "@/organizations/openRolesRead";
 import { organizationPulse } from "@/organizations/pulse";
-import { groupRoles, type RoleGroup } from "@/organizations/roles";
 import {
   countLabel,
   eventDateLabel,
   nextOccurrence,
 } from "@/organizations/summary";
+import { OpenRoles } from "@/organizations/ui/OpenRoles";
 import { YouAndOrganization } from "@/profile/workspace/YouAndOrganization";
 import type { PublicEngagementCredit } from "@/projectEngagements/contracts";
 import type { RecordEvent } from "@/record/personPulse";
@@ -237,8 +241,6 @@ function BenchmarkSection({
   );
 }
 
-const ROLES_SHOWN = 10;
-
 /** Two letters for the page's mark: "Kaleida Health" is KH, "Wegmans" is WE. */
 function monogram(name: string): string {
   const words = name.split(/[\s/&-]+/u).filter((word) => /^\p{L}/u.test(word));
@@ -248,126 +250,6 @@ function monogram(name: string): string {
       ? `${first.slice(0, 1)}${words[1]!.slice(0, 1)}`
       : first.slice(0, 2)
   ).toUpperCase();
-}
-
-function placesLabel(group: RoleGroup): string {
-  return group.places.length === 1
-    ? (group.places[0] ?? "")
-    : `${group.places.length} locations`;
-}
-
-function RoleRow({
-  group,
-  newIds,
-}: {
-  readonly group: RoleGroup;
-  readonly newIds: ReadonlySet<string>;
-}) {
-  const [first, ...rest] = group.jobs;
-  if (!first) {
-    return null;
-  }
-  return (
-    <li className={styles["roleRow"]}>
-      <Link className={styles["relationLink"]} href={first.href}>
-        {group.title}
-      </Link>
-      <div className={styles["roleBody"]}>
-        <p className={styles["relationMeta"]}>
-          {group.jobs.length > 1
-            ? `${group.jobs.length} openings, ${placesLabel(group)}`
-            : placesLabel(group)}
-          {group.newCount > 0 ? (
-            <span className={styles["newTag"]}>
-              {" "}
-              {group.newCount > 1 ? `${group.newCount} new` : "New"} this week
-            </span>
-          ) : null}
-        </p>
-        {rest.length > 0 ? (
-          <details className={styles["openings"]}>
-            <summary>Show all {group.jobs.length}</summary>
-            <ul>
-              {group.jobs.map((job) => (
-                <li key={`${job.sourceId}:${job.recordId}`}>
-                  <Link href={job.href}>{job.locationLabel}</Link>
-                  {newIds.has(job.recordId) ? (
-                    <span className={styles["newTag"]}> New this week</span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
-      </div>
-    </li>
-  );
-}
-
-function RolesSection({
-  organizationName,
-  jobs,
-  newIds,
-  employerJobsHref,
-}: {
-  readonly organizationName: string;
-  readonly jobs: OrganizationPublicProjectionV1["jobs"];
-  readonly newIds: ReadonlySet<string>;
-  readonly employerJobsHref: string | null;
-}) {
-  const groups = [...groupRoles(jobs, (job) => newIds.has(job.recordId))].sort(
-    (left, right) =>
-      Number(right.newCount > 0) - Number(left.newCount > 0) ||
-      right.newCount - left.newCount ||
-      right.jobs.length - left.jobs.length ||
-      left.title.localeCompare(right.title),
-  );
-  const shown = groups.slice(0, ROLES_SHOWN);
-  const rest = groups.slice(ROLES_SHOWN);
-  return (
-    <section className={styles["section"]} aria-labelledby="organization-jobs">
-      <div className={styles["sectionHeader"]}>
-        <h2 id="organization-jobs" className={styles["sectionHeading"]}>
-          Open roles
-        </h2>
-        <p className={styles["sectionIntro"]}>
-          {countLabel(jobs.length, "role")} across{" "}
-          {countLabel(groups.length, "title")}
-          {newIds.size > 0
-            ? `, ${newIds.size.toLocaleString("en-US")} new this week`
-            : ""}
-          . Repeated titles are grouped; each opening still links to its own
-          posting.
-        </p>
-        {employerJobsHref ? (
-          <Link className={styles["sectionLink"]} href={employerJobsHref}>
-            Pay and locations for jobs at {organizationName} →
-          </Link>
-        ) : null}
-      </div>
-      <ul className={styles["roleList"]}>
-        {shown.map((group) => (
-          <RoleRow key={group.title} group={group} newIds={newIds} />
-        ))}
-      </ul>
-      {rest.length > 0 ? (
-        <details className={`${styles["details"]} ${styles["moreRoles"]}`}>
-          <summary>
-            Show the other{" "}
-            {countLabel(
-              rest.reduce((sum, group) => sum + group.jobs.length, 0),
-              "role",
-            )}
-          </summary>
-          <ul className={styles["roleList"]}>
-            {rest.map((group) => (
-              <RoleRow key={group.title} group={group} newIds={newIds} />
-            ))}
-          </ul>
-        </details>
-      ) : null}
-    </section>
-  );
 }
 
 function stewardshipHref(
@@ -422,6 +304,7 @@ export function OrganizationPublicView({
   connectHref = null,
   changes = null,
   newRecordIds = [],
+  openRoles = null,
   sinceEvents = [],
   nowMs = Date.now(),
   aroundTheReader = false,
@@ -442,6 +325,8 @@ export function OrganizationPublicView({
   readonly changes?: OrganizationChanges | null;
   /** Role record ids first listed in the last week. */
   readonly newRecordIds?: readonly string[];
+  /** The open roles with their ages and the employer's answers; absent in draft previews. */
+  readonly openRoles?: OpenRolesRead | null;
   /** Dated changes a returning visitor is told about. */
   readonly sinceEvents?: readonly RecordEvent[];
   readonly nowMs?: number;
@@ -706,11 +591,9 @@ export function OrganizationPublicView({
         ) : null}
 
         {jobs.length > 0 ? (
-          <RolesSection
-            organizationName={organization.displayName}
-            jobs={jobs}
-            newIds={newIds}
-            employerJobsHref={employerJobsHref}
+          <OpenRoles
+            read={openRoles ?? undatedOpenRoles(projection)}
+            moreHref={employerJobsHref}
           />
         ) : null}
 

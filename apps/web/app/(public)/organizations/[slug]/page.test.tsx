@@ -14,7 +14,10 @@ vi.mock("@/organizations/offerings", () => ({
 }));
 import { OrganizationPublicView } from "./OrganizationPublicView";
 import { createOrganizationPage, generateMetadata } from "./view";
-const OrganizationPage = createOrganizationPage(listOrganizationCredits);
+const OrganizationPage = createOrganizationPage(
+  listOrganizationCredits,
+  async () => new Map(),
+);
 
 const projection = {
   schemaVersion: 1,
@@ -332,7 +335,7 @@ describe("OrganizationPage", () => {
     expect(screen.getByText("TO")).toBeInTheDocument();
   });
 
-  it("groups repeated role titles, leads with what is new, and keeps every opening linked", () => {
+  it("leads with a sentence and keeps every opening linked to its own posting", () => {
     const repeated = (id: string, title: string, locationLabel: string) => ({
       ...projection.jobs[0],
       recordId: id,
@@ -343,8 +346,7 @@ describe("OrganizationPage", () => {
     const many = [
       repeated("a1", "Certified Nursing Assistant", "Buffalo, NY"),
       repeated("a2", "Certified Nursing Assistant", "Lackawanna, NY"),
-      repeated("a3", "certified nursing assistant", "Buffalo, NY"),
-      ...Array.from({ length: 12 }, (_, index) =>
+      ...Array.from({ length: 13 }, (_, index) =>
         repeated(
           `b${index}`,
           `Specialist ${String.fromCharCode(65 + index)}`,
@@ -353,32 +355,22 @@ describe("OrganizationPage", () => {
       ),
     ];
     render(
-      <OrganizationPublicView
-        projection={{ ...projection, jobs: many }}
-        newRecordIds={["b11"]}
-      />,
+      <OrganizationPublicView projection={{ ...projection, jobs: many }} />,
     );
-    const roles = screen.getByRole("region", { name: "Open roles" });
-    expect(roles).toHaveTextContent(
-      "15 roles across 13 titles, 1 new this week",
-    );
-    // The new role leads, then the largest group.
-    const titles = within(roles)
-      .getAllByRole("link", { name: /Specialist|Certified/ })
-      .map((link) => link.textContent);
-    expect(titles[0]).toBe("Specialist L");
-    expect(titles[1]).toBe("Certified Nursing Assistant");
-    expect(
-      within(roles).getByText(/3 openings, 2 locations/),
-    ).toBeInTheDocument();
-    // Ten groups show; the rest sit behind one disclosure and still link out.
-    expect(
-      within(roles).getByText("Show the other 3 roles"),
-    ).toBeInTheDocument();
+    const roles = screen.getByRole("region", {
+      name: "Hiring for 15 roles: none with pay posted.",
+    });
     const jobHrefs = within(roles)
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"))
       .filter((href): href is string => href?.startsWith("/jobs/") ?? false);
     expect(new Set(jobHrefs).size).toBe(15);
+    expect(
+      within(roles).getAllByRole("link", {
+        name: "Certified Nursing Assistant",
+      }),
+    ).toHaveLength(2);
+    // No history to place them by, so no field is drawn.
+    expect(within(roles).queryByRole("slider")).not.toBeInTheDocument();
   });
 });

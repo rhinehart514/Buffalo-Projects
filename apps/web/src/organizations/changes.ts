@@ -76,16 +76,15 @@ function windowOf(
 }
 
 /**
- * What changed in this organization's job postings, from the committed
- * history. Records are matched the way the organization page matches jobs:
- * by the canonical identity of the employer name.
+ * Whether a history record belongs to the organization, matched the way the
+ * organization page matches jobs: by the canonical identity of the employer
+ * name.
  */
-export function organizationChanges(
-  history: JobHistory,
+export function organizationRecordMatcher(
   organizationId: string,
-): OrganizationChanges {
+): (record: JobHistoryRecord) => boolean {
   const identityByEmployer = new Map<string, string>();
-  const where = (record: JobHistoryRecord): boolean => {
+  return (record) => {
     const employer = record.employer?.trim();
     if (!employer) {
       return false;
@@ -97,6 +96,17 @@ export function organizationChanges(
     }
     return id === organizationId;
   };
+}
+
+/**
+ * What changed in this organization's job postings, from the committed
+ * history. Records are matched by `organizationRecordMatcher`.
+ */
+export function organizationChanges(
+  history: JobHistory,
+  organizationId: string,
+): OrganizationChanges {
+  const where = organizationRecordMatcher(organizationId);
   const { daily } = jobTrends(
     history,
     windowRange(history.updatedAt, 30),
